@@ -1,6 +1,6 @@
 # De-Google Gmail screens
 
-Frames in the `degoogle-gmail` section of [docs/Dealphabet.free](../../../Dealphabet.free), drawn to the [design direction](../../../design/direction.md). Each one is 1280 by 800, with the app shell on the left and De-Google Gmail highlighted. AI is off unless the frame name ends in `-ai`. See [the Lunacy project](../../../design/lunacy.md).
+Frames in the `degoogle-gmail` section of [docs/design/Dealphabet.free](../../../design/Dealphabet.free), drawn to the [design direction](../../../design/direction.md). Each one is 1280 by 800, with the app shell on the left and De-Google Gmail highlighted. AI is off unless the frame name ends in `-ai`. See [the Lunacy project](../../../design/lunacy.md). PNG and SVG copies are in [docs/design/review/degoogle-gmail](../../../design/review/degoogle-gmail).
 
 The plugin opens on an overview of four parts (Prepare, Move, Accounts, Finish). Each part opens as a full page with a breadcrumb back. Prepare, Move, and Finish list their steps on the left, with the open step on the right. Accounts is a list-detail with tabs for the checklist, the scan, and telling contacts.
 

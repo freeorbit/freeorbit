@@ -6,7 +6,7 @@ Stories and flows are Step 1. The Lunacy frames are Step 2, in [design/Dealphabe
 
 ## Status
 
-Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG copies are not in the repo. The live table is in [process/approach.md](process/approach.md).
+Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG and SVG copies of those frames are in [design/review](design/review). The live table is in [process/approach.md](process/approach.md).
 
 ## Process
 

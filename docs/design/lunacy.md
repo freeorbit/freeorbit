@@ -27,6 +27,13 @@ Screen lists:
 - [App screens](../app/design/screens.md)
 - [De-Google Gmail screens](../plugins/degoogle-gmail/design/screens.md)
 
-## PNG copies
+## Review copies
 
-The Lunacy export call returns a picture to the chat. It does not write a PNG into the repo. Until that changes, the frames in `docs/design/Dealphabet.free` are the saved design. Do not treat a missing PNG as a missing screen.
+Each frame is also saved under [docs/design/review](review), as a PNG and an SVG at 1280 by 800, named with the frame name.
+
+- [docs/design/review/app](review/app)
+- [docs/design/review/degoogle-gmail](review/degoogle-gmail)
+
+A later plugin gets a folder here named with its plugin id.
+
+The Lunacy file is the source. These copies are the export kept for review. When a frame changes, replace both files for that frame. A missing copy is not a missing screen if the frame is still in the Lunacy file.

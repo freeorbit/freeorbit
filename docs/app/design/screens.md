@@ -1,6 +1,6 @@
 # App screens
 
-Frames in the `App` section of [docs/Dealphabet.free](../../Dealphabet.free), drawn to the [design direction](../../design/direction.md). Each one is 1280 by 800, with the shell sidebar on the left. AI is off in every frame except `app-settings-ai-download` and `app-confirm-cloud`, which are the opt-in path. See [the Lunacy project](../../design/lunacy.md).
+Frames in the `App` section of [docs/design/Dealphabet.free](../../design/Dealphabet.free), drawn to the [design direction](../../design/direction.md). Each one is 1280 by 800, with the shell sidebar on the left. AI is off in every frame except `app-settings-ai-download` and `app-confirm-cloud`, which are the opt-in path. See [the Lunacy project](../../design/lunacy.md). PNG and SVG copies are in [docs/design/review/app](../../design/review/app).
 
 The open plugin (APP-10) and the assistant panel (APP-15, APP-16) are drawn in the plugin's section, as `gm-overview` and the `-ai` frames. The app does not have a separate workspace frame.
 
