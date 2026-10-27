@@ -16,6 +16,8 @@ const BINDINGS: &str = "../../../packages/plugin-client/src/bindings.ts";
 pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
         commands::app_info,
+        commands::app_state,
+        commands::accept_privacy,
         commands::list_plugins,
         commands::gmail_journey_status,
     ])

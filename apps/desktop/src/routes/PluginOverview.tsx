@@ -2,7 +2,7 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 
 import { findPlugin } from "../plugins.ts";
 
-const route = getRouteApi("/plugins/$pluginId");
+const route = getRouteApi("/shell/plugins/$pluginId");
 
 export function PluginOverview() {
   const { pluginId } = route.useParams();

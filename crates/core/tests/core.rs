@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use dealphabet_core::{storage, Core, CoreError, MemorySecrets, PermissionError, SecretStore};
+use dealphabet_core::{
+    storage, AppState, Core, CoreError, MemorySecrets, PermissionError, SecretStore,
+};
 use dealphabet_plugin_api::{Capability, Manifest, Migration, Plugin};
 
 struct Sample {
@@ -159,6 +161,30 @@ fn secrets_are_scoped_per_plugin() {
     ctx.delete_secret("app-password").unwrap();
     ctx.delete_secret("app-password").unwrap();
     assert_eq!(ctx.secret("app-password").unwrap(), None);
+}
+
+#[test]
+fn a_fresh_install_has_everything_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let state = open(dir.path()).app_state().unwrap();
+    assert_eq!(
+        state,
+        AppState {
+            privacy_accepted: false,
+            advanced_mode: false,
+            assistant_on: false,
+        }
+    );
+}
+
+#[test]
+fn accepting_privacy_survives_a_restart_and_leaves_ai_off() {
+    let dir = tempfile::tempdir().unwrap();
+    open(dir.path()).accept_privacy().unwrap();
+
+    let state = open(dir.path()).app_state().unwrap();
+    assert!(state.privacy_accepted);
+    assert!(!state.assistant_on);
 }
 
 #[test]

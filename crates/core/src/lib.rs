@@ -6,6 +6,7 @@
 mod error;
 pub mod permissions;
 pub mod secrets;
+pub mod settings;
 pub mod storage;
 
 use std::collections::HashMap;
@@ -20,6 +21,7 @@ use specta::Type;
 pub use error::{CoreError, PermissionError};
 use permissions::PluginFlags;
 pub use secrets::{KeyringSecrets, MemorySecrets, SecretStore};
+pub use settings::AppState;
 
 /// A plugin as the catalog shows it.
 #[derive(Debug, Clone, Serialize, Type)]
@@ -62,6 +64,18 @@ impl Core {
 
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
+    }
+
+    pub fn app_state(&self) -> Result<AppState, CoreError> {
+        let db = self.app_db()?;
+        settings::app_state(&db)
+    }
+
+    /// The user continued past the privacy promise (APP-01). First run does
+    /// not ask about AI, so the assistant stays off (APP-02).
+    pub fn accept_privacy(&self) -> Result<(), CoreError> {
+        let db = self.app_db()?;
+        settings::set_flag(&db, settings::PRIVACY_ACCEPTED, true)
     }
 
     pub fn plugins(&self) -> Result<Vec<PluginSummary>, CoreError> {

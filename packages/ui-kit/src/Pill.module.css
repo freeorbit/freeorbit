@@ -1,0 +1,24 @@
+.pill {
+  display: inline-block;
+  border-radius: var(--radius-large);
+  padding: 2px var(--space-2);
+  font-size: var(--font-size-small);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.neutral {
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.accent {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.danger {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+  color: var(--color-danger);
+}

@@ -1,7 +1,7 @@
 //! Commands the UI calls. Each one that touches a plugin goes through
 //! `Core::context` or `Core::check`, so the permission check cannot be skipped.
 
-use dealphabet_core::{Core, PluginSummary};
+use dealphabet_core::{AppState, Core, PluginSummary};
 use dealphabet_degoogle_gmail::JourneyStatus;
 use serde::Serialize;
 use specta::Type;
@@ -34,6 +34,19 @@ pub fn app_info(core: State<'_, Core>) -> AppInfo {
         version: env!("CARGO_PKG_VERSION").to_string(),
         data_dir: core.data_dir().display().to_string(),
     }
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn app_state(core: State<'_, Core>) -> Result<AppState, CommandError> {
+    Ok(core.app_state()?)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn accept_privacy(core: State<'_, Core>) -> Result<AppState, CommandError> {
+    core.accept_privacy()?;
+    Ok(core.app_state()?)
 }
 
 #[tauri::command]

@@ -4,13 +4,24 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { AppStateProvider, useAppState } from "./appState.tsx";
+import { ErrorBoundary } from "./ErrorBoundary.tsx";
 import { router } from "./router.tsx";
+
+function App() {
+  const { getState } = useAppState();
+  return <RouterProvider router={router} context={{ getState }} />;
+}
 
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html is missing #root");
 
 createRoot(root).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <ErrorBoundary>
+      <AppStateProvider>
+        <App />
+      </AppStateProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );

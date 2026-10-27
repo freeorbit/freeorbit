@@ -7,6 +7,8 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	appInfo: () => __TAURI_INVOKE<AppInfo>("app_info"),
+	appState: () => typedError<AppState, CommandError>(__TAURI_INVOKE("app_state")),
+	acceptPrivacy: () => typedError<AppState, CommandError>(__TAURI_INVOKE("accept_privacy")),
 	listPlugins: () => typedError<PluginSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_plugins")),
 	gmailJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("gmail_journey_status")),
 };
@@ -28,6 +30,16 @@ export type AiTool = {
 export type AppInfo = {
 	version: string,
 	dataDir: string,
+};
+
+/**  What the shell needs on launch to pick the first screen and the sidebar notes. */
+export type AppState = {
+	/**  The privacy promise was shown and continued past (APP-01). */
+	privacyAccepted: boolean,
+	/**  Off on a fresh install (APP-19). */
+	advancedMode: boolean,
+	/**  Off on a fresh install (APP-12). */
+	assistantOn: boolean,
 };
 
 export type CommandError = {
