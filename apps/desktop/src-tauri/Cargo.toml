@@ -1,0 +1,23 @@
+[package]
+name = "dealphabet-desktop"
+description = "Dealphabet desktop shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "dealphabet_desktop"
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+dealphabet-core.workspace = true
+dealphabet-plugin-api.workspace = true
+dealphabet-degoogle-gmail.workspace = true
+serde.workspace = true
+specta.workspace = true
+specta-typescript.workspace = true
+tauri.workspace = true
+tauri-specta.workspace = true

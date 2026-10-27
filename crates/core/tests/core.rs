@@ -1,0 +1,173 @@
+use std::sync::Arc;
+
+use dealphabet_core::{storage, Core, CoreError, MemorySecrets, PermissionError, SecretStore};
+use dealphabet_plugin_api::{Capability, Manifest, Migration, Plugin};
+
+struct Sample {
+    manifest: Manifest,
+}
+
+impl Sample {
+    fn new() -> Self {
+        let manifest = Manifest::from_toml(
+            r#"
+            id = "sample"
+            name = "Sample"
+            version = "0.1.0"
+            story_prefix = "SM"
+            summary = "A sample plugin."
+
+            [[accounts]]
+            id = "source"
+            label = "Source mailbox"
+            access = "read-only"
+            "#,
+        )
+        .unwrap();
+        Self { manifest }
+    }
+}
+
+impl Plugin for Sample {
+    fn manifest(&self) -> &Manifest {
+        &self.manifest
+    }
+
+    fn migrations(&self) -> &'static [Migration] {
+        &["CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL);"]
+    }
+}
+
+fn open(dir: &std::path::Path) -> Core {
+    Core::open(
+        dir,
+        vec![Arc::new(Sample::new())],
+        Arc::new(MemorySecrets::default()),
+    )
+    .unwrap()
+}
+
+#[test]
+fn opening_twice_keeps_state() {
+    let dir = tempfile::tempdir().unwrap();
+    open(dir.path()).install("sample").unwrap();
+    assert!(storage::app_db_path(dir.path()).exists());
+
+    let core = open(dir.path());
+    let plugins = core.plugins().unwrap();
+    assert!(plugins[0].installed);
+    assert!(plugins[0].enabled);
+}
+
+#[test]
+fn plugin_db_is_created_and_migrated() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample").unwrap();
+
+    let ctx = core.context("sample").unwrap();
+    ctx.with_db(|conn| {
+        conn.execute("INSERT INTO notes (body) VALUES ('hello')", [])?;
+        Ok(())
+    })
+    .unwrap();
+    assert!(storage::plugin_db_path(dir.path(), "sample").exists());
+
+    drop(core);
+    let core = open(dir.path());
+    let count: i64 = core
+        .context("sample")
+        .unwrap()
+        .with_db(|conn| Ok(conn.query_row("SELECT COUNT(*) FROM notes", [], |r| r.get(0))?))
+        .unwrap();
+    assert_eq!(count, 1);
+}
+
+#[test]
+fn refuses_a_plugin_that_is_not_installed() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    let err = core.context("sample").err().unwrap();
+    assert!(matches!(
+        err,
+        CoreError::Permission(PermissionError::NotInstalled(_))
+    ));
+}
+
+#[test]
+fn refuses_a_plugin_that_is_turned_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample").unwrap();
+    core.set_enabled("sample", false).unwrap();
+    let err = core.check("sample", &Capability::Storage).err().unwrap();
+    assert!(matches!(
+        err,
+        CoreError::Permission(PermissionError::TurnedOff(_))
+    ));
+}
+
+#[test]
+fn refuses_an_undeclared_capability() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample").unwrap();
+    assert!(core
+        .check("sample", &Capability::Account("source".into()))
+        .is_ok());
+    let err = core
+        .check("sample", &Capability::Host("imap".into()))
+        .err()
+        .unwrap();
+    assert!(matches!(
+        err,
+        CoreError::Permission(PermissionError::NotDeclared { .. })
+    ));
+}
+
+#[test]
+fn refuses_an_unknown_plugin() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    let err = core.install("missing").err().unwrap();
+    assert!(matches!(
+        err,
+        CoreError::Permission(PermissionError::UnknownPlugin(_))
+    ));
+}
+
+#[test]
+fn secrets_are_scoped_per_plugin() {
+    let dir = tempfile::tempdir().unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = Core::open(dir.path(), vec![Arc::new(Sample::new())], secrets.clone()).unwrap();
+    core.install("sample").unwrap();
+
+    let ctx = core.context("sample").unwrap();
+    ctx.set_secret("app-password", "hunter2").unwrap();
+    assert_eq!(
+        ctx.secret("app-password").unwrap().as_deref(),
+        Some("hunter2")
+    );
+    assert_eq!(
+        secrets
+            .get("dealphabet.sample", "app-password")
+            .unwrap()
+            .as_deref(),
+        Some("hunter2")
+    );
+    ctx.delete_secret("app-password").unwrap();
+    ctx.delete_secret("app-password").unwrap();
+    assert_eq!(ctx.secret("app-password").unwrap(), None);
+}
+
+#[test]
+fn duplicate_plugin_ids_are_rejected() {
+    let dir = tempfile::tempdir().unwrap();
+    let result = Core::open(
+        dir.path(),
+        vec![Arc::new(Sample::new()), Arc::new(Sample::new())],
+        Arc::new(MemorySecrets::default()),
+    );
+    assert!(matches!(result, Err(CoreError::DuplicatePlugin(_))));
+}

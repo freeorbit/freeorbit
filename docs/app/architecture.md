@@ -2,7 +2,7 @@
 
 Step 3 for the app. It says how the shell is built, how a plugin plugs in, and where data lives. The folder layout is in [project-structure.md](project-structure.md). The Gmail plugin's own architecture is in [its architecture doc](../plugins/degoogle-gmail/architecture.md). The agreed choices are dated rows in [decisions.md](../decisions.md).
 
-Code starts in Step 4. A library named here is a candidate. It is still asked about before it is added to the project.
+The libraries below were chosen in Step 4, chunk 1. A library not listed here is still asked about before it is added to the project.
 
 ## Stack
 
@@ -11,8 +11,12 @@ Code starts in Step 4. A library named here is a candidate. It is still asked ab
 | Desktop shell | Tauri 2 |
 | Backend | Rust |
 | UI | React with TypeScript, built with Vite |
-| App and plugin data | SQLite, one file for the app and one per plugin |
-| Credentials | The OS keychain: Secret Service on Linux, Credential Manager on Windows |
+| Routing | TanStack Router, with hash history |
+| Styling | CSS Modules on top of CSS variables from the UI kit |
+| Workspaces | pnpm for the UI packages, a Cargo workspace for the crates |
+| App and plugin data | SQLite through rusqlite, with bundled SQLite and rusqlite_migration |
+| Credentials | The OS keychain through the keyring crate: Secret Service on Linux, Credential Manager on Windows |
+| Command types | tauri-specta, generating TypeScript types and typed calls |
 | Installers | AppImage on Linux. MSI or NSIS on Windows. |
 | Updates | The Tauri updater, with signed releases |
 
@@ -66,9 +70,9 @@ Plugin pages are registered at build time. The shell owns the sidebar entry, the
 
 ## Commands and permissions
 
-Every call from the UI is a Tauri command. Plugin commands are namespaced by plugin id. The command types are written once in Rust and generated into TypeScript.
+Every call from the UI is a Tauri command. Plugin commands are namespaced by plugin id (`gmail_journey_status`). The command types are written once in Rust and generated into `packages/plugin-client/src/bindings.ts` by tauri-specta.
 
-Core sits between the command and the plugin. Before a call runs, core checks:
+Core sits between the command and the plugin. A command gets the plugin's context from `Core::context`, which runs the check first, so a command cannot skip it. Before a call runs, core checks:
 
 - the plugin is installed and on,
 - the account, host, or file the call names is one the user approved,

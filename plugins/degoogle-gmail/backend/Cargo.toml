@@ -1,0 +1,16 @@
+[package]
+name = "dealphabet-degoogle-gmail"
+description = "De-Google Gmail plugin backend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dealphabet-plugin-api.workspace = true
+serde.workspace = true
+specta.workspace = true
+
+[dev-dependencies]
+dealphabet-core.workspace = true
+tempfile.workspace = true

@@ -1,0 +1,19 @@
+[package]
+name = "dealphabet-core"
+description = "Services every Dealphabet plugin shares"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dealphabet-plugin-api.workspace = true
+keyring.workspace = true
+rusqlite.workspace = true
+rusqlite_migration.workspace = true
+serde.workspace = true
+specta.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -2,11 +2,11 @@
 
 Dealphabet is a desktop app for leaving a service you depend on, one plugin at a time. The first plugin is De-Google Gmail: a single journey from "my life is on this address" to a new provider, with every linked account updated along the way.
 
-Stories and flows are Step 1. The Lunacy frames are Step 2, in [design/Dealphabet.free](design/Dealphabet.free). Architecture and the tech stack are Step 3.
+Stories and flows are Step 1. The Lunacy frames are Step 2, in [design/Dealphabet.free](design/Dealphabet.free). Architecture and the tech stack are Step 3. Implementation is Step 4.
 
 ## Status
 
-Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG and SVG copies of those frames are in [design/review](design/review). Step 3 is done for both: Tauri 2, Rust, and React, with built-in plugins behind a plugin API. The live table is in [process/approach.md](process/approach.md).
+Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG and SVG copies of those frames are in [design/review](design/review). Step 3 is done for both: Tauri 2, Rust, and React, with built-in plugins behind a plugin API. Step 4 is in progress: chunk 1 built the project skeleton, with no screens yet. The live table is in [process/approach.md](process/approach.md).
 
 ## Process
 
@@ -14,6 +14,7 @@ Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the n
 | --- | --- |
 | [process/approach.md](process/approach.md) | The four steps, for the app and for each plugin, plus the status table. |
 | [process/conventions.md](process/conventions.md) | Story format, flow format, IDs, and where a new note goes. |
+| [process/development.md](process/development.md) | Step 4: prerequisites, running the app, the checks, generated bindings, and adding a built-in plugin. |
 | [decisions.md](decisions.md) | Agreed decisions, with the date and the reason. |
 | [design/lunacy.md](design/lunacy.md) | The Lunacy file, the `App` section, and one section per plugin. |
 | [design/direction.md](design/direction.md) | The design direction: overview dashboard per plugin, shell, pieces, and the frames for the next pass. |

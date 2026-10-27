@@ -1,0 +1,62 @@
+/*
+ * Design tokens, read from the frames in docs/design/Dealphabet.free
+ * (review copies in docs/design/review). Dark only.
+ */
+:root {
+  color-scheme: dark;
+
+  --color-bg: #121418;
+  --color-shell: #181b22;
+  --color-surface: #1e222b;
+  --color-surface-raised: #252a34;
+  --color-border: #2a3140;
+  --color-border-strong: #3a4150;
+  --color-overlay: rgb(10 12 16 / 72%);
+
+  --color-text: #e7e4df;
+  --color-text-secondary: #c8c4bc;
+  --color-text-muted: #9b968c;
+  --color-text-faint: #6f6b64;
+
+  --color-accent: #8fbfb2;
+  --color-accent-strong: #6fa396;
+  --color-accent-soft: #3a5a54;
+  --color-on-accent: #121418;
+  --color-danger: #d98a7e;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-size-small: 12px;
+  --font-size-body: 14px;
+  --font-size-lead: 16px;
+  --font-size-title: 24px;
+
+  --radius-small: 6px;
+  --radius: 8px;
+  --radius-large: 10px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+
+  --shell-width: 220px;
+  --dialog-width: 540px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body);
+  line-height: 1.45;
+}

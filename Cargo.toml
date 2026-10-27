@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = [
+  "apps/desktop/src-tauri",
+  "crates/core",
+  "crates/plugin-api",
+  "plugins/degoogle-gmail/backend",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+dealphabet-core = { path = "crates/core" }
+dealphabet-plugin-api = { path = "crates/plugin-api" }
+dealphabet-degoogle-gmail = { path = "plugins/degoogle-gmail/backend" }
+
+tauri = "2.12"
+tauri-build = "2.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1.1"
+thiserror = "2"
+rusqlite = { version = "0.40", features = ["bundled"] }
+rusqlite_migration = "2.6"
+keyring = "4.2"
+specta = { version = "=2.0.0-rc.26", features = ["derive"] }
+tauri-specta = { version = "=2.0.0-rc.26", features = ["derive", "typescript"] }
+specta-typescript = "0.0.13"
+tempfile = "3"

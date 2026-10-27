@@ -1,0 +1,52 @@
+id = "degoogle-gmail"
+name = "De-Google Gmail"
+version = "0.1.0"
+story_prefix = "GM"
+summary = "Move one Gmail address to a new provider, then update every service tied to it."
+
+storage = [
+  "Your journey: the phase you are on and what you chose at each step.",
+  "The checklist of services found in your mail, with the status you set.",
+  "Mail headers and counts used for the scan and the move check. Not message bodies.",
+]
+
+[[accounts]]
+id = "gmail"
+label = "Gmail, from a Takeout archive or IMAP with an app password"
+access = "read-only"
+
+[[accounts]]
+id = "new-mailbox"
+label = "Your new mailbox"
+access = "read-write"
+
+[[hosts]]
+id = "gmail-imap"
+reason = "Read Gmail over IMAP, only in advanced mode."
+host = "imap.gmail.com"
+
+[[hosts]]
+id = "new-mailbox-imap"
+reason = "Copy mail into your new mailbox and read forwarded mail."
+user_entered = true
+
+[[hosts]]
+id = "new-mailbox-smtp"
+reason = "Send the message telling your contacts you moved, after you confirm."
+user_entered = true
+
+[[ai_tools]]
+id = "explain-provider"
+label = "Explain a provider in the comparison"
+
+[[ai_tools]]
+id = "explain-sender"
+label = "Explain why a sender was flagged"
+
+[[ai_tools]]
+id = "explain-steps"
+label = "Explain how to change the email on a service"
+
+[[ai_tools]]
+id = "draft-notification"
+label = "Draft the message to your contacts"
