@@ -34,6 +34,6 @@ Each frame is also saved under [docs/design/review](review), as a PNG and an SVG
 - [docs/design/review/app](review/app)
 - [docs/design/review/degoogle-gmail](review/degoogle-gmail)
 
-A later plugin gets a folder here named with its plugin id.
+A later plugin gets a folder here named with its plugin id. Refresh the copies with the `lunacy-export` skill.
 
 The Lunacy file is the source. These copies are the export kept for review. When a frame changes, replace both files for that frame. A missing copy is not a missing screen if the frame is still in the Lunacy file.
