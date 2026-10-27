@@ -11,25 +11,31 @@ Defaults from [design/direction.md](../design/direction.md) that are not confirm
 
 ## Step 3, architecture and stack
 
-- What is the tech stack for the shell, for plugin UI, and for plugin backend logic?
-- How does a plugin get loaded, sandboxed, and updated? How does it declare permissions?
-- Where does plugin data live on disk, and how does a backup round-trip work?
-- How does the app update itself on Linux and on Windows?
+Answered 2026-10-27 in [architecture.md](architecture.md) and [project-structure.md](project-structure.md). The rows are in [decisions.md](../decisions.md).
+
+- Tech stack: Tauri 2, a Rust backend, and React with TypeScript.
+- Loading and permissions: built-in plugins compile in behind the plugin API, with a manifest the user approves. Sandboxing waits for community plugins (below).
+- Data on disk: SQLite per plugin in the app-data folder. A backup is an encrypted archive.
+- Updates: the Tauri updater with signed releases. AppImage on Linux, MSI or NSIS on Windows.
 
 ## AI, when the user opts in
 
-- Which recommended local model, and who publishes it?
-- Does the app embed a model runner, or does it download one? Using a runner the user already installed (for example Ollama) and bringing your own model are both on the table.
-- What is the minimum the assistant is allowed to see from a plugin (the current screen only, the checklist, message contents)?
-- Which cloud providers, if any, are worth a first-party opt-in? How are API keys stored?
+- Runner: answered. Use an Ollama already on the computer, or download a llama.cpp server. See [architecture.md](architecture.md). Bringing your own model file is still open, because it depends on which model formats the runner is set up for.
+- Which recommended local model, and who publishes it? Still open. The choice depends on size and quality when the assistant is built, and models change faster than this doc.
+- What is the minimum the assistant is allowed to see from a plugin (the current screen only, the checklist, message contents)? Still open. The first build limits each tool to the row on screen and the plugin's own data. A broader rule waits until the assistant is built and tested.
+- Which cloud providers, if any, are worth a first-party opt-in? Still open, for the same reason. API keys are stored in the OS keychain.
 
 ## Community plugins
 
+Still open. Built-in plugins come first, and these depend on the open-source decision.
+
 - What does "mature enough to open source" mean in practice, and which license?
-- How would a community plugin be reviewed, signed, and revoked?
+- How would a community plugin be reviewed, signed, and revoked? How is it sandboxed? The plugin API is the boundary a sandboxed format replaces.
 - Can a community plugin ship its own assistant tools, and how are those tools constrained when AI is on?
 
 ## Privacy
 
-- Is any telemetry ever offered, even opt-in, or is the answer no?
-- What exactly is in a backup, and is the backup encrypted with a passphrase the app does not keep?
+Answered 2026-10-27. See [decisions.md](../decisions.md).
+
+- Telemetry: none, and no opt-in crash reports.
+- Backup: app settings and every plugin's data, in one archive encrypted with a passphrase the app does not keep. Credentials are never included.

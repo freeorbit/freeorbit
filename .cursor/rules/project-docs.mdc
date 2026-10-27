@@ -15,11 +15,13 @@ Follow the four steps in [docs/process/approach.md](docs/process/approach.md), f
 | Unresolved question | the area's `open-questions.md` |
 | App story or flow | `docs/app/user-stories.md`, `docs/app/user-flows.md` |
 | Plugin work | `docs/plugins/<plugin-id>/` |
+| App architecture and repo layout | `docs/app/architecture.md`, `docs/app/project-structure.md` |
+| Plugin architecture | `docs/plugins/<plugin-id>/architecture.md` |
 | Raw research | a new file under `docs/research/` |
 
 One topic per file. Do not append to raw research exports.
 
-A new plugin gets `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md` under `docs/plugins/<plugin-id>/`. Record its story prefix in the overview.
+A new plugin gets `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md` under `docs/plugins/<plugin-id>/`. Record its story prefix in the overview. It adds `architecture.md` at Step 3. Its code goes in `plugins/<plugin-id>/`.
 
 Lunacy frames live in `docs/design/Dealphabet.free`: section `App`, and one section per plugin id. See [docs/design/lunacy.md](docs/design/lunacy.md).
 

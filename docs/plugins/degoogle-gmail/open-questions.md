@@ -8,29 +8,30 @@ Unresolved. The default in each case is what the stories already assume. A chang
 
 ## How the plugin reaches Gmail
 
-Three routes are known. Step 3 has to pick which ones the first build actually supports.
+Answered 2026-10-27 in [architecture.md](architecture.md). The everyday path is a Takeout archive. Advanced mode adds IMAP with an app password. The first build does not use the Gmail API.
 
-- **Gmail API.** Restricted scopes that read mail need a Google security assessment. That is slow and may rule this out for an early private build.
-- **IMAP with an app password.** Works for accounts that still allow it. It is a power-user path in GM-26. It may be too brittle to be the only everyday path.
-- **Takeout mbox import.** The user downloads the archive. The plugin never holds a Google credential. Discovery and "new mail still arriving" are weaker, because the file is a snapshot.
+## Stories to reword for the Takeout path
 
-The everyday connect (GM-01) does not name a route yet on purpose.
+Open, for Step 1. GM-01 says "connect Gmail read-only", and GM-25 puts Takeout import in advanced mode. With Takeout as the everyday path:
+
+- GM-01 becomes "bring in a Takeout archive", still read-only.
+- GM-25 merges into GM-01. Its ID stays, marked removed.
+- GM-02 and GM-21 say what a snapshot cannot show.
+
+The decision is recorded in [decisions.md](../../decisions.md). The rewrite waits for Ken's review of the wording.
 
 ## How the plugin writes to the new provider
 
-Some providers do not offer a normal IMAP inbox for the copy.
+Answered 2026-10-27 in [architecture.md](architecture.md). The plugin copies over IMAP where the provider allows it, and guides the user to the provider's importer for Proton, Tuta, and plans without IMAP. Contacts and calendars are vCard and iCal files the user imports.
 
-- Proton and Tuta in particular may need a bridge, an export format, or their own import tool, with the plugin only guiding the user.
-- Step 3 should say, per provider in the comparison, whether we copy mail ourselves, hand the user to the provider's importer, or both.
-- Contacts and calendar have the same split: vCard and iCal files the user imports, versus CardDAV and CalDAV the plugin writes. Which one is the default is open.
+Still open: each provider's current IMAP and SMTP limits per plan. Those are rechecked against the provider's own pages in Step 4, before they go into the comparison.
 
 ## Where the per-service instructions come from
 
-GM-16 needs a link and short instructions. We do not have a catalog yet.
+Answered 2026-10-27. A small catalog we maintain ships with the plugin, in `plugins/degoogle-gmail/data/`. See [architecture.md](architecture.md).
 
-- A small list we maintain for the most common services is the likely start.
-- A community catalog, with some review before a link is shown, is a later idea. It depends on the project being open source and on a trust decision that is not made.
-- What we show when a service is unknown is already specified: an honest gap, and the row can still be marked. That part is not an open question.
+- A community catalog, with some review before a link is shown, is still a later idea. It depends on the project being open source and on a trust decision that is not made.
+- What we show when a service is unknown is already specified: an honest gap, and the row can still be marked.
 
 ## Does the plugin ever change the email for the user?
 
@@ -40,6 +41,6 @@ Automating the change would mean storing credentials or driving a browser on ban
 
 ## Smaller questions for Step 3
 
-- How "estimate of linked services" in GM-02 is counted before the full scan in GM-13, and how wrong it is allowed to be.
-- How long the monitor phase keeps watching, and whether watching is a scheduled check or only while the app is open.
-- What "delete the mailbox" in GM-23 is allowed to call. Guiding the user through Google's own delete page is the conservative option. Calling a delete API is not assumed.
+- How "estimate of linked services" in GM-02 is counted: a quick pass over the headers before the full scan. How wrong it is allowed to be is still open, until Step 4 measures it on real archives.
+- Monitoring: answered. It watches the new mailbox, checking at launch and while the app is open. It is not a scheduled background service. How long the phase lasts is the user's choice, because they decide when to retire.
+- "Delete the mailbox" in GM-23: answered. The plugin guides the user to Google's own delete page and calls no delete API.

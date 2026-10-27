@@ -6,7 +6,7 @@ Stories and flows are Step 1. The Lunacy frames are Step 2, in [design/Dealphabe
 
 ## Status
 
-Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG and SVG copies of those frames are in [design/review](design/review). The live table is in [process/approach.md](process/approach.md).
+Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG and SVG copies of those frames are in [design/review](design/review). Step 3 is done for both: Tauri 2, Rust, and React, with built-in plugins behind a plugin API. The live table is in [process/approach.md](process/approach.md).
 
 ## Process
 
@@ -35,7 +35,9 @@ Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the n
 | [app/personas.md](app/personas.md) | The everyday user and the power user. |
 | [app/user-stories.md](app/user-stories.md) | `APP-` stories with acceptance criteria. |
 | [app/user-flows.md](app/user-flows.md) | Mermaid flows for the app shell. |
-| [app/open-questions.md](app/open-questions.md) | Unresolved app questions, mostly for Step 3. |
+| [app/open-questions.md](app/open-questions.md) | App questions: which Step 3 answered, and which are still open and why. |
+| [app/architecture.md](app/architecture.md) | Step 3: stack, plugin API and manifest, commands and permissions, jobs, data, backup, updates, the optional assistant. |
+| [app/project-structure.md](app/project-structure.md) | Step 3: the repo layout level by level, and the dependency rules between levels. |
 | [app/design/screens.md](app/design/screens.md) | App frames in the Lunacy file, mapped to `APP-` stories. |
 
 ## Plugins
@@ -45,9 +47,10 @@ Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the n
 | [plugins/degoogle-gmail/overview.md](plugins/degoogle-gmail/overview.md) | Purpose, phases, scope, and what is explicitly later. |
 | [plugins/degoogle-gmail/user-stories.md](plugins/degoogle-gmail/user-stories.md) | `GM-` stories, grouped by phase. |
 | [plugins/degoogle-gmail/user-flows.md](plugins/degoogle-gmail/user-flows.md) | Mermaid flows per phase. |
-| [plugins/degoogle-gmail/open-questions.md](plugins/degoogle-gmail/open-questions.md) | Unresolved Gmail-plugin questions, mostly for Step 3. |
+| [plugins/degoogle-gmail/open-questions.md](plugins/degoogle-gmail/open-questions.md) | Gmail-plugin questions: which Step 3 answered, which are still open, and the story rewrite for the Takeout path. |
+| [plugins/degoogle-gmail/architecture.md](plugins/degoogle-gmail/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
 | [plugins/degoogle-gmail/design/screens.md](plugins/degoogle-gmail/design/screens.md) | Gmail frames in the Lunacy file, mapped to `GM-` stories. |
 
 ## Adding something
 
-Follow [process/conventions.md](process/conventions.md). A new plugin gets `docs/plugins/<plugin-id>/` with `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md`, plus a Lunacy section named with the plugin id. Then add a row in this index and in the status table.
+Follow [process/conventions.md](process/conventions.md). A new plugin gets `docs/plugins/<plugin-id>/` with `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md`, plus a Lunacy section named with the plugin id. It adds `architecture.md` when it reaches Step 3. Then add a row in this index and in the status table.

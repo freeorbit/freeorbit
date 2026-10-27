@@ -6,7 +6,7 @@ The app is a shell. It supplies the catalog, permissions, progress, storage, and
 
 Linux and Windows come first. macOS is later.
 
-There is no application code in this repo yet. Stories and flows are written for the app and for De-Google Gmail. Screen design is in Lunacy and is awaiting review. Architecture and the tech stack are not chosen.
+There is no application code in this repo yet. Stories and flows are written for the app and for De-Google Gmail. Screen design is in Lunacy and is awaiting review. The stack is chosen: Tauri 2 with a Rust backend and a React UI in TypeScript, with built-in plugins behind a plugin API. See [docs/app/architecture.md](docs/app/architecture.md).
 
 ## Docs
 

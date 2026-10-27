@@ -43,6 +43,10 @@ Flows live in `user-flows.md` for that area, as mermaid flowcharts. Name nodes i
 - Something we have not agreed: a bullet in the `open-questions.md` next to the area it affects (`docs/app/` or `docs/plugins/<plugin-id>/`).
 - Do not record a tech stack, a library, or an architecture boundary as a decision before Step 3 of that area.
 
+## Architecture
+
+Step 3 notes go in `architecture.md` next to the area: [docs/app/architecture.md](../app/architecture.md) for the app, and `docs/plugins/<plugin-id>/architecture.md` for each plugin. The repo layout is in [docs/app/project-structure.md](../app/project-structure.md). A library named in these docs is a candidate. It is agreed before it is added in Step 4.
+
 ## Plugins and AI
 
 A plugin's journey is complete with the AI assistant off and no model downloaded. AI stories are extra help on top of a path that already works. Flows draw the no-AI path as the main path.
@@ -64,4 +68,4 @@ docs/plugins/<plugin-id>/
   design/screens.md
 ```
 
-`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a Lunacy section with that same id. After adding the folder, link it from [docs/README.md](../README.md) and add a row to the status table in [approach.md](approach.md).
+`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a Lunacy section with that same id. Add `architecture.md` when the plugin reaches Step 3. Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, link it from [docs/README.md](../README.md) and add a row to the status table in [approach.md](approach.md).

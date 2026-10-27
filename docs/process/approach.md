@@ -49,7 +49,7 @@ If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, wri
 
 | Area | Step 1 stories and flows | Step 2 Lunacy design | Step 3 architecture | Step 4 implementation |
 | --- | --- | --- | --- | --- |
-| App | Done (2026-10-27) | Reopened 2026-10-27. Direction in [design/direction.md](../design/direction.md). Frames in [Dealphabet.free](../design/Dealphabet.free) redrawn 2026-10-27, awaiting review. | Not started | Not started |
-| Plugin: De-Google Gmail | Done (2026-10-27) | Reopened 2026-10-27. Direction in [design/direction.md](../design/direction.md). Frames in [Dealphabet.free](../design/Dealphabet.free) redrawn 2026-10-27, awaiting review. | Not started | Not started |
+| App | Done (2026-10-27) | Reopened 2026-10-27. Direction in [design/direction.md](../design/direction.md). Frames in [Dealphabet.free](../design/Dealphabet.free) redrawn 2026-10-27, awaiting review. | Done (2026-10-27). [app/architecture.md](../app/architecture.md) and [app/project-structure.md](../app/project-structure.md). | Not started |
+| Plugin: De-Google Gmail | Done (2026-10-27) | Reopened 2026-10-27. Direction in [design/direction.md](../design/direction.md). Frames in [Dealphabet.free](../design/Dealphabet.free) redrawn 2026-10-27, awaiting review. | Done (2026-10-27). [architecture.md](../plugins/degoogle-gmail/architecture.md). The Takeout path sends a story rewrite back to Step 1, listed in its open questions. | Not started |
 
 Update this table when a step starts or finishes. Keep [the docs index](../README.md) in step with it.
