@@ -8,6 +8,7 @@ On Arch Linux:
 
 - Rust (stable, 1.99 or later) and Node 24.
 - pnpm: `sudo pacman -S pnpm`.
+- Xvfb, for the agent's tests: `sudo pacman -S xorg-server-xvfb`.
 - The Tauri system libraries: `sudo pacman -S webkit2gtk-4.1 gtk3 libappindicator-gtk3 librsvg openssl libsoup3`.
 
 The Tauri CLI is a dev dependency of `apps/desktop`. Nothing is installed globally.
@@ -39,6 +40,14 @@ pnpm --filter @dealphabet/desktop tauri build --debug --no-bundle
 ```
 
 There are no JavaScript lint or test tools yet.
+
+## When something goes wrong
+
+Known issues, with their causes and fixes, are in [troubleshooting.md](troubleshooting.md). In this VM, start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1 pnpm dev`, or no window opens.
+
+## Testing by the agent
+
+The `app-testing` skill in `.cursor/skills/app-testing/` lets the agent run the checks, start the app on a hidden virtual display under a memory cap, read and click through screens, take screenshots, and read the app's data. It needs Xvfb (`sudo pacman -S xorg-server-xvfb`). Without Xvfb, the window opens on your screen.
 
 ## Generated TypeScript bindings
 

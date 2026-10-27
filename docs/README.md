@@ -15,7 +15,8 @@ Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the n
 | [process/approach.md](process/approach.md) | The four steps, for the app and for each plugin, plus the status table. |
 | [process/conventions.md](process/conventions.md) | Story format, flow format, IDs, and where a new note goes. |
 | [process/build-order.md](process/build-order.md) | Step 4: the order stories are built in, chunk by chunk, what each chunk leaves for the next, and its status. |
-| [process/development.md](process/development.md) | Step 4: prerequisites, running the app, the checks, generated bindings, and adding a built-in plugin. |
+| [process/development.md](process/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
+| [process/troubleshooting.md](process/troubleshooting.md) | Every issue we hit, with the symptom, cause, and fix. Read it before debugging. |
 | [decisions.md](decisions.md) | Agreed decisions, with the date and the reason. |
 | [design/lunacy.md](design/lunacy.md) | The Lunacy file, the `App` section, and one section per plugin. |
 | [design/direction.md](design/direction.md) | The design direction: overview dashboard per plugin, shell, pieces, and the frames for the next pass. |

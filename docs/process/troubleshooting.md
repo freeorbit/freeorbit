@@ -1,0 +1,109 @@
+# Troubleshooting
+
+Issues we ran into, newest group first, so the next person (or agent) does not debug them again. How to run the app is in [development.md](development.md). The agent's test tool is the `app-testing` skill in `.cursor/skills/app-testing/`.
+
+Each entry has the symptom you see, the cause, and the fix. Add one in the same change that fixes an issue that took real debugging. Do not renumber or delete old entries. Mark one fixed or outdated instead.
+
+## Running the app
+
+### The page process used all the memory and froze the VM
+
+2026-10-27. Fixed.
+
+- **Symptom.** The window stayed blank. Under XWayland the whole VM froze until a hard power-off. The kernel log (`journalctl -b -1 -k`) showed `Out of memory: Killed process ... (WebKitWebProces)` at 6.5 GB.
+- **Cause.** The shell redirected by rendering `<Navigate>` inside the root route component. The redirect fired again on every render, so the page navigated in a loop and its memory grew without limit. Under Wayland, WebKit's watchdog killed the page first, which looked like a blank window.
+- **Fix.** Redirects are in each route's `beforeLoad` in `apps/desktop/src/router.tsx`, never in a component. The guard reads the app state through `getState`, a ref that is updated as soon as a command returns.
+- **Avoid it.** The agent runs the app under `MemoryMax=1500M` through the `app-testing` skill. To cap your own run: `systemd-run --user --scope -p MemoryMax=1500M ./target/debug/dealphabet-desktop`, with Vite already running.
+
+### No window opens in the VM
+
+2026-10-27. Workaround.
+
+- **Symptom.** `pnpm dev` prints `MESA-EGL: warning: failed to get driver name for fd -1` and `ZINK: vkCreateInstance failed`, and no window appears.
+- **Cause.** The VM has no 3D acceleration: `glxinfo -B` reports `llvmpipe`. WebKitGTK's DMA-BUF renderer needs a GPU.
+- **Fix.** Run `WEBKIT_DISABLE_DMABUF_RENDERER=1 pnpm dev`. The agent's test tool sets it for you. Enabling 3D acceleration for the VM (virtio-gpu with virgl on the host) would also fix it.
+
+### No inspector on right-click
+
+2026-10-27. Workaround.
+
+- **Symptom.** On Wayland, right-clicking the window shows no "Inspect Element".
+- **Fix.** Add `WEBKIT_INSPECTOR_HTTP_SERVER=127.0.0.1:9222` to the run, open http://127.0.0.1:9222 in a normal browser, and pick the Dealphabet page. The agent's tool uses port 9333, so the two do not clash.
+
+### WebKitWebProcess core dumps when the window closes
+
+2026-10-27. Harmless.
+
+- **Symptom.** `coredumpctl list` shows a `WebKitWebProcess` SIGABRT each time the app closes. The trace is in the `WatchDogQueue` thread.
+- **Cause.** WebKit's watchdog aborts the page process when the app's side of the connection goes away. It is not a crash in our code.
+- **Note.** The dumps fill `/var/lib/systemd/coredump` (4.2 GB after one evening). `sudo rm /var/lib/systemd/coredump/core.WebKitWebProces.*` clears them.
+
+### The app shows "could not read its data folder" in a normal browser
+
+2026-10-27. Expected.
+
+- **Symptom.** Opening http://localhost:1420 in Chrome shows `Cannot read properties of undefined (reading 'invoke')`.
+- **Cause.** The page calls the Rust backend through Tauri, which exists only inside the app window. The message means the UI loaded fine.
+
+### Fast Refresh warning for appState.tsx
+
+2026-10-27. Harmless.
+
+- **Symptom.** Vite prints `Could not Fast Refresh ("useAppState" export is incompatible)` and reloads the page.
+- **Cause.** `appState.tsx` exports a component and a hook together. Vite reloads the page instead of hot-swapping it.
+
+### Text is not in Inter
+
+2026-10-27. Open.
+
+- **Symptom.** Screens use the system font, while the Lunacy frames use Inter.
+- **Cause.** Inter is not installed, and the app does not ship font files. Shipping Inter (OFL license) is a choice to make when the ui-kit is reviewed.
+
+## Building
+
+### rusqlite and rusqlite_migration versions must match
+
+2026-10-27. Fixed.
+
+- **Symptom.** `cargo` fails with `package libsqlite3-sys links to the native library sqlite3, but it conflicts with a previous package`.
+- **Cause.** `rusqlite_migration` 2.6 is built on `rusqlite` 0.40. Two versions of rusqlite cannot link SQLite twice.
+- **Fix.** `rusqlite = "0.40"` in the root `Cargo.toml`. Upgrade both together.
+
+### specta versions are pinned by tauri-specta
+
+2026-10-27. Fixed.
+
+- **Symptom.** `failed to select a version for specta`.
+- **Cause.** `tauri-specta` 2.0.0-rc.26 requires exactly `specta` 2.0.0-rc.26 and `specta-typescript` 0.0.13.
+- **Fix.** Pin those exact versions. Upgrade all three together.
+
+### Tauri needs its icon files to compile
+
+2026-10-27. Fixed.
+
+- **Symptom.** `proc macro panicked ... failed to open icon .../icons/32x32.png`.
+- **Fix.** `pnpm --filter @dealphabet/desktop tauri icon src-tauri/icons/icon.svg` makes the icon set from the SVG. The mobile and Windows Store icons it also makes are deleted.
+
+## Agent environment
+
+### Commands behave differently inside the agent's sandbox
+
+2026-10-27. Workaround.
+
+- **Symptom.** A server started by the agent is not reachable from the browser. Cargo builds land in a cache folder under `/tmp` instead of `target/`. `/dev/dri` is missing. `gh` reports an invalid token. Writing `.git/config` fails with "Device or resource busy".
+- **Fix.** Run those commands with the `all` permission: starting or testing the app, `gh`, and git commands that write config or reach the network.
+
+### The Cursor browser and the OS crash
+
+2026-10-27. Avoid.
+
+- **Symptom.** The VM crashed while the agent drove the Cursor browser against the dev server.
+- **Cause.** Probably the same memory runaway. The browser cannot reach the Tauri backend anyway.
+- **Fix.** Test through the `app-testing` skill, never the Cursor browser.
+
+### Lunacy's command line hangs
+
+2026-10-27. Workaround.
+
+- **Symptom.** `lunacy --help` never returns.
+- **Fix.** Do not run it. The MCP server is `/usr/bin/lunacy -mcp`, speaking one JSON object per line. A `Content-Length` header is rejected. The `lunacy-export` skill already does this.

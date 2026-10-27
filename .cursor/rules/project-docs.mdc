@@ -18,6 +18,7 @@ Follow the four steps in [docs/process/approach.md](docs/process/approach.md), f
 | App architecture and repo layout | `docs/app/architecture.md`, `docs/app/project-structure.md` |
 | Plugin architecture | `docs/plugins/<plugin-id>/architecture.md` |
 | Raw research | a new file under `docs/research/` |
+| An issue we hit, with its cause and fix | `docs/process/troubleshooting.md` |
 
 One topic per file. Do not append to raw research exports.
 
