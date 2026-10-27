@@ -1,0 +1,53 @@
+# Dealphabet docs
+
+Dealphabet is a desktop app for leaving a service you depend on, one plugin at a time. The first plugin is De-Google Gmail: a single journey from "my life is on this address" to a new provider, with every linked account updated along the way.
+
+Stories and flows are Step 1. The Lunacy frames are Step 2, in [Dealphabet.free](Dealphabet.free). Architecture and the tech stack are Step 3.
+
+## Status
+
+Step 1 is written for the app and for De-Google Gmail. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG copies are not in the repo. The live table is in [process/approach.md](process/approach.md).
+
+## Process
+
+| Doc | What it holds |
+| --- | --- |
+| [process/approach.md](process/approach.md) | The four steps, for the app and for each plugin, plus the status table. |
+| [process/conventions.md](process/conventions.md) | Story format, flow format, IDs, and where a new note goes. |
+| [decisions.md](decisions.md) | Agreed decisions, with the date and the reason. |
+| [design/lunacy.md](design/lunacy.md) | The Lunacy file, the `App` section, and one section per plugin. |
+| [design/direction.md](design/direction.md) | The design direction: overview dashboard per plugin, shell, pieces, and the frames for the next pass. |
+| [design/choices.md](design/choices.md) | How frames are revised, and the rules a screen follows. |
+
+## Research
+
+| Doc | What it holds |
+| --- | --- |
+| [research/deepseek-degoogle-gmail-migration.md](research/deepseek-degoogle-gmail-migration.md) | Raw chat export from 2026-10-27. Do not append to it. |
+| [research/landscape.md](research/landscape.md) | Existing tools and providers, and the gap they leave. |
+
+## App
+
+| Doc | What it holds |
+| --- | --- |
+| [app/vision.md](app/vision.md) | Problem, goals, non-goals, principles. |
+| [app/ideas.md](app/ideas.md) | Plugin model, optional AI, privacy, platforms, and the later plugin backlog. |
+| [app/personas.md](app/personas.md) | The everyday user and the power user. |
+| [app/user-stories.md](app/user-stories.md) | `APP-` stories with acceptance criteria. |
+| [app/user-flows.md](app/user-flows.md) | Mermaid flows for the app shell. |
+| [app/open-questions.md](app/open-questions.md) | Unresolved app questions, mostly for Step 3. |
+| [app/design/screens.md](app/design/screens.md) | App frames in the Lunacy file, mapped to `APP-` stories. |
+
+## Plugins
+
+| Doc | What it holds |
+| --- | --- |
+| [plugins/degoogle-gmail/overview.md](plugins/degoogle-gmail/overview.md) | Purpose, phases, scope, and what is explicitly later. |
+| [plugins/degoogle-gmail/user-stories.md](plugins/degoogle-gmail/user-stories.md) | `GM-` stories, grouped by phase. |
+| [plugins/degoogle-gmail/user-flows.md](plugins/degoogle-gmail/user-flows.md) | Mermaid flows per phase. |
+| [plugins/degoogle-gmail/open-questions.md](plugins/degoogle-gmail/open-questions.md) | Unresolved Gmail-plugin questions, mostly for Step 3. |
+| [plugins/degoogle-gmail/design/screens.md](plugins/degoogle-gmail/design/screens.md) | Gmail frames in the Lunacy file, mapped to `GM-` stories. |
+
+## Adding something
+
+Follow [process/conventions.md](process/conventions.md). A new plugin gets `docs/plugins/<plugin-id>/` with `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md`, plus a Lunacy section named with the plugin id. Then add a row in this index and in the status table.

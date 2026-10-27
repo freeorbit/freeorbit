@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+      "Lunacy": {
+          "command": "/usr/bin/lunacy",
+          "args": [
+              "-mcp"
+          ]
+      }
+  }
+}

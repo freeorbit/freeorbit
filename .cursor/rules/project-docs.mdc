@@ -1,0 +1,45 @@
+---
+description: How Dealphabet docs are organized and how new work is recorded
+alwaysApply: true
+---
+
+# Project docs
+
+Follow the four steps in [docs/process/approach.md](docs/process/approach.md), for the app and for each plugin. Do not treat Step 2 as finished for good. A later step can send the work back to design, then through architecture and implementation again. Do not pick a tech stack or architecture before Step 3. If an idea shows up early, log it in that area's `open-questions.md`.
+
+## Where a note goes
+
+| Kind | File |
+| --- | --- |
+| Agreed decision | `docs/decisions.md` |
+| Unresolved question | the area's `open-questions.md` |
+| App story or flow | `docs/app/user-stories.md`, `docs/app/user-flows.md` |
+| Plugin work | `docs/plugins/<plugin-id>/` |
+| Raw research | a new file under `docs/research/` |
+
+One topic per file. Do not append to raw research exports.
+
+A new plugin gets `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md` under `docs/plugins/<plugin-id>/`. Record its story prefix in the overview.
+
+Lunacy frames live in `docs/Dealphabet.free`: section `App`, and one section per plugin id. See [docs/design/lunacy.md](docs/design/lunacy.md).
+
+## How to write them
+
+Stories use stable IDs (`APP-01`, `GM-01`). Do not renumber. Dropped IDs stay, marked removed.
+
+```markdown
+### APP-01. Short name
+
+As a first-time user, I want a short privacy promise, so that I know my data stays on this machine.
+
+Acceptance:
+
+- Given I launch the app for the first time, the promise is shown before the catalog.
+- The step finishes with AI off.
+```
+
+Flows are mermaid in the matching `user-flows.md`.
+
+Plugins work with the AI assistant off and with no model downloaded. Every story and flow includes that path. AI features are additive.
+
+After adding a doc, update [docs/README.md](docs/README.md) and the status table in [docs/process/approach.md](docs/process/approach.md).

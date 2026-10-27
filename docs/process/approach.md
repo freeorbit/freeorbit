@@ -1,0 +1,55 @@
+# Approach
+
+Dealphabet is built in four steps. The same four steps apply to the app as a whole and again to each plugin. Finish a step before starting the next one for that area.
+
+## The four steps
+
+### Step 1. User stories and flows
+
+Who the user is, what they are trying to finish, and the path they take. Written as stories with acceptance criteria and as mermaid flows. No screens yet, and no tech stack.
+
+### Step 2. Design in Lunacy
+
+Screens and interaction for the stories from Step 1. Lunacy is connected through the project's MCP server. Design follows the stories. It does not invent a new journey.
+
+### Step 3. Architecture
+
+Where code lives, how a plugin is loaded, how the frontend and backend of a plugin talk, and the tech stack. Open questions from Step 1 get answered here, or get an explicit "still open" with a reason.
+
+### Step 4. Implementation
+
+Build what Step 2 and Step 3 describe. Stories are the acceptance check.
+
+## Per plugin
+
+Each plugin repeats the four steps on its own:
+
+1. Stories and flows for that plugin's journey.
+2. Lunacy design for that plugin's UI.
+3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI).
+4. Implementation.
+
+A plugin is not started at Step 3 because the app reached Step 3. The plugin has its own Step 1.
+
+## Steps can be revisited
+
+The frames in [Dealphabet.free](../Dealphabet.free) are a first pass. They are simpler than the product will be, and they change as the requirements and the understanding grow. How a redraw is judged is in [design choices](../design/choices.md).
+
+Step 2 can be reopened after Step 3 or Step 4. A return to Step 2 is followed by updating Step 3 and Step 4 for what changed. The old frames and the old architecture are not final.
+
+The same loop applies to the app and to each plugin on its own. Revising one plugin does not reopen another plugin's steps.
+
+When a frame, story, or architecture note changes, update the matching doc in the same pass. That is the screen list, [lunacy.md](../design/lunacy.md) if the file layout changes, and [decisions.md](../decisions.md) only when something is actually agreed.
+
+## What to do with an idea that arrives early
+
+If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, write it in the relevant `open-questions.md`. Do not treat it as decided. Agreed decisions go in [decisions.md](../decisions.md).
+
+## Status
+
+| Area | Step 1 stories and flows | Step 2 Lunacy design | Step 3 architecture | Step 4 implementation |
+| --- | --- | --- | --- | --- |
+| App | Done (2026-10-27) | Reopened 2026-10-27. Direction in [design/direction.md](../design/direction.md). Frames in [Dealphabet.free](../Dealphabet.free) redrawn 2026-10-27, awaiting review. | Not started | Not started |
+| Plugin: De-Google Gmail | Done (2026-10-27) | Reopened 2026-10-27. Direction in [design/direction.md](../design/direction.md). Frames in [Dealphabet.free](../Dealphabet.free) redrawn 2026-10-27, awaiting review. | Not started | Not started |
+
+Update this table when a step starts or finishes. Keep [the docs index](../README.md) in step with it.

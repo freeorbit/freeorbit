@@ -1,0 +1,236 @@
+# App user stories
+
+Stories for the shell around plugins. The Gmail journey is in [the plugin stories](../plugins/degoogle-gmail/user-stories.md).
+
+Acceptance for every story below holds with the AI assistant off and no model downloaded, except the stories in "AI assistant, off by default", which describe the opt-in itself.
+
+## First run
+
+### APP-01. Privacy promise
+
+As an everyday user, I want a short privacy promise on first launch, so that I know my mail and my checklist stay on this machine.
+
+Acceptance:
+
+- Given I launch the app for the first time, I see what stays local, what is sent only when I choose (a notification email, a cloud model), and that there is no telemetry by default.
+- I can continue only after the promise is on screen. It is a statement, not a new account to create.
+- The step finishes with AI off.
+
+### APP-02. First run skips AI
+
+As an everyday user, I want first run to take me to the plugin catalog, so that I am not blocked on choosing a model I do not want.
+
+Acceptance:
+
+- After the privacy promise, the next screen is the catalog.
+- First run does not ask me to pick a provider, download a model, or sign in to a cloud AI service.
+- The step finishes with AI off.
+
+## Plugin catalog
+
+### APP-03. Browse plugins
+
+As an everyday user, I want to browse built-in plugins, so that I can see what migrations exist and what each one does.
+
+Acceptance:
+
+- Each entry shows a name, a one-line purpose, and whether it is installed.
+- De-Google Gmail is present as a built-in plugin.
+- The step finishes with AI off.
+
+### APP-04. Review permissions and install
+
+As an everyday user, I want to see what a plugin needs before it installs, so that I can refuse hosts, accounts, or storage I do not want.
+
+Acceptance:
+
+- The prompt lists network hosts, accounts, storage, and optional AI tools as separate lines.
+- Optional AI tools are labeled optional. Installing with those declined still installs the plugin.
+- Declining a required line cancels the install. The app tells me which line was required.
+- The step finishes with AI off.
+
+### APP-05. Update a plugin
+
+As an everyday user, I want to update an installed plugin, so that bug fixes reach me without redoing my journey.
+
+Acceptance:
+
+- An update keeps the journey's progress and stored data.
+- If an update needs a new permission, I see the new line and can refuse. Refusing leaves me on the previous version.
+- The step finishes with AI off.
+
+### APP-06. Disable a plugin
+
+As an everyday user, I want to disable a plugin without deleting it, so that it disappears from the workspace and keeps my data.
+
+Acceptance:
+
+- A disabled plugin is not running and is not the active workspace.
+- Its stored data remains until I delete it.
+- I can enable it again and resume the same journey.
+- The step finishes with AI off.
+
+### APP-07. Uninstall a plugin
+
+As an everyday user, I want to uninstall a plugin, so that its UI and logic are removed.
+
+Acceptance:
+
+- Uninstall asks whether to keep or delete the plugin's data.
+- Keeping data means a later reinstall can resume.
+- The step finishes with AI off.
+
+### APP-08. Delete plugin data
+
+As an everyday user, I want to delete a plugin's data on purpose, so that mail metadata and the checklist are gone from this machine.
+
+Acceptance:
+
+- I can delete data from the installed plugin, or after uninstall if I chose to keep it.
+- The app states what will be removed (progress, checklist, cached headers) before I confirm.
+- Deleting data does not delete my mail at Gmail or at the new provider.
+- The step finishes with AI off.
+
+## Plugin workspace
+
+### APP-09. Start a journey
+
+As an everyday user, I want to open an installed plugin and start its journey, so that I have one place to do the migration.
+
+Acceptance:
+
+- Starting shows the plugin's first step, not a blank shell.
+- The app records that the journey is in progress.
+- The step finishes with AI off.
+
+### APP-10. Pause a journey
+
+As an everyday user, I want to pause and quit in the middle of a long step, so that I can stop when I am tired.
+
+Acceptance:
+
+- Pause keeps the current phase, the checklist, and any copy progress that the plugin has already committed.
+- Quitting the app is a pause. I am not asked to finish the phase first.
+- The step finishes with AI off.
+
+### APP-11. Resume after a restart
+
+As an everyday user, I want to reopen the app and land back on the same step, so that a reboot does not restart the migration.
+
+Acceptance:
+
+- Given I paused or the app was closed, the next launch offers to resume the in-progress journey.
+- Resume opens the same plugin, phase, and item I left.
+- The step finishes with AI off.
+
+## AI assistant, off by default
+
+These stories are the opt-in. They are not required for APP-01 through APP-11.
+
+### APP-12. Turn AI on later
+
+As an everyday user, I want to turn the assistant on from settings after I have already started, so that AI is a choice I make when I understand it.
+
+Acceptance:
+
+- Settings has an AI control that is off on a fresh install.
+- Turning it on does not reset plugin progress.
+- Turning it off again leaves the plugin usable. Text I have already edited by hand stays edited.
+- With the control off, no model is downloaded and no cloud AI account is required.
+
+### APP-13. Download a recommended local model
+
+As an everyday user, I want the app to download a recommended local model, so that I do not install a separate program to try the assistant.
+
+Acceptance:
+
+- This download is offered only after I turn AI on and accept the local default.
+- I see the download size before it starts, and progress while it runs.
+- I can cancel the download. Canceling leaves AI off or returns me to the choice, and the plugin keeps working.
+- The plugin's journey is still completable if I never start this download.
+
+### APP-14. Cloud model as a further opt-in
+
+As a power user, I want a cloud model to be a separate choice, so that local stays the default.
+
+Acceptance:
+
+- Choosing cloud requires an explicit second confirmation. It is not preselected.
+- The confirmation says that prompt contents leave the machine.
+- I can switch back to local, or turn AI off, without losing plugin progress.
+
+### APP-15. Close the assistant panel
+
+As an everyday user, I want to close the assistant panel, so that I can focus on the checklist.
+
+Acceptance:
+
+- Closing the panel does not change the plugin's phase, data, or available actions.
+- Opening it again restores the panel for the plugin that is active.
+- With AI off, the panel is not shown and there is no empty placeholder blocking the plugin UI.
+
+### APP-16. Plugin tools stay additive
+
+As an everyday user, I want each plugin's assistant to know about that plugin only, so that help matches the screen I am on.
+
+Acceptance:
+
+- With a plugin active and AI on, the assistant's context is that plugin.
+- Every action the assistant offers has a matching control in the plugin UI that works with AI off.
+- Switching plugins switches the assistant context and does not carry the previous plugin's mail into the new one.
+
+## Settings
+
+### APP-17. AI settings
+
+As a power user, I want settings for AI on or off, local or cloud, and which model, so that I can change my mind later.
+
+Acceptance:
+
+- The controls match APP-12, APP-13, and APP-14.
+- Changing model does not delete plugin data.
+- The step is reachable with a journey already in progress.
+
+### APP-18. Storage location
+
+As a power user, I want to see where plugin data is stored and to choose a folder, so that I control the disk that holds the checklist and cached mail metadata.
+
+Acceptance:
+
+- The current location is shown in plain text.
+- Moving the folder moves existing plugin data or tells me clearly if I need to pause journeys first.
+- The default location works without me picking a folder.
+- The step finishes with AI off.
+
+### APP-19. Advanced mode
+
+As a power user, I want an advanced mode toggle, so that technical options stay hidden for the everyday path.
+
+Acceptance:
+
+- Advanced mode is off by default.
+- Turning it on reveals advanced actions inside installed plugins. It does not by itself change Gmail or start a copy.
+- Turning it off hides those actions again. Data created while it was on (an imported mailbox, a checklist export) is kept.
+- The step finishes with AI off.
+
+## Updates, backup, recovery
+
+### APP-20. Update the app
+
+As an everyday user, I want the app to tell me when an update exists, so that I can install it without losing a journey.
+
+Acceptance:
+
+- An update does not discard in-progress journeys.
+- If a journey must be paused to update, the app says so and pauses it.
+- The step finishes with AI off.
+
+### APP-21. Back up and recover
+
+As an everyday user, I want to back up the app's local data and recover it, so that a disk failure does not erase my checklist.
+
+Acceptance:
+
+- Backup includes plugin progress and settings. It does not include my password or app password in plain text.
+- Recover on a fresh install restores the journey to the same phase.
+- The step finishes with AI off.
