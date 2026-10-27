@@ -1,0 +1,76 @@
+# Build order
+
+The order Step 4 builds the stories in, chunk by chunk. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and [Gmail stories](../plugins/degoogle-gmail/user-stories.md). How to run the checks is in [development.md](development.md).
+
+## How the order was chosen
+
+- **Shared before specific.** The shell, the catalog, and the plugin lifecycle come first. Every plugin needs them, and they produce the first ui-kit pieces.
+- **A service is built with its first user.** The job runner arrives with the first long job (reading a Takeout archive), not on its own. The same goes for the settings store, the dialog, and the list-detail split.
+- **Fewest outside dependencies first.** Inside Gmail, a part that needs only local data comes before one that needs a network library or a new mailbox. The scan and checklist need only the archive. Moving mail also needs the new mailbox, IMAP, and TLS.
+- **AI last.** Every story works with AI off, so the opt-in and the plugin AI tools come after the journey is complete.
+- **A new library is asked about at the start of its chunk**, as the rules require. The chunk lists the ones it is likely to need.
+
+## Dependency map
+
+```mermaid
+flowchart TD
+  c1[1 Skeleton] --> c2[2 Shell and first run]
+  c2 --> c3[3 Catalog and install]
+  c3 --> c4[4 Turn off, uninstall, delete data]
+  c3 --> c5[5 Journey state and plugin overview]
+  c5 --> c6[6 Settings basics]
+  c5 --> c7[7 Gmail choose a provider]
+  c5 --> c8[8 Gmail Takeout archive and jobs]
+  c6 --> c8
+  c8 --> c9[9 Gmail scan and categorize]
+  c9 --> c10[10 Gmail checklist]
+  c7 --> c11[11 Gmail new mailbox setup]
+  c11 --> c12[12 Gmail move mail, contacts, calendar]
+  c8 --> c12
+  c12 --> c13[13 Gmail forwarding and filters]
+  c10 --> c14[14 Gmail notify contacts]
+  c11 --> c14
+  c12 --> c15[15 Gmail monitor and retire]
+  c10 --> c15
+  c6 --> c16[16 Gmail advanced doors]
+  c12 --> c16
+  c4 --> c17[17 Backup, updates, storage move]
+  c15 --> c18[18 AI opt-in and plugin tools]
+```
+
+## Chunks
+
+| Chunk | Stories | Reusable pieces it leaves | Likely new libraries |
+| --- | --- | --- | --- |
+| 1. Skeleton | none | Workspaces, plugin API, core storage and permissions, empty Gmail plugin, generated bindings. Done 2026-10-27. | Done |
+| 2. Shell and first run | APP-01, APP-02 | Core settings store and an app-state command. ui-kit: Button, Pill, PageHeader, InfoRow, Shell sidebar with the Activity box and the "Assistant off" note. Launch routing: first run, or the catalog. | None |
+| 3. Catalog and install | APP-03, APP-04 | ui-kit: list-detail split, selectable list row. The "what it will use" lines built from any manifest. Install records which optional AI tools were declined. Installed plugins appear in the sidebar. | None |
+| 4. Turn off, uninstall, delete data | APP-06, APP-07, APP-08 | ui-kit: confirm dialog with the consequence on it. Core: delete a plugin's folder and its keychain entries, which means core keeps a list of the keys a plugin set. | None |
+| 5. Journey state and plugin overview | APP-09, APP-10, APP-11 | Core: where each journey is (plugin, part, item), saved as the user moves. The resume offer at launch. ui-kit: overview block with status pill and "Suggested next". The Gmail overview with four blocks, all not started. | None |
+| 6. Settings basics | APP-18 (show the folder only), APP-19 | The settings page layout. Advanced mode as an app-state flag that plugin UIs read. "Read again" for the privacy promise. | None |
+| 7. Gmail: choose a provider | GM-03, GM-04 | The Prepare part page with its step list. The provider list as data in `plugins/degoogle-gmail/data/`, with its snapshot date. Plugin rows in SQLite for the answers and the pick. | None |
+| 8. Gmail: Takeout archive and jobs | GM-01 and GM-02, reworded for Takeout, with GM-25 merged in | Core job runner with checkpoints, pause on quit, and resume. Activity box and block progress fed by jobs. Header-only reading of the mbox. | Archive reading (zip, tgz) and mail header parsing |
+| 9. Gmail: scan and categorize | GM-13, GM-14, GM-15 | Accounts part page. Sender to service grouping rules as data. A second job type on the same runner. | None |
+| 10. Gmail: checklist | GM-16, GM-17, GM-18, GM-27 | The per-service catalog in `data/`. Status rows, counts, and filters. Export to a file the user picks. | Tauri dialog plugin for the save dialog |
+| 11. Gmail: new mailbox setup | GM-06, GM-24 | Move part page. The new mailbox account, its password in the keychain, and the user-entered host approval from the manifest. | None |
+| 12. Gmail: move mail, contacts, calendar | GM-07, GM-08, GM-09, GM-10 | The IMAP copy job per folder, with retry. Writing vCard and iCal files. Count checks. Guided-importer steps for Proton and Tuta. | IMAP client, TLS, vCard and iCal |
+| 13. Gmail: forwarding and filters | GM-11, GM-12 | Guided-step pattern with a recorded choice. Labels from the mbox, filters from the archive settings. | None |
+| 14. Gmail: notify contacts | GM-19, GM-20 | Recipient picker, editable template, send confirmation, per-recipient retry. | SMTP client |
+| 15. Gmail: monitor and retire | GM-21, GM-22, GM-23 | Finish part page. Proposals from forwarded mail headers. The retire dialog. The journey marked finished. | None beyond chunk 12 |
+| 16. Gmail: advanced doors | GM-26 | Gmail over IMAP with an app password, read-only, using the chunk 12 client. | None beyond chunk 12 |
+| 17. Backup, updates, storage move | APP-05, APP-18 (move), APP-20, APP-21 | Encrypted backup archive and restore with migrations. Signed updates. Moving the data folder with jobs paused. | Archive encryption, Tauri updater |
+| 18. AI opt-in and plugin tools | APP-12 to APP-17, GM-05, GM-28, GM-29, GM-30 | Assistant panel, runner detection and download, cloud confirm, plugin tool registration. | HTTP client for the local runner and cloud |
+
+## Waiting on a decision
+
+- **Chunk 8** waits for Ken's review of the Takeout rewording of GM-01, GM-02, GM-21, and GM-25. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md). Chunks 2 to 7 do not depend on it.
+- **Chunk 6.** The settings frame describes advanced mode as showing "Takeout files", which the Takeout decision moves to the everyday path. The wording changes with the story rewrite.
+- **Chunk 7.** Provider limits per plan are rechecked against each provider's own pages before they go into the comparison.
+
+## Status
+
+| Chunk | Status |
+| --- | --- |
+| 1. Skeleton | Done (2026-10-27) |
+| 2. Shell and first run | In progress |
+| 3 to 18 | Not started |
