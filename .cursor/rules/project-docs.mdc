@@ -21,7 +21,7 @@ One topic per file. Do not append to raw research exports.
 
 A new plugin gets `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md` under `docs/plugins/<plugin-id>/`. Record its story prefix in the overview.
 
-Lunacy frames live in `docs/Dealphabet.free`: section `App`, and one section per plugin id. See [docs/design/lunacy.md](docs/design/lunacy.md).
+Lunacy frames live in `docs/design/Dealphabet.free`: section `App`, and one section per plugin id. See [docs/design/lunacy.md](docs/design/lunacy.md).
 
 ## How to write them
 

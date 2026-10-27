@@ -49,7 +49,7 @@ A plugin's journey is complete with the AI assistant off and no model downloaded
 
 ## Design
 
-Lunacy frames live in [docs/Dealphabet.free](../Dealphabet.free). The app has the `App` section. Each plugin has a section named with its plugin id. The rules are in [docs/design/lunacy.md](../design/lunacy.md).
+Lunacy frames live in [docs/design/Dealphabet.free](../design/Dealphabet.free). The app has the `App` section. Each plugin has a section named with its plugin id. The rules are in [docs/design/lunacy.md](../design/lunacy.md).
 
 Each area also has `design/screens.md`, listing frame name and story IDs. Frame names are kebab-case. A frame that needs the assistant ends in `-ai` and sits on top of a frame that already works with AI off.
 

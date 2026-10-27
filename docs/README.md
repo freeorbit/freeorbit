@@ -2,7 +2,7 @@
 
 Dealphabet is a desktop app for leaving a service you depend on, one plugin at a time. The first plugin is De-Google Gmail: a single journey from "my life is on this address" to a new provider, with every linked account updated along the way.
 
-Stories and flows are Step 1. The Lunacy frames are Step 2, in [Dealphabet.free](Dealphabet.free). Architecture and the tech stack are Step 3.
+Stories and flows are Step 1. The Lunacy frames are Step 2, in [design/Dealphabet.free](design/Dealphabet.free). Architecture and the tech stack are Step 3.
 
 ## Status
 

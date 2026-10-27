@@ -1,6 +1,6 @@
 # Lunacy project
 
-The Dealphabet design lives in one Lunacy document, [docs/Dealphabet.free](../Dealphabet.free). That path is the current location. A later move is expected. When the file moves, update this page and leave the file where it was put. Do not keep a second copy.
+The Dealphabet design lives in one Lunacy document, [docs/design/Dealphabet.free](Dealphabet.free). Do not keep a second copy.
 
 The tools draw into the open document. They do not write this file by themselves. Save in Lunacy after a drawing session so the file on disk matches the canvas.
 
@@ -29,4 +29,4 @@ Screen lists:
 
 ## PNG copies
 
-The Lunacy export call returns a picture to the chat. It does not write a PNG into the repo. Until that changes, the frames in `docs/Dealphabet.free` are the saved design. Do not treat a missing PNG as a missing screen.
+The Lunacy export call returns a picture to the chat. It does not write a PNG into the repo. Until that changes, the frames in `docs/design/Dealphabet.free` are the saved design. Do not treat a missing PNG as a missing screen.
