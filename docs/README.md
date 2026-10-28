@@ -6,7 +6,7 @@ Stories and flows are Step 1. The Lunacy frames are Step 2, in [design/Dealphabe
 
 ## Status
 
-Step 1 is written for the app and for De-Google Gmail. Step 1 is reopened for step help: APP-23 makes it an app piece, and every Gmail step says what its help covers. That wording awaits review. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG and SVG copies of those frames are in [design/review](design/review). Step 3 is done for both: Tauri 2, Rust, and React, with built-in plugins behind a plugin API. Step 4 is in progress: chunk 1 built the project skeleton, and the order of the rest is in [process/build-order.md](process/build-order.md). The live table is in [process/approach.md](process/approach.md).
+Step 1 is written for the app and for De-Google Gmail. Step 1 was reopened for step help and accepted 2026-10-28: APP-23 makes it an app piece, and every Gmail step says what its help covers. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG and SVG copies of those frames are in [design/review](design/review). Step 3 is done for both: Tauri 2, Rust, and React, with built-in plugins behind a plugin API. Step 4 is in progress: chunk 1 built the project skeleton, and the order of the rest is in [process/build-order.md](process/build-order.md). The live table is in [process/approach.md](process/approach.md).
 
 ## Process
 

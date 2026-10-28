@@ -72,7 +72,7 @@ flowchart TD
 - **Chunk 7** was first built as a questionnaire. GM-03, GM-04, and GM-05 were revised the same day to a list of offerings and an explicit pick, and the page was rebuilt to match. It waits on review of that wording and the redrawn frames. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md). Chunk 8's Takeout wording was accepted on 2026-10-28.
 - **Chunk 6.** The settings frame still describes advanced mode as showing "Takeout files". The page says each plugin defines its own technical options. The frame sentence changes with the story rewrite.
 - **Chunk 6, appearance (APP-22).** The switch is in. The light values and the Blue, Violet, and Amber values are a draft in `packages/ui-kit/src/tokens.css`, for correction. See [app open questions](../app/open-questions.md).
-- **Accounts help.** GM-13, GM-14, GM-15, GM-16, GM-27, GM-28, GM-29, and GM-31 were revised 2026-10-28. The frames were drawn the same day, and Ken accepted the help design. Step help then became an app piece (APP-23) used on every Gmail step, and each Gmail step story gained a line on what its help says. That wording and the redrawn overview, Prepare, Move, and Finish frames await review.
+- **Accounts help.** Accepted 2026-10-28. GM-13, GM-14, GM-15, GM-16, GM-27, GM-28, GM-29, and GM-31 were revised, and the Accounts frames were drawn and accepted. Step help then became an app piece (APP-23) used on every Gmail step. Ken accepted that wording and the redrawn overview, Prepare, Move, and Finish frames the same day.
 
 ## Status
 
