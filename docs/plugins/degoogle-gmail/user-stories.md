@@ -4,6 +4,8 @@ Stories for the plugin journey in [overview.md](overview.md). App shell behavior
 
 Every story in the phases and in advanced mode finishes with the AI assistant off and with no model downloaded. The last section is the optional assistant. Those stories name the path that already exists without them.
 
+The overview and every step explain themselves in step help (APP-23), which the user can hide one step at a time. Each step story says what its help covers.
+
 ## Assess
 
 ### GM-01. Bring in a Takeout archive
@@ -16,6 +18,7 @@ Acceptance:
 - I pick a local archive. The plugin shows the file name and size before it reads.
 - I can forget the archive before any later phase. Forgetting removes the plugin's copy of the path and the summary, and leaves the file and Gmail unchanged.
 - A failed or cancelled read leaves no checklist and no copied mail.
+- The step's help says the archive is read-only, what will be read, and that the file and Gmail are not changed.
 - The step finishes with AI off.
 
 ### GM-02. See the size of the job
@@ -28,6 +31,7 @@ Acceptance:
 - The summary says this is a snapshot. Mail that arrives after the export is not in it.
 - The estimate is labeled as an estimate. I can continue or stop.
 - Stopping here forgets the archive and deletes the plugin's copy of the summary if I ask it to (see APP-08).
+- The step's help says the counts are a snapshot and the service count is an estimate.
 - The step finishes with AI off.
 
 ## Choose a provider
@@ -42,6 +46,7 @@ Acceptance:
 - Each row states privacy, price, own domain, encryption, and storage. Price includes the free tier, and says when a custom domain or encryption needs a paid plan. There is no full price table.
 - The date of the snapshot is shown. I am told to check prices on the provider's own site.
 - Nothing is scored, sorted to match me, or hidden.
+- The step's help says what each column means, and that nothing is scored or picked for me.
 - The step finishes with AI off.
 
 ### GM-04. Pick a provider
@@ -53,6 +58,7 @@ Acceptance:
 - I pick one provider from the list in GM-03. The plugin does not pick for me.
 - I can pick a different provider later. Mail already copied stays.
 - Adding a provider to the snapshot does not change a pick I already made.
+- The same help as GM-03 says I can change my pick later and copied mail stays.
 - The step finishes with AI off.
 
 ### GM-05. Ask the assistant to compare providers (optional AI)
@@ -79,6 +85,7 @@ Acceptance:
 - The guide matches the provider I picked in GM-04, and tells me what the plugin cannot do for me (create the account, pay, pass their identity checks).
 - I enter the new address when I have it. The plugin checks the address looks usable before later phases send or forward to it.
 - I can pause during signup and resume on this step.
+- The step's help says what I do on the provider's site, what the plugin cannot do for me, and when to come back.
 - The step finishes with AI off.
 
 ## Move mail, contacts, and calendar
@@ -93,6 +100,7 @@ Acceptance:
 - Progress shows folder and overall progress, and survives pause and resume (APP-10, APP-11).
 - A folder that fails is marked failed, and the folders that succeeded stay copied. I can retry the failed folder.
 - The copy does not delete mail from Gmail.
+- The step's help says Gmail is not changed, that I can leave the page while it copies, and that finished folders stay copied.
 - The step finishes with AI off.
 
 ### GM-08. Move contacts
@@ -104,6 +112,7 @@ Acceptance:
 - I see the contact count before the copy.
 - I can skip contacts entirely and still continue the journey.
 - A failed copy is retryable and does not wipe contacts already copied.
+- The step's help says how the contacts reach the new account, and that I can skip them.
 - The step finishes with AI off.
 
 ### GM-09. Move calendar
@@ -115,6 +124,7 @@ Acceptance:
 - I see the calendar count before the copy, and I can exclude a calendar.
 - I can skip calendars entirely and still continue.
 - A failed calendar is retryable. Gmail's copy of the calendar is not deleted.
+- The step's help says how the calendars reach the new account, and that I can skip them.
 - The step finishes with AI off.
 
 ### GM-10. Check the move
@@ -125,6 +135,7 @@ Acceptance:
 
 - For mail, contacts, and calendars I chose to copy, I see a count on the Gmail side and a count on the new side, and a plain statement when they differ.
 - A mismatch does not block me forever. I can retry, or acknowledge and continue.
+- The step's help says what is counted on each side and why the counts can differ.
 - The step finishes with AI off.
 
 ## Forwarding and filters
@@ -138,6 +149,7 @@ Acceptance:
 - The steps walk me through adding the forwarding address and confirming it. The plugin says when Google will send a confirmation to the new address.
 - I can choose to keep a copy in Gmail or not. The default is to keep a copy.
 - I can turn forwarding off again from this phase.
+- The step's help says that I turn forwarding on in Gmail myself, and what Google sends to the new address.
 - The step finishes with AI off.
 
 ### GM-12. Review filters and labels
@@ -148,6 +160,7 @@ Acceptance:
 
 - I get a list of filters and labels. Nothing is recreated automatically.
 - I can mark a row "recreate myself" or "ignore". The marks are saved.
+- The step's help says nothing is recreated for me, and what the two marks mean.
 - The step finishes with AI off.
 
 ## Discover and categorize
@@ -161,6 +174,8 @@ Acceptance:
 - The scan looks for sign-up, welcome, receipt, and newsletter mail.
 - I see progress, and I can pause. A partial scan keeps what it has already found.
 - The scan does not send mail and does not change Gmail.
+- The scan step explains what mail it looks for, that I can pause, and that it does not send mail or change Gmail. The explanation is on screen with AI off, and it is not the assistant.
+- I can hide the explanation and bring it back. Hidden stays hidden after a restart, until I bring it back.
 - The step finishes with AI off.
 
 ### GM-14. Categorize senders
@@ -171,6 +186,8 @@ Acceptance:
 
 - Each service is placed in one of: Finance, Shopping, Social, Work, Subscriptions, Newsletters, Government, Health, or Unsorted.
 - I can move a service to another category. My move sticks across pause and resume.
+- The checklist explains that a group is a place I can move a service out of. The explanation is on screen with AI off, and it is not the assistant.
+- I can hide the explanation and bring it back. Hidden stays hidden after a restart, until I bring it back.
 - The step finishes with AI off.
 
 ### GM-15. See a suggested order
@@ -181,6 +198,7 @@ Acceptance:
 
 - The suggestion ranks Finance, Government, and Health ahead of Newsletters and Shopping, and says that it is a suggestion.
 - I can reorder, or ignore the suggestion and sort my own way.
+- The same explanation as GM-14 says that the order is a suggestion I can change.
 - The step finishes with AI off.
 
 ## Guided account updates
@@ -192,8 +210,10 @@ As an everyday user, I want a link and short instructions for the service I am u
 Acceptance:
 
 - Each checklist row shows the service name, the category, a link when we have one, and short instructions.
-- If we have no link or no instructions, the row says so and still lets me mark a status (GM-17). It does not block the rest of the list.
+- The open service shows that link and those instructions, or says we have no guide yet.
+- If we have no link or no instructions, the row says so and still lets me mark a status (GM-17). It does not block the rest of the list. I can write my own (GM-31).
 - Opening the link leaves the checklist where it was when I come back.
+- A newer guide arrives when the plugin updates (APP-05). My status stays. If I wrote my own guide for that service, mine stays, and a note says our guide was updated (GM-31).
 - The step finishes with AI off.
 
 ### GM-17. Mark a status
@@ -217,6 +237,20 @@ Acceptance:
 - I can filter the list to one status or one category.
 - The step finishes with AI off.
 
+### GM-31. Write my own guide for a service
+
+As an everyday user, I want to set my own link and steps for a service, so that the guide matches what I found and I can find that page again.
+
+Acceptance:
+
+- On any service, I can edit the link and the steps.
+- When we have no guide, I add a link, steps, or both. Clear removes them, and the row says we have no guide yet again.
+- When we have a guide, my version is shown in its place and says it is mine. "Use our guide" goes back to ours and removes my version.
+- My link and steps stay on this machine. The app does not send them.
+- They are still there after pause, restart, and an app update (APP-20).
+- If a plugin update brings a newer guide for a service where I wrote my own, mine stays. A note says our guide was updated, with View and Use our guide.
+- The step finishes with AI off.
+
 ## Notify contacts
 
 ### GM-19. Choose who to tell
@@ -227,6 +261,7 @@ Acceptance:
 
 - The list comes from the contacts I copied, or from Gmail contacts if I skipped the copy. I can select none.
 - Selecting none is a valid way to finish the phase.
+- The tab's help says who can be told, and that nothing is sent until I confirm.
 - The step finishes with AI off.
 
 ### GM-20. Edit the message and send
@@ -253,6 +288,7 @@ Acceptance:
 - A proposal is not added until I accept it. I can dismiss it.
 - Accepting it uses the same statuses as GM-17.
 - I can leave this phase and come back. Dismissed proposals stay dismissed.
+- The step's help says what is watched, and that nothing is added until I accept it.
 - The step finishes with AI off.
 
 ## Retire Gmail
@@ -265,6 +301,7 @@ Acceptance:
 
 - The plugin walks me through starting Takeout and tells me what this plugin does not back up on its own (Drive, Photos, and the rest).
 - I can mark the backup done, or explicitly skip it. Skip requires a confirmation that says the plugin's copied mail is not a full Google account archive.
+- The step's help says what a Takeout backup covers, and what the plugin's copy does not.
 - The step finishes with AI off.
 
 ### GM-23. Keep Gmail dormant or delete it
@@ -277,6 +314,7 @@ Acceptance:
 - Delete warns that the Google account may still hold Drive, Photos, purchases, and Android sign-in, and that this plugin does not remove those.
 - Nothing is deleted until I confirm with the consequence on screen. I can stop and stay dormant.
 - The journey can be marked finished from either choice.
+- The step's help says what each choice keeps, and that nothing is deleted until I confirm.
 - The step finishes with AI off.
 
 ## Advanced mode
@@ -314,13 +352,13 @@ As a power user, I want to export the checklist, so that I can keep a copy outsi
 
 Acceptance:
 
-- Export writes a file I choose, containing service, category, status, and whether instructions existed. It does not contain message bodies or the app password.
+- Export writes a file I choose, containing service, category, status, and whether instructions existed. Where I wrote my own guide (GM-31), it contains my link and steps and says they are mine. It does not contain message bodies or the app password.
 - Export works with AI off, including if I never turned AI on.
 - The step finishes with AI off.
 
 ## Optional AI assistant
 
-These three stories do nothing unless AI is on. The journey from GM-01 through GM-27 does not need them.
+These three stories do nothing unless AI is on. The journey from GM-01 through GM-27, and GM-31, does not need them.
 
 ### GM-28. Ask why a sender was flagged
 
@@ -329,7 +367,7 @@ As an everyday user, I want to ask why a sender is on the list, so that I can de
 Acceptance:
 
 - With AI off, the row already shows the category and the kind of mail that matched (sign-up, receipt, newsletter), which is enough to recategorize (GM-14).
-- With AI on, I can ask about the current row. The answer does not change the category unless I move it myself.
+- With AI on, I can ask about the current row. The answer sits next to the step's explanation and does not replace it. The answer does not change the category unless I move it myself.
 - Turning AI off leaves the row and my status intact.
 - The underlying step finishes with AI off.
 
@@ -339,9 +377,9 @@ As an everyday user, I want a clearer explanation for the service I have open, s
 
 Acceptance:
 
-- With AI off, GM-16 is the guide: the link and the short instructions, or an honest gap when we have neither.
-- With AI on, the explanation sits next to those instructions and does not mark the row done.
-- Turning AI off leaves the instructions and the status intact.
+- With AI off, GM-16 is the guide: the link and the short instructions, or an honest gap when we have neither. My own guide (GM-31) is shown where I wrote one.
+- With AI on, the explanation sits next to the step's own explanation and those instructions, and does not replace them. It does not mark the row done.
+- Turning AI off leaves the instructions, my own guide, and the status intact. The explanation does not edit my own guide.
 - The underlying step finishes with AI off.
 
 ### GM-30. Draft the notification

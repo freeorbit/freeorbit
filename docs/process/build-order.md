@@ -24,20 +24,22 @@ flowchart TD
   c5 --> c7[7 Gmail choose a provider]
   c5 --> c8[8 Gmail Takeout archive and jobs]
   c6 --> c8
-  c8 --> c9[9 Gmail scan and categorize]
-  c9 --> c10[10 Gmail checklist]
-  c7 --> c11[11 Gmail new mailbox setup]
-  c11 --> c12[12 Gmail move mail, contacts, calendar]
-  c8 --> c12
-  c12 --> c13[13 Gmail forwarding and filters]
-  c10 --> c14[14 Gmail notify contacts]
-  c11 --> c14
-  c12 --> c15[15 Gmail monitor and retire]
-  c10 --> c15
-  c6 --> c16[16 Gmail advanced doors]
-  c12 --> c16
-  c4 --> c17[17 Backup, updates, storage move]
-  c15 --> c18[18 AI opt-in and plugin tools]
+  c8 --> c9[9 Gmail scan]
+  c9 --> c10[10 Gmail categories and order]
+  c10 --> c11[11 Gmail checklist status]
+  c11 --> c12[12 Gmail service guide]
+  c7 --> c13[13 Gmail new mailbox setup]
+  c13 --> c14[14 Gmail move mail, contacts, calendar]
+  c8 --> c14
+  c14 --> c15[15 Gmail forwarding and filters]
+  c11 --> c16[16 Gmail notify contacts]
+  c13 --> c16
+  c12 --> c17[17 Gmail monitor and retire]
+  c14 --> c17
+  c6 --> c18[18 Gmail advanced doors]
+  c14 --> c18
+  c4 --> c19[19 Backup, updates, storage move]
+  c17 --> c20[20 AI opt-in and plugin tools]
 ```
 
 ## Chunks
@@ -52,22 +54,25 @@ flowchart TD
 | 6. Settings basics | APP-18 (show the folder only), APP-19, APP-22 | The settings page layout. Advanced mode as an app-state flag that plugin UIs read. "Read again" for the privacy promise. Appearance: Light or Dark, and one built-in accent, applied by swapping the shared color tokens so the shell and plugin UI follow. | None |
 | 7. Gmail: choose a provider | GM-03, GM-04 | The Prepare part page with its step list. The provider list as data in `plugins/degoogle-gmail/data/`, with its snapshot date. A plugin row in SQLite for the pick. A scenario for the picked state. | None |
 | 8. Gmail: Takeout archive and jobs | GM-01 and GM-02, reworded for Takeout, with GM-25 merged in | Core job runner with checkpoints, pause on quit, and resume. Activity box and block progress fed by jobs. Header-only reading of the mbox. Synthetic Takeout generator (mbox with labels, vCard, iCal, folder layout, zip and tgz) with size profiles, the first fixtures, and the shape-check script. | Archive reading (zip, tgz) and mail header parsing |
-| 9. Gmail: scan and categorize | GM-13, GM-14, GM-15 | Accounts part page. Sender to service grouping rules as data. A second job type on the same runner. | None |
-| 10. Gmail: checklist | GM-16, GM-17, GM-18, GM-27 | The per-service catalog in `data/`. Status rows, counts, and filters. Export to a file the user picks. | The dialog plugin is already in the app from chunk 8. This chunk adds the save permission. |
-| 11. Gmail: new mailbox setup | GM-06, GM-24 | Move part page. The new mailbox account, its password in the keychain, and the user-entered host approval from the manifest. A fake IMAP and SMTP server for tests, and the keychain rule for test runs. | A fake mail server for tests |
-| 12. Gmail: move mail, contacts, calendar | GM-07, GM-08, GM-09, GM-10 | The IMAP copy job per folder, with retry. Writing vCard and iCal files. Count checks. Guided-importer steps for Proton and Tuta. | IMAP client, TLS, vCard and iCal |
-| 13. Gmail: forwarding and filters | GM-11, GM-12 | Guided-step pattern with a recorded choice. Labels from the mbox, filters from the archive settings. | None |
-| 14. Gmail: notify contacts | GM-19, GM-20 | Recipient picker, editable template, send confirmation, per-recipient retry. | SMTP client |
-| 15. Gmail: monitor and retire | GM-21, GM-22, GM-23 | Finish part page. Proposals from forwarded mail headers. The retire dialog. The journey marked finished. | None beyond chunk 12 |
-| 16. Gmail: advanced doors | GM-26 | Gmail over IMAP with an app password, read-only, using the chunk 12 client. | None beyond chunk 12 |
-| 17. Backup, updates, storage move | APP-05, APP-18 (move), APP-20, APP-21 | Encrypted backup archive and restore with migrations. Signed updates. Moving the data folder with jobs paused. | Archive encryption, Tauri updater |
-| 18. AI opt-in and plugin tools | APP-12 to APP-17, GM-05, GM-28, GM-29, GM-30 | Assistant panel, runner detection and download, cloud confirm, plugin tool registration. | HTTP client for the local runner and cloud |
+| 9. Gmail: scan | GM-13, APP-23 | Accounts part page with the scan tab. ui-kit: the step help strip from APP-23. Core: which steps the user hid, per plugin, kept across restarts. The strip is also added to the overview and the Prepare steps already built in chunks 5, 7, and 8. A second job type on the same runner. A list of found services. | None |
+| 10. Gmail: categories and order | GM-14, GM-15 | Sender to service grouping rules as data. The category list and its explanation. The user can move a service and reorder. | None |
+| 11. Gmail: checklist status | GM-17, GM-18, GM-27 | Status rows, counts, and filters. Export to a file the user picks. A row can be marked with no guide. "Instructions existed" is no until chunk 12. | The dialog plugin is already in the app from chunk 8. This chunk adds the save permission. |
+| 12. Gmail: service guide | GM-16, GM-31 | The per-service catalog in `data/`. The guide or the honest gap on the open service. The user's own link and steps on any service, kept on this machine, with "Use our guide" to revert. A plugin update brings a newer guide, keeps the status and the user's own guide, and shows a note. The export gains the user's own guide. | None |
+| 13. Gmail: new mailbox setup | GM-06, GM-24 | Move part page. The new mailbox account, its password in the keychain, and the user-entered host approval from the manifest. A fake IMAP and SMTP server for tests, and the keychain rule for test runs. | A fake mail server for tests |
+| 14. Gmail: move mail, contacts, calendar | GM-07, GM-08, GM-09, GM-10 | The IMAP copy job per folder, with retry. Writing vCard and iCal files. Count checks. Guided-importer steps for Proton and Tuta. | IMAP client, TLS, vCard and iCal |
+| 15. Gmail: forwarding and filters | GM-11, GM-12 | Guided-step pattern with a recorded choice. Labels from the mbox, filters from the archive settings. | None |
+| 16. Gmail: notify contacts | GM-19, GM-20 | Recipient picker, editable template, send confirmation, per-recipient retry. | SMTP client |
+| 17. Gmail: monitor and retire | GM-21, GM-22, GM-23 | Finish part page. Proposals from forwarded mail headers. The retire dialog. The journey marked finished. A proposed row can show a guide or a gap. | None beyond chunk 14 |
+| 18. Gmail: advanced doors | GM-26 | Gmail over IMAP with an app password, read-only, using the chunk 14 client. | None beyond chunk 14 |
+| 19. Backup, updates, storage move | APP-05, APP-18 (move), APP-20, APP-21 | Encrypted backup archive and restore with migrations. Signed updates. Moving the data folder with jobs paused. | Archive encryption, Tauri updater |
+| 20. AI opt-in and plugin tools | APP-12 to APP-17, GM-05, GM-28, GM-29, GM-30 | Assistant panel, runner detection and download, cloud confirm, plugin tool registration. | HTTP client for the local runner and cloud |
 
 ## Waiting on a decision
 
 - **Chunk 7** was first built as a questionnaire. GM-03, GM-04, and GM-05 were revised the same day to a list of offerings and an explicit pick, and the page was rebuilt to match. It waits on review of that wording and the redrawn frames. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md). Chunk 8's Takeout wording was accepted on 2026-10-28.
 - **Chunk 6.** The settings frame still describes advanced mode as showing "Takeout files". The page says each plugin defines its own technical options. The frame sentence changes with the story rewrite.
 - **Chunk 6, appearance (APP-22).** The switch is in. The light values and the Blue, Violet, and Amber values are a draft in `packages/ui-kit/src/tokens.css`, for correction. See [app open questions](../app/open-questions.md).
+- **Accounts help.** GM-13, GM-14, GM-15, GM-16, GM-27, GM-28, GM-29, and GM-31 were revised 2026-10-28. The frames were drawn the same day, and Ken accepted the help design. Step help then became an app piece (APP-23) used on every Gmail step, and each Gmail step story gained a line on what its help says. That wording and the redrawn overview, Prepare, Move, and Finish frames await review.
 
 ## Status
 
@@ -82,4 +87,4 @@ flowchart TD
 | Test data process | Done (2026-10-28). [test-data.md](test-data.md), `tools/testdata` with the first scenarios. The Gmail rules are reviewed. The Gmail spec awaits review. |
 | 7. Gmail: choose a provider | Built 2026-10-28 as the provider list and pick, after the stories were revised. Awaits review. |
 | 8. Gmail: Takeout archive and jobs | Built 2026-10-28. |
-| 9 to 18 | Not started |
+| 9 to 20 | Not started |

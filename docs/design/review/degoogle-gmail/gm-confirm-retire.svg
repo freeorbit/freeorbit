@@ -34,6 +34,10 @@
   </defs>
   <g>
     <rect width="1280" height="800" fill="#121418" fill-rule="evenodd" />
+    <g transform="translate(536 132)">
+      <path d="M10 0L694 0C699.524 0 704 4.4764 704 10L704 622C704 627.524 699.524 632 694 632L10 632C4.4764 632 0 627.524 0 622L0 10C0 4.4764 4.4764 0 10 0L10 0Z" fill="#1E222B" />
+      <path d="M10 0L646 0C651.524 0 656 4.4764 656 10L656 63C656 68.5236 651.524 73 646 73L10 73C4.4764 73 0 68.5236 0 63L0 10C0 4.4764 4.4764 0 10 0L10 0Z" fill="#181B22" transform="translate(24 58)" />
+    </g>
     <g>
       <rect width="220" height="800" fill="#181B22" fill-rule="evenodd" />
       <g transform="translate(12 20)">
@@ -68,7 +72,6 @@
     <path d="M8 0L252 0C256.419 0 260 3.58112 260 8L260 48C260 52.4189 256.419 56 252 56L8 56C3.58112 56 0 52.4189 0 48L0 8C0 3.58112 3.58112 0 8 0L8 0Z" fill="#1A1D24" transform="translate(260 132)" />
     <path d="M8 0L252 0C256.419 0 260 3.58112 260 8L260 48C260 52.4189 256.419 56 252 56L8 56C3.58112 56 0 52.4189 0 48L0 8C0 3.58112 3.58112 0 8 0L8 0Z" fill="#1A1D24" transform="translate(260 192)" />
     <path d="M8 0L252 0C256.419 0 260 3.58112 260 8L260 48C260 52.4189 256.419 56 252 56L8 56C3.58112 56 0 52.4189 0 48L0 8C0 3.58112 3.58112 0 8 0L8 0Z" fill="#252A34" transform="translate(260 252)" />
-    <path d="M10 0L694 0C699.524 0 704 4.47639 704 10L704 622C704 627.524 699.524 632 694 632L10 632C4.47638 632 0 627.524 0 622L0 10C0 4.47639 4.47638 0 10 0L10 0Z" fill="#1E222B" transform="translate(536 132)" />
     <rect width="1280" height="800" fill="#0A0C10" fill-rule="evenodd" fill-opacity="0.722" />
     <g clip-path="url(#clip_path_4)" transform="translate(370 160)">
       <rect width="540" height="480" fill="#1E222B" fill-rule="evenodd" filter="url(#filter_3)" />

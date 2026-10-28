@@ -54,7 +54,7 @@ Where a plugin rule is stricter or more specific than a generic one, the plugin 
 - **Reserved domains for people.** Every person, including the user, uses a reserved domain: `example.com`, `example.org`, `example.net`, or a `.test` or `.invalid` name (RFC 2606, RFC 6761). Service senders may use real public service domains, such as `netflix.com`, so sender-grouping rules can be tested. No real person's address, name, or message appears anywhere.
 - **No real data folder.** Agents and tests use the throwaway folder. The app-testing skill already defaults to it. `--real` is only used when Ken asks.
 - **No generated output in git.** Generated datasets go under `target/` or `/tmp`, which are ignored.
-- **No real keychain entries.** Test runs use `MemorySecrets`, or a separate keychain service name. Which one the running app uses in a test run is decided when the first secret is stored (Gmail chunk 11).
+- **No real keychain entries.** Test runs use `MemorySecrets`, or a separate keychain service name. Which one the running app uses in a test run is decided when the first secret is stored (Gmail chunk 13).
 - **Shape check of a real export.** Some formats, such as the Takeout folder layout, are not fully documented. Ken may run `cargo run -p dealphabet-testdata -- shape-check <archive>` on his own export. It prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It never prints a header value. Ken reads the output before sharing it. It is used to correct the generator's layout, and is never committed as data.
 
 ## Per plugin

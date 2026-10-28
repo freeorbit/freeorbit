@@ -122,6 +122,19 @@ Acceptance:
 - Resume opens the same plugin, phase, and item I left.
 - The step finishes with AI off.
 
+### APP-23. Step help
+
+As an everyday user, I want each step to explain itself, so that I know what it is, what I do, and what the plugin will not do, without asking anyone.
+
+Acceptance:
+
+- A plugin's overview and each of its steps can show a short help strip. The plugin writes the text. The app draws it the same way in every plugin.
+- On a step with its own pane, the strip sits at the top of that pane, under the step title. On a page without one, it sits under the page header.
+- The help is on screen with AI off. It is not the assistant, and an assistant answer sits beside it, not in its place.
+- I can hide the help for one step, and only that step. Hidden stays hidden after a restart, until I choose "About this step" to bring it back.
+- The help text ships with the plugin and changes when the plugin updates (APP-05). An update does not unhide help I hid.
+- The step finishes with AI off.
+
 ## AI assistant, off by default
 
 These stories are the opt-in. They are not required for APP-01 through APP-11.

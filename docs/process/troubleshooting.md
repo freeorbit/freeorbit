@@ -127,6 +127,22 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 - **Fix.** Save in Lunacy, then export again. The script does not check for an unsaved canvas.
 - **Also.** The hash covers the whole file, so any save marks every frame as drift, not only the changed one. Exporting all frames brings them back in sync. Unchanged frames can come back a few pixels different (2 to 5 pixels in a 1280 by 800 PNG). Restore those PNGs with `git checkout` so the diff shows only real changes. Their stamps still match, because the stamp hashes the design file, not the PNG.
 
+### A Lunacy update batch applies only its first item
+
+2026-10-28. Workaround.
+
+- **Symptom.** `update_layers` with many layers says `Updated 20 layers successfully`, but only the first change shows. The rest of the batch is unchanged.
+- **Cause.** Seen when the first item renames a frame, and when an item sets a fill to `00000000`. The call still reports success.
+- **Fix.** Rename a frame in its own call. Clear a fill with `"fills":[]`. Screenshot after each batch.
+
+### Reordering a nested frame moves it to the section
+
+2026-10-28. Workaround.
+
+- **Symptom.** After `update_layers` on a nested header row with its full `layers` list, the row showed on the canvas over `gm-accounts-no-guide`, outside the detail pane.
+- **Cause.** The update reparented the nested frame to the section root. `create_layers` with a parent also adds new children first, in reverse order, so a new item lands at the start of an auto-layout row.
+- **Fix.** To reorder, delete the row and create it again inside its parent with its children in order. A frame created alone in a parent becomes its first child. After any reorder, list the section with `get_layers_in_area` and check that nothing new sits at its root.
+
 ### The Cursor browser and the OS crash
 
 2026-10-27. Avoid.

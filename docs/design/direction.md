@@ -59,6 +59,7 @@ A screen is built from these. A new piece needs a reason.
 
 - Shell (sidebar with plugins, Catalog, Settings, the activity indicator, and an "AI off" or "AI on" note).
 - Page header: breadcrumb, title, one short explanation.
+- Step help strip (APP-23): a bold "About ..." line, one or two lines of help, and Hide on the right. It sits at the top of the open step's pane, or under the page header where there is no pane. Once hidden, "About this step" brings it back.
 - Overview block: title, status pill, one line of what it holds, main action, "Suggested next" or "Needs ..." note when it applies.
 - List row: name, one supporting line, trailing status or quiet action.
 - List-detail split: a grouped list on the left, the selected item on the right.
