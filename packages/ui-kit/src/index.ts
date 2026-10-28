@@ -3,6 +3,7 @@
 // once, in the shell entry.
 /// <reference path="./css.d.ts" />
 export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";
+export { ConfirmDialog } from "./ConfirmDialog.tsx";
 export { InfoList, InfoRow } from "./InfoList.tsx";
 export { ListDetail } from "./ListDetail.tsx";
 export { PageHeader, type PageHeaderProps } from "./PageHeader.tsx";

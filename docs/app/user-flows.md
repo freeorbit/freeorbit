@@ -39,6 +39,28 @@ flowchart TD
 
 Declining optional AI tools still installs. The AI setting for the app stays off until the user opens settings.
 
+## Turn off, uninstall, or delete data
+
+Covers APP-06, APP-07, and APP-08.
+
+```mermaid
+flowchart TD
+  installed[Plugin installed and on] --> off[Turn off]
+  off --> hidden[Hidden from the sidebar, data kept]
+  hidden --> on[Turn on]
+  on --> installed
+  installed --> askUninstall[Ask whether to keep data]
+  hidden --> askUninstall
+  hidden --> askDelete[State what delete removes and what it does not]
+  askUninstall -->|keep data| uninstalled[Plugin uninstalled, data kept]
+  askUninstall -->|delete data too| gone[Plugin uninstalled, data gone]
+  uninstalled --> askDelete
+  askDelete --> confirm[Confirm]
+  confirm --> cleared[Folder and keychain entries removed]
+```
+
+Turning off, uninstalling, and deleting data do not turn the assistant on. Deleting data does not touch Gmail or the new provider.
+
 ## Turn AI on later
 
 Covers APP-12, APP-13, APP-14, APP-15, and APP-17. This flow is optional. Skipping it is the normal case.

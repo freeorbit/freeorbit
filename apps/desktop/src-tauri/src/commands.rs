@@ -69,6 +69,40 @@ pub fn install_plugin(
     Ok(())
 }
 
+/// Turn a plugin off or on (APP-06). Its data stays either way.
+#[tauri::command]
+#[specta::specta]
+pub fn set_plugin_enabled(
+    core: State<'_, Core>,
+    plugin_id: String,
+    enabled: bool,
+) -> Result<(), CommandError> {
+    core.set_enabled(&plugin_id, enabled)?;
+    Ok(())
+}
+
+/// Hide the plugin and remove its keychain entries (APP-07).
+/// `deleteData` also removes the plugin folder.
+#[tauri::command]
+#[specta::specta]
+pub fn uninstall_plugin(
+    core: State<'_, Core>,
+    plugin_id: String,
+    delete_data: bool,
+) -> Result<(), CommandError> {
+    core.uninstall(&plugin_id, delete_data)?;
+    Ok(())
+}
+
+/// Delete the plugin folder and its keychain entries (APP-08).
+/// The plugin can be installed, or already uninstalled with data kept.
+#[tauri::command]
+#[specta::specta]
+pub fn delete_plugin_data(core: State<'_, Core>, plugin_id: String) -> Result<(), CommandError> {
+    core.delete_data(&plugin_id)?;
+    Ok(())
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_journey_status(core: State<'_, Core>) -> Result<JourneyStatus, CommandError> {

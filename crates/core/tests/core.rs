@@ -234,6 +234,143 @@ fn an_unknown_permission_line_does_not_install() {
 }
 
 #[test]
+fn turning_a_plugin_off_keeps_its_data_and_refuses_commands() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample", &[]).unwrap();
+    core.context("sample")
+        .unwrap()
+        .with_db(|conn| {
+            conn.execute("INSERT INTO notes (body) VALUES ('kept')", [])?;
+            Ok(())
+        })
+        .unwrap();
+
+    core.set_enabled("sample", false).unwrap();
+    let summary = &core.plugins().unwrap()[0];
+    assert!(summary.installed);
+    assert!(!summary.enabled);
+    assert!(!summary.stored_label.is_empty());
+    let err = core.context("sample").err().unwrap();
+    assert!(matches!(
+        err,
+        CoreError::Permission(PermissionError::TurnedOff(_))
+    ));
+
+    core.set_enabled("sample", true).unwrap();
+    let body: String = core
+        .context("sample")
+        .unwrap()
+        .with_db(|conn| Ok(conn.query_row("SELECT body FROM notes", [], |row| row.get(0))?))
+        .unwrap();
+    assert_eq!(body, "kept");
+    assert!(!core.app_state().unwrap().assistant_on);
+}
+
+#[test]
+fn uninstall_keeps_the_folder_and_removes_the_keychain_entry() {
+    let dir = tempfile::tempdir().unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = Core::open(dir.path(), vec![Arc::new(Sample::new())], secrets.clone()).unwrap();
+    core.install("sample", &[]).unwrap();
+    let ctx = core.context("sample").unwrap();
+    ctx.set_secret("app-password", "hunter2").unwrap();
+    ctx.with_db(|conn| {
+        conn.execute("INSERT INTO notes (body) VALUES ('stay')", [])?;
+        Ok(())
+    })
+    .unwrap();
+    drop(ctx);
+
+    core.uninstall("sample", false).unwrap();
+    let summary = &core.plugins().unwrap()[0];
+    assert!(!summary.installed);
+    assert!(!summary.enabled);
+    assert!(!summary.stored_label.is_empty());
+    assert_eq!(
+        secrets.get("dealphabet.sample", "app-password").unwrap(),
+        None
+    );
+    assert!(core.uninstall("sample", false).is_err());
+
+    core.install("sample", &[]).unwrap();
+    let body: String = core
+        .context("sample")
+        .unwrap()
+        .with_db(|conn| Ok(conn.query_row("SELECT body FROM notes", [], |row| row.get(0))?))
+        .unwrap();
+    assert_eq!(body, "stay");
+    assert!(!core.app_state().unwrap().assistant_on);
+}
+
+#[test]
+fn uninstall_can_delete_the_folder_with_the_plugin() {
+    let dir = tempfile::tempdir().unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = Core::open(dir.path(), vec![Arc::new(Sample::new())], secrets.clone()).unwrap();
+    core.install("sample", &[]).unwrap();
+    core.context("sample")
+        .unwrap()
+        .set_secret("app-password", "hunter2")
+        .unwrap();
+
+    core.uninstall("sample", true).unwrap();
+    assert!(core.plugins().unwrap()[0].stored_label.is_empty());
+    assert!(!storage::plugin_dir(dir.path(), "sample").exists());
+    assert_eq!(
+        secrets.get("dealphabet.sample", "app-password").unwrap(),
+        None
+    );
+}
+
+#[test]
+fn delete_data_removes_the_folder_and_keeps_the_plugin_installed() {
+    let dir = tempfile::tempdir().unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = Core::open(dir.path(), vec![Arc::new(Sample::new())], secrets.clone()).unwrap();
+    core.install("sample", &[]).unwrap();
+    core.context("sample")
+        .unwrap()
+        .set_secret("app-password", "hunter2")
+        .unwrap();
+    core.set_enabled("sample", false).unwrap();
+
+    core.delete_data("sample").unwrap();
+    let summary = &core.plugins().unwrap()[0];
+    assert!(summary.installed);
+    assert!(!summary.enabled);
+    assert!(summary.stored_label.is_empty());
+    assert_eq!(
+        secrets.get("dealphabet.sample", "app-password").unwrap(),
+        None
+    );
+
+    core.set_enabled("sample", true).unwrap();
+    let count: i64 = core
+        .context("sample")
+        .unwrap()
+        .with_db(|conn| Ok(conn.query_row("SELECT COUNT(*) FROM notes", [], |row| row.get(0))?))
+        .unwrap();
+    assert_eq!(count, 0);
+}
+
+#[test]
+fn delete_data_after_uninstall_removes_what_was_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample", &[]).unwrap();
+    core.uninstall("sample", false).unwrap();
+    assert!(storage::plugin_dir(dir.path(), "sample").exists());
+
+    core.delete_data("sample").unwrap();
+    assert!(!storage::plugin_dir(dir.path(), "sample").exists());
+    assert!(matches!(
+        core.delete_data("sample").unwrap_err(),
+        CoreError::Permission(PermissionError::NotInstalled(_))
+    ));
+}
+
+#[test]
 fn duplicate_plugin_ids_are_rejected() {
     let dir = tempfile::tempdir().unwrap();
     let result = Core::open(

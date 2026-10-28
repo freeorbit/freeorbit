@@ -40,3 +40,12 @@
   border-color: var(--color-danger);
   color: var(--color-danger);
 }
+
+.dangerSolid {
+  background: var(--color-danger);
+  color: var(--color-on-accent);
+}
+
+.dangerSolid:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger) 85%, black);
+}

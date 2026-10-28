@@ -88,10 +88,120 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin-top: auto;
   padding-top: var(--space-5);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-5);
+}
+
+.barActions {
+  display: flex;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.kept {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+}
+
+.kept button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.keptTitle {
+  font-weight: 600;
+}
+
+.keptDetail {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.dialogLead {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.choice {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+}
+
+.choiceOn {
+  border-color: var(--color-accent);
+}
+
+.choice input {
+  margin-top: 4px;
+  accent-color: var(--color-accent);
+}
+
+.choiceTitle,
+.choiceDetail {
+  display: block;
+}
+
+.choiceDetail {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.removedLabel,
+.keptLabel {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.removedLabel {
+  color: var(--color-danger);
+}
+
+.keptLabel {
+  color: var(--color-accent);
+}
+
+.consequence {
+  margin: 0;
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+}
+
+.consequence li + li {
+  margin-top: var(--space-1);
 }
 
 .hint,

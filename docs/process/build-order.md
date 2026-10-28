@@ -72,6 +72,7 @@ flowchart TD
 | Chunk | Status |
 | --- | --- |
 | 1. Skeleton | Done (2026-10-27) |
-| 2. Shell and first run | In progress |
+| 2. Shell and first run | Done (2026-10-28) |
 | 3. Catalog and install | Done (2026-10-28) |
-| 4 to 18 | Not started |
+| 4. Turn off, uninstall, delete data | Done (2026-10-28) |
+| 5 to 18 | Not started |

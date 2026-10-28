@@ -1,11 +1,25 @@
 //! Credentials live only in the OS keychain: Secret Service on Linux,
 //! Credential Manager on Windows. Tests use [`MemorySecrets`].
+//!
+//! [`TrackedSecrets`] writes each key a plugin sets into the app database, so
+//! uninstall and delete data can remove those entries without asking the
+//! keychain to list them (APP-07, APP-08).
 
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 pub use dealphabet_plugin_api::{SecretError, SecretStore};
 use keyring::v1::{Entry, Error as KeyringError};
+use rusqlite::{params, Connection};
+
+/// The service [`dealphabet_plugin_api::PluginContext`] uses for one plugin.
+pub fn service_name(plugin_id: &str) -> String {
+    format!("dealphabet.{plugin_id}")
+}
+
+fn plugin_id_from_service(service: &str) -> &str {
+    service.strip_prefix("dealphabet.").unwrap_or(service)
+}
 
 #[derive(Debug, Default)]
 pub struct KeyringSecrets;
@@ -76,6 +90,53 @@ impl SecretStore for MemorySecrets {
 
     fn delete(&self, service: &str, key: &str) -> Result<(), SecretError> {
         self.values()?.remove(&(service.to_owned(), key.to_owned()));
+        Ok(())
+    }
+}
+
+/// Records `(plugin id, key)` in the app database around another store.
+pub struct TrackedSecrets {
+    inner: Arc<dyn SecretStore>,
+    db: Arc<Mutex<Connection>>,
+}
+
+impl TrackedSecrets {
+    pub fn new(inner: Arc<dyn SecretStore>, db: Arc<Mutex<Connection>>) -> Self {
+        Self { inner, db }
+    }
+
+    fn db(&self) -> Result<std::sync::MutexGuard<'_, Connection>, SecretError> {
+        self.db
+            .lock()
+            .map_err(|_| SecretError::Store("app database lock poisoned".into()))
+    }
+}
+
+impl SecretStore for TrackedSecrets {
+    fn get(&self, service: &str, key: &str) -> Result<Option<String>, SecretError> {
+        self.inner.get(service, key)
+    }
+
+    fn set(&self, service: &str, key: &str, value: &str) -> Result<(), SecretError> {
+        self.inner.set(service, key, value)?;
+        self.db()?
+            .execute(
+                "INSERT INTO plugin_secret (plugin_id, key) VALUES (?1, ?2)
+                 ON CONFLICT DO NOTHING",
+                params![plugin_id_from_service(service), key],
+            )
+            .map_err(|err| SecretError::Store(err.to_string()))?;
+        Ok(())
+    }
+
+    fn delete(&self, service: &str, key: &str) -> Result<(), SecretError> {
+        self.inner.delete(service, key)?;
+        self.db()?
+            .execute(
+                "DELETE FROM plugin_secret WHERE plugin_id = ?1 AND key = ?2",
+                params![plugin_id_from_service(service), key],
+            )
+            .map_err(|err| SecretError::Store(err.to_string()))?;
         Ok(())
     }
 }

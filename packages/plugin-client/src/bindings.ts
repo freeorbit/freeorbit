@@ -15,6 +15,18 @@ export const commands = {
 	 *  A required line cancels the install. Declined optional AI tools are kept.
 	 */
 	installPlugin: (pluginId: string, declinedLines: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("install_plugin", { pluginId, declinedLines })),
+	/**  Turn a plugin off or on (APP-06). Its data stays either way. */
+	setPluginEnabled: (pluginId: string, enabled: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("set_plugin_enabled", { pluginId, enabled })),
+	/**
+	 *  Hide the plugin and remove its keychain entries (APP-07).
+	 *  `deleteData` also removes the plugin folder.
+	 */
+	uninstallPlugin: (pluginId: string, deleteData: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("uninstall_plugin", { pluginId, deleteData })),
+	/**
+	 *  Delete the plugin folder and its keychain entries (APP-08).
+	 *  The plugin can be installed, or already uninstalled with data kept.
+	 */
+	deletePluginData: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_plugin_data", { pluginId })),
 	gmailJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("gmail_journey_status")),
 };
 
@@ -127,6 +139,8 @@ export type PluginSummary_Deserialize = {
 	 *  optional tool was accepted. AI stays off either way (APP-04).
 	 */
 	declined_ai_tools: string[],
+	/**  Size of the plugin folder, such as "12 KB". Empty when the folder is gone (APP-08). */
+	stored_label: string,
 };
 
 /**  A plugin as the catalog shows it. */
@@ -139,6 +153,8 @@ export type PluginSummary_Serialize = {
 	 *  optional tool was accepted. AI stays off either way (APP-04).
 	 */
 	declined_ai_tools: string[],
+	/**  Size of the plugin folder, such as "12 KB". Empty when the folder is gone (APP-08). */
+	stored_label: string,
 };
 
 /* Tauri Specta runtime */

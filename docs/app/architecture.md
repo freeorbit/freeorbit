@@ -59,9 +59,9 @@ Built-in plugins are compiled into the app. Each one implements the plugin trait
 ### Lifecycle
 
 - **Install** (APP-04). A built-in plugin is already in the binary. Installing means the user approved its manifest, and core creates its data folder. Optional AI tools the user declined are recorded, and the plugin still installs. Declining a required line does not install.
-- **Turn off and on** (APP-06). Off means the plugin's commands refuse and its jobs stop at the next checkpoint. Data stays.
-- **Uninstall** (APP-07). The plugin is hidden and its keychain entries are removed. Data is kept unless the user also chose to delete it.
-- **Delete data** (APP-08). Core deletes the plugin's data folder and its keychain entries. Nothing outside this computer is touched.
+- **Turn off and on** (APP-06). Off means the plugin's commands refuse and its jobs stop at the next checkpoint. Data stays. The sidebar lists a plugin only while it is on.
+- **Uninstall** (APP-07). The plugin is hidden and its keychain entries are removed. Core keeps a list of the keys a plugin set, because the keychain is not asked to list them. Data is kept unless the user also chose to delete it. A later install opens the same folder.
+- **Delete data** (APP-08). Core deletes the plugin's data folder and its keychain entries. This works while the plugin is installed, and after an uninstall that kept the folder. Nothing outside this computer is touched.
 - **Update** (APP-05). A built-in plugin updates with the app. Its SQLite file has numbered migrations, run on first launch after the update.
 
 ### UI

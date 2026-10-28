@@ -25,6 +25,11 @@ const APP_MIGRATIONS: &[Migration] = &[
         tool_id TEXT NOT NULL,
         PRIMARY KEY (plugin_id, tool_id)
     );",
+    "CREATE TABLE plugin_secret (
+        plugin_id TEXT NOT NULL,
+        key TEXT NOT NULL,
+        PRIMARY KEY (plugin_id, key)
+    );",
 ];
 
 pub fn app_db_path(data_dir: &Path) -> PathBuf {
@@ -42,6 +47,52 @@ pub fn plugin_db_path(data_dir: &Path, plugin_id: &str) -> PathBuf {
 pub fn open_app_db(data_dir: &Path) -> Result<Connection, CoreError> {
     fs::create_dir_all(data_dir)?;
     open_with(&app_db_path(data_dir), APP_MIGRATIONS)
+}
+
+/// A short size, or an empty string when there is nothing stored.
+pub fn format_bytes(bytes: u64) -> String {
+    if bytes == 0 {
+        return String::new();
+    }
+    if bytes < 1024 {
+        return format!("{bytes} B");
+    }
+    let kb = bytes as f64 / 1024.0;
+    if kb < 1024.0 {
+        return format!("{} KB", kb.round() as u64);
+    }
+    let mb = kb / 1024.0;
+    if mb >= 10.0 {
+        format!("{} MB", mb.round() as u64)
+    } else {
+        format!("{mb:.1} MB")
+    }
+}
+
+/// Bytes in the plugin folder, including its SQLite file. Zero when the folder is gone.
+pub fn dir_size(path: &Path) -> Result<u64, CoreError> {
+    if !path.exists() {
+        return Ok(0);
+    }
+    let mut total = 0;
+    for entry in fs::read_dir(path)? {
+        let entry = entry?;
+        let meta = entry.metadata()?;
+        if meta.is_dir() {
+            total += dir_size(&entry.path())?;
+        } else {
+            total += meta.len();
+        }
+    }
+    Ok(total)
+}
+
+pub fn remove_plugin_dir(data_dir: &Path, plugin_id: &str) -> Result<(), CoreError> {
+    let dir = plugin_dir(data_dir, plugin_id);
+    if dir.exists() {
+        fs::remove_dir_all(dir)?;
+    }
+    Ok(())
 }
 
 pub fn open_plugin_db(

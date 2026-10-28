@@ -13,7 +13,8 @@ const linkProps = {
 /** The left sidebar from the App frames: installed plugins, Catalog, Activity, Settings. */
 export function Shell() {
   const { state, plugins } = useAppState();
-  const installed = plugins.filter((plugin) => plugin.installed && plugin.enabled);
+  const installed = plugins.filter((plugin) => plugin.installed);
+  const enabled = installed.filter((plugin) => plugin.enabled);
 
   return (
     <div className={styles.shell}>
@@ -23,10 +24,10 @@ export function Shell() {
         <div className={styles.indent}>
           <SectionLabel>Plugins</SectionLabel>
         </div>
-        {installed.length === 0 ? (
-          <p className={styles.empty}>None installed yet</p>
+        {enabled.length === 0 ? (
+          <p className={styles.empty}>{installed.length === 0 ? "None installed yet" : "None turned on"}</p>
         ) : (
-          installed.map((plugin) => (
+          enabled.map((plugin) => (
             <Link
               key={plugin.manifest.id}
               to="/plugins/$pluginId"

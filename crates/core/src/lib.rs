@@ -13,14 +13,15 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use dealphabet_plugin_api::{Capability, Manifest, Plugin, PluginContext};
+use dealphabet_plugin_api::{Capability, Manifest, Plugin, PluginContext, PluginError};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 use specta::Type;
 
 pub use error::{CoreError, PermissionError};
 use permissions::PluginFlags;
-pub use secrets::{KeyringSecrets, MemorySecrets, SecretStore};
+use secrets::TrackedSecrets;
+pub use secrets::{service_name, KeyringSecrets, MemorySecrets, SecretStore};
 pub use settings::AppState;
 
 /// A plugin as the catalog shows it.
@@ -32,11 +33,13 @@ pub struct PluginSummary {
     /// Optional AI tool ids the user declined at install. Empty when every
     /// optional tool was accepted. AI stays off either way (APP-04).
     pub declined_ai_tools: Vec<String>,
+    /// Size of the plugin folder, such as "12 KB". Empty when the folder is gone (APP-08).
+    pub stored_label: String,
 }
 
 pub struct Core {
     data_dir: PathBuf,
-    app_db: Mutex<Connection>,
+    app_db: Arc<Mutex<Connection>>,
     plugins: Vec<Arc<dyn Plugin>>,
     plugin_dbs: Mutex<HashMap<String, Arc<Mutex<Connection>>>>,
     secrets: Arc<dyn SecretStore>,
@@ -55,10 +58,11 @@ impl Core {
                 return Err(CoreError::DuplicatePlugin(id.clone()));
             }
         }
-        let app_db = storage::open_app_db(data_dir)?;
+        let app_db = Arc::new(Mutex::new(storage::open_app_db(data_dir)?));
+        let secrets = Arc::new(TrackedSecrets::new(secrets, app_db.clone()));
         Ok(Self {
             data_dir: data_dir.to_owned(),
-            app_db: Mutex::new(app_db),
+            app_db,
             plugins,
             plugin_dbs: Mutex::new(HashMap::new()),
             secrets,
@@ -92,11 +96,16 @@ impl Core {
                 } else {
                     Vec::new()
                 };
+                let stored_label = storage::format_bytes(storage::dir_size(&storage::plugin_dir(
+                    &self.data_dir,
+                    &manifest.id,
+                ))?);
                 Ok(PluginSummary {
                     manifest,
                     installed: flags.installed,
                     enabled: flags.enabled,
                     declined_ai_tools,
+                    stored_label,
                 })
             })
             .collect()
@@ -148,6 +157,45 @@ impl Core {
             "UPDATE plugin_state SET enabled = ?2 WHERE id = ?1",
             params![plugin_id, enabled],
         )?;
+        Ok(())
+    }
+
+    /// Hide the plugin and remove its keychain entries (APP-07).
+    ///
+    /// The data folder stays unless `delete_data` is set. A later install
+    /// opens that same folder, so the journey can resume.
+    pub fn uninstall(&self, plugin_id: &str, delete_data: bool) -> Result<(), CoreError> {
+        self.plugin(plugin_id)?;
+        if !self.flags(plugin_id)?.installed {
+            return Err(PermissionError::NotInstalled(plugin_id.to_owned()).into());
+        }
+        self.close_plugin_db(plugin_id)?;
+        self.clear_secrets(plugin_id)?;
+        if delete_data {
+            storage::remove_plugin_dir(&self.data_dir, plugin_id)?;
+        }
+        self.app_db()?.execute(
+            "UPDATE plugin_state SET installed = 0, enabled = 0 WHERE id = ?1",
+            params![plugin_id],
+        )?;
+        Ok(())
+    }
+
+    /// Delete the plugin folder and its keychain entries (APP-08).
+    ///
+    /// Works while the plugin is installed, and after an uninstall that kept
+    /// the folder. Nothing outside the data folder is touched.
+    pub fn delete_data(&self, plugin_id: &str) -> Result<(), CoreError> {
+        self.plugin(plugin_id)?;
+        let installed = self.flags(plugin_id)?.installed;
+        let has_files = storage::plugin_dir(&self.data_dir, plugin_id).exists();
+        let has_keys = !self.recorded_keys(plugin_id)?.is_empty();
+        if !installed && !has_files && !has_keys {
+            return Err(PermissionError::NotInstalled(plugin_id.to_owned()).into());
+        }
+        self.close_plugin_db(plugin_id)?;
+        self.clear_secrets(plugin_id)?;
+        storage::remove_plugin_dir(&self.data_dir, plugin_id)?;
         Ok(())
     }
 
@@ -222,6 +270,34 @@ impl Core {
 
     fn app_db(&self) -> Result<std::sync::MutexGuard<'_, Connection>, CoreError> {
         self.app_db.lock().map_err(|_| CoreError::StorageLock)
+    }
+
+    fn close_plugin_db(&self, plugin_id: &str) -> Result<(), CoreError> {
+        self.plugin_dbs
+            .lock()
+            .map_err(|_| CoreError::StorageLock)?
+            .remove(plugin_id);
+        Ok(())
+    }
+
+    fn recorded_keys(&self, plugin_id: &str) -> Result<Vec<String>, CoreError> {
+        let db = self.app_db()?;
+        let mut stmt = db.prepare("SELECT key FROM plugin_secret WHERE plugin_id = ?1")?;
+        let keys = stmt
+            .query_map(params![plugin_id], |row| row.get(0))?
+            .collect::<Result<Vec<String>, _>>()?;
+        Ok(keys)
+    }
+
+    fn clear_secrets(&self, plugin_id: &str) -> Result<(), CoreError> {
+        let keys = self.recorded_keys(plugin_id)?;
+        let service = service_name(plugin_id);
+        for key in keys {
+            self.secrets
+                .delete(&service, &key)
+                .map_err(PluginError::from)?;
+        }
+        Ok(())
     }
 }
 

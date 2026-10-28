@@ -3,6 +3,7 @@ import { useState } from "react";
 import { commands, unwrap } from "@dealphabet/plugin-client";
 import {
   Button,
+  ConfirmDialog,
   InfoList,
   InfoRow,
   ListDetail,
@@ -25,17 +26,35 @@ const LATER = [
 const INSTALL_LEAD =
   "Plugins that help you leave a service. Pick one to see what it will use before you install it.";
 const INSTALLED_LEAD =
-  "Plugins that help you leave a service. Installed plugins are listed in the sidebar.";
+  "Plugins that help you leave a service. Installed plugins are listed in the sidebar until you turn them off.";
 
-// app-catalog-install. APP-03 lists built-in plugins. APP-04 reviews each
-// manifest line before install. Declining an optional AI tool still installs.
-// Declining a required line cancels the install and names that line.
+const DELETED = [
+  "Your checklist and its status",
+  "Your move progress and choices",
+  "Mail headers saved on this computer",
+];
+
+const KEPT = [
+  "Your Gmail account, and any mail in it",
+  "Anything already copied to your new provider",
+  "Backup files you saved",
+];
+
+type Dialog = "uninstall" | "delete";
+
+// app-catalog-install, app-catalog-off, and the two confirm frames.
+// APP-03 lists built-in plugins. APP-04 reviews each manifest line.
+// APP-06 turns a plugin off without deleting data. APP-07 uninstalls it.
+// APP-08 deletes the data, from the turned-off plugin or after an uninstall
+// that kept it. Open, update, and the journey are later chunks.
 export function Catalog() {
   const { plugins, refresh } = useAppState();
   const [selectedId, setSelectedId] = useState(plugins[0]?.manifest.id ?? "");
   const [declined, setDeclined] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [deleteToo, setDeleteToo] = useState(false);
 
   const selected = plugins.find((plugin) => plugin.manifest.id === selectedId) ?? plugins[0];
   const installed = plugins.filter((plugin) => plugin.installed);
@@ -46,6 +65,7 @@ export function Catalog() {
     setSelectedId(id);
     setDeclined(new Set());
     setError(null);
+    setDialog(null);
   }
 
   function toggle(id: string) {
@@ -63,19 +83,45 @@ export function Catalog() {
     setError(null);
   }
 
-  async function install() {
-    if (!selected) return;
+  function openDialog(next: Dialog) {
+    setError(null);
+    setDeleteToo(false);
+    setDialog(next);
+  }
+
+  async function run(action: () => Promise<unknown>) {
     setBusy(true);
     setError(null);
     try {
-      await unwrap(commands.installPlugin(selected.manifest.id, [...declined]));
+      await action();
       setDeclined(new Set());
+      setDialog(null);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
     }
+  }
+
+  function install() {
+    if (!selected) return;
+    void run(() => unwrap(commands.installPlugin(selected.manifest.id, [...declined])));
+  }
+
+  function setEnabled(enabled: boolean) {
+    if (!selected) return;
+    void run(() => unwrap(commands.setPluginEnabled(selected.manifest.id, enabled)));
+  }
+
+  function uninstall() {
+    if (!selected) return;
+    void run(() => unwrap(commands.uninstallPlugin(selected.manifest.id, deleteToo)));
+  }
+
+  function deleteData() {
+    if (!selected) return;
+    void run(() => unwrap(commands.deletePluginData(selected.manifest.id)));
   }
 
   return (
@@ -105,61 +151,92 @@ export function Catalog() {
           selected && (
             <>
               <h2 className={styles.name}>{selected.manifest.name}</h2>
-              <p className={styles.about}>{selected.manifest.summary}</p>
-              <div className={styles.facts}>
-                <Pill>Built in</Pill>
-                <Pill>Version {selected.manifest.version}</Pill>
-                <Pill tone="accent">Works without AI</Pill>
-              </div>
-              <div className={styles.uses}>
-                <SectionLabel>What it will use</SectionLabel>
-                <InfoList variant="joined" label="What it will use">
-                  {lines.map((line) => {
-                    const isDeclined =
-                      declined.has(line.id) ||
-                      (selected.installed &&
-                        line.optional &&
-                        selected.declined_ai_tools.includes(line.id.slice("ai:".length)));
-                    return (
-                      <InfoRow
-                        key={line.id}
-                        title={line.title}
-                        detail={line.detail}
-                        trailing={
-                          <span className={styles.lineMeta}>
-                            {!selected.installed && (
-                              <Button
-                                className={styles.decline}
-                                aria-pressed={declined.has(line.id)}
-                                aria-label={`${declined.has(line.id) ? "Include" : "Decline"} ${line.title}`}
-                                onClick={() => toggle(line.id)}
-                              >
-                                {declined.has(line.id) ? "Include" : "Decline"}
-                              </Button>
-                            )}
-                            <span className={styles.tag}>{line.trailing}</span>
-                            {isDeclined && <span className={styles.declinedTag}>Declined</span>}
-                          </span>
-                        }
-                      />
-                    );
-                  })}
-                </InfoList>
-              </div>
-              {selected.installed ? (
-                <p className={styles.installedNote}>Installed. It is listed in the sidebar.</p>
+              {selected.installed && !selected.enabled ? (
+                <TurnedOff
+                  version={selected.manifest.version}
+                  storedLabel={selected.stored_label}
+                  busy={busy}
+                  onTurnOn={() => setEnabled(true)}
+                  onDelete={() => openDialog("delete")}
+                  onUninstall={() => openDialog("uninstall")}
+                />
               ) : (
-                <div className={styles.actions}>
-                  <Button variant="primary" onClick={install} disabled={busy}>
-                    Install
-                  </Button>
-                  <Button onClick={notNow} disabled={busy}>
-                    Not now
-                  </Button>
-                  <span className={styles.hint}>Installing does not turn the assistant on.</span>
-                </div>
+                <>
+                  <p className={styles.about}>{selected.manifest.summary}</p>
+                  <div className={styles.facts}>
+                    <Pill>Built in</Pill>
+                    <Pill>Version {selected.manifest.version}</Pill>
+                    <Pill tone="accent">Works without AI</Pill>
+                  </div>
+                  <div className={styles.uses}>
+                    <SectionLabel>What it will use</SectionLabel>
+                    <InfoList variant="joined" label="What it will use">
+                      {lines.map((line) => {
+                        const isDeclined =
+                          declined.has(line.id) ||
+                          (selected.installed &&
+                            line.optional &&
+                            selected.declined_ai_tools.includes(line.id.slice("ai:".length)));
+                        return (
+                          <InfoRow
+                            key={line.id}
+                            title={line.title}
+                            detail={line.detail}
+                            trailing={
+                              <span className={styles.lineMeta}>
+                                {!selected.installed && (
+                                  <Button
+                                    className={styles.decline}
+                                    aria-pressed={declined.has(line.id)}
+                                    aria-label={`${declined.has(line.id) ? "Include" : "Decline"} ${line.title}`}
+                                    onClick={() => toggle(line.id)}
+                                  >
+                                    {declined.has(line.id) ? "Include" : "Decline"}
+                                  </Button>
+                                )}
+                                <span className={styles.tag}>{line.trailing}</span>
+                                {isDeclined && <span className={styles.declinedTag}>Declined</span>}
+                              </span>
+                            }
+                          />
+                        );
+                      })}
+                    </InfoList>
+                  </div>
+                  {selected.installed ? (
+                    <div className={styles.bar}>
+                      <Button onClick={() => setEnabled(false)} disabled={busy}>
+                        Turn off
+                      </Button>
+                      <span className={styles.hint}>Hides it and keeps your data.</span>
+                      <div className={styles.barActions}>
+                        <Button variant="danger" onClick={() => openDialog("uninstall")} disabled={busy}>
+                          Uninstall
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className={styles.actions}>
+                      <Button variant="primary" onClick={install} disabled={busy}>
+                        Install
+                      </Button>
+                      <Button onClick={notNow} disabled={busy}>
+                        Not now
+                      </Button>
+                      <span className={styles.hint}>Installing does not turn the assistant on.</span>
+                      {selected.stored_label !== "" && (
+                        <>
+                          <span className={styles.hint}>Data from last time is still on this computer.</span>
+                          <Button variant="danger" onClick={() => openDialog("delete")} disabled={busy}>
+                            Delete data
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </>
               )}
-              {error && (
+              {error && !dialog && (
                 <p role="alert" className={styles.error}>
                   {error}
                 </p>
@@ -168,7 +245,150 @@ export function Catalog() {
           )
         }
       />
+      {selected && dialog === "uninstall" && (
+        <ConfirmDialog
+          title={`Uninstall ${selected.manifest.name}?`}
+          confirmLabel="Uninstall"
+          busy={busy}
+          onConfirm={uninstall}
+          onCancel={() => setDialog(null)}
+        >
+          <p className={styles.dialogLead}>
+            This removes the plugin from Dealphabet. It does not touch your Gmail or your new provider.
+          </p>
+          <div className={styles.options} role="radiogroup" aria-label="What happens to saved data">
+            <Choice
+              checked={!deleteToo}
+              title="Keep my data"
+              detail="Your checklist and move progress stay. Install it again later to carry on."
+              onSelect={() => setDeleteToo(false)}
+            />
+            <Choice
+              checked={deleteToo}
+              title="Delete my data too"
+              detail="Removes what this plugin saved on this computer. This cannot be undone."
+              onSelect={() => setDeleteToo(true)}
+            />
+          </div>
+          {error && (
+            <p role="alert" className={styles.error}>
+              {error}
+            </p>
+          )}
+        </ConfirmDialog>
+      )}
+      {selected && dialog === "delete" && (
+        <ConfirmDialog
+          title={`Delete ${selected.manifest.name} data?`}
+          confirmLabel="Delete data"
+          busy={busy}
+          onConfirm={deleteData}
+          onCancel={() => setDialog(null)}
+        >
+          <p className={styles.dialogLead}>
+            This cannot be undone. If you want to come back to this move later, back it up first in Settings.
+          </p>
+          <p className={styles.removedLabel}>Deleted from this computer</p>
+          <ul className={styles.consequence}>
+            {DELETED.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <p className={styles.keptLabel}>Not deleted</p>
+          <ul className={styles.consequence}>
+            {KEPT.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          {error && (
+            <p role="alert" className={styles.error}>
+              {error}
+            </p>
+          )}
+        </ConfirmDialog>
+      )}
     </div>
+  );
+}
+
+function TurnedOff({
+  version,
+  storedLabel,
+  busy,
+  onTurnOn,
+  onDelete,
+  onUninstall,
+}: {
+  version: string;
+  storedLabel: string;
+  busy: boolean;
+  onTurnOn: () => void;
+  onDelete: () => void;
+  onUninstall: () => void;
+}) {
+  return (
+    <>
+      <div className={styles.facts}>
+        <Pill>Turned off</Pill>
+        <Pill>Version {version}</Pill>
+      </div>
+      <div className={styles.kept}>
+        <div>
+          <div className={styles.keptTitle}>Your data is kept</div>
+          <p className={styles.keptDetail}>
+            Your checklist, your move progress, and saved mail headers stay on this computer. Turn it on to carry on
+            where you left off.
+          </p>
+        </div>
+        <Button variant="primary" onClick={onTurnOn} disabled={busy}>
+          Turn on
+        </Button>
+      </div>
+      <div className={styles.uses}>
+        <SectionLabel>While it is off</SectionLabel>
+        <InfoList variant="joined" label="While it is off">
+          <InfoRow title="Connects to Gmail" trailing="No" />
+          <InfoRow title="Shows in the sidebar" trailing="No" />
+          <InfoRow
+            title="Saved on this computer"
+            trailing={<span className={styles.tag}>{storedLabel === "" ? "None" : `${storedLabel}, kept`}</span>}
+          />
+        </InfoList>
+      </div>
+      <div className={styles.bar}>
+        <span className={styles.hint}>Deleting data does not touch your Gmail.</span>
+        <div className={styles.barActions}>
+          <Button variant="danger" onClick={onDelete} disabled={busy}>
+            Delete data
+          </Button>
+          <Button variant="danger" onClick={onUninstall} disabled={busy}>
+            Uninstall
+          </Button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Choice({
+  checked,
+  title,
+  detail,
+  onSelect,
+}: {
+  checked: boolean;
+  title: string;
+  detail: string;
+  onSelect: () => void;
+}) {
+  return (
+    <label className={checked ? `${styles.choice} ${styles.choiceOn}` : styles.choice}>
+      <input type="radio" checked={checked} onChange={onSelect} />
+      <span>
+        <span className={styles.choiceTitle}>{title}</span>
+        <span className={styles.choiceDetail}>{detail}</span>
+      </span>
+    </label>
   );
 }
 
@@ -187,20 +407,23 @@ function PluginGroup({
     <div className={styles.group}>
       <SectionLabel>{label}</SectionLabel>
       <div role="listbox" aria-label={label} className={styles.choices}>
-        {plugins.map((plugin) => (
-          <SelectableRow
-            key={plugin.manifest.id}
-            title={plugin.manifest.name}
-            detail={plugin.manifest.summary}
-            selected={plugin.manifest.id === selectedId}
-            onSelect={() => onSelect(plugin.manifest.id)}
-            trailing={
-              <Pill tone={plugin.installed ? "accent" : "neutral"}>
-                {plugin.installed ? "Installed" : "Not installed"}
-              </Pill>
-            }
-          />
-        ))}
+        {plugins.map((plugin) => {
+          const off = plugin.installed && !plugin.enabled;
+          return (
+            <SelectableRow
+              key={plugin.manifest.id}
+              title={plugin.manifest.name}
+              detail={off ? "Turned off. Your data is kept." : plugin.manifest.summary}
+              selected={plugin.manifest.id === selectedId}
+              onSelect={() => onSelect(plugin.manifest.id)}
+              trailing={
+                <Pill tone={plugin.installed && plugin.enabled ? "accent" : "neutral"}>
+                  {plugin.installed ? (plugin.enabled ? "Installed" : "Off") : "Not installed"}
+                </Pill>
+              }
+            />
+          );
+        })}
       </div>
     </div>
   );
