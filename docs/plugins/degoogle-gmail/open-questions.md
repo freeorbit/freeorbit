@@ -36,7 +36,15 @@ Answered 2026-10-27. A small catalog we maintain ships with the plugin, in `plug
 
 - A community catalog, with some review before a link is shown, is still a later idea. It depends on the project being open source and on a trust decision that is not made.
 - What we show when a service is unknown is already specified: an honest gap, and the row can still be marked.
-- Sending a found link for review is still open. An explicit send of only the service name and the link the user typed waits until there is somewhere to review it. Until then, GM-31 keeps the user's own link and steps on this machine and does not send them.
+- Sending a found link for review is still open. An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then, GM-31 keeps the user's own sections or pasted note on this machine and does not send them.
+
+## Catalog tool and guide shape (reopened 2026-10-29)
+
+The match order, the guide sections, the pasted note, and the assistant proposal are in the stories and in [decisions.md](../../decisions.md). Still open for Step 3:
+
+- Where the maintainer catalog tool lives in the repo. It is not part of the app. A Takeout is used locally to learn domains and service addresses. The model sees the service name, those domains, and public help-page text. It does not see subjects, bodies, or a person's addresses. A person reviews the result before it ships with the plugin.
+- The catalog file shape. A catalog entry names the service, the domains and service addresses it matches, one category, and ordered guide sections. The file format is not chosen.
+- [architecture.md](architecture.md) and [test-data.md](test-data.md) still describe a link and short steps. Ken accepted the redrawn Accounts frames on 2026-10-29. Step 3 still has to catch up. Chunk 9 is already built and is not rebuilt for this wording.
 
 ## Does the plugin ever change the email for the user?
 

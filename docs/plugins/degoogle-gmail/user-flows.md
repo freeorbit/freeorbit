@@ -94,13 +94,19 @@ flowchart TD
 
 ## Discover and categorize
 
-Covers GM-13, GM-14, GM-15, and GM-32. The scan reads headers only and makes one row per organization: a known kind of subject, list headers, mail the user sent to a non-personal domain, or the same organization more than once. The scan tab explains that, says deleted mail cannot be found, and points at adding a service by name. The checklist tab explains that the groups and the suggested order are the user's to change. Each explanation is a help strip under the tabs, on screen with AI off, and neither is the assistant. Hidden stays hidden until the user brings it back.
+Covers GM-13, GM-14, GM-15, and GM-32. The scan reads headers only and makes one row per organization: a known kind of subject, list headers, mail the user sent to a non-personal domain, or the same organization more than once. The scan list shows the count, the years, the kinds, and the category. It does not show domains, addresses, subjects, or bodies. A catalog hit on a domain or a service address names the service, attaches the guide, and sets the category. On a miss, one clear kind may suggest Finance, Shopping, Subscriptions, or Newsletters. Otherwise the row stays Unsorted. Social, Work, Government, and Health come from the catalog or from the user. A move by the user wins, including over a later plugin update. A service added by name starts Unsorted and says there is no mail behind it. The scan tab explains the scan, says deleted mail cannot be found, and points at adding a service by name. The checklist tab explains that the groups and the suggested order are the user's to change. Each explanation is a help strip under the tabs, on screen with AI off, and neither is the assistant. Hidden stays hidden until the user brings it back.
 
 ```mermaid
 flowchart TD
   scan[Scan headers for organizations] --> scanHelp[Step explains the scan]
-  scanHelp --> groups[Place each service in a category]
-  groups --> listHelp[Step explains groups and order]
+  scanHelp --> catalog{Catalog hit on domain or address?}
+  catalog -->|yes| named[Name the service, attach the guide, set the category]
+  catalog -->|no| kinds{One clear kind?}
+  kinds -->|yes| suggested[Suggest Finance, Shopping, Subscriptions, or Newsletters]
+  kinds -->|no| unsorted[Leave Unsorted]
+  named --> listHelp[Step explains groups and order]
+  suggested --> listHelp
+  unsorted --> listHelp
   listHelp --> fix[User can move a service]
   fix --> add[User can add a service by name]
   add --> order[Show suggested order]
@@ -110,23 +116,26 @@ flowchart TD
 
 ## Guided account updates
 
-Covers GM-16, GM-17, GM-18, and GM-31. The checklist tab explains itself in a help strip the user can hide. The open service shows the user's own guide where they wrote one, otherwise our guide, otherwise the gap. The user's guide stays on this machine and is not sent. "Use our guide" removes it. A plugin update brings a newer guide and keeps the user's own, with a note. The user repeats the loop until they choose to move on. Remaining "to do" rows are allowed.
+Covers GM-16, GM-17, GM-18, and GM-31. The checklist tab explains itself in a help strip the user can hide. The list shows the name, the category, and the status. The open service shows the scan facts and the domains and service addresses seen in this archive, and no subjects or bodies. It shows the user's own guide where they wrote one, otherwise our sections (APP-24), otherwise the gap. Their guide is sections or one pasted note. Paste replaces the sections, and sections replace the note. Clear removes whichever they wrote. Their guide stays on this machine and is not sent. "Use our guide" returns to the shipped sections and removes theirs. A plugin update brings a newer guide and keeps theirs, with a note. The user repeats the loop until they choose to move on. Remaining "to do" rows are allowed.
 
 ```mermaid
 flowchart TD
   list[Show checklist, help strip, and progress] --> row[Open one service]
-  row --> own{User wrote their own?}
-  own -->|yes| mine[Show my link and steps]
+  row --> seen[Show scan facts and addresses seen in the archive]
+  seen --> own{User wrote their own?}
+  own -->|yes| mine[Show my sections or my pasted note]
   own -->|no| hasGuide{Our guide exists?}
-  hasGuide -->|yes| read[Show our link and steps]
-  hasGuide -->|no| gap[Row says we have no guide yet]
+  hasGuide -->|yes| read[Show our sections]
+  hasGuide -->|no| gap[Say we have no guide yet]
   mine --> revert{Use our guide?}
-  revert -->|yes| hasGuide
+  revert -->|yes| read
   revert -->|no| status
   read --> edit{Edit?}
   gap --> edit
-  edit -->|yes| saved[My version stays on this machine]
+  edit -->|sections| saved[My sections stay on this machine]
+  edit -->|paste| pasted[Pasted note replaces the sections]
   edit -->|no| status[Mark done, skipped, delete, or unsubscribe]
+  pasted --> saved
   saved --> status
   status --> more{Another service?}
   more -->|yes| list
@@ -196,18 +205,24 @@ flowchart TD
 
 ## Optional assistant
 
-Only when AI is on. Covers GM-05, GM-28, GM-29, and GM-30. The answer sits next to the step explanation or the service guide and does not replace either. Closing the panel or turning AI off returns to the phase the user was already in.
+Only when AI is on. Covers GM-05, GM-28, GM-29, and GM-30. Comparing providers and asking why a sender was flagged leave the list, the pick, and the category as they were. Asking for a guide (GM-29) returns a structured proposal in the panel. The prompt is the service name and its domains, not mail, subjects, bodies, or addresses. The proposal replaces nothing until the user saves it as their guide. If they already wrote one, Save asks, then replaces it. The shipped guide stays, and "Use our guide" still returns to it. Closing the panel or turning AI off returns to the phase the user was already in.
 
 ```mermaid
 flowchart TD
   phase[User is on a phase that already works] --> ask{User asks the assistant?}
   ask -->|no| phase
   ask -->|compare providers| answer[Answer in the panel. The list and the pick stay]
-  ask -->|why flagged| reason[Explanation beside the row]
-  ask -->|how to update| how[Explanation beside the instructions]
+  ask -->|why flagged| reason[Explanation beside the row. The category stays]
+  ask -->|find or check a guide| proposal[Structured proposal in the panel]
   ask -->|draft note| draft[Draft the user can keep or discard]
+  proposal --> save{Save as my guide?}
+  save -->|no| phase
+  save -->|yes| already{I already wrote one?}
+  already -->|yes| confirm[Ask, then replace mine]
+  already -->|no| stored[Stored as my guide. Shipped guide unchanged]
+  confirm --> stored
+  stored --> phase
   answer --> phase
   reason --> phase
-  how --> phase
   draft --> phase
 ```

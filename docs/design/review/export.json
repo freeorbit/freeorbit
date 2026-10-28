@@ -63,9 +63,9 @@
     },
     "gm-accounts-ai": {
       "folder": "degoogle-gmail",
-      "source_sha256": "9976714b0b6332a43c39b4b85b1f9b777c994495eb52b2c75e8d113ecd9588fa",
-      "source_updated_at": "2026-10-28T23:43:56+11:00",
-      "exported_at": "2026-10-28T23:44:23+11:00"
+      "source_sha256": "514096cd70737f078e080a8e8e6ef6074edadcd7e9715f1b196b99645ef1211a",
+      "source_updated_at": "2026-10-29T10:53:20+11:00",
+      "exported_at": "2026-10-29T10:54:50+11:00"
     },
     "gm-confirm-retire": {
       "folder": "degoogle-gmail",
@@ -81,9 +81,9 @@
     },
     "gm-accounts": {
       "folder": "degoogle-gmail",
-      "source_sha256": "9976714b0b6332a43c39b4b85b1f9b777c994495eb52b2c75e8d113ecd9588fa",
-      "source_updated_at": "2026-10-28T23:43:56+11:00",
-      "exported_at": "2026-10-28T23:44:24+11:00"
+      "source_sha256": "514096cd70737f078e080a8e8e6ef6074edadcd7e9715f1b196b99645ef1211a",
+      "source_updated_at": "2026-10-29T10:53:20+11:00",
+      "exported_at": "2026-10-29T10:54:50+11:00"
     },
     "gm-move": {
       "folder": "degoogle-gmail",
@@ -117,15 +117,15 @@
     },
     "gm-accounts-own-guide": {
       "folder": "degoogle-gmail",
-      "source_sha256": "9976714b0b6332a43c39b4b85b1f9b777c994495eb52b2c75e8d113ecd9588fa",
-      "source_updated_at": "2026-10-28T23:43:56+11:00",
-      "exported_at": "2026-10-28T23:44:24+11:00"
+      "source_sha256": "514096cd70737f078e080a8e8e6ef6074edadcd7e9715f1b196b99645ef1211a",
+      "source_updated_at": "2026-10-29T10:53:20+11:00",
+      "exported_at": "2026-10-29T10:54:50+11:00"
     },
     "gm-accounts-help-hidden": {
       "folder": "degoogle-gmail",
-      "source_sha256": "9976714b0b6332a43c39b4b85b1f9b777c994495eb52b2c75e8d113ecd9588fa",
-      "source_updated_at": "2026-10-28T23:43:56+11:00",
-      "exported_at": "2026-10-28T23:44:24+11:00"
+      "source_sha256": "514096cd70737f078e080a8e8e6ef6074edadcd7e9715f1b196b99645ef1211a",
+      "source_updated_at": "2026-10-29T10:53:20+11:00",
+      "exported_at": "2026-10-29T10:54:50+11:00"
     },
     "gm-accounts-scan": {
       "folder": "degoogle-gmail",
@@ -135,9 +135,9 @@
     },
     "gm-accounts-no-guide": {
       "folder": "degoogle-gmail",
-      "source_sha256": "9976714b0b6332a43c39b4b85b1f9b777c994495eb52b2c75e8d113ecd9588fa",
-      "source_updated_at": "2026-10-28T23:43:56+11:00",
-      "exported_at": "2026-10-28T23:44:24+11:00"
+      "source_sha256": "514096cd70737f078e080a8e8e6ef6074edadcd7e9715f1b196b99645ef1211a",
+      "source_updated_at": "2026-10-29T10:53:20+11:00",
+      "exported_at": "2026-10-29T10:54:51+11:00"
     }
   }
 }

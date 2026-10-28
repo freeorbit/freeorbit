@@ -135,6 +135,19 @@ Acceptance:
 - The help text ships with the plugin and changes when the plugin updates (APP-05). An update does not unhide help I hid.
 - The step finishes with AI off.
 
+### APP-24. Guide document
+
+As an everyday user, I want a service guide drawn the same way in every plugin, so that sections and links work wherever a plugin supplies them.
+
+Acceptance:
+
+- A plugin can supply a guide as ordered sections. The app draws it. The plugin writes the sections. This is separate from the step help strip (APP-23).
+- Each section has a heading and text. The guide may add one or more link buttons on that section, or none. Each button's label and address come from the guide. I can collapse a section. Collapse is forgotten when I leave the guide.
+- When a plugin supplies one pasted note instead of sections, the app draws that note in the same place. The plugin decides which of the two is shown.
+- The guide is on screen with AI off. It is not the assistant.
+- The shipped guide text ships with the plugin and changes when the plugin updates (APP-05).
+- The step finishes with AI off.
+
 ## AI assistant, off by default
 
 These stories are the opt-in. They are not required for APP-01 through APP-11.

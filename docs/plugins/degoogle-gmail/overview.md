@@ -36,8 +36,8 @@ The user can pause between any two phases, and inside a phase. They can go back 
 | Set up | A guided creation of the new account at the provider they picked. The plugin does not create the account for them. |
 | Move | Mail, contacts, and calendar copied across, then a check that the copy landed. |
 | Forwarding and filters | New mail forwarded, with the option to keep a copy in Gmail. A look at filters and labels worth recreating. |
-| Discover | A header scan that groups mail by organization, plus a service the user adds by name, grouped and ordered. |
-| Guided updates | One service at a time: a link, short instructions, and a status. |
+| Discover | A header scan that groups mail by organization. A catalog hit names the service and sets its category. Otherwise one clear kind may suggest a category, or the row stays Unsorted. A service the user adds by name starts Unsorted. |
+| Guided updates | One service at a time: guide sections or the user's pasted note, the domains and addresses seen in the archive, and a status. |
 | Notify | A chosen set of contacts, an editable message, sent from the new address. |
 | Monitor | Mail that arrives after the Takeout export can add a service to the checklist. The plugin watches the new mailbox, because the archive cannot show that mail. |
 | Retire | A final Takeout backup, then either leave Gmail dormant or delete it, with a warning about the rest of the Google account. |
@@ -66,7 +66,7 @@ Held back so Step 1 stays about the mailbox. Several of these are future plugins
 
 ## AI
 
-Optional, and off unless the user has turned it on in app settings. With AI on, the plugin can answer a question about the providers on screen, explain why a sender was flagged, explain how to change the email on a service, and draft the notification. Each of those has a written path that works with AI off: the list of offerings, the category and the reason shown in the list, the per-service instructions, and the editable template.
+Optional, and off unless the user has turned it on in app settings. With AI on, the plugin can answer a question about the providers on screen, explain why a sender was flagged, propose a guide the user can save, and draft the notification. Each of those has a written path that works with AI off: the list of offerings, the category and the kinds shown on the row, the shipped guide or the user's own, and the editable template.
 
 ## Backlog, not this pass
 

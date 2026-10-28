@@ -74,6 +74,7 @@ flowchart TD
 - **Chunk 6, appearance (APP-22).** The switch is in. The light values and the Blue, Violet, and Amber values are a draft in `packages/ui-kit/src/tokens.css`, for correction. See [app open questions](../app/open-questions.md).
 - **The scan.** Accepted 2026-10-28. GM-13 finds an organization from headers, and GM-32 adds a service by name. The scan was built in chunk 9 on 2026-10-29. Adding a service by name is chunk 11, and it is not drawn yet. Ken accepted `gm-accounts-scan` on 2026-10-29.
 - **Accounts help.** Accepted 2026-10-28. GM-13, GM-14, GM-15, GM-16, GM-27, GM-28, GM-29, and GM-31 were revised, and the Accounts frames were drawn and accepted. Step help then became an app piece (APP-23) used on every Gmail step. Ken accepted that wording and the redrawn overview, Prepare, Move, and Finish frames the same day.
+- **Categorization and guides.** Ken accepted the Step 1 wording on 2026-10-29. Ken accepted the redrawn Accounts frames the same day. Chunks 10, 11, 12, and 20 still describe the old guide: a link and short steps, and an assistant answer that does not become the user's guide. Those chunk rows stay until those chunks are rewritten.
 
 ## Status
 

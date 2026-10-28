@@ -175,7 +175,7 @@ Acceptance:
 - One row is one organization. Subdomains of that organization are the same row. When a bulk platform sent the mail, the row is the organization the headers name, and the platform is not a row of its own.
 - A row is created for a known kind of subject (sign-up, welcome, verify, password or security, receipt, invoice, statement, order, shipping, subscription), for list headers, for mail I sent to a domain that is not a personal mailbox, or for more than one message from the same organization.
 - A single message from a person, with none of those, does not create a row. Mail I sent to a personal mailbox does not create a row.
-- Each row shows how many messages, the earliest and latest date, and which kinds were found, including that I wrote to them.
+- Each row on the scan list shows how many messages, the earliest and latest date, which kinds were found, including that I wrote to them, and the category from GM-14. It does not show domains, addresses, subjects, or message bodies.
 - I see progress, and I can pause. A partial scan keeps what it has already found.
 - The scan does not send mail and does not change Gmail.
 - The scan step explains what it reads, that mail I deleted cannot be found, and that I can add a service by name (GM-32). The explanation is on screen with AI off, and it is not the assistant.
@@ -189,7 +189,11 @@ As an everyday user, I want services grouped, so that I can work through them by
 Acceptance:
 
 - Each service is placed in one of: Finance, Shopping, Social, Work, Subscriptions, Newsletters, Government, Health, or Unsorted.
-- I can move a service to another category. My move sticks across pause and resume.
+- A catalog hit on a domain or a service address names the service, attaches its guide (GM-16), and sets its category.
+- If the catalog has no hit, a rule may only suggest a category from the kinds the scan already recorded. Statement or invoice maps to Finance. Receipt, order, or shipping maps to Shopping. Subscription maps to Subscriptions. List headers map to Newsletters.
+- Sign-up, welcome, verify, password or security, mail I sent, and repetition do not assign a category on their own. Two kinds that point at different categories, or none of the kinds above, leave the service Unsorted.
+- Social, Work, Government, and Health come from the catalog or from me, not from a kind rule. Domains are not a second list outside the catalog.
+- I can move a service to another category. My move sticks across pause, resume, and a plugin update (APP-05). A newer catalog does not put it back.
 - The checklist explains that a group is a place I can move a service out of. The explanation is on screen with AI off, and it is not the assistant.
 - I can hide the explanation and bring it back. Hidden stays hidden after a restart, until I bring it back.
 - The step finishes with AI off.
@@ -209,14 +213,15 @@ Acceptance:
 
 ### GM-16. Open instructions for one service
 
-As an everyday user, I want a link and short instructions for the service I am updating, so that I know where to change my email.
+As an everyday user, I want the guide for the service I am updating, so that I know where to change my email.
 
 Acceptance:
 
-- Each checklist row shows the service name, the category, a link when we have one, and short instructions.
-- The open service shows that link and those instructions, or says we have no guide yet.
-- If we have no link or no instructions, the row says so and still lets me mark a status (GM-17). It does not block the rest of the list. I can write my own (GM-31).
-- Opening the link leaves the checklist where it was when I come back.
+- The checklist list shows the service name, the category, and the status (GM-17). It does not list domains or addresses.
+- The open service shows the guide as sections (APP-24). Each section has a heading and text. The guide may put one or more link buttons on a section, or none. Each button's label and address come from the guide. I can collapse a section. That collapse is forgotten when I leave the service.
+- The open service also shows how many messages, the earliest and latest date, and the kinds, plus the domains and service addresses actually seen in this archive. It does not list every address in the catalog, and it does not show subjects or message bodies.
+- When we have no guide, the open service says so. I can still mark a status (GM-17). It does not block the rest of the list. I can write my own (GM-31).
+- Opening a link leaves the checklist where it was when I come back.
 - A newer guide arrives when the plugin updates (APP-05). My status stays. If I wrote my own guide for that service, mine stays, and a note says our guide was updated (GM-31).
 - The step finishes with AI off.
 
@@ -243,14 +248,15 @@ Acceptance:
 
 ### GM-31. Write my own guide for a service
 
-As an everyday user, I want to set my own link and steps for a service, so that the guide matches what I found and I can find that page again.
+As an everyday user, I want to set my own guide for a service, so that it matches what I found and I can find that page again.
 
 Acceptance:
 
-- On any service, I can edit the link and the steps.
-- When we have no guide, I add a link, steps, or both. Clear removes them, and the row says we have no guide yet again.
-- When we have a guide, my version is shown in its place and says it is mine. "Use our guide" goes back to ours and removes my version.
-- My link and steps stay on this machine. The app does not send them.
+- On any service, I can edit the guide as sections (APP-24), including the link buttons on a section, or paste one note.
+- Pasting a note replaces the sections. Going back to sections replaces the note. I do not keep both.
+- When we have no guide, I add sections, a note, or neither. Clear removes whichever I wrote, and the service says we have no guide yet again.
+- When we have a guide, my version is shown in its place and says it is mine. "Use our guide" goes back to the shipped sections and removes my version.
+- My sections or my note stay on this machine. The app does not send them.
 - They are still there after pause, restart, and an app update (APP-20).
 - If a plugin update brings a newer guide for a service where I wrote my own, mine stays. A note says our guide was updated, with View and Use our guide.
 - The step finishes with AI off.
@@ -262,7 +268,7 @@ As an everyday user, I want to add a service that has no mail left in the archiv
 Acceptance:
 
 - I can add a service by name from the checklist. The row says I added it.
-- It starts as to do, in Unsorted. I can move it (GM-14), mark a status (GM-17), and write a guide for it (GM-31).
+- It starts as to do, in Unsorted, with no domains or addresses. The open service says there is no mail behind it. I can move it (GM-14), mark a status (GM-17), and write a guide for it (GM-31).
 - Remove deletes a service I added.
 - It is still there after pause, restart, and an app update (APP-20).
 - The step finishes with AI off.
@@ -368,7 +374,7 @@ As a power user, I want to export the checklist, so that I can keep a copy outsi
 
 Acceptance:
 
-- Export writes a file I choose, containing service, category, status, and whether instructions existed. Where I wrote my own guide (GM-31), it contains my link and steps and says they are mine. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
+- Export writes a file I choose, containing service, category, status, and whether a shipped guide existed. Where I wrote my own guide (GM-31), it contains my sections or my pasted note and says they are mine. It does not contain the address list. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
 - Export works with AI off, including if I never turned AI on.
 - The step finishes with AI off.
 
@@ -389,13 +395,16 @@ Acceptance:
 
 ### GM-29. Ask how to change the email on a service
 
-As an everyday user, I want a clearer explanation for the service I have open, so that a confusing settings page is easier.
+As an everyday user, I want a guide I can ask for when ours is missing or stale, so that I can save the steps and edit them.
 
 Acceptance:
 
-- With AI off, GM-16 is the guide: the link and the short instructions, or an honest gap when we have neither. My own guide (GM-31) is shown where I wrote one.
-- With AI on, the explanation sits next to the step's own explanation and those instructions, and does not replace them. It does not mark the row done.
-- Turning AI off leaves the instructions, my own guide, and the status intact. The explanation does not edit my own guide.
+- With AI off, GM-16 is the guide: the shipped sections, or an honest gap when we have none. My own guide (GM-31) is shown where I wrote one.
+- With AI on, I can ask in the side panel. If no guide is on screen, I can ask it to find one. If a guide is on screen, I can ask it to check for newer steps. The reply is a structured proposal in the panel. It does not replace the guide on screen.
+- The prompt is the service name and its domains. It does not include mail, subjects, bodies, or addresses.
+- Save stores the proposal as my guide (GM-31). If I already wrote one, Save asks, then replaces it. The shipped guide is unchanged. "Use our guide" still returns to the shipped sections.
+- The proposal does not mark the row done.
+- Turning AI off leaves the shipped guide, my own guide, and the status intact.
 - The underlying step finishes with AI off.
 
 ### GM-30. Draft the notification

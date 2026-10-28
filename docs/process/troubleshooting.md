@@ -143,6 +143,14 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 - **Cause.** The update reparented the nested frame to the section root. `create_layers` with a parent also adds new children first, in reverse order, so a new item lands at the start of an auto-layout row.
 - **Fix.** To reorder, delete the row and create it again inside its parent with its children in order. A frame created alone in a parent becomes its first child. After any reorder, list the section with `get_layers_in_area` and check that nothing new sits at its root.
 
+### Lunacy ignores size, hidden, and auto-layout on an existing frame
+
+2026-10-29. Workaround.
+
+- **Symptom.** `update_layers` reports `Updated 5 layers successfully` for `"hidden":true`, a new `size`, or a new `autoLayout` on frames that already exist. The screenshot shows them unchanged. Text and `pos` changes in the same kind of call do apply.
+- **Cause.** The update does not apply those frame properties. It still reports success.
+- **Fix.** Delete the frame and create it again with the size and auto-layout it needs, including `fixWidth`. To place new pieces inside a frame with no auto-layout, give each one a `pos`. Screenshot after each batch.
+
 ### The Cursor browser and the OS crash
 
 2026-10-27. Avoid.
