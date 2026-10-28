@@ -28,7 +28,7 @@ The same shape will show up for other Google services, and for other vendors lat
 
 - **Plugins are complete.** A plugin's journey works with AI off, with no model downloaded, and with no account at a cloud AI vendor.
 - **User choice first.** Provider, AI on or off, local or cloud, advanced mode or not. The app recommends. The user decides.
-- **Local first.** Mail, contacts, the checklist, and any model stay on the machine unless the user explicitly sends something (a notification email, a cloud model prompt).
+- **Local first.** What a plugin saves, and any model, stay on the machine unless the user explicitly sends something (something a plugin sends, or a cloud model prompt).
 - **Smallest honest step.** Show the size of the job up front, then one phase at a time. Do not pretend a hundred account updates will be one click.
-- **Recoverable.** Pause, quit, reboot, resume. A failed copy of a folder does not lose the checklist.
+- **Recoverable.** Pause, quit, reboot, resume. A failed step does not lose that plugin's progress.
 - **Permission is visible.** A plugin declares what it needs (hosts, accounts, storage, optional AI tools). The user approves that at install time.

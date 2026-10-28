@@ -8,11 +8,11 @@ Acceptance for every story below holds with the AI assistant off and no model do
 
 ### APP-01. Privacy promise
 
-As an everyday user, I want a short privacy promise on first launch, so that I know my mail and my checklist stay on this machine.
+As an everyday user, I want a short privacy promise on first launch, so that I know a plugin's data stays on this machine.
 
 Acceptance:
 
-- Given I launch the app for the first time, I see what stays local, what is sent only when I choose (a notification email, a cloud model), and that there is no telemetry by default.
+- Given I launch the app for the first time, I see what stays local, what is sent only when I choose (something a plugin sends, or a cloud model), and that there is no telemetry by default.
 - I can continue only after the promise is on screen. It is a statement, not a new account to create.
 - The step finishes with AI off.
 
@@ -82,13 +82,12 @@ Acceptance:
 
 ### APP-08. Delete plugin data
 
-As an everyday user, I want to delete a plugin's data on purpose, so that mail metadata and the checklist are gone from this machine.
+As an everyday user, I want to delete a plugin's data on purpose, so that what that plugin saved is gone from this machine.
 
 Acceptance:
 
 - I can delete data from the installed plugin, or after uninstall if I chose to keep it.
-- The app states what will be removed (progress, checklist, cached headers) before I confirm.
-- Deleting data does not delete my mail at Gmail or at the new provider.
+- The app states what will be removed before I confirm. The plugin supplies those lines. When it does not, the app says that the plugin's saved data and its progress go, and that nothing outside this computer changes.
 - The step finishes with AI off.
 
 ## Plugin workspace
@@ -109,7 +108,7 @@ As an everyday user, I want to pause and quit in the middle of a long step, so t
 
 Acceptance:
 
-- Pause keeps the current phase, the checklist, and any copy progress that the plugin has already committed.
+- Pause keeps the current phase and the progress that plugin has already committed.
 - Quitting the app is a pause. I am not asked to finish the phase first.
 - The step finishes with AI off.
 
@@ -161,7 +160,7 @@ Acceptance:
 
 ### APP-15. Close the assistant panel
 
-As an everyday user, I want to close the assistant panel, so that I can focus on the checklist.
+As an everyday user, I want to close the assistant panel, so that I can focus on the plugin.
 
 Acceptance:
 
@@ -177,7 +176,7 @@ Acceptance:
 
 - With a plugin active and AI on, the assistant's context is that plugin.
 - Every action the assistant offers has a matching control in the plugin UI that works with AI off.
-- Switching plugins switches the assistant context and does not carry the previous plugin's mail into the new one.
+- Switching plugins switches the assistant context and does not carry the previous plugin's data into the new one.
 
 ## Settings
 
@@ -193,7 +192,7 @@ Acceptance:
 
 ### APP-18. Storage location
 
-As a power user, I want to see where plugin data is stored and to choose a folder, so that I control the disk that holds the checklist and cached mail metadata.
+As a power user, I want to see where plugin data is stored and to choose a folder, so that I control the disk that holds plugin data.
 
 Acceptance:
 
@@ -243,7 +242,7 @@ Acceptance:
 
 ### APP-21. Back up and recover
 
-As an everyday user, I want to back up the app's local data and recover it, so that a disk failure does not erase my checklist.
+As an everyday user, I want to back up the app's local data and recover it, so that a disk failure does not erase plugin data.
 
 Acceptance:
 

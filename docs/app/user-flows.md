@@ -101,7 +101,7 @@ Covers APP-10 and APP-11.
 ```mermaid
 flowchart TD
   working[Journey in progress] --> pause[Pause or quit]
-  pause --> saved[Phase, checklist, and committed progress saved]
+  pause --> saved[Phase and committed progress saved]
   saved --> later[Launch again later]
   later --> offer[Offer resume]
   offer --> same[Open same plugin, phase, and item]

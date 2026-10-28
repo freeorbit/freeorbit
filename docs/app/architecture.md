@@ -68,6 +68,8 @@ Built-in plugins are compiled into the app. Each one implements the plugin trait
 
 Plugin pages are registered at build time. The shell owns the sidebar entry, the breadcrumb, and the assistant panel. The plugin owns everything inside its page. Shared components come from the UI kit, so a plugin looks like the shell without copying it.
 
+The plugin can also supply the catalog sentences for uninstall, delete, and turned off. Those name what that plugin saves and what delete does not touch. When a plugin supplies none, the shell says that the plugin's saved data and its progress go, and that nothing outside this computer changes.
+
 ## Journey place
 
 APP-09, APP-10, and APP-11.
@@ -124,7 +126,7 @@ APP-21.
 
 - Backup writes one archive. It holds `app.sqlite` and every plugin's data folder.
 - The archive is encrypted with a passphrase the user chooses at backup time. The app does not keep the passphrase.
-- Credentials are not in the archive. After recovering, the user reconnects accounts. Progress, the checklist, and statuses come back as they were.
+- Credentials are not in the archive. After recovering, the user reconnects accounts. Progress and statuses come back as they were.
 - Recover on a fresh install unpacks the archive, runs any data migrations, and opens the journey at the saved phase.
 
 ## Updates

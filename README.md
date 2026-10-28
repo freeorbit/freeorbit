@@ -2,7 +2,7 @@
 
 Dealphabet is a desktop app for leaving a service you depend on, one plugin at a time. The first plugin is De-Google Gmail. It carries one address through the whole move: mail, contacts, and calendar go to a new provider, then each service still tied to Gmail is updated along the way.
 
-The app is a shell. It supplies the catalog, permissions, progress, storage, and an optional assistant. A plugin brings its own screens and its own logic. Progress survives quitting the app. Mail, contacts, the checklist, and any model stay on the machine unless you explicitly send something. Every plugin can be finished with the assistant off and with no model downloaded.
+The app is a shell. It supplies the catalog, permissions, progress, storage, and an optional assistant. A plugin brings its own screens and its own logic. Progress survives quitting the app. What a plugin saves, and any model, stay on the machine unless you explicitly send something. Every plugin can be finished with the assistant off and with no model downloaded.
 
 Linux and Windows come first. macOS is later.
 

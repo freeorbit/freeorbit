@@ -17,6 +17,7 @@ import {
 import { useAppState } from "../appState.tsx";
 import { permissionLines } from "../permissionLines.ts";
 import { findPlugin } from "../plugins.ts";
+import { catalogCopy } from "../catalogCopy.ts";
 import styles from "./Catalog.module.css";
 
 // Shown on the frame, not plugins. They cannot be selected or installed.
@@ -29,18 +30,6 @@ const INSTALL_LEAD =
   "Plugins that help you leave a service. Pick one to see what it will use before you install it.";
 const INSTALLED_LEAD =
   "Plugins that help you leave a service. Installed plugins are listed in the sidebar until you turn them off.";
-
-const DELETED = [
-  "Your checklist and its status",
-  "Your move progress and choices",
-  "Mail headers saved on this computer",
-];
-
-const KEPT = [
-  "Your Gmail account, and any mail in it",
-  "Anything already copied to your new provider",
-  "Backup files you saved",
-];
 
 type Dialog = "uninstall" | "delete";
 
@@ -63,6 +52,7 @@ export function Catalog() {
   const installed = plugins.filter((plugin) => plugin.installed);
   const available = plugins.filter((plugin) => !plugin.installed);
   const lines = selected ? permissionLines(selected.manifest) : [];
+  const copy = selected ? catalogCopy(selected.manifest.id) : null;
 
   function select(id: string) {
     setSelectedId(id);
@@ -183,6 +173,9 @@ export function Catalog() {
                 <TurnedOff
                   version={selected.manifest.version}
                   storedLabel={selected.stored_label}
+                  turnedOff={copy?.turnedOff ?? ""}
+                  whileOff={copy?.whileOff ?? ""}
+                  deleteHint={copy?.deleteHint ?? ""}
                   busy={busy}
                   onTurnOn={() => setEnabled(true)}
                   onDelete={() => openDialog("delete")}
@@ -292,20 +285,18 @@ export function Catalog() {
           onConfirm={uninstall}
           onCancel={() => setDialog(null)}
         >
-          <p className={styles.dialogLead}>
-            This removes the plugin from Dealphabet. It does not touch your Gmail or your new provider.
-          </p>
+          <p className={styles.dialogLead}>{copy?.uninstallLead}</p>
           <div className={styles.options} role="radiogroup" aria-label="What happens to saved data">
             <Choice
               checked={!deleteToo}
               title="Keep my data"
-              detail="Your checklist and move progress stay. Install it again later to carry on."
+              detail={copy?.keepData ?? ""}
               onSelect={() => setDeleteToo(false)}
             />
             <Choice
               checked={deleteToo}
               title="Delete my data too"
-              detail="Removes what this plugin saved on this computer. This cannot be undone."
+              detail={copy?.deleteData ?? ""}
               onSelect={() => setDeleteToo(true)}
             />
           </div>
@@ -329,13 +320,13 @@ export function Catalog() {
           </p>
           <p className={styles.removedLabel}>Deleted from this computer</p>
           <ul className={styles.consequence}>
-            {DELETED.map((line) => (
+            {(copy?.deleted ?? []).map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
           <p className={styles.keptLabel}>Not deleted</p>
           <ul className={styles.consequence}>
-            {KEPT.map((line) => (
+            {(copy?.kept ?? []).map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
@@ -361,6 +352,9 @@ function moveDetail(place: ReturnType<typeof useAppState>["place"], pluginId: st
 function TurnedOff({
   version,
   storedLabel,
+  turnedOff,
+  whileOff,
+  deleteHint,
   busy,
   onTurnOn,
   onDelete,
@@ -368,6 +362,9 @@ function TurnedOff({
 }: {
   version: string;
   storedLabel: string;
+  turnedOff: string;
+  whileOff: string;
+  deleteHint: string;
   busy: boolean;
   onTurnOn: () => void;
   onDelete: () => void;
@@ -382,10 +379,7 @@ function TurnedOff({
       <div className={styles.kept}>
         <div>
           <div className={styles.keptTitle}>Your data is kept</div>
-          <p className={styles.keptDetail}>
-            Your checklist, your move progress, and saved mail headers stay on this computer. Turn it on to carry on
-            where you left off.
-          </p>
+          <p className={styles.keptDetail}>{turnedOff}</p>
         </div>
         <Button variant="primary" onClick={onTurnOn} disabled={busy}>
           Turn on
@@ -394,7 +388,7 @@ function TurnedOff({
       <div className={styles.uses}>
         <SectionLabel>While it is off</SectionLabel>
         <InfoList variant="joined" label="While it is off">
-          <InfoRow title="Connects to Gmail" trailing="No" />
+          <InfoRow title={whileOff} trailing="No" />
           <InfoRow title="Shows in the sidebar" trailing="No" />
           <InfoRow
             title="Saved on this computer"
@@ -403,7 +397,7 @@ function TurnedOff({
         </InfoList>
       </div>
       <div className={styles.bar}>
-        <span className={styles.hint}>Deleting data does not touch your Gmail.</span>
+        <span className={styles.hint}>{deleteHint}</span>
         <div className={styles.barActions}>
           <Button variant="danger" onClick={onDelete} disabled={busy}>
             Delete data

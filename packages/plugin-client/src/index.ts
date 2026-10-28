@@ -1,5 +1,5 @@
 export * from "./bindings";
-export type { PluginPart, PluginUi } from "./ui";
+export type { PluginCatalogCopy, PluginPart, PluginUi } from "./ui";
 
 import type { CommandError } from "./bindings";
 

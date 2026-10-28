@@ -14,4 +14,24 @@ export const degoogleGmail: PluginUi = {
     { id: "accounts", label: "Accounts", page: placeholder("Accounts") },
     { id: "finish", label: "Finish", page: placeholder("Finish") },
   ],
+  catalogCopy: {
+    deleted: [
+      "Your checklist and its status",
+      "Your move progress and choices",
+      "Mail headers saved on this computer",
+    ],
+    kept: [
+      "Your Gmail account, and any mail in it",
+      "Anything already copied to your new provider",
+      "Backup files you saved",
+    ],
+    uninstallLead:
+      "This removes the plugin from Dealphabet. It does not touch your Gmail or your new provider.",
+    keepData: "Your checklist and move progress stay. Install it again later to carry on.",
+    deleteData: "Removes the checklist and saved mail headers from this computer. This cannot be undone.",
+    turnedOff:
+      "Your checklist, your move progress, and saved mail headers stay on this computer. Turn it on to carry on where you left off.",
+    whileOff: "Connects to Gmail",
+    deleteHint: "Deleting data does not touch your Gmail.",
+  },
 };

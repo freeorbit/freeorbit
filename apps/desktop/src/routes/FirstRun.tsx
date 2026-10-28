@@ -41,12 +41,12 @@ export function FirstRun() {
         <InfoList label="Privacy promise">
           <InfoRow
             title="Stays on this computer"
-            detail="Your checklists and mail details are saved here, in a folder you can change."
+            detail="What each plugin saves stays here, in a folder you can change."
             trailing={<Pill tone="accent">Local</Pill>}
           />
           <InfoRow
             title="Leaves only when you say so"
-            detail="A message you send, or a cloud assistant you turn on yourself."
+            detail="What you choose to send, or a cloud assistant you turn on yourself."
             trailing={<Pill>Your choice</Pill>}
           />
           <InfoRow
