@@ -1,5 +1,7 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 
+import { commands, unwrap } from "@dealphabet/plugin-client";
 import { SectionLabel } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
@@ -12,13 +14,74 @@ const linkProps = {
 
 /** The left sidebar from the App frames: installed plugins, Catalog, Activity, Settings. */
 export function Shell() {
+  return (
+    <div className={styles.shell}>
+      <Sidebar />
+      <main className={styles.content}>
+        <JourneyPlace />
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+/** Saves the open plugin and part. One write at a time, and a late reply writes the current place. */
+function JourneyPlace() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { notePlace } = useAppState();
+  const [error, setError] = useState<string | null>(null);
+  const desired = useRef({ pluginId: "", part: "" });
+  const writing = useRef(false);
+
+  useEffect(() => {
+    const match = /^\/plugins\/([^/]+)(?:\/([^/]+))?$/.exec(pathname);
+    if (!match) return;
+    desired.current = { pluginId: match[1] ?? "", part: match[2] ?? "" };
+
+    function save() {
+      if (writing.current) return;
+      const target = desired.current;
+      writing.current = true;
+      void unwrap(commands.setJourneyPlace(target.pluginId, target.part, ""))
+        .then((place) => {
+          writing.current = false;
+          const now = desired.current;
+          if (now.pluginId !== target.pluginId || now.part !== target.part) {
+            save();
+            return;
+          }
+          setError(null);
+          notePlace(place);
+        })
+        .catch((err: unknown) => {
+          writing.current = false;
+          const now = desired.current;
+          if (now.pluginId !== target.pluginId || now.part !== target.part) {
+            save();
+            return;
+          }
+          setError(err instanceof Error ? err.message : String(err));
+        });
+    }
+
+    save();
+  }, [pathname, notePlace]);
+
+  if (!error) return null;
+  return (
+    <p role="alert" style={{ color: "var(--color-danger)" }}>
+      {error}
+    </p>
+  );
+}
+
+function Sidebar() {
   const { state, plugins } = useAppState();
   const installed = plugins.filter((plugin) => plugin.installed);
   const enabled = installed.filter((plugin) => plugin.enabled);
 
   return (
-    <div className={styles.shell}>
-      <nav className={styles.sidebar} aria-label="Dealphabet">
+    <nav className={styles.sidebar} aria-label="Dealphabet">
         <div className={styles.brand}>Dealphabet</div>
 
         <div className={styles.indent}>
@@ -54,9 +117,5 @@ export function Shell() {
         </Link>
         <p className={styles.note}>{state.assistantOn ? "Assistant on" : "Assistant off"}</p>
       </nav>
-      <main className={styles.content}>
-        <Outlet />
-      </main>
-    </div>
   );
 }

@@ -9,8 +9,8 @@ import { ErrorBoundary } from "./ErrorBoundary.tsx";
 import { router } from "./router.tsx";
 
 function App() {
-  const { getState } = useAppState();
-  return <RouterProvider router={router} context={{ getState }} />;
+  const { getState, getPlace } = useAppState();
+  return <RouterProvider router={router} context={{ getState, getPlace }} />;
 }
 
 const root = document.getElementById("root");

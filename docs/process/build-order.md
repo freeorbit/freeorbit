@@ -77,4 +77,5 @@ flowchart TD
 | 2. Shell and first run | Done (2026-10-28) |
 | 3. Catalog and install | Done (2026-10-28) |
 | 4. Turn off, uninstall, delete data | Done (2026-10-28) |
-| 5 to 18 | Not started |
+| 5. Journey state and plugin overview | Done (2026-10-28) |
+| 6 to 18 | Not started |

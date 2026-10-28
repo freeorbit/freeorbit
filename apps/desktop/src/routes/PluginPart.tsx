@@ -6,7 +6,7 @@ const route = getRouteApi("/shell/plugins/$pluginId/$part");
 
 export function PluginPart() {
   const { pluginId, part: partId } = route.useParams();
-  const part = findPlugin(pluginId)?.parts.find((p) => p.id === partId);
+  const part = findPlugin(pluginId)?.parts.find((item) => item.id === partId);
   if (!part) return <p>No part called {partId}</p>;
 
   const Page = part.page;

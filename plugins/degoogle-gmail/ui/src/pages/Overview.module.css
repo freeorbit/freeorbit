@@ -1,0 +1,41 @@
+.summary {
+  display: flex;
+  gap: var(--space-6);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-large);
+  padding: var(--space-4);
+  background: var(--color-surface);
+}
+
+.summaryLabel {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.summaryValue {
+  margin-top: var(--space-1);
+}
+
+.track {
+  height: 4px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-large);
+  background: var(--color-border);
+}
+
+.running {
+  margin-left: auto;
+  text-align: right;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  color: var(--color-danger);
+}

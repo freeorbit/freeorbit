@@ -6,6 +6,7 @@ export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";
 export { ConfirmDialog } from "./ConfirmDialog.tsx";
 export { InfoList, InfoRow } from "./InfoList.tsx";
 export { ListDetail } from "./ListDetail.tsx";
+export { OverviewBlock, type OverviewBlockProps, type OverviewStep } from "./OverviewBlock.tsx";
 export { PageHeader, type PageHeaderProps } from "./PageHeader.tsx";
 export { SelectableRow } from "./SelectableRow.tsx";
 export { Pill, type PillTone } from "./Pill.tsx";

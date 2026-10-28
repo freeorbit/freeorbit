@@ -30,6 +30,11 @@ const APP_MIGRATIONS: &[Migration] = &[
         key TEXT NOT NULL,
         PRIMARY KEY (plugin_id, key)
     );",
+    "CREATE TABLE journey_place (
+        plugin_id TEXT PRIMARY KEY,
+        part TEXT NOT NULL,
+        item TEXT NOT NULL
+    );",
 ];
 
 pub fn app_db_path(data_dir: &Path) -> PathBuf {

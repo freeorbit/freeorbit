@@ -23,7 +23,10 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::set_plugin_enabled,
         commands::uninstall_plugin,
         commands::delete_plugin_data,
+        commands::journey_place,
+        commands::set_journey_place,
         commands::gmail_journey_status,
+        commands::gmail_start_journey,
     ])
 }
 

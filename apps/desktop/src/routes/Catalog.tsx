@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 
 import { commands, unwrap } from "@dealphabet/plugin-client";
 import {
@@ -15,6 +16,7 @@ import {
 
 import { useAppState } from "../appState.tsx";
 import { permissionLines } from "../permissionLines.ts";
+import { findPlugin } from "../plugins.ts";
 import styles from "./Catalog.module.css";
 
 // Shown on the frame, not plugins. They cannot be selected or installed.
@@ -46,9 +48,10 @@ type Dialog = "uninstall" | "delete";
 // APP-03 lists built-in plugins. APP-04 reviews each manifest line.
 // APP-06 turns a plugin off without deleting data. APP-07 uninstalls it.
 // APP-08 deletes the data, from the turned-off plugin or after an uninstall
-// that kept it. Open, update, and the journey are later chunks.
+// that kept it. APP-09 opens the journey. Update is a later chunk.
 export function Catalog() {
-  const { plugins, refresh } = useAppState();
+  const { plugins, place, refresh } = useAppState();
+  const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState(plugins[0]?.manifest.id ?? "");
   const [declined, setDeclined] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
@@ -124,6 +127,19 @@ export function Catalog() {
     void run(() => unwrap(commands.deletePluginData(selected.manifest.id)));
   }
 
+  function openMove() {
+    if (!selected) return;
+    const here = place?.pluginId === selected.manifest.id ? place : null;
+    if (here?.part) {
+      void navigate({
+        to: "/plugins/$pluginId/$part",
+        params: { pluginId: selected.manifest.id, part: here.part },
+      });
+      return;
+    }
+    void navigate({ to: "/plugins/$pluginId", params: { pluginId: selected.manifest.id } });
+  }
+
   return (
     <div className={styles.page}>
       <PageHeader title="Catalog" lead={installed.length > 0 ? INSTALLED_LEAD : INSTALL_LEAD} />
@@ -131,10 +147,22 @@ export function Catalog() {
         list={
           <>
             {installed.length > 0 && (
-              <PluginGroup label="Installed" plugins={installed} selectedId={selected?.manifest.id} onSelect={select} />
+              <PluginGroup
+                label="Installed"
+                plugins={installed}
+                selectedId={selected?.manifest.id}
+                place={place}
+                onSelect={select}
+              />
             )}
             {available.length > 0 && (
-              <PluginGroup label="Built in" plugins={available} selectedId={selected?.manifest.id} onSelect={select} />
+              <PluginGroup
+                label="Built in"
+                plugins={available}
+                selectedId={selected?.manifest.id}
+                place={place}
+                onSelect={select}
+              />
             )}
             <div className={styles.group}>
               <SectionLabel>Coming later</SectionLabel>
@@ -168,6 +196,17 @@ export function Catalog() {
                     <Pill>Version {selected.manifest.version}</Pill>
                     <Pill tone="accent">Works without AI</Pill>
                   </div>
+                  {selected.installed && (
+                    <div className={styles.move}>
+                      <div className={styles.moveText}>
+                        <div className={styles.moveTitle}>Your move</div>
+                        <p className={styles.moveDetail}>{moveDetail(place, selected.manifest.id)}</p>
+                      </div>
+                      <Button variant="primary" onClick={openMove} disabled={busy}>
+                        Open
+                      </Button>
+                    </div>
+                  )}
                   <div className={styles.uses}>
                     <SectionLabel>What it will use</SectionLabel>
                     <InfoList variant="joined" label="What it will use">
@@ -311,6 +350,14 @@ export function Catalog() {
   );
 }
 
+function moveDetail(place: ReturnType<typeof useAppState>["place"], pluginId: string): string {
+  if (!place || place.pluginId !== pluginId) return "Not started.";
+  if (place.part === "") return "Left off on the overview.";
+  const part = findPlugin(pluginId)?.parts.find((item) => item.id === place.part);
+  const where = part?.label ?? place.part;
+  return place.item ? `Left off on ${where}, at ${place.item}.` : `Left off on ${where}.`;
+}
+
 function TurnedOff({
   version,
   storedLabel,
@@ -396,11 +443,13 @@ function PluginGroup({
   label,
   plugins,
   selectedId,
+  place,
   onSelect,
 }: {
   label: string;
   plugins: ReturnType<typeof useAppState>["plugins"];
   selectedId: string | undefined;
+  place: ReturnType<typeof useAppState>["place"];
   onSelect: (id: string) => void;
 }) {
   return (
@@ -413,7 +462,13 @@ function PluginGroup({
             <SelectableRow
               key={plugin.manifest.id}
               title={plugin.manifest.name}
-              detail={off ? "Turned off. Your data is kept." : plugin.manifest.summary}
+              detail={
+                off
+                  ? "Turned off. Your data is kept."
+                  : place?.pluginId === plugin.manifest.id
+                    ? "Your move is in progress."
+                    : plugin.manifest.summary
+              }
               selected={plugin.manifest.id === selectedId}
               onSelect={() => onSelect(plugin.manifest.id)}
               trailing={

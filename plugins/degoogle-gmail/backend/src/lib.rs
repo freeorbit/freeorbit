@@ -59,6 +59,20 @@ pub fn journey_status(ctx: &PluginContext) -> Result<JourneyStatus, PluginError>
     })
 }
 
+/// Opening the plugin records the journey as in progress (APP-09).
+/// A finished journey stays finished.
+pub fn start_journey(ctx: &PluginContext) -> Result<JourneyStatus, PluginError> {
+    ctx.with_db(|conn| {
+        conn.execute(
+            "INSERT INTO journey (id, status) VALUES (1, 'in-progress')
+             ON CONFLICT(id) DO NOTHING",
+            [],
+        )?;
+        Ok(())
+    })?;
+    journey_status(ctx)
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
@@ -86,5 +100,7 @@ mod tests {
         core.install("degoogle-gmail", &[]).unwrap();
         let ctx = core.context("degoogle-gmail").unwrap();
         assert_eq!(journey_status(&ctx).unwrap(), JourneyStatus::NotStarted);
+        assert_eq!(start_journey(&ctx).unwrap(), JourneyStatus::InProgress);
+        assert_eq!(start_journey(&ctx).unwrap(), JourneyStatus::InProgress);
     }
 }

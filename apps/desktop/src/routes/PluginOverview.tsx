@@ -1,4 +1,4 @@
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 
 import { findPlugin } from "../plugins.ts";
 
@@ -10,21 +10,5 @@ export function PluginOverview() {
   if (!plugin) return <p>No plugin called {pluginId}</p>;
 
   const Overview = plugin.overview;
-  return (
-    <>
-      <Overview />
-      <ul>
-        {plugin.parts.map((part) => (
-          <li key={part.id}>
-            <Link
-              to="/plugins/$pluginId/$part"
-              params={{ pluginId, part: part.id }}
-            >
-              {part.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
+  return <Overview />;
 }

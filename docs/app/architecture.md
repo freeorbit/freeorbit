@@ -68,6 +68,16 @@ Built-in plugins are compiled into the app. Each one implements the plugin trait
 
 Plugin pages are registered at build time. The shell owns the sidebar entry, the breadcrumb, and the assistant panel. The plugin owns everything inside its page. Shared components come from the UI kit, so a plugin looks like the shell without copying it.
 
+## Journey place
+
+APP-09, APP-10, and APP-11.
+
+Core stores where each journey is: the plugin id, the part, and the item, in `app.sqlite`. An empty part is the plugin overview. The item is the step inside a part, and stays empty until that part has a step to remember. The plugin's own database stores whether its journey is not started, in progress, or finished.
+
+Opening the plugin records it as in progress and saves the place. Moving to a part updates the place. Quitting does not ask the user to finish, because the place is already saved. The next launch offers to resume when that plugin is installed and on. Resume opens the same plugin, part, and item. Not now leaves the offer for the next launch.
+
+Deleting the plugin's data clears the place. Uninstalling and keeping the data leaves it, so a later install can resume. A turned-off plugin keeps the place and is not offered until it is on again.
+
 ## Commands and permissions
 
 Every call from the UI is a Tauri command. Plugin commands are namespaced by plugin id (`gmail_journey_status`). The command types are written once in Rust and generated into `packages/plugin-client/src/bindings.ts` by tauri-specta.

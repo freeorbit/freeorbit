@@ -7,17 +7,20 @@ import {
   redirect,
 } from "@tanstack/react-router";
 
-import type { AppState } from "@dealphabet/plugin-client";
+import type { AppState, JourneyPlace } from "@dealphabet/plugin-client";
 
 import { Catalog } from "./routes/Catalog.tsx";
 import { FirstRun } from "./routes/FirstRun.tsx";
 import { PluginOverview } from "./routes/PluginOverview.tsx";
 import { PluginPart } from "./routes/PluginPart.tsx";
+import { Resume } from "./routes/Resume.tsx";
 import { Settings } from "./routes/Settings.tsx";
 import { Shell } from "./shell/Shell.tsx";
+import { resumeDismissed } from "./resumeOffer.ts";
 
 export interface RouterContext {
   getState: () => AppState;
+  getPlace: () => JourneyPlace | null;
 }
 
 // Redirects happen here, before a route loads, never while a component renders.
@@ -31,12 +34,14 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: Outlet,
 });
 
-// APP-02: launch lands on the catalog. The resume offer (APP-11) is added with
-// journey state.
+// APP-02: launch lands on the catalog, unless a journey is waiting (APP-11).
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  beforeLoad: () => {
+  beforeLoad: ({ context }) => {
+    if (context.getPlace() && !resumeDismissed()) {
+      throw redirect({ to: "/resume", replace: true });
+    }
     throw redirect({ to: "/catalog", replace: true });
   },
 });
@@ -60,6 +65,15 @@ const catalogRoute = createRoute({
   component: Catalog,
 });
 
+const resumeRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: "/resume",
+  beforeLoad: ({ context }) => {
+    if (!context.getPlace()) throw redirect({ to: "/catalog", replace: true });
+  },
+  component: Resume,
+});
+
 const settingsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/settings",
@@ -81,7 +95,7 @@ const pluginPartRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   homeRoute,
   firstRunRoute,
-  shellRoute.addChildren([catalogRoute, settingsRoute, pluginRoute, pluginPartRoute]),
+  shellRoute.addChildren([catalogRoute, resumeRoute, settingsRoute, pluginRoute, pluginPartRoute]),
 ]);
 
 // Hash history: the packaged app serves one index.html, so a reload on a

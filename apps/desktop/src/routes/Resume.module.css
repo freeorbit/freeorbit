@@ -1,0 +1,8 @@
+.page {
+  max-width: 640px;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+}

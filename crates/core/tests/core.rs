@@ -380,3 +380,37 @@ fn duplicate_plugin_ids_are_rejected() {
     );
     assert!(matches!(result, Err(CoreError::DuplicatePlugin(_))));
 }
+
+#[test]
+fn journey_place_is_saved_and_cleared_with_the_data() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample", &[]).unwrap();
+    assert_eq!(core.journey_place().unwrap(), None);
+
+    let place = core
+        .set_journey_place("sample", "prepare", "connect")
+        .unwrap();
+    assert_eq!(place.part, "prepare");
+    assert_eq!(place.item, "connect");
+    assert_eq!(core.journey_place().unwrap().unwrap().part, "prepare");
+
+    core.set_enabled("sample", false).unwrap();
+    assert_eq!(core.journey_place().unwrap(), None);
+    assert!(matches!(
+        core.set_journey_place("sample", "", "").unwrap_err(),
+        CoreError::Permission(PermissionError::TurnedOff(_))
+    ));
+
+    core.set_enabled("sample", true).unwrap();
+    assert_eq!(core.journey_place().unwrap().unwrap().item, "connect");
+
+    core.uninstall("sample", false).unwrap();
+    assert_eq!(core.journey_place().unwrap(), None);
+    core.install("sample", &[]).unwrap();
+    assert_eq!(core.journey_place().unwrap().unwrap().part, "prepare");
+
+    core.delete_data("sample").unwrap();
+    core.set_enabled("sample", true).unwrap();
+    assert_eq!(core.journey_place().unwrap(), None);
+}

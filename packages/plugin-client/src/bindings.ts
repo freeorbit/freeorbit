@@ -27,7 +27,13 @@ export const commands = {
 	 *  The plugin can be installed, or already uninstalled with data kept.
 	 */
 	deletePluginData: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_plugin_data", { pluginId })),
+	/**  Where the user left a journey, if one is on and installed (APP-11). */
+	journeyPlace: () => typedError<JourneyPlace | null, CommandError>(__TAURI_INVOKE("journey_place")),
+	/**  Save where the user is, as they move (APP-09, APP-10). Quitting leaves it. */
+	setJourneyPlace: (pluginId: string, part: string, item: string) => typedError<JourneyPlace, CommandError>(__TAURI_INVOKE("set_journey_place", { pluginId, part, item })),
 	gmailJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("gmail_journey_status")),
+	/**  Record the Gmail journey as in progress (APP-09). */
+	gmailStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("gmail_start_journey")),
 };
 
 /* Types */
@@ -89,6 +95,16 @@ export type HostRequest_Serialize = {
 	reason: string,
 	host: string | null,
 	user_entered: boolean,
+};
+
+/**
+ *  Where a journey was left (APP-09, APP-10, APP-11). An empty part is the
+ *  overview. The item is the step inside a part, empty until a part page sets it.
+ */
+export type JourneyPlace = {
+	pluginId: string,
+	part: string,
+	item: string,
 };
 
 export type JourneyStatus = "not-started" | "in-progress" | "finished";

@@ -1,7 +1,7 @@
 //! Commands the UI calls. Each one that touches a plugin goes through
 //! `Core::context` or `Core::check`, so the permission check cannot be skipped.
 
-use dealphabet_core::{AppState, Core, PluginSummary};
+use dealphabet_core::{AppState, Core, JourneyPlace, PluginSummary};
 use dealphabet_degoogle_gmail::JourneyStatus;
 use serde::Serialize;
 use specta::Type;
@@ -103,9 +103,36 @@ pub fn delete_plugin_data(core: State<'_, Core>, plugin_id: String) -> Result<()
     Ok(())
 }
 
+/// Where the user left a journey, if one is on and installed (APP-11).
+#[tauri::command]
+#[specta::specta]
+pub fn journey_place(core: State<'_, Core>) -> Result<Option<JourneyPlace>, CommandError> {
+    Ok(core.journey_place()?)
+}
+
+/// Save where the user is, as they move (APP-09, APP-10). Quitting leaves it.
+#[tauri::command]
+#[specta::specta]
+pub fn set_journey_place(
+    core: State<'_, Core>,
+    plugin_id: String,
+    part: String,
+    item: String,
+) -> Result<JourneyPlace, CommandError> {
+    Ok(core.set_journey_place(&plugin_id, &part, &item)?)
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_journey_status(core: State<'_, Core>) -> Result<JourneyStatus, CommandError> {
     let ctx = core.context("degoogle-gmail")?;
     Ok(dealphabet_degoogle_gmail::journey_status(&ctx)?)
+}
+
+/// Record the Gmail journey as in progress (APP-09).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_start_journey(core: State<'_, Core>) -> Result<JourneyStatus, CommandError> {
+    let ctx = core.context("degoogle-gmail")?;
+    Ok(dealphabet_degoogle_gmail::start_journey(&ctx)?)
 }
