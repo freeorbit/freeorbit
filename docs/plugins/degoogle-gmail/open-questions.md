@@ -39,6 +39,14 @@ The default is no. The user opens the service and follows the instructions. The 
 
 Automating the change would mean storing credentials or driving a browser on banks and shops. That is a different product, with a different risk. Leave it out unless a later decision says otherwise. If it is ever in scope, it stays opt-in per service and never becomes the path GM-16 requires.
 
+## Test data
+
+The process is agreed, in [test-data.md](../../process/test-data.md). The spec is [test-data.md](test-data.md), and its Gaps section lists what the stories leave unclear for testing. Most of those gaps follow from the Takeout rewording above. Still open:
+
+- **Shape check of a real Takeout export (chunk 8).** A script Ken runs on his own export. It prints the folder layout, file names, header names, and counts, never a value. Open: which headers it lists, and whether it also reports encodings and line endings. Ken reads its output before sharing it.
+- **A fake new mailbox (chunk 11).** Moving mail, the check step, notify, and monitor need an IMAP and SMTP server to talk to. Candidates: a mail server in a container, such as GreenMail or Dovecot, or a small in-process fake in the tests. It is a new tool, so it is asked about at the start of chunk 11.
+- **Keychain during test runs (chunk 11).** Tests use an in-memory store. Open: whether the app started by the app-testing skill writes to a separate keychain service name, or to an in-memory store, so a test password never sits next to a real one.
+
 ## Smaller questions for Step 3
 
 - How "estimate of linked services" in GM-02 is counted: a quick pass over the headers before the full scan. How wrong it is allowed to be is still open, until Step 4 measures it on real archives.

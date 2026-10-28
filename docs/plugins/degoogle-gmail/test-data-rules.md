@@ -1,0 +1,119 @@
+# De-Google Gmail test-data rules
+
+Rules the test-data designer follows for this plugin, on top of the generic rules. Drafted blind from the overview and stories on 2026-10-28. Process: [test-data.md](../../process/test-data.md).
+
+Status: reviewed by Ken on 2026-10-28.
+
+## Personal data this plugin touches
+
+The kinds of real data the plugin handles in use, so the synthetic data covers each kind and never copies a real one.
+
+- The user's Gmail address and the new address, including an own-domain address (GM-06, GM-24).
+- Full mail messages: headers, bodies, attachments, thread links, and Gmail labels, including Spam, Trash, Sent, Drafts, and user labels (GM-07, GM-25).
+- Mail that shows an account at a service: sign-up, welcome, receipt, password-reset, and newsletter mail (GM-13, GM-21).
+- Account details inside that mail: order numbers, partial card numbers, account or member ids, amounts, shipping addresses, and one-time codes (GM-13, GM-14).
+- Mail in sensitive categories: bank, government, and health senders, whose bodies are the most private in the mailbox (GM-14, GM-15).
+- Contacts: names, several emails each, phones, postal addresses, birthdays, notes, photos, and groups (GM-08, GM-19).
+- Calendars: own, shared, and subscribed calendars, with events, attendees, locations, descriptions, recurrence, and reminders (GM-09).
+- Gmail filters and labels, whose criteria often hold other people's addresses (GM-12).
+- Credentials: an app password, and any token from the default connect (GM-01, GM-26).
+- Forwarding settings, and Google's forwarding-confirmation mail with its code (GM-11).
+- Mail still arriving at Gmail after forwarding starts (GM-21).
+- The checklist: services, categories, statuses, and order (GM-14 to GM-18, GM-27).
+- The notification: the selected recipients, the edited subject and body, and per-recipient send results (GM-19, GM-20, GM-30).
+- What the optional assistant would be shown: one provider row, one sender row, one service's instructions, or the two addresses for a draft (GM-05, GM-28 to GM-30).
+
+## Placeholders
+
+The exact stand-ins to use: addresses, names, numbers, ids, secrets, and canary tokens.
+
+- A user's old Gmail address is `<first>.<last>@gmail.test`. It never uses the real `gmail.com` domain, because a person's address must use a reserved domain.
+- A user's new address is at a reserved provider domain, such as `<first>.<last>@newmail.example.net`.
+- A power user's own domain is a reserved name, such as `<last>.example.org`, with a second alias on the same domain (GM-24).
+- Contacts use `<first>.<last>@example.com`, `@example.org`, or `@example.net`. Work contacts use a `.test` company domain, such as `@acme-widgets.test`.
+- Names come from a fixed invented list that mixes scripts and lengths: ASCII, accented Latin, Cyrillic, CJK, Arabic, a single-word name, and a very long name.
+- Phone numbers use the fictional ranges: `+1 555 01xx` (NANP 555-0100 to 0199) and the UK drama ranges (`+44 20 7946 0xxx`, `+44 7700 900xxx`).
+- Postal addresses are invented streets in real cities. They do not use a real house number on a real street.
+- Card numbers appear only as the last four digits `4242`, or as a well-known test PAN such as `4111 1111 1111 1111`. A full card number never appears in any other form.
+- Order, member, and account ids follow the shape `TEST-<seeded digits>`. Government ids use the shape `000-00-0000` or a clearly fake `XX000000T`.
+- One-time codes and the forwarding-confirmation code are `000000` style digits drawn from the seed, always inside mail marked as synthetic.
+- The app password is the fixed string `fake fake test pass`, which has Google's 16-letter, four-group shape. A second value, `zzzz yyyy xxxx wwww`, is used for the rotate and forget path (GM-26).
+- Any connect token is the literal `TEST-TOKEN-<seed>-<n>`.
+- Every message body holds a canary token `DLPH-CANARY-BODY-<n>`. Every attachment holds `DLPH-CANARY-ATT-<n>`. Every secret holds or is recorded with `DLPH-CANARY-SECRET-<n>`. A passing run shows that no export, log, backup, or assistant prompt contains a canary it should not (GM-26, GM-27).
+- Message-IDs use `<seeded-id@gmail.test>` or `<seeded-id@<service-domain>>`. A real Google Message-ID never appears.
+- Gmail thread and message ids (`X-GM-THRID`, `X-GM-MSGID`) are seeded 64-bit decimals. They do not come from a real mailbox.
+- Dates fall between 2004-04-01 (Gmail's launch) and today. A small share falls at edges: 1970, before 2004, in the future, and at DST changes.
+
+## Generation
+
+Accepted from the spec's proposed rules on 2026-10-28.
+
+- The default seed is `20261028`. Each dataset names its seed and profile.
+- Every generated dataset ships a ground-truth manifest of expected counts, services, categories, matched kinds, filters, and labels. The manifest comes from the seed, never from the code under test.
+- No header or body in generated mail reveals its expected category or kind. That ground truth lives only in the manifest.
+- Every generated message carries a synthetic marker header holding the seed, so a stray file is recognizable as test data.
+- The Takeout door and the IMAP door generate the same logical mailbox from the same seed, so counts can be compared across doors.
+- Archive part names follow Takeout's numbered shape, with a timestamp drawn from the seed rather than the clock. File modification times inside the archive come from the seed too.
+- Localized Takeout folder names use placeholders until Ken's shape check confirms the real ones. No localized name is guessed and then trusted.
+- Personas are fixed: Mara Lindqvist (everyday), Tomás Okafor (power, own domain `okafor.example.org`), Ines Varga (empty), and Dariusz Wren (huge). Their addresses follow the placeholders.
+- Every person, contact, and calendar time zone comes from a fixed list that includes at least Australia/Sydney, Europe/Berlin, and America/New_York, so the DST edges are known in advance.
+- Every fake Gmail-side IMAP server rejects and logs every write command, so the read-only promise can be tested.
+- Straggler mail is addressed to the old `gmail.test` address and delivered to the fake new mailbox with forwarding headers. It never touches a real mailbox.
+- Assistant tests use a stub that echoes its input. No dataset or state needs a model.
+- The `huge` profile is opt-in and never runs in the default test run.
+- Forwarding-confirmation mail may use Google's real sender domain, with a seeded code, in English plus one other language.
+
+## Real names allowed
+
+Which real public names (services, brands, places, providers) may appear, and why.
+
+- Google, Gmail, Google Takeout, Google Calendar, and Google Contacts may be named, because the stories name them and the user sees them.
+- The real Google sender domains for system mail (`accounts.google.com`, `google.com`, and the forwarding-confirmation sender) may appear in service mail only. They are not used as a person's address.
+- The providers in the landscape snapshot may be named, such as Proton Mail, Tuta, Fastmail, mailbox.org, and Posteo, because GM-04 lists them and GM-06 guides signup at each one.
+- Well-known services may use their real public sender domains, so sender grouping is tested: for example `netflix.com`, `amazon.com`, `github.com`, `paypal.com`, `spotify.com`, `linkedin.com`, `facebookmail.com`, and `substack.com`.
+- Each category in GM-14 has at least one real well-known service and at least one invented `.test` service, such as `first-harbor-bank.test`, `city-permits.gov.test`, and `greenleaf-clinic.test`.
+- Real banks, government agencies, and health providers may be named only through their public brand and sender domain. Message bodies hold no real account details or real case wording.
+- Bulk-mail platforms may appear in list and bounce headers, such as `mailchimp.com` or `sendgrid.net`, so a service behind a sending platform is tested.
+- Real cities and countries may appear in addresses, event locations, and time zones.
+- No real person may be named, including public figures, Google staff, or provider founders.
+
+## Formats that matter
+
+The input and output formats, the public spec for each, and details to confirm by shape check.
+
+- The Takeout archive is a `.zip` or `.tgz`, possibly split into numbered parts. The part naming and the 2 GB or larger split size should be confirmed by shape check.
+- The Takeout folder layout (`Takeout/Mail/`, `Takeout/Contacts/`, `Takeout/Calendar/`) and its file names should be confirmed by shape check, including localized names when the account language is not English.
+- Mail is mboxrd-style mbox under RFC 4155. Test `From ` separator lines, `>From ` quoting in bodies, CRLF against LF line endings, and a last message with no trailing newline.
+- Takeout puts all mail in one mbox, labelled "All mail Including Spam and Trash" or similar. Confirm the name by shape check.
+- Gmail labels appear in an `X-Gmail-Labels` header, comma-separated, and may be quoted or contain commas, slashes for nesting, and non-ASCII. Confirm the quoting by shape check.
+- System labels include Inbox, Sent, Drafts, Spam, Trash, Important, Starred, Unread, Opened, Archived, Chat, and the Category labels. Test which of them count as folders for GM-07.
+- `X-GM-THRID` ties messages to a thread. Test that a thread can span folders.
+- Messages follow RFC 5322 headers, with RFC 2047 encoded words in headers and RFC 2045 to 2049 MIME bodies: multipart/alternative, multipart/mixed, multipart/related, nested message/rfc822, base64, quoted-printable, 8bit, and charsets other than UTF-8.
+- Newsletters carry List-Id under RFC 2919 and List-Unsubscribe under RFC 2369, and some carry List-Unsubscribe-Post under RFC 8058. Some newsletters carry none of these and must still be found (GM-13).
+- Service mail varies in From, Sender, Reply-To, and Return-Path, with subdomains and sending platforms, so grouping by service is tested (GM-14).
+- Contacts are vCard. Takeout writes version 3.0 under RFC 2426. Version 4.0 under RFC 6350 and a 2.1 card are also included as edge cases. Test folded lines, multiple EMAIL and TEL entries, the `X-` Google properties, CATEGORIES as groups, embedded PHOTO, and non-ASCII names.
+- The contacts file name and whether groups get separate files should be confirmed by shape check.
+- Calendars are iCalendar under RFC 5545, one `.ics` per calendar. Test VTIMEZONE, floating and UTC times, all-day events, RRULE with EXDATE and RECURRENCE-ID overrides, attendees, VALARM, long folded lines, and an event with no SUMMARY.
+- Calendar file names (named after the calendar or its id) should be confirmed by shape check.
+- Filters may come from Takeout or from Gmail's filter export as an Atom XML feed. Which source, and its exact shape, should be confirmed by shape check (GM-12).
+- Read-only IMAP follows RFC 9051, with RFC 3501 behavior as the floor, over TLS. It uses Gmail's IMAP extensions (`X-GM-LABELS`, `X-GM-MSGID`, `X-GM-THRID`) from Google's public IMAP extensions page, and the `[Gmail]/` special folders with RFC 6154 special-use flags.
+- Writing to the new mailbox uses IMAP APPEND under RFC 9051, with flags and internal dates kept. A fake IMAP server must cover quota-full, a folder-name clash, a dropped connection mid-folder, and a rejected message.
+- Contacts and calendars on the new side may go in by CardDAV under RFC 6352, by CalDAV under RFC 4791, or by a file the user imports. The test data must hold vCard and iCal that work for either path.
+- The notice is sent by SMTP submission under RFC 6409 and RFC 5321, as an RFC 5322 message from the new address. A fake SMTP server must cover per-recipient rejection, a temporary failure, and an auth failure (GM-20).
+- Google's forwarding-confirmation mail and the straggler mail arrive at the new address. Their subject and body shape come from Google's public help pages, using synthetic codes (GM-11, GM-21).
+- The checklist export format is not set by the stories. Test data checks the content rules in GM-27, whatever the format.
+
+## Never
+
+What must not appear in any test data for this plugin.
+
+- No real mailbox, Takeout archive, contacts file, or calendar, in whole or in part. That includes a real one that has been "anonymized".
+- No values from Ken's shape check. Only paths, header names, and counts may shape the generator.
+- No real `@gmail.com` address, and no address at a real provider domain, for any person.
+- No real one-time code, app password, OAuth token, cookie, or forwarding-confirmation code.
+- No full card number, real bank account number, real government id, or real medical detail, even if invented to look real.
+- No message, contact, or event text copied from a real service's mail. Write short invented wording that has the same structure.
+- No real unsubscribe URL, or other link, that would act on a real account if opened. Links to real services point only at their public home or help pages.
+- No test data that sends mail to a real address, or forwards to one. Fake SMTP and IMAP servers only.
+- No secret or canary in a checklist export, backup, log, or assistant prompt fixture that is meant to pass.
+- No dataset that needs a model, an AI account, or a network connection to be generated.

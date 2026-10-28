@@ -45,7 +45,7 @@ node $S stop                                           # always stop when done
 
 | Command | What it does |
 | --- | --- |
-| `start [--fresh] [--virtual] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--fresh` wipes the throwaway data first. `--virtual` uses a hidden Xvfb display instead. `--real` uses the user's real data folder: only when asked. |
+| `start [--fresh] [--scenario <name>] [--virtual] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--fresh` wipes the throwaway data first. `--scenario` (with `--fresh`) seeds that data with a synthetic journey state from `tools/testdata`. `--virtual` uses a hidden Xvfb display instead. `--real` uses the user's real data folder: only when asked. |
 | `text` | URL and all visible text. |
 | `go "#/settings"` | Navigates, then prints the page. |
 | `click "label"` | Clicks the button, link, or field whose text matches, then prints the page. |
@@ -58,6 +58,8 @@ node $S stop                                           # always stop when done
 | `db [app\|<plugin-id>] ["sql"]` | Queries the throwaway `app.sqlite` or a plugin's `plugin.sqlite`. Without SQL it lists the tables. |
 | `reset` | Stops the app and deletes the throwaway data folder. |
 | `status` | Which units run, page memory, and the saved state. |
+
+To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p dealphabet-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `test-data` skill. Never test with real personal data.
 
 The app runs with `MemoryMax=1500M` and stops itself after 15 minutes. Vite stays up between runs until `stop`. If the user's own `pnpm dev` already serves port 1420, the script uses that Vite and leaves it running.
 

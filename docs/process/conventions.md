@@ -68,4 +68,4 @@ docs/plugins/<plugin-id>/
   design/screens.md
 ```
 
-`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a Lunacy section with that same id. Add `architecture.md` when the plugin reaches Step 3. Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, link it from [docs/README.md](../README.md) and add a row to the status table in [approach.md](approach.md).
+`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a Lunacy section with that same id. Add `architecture.md`, `test-data-rules.md`, and `test-data.md` when the plugin reaches Step 3. How the two test-data files are written is in [test-data.md](test-data.md). Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, link it from [docs/README.md](../README.md) and add a row to the status table in [approach.md](approach.md).

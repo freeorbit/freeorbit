@@ -31,6 +31,8 @@ project-dealphabet/
       backend/            Rust crate: mbox and IMAP, scan, checklist, move jobs
       ui/                 React package: overview, Prepare, Move, Accounts, Finish
       data/               Per-service catalog and provider list, shipped as data
+  tools/
+    testdata/             Rust crate: seeded synthetic data, fixtures, and app-state scenarios
 ```
 
 ## Each level
@@ -87,6 +89,16 @@ Everything one migration needs, in one folder.
 
 A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and its Lunacy section.
 
+### `tools/testdata`
+
+Synthetic test data, so development never uses real personal data. The process is in [test-data.md](../process/test-data.md).
+
+- A seeded generator: the same seed gives the same bytes.
+- Hand-written fixtures for edge cases, in `fixtures/<plugin-id>/`.
+- Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill.
+
+The app never depends on this crate. It depends on `core` and on the plugin backends, like `src-tauri` does, and only tests and its CLI use it.
+
 ## Dependency rules
 
 ```mermaid
@@ -97,10 +109,12 @@ flowchart TD
   pluginUi --> pluginClient
   srcTauri[apps/desktop/src-tauri] --> core[crates/core]
   srcTauri --> pluginBackend[plugins/id/backend]
+  testdata[tools/testdata] --> core
+  testdata --> pluginBackend
   core --> pluginApi[crates/plugin-api]
   pluginBackend --> pluginApi
 ```
 
 - A plugin backend depends only on `plugin-api`. A plugin UI depends only on `ui-kit` and `plugin-client`, with React as a peer dependency. A plugin never depends on `core`, on the shell, or on another plugin. A plugin's tests may use `core` as a dev dependency.
-- `core` never names a plugin. Two files list which plugins are built in: `apps/desktop/src-tauri/src/lib.rs` for the backends and `apps/desktop/src/plugins.ts` for the UIs.
+- `core` never names a plugin. Two files list which plugins are built in: `apps/desktop/src-tauri/src/lib.rs` for the backends and `apps/desktop/src/plugins.ts` for the UIs. `tools/testdata/src/lib.rs` repeats the backend list for test data.
 - The UI reaches files and the network only through plugin commands.

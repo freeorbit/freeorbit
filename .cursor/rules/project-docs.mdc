@@ -19,10 +19,13 @@ Follow the four steps in [docs/process/approach.md](docs/process/approach.md), f
 | Plugin architecture | `docs/plugins/<plugin-id>/architecture.md` |
 | Raw research | a new file under `docs/research/` |
 | An issue we hit, with its cause and fix | `docs/process/troubleshooting.md` |
+| Synthetic test data for a plugin | `docs/plugins/<plugin-id>/test-data.md`, its rules in `test-data-rules.md`, process in `docs/process/test-data.md` |
 
 One topic per file. Do not append to raw research exports.
 
-A new plugin gets `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md` under `docs/plugins/<plugin-id>/`. Record its story prefix in the overview. It adds `architecture.md` at Step 3. Its code goes in `plugins/<plugin-id>/`.
+A new plugin gets `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md` under `docs/plugins/<plugin-id>/`. Record its story prefix in the overview. It adds `architecture.md`, `test-data-rules.md`, and `test-data.md` at Step 3. Its code goes in `plugins/<plugin-id>/`.
+
+Development and tests never use real personal data. Use the synthetic data from `tools/testdata/`, following [docs/process/test-data.md](docs/process/test-data.md).
 
 Lunacy frames live in `docs/design/Dealphabet.free`: section `App`, and one section per plugin id. See [docs/design/lunacy.md](docs/design/lunacy.md).
 

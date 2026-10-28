@@ -1,0 +1,15 @@
+[package]
+name = "dealphabet-testdata"
+description = "Synthetic test data and seeded app states for Dealphabet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dealphabet-core.workspace = true
+dealphabet-plugin-api.workspace = true
+dealphabet-degoogle-gmail.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

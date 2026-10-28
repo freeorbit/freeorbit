@@ -173,11 +173,20 @@ const commands = {
     const virtual = args.includes("--virtual");
     if (args.includes("--visible") && virtual) throw new Error("use either --visible or --virtual, not both");
     const visible = !virtual;
+    const at = args.indexOf("--scenario");
+    const scenario = at >= 0 ? args[at + 1] : null;
+    if (at >= 0 && !scenario) throw new Error("usage: start --fresh --scenario <name>; list them with: cargo run -p dealphabet-testdata -- list");
+    if (scenario && (!fresh || real)) throw new Error("--scenario needs --fresh, and cannot use --real");
     if (!existsSync(BINARY)) throw new Error(`no app binary at ${BINARY}; run: cargo build -p dealphabet-desktop`);
 
     const dataHome = real ? null : DATA;
     if (fresh && dataHome) rmSync(dataHome, { recursive: true, force: true });
     if (dataHome) mkdirSync(dataHome, { recursive: true });
+    if (scenario) {
+      const res = sh("cargo", ["run", "--quiet", "-p", "dealphabet-testdata", "--", "scenario", scenario, "--data", APP_DATA(dataHome)], { cwd: REPO });
+      if (!res.ok) throw new Error(`scenario ${scenario} failed:\n${res.out.trim()}`);
+      console.log(res.out.trim());
+    }
 
     if (!(await viteUp())) {
       runUnit(UNITS.vite, ["pnpm", "vite", "--port", "1420", "--strictPort"], {
@@ -208,7 +217,7 @@ const commands = {
       env,
       limits: ["-p", `MemoryMax=${MEMORY_MAX}`, "-p", "MemorySwapMax=0", "-p", `RuntimeMaxSec=${RUNTIME_MAX_SEC}`],
     });
-    saveState({ dataHome, visible, startedAt: new Date().toISOString() });
+    saveState({ dataHome, visible, scenario, startedAt: new Date().toISOString() });
 
     // The debug build rewrites the TypeScript bindings at launch, which makes
     // Vite reload the page once. Wait for a page that has rendered and stays.

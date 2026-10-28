@@ -26,8 +26,8 @@ Each plugin repeats the four steps on its own:
 
 1. Stories and flows for that plugin's journey.
 2. Lunacy design for that plugin's UI.
-3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI).
-4. Implementation.
+3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI). Step 3 also adds the plugin's `test-data-rules.md` and `test-data.md`, drafted by the blind data agent from the stories and flows only. See [test-data.md](test-data.md).
+4. Implementation. Each chunk builds the test data its stories need, from that spec.
 
 A plugin is not started at Step 3 because the app reached Step 3. The plugin has its own Step 1.
 
@@ -50,6 +50,6 @@ If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, wri
 | Area | Step 1 stories and flows | Step 2 Lunacy design | Step 3 architecture | Step 4 implementation |
 | --- | --- | --- | --- | --- |
 | App | Done (2026-10-27) | Reopened 2026-10-27. Direction in [design/direction.md](../design/direction.md). Frames in [Dealphabet.free](../design/Dealphabet.free) redrawn 2026-10-27, awaiting review. Appearance (APP-22) added to `app-settings` 2026-10-28. | Done (2026-10-27). [app/architecture.md](../app/architecture.md) and [app/project-structure.md](../app/project-structure.md). | In progress. Chunks 1 to 6 are done. The order is in [build-order.md](build-order.md). |
-| Plugin: De-Google Gmail | Done (2026-10-27) | Reopened 2026-10-27. Direction in [design/direction.md](../design/direction.md). Frames in [Dealphabet.free](../design/Dealphabet.free) redrawn 2026-10-27, awaiting review. | Done (2026-10-27). [architecture.md](../plugins/degoogle-gmail/architecture.md). The Takeout path sends a story rewrite back to Step 1, listed in its open questions. | In progress. Its chunks start at 7 in [build-order.md](build-order.md). |
+| Plugin: De-Google Gmail | Done (2026-10-27) | Reopened 2026-10-27. Direction in [design/direction.md](../design/direction.md). Frames in [Dealphabet.free](../design/Dealphabet.free) redrawn 2026-10-27, awaiting review. | Done (2026-10-27). [architecture.md](../plugins/degoogle-gmail/architecture.md). The Takeout path sends a story rewrite back to Step 1, listed in its open questions. Test data [rules](../plugins/degoogle-gmail/test-data-rules.md) reviewed 2026-10-28. The [spec](../plugins/degoogle-gmail/test-data.md) was refreshed against them the same day and awaits review. | In progress. Its chunks start at 7 in [build-order.md](build-order.md). |
 
 Update this table when a step starts or finishes. Keep [the docs index](../README.md) in step with it.
