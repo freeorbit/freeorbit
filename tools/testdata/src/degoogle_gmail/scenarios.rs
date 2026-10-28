@@ -1,0 +1,237 @@
+//! Journey points for De-Google Gmail. Built through core and plugin calls.
+
+use dealphabet_core::{Core, CoreError};
+use dealphabet_degoogle_gmail as gmail;
+
+use super::takeout::{self, Profile};
+use crate::scenarios::Scenario;
+use crate::DEFAULT_SEED;
+
+const GMAIL: &str = "degoogle-gmail";
+
+pub fn all() -> Vec<Scenario> {
+    vec![
+        Scenario {
+            name: "gmail-fresh",
+            about: "De-Google Gmail installed with every line approved. Journey not started.",
+            build: gmail_fresh,
+        },
+        Scenario {
+            name: "gmail-prepare-started",
+            about: "De-Google Gmail journey in progress, left on the Prepare part. Launch offers to resume there.",
+            build: gmail_prepare_started,
+        },
+        Scenario {
+            name: "gmail-provider-list",
+            about: "Prepare is open on the provider list, with nothing picked.",
+            build: gmail_prepare_started,
+        },
+        Scenario {
+            name: "gmail-provider-chosen",
+            about: "Prepare is open on the provider list, and Proton Mail was picked.",
+            build: gmail_provider_chosen,
+        },
+        Scenario {
+            name: "gmail-archive-noted",
+            about: "A tiny Takeout is picked. Its name and size are shown, and it has not been read.",
+            build: gmail_archive_noted,
+        },
+        Scenario {
+            name: "gmail-archive-read",
+            about: "The tiny Takeout has been read. Prepare opens on the size of the job.",
+            build: gmail_archive_read,
+        },
+        Scenario {
+            name: "gmail-scan-not-started",
+            about: "The enumerated scan mailbox is read. Accounts is open, and the scan has not run.",
+            build: gmail_scan_not_started,
+        },
+        Scenario {
+            name: "gmail-scan-tiny",
+            about: "The tiny profile is read. Accounts is open, and the scan has not run.",
+            build: gmail_scan_tiny,
+        },
+        Scenario {
+            name: "gmail-scan-typical",
+            about: "The typical profile is read. Accounts is open, and the scan has not run.",
+            build: gmail_scan_typical,
+        },
+    ]
+}
+
+pub fn fresh(core: &Core) -> Result<(), CoreError> {
+    crate::scenarios::fresh(core)
+}
+
+fn gmail_fresh(core: &Core) -> Result<(), CoreError> {
+    fresh(core)?;
+    core.install(GMAIL, &[])
+}
+
+fn gmail_prepare_started(core: &Core) -> Result<(), CoreError> {
+    gmail_fresh(core)?;
+    gmail::start_journey(&core.context(GMAIL)?)?;
+    core.set_journey_place(GMAIL, "prepare", "")?;
+    Ok(())
+}
+
+fn gmail_provider_chosen(core: &Core) -> Result<(), CoreError> {
+    gmail_prepare_started(core)?;
+    gmail::pick_provider(&core.context(GMAIL)?, "proton")?;
+    Ok(())
+}
+
+fn note_archive(core: &Core, profile: Profile) -> Result<std::path::PathBuf, CoreError> {
+    gmail_prepare_started(core)?;
+    let path = core
+        .data_dir()
+        .join(format!("Takeout-{}.zip", profile.name()));
+    let built = takeout::build(profile, DEFAULT_SEED);
+    takeout::write_zip(&built, &path).map_err(|err| CoreError::Io(std::io::Error::other(err)))?;
+    core.note_file(GMAIL, gmail::FILE_KEY, &path)?;
+    Ok(path)
+}
+
+fn gmail_archive_noted(core: &Core) -> Result<(), CoreError> {
+    note_archive(core, Profile::Tiny)?;
+    Ok(())
+}
+
+fn gmail_archive_read(core: &Core) -> Result<(), CoreError> {
+    note_archive(core, Profile::Tiny)?;
+    gmail::read_takeout(&core.context(GMAIL)?, &mut || false)?;
+    Ok(())
+}
+
+fn open_scan(core: &Core, profile: Profile) -> Result<(), CoreError> {
+    note_archive(core, profile)?;
+    gmail::read_takeout(&core.context(GMAIL)?, &mut || false)?;
+    core.set_journey_place(GMAIL, "accounts", "scan")?;
+    Ok(())
+}
+
+fn gmail_scan_not_started(core: &Core) -> Result<(), CoreError> {
+    gmail_prepare_started(core)?;
+    let path = core.data_dir().join("Takeout-d17.zip");
+    let built = super::d17::build();
+    takeout::write_zip(&built, &path).map_err(|err| CoreError::Io(std::io::Error::other(err)))?;
+    core.note_file(GMAIL, gmail::FILE_KEY, &path)?;
+    gmail::read_takeout(&core.context(GMAIL)?, &mut || false)?;
+    core.set_journey_place(GMAIL, "accounts", "scan")?;
+    Ok(())
+}
+
+fn gmail_scan_tiny(core: &Core) -> Result<(), CoreError> {
+    open_scan(core, Profile::Tiny)
+}
+
+fn gmail_scan_typical(core: &Core) -> Result<(), CoreError> {
+    open_scan(core, Profile::Typical)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gmail::JourneyStatus;
+
+    fn build(name: &str) -> (tempfile::TempDir, Core) {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::open(dir.path()).unwrap();
+        let scenario = all().into_iter().find(|s| s.name == name).unwrap();
+        (scenario.build)(&core).unwrap();
+        (dir, core)
+    }
+
+    #[test]
+    fn gmail_fresh_has_not_started() {
+        let (_dir, core) = build("gmail-fresh");
+        let plugins = core.plugins().unwrap();
+        let gmail = plugins.iter().find(|p| p.manifest.id == GMAIL).unwrap();
+        assert!(gmail.installed && gmail.enabled);
+        let status = gmail::journey_status(&core.context(GMAIL).unwrap()).unwrap();
+        assert_eq!(status, JourneyStatus::NotStarted);
+    }
+
+    #[test]
+    fn gmail_prepare_started_resumes_on_prepare() {
+        let (_dir, core) = build("gmail-prepare-started");
+        let place = core.journey_place().unwrap().unwrap();
+        assert_eq!(
+            (place.plugin_id.as_str(), place.part.as_str()),
+            (GMAIL, "prepare")
+        );
+        let status = gmail::journey_status(&core.context(GMAIL).unwrap()).unwrap();
+        assert_eq!(status, JourneyStatus::InProgress);
+    }
+
+    #[test]
+    fn gmail_provider_list_has_every_provider_and_no_pick() {
+        let (_dir, core) = build("gmail-provider-list");
+        let choice = gmail::provider_choice(&core.context(GMAIL).unwrap()).unwrap();
+        assert_eq!(choice.picked_id, None);
+        assert!(!choice.providers.is_empty());
+    }
+
+    #[test]
+    fn gmail_provider_chosen_has_proton_picked() {
+        let (_dir, core) = build("gmail-provider-chosen");
+        let choice = gmail::provider_choice(&core.context(GMAIL).unwrap()).unwrap();
+        assert_eq!(choice.picked_id.as_deref(), Some("proton"));
+    }
+
+    #[test]
+    fn gmail_archive_noted_names_the_file_and_does_not_read_it() {
+        let (_dir, core) = build("gmail-archive-noted");
+        let ctx = core.context(GMAIL).unwrap();
+        let file = ctx.file(gmail::FILE_KEY).unwrap().unwrap();
+        assert_eq!(file.name, "Takeout-tiny.zip");
+        assert!(file.bytes > 0);
+        assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
+        let jobs = core.jobs().unwrap();
+        assert!(jobs.iter().all(|job| job.kind != gmail::JOB_KIND));
+    }
+
+    #[test]
+    fn gmail_archive_read_has_the_tiny_summary() {
+        let (dir, core) = build("gmail-archive-read");
+        let ctx = core.context(GMAIL).unwrap();
+        let summary = gmail::takeout_summary(&ctx).unwrap().unwrap();
+        assert_eq!(summary.messages, 25);
+        assert_eq!(summary.contacts, 6);
+        assert_eq!(summary.calendars, 1);
+        assert_eq!(summary.service_estimate, 8);
+        assert!(!format!("{summary:?}").contains("DLPH-CANARY-BODY"));
+        let path = dir.path().join("Takeout-tiny.zip");
+        let before = std::fs::read(&path).unwrap();
+        gmail::read_takeout(&ctx, &mut || false).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+    }
+
+    #[test]
+    fn gmail_scan_not_started_has_read_the_enumerated_mailbox() {
+        let (_dir, core) = build("gmail-scan-not-started");
+        let ctx = core.context(GMAIL).unwrap();
+        let summary = gmail::takeout_summary(&ctx).unwrap().unwrap();
+        assert_eq!(summary.messages, 35);
+        let status = gmail::scan_status(&ctx, None).unwrap();
+        assert!(status.services.is_empty());
+        let place = core.journey_place().unwrap().unwrap();
+        assert_eq!(place.part, "accounts");
+    }
+
+    #[test]
+    fn gmail_scan_profiles_are_read_and_not_scanned() {
+        for (name, messages, services) in [
+            ("gmail-scan-tiny", 25, 8),
+            ("gmail-scan-typical", 9_000, 180),
+        ] {
+            let (_dir, core) = build(name);
+            let ctx = core.context(GMAIL).unwrap();
+            let summary = gmail::takeout_summary(&ctx).unwrap().unwrap();
+            assert_eq!(summary.messages, messages, "{name}");
+            assert_eq!(summary.service_estimate, services, "{name}");
+            let status = gmail::scan_status(&ctx, None).unwrap();
+            assert!(status.services.is_empty(), "{name}");
+        }
+    }
+}

@@ -41,6 +41,9 @@ pub enum Pull {
     Paused,
 }
 
+/// One message's unfolded headers. The body is not included.
+pub type MessageHeaders = [(String, String)];
+
 /// Stream an mbox. `skip` messages are passed over and not recorded.
 /// Each `pull` then records up to `limit` more.
 pub struct MboxScan<R> {
@@ -65,6 +68,17 @@ impl<R: Read> MboxScan<R> {
     }
 
     pub fn pull(&mut self, limit: u64, pause: &mut dyn FnMut() -> bool) -> std::io::Result<Pull> {
+        self.pull_visiting(limit, pause, &mut |_| {})
+    }
+
+    /// Like `pull`, and calls `visit` with each recorded message's headers.
+    /// Skipped messages are not visited. The body is still discarded.
+    pub fn pull_visiting(
+        &mut self,
+        limit: u64,
+        pause: &mut dyn FnMut() -> bool,
+        visit: &mut dyn FnMut(&MessageHeaders),
+    ) -> std::io::Result<Pull> {
         let mut recorded = 0u64;
         loop {
             if recorded >= limit {
@@ -84,6 +98,7 @@ impl<R: Read> MboxScan<R> {
                 continue;
             }
             self.record(&headers);
+            visit(&headers);
             self.skip_body()?;
             recorded += 1;
             self.scan.messages += 1;

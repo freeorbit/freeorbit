@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
 
-import { commands, unwrap, type JobSnapshot, type PrepareStatus, type ProviderChoice } from "@dealphabet/plugin-client";
+import {
+  commands,
+  unwrap,
+  type JobSnapshot,
+  type PrepareStatus,
+  type ProviderChoice,
+  type ScanStatus,
+} from "@dealphabet/plugin-client";
 import { Button, OverviewBlock, PageHeader } from "@dealphabet/ui-kit";
 
-import { bringNote, jobMeta, sizeNote } from "../format.ts";
+import { bringNote, jobMeta, percent, sizeNote } from "../format.ts";
+import { StepHelp } from "../StepHelp.tsx";
 import styles from "./Overview.module.css";
 
 const PLUGIN = "degoogle-gmail";
@@ -28,6 +36,15 @@ function partLink(part: string, label: string) {
 
 const NOT_STARTED = "Not started";
 
+function scanNote(scan: ScanStatus | null): string {
+  if (!scan || scan.phase === "need-archive" || scan.phase === "idle") return NOT_STARTED;
+  if (scan.phase === "running") return percent(scan.done, scan.total);
+  if (scan.phase === "paused") return "Paused";
+  if (scan.phase === "failed") return "Stopped";
+  if (scan.services.length === 0) return "None found";
+  return `${scan.services.length} found`;
+}
+
 // gm-overview. APP-09 opens here. Prepare is the suggested next part. The
 // Takeout read feeds the Prepare block and the running strip (GM-01, GM-02).
 export function Overview() {
@@ -35,6 +52,7 @@ export function Overview() {
   const [status, setStatus] = useState<PrepareStatus | null>(null);
   const [choice, setChoice] = useState<ProviderChoice | null>(null);
   const [jobs, setJobs] = useState<JobSnapshot[]>([]);
+  const [scan, setScan] = useState<ScanStatus | null>(null);
 
   useEffect(() => {
     let gone = false;
@@ -42,16 +60,18 @@ export function Overview() {
     async function tick() {
       try {
         await unwrap(commands.gmailStartJourney());
-        const [nextStatus, nextChoice, nextJobs] = await Promise.all([
+        const [nextStatus, nextChoice, nextJobs, nextScan] = await Promise.all([
           unwrap(commands.gmailPrepareStatus()),
           unwrap(commands.gmailProviderChoice()),
           unwrap(commands.listJobs()),
+          unwrap(commands.gmailScanStatus()),
         ]);
         if (gone) return;
         setError(null);
         setStatus(nextStatus);
         setChoice(nextChoice);
         setJobs(nextJobs.filter((job) => job.pluginId === PLUGIN));
+        setScan(nextScan);
       } catch (err) {
         if (!gone) setError(err instanceof Error ? err.message : String(err));
       }
@@ -76,6 +96,10 @@ export function Overview() {
         title="De-Google Gmail"
         lead="Move your Gmail to a new provider. Do the parts in any order. A part that needs another one first says so."
       />
+      <StepHelp stepId="overview">
+        Each block is one part of the move. Suggested next is only a hint. The app does not change or delete anything
+        in Gmail.
+      </StepHelp>
       <div className={styles.summary}>
         <div>
           <div className={styles.summaryLabel}>Overall</div>
@@ -126,14 +150,14 @@ export function Overview() {
           status={NOT_STARTED}
           summary="Find the services tied to your Gmail, change the email on each one, and tell the people you choose."
           steps={[
-            { label: "Scan for services", status: NOT_STARTED },
+            { label: "Scan for services", status: scanNote(scan) },
             { label: "Change the email on each service", status: NOT_STARTED },
             { label: "Tell your contacts", status: NOT_STARTED },
           ]}
           action={<Button onClick={() => openPart("accounts")}>Open</Button>}
           note={
             phase === "ready" ? (
-              "The scan comes in a later step."
+              "Scan the archive for services."
             ) : (
               <>Needs a Takeout archive. {partLink("prepare", "Bring it in from Prepare")}</>
             )

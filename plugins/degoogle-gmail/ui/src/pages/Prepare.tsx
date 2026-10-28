@@ -10,6 +10,8 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button, Pill } from "@dealphabet/ui-kit";
 
+import { StepHelp } from "../StepHelp.tsx";
+
 import {
   archiveLine,
   bringNote,
@@ -225,6 +227,10 @@ export function Prepare() {
           )}
           {step === "setup" && (
             <>
+              <StepHelp stepId="prepare.setup">
+                This is what you do on the provider's site. The plugin cannot create the account for you. Come back
+                here when the account exists.
+              </StepHelp>
               <h2 className={styles.detailTitle}>Set up the new account</h2>
               <p>
                 {picked
@@ -288,6 +294,10 @@ function Bring({
   const phase = status?.phase ?? "none";
   return (
     <div>
+      <StepHelp stepId="prepare.connect">
+        The archive is read-only. It reads message headers, contacts, and calendars. The file and Gmail are not
+        changed.
+      </StepHelp>
       <h2 className={styles.detailTitle}>Bring in your Takeout</h2>
       <p className={styles.intro}>
         This reads a Google Takeout archive you already downloaded. It is read-only. The file stays where it is, and
@@ -377,6 +387,9 @@ function Size({
   const summary = status?.summary;
   return (
     <div>
+      <StepHelp stepId="prepare.size">
+        These counts are a snapshot of the archive. The service count is an estimate.
+      </StepHelp>
       <h2 className={styles.detailTitle}>Size of the job</h2>
       {!summary && <p className={styles.intro}>This is shown after the archive is read.</p>}
       {summary && (
@@ -426,6 +439,10 @@ function Providers({
 }) {
   return (
     <div className={styles.choose}>
+      <StepHelp stepId="prepare.choose">
+        Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and
+        mail already copied stays.
+      </StepHelp>
       <h2 className={styles.detailTitle}>Choose a provider</h2>
       <p className={styles.intro}>What each provider offers. Nothing is picked for you.</p>
       <div className={styles.list} role="radiogroup" aria-label="Providers">

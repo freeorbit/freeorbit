@@ -93,11 +93,12 @@ A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and i
 
 Synthetic test data, so development never uses real personal data. The process is in [test-data.md](../process/test-data.md).
 
-- A seeded generator: the same seed gives the same bytes.
-- Hand-written fixtures for edge cases, in `fixtures/<plugin-id>/`.
-- Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill.
+- A seeded generator: the same seed gives the same bytes. Profiles, named mailboxes, and edge fixtures all come from here.
+- One folder per plugin, `src/<plugin-id>/`, with hyphens in the id written as underscores. Shared pieces stay at the top: `rng.rs`, `scenarios.rs`, and `stamp.rs`. A plugin's generator, named mailboxes, and journey scenarios live in its folder. The stamp records when that plugin's spec and generator were last updated.
+- Fixtures in `fixtures/<plugin-id>/`, rewritten by the fixtures command when the generator changes.
+- Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill. Shell states are in `scenarios.rs`. Plugin states are in that plugin's folder, and the list in `scenarios.rs` includes them.
 
-The app never depends on this crate. It depends on `core` and on the plugin backends, like `src-tauri` does, and only tests and its CLI use it.
+The app never depends on this crate. It depends on `core` and on the plugin backends, like `src-tauri` does. This crate depends on the plugin backends, so a plugin does not depend on it. Plugin tests open the fixture files. Tests that build a profile live here.
 
 ## Dependency rules
 

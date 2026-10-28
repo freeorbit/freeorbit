@@ -35,7 +35,7 @@ Mode: spec
 Changed stories: all
 ```
 
-The agent is read-only and returns markdown. Save it as `docs/plugins/<plugin-id>/test-data.md`. For a refresh, merge only the sections for the changed stories.
+The agent is read-only and returns markdown. Save it as `docs/plugins/<plugin-id>/test-data.md`. For a refresh, merge only the sections for the changed stories. Keep one line, `Updated: YYYY-MM-DD`, set to the day the spec changed.
 
 ## 3. Check the spec and rules are blind
 
@@ -53,11 +53,13 @@ Then ask Ken to review the spec, as for a story file. Ask him which lines in its
 
 The generator is the `dealphabet-testdata` crate in `tools/testdata/`.
 
-- **Scenario** (a journey point to start the app from): add a function in `src/scenarios.rs` and a row in `SCENARIOS`. Build it with core and plugin calls, never raw SQL. Add a test that opens it.
-- **Generated dataset**: add a module that writes the format from a `Rng` seed. The same seed gives the same bytes. Test that two runs match.
-- **Fixture**: a small hand-written file in `tools/testdata/fixtures/<plugin-id>/`, with one line in that folder's `README.md` saying what is wrong with it and which story it covers.
+- **Scenario** (a journey point to start the app from): add it in `src/<plugin-id>/scenarios.rs` and include that plugin's list from `src/scenarios.rs`. A shell state, with no plugin, goes in `src/scenarios.rs` itself. Hyphens in the plugin id are underscores in the folder name. Build it with core and plugin calls, from a generated archive when the point needs one, never raw SQL. Add a test that opens it.
+- **Generated dataset**: add a module under `src/<plugin-id>/` that writes the format from a `Rng` seed, or the spec's enumerated mailbox. The same seed gives the same bytes. Test that two runs match. The test lives in this crate.
+- **Fixture**: code in this crate writes it. Run `cargo run -p dealphabet-testdata -- fixtures --out tools/testdata/fixtures/<plugin-id>` and commit the result. One line in that folder's `README.md` says what is wrong with it and which story it covers.
 
-Data for a later chunk waits for that chunk.
+Plugin tests open those fixture files. They do not assemble their own mail. Data for a later chunk waits for that chunk.
+
+When the spec or the archive format changes, follow "When the spec or the format changes" in `docs/process/test-data.md`. Set the spec's `Updated:` line if the spec changed. Then update this crate, set that plugin's spec date, generator date, and spec fingerprint, regenerate the fixtures, and point the tests at the new output. The stamp test fails until the dates and the fingerprint match.
 
 ## 5. Use it
 
@@ -73,5 +75,6 @@ node .cursor/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-f
 - Do not let the designer agent read code or architecture.
 - Do not pass plugin rules in the designer's prompt. They live in `test-data-rules.md`.
 - Do not have a model write data files. Code writes them from a seed.
-- Do not commit generated datasets. Only the generator and the fixtures.
+- Do not commit generated datasets. Only the generator and the fixtures it writes.
+- Do not put a mailbox, contact file, or calendar in a plugin test. Use a fixture or a test in this crate.
 - Do not read Ken's real data folder or real export. The shape check is a script Ken runs himself.

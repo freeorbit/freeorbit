@@ -2,6 +2,8 @@
 
 Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-10-28. Process: [test-data.md](../../process/test-data.md).
 
+Updated: 2026-10-28
+
 Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32.
 
 The main input is a Google Takeout archive the user downloads. It holds mail as mbox with Gmail labels, contacts as vCard, and calendars as iCal. The power-user variant reads the same mailbox through read-only IMAP with an app password. Some stories still say "connect Gmail". In this spec, "connect" means "load a Takeout archive", or "connect by IMAP" for the variant. Each dataset says which door it uses.

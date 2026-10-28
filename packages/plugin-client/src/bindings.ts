@@ -48,6 +48,12 @@ export const commands = {
 	listJobs: () => typedError<JobSnapshot[], CommandError>(__TAURI_INVOKE("list_jobs")),
 	/**  Continue paused jobs for one plugin (APP-11). */
 	resumeJobs: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("resume_jobs", { pluginId })),
+	/**  Pause this plugin's running jobs at their next checkpoint (APP-10, GM-13). */
+	pauseJobs: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("pause_jobs", { pluginId })),
+	/**  Steps whose explanation is hidden (APP-23). */
+	hiddenHelpSteps: (pluginId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("hidden_help_steps", { pluginId })),
+	/**  Hide or show one step's explanation. It stays hidden across a restart (APP-23). */
+	setHelpHidden: (pluginId: string, stepId: string, hidden: boolean) => typedError<string[], CommandError>(__TAURI_INVOKE("set_help_hidden", { pluginId, stepId, hidden })),
 	/**  The Takeout file, the read, and the summary (GM-01, GM-02). */
 	gmailPrepareStatus: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_prepare_status")),
 	/**  Remember an archive the user picked. This does not read it (GM-01). */
@@ -56,6 +62,10 @@ export const commands = {
 	gmailReadArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_read_archive")),
 	/**  Forget the archive and the summary. The file on disk is left as it is (GM-01, GM-02). */
 	gmailForgetArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_forget_archive")),
+	/**  Organizations found so far, and whether the scan is running (GM-13). */
+	gmailScanStatus: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_scan_status")),
+	/**  Scan the Takeout mailbox that was already read. Headers only (GM-13). */
+	gmailStartScan: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_start_scan")),
 };
 
 /* Types */
@@ -106,6 +116,28 @@ export type DataFolder = {
 	path: string,
 	/**  Size of the folder, such as "12 KB" or "0 B". */
 	usedLabel: string,
+};
+
+export type FoundService = FoundService_Serialize | FoundService_Deserialize;
+
+export type FoundService_Deserialize = {
+	organization: string,
+	name: string,
+	count: number,
+	/**  `YYYY-MM-DD`, when a Date header set it. */
+	earliest?: string | null,
+	latest?: string | null,
+	kinds: string[],
+};
+
+export type FoundService_Serialize = {
+	organization: string,
+	name: string,
+	count: number,
+	/**  `YYYY-MM-DD`, when a Date header set it. */
+	earliest: string | null,
+	latest: string | null,
+	kinds: string[],
 };
 
 /**
@@ -288,6 +320,28 @@ export type ProviderRow = {
 };
 
 export type ReadPhase = "none" | "noted" | "running" | "paused" | "failed" | "ready";
+
+export type ScanPhase = 
+/**  No Takeout summary yet. */
+"need-archive" | "idle" | "running" | "paused" | "failed" | "done";
+
+export type ScanStatus = ScanStatus_Serialize | ScanStatus_Deserialize;
+
+export type ScanStatus_Deserialize = {
+	phase: ScanPhase,
+	done: number,
+	total: number,
+	message: string,
+	services: FoundService_Deserialize[],
+};
+
+export type ScanStatus_Serialize = {
+	phase: ScanPhase,
+	done: number,
+	total: number,
+	message: string,
+	services: FoundService_Serialize[],
+};
 
 export type TakeoutSummary = {
 	/**  A JavaScript number holds these counts exactly. */

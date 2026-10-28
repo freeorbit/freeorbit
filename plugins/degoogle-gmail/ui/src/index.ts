@@ -1,5 +1,6 @@
 import type { PluginUi } from "@dealphabet/plugin-client";
 
+import { Accounts } from "./pages/Accounts.tsx";
 import { Overview } from "./pages/Overview.tsx";
 import { Prepare } from "./pages/Prepare.tsx";
 import { placeholder } from "./pages/Placeholder.tsx";
@@ -12,7 +13,7 @@ export const degoogleGmail: PluginUi = {
   parts: [
     { id: "prepare", label: "Prepare", page: Prepare },
     { id: "move", label: "Move", page: placeholder("Move") },
-    { id: "accounts", label: "Accounts", page: placeholder("Accounts") },
+    { id: "accounts", label: "Accounts", page: Accounts },
     { id: "finish", label: "Finish", page: placeholder("Finish") },
   ],
   catalogCopy: {

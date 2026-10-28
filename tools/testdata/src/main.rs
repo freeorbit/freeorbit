@@ -4,8 +4,8 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use dealphabet_core::storage;
-use dealphabet_testdata::takeout::{self, Profile};
-use dealphabet_testdata::{open, scenarios, DEFAULT_SEED, SCENARIOS};
+use dealphabet_testdata::degoogle_gmail::takeout::{self, Profile};
+use dealphabet_testdata::{open, scenarios, DEFAULT_SEED};
 
 const USAGE: &str = "usage:
   dealphabet-testdata list
@@ -28,7 +28,7 @@ fn main() -> ExitCode {
 fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("list") => {
-            for s in SCENARIOS {
+            for s in scenarios::all() {
                 println!("{:<24} {}", s.name, s.about);
             }
             Ok(())
@@ -90,7 +90,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
 
 fn scenario(name: &str, data: PathBuf) -> Result<(), String> {
     let found = scenarios::find(name).ok_or_else(|| {
-        let names: Vec<_> = SCENARIOS.iter().map(|s| s.name).collect();
+        let names: Vec<_> = scenarios::all().iter().map(|s| s.name).collect();
         format!("no scenario `{name}`. Known: {}", names.join(", "))
     })?;
     if storage::app_db_path(&data).exists() {

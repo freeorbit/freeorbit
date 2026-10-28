@@ -51,7 +51,7 @@ The `app-testing` skill in `.cursor/skills/app-testing/` lets the agent run the 
 
 ## Test data
 
-Development and tests use synthetic data only. The process is in [test-data.md](test-data.md). To start the app at a point in a journey, pass a scenario to the app-testing script:
+Development and tests use only the synthetic data from `tools/testdata`. When the spec changes, update that tool, regenerate its fixtures, and test against the new output. A plugin test does not invent its own mailbox. The process is in [test-data.md](test-data.md). To start the app at a point in a journey, pass a scenario to the app-testing script:
 
 ```sh
 cargo run -p dealphabet-testdata -- list
@@ -70,6 +70,6 @@ A new command is added to `commands.rs`, listed in `specta_builder` in `src-taur
 2. Add `plugins/<plugin-id>/backend` to the members in the root `Cargo.toml`, and add it as a workspace dependency.
 3. Register the backend in `plugins()` in `apps/desktop/src-tauri/src/lib.rs`.
 4. Register the UI in `apps/desktop/src/plugins.ts`, and add the package to `apps/desktop/package.json`.
-5. Add the backend to `plugins()` in `tools/testdata/src/lib.rs`, and to that crate's dependencies.
+5. Add the backend to `plugins()` in `tools/testdata/src/lib.rs`, and to that crate's dependencies. Add `tools/testdata/src/<plugin-id>/` for its generator and scenarios, and include that folder's scenarios in `scenarios.rs`. Hyphens in the plugin id are underscores in the folder name. Record the spec date, the generator date, and the spec fingerprint on that module, and add the plugin to the stamp check in `tools/testdata/src/stamp.rs`.
 
 These are the only places outside the plugin folder that name it.

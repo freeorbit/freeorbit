@@ -4,6 +4,7 @@ mod archive;
 mod choice;
 mod mbox;
 mod providers;
+mod scan;
 mod takeout;
 
 use std::sync::OnceLock;
@@ -15,6 +16,10 @@ use specta::Type;
 
 pub use archive::inspect as inspect_takeout;
 pub use choice::{pick_provider, provider_choice, ProviderChoice, ProviderRow};
+pub use scan::{
+    clear as clear_scan, read as read_scan, status as scan_status, FoundService, ScanPhase,
+    ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,
+};
 pub use takeout::{
     clear as clear_takeout, read as read_takeout, status as prepare_status,
     summary as takeout_summary, PrepareStatus, ReadPhase, TakeoutSummary, FILE_KEY, JOB_KIND,
@@ -60,6 +65,20 @@ const MIGRATIONS: &[Migration] = &[
         service_estimate INTEGER NOT NULL,
         missing TEXT NOT NULL
     );",
+    "CREATE TABLE scan_progress (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        messages INTEGER NOT NULL,
+        finished INTEGER NOT NULL
+    );
+    CREATE TABLE found_service (
+        organization TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        name_rank INTEGER NOT NULL,
+        count INTEGER NOT NULL,
+        earliest TEXT,
+        latest TEXT,
+        kinds TEXT NOT NULL
+    );",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -97,10 +116,13 @@ impl Plugin for DegoogleGmail {
         kind: &str,
         pause: &mut dyn FnMut() -> bool,
     ) -> Result<JobRun, PluginError> {
-        if kind != takeout::JOB_KIND {
-            return Err(PluginError::Other(format!("no job of kind {kind}")));
+        if kind == takeout::JOB_KIND {
+            return takeout::read(ctx, pause);
         }
-        takeout::read(ctx, pause)
+        if kind == scan::JOB_KIND {
+            return scan::read(ctx, pause);
+        }
+        Err(PluginError::Other(format!("no job of kind {kind}")))
     }
 }
 

@@ -259,8 +259,8 @@ pub fn write_fixtures(dir: &Path) -> Result<(), String> {
         )?,
     )?;
     let mbox = b"\
-From a@shop.example.test Mon Oct 28 00:00:00 2026\n\
-From: Shop <a@shop.example.test>\n\
+From a@lane-and-co.test Mon Oct 28 00:00:00 2026\n\
+From: Shop <a@lane-and-co.test>\n\
 \n\
 Hi\n"
         .to_vec();
@@ -280,6 +280,39 @@ Hi\n"
     write_file(&split.join("takeout-003.zip"), &one)?;
     write_file(&dir.join("README.md"), FIXTURE_README.as_bytes())?;
     Ok(())
+}
+
+/// One organization per service. The first eight are one per category, so
+/// `tiny` does not collapse into a single domain. Later services are
+/// `harbor-<n>.test`. None of them sit under `example.test`.
+fn service_host(index: u64) -> String {
+    const NAMED: &[&str] = &[
+        "amazon.com",
+        "the-weekly-fern.test",
+        "netflix.com",
+        "linkedin.com",
+        "first-harbor-bank.test",
+        "github.com",
+        "city-permits.test",
+        "greenleaf-clinic.test",
+        "spotify.com",
+        "paypal.com",
+        "facebookmail.com",
+        "etsy-lane.test",
+        "cloudbox-storage.test",
+        "pinecone-social.test",
+        "acme-widgets.test",
+        "tax-office.test",
+        "bluepeak-pharmacy.test",
+        "oak-and-ore.test",
+        "lane-and-co.test",
+        "clock-shop.test",
+    ];
+    if let Some(host) = NAMED.get(index as usize) {
+        (*host).to_owned()
+    } else {
+        format!("harbor-{index}.test")
+    }
 }
 
 fn profile_mix(profile: Profile) -> u64 {
@@ -302,17 +335,19 @@ fn mbox(counts: &Counts, rng: &mut Rng) -> Vec<u8> {
         } else {
             n % counts.services
         };
-        let addr = format!("service-{service}@service-{service}.example.test");
+        let host = service_host(service);
+        let addr = format!("notes@{host}");
         let user = if counts.messages > 0 && n % 3 == 0 {
             labels[rng.below(labels.len() as u64) as usize]
         } else {
             ""
         };
-        let system = if n % 5 == 0 { "Sent" } else { "Inbox" };
+        // Inbound mail stays in Inbox. A Sent label here would point at the
+        // user's own address, and the scan would file that address as a service.
         let label_header = if user.is_empty() {
-            format!("All Mail,{system}")
+            "All Mail,Inbox".to_owned()
         } else {
-            format!("All Mail,{system},{user}")
+            format!("All Mail,Inbox,{user}")
         };
         let thread = n / 2;
         out.push_str(&format!(
@@ -321,7 +356,7 @@ fn mbox(counts: &Counts, rng: &mut Rng) -> Vec<u8> {
              To: {ACCOUNT}\n\
              Subject: Note {n}\n\
              Date: Tue, 28 Oct 2026 00:00:00 +0000\n\
-             Message-ID: <{n}.{thread}@example.test>\n\
+             Message-ID: <{n}.{thread}@{host}>\n\
              X-Gmail-Labels: {label_header}\n\
              X-GM-THRID: {thread}\n\
              Content-Type: text/plain; charset=UTF-8\n\
@@ -335,13 +370,16 @@ fn mbox(counts: &Counts, rng: &mut Rng) -> Vec<u8> {
 }
 
 fn vcards(n: u64) -> Vec<u8> {
+    // People use the reserved personal domains. A service never does.
+    const PERSONAL: &[&str] = &["example.com", "example.org", "example.net"];
     let mut out = String::new();
     for i in 0..n {
+        let host = PERSONAL[(i % PERSONAL.len() as u64) as usize];
         out.push_str(&format!(
             "BEGIN:VCARD\n\
              VERSION:3.0\n\
              FN:Person {i}\n\
-             EMAIL:person-{i}@example.test\n\
+             EMAIL:person-{i}@{host}\n\
              END:VCARD\n"
         ));
     }
@@ -353,7 +391,7 @@ fn calendar(index: u64, events: u64) -> Vec<u8> {
     for n in 0..events {
         out.push_str(&format!(
             "BEGIN:VEVENT\n\
-             UID:event-{index}-{n}@example.test\n\
+             UID:event-{index}-{n}@gmail.test\n\
              DTSTART:20261028T090000Z\n\
              SUMMARY:Event {n}\n\
              END:VEVENT\n"
@@ -516,6 +554,29 @@ mod tests {
             assert!(report.contains("charsets:\n"));
             assert!(report.contains("\n  utf-8\n"));
             assert!(!report.contains("example.test"));
+            let mbox = String::from_utf8(
+                built
+                    .files
+                    .iter()
+                    .find(|(name, _)| name.ends_with(".mbox"))
+                    .unwrap()
+                    .1
+                    .clone(),
+            )
+            .unwrap();
+            assert!(!mbox.contains("example.test"));
+            assert!(!mbox.contains("example.com"));
+            assert!(!mbox.contains("@mailchimp.com"));
+            assert!(!mbox.contains("Sent"));
+            let mut orgs = std::collections::BTreeSet::new();
+            for line in mbox.lines().filter(|line| line.contains("From: Service")) {
+                let host = line.rsplit('@').next().unwrap().trim_end_matches('>');
+                let mut labels = host.rsplit('.');
+                let tld = labels.next().unwrap();
+                let name = labels.next().unwrap();
+                orgs.insert(format!("{name}.{tld}"));
+            }
+            assert_eq!(orgs.len() as u64, built.manifest.services);
             assert!(!report.contains("DLPH-CANARY"));
             assert!(!report.contains("mara.lindqvist"));
         }

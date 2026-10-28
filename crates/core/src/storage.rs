@@ -54,6 +54,11 @@ const APP_MIGRATIONS: &[Migration] = &[
         total INTEGER NOT NULL,
         message TEXT NOT NULL
     );",
+    "CREATE TABLE hidden_help (
+        plugin_id TEXT NOT NULL,
+        step_id TEXT NOT NULL,
+        PRIMARY KEY (plugin_id, step_id)
+    );",
 ];
 
 pub fn app_db_path(data_dir: &Path) -> PathBuf {

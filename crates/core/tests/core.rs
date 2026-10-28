@@ -462,3 +462,30 @@ fn journey_place_is_saved_and_cleared_with_the_data() {
     core.set_enabled("sample", true).unwrap();
     assert_eq!(core.journey_place().unwrap(), None);
 }
+
+#[test]
+fn hidden_help_survives_restart_and_clears_with_the_plugin_data() {
+    let dir = tempfile::tempdir().unwrap();
+    {
+        let core = open(dir.path());
+        core.install("sample", &[]).unwrap();
+        core.set_help_hidden("sample", "prepare.connect", true)
+            .unwrap();
+        assert_eq!(
+            core.hidden_help("sample").unwrap(),
+            vec!["prepare.connect".to_owned()]
+        );
+    }
+    let core = open(dir.path());
+    assert_eq!(
+        core.hidden_help("sample").unwrap(),
+        vec!["prepare.connect".to_owned()]
+    );
+    core.set_help_hidden("sample", "prepare.connect", false)
+        .unwrap();
+    assert!(core.hidden_help("sample").unwrap().is_empty());
+    core.set_help_hidden("sample", "overview", true).unwrap();
+    core.delete_data("sample").unwrap();
+    core.set_enabled("sample", true).unwrap();
+    assert!(core.hidden_help("sample").unwrap().is_empty());
+}

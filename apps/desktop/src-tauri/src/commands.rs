@@ -7,7 +7,8 @@ use dealphabet_core::{
     Accent, AppState, Appearance, Core, DataFolder, JourneyPlace, PluginSummary,
 };
 use dealphabet_degoogle_gmail::{
-    JourneyStatus, PrepareStatus, ProviderChoice, FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE,
+    JourneyStatus, PrepareStatus, ProviderChoice, ScanStatus, FILE_KEY, JOB_KIND, JOB_PART,
+    JOB_TITLE, SCAN_JOB_KIND, SCAN_JOB_PART, SCAN_JOB_TITLE,
 };
 use dealphabet_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -194,6 +195,37 @@ pub fn resume_jobs(core: State<'_, Core>, plugin_id: String) -> Result<(), Comma
     Ok(())
 }
 
+/// Pause this plugin's running jobs at their next checkpoint (APP-10, GM-13).
+#[tauri::command]
+#[specta::specta]
+pub fn pause_jobs(core: State<'_, Core>, plugin_id: String) -> Result<(), CommandError> {
+    core.pause_plugin_jobs(&plugin_id)?;
+    Ok(())
+}
+
+/// Steps whose explanation is hidden (APP-23).
+#[tauri::command]
+#[specta::specta]
+pub fn hidden_help_steps(
+    core: State<'_, Core>,
+    plugin_id: String,
+) -> Result<Vec<String>, CommandError> {
+    Ok(core.hidden_help(&plugin_id)?)
+}
+
+/// Hide or show one step's explanation. It stays hidden across a restart (APP-23).
+#[tauri::command]
+#[specta::specta]
+pub fn set_help_hidden(
+    core: State<'_, Core>,
+    plugin_id: String,
+    step_id: String,
+    hidden: bool,
+) -> Result<Vec<String>, CommandError> {
+    core.set_help_hidden(&plugin_id, &step_id, hidden)?;
+    Ok(core.hidden_help(&plugin_id)?)
+}
+
 fn gmail_status(core: &Core) -> Result<PrepareStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
     let job = core
@@ -221,6 +253,7 @@ pub fn gmail_note_archive(
     path: String,
 ) -> Result<PrepareStatus, CommandError> {
     core.delete_job(GMAIL, JOB_KIND)?;
+    core.delete_job(GMAIL, SCAN_JOB_KIND)?;
     core.note_file(GMAIL, FILE_KEY, Path::new(&path))?;
     let ctx = core.context(GMAIL)?;
     dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
@@ -232,6 +265,7 @@ pub fn gmail_note_archive(
 #[specta::specta]
 pub fn gmail_read_archive(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
     core.delete_job(GMAIL, JOB_KIND)?;
+    core.delete_job(GMAIL, SCAN_JOB_KIND)?;
     let ctx = core.context(GMAIL)?;
     dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
     core.start_job(GMAIL, JOB_KIND, JOB_TITLE, JOB_PART)?;
@@ -243,6 +277,7 @@ pub fn gmail_read_archive(core: State<'_, Core>) -> Result<PrepareStatus, Comman
 #[specta::specta]
 pub fn gmail_forget_archive(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
     core.delete_job(GMAIL, JOB_KIND)?;
+    core.delete_job(GMAIL, SCAN_JOB_KIND)?;
     let ctx = core.context(GMAIL)?;
     dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
     core.forget_file(GMAIL, FILE_KEY)?;
@@ -261,4 +296,31 @@ pub fn gmail_pick_provider(
         &ctx,
         &provider_id,
     )?)
+}
+
+fn gmail_scan(core: &Core) -> Result<ScanStatus, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    let job = core
+        .jobs()?
+        .into_iter()
+        .find(|job| job.plugin_id == GMAIL && job.kind == SCAN_JOB_KIND);
+    Ok(dealphabet_degoogle_gmail::scan_status(&ctx, job.as_ref())?)
+}
+
+/// Organizations found so far, and whether the scan is running (GM-13).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_scan_status(core: State<'_, Core>) -> Result<ScanStatus, CommandError> {
+    gmail_scan(&core)
+}
+
+/// Scan the Takeout mailbox that was already read. Headers only (GM-13).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_start_scan(core: State<'_, Core>) -> Result<ScanStatus, CommandError> {
+    core.delete_job(GMAIL, SCAN_JOB_KIND)?;
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::clear_scan(&ctx)?;
+    core.start_job(GMAIL, SCAN_JOB_KIND, SCAN_JOB_TITLE, SCAN_JOB_PART)?;
+    gmail_scan(&core)
 }

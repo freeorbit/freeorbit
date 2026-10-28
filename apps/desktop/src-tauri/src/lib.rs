@@ -34,10 +34,15 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::gmail_pick_provider,
         commands::list_jobs,
         commands::resume_jobs,
+        commands::pause_jobs,
+        commands::hidden_help_steps,
+        commands::set_help_hidden,
         commands::gmail_prepare_status,
         commands::gmail_note_archive,
         commands::gmail_read_archive,
         commands::gmail_forget_archive,
+        commands::gmail_scan_status,
+        commands::gmail_start_scan,
     ])
 }
 

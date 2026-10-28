@@ -5,6 +5,7 @@
 
 mod error;
 mod files;
+mod help;
 mod jobs;
 pub mod permissions;
 pub mod secrets;
@@ -315,6 +316,31 @@ impl Core {
         files::forget_file(&db, plugin_id, key)
     }
 
+    /// Step ids whose explanation this user hid (APP-23).
+    pub fn hidden_help(&self, plugin_id: &str) -> Result<Vec<String>, CoreError> {
+        self.require_on(plugin_id)?;
+        let db = self.app_db()?;
+        help::hidden(&db, plugin_id)
+    }
+
+    /// Hide or show one step's explanation. A plugin update does not undo a hide.
+    pub fn set_help_hidden(
+        &self,
+        plugin_id: &str,
+        step_id: &str,
+        hidden: bool,
+    ) -> Result<(), CoreError> {
+        self.require_on(plugin_id)?;
+        let step_id = step_id.trim();
+        if step_id.is_empty() || step_id.len() > 80 || step_id.chars().any(|c| c.is_control()) {
+            return Err(CoreError::Plugin(PluginError::Other(
+                "Choose a step.".into(),
+            )));
+        }
+        let db = self.app_db()?;
+        help::set_hidden(&db, plugin_id, step_id, hidden)
+    }
+
     pub fn jobs(&self) -> Result<Vec<JobSnapshot>, CoreError> {
         let db = self.app_db()?;
         jobs::list(&db)
@@ -498,6 +524,7 @@ impl Core {
         let db = self.app_db()?;
         files::forget_plugin(&db, plugin_id)?;
         jobs::delete_plugin(&db, plugin_id)?;
+        help::clear_plugin(&db, plugin_id)?;
         Ok(())
     }
 

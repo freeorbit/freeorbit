@@ -10,7 +10,7 @@ use flate2::read::GzDecoder;
 use tar::Archive;
 use zip::ZipArchive;
 
-use crate::mbox::{line_endings, HeaderScan, MboxScan, Pull};
+use crate::mbox::{line_endings, HeaderScan, MboxScan, MessageHeaders, Pull};
 
 const INCOMPLETE: &str = "This archive could not be read. It may be incomplete.";
 const NOT_TAKEOUT: &str = "This file does not look like a Google Takeout archive.";
@@ -332,6 +332,130 @@ impl MailScan {
         self.encodings.extend(scan.encodings.iter().cloned());
         self.lf = self.lf || scan.lf;
         self.crlf = self.crlf || scan.crlf;
+    }
+}
+
+/// Walk mail headers in the archive. `skip` messages are passed over.
+/// Returns how many messages were passed (including the skip) and whether it paused.
+/// Bodies are not kept.
+pub fn scan_mail(
+    files: &mut [File],
+    kind: &str,
+    skip: u64,
+    pause: &mut dyn FnMut() -> bool,
+    progress: &mut dyn FnMut(u64),
+    visit: &mut dyn FnMut(&MessageHeaders),
+) -> Result<(u64, bool), String> {
+    if pause() {
+        return Ok((skip, true));
+    }
+    let mut plans: Vec<Vec<Listed>> = Vec::new();
+    let mut saw_takeout = false;
+    for file in files.iter_mut() {
+        file.seek(SeekFrom::Start(0))
+            .map_err(|_| INCOMPLETE.to_owned())?;
+        let part = match kind {
+            "zip" => list_zip(file)?,
+            _ => list_tgz(file)?,
+        };
+        if part
+            .iter()
+            .any(|item| item.path.split('/').any(|p| p == "Takeout"))
+        {
+            saw_takeout = true;
+        }
+        plans.push(part);
+        file.seek(SeekFrom::Start(0))
+            .map_err(|_| INCOMPLETE.to_owned())?;
+    }
+    if !saw_takeout {
+        return Err(NOT_TAKEOUT.to_owned());
+    }
+
+    let mut pass = HeaderPass {
+        seen: 0,
+        skip_left: skip,
+    };
+    let mut paused = false;
+    for (file, plan) in files.iter_mut().zip(plans.iter()) {
+        if paused {
+            break;
+        }
+        file.seek(SeekFrom::Start(0))
+            .map_err(|_| INCOMPLETE.to_owned())?;
+        match kind {
+            "zip" => {
+                let mut archive = ZipArchive::new(file).map_err(|_| INCOMPLETE.to_owned())?;
+                for item in plan {
+                    if paused {
+                        break;
+                    }
+                    if item.class != Some(Class::Mail) {
+                        continue;
+                    }
+                    let entry = archive
+                        .by_index(item.index)
+                        .map_err(|_| INCOMPLETE.to_owned())?;
+                    paused = pass.read(entry, pause, progress, visit)?;
+                }
+            }
+            _ => {
+                let mut archive = Archive::new(GzDecoder::new(file));
+                let entries = archive.entries().map_err(|_| INCOMPLETE.to_owned())?;
+                for entry in entries {
+                    if paused {
+                        break;
+                    }
+                    let mut entry = entry.map_err(|_| INCOMPLETE.to_owned())?;
+                    let raw = entry
+                        .path()
+                        .map_err(|_| INCOMPLETE.to_owned())?
+                        .to_string_lossy()
+                        .into_owned();
+                    let path = check_path(&raw)?;
+                    if classify(&path) != Some(Class::Mail) {
+                        continue;
+                    }
+                    paused = pass.read(&mut entry, pause, progress, visit)?;
+                }
+            }
+        }
+    }
+    Ok((pass.seen, paused))
+}
+
+struct HeaderPass {
+    seen: u64,
+    skip_left: u64,
+}
+
+impl HeaderPass {
+    fn read<R: Read>(
+        &mut self,
+        entry: R,
+        pause: &mut dyn FnMut() -> bool,
+        progress: &mut dyn FnMut(u64),
+        visit: &mut dyn FnMut(&MessageHeaders),
+    ) -> Result<bool, String> {
+        let base = self.seen;
+        let skip_before = self.skip_left;
+        let mut scan = MboxScan::new(entry, self.skip_left);
+        let paused = loop {
+            let step = scan
+                .pull_visiting(CHUNK, pause, visit)
+                .map_err(|_| INCOMPLETE.to_owned())?;
+            let skipped = skip_before - scan.remaining_skip();
+            self.seen = base + skipped + scan.scan.messages;
+            self.skip_left = scan.remaining_skip();
+            progress(self.seen);
+            if step == Pull::Paused {
+                break true;
+            }
+            if step != Pull::Chunk {
+                break false;
+            }
+        };
+        Ok(paused)
     }
 }
 

@@ -67,7 +67,9 @@ pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
         conn.execute_batch(
             "DELETE FROM takeout_summary;
              DELETE FROM takeout_progress;
-             DELETE FROM takeout_domain;",
+             DELETE FROM takeout_domain;
+             DELETE FROM found_service;
+             DELETE FROM scan_progress;",
         )?;
         Ok(())
     })

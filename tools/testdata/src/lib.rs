@@ -4,9 +4,10 @@
 //!
 //! The app never depends on this crate. Tests and the CLI do.
 
+pub mod degoogle_gmail;
 pub mod rng;
 pub mod scenarios;
-pub mod takeout;
+pub mod stamp;
 
 use std::path::Path;
 use std::sync::Arc;
@@ -15,7 +16,7 @@ use dealphabet_core::{Core, CoreError, MemorySecrets};
 use dealphabet_plugin_api::Plugin;
 
 pub use rng::Rng;
-pub use scenarios::{Scenario, SCENARIOS};
+pub use scenarios::Scenario;
 
 /// The seed a generator uses when the caller gives none.
 pub const DEFAULT_SEED: u64 = 20_261_028;

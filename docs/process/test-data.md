@@ -7,7 +7,7 @@ How Dealphabet is developed and tested without anyone's real data. It applies to
 Test data has two authors who never share context.
 
 - **The blind side decides what to test.** A data-design agent reads only the plugin's `overview.md`, `user-stories.md`, `user-flows.md`, `test-data-rules.md`, and public format specs. It writes the plugin's `test-data.md`: personas, datasets, size profiles, and edge cases, each tied to story IDs. It never reads code or `architecture.md`, so the data does not copy the implementation's assumptions. The agent is [.cursor/agents/test-data-designer.md](../../.cursor/agents/test-data-designer.md).
-- **The code side makes it.** A seeded Rust generator in `tools/testdata/` and a few hand-written fixtures implement that spec. The same seed gives the same bytes, so a failing test fails the same way every time.
+- **The code side makes it.** A seeded Rust generator in `tools/testdata/` implements that spec, including the edge fixtures. The same seed gives the same bytes, so a failing test fails the same way every time. Development and tests use that output. They do not invent a second mailbox, contact file, or calendar beside it.
 
 ```mermaid
 flowchart LR
@@ -17,8 +17,8 @@ flowchart LR
   agent --> spec["docs/plugins/id/test-data.md"]
   spec -.->|"accepted proposed rules"| rules
   spec --> gen["tools/testdata generator, seeded"]
-  spec --> fix["Hand-written edge fixtures"]
-  gen --> tests[cargo tests]
+  gen --> fix["Fixtures the generator writes"]
+  gen --> tests[cargo tests and the app]
   fix --> tests
   gen --> scen["Seeded app states"]
   scen --> appTesting["app-testing start --scenario"]
@@ -44,9 +44,9 @@ Where a plugin rule is stricter or more specific than a generic one, the plugin 
 
 | Kind | What it is | Where it lives | Committed |
 | --- | --- | --- | --- |
-| Fixture | Small, hand-written files for malformed and edge cases, such as a broken mbox `From ` line, a non-UTF-8 header, an empty label, or an archive with no mail. | `tools/testdata/fixtures/<plugin-id>/` | Yes |
-| Generated dataset | Bulk, realistic data made from a seed and a size profile, such as 20,000 messages across many senders, threads, and labels. | Written to a folder the caller picks. `target/testdata/` by default. | No. Only the generator is. |
-| Seeded app state (scenario) | A throwaway data folder set to a journey point, such as "Gmail installed, Prepare opened". Built through core and plugin APIs, not raw SQL, so it keeps working after migrations. | `tools/testdata/src/scenarios.rs` | The code is |
+| Fixture | A small archive the generator writes for a malformed or edge case the spec names, such as a cut-off zip, a path that leaves the archive, or an archive with no mail. | `tools/testdata/fixtures/<plugin-id>/`, rewritten by `cargo run -p dealphabet-testdata -- fixtures --out <that folder>` | Yes. A generator change rewrites them in the same change. |
+| Generated dataset | A profile or a named mailbox from the spec, such as `tiny` or the enumerated scan mailbox. | Written when a test or scenario builds it. `cargo run -p dealphabet-testdata -- generate` writes one to a folder the caller picks. | No. Only the generator is. |
+| Seeded app state (scenario) | A throwaway data folder set to a journey point, such as "Gmail installed, Prepare opened". Built through core and plugin calls, from a generated archive when the point needs one, never raw SQL. | Shell states in `tools/testdata/src/scenarios.rs`. A plugin's states in `tools/testdata/src/<plugin-id>/scenarios.rs`. | The code is |
 | Fake service | A local server that stands in for a real one, such as IMAP and SMTP for the new mailbox. | Chosen in the chunk that first needs it | Its setup is |
 
 ## Guardrails
@@ -60,13 +60,33 @@ Where a plugin rule is stricter or more specific than a generic one, the plugin 
 ## Per plugin
 
 1. **At Step 3**, run the blind agent for the plugin: first in rules mode for `test-data-rules.md`, then in spec mode for `docs/plugins/<plugin-id>/test-data.md`. Ken reviews both like a story file, and accepts or drops the spec's proposed rules. How to run the agent is in the `test-data` skill, `.cursor/skills/test-data/SKILL.md`.
-2. **In each chunk of Step 4**, build the data that chunk needs, before or with the code:
-   - a scenario for each new journey point the chunk adds, so app-testing can start there;
-   - generator support for each new input format the chunk reads;
-   - fixtures for the edge cases the spec lists for that chunk's stories.
-3. **When stories, flows, or rules change**, run the agent again on the changed stories, and update the spec and the generator in the same change.
+2. **In each chunk of Step 4**, teach `tools/testdata` the data that chunk needs, before or with the code. Then develop and test against what it writes:
+   - a scenario for each new journey point, so app-testing can start there;
+   - generator support for each dataset and profile the spec gives that chunk;
+   - a fixture writer for each edge case the spec lists, and a fresh run of the fixtures command.
+3. **When the spec or the rules change**, update the generator in the same change, regenerate the fixtures, and point the tests and the scenarios at that output. A test that still expects the old bytes is updated to the new output. It is not given a private copy of the old mail.
+
+Each spec has one `Updated: YYYY-MM-DD` line, the day that spec last changed. The plugin's generator records three things: that date, the day the generator was brought in line with it, and a fingerprint of the spec file. A test fails when the line, the recorded date, and the file disagree. That failure means: update the generator, set the three records, and regenerate the fixtures. A change to the archive layout or another data format does the same even when the spec date did not move. The fixture test fails until the committed files match a fresh write.
 
 The spec lists data by story. A story's data is due in the chunk that builds the story. Data for a later chunk can wait.
+
+## What uses it
+
+The app, a plugin test, and a scenario all read data the tool produced. A test does not assemble its own mail, contacts, calendar, or archive to stand in for a dataset. That second copy drifts from the spec, and a later spec change never reaches it.
+
+`tools/testdata` depends on the plugin, so the plugin does not depend on the tool. A plugin test opens a fixture file the tool wrote. A test that must build a profile or a named mailbox lives in `tools/testdata`, which can call the plugin. The running app reaches the same bytes through a scenario.
+
+A few lines inside a parser test, written before this rule, still invent a message. They are not the pattern. The next change that touches one moves that case into the tool.
+
+## When the spec or the format changes
+
+1. If the spec changed, set its `Updated:` line to that day.
+2. Update the generator so the profile, the named mailbox, or the fixture matches. A format change with no spec edit still starts here.
+3. In the plugin's testdata module, set the spec date, the generator date, and the spec fingerprint. The generator date is the day of this change. The fingerprint is the one the stamp test prints when it fails.
+4. Regenerate the committed fixtures.
+5. Run the tests and the app from that output. Add a scenario when the chunk needs to open the app on that data.
+
+The stamp test and the fixture test are the drift checks. Either one failing is the point to regenerate.
 
 ## Using it
 

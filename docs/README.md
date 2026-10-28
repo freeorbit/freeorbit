@@ -6,7 +6,7 @@ Stories and flows are Step 1. The Lunacy frames are Step 2, in [design/Dealphabe
 
 ## Status
 
-Step 1 is written for the app and for De-Google Gmail. Step 1 was reopened for step help and accepted 2026-10-28: APP-23 makes it an app piece, and every Gmail step says what its help covers. The scan wording was accepted the same day: GM-13 finds an organization from headers, and GM-32 lets the user add a service with no mail left. `gm-accounts-scan` was redrawn for it and awaits review. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG and SVG copies of those frames are in [design/review](design/review). Step 3 is done for both: Tauri 2, Rust, and React, with built-in plugins behind a plugin API. Step 4 is in progress: chunk 1 built the project skeleton, and the order of the rest is in [process/build-order.md](process/build-order.md). The live table is in [process/approach.md](process/approach.md).
+Step 1 is written for the app and for De-Google Gmail. Step 1 was reopened for step help and accepted 2026-10-28: APP-23 makes it an app piece, and every Gmail step says what its help covers. The scan wording was accepted the same day: GM-13 finds an organization from headers, and GM-32 lets the user add a service with no mail left. Ken accepted `gm-accounts-scan` on 2026-10-29. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, the App and Gmail frames in the Lunacy file are redrawn to it and await review. PNG and SVG copies of those frames are in [design/review](design/review). Step 3 is done for both: Tauri 2, Rust, and React, with built-in plugins behind a plugin API. Step 4 is in progress: chunks 1 to 9 are done, and the order of the rest is in [process/build-order.md](process/build-order.md). The live table is in [process/approach.md](process/approach.md).
 
 ## Process
 
@@ -16,7 +16,7 @@ Step 1 is written for the app and for De-Google Gmail. Step 1 was reopened for s
 | [process/conventions.md](process/conventions.md) | Story format, flow format, IDs, and where a new note goes. |
 | [process/build-order.md](process/build-order.md) | Step 4: the order stories are built in, chunk by chunk, what each chunk leaves for the next, and its status. |
 | [process/development.md](process/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
-| [process/test-data.md](process/test-data.md) | How the app and plugins are built and tested with synthetic data only: the blind data agent, the seeded generator, fixtures, seeded app states, and the guardrails. |
+| [process/test-data.md](process/test-data.md) | How the app and plugins are built and tested with synthetic data only. The tool in `tools/testdata` is the only writer. A stamp says when the spec and the generator were last updated, and a test fails when they drift. |
 | [process/troubleshooting.md](process/troubleshooting.md) | Every issue we hit, with the symptom, cause, and fix. Read it before debugging. |
 | [decisions.md](decisions.md) | Agreed decisions, with the date and the reason. |
 | [design/lunacy.md](design/lunacy.md) | The Lunacy file, the `App` section, and one section per plugin. |

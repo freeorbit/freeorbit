@@ -10,7 +10,7 @@ The order Step 4 builds the stories in, chunk by chunk. Each chunk ends with eve
 - **Appearance with the settings page.** Light, dark, and the accent are part of chunk 6. They do not get a later chunk, and they do not redraw every screen. Plugin screens keep using the shared color tokens. Importing a theme is not a chunk yet.
 - **AI last.** Every story works with AI off, so the opt-in and the plugin AI tools come after the journey is complete.
 - **A new library is asked about at the start of its chunk**, as the rules require. The chunk lists the ones it is likely to need.
-- **Test data with the chunk.** Each chunk adds the synthetic data its stories need: scenarios for new journey points, generator support for new formats, and fixtures for edge cases. The process is in [test-data.md](test-data.md). Real personal data is never used.
+- **Test data with the chunk.** Each chunk adds the synthetic data its stories need, in `tools/testdata`: scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases. Tests and the app use that output. The process is in [test-data.md](test-data.md). Real personal data is never used.
 
 ## Dependency map
 
@@ -72,7 +72,7 @@ flowchart TD
 - **Chunk 7** was first built as a questionnaire. GM-03, GM-04, and GM-05 were revised the same day to a list of offerings and an explicit pick, and the page was rebuilt to match. It waits on review of that wording and the redrawn frames. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md). Chunk 8's Takeout wording was accepted on 2026-10-28.
 - **Chunk 6.** The settings frame still describes advanced mode as showing "Takeout files". The page says each plugin defines its own technical options. The frame sentence changes with the story rewrite.
 - **Chunk 6, appearance (APP-22).** The switch is in. The light values and the Blue, Violet, and Amber values are a draft in `packages/ui-kit/src/tokens.css`, for correction. See [app open questions](../app/open-questions.md).
-- **The scan.** Accepted 2026-10-28. GM-13 finds an organization from headers, and GM-32 adds a service by name. `gm-accounts-scan` was redrawn the same day and awaits review. Adding a service by name is not drawn yet.
+- **The scan.** Accepted 2026-10-28. GM-13 finds an organization from headers, and GM-32 adds a service by name. The scan was built in chunk 9 on 2026-10-29. Adding a service by name is chunk 11, and it is not drawn yet. Ken accepted `gm-accounts-scan` on 2026-10-29.
 - **Accounts help.** Accepted 2026-10-28. GM-13, GM-14, GM-15, GM-16, GM-27, GM-28, GM-29, and GM-31 were revised, and the Accounts frames were drawn and accepted. Step help then became an app piece (APP-23) used on every Gmail step. Ken accepted that wording and the redrawn overview, Prepare, Move, and Finish frames the same day.
 
 ## Status
@@ -85,7 +85,8 @@ flowchart TD
 | 4. Turn off, uninstall, delete data | Done (2026-10-28) |
 | 5. Journey state and plugin overview | Done (2026-10-28) |
 | 6. Settings basics | Done (2026-10-28) |
-| Test data process | Done (2026-10-28). [test-data.md](test-data.md), `tools/testdata` with the first scenarios. The Gmail rules are reviewed. The Gmail spec awaits review. |
+| Test data process | Done (2026-10-28). [test-data.md](test-data.md), `tools/testdata` with the first scenarios. The Gmail rules are reviewed. The Gmail spec awaits review. On 2026-10-29 the tool became the only writer, and each spec carries a date and a fingerprint the generator must match. |
 | 7. Gmail: choose a provider | Built 2026-10-28 as the provider list and pick, after the stories were revised. Awaits review. |
 | 8. Gmail: Takeout archive and jobs | Built 2026-10-28. |
-| 9 to 20 | Not started |
+| 9. Gmail: scan | Built 2026-10-29. Header scan and step help. |
+| 10 to 20 | Not started |
