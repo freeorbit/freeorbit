@@ -19,6 +19,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app_state,
         commands::accept_privacy,
         commands::list_plugins,
+        commands::install_plugin,
         commands::gmail_journey_status,
     ])
 }

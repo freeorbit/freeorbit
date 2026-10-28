@@ -10,6 +10,11 @@ export const commands = {
 	appState: () => typedError<AppState, CommandError>(__TAURI_INVOKE("app_state")),
 	acceptPrivacy: () => typedError<AppState, CommandError>(__TAURI_INVOKE("accept_privacy")),
 	listPlugins: () => typedError<PluginSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_plugins")),
+	/**
+	 *  Approve a plugin's manifest (APP-04). `declinedLines` are catalog line ids.
+	 *  A required line cancels the install. Declined optional AI tools are kept.
+	 */
+	installPlugin: (pluginId: string, declinedLines: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("install_plugin", { pluginId, declinedLines })),
 	gmailJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("gmail_journey_status")),
 };
 
@@ -117,6 +122,11 @@ export type PluginSummary_Deserialize = {
 	manifest: Manifest_Deserialize,
 	installed: boolean,
 	enabled: boolean,
+	/**
+	 *  Optional AI tool ids the user declined at install. Empty when every
+	 *  optional tool was accepted. AI stays off either way (APP-04).
+	 */
+	declined_ai_tools: string[],
 };
 
 /**  A plugin as the catalog shows it. */
@@ -124,6 +134,11 @@ export type PluginSummary_Serialize = {
 	manifest: Manifest_Serialize,
 	installed: boolean,
 	enabled: boolean,
+	/**
+	 *  Optional AI tool ids the user declined at install. Empty when every
+	 *  optional tool was accepted. AI stays off either way (APP-04).
+	 */
+	declined_ai_tools: string[],
 };
 
 /* Tauri Specta runtime */

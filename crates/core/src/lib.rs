@@ -9,7 +9,7 @@ pub mod secrets;
 pub mod settings;
 pub mod storage;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -29,6 +29,9 @@ pub struct PluginSummary {
     pub manifest: Manifest,
     pub installed: bool,
     pub enabled: bool,
+    /// Optional AI tool ids the user declined at install. Empty when every
+    /// optional tool was accepted. AI stays off either way (APP-04).
+    pub declined_ai_tools: Vec<String>,
 }
 
 pub struct Core {
@@ -84,25 +87,54 @@ impl Core {
             .map(|plugin| {
                 let manifest = plugin.manifest().clone();
                 let flags = self.flags(&manifest.id)?;
+                let declined_ai_tools = if flags.installed {
+                    self.declined_ai_tools(&manifest)?
+                } else {
+                    Vec::new()
+                };
                 Ok(PluginSummary {
                     manifest,
                     installed: flags.installed,
                     enabled: flags.enabled,
+                    declined_ai_tools,
                 })
             })
             .collect()
     }
 
     /// Record that the user approved this plugin's manifest (APP-04).
-    pub fn install(&self, plugin_id: &str) -> Result<(), CoreError> {
-        let plugin = self.plugin(plugin_id)?;
-        let version = plugin.manifest().version.clone();
-        self.app_db()?.execute(
-            "INSERT INTO plugin_state (id, installed, enabled, approved_version)
-             VALUES (?1, 1, 1, ?2)
-             ON CONFLICT(id) DO UPDATE SET installed = 1, enabled = 1, approved_version = ?2",
-            params![plugin_id, version],
-        )?;
+    ///
+    /// `declined_lines` uses ids from the catalog: `account:<id>`, `host:<id>`,
+    /// `storage:<index>`, and `ai:<id>`. A required line cancels the install
+    /// and names that line. Declined optional AI tools are stored, and the
+    /// plugin still installs. The assistant stays off.
+    pub fn install(&self, plugin_id: &str, declined_lines: &[&str]) -> Result<(), CoreError> {
+        let (version, declined_tools) = {
+            let plugin = self.plugin(plugin_id)?;
+            approve(plugin.manifest(), declined_lines)?
+        };
+        {
+            let mut db = self.app_db()?;
+            let tx = db.transaction()?;
+            tx.execute(
+                "INSERT INTO plugin_state (id, installed, enabled, approved_version)
+                 VALUES (?1, 1, 1, ?2)
+                 ON CONFLICT(id) DO UPDATE SET installed = 1, enabled = 1, approved_version = ?2",
+                params![plugin_id, version],
+            )?;
+            tx.execute(
+                "DELETE FROM declined_ai_tool WHERE plugin_id = ?1",
+                params![plugin_id],
+            )?;
+            for tool_id in &declined_tools {
+                tx.execute(
+                    "INSERT INTO declined_ai_tool (plugin_id, tool_id) VALUES (?1, ?2)",
+                    params![plugin_id, tool_id],
+                )?;
+            }
+            tx.commit()?;
+        }
+        self.open_plugin_db(plugin_id)?;
         Ok(())
     }
 
@@ -134,17 +166,7 @@ impl Core {
     /// first use and runs its migrations.
     pub fn context(&self, plugin_id: &str) -> Result<PluginContext, CoreError> {
         self.check(plugin_id, &Capability::Storage)?;
-        let plugin = self.plugin(plugin_id)?;
-        let mut dbs = self.plugin_dbs.lock().map_err(|_| CoreError::StorageLock)?;
-        let db = match dbs.get(plugin_id) {
-            Some(db) => db.clone(),
-            None => {
-                let conn = storage::open_plugin_db(&self.data_dir, plugin_id, plugin.migrations())?;
-                let db = Arc::new(Mutex::new(conn));
-                dbs.insert(plugin_id.to_owned(), db.clone());
-                db
-            }
-        };
+        let db = self.open_plugin_db(plugin_id)?;
         Ok(PluginContext::new(
             plugin_id.to_owned(),
             db,
@@ -152,11 +174,37 @@ impl Core {
         ))
     }
 
+    fn open_plugin_db(&self, plugin_id: &str) -> Result<Arc<Mutex<Connection>>, CoreError> {
+        let plugin = self.plugin(plugin_id)?;
+        let mut dbs = self.plugin_dbs.lock().map_err(|_| CoreError::StorageLock)?;
+        if let Some(db) = dbs.get(plugin_id) {
+            return Ok(db.clone());
+        }
+        let conn = storage::open_plugin_db(&self.data_dir, plugin_id, plugin.migrations())?;
+        let db = Arc::new(Mutex::new(conn));
+        dbs.insert(plugin_id.to_owned(), db.clone());
+        Ok(db)
+    }
+
     fn plugin(&self, plugin_id: &str) -> Result<&Arc<dyn Plugin>, CoreError> {
         self.plugins
             .iter()
             .find(|p| p.manifest().id == plugin_id)
             .ok_or_else(|| PermissionError::UnknownPlugin(plugin_id.to_owned()).into())
+    }
+
+    fn declined_ai_tools(&self, manifest: &Manifest) -> Result<Vec<String>, CoreError> {
+        let db = self.app_db()?;
+        let mut stmt = db.prepare("SELECT tool_id FROM declined_ai_tool WHERE plugin_id = ?1")?;
+        let stored: HashSet<String> = stmt
+            .query_map(params![manifest.id], |row| row.get(0))?
+            .collect::<Result<_, _>>()?;
+        Ok(manifest
+            .ai_tools
+            .iter()
+            .filter(|tool| stored.contains(&tool.id))
+            .map(|tool| tool.id.clone())
+            .collect())
     }
 
     fn flags(&self, plugin_id: &str) -> Result<PluginFlags, CoreError> {
@@ -175,4 +223,75 @@ impl Core {
     fn app_db(&self) -> Result<std::sync::MutexGuard<'_, Connection>, CoreError> {
         self.app_db.lock().map_err(|_| CoreError::StorageLock)
     }
+}
+
+/// Split declined catalog lines into a refusal, or the AI tool ids to store.
+fn approve(
+    manifest: &Manifest,
+    declined_lines: &[&str],
+) -> Result<(String, Vec<String>), CoreError> {
+    let mut seen = HashSet::new();
+    let mut required = Vec::new();
+    let mut declined_tools = Vec::new();
+    for line_id in declined_lines {
+        if !seen.insert(*line_id) {
+            continue;
+        }
+        match classify(manifest, line_id) {
+            Some(Line::Required(label)) => required.push(label),
+            Some(Line::AiTool(id)) => declined_tools.push(id),
+            None => return Err(CoreError::UnknownLine((*line_id).to_owned())),
+        }
+    }
+    if !required.is_empty() {
+        let message = required
+            .iter()
+            .map(|label| format!("{label} is required."))
+            .collect::<Vec<_>>()
+            .join(" ");
+        return Err(CoreError::RequiredLine(message));
+    }
+    let ordered = manifest
+        .ai_tools
+        .iter()
+        .filter(|tool| declined_tools.iter().any(|id| id == &tool.id))
+        .map(|tool| tool.id.clone())
+        .collect();
+    Ok((manifest.version.clone(), ordered))
+}
+
+enum Line {
+    Required(String),
+    AiTool(String),
+}
+
+fn classify(manifest: &Manifest, line_id: &str) -> Option<Line> {
+    if let Some(id) = line_id.strip_prefix("ai:") {
+        return manifest
+            .ai_tools
+            .iter()
+            .find(|tool| tool.id == id)
+            .map(|tool| Line::AiTool(tool.id.clone()));
+    }
+    if let Some(id) = line_id.strip_prefix("account:") {
+        return manifest
+            .accounts
+            .iter()
+            .find(|account| account.id == id)
+            .map(|account| Line::Required(account.label.clone()));
+    }
+    if let Some(id) = line_id.strip_prefix("host:") {
+        return manifest
+            .hosts
+            .iter()
+            .find(|host| host.id == id)
+            .map(|host| Line::Required(host.reason.clone()));
+    }
+    let index = line_id
+        .strip_prefix("storage:")
+        .and_then(|rest| rest.parse::<usize>().ok());
+    if let Some(index) = index {
+        return manifest.storage.get(index).cloned().map(Line::Required);
+    }
+    None
 }

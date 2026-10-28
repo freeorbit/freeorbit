@@ -2,10 +2,10 @@
 name: app-testing
 description: >-
   Runs, tests, and debugs the Dealphabet desktop app (Tauri 2, Rust, React)
-  without the user: runs the checks, launches the app on a hidden virtual
-  display under a memory cap, reads the window text and console, clicks and
-  types, takes screenshots to compare with the Lunacy review PNGs, and reads
-  the app's SQLite data. Use after changing app, plugin, or UI code, before
+  without the user: runs the checks, launches the app on the user's screen
+  under a memory cap, reads the window text and console, clicks and types,
+  takes screenshots to compare with the Lunacy review PNGs, and reads the
+  app's SQLite data. Use after changing app, plugin, or UI code, before
   proposing a commit, and when the user asks to run, test, try, debug, or
   screenshot the app, or reports a blank window, a crash, or a screen that
   looks wrong.
@@ -32,10 +32,12 @@ A Rust command change shows up in the TypeScript only after `cargo test --worksp
 
 ## 2. Run and look
 
+The window opens on the user's screen so they can watch. Prefer that. Use `--virtual` only when the user asks for a hidden run, or when there is no desktop display.
+
 ```bash
-cargo build -p dealphabet-desktop                      # with the all permission, so it lands in target/
+env -u CARGO_TARGET_DIR cargo build -p dealphabet-desktop   # all permission; must land in target/
 S=.cursor/skills/app-testing/scripts/app.mjs
-node $S start --fresh                                  # fresh install; prints the first screen
+node $S start --fresh                                  # fresh install; opens a visible window; prints the first screen
 node $S click "Continue to the catalog"                # prints the next screen
 node $S screenshot /tmp/dealphabet-agent/catalog.png   # then read the PNG
 node $S stop                                           # always stop when done
@@ -43,7 +45,7 @@ node $S stop                                           # always stop when done
 
 | Command | What it does |
 | --- | --- |
-| `start [--fresh] [--visible] [--real]` | Starts Xvfb, Vite, and the app as systemd user units. `--fresh` wipes the throwaway data first. `--visible` uses the user's screen instead of Xvfb. `--real` uses the user's real data folder: only when asked. |
+| `start [--fresh] [--virtual] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--fresh` wipes the throwaway data first. `--virtual` uses a hidden Xvfb display instead. `--real` uses the user's real data folder: only when asked. |
 | `text` | URL and all visible text. |
 | `go "#/settings"` | Navigates, then prints the page. |
 | `click "label"` | Clicks the button, link, or field whose text matches, then prints the page. |
@@ -59,9 +61,15 @@ node $S stop                                           # always stop when done
 
 The app runs with `MemoryMax=1500M` and stops itself after 15 minutes. Vite stays up between runs until `stop`. If the user's own `pnpm dev` already serves port 1420, the script uses that Vite and leaves it running.
 
+The window uses the desktop GPU. Leave `WEBKIT_DISABLE_DMABUF_RENDERER` unset. Set it only when the window fails to open on a machine with no GPU.
+
+`CARGO_TARGET_DIR` may point at a sandbox cache. Unset it for this build. A debug launch rewrites `packages/plugin-client/src/bindings.ts` from the binary in `target/debug/`, so an older binary there drops new commands from the page.
+
 ## 3. Compare with the design
 
-The frames are PNGs in `docs/design/review/app/` and `docs/design/review/<plugin-id>/`, listed in `docs/app/design/screens.md` and each plugin's `design/screens.md`. Take a screenshot of the same state and read both images. Report differences in layout, text, and color. Inter is not installed on this machine, so text renders in the system font. That difference is expected.
+Follow the `lunacy` skill first. If Lunacy is not answering, compare against the review PNG and SVG only when `review_status.py` says that frame is in sync. If it reports drift, a missing copy, or no export, stop. Do not read the `.free` file instead.
+
+When Lunacy is open, screenshot the frame and screenshot the same state of the app. Read both images. Report differences in layout, text, and color. Inter is not installed on this machine, so text renders in the system font. That difference is expected. Frame names are in `docs/app/design/screens.md` and each plugin's `design/screens.md`.
 
 ## 4. When something is wrong
 
@@ -81,3 +89,5 @@ Known issues and their fixes are in `docs/process/troubleshooting.md`. Read it w
 - Do not drive the app through the Cursor browser. A normal browser has no Tauri backend, so the app only shows its "could not read its data folder" message.
 - Do not use the user's real data folder (`--real`, or `db` on it) unless the user asks.
 - Do not leave units running at the end of a turn. Run `node $S stop`.
+- Do not use `--virtual` by default. The user wants to see the window.
+- Do not set `WEBKIT_DISABLE_DMABUF_RENDERER`. That forces software painting. The desktop GPU is already in use.

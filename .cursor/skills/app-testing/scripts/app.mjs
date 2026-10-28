@@ -170,7 +170,9 @@ const commands = {
   async start(args) {
     const fresh = args.includes("--fresh");
     const real = args.includes("--real");
-    const visible = args.includes("--visible") || !existsSync("/usr/bin/Xvfb");
+    const virtual = args.includes("--virtual");
+    if (args.includes("--visible") && virtual) throw new Error("use either --visible or --virtual, not both");
+    const visible = !virtual;
     if (!existsSync(BINARY)) throw new Error(`no app binary at ${BINARY}; run: cargo build -p dealphabet-desktop`);
 
     const dataHome = real ? null : DATA;
@@ -186,11 +188,15 @@ const commands = {
       if (!(await viteUp())) throw new Error(`Vite did not start:\n${journal(UNITS.vite)}`);
     }
 
-    const env = { WEBKIT_DISABLE_DMABUF_RENDERER: "1", WEBKIT_INSPECTOR_HTTP_SERVER: INSPECTOR, RUST_BACKTRACE: "1" };
+    const env = { WEBKIT_INSPECTOR_HTTP_SERVER: INSPECTOR, RUST_BACKTRACE: "1" };
     if (dataHome) env.XDG_DATA_HOME = dataHome;
     if (visible) {
       for (const key of ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR"]) if (process.env[key]) env[key] = process.env[key];
+      if (!env.DISPLAY && !env.WAYLAND_DISPLAY) {
+        throw new Error("no DISPLAY or WAYLAND_DISPLAY in the environment; open a desktop session, or start with --virtual");
+      }
     } else {
+      if (!existsSync("/usr/bin/Xvfb")) throw new Error("Xvfb is not installed; install: sudo pacman -S xorg-server-xvfb");
       if (!unitActive(UNITS.xvfb)) {
         runUnit(UNITS.xvfb, ["/usr/bin/Xvfb", DISPLAY, "-screen", "0", "1280x800x24", "-nolisten", "tcp"]);
         await sleep(500);

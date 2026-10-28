@@ -19,6 +19,10 @@ impl Sample {
             story_prefix = "SM"
             summary = "A sample plugin."
 
+            [[ai_tools]]
+            id = "explain"
+            label = "Explain the sample"
+
             [[accounts]]
             id = "source"
             label = "Source mailbox"
@@ -52,7 +56,7 @@ fn open(dir: &std::path::Path) -> Core {
 #[test]
 fn opening_twice_keeps_state() {
     let dir = tempfile::tempdir().unwrap();
-    open(dir.path()).install("sample").unwrap();
+    open(dir.path()).install("sample", &[]).unwrap();
     assert!(storage::app_db_path(dir.path()).exists());
 
     let core = open(dir.path());
@@ -65,7 +69,7 @@ fn opening_twice_keeps_state() {
 fn plugin_db_is_created_and_migrated() {
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path());
-    core.install("sample").unwrap();
+    core.install("sample", &[]).unwrap();
 
     let ctx = core.context("sample").unwrap();
     ctx.with_db(|conn| {
@@ -100,7 +104,7 @@ fn refuses_a_plugin_that_is_not_installed() {
 fn refuses_a_plugin_that_is_turned_off() {
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path());
-    core.install("sample").unwrap();
+    core.install("sample", &[]).unwrap();
     core.set_enabled("sample", false).unwrap();
     let err = core.check("sample", &Capability::Storage).err().unwrap();
     assert!(matches!(
@@ -113,7 +117,7 @@ fn refuses_a_plugin_that_is_turned_off() {
 fn refuses_an_undeclared_capability() {
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path());
-    core.install("sample").unwrap();
+    core.install("sample", &[]).unwrap();
     assert!(core
         .check("sample", &Capability::Account("source".into()))
         .is_ok());
@@ -131,7 +135,7 @@ fn refuses_an_undeclared_capability() {
 fn refuses_an_unknown_plugin() {
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path());
-    let err = core.install("missing").err().unwrap();
+    let err = core.install("missing", &[]).err().unwrap();
     assert!(matches!(
         err,
         CoreError::Permission(PermissionError::UnknownPlugin(_))
@@ -143,7 +147,7 @@ fn secrets_are_scoped_per_plugin() {
     let dir = tempfile::tempdir().unwrap();
     let secrets = Arc::new(MemorySecrets::default());
     let core = Core::open(dir.path(), vec![Arc::new(Sample::new())], secrets.clone()).unwrap();
-    core.install("sample").unwrap();
+    core.install("sample", &[]).unwrap();
 
     let ctx = core.context("sample").unwrap();
     ctx.set_secret("app-password", "hunter2").unwrap();
@@ -185,6 +189,48 @@ fn accepting_privacy_survives_a_restart_and_leaves_ai_off() {
     let state = open(dir.path()).app_state().unwrap();
     assert!(state.privacy_accepted);
     assert!(!state.assistant_on);
+}
+
+#[test]
+fn declining_an_optional_ai_tool_still_installs_and_leaves_ai_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample", &["ai:explain"]).unwrap();
+
+    let plugins = core.plugins().unwrap();
+    assert!(plugins[0].installed);
+    assert_eq!(plugins[0].declined_ai_tools, vec!["explain".to_string()]);
+    assert!(!core.app_state().unwrap().assistant_on);
+    assert!(storage::plugin_db_path(dir.path(), "sample").exists());
+
+    drop(core);
+    let again = open(dir.path()).plugins().unwrap();
+    assert_eq!(again[0].declined_ai_tools, vec!["explain".to_string()]);
+}
+
+#[test]
+fn declining_a_required_line_does_not_install() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    let err = core
+        .install("sample", &["ai:explain", "account:source"])
+        .unwrap_err();
+    assert!(matches!(err, CoreError::RequiredLine(_)));
+    assert!(err.to_string().contains("Source mailbox is required"));
+
+    let plugins = core.plugins().unwrap();
+    assert!(!plugins[0].installed);
+    assert!(plugins[0].declined_ai_tools.is_empty());
+    assert!(!storage::plugin_db_path(dir.path(), "sample").exists());
+}
+
+#[test]
+fn an_unknown_permission_line_does_not_install() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    let err = core.install("sample", &["ai:missing"]).unwrap_err();
+    assert!(matches!(err, CoreError::UnknownLine(_)));
+    assert!(!core.plugins().unwrap()[0].installed);
 }
 
 #[test]

@@ -55,6 +55,20 @@ pub fn list_plugins(core: State<'_, Core>) -> Result<Vec<PluginSummary>, Command
     Ok(core.plugins()?)
 }
 
+/// Approve a plugin's manifest (APP-04). `declinedLines` are catalog line ids.
+/// A required line cancels the install. Declined optional AI tools are kept.
+#[tauri::command]
+#[specta::specta]
+pub fn install_plugin(
+    core: State<'_, Core>,
+    plugin_id: String,
+    declined_lines: Vec<String>,
+) -> Result<(), CommandError> {
+    let lines: Vec<&str> = declined_lines.iter().map(String::as_str).collect();
+    core.install(&plugin_id, &lines)?;
+    Ok(())
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_journey_status(core: State<'_, Core>) -> Result<JourneyStatus, CommandError> {

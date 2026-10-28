@@ -12,6 +12,11 @@ pub enum CoreError {
     StorageLock,
     #[error("two plugins use the id `{0}`")]
     DuplicatePlugin(String),
+    /// A required install line was declined, so nothing was installed (APP-04).
+    #[error("{0}")]
+    RequiredLine(String),
+    #[error("no permission line `{0}`")]
+    UnknownLine(String),
     #[error(transparent)]
     Permission(#[from] PermissionError),
     #[error(transparent)]

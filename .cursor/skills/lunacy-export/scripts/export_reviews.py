@@ -9,6 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 REVIEW = ROOT / "docs" / "design" / "review"
+sys.path.insert(0, str(ROOT / ".cursor" / "skills" / "lunacy" / "scripts"))
+import review_status  # noqa: E402
 
 
 class Mcp:
@@ -180,6 +182,8 @@ def main():
                 )
                 size = save_export(result, out_dir / f"{name}{suffix}")
                 print(f"wrote docs/design/review/{folder}/{name}{suffix} {size}", flush=True)
+            review_status.record_frame(folder, name)
+            print(f"recorded docs/design/review/export.json {name}", flush=True)
     finally:
         mcp.close()
 

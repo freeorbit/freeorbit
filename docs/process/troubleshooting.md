@@ -17,11 +17,12 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ### No window opens in the VM
 
-2026-10-27. Workaround.
+2026-10-27. Outdated on 2026-10-28.
 
 - **Symptom.** `pnpm dev` prints `MESA-EGL: warning: failed to get driver name for fd -1` and `ZINK: vkCreateInstance failed`, and no window appears.
-- **Cause.** The VM has no 3D acceleration: `glxinfo -B` reports `llvmpipe`. WebKitGTK's DMA-BUF renderer needs a GPU.
-- **Fix.** Run `WEBKIT_DISABLE_DMABUF_RENDERER=1 pnpm dev`. The agent's test tool sets it for you. Enabling 3D acceleration for the VM (virtio-gpu with virgl on the host) would also fix it.
+- **Cause.** The VM had no 3D acceleration: `glxinfo -B` reported `llvmpipe`. WebKitGTK's DMA-BUF renderer needs a GPU.
+- **Fix.** This VM now has a passed-through Quadro K620, and the window opens without the workaround. The page process opens `/dev/dri/renderD129` and the NVIDIA driver. WebGL 2 draws on that GPU. WebKit still reports the renderer as "Apple GPU"; that string is inside libwebkit and is not the device in use.
+- **If it comes back.** On a machine with no GPU, `WEBKIT_DISABLE_DMABUF_RENDERER=1` still makes the window open by painting through shared memory.
 
 ### No inspector on right-click
 
@@ -91,7 +92,15 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 2026-10-27. Workaround.
 
 - **Symptom.** A server started by the agent is not reachable from the browser. Cargo builds land in a cache folder under `/tmp` instead of `target/`. `/dev/dri` is missing. `gh` reports an invalid token. Writing `.git/config` fails with "Device or resource busy".
-- **Fix.** Run those commands with the `all` permission: starting or testing the app, `gh`, and git commands that write config or reach the network.
+- **Fix.** Run those commands with the `all` permission: starting or testing the app, `gh`, and git commands that write config or reach the network. `CARGO_TARGET_DIR` can still point at the cache after that. Unset it when building the app the test script launches. See the next entry.
+
+### A new command disappears when the app starts
+
+2026-10-28. Workaround.
+
+- **Symptom.** The page reports `commands.installPlugin is not a function`. After launch, `packages/plugin-client/src/bindings.ts` no longer lists the new command.
+- **Cause.** `cargo build` wrote the binary under the sandbox cache because `CARGO_TARGET_DIR` was set. The test script starts `target/debug/dealphabet-desktop`. That older binary was still there, and a debug launch rewrites the bindings from itself.
+- **Fix.** `env -u CARGO_TARGET_DIR cargo build -p dealphabet-desktop`, then start the app again.
 
 ### The Cursor browser and the OS crash
 
@@ -106,4 +115,4 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 2026-10-27. Workaround.
 
 - **Symptom.** `lunacy --help` never returns.
-- **Fix.** Do not run it. The MCP server is `/usr/bin/lunacy -mcp`, speaking one JSON object per line. A `Content-Length` header is rejected. The `lunacy-export` skill already does this.
+- **Fix.** Do not run it. The MCP server is `/usr/bin/lunacy -mcp`, speaking one JSON object per line. A `Content-Length` header is rejected. The `lunacy-export` skill already does this. If a frame is needed and Lunacy is closed, the `lunacy` skill uses the review copies only when `export.json` shows they still match the saved design. Otherwise it asks to open Lunacy with MCP enabled. Do not unzip the `.free` file.

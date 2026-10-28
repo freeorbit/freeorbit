@@ -9,7 +9,8 @@ use rusqlite_migration::{Migrations, M};
 
 use crate::error::CoreError;
 
-const APP_MIGRATIONS: &[Migration] = &["CREATE TABLE settings (
+const APP_MIGRATIONS: &[Migration] = &[
+    "CREATE TABLE settings (
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL
     );
@@ -18,7 +19,13 @@ const APP_MIGRATIONS: &[Migration] = &["CREATE TABLE settings (
         installed INTEGER NOT NULL DEFAULT 0,
         enabled INTEGER NOT NULL DEFAULT 0,
         approved_version TEXT
-    );"];
+    );",
+    "CREATE TABLE declined_ai_tool (
+        plugin_id TEXT NOT NULL REFERENCES plugin_state(id),
+        tool_id TEXT NOT NULL,
+        PRIMARY KEY (plugin_id, tool_id)
+    );",
+];
 
 pub fn app_db_path(data_dir: &Path) -> PathBuf {
     data_dir.join("app.sqlite")

@@ -73,4 +73,5 @@ flowchart TD
 | --- | --- |
 | 1. Skeleton | Done (2026-10-27) |
 | 2. Shell and first run | In progress |
-| 3 to 18 | Not started |
+| 3. Catalog and install | Done (2026-10-28) |
+| 4 to 18 | Not started |

@@ -8,8 +8,8 @@ On Arch Linux:
 
 - Rust (stable, 1.99 or later) and Node 24.
 - pnpm: `sudo pacman -S pnpm`.
-- Xvfb, for the agent's tests: `sudo pacman -S xorg-server-xvfb`.
 - The Tauri system libraries: `sudo pacman -S webkit2gtk-4.1 gtk3 libappindicator-gtk3 librsvg openssl libsoup3`.
+- Optional: Xvfb, only if the agent should run tests on a hidden display (`--virtual`): `sudo pacman -S xorg-server-xvfb`.
 
 The Tauri CLI is a dev dependency of `apps/desktop`. Nothing is installed globally.
 
@@ -43,11 +43,11 @@ There are no JavaScript lint or test tools yet.
 
 ## When something goes wrong
 
-Known issues, with their causes and fixes, are in [troubleshooting.md](troubleshooting.md). In this VM, start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1 pnpm dev`, or no window opens.
+Known issues, with their causes and fixes, are in [troubleshooting.md](troubleshooting.md). This VM's display is the passed-through Quadro K620, so `pnpm dev` uses that GPU. A machine with no GPU still needs `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 
 ## Testing by the agent
 
-The `app-testing` skill in `.cursor/skills/app-testing/` lets the agent run the checks, start the app on a hidden virtual display under a memory cap, read and click through screens, take screenshots, and read the app's data. It needs Xvfb (`sudo pacman -S xorg-server-xvfb`). Without Xvfb, the window opens on your screen.
+The `app-testing` skill in `.cursor/skills/app-testing/` lets the agent run the checks, start the app on your screen under a memory cap, read and click through screens, take screenshots, and read the app's data. Pass `--virtual` to use a hidden Xvfb display instead (needs `sudo pacman -S xorg-server-xvfb`).
 
 ## Generated TypeScript bindings
 

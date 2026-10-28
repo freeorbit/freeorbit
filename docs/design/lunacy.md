@@ -4,6 +4,8 @@ The Dealphabet design lives in one Lunacy document, [docs/design/Dealphabet.free
 
 The tools draw into the open document. They do not write this file by themselves. Save in Lunacy after a drawing session so the file on disk matches the canvas.
 
+If Lunacy is not open with MCP enabled, the `lunacy` skill checks [docs/design/review/export.json](review/export.json). When the saved design file is unchanged since that export, the PNG and SVG may be used. If the file changed, or a frame was never exported, the skill stops and asks. The `.free` file is not read as a substitute. Drawing and exporting still need Lunacy open.
+
 ## Sections
 
 The document cannot grow a new page from the tools, so each area is a section. A section is a root group on the page.
@@ -34,6 +36,6 @@ Each frame is also saved under [docs/design/review](review), as a PNG and an SVG
 - [docs/design/review/app](review/app)
 - [docs/design/review/degoogle-gmail](review/degoogle-gmail)
 
-A later plugin gets a folder here named with its plugin id. Refresh the copies with the `lunacy-export` skill.
+A later plugin gets a folder here named with its plugin id. Refresh the copies with the `lunacy-export` skill. Save the Lunacy document first. The script writes `export.json` beside the copies: when `Dealphabet.free` was last saved, when the PNG and SVG were exported, and a hash of the saved file. A frame is in sync when that hash still matches. Check with `python3 .cursor/skills/lunacy/scripts/review_status.py <frame>`.
 
 The Lunacy file is the source. These copies are the export kept for review. When a frame changes, replace both files for that frame. A missing copy is not a missing screen if the frame is still in the Lunacy file.

@@ -4,6 +4,8 @@
 /// <reference path="./css.d.ts" />
 export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";
 export { InfoList, InfoRow } from "./InfoList.tsx";
+export { ListDetail } from "./ListDetail.tsx";
 export { PageHeader, type PageHeaderProps } from "./PageHeader.tsx";
+export { SelectableRow } from "./SelectableRow.tsx";
 export { Pill, type PillTone } from "./Pill.tsx";
 export { SectionLabel } from "./SectionLabel.tsx";

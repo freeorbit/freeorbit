@@ -83,7 +83,7 @@ mod tests {
             Arc::new(MemorySecrets::default()),
         )
         .unwrap();
-        core.install("degoogle-gmail").unwrap();
+        core.install("degoogle-gmail", &[]).unwrap();
         let ctx = core.context("degoogle-gmail").unwrap();
         assert_eq!(journey_status(&ctx).unwrap(), JourneyStatus::NotStarted);
     }

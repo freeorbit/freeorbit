@@ -9,6 +9,8 @@ description: >-
 
 # Lunacy export
 
+Follow the `lunacy` skill first. If Lunacy is not answering, stop and ask. Do not run the export until it is.
+
 Refresh the review copies of frames in the open Lunacy document. The source file is `docs/design/Dealphabet.free`. The copies are the export kept for later review.
 
 ## Run
@@ -24,8 +26,10 @@ No names exports every frame in every section. Names export only those frames. A
 
 Each frame is written as `<frame-name>.png` and `<frame-name>.svg` at 1280 by 800. The script skips the Shell component and section titles.
 
-Lunacy must already be open on this document. Do not run `lunacy --help`. Do not rewrite the script's client. It sends one JSON line per message. A Content-Length header is rejected.
+Save the document in Lunacy before exporting. The stamp hashes the file on disk, and an unsaved canvas would not match that file. Lunacy must already be open on this document. Do not run `lunacy --help`. Do not rewrite the script's client. It sends one JSON line per message. A Content-Length header is rejected.
 
 ## After a run
+
+The script records each exported frame in `docs/design/review/export.json`: when the saved design was last updated, when the PNG and SVG were written, and a hash of `Dealphabet.free`. A later change to that file makes those frames drift. The record belongs with the copies.
 
 The Lunacy file stays the source. When a frame changes, replace both copies. When a new plugin section appears, add its review folder to the list in `docs/design/lunacy.md`. Do not commit unless the user asks.
