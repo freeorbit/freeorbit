@@ -34,7 +34,7 @@ flowchart LR
 | Accounts as list-detail | Linked services sit in a grouped list on the left (by category or status). The selected service's link, instructions, and status sit on the right. | There can be 100 or more services. The person works through them one at a time without losing the list. |
 | Long jobs visible from anywhere | Copying mail or scanning shows progress on its block and its page, plus a small activity indicator in the shell. | A job that runs for an hour should not need a screen left open. |
 | First-run privacy screen | One full screen on first launch, then the catalog. It can be reopened from Settings. | The promise is read once, on purpose, and is not a banner people dismiss without reading. |
-| AI is inline and additive | With AI on, small Explain or Draft buttons sit next to the item they help with and open a right-side panel. With AI off, the buttons are absent and nothing else changes. | The screen works the same without AI. Help appears where the question comes up. |
+| AI is inline and additive | With AI on, small Explain, Draft, or Ask buttons sit next to the item they help with and open a right-side panel. Ask covers a whole list, such as the providers, and offers suggested prompts. With AI off, the buttons are absent and nothing else changes. | The screen works the same without AI. Help appears where the question comes up. |
 
 Destructive confirmations (delete data, delete the mailbox, uninstall) stay as their own screens, with the consequence written on them.
 

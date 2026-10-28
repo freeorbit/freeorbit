@@ -40,6 +40,10 @@ export const commands = {
 	gmailJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("gmail_journey_status")),
 	/**  Record the Gmail journey as in progress (APP-09). */
 	gmailStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("gmail_start_journey")),
+	/**  The providers in snapshot order, and the pick if there is one (GM-03, GM-04). */
+	gmailProviderChoice: () => typedError<ProviderChoice_Serialize, CommandError>(__TAURI_INVOKE("gmail_provider_choice")),
+	/**  Record the provider the user picked. Nothing is picked until this (GM-04). */
+	gmailPickProvider: (providerId: string) => typedError<ProviderChoice_Serialize, CommandError>(__TAURI_INVOKE("gmail_pick_provider", { providerId })),
 };
 
 /* Types */
@@ -194,6 +198,38 @@ export type PluginSummary_Serialize = {
 	declined_ai_tools: string[],
 	/**  Size of the plugin folder, such as "12 KB". Empty when the folder is gone (APP-08). */
 	stored_label: string,
+};
+
+/**  The list in snapshot order, and the provider picked, if any. */
+export type ProviderChoice = ProviderChoice_Serialize | ProviderChoice_Deserialize;
+
+/**  The list in snapshot order, and the provider picked, if any. */
+export type ProviderChoice_Deserialize = {
+	snapshot: string,
+	/**  The sentence after the snapshot date. */
+	note: string,
+	pickedId?: string | null,
+	providers: ProviderRow[],
+};
+
+/**  The list in snapshot order, and the provider picked, if any. */
+export type ProviderChoice_Serialize = {
+	snapshot: string,
+	/**  The sentence after the snapshot date. */
+	note: string,
+	pickedId: string | null,
+	providers: ProviderRow[],
+};
+
+export type ProviderRow = {
+	id: string,
+	name: string,
+	chosenFor: string,
+	privacy: string,
+	price: string,
+	domain: string,
+	encryption: string,
+	storage: string,
 };
 
 /* Tauri Specta runtime */

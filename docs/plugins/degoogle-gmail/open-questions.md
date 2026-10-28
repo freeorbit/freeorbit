@@ -10,6 +10,16 @@ Unresolved. The default in each case is what the stories already assume. A chang
 
 Answered 2026-10-27 in [architecture.md](architecture.md). The everyday path is a Takeout archive. Advanced mode adds IMAP with an app password. The first build does not use the Gmail API.
 
+## Choose a provider, revised 2026-10-28
+
+Stories and flows now list each provider's offerings and let the user pick. There is no questionnaire. The list is the current snapshot, so a later provider is another row with the same facts. GM-05 is suggested prompts in the assistant panel, and the answer does not change the list or the pick.
+
+The frames `gm-prepare` and `gm-prepare-ai`, the provider paragraph in [architecture.md](architecture.md), and the Prepare page from chunk 7 were updated the same day. Still open:
+
+- The stories, flows, and frames await review.
+- [test-data.md](test-data.md) was refreshed for the revised stories the same day. Its proposed rules were accepted, except a `.test` new address on a synthetic provider. Its new gaps await review.
+- The privacy and encryption lines in `providers.toml` are draft copy. The free tiers and custom domains were rechecked, but those two lines were not.
+
 ## Stories to reword for the Takeout path
 
 Open, for Step 1. GM-01 says "connect Gmail read-only", and GM-25 puts Takeout import in advanced mode. With Takeout as the everyday path:
@@ -24,7 +34,7 @@ The decision is recorded in [decisions.md](../../decisions.md). The rewrite wait
 
 Answered 2026-10-27 in [architecture.md](architecture.md). The plugin copies over IMAP where the provider allows it, and guides the user to the provider's importer for Proton, Tuta, and plans without IMAP. Contacts and calendars are vCard and iCal files the user imports.
 
-Still open: each provider's current IMAP and SMTP limits per plan. Those are rechecked against the provider's own pages in Step 4, before they go into the comparison.
+The free-tier lines in the comparison were rechecked on 2026-10-28 and live in `plugins/degoogle-gmail/data/providers.toml`. Still open: each provider's current IMAP and SMTP limits per plan, for the move in chunk 12. Those are rechecked against the provider's own pages before that chunk.
 
 ## Where the per-service instructions come from
 

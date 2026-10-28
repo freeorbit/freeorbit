@@ -50,7 +50,7 @@ flowchart TD
 | 4. Turn off, uninstall, delete data | APP-06, APP-07, APP-08 | ui-kit: confirm dialog with the consequence on it. Core: delete a plugin's folder and its keychain entries, which means core keeps a list of the keys a plugin set. | None |
 | 5. Journey state and plugin overview | APP-09, APP-10, APP-11 | Core: where each journey is (plugin, part, item), saved as the user moves. The resume offer at launch. ui-kit: overview block with status pill and "Suggested next". The Gmail overview with four blocks, all not started. | None |
 | 6. Settings basics | APP-18 (show the folder only), APP-19, APP-22 | The settings page layout. Advanced mode as an app-state flag that plugin UIs read. "Read again" for the privacy promise. Appearance: Light or Dark, and one built-in accent, applied by swapping the shared color tokens so the shell and plugin UI follow. | None |
-| 7. Gmail: choose a provider | GM-03, GM-04 | The Prepare part page with its step list. The provider list as data in `plugins/degoogle-gmail/data/`, with its snapshot date. Plugin rows in SQLite for the answers and the pick. Scenarios for the answered and picked states. | None |
+| 7. Gmail: choose a provider | GM-03, GM-04 | The Prepare part page with its step list. The provider list as data in `plugins/degoogle-gmail/data/`, with its snapshot date. A plugin row in SQLite for the pick. A scenario for the picked state. | None |
 | 8. Gmail: Takeout archive and jobs | GM-01 and GM-02, reworded for Takeout, with GM-25 merged in | Core job runner with checkpoints, pause on quit, and resume. Activity box and block progress fed by jobs. Header-only reading of the mbox. Synthetic Takeout generator (mbox with labels, vCard, iCal, folder layout, zip and tgz) with size profiles, the first fixtures, and the shape-check script. | Archive reading (zip, tgz) and mail header parsing |
 | 9. Gmail: scan and categorize | GM-13, GM-14, GM-15 | Accounts part page. Sender to service grouping rules as data. A second job type on the same runner. | None |
 | 10. Gmail: checklist | GM-16, GM-17, GM-18, GM-27 | The per-service catalog in `data/`. Status rows, counts, and filters. Export to a file the user picks. | Tauri dialog plugin for the save dialog |
@@ -65,10 +65,10 @@ flowchart TD
 
 ## Waiting on a decision
 
-- **Chunk 8** waits for Ken's review of the Takeout rewording of GM-01, GM-02, GM-21, and GM-25. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md). Chunks 2 to 7 do not depend on it.
+- **Chunk 7** was first built as a questionnaire. GM-03, GM-04, and GM-05 were revised the same day to a list of offerings and an explicit pick, and the page was rebuilt to match. It waits on review of that wording and the redrawn frames. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md).
+- **Chunk 8** waits for Ken's review of the Takeout rewording of GM-01, GM-02, GM-21, and GM-25. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md). Chunks 2 to 6 do not depend on it. Chunk 7's page is behind its revised stories.
 - **Chunk 6.** The settings frame still describes advanced mode as showing "Takeout files". The page says each plugin defines its own technical options. The frame sentence changes with the story rewrite.
 - **Chunk 6, appearance (APP-22).** The switch is in. The light values and the Blue, Violet, and Amber values are a draft in `packages/ui-kit/src/tokens.css`, for correction. See [app open questions](../app/open-questions.md).
-- **Chunk 7.** Provider limits per plan are rechecked against each provider's own pages before they go into the comparison.
 
 ## Status
 
@@ -81,4 +81,5 @@ flowchart TD
 | 5. Journey state and plugin overview | Done (2026-10-28) |
 | 6. Settings basics | Done (2026-10-28) |
 | Test data process | Done (2026-10-28). [test-data.md](test-data.md), `tools/testdata` with the first scenarios. The Gmail rules are reviewed. The Gmail spec awaits review. |
-| 7 to 18 | Not started |
+| 7. Gmail: choose a provider | Built 2026-10-28 as the provider list and pick, after the stories were revised. Awaits review. |
+| 8 to 18 | Not started |

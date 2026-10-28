@@ -34,15 +34,15 @@ A common workaround is a scanner plus a spreadsheet or a task app, worked throug
 
 ## Providers people are pointed at
 
-"Best" depends on privacy, price, custom domain, and encryption. Figures below are from the 2026-10-27 snapshot.
+"Best" depends on privacy, price, custom domain, and encryption. Figures below were rechecked against each provider's own pages on 2026-10-28. The comparison in the app uses the shorter lines in `plugins/degoogle-gmail/data/providers.toml`.
 
 | Provider | Often chosen for | Noted traits | Free tier (snapshot) |
 | --- | --- | --- | --- |
-| Proton Mail | Privacy and a wider ecosystem | Swiss jurisdiction, zero-access encryption, VPN and calendar | 1 GB, 150 messages/day |
-| Tuta | An encrypted free tier | German jurisdiction, encryption of body, subject, and contacts, post-quantum by default | 1 GB |
-| Mailfence | OpenPGP | Belgian jurisdiction, native PGP, calendar and documents | 1 GB total |
-| Zoho Mail | A free custom domain | Ad-free option, own domain on the free plan | 5 GB per user, up to 5 users |
-| Fastmail | Speed and power-user features | Independent, fast UI, JMAP | Trial only (about 30 days) |
+| Proton Mail | Privacy and a wider ecosystem | Swiss jurisdiction, zero-access encryption, VPN and calendar | 500 MB of mail, raised to 1 GB after a starter checklist in the first 18 days. 150 messages a day. |
+| Tuta | An encrypted free tier | German jurisdiction, encryption of body, subject, and contacts, post-quantum by default. A custom domain is paid only. | 1 GB |
+| Mailfence | OpenPGP | Belgian jurisdiction, native PGP, calendar and documents. A custom domain and IMAP start on a paid plan. | 500 MB of mail and 500 MB of documents |
+| Zoho Mail | A free custom domain | Ad-free option, one own domain on the free plan. Web only. | 5 GB per user, up to 5 users, and not in every region |
+| Fastmail | Speed and power-user features | Independent, fast UI, JMAP. A custom domain is on the paid plans, not the cheapest one. | A trial of up to 30 days, then a paid plan |
 
 Also mentioned, without a full comparison: Mailo (French, GDPR), Runbox, Soverin, and Thundermail (Thunderbird team, invite-only beta at the time of the export).
 

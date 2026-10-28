@@ -52,7 +52,7 @@ The new mailbox is the second account in the manifest, marked read-write. Its pa
 
 GM-16 uses a small catalog we maintain. It lives in `plugins/degoogle-gmail/data/` and ships with the plugin. Each entry has the service name, how to recognize its mail, a link to its email-change page, and short steps. An unknown service shows the honest gap the story already specifies.
 
-The provider list for the comparison (GM-04) lives in the same folder, with the date of the snapshot it came from.
+The provider list (GM-03) lives in the same folder, in `providers.toml`, with the date of the snapshot it came from. Each entry states the same five facts: privacy, price, own domain, encryption, and storage. A new provider is another entry, and the page shows it as another row. The list keeps file order. Nothing is scored, sorted, or hidden. The picked provider (GM-04) is one row in the plugin database, in `provider_pick`. A pick whose provider has left the snapshot reads as no pick.
 
 ## Monitor
 
@@ -66,7 +66,7 @@ GM-21 watches the new mailbox, not Gmail, because forwarded Gmail lands there. W
 
 ## Optional assistant
 
-With AI on, the plugin registers three tools: explain a provider row (GM-05), explain a flagged sender (GM-28), and explain a service's steps (GM-29). It also offers to draft the notification (GM-30). Each tool sees only the row on screen and the plugin's own data. With AI off they are not registered.
+With AI on, the plugin registers three tools: answer a question about the providers on screen (GM-05), explain a flagged sender (GM-28), and explain a service's steps (GM-29). It also offers to draft the notification (GM-30). The provider tool comes with a few suggested prompts, and its answer does not pick, reorder, or hide a provider. Each tool sees only what is on screen and the plugin's own data. With AI off they are not registered.
 
 ## Follow-ups for Step 1
 

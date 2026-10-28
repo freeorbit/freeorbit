@@ -34,15 +34,16 @@ flowchart TD
 
 ## Choose a provider
 
-Covers GM-03 and GM-04. GM-05 is the optional side path when AI is already on.
+Covers GM-03 and GM-04. GM-05 is the optional side path when AI is already on. A provider added to the snapshot later is another row on the same list.
 
 ```mermaid
 flowchart TD
-  questions[Answer or skip the questionnaire] --> compare[Show written comparison]
-  compare --> aiOn{AI already on?}
+  list[Show each provider's offerings] --> aiOn{AI already on?}
   aiOn -->|no| pick[User picks a provider]
-  aiOn -->|yes| explain[Optional explanation]
-  explain --> pick
+  aiOn -->|yes| ask{User asks?}
+  ask -->|no| pick
+  ask -->|yes| answer[Answer in the panel. The list stays]
+  answer --> pick
   pick --> setup[Set up the new account]
 ```
 
@@ -190,11 +191,11 @@ Only when AI is on. Covers GM-05, GM-28, GM-29, and GM-30. Closing the panel or 
 flowchart TD
   phase[User is on a phase that already works] --> ask{User asks the assistant?}
   ask -->|no| phase
-  ask -->|explain provider| tradeoff[Explanation beside the comparison]
+  ask -->|compare providers| answer[Answer in the panel. The list and the pick stay]
   ask -->|why flagged| reason[Explanation beside the row]
   ask -->|how to update| how[Explanation beside the instructions]
   ask -->|draft note| draft[Draft the user can keep or discard]
-  tradeoff --> phase
+  answer --> phase
   reason --> phase
   how --> phase
   draft --> phase

@@ -32,7 +32,7 @@ The user can pause between any two phases, and inside a phase. They can go back 
 | Phase | What the user gets |
 | --- | --- |
 | Assess | A read-only connection and a plain summary: mailbox size, contacts, calendars, and an estimate of how many services are tied to the address. |
-| Choose provider | A short questionnaire and a comparison. The comparison stands on its own. |
+| Choose provider | A list of what each provider offers, and an explicit pick. The list stands on its own. A provider added later is another row. |
 | Set up | A guided creation of the new account at the provider they picked. The plugin does not create the account for them. |
 | Move | Mail, contacts, and calendar copied across, then a check that the copy landed. |
 | Forwarding and filters | New mail forwarded, with the option to keep a copy in Gmail. A look at filters and labels worth recreating. |
@@ -66,7 +66,7 @@ Held back so Step 1 stays about the mailbox. Several of these are future plugins
 
 ## AI
 
-Optional, and off unless the user has turned it on in app settings. With AI on, the plugin can explain a provider tradeoff, explain why a sender was flagged, explain how to change the email on a service, and draft the notification. Each of those has a written path that works with AI off: the comparison, the category and the reason shown in the list, the per-service instructions, and the editable template.
+Optional, and off unless the user has turned it on in app settings. With AI on, the plugin can answer a question about the providers on screen, explain why a sender was flagged, explain how to change the email on a service, and draft the notification. Each of those has a written path that works with AI off: the list of offerings, the category and the reason shown in the list, the per-service instructions, and the editable template.
 
 ## Backlog, not this pass
 

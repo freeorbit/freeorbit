@@ -30,38 +30,40 @@ Acceptance:
 
 ## Choose a provider
 
-### GM-03. Answer a short questionnaire
+### GM-03. See what each provider offers
 
-As an everyday user, I want a few questions about what I care about, so that the comparison highlights what matters to me.
-
-Acceptance:
-
-- The questions cover privacy, price, using my own domain, encryption, and storage. Each has a plain-language wording and a way to skip.
-- Skipping a question still shows the comparison. Skipped topics are not treated as a "no".
-- I can change answers later and see the comparison update. Changing answers does not delete mail already copied.
-- The step finishes with AI off.
-
-### GM-04. Compare providers without AI
-
-As an everyday user, I want a written comparison I can read myself, so that I can pick a provider with the assistant off.
+As an everyday user, I want each provider's offerings in writing, so that I can compare them without answering questions first.
 
 Acceptance:
 
-- The comparison lists the providers from [the landscape snapshot](../../research/landscape.md), with what each is strong at, the privacy traits we know, and the free-tier note, plus the date of the snapshot.
-- My questionnaire answers sort or badge the list. They do not hide a provider.
-- I pick one provider explicitly. The plugin does not auto-select.
+- I see every provider in the current [landscape snapshot](../../research/landscape.md). The list is not a fixed set. A provider added later is another row with the same facts, and the way I read the list does not change.
+- Each row states privacy, price, own domain, encryption, and storage. Price includes the free tier, and says when a custom domain or encryption needs a paid plan. There is no full price table.
+- The date of the snapshot is shown. I am told to check prices on the provider's own site.
+- Nothing is scored, sorted to match me, or hidden.
 - The step finishes with AI off.
 
-### GM-05. Ask why a provider was ranked (optional AI)
+### GM-04. Pick a provider
 
-As an everyday user, I want the assistant to explain a tradeoff, so that I can ask a follow-up the table does not answer.
+As an everyday user, I want to choose the provider myself, so that the rest of the move follows the one I picked.
+
+Acceptance:
+
+- I pick one provider from the list in GM-03. The plugin does not pick for me.
+- I can pick a different provider later. Mail already copied stays.
+- Adding a provider to the snapshot does not change a pick I already made.
+- The step finishes with AI off.
+
+### GM-05. Ask the assistant to compare providers (optional AI)
+
+As an everyday user, I want to ask about the providers on screen, so that I can compare them in my own words.
 
 Acceptance:
 
 - This story applies only when AI is already on in app settings (APP-12).
-- With AI off, GM-04 is the whole choice. There is no locked "explain" button.
-- The explanation is tied to the providers on screen. It does not replace my selection.
-- Turning AI off returns me to the same comparison and the same selection.
+- With AI off, GM-03 and GM-04 are the whole choice. Suggested prompts are absent. There is no Explain button and no locked control.
+- With AI on, a few suggested prompts are shown. They cover comparing two of the providers on screen, a custom domain, and encryption. I can send one, or type my own question.
+- The answer uses the providers on screen. It does not pick a provider, reorder the list, or hide a row.
+- Turning AI off returns me to the same list and the same selection.
 - The underlying step finishes with AI off.
 
 ## Set up the new account
@@ -285,7 +287,6 @@ As a power user, I want the new address to be on a domain I control, so that the
 Acceptance:
 
 - I can enter a custom-domain address during setup (GM-06) when advanced mode is on.
-- The questionnaire answer about a custom domain (GM-03) is pre-filled from this, and I can still change it.
 - The plugin does not register the domain or edit DNS for me. It tells me that those happen at the registrar and the provider.
 - The step finishes with AI off.
 

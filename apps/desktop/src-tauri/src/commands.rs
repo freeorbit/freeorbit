@@ -4,7 +4,7 @@
 use dealphabet_core::{
     Accent, AppState, Appearance, Core, DataFolder, JourneyPlace, PluginSummary,
 };
-use dealphabet_degoogle_gmail::JourneyStatus;
+use dealphabet_degoogle_gmail::{JourneyStatus, ProviderChoice};
 use serde::Serialize;
 use specta::Type;
 use tauri::State;
@@ -162,4 +162,26 @@ pub fn gmail_journey_status(core: State<'_, Core>) -> Result<JourneyStatus, Comm
 pub fn gmail_start_journey(core: State<'_, Core>) -> Result<JourneyStatus, CommandError> {
     let ctx = core.context("degoogle-gmail")?;
     Ok(dealphabet_degoogle_gmail::start_journey(&ctx)?)
+}
+
+/// The providers in snapshot order, and the pick if there is one (GM-03, GM-04).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_provider_choice(core: State<'_, Core>) -> Result<ProviderChoice, CommandError> {
+    let ctx = core.context("degoogle-gmail")?;
+    Ok(dealphabet_degoogle_gmail::provider_choice(&ctx)?)
+}
+
+/// Record the provider the user picked. Nothing is picked until this (GM-04).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_pick_provider(
+    core: State<'_, Core>,
+    provider_id: String,
+) -> Result<ProviderChoice, CommandError> {
+    let ctx = core.context("degoogle-gmail")?;
+    Ok(dealphabet_degoogle_gmail::pick_provider(
+        &ctx,
+        &provider_id,
+    )?)
 }

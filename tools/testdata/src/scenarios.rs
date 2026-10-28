@@ -33,6 +33,16 @@ pub const SCENARIOS: &[Scenario] = &[
         about: "De-Google Gmail journey in progress, left on the Prepare part. Launch offers to resume there.",
         build: gmail_prepare_started,
     },
+    Scenario {
+        name: "gmail-provider-list",
+        about: "Prepare is open on the provider list, with nothing picked.",
+        build: gmail_prepare_started,
+    },
+    Scenario {
+        name: "gmail-provider-chosen",
+        about: "Prepare is open on the provider list, and Proton Mail was picked.",
+        build: gmail_provider_chosen,
+    },
 ];
 
 pub fn find(name: &str) -> Option<&'static Scenario> {
@@ -52,6 +62,12 @@ fn gmail_prepare_started(core: &Core) -> Result<(), CoreError> {
     gmail_fresh(core)?;
     gmail::start_journey(&core.context(GMAIL)?)?;
     core.set_journey_place(GMAIL, "prepare", "")?;
+    Ok(())
+}
+
+fn gmail_provider_chosen(core: &Core) -> Result<(), CoreError> {
+    gmail_prepare_started(core)?;
+    gmail::pick_provider(&core.context(GMAIL)?, "proton")?;
     Ok(())
 }
 
@@ -107,5 +123,20 @@ mod tests {
         );
         let status = gmail::journey_status(&core.context(GMAIL).unwrap()).unwrap();
         assert_eq!(status, JourneyStatus::InProgress);
+    }
+
+    #[test]
+    fn gmail_provider_list_has_every_provider_and_no_pick() {
+        let (_dir, core) = build("gmail-provider-list");
+        let choice = gmail::provider_choice(&core.context(GMAIL).unwrap()).unwrap();
+        assert_eq!(choice.picked_id, None);
+        assert!(!choice.providers.is_empty());
+    }
+
+    #[test]
+    fn gmail_provider_chosen_has_proton_picked() {
+        let (_dir, core) = build("gmail-provider-chosen");
+        let choice = gmail::provider_choice(&core.context(GMAIL).unwrap()).unwrap();
+        assert_eq!(choice.picked_id.as_deref(), Some("proton"));
     }
 }

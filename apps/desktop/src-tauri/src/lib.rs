@@ -30,6 +30,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::set_journey_place,
         commands::gmail_journey_status,
         commands::gmail_start_journey,
+        commands::gmail_provider_choice,
+        commands::gmail_pick_provider,
     ])
 }
 

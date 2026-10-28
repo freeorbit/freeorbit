@@ -21,7 +21,7 @@ The kinds of real data the plugin handles in use, so the synthetic data covers e
 - Mail still arriving at Gmail after forwarding starts (GM-21).
 - The checklist: services, categories, statuses, and order (GM-14 to GM-18, GM-27).
 - The notification: the selected recipients, the edited subject and body, and per-recipient send results (GM-19, GM-20, GM-30).
-- What the optional assistant would be shown: one provider row, one sender row, one service's instructions, or the two addresses for a draft (GM-05, GM-28 to GM-30).
+- What the optional assistant would be shown: the providers on screen, one sender row, one service's instructions, or the two addresses for a draft (GM-05, GM-28 to GM-30).
 
 ## Placeholders
 
@@ -63,13 +63,22 @@ Accepted from the spec's proposed rules on 2026-10-28.
 - The `huge` profile is opt-in and never runs in the default test run.
 - Forwarding-confirmation mail may use Google's real sender domain, with a seeded code, in English plus one other language.
 
+Accepted from the spec's proposed rules on 2026-10-28, after GM-03 to GM-05 and GM-24 were revised.
+
+- Provider tests use invented providers under `.test`, with invented facts. Real provider names appear only in the check of the shipped snapshot's shape, which asserts no fact values.
+- A synthetic provider snapshot names its seed and its date, and does not depend on the clock.
+- The provider-step assistant prompt holds only the on-screen rows, the snapshot date, and the question.
+- Besides the echo stub, assistant tests may use scripted stub replies that try to pick, reorder, or add a provider. They are fixed strings, not model output.
+- Address fixtures with an IP literal use only RFC 5737 documentation ranges.
+- Address checks run with the network blocked, or against a fake resolver, never against real DNS.
+
 ## Real names allowed
 
 Which real public names (services, brands, places, providers) may appear, and why.
 
 - Google, Gmail, Google Takeout, Google Calendar, and Google Contacts may be named, because the stories name them and the user sees them.
 - The real Google sender domains for system mail (`accounts.google.com`, `google.com`, and the forwarding-confirmation sender) may appear in service mail only. They are not used as a person's address.
-- The providers in the landscape snapshot may be named, such as Proton Mail, Tuta, Fastmail, mailbox.org, and Posteo, because GM-04 lists them and GM-06 guides signup at each one.
+- The providers in the landscape snapshot may be named, such as Proton Mail, Tuta, Fastmail, mailbox.org, and Posteo, because GM-03 lists them and GM-06 guides signup at each one.
 - Well-known services may use their real public sender domains, so sender grouping is tested: for example `netflix.com`, `amazon.com`, `github.com`, `paypal.com`, `spotify.com`, `linkedin.com`, `facebookmail.com`, and `substack.com`.
 - Each category in GM-14 has at least one real well-known service and at least one invented `.test` service, such as `first-harbor-bank.test`, `city-permits.gov.test`, and `greenleaf-clinic.test`.
 - Real banks, government agencies, and health providers may be named only through their public brand and sender domain. Message bodies hold no real account details or real case wording.

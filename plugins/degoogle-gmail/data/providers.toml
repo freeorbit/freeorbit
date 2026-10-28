@@ -1,0 +1,57 @@
+# Providers listed when the user chooses one (GM-03). Free tiers and custom
+# domains were rechecked against each provider's own pages on 2026-10-28.
+# Every provider states the same five facts. A provider added later is one
+# more [[provider]] with the same keys, and the list shows it in file order.
+
+snapshot = "October 2026"
+note = "Check prices on the provider's own site."
+
+[[provider]]
+id = "proton"
+name = "Proton Mail"
+chosen_for = "Privacy, wider ecosystem"
+privacy = "Swiss company. No ads."
+price = "Free plan. 150 mails a day."
+domain = "Paid plans"
+encryption = "End-to-end between Proton users"
+storage = "500 MB, up to 1 GB"
+
+[[provider]]
+id = "tuta"
+name = "Tuta"
+chosen_for = "Encrypted free tier"
+privacy = "German company. No ads."
+price = "Free plan"
+domain = "Paid plans"
+encryption = "End-to-end, subjects included"
+storage = "1 GB"
+
+[[provider]]
+id = "mailfence"
+name = "Mailfence"
+chosen_for = "OpenPGP"
+privacy = "Belgian company. No ads."
+price = "Free plan. IMAP is paid."
+domain = "Paid plans"
+encryption = "OpenPGP, built in"
+storage = "500 MB mail, 500 MB documents"
+
+[[provider]]
+id = "zoho"
+name = "Zoho Mail"
+chosen_for = "A free custom domain"
+privacy = "Indian company. Ad-free."
+price = "Free plan. Web only, some regions."
+domain = "Free, one domain"
+encryption = "Not end-to-end by default"
+storage = "5 GB per user, up to 5 users"
+
+[[provider]]
+id = "fastmail"
+name = "Fastmail"
+chosen_for = "Speed, power features"
+privacy = "Australian company. No ads."
+price = "30-day trial, then paid"
+domain = "Paid plans, not Basic"
+encryption = "Not end-to-end"
+storage = "Set by the paid plan"
