@@ -22,7 +22,16 @@ pub use error::{CoreError, PermissionError};
 use permissions::PluginFlags;
 use secrets::TrackedSecrets;
 pub use secrets::{service_name, KeyringSecrets, MemorySecrets, SecretStore};
-pub use settings::AppState;
+pub use settings::{Accent, AppState, Appearance};
+
+/// Where plugin data is stored (APP-18). Moving the folder is a later step.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct DataFolder {
+    pub path: String,
+    /// Size of the folder, such as "12 KB" or "0 B".
+    pub used_label: String,
+}
 
 /// Where a journey was left (APP-09, APP-10, APP-11). An empty part is the
 /// overview. The item is the step inside a part, empty until a part page sets it.
@@ -93,6 +102,45 @@ impl Core {
     pub fn accept_privacy(&self) -> Result<(), CoreError> {
         let db = self.app_db()?;
         settings::set_flag(&db, settings::PRIVACY_ACCEPTED, true)
+    }
+
+    /// Turn advanced mode on or off (APP-19). Off on a fresh install.
+    /// This does not turn the assistant on, and it does not change plugin data.
+    pub fn set_advanced_mode(&self, on: bool) -> Result<AppState, CoreError> {
+        let db = self.app_db()?;
+        settings::set_flag(&db, settings::ADVANCED_MODE, on)?;
+        settings::app_state(&db)
+    }
+
+    /// Store Light or Dark, and one built-in accent (APP-22).
+    /// This does not change plugin data or the assistant.
+    pub fn set_appearance(
+        &self,
+        appearance: Appearance,
+        accent: Accent,
+    ) -> Result<AppState, CoreError> {
+        let db = self.app_db()?;
+        settings::set(
+            &db,
+            settings::APPEARANCE,
+            settings::appearance_name(appearance),
+        )?;
+        settings::set(&db, settings::ACCENT, settings::accent_name(accent))?;
+        settings::app_state(&db)
+    }
+
+    /// The folder that holds app and plugin data, and how much of it is used (APP-18).
+    pub fn data_folder(&self) -> Result<DataFolder, CoreError> {
+        let bytes = storage::dir_size(&self.data_dir)?;
+        let used_label = if bytes == 0 {
+            "0 B".to_owned()
+        } else {
+            storage::format_bytes(bytes)
+        };
+        Ok(DataFolder {
+            path: self.data_dir.display().to_string(),
+            used_label,
+        })
     }
 
     pub fn plugins(&self) -> Result<Vec<PluginSummary>, CoreError> {

@@ -9,18 +9,20 @@ import styles from "./FirstRun.module.css";
 
 // app-privacy. APP-01: the promise is a statement, not an account. APP-02: the
 // next screen is the catalog, with no model or provider question on the way.
+// Read again from Settings opens this same screen and returns there.
 export function FirstRun() {
-  const { setState } = useAppState();
+  const { state, setState } = useAppState();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const again = state.privacyAccepted;
 
-  async function continueToCatalog() {
+  async function continueOn() {
     setBusy(true);
     setError(null);
     try {
-      setState(await unwrap(commands.acceptPrivacy()));
-      await navigate({ to: "/catalog" });
+      if (!again) setState(await unwrap(commands.acceptPrivacy()));
+      await navigate({ to: again ? "/settings" : "/catalog" });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setBusy(false);
@@ -59,10 +61,10 @@ export function FirstRun() {
           />
         </InfoList>
         <div className={styles.actions}>
-          <Button variant="primary" onClick={continueToCatalog} disabled={busy}>
-            Continue to the catalog
+          <Button variant="primary" onClick={continueOn} disabled={busy}>
+            {again ? "Back to settings" : "Continue to the catalog"}
           </Button>
-          <span className={styles.hint}>You can read this again in Settings.</span>
+          {!again && <span className={styles.hint}>You can read this again in Settings.</span>}
         </div>
         {error && (
           <p role="alert" className={styles.error}>

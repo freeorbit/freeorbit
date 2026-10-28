@@ -40,8 +40,9 @@
   background: var(--color-surface);
 }
 
-.active {
-  background: var(--color-surface-raised);
+.active,
+.active:hover {
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
 }
 
 .gap {

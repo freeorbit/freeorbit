@@ -1,7 +1,9 @@
 //! Commands the UI calls. Each one that touches a plugin goes through
 //! `Core::context` or `Core::check`, so the permission check cannot be skipped.
 
-use dealphabet_core::{AppState, Core, JourneyPlace, PluginSummary};
+use dealphabet_core::{
+    Accent, AppState, Appearance, Core, DataFolder, JourneyPlace, PluginSummary,
+};
 use dealphabet_degoogle_gmail::JourneyStatus;
 use serde::Serialize;
 use specta::Type;
@@ -47,6 +49,31 @@ pub fn app_state(core: State<'_, Core>) -> Result<AppState, CommandError> {
 pub fn accept_privacy(core: State<'_, Core>) -> Result<AppState, CommandError> {
     core.accept_privacy()?;
     Ok(core.app_state()?)
+}
+
+/// The data folder and how much of it is used (APP-18). This does not move it.
+#[tauri::command]
+#[specta::specta]
+pub fn data_folder(core: State<'_, Core>) -> Result<DataFolder, CommandError> {
+    Ok(core.data_folder()?)
+}
+
+/// Turn advanced mode on or off (APP-19). Plugin data and the assistant stay as they are.
+#[tauri::command]
+#[specta::specta]
+pub fn set_advanced_mode(core: State<'_, Core>, on: bool) -> Result<AppState, CommandError> {
+    Ok(core.set_advanced_mode(on)?)
+}
+
+/// Store Light or Dark, and one accent (APP-22). Plugin data and the assistant stay as they are.
+#[tauri::command]
+#[specta::specta]
+pub fn set_appearance(
+    core: State<'_, Core>,
+    appearance: Appearance,
+    accent: Accent,
+) -> Result<AppState, CommandError> {
+    Ok(core.set_appearance(appearance, accent)?)
 }
 
 #[tauri::command]

@@ -1,6 +1,8 @@
 /*
- * Design tokens, read from the frames in docs/design/Dealphabet.free
- * (review copies in docs/design/review). Dark only.
+ * Design tokens. One list, read by the shell and every plugin.
+ * :root is Dark with Sage, which is what the frames use.
+ * Light, and the other accents, are other values of the same names.
+ * The light values and the Blue, Violet, and Amber values are a draft.
  */
 :root {
   color-scheme: dark;
@@ -44,6 +46,72 @@
 
   --shell-width: 220px;
   --dialog-width: 540px;
+}
+
+/* Light. Surfaces are warm paper. Accents are darker so text on them still holds. */
+:root[data-appearance="light"] {
+  color-scheme: light;
+
+  --color-bg: #f3f0e8;
+  --color-shell: #e7e3da;
+  --color-surface: #fffcf7;
+  --color-surface-raised: #f6f3ec;
+  --color-border: #ddd8ce;
+  --color-border-strong: #c8c2b6;
+  --color-overlay: rgb(28 27 25 / 48%);
+
+  --color-text: #1c1b19;
+  --color-text-secondary: #3f3c37;
+  --color-text-muted: #6b665e;
+  --color-text-faint: #8a847c;
+
+  --color-accent: #1f6b5c;
+  --color-accent-strong: #184f44;
+  --color-accent-soft: #d7ebe4;
+  --color-on-accent: #f3f0e8;
+  --color-danger: #a84b3e;
+}
+
+:root[data-accent="blue"] {
+  --color-accent: #8fa9d6;
+  --color-accent-strong: #6f89b6;
+  --color-accent-soft: #3a445a;
+  --color-on-accent: #121418;
+}
+
+:root[data-accent="violet"] {
+  --color-accent: #b2a2d6;
+  --color-accent-strong: #9282b6;
+  --color-accent-soft: #48405a;
+  --color-on-accent: #121418;
+}
+
+:root[data-accent="amber"] {
+  --color-accent: #d6b27e;
+  --color-accent-strong: #b6925e;
+  --color-accent-soft: #5a4a32;
+  --color-on-accent: #121418;
+}
+
+:root[data-appearance="light"][data-accent="blue"] {
+  --color-accent: #2c5288;
+  --color-accent-strong: #1f3d68;
+  --color-accent-soft: #d9e4f4;
+  --color-on-accent: #f3f0e8;
+}
+
+:root[data-appearance="light"][data-accent="violet"] {
+  --color-accent: #5c4a86;
+  --color-accent-strong: #463868;
+  --color-accent-soft: #e4def2;
+  --color-on-accent: #f3f0e8;
+}
+
+:root[data-appearance="light"][data-accent="amber"] {
+  --color-accent: #7a5418;
+  --color-accent-strong: #5c3e10;
+  --color-accent-soft: #f3e6cf;
+  --color-on-accent: #f3f0e8;
 }
 
 html,

@@ -78,6 +78,18 @@ Opening the plugin records it as in progress and saves the place. Moving to a pa
 
 Deleting the plugin's data clears the place. Uninstalling and keeping the data leaves it, so a later install can resume. A turned-off plugin keeps the place and is not offered until it is on again.
 
+## Settings
+
+APP-18 (the folder, shown), APP-19, and APP-22. Moving the folder, backup, and app update stay later stories.
+
+The data folder path and its size come from core. Settings shows them. It does not offer to move the folder yet.
+
+Advanced mode is the `advanced_mode` row in the settings table, off until the user turns it on. The app-state command returns it, which is how a plugin page reads it. Turning it on shows the technical options that plugin defines, and does not change plugin data, start a copy, or turn the assistant on. Turning it off hides those options again and keeps any data they created. No plugin has such an option yet, so the toggle changes nothing inside a plugin until one does.
+
+Appearance is two more rows in that table: `appearance` (`light` or `dark`, dark until changed) and `accent` (`sage`, `blue`, `violet`, or `amber`, sage until changed). The shell sets those on the document, and `packages/ui-kit/src/tokens.css` swaps the shared color variables. Plugin pages use those variables, so they follow. The light values, and Blue, Violet, and Amber, are a draft in that file.
+
+Read again opens the same privacy screen as first launch. Continuing from there returns to Settings. The promise stays accepted, so the rest of the app does not go back to first run.
+
 ## Commands and permissions
 
 Every call from the UI is a Tauri command. Plugin commands are namespaced by plugin id (`gmail_journey_status`). The command types are written once in Rust and generated into `packages/plugin-client/src/bindings.ts` by tauri-specta.

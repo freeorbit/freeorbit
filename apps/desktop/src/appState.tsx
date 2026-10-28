@@ -89,6 +89,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     return <p style={{ margin: 24, color: "var(--color-text-muted)" }}>Opening Dealphabet…</p>;
   }
 
+  document.documentElement.dataset.appearance = loaded.state.appearance;
+  document.documentElement.dataset.accent = loaded.state.accent;
+
   return (
     <Context.Provider value={{ ...loaded, getState, getPlace, setState, notePlace, refresh }}>
       {children}

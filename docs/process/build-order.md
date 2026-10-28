@@ -65,8 +65,8 @@ flowchart TD
 ## Waiting on a decision
 
 - **Chunk 8** waits for Ken's review of the Takeout rewording of GM-01, GM-02, GM-21, and GM-25. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md). Chunks 2 to 7 do not depend on it.
-- **Chunk 6.** The settings frame describes advanced mode as showing "Takeout files", which the Takeout decision moves to the everyday path. The wording changes with the story rewrite.
-- **Chunk 6, appearance (APP-22).** The frame is drawn, and the four accent names are agreed. The light token values and the exact Blue, Violet, and Amber values are still open. See [app open questions](../app/open-questions.md). Showing the data folder, advanced mode, and the privacy promise again do not wait on that. Chunk 7 can still start from chunk 5, because those screens already use the shared tokens. The switch itself does not need the Gmail journey.
+- **Chunk 6.** The settings frame still describes advanced mode as showing "Takeout files". The page says each plugin defines its own technical options. The frame sentence changes with the story rewrite.
+- **Chunk 6, appearance (APP-22).** The switch is in. The light values and the Blue, Violet, and Amber values are a draft in `packages/ui-kit/src/tokens.css`, for correction. See [app open questions](../app/open-questions.md).
 - **Chunk 7.** Provider limits per plan are rechecked against each provider's own pages before they go into the comparison.
 
 ## Status
@@ -78,4 +78,5 @@ flowchart TD
 | 3. Catalog and install | Done (2026-10-28) |
 | 4. Turn off, uninstall, delete data | Done (2026-10-28) |
 | 5. Journey state and plugin overview | Done (2026-10-28) |
-| 6 to 18 | Not started |
+| 6. Settings basics | Done (2026-10-28) |
+| 7 to 18 | Not started |

@@ -2,7 +2,7 @@
 //! fresh-install default, so a new setting needs no migration.
 
 use rusqlite::{params, Connection, OptionalExtension};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::error::CoreError;
@@ -10,6 +10,26 @@ use crate::error::CoreError;
 pub const PRIVACY_ACCEPTED: &str = "privacy_accepted";
 pub const ADVANCED_MODE: &str = "advanced_mode";
 pub const ASSISTANT_ON: &str = "assistant_on";
+pub const APPEARANCE: &str = "appearance";
+pub const ACCENT: &str = "accent";
+
+/// Light or Dark (APP-22). Dark until the user changes it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum Appearance {
+    Light,
+    Dark,
+}
+
+/// A built-in accent (APP-22). Sage until the user changes it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum Accent {
+    Sage,
+    Blue,
+    Violet,
+    Amber,
+}
 
 /// What the shell needs on launch to pick the first screen and the sidebar notes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -21,6 +41,10 @@ pub struct AppState {
     pub advanced_mode: bool,
     /// Off on a fresh install (APP-12).
     pub assistant_on: bool,
+    /// Dark on a fresh install (APP-22).
+    pub appearance: Appearance,
+    /// Sage on a fresh install (APP-22).
+    pub accent: Accent,
 }
 
 pub fn get(conn: &Connection, key: &str) -> Result<Option<String>, CoreError> {
@@ -50,10 +74,44 @@ pub fn set_flag(conn: &Connection, key: &str, on: bool) -> Result<(), CoreError>
     set(conn, key, if on { "true" } else { "false" })
 }
 
+pub fn appearance_name(appearance: Appearance) -> &'static str {
+    match appearance {
+        Appearance::Light => "light",
+        Appearance::Dark => "dark",
+    }
+}
+
+pub fn accent_name(accent: Accent) -> &'static str {
+    match accent {
+        Accent::Sage => "sage",
+        Accent::Blue => "blue",
+        Accent::Violet => "violet",
+        Accent::Amber => "amber",
+    }
+}
+
+fn appearance(conn: &Connection) -> Result<Appearance, CoreError> {
+    Ok(match get(conn, APPEARANCE)?.as_deref() {
+        Some("light") => Appearance::Light,
+        _ => Appearance::Dark,
+    })
+}
+
+fn accent(conn: &Connection) -> Result<Accent, CoreError> {
+    Ok(match get(conn, ACCENT)?.as_deref() {
+        Some("blue") => Accent::Blue,
+        Some("violet") => Accent::Violet,
+        Some("amber") => Accent::Amber,
+        _ => Accent::Sage,
+    })
+}
+
 pub fn app_state(conn: &Connection) -> Result<AppState, CoreError> {
     Ok(AppState {
         privacy_accepted: get_flag(conn, PRIVACY_ACCEPTED)?,
         advanced_mode: get_flag(conn, ADVANCED_MODE)?,
         assistant_on: get_flag(conn, ASSISTANT_ON)?,
+        appearance: appearance(conn)?,
+        accent: accent(conn)?,
     })
 }

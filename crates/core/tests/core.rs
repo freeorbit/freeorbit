@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use dealphabet_core::{
-    storage, AppState, Core, CoreError, MemorySecrets, PermissionError, SecretStore,
+    storage, Accent, AppState, Appearance, Core, CoreError, MemorySecrets, PermissionError,
+    SecretStore,
 };
 use dealphabet_plugin_api::{Capability, Manifest, Migration, Plugin};
 
@@ -177,8 +178,55 @@ fn a_fresh_install_has_everything_off() {
             privacy_accepted: false,
             advanced_mode: false,
             assistant_on: false,
+            appearance: Appearance::Dark,
+            accent: Accent::Sage,
         }
     );
+}
+
+#[test]
+fn advanced_mode_is_remembered_and_leaves_ai_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    assert!(!core.app_state().unwrap().advanced_mode);
+
+    let state = core.set_advanced_mode(true).unwrap();
+    assert!(state.advanced_mode);
+    assert!(!state.assistant_on);
+
+    drop(core);
+    let again = open(dir.path());
+    assert!(again.app_state().unwrap().advanced_mode);
+    assert!(!again.set_advanced_mode(false).unwrap().advanced_mode);
+}
+
+#[test]
+fn appearance_is_remembered_and_leaves_ai_and_plugin_data_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample", &[]).unwrap();
+
+    let state = core
+        .set_appearance(Appearance::Light, Accent::Blue)
+        .unwrap();
+    assert_eq!(state.appearance, Appearance::Light);
+    assert_eq!(state.accent, Accent::Blue);
+    assert!(!state.assistant_on);
+    assert!(core.plugins().unwrap()[0].installed);
+
+    drop(core);
+    let again = open(dir.path()).app_state().unwrap();
+    assert_eq!(again.appearance, Appearance::Light);
+    assert_eq!(again.accent, Accent::Blue);
+    assert!(!again.assistant_on);
+}
+
+#[test]
+fn the_data_folder_is_the_one_the_app_opened() {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = open(dir.path()).data_folder().unwrap();
+    assert_eq!(folder.path, dir.path().display().to_string());
+    assert!(!folder.used_label.is_empty());
 }
 
 #[test]

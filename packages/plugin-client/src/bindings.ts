@@ -9,6 +9,12 @@ export const commands = {
 	appInfo: () => __TAURI_INVOKE<AppInfo>("app_info"),
 	appState: () => typedError<AppState, CommandError>(__TAURI_INVOKE("app_state")),
 	acceptPrivacy: () => typedError<AppState, CommandError>(__TAURI_INVOKE("accept_privacy")),
+	/**  The data folder and how much of it is used (APP-18). This does not move it. */
+	dataFolder: () => typedError<DataFolder, CommandError>(__TAURI_INVOKE("data_folder")),
+	/**  Turn advanced mode on or off (APP-19). Plugin data and the assistant stay as they are. */
+	setAdvancedMode: (on: boolean) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_advanced_mode", { on })),
+	/**  Store Light or Dark, and one accent (APP-22). Plugin data and the assistant stay as they are. */
+	setAppearance: (appearance: Appearance, accent: Accent) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_appearance", { appearance, accent })),
 	listPlugins: () => typedError<PluginSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_plugins")),
 	/**
 	 *  Approve a plugin's manifest (APP-04). `declinedLines` are catalog line ids.
@@ -37,6 +43,9 @@ export const commands = {
 };
 
 /* Types */
+/**  A built-in accent (APP-22). Sage until the user changes it. */
+export type Accent = "sage" | "blue" | "violet" | "amber";
+
 export type AccountAccess = "read-only" | "read-write";
 
 export type AccountRequest = {
@@ -63,10 +72,24 @@ export type AppState = {
 	advancedMode: boolean,
 	/**  Off on a fresh install (APP-12). */
 	assistantOn: boolean,
+	/**  Dark on a fresh install (APP-22). */
+	appearance: Appearance,
+	/**  Sage on a fresh install (APP-22). */
+	accent: Accent,
 };
+
+/**  Light or Dark (APP-22). Dark until the user changes it. */
+export type Appearance = "light" | "dark";
 
 export type CommandError = {
 	message: string,
+};
+
+/**  Where plugin data is stored (APP-18). Moving the folder is a later step. */
+export type DataFolder = {
+	path: string,
+	/**  Size of the folder, such as "12 KB" or "0 B". */
+	usedLabel: string,
 };
 
 /**

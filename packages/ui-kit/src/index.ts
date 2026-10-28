@@ -11,3 +11,4 @@ export { PageHeader, type PageHeaderProps } from "./PageHeader.tsx";
 export { SelectableRow } from "./SelectableRow.tsx";
 export { Pill, type PillTone } from "./Pill.tsx";
 export { SectionLabel } from "./SectionLabel.tsx";
+export { Switch } from "./Switch.tsx";
