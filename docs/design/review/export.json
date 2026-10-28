@@ -1,0 +1,119 @@
+{
+  "source": "docs/design/Dealphabet.free",
+  "frames": {
+    "app-confirm-uninstall": {
+      "folder": "app",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:29+11:00"
+    },
+    "app-confirm-delete-data": {
+      "folder": "app",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:29+11:00"
+    },
+    "app-confirm-cloud": {
+      "folder": "app",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:29+11:00"
+    },
+    "app-settings-ai-download": {
+      "folder": "app",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:29+11:00"
+    },
+    "app-settings": {
+      "folder": "app",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:29+11:00"
+    },
+    "app-catalog-off": {
+      "folder": "app",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:29+11:00"
+    },
+    "app-catalog": {
+      "folder": "app",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:29+11:00"
+    },
+    "app-catalog-install": {
+      "folder": "app",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:29+11:00"
+    },
+    "app-privacy": {
+      "folder": "app",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:30+11:00"
+    },
+    "gm-prepare-ai": {
+      "folder": "degoogle-gmail",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:30+11:00"
+    },
+    "gm-accounts-ai": {
+      "folder": "degoogle-gmail",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:30+11:00"
+    },
+    "gm-confirm-retire": {
+      "folder": "degoogle-gmail",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:30+11:00"
+    },
+    "gm-finish": {
+      "folder": "degoogle-gmail",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:30+11:00"
+    },
+    "gm-accounts": {
+      "folder": "degoogle-gmail",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:30+11:00"
+    },
+    "gm-move": {
+      "folder": "degoogle-gmail",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:30+11:00"
+    },
+    "gm-prepare": {
+      "folder": "degoogle-gmail",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:31+11:00"
+    },
+    "gm-overview-waiting": {
+      "folder": "degoogle-gmail",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:31+11:00"
+    },
+    "gm-overview-running": {
+      "folder": "degoogle-gmail",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:31+11:00"
+    },
+    "gm-overview": {
+      "folder": "degoogle-gmail",
+      "source_sha256": "02602b94bf90c0c8068aa650adeebd54158efa499f2fa0d24d0681fa24dcf56f",
+      "source_updated_at": "2026-10-27T21:36:22+11:00",
+      "exported_at": "2026-10-28T11:17:31+11:00"
+    }
+  }
+}
