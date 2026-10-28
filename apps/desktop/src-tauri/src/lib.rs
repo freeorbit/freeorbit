@@ -32,6 +32,12 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::gmail_start_journey,
         commands::gmail_provider_choice,
         commands::gmail_pick_provider,
+        commands::list_jobs,
+        commands::resume_jobs,
+        commands::gmail_prepare_status,
+        commands::gmail_note_archive,
+        commands::gmail_read_archive,
+        commands::gmail_forget_archive,
     ])
 }
 
@@ -53,6 +59,7 @@ pub fn run() {
     export_bindings(&builder);
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app);

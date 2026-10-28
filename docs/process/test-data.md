@@ -55,7 +55,7 @@ Where a plugin rule is stricter or more specific than a generic one, the plugin 
 - **No real data folder.** Agents and tests use the throwaway folder. The app-testing skill already defaults to it. `--real` is only used when Ken asks.
 - **No generated output in git.** Generated datasets go under `target/` or `/tmp`, which are ignored.
 - **No real keychain entries.** Test runs use `MemorySecrets`, or a separate keychain service name. Which one the running app uses in a test run is decided when the first secret is stored (Gmail chunk 11).
-- **Shape check of a real export.** Some formats, such as the Takeout folder layout, are not fully documented. Ken may run a script on his own export that prints only file paths, header names, and counts, never a value. Ken reads the output before sharing it. It is used to correct the generator's layout, and is never committed as data.
+- **Shape check of a real export.** Some formats, such as the Takeout folder layout, are not fully documented. Ken may run `cargo run -p dealphabet-testdata -- shape-check <archive>` on his own export. It prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It never prints a header value. Ken reads the output before sharing it. It is used to correct the generator's layout, and is never committed as data.
 
 ## Per plugin
 
@@ -73,6 +73,8 @@ The spec lists data by story. A story's data is due in the chunk that builds the
 ```sh
 cargo run -p dealphabet-testdata -- list
 cargo run -p dealphabet-testdata -- scenario gmail-fresh --data /tmp/dealphabet-test/app.dealphabet.desktop
+cargo run -p dealphabet-testdata -- generate tiny --format zip --out /tmp/takeout-tiny.zip
+cargo run -p dealphabet-testdata -- shape-check /tmp/takeout-tiny.zip
 node .cursor/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh
 ```
 

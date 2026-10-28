@@ -6,13 +6,15 @@
 
 mod context;
 mod error;
+mod files;
 mod jobs;
 mod manifest;
 mod secrets;
 
 pub use context::PluginContext;
 pub use error::{ManifestError, PluginError};
-pub use jobs::{Checkpoint, JobId, JobState};
+pub use files::{ApprovedFile, ApprovedFiles};
+pub use jobs::{Checkpoint, JobId, JobProgress, JobRun, JobSnapshot, JobState, SilentProgress};
 pub use manifest::{AccountAccess, AccountRequest, AiTool, Capability, HostRequest, Manifest};
 pub use rusqlite;
 pub use secrets::{SecretError, SecretStore};
@@ -29,5 +31,17 @@ pub trait Plugin: Send + Sync {
     /// Schema migrations for this plugin's own SQLite file.
     fn migrations(&self) -> &'static [Migration] {
         &[]
+    }
+
+    /// Run one job to the end, or until `pause` returns true.
+    /// The default is a plugin with no jobs.
+    fn run_job(
+        &self,
+        ctx: &PluginContext,
+        kind: &str,
+        pause: &mut dyn FnMut() -> bool,
+    ) -> Result<JobRun, PluginError> {
+        let _ = (ctx, pause);
+        Err(PluginError::Other(format!("no job of kind {kind}")))
     }
 }

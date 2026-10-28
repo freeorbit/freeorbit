@@ -1,8 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { open } from "@tauri-apps/plugin-dialog";
 
-import { commands, unwrap, type ProviderChoice, type ProviderRow } from "@dealphabet/plugin-client";
+import {
+  commands,
+  unwrap,
+  type PrepareStatus,
+  type ProviderChoice,
+  type ProviderRow,
+} from "@dealphabet/plugin-client";
 import { Button, Pill } from "@dealphabet/ui-kit";
 
+import {
+  archiveLine,
+  bringNote,
+  counted,
+  fileSizeLabel,
+  formatBytes,
+  missingLine,
+  percent,
+  sizeNote,
+} from "../format.ts";
 import styles from "./Prepare.module.css";
 
 const PLUGIN = "degoogle-gmail";
@@ -18,14 +35,17 @@ const FACTS: { key: keyof Pick<ProviderRow, "privacy" | "price" | "domain" | "en
     { key: "storage", label: "Storage" },
   ];
 
-// gm-prepare. Connect and the size of the job are a later chunk, and setup is
-// too. This page is the provider list and the pick (GM-03, GM-04).
+// gm-prepare. Bring in a Takeout archive, then the size of that snapshot,
+// then the provider list (GM-01, GM-02, GM-03, GM-04). Setup comes later.
+// The page works with the assistant off.
 export function Prepare() {
   const [choice, setChoice] = useState<ProviderChoice | null>(null);
-  const [step, setStep] = useState<StepId>("choose");
+  const [status, setStatus] = useState<PrepareStatus | null>(null);
+  const [step, setStep] = useState<StepId>("connect");
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const opened = useRef(false);
 
   useEffect(() => {
     let gone = false;
@@ -45,14 +65,82 @@ export function Prepare() {
     };
   }, []);
 
-  async function confirmPick() {
-    if (!selected) return;
+  useEffect(() => {
+    let gone = false;
+    let timer = 0;
+    async function tick() {
+      try {
+        const next = await unwrap(commands.gmailPrepareStatus());
+        if (gone) return;
+        setStatus(next);
+        if (!opened.current) {
+          opened.current = true;
+          setStep(next.phase === "ready" ? "size" : "connect");
+        }
+      } catch (err) {
+        if (!gone) setError(err instanceof Error ? err.message : String(err));
+      }
+      if (!gone) timer = window.setTimeout(() => void tick(), 1000);
+    }
+    void tick();
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  async function chooseArchive() {
+    setError(null);
+    const picked = await open({
+      multiple: false,
+      directory: false,
+      title: "Choose a Takeout archive",
+      filters: [{ name: "Takeout archive", extensions: ["zip", "tgz", "gz"] }],
+    });
+    if (typeof picked !== "string") return;
+    setBusy(true);
+    try {
+      setStatus(await unwrap(commands.gmailNoteArchive(picked)));
+      setStep("connect");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function readArchive() {
     setBusy(true);
     setError(null);
     try {
-      const next = await unwrap(commands.gmailPickProvider(selected));
-      setChoice(next);
-      setSelected(next.pickedId ?? null);
+      setStatus(await unwrap(commands.gmailReadArchive()));
+      setStep("connect");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function forgetArchive() {
+    setBusy(true);
+    setError(null);
+    try {
+      setStatus(await unwrap(commands.gmailForgetArchive()));
+      setStep("connect");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resumeRead() {
+    setBusy(true);
+    setError(null);
+    try {
+      await unwrap(commands.resumeJobs(PLUGIN));
+      setStatus(await unwrap(commands.gmailPrepareStatus()));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -62,14 +150,15 @@ export function Prepare() {
 
   const picked = choice?.providers.find((row) => row.id === choice.pickedId);
   const chosen = choice?.providers.find((row) => row.id === selected);
+  const phase = status?.phase;
 
   const steps: { id: StepId; title: string; note: string }[] = [
-    { id: "connect", title: "Connect Gmail", note: "Not yet" },
-    { id: "size", title: "Size of the job", note: "Not yet" },
+    { id: "connect", title: "Bring in your Takeout", note: bringNote(phase) },
+    { id: "size", title: "Size of the job", note: sizeNote(status?.summary, phase) },
     {
       id: "choose",
       title: "Choose a provider",
-      note: picked ? picked.name : "In progress",
+      note: picked ? picked.name : step === "choose" ? "In progress" : "Not started",
     },
     {
       id: "setup",
@@ -90,7 +179,8 @@ export function Prepare() {
         <Pill>In progress</Pill>
       </div>
       <p className={styles.lead}>
-        Connect Gmail, see the size of the job, pick a provider, and set up the new account. Open any step.
+        Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account. Open any
+        step.
       </p>
       <div className={styles.layout}>
         <div className={styles.steps}>
@@ -105,19 +195,33 @@ export function Prepare() {
               <span className={styles.stepNote}>{item.note}</span>
             </button>
           ))}
+          {status?.fileName && (
+            <div className={styles.archive}>
+              <p>{archiveLine(status)}</p>
+              <button type="button" className={styles.forget} onClick={() => void forgetArchive()} disabled={busy}>
+                Forget this archive
+              </button>
+            </div>
+          )}
         </div>
         <section className={styles.detail}>
           {step === "connect" && (
-            <>
-              <h2 className={styles.detailTitle}>Connect Gmail</h2>
-              <p>Connecting Gmail comes in a later step. Nothing is read yet.</p>
-            </>
+            <Bring
+              status={status}
+              busy={busy}
+              onChoose={() => void chooseArchive()}
+              onRead={() => void readArchive()}
+              onForget={() => void forgetArchive()}
+              onResume={() => void resumeRead()}
+            />
           )}
           {step === "size" && (
-            <>
-              <h2 className={styles.detailTitle}>Size of the job</h2>
-              <p>This is shown after Gmail is connected, which comes in a later step.</p>
-            </>
+            <Size
+              status={status}
+              busy={busy}
+              onContinue={() => setStep("choose")}
+              onStop={() => void forgetArchive()}
+            />
           )}
           {step === "setup" && (
             <>
@@ -147,6 +251,160 @@ export function Prepare() {
           )}
         </section>
       </div>
+    </div>
+  );
+
+  async function confirmPick() {
+    if (!selected) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const next = await unwrap(commands.gmailPickProvider(selected));
+      setChoice(next);
+      setSelected(next.pickedId ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+}
+
+function Bring({
+  status,
+  busy,
+  onChoose,
+  onRead,
+  onForget,
+  onResume,
+}: {
+  status: PrepareStatus | null;
+  busy: boolean;
+  onChoose: () => void;
+  onRead: () => void;
+  onForget: () => void;
+  onResume: () => void;
+}) {
+  const phase = status?.phase ?? "none";
+  return (
+    <div>
+      <h2 className={styles.detailTitle}>Bring in your Takeout</h2>
+      <p className={styles.intro}>
+        This reads a Google Takeout archive you already downloaded. It is read-only. The file stays where it is, and
+        Gmail is not changed.
+      </p>
+      <p className={styles.intro}>
+        It reads message headers, enough to measure the mailbox and to find services later, plus contacts and calendars.
+      </p>
+      {phase === "none" && (
+        <Button variant="primary" onClick={onChoose} disabled={busy}>
+          Choose a Takeout archive
+        </Button>
+      )}
+      {phase === "noted" && status && (
+        <>
+          <p>
+            {status.fileName}, {fileSizeLabel(status.fileBytes, status.fileParts)}. The archive has not been read yet.
+          </p>
+          <div className={styles.useRow}>
+            <Button variant="primary" onClick={onRead} disabled={busy}>
+              Read this archive
+            </Button>
+            <Button onClick={onForget} disabled={busy}>
+              Forget this archive
+            </Button>
+          </div>
+        </>
+      )}
+      {phase === "running" && status && (
+        <p role="status">
+          {status.total > 0
+            ? `Reading the archive… ${percent(status.done, status.total)}`
+            : "Reading the archive…"}
+        </p>
+      )}
+      {phase === "paused" && (
+        <>
+          <p>Reading paused. Resume continues from the messages already counted.</p>
+          <Button variant="primary" onClick={onResume} disabled={busy}>
+            Resume
+          </Button>
+        </>
+      )}
+      {phase === "failed" && status && (
+        <>
+          <p role="alert" className={styles.error}>
+            {status.message}
+          </p>
+          <div className={styles.useRow}>
+            <Button variant="primary" onClick={onRead} disabled={busy}>
+              Try again
+            </Button>
+            <Button onClick={onForget} disabled={busy}>
+              Forget this archive
+            </Button>
+          </div>
+        </>
+      )}
+      {phase === "ready" && status && (
+        <>
+          <p>{archiveLine(status)}</p>
+          <div className={styles.useRow}>
+            <Button onClick={onChoose} disabled={busy}>
+              Choose a different archive
+            </Button>
+            <Button onClick={onForget} disabled={busy}>
+              Forget this archive
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Size({
+  status,
+  busy,
+  onContinue,
+  onStop,
+}: {
+  status: PrepareStatus | null;
+  busy: boolean;
+  onContinue: () => void;
+  onStop: () => void;
+}) {
+  const summary = status?.summary;
+  return (
+    <div>
+      <h2 className={styles.detailTitle}>Size of the job</h2>
+      {!summary && <p className={styles.intro}>This is shown after the archive is read.</p>}
+      {summary && (
+        <>
+          <p className={styles.intro}>This is a snapshot. Mail that arrives after the export is not in it.</p>
+          <ul className={styles.sizeList}>
+            <li>{counted(summary.messages, "message", "messages")}</li>
+            <li>Mailbox {formatBytes(summary.mailboxBytes)}</li>
+            <li>{counted(summary.contacts, "contact", "contacts")}</li>
+            <li>{counted(summary.calendars, "calendar", "calendars")}</li>
+            <li>About {counted(summary.serviceEstimate, "service", "services")}, an estimate</li>
+          </ul>
+          {summary.missing.map((key) => (
+            <p key={key} className={styles.intro}>
+              {missingLine(key)}
+            </p>
+          ))}
+          <div className={styles.useRow}>
+            <Button variant="primary" onClick={onContinue}>
+              Continue
+            </Button>
+            <Button onClick={onStop} disabled={busy}>
+              Stop
+            </Button>
+          </div>
+          <p className={styles.snapshot}>Stop forgets this archive and the summary. The file stays where it is.</p>
+        </>
+      )}
     </div>
   );
 }

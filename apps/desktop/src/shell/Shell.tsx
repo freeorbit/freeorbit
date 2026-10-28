@@ -1,7 +1,7 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
-import { commands, unwrap } from "@dealphabet/plugin-client";
+import { commands, unwrap, type JobSnapshot } from "@dealphabet/plugin-client";
 import { SectionLabel } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
@@ -75,6 +75,74 @@ function JourneyPlace() {
   );
 }
 
+function Activity() {
+  const [jobs, setJobs] = useState<JobSnapshot[]>([]);
+
+  useEffect(() => {
+    let gone = false;
+    let timer = 0;
+    async function tick() {
+      try {
+        const next = await unwrap(commands.listJobs());
+        if (!gone) {
+          setJobs((prev) => (sameJobs(prev, next) ? prev : next));
+        }
+      } catch {
+        // A missed poll leaves the box as it was.
+      }
+      if (!gone) timer = window.setTimeout(() => void tick(), 1000);
+    }
+    void tick();
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  const visible = jobs.filter((job) => job.state === "running" || job.state === "paused");
+
+  return (
+    <section className={styles.activity} aria-label="Activity">
+      <SectionLabel>Activity</SectionLabel>
+      {visible.length === 0 ? (
+        <div className={styles.idle}>Nothing running</div>
+      ) : (
+        visible.map((job) => <JobLink key={job.id} job={job} />)
+      )}
+    </section>
+  );
+}
+
+function JobLink({ job }: { job: JobSnapshot }) {
+  const body = (
+    <>
+      <span className={styles.jobTitle}>{job.title}</span>
+      <span className={styles.jobMeta}>{job.state === "paused" ? "Paused" : jobPercent(job)}</span>
+    </>
+  );
+  if (job.part) {
+    return (
+      <Link to="/plugins/$pluginId/$part" params={{ pluginId: job.pluginId, part: job.part }} className={styles.job}>
+        {body}
+      </Link>
+    );
+  }
+  return (
+    <Link to="/plugins/$pluginId" params={{ pluginId: job.pluginId }} className={styles.job}>
+      {body}
+    </Link>
+  );
+}
+
+function sameJobs(prev: JobSnapshot[], next: JobSnapshot[]): boolean {
+  return JSON.stringify(prev) === JSON.stringify(next);
+}
+
+function jobPercent(job: JobSnapshot): string {
+  if (job.total <= 0) return "Running";
+  return `${Math.min(100, Math.round((job.done / job.total) * 100))}%`;
+}
+
 function Sidebar() {
   const { state, plugins } = useAppState();
   const installed = plugins.filter((plugin) => plugin.installed);
@@ -108,10 +176,7 @@ function Sidebar() {
         </Link>
 
         <div className={styles.spacer} />
-        <section className={styles.activity} aria-label="Activity">
-          <SectionLabel>Activity</SectionLabel>
-          <div>Nothing running</div>
-        </section>
+        <Activity />
         <Link to="/settings" {...linkProps}>
           Settings
         </Link>

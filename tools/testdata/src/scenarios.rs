@@ -43,6 +43,16 @@ pub const SCENARIOS: &[Scenario] = &[
         about: "Prepare is open on the provider list, and Proton Mail was picked.",
         build: gmail_provider_chosen,
     },
+    Scenario {
+        name: "gmail-archive-noted",
+        about: "A tiny Takeout is picked. Its name and size are shown, and it has not been read.",
+        build: gmail_archive_noted,
+    },
+    Scenario {
+        name: "gmail-archive-read",
+        about: "The tiny Takeout has been read. Prepare opens on the size of the job.",
+        build: gmail_archive_read,
+    },
 ];
 
 pub fn find(name: &str) -> Option<&'static Scenario> {
@@ -68,6 +78,27 @@ fn gmail_prepare_started(core: &Core) -> Result<(), CoreError> {
 fn gmail_provider_chosen(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     gmail::pick_provider(&core.context(GMAIL)?, "proton")?;
+    Ok(())
+}
+
+fn note_tiny_archive(core: &Core) -> Result<std::path::PathBuf, CoreError> {
+    gmail_prepare_started(core)?;
+    let path = core.data_dir().join("Takeout-tiny.zip");
+    let built = crate::takeout::build(crate::takeout::Profile::Tiny, crate::DEFAULT_SEED);
+    crate::takeout::write_zip(&built, &path)
+        .map_err(|err| CoreError::Io(std::io::Error::other(err)))?;
+    core.note_file(GMAIL, gmail::FILE_KEY, &path)?;
+    Ok(path)
+}
+
+fn gmail_archive_noted(core: &Core) -> Result<(), CoreError> {
+    note_tiny_archive(core)?;
+    Ok(())
+}
+
+fn gmail_archive_read(core: &Core) -> Result<(), CoreError> {
+    note_tiny_archive(core)?;
+    gmail::read_takeout(&core.context(GMAIL)?, &mut || false)?;
     Ok(())
 }
 
@@ -138,5 +169,33 @@ mod tests {
         let (_dir, core) = build("gmail-provider-chosen");
         let choice = gmail::provider_choice(&core.context(GMAIL).unwrap()).unwrap();
         assert_eq!(choice.picked_id.as_deref(), Some("proton"));
+    }
+
+    #[test]
+    fn gmail_archive_noted_names_the_file_and_does_not_read_it() {
+        let (_dir, core) = build("gmail-archive-noted");
+        let ctx = core.context(GMAIL).unwrap();
+        let file = ctx.file(gmail::FILE_KEY).unwrap().unwrap();
+        assert_eq!(file.name, "Takeout-tiny.zip");
+        assert!(file.bytes > 0);
+        assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
+        let jobs = core.jobs().unwrap();
+        assert!(jobs.iter().all(|job| job.kind != gmail::JOB_KIND));
+    }
+
+    #[test]
+    fn gmail_archive_read_has_the_tiny_summary() {
+        let (dir, core) = build("gmail-archive-read");
+        let ctx = core.context(GMAIL).unwrap();
+        let summary = gmail::takeout_summary(&ctx).unwrap().unwrap();
+        assert_eq!(summary.messages, 25);
+        assert_eq!(summary.contacts, 6);
+        assert_eq!(summary.calendars, 1);
+        assert_eq!(summary.service_estimate, 8);
+        assert!(!format!("{summary:?}").contains("DLPH-CANARY-BODY"));
+        let path = dir.path().join("Takeout-tiny.zip");
+        let before = std::fs::read(&path).unwrap();
+        gmail::read_takeout(&ctx, &mut || false).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), before);
     }
 }

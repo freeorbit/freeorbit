@@ -112,6 +112,8 @@ Copying mail, scanning, and model downloads run as background jobs in core.
 - Quitting the app is a pause (APP-10). On the next launch, core offers to resume the job from its last checkpoint (APP-11).
 - A failed unit (a folder, a calendar) is recorded as failed. The units that finished stay finished, and the failed one can be retried on its own.
 - Jobs report progress to the shell activity indicator and to the block on the plugin overview.
+- The runner is one background thread, started when the app opens. A job id is `{plugin-id}:{kind}`. Quitting marks a running job paused. Turning a plugin off pauses its jobs and waits until the thread is outside that plugin.
+- The first job reads a Takeout archive. The user picks the file in a dialog. Core stores the path. The plugin sees the name, the size, and a read-only handle, and never the path.
 
 ## Data on disk
 

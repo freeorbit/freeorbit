@@ -87,6 +87,14 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ## Agent environment
 
+### The linker dies with signal 7, then tests say disk quota exceeded
+
+2026-10-28. Workaround.
+
+- **Symptom.** `collect2: fatal error: ld terminated with signal 7 [Bus error], core dumped`, then later `Disk quota exceeded` (`Os { code: 122 }`) from `tempfile::tempdir` or from the tool writing its own log. `df` still shows free space on `/`.
+- **Cause.** `CARGO_TARGET_DIR` points at `/tmp/cursor-sandbox-cache/.../cargo-target`. That cache sits on the `/tmp` tmpfs. A workspace build of the desktop app fills it (about 9 GB). `/tmp` is 11 GB, so the linker and later temp files fail even though the root disk is fine.
+- **Fix.** `env -u CARGO_TARGET_DIR cargo test --workspace`, and remove the cache if `/tmp` is still full: `rm -rf /tmp/cursor-sandbox-cache`.
+
 ### Commands behave differently inside the agent's sandbox
 
 2026-10-27. Workaround.

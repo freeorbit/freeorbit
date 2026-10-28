@@ -6,15 +6,16 @@ Every story in the phases and in advanced mode finishes with the AI assistant of
 
 ## Assess
 
-### GM-01. Connect Gmail read-only
+### GM-01. Bring in a Takeout archive
 
-As an everyday user, I want to connect Gmail without giving the plugin write access yet, so that the first look at my mailbox cannot change it.
+As an everyday user, I want to bring in a Google Takeout archive I downloaded, so that the first look at my mailbox cannot change it.
 
 Acceptance:
 
-- The connect step says the access is read-only, and names what will be read (messages enough to measure and to find services, contacts, calendars).
-- I can disconnect before any later phase. Disconnecting removes the connection and leaves Gmail unchanged.
-- A failed or cancelled connect leaves no checklist and no copied mail.
+- The step says the archive is read-only, and names what will be read (messages enough to measure and to find services, contacts, calendars).
+- I pick a local archive. The plugin shows the file name and size before it reads.
+- I can forget the archive before any later phase. Forgetting removes the plugin's copy of the path and the summary, and leaves the file and Gmail unchanged.
+- A failed or cancelled read leaves no checklist and no copied mail.
 - The step finishes with AI off.
 
 ### GM-02. See the size of the job
@@ -23,9 +24,10 @@ As an everyday user, I want a summary before I commit, so that I know whether th
 
 Acceptance:
 
-- After a successful connect, I see mailbox size, contact count, calendar count, and an estimate of how many services look tied to the address.
+- After the archive is read, I see mailbox size, contact count, calendar count, and an estimate of how many services look tied to the address.
+- The summary says this is a snapshot. Mail that arrives after the export is not in it.
 - The estimate is labeled as an estimate. I can continue or stop.
-- Stopping here disconnects and deletes the plugin's copy of the summary if I ask it to (see APP-08).
+- Stopping here forgets the archive and deletes the plugin's copy of the summary if I ask it to (see APP-08).
 - The step finishes with AI off.
 
 ## Choose a provider
@@ -240,13 +242,14 @@ Acceptance:
 
 ## Monitor stragglers
 
-### GM-21. Add services from new Gmail
+### GM-21. Add services the snapshot missed
 
-As an everyday user, I want mail that still arrives at Gmail to suggest new checklist rows, so that a service I missed is not invisible.
+As an everyday user, I want mail that arrives after the Takeout export to suggest new checklist rows, so that a service I missed is not invisible.
 
 Acceptance:
 
-- While this phase is active, new forwarded mail can propose a service that is not already on the checklist.
+- This phase watches the new mailbox. The archive cannot show mail that arrives later. Forwarded mail can propose a service that is not already on the checklist.
+- Where the new mailbox cannot be read, the step says a newer Takeout archive can be brought in to look for new senders.
 - A proposal is not added until I accept it. I can dismiss it.
 - Accepting it uses the same statuses as GM-17.
 - I can leave this phase and come back. Dismissed proposals stay dismissed.
@@ -292,14 +295,7 @@ Acceptance:
 
 ### GM-25. Import a Takeout mbox
 
-As a power user, I want to import a Takeout mbox I already downloaded, so that I can move mail without a live Gmail connection for the copy.
-
-Acceptance:
-
-- I pick a local mbox file. The plugin shows the file name and size before importing.
-- Import uses the same progress, exclude, and retry behavior as GM-07.
-- Assess and discover can still use a live connection. If I have no live connection, those phases say what they cannot do yet.
-- The step finishes with AI off.
+Removed 2026-10-28. Merged into GM-01. The everyday path is the Takeout archive, and a bare mbox is not a separate door.
 
 ### GM-26. Connect with IMAP and an app password
 
@@ -307,7 +303,7 @@ As a power user, I want to connect with IMAP and an app password, so that I can 
 
 Acceptance:
 
-- Advanced mode offers IMAP alongside the default connect (GM-01).
+- Advanced mode offers IMAP alongside the Takeout archive (GM-01).
 - The app password is not shown again after it is saved, and it is not written into a checklist export (GM-27) or a backup in plain text (APP-21).
 - I can forget the app password and disconnect.
 - The step finishes with AI off.

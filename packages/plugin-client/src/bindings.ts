@@ -44,6 +44,18 @@ export const commands = {
 	gmailProviderChoice: () => typedError<ProviderChoice_Serialize, CommandError>(__TAURI_INVOKE("gmail_provider_choice")),
 	/**  Record the provider the user picked. Nothing is picked until this (GM-04). */
 	gmailPickProvider: (providerId: string) => typedError<ProviderChoice_Serialize, CommandError>(__TAURI_INVOKE("gmail_pick_provider", { providerId })),
+	/**  Jobs the shell's Activity box shows (GM-01, and later long jobs). */
+	listJobs: () => typedError<JobSnapshot[], CommandError>(__TAURI_INVOKE("list_jobs")),
+	/**  Continue paused jobs for one plugin (APP-11). */
+	resumeJobs: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("resume_jobs", { pluginId })),
+	/**  The Takeout file, the read, and the summary (GM-01, GM-02). */
+	gmailPrepareStatus: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_prepare_status")),
+	/**  Remember an archive the user picked. This does not read it (GM-01). */
+	gmailNoteArchive: (path: string) => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_note_archive", { path })),
+	/**  Read the picked archive from the start (GM-01, GM-02). */
+	gmailReadArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_read_archive")),
+	/**  Forget the archive and the summary. The file on disk is left as it is (GM-01, GM-02). */
+	gmailForgetArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_forget_archive")),
 };
 
 /* Types */
@@ -124,6 +136,23 @@ export type HostRequest_Serialize = {
 	user_entered: boolean,
 };
 
+/**  One job as the shell's Activity box shows it. */
+export type JobSnapshot = {
+	id: string,
+	pluginId: string,
+	kind: string,
+	title: string,
+	part: string,
+	state: JobState,
+	/**  Byte or message progress. A JavaScript number holds these sizes exactly. */
+	done: number,
+	/**  Byte or message progress. A JavaScript number holds these sizes exactly. */
+	total: number,
+	message: string,
+};
+
+export type JobState = "queued" | "running" | "paused" | "failed" | "done";
+
 /**
  *  Where a journey was left (APP-09, APP-10, APP-11). An empty part is the
  *  overview. The item is the step inside a part, empty until a part page sets it.
@@ -200,6 +229,32 @@ export type PluginSummary_Serialize = {
 	stored_label: string,
 };
 
+export type PrepareStatus = PrepareStatus_Serialize | PrepareStatus_Deserialize;
+
+export type PrepareStatus_Deserialize = {
+	fileName?: string | null,
+	/**  A JavaScript number holds this size exactly. */
+	fileBytes: number,
+	fileParts: number,
+	phase: ReadPhase,
+	done: number,
+	total: number,
+	message: string,
+	summary?: TakeoutSummary | null,
+};
+
+export type PrepareStatus_Serialize = {
+	fileName: string | null,
+	/**  A JavaScript number holds this size exactly. */
+	fileBytes: number,
+	fileParts: number,
+	phase: ReadPhase,
+	done: number,
+	total: number,
+	message: string,
+	summary: TakeoutSummary | null,
+};
+
 /**  The list in snapshot order, and the provider picked, if any. */
 export type ProviderChoice = ProviderChoice_Serialize | ProviderChoice_Deserialize;
 
@@ -230,6 +285,19 @@ export type ProviderRow = {
 	domain: string,
 	encryption: string,
 	storage: string,
+};
+
+export type ReadPhase = "none" | "noted" | "running" | "paused" | "failed" | "ready";
+
+export type TakeoutSummary = {
+	/**  A JavaScript number holds these counts exactly. */
+	messages: number,
+	mailboxBytes: number,
+	contacts: number,
+	calendars: number,
+	serviceEstimate: number,
+	/**  Which of `mail`, `contacts`, and `calendars` were absent. */
+	missing: string[],
 };
 
 /* Tauri Specta runtime */

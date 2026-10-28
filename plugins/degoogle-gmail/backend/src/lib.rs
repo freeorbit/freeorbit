@@ -1,16 +1,25 @@
 //! De-Google Gmail. Stories are `GM-` in `docs/plugins/degoogle-gmail/`.
 
+mod archive;
 mod choice;
+mod mbox;
 mod providers;
+mod takeout;
 
 use std::sync::OnceLock;
 
 use dealphabet_plugin_api::rusqlite::OptionalExtension;
-use dealphabet_plugin_api::{Manifest, Migration, Plugin, PluginContext, PluginError};
+use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+pub use archive::inspect as inspect_takeout;
 pub use choice::{pick_provider, provider_choice, ProviderChoice, ProviderRow};
+pub use takeout::{
+    clear as clear_takeout, read as read_takeout, status as prepare_status,
+    summary as takeout_summary, PrepareStatus, ReadPhase, TakeoutSummary, FILE_KEY, JOB_KIND,
+    JOB_PART, JOB_TITLE,
+};
 
 const MANIFEST: &str = include_str!("../../manifest.toml");
 
@@ -35,6 +44,22 @@ const MIGRATIONS: &[Migration] = &[
     INSERT INTO provider_pick (id, provider_id)
         SELECT 1, provider_id FROM provider_choice WHERE provider_id IS NOT NULL;
     DROP TABLE provider_choice;",
+    "CREATE TABLE takeout_progress (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        messages INTEGER NOT NULL
+    );
+    CREATE TABLE takeout_domain (
+        domain TEXT PRIMARY KEY
+    );
+    CREATE TABLE takeout_summary (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        messages INTEGER NOT NULL,
+        mailbox_bytes INTEGER NOT NULL,
+        contacts INTEGER NOT NULL,
+        calendars INTEGER NOT NULL,
+        service_estimate INTEGER NOT NULL,
+        missing TEXT NOT NULL
+    );",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -64,6 +89,18 @@ impl Plugin for DegoogleGmail {
 
     fn migrations(&self) -> &'static [Migration] {
         MIGRATIONS
+    }
+
+    fn run_job(
+        &self,
+        ctx: &PluginContext,
+        kind: &str,
+        pause: &mut dyn FnMut() -> bool,
+    ) -> Result<JobRun, PluginError> {
+        if kind != takeout::JOB_KIND {
+            return Err(PluginError::Other(format!("no job of kind {kind}")));
+        }
+        takeout::read(ctx, pause)
     }
 }
 
@@ -184,6 +221,199 @@ mod tests {
         let ctx = core.context("degoogle-gmail").unwrap();
         assert!(pick_provider(&ctx, "no-such").is_err());
         assert_eq!(provider_choice(&ctx).unwrap().picked_id, None);
+    }
+
+    #[test]
+    fn a_takeout_is_named_before_it_is_read_and_the_file_stays_put() {
+        use std::io::Write;
+
+        use zip::write::SimpleFileOptions;
+        use zip::ZipWriter;
+
+        let (dir, core) = installed();
+        let path = dir.path().join("Takeout.zip");
+        let mbox = "From a@shop.example.test Mon Oct 28 00:00:00 2026\nFrom: Shop <a@shop.example.test>\n\nHello\n";
+        let vcf = "BEGIN:VCARD\nFN:A\nEND:VCARD\n";
+        let ics = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:Meet\nEND:VEVENT\nEND:VCALENDAR\n";
+        let mut cursor = std::io::Cursor::new(Vec::new());
+        {
+            let mut writer = ZipWriter::new(&mut cursor);
+            for (name, body) in [
+                ("Takeout/Mail/All mail Including Spam and Trash.mbox", mbox),
+                ("Takeout/Contacts/All Contacts.vcf", vcf),
+                ("Takeout/Calendar/Personal.ics", ics),
+            ] {
+                writer
+                    .start_file(name, SimpleFileOptions::default())
+                    .unwrap();
+                writer.write_all(body.as_bytes()).unwrap();
+            }
+            writer.finish().unwrap();
+        }
+        std::fs::write(&path, cursor.into_inner()).unwrap();
+        let before = std::fs::read(&path).unwrap();
+
+        let noted = core
+            .note_file("degoogle-gmail", takeout::FILE_KEY, &path)
+            .unwrap();
+        assert_eq!(noted.name, "Takeout.zip");
+        assert!(noted.bytes > 0);
+        let ctx = core.context("degoogle-gmail").unwrap();
+        assert!(takeout::summary(&ctx).unwrap().is_none());
+
+        assert_eq!(
+            takeout::read(&ctx, &mut || false).unwrap(),
+            dealphabet_plugin_api::JobRun::Finished
+        );
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        let summary = takeout::summary(&ctx).unwrap().unwrap();
+        assert_eq!(summary.messages, 1);
+        assert_eq!(summary.contacts, 1);
+        assert_eq!(summary.calendars, 1);
+        assert_eq!(summary.service_estimate, 1);
+        assert!(summary.missing.is_empty());
+        assert!(!format!("{summary:?}").contains("Hello"));
+        assert!(!format!("{summary:?}").contains("shop.example.test"));
+
+        takeout::clear(&ctx).unwrap();
+        core.forget_file("degoogle-gmail", takeout::FILE_KEY)
+            .unwrap();
+        assert!(core
+            .context("degoogle-gmail")
+            .unwrap()
+            .file(takeout::FILE_KEY)
+            .unwrap()
+            .is_none());
+        assert!(takeout::summary(&core.context("degoogle-gmail").unwrap())
+            .unwrap()
+            .is_none());
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+    }
+
+    #[test]
+    fn a_failed_read_leaves_no_summary() {
+        use std::io::Write;
+        use zip::write::SimpleFileOptions;
+        use zip::ZipWriter;
+
+        let (dir, core) = installed();
+        let path = dir.path().join("notes.zip");
+        let mut cursor = std::io::Cursor::new(Vec::new());
+        {
+            let mut writer = ZipWriter::new(&mut cursor);
+            writer
+                .start_file("notes/hello.txt", SimpleFileOptions::default())
+                .unwrap();
+            writer.write_all(b"hello").unwrap();
+            writer.finish().unwrap();
+        }
+        std::fs::write(&path, cursor.into_inner()).unwrap();
+        core.note_file("degoogle-gmail", takeout::FILE_KEY, &path)
+            .unwrap();
+        let ctx = core.context("degoogle-gmail").unwrap();
+        let err = takeout::read(&ctx, &mut || false).unwrap_err();
+        assert!(err.to_string().contains("does not look like"));
+        assert!(takeout::summary(&ctx).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_paused_read_resumes_without_counting_twice() {
+        use std::io::Write;
+        use zip::write::SimpleFileOptions;
+        use zip::ZipWriter;
+
+        let (dir, core) = installed();
+        let path = dir.path().join("Takeout.zip");
+        let mut mbox = String::new();
+        for n in 1..=40 {
+            mbox.push_str(&format!(
+                "From s{n}@s{n}.example.test Mon Oct 28 00:00:00 2026\nFrom: S <s{n}@s{n}.example.test>\n\nHi\n\n"
+            ));
+        }
+        let mut cursor = std::io::Cursor::new(Vec::new());
+        {
+            let mut writer = ZipWriter::new(&mut cursor);
+            writer
+                .start_file(
+                    "Takeout/Mail/All mail Including Spam and Trash.mbox",
+                    SimpleFileOptions::default(),
+                )
+                .unwrap();
+            writer.write_all(mbox.as_bytes()).unwrap();
+            writer.finish().unwrap();
+        }
+        std::fs::write(&path, cursor.into_inner()).unwrap();
+        core.note_file("degoogle-gmail", takeout::FILE_KEY, &path)
+            .unwrap();
+        let ctx = core.context("degoogle-gmail").unwrap();
+        let mut checks = 0u32;
+        let paused = takeout::read(&ctx, &mut || {
+            checks += 1;
+            checks > 2
+        })
+        .unwrap();
+        assert_eq!(paused, dealphabet_plugin_api::JobRun::Paused);
+        let partial = takeout::summary(&ctx).unwrap();
+        assert!(partial.is_none());
+        assert_eq!(
+            takeout::read(&ctx, &mut || false).unwrap(),
+            dealphabet_plugin_api::JobRun::Finished
+        );
+        let summary = takeout::summary(&ctx).unwrap().unwrap();
+        assert_eq!(summary.messages, 40);
+        assert_eq!(summary.service_estimate, 40);
+    }
+
+    #[test]
+    fn the_job_thread_finishes_the_read() {
+        use std::io::Write;
+        use zip::write::SimpleFileOptions;
+        use zip::ZipWriter;
+
+        let (dir, core) = installed();
+        let path = dir.path().join("Takeout.zip");
+        let mbox = "From a@shop.example.test Mon Oct 28 00:00:00 2026\nFrom: Shop <a@shop.example.test>\n\nHello\n";
+        let mut cursor = std::io::Cursor::new(Vec::new());
+        {
+            let mut writer = ZipWriter::new(&mut cursor);
+            writer
+                .start_file(
+                    "Takeout/Mail/All mail Including Spam and Trash.mbox",
+                    SimpleFileOptions::default(),
+                )
+                .unwrap();
+            writer.write_all(mbox.as_bytes()).unwrap();
+            writer.finish().unwrap();
+        }
+        std::fs::write(&path, cursor.into_inner()).unwrap();
+        core.note_file("degoogle-gmail", takeout::FILE_KEY, &path)
+            .unwrap();
+        core.start_job(
+            "degoogle-gmail",
+            takeout::JOB_KIND,
+            takeout::JOB_TITLE,
+            takeout::JOB_PART,
+        )
+        .unwrap();
+        let ctx = core.context("degoogle-gmail").unwrap();
+        let mut found = None;
+        for _ in 0..100 {
+            found = takeout::summary(&ctx).unwrap();
+            if found.is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        let summary = found.expect("the job thread should finish the read");
+        assert_eq!(summary.messages, 1);
+        assert!(!format!("{summary:?}").contains("Hello"));
+        let job = core
+            .jobs()
+            .unwrap()
+            .into_iter()
+            .find(|job| job.kind == takeout::JOB_KIND)
+            .unwrap();
+        assert_eq!(job.state, dealphabet_plugin_api::JobState::Done);
     }
 
     #[test]

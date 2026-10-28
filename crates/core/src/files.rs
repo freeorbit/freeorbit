@@ -1,0 +1,238 @@
+//! Files the user picked. The path stays here. A plugin gets the name, the
+//! size, and a read-only handle.
+
+use std::fs::File;
+use std::path::{Path, PathBuf};
+
+use dealphabet_plugin_api::{ApprovedFile, ApprovedFiles, PluginError};
+use rusqlite::{params, OptionalExtension};
+
+use crate::error::CoreError;
+
+pub struct FileStore {
+    app_db: std::sync::Arc<std::sync::Mutex<rusqlite::Connection>>,
+}
+
+impl FileStore {
+    pub fn new(app_db: std::sync::Arc<std::sync::Mutex<rusqlite::Connection>>) -> Self {
+        Self { app_db }
+    }
+
+    fn lock(&self) -> Result<std::sync::MutexGuard<'_, rusqlite::Connection>, PluginError> {
+        self.app_db.lock().map_err(|_| PluginError::StorageLock)
+    }
+}
+
+impl ApprovedFiles for FileStore {
+    fn info(&self, plugin_id: &str, key: &str) -> Result<Option<ApprovedFile>, PluginError> {
+        let db = self.lock()?;
+        let path: Option<String> = db
+            .query_row(
+                "SELECT path FROM approved_file WHERE plugin_id = ?1 AND key = ?2",
+                params![plugin_id, key],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let Some(path) = path else {
+            return Ok(None);
+        };
+        let parts = parts_of(Path::new(&path)).map_err(PluginError::Other)?;
+        Ok(Some(describe(&parts)?))
+    }
+
+    fn open(&self, plugin_id: &str, key: &str) -> Result<Vec<File>, PluginError> {
+        let db = self.lock()?;
+        let path: Option<String> = db
+            .query_row(
+                "SELECT path FROM approved_file WHERE plugin_id = ?1 AND key = ?2",
+                params![plugin_id, key],
+                |row| row.get(0),
+            )
+            .optional()?;
+        drop(db);
+        let Some(path) = path else {
+            return Ok(Vec::new());
+        };
+        let parts = parts_of(Path::new(&path)).map_err(PluginError::Other)?;
+        let mut files = Vec::with_capacity(parts.len());
+        for part in parts {
+            files.push(File::open(part)?);
+        }
+        Ok(files)
+    }
+}
+
+/// Record a file the user picked. Replaces any earlier file under the same key.
+pub fn note_file(
+    db: &rusqlite::Connection,
+    plugin_id: &str,
+    key: &str,
+    path: &Path,
+) -> Result<ApprovedFile, CoreError> {
+    let meta = std::fs::metadata(path).map_err(|_| {
+        CoreError::Plugin(PluginError::Other(
+            "Choose an archive that is on this computer.".into(),
+        ))
+    })?;
+    if !meta.is_file() {
+        return Err(CoreError::Plugin(PluginError::Other(
+            "Choose an archive file, not a folder.".into(),
+        )));
+    }
+    let canonical = path.canonicalize()?;
+    let parts = parts_of(&canonical).map_err(PluginError::Other)?;
+    let described = describe(&parts)?;
+    db.execute(
+        "INSERT INTO approved_file (plugin_id, key, path, name, bytes)
+         VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT(plugin_id, key) DO UPDATE SET path = ?3, name = ?4, bytes = ?5",
+        params![
+            plugin_id,
+            key,
+            canonical.to_string_lossy().as_ref(),
+            described.name.as_str(),
+            described.bytes as i64,
+        ],
+    )?;
+    Ok(described)
+}
+
+pub fn forget_file(db: &rusqlite::Connection, plugin_id: &str, key: &str) -> Result<(), CoreError> {
+    db.execute(
+        "DELETE FROM approved_file WHERE plugin_id = ?1 AND key = ?2",
+        params![plugin_id, key],
+    )?;
+    Ok(())
+}
+
+pub fn forget_plugin(db: &rusqlite::Connection, plugin_id: &str) -> Result<(), CoreError> {
+    db.execute(
+        "DELETE FROM approved_file WHERE plugin_id = ?1",
+        params![plugin_id],
+    )?;
+    Ok(())
+}
+
+fn describe(parts: &[PathBuf]) -> Result<ApprovedFile, PluginError> {
+    let first = parts
+        .first()
+        .ok_or_else(|| PluginError::Other("Choose an archive that is on this computer.".into()))?;
+    let name = first
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "archive".to_owned());
+    let mut bytes = 0u64;
+    for part in parts {
+        bytes += std::fs::metadata(part)?.len();
+    }
+    Ok(ApprovedFile {
+        name,
+        bytes,
+        parts: parts.len() as u32,
+    })
+}
+
+/// The picked file, plus numbered siblings (`name-001.zip` …) when the name
+/// has that shape. A gap is an error. A file without a part number is alone.
+fn parts_of(path: &Path) -> Result<Vec<PathBuf>, String> {
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .ok_or_else(|| "Choose an archive file, not a folder.".to_owned())?;
+    let Some((head, _num, ext)) = split_part(&name) else {
+        return Ok(vec![path.to_owned()]);
+    };
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(parent).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let sibling = entry.file_name().to_string_lossy().into_owned();
+        if let Some((sib_head, n, sib_ext)) = split_part(&sibling) {
+            if sib_head.eq_ignore_ascii_case(&head) && sib_ext == ext {
+                found.push((n, entry.path()));
+            }
+        }
+    }
+    found.sort_by_key(|(n, _)| *n);
+    if found.is_empty() {
+        return Ok(vec![path.to_owned()]);
+    }
+    let max = found.last().map(|(n, _)| *n).unwrap_or(1);
+    for expected in 1..=max {
+        if !found.iter().any(|(n, _)| *n == expected) {
+            return Err(format!("Part {expected} of {max} is missing."));
+        }
+    }
+    Ok(found.into_iter().map(|(_, path)| path).collect())
+}
+
+/// `prefix`, part number, and extension (`zip`, `tgz`, or `tar.gz`).
+fn split_part(name: &str) -> Option<(String, u32, String)> {
+    let lower = name.to_ascii_lowercase();
+    let (stem, ext) = if let Some(stem) = lower.strip_suffix(".tar.gz") {
+        (stem, "tar.gz")
+    } else if let Some(stem) = lower.strip_suffix(".tgz") {
+        (stem, "tgz")
+    } else {
+        let stem = lower.strip_suffix(".zip")?;
+        (stem, "zip")
+    };
+    let (head, num) = stem.rsplit_once('-')?;
+    if num.len() != 3 || !num.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    let n: u32 = num.parse().ok()?;
+    if n == 0 || head.is_empty() {
+        return None;
+    }
+    Some((head.to_owned(), n, ext.to_owned()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_plain_name_is_one_file() {
+        let path = Path::new("/tmp/takeout.zip");
+        assert!(split_part("takeout.zip").is_none());
+        assert!(split_part(path.file_name().unwrap().to_str().unwrap()).is_none());
+    }
+
+    #[test]
+    fn a_numbered_name_splits() {
+        let (head, n, ext) = split_part("Takeout-20260101T000000Z-001.zip").unwrap();
+        assert_eq!(head, "takeout-20260101t000000z");
+        assert_eq!(n, 1);
+        assert_eq!(ext, "zip");
+        assert!(split_part("Takeout-001.tar.gz").is_some());
+        assert!(split_part("Takeout-001.tgz").is_some());
+    }
+
+    #[test]
+    fn a_gap_in_the_parts_is_an_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let first = dir.path().join("takeout-001.zip");
+        let third = dir.path().join("takeout-003.zip");
+        std::fs::write(&first, b"a").unwrap();
+        std::fs::write(&third, b"c").unwrap();
+        let err = parts_of(&first).unwrap_err();
+        assert!(err.contains("Part 2 of 3"), "{err}");
+    }
+
+    #[test]
+    fn consecutive_parts_open_in_order() {
+        let dir = tempfile::tempdir().unwrap();
+        let first = dir.path().join("takeout-001.tgz");
+        let second = dir.path().join("takeout-002.tgz");
+        std::fs::write(&first, b"a").unwrap();
+        std::fs::write(&second, b"b").unwrap();
+        let parts = parts_of(&second).unwrap();
+        assert_eq!(parts.len(), 2);
+        assert!(parts[0].ends_with("takeout-001.tgz"));
+        assert!(parts[1].ends_with("takeout-002.tgz"));
+    }
+}

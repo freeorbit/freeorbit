@@ -6,6 +6,7 @@
 
 pub mod rng;
 pub mod scenarios;
+pub mod takeout;
 
 use std::path::Path;
 use std::sync::Arc;

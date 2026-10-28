@@ -18,6 +18,8 @@ pub enum PluginError {
     Storage(#[from] rusqlite::Error),
     #[error("storage is in use by a crashed call")]
     StorageLock,
+    #[error("could not read the file: {0}")]
+    Io(#[from] std::io::Error),
     #[error(transparent)]
     Secret(#[from] SecretError),
     #[error("{0}")]

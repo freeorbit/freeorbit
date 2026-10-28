@@ -4,6 +4,8 @@
 //! Core never names a plugin. The shell passes the built-in plugins in.
 
 mod error;
+mod files;
+mod jobs;
 pub mod permissions;
 pub mod secrets;
 pub mod settings;
@@ -11,9 +13,15 @@ pub mod storage;
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
+use std::thread::JoinHandle;
+use std::time::Duration;
 
-use dealphabet_plugin_api::{Capability, Manifest, Plugin, PluginContext, PluginError};
+use dealphabet_plugin_api::{
+    ApprovedFile, Capability, JobSnapshot, Manifest, Plugin, PluginContext, PluginError,
+    SilentProgress,
+};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 use specta::Type;
@@ -60,8 +68,11 @@ pub struct Core {
     data_dir: PathBuf,
     app_db: Arc<Mutex<Connection>>,
     plugins: Vec<Arc<dyn Plugin>>,
-    plugin_dbs: Mutex<HashMap<String, Arc<Mutex<Connection>>>>,
+    plugin_dbs: Arc<Mutex<HashMap<String, Arc<Mutex<Connection>>>>>,
     secrets: Arc<dyn SecretStore>,
+    files: Arc<files::FileStore>,
+    gate: Arc<jobs::Gate>,
+    job_thread: Mutex<Option<JoinHandle<()>>>,
 }
 
 impl Core {
@@ -78,13 +89,32 @@ impl Core {
             }
         }
         let app_db = Arc::new(Mutex::new(storage::open_app_db(data_dir)?));
+        {
+            let db = app_db.lock().map_err(|_| CoreError::StorageLock)?;
+            jobs::pause_interrupted(&db)?;
+        }
         let secrets = Arc::new(TrackedSecrets::new(secrets, app_db.clone()));
+        let files = Arc::new(files::FileStore::new(app_db.clone()));
+        let plugin_dbs = Arc::new(Mutex::new(HashMap::new()));
+        let gate = Arc::new(jobs::Gate::new());
+        let job_thread = jobs::spawn(jobs::JobEnv {
+            app_db: app_db.clone(),
+            plugins: plugins.clone(),
+            plugin_dbs: plugin_dbs.clone(),
+            secrets: secrets.clone(),
+            files: files.clone(),
+            data_dir: data_dir.to_owned(),
+            gate: gate.clone(),
+        });
         Ok(Self {
             data_dir: data_dir.to_owned(),
             app_db,
             plugins,
-            plugin_dbs: Mutex::new(HashMap::new()),
+            plugin_dbs,
             secrets,
+            files,
+            gate,
+            job_thread: Mutex::new(Some(job_thread)),
         })
     }
 
@@ -215,6 +245,9 @@ impl Core {
             "UPDATE plugin_state SET enabled = ?2 WHERE id = ?1",
             params![plugin_id, enabled],
         )?;
+        if !enabled {
+            self.pause_plugin_jobs(plugin_id)?;
+        }
         Ok(())
     }
 
@@ -227,11 +260,13 @@ impl Core {
         if !self.flags(plugin_id)?.installed {
             return Err(PermissionError::NotInstalled(plugin_id.to_owned()).into());
         }
+        self.pause_plugin_jobs(plugin_id)?;
         self.close_plugin_db(plugin_id)?;
         self.clear_secrets(plugin_id)?;
         if delete_data {
             storage::remove_plugin_dir(&self.data_dir, plugin_id)?;
             self.clear_journey_place(plugin_id)?;
+            self.clear_plugin_work(plugin_id)?;
         }
         self.app_db()?.execute(
             "UPDATE plugin_state SET installed = 0, enabled = 0 WHERE id = ?1",
@@ -252,10 +287,101 @@ impl Core {
         if !installed && !has_files && !has_keys {
             return Err(PermissionError::NotInstalled(plugin_id.to_owned()).into());
         }
+        self.pause_plugin_jobs(plugin_id)?;
         self.close_plugin_db(plugin_id)?;
         self.clear_secrets(plugin_id)?;
         storage::remove_plugin_dir(&self.data_dir, plugin_id)?;
         self.clear_journey_place(plugin_id)?;
+        self.clear_plugin_work(plugin_id)?;
+        Ok(())
+    }
+
+    /// Remember a file the user picked. The plugin can read it, and cannot see the path.
+    pub fn note_file(
+        &self,
+        plugin_id: &str,
+        key: &str,
+        path: &Path,
+    ) -> Result<ApprovedFile, CoreError> {
+        self.require_on(plugin_id)?;
+        let db = self.app_db()?;
+        files::note_file(&db, plugin_id, key, path)
+    }
+
+    /// Forget a picked file. The file on disk is left as it is.
+    pub fn forget_file(&self, plugin_id: &str, key: &str) -> Result<(), CoreError> {
+        self.require_on(plugin_id)?;
+        let db = self.app_db()?;
+        files::forget_file(&db, plugin_id, key)
+    }
+
+    pub fn jobs(&self) -> Result<Vec<JobSnapshot>, CoreError> {
+        let db = self.app_db()?;
+        jobs::list(&db)
+    }
+
+    /// Start a job, or start it again from the beginning of the shell's row.
+    /// The plugin keeps its own checkpoint unless it clears that itself.
+    pub fn start_job(
+        &self,
+        plugin_id: &str,
+        kind: &str,
+        title: &str,
+        part: &str,
+    ) -> Result<JobSnapshot, CoreError> {
+        self.require_on(plugin_id)?;
+        let id = jobs::job_id(plugin_id, kind);
+        self.gate.clear_pause(&id);
+        let snap = {
+            let db = self.app_db()?;
+            jobs::start(&db, plugin_id, kind, title, part)?
+        };
+        self.gate.wake();
+        Ok(snap)
+    }
+
+    /// Continue paused jobs for one plugin (APP-11).
+    pub fn resume_jobs(&self, plugin_id: &str) -> Result<(), CoreError> {
+        self.require_on(plugin_id)?;
+        self.gate.clear_plugin(plugin_id);
+        {
+            let db = self.app_db()?;
+            jobs::resume_plugin(&db, plugin_id)?;
+        }
+        self.gate.wake();
+        Ok(())
+    }
+
+    /// Stop this plugin's running jobs at their next checkpoint (APP-06, APP-10).
+    pub fn pause_plugin_jobs(&self, plugin_id: &str) -> Result<(), CoreError> {
+        let ids: Vec<String> = {
+            let db = self.app_db()?;
+            jobs::list(&db)?
+                .into_iter()
+                .filter(|job| job.plugin_id == plugin_id)
+                .map(|job| job.id)
+                .collect()
+        };
+        for id in &ids {
+            self.gate.pause(id);
+        }
+        {
+            let db = self.app_db()?;
+            jobs::pause_plugin(&db, plugin_id)?;
+        }
+        self.wait_until_idle(plugin_id);
+        Ok(())
+    }
+
+    /// Drop one job row after it has stopped.
+    pub fn delete_job(&self, plugin_id: &str, kind: &str) -> Result<(), CoreError> {
+        let id = jobs::job_id(plugin_id, kind);
+        self.gate.pause(&id);
+        {
+            let db = self.app_db()?;
+            jobs::delete_job(&db, plugin_id, kind)?;
+        }
+        self.wait_until_idle(plugin_id);
         Ok(())
     }
 
@@ -342,7 +468,37 @@ impl Core {
             plugin_id.to_owned(),
             db,
             self.secrets.clone(),
+            self.files.clone(),
+            Arc::new(SilentProgress),
         ))
+    }
+
+    fn require_on(&self, plugin_id: &str) -> Result<(), CoreError> {
+        self.plugin(plugin_id)?;
+        let flags = self.flags(plugin_id)?;
+        if !flags.installed {
+            return Err(PermissionError::NotInstalled(plugin_id.to_owned()).into());
+        }
+        if !flags.enabled {
+            return Err(PermissionError::TurnedOff(plugin_id.to_owned()).into());
+        }
+        Ok(())
+    }
+
+    fn wait_until_idle(&self, plugin_id: &str) {
+        for _ in 0..200 {
+            if !self.gate.busy_plugin(plugin_id) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    fn clear_plugin_work(&self, plugin_id: &str) -> Result<(), CoreError> {
+        let db = self.app_db()?;
+        files::forget_plugin(&db, plugin_id)?;
+        jobs::delete_plugin(&db, plugin_id)?;
+        Ok(())
     }
 
     fn open_plugin_db(&self, plugin_id: &str) -> Result<Arc<Mutex<Connection>>, CoreError> {
@@ -421,6 +577,18 @@ impl Core {
                 .map_err(PluginError::from)?;
         }
         Ok(())
+    }
+}
+
+impl Drop for Core {
+    fn drop(&mut self) {
+        self.gate.quit.store(true, Ordering::Relaxed);
+        self.gate.wake();
+        if let Ok(mut slot) = self.job_thread.lock() {
+            if let Some(handle) = slot.take() {
+                let _ = handle.join();
+            }
+        }
     }
 }
 

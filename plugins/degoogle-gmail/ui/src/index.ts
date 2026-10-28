@@ -32,7 +32,7 @@ export const degoogleGmail: PluginUi = {
     deleteData: "Removes the checklist and saved mail headers from this computer. This cannot be undone.",
     turnedOff:
       "Your checklist, your move progress, and saved mail headers stay on this computer. Turn it on to carry on where you left off.",
-    whileOff: "Connects to Gmail",
+    whileOff: "Reads a Takeout archive you choose",
     deleteHint: "Deleting data does not touch your Gmail.",
   },
 };

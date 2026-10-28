@@ -612,6 +612,8 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | --- | --- |
 | `gmail-fresh` | The plugin is installed and on. Nothing is connected or loaded, and the journey has not started. |
 | `gmail-prepare-started` | The journey has started and was left on the Prepare part. The Takeout instructions and the load step are shown. No archive is loaded yet, and there is no checklist and no copied mail. Prepare is assumed to cover Assess through Set up (see Gaps). |
+| `gmail-archive-noted` | A tiny Takeout archive is picked. The name and size are shown. It has not been read, and there is no summary. |
+| `gmail-archive-read` | The tiny Takeout has been read and the summary is shown. This is the tiny stand-in for `gmail-assessed`, which waits on the `small` profile. |
 | `gmail-assessed` | D01 `small` is loaded and the summary is shown. The user has not yet chosen to continue. |
 | `gmail-stopped-after-assess` | The user stopped at the summary and asked for the plugin's copy to be deleted (GM-02, APP-08). |
 | `gmail-provider-list` | The provider list is open with nothing picked. |
@@ -643,10 +645,10 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 ## Gaps
 
 - **Prepare.** The stories and flows never name a "Prepare" part. I assumed it covers Assess, Choose provider, and Set up. I also assumed `gmail-prepare-started` stops before any archive is loaded. If Prepare means something else, the state needs redefining.
-- **Takeout as the default input.** The stories say "connect Gmail" for the default path, and treat Takeout mbox import as an advanced door (GM-25). With Takeout as the everyday input, the GM-01 acceptance lines (read-only, disconnect, failed connect) read as "load, forget, failed load". GM-25 would then overlap the default path. Neither the stories nor the flows decide this.
-- **Assess and Discover without a live connection.** GM-25 says those phases "say what they cannot do yet" without a live connection. With Takeout as the main input, they can run from the archive. Which is right decides whether D04 is scanned from the archive or from IMAP.
+- **Takeout as the default input.** Resolved 2026-10-28. GM-01 is the Takeout archive. GM-25 is removed. A bare mbox is not a separate door. Read, forget, and a failed read are the acceptance lines.
+- **Assess and Discover without a live connection.** Resolved 2026-10-28. They run from the archive. D04 is scanned from the archive.
 - **Forwarding with Takeout only.** GM-11 needs a change in Gmail settings, which the plugin cannot read from an archive. The data only covers what arrives at the new address (D09). It cannot cover checking that forwarding is on at Google.
-- **Where Monitor's mail comes from.** GM-21 says "mail that still arrives at Gmail". With Takeout only, the plugin sees forwarded mail at the new address. The alternative is a later Takeout or IMAP. D09 assumes forwarded mail at the new mailbox.
+- **Where Monitor's mail comes from.** Resolved 2026-10-28. GM-21 watches the new mailbox for mail the snapshot missed. Where that mailbox cannot be read, a newer Takeout can be brought in. D09 is forwarded mail at the new mailbox.
 - **Which labels count as folders.** GM-07 does not say. It is unclear whether All mail, Important, Unread, the Category labels, Spam, and Trash are offered, or whether they are copied by default.
 - **How counts work with labels.** GM-10 does not say whether a message with three labels counts once or three times on each side. It also does not say how exact duplicates count.
 - **Service estimate tolerance.** GM-02 says the service count is an estimate. Nothing sets how close it must be to the manifest.

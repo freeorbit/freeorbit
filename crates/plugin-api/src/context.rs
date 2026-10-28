@@ -3,15 +3,20 @@ use std::sync::{Arc, Mutex};
 use rusqlite::Connection;
 
 use crate::error::PluginError;
+use crate::files::{ApprovedFile, ApprovedFiles};
+use crate::jobs::JobProgress;
 use crate::secrets::SecretStore;
 
-/// What core hands a plugin for one call: its own database and its own
-/// secrets. A plugin never gets a raw path or another plugin's data.
+/// What core hands a plugin for one call: its own database, its own secrets,
+/// and files the user picked. A plugin never gets a raw path or another
+/// plugin's data.
 #[derive(Clone)]
 pub struct PluginContext {
     plugin_id: String,
     db: Arc<Mutex<Connection>>,
     secrets: Arc<dyn SecretStore>,
+    files: Arc<dyn ApprovedFiles>,
+    progress: Arc<dyn JobProgress>,
 }
 
 impl PluginContext {
@@ -19,12 +24,31 @@ impl PluginContext {
         plugin_id: String,
         db: Arc<Mutex<Connection>>,
         secrets: Arc<dyn SecretStore>,
+        files: Arc<dyn ApprovedFiles>,
+        progress: Arc<dyn JobProgress>,
     ) -> Self {
         Self {
             plugin_id,
             db,
             secrets,
+            files,
+            progress,
         }
+    }
+
+    /// The name and size of a file the user picked. There is no path.
+    pub fn file(&self, key: &str) -> Result<Option<ApprovedFile>, PluginError> {
+        self.files.info(&self.plugin_id, key)
+    }
+
+    /// Read-only handles for that file, in part order.
+    pub fn open_file(&self, key: &str) -> Result<Vec<std::fs::File>, PluginError> {
+        self.files.open(&self.plugin_id, key)
+    }
+
+    /// Tell the shell how far the current job has got.
+    pub fn report(&self, done: u64, total: u64, message: &str) {
+        self.progress.report(done, total, message);
     }
 
     pub fn plugin_id(&self) -> &str {

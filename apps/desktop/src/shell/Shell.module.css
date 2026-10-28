@@ -60,6 +60,32 @@
   background: var(--color-surface);
 }
 
+.idle {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.job {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.job:hover .jobTitle {
+  text-decoration: underline;
+}
+
+.jobTitle {
+  display: block;
+}
+
+.jobMeta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
 .note {
   margin: var(--space-2) var(--space-2) 0;
   color: var(--color-text-muted);

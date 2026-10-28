@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { commands, unwrap } from "@dealphabet/plugin-client";
+import { commands, unwrap, type JobSnapshot, type PrepareStatus, type ProviderChoice } from "@dealphabet/plugin-client";
 import { Button, OverviewBlock, PageHeader } from "@dealphabet/ui-kit";
 
+import { bringNote, jobMeta, sizeNote } from "../format.ts";
 import styles from "./Overview.module.css";
 
 const PLUGIN = "degoogle-gmail";
@@ -27,20 +28,47 @@ function partLink(part: string, label: string) {
 
 const NOT_STARTED = "Not started";
 
-// gm-overview. APP-09 opens here. Every part is not started; Prepare is the
-// suggested next one. The blocks can still be opened.
+// gm-overview. APP-09 opens here. Prepare is the suggested next part. The
+// Takeout read feeds the Prepare block and the running strip (GM-01, GM-02).
 export function Overview() {
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<PrepareStatus | null>(null);
+  const [choice, setChoice] = useState<ProviderChoice | null>(null);
+  const [jobs, setJobs] = useState<JobSnapshot[]>([]);
 
   useEffect(() => {
     let gone = false;
-    void unwrap(commands.gmailStartJourney()).catch((err: unknown) => {
-      if (!gone) setError(err instanceof Error ? err.message : String(err));
-    });
+    let timer = 0;
+    async function tick() {
+      try {
+        await unwrap(commands.gmailStartJourney());
+        const [nextStatus, nextChoice, nextJobs] = await Promise.all([
+          unwrap(commands.gmailPrepareStatus()),
+          unwrap(commands.gmailProviderChoice()),
+          unwrap(commands.listJobs()),
+        ]);
+        if (gone) return;
+        setError(null);
+        setStatus(nextStatus);
+        setChoice(nextChoice);
+        setJobs(nextJobs.filter((job) => job.pluginId === PLUGIN));
+      } catch (err) {
+        if (!gone) setError(err instanceof Error ? err.message : String(err));
+      }
+      if (!gone) timer = window.setTimeout(() => void tick(), 1000);
+    }
+    void tick();
     return () => {
       gone = true;
+      window.clearTimeout(timer);
     };
   }, []);
+
+  const phase = status?.phase;
+  const started = phase !== undefined && phase !== "none";
+  const picked = choice?.providers.find((row) => row.id === choice.pickedId);
+  const active = jobs.find((job) => job.state === "running" || job.state === "paused");
+  const overall = started || picked ? "In progress" : NOT_STARTED;
 
   return (
     <div>
@@ -51,29 +79,31 @@ export function Overview() {
       <div className={styles.summary}>
         <div>
           <div className={styles.summaryLabel}>Overall</div>
-          <div className={styles.summaryValue}>{NOT_STARTED}. 0 of 4 parts done.</div>
+          <div className={styles.summaryValue}>{overall}. 0 of 4 parts done.</div>
           <div className={styles.track} />
         </div>
         <div className={styles.running}>
           <div className={styles.summaryLabel}>Running</div>
-          <div className={styles.summaryValue}>Nothing running</div>
+          <div className={styles.summaryValue}>
+            {active ? `${active.title}. ${jobMeta(active)}` : "Nothing running"}
+          </div>
         </div>
       </div>
       <div className={styles.grid}>
         <OverviewBlock
           title="Prepare"
-          status={NOT_STARTED}
+          status={started || picked ? "In progress" : NOT_STARTED}
           suggested
-          summary="Connect Gmail read-only, see the size of the job, pick a provider, and set up the new account."
+          summary="Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account."
           steps={[
-            { label: "Connect Gmail read-only", status: NOT_STARTED },
-            { label: "See the size of the job", status: NOT_STARTED },
-            { label: "Choose a provider", status: NOT_STARTED },
+            { label: "Bring in your Takeout", status: bringNote(phase) === "Not yet" ? NOT_STARTED : bringNote(phase) },
+            { label: "See the size of the job", status: sizeNote(status?.summary, phase) === "Not yet" ? NOT_STARTED : sizeNote(status?.summary, phase) },
+            { label: "Choose a provider", status: picked ? picked.name : NOT_STARTED },
             { label: "Set up the new account", status: NOT_STARTED },
           ]}
           action={
             <Button variant="primary" onClick={() => openPart("prepare")}>
-              Start Prepare
+              {started || picked ? "Open Prepare" : "Start Prepare"}
             </Button>
           }
           note="About 30 minutes, with breaks allowed."
@@ -101,7 +131,13 @@ export function Overview() {
             { label: "Tell your contacts", status: NOT_STARTED },
           ]}
           action={<Button onClick={() => openPart("accounts")}>Open</Button>}
-          note={<>Needs Gmail connected. {partLink("prepare", "Connect in Prepare")}</>}
+          note={
+            phase === "ready" ? (
+              "The scan comes in a later step."
+            ) : (
+              <>Needs a Takeout archive. {partLink("prepare", "Bring it in from Prepare")}</>
+            )
+          }
         />
         <OverviewBlock
           title="Finish"

@@ -31,7 +31,7 @@ The user can pause between any two phases, and inside a phase. They can go back 
 
 | Phase | What the user gets |
 | --- | --- |
-| Assess | A read-only connection and a plain summary: mailbox size, contacts, calendars, and an estimate of how many services are tied to the address. |
+| Assess | A read-only Takeout archive and a plain summary: mailbox size, contacts, calendars, and an estimate of how many services are tied to the address. The summary says the archive is a snapshot. |
 | Choose provider | A list of what each provider offers, and an explicit pick. The list stands on its own. A provider added later is another row. |
 | Set up | A guided creation of the new account at the provider they picked. The plugin does not create the account for them. |
 | Move | Mail, contacts, and calendar copied across, then a check that the copy landed. |
@@ -39,10 +39,10 @@ The user can pause between any two phases, and inside a phase. They can go back 
 | Discover | A scan of sign-up, receipt, and newsletter mail, grouped and ordered. |
 | Guided updates | One service at a time: a link, short instructions, and a status. |
 | Notify | A chosen set of contacts, an editable message, sent from the new address. |
-| Monitor | Mail that still arrives at Gmail can add a service to the checklist. |
+| Monitor | Mail that arrives after the Takeout export can add a service to the checklist. The plugin watches the new mailbox, because the archive cannot show that mail. |
 | Retire | A final Takeout backup, then either leave Gmail dormant or delete it, with a warning about the rest of the Google account. |
 
-Advanced mode adds: own domain, Takeout mbox import, IMAP with an app password, and checklist export. Those are extra doors into the same phases, not a second journey.
+Advanced mode adds: own domain, IMAP with an app password, and checklist export. Those are extra doors into the same phases, not a second journey. The Takeout archive is the everyday path, not an advanced door.
 
 ## In scope
 

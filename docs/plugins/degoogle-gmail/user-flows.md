@@ -23,14 +23,16 @@ Covers GM-01 and GM-02.
 
 ```mermaid
 flowchart TD
-  start[Open plugin] --> connect[Connect Gmail read-only]
-  connect --> ok{Connected?}
+  start[Open plugin] --> bring[Bring in a Takeout archive]
+  bring --> ok{Read?}
   ok -->|no| retry[Retry or leave]
   ok -->|yes| summary[Show size, contacts, calendars, service estimate]
   summary --> go{Continue?}
-  go -->|no| disconnect[Disconnect]
+  go -->|no| forget[Forget the archive]
   go -->|yes| choose[Choose a provider]
 ```
+
+The summary says the archive is a snapshot. Mail that arrives after the export is not in it.
 
 ## Choose a provider
 
@@ -62,7 +64,7 @@ flowchart TD
 
 ## Move mail, contacts, and calendar
 
-Covers GM-07, GM-08, GM-09, and GM-10. GM-25 can supply the mail file when advanced mode is on.
+Covers GM-07, GM-08, GM-09, and GM-10. The mail file is the Takeout archive from GM-01.
 
 ```mermaid
 flowchart TD
@@ -143,7 +145,7 @@ Covers GM-21.
 
 ```mermaid
 flowchart TD
-  watch[Watch mail still arriving at Gmail] --> proposal{New service proposed?}
+  watch[Watch the new mailbox for mail the snapshot missed] --> proposal{New service proposed?}
   proposal -->|no| stay[Keep watching or move on]
   proposal -->|yes| decide{Accept?}
   decide -->|accept| checklist[Add a checklist row]
@@ -170,16 +172,14 @@ flowchart TD
 
 ## Advanced mode doors
 
-These join the phases above. They are hidden while advanced mode is off. Covers GM-24, GM-25, GM-26, and GM-27.
+These join the phases above. They are hidden while advanced mode is off. Covers GM-24, GM-26, and GM-27. GM-25 was removed and merged into GM-01.
 
 ```mermaid
 flowchart TD
   adv[Advanced mode on] --> domain[Enter an own-domain address at setup]
-  adv --> mbox[Import a Takeout mbox into the mail move]
   adv --> imap[Connect with IMAP and an app password]
   adv --> export[Export the checklist at any time]
   domain --> mainPath[Same phases as the default journey]
-  mbox --> mainPath
   imap --> mainPath
 ```
 

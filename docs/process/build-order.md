@@ -53,7 +53,7 @@ flowchart TD
 | 7. Gmail: choose a provider | GM-03, GM-04 | The Prepare part page with its step list. The provider list as data in `plugins/degoogle-gmail/data/`, with its snapshot date. A plugin row in SQLite for the pick. A scenario for the picked state. | None |
 | 8. Gmail: Takeout archive and jobs | GM-01 and GM-02, reworded for Takeout, with GM-25 merged in | Core job runner with checkpoints, pause on quit, and resume. Activity box and block progress fed by jobs. Header-only reading of the mbox. Synthetic Takeout generator (mbox with labels, vCard, iCal, folder layout, zip and tgz) with size profiles, the first fixtures, and the shape-check script. | Archive reading (zip, tgz) and mail header parsing |
 | 9. Gmail: scan and categorize | GM-13, GM-14, GM-15 | Accounts part page. Sender to service grouping rules as data. A second job type on the same runner. | None |
-| 10. Gmail: checklist | GM-16, GM-17, GM-18, GM-27 | The per-service catalog in `data/`. Status rows, counts, and filters. Export to a file the user picks. | Tauri dialog plugin for the save dialog |
+| 10. Gmail: checklist | GM-16, GM-17, GM-18, GM-27 | The per-service catalog in `data/`. Status rows, counts, and filters. Export to a file the user picks. | The dialog plugin is already in the app from chunk 8. This chunk adds the save permission. |
 | 11. Gmail: new mailbox setup | GM-06, GM-24 | Move part page. The new mailbox account, its password in the keychain, and the user-entered host approval from the manifest. A fake IMAP and SMTP server for tests, and the keychain rule for test runs. | A fake mail server for tests |
 | 12. Gmail: move mail, contacts, calendar | GM-07, GM-08, GM-09, GM-10 | The IMAP copy job per folder, with retry. Writing vCard and iCal files. Count checks. Guided-importer steps for Proton and Tuta. | IMAP client, TLS, vCard and iCal |
 | 13. Gmail: forwarding and filters | GM-11, GM-12 | Guided-step pattern with a recorded choice. Labels from the mbox, filters from the archive settings. | None |
@@ -65,8 +65,7 @@ flowchart TD
 
 ## Waiting on a decision
 
-- **Chunk 7** was first built as a questionnaire. GM-03, GM-04, and GM-05 were revised the same day to a list of offerings and an explicit pick, and the page was rebuilt to match. It waits on review of that wording and the redrawn frames. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md).
-- **Chunk 8** waits for Ken's review of the Takeout rewording of GM-01, GM-02, GM-21, and GM-25. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md). Chunks 2 to 6 do not depend on it. Chunk 7's page is behind its revised stories.
+- **Chunk 7** was first built as a questionnaire. GM-03, GM-04, and GM-05 were revised the same day to a list of offerings and an explicit pick, and the page was rebuilt to match. It waits on review of that wording and the redrawn frames. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md). Chunk 8's Takeout wording was accepted on 2026-10-28.
 - **Chunk 6.** The settings frame still describes advanced mode as showing "Takeout files". The page says each plugin defines its own technical options. The frame sentence changes with the story rewrite.
 - **Chunk 6, appearance (APP-22).** The switch is in. The light values and the Blue, Violet, and Amber values are a draft in `packages/ui-kit/src/tokens.css`, for correction. See [app open questions](../app/open-questions.md).
 
@@ -82,4 +81,5 @@ flowchart TD
 | 6. Settings basics | Done (2026-10-28) |
 | Test data process | Done (2026-10-28). [test-data.md](test-data.md), `tools/testdata` with the first scenarios. The Gmail rules are reviewed. The Gmail spec awaits review. |
 | 7. Gmail: choose a provider | Built 2026-10-28 as the provider list and pick, after the stories were revised. Awaits review. |
-| 8 to 18 | Not started |
+| 8. Gmail: Takeout archive and jobs | Built 2026-10-28. |
+| 9 to 18 | Not started |

@@ -1,10 +1,15 @@
 //! Commands the UI calls. Each one that touches a plugin goes through
 //! `Core::context` or `Core::check`, so the permission check cannot be skipped.
 
+use std::path::Path;
+
 use dealphabet_core::{
     Accent, AppState, Appearance, Core, DataFolder, JourneyPlace, PluginSummary,
 };
-use dealphabet_degoogle_gmail::{JourneyStatus, ProviderChoice};
+use dealphabet_degoogle_gmail::{
+    JourneyStatus, PrepareStatus, ProviderChoice, FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE,
+};
+use dealphabet_plugin_api::JobSnapshot;
 use serde::Serialize;
 use specta::Type;
 use tauri::State;
@@ -170,6 +175,78 @@ pub fn gmail_start_journey(core: State<'_, Core>) -> Result<JourneyStatus, Comma
 pub fn gmail_provider_choice(core: State<'_, Core>) -> Result<ProviderChoice, CommandError> {
     let ctx = core.context("degoogle-gmail")?;
     Ok(dealphabet_degoogle_gmail::provider_choice(&ctx)?)
+}
+
+const GMAIL: &str = "degoogle-gmail";
+
+/// Jobs the shell's Activity box shows (GM-01, and later long jobs).
+#[tauri::command]
+#[specta::specta]
+pub fn list_jobs(core: State<'_, Core>) -> Result<Vec<JobSnapshot>, CommandError> {
+    Ok(core.jobs()?)
+}
+
+/// Continue paused jobs for one plugin (APP-11).
+#[tauri::command]
+#[specta::specta]
+pub fn resume_jobs(core: State<'_, Core>, plugin_id: String) -> Result<(), CommandError> {
+    core.resume_jobs(&plugin_id)?;
+    Ok(())
+}
+
+fn gmail_status(core: &Core) -> Result<PrepareStatus, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    let job = core
+        .jobs()?
+        .into_iter()
+        .find(|job| job.plugin_id == GMAIL && job.kind == JOB_KIND);
+    Ok(dealphabet_degoogle_gmail::prepare_status(
+        &ctx,
+        job.as_ref(),
+    )?)
+}
+
+/// The Takeout file, the read, and the summary (GM-01, GM-02).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_prepare_status(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
+    gmail_status(&core)
+}
+
+/// Remember an archive the user picked. This does not read it (GM-01).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_note_archive(
+    core: State<'_, Core>,
+    path: String,
+) -> Result<PrepareStatus, CommandError> {
+    core.delete_job(GMAIL, JOB_KIND)?;
+    core.note_file(GMAIL, FILE_KEY, Path::new(&path))?;
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
+    gmail_status(&core)
+}
+
+/// Read the picked archive from the start (GM-01, GM-02).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_read_archive(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
+    core.delete_job(GMAIL, JOB_KIND)?;
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
+    core.start_job(GMAIL, JOB_KIND, JOB_TITLE, JOB_PART)?;
+    gmail_status(&core)
+}
+
+/// Forget the archive and the summary. The file on disk is left as it is (GM-01, GM-02).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_forget_archive(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
+    core.delete_job(GMAIL, JOB_KIND)?;
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
+    core.forget_file(GMAIL, FILE_KEY)?;
+    gmail_status(&core)
 }
 
 /// Record the provider the user picked. Nothing is picked until this (GM-04).

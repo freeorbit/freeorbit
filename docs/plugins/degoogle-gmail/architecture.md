@@ -10,10 +10,10 @@ The first build does not use the Gmail API or Google sign-in. There is no Google
 
 | Route | Who | What it gives | Stories |
 | --- | --- | --- | --- |
-| Takeout archive | Everyday path | Mail as mbox, with Gmail labels in each message. Contacts as vCard. Calendars as iCal. The plugin holds no Google credential. | GM-01, GM-02, GM-07 to GM-10, GM-13, GM-25 |
+| Takeout archive | Everyday path | Mail as mbox, with Gmail labels in each message. Contacts as vCard. Calendars as iCal. The plugin holds no Google credential. | GM-01, GM-02, GM-07 to GM-10, GM-13 |
 | IMAP with an app password | Power user, advanced mode | A live, read-only view of the mailbox. Useful when the account allows app passwords and the user wants live counts. | GM-26 |
 
-- The Takeout path is read-only by nature: the plugin reads a file the user downloaded.
+- The Takeout path is read-only by nature: the plugin reads a file the user downloaded. The read is the `takeout-read` job. Core keeps the path. The plugin sees the file name, the size, and a read-only handle.
 - IMAP opens folders read-only. The app password is in the keychain and is never shown again.
 - Disconnecting forgets the app password, or the path to the archive, and keeps Gmail unchanged.
 
@@ -70,4 +70,4 @@ With AI on, the plugin registers three tools: answer a question about the provid
 
 ## Follow-ups for Step 1
 
-Making Takeout the everyday path changes the wording of some stories. GM-01 says "connect Gmail", and GM-25 puts Takeout import in advanced mode. The change is recorded in [decisions.md](../../decisions.md). The story rewrite is listed in [open-questions.md](open-questions.md).
+The Takeout wording was accepted on 2026-10-28. GM-01 is bringing in a Takeout archive. GM-25 is removed and merged into it. GM-02 and GM-21 say the archive is a snapshot. The decision is in [decisions.md](../../decisions.md).

@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "The main window. App commands are checked by core, not here.",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "dialog:allow-open"]
 }

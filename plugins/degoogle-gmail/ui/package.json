@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@dealphabet/plugin-client": "workspace:*",
-    "@dealphabet/ui-kit": "workspace:*"
+    "@dealphabet/ui-kit": "workspace:*",
+    "@tauri-apps/plugin-dialog": "^2.6.0"
   },
   "peerDependencies": {
     "react": "^19.3.0"
