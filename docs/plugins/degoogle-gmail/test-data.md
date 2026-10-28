@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-10-28. Process: [test-data.md](../../process/test-data.md).
 
-Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24.
+Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32.
 
 The main input is a Google Takeout archive the user downloads. It holds mail as mbox with Gmail labels, contacts as vCard, and calendars as iCal. The power-user variant reads the same mailbox through read-only IMAP with an app password. Some stories still say "connect Gmail". In this spec, "connect" means "load a Takeout archive", or "connect by IMAP" for the variant. Each dataset says which door it uses.
 
@@ -214,11 +214,97 @@ Bodies hold account details only in placeholder form:
 
 **A passing run shows:**
 
-- The scan finds the manifest's services, within a recall the manifest states.
-- No service that must not count becomes a service.
-- Each row shows the kind of mail that matched, which GM-28 depends on with AI off.
+- The scan finds one row per organization in the manifest. Subdomains of that organization are the same row. A bulk platform is not the row when the headers name the organization.
+- A row appears for a known kind of subject, for list headers, for mail the user sent to a domain that is not a personal mailbox, or for more than one message from the same organization. A single message from a person does not become a row. The message body is not a signal.
+- Each row shows the count, the earliest and latest date, and the kinds found, which GM-28 depends on with AI off.
+- D17 is the enumerated mailbox that pins those rules. The shares above still feed GM-14, GM-15, and GM-21.
 - The suggested order puts Finance, Government, and Health ahead of Newsletters and Shopping, and is labeled as a suggestion.
 - Pausing the scan halfway keeps every service found so far.
+
+### D17. Header scan, enumerated
+
+Covers: GM-13. D19 and the GM-28 row reuse this mailbox. Seed `20261028`. The Takeout door and the read-only IMAP door carry the same 35 messages. Every message has the synthetic seed header and a body canary. Subjects use the story's kind words as whole words. The manifest lists every organization, count, date range, and kind. No header states that expected kind.
+
+Scan order is the manifest order. After message 4 the rows are Netflix (2 messages, welcome and receipt, 2019-03-15 through 2024-11-02) and Amazon (1, order, 2023-06-01). After message 6 those remain, and Bright Loom appears (2 messages, no subject kind, 2022-01-01 through 2022-12-31).
+
+Rows:
+
+1. **netflix.com.** 3 messages. `accounts.netflix.com`, subject "Welcome aboard", 2019-03-15, Category Updates. `info.mail.netflix.com`, subject "Your receipt from us", 2024-11-02, Category Updates. `member.netflix.com`, subject "New episodes this week", 2025-01-20, Category Promotions, plus a quoted user label that contains a comma. Kinds: welcome, receipt. Earliest 2019-03-15. Latest 2025-01-20.
+2. **amazon.com.** 1 message. `orders@amazon.com`, subject "Your order", 2023-06-01, Category Updates. Kind: order.
+3. **github.com.** 1 message. `noreply@github.com`, subject "Verify your email address", 2022-02-02, Spam. Kind: verify.
+4. **paypal.com.** 1 message. `service@paypal.com`, subject "Your statement is ready", 2024-01-15, Trash, Category Updates. Kind: statement. The body ends with card digits `4242`.
+5. **spotify.com.** 2 messages. Inbound `no-reply@spotify.com`, subject "Your subscription", 2021-08-08, Category Updates. Sent from Mara to `support@spotify.com`, subject "A song will not play", 2021-08-09, Sent. Kinds: subscription, and that she wrote to them.
+6. **linkedin.com.** 1 message. `messages-noreply@linkedin.com`, subject "Finish your sign-up" as a UTF-8 encoded-word, 2018-05-05, Category Social. Kind: sign-up.
+7. **first-harbor-bank.test.** 3 messages, from `billing` and `security` subdomains. "Invoice TEST-1001", 2020-04-01, kind invoice. "Security notice", 2020-04-02, kind password or security. "Hello from your branch", 2020-04-03. The third body contains the word "receipt" and a seeded one-time code, which the scan does not use. Earliest 2020-04-01. Latest 2020-04-03.
+8. **city-permits.gov.test.** 1 sent message to `permits@city-permits.gov.test`, subject "Question about a form", 2023-12-01. Kind: she wrote to them. The body holds `XX000000T`.
+9. **greenleaf-clinic.test.** 1 message. `notes@greenleaf-clinic.test`, subject "March hours", 2024-03-11. `List-Id` and `List-Unsubscribe` (mailto and https) on that domain. No subject kind.
+10. **harbor-weekly.test.** 1 message. From `weekly@harbor-weekly.test`, subject "This week on the water", 2025-06-01. Return-Path on `substack.com`. `List-Id` and `List-Unsubscribe` on `harbor-weekly.test`, plus `List-Unsubscribe-Post`. The row is Harbor Weekly.
+11. **north-post.test.** 1 message. From `hello@north-post.test`, subject "A note from the shop". Return-Path on `mailchimp.com`. `List-Id` phrase "North Post" with a `mailchimp.com` list namespace. The row is North Post.
+12. **blue-kettle.test.** 1 message. From `Blue Kettle <news@mailchimp.com>`, Reply-To `hello@blue-kettle.test`, subject "A note from the kettle". `List-Id` phrase "Blue Kettle". The row is Blue Kettle.
+13. **bright-loom.test.** 2 messages. `hello@mail.bright-loom.test` and `news@bright-loom.test`, subjects "Hello" and "A note", 2022-01-01 and 2022-12-31. Return-Path on `sendgrid.net`. No list headers and no kind word. The row exists because the organization wrote more than once.
+14. **lane-and-co.test.** 1 message. `ship@lane-and-co.test`, subject "Shipping update", 2024-07-07. Kind: shipping.
+15. **oak-and-ore.test.** 1 message. `shop@oak-and-ore.test`, subject "Your order and shipping", 2023-03-03. Kinds: order, shipping.
+16. **key-locker.test.** 1 message. `alerts@key-locker.test`, subject "Password changed". Kind: password or security.
+17. **mercado-caja.test.** 1 message. Subject "Your receipt for café" as an ISO-8859-1 encoded-word. Kind: receipt.
+18. **clock-shop.test.** 5 messages from `clock@clock-shop.test` and `hours@mail.clock-shop.test`, subjects "Hello", "A note", "Hours", "A visit", and "Still here". Dates: 1970-01-01, both sides of the 2026-10-04 Sydney DST change, 2026-11-01 in `America/New_York`, and 2030-01-01. No subject kind. Earliest 1970-01-01. Latest 2030-01-01.
+19. **acme-billing.test.** 1 sent message to `billing@acme-billing.test`, subject "Please send the papers", 2024-10-01. Kind: she wrote to them.
+20. **acme-widgets.test.** 1 sent message to Nia Okonkwo at `nia.okonkwo@acme-widgets.test`, subject "The Tuesday notes". Kind: she wrote to them. The address is a work contact, not a personal mailbox.
+
+Messages that leave no row:
+
+- Ada Pell, one message, subject "Lunch Thursday?", `ada.pell@example.com`.
+- Two sent messages to Jonas Berg at `jonas.berg@example.org`, subjects "The photos" and "See you soon".
+- `news@quiet-press.test`, one message, subject "Hi". The body contains "welcome".
+- `clips@lone-clip.test`, one message, subject "Hi", attachment name `receipt.pdf`.
+
+Takeout writes the category as `Category Promotions`, `Category Updates`, `Category Social`, and `Category Personal` in `X-Gmail-Labels`. GitHub is in Spam and PayPal is in Trash, and both still count. `mailchimp.com`, `sendgrid.net`, and `substack.com` are not rows of their own.
+
+**A passing run shows** the 20 rows with the counts, dates, and kinds above, progress against 35 messages, and an unchanged archive. The step explanation is on screen with AI off.
+
+### D18. Services added by name
+
+Covers: GM-32. None of these names appear in a From, a subject, or a List-Id in D17.
+
+- `Lumen Ferry`, the one the journeys add, edit, and remove. On add it says Mara added it, the status is to do, and the category is Unsorted.
+- `Café Nord`
+- `北海食堂`
+- `ميناء النور`
+- `North Ferry Cooperative of the Western Test Harbor District Limited` (80 characters)
+
+### D19. Checklist export, enumerated
+
+Covers: GM-27, and the added-service lines of GM-32. Tomás, advanced mode on, AI never turned on, app password `fake fake test pass` stored with `DLPH-CANARY-SECRET-1`. The checklist is the D17 organizations for his address, plus `Lumen Ferry` and `Café Nord`.
+
+| Service | Category | Status | Instructions existed | His own guide | Added by him |
+| --- | --- | --- | --- | --- | --- |
+| netflix.com | Subscriptions | to do | yes | | |
+| amazon.com | Shopping | to do | no | | |
+| github.com | Work | done | no | | |
+| paypal.com | Finance | to do | no | | |
+| spotify.com | Subscriptions | skipped | no | | |
+| linkedin.com | Social | to do | no | | |
+| first-harbor-bank.test | Finance | done | yes | | |
+| city-permits.gov.test | Government | skipped | no | | |
+| greenleaf-clinic.test | Health | unsubscribe | yes | yes | |
+| harbor-weekly.test | Newsletters | to do | no | | |
+| north-post.test | Newsletters | unsubscribe | no | | |
+| blue-kettle.test | Shopping | to do | no | | |
+| bright-loom.test | Shopping | delete account instead | no | yes | |
+| lane-and-co.test | Shopping | to do | no | | |
+| oak-and-ore.test | Shopping | done | no | | |
+| key-locker.test | Unsorted | to do | no | | |
+| mercado-caja.test | Shopping | to do | no | | |
+| clock-shop.test | Unsorted | to do | no | | |
+| acme-billing.test | Work | to do | no | | |
+| acme-widgets.test | Work | to do | no | | |
+| Lumen Ferry | Unsorted | to do | no | | yes |
+| Café Nord | Work | done | no | yes | yes |
+
+Guides the app has and the file does not: Netflix, "Open the membership page.", `https://help.netflix.com`. First Harbor Bank, "Open the profile page.", `https://first-harbor-bank.test/help`. Greenleaf Clinic, "Open the patient portal.", `https://greenleaf-clinic.test/help`.
+
+His guides, in the file and marked as his: Greenleaf Clinic, `https://greenleaf-clinic.test/account/email`, "Open account. Choose email." Bright Loom, `https://bright-loom.test/me`, "Find login. Change email." Café Nord, `https://cafe-nord.test/account`, "Open the account page. Change the email."
+
+**A passing file** contains every row's service, category, status, and whether instructions existed, his three links and step texts marked as his, and `Lumen Ferry` and `Café Nord` marked as added by him. It is free of the three guide sentences above, message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
 
 ### D05. Labels and filters
 
@@ -365,7 +451,7 @@ Covers: GM-16, GM-17, GM-18, GM-27.
 - Filtering by status or by category returns exactly the manifest rows.
 - Rows with no guide say so and can still take a status.
 - Statuses survive restart.
-- The export holds service, category, status, and whether instructions existed. It holds no body canary and no secret canary.
+- The export holds service, category, status, and whether instructions existed. Where the user wrote their own guide, it holds that link and those steps and says they are theirs. A service the user added by name is included and says they added it. D19 is the enumerated file. It holds no body canary and no secret canary.
 
 ### D11. Notification recipients and fake SMTP
 
@@ -514,7 +600,7 @@ Covers: GM-05, GM-28, GM-29, GM-30.
 | Story | Input |
 | --- | --- |
 | GM-05 | The D12 Base rows on screen, the snapshot date, and the question |
-| GM-28 | One D04 row: service, category, and matched kind |
+| GM-28 | One D17 row as shown: organization, category, status, message count, earliest date, latest date, and kinds found |
 | GM-29 | One D10 row with its instructions, plus one row with none |
 | GM-30 | The two addresses and the current template body |
 
@@ -565,6 +651,19 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `svc-non-english` | Sign-up mail in German and Japanese | GM-13 |
 | `svc-false-receipt` | A contact sends "Invoice TEST-0042" by hand. It must not become a service. | GM-13, GM-14 |
 | `svc-google-system` | Security alerts from `accounts.google.com` | GM-13 |
+| `scan-truncated-at-6` | D17's mbox ends in the middle of message 6's headers. Messages 1 through 5 are whole, so Bright Loom has only its first bland message | GM-13 |
+| `scan-missing-date` | A second Netflix message has no Date header | GM-13 |
+| `scan-missing-from` | No From, no Reply-To, and no List-Id. Subject "Your receipt" | GM-13 |
+| `scan-empty-subject` | `blank-subject.test`, no Subject and no list headers | GM-13 |
+| `scan-long-subject` | `long-subject.test`. The subject is 1,000 characters and ends with the word "receipt" | GM-13 |
+| `scan-word-inside-word` | `border-office.test`, subject "Border paperwork" | GM-13 |
+| `scan-list-unsubscribe-only` | `list-only.test`, subject "Hello", only a `List-Unsubscribe` mailto on that domain | GM-13 |
+| `scan-localhost-list-id` | `List-Id` phrase "Picnic list" and a `localhost` list identifier as in RFC 2919 | GM-13 |
+| `scan-duplicate-message-id` | The Amazon message appears twice with one Message-ID | GM-13 |
+| `scan-category-only` | `lone-promo.test`, subject "Hi there", label Category Promotions, no other signal | GM-13 |
+| `scan-cc-only` | Mara writes to Jonas and Cc `hello@cc-only.test` | GM-13 |
+| `add-empty-name` | The add-a-service name is empty, and a second try is only spaces | GM-32 |
+| `add-already-there` | The typed name is `Netflix`, which already has a scanned row | GM-32 |
 | `vcard-21` | A vCard 2.1 card with quoted-printable fields | GM-08 |
 | `vcard-40` | A vCard 4.0 card | GM-08 |
 | `vcard-folded` | Lines folded inside a multibyte UTF-8 character | GM-08 |
@@ -641,6 +740,16 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-advanced-own-domain` | Tomás, advanced mode on, with a provider picked, at setup with `tomas@okafor.example.org` entered. One variant has advanced mode off. |
 | `gmail-advanced-mbox-import` | Tomás, at the mail move, with a bare mbox from D02 picked. Its file name and size are shown. |
 | `gmail-ai-on-checklist` | Same as `gmail-checklist-mixed`, with AI on in app settings and the D16 stub assistant. |
+| `gmail-scan-not-started` | Mara, AI off, D17 chosen, scan not run, step explanation visible. |
+| `gmail-scan-paused-early` | Paused after D17 message 4. Netflix and Amazon are kept. |
+| `gmail-scan-paused-mid` | Paused after D17 message 6. Bright Loom is kept as well. |
+| `gmail-scan-complete` | All 20 D17 rows. AI off. Explanation visible. Mailbox unchanged. |
+| `gmail-scan-help-hidden` | `gmail-scan-complete` with the explanation hidden. After a restart it is still hidden. |
+| `gmail-scan-empty` | Ines, scan finished, zero rows, explanation visible, AI off. |
+| `gmail-service-just-added` | From `gmail-scan-complete`. `Lumen Ferry` is present, marked as added, to do, Unsorted. |
+| `gmail-service-added-removed` | `Lumen Ferry` removed. The 20 scanned rows remain. |
+| `gmail-checklist-ready-to-export` | Tomás, advanced mode on, AI never turned on, app password stored, checklist set to the D19 table. |
+| `gmail-sender-asked` | AI on. Mara asks about the First Harbor row. The prompt is that visible row. A scripted stub answers "This should be Newsletters." The category stays Finance and the status stays done. |
 
 ## Gaps
 
@@ -662,3 +771,11 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Broken snapshots.** GM-03 does not say how a missing fact, a duplicate row, an empty snapshot, or a stale date is shown. The fixtures exist, and most have no expected result yet.
 - **A picked provider that leaves.** GM-04 covers an added provider, not a picked one that a later snapshot removes or renames.
 - **Compare two.** GM-05 does not say which two providers the suggestion uses, or what it does when only one is on screen. Nor does it say whether "on screen" means the whole list or the rows in view, or what happens when AI is on and the model runner fails.
+- **Category label alone.** GM-13 says the scan uses Gmail's category labels. It does not say whether a label alone creates a row. `scan-category-only` has no expected row yet.
+- **Kind on a repeated sender.** When the only reason for a row is a second message, or list headers, GM-13 does not name a kind to display. D17 expects the row, with no subject kind.
+- **Cc.** GM-13 does not say whether Cc counts as "who I wrote to". `scan-cc-only` has no expected row yet.
+- **A name already on the list.** GM-32 does not say what happens when the typed name matches a scanned service. `add-already-there` has no expected outcome yet.
+- **List-Id with no organization.** A `localhost` List-Id has no domain to name the row. `scan-localhost-list-id` has no expected name yet.
+- **One message twice.** A duplicated Message-ID has no stated count. `scan-duplicate-message-id` has no expected count yet.
+- **A public suffix.** D17 uses two-label domains. A suffix such as `co.uk` is not covered.
+- **Category label spelling.** Takeout samples use `Category Promotions`. The Gmail API uses `CATEGORY_PROMOTIONS`. D17 uses the Takeout spelling on the archive until a shape check says otherwise.

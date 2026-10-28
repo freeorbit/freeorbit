@@ -171,10 +171,14 @@ As an everyday user, I want the plugin to read my mail for signs of an account, 
 
 Acceptance:
 
-- The scan looks for sign-up, welcome, receipt, and newsletter mail.
+- The scan reads headers only. It uses who wrote, who I wrote to, the subject, the date, list headers, and Gmail's category labels. It does not read the message itself.
+- One row is one organization. Subdomains of that organization are the same row. When a bulk platform sent the mail, the row is the organization the headers name, and the platform is not a row of its own.
+- A row is created for a known kind of subject (sign-up, welcome, verify, password or security, receipt, invoice, statement, order, shipping, subscription), for list headers, for mail I sent to a domain that is not a personal mailbox, or for more than one message from the same organization.
+- A single message from a person, with none of those, does not create a row. Mail I sent to a personal mailbox does not create a row.
+- Each row shows how many messages, the earliest and latest date, and which kinds were found, including that I wrote to them.
 - I see progress, and I can pause. A partial scan keeps what it has already found.
 - The scan does not send mail and does not change Gmail.
-- The scan step explains what mail it looks for, that I can pause, and that it does not send mail or change Gmail. The explanation is on screen with AI off, and it is not the assistant.
+- The scan step explains what it reads, that mail I deleted cannot be found, and that I can add a service by name (GM-32). The explanation is on screen with AI off, and it is not the assistant.
 - I can hide the explanation and bring it back. Hidden stays hidden after a restart, until I bring it back.
 - The step finishes with AI off.
 
@@ -249,6 +253,18 @@ Acceptance:
 - My link and steps stay on this machine. The app does not send them.
 - They are still there after pause, restart, and an app update (APP-20).
 - If a plugin update brings a newer guide for a service where I wrote my own, mine stays. A note says our guide was updated, with View and Use our guide.
+- The step finishes with AI off.
+
+### GM-32. Add a service the scan missed
+
+As an everyday user, I want to add a service that has no mail left in the archive, so that a company I remember is still on the list.
+
+Acceptance:
+
+- I can add a service by name from the checklist. The row says I added it.
+- It starts as to do, in Unsorted. I can move it (GM-14), mark a status (GM-17), and write a guide for it (GM-31).
+- Remove deletes a service I added.
+- It is still there after pause, restart, and an app update (APP-20).
 - The step finishes with AI off.
 
 ## Notify contacts
@@ -352,13 +368,13 @@ As a power user, I want to export the checklist, so that I can keep a copy outsi
 
 Acceptance:
 
-- Export writes a file I choose, containing service, category, status, and whether instructions existed. Where I wrote my own guide (GM-31), it contains my link and steps and says they are mine. It does not contain message bodies or the app password.
+- Export writes a file I choose, containing service, category, status, and whether instructions existed. Where I wrote my own guide (GM-31), it contains my link and steps and says they are mine. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
 - Export works with AI off, including if I never turned AI on.
 - The step finishes with AI off.
 
 ## Optional AI assistant
 
-These three stories do nothing unless AI is on. The journey from GM-01 through GM-27, and GM-31, does not need them.
+These three stories do nothing unless AI is on. The journey from GM-01 through GM-27, and GM-31 and GM-32, does not need them.
 
 ### GM-28. Ask why a sender was flagged
 
@@ -366,7 +382,7 @@ As an everyday user, I want to ask why a sender is on the list, so that I can de
 
 Acceptance:
 
-- With AI off, the row already shows the category and the kind of mail that matched (sign-up, receipt, newsletter), which is enough to recategorize (GM-14).
+- With AI off, the row already shows the category and the kinds of mail that matched (GM-13), which is enough to recategorize (GM-14).
 - With AI on, I can ask about the current row. The answer sits next to the step's explanation and does not replace it. The answer does not change the category unless I move it myself.
 - Turning AI off leaves the row and my status intact.
 - The underlying step finishes with AI off.

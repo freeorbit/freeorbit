@@ -36,7 +36,7 @@ The user can pause between any two phases, and inside a phase. They can go back 
 | Set up | A guided creation of the new account at the provider they picked. The plugin does not create the account for them. |
 | Move | Mail, contacts, and calendar copied across, then a check that the copy landed. |
 | Forwarding and filters | New mail forwarded, with the option to keep a copy in Gmail. A look at filters and labels worth recreating. |
-| Discover | A scan of sign-up, receipt, and newsletter mail, grouped and ordered. |
+| Discover | A header scan that groups mail by organization, plus a service the user adds by name, grouped and ordered. |
 | Guided updates | One service at a time: a link, short instructions, and a status. |
 | Notify | A chosen set of contacts, an editable message, sent from the new address. |
 | Monitor | Mail that arrives after the Takeout export can add a service to the checklist. The plugin watches the new mailbox, because the archive cannot show that mail. |

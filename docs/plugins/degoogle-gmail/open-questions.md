@@ -54,6 +54,6 @@ The process is agreed, in [test-data.md](../../process/test-data.md). The spec i
 
 ## Smaller questions for Step 3
 
-- How "estimate of linked services" in GM-02 is counted: a quick pass over the headers before the full scan. How wrong it is allowed to be is still open, until Step 4 measures it on real archives.
+- How "estimate of linked services" in GM-02 is counted: a quick pass over the headers before the full scan, counting the same organizations GM-13 would. How wrong it is allowed to be is still open, until Step 4 measures it on real archives.
 - Monitoring: answered. It watches the new mailbox, checking at launch and while the app is open. It is not a scheduled background service. How long the phase lasts is the user's choice, because they decide when to retire.
 - "Delete the mailbox" in GM-23: answered. The plugin guides the user to Google's own delete page and calls no delete API.

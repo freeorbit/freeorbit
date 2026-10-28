@@ -72,6 +72,18 @@ Accepted from the spec's proposed rules on 2026-10-28, after GM-03 to GM-05 and 
 - Address fixtures with an IP literal use only RFC 5737 documentation ranges.
 - Address checks run with the network blocked, or against a fake resolver, never against real DNS.
 
+Accepted from the spec's proposed rules on 2026-10-28, after GM-13, GM-27, GM-28, and GM-32 were accepted.
+
+- A personal mailbox is an address the manifest marks as a person. `example.com`, `example.org`, and `example.net` never form a service organization.
+- For these datasets, a service organization is the last two labels of the service domain. Subdomains of that domain are the same row.
+- A kind matches a whole word in the decoded Subject. The words are sign-up, welcome, verify, receipt, invoice, statement, order, shipping, and subscription. Password and security are one kind. One subject may match two kinds.
+- List-Id and the RFC 2369 list headers create a list match. List-Unsubscribe-Post does so only together with List-Unsubscribe.
+- When `mailchimp.com`, `sendgrid.net`, or `substack.com` appears as Return-Path, Sender, From, or the List-Id namespace, and the From domain, the Reply-To domain, or the List-Id phrase names another organization, the row is that organization.
+- The message count is every message attributed to the organization, including messages with no kind of their own.
+- A message with no Date still counts, and it does not set the earliest or latest date.
+- The GM-28 prompt holds only the visible row: organization, category, status, message count, earliest date, latest date, and kinds found.
+- GM-28 assistant tests may use a scripted stub reply that names a different category. The reply is the fixed string "This should be Newsletters."
+
 ## Real names allowed
 
 Which real public names (services, brands, places, providers) may appear, and why.

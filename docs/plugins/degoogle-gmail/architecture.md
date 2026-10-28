@@ -43,7 +43,7 @@ The new mailbox is the second account in the manifest, marked read-write. Its pa
 
 ## Scan and checklist
 
-- The scan (GM-13) reads headers only: sender, subject, date, and list headers. It reads them from the mbox, or over IMAP in advanced mode. Message bodies are not stored.
+- The scan (GM-13) reads headers only: who wrote, who the user wrote to, subject, date, list headers, and Gmail's category labels. It groups by the organization's domain. A bulk platform is not the row when the headers name the organization. It reads them from the mbox, or over IMAP in advanced mode. Message bodies are not read or stored. A service the user adds by name (GM-32) has no mail behind it.
 - Senders are grouped into services and put in a category by rules that ship with the plugin (GM-14). The suggested order (GM-15) is a fixed ranking by category.
 - The checklist, statuses, the user's category moves, and dismissed proposals are rows in the plugin's SQLite file. They survive pause, restart, update, and backup (GM-17, GM-18).
 - The estimate in GM-02 comes from a quick pass over the headers before the full scan.

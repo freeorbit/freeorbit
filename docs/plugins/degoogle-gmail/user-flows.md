@@ -94,15 +94,16 @@ flowchart TD
 
 ## Discover and categorize
 
-Covers GM-13, GM-14, and GM-15. The scan tab explains what it looks for, that it can pause, and that it does not send mail or change Gmail. The checklist tab explains that the groups and the suggested order are the user's to change. Each explanation is a help strip under the tabs, on screen with AI off, and neither is the assistant. Hidden stays hidden until the user brings it back.
+Covers GM-13, GM-14, GM-15, and GM-32. The scan reads headers only and makes one row per organization: a known kind of subject, list headers, mail the user sent to a non-personal domain, or the same organization more than once. The scan tab explains that, says deleted mail cannot be found, and points at adding a service by name. The checklist tab explains that the groups and the suggested order are the user's to change. Each explanation is a help strip under the tabs, on screen with AI off, and neither is the assistant. Hidden stays hidden until the user brings it back.
 
 ```mermaid
 flowchart TD
-  scan[Scan for signup, receipt, newsletter mail] --> scanHelp[Step explains the scan]
+  scan[Scan headers for organizations] --> scanHelp[Step explains the scan]
   scanHelp --> groups[Place each service in a category]
   groups --> listHelp[Step explains groups and order]
   listHelp --> fix[User can move a service]
-  fix --> order[Show suggested order]
+  fix --> add[User can add a service by name]
+  add --> order[Show suggested order]
   order --> reorder[User can reorder]
   reorder --> updates[Guided updates]
 ```
