@@ -102,6 +102,23 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 - **Cause.** `cargo build` wrote the binary under the sandbox cache because `CARGO_TARGET_DIR` was set. The test script starts `target/debug/dealphabet-desktop`. That older binary was still there, and a debug launch rewrites the bindings from itself.
 - **Fix.** `env -u CARGO_TARGET_DIR cargo build -p dealphabet-desktop`, then start the app again.
 
+### The Lunacy export says connection refused while Lunacy is open
+
+2026-10-28. Workaround.
+
+- **Symptom.** `export_reviews.py` fails with `Failed to get layers in area: Connection refused (localhost:31415)`, while the Lunacy MCP tools in the chat still answer.
+- **Cause.** The agent's sandbox blocks the script from reaching Lunacy on localhost. It reads the same as Lunacy being closed.
+- **Fix.** Run the export with the `full_network` permission.
+
+### A review copy says in sync but shows unsaved changes
+
+2026-10-28. Open.
+
+- **Symptom.** `review_status.py` reports `in sync`, but the "design saved" time is older than the frame change, and the PNG shows the new drawing.
+- **Cause.** The export reads the open canvas. The stamp hashes `Dealphabet.free` on disk. If the document was not saved after drawing, the copies are newer than the file the stamp vouches for.
+- **Fix.** Save in Lunacy, then export again. The script does not check for an unsaved canvas.
+- **Also.** The hash covers the whole file, so any save marks every frame as drift, not only the changed one. Exporting all frames brings them back in sync. Unchanged frames can come back a few pixels different (2 to 5 pixels in a 1280 by 800 PNG). Restore those PNGs with `git checkout` so the diff shows only real changes. Their stamps still match, because the stamp hashes the design file, not the PNG.
+
 ### The Cursor browser and the OS crash
 
 2026-10-27. Avoid.

@@ -80,6 +80,20 @@ flowchart TD
   close --> unchanged[Plugin phase and actions unchanged]
 ```
 
+## Choose appearance
+
+Covers APP-22.
+
+```mermaid
+flowchart TD
+  openSettings[Open settings] --> appearance[Choose Light or Dark]
+  appearance --> accent[Choose an accent]
+  accent --> applied[Shell and open plugin use that choice]
+  applied --> nextLaunch[Choice still in effect next launch]
+```
+
+Changing appearance does not turn AI on, and does not change plugin data or a journey. Importing a theme is not this path.
+
 ## Resume a paused journey
 
 Covers APP-10 and APP-11.

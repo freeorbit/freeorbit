@@ -12,6 +12,6 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16) are drawn in t
 | `app-catalog-off` | APP-06 | Plugin turned off. "Your data is kept" with Turn on, what still happens while off, then Delete data and Uninstall. |
 | `app-confirm-uninstall` | APP-07 | Dialog over the catalog. Keep my data (default) or Delete my data too. Cancel, or Uninstall. |
 | `app-confirm-delete-data` | APP-08 | Dialog over the catalog. What is deleted from this computer and what is not (Gmail, the new provider, backup files). Cancel, or Delete data. |
-| `app-settings` | APP-12, APP-17, APP-18, APP-19, APP-20, APP-21 | One page, two columns. Privacy, storage and backup, and app update on the left. Assistant (off) and advanced mode on the right. |
+| `app-settings` | APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22 | One page, two columns. Privacy, storage and backup, and app update on the left. Appearance, Assistant (off), and advanced mode on the right. Appearance has a Light and Dark switch with Dark selected, and four accent swatches (Sage, Blue, Violet, Amber) with Sage selected and named. The frame stays dark. Light is not drawn as a second frame. |
 | `app-settings-ai-download` | APP-13 | Assistant turned on, This computer selected, model download at 42% with Cancel. The shell Activity box shows the download. |
 | `app-confirm-cloud` | APP-14 | Dialog over settings. A cloud model sends text off this computer. Stay on this computer is the main action. |

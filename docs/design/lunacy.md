@@ -22,7 +22,7 @@ The shell is a component in `App` and is the master copy. Each screen holds its 
 
 The frames in this file are a first pass. They are expected to be redrawn as the requirements and the understanding grow. Layout choices are in [choices.md](choices.md). The App and Gmail frames are drawn to [direction.md](direction.md).
 
-Desktop frames are 1280 by 800, dark, with one muted accent and a separate danger color for delete. The shell is 220 wide on the left. The content starts 40 to the right of it. Confirmations are 540-wide dialogs over a dimmed screen.
+Desktop frames are 1280 by 800, dark, with one muted accent and a separate danger color for delete. Light is not a second copy of every frame. The shell is 220 wide on the left. The content starts 40 to the right of it. Confirmations are 540-wide dialogs over a dimmed screen.
 
 Screen lists:
 

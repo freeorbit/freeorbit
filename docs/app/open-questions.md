@@ -33,6 +33,17 @@ Still open. Built-in plugins come first, and these depend on the open-source dec
 - How would a community plugin be reviewed, signed, and revoked? How is it sandboxed? The plugin API is the boundary a sandboxed format replaces.
 - Can a community plugin ship its own assistant tools, and how are those tools constrained when AI is on?
 
+## Appearance
+
+The product choice is in [decisions.md](../decisions.md) (2026-10-28) and APP-22. In the [build order](../process/build-order.md) it sits in chunk 6, with the settings page. These parts are not decided.
+
+- The light value for each color token in `packages/ui-kit/src/tokens.css`, from `--color-bg` through `--color-danger`. Each accent needs values for both appearances, because one hex will not hold contrast on both.
+- The exact Blue, Violet, and Amber values. The swatches on `app-settings` (`8FA9D6`, `B2A2D6`, `D6B27E`) are placeholders drawn on dark. The count (four) and the names (Sage, Blue, Violet, Amber) were agreed 2026-10-28.
+- "Match this computer" was left out on 2026-10-28. Settings offers Light and Dark only. It can be added later as a third option on the same switch.
+- Import, when it exists: file shape, where it is stored, how a bad file is refused, and whether one file includes both appearances. The only constraint now is the token names. An imported theme uses that list. It does not add a second way to style the app.
+- Step 2 is drawn (2026-10-28): the Appearance group is at the top of the right column on `app-settings`. `app-settings-ai-download` is a frame about the model download, with its own layout, and does not repeat it. There is no light duplicate of the catalog or plugin frames.
+- Step 3 says how the choice is stored and applied. The settings table in [settings.rs](../../crates/core/src/settings.rs) already keeps one row per key with no migration. That is the likely home, not a decision yet.
+
 ## Privacy
 
 Answered 2026-10-27. See [decisions.md](../decisions.md).

@@ -13,7 +13,7 @@ These are not a finished brand. Changing one is a row in [decisions.md](../decis
 
 ## Choices
 
-- The window is dark, 1280 by 800, with one muted accent. The danger color is only for delete.
+- The window is dark, 1280 by 800, with one muted accent. The danger color is only for delete. Light is not a second copy of every frame.
 - A screen may hold several actions and several blocks of information. A dashboard, a stats table, and a checklist on one screen are in bounds. Simplicity means each block has a clear job and a label. People differ on what feels simple, so do not treat "one job per screen" as the rule.
 - One accent button is the action we expect most often. Other actions stay on the screen as quieter buttons. Destructive actions use the danger color.
 - Reuse the small set of pieces listed in [direction.md](direction.md). A dashboard is those pieces on one screen. A new piece needs a reason.

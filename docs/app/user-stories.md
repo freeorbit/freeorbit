@@ -213,6 +213,22 @@ Acceptance:
 - Turning it off hides those actions again. Data created while it was on (an imported mailbox, a checklist export) is kept.
 - The step finishes with AI off.
 
+### APP-22. Appearance
+
+As an everyday user, I want to choose light or dark and an accent, so that the app is comfortable to look at and every plugin matches.
+
+Acceptance:
+
+- The choice is in Settings.
+- Light and Dark are both available. Dark is selected until I change it.
+- I can pick one accent from a small built-in set: Sage, Blue, Violet, and Amber. Sage, the accent on the frames, is selected until I change it.
+- The selected accent is named next to the swatches, so the choice does not rely on color alone.
+- The shell and the open plugin use that appearance and accent.
+- The choice is still in effect the next time I open the app.
+- Changing it does not change plugin data, a journey, or whether AI is on.
+- The step finishes with AI off.
+- Importing a theme is not part of this step.
+
 ## Updates, backup, recovery
 
 ### APP-20. Update the app

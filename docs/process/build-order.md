@@ -7,6 +7,7 @@ The order Step 4 builds the stories in, chunk by chunk. Each chunk ends with eve
 - **Shared before specific.** The shell, the catalog, and the plugin lifecycle come first. Every plugin needs them, and they produce the first ui-kit pieces.
 - **A service is built with its first user.** The job runner arrives with the first long job (reading a Takeout archive), not on its own. The same goes for the settings store, the dialog, and the list-detail split.
 - **Fewest outside dependencies first.** Inside Gmail, a part that needs only local data comes before one that needs a network library or a new mailbox. The scan and checklist need only the archive. Moving mail also needs the new mailbox, IMAP, and TLS.
+- **Appearance with the settings page.** Light, dark, and the accent are part of chunk 6. They do not get a later chunk, and they do not redraw every screen. Plugin screens keep using the shared color tokens. Importing a theme is not a chunk yet.
 - **AI last.** Every story works with AI off, so the opt-in and the plugin AI tools come after the journey is complete.
 - **A new library is asked about at the start of its chunk**, as the rules require. The chunk lists the ones it is likely to need.
 
@@ -47,7 +48,7 @@ flowchart TD
 | 3. Catalog and install | APP-03, APP-04 | ui-kit: list-detail split, selectable list row. The "what it will use" lines built from any manifest. Install records which optional AI tools were declined. Installed plugins appear in the sidebar. | None |
 | 4. Turn off, uninstall, delete data | APP-06, APP-07, APP-08 | ui-kit: confirm dialog with the consequence on it. Core: delete a plugin's folder and its keychain entries, which means core keeps a list of the keys a plugin set. | None |
 | 5. Journey state and plugin overview | APP-09, APP-10, APP-11 | Core: where each journey is (plugin, part, item), saved as the user moves. The resume offer at launch. ui-kit: overview block with status pill and "Suggested next". The Gmail overview with four blocks, all not started. | None |
-| 6. Settings basics | APP-18 (show the folder only), APP-19 | The settings page layout. Advanced mode as an app-state flag that plugin UIs read. "Read again" for the privacy promise. | None |
+| 6. Settings basics | APP-18 (show the folder only), APP-19, APP-22 | The settings page layout. Advanced mode as an app-state flag that plugin UIs read. "Read again" for the privacy promise. Appearance: Light or Dark, and one built-in accent, applied by swapping the shared color tokens so the shell and plugin UI follow. | None |
 | 7. Gmail: choose a provider | GM-03, GM-04 | The Prepare part page with its step list. The provider list as data in `plugins/degoogle-gmail/data/`, with its snapshot date. Plugin rows in SQLite for the answers and the pick. | None |
 | 8. Gmail: Takeout archive and jobs | GM-01 and GM-02, reworded for Takeout, with GM-25 merged in | Core job runner with checkpoints, pause on quit, and resume. Activity box and block progress fed by jobs. Header-only reading of the mbox. | Archive reading (zip, tgz) and mail header parsing |
 | 9. Gmail: scan and categorize | GM-13, GM-14, GM-15 | Accounts part page. Sender to service grouping rules as data. A second job type on the same runner. | None |
@@ -65,6 +66,7 @@ flowchart TD
 
 - **Chunk 8** waits for Ken's review of the Takeout rewording of GM-01, GM-02, GM-21, and GM-25. See [Gmail open questions](../plugins/degoogle-gmail/open-questions.md). Chunks 2 to 7 do not depend on it.
 - **Chunk 6.** The settings frame describes advanced mode as showing "Takeout files", which the Takeout decision moves to the everyday path. The wording changes with the story rewrite.
+- **Chunk 6, appearance (APP-22).** The frame is drawn, and the four accent names are agreed. The light token values and the exact Blue, Violet, and Amber values are still open. See [app open questions](../app/open-questions.md). Showing the data folder, advanced mode, and the privacy promise again do not wait on that. Chunk 7 can still start from chunk 5, because those screens already use the shared tokens. The switch itself does not need the Gmail journey.
 - **Chunk 7.** Provider limits per plan are rechecked against each provider's own pages before they go into the comparison.
 
 ## Status
