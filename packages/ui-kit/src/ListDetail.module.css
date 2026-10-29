@@ -26,3 +26,21 @@
   padding: var(--space-5);
   background: var(--color-surface);
 }
+
+/* Below the breakpoint the list sits above the item it opens (APP-25). */
+@media (max-width: 1100px) {
+  .split {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .list {
+    max-height: 42vh;
+  }
+
+  .detail {
+    overflow: visible;
+  }
+}

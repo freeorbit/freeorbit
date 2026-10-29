@@ -22,7 +22,7 @@ The shell is drawn once, by `shell.js`. The body's attributes, and how to draw a
 
 The frames are a first pass. They are expected to be redrawn as the requirements and the understanding grow. Layout choices are in [choices.md](choices.md). The App and Gmail frames are drawn to [direction.md](direction.md).
 
-Desktop frames are 1280 by 800, dark, with one muted accent and a separate danger color for delete. Light is not a second copy of every frame. The shell is 220 wide on the left. The content starts 40 to the right of it. Confirmations are 540-wide dialogs over a dimmed screen. The page behind a dialog is drawn as plain placeholder blocks.
+Desktop frames are drawn for 1280 by 800, dark, with one muted accent and a separate danger color for delete. Each one must also work in the smallest window, 800 by 560 (APP-25). The narrow rules live once, at the end of `frame.css`. Light is not a second copy of every frame. The shell is 220 wide on the left. The content starts 40 to the right of it. Confirmations are 540-wide dialogs over a dimmed screen. The page behind a dialog is drawn as plain placeholder blocks.
 
 Screen lists:
 
@@ -31,7 +31,7 @@ Screen lists:
 
 ## Review PNGs
 
-The `design-frames` skill renders each frame to a PNG. A PNG is never edited by hand. The HTML and the PNG are committed together.
+The `design-frames` skill renders each frame to two PNGs: 1280 by 800 in `review/<area>/`, and 800 by 560 in `review/<area>/narrow/`. Ken reviews the wide one. `node tools/design/check.mjs` opens every frame at both sizes and lists anything that runs past the window or is cut off inside its box. A PNG is never edited by hand. The HTML and both PNGs are committed together.
 
 - [docs/design/review/app](review/app)
 - [docs/design/review/degoogle-gmail](review/degoogle-gmail)

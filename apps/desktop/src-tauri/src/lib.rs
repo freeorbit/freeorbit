@@ -45,6 +45,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::gmail_copy_start,
         commands::gmail_copy_count,
         commands::gmail_copy_accept,
+        commands::gmail_forward_step,
+        commands::gmail_review_mark,
         commands::list_jobs,
         commands::resume_jobs,
         commands::pause_jobs,
@@ -93,6 +95,8 @@ pub fn run() {
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app);
+            #[cfg(debug_assertions)]
+            test_window_size(app);
             let data_dir = app.path().app_data_dir()?;
             let core = Core::open(&data_dir, plugins(), secrets_for(app, &data_dir))?;
             app.manage(core);
@@ -100,6 +104,24 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("run Dealphabet");
+}
+
+/// In a debug build, `DEALPHABET_WINDOW_SIZE=800x560` opens the window at that
+/// size, so the app-testing skill can check the narrow layout (APP-25).
+#[cfg(debug_assertions)]
+fn test_window_size(app: &tauri::App) {
+    let Ok(text) = std::env::var("DEALPHABET_WINDOW_SIZE") else {
+        return;
+    };
+    let Some((w, h)) = text.split_once('x') else {
+        return;
+    };
+    let (Ok(w), Ok(h)) = (w.parse::<f64>(), h.parse::<f64>()) else {
+        return;
+    };
+    for window in app.webview_windows().values() {
+        let _ = window.set_size(tauri::LogicalSize::new(w, h));
+    }
 }
 
 /// The keychain for this data folder. The real folder is the platform's

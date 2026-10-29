@@ -45,7 +45,7 @@ node $S stop                                           # always stop when done
 
 | Command | What it does |
 | --- | --- |
-| `start [--fresh] [--scenario <name>] [--virtual] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--fresh` wipes the throwaway data first. `--scenario` (with `--fresh`) seeds that data with a synthetic journey state from `tools/testdata`. `--virtual` uses a hidden Xvfb display instead. `--real` uses the user's real data folder: only when asked. |
+| `start [--fresh] [--scenario <name>] [--size 800x560] [--virtual] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--size` opens the window at that size, to check the narrow layout (APP-25). `--fresh` wipes the throwaway data first. `--scenario` (with `--fresh`) seeds that data with a synthetic journey state from `tools/testdata`. `--virtual` uses a hidden Xvfb display instead. `--real` uses the user's real data folder: only when asked. |
 | `text` | URL and all visible text. |
 | `go "#/settings"` | Navigates, then prints the page. |
 | `click "label"` | Clicks the button, link, or field whose text matches, then prints the page. |

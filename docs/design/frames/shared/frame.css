@@ -1,7 +1,8 @@
 /*
  * Pieces for design frames. Colors, type, and spacing come from the ui-kit
  * tokens, so a frame and the app share one set of values.
- * Every frame is one window, 1280 by 800, dark.
+ * Every frame is one window, dark. It is drawn for 1280 by 800 and must
+ * still work at 800 by 560 (APP-25). The narrow rules are at the end.
  */
 @import url("../../../../packages/ui-kit/src/tokens.css");
 
@@ -11,8 +12,8 @@
 
 html,
 body {
-  width: 1280px;
-  height: 800px;
+  width: 100%;
+  height: 100vh;
   overflow: hidden;
 }
 
@@ -47,7 +48,7 @@ a {
   flex: none;
   flex-direction: column;
   width: var(--shell-width);
-  height: 800px;
+  height: 100vh;
   padding: var(--space-5) var(--space-3) var(--space-4);
   background: var(--color-shell);
 }
@@ -132,7 +133,8 @@ a {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  height: 800px;
+  height: 100vh;
+  overflow-y: auto;
   padding: var(--space-6) var(--space-6) var(--space-5) var(--space-7);
 }
 
@@ -731,6 +733,7 @@ a {
 }
 
 .field {
+  max-width: 100%;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-small);
   padding: 6px var(--space-3);
@@ -880,7 +883,7 @@ a {
   flex: none;
   flex-direction: column;
   width: 340px;
-  height: 800px;
+  height: 100vh;
   border-left: 1px solid var(--color-border);
   padding: var(--space-5) var(--space-4);
   background: var(--color-shell);
@@ -1154,4 +1157,103 @@ a {
 
 .strong {
   font-weight: 600;
+}
+
+/* Every size of window (APP-25). One breakpoint. Below it the sidebar
+   narrows, a part page's steps become a row above the open step, blocks and
+   columns stack, a list sits above its detail, and the assistant panel slides
+   over the page. Nothing keeps a fixed width past the window. */
+
+@media (max-width: 1100px) {
+  /* --shell-width narrows in tokens.css, at the same breakpoint. */
+  .shell {
+    padding: var(--space-4) var(--space-2) var(--space-3);
+  }
+
+  .content {
+    padding: var(--space-5) var(--space-4) var(--space-4) var(--space-5);
+  }
+
+  .content.compact {
+    padding-top: var(--space-4);
+  }
+
+  .lead {
+    max-width: 100%;
+  }
+
+  /* A split becomes one column. Inline column widths no longer apply. */
+  .split,
+  .split.wide-list {
+    display: flex !important;
+    flex-direction: column;
+    flex: none;
+    min-height: auto;
+    margin-top: var(--space-3) !important;
+  }
+
+  /* A part page's step list: a scrolling row of chips above the open step. */
+  .split > :first-child:has(> .step) {
+    flex-direction: row !important;
+    gap: var(--space-2) !important;
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+  }
+
+  .split > :first-child:has(> .step) > .step,
+  .split > :first-child:has(> .step) > .panel {
+    flex: none;
+    width: 190px;
+    margin-top: 0 !important;
+    border: 1px solid var(--color-border);
+  }
+
+  .split > :first-child:has(> .step) > .step.open {
+    border-color: var(--color-accent-soft);
+  }
+
+  /* A list above the item it opens. */
+  .split > :first-child:not(:has(> .step)) {
+    max-height: 42vh;
+    overflow-y: auto;
+  }
+
+  .panel.fill {
+    overflow: visible;
+  }
+
+  .cols,
+  .blocks {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    flex: none;
+  }
+
+  .ai-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 5;
+    width: min(340px, 86vw);
+    box-shadow: -12px 0 32px rgb(0 0 0 / 35%);
+  }
+
+  .content.with-panel {
+    padding-right: var(--space-4);
+  }
+
+  .dialog {
+    width: min(var(--dialog-width), calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+
+  .table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .hstack {
+    flex-wrap: wrap;
+  }
 }

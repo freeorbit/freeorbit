@@ -42,7 +42,8 @@ The new mailbox is the second account in the manifest, marked read-write. Its pa
 ## Forwarding and filters
 
 - Forwarding (GM-11) is set in Gmail's own settings. The plugin guides the steps and records the choice. It does not write to Gmail.
-- Labels come from the mbox. Filters come from the Takeout mail settings when the archive has them. Otherwise the step tells the user where to read them in Gmail (GM-12). Whether the archive includes filters is checked in Step 4.
+- Labels come from the mbox: every folder from `X-Gmail-Labels` that is not one of Gmail's own. Filters come from an XML file under the archive's `Mail` folder with "filter" in its name, read during the Takeout read with quick-xml. Without one, the step tells the user where to read them in Gmail (GM-12). Marks are kept per filter (by its lines) and per label (by name), and a new archive clears them.
+- Forwarding stores only what the user says they did: added, confirmed, on, and whether Gmail keeps a copy. "I turned it off" clears it.
 
 ## Scan and checklist
 

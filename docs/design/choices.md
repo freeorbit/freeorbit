@@ -22,6 +22,17 @@ These are not a finished brand. Changing one is a row in [decisions.md](../decis
 - Empty, failed, and paused states belong on the frame. They are not polish for later.
 - The layout follows [direction.md](direction.md): a shell sidebar, an overview dashboard per plugin, and parts that open as full pages. Reference products are only for checking a drawn frame, not for copying.
 
+## Every size of window (APP-25)
+
+Status: agreed 2026-10-30, with APP-25.
+
+- The window can be from 800 by 560 up to full screen. A screen is drawn for 1280 by 800 and must still work at 800 by 560.
+- One breakpoint, at about 1100 wide. Below it: the sidebar narrows, a part page's step list becomes a scrolling row above the open step, the overview's blocks stack in one column, a list sits above its detail, and the assistant panel slides over the page instead of beside it.
+- Nothing has a fixed width that can push past the window. A field, a list, or a column has a maximum width and shrinks below it. Text wraps. A wide table scrolls inside its box.
+- The page scrolls when it is taller than the window. The sidebar does not scroll with it.
+- The rules live once, in the ui-kit and in `frame.css`. A plugin page uses those pieces and does not add its own breakpoints.
+- Every frame is rendered at both sizes. Ken reviews the wide one. The agent reads both and fixes anything that clips or overflows before handing it over.
+
 ## Not a wizard
 
 The app, and each plugin, is a place a person can move around in. They may leave a part, come back, and change an earlier choice without finishing a sequence first.

@@ -12,6 +12,8 @@ Who the user is, what they are trying to finish, and the path they take. Written
 
 Screens and interaction for the stories from Step 1. Each screen is an HTML frame in [docs/design/frames](../design/frames), rendered to a PNG that Ken reviews. See [frames.md](../design/frames.md). Design follows the stories. It does not invent a new journey.
 
+Every screen works at every window size from 800 by 560 up (APP-25). Each frame renders at 1280 by 800 and at 800 by 560, and both are checked before the frame is handed over. The rules are in [choices.md](../design/choices.md#every-size-of-window-app-25).
+
 ### Step 3. Architecture
 
 Where code lives, how a plugin is loaded, how the frontend and backend of a plugin talk, and the tech stack. Open questions from Step 1 get answered here, or get an explicit "still open" with a reason.
@@ -73,7 +75,7 @@ If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, wri
 
 | Area | Step 1 stories and flows | Step 2 design frames | Step 3 architecture | Step 4 implementation |
 | --- | --- | --- | --- | --- |
-| App | Done 2026-10-29. | Accepted 2026-10-29. [Frames](../design/frames/app). | Done 2026-10-27. [Architecture](../app/architecture.md). | In progress. Chunks 1 to 12 are done. Chunk 14 added save targets to core. [Build order](build-order.md). |
-| Plugin: De-Google Gmail | Accepted 2026-10-29. | Accepted 2026-10-30. [Frames](../design/frames/degoogle-gmail). | Done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review. | In progress. Chunks 1 to 14b are done. Chunks 15 to 20 are not started. [Build order](build-order.md). |
+| App | Done 2026-10-29. APP-25 accepted 2026-10-30. | Accepted 2026-10-29. [Frames](../design/frames/app). | Done 2026-10-27. [Architecture](../app/architecture.md). | In progress. Chunks 1 to 12 are done. Chunk 14 added save targets to core. [Build order](build-order.md). |
+| Plugin: De-Google Gmail | Accepted 2026-10-29. | Accepted 2026-10-30. [Frames](../design/frames/degoogle-gmail). | Done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review. | In progress. Chunks 1 to 15b are done. Chunks 16 to 20 are not started. [Build order](build-order.md). |
 
 Status lives only in this table: the current state, the date, and a link. History stays in [decisions.md](../decisions.md). Update a cell when a step starts or finishes. [The docs index](../README.md) links here. A new doc gets an index row there, and does not get this change retold.

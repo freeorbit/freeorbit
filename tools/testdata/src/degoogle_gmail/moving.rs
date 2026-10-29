@@ -252,3 +252,65 @@ fn an_import_keeps_its_provider_after_a_repick() {
     assert_eq!(after.check[0].provider_name.as_deref(), Some("Proton"));
     assert_eq!(after.provider.unwrap().site_name, "Tuta");
 }
+
+#[test]
+fn filters_come_from_the_archive_and_labels_from_the_mail() {
+    let (_dir, core) = ready(super::takeout::Profile::Tiny);
+    let review = state(&core).review;
+    assert!(review.filter_file);
+    assert_eq!(review.filters.len(), 7);
+    assert!(review.filters.iter().any(|f| f.forwards));
+    assert!(review
+        .filters
+        .iter()
+        .any(|f| f.title.contains("Rechnung für Oktober")));
+    let labels: Vec<&str> = review.labels.iter().map(|l| l.title.as_str()).collect();
+    assert!(!labels.contains(&"Inbox"));
+    assert!(labels.contains(&"Receipts"));
+}
+
+#[test]
+fn marks_are_kept_and_a_new_archive_clears_them() {
+    let (_dir, core) = ready(super::takeout::Profile::Tiny);
+    let ctx = core.context(GMAIL).unwrap();
+    let before = state(&core).review;
+    let filter = before.filters[0].key.clone();
+    gmail::review_mark(&ctx, "filter", &filter, Some(gmail::Mark::Recreate)).unwrap();
+    gmail::review_mark(&ctx, "label", "Receipts", Some(gmail::Mark::Ignore)).unwrap();
+    let after = state(&core).review;
+    assert_eq!(after.filters[0].mark, Some(gmail::Mark::Recreate));
+    let receipts = after.labels.iter().find(|l| l.title == "Receipts").unwrap();
+    assert_eq!(receipts.mark, Some(gmail::Mark::Ignore));
+    gmail::review_mark(&ctx, "label", "Receipts", None).unwrap();
+    assert!(state(&core).review.labels.iter().all(|l| l.mark.is_none()));
+    assert!(gmail::review_mark(&ctx, "folder", "x", None).is_err());
+
+    gmail::clear_takeout(&ctx).unwrap();
+    gmail::read_takeout(&ctx, &mut || false).unwrap();
+    assert!(state(&core).review.filters.iter().all(|f| f.mark.is_none()));
+}
+
+#[test]
+fn an_archive_without_a_filter_file_says_so() {
+    let (_dir, core) = ready(super::takeout::Profile::Empty);
+    let review = state(&core).review;
+    assert!(!review.filter_file);
+    assert!(review.filters.is_empty());
+}
+
+#[test]
+fn forwarding_records_each_step_and_off_starts_again() {
+    let (_dir, core) = ready(super::takeout::Profile::Tiny);
+    let ctx = core.context(GMAIL).unwrap();
+    let start = state(&core).forward;
+    assert!(!start.added && !start.turned_on && start.keep_copy);
+    gmail::forward_step(&ctx, gmail::ForwardStep::Confirmed).unwrap();
+    let confirmed = state(&core).forward;
+    assert!(confirmed.added && confirmed.confirmed && !confirmed.turned_on);
+    gmail::forward_step(&ctx, gmail::ForwardStep::OnNotKeeping).unwrap();
+    let on = state(&core).forward;
+    assert!(on.turned_on && !on.keep_copy);
+    gmail::forward_step(&ctx, gmail::ForwardStep::Off).unwrap();
+    let off = state(&core).forward;
+    assert!(!off.added && !off.turned_on && off.keep_copy);
+}

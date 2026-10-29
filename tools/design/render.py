@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Render design frames to 1280 by 800 PNG review copies.
+"""Render design frames to PNG review copies, at 1280 by 800 and at the
+smallest window, 800 by 560 (APP-25).
 
     python3 tools/design/render.py                  every frame
     python3 tools/design/render.py app              every frame in one area
     python3 tools/design/render.py gm-accounts ...  named frames
 
 Frames are docs/design/frames/<area>/<frame>.html.
-PNGs go to docs/design/review/<area>/<frame>.png.
+PNGs go to docs/design/review/<area>/<frame>.png, and the small one to
+docs/design/review/<area>/narrow/<frame>.png.
 """
 
 import shutil
@@ -20,6 +22,8 @@ FRAMES = ROOT / "docs" / "design" / "frames"
 REVIEW = ROOT / "docs" / "design" / "review"
 # Chromium needs a writable profile, and the sandbox only allows the workspace.
 PROFILES = ROOT / ".cache" / "chromium-design"
+# (width, height, folder under the area). The wide one is what Ken reviews.
+SIZES = [(1280, 800, ""), (800, 560, "narrow")]
 
 
 def all_frames():
@@ -41,10 +45,11 @@ def pick(args):
     return picked
 
 
-def render(frame):
-    out = REVIEW / frame.parent.name / f"{frame.stem}.png"
+def render(job):
+    frame, (width, height, folder) = job
+    out = REVIEW / frame.parent.name / folder / f"{frame.stem}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    profile = PROFILES / frame.stem
+    profile = PROFILES / f"{frame.stem}-{width}"
     result = subprocess.run(
         [
             "chromium",
@@ -54,7 +59,7 @@ def render(frame):
             "--hide-scrollbars",
             "--force-device-scale-factor=1",
             f"--user-data-dir={profile}",
-            "--window-size=1280,800",
+            f"--window-size={width},{height}",
             f"--screenshot={out}",
             frame.as_uri(),
         ],
@@ -72,7 +77,8 @@ def main():
     frames = pick(sys.argv[1:])
     failed = False
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for frame, message in pool.map(render, frames):
+        jobs = [(frame, size) for frame in frames for size in SIZES]
+        for frame, message in pool.map(render, jobs):
             print(f"{frame.stem}: {message}")
             failed |= message.startswith("failed")
     sys.exit(1 if failed else 0)

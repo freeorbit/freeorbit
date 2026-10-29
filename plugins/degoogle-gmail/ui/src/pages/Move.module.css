@@ -102,11 +102,12 @@
   font-weight: 400;
 }
 
+/* The bottom margin keeps a gap above a box pinned to the bottom of the pane. */
 .steps {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin: var(--space-4) 0 0;
+  margin: var(--space-4) 0 var(--space-5);
   padding: 0;
   list-style: none;
 }
@@ -378,4 +379,112 @@
   background: var(--color-bg);
   color: var(--color-text-secondary);
   font-size: 13px;
+}
+
+.waiting {
+  color: var(--color-text-muted);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.option {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+
+.option input {
+  margin-top: 3px;
+  accent-color: var(--color-accent);
+}
+
+.optionOn {
+  border-color: var(--color-accent);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.listHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: var(--space-3);
+}
+
+.markRows {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.markRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: 7px var(--space-3);
+}
+
+.markRow + .markRow {
+  border-top: 1px solid var(--color-border);
+}
+
+.seg {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+}
+
+.segItem {
+  border: 0;
+  padding: 3px 10px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.segItem + .segItem {
+  border-left: 1px solid var(--color-border-strong);
+}
+
+.segOn {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+.after {
+  margin-top: auto;
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: var(--color-bg);
+}
+
+.after p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  line-height: 1.45;
+}
+
+.afterLabel {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }

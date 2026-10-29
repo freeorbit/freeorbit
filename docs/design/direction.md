@@ -64,7 +64,8 @@ A screen is built from these. A new piece needs a reason.
 - Why it is on your list: a small block above a service's guide. It shows the message count and years, then the domains and addresses seen in the archive as small chips.
 - Overview block: title, status pill, one line of what it holds, main action, "Suggested next" or "Needs ..." note when it applies.
 - List row: name, one supporting line, trailing status or quiet action.
-- List-detail split: a grouped list on the left, the selected item on the right.
+- List-detail split: a grouped list on the left, the selected item on the right. Below the breakpoint the list sits above the item (APP-25).
+- Part layout: a part page's steps on the left with their status, the open step on the right. Below the breakpoint the steps become a scrolling row above the open step (APP-25).
 - Table, for counts and comparisons.
 - Button: one accent button for the expected action, quieter buttons for the rest, danger only for delete.
 - Refused value: the field gets a stronger border, and a line under it with a small "!" badge says what is wrong and gives an example. It does not use the danger color.

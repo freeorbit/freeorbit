@@ -543,6 +543,33 @@ pub fn gmail_copy_accept(core: State<'_, Core>, folder: String) -> Result<MoveVi
     gmail_move(&core)
 }
 
+/// Record a forwarding step the user did in Gmail (GM-11). This app never
+/// changes Gmail.
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_forward_step(
+    core: State<'_, Core>,
+    step: dealphabet_degoogle_gmail::ForwardStep,
+) -> Result<MoveView, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::forward_step(&ctx, step)?;
+    gmail_move(&core)
+}
+
+/// Mark a filter or label "recreate myself" or "ignore", or clear it (GM-12).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_review_mark(
+    core: State<'_, Core>,
+    kind: String,
+    key: String,
+    mark: Option<dealphabet_degoogle_gmail::Mark>,
+) -> Result<MoveView, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::review_mark(&ctx, &kind, &key, mark)?;
+    gmail_move(&core)
+}
+
 fn gmail_scan(core: &Core) -> Result<ScanStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
     let job = core

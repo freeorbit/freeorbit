@@ -78,7 +78,10 @@ pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
              DELETE FROM move_item;
              DELETE FROM move_check;
              DELETE FROM move_mail_progress;
-             DELETE FROM move_choice;",
+             DELETE FROM move_choice;
+             DELETE FROM takeout_filter_file;
+             DELETE FROM takeout_filter;
+             DELETE FROM review_mark;",
         )?;
         crate::copy::clear(conn)?;
         Ok(())
@@ -150,6 +153,18 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     save_summary(ctx, &snap)?;
     save_folder_sets(ctx, &snap.folder_sets)?;
     ctx.with_db(|conn| {
+        conn.execute("DELETE FROM takeout_filter", [])?;
+        conn.execute(
+            "INSERT INTO takeout_filter_file (id, present) VALUES (1, ?1)
+             ON CONFLICT(id) DO UPDATE SET present = ?1",
+            params![snap.filters.is_some()],
+        )?;
+        for (n, filter) in snap.filters.iter().flatten().enumerate() {
+            conn.execute(
+                "INSERT INTO takeout_filter (n, criteria, action, forwards) VALUES (?1, ?2, ?3, ?4)",
+                params![n as i64, filter.criteria, filter.action, filter.forwards],
+            )?;
+        }
         conn.execute("DELETE FROM takeout_calendar", [])?;
         for (name, events) in &snap.calendar_list {
             conn.execute(

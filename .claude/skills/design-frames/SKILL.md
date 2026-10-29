@@ -2,8 +2,9 @@
 name: design-frames
 description: >-
   Draw, change, render, and read Dealphabet design frames. A frame is one
-  HTML file under docs/design/frames/<area>/, rendered to a 1280 by 800 PNG
-  under docs/design/review/<area>/ by headless Chromium. Use when drawing or
+  HTML file under docs/design/frames/<area>/, rendered by headless Chromium
+  to a 1280 by 800 PNG under docs/design/review/<area>/ and an 800 by 560 PNG
+  under docs/design/review/<area>/narrow/. Use when drawing or
   redrawing a screen (Step 2), implementing or comparing a screen that has a
   frame, refreshing review PNGs, or adding a plugin's frames.
 ---
@@ -61,7 +62,14 @@ python3 tools/design/render.py degoogle-gmail     # one area
 python3 tools/design/render.py gm-accounts gm-move
 ```
 
-A frame renders in under a second, inside the sandbox. Then read the PNG. The image reader caches by path, so copy the PNG to a new name first, such as `cp docs/design/review/app/app-catalog.png .cache/view/app-catalog-2.png`, and read the copy. Look for clipped or overflowing text, missing pieces, and a layout that does not match the story. Fix and render again. Two or three passes should be enough. Ken then reviews the PNG.
+Each frame renders at 1280 by 800 and at 800 by 560 (APP-25). Then run the checker, which opens every frame at both sizes and lists what runs past the window or is cut off:
+
+```bash
+node tools/design/check.mjs                       # every frame
+node tools/design/check.mjs gm-accounts           # named frames or an area
+```
+
+A frame renders in under a second, inside the sandbox. Then read the wide PNG, and the narrow one for any screen whose layout changed. The image reader caches by path, so copy the PNG to a new name first, such as `cp docs/design/review/app/app-catalog.png .cache/view/app-catalog-2.png`, and read the copy. Look for clipped or overflowing text, missing pieces, and a layout that does not match the story. Fix and render again. Two or three passes should be enough. Ken then reviews the PNG.
 
 Render again after changing a frame or `frame.css`, and commit the HTML and PNG together. A PNG that is older than its HTML is out of date. Render it rather than trusting it.
 
@@ -73,4 +81,5 @@ Render the frame, then screenshot the same state of the app with the `app-testin
 
 - Do not edit a PNG under `docs/design/review/` by hand. Render it.
 - Do not use JavaScript in a frame beyond `shell.js`. A frame is a still picture of one state.
+- Do not give anything a fixed width that can push past an 800-wide window, and do not add a breakpoint in a frame. The narrow rules are in `frame.css`, in [choices.md](../../../docs/design/choices.md#every-size-of-window-app-25).
 - Do not add a font, an image library, or a build step to frames without asking Ken.

@@ -149,6 +149,20 @@ Acceptance:
 - The shipped guide text ships with the plugin and changes when the plugin updates (APP-05).
 - The step finishes with AI off.
 
+### APP-25. Fit the window I choose
+
+As an everyday user, I want the app to fit whatever window I give it, so that I can use it on a small laptop or beside another window.
+
+Acceptance:
+
+- The window can be as small as 800 by 560 and as large as the screen. At any size in between, nothing is cut off, hidden behind something else, or overlapping.
+- Below about 1100 wide, the sidebar narrows, a part page's steps move into a row above the open step, the overview's blocks stack in one column, and a list sits above the item it opens.
+- When a page is taller than the window, the page scrolls, and the sidebar stays where it is.
+- Text wraps instead of running out of its box. A wide table scrolls sideways inside its box, not the whole page.
+- Dialogs and the assistant panel fit inside the window.
+- Every plugin page follows the same rules. The app supplies them, so a plugin does not draw its own.
+- It works the same with AI off.
+
 ## AI assistant, off by default
 
 These stories are the opt-in. They are not required for APP-01 through APP-11.

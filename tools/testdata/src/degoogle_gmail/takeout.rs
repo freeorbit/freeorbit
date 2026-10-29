@@ -19,6 +19,56 @@ use crate::DEFAULT_SEED;
 
 const MBOX: &str = "Takeout/Mail/All mail Including Spam and Trash.mbox";
 const VCF: &str = "Takeout/Contacts/All Contacts.vcf";
+/// Where Gmail's filter file goes. Placeholder until a shape check of a real
+/// export says where Takeout puts it.
+pub const FILTERS: &str = "Takeout/Mail/User Settings/Filters.xml";
+
+/// D05 filters, in the Atom shape Gmail exports: by sender, by a contact
+/// address, by subject, by attachment, one that forwards, one that points at
+/// a deleted label, and one with non-ASCII criteria (GM-12).
+pub const FILTERS_XML: &str = r#"<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns='http://www.w3.org/2005/Atom' xmlns:apps='http://schemas.google.com/apps/2006'>
+  <title>Mail Filters</title>
+  <entry>
+    <category term='filter'></category>
+    <title>Mail Filter</title>
+    <apps:property name='from' value='newsletter@harbor-weekly.test'/>
+    <apps:property name='shouldArchive' value='true'/>
+    <apps:property name='label' value='News'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <apps:property name='from' value='lena.okafor@example.org'/>
+    <apps:property name='label' value='Family'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <apps:property name='subject' value='Your receipt'/>
+    <apps:property name='label' value='Receipts'/>
+    <apps:property name='shouldMarkAsRead' value='true'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <apps:property name='hasAttachment' value='true'/>
+    <apps:property name='shouldStar' value='true'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <apps:property name='from' value='alerts@first-harbor-bank.test'/>
+    <apps:property name='forwardTo' value='old.forward@example.org'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <apps:property name='hasTheWord' value='trip &amp; itinerary'/>
+    <apps:property name='label' value='Old trips'/>
+  </entry>
+  <entry>
+    <category term='filter'></category>
+    <apps:property name='subject' value='Rechnung für Oktober'/>
+    <apps:property name='shouldTrash' value='true'/>
+  </entry>
+</feed>
+"#;
 const ACCOUNT: &str = "mara.lindqvist@gmail.test";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -155,6 +205,9 @@ pub fn build(profile: Profile, seed: u64) -> Built {
             format!("Takeout/Calendar/Calendar-{n}.ics")
         };
         files.push((name, calendar(n, events)));
+    }
+    if counts.messages > 0 {
+        files.push((FILTERS.to_owned(), FILTERS_XML.as_bytes().to_vec()));
     }
     Built {
         files,

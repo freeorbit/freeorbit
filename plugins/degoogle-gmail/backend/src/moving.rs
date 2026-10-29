@@ -190,6 +190,10 @@ pub struct MoveState {
     pub check_done: bool,
     /// For a provider this app copies mail to over IMAP (chunk 14b).
     pub copy: Option<crate::copy::CopyView>,
+    /// Forwarding new mail, as the user set it in Gmail (GM-11).
+    pub forward: crate::review::Forward,
+    /// The filters and labels to recreate or ignore (GM-12).
+    pub review: crate::review::Review,
 }
 
 pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, PluginError> {
@@ -247,6 +251,13 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
             count,
         })
         .collect();
+    let review = crate::review::review(
+        ctx,
+        &folders
+            .iter()
+            .map(|f| (f.name.clone(), f.count))
+            .collect::<Vec<_>>(),
+    )?;
     let copy = match &provider {
         Some(p) if p.mail_copy == MailCopy::Imap => Some(crate::copy::view(ctx, &folders, jobs)?),
         _ => None,
@@ -314,6 +325,8 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
         check,
         check_done,
         copy,
+        forward: crate::review::forward(ctx)?,
+        review,
     })
 }
 

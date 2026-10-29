@@ -14,7 +14,9 @@ export {
   type GuideSectionItem,
 } from "./Guide.tsx";
 export { InfoList, InfoRow } from "./InfoList.tsx";
+export { BlockGrid } from "./BlockGrid.tsx";
 export { ListDetail } from "./ListDetail.tsx";
+export { PartLayout, type PartStep } from "./PartLayout.tsx";
 export { OverviewBlock, type OverviewBlockProps, type OverviewStep } from "./OverviewBlock.tsx";
 export { HelpStrip, type HelpStripProps } from "./HelpStrip.tsx";
 export { PageHeader, type PageHeaderProps } from "./PageHeader.tsx";

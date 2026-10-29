@@ -168,3 +168,7 @@ These stay in [open-questions.md](open-questions.md), with the reason:
 - Which cloud providers get a first-party opt-in.
 - Exactly what the assistant may see from a plugin.
 - The license, and how community plugins are signed, reviewed, and revoked.
+
+## Window sizes
+
+The window can be from 800 by 560 up (APP-25). There is one breakpoint, at 1100 wide, set once in `packages/ui-kit/src/tokens.css` (the shell width) and in each ui-kit piece that changes shape: `PartLayout`, `BlockGrid`, and `ListDetail`. The shell and Settings in the app have their own narrow rules at the same width. A plugin page builds from those pieces and adds no breakpoint of its own. A debug build reads `DEALPHABET_WINDOW_SIZE=800x560` to open small, which the app-testing skill uses through `start --size`.

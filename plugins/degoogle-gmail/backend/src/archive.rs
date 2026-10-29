@@ -22,6 +22,8 @@ pub enum Class {
     Mail,
     Contacts,
     Calendars,
+    /// Gmail's filter file in the mail settings (GM-12).
+    Filters,
 }
 
 struct Listed {
@@ -51,6 +53,8 @@ pub struct Snapshot {
     pub folder_sets: BTreeMap<String, u64>,
     /// Each calendar file's name and its event count (GM-09).
     pub calendar_list: Vec<(String, u64)>,
+    /// Gmail's filters, or none when the archive has no filter file (GM-12).
+    pub filters: Option<Vec<crate::filters::Filter>>,
 }
 
 /// How far an earlier attempt got. Mail messages already counted are skipped.
@@ -159,6 +163,7 @@ fn read_listed(
                     }
                     Class::Contacts => contact_files += 1,
                     Class::Calendars => calendar_files += 1,
+                    Class::Filters => {}
                 }
             }
         }
@@ -174,6 +179,7 @@ fn read_listed(
     let mut contacts = 0u64;
     let mut calendars = 0u64;
     let mut calendar_list = Vec::new();
+    let mut filters: Option<Vec<crate::filters::Filter>> = None;
     let mut mail = MailScan::new(resume);
     let mut bytes_done = 0u64;
     let mut paused = false;
@@ -214,6 +220,10 @@ fn read_listed(
                             }
                             progress(bytes_done.min(bytes_total), bytes_total);
                         }
+                        Class::Filters => {
+                            read_filters(&mut entry, &mut filters)?;
+                            bytes_done += item.size;
+                        }
                     }
                 }
             }
@@ -253,6 +263,10 @@ fn read_listed(
                                 bytes_done += size;
                             }
                         }
+                        Class::Filters => {
+                            read_filters(&mut entry, &mut filters)?;
+                            bytes_done += size;
+                        }
                     }
                 }
             }
@@ -287,7 +301,23 @@ fn read_listed(
         paused,
         folder_sets: mail.folder_sets,
         calendar_list,
+        filters,
     })
+}
+
+/// Add one filter file's filters. A file that does not parse counts as a
+/// filter file with nothing readable in it.
+fn read_filters<R: Read>(
+    entry: &mut R,
+    filters: &mut Option<Vec<crate::filters::Filter>>,
+) -> Result<(), String> {
+    let mut text = String::new();
+    entry
+        .read_to_string(&mut text)
+        .map_err(|_| INCOMPLETE.to_owned())?;
+    let parsed = crate::filters::parse(&text).unwrap_or_default();
+    filters.get_or_insert_with(Vec::new).extend(parsed);
+    Ok(())
 }
 
 struct MailScan {
@@ -561,6 +591,7 @@ fn empty_paused(resume: &Resume) -> Snapshot {
         paused: true,
         folder_sets: resume.folder_sets.clone(),
         calendar_list: Vec::new(),
+        filters: None,
     }
 }
 
@@ -669,6 +700,11 @@ fn classify(path: &str) -> Option<Class> {
         Some(Class::Mail)
     } else if parts.contains(&"Contacts") && lower_file.ends_with(".vcf") {
         Some(Class::Contacts)
+    } else if parts.contains(&"Mail")
+        && lower_file.ends_with(".xml")
+        && lower_file.contains("filter")
+    {
+        Some(Class::Filters)
     } else if (parts.contains(&"Calendar") || parts.contains(&"Calendars"))
         && lower_file.ends_with(".ics")
     {

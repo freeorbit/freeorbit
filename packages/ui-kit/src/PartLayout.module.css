@@ -1,0 +1,99 @@
+.layout {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+.steps {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 240px;
+}
+
+.step {
+  border: 0;
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stepOpen {
+  background: var(--color-surface-raised);
+}
+
+.stepTitle {
+  display: block;
+  font-size: var(--font-size-body);
+}
+
+.stepOpen .stepTitle {
+  font-weight: 500;
+}
+
+.stepNote {
+  display: block;
+  margin-top: 3px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.stepNoteAccent {
+  color: var(--color-accent);
+}
+
+.aside {
+  margin-top: auto;
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.detail {
+  flex: 1;
+  min-width: 0;
+  min-height: 520px;
+  border-radius: var(--radius-large);
+  padding: var(--space-5);
+  background: var(--color-surface);
+}
+
+/* Below the breakpoint the steps are a scrolling row above the open step,
+   and the open step takes the full width (APP-25). */
+@media (max-width: 1100px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .steps {
+    flex-direction: row;
+    gap: var(--space-2);
+    width: auto;
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+  }
+
+  .step,
+  .aside {
+    flex: none;
+    width: 190px;
+    margin-top: 0;
+    border: 1px solid var(--color-border);
+  }
+
+  .stepOpen {
+    border-color: var(--color-accent-soft);
+  }
+
+  .detail {
+    min-height: 0;
+    padding: var(--space-4);
+  }
+}

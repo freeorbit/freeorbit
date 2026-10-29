@@ -9,7 +9,7 @@ import {
   type ProviderRow,
   type Setup as SetupState,
 } from "@dealphabet/plugin-client";
-import { Button, Pill } from "@dealphabet/ui-kit";
+import { Button, PartLayout, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { Setup } from "./Setup.tsx";
@@ -205,31 +205,21 @@ export function Prepare() {
         Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account. Open any
         step.
       </p>
-      <div className={styles.layout}>
-        <div className={styles.steps}>
-          {steps.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={step === item.id ? `${styles.step} ${styles.stepOpen}` : styles.step}
-              onClick={() => setStep(item.id)}
-            >
-              <span className={styles.stepTitle}>{item.title}</span>
-              <span className={item.accent ? `${styles.stepNote} ${styles.stepNoteAccent}` : styles.stepNote}>
-                {item.note}
-              </span>
-            </button>
-          ))}
-          {status?.fileName && (
-            <div className={styles.archive}>
-              <p>{archiveLine(status)}</p>
+      <PartLayout
+        steps={steps}
+        open={step}
+        onOpen={setStep}
+        aside={
+          status?.fileName && (
+            <>
+              <p className={styles.archiveLine}>{archiveLine(status)}</p>
               <button type="button" className={styles.forget} onClick={() => void forgetArchive()} disabled={busy}>
                 Forget this archive
               </button>
-            </div>
-          )}
-        </div>
-        <section className={styles.detail}>
+            </>
+          )
+        }
+      >
           {step === "connect" && (
             <Bring
               status={status}
@@ -272,8 +262,7 @@ export function Prepare() {
               {error}
             </p>
           )}
-        </section>
-      </div>
+      </PartLayout>
     </div>
   );
 

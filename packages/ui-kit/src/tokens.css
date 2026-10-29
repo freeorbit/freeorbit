@@ -48,6 +48,14 @@
   --dialog-width: 540px;
 }
 
+/* Every size of window (APP-25). The one breakpoint: the ui-kit pieces and
+   frame.css switch to their narrow layout below it. */
+@media (max-width: 1100px) {
+  :root {
+    --shell-width: 184px;
+  }
+}
+
 /* Light. Surfaces are warm paper. Accents are darker so text on them still holds. */
 :root[data-appearance="light"] {
   color-scheme: light;

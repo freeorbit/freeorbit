@@ -198,6 +198,12 @@ const commands = {
     }
 
     const env = { WEBKIT_INSPECTOR_HTTP_SERVER: INSPECTOR, RUST_BACKTRACE: "1" };
+    const sizeAt = args.indexOf("--size");
+    if (sizeAt >= 0) {
+      const size = args[sizeAt + 1];
+      if (!/^\d+x\d+$/.test(size ?? "")) throw new Error("usage: start --size 800x560");
+      env.DEALPHABET_WINDOW_SIZE = size;
+    }
     if (dataHome) env.XDG_DATA_HOME = dataHome;
     if (visible) {
       for (const key of ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR"]) if (process.env[key]) env[key] = process.env[key];

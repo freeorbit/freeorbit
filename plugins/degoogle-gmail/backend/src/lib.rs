@@ -6,12 +6,14 @@ mod checklist;
 mod choice;
 mod copy;
 mod export;
+mod filters;
 mod guide;
 mod imap;
 mod mbox;
 mod moving;
 mod placement;
 mod providers;
+mod review;
 mod scan;
 mod setup;
 mod takeout;
@@ -55,6 +57,9 @@ pub use placement::{
 };
 pub use providers::MailCopy;
 pub use providers::{parse as parse_providers, Catalog as ProviderCatalog};
+pub use review::{
+    forward_step, set_mark as review_mark, Forward, ForwardStep, Mark, Review, ReviewRow,
+};
 pub use scan::{
     clear as clear_scan, read as read_scan, status as scan_status, FoundService, ScanPhase,
     ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,
@@ -202,6 +207,29 @@ const MIGRATIONS: &[Migration] = &[
     CREATE TABLE imap_progress (
         id INTEGER PRIMARY KEY CHECK (id = 1),
         seen INTEGER NOT NULL
+    );",
+    "CREATE TABLE takeout_filter_file (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        present INTEGER NOT NULL
+    );
+    CREATE TABLE takeout_filter (
+        n INTEGER PRIMARY KEY,
+        criteria TEXT NOT NULL,
+        action TEXT NOT NULL,
+        forwards INTEGER NOT NULL
+    );
+    CREATE TABLE review_mark (
+        kind TEXT NOT NULL,
+        key TEXT NOT NULL,
+        mark TEXT NOT NULL,
+        PRIMARY KEY (kind, key)
+    );
+    CREATE TABLE forward_state (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        added INTEGER NOT NULL,
+        confirmed INTEGER NOT NULL,
+        turned_on INTEGER NOT NULL,
+        keep_copy INTEGER NOT NULL
     );",
 ];
 
@@ -611,6 +639,7 @@ mod released_migrations {
         "bccec26daa67d8f1",
         "a870cf7199d61e6a",
         "4d88e3a6824d198c",
+        "2760f6bb023aa6e6",
     ];
 
     fn fingerprint(text: &str) -> String {

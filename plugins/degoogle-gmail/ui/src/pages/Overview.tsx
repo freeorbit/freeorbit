@@ -11,7 +11,7 @@ import {
   type ScanStatus,
   type Setup,
 } from "@dealphabet/plugin-client";
-import { Button, OverviewBlock, PageHeader } from "@dealphabet/ui-kit";
+import { BlockGrid, Button, OverviewBlock, PageHeader } from "@dealphabet/ui-kit";
 
 import { bringNote, jobMeta, percent, sizeNote } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
@@ -132,7 +132,7 @@ export function Overview() {
           </div>
         </div>
       </div>
-      <div className={styles.grid}>
+      <BlockGrid>
         <OverviewBlock
           title="Prepare"
           status={prepareDone ? "Done" : started || picked ? "In progress" : NOT_STARTED}
@@ -221,7 +221,7 @@ export function Overview() {
           action={<Button onClick={() => openPart("finish")}>Open</Button>}
           note={<>Retiring needs the move first. {partLink("move", "Go to Move")}</>}
         />
-      </div>
+      </BlockGrid>
       {error && (
         <p role="alert" className={styles.error}>
           {error}

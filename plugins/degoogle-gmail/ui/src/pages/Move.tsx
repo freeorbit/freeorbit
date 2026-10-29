@@ -13,11 +13,12 @@ import {
   type MoveItem,
   type MoveView,
 } from "@dealphabet/plugin-client";
-import { Button, Pill } from "@dealphabet/ui-kit";
+import { Button, PartLayout, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { percent } from "../format.ts";
 import { CopyCheckRows, CopyMail, copyResult } from "./Copy.tsx";
+import { FiltersAndLabels, ForwardMail, forwardNote, reviewNote } from "./Followup.tsx";
 import shell from "./Prepare.module.css";
 import styles from "./Move.module.css";
 
@@ -162,8 +163,8 @@ export function Move() {
             ? { note: "Waiting on you", accent: true }
             : { note: "Ready after an import." }),
     },
-    { id: "forward", title: "Forward new mail", note: "Not started. Can start now." },
-    { id: "filters", title: "Filters and labels", note: "Not started." },
+    { id: "forward", title: "Forward new mail", ...forwardNote(state.forward) },
+    { id: "filters", title: "Filters and labels", ...reviewNote(state.review) },
   ];
 
   return (
@@ -174,23 +175,7 @@ export function Move() {
           ? `Copy mail, contacts and calendar to ${address}, check the copy, then forward new mail. Gmail is not changed.`
           : `Bring mail, contacts and calendar into ${address} with ${site}'s own import, check the counts, then forward new mail. Gmail is not changed.`}
       </p>
-      <div className={shell.layout}>
-        <div className={shell.steps}>
-          {steps.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={step === item.id ? `${shell.step} ${shell.stepOpen}` : shell.step}
-              onClick={() => setStep(item.id)}
-            >
-              <span className={shell.stepTitle}>{item.title}</span>
-              <span className={item.accent ? `${shell.stepNote} ${shell.stepNoteAccent}` : shell.stepNote}>
-                {item.note}
-              </span>
-            </button>
-          ))}
-        </div>
-        <section className={shell.detail}>
+      <PartLayout steps={steps} open={step} onOpen={setStep}>
           {step === "mail" && copy && (
             <CopyMail copy={copy} provider={provider} address={address} busy={busy} run={run} />
           )}
@@ -310,19 +295,16 @@ export function Move() {
               onBack={(item) => setStep(item)}
             />
           )}
-          {(step === "forward" || step === "filters") && (
-            <>
-              <h2 className={styles.title}>{step === "forward" ? "Forward new mail" : "Filters and labels"}</h2>
-              <p className={shell.intro}>This step comes in a later version.</p>
-            </>
+          {step === "forward" && (
+            <ForwardMail forward={state.forward} address={address} site={site} busy={busy} run={run} />
           )}
+          {step === "filters" && <FiltersAndLabels review={state.review} site={site} busy={busy} run={run} />}
           {error && (
             <p role="alert" className={shell.error}>
               {error}
             </p>
           )}
-        </section>
-      </div>
+      </PartLayout>
     </div>
   );
 }

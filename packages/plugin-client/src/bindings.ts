@@ -76,6 +76,13 @@ export const commands = {
 	gmailCopyCount: () => typedError<CountResult_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_count")),
 	/**  Accept a folder's count difference and go on (GM-10). */
 	gmailCopyAccept: (folder: string) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_accept", { folder })),
+	/**
+	 *  Record a forwarding step the user did in Gmail (GM-11). This app never
+	 *  changes Gmail.
+	 */
+	gmailForwardStep: (step: ForwardStep) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_forward_step", { step })),
+	/**  Mark a filter or label "recreate myself" or "ignore", or clear it (GM-12). */
+	gmailReviewMark: (kind: string, key: string, mark: Mark | null) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_review_mark", { kind, key, mark })),
 	/**  Jobs the shell's Activity box shows (GM-01, and later long jobs). */
 	listJobs: () => typedError<JobSnapshot[], CommandError>(__TAURI_INVOKE("list_jobs")),
 	/**  Continue paused jobs for one plugin (APP-11). */
@@ -331,6 +338,22 @@ export type DataFolder = {
 
 export type FolderState = "left-out" | "pending" | "copying" | "copied" | "failed";
 
+export type Forward = {
+	added: boolean,
+	confirmed: boolean,
+	turnedOn: boolean,
+	/**  What the user said they picked in Gmail. Keeping a copy is the default. */
+	keepCopy: boolean,
+};
+
+export type ForwardStep = "added" | "confirmed" | 
+/**  Forwarding is on in Gmail, keeping a copy there. */
+"on-keeping-copy" | 
+/**  Forwarding is on in Gmail, and Gmail's copy is deleted. */
+"on-not-keeping" | 
+/**  The user turned it off in Gmail. The step starts again. */
+"off";
+
 export type FoundService = FoundService_Serialize | FoundService_Deserialize;
 
 export type FoundService_Deserialize = {
@@ -550,6 +573,8 @@ export type Manifest_Serialize = {
 	ai_tools: AiTool[],
 };
 
+export type Mark = "recreate" | "ignore";
+
 export type MoveItem = "mail" | "contacts" | "calendar";
 
 export type MoveProvider = MoveProvider_Serialize | MoveProvider_Deserialize;
@@ -596,6 +621,10 @@ export type MoveState_Deserialize = {
 	checkDone: boolean,
 	/**  For a provider this app copies mail to over IMAP (chunk 14b). */
 	copy?: CopyView_Deserialize | null,
+	/**  Forwarding new mail, as the user set it in Gmail (GM-11). */
+	forward: Forward,
+	/**  The filters and labels to recreate or ignore (GM-12). */
+	review: Review_Deserialize,
 };
 
 export type MoveState_Serialize = {
@@ -616,6 +645,10 @@ export type MoveState_Serialize = {
 	checkDone: boolean,
 	/**  For a provider this app copies mail to over IMAP (chunk 14b). */
 	copy: CopyView_Serialize | null,
+	/**  Forwarding new mail, as the user set it in Gmail (GM-11). */
+	forward: Forward,
+	/**  The filters and labels to recreate or ignore (GM-12). */
+	review: Review_Serialize,
 };
 
 /**
@@ -749,6 +782,50 @@ export type ProviderRow = {
 };
 
 export type ReadPhase = "none" | "noted" | "running" | "paused" | "failed" | "ready";
+
+export type Review = Review_Serialize | Review_Deserialize;
+
+export type ReviewRow = ReviewRow_Serialize | ReviewRow_Deserialize;
+
+export type ReviewRow_Deserialize = {
+	/**  What a mark is kept under: the filter's lines, or the label's name. */
+	key: string,
+	title: string,
+	detail: string,
+	/**  A filter that forwards mail, which the user should check. */
+	forwards: boolean,
+	mark?: Mark | null,
+};
+
+export type ReviewRow_Serialize = {
+	/**  What a mark is kept under: the filter's lines, or the label's name. */
+	key: string,
+	title: string,
+	detail: string,
+	/**  A filter that forwards mail, which the user should check. */
+	forwards: boolean,
+	mark: Mark | null,
+};
+
+export type Review_Deserialize = {
+	/**
+	 *  The archive had a filter file. When not, the step says where to read
+	 *  the filters in Gmail.
+	 */
+	filterFile: boolean,
+	filters: ReviewRow_Deserialize[],
+	labels: ReviewRow_Deserialize[],
+};
+
+export type Review_Serialize = {
+	/**
+	 *  The archive had a filter file. When not, the step says where to read
+	 *  the filters in Gmail.
+	 */
+	filterFile: boolean,
+	filters: ReviewRow_Serialize[],
+	labels: ReviewRow_Serialize[],
+};
 
 export type ScanPhase = 
 /**  No Takeout summary yet. */

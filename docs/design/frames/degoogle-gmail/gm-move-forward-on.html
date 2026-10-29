@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-move-forward-on</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .opts { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+  .opt { display: flex; gap: var(--space-2); align-items: flex-start; border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
+  .opt.on { border-color: var(--color-accent); }
+  .rows2 { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: var(--radius); }
+  .rows2 > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: 7px var(--space-3); }
+  .rows2 > div + div { border-top: 1px solid var(--color-border); }
+  .seg2 { display: inline-flex; border: 1px solid var(--color-border-strong); border-radius: var(--radius-small); overflow: hidden; font-size: 12px; }
+  .seg2 > span { padding: 3px 10px; color: var(--color-text-secondary); }
+  .seg2 > span + span { border-left: 1px solid var(--color-border-strong); }
+  .seg2 > span.on { background: var(--color-accent-soft); color: var(--color-text); }
+  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
+  .after { margin-top: auto; }
+
+  .folders { display: flex; flex-direction: column; gap: 4px; }
+  .frow { display: grid; grid-template-columns: 28px 212px 110px 1fr auto; align-items: center; min-height: 32px; border-radius: var(--radius-small); padding: 4px var(--space-3); background: var(--color-bg); font-size: 13px; }
+  .frow.head { min-height: 0; padding-block: var(--space-2) 2px; background: transparent; color: var(--color-text-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
+  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
+  .done-line { color: var(--color-accent); font-size: var(--font-size-small); }
+  .countfield { width: 120px; }
+  .after { margin-top: auto; }
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content compact">
+  <div class="crumb"><a>De-Google Gmail</a><span class="sep">/</span>Move</div>
+  <div class="hstack tight">
+    <h1 class="title">Move</h1>
+    <span class="pill">In progress</span>
+  </div>
+  <p class="lead mt-2">Bring mail, contacts and calendar into you@proton.me with Proton's own import, check the counts, then forward new mail. Gmail is not changed.</p>
+
+  <div class="split mt-5" style="grid-template-columns: 260px 1fr">
+    <div class="steps vstack tight" style="gap: 2px">
+      <div class="step"><div class="row-title">Mail</div><div class="row-detail accent-text">Done. Imported in Proton.</div></div>
+      <div class="step"><div class="row-title">Contacts</div><div class="row-detail accent-text">Done. Imported in Proton.</div></div>
+      <div class="step"><div class="row-title">Calendar</div><div class="row-detail">Skipped</div></div>
+      <div class="step"><div class="row-title">Check the copy</div><div class="row-detail accent-text">Done</div></div>
+      <div class="step open"><div class="row-title">Forward new mail</div><div class="row-detail accent-text">On in Gmail. You kept a copy.</div></div>
+      <div class="step"><div class="row-title">Filters and labels</div><div class="row-detail">Not started. 14 filters, 22 labels.</div></div>
+    </div>
+
+    <section class="panel fill" style="padding-top: var(--space-5)">
+      <div class="hstack tight">
+        <h2 class="h2">Forward new mail</h2>
+        <span class="pill">On in Gmail</span>
+        <span class="btn small push">Steps to turn it off</span>
+      </div>
+      <div class="help mt-3" style="background: var(--color-bg)">
+        <div class="grow">
+          <div class="help-title">About forwarding new mail</div>
+          <p class="help-body">You turn forwarding on in Gmail yourself. This app does not change Gmail. Google sends a confirmation to you@proton.me first, and forwarding starts once you confirm it.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+      <div class="gsteps mt-1">
+        <div class="hstack top"><span class="badge">1</span><div class="grow"><p>Add you@proton.me as a forwarding address in Gmail.</p><p class="small accent-text mt-1">Done.</p></div></div>
+        <div class="hstack top"><span class="badge">2</span><div class="grow"><p>Confirm Google's mail in Proton.</p><p class="small accent-text mt-1">Done.</p></div></div>
+        <div class="hstack top">
+          <span class="badge">3</span>
+          <div class="grow">
+            <p>In Gmail, turn on "Forward a copy of incoming mail" and pick what Gmail does with its copy.</p>
+            <span class="btn small out mt-2">Open Gmail's forwarding settings </span>
+            <div class="box mt-3" style="padding: var(--space-3)">
+              <div class="row-title">Which did you pick in Gmail?</div>
+              <p class="small secondary mt-1">This app does not change Gmail. It only remembers what you set there, so the next steps know.</p>
+              <div class="opts">
+                <label class="opt on"><span class="radio on"></span><span><span class="medium">I kept a copy in Gmail</span><br><span class="small muted">Gmail's option "keep Gmail's copy in the Inbox".</span></span></label>
+                <label class="opt"><span class="radio"></span><span><span class="medium">I chose not to keep a copy</span><br><span class="small muted">Gmail's option "delete Gmail's copy". It goes to Gmail's Trash.</span></span></label>
+              </div>
+            </div>
+            <p class="small accent-text mt-2 mb-3">You said forwarding is on in Gmail, keeping a copy there.</p>
+          </div>
+        </div>
+      </div>
+      <div class="inset after">
+        <div class="label">While forwarding is on</div>
+        <p class="small secondary">New Gmail reaches you@proton.me, and Finish uses it to spot services you missed.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>
