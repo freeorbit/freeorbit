@@ -12,7 +12,10 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::archive;
-use crate::mbox::sender_domain;
+use crate::headers::{
+    decode_subject, domains_in, header, headers_named, list_host, list_phrase, mailboxes,
+    parse_date,
+};
 use crate::takeout::{self, FILE_KEY};
 
 pub const JOB_KIND: &str = "service-scan";
@@ -203,7 +206,7 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     let orgs = std::cell::RefCell::new(load_all(ctx)?);
     let seen = std::cell::Cell::new(skip);
     let failed: std::cell::RefCell<Option<PluginError>> = std::cell::RefCell::new(None);
-    let (end, paused) = archive::scan_mail(
+    let (end, paused) = crate::mail_pass::scan_mail(
         &mut files,
         kind,
         skip,
@@ -529,20 +532,6 @@ fn is_sent(headers: &[(String, String)]) -> bool {
     })
 }
 
-fn header<'a>(headers: &'a [(String, String)], name: &'a str) -> Option<&'a str> {
-    headers_named(headers, name).next()
-}
-
-fn headers_named<'a>(
-    headers: &'a [(String, String)],
-    name: &'a str,
-) -> impl Iterator<Item = &'a str> {
-    headers
-        .iter()
-        .filter(move |(key, _)| key == name)
-        .map(|(_, value)| value.as_str())
-}
-
 fn seen_mailboxes(headers: &[(String, String)]) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for name in ["from", "reply-to", "to", "sender"] {
@@ -553,67 +542,6 @@ fn seen_mailboxes(headers: &[(String, String)]) -> Vec<(String, String)> {
     for value in headers_named(headers, "list-id") {
         if let Some(host) = list_host(value) {
             out.push((String::new(), host));
-        }
-    }
-    out
-}
-
-fn mailboxes(value: &str) -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    let mut rest = value;
-    let mut saw_bracket = false;
-    while let Some(start) = rest.find('<') {
-        saw_bracket = true;
-        let after = &rest[start + 1..];
-        let Some(end) = after.find('>') else {
-            break;
-        };
-        if let Some(pair) = mailbox(&after[..end]) {
-            out.push(pair);
-        }
-        rest = &after[end + 1..];
-    }
-    if !saw_bracket {
-        if let Some(pair) = mailbox(value) {
-            out.push(pair);
-        }
-    }
-    out
-}
-
-fn mailbox(value: &str) -> Option<(String, String)> {
-    let addr = value
-        .trim()
-        .trim_matches(|c| c == '<' || c == '>' || c == '"');
-    let at = addr.rfind('@')?;
-    let local = addr[..at].trim().to_ascii_lowercase();
-    let host = addr[at + 1..]
-        .trim()
-        .trim_matches(|c| c == '>' || c == '"')
-        .trim_end_matches('.')
-        .to_ascii_lowercase();
-    if local.is_empty() || host.is_empty() || host.contains(' ') || local.contains(' ') {
-        return None;
-    }
-    Some((format!("{local}@{host}"), host))
-}
-
-fn domains_in(value: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut rest = value;
-    while let Some(start) = rest.find('<') {
-        let after = &rest[start + 1..];
-        let Some(end) = after.find('>') else {
-            break;
-        };
-        if let Some(domain) = sender_domain(&format!("<{}>", &after[..end])) {
-            out.push(domain);
-        }
-        rest = &after[end + 1..];
-    }
-    if out.is_empty() {
-        if let Some(domain) = sender_domain(value) {
-            out.push(domain);
         }
     }
     out
@@ -638,33 +566,6 @@ fn is_listed(host: &str, roots: &[&str]) -> bool {
         .any(|root| host == *root || host.ends_with(&format!(".{root}")))
 }
 
-fn list_host(value: &str) -> Option<String> {
-    let inside = if let Some(start) = value.rfind('<') {
-        let rest = &value[start + 1..];
-        let end = rest.find('>')?;
-        rest[..end].trim()
-    } else {
-        value.trim()
-    };
-    let host = inside.rsplit('@').next()?.trim().trim_matches('.');
-    if host.is_empty() || host.contains(' ') {
-        None
-    } else {
-        Some(host.to_ascii_lowercase())
-    }
-}
-
-fn list_phrase(value: &str) -> Option<String> {
-    let rest = value.trim().strip_prefix('"')?;
-    let end = rest.find('"')?;
-    let phrase = rest[..end].trim();
-    if phrase.is_empty() {
-        None
-    } else {
-        Some(phrase.to_owned())
-    }
-}
-
 fn domain_name(org: &str) -> String {
     let label = org.split('.').next().unwrap_or(org);
     label
@@ -685,153 +586,4 @@ fn has_word(subject: &str, word: &str) -> bool {
     subject
         .split(|c: char| !c.is_ascii_alphanumeric() && c != '-')
         .any(|token| token.eq_ignore_ascii_case(word))
-}
-
-fn decode_subject(raw: &str) -> String {
-    let mut out = String::new();
-    let mut rest = raw;
-    while let Some(start) = rest.find("=?") {
-        out.push_str(&rest[..start]);
-        match take_encoded(&rest[start..]) {
-            Some((text, used)) => {
-                out.push_str(&text);
-                rest = &rest[start + used..];
-                let trimmed = rest.trim_start();
-                if trimmed.starts_with("=?") && trimmed.len() != rest.len() {
-                    rest = trimmed;
-                }
-            }
-            None => {
-                out.push_str("=?");
-                rest = &rest[start + 2..];
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
-fn take_encoded(value: &str) -> Option<(String, usize)> {
-    let rest = value.strip_prefix("=?")?;
-    let (charset, rest) = rest.split_once('?')?;
-    let (encoding, rest) = rest.split_once('?')?;
-    let (data, _) = rest.split_once("?=")?;
-    let used = value.len() - rest.len() + data.len() + 2;
-    let bytes = if encoding.eq_ignore_ascii_case("b") {
-        decode_base64(data)?
-    } else if encoding.eq_ignore_ascii_case("q") {
-        decode_q(data)
-    } else {
-        return None;
-    };
-    Some((bytes_as_text(charset, &bytes), used))
-}
-
-fn decode_q(input: &str) -> Vec<u8> {
-    let bytes = input.as_bytes();
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'_' {
-            out.push(b' ');
-            i += 1;
-        } else if bytes[i] == b'=' && i + 2 < bytes.len() {
-            if let Ok(byte) = u8::from_str_radix(&input[i + 1..i + 3], 16) {
-                out.push(byte);
-                i += 3;
-            } else {
-                out.push(bytes[i]);
-                i += 1;
-            }
-        } else {
-            out.push(bytes[i]);
-            i += 1;
-        }
-    }
-    out
-}
-
-fn decode_base64(input: &str) -> Option<Vec<u8>> {
-    fn val(byte: u8) -> Option<u8> {
-        match byte {
-            b'A'..=b'Z' => Some(byte - b'A'),
-            b'a'..=b'z' => Some(byte - b'a' + 26),
-            b'0'..=b'9' => Some(byte - b'0' + 52),
-            b'+' => Some(62),
-            b'/' => Some(63),
-            _ => None,
-        }
-    }
-    let mut out = Vec::new();
-    let clean: Vec<u8> = input
-        .bytes()
-        .filter(|byte| !byte.is_ascii_whitespace() && *byte != b'=')
-        .collect();
-    let mut i = 0;
-    while i + 1 < clean.len() {
-        let a = val(clean[i])?;
-        let b = val(clean[i + 1])?;
-        out.push((a << 2) | (b >> 4));
-        if i + 2 >= clean.len() {
-            break;
-        }
-        let c = val(clean[i + 2])?;
-        out.push((b << 4) | (c >> 2));
-        if i + 3 >= clean.len() {
-            break;
-        }
-        let d = val(clean[i + 3])?;
-        out.push((c << 6) | d);
-        i += 4;
-    }
-    Some(out)
-}
-
-fn bytes_as_text(charset: &str, bytes: &[u8]) -> String {
-    if charset.eq_ignore_ascii_case("iso-8859-1") || charset.eq_ignore_ascii_case("latin1") {
-        bytes.iter().map(|byte| char::from(*byte)).collect()
-    } else {
-        String::from_utf8_lossy(bytes).into_owned()
-    }
-}
-
-fn parse_date(value: &str) -> Option<String> {
-    let bytes = value.as_bytes();
-    let mut i = 0;
-    while i + 10 <= bytes.len() {
-        let slice = &value[i..i + 10];
-        if slice.as_bytes()[4] == b'-' && slice.as_bytes()[7] == b'-' {
-            let year: u32 = slice[0..4].parse().ok()?;
-            let month: u32 = slice[5..7].parse().ok()?;
-            let day: u32 = slice[8..10].parse().ok()?;
-            if (1970..=2100).contains(&year) && (1..=12).contains(&month) && (1..=31).contains(&day)
-            {
-                return Some(slice.to_owned());
-            }
-        }
-        i += 1;
-    }
-    const MONTHS: [&str; 12] = [
-        "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
-    ];
-    let lower = value.to_ascii_lowercase();
-    let (month, pos, len) = MONTHS.iter().enumerate().find_map(|(index, month)| {
-        lower
-            .find(month)
-            .map(|pos| (index as u32 + 1, pos, month.len()))
-    })?;
-    let day: u32 = value[..pos]
-        .split(|c: char| !c.is_ascii_digit())
-        .rfind(|part| !part.is_empty())?
-        .parse()
-        .ok()?;
-    let year: u32 = value[pos + len..]
-        .split(|c: char| !c.is_ascii_digit())
-        .find(|part| part.len() == 4)?
-        .parse()
-        .ok()?;
-    if !(1..=31).contains(&day) || !(1970..=2100).contains(&year) {
-        return None;
-    }
-    Some(format!("{year:04}-{month:02}-{day:02}"))
 }

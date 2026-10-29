@@ -4,7 +4,9 @@ use dealphabet_core::{
     storage, Accent, AppState, Appearance, Core, CoreError, MemorySecrets, PermissionError,
     SecretStore, TestFolderSecrets,
 };
-use dealphabet_plugin_api::{Capability, Manifest, Migration, Plugin};
+use dealphabet_plugin_api::{
+    Capability, JobRun, JobState, Manifest, Migration, Plugin, PluginContext, PluginError,
+};
 
 struct Sample {
     manifest: Manifest,
@@ -52,6 +54,18 @@ impl Plugin for Sample {
 
     fn migrations(&self) -> &'static [Migration] {
         &["CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL);"]
+    }
+
+    fn run_job(
+        &self,
+        _ctx: &PluginContext,
+        kind: &str,
+        _pause: &mut dyn FnMut() -> bool,
+    ) -> Result<JobRun, PluginError> {
+        if kind == "boom" {
+            panic!("a bad header");
+        }
+        Ok(JobRun::Finished)
     }
 }
 
@@ -592,4 +606,42 @@ fn a_test_folder_keeps_its_secrets_apart() {
     );
     let other = TestFolderSecrets::new(real.clone(), std::path::Path::new("/tmp/other"));
     assert_eq!(other.get("dealphabet.sample", "pw").unwrap(), None);
+}
+
+/// Wait for a job to leave the running state, up to a few seconds.
+fn settled(core: &Core, kind: &str) -> JobState {
+    for _ in 0..200 {
+        let job = core
+            .jobs()
+            .unwrap()
+            .into_iter()
+            .find(|job| job.kind == kind);
+        if let Some(job) = job.filter(|job| job.state != JobState::Running) {
+            return job.state;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    JobState::Running
+}
+
+#[test]
+fn a_panicking_job_fails_alone_and_the_next_job_still_runs() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample", &[]).unwrap();
+    core.start_job("sample", "boom", "Boom", "part").unwrap();
+    assert_eq!(settled(&core, "boom"), JobState::Failed);
+    let failed = core
+        .jobs()
+        .unwrap()
+        .into_iter()
+        .find(|job| job.kind == "boom")
+        .unwrap();
+    assert!(
+        failed.message.contains("a bad header"),
+        "{}",
+        failed.message
+    );
+    core.start_job("sample", "fine", "Fine", "part").unwrap();
+    assert_eq!(settled(&core, "fine"), JobState::Done);
 }

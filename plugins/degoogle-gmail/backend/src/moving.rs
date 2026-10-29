@@ -6,17 +6,18 @@
 //!
 //! Gmail is never changed. The archive is only read.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::io::{BufWriter, Seek, SeekFrom, Write};
+use std::collections::BTreeMap;
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
-use dealphabet_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
+use dealphabet_plugin_api::rusqlite::params;
+use dealphabet_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::archive::{self, Class};
-use crate::mbox::{self, CopyMark};
+use crate::mbox;
 use crate::providers::{self, MailCopy};
+
+mod save;
+pub use save::run;
 
 pub const MAIL_JOB: &str = "move-mail-file";
 pub const CONTACTS_JOB: &str = "move-contacts-file";
@@ -556,233 +557,6 @@ pub fn accept(ctx: &PluginContext, item: MoveItem) -> Result<(), PluginError> {
     })
 }
 
-/// Run one save job.
-pub fn run(
-    ctx: &PluginContext,
-    kind: &str,
-    pause: &mut dyn FnMut() -> bool,
-) -> Result<JobRun, PluginError> {
-    let item =
-        MoveItem::from_job(kind).ok_or_else(|| PluginError::Other(format!("no job `{kind}`")))?;
-    let info = ctx
-        .file(crate::takeout::FILE_KEY)?
-        .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
-    let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
-    let mut files = ctx.open_file(crate::takeout::FILE_KEY)?;
-    match item {
-        MoveItem::Mail => save_mail(ctx, &mut files, kind, pause),
-        MoveItem::Contacts => save_contacts(ctx, &mut files, kind),
-        MoveItem::Calendar => save_calendars(ctx, &mut files, kind),
-    }
-}
-
-fn finish(ctx: &PluginContext, item: MoveItem, saved: u64) -> Result<JobRun, PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO move_item (item, state, saved) VALUES (?1, 'saved', ?2)
-             ON CONFLICT(item) DO UPDATE SET state = 'saved', saved = ?2",
-            params![item.id(), saved as i64],
-        )?;
-        if item == MoveItem::Mail {
-            conn.execute("DELETE FROM move_mail_progress", [])?;
-        }
-        Ok(())
-    })?;
-    Ok(JobRun::Finished)
-}
-
-fn save_mail(
-    ctx: &PluginContext,
-    files: &mut [std::fs::File],
-    kind: &str,
-    pause: &mut dyn FnMut() -> bool,
-) -> Result<JobRun, PluginError> {
-    let state = state(ctx, &[])?;
-    let included: BTreeSet<String> = state
-        .folders
-        .iter()
-        .filter(|f| f.included)
-        .map(|f| f.name.clone())
-        .collect();
-    let total = crate::takeout::summary(ctx)?
-        .map(|s| s.messages)
-        .unwrap_or(0);
-    let start = ctx.with_db(|conn| {
-        Ok(conn
-            .query_row(
-                "SELECT seen, written, bytes FROM move_mail_progress WHERE id = 1",
-                [],
-                |row| {
-                    Ok(CopyMark {
-                        seen: row.get::<_, i64>(0)? as u64,
-                        written: row.get::<_, i64>(1)? as u64,
-                        bytes: row.get::<_, i64>(2)? as u64,
-                    })
-                },
-            )
-            .optional()?)
-    })?;
-    let resuming = start.is_some();
-    let mut mark = start.unwrap_or_default();
-    let mut out = ctx.create_file(MAIL_TARGET, resuming)?;
-    if resuming {
-        // A crash after the last checkpoint may have left part of a message.
-        out.set_len(mark.bytes)?;
-        out.seek(SeekFrom::End(0))?;
-    }
-    let mut out = BufWriter::new(out);
-    let mut skip = mark.seen;
-    let mut paused = false;
-    let mut save = |mark: CopyMark| -> std::io::Result<()> {
-        ctx.report(mark.seen, total, "Saving the mail file");
-        ctx.with_db(|conn| {
-            conn.execute(
-                "INSERT INTO move_mail_progress (id, seen, written, bytes) VALUES (1, ?1, ?2, ?3)
-                 ON CONFLICT(id) DO UPDATE SET seen = ?1, written = ?2, bytes = ?3",
-                params![mark.seen as i64, mark.written as i64, mark.bytes as i64],
-            )?;
-            Ok(())
-        })
-        .map_err(std::io::Error::other)
-    };
-    archive::each_entry(files, kind, Class::Mail, &mut |_, entry| {
-        paused = mbox::copy_messages(
-            entry,
-            &mut skip,
-            &mut mark,
-            CHECKPOINT_EVERY,
-            pause,
-            &mut |folders| folders.iter().any(|f| included.contains(f)),
-            &mut out,
-            &mut save,
-        )
-        .map_err(|err| err.to_string())?;
-        Ok(paused)
-    })
-    .map_err(PluginError::Other)?;
-    out.flush()?;
-    save(mark)?;
-    if paused {
-        return Ok(JobRun::Paused);
-    }
-    finish(ctx, MoveItem::Mail, mark.written)
-}
-
-/// One vCard file. When the archive has an "All Contacts" file, only that is
-/// saved, because Takeout repeats each contact in its group files.
-fn save_contacts(
-    ctx: &PluginContext,
-    files: &mut [std::fs::File],
-    kind: &str,
-) -> Result<JobRun, PluginError> {
-    let mut parts: Vec<(String, Vec<u8>)> = Vec::new();
-    archive::each_entry(files, kind, Class::Contacts, &mut |path, entry| {
-        let mut bytes = Vec::new();
-        entry
-            .read_to_end(&mut bytes)
-            .map_err(|err| err.to_string())?;
-        parts.push((path.to_owned(), bytes));
-        Ok(false)
-    })
-    .map_err(PluginError::Other)?;
-    let all: Vec<&(String, Vec<u8>)> = parts
-        .iter()
-        .filter(|(path, _)| {
-            path.rsplit('/')
-                .next()
-                .is_some_and(|f| f.starts_with("All Contacts"))
-        })
-        .collect();
-    let chosen: Vec<&(String, Vec<u8>)> = if all.is_empty() {
-        parts.iter().collect()
-    } else {
-        all
-    };
-    let mut out = BufWriter::new(ctx.create_file(CONTACTS_TARGET, false)?);
-    let mut cards = 0u64;
-    for (_, bytes) in chosen {
-        cards += count_lines(bytes, "BEGIN:VCARD");
-        out.write_all(bytes)?;
-        if !bytes.ends_with(b"\n") {
-            out.write_all(b"\n")?;
-        }
-    }
-    out.flush()?;
-    finish(ctx, MoveItem::Contacts, cards)
-}
-
-/// One iCal file per ticked calendar, named after the calendar.
-fn save_calendars(
-    ctx: &PluginContext,
-    files: &mut [std::fs::File],
-    kind: &str,
-) -> Result<JobRun, PluginError> {
-    let state = state(ctx, &[])?;
-    let off: BTreeSet<String> = state
-        .calendars
-        .iter()
-        .filter(|c| !c.included)
-        .map(|c| c.name.clone())
-        .collect();
-    let mut events = 0u64;
-    let mut written: BTreeSet<String> = BTreeSet::new();
-    let result = archive::each_entry(files, kind, Class::Calendars, &mut |path, entry| {
-        let name = archive::calendar_name(path);
-        if off.contains(&name) {
-            return Ok(false);
-        }
-        let mut bytes = Vec::new();
-        entry
-            .read_to_end(&mut bytes)
-            .map_err(|err| err.to_string())?;
-        let mut file_name = format!("{}.ics", safe_name(&name));
-        let mut n = 2;
-        while written.contains(&file_name) {
-            file_name = format!("{} {n}.ics", safe_name(&name));
-            n += 1;
-        }
-        let mut out = ctx
-            .create_in_folder(CALENDAR_TARGET, &file_name)
-            .map_err(|err| err.to_string())?;
-        out.write_all(&bytes).map_err(|err| err.to_string())?;
-        written.insert(file_name);
-        events += count_lines(&bytes, "BEGIN:VEVENT");
-        Ok(false)
-    });
-    result.map_err(PluginError::Other)?;
-    finish(ctx, MoveItem::Calendar, events)
-}
-
-/// A calendar name as a plain file name.
-fn safe_name(name: &str) -> String {
-    let cleaned: String = name
-        .chars()
-        .map(|c| {
-            if matches!(c, '/' | '\\' | '\0' | ':') {
-                '-'
-            } else {
-                c
-            }
-        })
-        .collect();
-    let trimmed = cleaned.trim().trim_matches('.');
-    if trimmed.is_empty() {
-        "calendar".to_owned()
-    } else {
-        trimmed.to_owned()
-    }
-}
-
-fn count_lines(bytes: &[u8], marker: &str) -> u64 {
-    bytes
-        .split(|b| *b == b'\n')
-        .filter(|line| {
-            let line = line.strip_suffix(b"\r").unwrap_or(line);
-            line.eq_ignore_ascii_case(marker.as_bytes())
-        })
-        .count() as u64
-}
-
 fn load_choices(
     conn: &dealphabet_plugin_api::rusqlite::Connection,
 ) -> Result<BTreeMap<(String, String), bool>, PluginError> {
@@ -826,18 +600,6 @@ fn load_checks(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_calendar_name_becomes_a_plain_file_name() {
-        assert_eq!(safe_name("Work/Team: 2026"), "Work-Team- 2026");
-        assert_eq!(safe_name(".."), "calendar");
-    }
-
-    #[test]
-    fn markers_are_counted_on_their_own_line() {
-        let bytes = b"BEGIN:VCARD\r\nFN:A\r\nEND:VCARD\nBEGIN:vcard\nNOTE:BEGIN:VCARD\n";
-        assert_eq!(count_lines(bytes, "BEGIN:VCARD"), 2);
-    }
 
     #[test]
     fn folders_put_the_usual_ones_first() {

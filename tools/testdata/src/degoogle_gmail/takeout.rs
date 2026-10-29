@@ -8,7 +8,7 @@ use std::fs::File;
 use std::io::{Cursor, Write};
 use std::path::Path;
 
-use dealphabet_degoogle_gmail::inspect_takeout;
+use dealphabet_degoogle_gmail::{TakeoutSnapshot, FILE_KEY};
 use flate2::Compression;
 use tar::Builder;
 use zip::write::SimpleFileOptions;
@@ -231,6 +231,19 @@ pub fn write_zip(built: &Built, path: &Path) -> Result<(), String> {
 pub fn write_tgz(built: &Built, path: &Path) -> Result<(), String> {
     let bytes = tgz_bytes(&built.files, built.manifest.seed)?;
     write_file(path, &bytes)
+}
+
+/// Read an archive the way the app does: core approves it and finds its
+/// numbered parts, then the plugin reads it, in a throwaway data folder.
+pub fn inspect_takeout(path: &Path) -> Result<TakeoutSnapshot, String> {
+    let gmail = "degoogle-gmail";
+    let data = tempfile::tempdir().map_err(|err| err.to_string())?;
+    let core = crate::open(data.path()).map_err(|err| err.to_string())?;
+    core.install(gmail, &[]).map_err(|err| err.to_string())?;
+    core.note_file(gmail, FILE_KEY, path)
+        .map_err(|err| err.to_string())?;
+    let ctx = core.context(gmail).map_err(|err| err.to_string())?;
+    dealphabet_degoogle_gmail::inspect_takeout(&ctx).map_err(|err| err.to_string())
 }
 
 /// What `shape-check` prints. Paths, names, counts, header names, encodings,

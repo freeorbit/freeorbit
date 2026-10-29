@@ -9,7 +9,10 @@ mod copy;
 mod export;
 mod filters;
 mod guide;
+mod headers;
 mod imap;
+mod limits;
+mod mail_pass;
 mod mbox;
 mod moving;
 mod placement;
@@ -27,7 +30,7 @@ use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, 
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-pub use archive::inspect as inspect_takeout;
+pub use archive::Snapshot as TakeoutSnapshot;
 pub use catalog::{
     is_web_address, parse_files as parse_service_files, shipped as shipped_catalog, Catalog,
     Category, GuideBody, GuideLink, GuideSection,
@@ -70,9 +73,9 @@ pub use setup::{
     check_address, setup, setup_with, use_address, use_address_with, NewAddress, Setup, UseAddress,
 };
 pub use takeout::{
-    clear as clear_takeout, read as read_takeout, status as prepare_status,
-    summary as takeout_summary, PrepareStatus, ReadPhase, TakeoutSummary, FILE_KEY, JOB_KIND,
-    JOB_PART, JOB_TITLE,
+    clear as clear_takeout, inspect as inspect_takeout, read as read_takeout,
+    status as prepare_status, summary as takeout_summary, PrepareStatus, ReadPhase, TakeoutSummary,
+    FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE,
 };
 pub use tell::{
     finish_without as tell_finish_without, mark_told as tell_mark_told, pick as tell_pick,

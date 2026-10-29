@@ -319,6 +319,18 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
         mbox::each_message(entry, &mut skip, &mut seen, pause, &mut |message| {
             visited += 1;
             let folders = mbox::folders_of(message.labels);
+            if message.too_big {
+                // Too large to hold for an append; counted as turned away.
+                for folder in &folders {
+                    if let Some(item) = work.get_mut(folder).filter(|item| item.failed.is_none()) {
+                        item.turned_away += 1;
+                    }
+                }
+                if (start + visited).is_multiple_of(CHECKPOINT_EVERY) {
+                    save(&work, start + visited).map_err(std::io::Error::other)?;
+                }
+                return Ok(true);
+            }
             let id = imap::message_id(&message.bytes[..header_end(&message.bytes)]);
             let date = message.date.and_then(mbox::imap_date);
             let flags = mbox::flags_of(message.labels);

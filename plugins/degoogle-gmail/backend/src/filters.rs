@@ -4,7 +4,7 @@
 //! recreated anywhere. The user marks each row to recreate or ignore.
 
 use quick_xml::events::Event;
-use quick_xml::Reader;
+use quick_xml::{Reader, XmlVersion};
 
 /// One filter, as two plain lines for the list.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -41,7 +41,7 @@ pub fn parse(xml: &str) -> Result<Vec<Filter>, String> {
                 let (mut name, mut value) = (None, None);
                 for attr in e.attributes().flatten() {
                     let text = attr
-                        .unescape_value()
+                        .normalized_value(XmlVersion::Implicit1_0)
                         .map_err(|err| err.to_string())?
                         .into_owned();
                     match attr.key.as_ref() {

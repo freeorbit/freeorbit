@@ -130,6 +130,22 @@ pub fn status(
     })
 }
 
+/// Read the picked archive for the shape check, saving nothing.
+pub fn inspect(ctx: &PluginContext) -> Result<archive::Snapshot, PluginError> {
+    let info = ctx
+        .file(FILE_KEY)?
+        .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
+    let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
+    let mut files = ctx.open_file(FILE_KEY)?;
+    let fresh = Resume {
+        messages: 0,
+        domains: BTreeSet::new(),
+        folder_sets: BTreeMap::new(),
+    };
+    archive::read_files(&mut files, kind, &fresh, &mut || false, &mut |_, _| {})
+        .map_err(PluginError::Other)
+}
+
 /// Read the picked archive. A pause keeps the messages already counted.
 pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
     if summary(ctx)?.is_some() {

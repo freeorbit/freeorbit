@@ -157,7 +157,11 @@ fn run(env: JobEnv) {
                                 || env.gate.is_paused(&job.id)
                                 || !enabled(&env, &job.plugin_id)
                         };
-                        plugin.run_job(&ctx, &job.kind, &mut pause)
+                        // A plugin panic fails this job; the thread goes on.
+                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            plugin.run_job(&ctx, &job.kind, &mut pause)
+                        }))
+                        .unwrap_or_else(|panic| Err(PluginError::Other(panic_text(&*panic))))
                     }
                     None => Err(PluginError::Other("that plugin is not in this app".into())),
                 }
@@ -177,6 +181,18 @@ fn run(env: JobEnv) {
             }
         }
     }
+}
+
+/// The failure text for a job that panicked.
+fn panic_text(panic: &(dyn std::any::Any + Send)) -> String {
+    let detail = panic
+        .downcast_ref::<&str>()
+        .map(|text| (*text).to_owned())
+        .or_else(|| panic.downcast_ref::<String>().cloned())
+        .unwrap_or_default();
+    format!("This job stopped on an internal error. {detail}")
+        .trim_end()
+        .to_owned()
 }
 
 /// A quit leaves a running job paused, so the next launch can resume it.
