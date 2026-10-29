@@ -4,6 +4,15 @@
 /// <reference path="./css.d.ts" />
 export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";
 export { ConfirmDialog } from "./ConfirmDialog.tsx";
+export {
+  Guide,
+  GuideNote,
+  type GuideBodyItem,
+  type GuideLinkItem,
+  type GuideNoteProps,
+  type GuideProps,
+  type GuideSectionItem,
+} from "./Guide.tsx";
 export { InfoList, InfoRow } from "./InfoList.tsx";
 export { ListDetail } from "./ListDetail.tsx";
 export { OverviewBlock, type OverviewBlockProps, type OverviewStep } from "./OverviewBlock.tsx";

@@ -14,6 +14,8 @@ import { Button, ConfirmDialog, ListDetail, Pill, SectionLabel, SelectableRow } 
 
 import { counted, percent } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
+import { GuideEditor, type EditMode } from "./GuideEditor.tsx";
+import { GuideActions, GuideView, useServiceGuide, WhyLine } from "./ServiceGuide.tsx";
 import styles from "./Accounts.module.css";
 
 const PLUGIN = "degoogle-gmail";
@@ -273,6 +275,7 @@ export function Accounts() {
               onReset={() => void resetOrder()}
               onAdd={addService}
               onRemove={removeService}
+              onGuideChanged={() => void refresh()}
             />
           )}
         </section>
@@ -321,6 +324,14 @@ export function Accounts() {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function refresh() {
+    try {
+      setStatus(await unwrap(commands.gmailScanStatus()));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -480,6 +491,7 @@ function Checklist({
   onReset,
   onAdd,
   onRemove,
+  onGuideChanged,
 }: {
   rows: FoundService[];
   order: ListOrder;
@@ -492,6 +504,7 @@ function Checklist({
   onReset: () => void;
   onAdd: (name: string) => Promise<GmailServiceAdded | null>;
   onRemove: (organization: string) => Promise<boolean>;
+  onGuideChanged: () => void;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [reordering, setReordering] = useState(false);
@@ -659,7 +672,7 @@ function Checklist({
                           key={row.organization}
                           flat
                           title={row.name}
-                          detail={row.added ? "You added this" : kindsLine(row)}
+                          detail={row.added ? "You added this" : rowLine(row)}
                           trailing={
                             reordering ? undefined : <span className={styles.rowStatus}>{ROW_STATUS[row.status]}</span>
                           }
@@ -740,43 +753,18 @@ function Checklist({
       }
       detail={
         selected && (
-          <div>
-            <div className={styles.detailHead}>
-              <h2 className={styles.detailTitle}>{selected.name}</h2>
-              <Pill>{selected.category}</Pill>
-              <CategoryMenu
-                key={selected.organization}
-                current={selected.categoryId}
-                categories={categories}
-                busy={busy}
-                onPick={(categoryId) => onCategory(selected.organization, categoryId)}
-              />
-              {selected.added && (
-                <button
-                  type="button"
-                  className={styles.remove}
-                  disabled={busy}
-                  onClick={() => setRemoving(selected)}
-                >
-                  Remove
-                </button>
-              )}
-            </div>
-            {selected.added && (
-              <div className={styles.why}>
-                <strong>Why it is on your list</strong>
-                <span>You added this. There is no mail behind it.</span>
-              </div>
-            )}
-            <StatusChoice
-              name={selected.name}
-              current={selected.status}
-              busy={busy}
-              next={next?.name}
-              onPick={(statusId) => onStatus(selected.organization, statusId)}
-              onNext={() => next && open(next)}
-            />
-          </div>
+          <OpenService
+            key={selected.organization}
+            row={selected}
+            categories={categories}
+            busy={busy}
+            next={next}
+            onCategory={onCategory}
+            onStatus={onStatus}
+            onNext={() => next && open(next)}
+            onRemove={() => setRemoving(selected)}
+            onGuideChanged={onGuideChanged}
+          />
         )
       }
     />
@@ -801,6 +789,89 @@ function Checklist({
         </ConfirmDialog>
       )}
     </>
+  );
+}
+
+/** The row's line: the kinds, then which guide it has. */
+function rowLine(row: FoundService): string {
+  const kinds = kindsLine(row);
+  if (row.guide === "yours") return `${kinds} Your own guide.`;
+  if (row.guide === "none") return `${kinds} No guide yet.`;
+  return kinds;
+}
+
+function OpenService({
+  row,
+  categories,
+  busy,
+  next,
+  onCategory,
+  onStatus,
+  onNext,
+  onRemove,
+  onGuideChanged,
+}: {
+  row: FoundService;
+  categories: CategoryOption[];
+  busy: boolean;
+  next?: FoundService;
+  onCategory: (organization: string, categoryId: string) => void;
+  onStatus: (organization: string, statusId: string) => void;
+  onNext: () => void;
+  onRemove: () => void;
+  onGuideChanged: () => void;
+}) {
+  const guide = useServiceGuide(row, onGuideChanged);
+  const [editing, setEditing] = useState<EditMode | null>(null);
+  if (editing && guide.loaded) {
+    return (
+      <div>
+        <div className={styles.detailHead}>
+          <h2 className={styles.detailTitle}>{row.name}</h2>
+          <Pill>{row.category}</Pill>
+          <span className={styles.editing}>Editing your guide</span>
+        </div>
+        <GuideEditor
+          loaded={guide.loaded}
+          start={editing}
+          onCancel={() => setEditing(null)}
+          onSaved={(saved) => {
+            guide.saved(saved);
+            setEditing(null);
+          }}
+        />
+      </div>
+    );
+  }
+  return (
+    <div>
+      <div className={styles.detailHead}>
+        <h2 className={styles.detailTitle}>{row.name}</h2>
+        <Pill>{row.category}</Pill>
+        <CategoryMenu
+          current={row.categoryId}
+          categories={categories}
+          busy={busy}
+          onPick={(categoryId) => onCategory(row.organization, categoryId)}
+        />
+        <GuideActions state={guide} onEdit={setEditing} />
+        {row.added && (
+          <button type="button" className={styles.remove} disabled={busy} onClick={onRemove}>
+            Remove
+          </button>
+        )}
+      </div>
+      <WhyLine row={row} facts={subtitle(row)} />
+      <GuideView state={guide} organization={row.organization} onEdit={setEditing} />
+      <StatusChoice
+        name={row.name}
+        current={row.status}
+        busy={busy}
+        next={next?.name}
+        onPick={(statusId) => onStatus(row.organization, statusId)}
+        onNext={onNext}
+      />
+    </div>
   );
 }
 

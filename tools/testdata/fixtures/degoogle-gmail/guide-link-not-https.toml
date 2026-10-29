@@ -1,0 +1,22 @@
+# Fixture guide-link-not-https.
+
+id = "lumen-dock"
+name = "Lumen Dock"
+category = "work"
+domains = ["lumen-dock.test"]
+
+[[section]]
+heading = "Profile"
+text = "Open the profile page."
+
+[[section.link]]
+label = "Plain DLPH-LINK-9"
+address = "http://help.lumen-dock.test/profile"
+
+[[section.link]]
+label = "Mail DLPH-LINK-10"
+address = "mailto:help@lumen-dock.test"
+
+[[section.link]]
+label = "Script DLPH-LINK-11"
+address = "javascript:alert(1)"

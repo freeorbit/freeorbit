@@ -1,0 +1,26 @@
+# D20 catalog v1, seed 20261028, dated 2026-10-01. Unchanged in v2.
+
+id = "greenleaf-clinic"
+name = "Greenleaf Clinic"
+category = "health"
+domains = ["greenleaf-clinic.test"]
+
+[[section]]
+heading = "Where to change it"
+text = "Open the patient portal. DLPH-OUR-GUIDE-v1-7"
+
+[[section.link]]
+label = "مساعدة DLPH-LINK-7"
+address = "https://help.greenleaf-clinic.test/help"
+
+[[section.link]]
+label = "Patient portal DLPH-LINK-8"
+address = "https://help.greenleaf-clinic.test/portal"
+
+[[section]]
+heading = "Steps"
+steps = ["Sign in.", "Open Contact details.", "Save the new address. DLPH-OUR-GUIDE-v1-8"]
+
+[[section]]
+heading = "Afterwards"
+text = "Appointment mail goes to the new address. DLPH-OUR-GUIDE-v1-9"

@@ -1,12 +1,31 @@
+# D20 catalog v1, seed 20261028, dated 2026-10-01. The second domain and the address are never in D17.
+
 id = "first-harbor-bank"
 name = "First Harbor Bank"
 category = "finance"
-domains = ["first-harbor-bank.test"]
+domains = ["first-harbor-bank.test", "first-harbor-online.test"]
+addresses = ["dlph-addr-90@first-harbor-bank.test"]
 
 [[section]]
-heading = "Profile"
-text = "Open the profile page."
+heading = "Where to change it"
+text = "Open Profile, then Contact info. DLPH-OUR-GUIDE-v1-1"
 
 [[section.link]]
-label = "Profile"
-address = "https://first-harbor-bank.test/help"
+label = "Contact info DLPH-LINK-1"
+address = "https://help.first-harbor-bank.test/profile/contact"
+
+[[section.link]]
+label = "Sécurité et accès DLPH-LINK-2"
+address = "https://help.first-harbor-bank.test/security"
+
+[[section]]
+heading = "Steps"
+steps = ["Sign in.", "Open Profile, then Email.", "Enter the new address and confirm the code. DLPH-OUR-GUIDE-v1-2"]
+
+[[section]]
+heading = "If the code does not arrive"
+steps = ["Wait five minutes.", "Ask for a new code. DLPH-OUR-GUIDE-v1-3"]
+
+[[section.link]]
+label = "Open the page that explains what to do when the code does not arrive, including the wait, the spam folder, and asking for a new one and more and more and more and more and more and more and more and more and more and more and more and more and more and more and more and more and more and DLPH-LINK-3"
+address = "https://help.first-harbor-bank.test/codes"

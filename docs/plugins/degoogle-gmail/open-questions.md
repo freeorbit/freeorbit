@@ -56,6 +56,17 @@ Next is not an open question. `gm-accounts` shows "Next: Wise", and `gm-accounts
 
 GM-17 and GM-18 are on `gm-accounts`: the counts, the two filters, the status on each row, and "What did you do?". Those are in progress. The button "Changed the email" records done, "Unsubscribed" records unsubscribe, "Delete account instead" records delete account, and "Skip" records skipped, matching the count labels on that frame.
 
+## Service guide frames (chunk 12)
+
+Checked 2026-10-29 against `gm-accounts`, `gm-accounts-no-guide`, `gm-accounts-own-guide`, and `gm-accounts-added`. Ken answered each one the same day, see [decisions.md](../../decisions.md).
+
+- **GM-31. Editing a guide has no frame.** Edit guide, Write a guide, Edit, and Use sections lead to an editor no frame shows. Answered: draw `gm-accounts-edit-guide` first. Waiting for Ken to accept that frame. The editor is not built until then.
+- **APP-24. Numbered steps and the collapsed count.** Answered: a section's text is a paragraph or numbered steps, and a collapsed section shows how many steps and links it holds. "2 tips" becomes "2 steps".
+- **GM-16 and GM-31. What View does.** Answered: View shows our guide in place, read-only, with Back to yours. The note stays until Use our guide or an edit.
+- **GM-16. Kinds in the open service.** Answered: "Why it is on your list" names the kinds too.
+- **Opening a link.** Answered: the official Tauri opener plugin, for http and https only.
+- **Shipped guide text.** Answered: real guide text comes later through `tools/catalog`. Chunk 12 is tested on the synthetic guides.
+
 ## Does the plugin ever change the email for the user?
 
 The default is no. The user opens the service and follows the instructions. The plugin records the status.

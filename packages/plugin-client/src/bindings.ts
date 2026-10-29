@@ -85,6 +85,15 @@ export const commands = {
 	 *  `format` is `markdown` or `csv`.
 	 */
 	gmailExportChecklist: (format: string, path: string) => typedError<null, CommandError>(__TAURI_INVOKE("gmail_export_checklist", { format, path })),
+	/**
+	 *  The guide on an open service: ours, the user's, and whether ours was
+	 *  updated since they saved theirs (GM-16, GM-31).
+	 */
+	gmailServiceGuide: (organization: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("gmail_service_guide", { organization })),
+	/**  Save the user's own guide. With nothing in it, it works like Clear (GM-31). */
+	gmailSaveGuide: (organization: string, guide: OwnGuide) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("gmail_save_guide", { organization, guide })),
+	/**  Clear, or "Use our guide": remove the user's own guide (GM-31). */
+	gmailClearGuide: (organization: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("gmail_clear_guide", { organization })),
 };
 
 /* Types */
@@ -165,6 +174,7 @@ export type FoundService_Deserialize = {
 	status: ServiceStatus,
 	/**  The user added it by name (GM-32). It has no mail behind it. */
 	added: boolean,
+	guide: GuideState,
 };
 
 export type FoundService_Serialize = {
@@ -188,6 +198,7 @@ export type FoundService_Serialize = {
 	status: ServiceStatus,
 	/**  The user added it by name (GM-32). It has no mail behind it. */
 	added: boolean,
+	guide: GuideState,
 };
 
 export type GmailServiceAdded = GmailServiceAdded_Serialize | GmailServiceAdded_Deserialize;
@@ -205,6 +216,27 @@ export type GmailServiceAdded_Serialize = {
 	alreadyListed: boolean,
 	scan: ScanStatus_Serialize,
 };
+
+/**  A section's text: one paragraph, or steps shown numbered (APP-24). */
+export type GuideBody = { form: "paragraph"; text: string } | { form: "steps"; steps: string[] };
+
+/**  A link button. The address is `http` or `https`. */
+export type GuideLink = {
+	label: string,
+	address: string,
+};
+
+export type GuideSection = {
+	heading: string,
+	body: GuideBody,
+	links: GuideLink[],
+};
+
+/**
+ *  Which guide a checklist row shows. The row line says "No guide yet" or
+ *  "Your own guide".
+ */
+export type GuideState = "ours" | "yours" | "none";
 
 /**
  *  A network host. `user_entered` hosts (an IMAP server the user types in)
@@ -297,6 +329,9 @@ export type Manifest_Serialize = {
 	/**  Inert while AI is off. */
 	ai_tools: AiTool[],
 };
+
+/**  What the user wrote: sections, or one pasted note. Never both (GM-31). */
+export type OwnGuide = { kind: "sections"; sections: GuideSection[] } | { kind: "note"; note: string };
 
 /**  A plugin as the catalog shows it. */
 export type PluginSummary = PluginSummary_Serialize | PluginSummary_Deserialize;
@@ -413,6 +448,26 @@ export type ScanStatus_Serialize = {
 	services: FoundService_Serialize[],
 	order: ListOrder,
 	categories: CategoryOption[],
+};
+
+export type ServiceGuide = ServiceGuide_Serialize | ServiceGuide_Deserialize;
+
+export type ServiceGuide_Deserialize = {
+	organization: string,
+	/**  Our sections. Empty when we have no guide. */
+	shipped: GuideSection[],
+	own?: OwnGuide | null,
+	/**  Our sections changed since the user saved theirs. */
+	oursUpdated: boolean,
+};
+
+export type ServiceGuide_Serialize = {
+	organization: string,
+	/**  Our sections. Empty when we have no guide. */
+	shipped: GuideSection[],
+	own: OwnGuide | null,
+	/**  Our sections changed since the user saved theirs. */
+	oursUpdated: boolean,
 };
 
 /**  The five statuses in GM-17. A service with no row is to do. */

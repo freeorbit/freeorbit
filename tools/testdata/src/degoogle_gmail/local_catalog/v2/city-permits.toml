@@ -1,0 +1,30 @@
+# D20 catalog v2, seed 20261028, dated 2026-10-20.
+
+id = "city-permits"
+name = "City permits"
+category = "government"
+domains = ["city-permits.gov.test"]
+
+[[section]]
+heading = "Before you start"
+text = "Have your permit number ready. DLPH-OUR-GUIDE-v2-4"
+
+[[section]]
+heading = "Steps"
+steps = ["Sign in to the portal.", "Open Account.", "Choose Contact details.", "Save the new address. DLPH-OUR-GUIDE-v2-5"]
+
+[[section.link]]
+label = "Portal | *Sign in*, \"now\" `here` DLPH-LINK-4"
+address = "https://help.city-permits.gov.test/portal"
+
+[[section]]
+heading = "After the change"
+text = "Your new address is used from the next notice, and old notices stay in the portal. DLPH-OUR-GUIDE-v2-6"
+
+[[section.link]]
+label = "Помощь DLPH-LINK-5"
+address = "https://help.city-permits.gov.test/help"
+
+[[section.link]]
+label = "連絡先の変更 DLPH-LINK-6"
+address = "https://help.city-permits.gov.test/contact"

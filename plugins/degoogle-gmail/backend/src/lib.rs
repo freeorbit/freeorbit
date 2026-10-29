@@ -5,6 +5,7 @@ mod catalog;
 mod checklist;
 mod choice;
 mod export;
+mod guide;
 mod mbox;
 mod placement;
 mod providers;
@@ -20,11 +21,16 @@ use specta::Type;
 
 pub use archive::inspect as inspect_takeout;
 pub use catalog::{
-    parse_files as parse_service_files, shipped as shipped_catalog, Catalog, Category,
+    is_web_address, parse_files as parse_service_files, shipped as shipped_catalog, Catalog,
+    Category, GuideBody, GuideLink, GuideSection,
 };
 pub use checklist::{add_service, remove_service, set_status, AddedService, ServiceStatus};
 pub use choice::{pick_provider, provider_choice, ProviderChoice, ProviderRow};
 pub use export::export_checklist;
+pub use guide::{
+    clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
+    web_address, GuideState, OwnGuide, ServiceGuide,
+};
 pub use placement::{
     move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
     ListOrder,
@@ -113,6 +119,11 @@ const MIGRATIONS: &[Migration] = &[
     "CREATE TABLE added_service (
         organization TEXT PRIMARY KEY,
         name TEXT NOT NULL
+    );",
+    "CREATE TABLE own_guide (
+        organization TEXT PRIMARY KEY,
+        guide TEXT NOT NULL,
+        ours_fingerprint TEXT NOT NULL
     );",
 ];
 

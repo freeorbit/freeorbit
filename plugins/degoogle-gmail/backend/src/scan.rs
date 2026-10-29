@@ -102,6 +102,7 @@ pub struct FoundService {
     pub status: crate::checklist::ServiceStatus,
     /// The user added it by name (GM-32). It has no mail behind it.
     pub added: bool,
+    pub guide: crate::guide::GuideState,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -387,9 +388,11 @@ pub(crate) fn load_visible(
                 addresses: org.addresses.iter().cloned().collect(),
                 status,
                 added: is_added,
+                guide: crate::guide::GuideState::None,
             })
         })
         .collect();
+    crate::guide::mark_rows(ctx, &mut rows)?;
     rows.sort_by(|a, b| {
         b.latest
             .as_deref()

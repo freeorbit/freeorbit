@@ -51,6 +51,9 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::gmail_add_service,
         commands::gmail_remove_service,
         commands::gmail_export_checklist,
+        commands::gmail_service_guide,
+        commands::gmail_save_guide,
+        commands::gmail_clear_guide,
     ])
 }
 
@@ -73,6 +76,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app);

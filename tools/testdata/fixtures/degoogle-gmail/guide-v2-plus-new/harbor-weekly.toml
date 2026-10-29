@@ -1,0 +1,10 @@
+# Fixture guide-v2-plus-new. Harbor Weekly gains a guide only in v2.
+
+id = "harbor-weekly"
+name = "Harbor Weekly"
+category = "newsletters"
+domains = ["harbor-weekly.test"]
+
+[[section]]
+heading = "Unsubscribe"
+text = "Use the link at the end of any issue. DLPH-OUR-GUIDE-v2-10"

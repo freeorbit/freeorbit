@@ -1,0 +1,10 @@
+# Fixture guide-empty-heading.
+
+id = "lumen-dock"
+name = "Lumen Dock"
+category = "work"
+domains = ["lumen-dock.test"]
+
+[[section]]
+heading = ""
+text = "Open the profile page."

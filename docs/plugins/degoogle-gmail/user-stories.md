@@ -219,7 +219,7 @@ Acceptance:
 
 - The checklist list shows the service name, the category, and the status (GM-17). It does not list domains or addresses.
 - The open service shows the guide as sections (APP-24). Each section has a heading and text. The guide may put one or more link buttons on a section, or none. Each button's label and address come from the guide. I can collapse a section. That collapse is forgotten when I leave the service.
-- The open service also shows how many messages, the earliest and latest date, and the kinds, plus the domains and service addresses actually seen in this archive. It does not list every address in the catalog, and it does not show subjects or message bodies.
+- The open service also shows how many messages, the earliest and latest date, and the kinds, on one line with the domains and service addresses actually seen in this archive. It does not list every address in the catalog, and it does not show subjects or message bodies.
 - When we have no guide, the open service says so. I can still mark a status (GM-17). It does not block the rest of the list. I can write my own (GM-31).
 - Opening a link leaves the checklist where it was when I come back.
 - A newer guide arrives when the plugin updates (APP-05). My status stays. If I wrote my own guide for that service, mine stays, and a note says our guide was updated (GM-31).
@@ -255,13 +255,15 @@ As an everyday user, I want to set my own guide for a service, so that it matche
 
 Acceptance:
 
-- On any service, I can edit the guide as sections (APP-24), including the link buttons on a section, or paste one note.
+- On any service, I can edit the guide as sections (APP-24), including whether a section's text is a paragraph or steps and the link buttons on a section, or paste one note. There is no length limit.
+- A link button's address is a web address. One typed without `https://` gets it in front. Any other kind, such as `mailto:`, says "Use a web address" under the field, and Save waits until it is fixed.
+- Save drops blank sections and blank link buttons. If nothing is left, Save works like Clear. Cancel changes nothing.
 - Pasting a note replaces the sections. Going back to sections replaces the note. I do not keep both.
 - When we have no guide, I add sections, a note, or neither. Clear removes whichever I wrote, and the service says we have no guide yet again.
 - When we have a guide, my version is shown in its place and says it is mine. "Use our guide" goes back to the shipped sections and removes my version.
 - My sections or my note stay on this machine. The app does not send them.
 - They are still there after pause, restart, and an app update (APP-20).
-- If a plugin update brings a newer guide for a service where I wrote my own, mine stays. A note says our guide was updated, with View and Use our guide.
+- If a plugin update brings a newer guide for a service where I wrote my own, mine stays. A note says our guide was updated, with View and Use our guide. View shows our guide in place of mine, read-only, with Back to yours. The note stays until I choose Use our guide or save mine. Cancel does not clear it.
 - The step finishes with AI off.
 
 ### GM-32. Add a service the scan missed
@@ -381,7 +383,7 @@ Acceptance:
 
 - Export is at the end of the checklist's tabs while advanced mode is on. It always writes the whole checklist, whatever the list is filtered to.
 - In the save dialog I choose a Markdown file, which reads well as text, or a CSV file, for a spreadsheet.
-- Export writes a file I choose, containing service, category, status, and whether a shipped guide existed. Where I wrote my own guide (GM-31), it contains my sections or my pasted note and says they are mine. It does not contain the address list. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
+- Export writes a file I choose, containing service, category, status, and whether a shipped guide existed. Where I wrote my own guide (GM-31), it contains my sections or my pasted note and says they are mine. It does not say whether our guide was updated. It does not contain the address list. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
 - Export works with AI off, including if I never turned AI on.
 - The step finishes with AI off.
 

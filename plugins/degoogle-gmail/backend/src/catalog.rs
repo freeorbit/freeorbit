@@ -1,6 +1,7 @@
 //! The service catalog that ships in `data/services/`, one TOML file per
 //! service (GM-14). A hit on a domain or a service address names the service
-//! and sets its category. Guide sections are stored for a later chunk.
+//! and sets its category. Its guide sections are what the open service shows
+//! (GM-16).
 
 use std::sync::OnceLock;
 
@@ -124,16 +125,27 @@ const FILES: &[(&str, &str)] = &[
     ("wise.toml", include_str!("../../data/services/wise.toml")),
 ];
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A link button. The address is `http` or `https`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
 pub struct GuideLink {
     pub label: String,
     pub address: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A section's text: one paragraph, or steps shown numbered (APP-24).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(tag = "form", rename_all = "kebab-case")]
+pub enum GuideBody {
+    Paragraph { text: String },
+    Steps { steps: Vec<String> },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
 pub struct GuideSection {
     pub heading: String,
-    pub text: String,
+    pub body: GuideBody,
     pub links: Vec<GuideLink>,
 }
 
@@ -170,7 +182,11 @@ struct File {
 #[serde(deny_unknown_fields)]
 struct FileSection {
     heading: String,
-    text: String,
+    /// A paragraph. A section has `text` or `steps`, not both.
+    #[serde(default)]
+    text: Option<String>,
+    #[serde(default)]
+    steps: Option<Vec<String>>,
     #[serde(default)]
     link: Vec<FileLink>,
 }
@@ -316,10 +332,22 @@ fn service_from(file_name: &str, file: File) -> Service {
 
 fn section_from(id: &str, section: FileSection) -> GuideSection {
     let heading = section.heading.trim().to_owned();
-    let text = section.text.trim().to_owned();
-    if heading.is_empty() || text.is_empty() {
-        panic!("service `{id}` has an empty guide section");
+    if heading.is_empty() {
+        panic!("service `{id}` has a guide section with no heading");
     }
+    let body = match (section.text, section.steps) {
+        (Some(text), None) if !text.trim().is_empty() => GuideBody::Paragraph {
+            text: text.trim().to_owned(),
+        },
+        (None, Some(steps))
+            if !steps.is_empty() && steps.iter().all(|step| !step.trim().is_empty()) =>
+        {
+            GuideBody::Steps {
+                steps: steps.iter().map(|step| step.trim().to_owned()).collect(),
+            }
+        }
+        _ => panic!("service `{id}` section `{heading}` needs text or steps, not both"),
+    };
     let links = section
         .link
         .into_iter()
@@ -329,13 +357,31 @@ fn section_from(id: &str, section: FileSection) -> GuideSection {
             if label.is_empty() || address.is_empty() {
                 panic!("service `{id}` has an empty guide link");
             }
+            if !is_web_address(&address) {
+                panic!("service `{id}` link `{label}` is not an http or https address");
+            }
             GuideLink { label, address }
         })
         .collect();
     GuideSection {
         heading,
-        text,
+        body,
         links,
+    }
+}
+
+/// `http://` or `https://` and a host. Nothing else may open from a guide.
+pub fn is_web_address(address: &str) -> bool {
+    let lower = address.to_ascii_lowercase();
+    let rest = lower
+        .strip_prefix("https://")
+        .or_else(|| lower.strip_prefix("http://"));
+    match rest {
+        Some(rest) => {
+            let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+            !host.is_empty() && !address.chars().any(char::is_whitespace)
+        }
+        None => false,
     }
 }
 
@@ -430,13 +476,78 @@ mod tests {
         assert_eq!(netflix.category, Category::Subscriptions);
         assert_eq!(netflix.sections.len(), 1);
         assert_eq!(netflix.sections[0].heading, "Membership");
-        assert_eq!(netflix.sections[0].text, "Open the membership page.");
+        assert_eq!(
+            netflix.sections[0].body,
+            GuideBody::Paragraph {
+                text: "Open the membership page.".into()
+            }
+        );
         assert_eq!(netflix.sections[0].links.len(), 1);
         assert_eq!(netflix.sections[0].links[0].label, "Membership");
         assert_eq!(
             netflix.sections[0].links[0].address,
             "https://help.netflix.com"
         );
+    }
+
+    const STEPS: &str = r#"
+id = "lumen"
+name = "Lumen"
+category = "work"
+domains = ["lumen.test"]
+
+[[section]]
+heading = "Steps"
+steps = [" Sign in. ", "Open Profile."]
+
+[[section.link]]
+label = "Profile"
+address = "https://help.lumen.test/profile"
+"#;
+
+    #[test]
+    fn a_section_can_hold_steps() {
+        let catalog = parse_files(&[("lumen.toml", STEPS)]);
+        let section = &catalog.get("lumen").unwrap().sections[0];
+        assert_eq!(
+            section.body,
+            GuideBody::Steps {
+                steps: vec!["Sign in.".into(), "Open Profile.".into()]
+            }
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "needs text or steps")]
+    fn a_section_cannot_hold_text_and_steps() {
+        let file = STEPS.replace(
+            "heading = \"Steps\"",
+            "heading = \"Steps\"\ntext = \"Both.\"",
+        );
+        parse_files(&[("lumen.toml", &file)]);
+    }
+
+    #[test]
+    #[should_panic(expected = "not an http or https address")]
+    fn a_shipped_link_must_be_a_web_address() {
+        let file = STEPS.replace("https://help.lumen.test/profile", "javascript:alert(1)");
+        parse_files(&[("lumen.toml", &file)]);
+    }
+
+    #[test]
+    fn only_http_and_https_are_web_addresses() {
+        assert!(is_web_address("https://help.lumen.test/a?b#c"));
+        assert!(is_web_address("HTTP://lumen.test"));
+        for address in [
+            "javascript:alert(1)",
+            "mailto:a@lumen.test",
+            "file:///etc/passwd",
+            "https://",
+            "https://lumen .test",
+            "lumen.test",
+        ] {
+            assert!(!is_web_address(address), "{address}");
+        }
     }
 
     #[test]

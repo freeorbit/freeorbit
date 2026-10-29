@@ -1,0 +1,226 @@
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { useEffect, useState } from "react";
+
+import { commands, unwrap, type FoundService, type ServiceGuide as Loaded } from "@dealphabet/plugin-client";
+import { Button, Guide, GuideNote } from "@dealphabet/ui-kit";
+
+import type { EditMode } from "./GuideEditor.tsx";
+
+import styles from "./ServiceGuide.module.css";
+
+const WEB = /^https?:\/\/[^\s/?#]+/i;
+
+/** Only http and https leave the app. The capability allows nothing else either. */
+function openLink(address: string) {
+  if (WEB.test(address)) void openUrl(address);
+}
+
+/** The facts, on one line with the domains and addresses seen in this archive (GM-16). */
+export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
+  const [all, setAll] = useState(false);
+  if (row.added) {
+    return (
+      <div className={styles.why}>
+        <strong>Why it is on your list</strong>
+        <span>You added this. There is no mail behind it.</span>
+      </div>
+    );
+  }
+  const seen = [...row.domains, ...row.addresses];
+  const shown = all ? seen : seen.slice(0, 1);
+  const more = seen.length - shown.length;
+  return (
+    <div className={styles.why}>
+      <strong>Why it is on your list</strong>
+      <span className={styles.facts}>{facts}</span>
+      {seen.length > 0 && (
+        <span className={styles.chips}>
+          {shown.map((value) => (
+            <span key={value} className={styles.chip}>
+              {value}
+            </span>
+          ))}
+          {more > 0 && (
+            <button
+              type="button"
+              className={`${styles.chip} ${styles.more}`}
+              aria-label={`Show ${more} more`}
+              onClick={() => setAll(true)}
+            >
+              +{more}
+            </button>
+          )}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export interface GuideState {
+  loaded: Loaded | null;
+  viewingOurs: boolean;
+  error: string | null;
+  busy: boolean;
+  setViewingOurs: (on: boolean) => void;
+  /** Clear, or "Use our guide". */
+  clear: () => Promise<void>;
+  /** The editor saved. */
+  saved: (guide: Loaded) => void;
+}
+
+/** The guide on the open service. Leaving the service forgets View and every collapse. */
+export function useServiceGuide(row: FoundService, onChanged: () => void): GuideState {
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [viewingOurs, setViewingOurs] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let gone = false;
+    setViewingOurs(false);
+    setError(null);
+    void unwrap(commands.gmailServiceGuide(row.organization))
+      .then((guide) => {
+        if (!gone) setLoaded(guide);
+      })
+      .catch((err: unknown) => {
+        if (!gone) setError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      gone = true;
+    };
+  }, [row.organization, row.guide]);
+
+  async function clear() {
+    setBusy(true);
+    setError(null);
+    try {
+      setLoaded(await unwrap(commands.gmailClearGuide(row.organization)));
+      setViewingOurs(false);
+      onChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function saved(guide: Loaded) {
+    setLoaded(guide);
+    setViewingOurs(false);
+    setError(null);
+    onChanged();
+  }
+
+  const current = loaded?.organization === row.organization ? loaded : null;
+  return { loaded: current, viewingOurs, error, busy, setViewingOurs, clear, saved };
+}
+
+/** Edit, Use our guide, or Clear, on the right of the detail header. */
+export function GuideActions({ state, onEdit }: { state: GuideState; onEdit?: (mode: EditMode) => void }) {
+  const { loaded, viewingOurs, busy } = state;
+  if (!loaded || viewingOurs) return null;
+  const own = loaded.own;
+  const ours = loaded.shipped.length > 0;
+  if (!own) {
+    if (!ours) return null;
+    return (
+      <span className={styles.actions}>
+        <button type="button" className={styles.action} disabled={!onEdit || busy} onClick={() => onEdit?.("sections")}>
+          Edit guide
+        </button>
+      </span>
+    );
+  }
+  return (
+    <span className={styles.actions}>
+      {own.kind === "note" && (
+        <button type="button" className={styles.action} disabled={!onEdit || busy} onClick={() => onEdit?.("sections")}>
+          Use sections
+        </button>
+      )}
+      <button
+        type="button"
+        className={styles.action}
+        disabled={!onEdit || busy}
+        onClick={() => onEdit?.(own.kind === "note" ? "note" : "sections")}
+      >
+        Edit
+      </button>
+      <button type="button" className={styles.action} disabled={busy} onClick={() => void state.clear()}>
+        {ours ? "Use our guide" : "Clear"}
+      </button>
+    </span>
+  );
+}
+
+/** Our guide, theirs, their note, or the gap (GM-16, GM-31, APP-24). */
+export function GuideView({
+  state,
+  organization,
+  onEdit,
+}: {
+  state: GuideState;
+  organization: string;
+  onEdit?: (mode: EditMode) => void;
+}) {
+  const { loaded, viewingOurs, busy, error } = state;
+  if (error) {
+    return (
+      <p role="alert" className={styles.error}>
+        {error}
+      </p>
+    );
+  }
+  if (!loaded) return null;
+  const own = loaded.own;
+  const ours = loaded.shipped.length > 0;
+  return (
+    <div className={styles.guide}>
+      {own && loaded.oursUpdated && (
+        <div className={styles.updated} role="status">
+          <span>Our guide was updated. {viewingOurs ? "You are seeing ours." : "You are seeing yours."}</span>
+          <Button className={styles.small} onClick={() => state.setViewingOurs(!viewingOurs)} disabled={busy}>
+            {viewingOurs ? "Back to yours" : "View"}
+          </Button>
+          <Button className={styles.small} onClick={() => void state.clear()} disabled={busy}>
+            Use our guide
+          </Button>
+        </div>
+      )}
+      {own && !viewingOurs ? (
+        own.kind === "note" ? (
+          <>
+            <GuideNote key={organization} note={own.note} />
+            <p className={styles.mine}>
+              {ours
+                ? "This note is yours. It stays on this computer. Use our guide brings ours back."
+                : "We have no guide, so this note is yours. It stays on this computer. Use sections replaces it. Clear removes it."}
+            </p>
+          </>
+        ) : (
+          <>
+            <Guide key={organization} sections={own.sections} onOpenLink={openLink} />
+            <p className={styles.mine}>
+              {ours
+                ? "This guide is yours. It stays on this computer. Use our guide brings ours back."
+                : "This guide is yours. It stays on this computer. Clear removes it."}
+            </p>
+          </>
+        )
+      ) : ours ? (
+        <Guide key={`${organization}:ours`} sections={loaded.shipped} onOpenLink={openLink} />
+      ) : (
+        <div className={styles.none}>
+          <strong>No guide yet</strong>
+          <span>Write the steps as you go, so they are here next time. They stay on this computer.</span>
+          <span>
+            <Button className={styles.small} onClick={() => onEdit?.("sections")} disabled={!onEdit || busy}>
+              Write a guide
+            </Button>
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}

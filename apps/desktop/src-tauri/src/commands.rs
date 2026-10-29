@@ -7,8 +7,8 @@ use dealphabet_core::{
     Accent, AppState, Appearance, Core, DataFolder, JourneyPlace, PluginSummary,
 };
 use dealphabet_degoogle_gmail::{
-    JourneyStatus, PrepareStatus, ProviderChoice, ScanStatus, FILE_KEY, JOB_KIND, JOB_PART,
-    JOB_TITLE, SCAN_JOB_KIND, SCAN_JOB_PART, SCAN_JOB_TITLE,
+    JourneyStatus, OwnGuide, PrepareStatus, ProviderChoice, ScanStatus, ServiceGuide, FILE_KEY,
+    JOB_KIND, JOB_PART, JOB_TITLE, SCAN_JOB_KIND, SCAN_JOB_PART, SCAN_JOB_TITLE,
 };
 use dealphabet_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -436,4 +436,46 @@ pub fn gmail_export_checklist(
     let text = dealphabet_degoogle_gmail::export_checklist(&ctx, &format)?;
     std::fs::write(Path::new(&path), text)?;
     Ok(())
+}
+
+/// The guide on an open service: ours, the user's, and whether ours was
+/// updated since they saved theirs (GM-16, GM-31).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_service_guide(
+    core: State<'_, Core>,
+    organization: String,
+) -> Result<ServiceGuide, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    Ok(dealphabet_degoogle_gmail::service_guide(
+        &ctx,
+        &organization,
+    )?)
+}
+
+/// Save the user's own guide. With nothing in it, it works like Clear (GM-31).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_save_guide(
+    core: State<'_, Core>,
+    organization: String,
+    guide: OwnGuide,
+) -> Result<ServiceGuide, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    Ok(dealphabet_degoogle_gmail::save_guide(
+        &ctx,
+        &organization,
+        guide,
+    )?)
+}
+
+/// Clear, or "Use our guide": remove the user's own guide (GM-31).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_clear_guide(
+    core: State<'_, Core>,
+    organization: String,
+) -> Result<ServiceGuide, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    Ok(dealphabet_degoogle_gmail::clear_guide(&ctx, &organization)?)
 }

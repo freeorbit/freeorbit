@@ -1,0 +1,125 @@
+import { useState } from "react";
+
+import styles from "./Guide.module.css";
+
+export interface GuideLinkItem {
+  label: string;
+  address: string;
+}
+
+export type GuideBodyItem = { form: "paragraph"; text: string } | { form: "steps"; steps: string[] };
+
+export interface GuideSectionItem {
+  heading: string;
+  body: GuideBodyItem;
+  links: GuideLinkItem[];
+}
+
+export interface GuideProps {
+  sections: GuideSectionItem[];
+  /** A link button was pressed. The guide stays where it was. */
+  onOpenLink: (address: string) => void;
+}
+
+function counted(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** What a collapsed section still says it holds: "2 steps", "1 link". */
+function holds(section: GuideSectionItem): string {
+  const bits: string[] = [];
+  if (section.body.form === "steps") bits.push(counted(section.body.steps.length, "step", "steps"));
+  if (section.links.length > 0) bits.push(counted(section.links.length, "link", "links"));
+  return bits.join(" · ");
+}
+
+/**
+ * A service guide (APP-24): one bordered box of sections. Each has a heading,
+ * a paragraph or numbered steps, and link buttons. Every section starts open.
+ * Key it by the service so a collapse is forgotten when the user leaves.
+ */
+export function Guide({ sections, onOpenLink }: GuideProps) {
+  const [collapsed, setCollapsed] = useState<Set<number>>(() => new Set());
+
+  function toggle(index: number) {
+    setCollapsed((before) => {
+      const after = new Set(before);
+      if (after.has(index)) after.delete(index);
+      else after.add(index);
+      return after;
+    });
+  }
+
+  return (
+    <div className={styles.box}>
+      {sections.map((section, index) => {
+        const open = !collapsed.has(index);
+        const summary = holds(section);
+        return (
+          <section key={index} className={styles.section}>
+            <button type="button" className={styles.header} aria-expanded={open} onClick={() => toggle(index)}>
+              <span className={styles.chevron} aria-hidden="true">
+                {open ? "▾" : "▸"}
+              </span>
+              <span className={styles.heading}>{section.heading}</span>
+              {!open && summary && <span className={styles.holds}>{summary}</span>}
+            </button>
+            {open && (
+              <div className={section.body.form === "steps" ? `${styles.body} ${styles.steps}` : styles.body}>
+                {section.body.form === "paragraph" ? (
+                  section.body.text && <p className={styles.text}>{section.body.text}</p>
+                ) : (
+                  <ol className={styles.stepList}>
+                    {section.body.steps.map((step, n) => (
+                      <li key={n} className={styles.step}>
+                        <span className={styles.badge} aria-hidden="true">
+                          {n + 1}
+                        </span>
+                        <span className={styles.text}>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {section.links.length > 0 && (
+                  <div className={styles.links}>
+                    {section.links.map((link, n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        className={styles.link}
+                        title={link.address}
+                        onClick={() => onOpenLink(link.address)}
+                      >
+                        {link.label}
+                        <span aria-hidden="true"> ↗</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+export interface GuideNoteProps {
+  /** The pasted note, kept as written. */
+  note: string;
+  title?: string;
+}
+
+/** One pasted note in the same box as a guide, with no sections or buttons. */
+export function GuideNote({ note, title = "Your note" }: GuideNoteProps) {
+  return (
+    <div className={`${styles.box} ${styles.note}`}>
+      <div className={styles.noteHead}>
+        <span className={styles.heading}>{title}</span>
+        <span className={styles.holds}>Pasted text</span>
+      </div>
+      <p className={`${styles.text} ${styles.noteText}`}>{note}</p>
+    </div>
+  );
+}

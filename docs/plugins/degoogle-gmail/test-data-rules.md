@@ -45,7 +45,7 @@ The exact stand-ins to use: addresses, names, numbers, ids, secrets, and canary 
 - Message-IDs use `<seeded-id@gmail.test>` or `<seeded-id@<service-domain>>`. A real Google Message-ID never appears.
 - Gmail thread and message ids (`X-GM-THRID`, `X-GM-MSGID`) are seeded 64-bit decimals. They do not come from a real mailbox.
 - Dates fall between 2004-04-01 (Gmail's launch) and today. A small share falls at edges: 1970, before 2004, in the future, and at DST changes.
-- Text the user writes in their own guide holds a marker `DLPH-OWN-GUIDE-<n>`. A passing export contains it. After Clear, "Use our guide", or Remove, it is gone from the checklist (GM-27, GM-31, GM-32).
+- Text the user writes in their own guide holds a marker `DLPH-OWN-GUIDE-<n>`. A passing export contains it. After Clear, "Use our guide", or Remove, it is gone from the checklist (GM-27, GM-31, GM-32). Tightened on 2026-10-29: own sections use `DLPH-OWN-GUIDE-<n>-S<k>`, and a pasted note uses `DLPH-OWN-GUIDE-<n>-NOTE`. A passing run never shows both for one service (GM-31).
 - Each seen service address uses a local part that holds `dlph-addr-<n>` on the service's own domain, so a check can show that no address is in the export (GM-27).
 - Names the user adds come from a fixed list (GM-32): an invented `.test`-style name and a real brand name; a name in accented Latin, Cyrillic, CJK, and Arabic; a one-character name and a very long name; the empty string, a string of only spaces, and a string of only a tab and no-break spaces; a scanned row's shown name with different case and leading or trailing spaces; and the same name added twice.
 - Guide text and added names include characters that are special in Markdown and CSV (GM-27): `|`, `#`, `*`, and a backtick; a comma and a double quote; a line break inside a field; and a leading `=`, `+`, `-`, or `@`.
@@ -113,6 +113,29 @@ Accepted from the rules refresh on 2026-10-29, after GM-18, GM-27, and GM-32 cha
 - The export state includes all of these at once (GM-27): a filter and a collapsed group, both active when the user exports; a service with a shipped guide and no own guide; a service with a shipped guide and own sections; a service with no shipped guide and an own pasted note; and an added service with a status other than to do.
 - An added service has no domains, no addresses, and no messages in the manifest. It is Unsorted and to do, even when its name matches a catalog service (GM-32).
 - The Remove fixture is an added service with a status other than to do and its own guide. After Remove, neither its marker nor its row remains (GM-32).
+
+Accepted from the rules refresh on 2026-10-29, after APP-24, GM-16, GM-27, and GM-31 changed for the service guide.
+
+- A shipped guide in a dataset-local catalog has at least three sections. At least one holds a paragraph and at least one holds steps. At least one has no link buttons, and at least one has two or more (GM-16, APP-24).
+- Shipped guide text holds the marker `DLPH-OUR-GUIDE-<version>-<n>`, so a check can tell which guide version is on screen (GM-16, GM-31).
+- A link button's label holds `DLPH-LINK-<n>`. Its address is `https://help.<service>.test/<path>` or a real service's public help page. Labels include non-ASCII text, a very long label, and a label with Markdown and CSV special characters (GM-16, GM-31).
+- Some link addresses hold a comma, `|`, `(`, `)`, `#`, and a percent-encoded space, so the Markdown and CSV exports are tested for links (GM-27).
+- Opening a link in tests goes to a stub that records the address. It never opens a real browser or reaches the network (GM-16).
+- Plugin-update tests use two seeded shipped-guide snapshots, v1 and v2, for the same invented `.test` services. Each snapshot names its seed and its date and does not depend on the clock (GM-16, GM-31, APP-05).
+- From v1 to v2, the update state includes a service whose guide changes and that has an own guide, a service whose guide changes and that has none, and a service whose guide is unchanged and that has an own guide. The manifest marks where the update note is expected (GM-16, GM-31).
+- The update-note script runs, in order: View, Back to yours, leave the service and return, pause and restart, then Use our guide or edit mine. The manifest records whether the note is present after each action. Status is unchanged throughout (GM-31).
+- The section-collapse script collapses a section, leaves the service, and returns. The manifest expects every section open again (GM-16).
+- An export check finds each own-guide marker, link label, and link address. It does not assert how sections, steps, or links are laid out, or whether shipped guide text is included (GM-27).
+- The export state adds a service with own sections that hold steps and link buttons, and a service with an update note pending when the user exports (GM-27).
+- Fixtures may include a section with an empty heading, a section with empty text, a link with a non-https address, and a service that gains a shipped guide only in v2. Data asserts nothing about these until a story decides them (GM-16, GM-31).
+
+Accepted from the spec's proposed rules on 2026-10-29, after the guide refresh.
+
+- A guide that is unchanged from v1 to v2 keeps its `-v1-` markers in v2, so the marker's version names the text and not the snapshot.
+- An enumerated dataset does not assert the shipped-guide column for a real domain, because only the dataset-local catalog is known.
+- Fixtures that the rules say assert nothing are separate catalog variants. They are never part of the v1 or v2 that D19 and D20 use.
+- Shipped link labels use `DLPH-LINK-1` to `19`, and own-guide labels start at `21`, so a check can tell them apart. Own-guide markers in D20 start at `11`, apart from D19's.
+- A passing run shows that no fake SMTP or IMAP server, link stub, or assistant stub receives a `DLPH-OWN-GUIDE-` marker (GM-31).
 
 ## Real names allowed
 

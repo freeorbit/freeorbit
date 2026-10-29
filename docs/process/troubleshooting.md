@@ -108,8 +108,16 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 2026-10-27. Workaround.
 
-- **Symptom.** A server started by the agent is not reachable from the browser. Cargo builds land in a cache folder under `/tmp` instead of `target/`. `/dev/dri` is missing. `gh` reports an invalid token. Writing `.git/config` fails with "Device or resource busy".
-- **Fix.** Run those commands with the `all` permission: starting or testing the app, `gh`, and git commands that write config or reach the network. `CARGO_TARGET_DIR` can still point at the cache after that. Unset it when building the app the test script launches. See the next entry.
+- **Symptom.** A server started by the agent is not reachable from the browser. Cargo builds land in a cache folder under `/tmp` instead of `target/`. `/dev/dri` is missing. `gh` reports an invalid token. Writing `.git/config` fails with "Device or resource busy". On 2026-10-29 a new crate (`tauri-plugin-opener`) failed to download with `failed to open /home/ken/.cargo/registry/cache/.../is-wsl-0.4.0.crate: Permission denied (os error 13)`, because the sandbox cannot write the cargo registry.
+- **Fix.** Run those commands with the `all` permission: starting or testing the app, `gh`, git commands that write config or reach the network, and the first build after adding a crate. `CARGO_TARGET_DIR` can still point at the cache after that. Unset it when building the app the test script launches. See the next entry.
+
+### The sandbox build cache fills /tmp, which is memory
+
+2026-10-29. Workaround.
+
+- **Symptom.** A long app-testing run went slow. Each `app.mjs eval` took about 10 seconds, and the app stopped at its 15-minute limit partway through. `df -h /tmp` showed a `tmpfs` at 58%, 6.4 GB of it in `/tmp/cursor-sandbox-cache`, and `free -h` showed 6.5 GB as shared memory.
+- **Cause.** `/tmp` is held in RAM. Sandboxed cargo builds put their output in `/tmp/cursor-sandbox-cache`, which grows with every build. `/tmp` was not full, and the 10-second evals were not shown to come from it.
+- **Fix.** Delete `/tmp/cursor-sandbox-cache/*` when it grows large. The next sandboxed cargo build starts from scratch. The 10-second eval is still open. Batching clicks into one `eval` does not work: React redraws only after the call returns, so the second click finds nothing, and a returned promise comes back as `{}`. Use one action per `eval` in a script, and restart with `start` (without `--fresh`) to keep the data after the time limit.
 
 ### A new command disappears when the app starts
 
@@ -161,6 +169,15 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 - **Symptom.** `update_layers` reports `Updated 5 layers successfully` for `"hidden":true`, a new `size`, or a new `autoLayout` on frames that already exist. The screenshot shows them unchanged. Text and `pos` changes in the same kind of call do apply.
 - **Cause.** The update does not apply those frame properties. It still reports success.
 - **Fix.** Delete the frame and create it again with the size and auto-layout it needs, including `fixWidth`. To place new pieces inside a frame with no auto-layout, give each one a `pos`. Screenshot after each batch.
+
+### Lunacy delete fails with no reason, and undo is blocked
+
+2026-10-29. Workaround.
+
+- **Symptom.** `delete_layers` returned only `An error occurred invoking 'delete_layers'.` The layer stayed. Calling `undo` to back out a bad edit was rejected by auto-review, because the undo has no target and could revert more than the agent's own edit. Once, `update_layers` returned `net_http_request_timedout, 100`, but the edit had applied.
+- **Cause.** The delete was called with `ids`. Its argument is `layerIds`. The tool does not say which argument is wrong. The other Lunacy tools take `ids`.
+- **Fix.** Call `delete_layers` with `layerIds`. Fix a bad edit forward with `update_layers`, `delete_layers`, and `create_layers`, not `undo`. After a timeout, screenshot before retrying, since the edit may have landed.
+- **Also.** A frame copied with `duplicate_layers` kept returning its old screenshot after new layers were created in it. A screenshot of the pane inside it showed the new layers. A new frame child sized `[0,0]` to hug its content stays at zero and hides what is inside it. Give every new frame its real size.
 
 ### A new menu or overlay is drawn under the panel it should cover
 

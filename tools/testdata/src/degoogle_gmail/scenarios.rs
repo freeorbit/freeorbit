@@ -59,7 +59,7 @@ pub fn all() -> Vec<Scenario> {
         Scenario {
             name: "gmail-scan-complete",
             about: "The enumerated mailbox is scanned. Accounts is open on the checklist.",
-            build: gmail_scan_complete,
+            build: scan_complete,
         },
         Scenario {
             name: "gmail-checklist-mixed",
@@ -70,6 +70,11 @@ pub fn all() -> Vec<Scenario> {
             name: "gmail-service-just-added",
             about: "The enumerated mailbox is scanned, and Lumen Ferry was added by name. Every row is to do.",
             build: gmail_service_just_added,
+        },
+        Scenario {
+            name: "gmail-guides-before-update",
+            about: "D20 on catalog v1: First Harbor Bank and Greenleaf have their own guides, Harbor Weekly's note was cleared, and City permits went back to ours. The app runs against the shipped catalog, so the .test guides themselves do not show.",
+            build: super::guides::before_update,
         },
     ]
 }
@@ -144,7 +149,7 @@ fn gmail_scan_typical(core: &Core) -> Result<(), CoreError> {
     open_scan(core, Profile::Typical)
 }
 
-fn gmail_scan_complete(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn scan_complete(core: &Core) -> Result<(), CoreError> {
     gmail_scan_not_started(core)?;
     gmail::read_scan(&core.context(GMAIL)?, &mut || false)?;
     core.set_journey_place(GMAIL, "accounts", "checklist")?;
@@ -242,7 +247,7 @@ fn gmail_checklist_mixed(core: &Core) -> Result<(), CoreError> {
 }
 
 fn gmail_service_just_added(core: &Core) -> Result<(), CoreError> {
-    gmail_scan_complete(core)?;
+    scan_complete(core)?;
     gmail::add_service(&core.context(GMAIL)?, "Lumen Ferry")?;
     Ok(())
 }

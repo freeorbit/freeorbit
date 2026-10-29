@@ -58,6 +58,39 @@ const FILES: &[(&str, &str)] = &[
     ),
 ];
 
+/// D20 catalog v2: First Harbor Bank and City permits changed. Greenleaf
+/// and the rest are the v1 files, byte for byte.
+const V2: &[(&str, &str)] = &[
+    (
+        "first-harbor-bank.toml",
+        include_str!("local_catalog/v2/first-harbor-bank.toml"),
+    ),
+    (
+        "city-permits.toml",
+        include_str!("local_catalog/v2/city-permits.toml"),
+    ),
+];
+
+/// D20 catalog v1, the one D17 is scored against.
 pub fn catalog() -> Catalog {
     parse_service_files(FILES)
+}
+
+pub fn catalog_v2() -> Catalog {
+    let files: Vec<(&str, &str)> = FILES
+        .iter()
+        .map(|(name, text)| {
+            V2.iter()
+                .find(|(changed, _)| changed == name)
+                .copied()
+                .unwrap_or((name, text))
+        })
+        .collect();
+    parse_service_files(&files)
+}
+
+/// The shipped catalog with the dataset's services, as the plugin would
+/// see them after an update to that catalog.
+pub fn with_shipped(local: &Catalog) -> Catalog {
+    dealphabet_degoogle_gmail::shipped_catalog().merge(local)
 }

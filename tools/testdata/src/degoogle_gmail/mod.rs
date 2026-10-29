@@ -9,9 +9,10 @@
 
 pub const SPEC_UPDATED: &str = "2026-10-29";
 pub const GENERATOR_UPDATED: &str = "2026-10-29";
-pub const SPEC_FINGERPRINT: &str = "d25f84202fd1276f";
+pub const SPEC_FINGERPRINT: &str = "aa26c3d14e924359";
 
 pub mod d17;
+pub mod guides;
 pub mod local;
 pub mod scenarios;
 pub mod takeout;
