@@ -26,6 +26,8 @@ Development and tests never use real personal data. Use the synthetic data from 
 
 Design frames are in [docs/design/frames.md](docs/design/frames.md). Draw and render them with the `design-frames` skill.
 
+Code follows [docs/process/code-standards.md](docs/process/code-standards.md). At chunk end, before the commit proposal, run the `code-review-ledger` skill. Its findings and Ken's verdicts are in [docs/reviews/findings.md](docs/reviews/findings.md).
+
 After adding a doc, add its row to [docs/README.md](docs/README.md). When a step starts or finishes, update its cell in the status table. Do not retell the change in the index.
 
 # Log issues

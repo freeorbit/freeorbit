@@ -4,6 +4,16 @@ Issues we ran into, newest group first, so the next person (or agent) does not d
 
 Each entry has the symptom you see, the cause, and the fix. Add one in the same change that fixes an issue that took real debugging. Do not renumber or delete old entries. Mark one fixed or outdated instead.
 
+## Code review
+
+### `cargo outdated` says everything is up to date when it is not
+
+2026-10-30. Workaround.
+
+- **Symptom.** `cargo outdated -R -w --format json` printed `"dependencies":[]` for every crate, and the list format printed "All dependencies are up to date, yay!". `zip` was locked at 2.6.1 while `cargo search zip` showed 9.1.3.
+- **Cause.** Not confirmed. Every crate here takes its dependencies from the root with `dep.workspace = true`, and cargo-outdated 0.19.0 does not seem to follow that.
+- **Workaround.** The `code-review-ledger` skill uses `direct-outdated.py` instead. It reads the versions each workspace crate resolves to from `cargo metadata` and compares them with `cargo search`.
+
 ## Testing speed
 
 ### Every app-testing command took 10 seconds

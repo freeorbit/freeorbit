@@ -53,6 +53,10 @@ Before anything in a chunk is built:
 
 Story edits during Steps 1 and 2 only make stories stale. They do not start the test-data designer.
 
+## Chunk end
+
+Before the commit proposal, run the `code-review-ledger` skill in diff mode. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../reviews/findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
+
 ## Check stories against frames
 
 Stories and frames drift apart as both grow. Each chunk checks them in both directions, at its start and again while the screen is built and compared to its frame:
