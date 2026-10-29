@@ -47,7 +47,7 @@ Workspace files, the README, `docs/`, `CLAUDE.md`, and `.claude/`. No app code l
 
 The one program the user installs.
 
-- `src-tauri` is the Tauri entry. It opens the window, loads config and Tauri capabilities, registers the built-in plugins in `src/lib.rs`, and maps each Tauri command in `src/commands.rs` to a core or plugin call. It stays thin. No migration logic lives here.
+- `src-tauri` is the Tauri entry. It opens the window, loads config and Tauri capabilities, registers the built-in plugins in `src/lib.rs`, and maps each Tauri command in `src/commands/` to a core or plugin call: `app.rs` for the app's own, and one folder per plugin with a file per journey part. It stays thin. No migration logic lives here.
 - `src` is the React shell. It draws the app frames in `docs/design/frames/app`: first run, catalog, settings, the sidebar, the activity indicator, and the assistant panel. Routes are in `src/router.tsx` (TanStack Router). It hosts plugin pages but does not know what is inside them. `src/plugins.ts` lists the built-in plugin UIs.
 
 ### `crates/core`

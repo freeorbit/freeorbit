@@ -15,7 +15,7 @@ pnpm try --files                                       # every test archive and 
 
 `pnpm try` asks two questions. First the scenario, by number or name. Then, for a Gmail scenario, which test archive to load, as if you had chosen it with "Choose a Takeout archive" on Prepare: a profile (tiny to huge) or an edge-case fixture, and whether to read it now. Press Enter to keep the scenario as it is. A missing profile is made for you.
 
-It builds the scenario in its own folder under `~/.cache/dealphabet-try/<name>/`, loads the archive, then starts the app with `pnpm dev` pointed at that folder. Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
+It builds the scenario in its own folder under `~/.cache/dealphabet-try/<name>/`, loads the archive, then starts the app with `pnpm dev` pointed at that folder. It loads the archive with `cargo run -p dealphabet-testdata -- archive degoogle-gmail <file> --data <folder> [--read]`, which you can also run yourself on a folder a scenario built. Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
 
 `--archive` takes a profile name (`tiny`, `small`, `typical`, `large`, `huge`, `empty`), a fixture name (`takeout-truncated`, `takeout-no-mail`, and the others `pnpm try --files` lists), or a path to any archive.
 

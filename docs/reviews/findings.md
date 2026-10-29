@@ -14,13 +14,13 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 | --- | --- | --- | --- | --- |
 | [SEC-001](#sec-001) | High | accepted | A non-ASCII Date or Subject header panics the scan and stops every job | `scan.rs:802` |
 | [SEC-002](#sec-002) | Medium | accepted | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
-| [SEC-003](#sec-003) | Low | accepted | The checklist export writes to a path from the webview, outside save targets | `commands.rs:799` |
+| [SEC-003](#sec-003) | Low | fixed | The checklist export writes to a path from the webview, outside save targets | `commands.rs:799` |
 | [DEP-001](#dep-001) | High | accepted | quick-xml 0.38.4 has two advisories, one reachable from a filter file | `Cargo.toml:45` |
 | [DEP-002](#dep-002) | High | accepted | zip 2.6.1 has six advisories, none reachable by how the app reads archives | `Cargo.toml:35` |
 | [ARCH-001](#arch-001) | High | accepted | The Gmail plugin UI depends on Tauri plugin packages directly | `package.json:18` |
-| [ARCH-002](#arch-002) | Medium | accepted | The shell's commands.rs holds Gmail workflow logic | `commands.rs:251` |
-| [ARCH-003](#arch-003) | Medium | accepted | The test-data CLI's archive command is Gmail-only | `main.rs:16` |
-| [MOD-001](#mod-001) | Medium | accepted | commands.rs is 850 lines, and one plugin command touches four hand-edited files | `commands.rs` |
+| [ARCH-002](#arch-002) | Medium | fixed | The shell's commands.rs holds Gmail workflow logic | `commands.rs:251` |
+| [ARCH-003](#arch-003) | Medium | fixed | The test-data CLI's archive command is Gmail-only | `main.rs:16` |
+| [MOD-001](#mod-001) | Medium | fixed | commands.rs is 850 lines, and one plugin command touches four hand-edited files | `commands.rs` |
 | [MOD-002](#mod-002) | Medium | accepted | The multi-part archive finder is copied between core and the plugin | `files.rs:292` |
 | [MOD-003](#mod-003) | Medium | accepted | The polling loop and error-text code are repeated across the UI | `TellContacts.tsx:53` |
 | [MOD-004](#mod-004) | Medium | accepted | Accounts.tsx is 1146 lines and Move.tsx is 761 | `Accounts.tsx`, `Move.tsx` |
@@ -78,11 +78,11 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low (downgraded from Medium by verify) |
 | Confidence | medium |
 | Rule | SEC-PATH |
-| Note | Conflicts with decision 2026-10-30, "Plugins write files through save targets" |
+| Note | Conflicts with decision 2026-10-30, "Plugins write files through save targets". Fixed 2026-10-30: `gmail_export_checklist` (apps/desktop/src-tauri/src/commands/gmail/accounts.rs) records the path with `note_save_target` under `EXPORT_TARGET`, and the plugin's `write_checklist` (backend/src/export.rs) opens it with `create_file`. Test `writes_only_to_the_picked_save_target`; checked in the app with app-testing. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | apps/desktop/src-tauri/src/commands.rs:799-807 `gmail_export_checklist` takes `path: String` and calls `std::fs::write(Path::new(&path), text)`. `gmail_move_save` (commands.rs:386-397) and `gmail_note_archive` (264-269) go through `note_save_target` and `note_file`, but crates/core/src/files.rs:160-193 and 213-244 only check that the folder exists. The paths come from `@tauri-apps/plugin-dialog` calls in the plugin UI. Today there are no `innerHTML` sinks, and the production CSP has no inline script (tauri.conf.json:24). |
 | Why it matters | A script-injection bug in the UI would become a file write anywhere the user can write. Verify downgraded it because no such bug exists today. |
@@ -143,10 +143,11 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | project-structure.md, apps/desktop ("It stays thin") |
+| Note | Fixed 2026-10-30: backend/src/shell.rs holds `archive_jobs`, `move_view`, `copy_folders`, and `ticked_folders`, with a test. tell.rs has `JOB_PART` (`TELL_JOB_PART`). The shell uses `GMAIL` everywhere and `std::fs` nowhere. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | apps/desktop/src-tauri/src/commands.rs: 251-259 `drop_archive_jobs` decides which Gmail jobs a new archive cancels. 341-359 builds the move view. 498-504 works out the ticked folders. 643 hard-codes the job part `"accounts"` where others use plugin constants. 806 writes the export with `std::fs::write` (see SEC-003). 162, 170, 178, and 304 use the literal `"degoogle-gmail"`, though `const GMAIL` is at 182. |
 | Why it matters | Journey rules in the shell cannot be reached by the plugin's tests or the test-data scenarios, and a second plugin would add its own here. |
@@ -159,10 +160,11 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | project-structure.md, tools/testdata ("so adding a plugin does not grow the CLI's Gmail-specific logic") |
+| Note | Fixed 2026-10-30: `TestDataPlugin` has `choose_archive`, the usage is `archive <plugin> <file> --data <folder> [--read]`, the Gmail lines are in tools/testdata/src/degoogle_gmail/mod.rs, and `pnpm try` passes the plugin. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | tools/testdata/src/main.rs:16 usage is `archive <file> --data <app data folder> [--read]`, with no plugin. Lines 168-187 hard-code `let gmail = "degoogle-gmail";` (173) and call the Gmail crate directly. The other per-plugin commands go through `test_data_plugin(id)`. |
 | Why it matters | It goes against decision 2026-10-29, that test-data generation selects one plugin first. |
@@ -175,10 +177,11 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | medium (whether one wrapper per plugin action is the intended shape is Ken's call) |
 | Rule | CS-SIZE, CS-ADD |
+| Note | Fixed 2026-10-30: commands.rs is split into commands/mod.rs (22 lines), app.rs (185), and gmail/prepare.rs (128), moving.rs (214), tell.rs (83), accounts.rs (193). One wrapper per action is kept. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | apps/desktop/src-tauri/src/commands.rs is 850 lines, with about 210 lines of app commands (19-228) and 51 Gmail commands (230-850). Adding `gmail_tell_told` touched backend/src/tell.rs, backend/src/lib.rs:77-82 (re-export), commands.rs:649-657 (wrapper), and src-tauri/src/lib.rs:17-78 (`collect_commands!`), then regenerated bindings. |
 | Why it matters | The file grows by one wrapper per plugin action, and a second plugin lands in the same file. |

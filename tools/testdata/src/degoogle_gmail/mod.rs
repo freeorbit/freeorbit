@@ -30,6 +30,8 @@ mod scan;
 
 use std::path::Path;
 
+use dealphabet_core::Core;
+
 use crate::TestDataPlugin;
 
 const PROFILES: &[&str] = &["empty", "tiny", "small", "typical", "large", "huge"];
@@ -41,6 +43,7 @@ pub fn plugin() -> TestDataPlugin {
         generate,
         write_fixtures: takeout::write_fixtures,
         shape_check,
+        choose_archive,
     }
 }
 
@@ -71,4 +74,22 @@ fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), St
 
 fn shape_check(path: &Path) -> Result<String, String> {
     takeout::shape_report(path)
+}
+
+/// Choose a Takeout archive as on Prepare, and read it with `read_it`.
+fn choose_archive(core: &Core, path: &Path, read_it: bool) -> Result<String, String> {
+    let gmail = plugin().id;
+    core.note_file(gmail, dealphabet_degoogle_gmail::FILE_KEY, path)
+        .map_err(|e| e.to_string())?;
+    let ctx = core.context(gmail).map_err(|e| e.to_string())?;
+    dealphabet_degoogle_gmail::clear_takeout(&ctx).map_err(|e| e.to_string())?;
+    if !read_it {
+        return Ok(format!("chose {}", path.display()));
+    }
+    Ok(
+        match dealphabet_degoogle_gmail::read_takeout(&ctx, &mut || false) {
+            Ok(_) => format!("read {}", path.display()),
+            Err(err) => format!("chose {}, and reading it failed: {err}", path.display()),
+        },
+    )
 }

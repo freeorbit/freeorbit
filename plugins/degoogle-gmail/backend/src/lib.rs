@@ -17,6 +17,7 @@ mod providers;
 mod review;
 mod scan;
 mod setup;
+mod shell;
 mod takeout;
 mod tell;
 
@@ -42,7 +43,7 @@ pub use copy::{
     disconnect as copy_disconnect, run as run_copy_job, view as copy_view, CopyFolder, CopyView,
     FolderState, HOST_ID as COPY_HOST_ID, JOB_KIND as COPY_JOB_KIND, JOB_TITLE as COPY_JOB_TITLE,
 };
-pub use export::export_checklist;
+pub use export::{export_checklist, write_checklist, TARGET as EXPORT_TARGET};
 pub use guide::{
     clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
     web_address, GuideState, OwnGuide, ServiceGuide,
@@ -69,6 +70,7 @@ pub use scan::{
 pub use setup::{
     check_address, setup, setup_with, use_address, use_address_with, NewAddress, Setup, UseAddress,
 };
+pub use shell::{archive_jobs, copy_folders, move_view, ticked_folders, MoveView};
 pub use takeout::{
     clear as clear_takeout, read as read_takeout, status as prepare_status,
     summary as takeout_summary, PrepareStatus, ReadPhase, TakeoutSummary, FILE_KEY, JOB_KIND,
@@ -78,7 +80,8 @@ pub use tell::{
     finish_without as tell_finish_without, mark_told as tell_mark_told, pick as tell_pick,
     pick_all as tell_pick_all, run as run_tell_job, set_message as tell_set_message,
     state as tell_state, to_send as tell_to_send, Outcome as TellOutcome, Person as TellPerson,
-    Tell, HOST_ID as TELL_HOST_ID, JOB_KIND as TELL_JOB_KIND, JOB_TITLE as TELL_JOB_TITLE,
+    Tell, HOST_ID as TELL_HOST_ID, JOB_KIND as TELL_JOB_KIND, JOB_PART as TELL_JOB_PART,
+    JOB_TITLE as TELL_JOB_TITLE,
 };
 
 const MANIFEST: &str = include_str!("../../manifest.toml");

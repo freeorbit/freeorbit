@@ -191,7 +191,7 @@ async function main() {
     console.log(`\nOpening last time's ${chosen} in ${home} ...`);
   }
   if (archive) {
-    const out = testdata("archive", archive.path, "--data", data, ...(read ? ["--read"] : []));
+    const out = testdata("archive", "degoogle-gmail", archive.path, "--data", data, ...(read ? ["--read"] : []));
     console.log((out.stdout || out.stderr).trim());
     if (out.status !== 0) process.exit(1);
   }

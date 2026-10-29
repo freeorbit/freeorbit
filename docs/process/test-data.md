@@ -98,6 +98,7 @@ The stamp test and the fixture test are the drift checks. Either one failing is 
 cargo run -p dealphabet-testdata -- list
 cargo run -p dealphabet-testdata -- scenario gmail-fresh --data /tmp/dealphabet-test/app.dealphabet.desktop
 cargo run -p dealphabet-testdata -- generate degoogle-gmail tiny --format zip --out /tmp/takeout-tiny.zip
+cargo run -p dealphabet-testdata -- archive degoogle-gmail /tmp/takeout-tiny.zip --data /tmp/dealphabet-test/app.dealphabet.desktop --read
 cargo run -p dealphabet-testdata -- shape-check degoogle-gmail /tmp/takeout-tiny.zip
 node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh
 ```

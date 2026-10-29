@@ -31,6 +31,9 @@ pub struct TestDataPlugin {
     pub generate: fn(&str, &str, &Path, u64) -> Result<(), String>,
     pub write_fixtures: fn(&Path) -> Result<(), String>,
     pub shape_check: fn(&Path) -> Result<String, String>,
+    /// Put an archive into an app data folder, as if the user chose it in
+    /// the plugin, and read it when the flag is set. Returns what it did.
+    pub choose_archive: fn(&Core, &Path, bool) -> Result<String, String>,
 }
 
 pub fn test_data_plugins() -> Vec<TestDataPlugin> {

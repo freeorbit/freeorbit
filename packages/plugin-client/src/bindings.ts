@@ -135,8 +135,8 @@ export const commands = {
 	/**  Remove a service the user added, with its status (GM-32). */
 	gmailRemoveService: (organization: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_remove_service", { organization })),
 	/**
-	 *  Write the whole checklist to a file the user chose (GM-27).
-	 *  `format` is `markdown` or `csv`.
+	 *  Write the whole checklist to a file the user chose (GM-27), through a save
+	 *  target like the move's files. `format` is `markdown` or `csv`.
 	 */
 	gmailExportChecklist: (format: string, path: string) => typedError<null, CommandError>(__TAURI_INVOKE("gmail_export_checklist", { format, path })),
 	/**
@@ -667,14 +667,18 @@ export type MoveState_Serialize = {
 };
 
 /**
- *  The move page, with where each file was saved. Plugins never see these
- *  paths. The app shows them so the user can find the file (GM-07 to GM-10).
+ *  The move page, with where each file was saved. The plugin never sees
+ *  these paths and never opens them: the shell looks each save target up in
+ *  core and this only puts the answer on the page, so the user can find the
+ *  file (GM-07 to GM-10).
  */
 export type MoveView = MoveView_Serialize | MoveView_Deserialize;
 
 /**
- *  The move page, with where each file was saved. Plugins never see these
- *  paths. The app shows them so the user can find the file (GM-07 to GM-10).
+ *  The move page, with where each file was saved. The plugin never sees
+ *  these paths and never opens them: the shell looks each save target up in
+ *  core and this only puts the answer on the page, so the user can find the
+ *  file (GM-07 to GM-10).
  */
 export type MoveView_Deserialize = {
 	state: MoveState_Deserialize,
@@ -684,8 +688,10 @@ export type MoveView_Deserialize = {
 };
 
 /**
- *  The move page, with where each file was saved. Plugins never see these
- *  paths. The app shows them so the user can find the file (GM-07 to GM-10).
+ *  The move page, with where each file was saved. The plugin never sees
+ *  these paths and never opens them: the shell looks each save target up in
+ *  core and this only puts the answer on the page, so the user can find the
+ *  file (GM-07 to GM-10).
  */
 export type MoveView_Serialize = {
 	state: MoveState_Serialize,

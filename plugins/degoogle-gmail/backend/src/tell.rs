@@ -21,6 +21,8 @@ use crate::providers::{self, MailCopy};
 
 pub const JOB_KIND: &str = "tell-send";
 pub const JOB_TITLE: &str = "Telling your contacts";
+/// The journey part the send job belongs to.
+pub const JOB_PART: &str = "accounts";
 pub const HOST_ID: &str = "new-mailbox-smtp";
 
 pub const SUBJECT: &str = "My new email address";

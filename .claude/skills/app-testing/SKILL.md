@@ -85,7 +85,7 @@ node $S run 'go #/plugins/degoogle-gmail/move' 'type Server 127.0.0.1:44681' \
   'type "App password" dlph-app-password-1' 'expect This app will connect to 127.0.0.1' 'click "Allow and connect"'
 ```
 
-To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p dealphabet-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `test-data` skill. Never test with real personal data.
+To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p dealphabet-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `test-data` skill. To load a different test archive into a scenario's data folder before `start`, as if the user chose it on Prepare, run `cargo run -p dealphabet-testdata -- archive degoogle-gmail <file> --data <folder> [--read]`. Never test with real personal data.
 
 The app runs with `MemoryMax=1500M` and stops itself after 15 minutes. Vite stays up between runs until `stop`. If the user's own `pnpm dev` already serves port 1420, the script uses that Vite and leaves it running.
 
@@ -105,7 +105,7 @@ Work through this before guessing:
 2. `start` says the page did not settle, or a command says the inspector did not answer: run `node $S mem`. Memory near the cap means JavaScript is looping. Look for navigation or state updates during render. Redirects belong in a route's `beforeLoad`.
 3. The page shows "Dealphabet could not start" or "Something went wrong": the stack is on screen. Use `node $S text`.
 4. Blank page with no error: `node $S console`, then `node $S eval "document.getElementById('root').innerHTML"`.
-5. A command returned an error: the UI shows the backend's message. Check the command in `apps/desktop/src-tauri/src/commands.rs` and the core call behind it.
+5. A command returned an error: the UI shows the backend's message. Check the command in `apps/desktop/src-tauri/src/commands/` and the core call behind it.
 
 Known issues and their fixes are in `docs/process/troubleshooting.md`. Read it when a symptom looks familiar. When a new issue takes real debugging, add an entry there in the same change that fixes it.
 

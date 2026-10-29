@@ -4,6 +4,8 @@
 //! the user added it. It never holds the addresses or domains seen in the
 //! archive, message text, or secrets.
 
+use std::io::Write;
+
 use dealphabet_plugin_api::{PluginContext, PluginError};
 
 use crate::catalog::{GuideBody, GuideSection};
@@ -34,6 +36,17 @@ struct Line {
     shipped_guide: bool,
     own: Option<OwnGuide>,
     added: bool,
+}
+
+/// The save target the user picked in the export dialog.
+pub const TARGET: &str = "checklist-export-file";
+
+/// Write the checklist to the file the user picked under [`TARGET`].
+pub fn write_checklist(ctx: &PluginContext, format_id: &str) -> Result<(), PluginError> {
+    let text = export_checklist(ctx, format_id)?;
+    let mut out = ctx.create_file(TARGET, false)?;
+    out.write_all(text.as_bytes())?;
+    Ok(())
 }
 
 pub fn export_checklist(ctx: &PluginContext, format_id: &str) -> Result<String, PluginError> {
@@ -451,5 +464,18 @@ mod tests {
             .map(|line| line.split(',').next().unwrap())
             .collect();
         assert_eq!(names, vec!["Streamy", "First Harbor"]);
+    }
+
+    #[test]
+    fn writes_only_to_the_picked_save_target() {
+        let (dir, core) = installed();
+        let ctx = core.context("degoogle-gmail").unwrap();
+        assert!(write_checklist(&ctx, "csv").is_err());
+        let path = dir.path().join("checklist.csv");
+        core.note_save_target("degoogle-gmail", TARGET, &path, false)
+            .unwrap();
+        write_checklist(&ctx, "csv").unwrap();
+        let written = std::fs::read_to_string(&path).unwrap();
+        assert_eq!(written, export_checklist(&ctx, "csv").unwrap());
     }
 }
