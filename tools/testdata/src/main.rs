@@ -13,6 +13,7 @@ const USAGE: &str = "usage:
   dealphabet-testdata profiles <plugin>
   dealphabet-testdata list
   dealphabet-testdata scenario <name> --data <app data folder>
+  dealphabet-testdata archive <file> --data <app data folder> [--read]
   dealphabet-testdata generate <plugin> <profile> --format zip|tgz --out <file> [--seed N]
   dealphabet-testdata shape-check <plugin> <archive>
   dealphabet-testdata fixtures <plugin> --out <folder>
@@ -56,6 +57,11 @@ fn run(args: &[String]) -> Result<(), String> {
             let name = args.get(1).ok_or(USAGE)?;
             let data = flag(args, "--data").ok_or(USAGE)?;
             scenario(name, PathBuf::from(data))
+        }
+        Some("archive") => {
+            let path = args.get(1).ok_or(USAGE)?;
+            let data = flag(args, "--data").ok_or(USAGE)?;
+            archive(PathBuf::from(path), PathBuf::from(data), args.iter().any(|a| a == "--read"))
         }
         Some("generate") => {
             let plugin = args.get(1).ok_or(USAGE)?;
@@ -154,6 +160,29 @@ fn scenario(name: &str, data: PathBuf) -> Result<(), String> {
     let core = open(&data).map_err(|e| e.to_string())?;
     (found.build)(&core).map_err(|e| e.to_string())?;
     println!("built scenario {name} in {}", data.display());
+    Ok(())
+}
+
+/// Put a Takeout archive into a data folder made by `scenario`, as if the
+/// user chose it on Prepare. With `--read`, read it too.
+fn archive(path: PathBuf, data: PathBuf, read_it: bool) -> Result<(), String> {
+    if !storage::app_db_path(&data).exists() {
+        return Err(format!("{} has no app data. Build a scenario there first.", data.display()));
+    }
+    let core = open(&data).map_err(|e| e.to_string())?;
+    let gmail = "degoogle-gmail";
+    core.note_file(gmail, dealphabet_degoogle_gmail::FILE_KEY, &path)
+        .map_err(|e| e.to_string())?;
+    let ctx = core.context(gmail).map_err(|e| e.to_string())?;
+    dealphabet_degoogle_gmail::clear_takeout(&ctx).map_err(|e| e.to_string())?;
+    if read_it {
+        match dealphabet_degoogle_gmail::read_takeout(&ctx, &mut || false) {
+            Ok(_) => println!("read {}", path.display()),
+            Err(err) => println!("chose {}, and reading it failed: {err}", path.display()),
+        }
+    } else {
+        println!("chose {}", path.display());
+    }
     Ok(())
 }
 

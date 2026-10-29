@@ -17,6 +17,7 @@ The live status is the table in [process/approach.md](process/approach.md). Each
 | [process/build-order.md](process/build-order.md) | Step 4: the order stories are built in, chunk by chunk, what each chunk leaves for the next, and its status. |
 | [process/development.md](process/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
 | [process/test-data.md](process/test-data.md) | How the app and plugins are built and tested with synthetic data only. The tool in `tools/testdata` is the only writer. A stamp says when the spec and the generator were last updated, and a test fails when they drift. |
+| [process/testing-by-hand.md](process/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
 | [process/troubleshooting.md](process/troubleshooting.md) | Every issue we hit, with the symptom, cause, and fix. Read it before debugging. |
 | [decisions.md](decisions.md) | Agreed decisions, with the date and the reason. |
 | [design/frames.md](design/frames.md) | The HTML design frames, the shared pieces and shell, one folder per area, and the rendered PNGs. |

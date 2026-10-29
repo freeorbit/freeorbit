@@ -4,4 +4,4 @@ Small hand-written files for edge cases, one folder per plugin id. Each folder h
 
 Every person in a fixture uses a reserved domain (`example.com`, `.test`, `.invalid`). No real data goes here. The process is in [docs/process/test-data.md](../../../docs/process/test-data.md).
 
-The first fixtures arrive with Gmail chunk 8, the Takeout archive.
+`pnpm try --files` lists them with their full paths. How to use them by hand is in [testing-by-hand.md](../../../docs/process/testing-by-hand.md).

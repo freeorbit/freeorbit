@@ -6,6 +6,7 @@
     "dev": "pnpm --filter @dealphabet/desktop tauri dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "tauri": "pnpm --filter @dealphabet/desktop tauri"
+    "tauri": "pnpm --filter @dealphabet/desktop tauri",
+    "try": "node tools/testdata/try.mjs"
   }
 }

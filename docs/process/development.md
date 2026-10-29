@@ -51,12 +51,14 @@ The `app-testing` skill in `.claude/skills/app-testing/` lets the agent run the 
 
 ## Test data
 
-Development and tests use only the synthetic data from `tools/testdata`. When the spec changes, update that tool, regenerate its fixtures, and test against the new output. A plugin test does not invent its own mailbox. The process is in [test-data.md](test-data.md). To start the app at a point in a journey, pass a scenario to the app-testing script:
+Development and tests use only the synthetic data from `tools/testdata`. When the spec changes, update that tool, regenerate its fixtures, and test against the new output. A plugin test does not invent its own mailbox. The process is in [test-data.md](test-data.md). To try the app yourself at a point in a journey:
 
 ```sh
-cargo run -p dealphabet-testdata -- list
-node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-prepare-started
+pnpm try                         # list the scenarios
+pnpm try gmail-prepare-started   # open the app there, on a throwaway data folder
 ```
+
+More, including where the test archives and fixtures are, is in [testing-by-hand.md](testing-by-hand.md). The agent uses the app-testing script instead: `node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-prepare-started`.
 
 ## Generated TypeScript bindings
 
