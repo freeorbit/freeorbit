@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   commands,
+  errorText,
   unwrap,
+  usePolled,
   type ItemStatus,
   type JobSnapshot,
   type MoveView,
@@ -48,6 +50,20 @@ function scanNote(scan: ScanStatus | null): string {
   return `${scan.services.length} found`;
 }
 
+/** Everything the overview blocks show, read in one poll. */
+async function loadOverview() {
+  await unwrap(commands.gmailStartJourney());
+  const [status, choice, jobs, scan, setup] = await Promise.all([
+    unwrap(commands.gmailPrepareStatus()),
+    unwrap(commands.gmailProviderChoice()),
+    unwrap(commands.listJobs()),
+    unwrap(commands.gmailScanStatus()),
+    unwrap(commands.gmailSetup()),
+  ]);
+  const move = await unwrap(commands.gmailMoveState());
+  return { status, choice, jobs, scan, setup, move };
+}
+
 // gm-overview. APP-09 opens here. Prepare is the suggested next part. The
 // Takeout read feeds the Prepare block and the running strip (GM-01, GM-02).
 export function Overview() {
@@ -59,39 +75,18 @@ export function Overview() {
   const [setup, setSetup] = useState<Setup | null>(null);
   const [move, setMove] = useState<MoveView | null>(null);
 
-  useEffect(() => {
-    let gone = false;
-    let timer = 0;
-    async function tick() {
-      try {
-        await unwrap(commands.gmailStartJourney());
-        const [nextStatus, nextChoice, nextJobs, nextScan, nextSetup] = await Promise.all([
-          unwrap(commands.gmailPrepareStatus()),
-          unwrap(commands.gmailProviderChoice()),
-          unwrap(commands.listJobs()),
-          unwrap(commands.gmailScanStatus()),
-          unwrap(commands.gmailSetup()),
-        ]);
-        const nextMove = await unwrap(commands.gmailMoveState());
-        if (gone) return;
-        setError(null);
-        setStatus(nextStatus);
-        setChoice(nextChoice);
-        setJobs(nextJobs.filter((job) => job.pluginId === PLUGIN));
-        setScan(nextScan);
-        setSetup(nextSetup);
-        setMove(nextMove);
-      } catch (err) {
-        if (!gone) setError(err instanceof Error ? err.message : String(err));
-      }
-      if (!gone) timer = window.setTimeout(() => void tick(), 1000);
-    }
-    void tick();
-    return () => {
-      gone = true;
-      window.clearTimeout(timer);
-    };
-  }, []);
+  usePolled(loadOverview, 1000, {
+    onData: (next) => {
+      setError(null);
+      setStatus(next.status);
+      setChoice(next.choice);
+      setJobs(next.jobs.filter((job) => job.pluginId === PLUGIN));
+      setScan(next.scan);
+      setSetup(next.setup);
+      setMove(next.move);
+    },
+    onError: (err) => setError(errorText(err)),
+  });
 
   const moveState = setup?.address && move?.state.ready ? move.state : null;
   const site = move?.state.provider?.siteName ?? "Your provider";

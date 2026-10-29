@@ -1,4 +1,4 @@
-import type { JobSnapshot, PrepareStatus, ReadPhase, TakeoutSummary } from "@dealphabet/plugin-client";
+import type { FoundService, JobSnapshot, PrepareStatus, ReadPhase, TakeoutSummary } from "@dealphabet/plugin-client";
 
 export function grouped(n: number): string {
   return n.toLocaleString("en-US");
@@ -71,4 +71,59 @@ const MISSING: Record<string, string> = {
 
 export function missingLine(key: string): string {
   return MISSING[key] ?? `${key} was not in this archive.`;
+}
+
+// Lines about a found service, for the scan list, the checklist, and the open service.
+
+function years(row: FoundService): string {
+  const start = row.earliest?.slice(0, 4);
+  const end = row.latest?.slice(0, 4);
+  if (!start && !end) return "";
+  if (!start || !end || start === end) return start || end || "";
+  return `${start}–${end}`;
+}
+
+/** Messages, years, and kinds, as one line. */
+export function subtitle(row: FoundService): string {
+  const bits = [counted(row.count, "message", "messages")];
+  const span = years(row);
+  if (span) bits.push(span);
+  if (row.kinds.length > 0) bits.push(row.kinds.join(", "));
+  return bits.join(" · ");
+}
+
+const WROTE = "you wrote to them";
+
+function joinAnd(words: string[]): string {
+  if (words.length <= 1) return words.join("");
+  return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** The checklist row's one line: the kinds in words. Counts and years belong to the open service. */
+function kindsLine(row: FoundService): string {
+  const words = row.kinds.filter((kind) => kind !== WROTE);
+  const sentences: string[] = [];
+  if (words.length > 0) sentences.push(`${capitalize(joinAnd(words))} mail.`);
+  if (row.kinds.includes(WROTE)) sentences.push("You wrote to them.");
+  if (sentences.length === 0) return counted(row.count, "message", "messages");
+  return sentences.join(" ");
+}
+
+/** The row's line: the kinds, then which guide it has. */
+export function rowLine(row: FoundService): string {
+  const kinds = kindsLine(row);
+  if (row.guide === "yours") return `${kinds} Your own guide.`;
+  if (row.guide === "none") return `${kinds} No guide yet.`;
+  return kinds;
+}
+
+/** Handled services over the whole list. The frame puts this on the Checklist tab. */
+export function checklistLabel(rows: FoundService[]): string {
+  if (rows.length === 0) return "";
+  const todo = rows.filter((row) => row.status === "todo").length;
+  return ` ${rows.length - todo} of ${rows.length}`;
 }

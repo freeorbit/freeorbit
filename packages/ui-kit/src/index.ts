@@ -20,6 +20,7 @@ export { PartLayout, type PartStep } from "./PartLayout.tsx";
 export { OverviewBlock, type OverviewBlockProps, type OverviewStep } from "./OverviewBlock.tsx";
 export { HelpStrip, type HelpStripProps } from "./HelpStrip.tsx";
 export { PageHeader, type PageHeaderProps } from "./PageHeader.tsx";
+export { PartHeader, type PartHeaderProps } from "./PartHeader.tsx";
 export { SelectableRow } from "./SelectableRow.tsx";
 export { Pill, type PillTone } from "./Pill.tsx";
 export { SectionLabel } from "./SectionLabel.tsx";

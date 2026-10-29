@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 
-import { commands, unwrap } from "@dealphabet/plugin-client";
+import { commands, errorText, unwrap } from "@dealphabet/plugin-client";
 import { Button, PageHeader } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
@@ -31,7 +31,7 @@ export function Resume() {
     try {
       await unwrap(commands.resumeJobs(place.pluginId));
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
       setBusy(false);
       return;
     }

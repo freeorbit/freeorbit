@@ -1,0 +1,38 @@
+# Code standards
+
+The rules the `code-reviewer` agent checks, and that people and agents follow when they write code here. Each rule has an ID that a finding cites. The repo layout and its dependency rules are in [project-structure.md](../app/project-structure.md). This file does not repeat them.
+
+The code is written by people and by agents. A rule here serves both: a person can read a file top to bottom, and an agent can find the right file from its name.
+
+## How this file grows
+
+The reviewer may propose a new rule or a change to one, as an `STD-` finding in [the ledger](../reviews/findings.md). Ken accepts, rejects, or defers it like any other finding. An accepted rule is added here with its date. A rejected one stays closed in the ledger, so it is not proposed again. Nobody adds a rule here without a finding Ken accepted.
+
+## Severity
+
+| Severity | Meaning |
+| --- | --- |
+| Critical | Exploitable now, or leaks credentials or personal data. Fix before the next commit. |
+| High | Exploitable with a crafted input or a known advisory, or breaks a dependency rule in project-structure.md. Fix this chunk. |
+| Medium | A real weakness or a structure problem that makes the next feature harder. Plan a fix. |
+| Low | Readability, naming, or a comment that is missing or wrong. |
+| Info | An observation with no fix asked for, such as an outdated package with no advisory. |
+
+## Structure
+
+- **CS-MOD.** A guideline, not a hard rule. Group code by what it does. Features may overlap. Code that two or more features use goes into a shared module they both depend on. It is not copied, and it does not live inside one feature's folder. The reviewer flags duplicated logic, and a shared piece kept inside one feature. It does not flag every overlap.
+- **CS-SIZE.** A file stays near 400 lines. Above 600 it is flagged, with a suggested split along what the parts do. Generated files, such as `packages/plugin-client/src/bindings.ts`, are exempt. A test file is flagged only above 1000.
+- **CS-NAME.** A file name says what is in it, and a function name says what it does. No `utils`, `helpers`, `misc`, or `common` without a word that says which.
+- **CS-CMT.** Each function or component has a one-line comment that says what it is for. Code that is hard to follow gets a longer comment on why. Comments do not retell the code line by line.
+- **CS-BOIL.** A simple feature does not need many files, wrappers, or registrations. A pattern that makes every new command or screen touch several layers for nothing is flagged.
+- **CS-ADD.** Adding a feature or a plugin touches few files. When a finding is about this, it lists the files a new feature had to touch.
+
+## Security
+
+- **SEC-DEP.** No dependency with a known advisory (RustSec, GHSA, OSV) at the version in a lockfile. A yanked or unmaintained crate is reported too.
+- **SEC-PATH.** A path built from input (an archive entry, a file name, a setting) cannot leave the folder it is meant for. Archive entries are checked for `..`, absolute paths, and links.
+- **SEC-PARSE.** Parsing untrusted input (mbox, zip, vCard, iCalendar, headers, server replies) has a limit on size, depth, and count, and does not panic on bad input.
+- **SEC-NET.** Network calls use TLS and verify certificates, and only reach the hosts the plugin's manifest lists.
+- **SEC-SECRET.** Credentials live only in the OS keychain. They are not written to SQLite, logs, backups, exports, or error text. No secret is committed to the repo.
+- **SEC-CMD.** Every Tauri command checks its plugin's approved manifest before it acts. Tauri capabilities and the CSP in `tauri.conf.json` allow no more than the app uses.
+- **SEC-DATA.** No real personal data in the repo, in tests, or in fixtures. Test data follows [test-data.md](test-data.md).

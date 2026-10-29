@@ -1,4 +1,4 @@
-/* The open step of the Move part. The page shell comes from Prepare.module.css. */
+/* The open step of the Move part: the item steps, the check, the IMAP copy, and the follow-up steps. */
 .pane {
   display: flex;
   flex-direction: column;
@@ -487,4 +487,16 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.intro {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  color: var(--color-danger);
 }

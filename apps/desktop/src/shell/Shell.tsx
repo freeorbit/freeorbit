@@ -1,7 +1,7 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
-import { commands, unwrap, type JobSnapshot } from "@dealphabet/plugin-client";
+import { commands, errorText, unwrap, usePolled, type JobSnapshot } from "@dealphabet/plugin-client";
 import { SectionLabel } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
@@ -65,7 +65,7 @@ function JourneyPlace() {
             save();
             return;
           }
-          setError(err instanceof Error ? err.message : String(err));
+          setError(errorText(err));
         });
     }
 
@@ -83,26 +83,10 @@ function JourneyPlace() {
 function Activity() {
   const [jobs, setJobs] = useState<JobSnapshot[]>([]);
 
-  useEffect(() => {
-    let gone = false;
-    let timer = 0;
-    async function tick() {
-      try {
-        const next = await unwrap(commands.listJobs());
-        if (!gone) {
-          setJobs((prev) => (sameJobs(prev, next) ? prev : next));
-        }
-      } catch {
-        // A missed poll leaves the box as it was.
-      }
-      if (!gone) timer = window.setTimeout(() => void tick(), 1000);
-    }
-    void tick();
-    return () => {
-      gone = true;
-      window.clearTimeout(timer);
-    };
-  }, []);
+  // A missed poll leaves the box as it was.
+  usePolled(() => unwrap(commands.listJobs()), 1000, {
+    onData: (next) => setJobs((prev) => (sameJobs(prev, next) ? prev : next)),
+  });
 
   const visible = jobs.filter((job) => job.state === "running" || job.state === "paused");
 

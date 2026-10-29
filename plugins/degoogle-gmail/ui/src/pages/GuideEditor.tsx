@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import {
   commands,
+  errorText,
+  isWebAddress,
   unwrap,
   type GuideSection,
   type OwnGuide,
@@ -9,6 +11,7 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button } from "@dealphabet/ui-kit";
 
+import { counted } from "../format.ts";
 import styles from "./GuideEditor.module.css";
 
 export type EditMode = "sections" | "note";
@@ -31,11 +34,6 @@ interface DraftSection {
 
 let nextKey = 0;
 const key = () => ++nextKey;
-
-function isWebAddress(address: string): boolean {
-  const match = /^https?:\/\/([^/?#]*)/i.exec(address);
-  return !!match && match[1] !== "" && !/\s/.test(address);
-}
 
 /** The same rule as the backend: a bare address gets `https://`, any other scheme is refused. */
 export function webAddress(typed: string): string | null {
@@ -88,10 +86,6 @@ function toGuide(mode: EditMode, sections: DraftSection[], note: string): OwnGui
         .map((link) => ({ label: link.label, address: webAddress(link.address) ?? link.address })),
     })),
   };
-}
-
-function counted(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
 }
 
 function holds(section: DraftSection): string {
@@ -177,7 +171,7 @@ export function GuideEditor({
     try {
       onSaved(await unwrap(commands.gmailSaveGuide(loaded.organization, toGuide(mode, sections, note))));
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
       setBusy(false);
     }
   }

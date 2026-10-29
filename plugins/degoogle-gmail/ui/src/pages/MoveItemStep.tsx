@@ -1,0 +1,235 @@
+import type { ReactNode } from "react";
+
+import { openWebAddress, type Choice, type ItemState, type ItemStatus, type MoveItem } from "@dealphabet/plugin-client";
+import { Button, Pill } from "@dealphabet/ui-kit";
+
+import { StepHelp } from "../StepHelp.tsx";
+import { counted, percent } from "../format.ts";
+import styles from "./MoveSteps.module.css";
+
+export const NAMES: Record<MoveItem, string> = { mail: "Mail", contacts: "Contacts", calendar: "Calendar" };
+
+const PILL: Record<ItemState, string> = {
+  "not-started": "Not started",
+  saving: "Saving",
+  paused: "Paused",
+  failed: "Failed",
+  saved: "Waiting on you",
+  imported: "Done",
+  skipped: "Skipped",
+};
+
+/** One saved-file item (mail, contacts, or calendar): save the file, open the import, then say it is done. */
+export function MoveItemStep(props: {
+  item: MoveItem;
+  status: ItemStatus;
+  savedTo: string | null;
+  site: string;
+  busy: boolean;
+  helpTitle: string;
+  help: string;
+  note?: string | null;
+  lead?: string;
+  choices?: ReactNode;
+  canSkip?: boolean;
+  saveLine: string;
+  saveLabel: string;
+  canSave: boolean;
+  openLine: string;
+  openLabel: string;
+  openUrl: string;
+  doneLine: string;
+  doneLabel: string;
+  footnote?: string;
+  onSave: () => void;
+  onMark: (state: ItemState) => void;
+  onResume?: () => void;
+}) {
+  const { status } = props;
+  const state = status.state;
+  const hasFile = state === "saved" || state === "imported";
+  const saving = state === "saving";
+  if (state === "skipped") {
+    return (
+      <div className={styles.pane}>
+        <div className={styles.head}>
+          <h2 className={styles.title}>{NAMES[props.item]}</h2>
+          <Pill>Skipped</Pill>
+        </div>
+        <p className={styles.intro}>
+          You skipped {props.item === "calendar" ? "calendars" : NAMES[props.item].toLowerCase()}. The journey goes on
+          without them, and Gmail keeps its copy.
+        </p>
+        <Button onClick={() => props.onMark("not-started")} disabled={props.busy}>
+          Move them after all
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.pane}>
+      <div className={styles.head}>
+        <h2 className={styles.title}>{NAMES[props.item]}</h2>
+        <Pill>{PILL[state]}</Pill>
+        {props.canSkip && state !== "imported" && !saving && (
+          <button type="button" className={styles.quietAction} onClick={() => props.onMark("skipped")} disabled={props.busy}>
+            Skip {props.item === "contacts" ? "contacts" : "calendars"}
+          </button>
+        )}
+      </div>
+      <StepHelp stepId={`move.${props.item}`} title={props.helpTitle}>
+        {props.help}
+      </StepHelp>
+      {props.note && <p className={styles.note}>{props.note}</p>}
+      {props.lead && <p className={styles.lead}>{props.lead}</p>}
+      {props.choices}
+      <ol className={styles.steps}>
+        <li className={styles.step}>
+          <span className={styles.badge} aria-hidden="true">
+            1
+          </span>
+          <div className={styles.body}>
+            <p className={styles.line}>{props.saveLine}</p>
+            {saving && (
+              <p className={styles.quiet} role="status">
+                {status.total > 0 ? `Saving… ${percent(status.done, status.total)}` : "Saving…"}
+              </p>
+            )}
+            {state === "paused" && <p className={styles.quiet}>Saving paused. Resume carries on where it stopped.</p>}
+            {state === "failed" && (
+              <p className={styles.refusedLine} role="alert">
+                <span className={styles.mark} aria-hidden="true">
+                  !
+                </span>
+                {status.message || "The file could not be saved."} Save it again to retry.
+              </p>
+            )}
+            {hasFile && (
+              <p className={styles.done}>
+                Saved {props.savedTo ? where(props.savedTo, props.item) : "the file"}.{" "}
+                {savedCount(props.item, status.saved)}.
+              </p>
+            )}
+            <div className={styles.row}>
+              {state === "paused" && props.onResume ? (
+                <Button variant="primary" onClick={props.onResume} disabled={props.busy}>
+                  Resume
+                </Button>
+              ) : (
+                <Button
+                  variant={hasFile ? "quiet" : "primary"}
+                  onClick={props.onSave}
+                  disabled={props.busy || saving || !props.canSave}
+                >
+                  {hasFile ? "Save again" : props.saveLabel}
+                </Button>
+              )}
+            </div>
+          </div>
+        </li>
+        <li className={styles.step}>
+          <span className={styles.badge} aria-hidden="true">
+            2
+          </span>
+          <div className={styles.body}>
+            <p className={styles.line}>{props.openLine}</p>
+            <button
+              type="button"
+              className={styles.link}
+              title={props.openUrl}
+              onClick={() => void openWebAddress(props.openUrl)}
+            >
+              {props.openLabel}
+              <span aria-hidden="true"> ↗</span>
+            </button>
+          </div>
+        </li>
+        <li className={styles.step}>
+          <span className={styles.badge} aria-hidden="true">
+            3
+          </span>
+          <div className={styles.body}>
+            <p className={styles.line}>{props.doneLine}</p>
+            <div className={styles.row}>
+              {state === "imported" ? (
+                <span className={styles.done}>
+                  Done. You said the import into {props.status.importedInto ?? props.site} finished.
+                </span>
+              ) : (
+                <Button
+                  variant={state === "saved" ? "primary" : "quiet"}
+                  onClick={() => props.onMark("imported")}
+                  disabled={props.busy || state !== "saved"}
+                >
+                  {props.doneLabel}
+                </Button>
+              )}
+            </div>
+          </div>
+        </li>
+      </ol>
+      {props.footnote && <p className={styles.footnote}>{props.footnote}</p>}
+    </div>
+  );
+}
+
+/** Where the file went, by name and folder. */
+function where(path: string, item: MoveItem) {
+  const parts = path.split(/[\\/]/).filter(Boolean);
+  if (item === "calendar") return `the files in ${parts[parts.length - 1] ?? path}`;
+  const name = parts[parts.length - 1] ?? path;
+  const folder = parts[parts.length - 2];
+  return folder ? `${name} in ${folder}` : name;
+}
+
+/** The count of what a saved file holds. */
+export function savedCount(item: MoveItem, n: number) {
+  if (item === "mail") return counted(n, "message", "messages");
+  if (item === "contacts") return counted(n, "contact", "contacts");
+  return counted(n, "event", "events");
+}
+
+/** The folders or calendars in the archive, each ticked in or left out. */
+export function Choices({
+  label,
+  head,
+  rows,
+  unit,
+  busy,
+  onToggle,
+  footnote,
+}: {
+  label: string;
+  head: [string, string, string];
+  rows: Choice[];
+  unit: string;
+  busy: boolean;
+  onToggle: (row: Choice) => void;
+  footnote?: string;
+}) {
+  return (
+    <>
+      <div className={styles.label}>{label}</div>
+      <div className={styles.choices}>
+        <div className={`${styles.choice} ${styles.choiceHead}`}>
+          <span />
+          <span>{head[0]}</span>
+          <span>{head[1]}</span>
+          <span>{head[2]}</span>
+        </div>
+        {rows.map((row) => (
+          <label key={row.name} className={row.included ? styles.choice : `${styles.choice} ${styles.off}`}>
+            <input type="checkbox" checked={row.included} disabled={busy} onChange={() => onToggle(row)} />
+            <span className={styles.choiceName}>{row.name}</span>
+            <span>
+              {row.count.toLocaleString()}
+              {unit}
+            </span>
+            <span>{row.included ? "Included" : "Left out"}</span>
+          </label>
+        ))}
+      </div>
+      {footnote && <p className={styles.quiet}>{footnote}</p>}
+    </>
+  );
+}

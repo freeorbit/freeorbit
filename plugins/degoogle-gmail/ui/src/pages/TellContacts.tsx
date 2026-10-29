@@ -1,7 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { useMemo, useState } from "react";
 
-import { commands, unwrap, type Person as TellPerson, type Tell } from "@dealphabet/plugin-client";
+import {
+  commands,
+  errorText,
+  openWebAddress,
+  unwrap,
+  usePolled,
+  type Person as TellPerson,
+  type Tell,
+} from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
@@ -41,27 +48,13 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
     onChange(next);
   }
 
-  useEffect(() => {
-    let gone = false;
-    let timer = 0;
-    async function tick() {
-      try {
-        const next = await unwrap(commands.gmailTellState());
-        if (gone) return;
-        update(next);
-        if (next.people.some((p) => p.picked && p.outcome === "failed")) setShowResults(true);
-        timer = window.setTimeout(() => void tick(), next.sending ? 700 : 3000);
-      } catch (err) {
-        if (!gone) setError(err instanceof Error ? err.message : String(err));
-      }
-    }
-    void tick();
-    return () => {
-      gone = true;
-      window.clearTimeout(timer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  usePolled(() => unwrap(commands.gmailTellState()), (last) => (last?.sending ? 700 : 3000), {
+    onData: (next) => {
+      update(next);
+      if (next.people.some((p) => p.picked && p.outcome === "failed")) setShowResults(true);
+    },
+    onError: (err) => setError(errorText(err)),
+  });
 
   async function run(action: () => Promise<Tell>) {
     setBusy(true);
@@ -69,7 +62,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
     try {
       update(await action());
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -237,7 +230,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
             <ol className={styles.steps}>
               <li>
                 <span className={styles.badge}>1</span>
-                <button type="button" className={styles.outbound} disabled={!tell.composeUrl} onClick={() => tell.composeUrl && void openUrl(tell.composeUrl)}>
+                <button type="button" className={styles.outbound} disabled={!tell.composeUrl} onClick={() => tell.composeUrl && void openWebAddress(tell.composeUrl)}>
                   Open {site}'s new message<span aria-hidden="true"> ↗</span>
                 </button>
                 <span className={styles.hint}>at {site}</span>
