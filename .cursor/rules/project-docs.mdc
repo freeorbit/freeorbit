@@ -9,7 +9,7 @@ Follow the four steps in [docs/process/approach.md](docs/process/approach.md), f
 
 ## Check stories against frames
 
-At the start of each chunk, and while building and comparing a screen, check the stories and flows against the frames both ways: a story with no frame showing it, a frame element with no story behind it, and a frame that disagrees with its story. Tell Ken what drifted, with the story ID and frame name, suggest one fix, and ask before building the part that depends on it. Details in [approach.md](docs/process/approach.md#check-stories-against-frames).
+At the start of each chunk, and while building a screen, check the stories against the frames both ways. Tell Ken what drifted, with the story ID and the frame name, suggest one fix, and ask before building the part that depends on it. The check is in [approach.md](docs/process/approach.md#check-stories-against-frames).
 
 ## Where a note goes
 
@@ -25,31 +25,10 @@ At the start of each chunk, and while building and comparing a screen, check the
 | An issue we hit, with its cause and fix | `docs/process/troubleshooting.md` |
 | Synthetic test data for a plugin | `docs/plugins/<plugin-id>/test-data.md`, its rules in `test-data-rules.md`, process in `docs/process/test-data.md` |
 
-One topic per file. Do not append to raw research exports.
-
-A new plugin gets `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md` under `docs/plugins/<plugin-id>/`, and its frames in `docs/design/frames/<plugin-id>/`. Record its story prefix in the overview. It adds `architecture.md`, `test-data-rules.md`, and `test-data.md` at Step 3. Its code goes in `plugins/<plugin-id>/`.
+One topic per file. Do not append to raw research exports. How a story, a flow, and a new plugin folder are written is in [conventions.md](docs/process/conventions.md).
 
 Development and tests never use real personal data. Use the synthetic data from `tools/testdata/`, following [docs/process/test-data.md](docs/process/test-data.md).
 
-Design frames are HTML files in `docs/design/frames/<area>/`: `app`, and one folder per plugin id. Their PNGs are rendered to `docs/design/review/<area>/`. See [docs/design/frames.md](docs/design/frames.md) and the `design-frames` skill.
+Design frames are in [docs/design/frames.md](docs/design/frames.md). Draw and render them with the `design-frames` skill.
 
-## How to write them
-
-Stories use stable IDs (`APP-01`, `GM-01`). Do not renumber. Dropped IDs stay, marked removed.
-
-```markdown
-### APP-01. Short name
-
-As a first-time user, I want a short privacy promise, so that I know my data stays on this machine.
-
-Acceptance:
-
-- Given I launch the app for the first time, the promise is shown before the catalog.
-- The step finishes with AI off.
-```
-
-Flows are mermaid in the matching `user-flows.md`.
-
-Plugins work with the AI assistant off and with no model downloaded. Every story and flow includes that path. AI features are additive.
-
-After adding a doc, update [docs/README.md](docs/README.md) and the status table in [docs/process/approach.md](docs/process/approach.md).
+After adding a doc, add its row to [docs/README.md](docs/README.md). When a step starts or finishes, update its cell in the status table. Do not retell the change in the index.

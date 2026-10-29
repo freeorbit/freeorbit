@@ -16,7 +16,7 @@ A later plugin gets its own folder, named with its plugin id (`docs/plugins/<plu
 
 `frame.css` imports the app's design tokens from `packages/ui-kit/src/tokens.css`. A frame and the app use the same colors, type sizes, and spacing. Changing a token in a redraw changes the app too.
 
-The shell is drawn once, by `shell.js`, from the frame's body attributes: which item is highlighted, whether plugins are installed or off, the running jobs, and the assistant note. Default screens show "Assistant off". Frames whose name ends in `-ai` add an assistant panel to a screen that already works without it.
+The shell is drawn once, by `shell.js`. The body's attributes, and how to draw a frame, are in the `design-frames` skill. Default screens show "Assistant off". Frames whose name ends in `-ai` add an assistant panel to a screen that already works without it.
 
 ## Frames
 
@@ -31,11 +31,9 @@ Screen lists:
 
 ## Review PNGs
 
-Render with `python3 tools/design/render.py`, for every frame, one area, or named frames. It runs headless Chromium at 1280 by 800 and takes under a second a frame.
+The `design-frames` skill renders each frame to a PNG. A PNG is never edited by hand. The HTML and the PNG are committed together.
 
 - [docs/design/review/app](review/app)
 - [docs/design/review/degoogle-gmail](review/degoogle-gmail)
-
-A PNG is rendered, never edited. Render again after a frame or `frame.css` changes, and commit the HTML and the PNG together.
 
 Frames and the app share one font list, Inter first. Inter is installed on this machine (`inter-font`), so both render in it. The app does not ship the font yet, so where it is missing both fall back to the system font.

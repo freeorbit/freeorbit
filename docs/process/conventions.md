@@ -53,9 +53,9 @@ A plugin's journey is complete with the AI assistant off and no model downloaded
 
 ## Design
 
-Design frames are HTML files in [docs/design/frames](../design/frames). The app has the `app` folder. Each plugin has a folder named with its plugin id. Their PNGs are rendered to `docs/design/review/<area>/`. The rules are in [docs/design/frames.md](../design/frames.md).
+Where frames live, and what a frame is, is in [docs/design/frames.md](../design/frames.md).
 
-Each area also has `design/screens.md`, listing frame name and story IDs. Frame names are kebab-case. A frame that needs the assistant ends in `-ai` and sits on top of a frame that already works with AI off.
+Each area also has `design/screens.md`, listing the frame name and the story IDs. A row says what the frame shows now. Frame names are kebab-case. A frame that needs the assistant ends in `-ai` and sits on top of a frame that already works with AI off.
 
 ## New plugin folder
 
@@ -68,4 +68,4 @@ docs/plugins/<plugin-id>/
   design/screens.md
 ```
 
-`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a frames folder with that same id, `docs/design/frames/<plugin-id>/`. Add `architecture.md`, `test-data-rules.md`, and `test-data.md` when the plugin reaches Step 3. How the two test-data files are written is in [test-data.md](test-data.md). Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, link it from [docs/README.md](../README.md) and add a row to the status table in [approach.md](approach.md).
+`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a frames folder with that same id, as in [frames.md](../design/frames.md). Add `architecture.md`, `test-data-rules.md`, and `test-data.md` when the plugin reaches Step 3. How the two test-data files are written is in [test-data.md](test-data.md). Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, add an index row in [docs/README.md](../README.md) and a status row in [approach.md](approach.md).

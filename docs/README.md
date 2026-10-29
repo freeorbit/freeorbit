@@ -6,7 +6,7 @@ Stories and flows are Step 1. The design frames are Step 2, HTML files in [desig
 
 ## Status
 
-Step 1 is written for the app and for De-Google Gmail. Step 1 was reopened for step help and accepted 2026-10-28: APP-23 makes it an app piece, and every Gmail step says what its help covers. The scan wording was accepted the same day: GM-13 finds an organization from headers, and GM-32 lets the user add a service with no mail left. Ken accepted `gm-accounts-scan` on 2026-10-29. Step 1 was reopened again on 2026-10-29 for categorization and guides, and Ken accepted that wording the same day. APP-24 is a guide document any plugin fills. A catalog hit names a Gmail service and sets its category. Kind rules only suggest a category on a miss. The open service shows the domains and addresses seen in the archive. A guide is sections, or one pasted note. With AI on, a proposal becomes the user's guide only when they save it. Ken accepted the redrawn Accounts frames the same day. Step 2 is reopened: the new [design direction](design/direction.md) is agreed, and the App and Gmail frames are drawn to it. On 2026-10-29 Lunacy was replaced by HTML frames in [design/frames](design/frames), and every frame was redrawn from the Lunacy copies. Ken accepted them the same day. The rendered PNGs are in [design/review](design/review). Step 3 is done for both: Tauri 2, Rust, and React, with built-in plugins behind a plugin API. The Gmail architecture was brought in line with the accepted categorization and guide wording on 2026-10-29, and Ken accepted that refresh's proposed test-data rules the same day. Chunk 11 was built 2026-10-29: status, counts, and filters, the bordered groups that collapse, adding and removing a service by name, and the export in advanced mode. Step 4 is in progress: chunks 1 to 11 are done, and the order of the rest is in [process/build-order.md](process/build-order.md). The live table is in [process/approach.md](process/approach.md).
+The live status is the table in [process/approach.md](process/approach.md). Each cell is the current state of one step, its date, and a link.
 
 ## Process
 
@@ -59,4 +59,4 @@ Step 1 is written for the app and for De-Google Gmail. Step 1 was reopened for s
 
 ## Adding something
 
-Follow [process/conventions.md](process/conventions.md). A new plugin gets `docs/plugins/<plugin-id>/` with `overview.md`, `user-stories.md`, `user-flows.md`, `open-questions.md`, and `design/screens.md`, plus a frames folder, `docs/design/frames/<plugin-id>/`. It adds `architecture.md`, `test-data-rules.md`, and `test-data.md` when it reaches Step 3. Then add a row in this index and in the status table.
+Follow [process/conventions.md](process/conventions.md) for a new plugin's files. Then add a row in this index and a row in the status table. Do not retell the change here.

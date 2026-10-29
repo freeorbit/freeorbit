@@ -14,16 +14,9 @@ The design is plain files in the repo. The HTML is the source. The PNG is what K
 
 ## Files
 
-```
-docs/design/frames/shared/frame.css   every piece: shell, buttons, pills, rows, help strip, guide, dialog, assistant panel,
-                                      overview grid, step list, provider card, reorder arrows
-docs/design/frames/shared/shell.js    draws the shell from the body's data attributes
-docs/design/frames/app/<frame>.html
-docs/design/frames/<plugin-id>/<frame>.html
-docs/design/review/<area>/<frame>.png  rendered, do not edit
-```
+Folders, size, tokens, and the shell are in `docs/design/frames.md`. A frame is `docs/design/frames/<area>/<frame>.html`. Its PNG is `docs/design/review/<area>/<frame>.png`.
 
-`frame.css` imports `packages/ui-kit/src/tokens.css`, so colors, type, and spacing are the app's. Use `var(--color-...)` and the shared classes. Do not hard-code a color.
+Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a color. A piece used by more than one frame goes in `frame.css`, and a change to a shared piece is checked on every frame that uses it. A one-off may use a small `<style>` in the frame's head.
 
 ## Draw or change a frame
 
@@ -59,7 +52,6 @@ docs/design/review/<area>/<frame>.png  rendered, do not edit
 
 4. Dialogs: the page behind is `.ghost` placeholder blocks, then `<div class="overlay"><div class="dialog">`. The overlay covers the shell.
 5. Frames ending in `-ai` add `<aside class="ai-panel">` after `<main class="content with-panel">`. The same screen must already work without it.
-6. A piece used by more than one frame goes in `frame.css`, and a change to a shared piece is checked on every frame that uses it. A one-off may use a small `<style>` in the frame's head.
 
 ## Render and check
 
