@@ -30,9 +30,10 @@ project-dealphabet/
       manifest.toml       Hosts, accounts, storage, optional AI tools, story prefix
       backend/            Rust crate: mbox and IMAP, scan, checklist, move jobs
       ui/                 React package: overview, Prepare, Move, Accounts, Finish
-      data/               Per-service catalog and provider list, shipped as data
+      data/               Provider list, and one catalog file per service
   tools/
     testdata/             Rust crate: seeded synthetic data, fixtures, and app-state scenarios
+    catalog/              Maintainer tool that drafts one service file. The app does not ship it.
 ```
 
 ## Each level
@@ -72,7 +73,7 @@ This crate is small and changes rarely. It is the boundary a sandboxed community
 
 ### `packages/ui-kit`
 
-Shared React components that match the frames: shell pieces, overview blocks, rows, dialogs, status chips, buttons, and the colors and spacing. The shell and every plugin UI use it, so the screens look the same. The colors, type sizes, radii, and spacing are CSS variables in `src/tokens.css`, read from the frames. Components use CSS Modules on top of those variables.
+Shared React components that match the frames: shell pieces, overview blocks, rows, dialogs, status chips, buttons, the step help strip (APP-23), the guide document (APP-24), and the colors and spacing. The shell and every plugin UI use it, so the screens look the same. The colors, type sizes, radii, and spacing are CSS variables in `src/tokens.css`, read from the frames. Components use CSS Modules on top of those variables.
 
 ### `packages/plugin-client`
 
@@ -85,7 +86,7 @@ Everything one migration needs, in one folder.
 - `manifest.toml` is what the permission prompt shows.
 - `backend` is a Rust crate that implements the plugin trait.
 - `ui` is a React package with the plugin's pages.
-- `data` holds lists that ship with the plugin, such as the per-service catalog.
+- `data` holds lists that ship with the plugin. The provider list is one file. The service catalog is one TOML file per service, in `data/services/`.
 
 A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and its Lunacy section.
 
@@ -96,9 +97,14 @@ Synthetic test data, so development never uses real personal data. The process i
 - A seeded generator: the same seed gives the same bytes. Profiles, named mailboxes, and edge fixtures all come from here.
 - One folder per plugin, `src/<plugin-id>/`, with hyphens in the id written as underscores. Shared pieces stay at the top: `rng.rs`, `scenarios.rs`, and `stamp.rs`. A plugin's generator, named mailboxes, and journey scenarios live in its folder. The stamp records when that plugin's spec and generator were last updated.
 - Fixtures in `fixtures/<plugin-id>/`, rewritten by the fixtures command when the generator changes.
+- The test-data CLI selects a plugin before generating profiles, fixtures, or a shape report. The registry in `src/lib.rs` lists the plugin id, its profile names, and those three entry points, so adding a plugin does not grow the CLI's Gmail-specific logic.
 - Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill. Shell states are in `scenarios.rs`. Plugin states are in that plugin's folder, and the list in `scenarios.rs` includes them.
 
 The app never depends on this crate. It depends on `core` and on the plugin backends, like `src-tauri` does. This crate depends on the plugin backends, so a plugin does not depend on it. Plugin tests open the fixture files. Tests that build a profile live here.
+
+### `tools/catalog`
+
+Drafts one service file for the De-Google Gmail catalog. It is a maintainer tool. The app does not ship it, and the plugin does not depend on it. It asks a model for the service's fields as JSON, checks them, and writes that service's TOML under `plugins/degoogle-gmail/data/services/`. A person reviews the file before it ships. The decision is in [decisions.md](../decisions.md).
 
 ## Dependency rules
 

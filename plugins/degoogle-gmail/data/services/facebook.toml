@@ -1,0 +1,6 @@
+# Social. Mail from the product and from the bulk sender are the same service.
+
+id = "facebook"
+name = "Facebook"
+category = "social"
+domains = ["facebook.com", "facebookmail.com"]

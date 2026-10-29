@@ -96,7 +96,7 @@ export function Overview() {
         title="De-Google Gmail"
         lead="Move your Gmail to a new provider. Do the parts in any order. A part that needs another one first says so."
       />
-      <StepHelp stepId="overview">
+      <StepHelp stepId="overview" title="About this plugin">
         Each block is one part of the move. Suggested next is only a hint. The app does not change or delete anything
         in Gmail.
       </StepHelp>

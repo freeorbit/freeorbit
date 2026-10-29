@@ -1,0 +1,6 @@
+# Subscriptions. Matched on the sender domain.
+
+id = "spotify"
+name = "Spotify"
+category = "subscriptions"
+domains = ["spotify.com"]

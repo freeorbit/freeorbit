@@ -2,9 +2,9 @@
 
 Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-10-28. Process: [test-data.md](../../process/test-data.md).
 
-Updated: 2026-10-28
+Updated: 2026-10-29
 
-Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32.
+Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds.
 
 The main input is a Google Takeout archive the user downloads. It holds mail as mbox with Gmail labels, contacts as vCard, and calendars as iCal. The power-user variant reads the same mailbox through read-only IMAP with an app password. Some stories still say "connect Gmail". In this spec, "connect" means "load a Takeout archive", or "connect by IMAP" for the variant. Each dataset says which door it uses.
 
@@ -302,11 +302,11 @@ Covers: GM-27, and the added-service lines of GM-32. Tomás, advanced mode on, A
 | Lumen Ferry | Unsorted | to do | no | | yes |
 | Café Nord | Work | done | no | yes | yes |
 
-Guides the app has and the file does not: Netflix, "Open the membership page.", `https://help.netflix.com`. First Harbor Bank, "Open the profile page.", `https://first-harbor-bank.test/help`. Greenleaf Clinic, "Open the patient portal.", `https://greenleaf-clinic.test/help`.
+Shipped guides, which the file does not contain: Netflix, section "Membership", text "Open the membership page.", button "Membership" at `https://help.netflix.com`. First Harbor Bank, section "Profile", text "Open the profile page.", button "Profile" at `https://first-harbor-bank.test/help`. Greenleaf Clinic, section "Portal", text "Open the patient portal.", button "Portal" at `https://greenleaf-clinic.test/help`.
 
-His guides, in the file and marked as his: Greenleaf Clinic, `https://greenleaf-clinic.test/account/email`, "Open account. Choose email." Bright Loom, `https://bright-loom.test/me`, "Find login. Change email." Café Nord, `https://cafe-nord.test/account`, "Open the account page. Change the email."
+His guides, in the file and marked as his: Greenleaf Clinic, section "Account", text "Open account. Choose email.", button "Email" at `https://greenleaf-clinic.test/account/email`. Bright Loom, one pasted note, "Find login. Change email." Café Nord, section "Account", text "Open the account page. Change the email.", button "Account" at `https://cafe-nord.test/account`.
 
-**A passing file** contains every row's service, category, status, and whether instructions existed, his three links and step texts marked as his, and `Lumen Ferry` and `Café Nord` marked as added by him. It is free of the three guide sentences above, message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
+**A passing file** contains every row's service, category, status, and whether a shipped guide existed, his sections or pasted note marked as his, and `Lumen Ferry` and `Café Nord` marked as added by him. It does not contain the address list. It is free of the three shipped guide sentences above, message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
 
 ### D05. Labels and filters
 
@@ -443,7 +443,7 @@ Covers: GM-16, GM-17, GM-18, GM-27.
 | Delete account instead | 10% |
 | Unsubscribe | 10% |
 
-- 20% of rows have no link, no instructions, or neither.
+- 20% of rows have no shipped guide.
 - 5% of rows were moved by the user to another category.
 - The user has set their own order.
 
@@ -453,7 +453,7 @@ Covers: GM-16, GM-17, GM-18, GM-27.
 - Filtering by status or by category returns exactly the manifest rows.
 - Rows with no guide say so and can still take a status.
 - Statuses survive restart.
-- The export holds service, category, status, and whether instructions existed. Where the user wrote their own guide, it holds that link and those steps and says they are theirs. A service the user added by name is included and says they added it. D19 is the enumerated file. It holds no body canary and no secret canary.
+- The export holds service, category, status, and whether a shipped guide existed. Where the user wrote their own guide, it holds their sections or their pasted note and says they are theirs. It does not hold the address list. A service the user added by name is included and says they added it. D19 is the enumerated file. It holds no body canary and no secret canary.
 
 ### D11. Notification recipients and fake SMTP
 
@@ -603,7 +603,7 @@ Covers: GM-05, GM-28, GM-29, GM-30.
 | --- | --- |
 | GM-05 | The D12 Base rows on screen, the snapshot date, and the question |
 | GM-28 | One D17 row as shown: organization, category, status, message count, earliest date, latest date, and kinds found |
-| GM-29 | One D10 row with its instructions, plus one row with none |
+| GM-29 | The service name and its domains, for one row with a shipped guide and one with none. The reply is a proposal of sections. It is stored only when the user saves it, and it does not mark the row done. |
 | GM-30 | The two addresses and the current template body |
 
 A stub assistant echoes its input, so no model is needed.
@@ -773,7 +773,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Broken snapshots.** GM-03 does not say how a missing fact, a duplicate row, an empty snapshot, or a stale date is shown. The fixtures exist, and most have no expected result yet.
 - **A picked provider that leaves.** GM-04 covers an added provider, not a picked one that a later snapshot removes or renames.
 - **Compare two.** GM-05 does not say which two providers the suggestion uses, or what it does when only one is on screen. Nor does it say whether "on screen" means the whole list or the rows in view, or what happens when AI is on and the model runner fails.
-- **Category label alone.** GM-13 says the scan uses Gmail's category labels. It does not say whether a label alone creates a row. `scan-category-only` has no expected row yet.
+- **Category label alone.** Resolved 2026-10-29. A Gmail category label does not by itself create a row, add a kind, or set a category. `scan-category-only` expects no row.
 - **Kind on a repeated sender.** When the only reason for a row is a second message, or list headers, GM-13 does not name a kind to display. D17 expects the row, with no subject kind.
 - **Cc.** GM-13 does not say whether Cc counts as "who I wrote to". `scan-cc-only` has no expected row yet.
 - **A name already on the list.** GM-32 does not say what happens when the typed name matches a scanned service. `add-already-there` has no expected outcome yet.
@@ -781,3 +781,9 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **One message twice.** A duplicated Message-ID has no stated count. `scan-duplicate-message-id` has no expected count yet.
 - **A public suffix.** D17 uses two-label domains. A suffix such as `co.uk` is not covered.
 - **Category label spelling.** Takeout samples use `Category Promotions`. The Gmail API uses `CATEGORY_PROMOTIONS`. D17 uses the Takeout spelling on the archive until a shape check says otherwise.
+- **Order inside the suggestion.** GM-15 ranks Finance, Government, and Health ahead of Newsletters and Shopping. It does not set the order among those three, the place of Subscriptions, Social, Work, and Unsorted, or the order inside a category.
+- **A category the user did not move.** The stories do not say whether a service the user left alone follows a newer catalog category.
+- **A new guide on a moved service.** The stories do not say whether a newer catalog's new guide attaches to a service the user already moved.
+- **An added service on the scan list.** GM-32 puts an added service on the checklist. It does not say whether the scan list gains that row too.
+- **What the export may still contain.** It must omit the address list, bodies, and the app password. It does not say whether domains, counts, kinds, or the shipped guide's paragraphs may appear.
+

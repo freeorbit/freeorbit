@@ -1,0 +1,6 @@
+# Shopping. Matched on the sender domain.
+
+id = "etsy"
+name = "Etsy"
+category = "shopping"
+domains = ["etsy.com"]

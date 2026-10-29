@@ -21,7 +21,7 @@ The kinds of real data the plugin handles in use, so the synthetic data covers e
 - Mail still arriving at Gmail after forwarding starts (GM-21).
 - The checklist: services, categories, statuses, and order (GM-14 to GM-18, GM-27).
 - The notification: the selected recipients, the edited subject and body, and per-recipient send results (GM-19, GM-20, GM-30).
-- What the optional assistant would be shown: the providers on screen, one sender row, one service's instructions, or the two addresses for a draft (GM-05, GM-28 to GM-30).
+- What the optional assistant would be shown: the providers on screen, one sender row, a service name and its seen domains, or the two addresses for a draft (GM-05, GM-28 to GM-30).
 
 ## Placeholders
 
@@ -83,6 +83,17 @@ Accepted from the spec's proposed rules on 2026-10-28, after GM-13, GM-27, GM-28
 - A message with no Date still counts, and it does not set the earliest or latest date.
 - The GM-28 prompt holds only the visible row: organization, category, status, message count, earliest date, latest date, and kinds found.
 - GM-28 assistant tests may use a scripted stub reply that names a different category. The reply is the fixed string "This should be Newsletters."
+
+Accepted from the spec's proposed rules on 2026-10-29, after the categorization and guide wording was accepted.
+
+- A dataset-local catalog of invented `.test` services is the catalog those rows are scored against. A real public domain uses the shipped catalog when it hits, and otherwise the fallback category in the spec.
+- A Gmail category label does not by itself create a row, add a kind, or set a category.
+- Kind words match case-insensitively after decoding. `sign-up` is that hyphenated word. `signup`, `sign up`, `preorder`, and `shipped` do not match.
+- Kinds are shown in this order: sign-up, welcome, verify, password or security, receipt, invoice, statement, order, shipping, subscription, list, wrote.
+- The sent-mail kind is `wrote`, shown as "I wrote to them", and only the To header counts. A draft does not create a row.
+- A miss is shown under its organization domain. Seen domains and addresses are the ones in the mail. Unseen catalog domains and addresses stay off the open service.
+- The GM-29 prompt is the shown name and the seen domains. Its proposal is stored only when the user saves it, as their sections.
+- Clear returns to the shipped sections when one exists, and to the gap when none exists.
 
 ## Real names allowed
 

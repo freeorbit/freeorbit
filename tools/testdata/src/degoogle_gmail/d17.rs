@@ -554,6 +554,8 @@ mod tests {
                 .clone()
         };
         let netflix = row("netflix.com");
+        assert_eq!(netflix.name, "Netflix");
+        assert_eq!(netflix.category, "Subscriptions");
         assert_eq!(netflix.count, 3);
         assert_eq!(
             netflix.kinds,
@@ -563,13 +565,40 @@ mod tests {
         assert_eq!(netflix.latest.as_deref(), Some("2025-01-20"));
         let amazon = row("amazon.com");
         assert_eq!((amazon.count, amazon.kinds), (1, vec!["order".to_owned()]));
+        assert_eq!(row("github.com").name, "GitHub");
+        assert_eq!(row("github.com").category, "Work");
         assert_eq!(row("github.com").kinds, vec!["verify".to_owned()]);
+        assert_eq!(row("paypal.com").name, "PayPal");
+        assert_eq!(row("paypal.com").category, "Finance");
         assert_eq!(row("paypal.com").kinds, vec!["statement".to_owned()]);
         assert_eq!(
             row("spotify.com").kinds,
             vec!["subscription".to_owned(), "you wrote to them".to_owned()]
         );
+        assert_eq!(row("linkedin.com").name, "LinkedIn");
+        assert_eq!(row("linkedin.com").category, "Social");
         assert_eq!(row("linkedin.com").kinds, vec!["sign-up".to_owned()]);
+        assert_eq!(row("amazon.com").category, "Shopping");
+        assert_eq!(row("spotify.com").category, "Subscriptions");
+        assert_eq!(row("first-harbor-bank.test").category, "Finance");
+        assert_eq!(row("gov.test").category, "Unsorted");
+        assert_eq!(row("greenleaf-clinic.test").category, "Newsletters");
+        assert_eq!(row("blue-kettle.test").category, "Newsletters");
+        assert_eq!(row("bright-loom.test").category, "Unsorted");
+        assert_eq!(row("lane-and-co.test").category, "Shopping");
+        assert_eq!(row("key-locker.test").category, "Unsorted");
+        assert_eq!(row("acme-widgets.test").category, "Unsorted");
+        assert_eq!(
+            status.order,
+            dealphabet_degoogle_gmail::ListOrder::Suggested
+        );
+        assert!(
+            row("first-harbor-bank.test").group_position < row("lane-and-co.test").group_position
+        );
+        assert!(
+            row("first-harbor-bank.test").group_position
+                < row("greenleaf-clinic.test").group_position
+        );
         let bank = row("first-harbor-bank.test");
         assert_eq!(bank.count, 3);
         assert_eq!(
@@ -666,5 +695,75 @@ mod tests {
             .map(|row| row.organization.as_str())
             .collect();
         assert_eq!(orgs, vec!["netflix.com", "amazon.com", "bright-loom.test"]);
+    }
+
+    #[test]
+    fn the_dataset_catalog_places_the_enumerated_rows() {
+        let (_dir, core) = scanned(None);
+        let ctx = core.context("degoogle-gmail").unwrap();
+        let status = scan_status(&ctx, None).unwrap();
+        let merged = dealphabet_degoogle_gmail::shipped_catalog()
+            .merge(&crate::degoogle_gmail::local::catalog());
+        let permits = status
+            .services
+            .iter()
+            .find(|row| row.organization == "gov.test")
+            .unwrap();
+        assert!(permits
+            .domains
+            .iter()
+            .any(|domain| domain == "city-permits.gov.test"));
+        for row in &status.services {
+            let placed = dealphabet_degoogle_gmail::place(
+                &row.organization,
+                &row.name,
+                &row.kinds,
+                &row.domains,
+                &row.addresses,
+                &merged,
+            );
+            assert_eq!(
+                placed.category.label(),
+                expected_category(&row.organization),
+                "{}",
+                row.organization
+            );
+        }
+        let clinic = dealphabet_degoogle_gmail::place(
+            "greenleaf-clinic.test",
+            "Greenleaf Clinic",
+            &["newsletter".into()],
+            &["greenleaf-clinic.test".into()],
+            &[],
+            &merged,
+        );
+        assert_eq!(clinic.name, "Greenleaf Clinic");
+        assert_eq!(clinic.category.label(), "Health");
+    }
+
+    fn expected_category(org: &str) -> &'static str {
+        match org {
+            "netflix.com" => "Subscriptions",
+            "amazon.com" => "Shopping",
+            "github.com" => "Work",
+            "paypal.com" => "Finance",
+            "spotify.com" => "Subscriptions",
+            "linkedin.com" => "Social",
+            "first-harbor-bank.test" => "Finance",
+            "gov.test" => "Government",
+            "greenleaf-clinic.test" => "Health",
+            "harbor-weekly.test" => "Newsletters",
+            "north-post.test" => "Newsletters",
+            "blue-kettle.test" => "Shopping",
+            "bright-loom.test" => "Shopping",
+            "lane-and-co.test" => "Shopping",
+            "oak-and-ore.test" => "Shopping",
+            "key-locker.test" => "Unsorted",
+            "mercado-caja.test" => "Shopping",
+            "clock-shop.test" => "Unsorted",
+            "acme-billing.test" => "Work",
+            "acme-widgets.test" => "Work",
+            other => panic!("no expected category for {other}"),
+        }
     }
 }

@@ -1,0 +1,4 @@
+id = "the-weekly-fern"
+name = "The Weekly Fern"
+category = "newsletters"
+domains = ["the-weekly-fern.test"]

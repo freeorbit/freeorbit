@@ -1,0 +1,4 @@
+id = "acme-billing"
+name = "Acme Billing"
+category = "work"
+domains = ["acme-billing.test"]

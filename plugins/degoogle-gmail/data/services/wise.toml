@@ -1,0 +1,6 @@
+# Finance. Matched on the sender domain.
+
+id = "wise"
+name = "Wise"
+category = "finance"
+domains = ["wise.com"]

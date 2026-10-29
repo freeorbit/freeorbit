@@ -1,0 +1,14 @@
+# Subscriptions. The guide section is the one the checklist export checks for.
+
+id = "netflix"
+name = "Netflix"
+category = "subscriptions"
+domains = ["netflix.com"]
+
+[[section]]
+heading = "Membership"
+text = "Open the membership page."
+
+[[section.link]]
+label = "Membership"
+address = "https://help.netflix.com"

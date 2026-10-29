@@ -1,7 +1,8 @@
 //! Find organizations from mail headers (GM-13).
 //! Bodies are not read or stored. A row is one organization: a known subject
 //! kind, list headers, mail the user sent to a non-personal domain, or more
-//! than one message. Categories are a later chunk.
+//! than one message. Categories are applied when the list is read (GM-14),
+//! so a newer catalog applies without a rescan, and a user's move is kept.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -63,21 +64,6 @@ const KIND_WORDS: &[(&[&str], &str)] = &[
     (&["subscription", "subscribe", "subscribed"], "subscription"),
 ];
 
-const KIND_LABELS: &[(&str, &str)] = &[
-    ("signup", "sign-up"),
-    ("welcome", "welcome"),
-    ("verify", "verify"),
-    ("security", "security"),
-    ("receipt", "receipt"),
-    ("invoice", "invoice"),
-    ("statement", "statement"),
-    ("order", "order"),
-    ("shipping", "shipping"),
-    ("subscription", "subscription"),
-    ("newsletter", "newsletter"),
-    ("wrote", "you wrote to them"),
-];
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "kebab-case")]
 pub enum ScanPhase {
@@ -101,6 +87,17 @@ pub struct FoundService {
     pub earliest: Option<String>,
     pub latest: Option<String>,
     pub kinds: Vec<String>,
+    /// The category label. The scan list shows this and not the domains.
+    pub category: String,
+    pub category_id: String,
+    #[specta(type = specta_typescript::Number)]
+    pub group_position: u32,
+    #[specta(type = specta_typescript::Number)]
+    pub position: u32,
+    /// Seen hosts. The scan list does not render these.
+    pub domains: Vec<String>,
+    /// Seen addresses. The scan list does not render these.
+    pub addresses: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -113,6 +110,8 @@ pub struct ScanStatus {
     pub total: u64,
     pub message: String,
     pub services: Vec<FoundService>,
+    pub order: crate::placement::ListOrder,
+    pub categories: Vec<crate::placement::CategoryOption>,
 }
 
 #[derive(Debug, Clone)]
@@ -123,8 +122,12 @@ struct Org {
     earliest: Option<String>,
     latest: Option<String>,
     kinds: BTreeSet<String>,
+    domains: BTreeSet<String>,
+    addresses: BTreeSet<String>,
 }
 
+/// Drops the scan. A category the user set, and any reorder, stay so the
+/// next scan of the same organizations keeps them.
 pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         conn.execute_batch(
@@ -137,7 +140,7 @@ pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
 
 pub fn status(ctx: &PluginContext, job: Option<&JobSnapshot>) -> Result<ScanStatus, PluginError> {
     let summary = takeout::summary(ctx)?;
-    let services = load_visible(ctx)?;
+    let (services, order) = load_visible(ctx)?;
     let (done, total, message) = match job {
         Some(job) => (job.done, job.total, job.message.clone()),
         None => (
@@ -170,6 +173,8 @@ pub fn status(ctx: &PluginContext, job: Option<&JobSnapshot>) -> Result<ScanStat
         },
         message,
         services,
+        order,
+        categories: crate::placement::category_options(),
     })
 }
 
@@ -268,11 +273,11 @@ fn save(
             params![messages as i64, if done { 1 } else { 0 }],
         )?;
         for (organization, org) in orgs {
-            let kinds = org.kinds.iter().cloned().collect::<Vec<_>>().join(",");
+            let kinds = crate::placement::join_list(&org.kinds);
             tx.execute(
                 "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
                 params![
                     organization,
                     org.name,
@@ -281,6 +286,8 @@ fn save(
                     org.earliest,
                     org.latest,
                     kinds,
+                    crate::placement::join_list(&org.domains),
+                    crate::placement::join_list(&org.addresses),
                 ],
             )?;
         }
@@ -292,15 +299,10 @@ fn save(
 fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
     ctx.with_db(|conn| {
         let mut stmt = conn.prepare(
-            "SELECT organization, name, name_rank, count, earliest, latest, kinds
+            "SELECT organization, name, name_rank, count, earliest, latest, kinds, domains, addresses
              FROM found_service",
         )?;
         let rows = stmt.query_map([], |row| {
-            let kinds: String = row.get(6)?;
-            let mut set = BTreeSet::new();
-            if !kinds.is_empty() {
-                set.extend(kinds.split(',').map(|k| k.to_owned()));
-            }
             Ok((
                 row.get::<_, String>(0)?,
                 Org {
@@ -309,7 +311,9 @@ fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
                     count: row.get::<_, i64>(3)? as u64,
                     earliest: row.get(4)?,
                     latest: row.get(5)?,
-                    kinds: set,
+                    kinds: crate::placement::split_list(&row.get::<_, String>(6)?),
+                    domains: crate::placement::split_list(&row.get::<_, String>(7)?),
+                    addresses: crate::placement::split_list(&row.get::<_, String>(8)?),
                 },
             ))
         })?;
@@ -322,22 +326,40 @@ fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
     })
 }
 
-fn load_visible(ctx: &PluginContext) -> Result<Vec<FoundService>, PluginError> {
+fn load_visible(
+    ctx: &PluginContext,
+) -> Result<(Vec<FoundService>, crate::placement::ListOrder), PluginError> {
     let map = load_all(ctx)?;
-    let mut rows: Vec<FoundService> = map
-        .into_iter()
+    let bare: Vec<crate::placement::BareRow> = map
+        .iter()
         .filter(|(_, org)| org.count >= 2 || !org.kinds.is_empty())
-        .map(|(organization, org)| FoundService {
-            organization,
-            name: org.name,
-            count: org.count,
-            earliest: org.earliest,
-            latest: org.latest,
-            kinds: KIND_LABELS
-                .iter()
-                .filter(|(token, _)| org.kinds.contains(*token))
-                .map(|(_, label)| (*label).to_owned())
-                .collect(),
+        .map(|(organization, org)| crate::placement::BareRow {
+            organization: organization.clone(),
+            name: org.name.clone(),
+            kinds: org.kinds.clone(),
+            domains: org.domains.clone(),
+            addresses: org.addresses.clone(),
+        })
+        .collect();
+    let (decorations, order) = crate::placement::decorate(ctx, &bare)?;
+    let mut rows: Vec<FoundService> = decorations
+        .into_iter()
+        .filter_map(|decoration| {
+            let org = map.get(&decoration.organization)?;
+            Some(FoundService {
+                organization: decoration.organization,
+                name: decoration.name,
+                count: org.count,
+                earliest: org.earliest.clone(),
+                latest: org.latest.clone(),
+                kinds: crate::placement::labels_in_order(&org.kinds),
+                category: decoration.category.label().to_owned(),
+                category_id: decoration.category.id().to_owned(),
+                group_position: decoration.group_position,
+                position: decoration.position,
+                domains: org.domains.iter().cloned().collect(),
+                addresses: org.addresses.iter().cloned().collect(),
+            })
         })
         .collect();
     rows.sort_by(|a, b| {
@@ -347,7 +369,7 @@ fn load_visible(ctx: &PluginContext) -> Result<Vec<FoundService>, PluginError> {
             .cmp(a.latest.as_deref().unwrap_or(""))
             .then_with(|| a.name.cmp(&b.name))
     });
-    Ok(rows)
+    Ok((rows, order))
 }
 
 /// Fold one message's headers into the organization map.
@@ -360,6 +382,7 @@ fn absorb(orgs: &mut BTreeMap<String, Org>, headers: &[(String, String)]) {
     let date = header(headers, "date").and_then(parse_date);
     let mut kinds = BTreeSet::new();
     add_kinds(&mut kinds, headers, wrote);
+    let seen = seen_mailboxes(headers);
     for key in keys {
         let org = orgs.entry(key.clone()).or_insert_with(|| Org {
             name: domain_name(&key),
@@ -368,9 +391,20 @@ fn absorb(orgs: &mut BTreeMap<String, Org>, headers: &[(String, String)]) {
             earliest: None,
             latest: None,
             kinds: BTreeSet::new(),
+            domains: BTreeSet::new(),
+            addresses: BTreeSet::new(),
         });
         org.count += 1;
         org.kinds.extend(kinds.iter().cloned());
+        for (address, host) in &seen {
+            if org_key(host).as_deref() != Some(key.as_str()) {
+                continue;
+            }
+            org.domains.insert(host.clone());
+            if !address.is_empty() {
+                org.addresses.insert(address.clone());
+            }
+        }
         if let Some(name) = name.clone() {
             if rank > org.name_rank {
                 org.name = name;
@@ -476,6 +510,61 @@ fn headers_named<'a>(
         .iter()
         .filter(move |(key, _)| key == name)
         .map(|(_, value)| value.as_str())
+}
+
+fn seen_mailboxes(headers: &[(String, String)]) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for name in ["from", "reply-to", "to", "sender"] {
+        for value in headers_named(headers, name) {
+            out.extend(mailboxes(value));
+        }
+    }
+    for value in headers_named(headers, "list-id") {
+        if let Some(host) = list_host(value) {
+            out.push((String::new(), host));
+        }
+    }
+    out
+}
+
+fn mailboxes(value: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let mut rest = value;
+    let mut saw_bracket = false;
+    while let Some(start) = rest.find('<') {
+        saw_bracket = true;
+        let after = &rest[start + 1..];
+        let Some(end) = after.find('>') else {
+            break;
+        };
+        if let Some(pair) = mailbox(&after[..end]) {
+            out.push(pair);
+        }
+        rest = &after[end + 1..];
+    }
+    if !saw_bracket {
+        if let Some(pair) = mailbox(value) {
+            out.push(pair);
+        }
+    }
+    out
+}
+
+fn mailbox(value: &str) -> Option<(String, String)> {
+    let addr = value
+        .trim()
+        .trim_matches(|c| c == '<' || c == '>' || c == '"');
+    let at = addr.rfind('@')?;
+    let local = addr[..at].trim().to_ascii_lowercase();
+    let host = addr[at + 1..]
+        .trim()
+        .trim_matches(|c| c == '>' || c == '"')
+        .trim_end_matches('.')
+        .to_ascii_lowercase();
+    if local.is_empty() || host.is_empty() || host.contains(' ') || local.contains(' ') {
+        return None;
+    }
+    Some((format!("{local}@{host}"), host))
 }
 
 fn domains_in(value: &str) -> Vec<String> {

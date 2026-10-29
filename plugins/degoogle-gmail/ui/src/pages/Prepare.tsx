@@ -439,7 +439,7 @@ function Providers({
 }) {
   return (
     <div className={styles.choose}>
-      <StepHelp stepId="prepare.choose">
+      <StepHelp stepId="prepare.choose" title="About choosing a provider">
         Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and
         mail already copied stays.
       </StepHelp>

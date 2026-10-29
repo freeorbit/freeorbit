@@ -1,0 +1,7 @@
+# Finance. The address is the one the enumerated mailbox uses.
+
+id = "paypal"
+name = "PayPal"
+category = "finance"
+domains = ["paypal.com"]
+addresses = ["service@paypal.com"]

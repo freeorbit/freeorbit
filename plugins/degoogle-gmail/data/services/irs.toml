@@ -1,0 +1,6 @@
+# Government. Matched on the public sender domain.
+
+id = "irs"
+name = "IRS"
+category = "government"
+domains = ["irs.gov"]

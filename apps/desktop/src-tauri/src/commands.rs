@@ -324,3 +324,51 @@ pub fn gmail_start_scan(core: State<'_, Core>) -> Result<ScanStatus, CommandErro
     core.start_job(GMAIL, SCAN_JOB_KIND, SCAN_JOB_TITLE, SCAN_JOB_PART)?;
     gmail_scan(&core)
 }
+
+/// Move a service into a category. The move sticks across a plugin update (GM-14).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_set_service_category(
+    core: State<'_, Core>,
+    organization: String,
+    category_id: String,
+) -> Result<ScanStatus, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::set_category(&ctx, &organization, &category_id)?;
+    gmail_scan(&core)
+}
+
+/// Move a service earlier or later inside its category (GM-15).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_move_service(
+    core: State<'_, Core>,
+    organization: String,
+    direction: String,
+) -> Result<ScanStatus, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::move_service(&ctx, &organization, &direction)?;
+    gmail_scan(&core)
+}
+
+/// Move a category earlier or later. This leaves the suggestion (GM-15).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_move_category(
+    core: State<'_, Core>,
+    category_id: String,
+    direction: String,
+) -> Result<ScanStatus, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::move_category(&ctx, &category_id, &direction)?;
+    gmail_scan(&core)
+}
+
+/// Put the groups and the rows back on the suggested order (GM-15).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_reset_service_order(core: State<'_, Core>) -> Result<ScanStatus, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::reset_order(&ctx)?;
+    gmail_scan(&core)
+}

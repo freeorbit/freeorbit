@@ -8,20 +8,24 @@ export function SelectableRow({
   detail,
   trailing,
   selected = false,
+  flat = false,
   onSelect,
 }: {
   title: ReactNode;
   detail?: ReactNode;
   trailing?: ReactNode;
   selected?: boolean;
+  /** No card of its own, for rows that sit inside one list panel. */
+  flat?: boolean;
   onSelect: () => void;
 }) {
+  const classes = [styles.row, flat && styles.flat, selected && styles.selected].filter(Boolean).join(" ");
   return (
     <button
       type="button"
       role="option"
       aria-selected={selected}
-      className={selected ? `${styles.row} ${styles.selected}` : styles.row}
+      className={classes}
       onClick={onSelect}
     >
       <span className={styles.text}>

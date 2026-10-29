@@ -1,0 +1,4 @@
+id = "bluepeak-pharmacy"
+name = "Bluepeak Pharmacy"
+category = "health"
+domains = ["bluepeak-pharmacy.test"]

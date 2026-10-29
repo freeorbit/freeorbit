@@ -1,0 +1,4 @@
+id = "city-permits"
+name = "City permits"
+category = "government"
+domains = ["city-permits.gov.test"]

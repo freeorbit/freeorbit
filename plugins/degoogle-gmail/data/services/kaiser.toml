@@ -1,0 +1,6 @@
+# Health. Matched on the public sender domain.
+
+id = "kaiser"
+name = "Kaiser Permanente"
+category = "health"
+domains = ["kaiserpermanente.org"]

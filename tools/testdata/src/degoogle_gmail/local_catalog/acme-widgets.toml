@@ -1,0 +1,4 @@
+id = "acme-widgets"
+name = "Acme Widgets"
+category = "work"
+domains = ["acme-widgets.test"]

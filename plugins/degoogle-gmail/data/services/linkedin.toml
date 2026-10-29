@@ -1,0 +1,6 @@
+# Social. Matched on the sender domain.
+
+id = "linkedin"
+name = "LinkedIn"
+category = "social"
+domains = ["linkedin.com"]

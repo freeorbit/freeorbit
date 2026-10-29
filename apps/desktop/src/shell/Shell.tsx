@@ -25,10 +25,13 @@ export function Shell() {
   );
 }
 
-/** Saves the open plugin and part. One write at a time, and a late reply writes the current place. */
+/**
+ * Saves the open plugin and part. One write at a time, and a late reply writes the current place.
+ * The item belongs to the page. Reopening the same part keeps it, so resume lands where the page left off.
+ */
 function JourneyPlace() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { notePlace } = useAppState();
+  const { notePlace, getPlace } = useAppState();
   const [error, setError] = useState<string | null>(null);
   const desired = useRef({ pluginId: "", part: "" });
   const writing = useRef(false);
@@ -41,8 +44,10 @@ function JourneyPlace() {
     function save() {
       if (writing.current) return;
       const target = desired.current;
+      const last = getPlace();
+      const item = last && last.pluginId === target.pluginId && last.part === target.part ? last.item : "";
       writing.current = true;
-      void unwrap(commands.setJourneyPlace(target.pluginId, target.part, ""))
+      void unwrap(commands.setJourneyPlace(target.pluginId, target.part, item))
         .then((place) => {
           writing.current = false;
           const now = desired.current;
@@ -65,7 +70,7 @@ function JourneyPlace() {
     }
 
     save();
-  }, [pathname, notePlace]);
+  }, [pathname, notePlace, getPlace]);
 
   if (!error) return null;
   return (

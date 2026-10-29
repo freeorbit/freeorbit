@@ -40,11 +40,9 @@ Answered 2026-10-27. A small catalog we maintain ships with the plugin, in `plug
 
 ## Catalog tool and guide shape (reopened 2026-10-29)
 
-The match order, the guide sections, the pasted note, and the assistant proposal are in the stories and in [decisions.md](../../decisions.md). Still open for Step 3:
+The match order, the guide sections, the pasted note, the assistant proposal, the catalog files, and where the maintainer tool lives are in the stories and in [decisions.md](../../decisions.md). Still open for Step 3:
 
-- Where the maintainer catalog tool lives in the repo. It is not part of the app. A Takeout is used locally to learn domains and service addresses. The model sees the service name, those domains, and public help-page text. It does not see subjects, bodies, or a person's addresses. A person reviews the result before it ships with the plugin.
-- The catalog file shape. A catalog entry names the service, the domains and service addresses it matches, one category, and ordered guide sections. The file format is not chosen.
-- [architecture.md](architecture.md) and [test-data.md](test-data.md) still describe a link and short steps. Ken accepted the redrawn Accounts frames on 2026-10-29. Step 3 still has to catch up. Chunk 9 is already built and is not rebuilt for this wording.
+- [architecture.md](architecture.md) was brought in line on 2026-10-29. Ken accepted the test-data refresh's proposed rules the same day. Chunk 9 is already built and is not rebuilt for this wording. Chunk 10 was built the same day. Chunk 11 is the next build.
 
 ## Does the plugin ever change the email for the user?
 

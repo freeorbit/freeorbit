@@ -43,6 +43,10 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::gmail_forget_archive,
         commands::gmail_scan_status,
         commands::gmail_start_scan,
+        commands::gmail_set_service_category,
+        commands::gmail_move_service,
+        commands::gmail_move_category,
+        commands::gmail_reset_service_order,
     ])
 }
 

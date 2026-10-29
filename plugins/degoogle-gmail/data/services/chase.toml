@@ -1,0 +1,6 @@
+# Finance. Matched on the sender domain.
+
+id = "chase"
+name = "Chase"
+category = "finance"
+domains = ["chase.com"]

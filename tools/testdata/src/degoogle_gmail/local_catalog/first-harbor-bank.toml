@@ -1,0 +1,12 @@
+id = "first-harbor-bank"
+name = "First Harbor Bank"
+category = "finance"
+domains = ["first-harbor-bank.test"]
+
+[[section]]
+heading = "Profile"
+text = "Open the profile page."
+
+[[section.link]]
+label = "Profile"
+address = "https://first-harbor-bank.test/help"

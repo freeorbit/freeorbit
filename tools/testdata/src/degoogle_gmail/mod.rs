@@ -7,13 +7,59 @@
 //! of every byte of the spec, so a later edit on the same day still fails
 //! the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-10-28";
+pub const SPEC_UPDATED: &str = "2026-10-29";
 pub const GENERATOR_UPDATED: &str = "2026-10-29";
-pub const SPEC_FINGERPRINT: &str = "062bc853572f2c86";
+pub const SPEC_FINGERPRINT: &str = "deaf5c9096a4fb0c";
 
 pub mod d17;
+pub mod local;
 pub mod scenarios;
 pub mod takeout;
 
 #[cfg(test)]
 mod scan;
+
+use std::path::Path;
+
+use crate::TestDataPlugin;
+
+const PROFILES: &[&str] = &["empty", "tiny", "small", "typical", "large", "huge"];
+
+pub fn plugin() -> TestDataPlugin {
+    TestDataPlugin {
+        id: "degoogle-gmail",
+        profiles: PROFILES,
+        generate,
+        write_fixtures: takeout::write_fixtures,
+        shape_check,
+    }
+}
+
+fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), String> {
+    let profile = takeout::Profile::parse(profile)
+        .ok_or_else(|| format!("profile must be one of: {}", PROFILES.join(", ")))?;
+    let built = takeout::build(profile, seed);
+    match format {
+        "zip" => takeout::write_zip(&built, out)?,
+        "tgz" => takeout::write_tgz(&built, out)?,
+        _ => return Err("format must be zip or tgz".into()),
+    }
+    let manifest = out.with_extension(format!(
+        "{}.manifest.json",
+        out.extension()
+            .and_then(|extension| extension.to_str())
+            .unwrap_or_default()
+    ));
+    std::fs::write(&manifest, built.manifest.json()).map_err(|err| err.to_string())?;
+    println!(
+        "wrote {} ({}, seed {seed}) and {}",
+        out.display(),
+        profile.name(),
+        manifest.display()
+    );
+    Ok(())
+}
+
+fn shape_check(path: &Path) -> Result<String, String> {
+    takeout::shape_report(path)
+}

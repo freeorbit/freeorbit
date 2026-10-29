@@ -6,7 +6,7 @@ import { HelpStrip } from "@dealphabet/ui-kit";
 const PLUGIN = "degoogle-gmail";
 
 /** The app remembers Hide per step. The plugin supplies the sentence. */
-export function StepHelp({ stepId, children }: { stepId: string; children: string }) {
+export function StepHelp({ stepId, title, children }: { stepId: string; title?: string; children: string }) {
   const [hidden, setHidden] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function StepHelp({ stepId, children }: { stepId: string; children: strin
   }
 
   return (
-    <HelpStrip hidden={hidden} onHide={() => void set(true)} onShow={() => void set(false)}>
+    <HelpStrip title={title} hidden={hidden} onHide={() => void set(true)} onShow={() => void set(false)}>
       {children}
     </HelpStrip>
   );

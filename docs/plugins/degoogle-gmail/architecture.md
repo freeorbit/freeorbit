@@ -43,16 +43,24 @@ The new mailbox is the second account in the manifest, marked read-write. Its pa
 
 ## Scan and checklist
 
-- The scan (GM-13) reads headers only: who wrote, who the user wrote to, subject, date, list headers, and Gmail's category labels. It groups by the organization's domain. A bulk platform is not the row when the headers name the organization. It reads them from the mbox, or over IMAP in advanced mode. Message bodies are not read or stored. A service the user adds by name (GM-32) has no mail behind it.
-- Senders are grouped into services and put in a category by rules that ship with the plugin (GM-14). The suggested order (GM-15) is a fixed ranking by category.
-- The checklist, statuses, the user's category moves, and dismissed proposals are rows in the plugin's SQLite file. They survive pause, restart, update, and backup (GM-17, GM-18).
+- The scan (GM-13) reads headers only: who wrote, who the user wrote to, subject, date, list headers, and Gmail's category labels. It groups by the organization's domain. A bulk platform is not the row when the headers name the organization. It reads them from the mbox, or over IMAP in advanced mode. Message bodies are not read or stored. The scan list shows the count, the years, the kinds, and the category. It does not show domains, addresses, subjects, or bodies. A service the user adds by name (GM-32) starts Unsorted, with no domains or addresses, and says there is no mail behind it.
+- A catalog hit on a domain or a service address names the service, attaches its guide, and sets its category (GM-14). On a miss, one clear kind may suggest a category. Statement or invoice suggests Finance. Receipt, order, or shipping suggests Shopping. Subscription suggests Subscriptions. List headers suggest Newsletters. Sign-up, welcome, verify, password or security, mail the user sent, and repetition assign nothing. Kinds that conflict, or none of those kinds, leave the service Unsorted. Social, Work, Government, and Health come from the catalog or from the user. Domains live only in the catalog. A category the user sets wins, including over a later plugin update.
+- The suggested order (GM-15) ranks Finance, Government, and Health ahead of Newsletters and Shopping, and is labeled as a suggestion. The user can reorder.
+- The checklist, statuses, the user's category moves, the user's own guide, and dismissed proposals are rows in the plugin's SQLite file. They survive pause, restart, update, and backup (GM-17, GM-18, GM-31). The shipped catalog is not in that file.
+- The open service shows the message count, the earliest and latest date, the kinds, and the domains and service addresses seen in this archive. It does not list every address in the catalog, and it does not show subjects or bodies.
 - The estimate in GM-02 comes from a quick pass over the headers before the full scan.
 
-## Per-service instructions
+## Service catalog and guide
 
-GM-16 uses a small catalog we maintain. It lives in `plugins/degoogle-gmail/data/` and ships with the plugin. Each entry has the service name, how to recognize its mail, a link to its email-change page, and short steps. An unknown service shows the honest gap the story already specifies.
+The guide is an app piece (APP-24). The app draws it. The plugin supplies the sections. It is separate from the step help strip (APP-23).
 
-The provider list (GM-03) lives in the same folder, in `providers.toml`, with the date of the snapshot it came from. Each entry states the same five facts: privacy, price, own domain, encryption, and storage. A new provider is another entry, and the page shows it as another row. The list keeps file order. Nothing is scored, sorted, or hidden. The picked provider (GM-04) is one row in the plugin database, in `provider_pick`. A pick whose provider has left the snapshot reads as no pick.
+The catalog ships with the plugin, in `plugins/degoogle-gmail/data/services/`, one TOML file per service. A file names the service, the domains and service addresses it matches, one category, and ordered sections. A section has a heading and text, and may have link buttons. Each button is a label and an address. A section may have none. An unknown service shows the honest gap the story already specifies (GM-16).
+
+The user's own guide (GM-31) is stored in the plugin's SQLite file, not in those TOML files. It is the same sections, including their buttons, or one pasted note. Paste replaces the sections. Going back to sections replaces the note. Clear removes whichever they wrote. "Use our guide" returns to the shipped sections. A plugin update brings a newer file, keeps the status and the user's guide, and shows a note where they wrote their own. The checklist export contains those sections or that note, marked as theirs, and does not contain the address list (GM-27).
+
+`tools/catalog` drafts a service file. It is not part of the app, and the plugin does not depend on it. A Takeout is used locally to learn domains and service addresses. The model is asked for the same fields as JSON: the service name, those domains, and public help-page text. It does not see subjects, bodies, or a person's addresses. The tool checks the JSON and writes that service's TOML. A person reviews the file before it ships.
+
+The provider list (GM-03) lives in the same `data/` folder, in one `providers.toml`, with the date of the snapshot it came from. Each entry states the same five facts: privacy, price, own domain, encryption, and storage. A new provider is another entry, and the page shows it as another row. The list keeps file order. Nothing is scored, sorted, or hidden. The picked provider (GM-04) is one row in the plugin database, in `provider_pick`. A pick whose provider has left the snapshot reads as no pick.
 
 ## Monitor
 
@@ -60,14 +68,14 @@ GM-21 watches the new mailbox, not Gmail, because forwarded Gmail lands there. W
 
 ## What the plugin never does
 
-- It never changes the email on a service for the user. The user opens the link and marks the status.
+- It never changes the email on a service for the user. The user opens a link from the guide and marks the status.
 - It never deletes the Gmail mailbox. GM-23 guides the user to Google's own delete page.
 - It never sends mail without the GM-20 confirmation.
 
 ## Optional assistant
 
-With AI on, the plugin registers three tools: answer a question about the providers on screen (GM-05), explain a flagged sender (GM-28), and explain a service's steps (GM-29). It also offers to draft the notification (GM-30). The provider tool comes with a few suggested prompts, and its answer does not pick, reorder, or hide a provider. Each tool sees only what is on screen and the plugin's own data. With AI off they are not registered.
+With AI on, the plugin registers tools for a question about the providers on screen (GM-05), why a sender was flagged (GM-28), a guide proposal (GM-29), and a draft of the notification (GM-30). The provider tool comes with a few suggested prompts, and its answer does not pick, reorder, or hide a provider. Asking why a sender was flagged does not move the category. The guide tool is given the service name and its domains. It returns a structured proposal. Nothing is stored until the user saves it as their own guide, and Save asks first when they already wrote one. The proposal does not mark the row done. The shipped file is unchanged. With AI off these tools are not registered.
 
 ## Follow-ups for Step 1
 
-The Takeout wording was accepted on 2026-10-28. GM-01 is bringing in a Takeout archive. GM-25 is removed and merged into it. GM-02 and GM-21 say the archive is a snapshot. The decision is in [decisions.md](../../decisions.md).
+The Takeout wording was accepted on 2026-10-28. GM-01 is bringing in a Takeout archive. GM-25 is removed and merged into it. GM-02 and GM-21 say the archive is a snapshot. The categorization and guide wording was accepted on 2026-10-29, and this file was brought in line with it the same day. The decisions are in [decisions.md](../../decisions.md).

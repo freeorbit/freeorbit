@@ -6,6 +6,14 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ## Running the app
 
+### Resume says "at checklist" but Accounts opens on Scan
+
+2026-10-29. Fixed.
+
+- **Symptom.** From the `gmail-scan-complete` scenario, the resume offer said `You left De-Google Gmail on Accounts, at checklist.` Resume opened Accounts on the Scan tab.
+- **Cause.** Nothing read the saved item. The Accounts page always started on Scan. The shell also saved the place on every navigation with an empty item, so a tab the user picked was never kept. Only the scenario had written `checklist`.
+- **Fix.** The shell keeps the saved item when the plugin and part have not changed (`apps/desktop/src/shell/Shell.tsx`). Accounts opens the saved tab and saves the tab the user picks as the item. With no saved tab, it opens the checklist once the scan is done, and the scan before that.
+
 ### The page process used all the memory and froze the VM
 
 2026-10-27. Fixed.
@@ -94,6 +102,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 - **Symptom.** `collect2: fatal error: ld terminated with signal 7 [Bus error], core dumped`, then later `Disk quota exceeded` (`Os { code: 122 }`) from `tempfile::tempdir` or from the tool writing its own log. `df` still shows free space on `/`.
 - **Cause.** `CARGO_TARGET_DIR` points at `/tmp/cursor-sandbox-cache/.../cargo-target`. That cache sits on the `/tmp` tmpfs. A workspace build of the desktop app fills it (about 9 GB). `/tmp` is 11 GB, so the linker and later temp files fail even though the root disk is fine.
 - **Fix.** `env -u CARGO_TARGET_DIR cargo test --workspace`, and remove the cache if `/tmp` is still full: `rm -rf /tmp/cursor-sandbox-cache`.
+- **Seen again 2026-10-29.** A plain `cargo clippy` filled the cache, then `cargo test` failed with `Disk quota exceeded` while compiling `tauri`, and with SQLite `disk I/O error` in seven Gmail tests. Removing the cache fixed both. Run clippy with `env -u CARGO_TARGET_DIR` too.
 
 ### Commands behave differently inside the agent's sandbox
 
@@ -117,6 +126,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 - **Symptom.** `export_reviews.py` fails with `Failed to get layers in area: Connection refused (localhost:31415)`, while the Lunacy MCP tools in the chat still answer.
 - **Cause.** The agent's sandbox blocks the script from reaching Lunacy on localhost. It reads the same as Lunacy being closed.
 - **Fix.** Run the export with the `full_network` permission.
+- **Seen again 2026-10-29.** With `full_network`, the script reached Lunacy but failed after about 100 seconds with `RuntimeError: no image data for gm-accounts.png`. The same call outside the sandbox (`all` permission) returned the PNG in seconds. Run the export with `all`.
 
 ### A review copy says in sync but shows unsaved changes
 
@@ -150,6 +160,14 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 - **Symptom.** `update_layers` reports `Updated 5 layers successfully` for `"hidden":true`, a new `size`, or a new `autoLayout` on frames that already exist. The screenshot shows them unchanged. Text and `pos` changes in the same kind of call do apply.
 - **Cause.** The update does not apply those frame properties. It still reports success.
 - **Fix.** Delete the frame and create it again with the size and auto-layout it needs, including `fixWidth`. To place new pieces inside a frame with no auto-layout, give each one a `pos`. Screenshot after each batch.
+
+### A new menu or overlay is drawn under the panel it should cover
+
+2026-10-29. Workaround.
+
+- **Symptom.** `create_layers` reported `Created 1 layers successfully` for a category menu in `gm-accounts-reorder`, but the screenshot did not show it. Reading the frame showed the menu as its first child, under the detail panel.
+- **Cause.** A layer created in a parent becomes its first child, and the first child is drawn at the bottom. This is the same rule as "Reordering a nested frame moves it to the section", seen as stacking rather than order.
+- **Fix.** Create the overlay, then delete the layer it should cover and create that layer again from its own JSON with the same IDs. The redrawn layer goes under the overlay. Screenshot after.
 
 ### The Cursor browser and the OS crash
 

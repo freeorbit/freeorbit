@@ -21,6 +21,26 @@ pub use scenarios::Scenario;
 /// The seed a generator uses when the caller gives none.
 pub const DEFAULT_SEED: u64 = 20_261_028;
 
+/// One plugin's synthetic-data entry points. The command-line tool selects a
+/// plugin before it asks for one of that plugin's profiles or fixtures.
+pub struct TestDataPlugin {
+    pub id: &'static str,
+    pub profiles: &'static [&'static str],
+    pub generate: fn(&str, &str, &Path, u64) -> Result<(), String>,
+    pub write_fixtures: fn(&Path) -> Result<(), String>,
+    pub shape_check: fn(&Path) -> Result<String, String>,
+}
+
+pub fn test_data_plugins() -> Vec<TestDataPlugin> {
+    vec![degoogle_gmail::plugin()]
+}
+
+pub fn test_data_plugin(id: &str) -> Option<TestDataPlugin> {
+    test_data_plugins()
+        .into_iter()
+        .find(|plugin| plugin.id == id)
+}
+
 /// The built-in plugins, as the shell registers them in
 /// `apps/desktop/src-tauri/src/lib.rs`.
 pub fn plugins() -> Vec<Arc<dyn Plugin>> {

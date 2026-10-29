@@ -1,0 +1,4 @@
+id = "blue-kettle"
+name = "Blue Kettle"
+category = "shopping"
+domains = ["blue-kettle.test"]

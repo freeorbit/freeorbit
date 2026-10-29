@@ -4,15 +4,16 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use dealphabet_core::storage;
-use dealphabet_testdata::degoogle_gmail::takeout::{self, Profile};
-use dealphabet_testdata::{open, scenarios, DEFAULT_SEED};
+use dealphabet_testdata::{open, scenarios, test_data_plugin, test_data_plugins, DEFAULT_SEED};
 
 const USAGE: &str = "usage:
+  dealphabet-testdata plugins
+  dealphabet-testdata profiles <plugin>
   dealphabet-testdata list
   dealphabet-testdata scenario <name> --data <app data folder>
-  dealphabet-testdata generate <profile> --format zip|tgz --out <file> [--seed N]
-  dealphabet-testdata shape-check <archive>
-  dealphabet-testdata fixtures --out <folder>";
+  dealphabet-testdata generate <plugin> <profile> --format zip|tgz --out <file> [--seed N]
+  dealphabet-testdata shape-check <plugin> <archive>
+  dealphabet-testdata fixtures <plugin> --out <folder>";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -27,6 +28,19 @@ fn main() -> ExitCode {
 
 fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
+        Some("plugins") => {
+            for plugin in test_data_plugins() {
+                println!("{:<24} {}", plugin.id, plugin.profiles.join(", "));
+            }
+            Ok(())
+        }
+        Some("profiles") => {
+            let plugin_id = args.get(1).ok_or(USAGE)?;
+            for profile in plugin(plugin_id)?.profiles {
+                println!("{profile}");
+            }
+            Ok(())
+        }
         Some("list") => {
             for s in scenarios::all() {
                 println!("{:<24} {}", s.name, s.about);
@@ -39,48 +53,51 @@ fn run(args: &[String]) -> Result<(), String> {
             scenario(name, PathBuf::from(data))
         }
         Some("generate") => {
-            let profile = args.get(1).ok_or(USAGE)?;
+            let plugin = args.get(1).ok_or(USAGE)?;
+            let profile = args.get(2).ok_or(USAGE)?;
             let format = flag(args, "--format").ok_or(USAGE)?;
             let out = flag(args, "--out").ok_or(USAGE)?;
             let seed = match flag(args, "--seed") {
                 Some(text) => text.parse::<u64>().map_err(|_| USAGE.to_owned())?,
                 None => DEFAULT_SEED,
             };
-            generate(profile, format, PathBuf::from(out), seed)
+            generate(plugin, profile, format, PathBuf::from(out), seed)
         }
         Some("shape-check") => {
-            let path = args.get(1).ok_or(USAGE)?;
-            let report = takeout::shape_report(std::path::Path::new(path))?;
+            let plugin_id = args.get(1).ok_or(USAGE)?;
+            let path = args.get(2).ok_or(USAGE)?;
+            let report = (plugin(plugin_id)?.shape_check)(std::path::Path::new(path))?;
             print!("{report}");
             Ok(())
         }
         Some("fixtures") => {
+            let plugin_id = args.get(1).ok_or(USAGE)?;
             let out = flag(args, "--out").ok_or(USAGE)?;
-            takeout::write_fixtures(std::path::Path::new(out))
+            (plugin(plugin_id)?.write_fixtures)(std::path::Path::new(out))
         }
         _ => Err(USAGE.to_owned()),
     }
 }
 
-fn generate(profile: &str, format: &str, out: PathBuf, seed: u64) -> Result<(), String> {
-    let profile = Profile::parse(profile)
-        .ok_or_else(|| "profile must be empty, tiny, small, typical, large, or huge".to_owned())?;
-    let built = takeout::build(profile, seed);
-    match format {
-        "zip" => takeout::write_zip(&built, &out)?,
-        "tgz" => takeout::write_tgz(&built, &out)?,
-        _ => return Err("format must be zip or tgz".into()),
-    }
-    // `file.zip` becomes `file.zip.manifest.json`, so the archive name stays intact.
-    let manifest = PathBuf::from(format!("{}.manifest.json", out.display()));
-    std::fs::write(&manifest, built.manifest.json()).map_err(|err| err.to_string())?;
-    println!(
-        "wrote {} ({}, seed {seed}) and {}",
-        out.display(),
-        profile.name(),
-        manifest.display()
-    );
-    Ok(())
+fn plugin(id: &str) -> Result<dealphabet_testdata::TestDataPlugin, String> {
+    test_data_plugin(id).ok_or_else(|| {
+        let ids: Vec<_> = test_data_plugins()
+            .into_iter()
+            .map(|plugin| plugin.id)
+            .collect();
+        format!("no test-data plugin `{id}`. Known: {}", ids.join(", "))
+    })
+}
+
+fn generate(
+    plugin_id: &str,
+    profile: &str,
+    format: &str,
+    out: PathBuf,
+    seed: u64,
+) -> Result<(), String> {
+    let plugin = plugin(plugin_id)?;
+    (plugin.generate)(profile, format, &out, seed)
 }
 
 fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {

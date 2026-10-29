@@ -56,6 +56,11 @@ pub fn all() -> Vec<Scenario> {
             about: "The typical profile is read. Accounts is open, and the scan has not run.",
             build: gmail_scan_typical,
         },
+        Scenario {
+            name: "gmail-scan-complete",
+            about: "The enumerated mailbox is scanned. Accounts is open on the checklist.",
+            build: gmail_scan_complete,
+        },
     ]
 }
 
@@ -127,6 +132,13 @@ fn gmail_scan_tiny(core: &Core) -> Result<(), CoreError> {
 
 fn gmail_scan_typical(core: &Core) -> Result<(), CoreError> {
     open_scan(core, Profile::Typical)
+}
+
+fn gmail_scan_complete(core: &Core) -> Result<(), CoreError> {
+    gmail_scan_not_started(core)?;
+    gmail::read_scan(&core.context(GMAIL)?, &mut || false)?;
+    core.set_journey_place(GMAIL, "accounts", "checklist")?;
+    Ok(())
 }
 
 #[cfg(test)]
@@ -217,6 +229,25 @@ mod tests {
         assert!(status.services.is_empty());
         let place = core.journey_place().unwrap().unwrap();
         assert_eq!(place.part, "accounts");
+    }
+
+    #[test]
+    fn gmail_scan_complete_has_the_enumerated_categories() {
+        let (_dir, core) = build("gmail-scan-complete");
+        let ctx = core.context(GMAIL).unwrap();
+        let status = gmail::scan_status(&ctx, None).unwrap();
+        assert_eq!(status.services.len(), 20);
+        assert_eq!(status.order, gmail::ListOrder::Suggested);
+        let netflix = status
+            .services
+            .iter()
+            .find(|row| row.organization == "netflix.com")
+            .unwrap();
+        assert_eq!(netflix.category, "Subscriptions");
+        assert_eq!(netflix.name, "Netflix");
+        let place = core.journey_place().unwrap().unwrap();
+        assert_eq!(place.part, "accounts");
+        assert_eq!(place.item, "checklist");
     }
 
     #[test]

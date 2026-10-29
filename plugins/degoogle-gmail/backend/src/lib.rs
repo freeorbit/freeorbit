@@ -1,8 +1,10 @@
 //! De-Google Gmail. Stories are `GM-` in `docs/plugins/degoogle-gmail/`.
 
 mod archive;
+mod catalog;
 mod choice;
 mod mbox;
+mod placement;
 mod providers;
 mod scan;
 mod takeout;
@@ -15,7 +17,14 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 pub use archive::inspect as inspect_takeout;
+pub use catalog::{
+    parse_files as parse_service_files, shipped as shipped_catalog, Catalog, Category,
+};
 pub use choice::{pick_provider, provider_choice, ProviderChoice, ProviderRow};
+pub use placement::{
+    move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
+    ListOrder,
+};
 pub use scan::{
     clear as clear_scan, read as read_scan, status as scan_status, FoundService, ScanPhase,
     ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,
@@ -78,6 +87,20 @@ const MIGRATIONS: &[Migration] = &[
         earliest TEXT,
         latest TEXT,
         kinds TEXT NOT NULL
+    );",
+    "ALTER TABLE found_service ADD COLUMN domains TEXT NOT NULL DEFAULT '';
+    ALTER TABLE found_service ADD COLUMN addresses TEXT NOT NULL DEFAULT '';
+    CREATE TABLE service_placement (
+        organization TEXT PRIMARY KEY,
+        category TEXT NOT NULL
+    );
+    CREATE TABLE category_rank (
+        category TEXT PRIMARY KEY,
+        position INTEGER NOT NULL
+    );
+    CREATE TABLE service_rank (
+        organization TEXT PRIMARY KEY,
+        position INTEGER NOT NULL
     );",
 ];
 

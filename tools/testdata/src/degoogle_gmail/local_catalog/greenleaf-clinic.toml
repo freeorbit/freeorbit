@@ -1,0 +1,12 @@
+id = "greenleaf-clinic"
+name = "Greenleaf Clinic"
+category = "health"
+domains = ["greenleaf-clinic.test"]
+
+[[section]]
+heading = "Portal"
+text = "Open the patient portal."
+
+[[section.link]]
+label = "Portal"
+address = "https://greenleaf-clinic.test/help"

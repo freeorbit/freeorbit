@@ -66,6 +66,14 @@ export const commands = {
 	gmailScanStatus: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_scan_status")),
 	/**  Scan the Takeout mailbox that was already read. Headers only (GM-13). */
 	gmailStartScan: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_start_scan")),
+	/**  Move a service into a category. The move sticks across a plugin update (GM-14). */
+	gmailSetServiceCategory: (organization: string, categoryId: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_set_service_category", { organization, categoryId })),
+	/**  Move a service earlier or later inside its category (GM-15). */
+	gmailMoveService: (organization: string, direction: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_service", { organization, direction })),
+	/**  Move a category earlier or later. This leaves the suggestion (GM-15). */
+	gmailMoveCategory: (categoryId: string, direction: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_category", { categoryId, direction })),
+	/**  Put the groups and the rows back on the suggested order (GM-15). */
+	gmailResetServiceOrder: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_reset_service_order")),
 };
 
 /* Types */
@@ -107,6 +115,11 @@ export type AppState = {
 /**  Light or Dark (APP-22). Dark until the user changes it. */
 export type Appearance = "light" | "dark";
 
+export type CategoryOption = {
+	id: string,
+	label: string,
+};
+
 export type CommandError = {
 	message: string,
 };
@@ -128,6 +141,15 @@ export type FoundService_Deserialize = {
 	earliest?: string | null,
 	latest?: string | null,
 	kinds: string[],
+	/**  The category label. The scan list shows this and not the domains. */
+	category: string,
+	categoryId: string,
+	groupPosition: number,
+	position: number,
+	/**  Seen hosts. The scan list does not render these. */
+	domains: string[],
+	/**  Seen addresses. The scan list does not render these. */
+	addresses: string[],
 };
 
 export type FoundService_Serialize = {
@@ -138,6 +160,15 @@ export type FoundService_Serialize = {
 	earliest: string | null,
 	latest: string | null,
 	kinds: string[],
+	/**  The category label. The scan list shows this and not the domains. */
+	category: string,
+	categoryId: string,
+	groupPosition: number,
+	position: number,
+	/**  Seen hosts. The scan list does not render these. */
+	domains: string[],
+	/**  Seen addresses. The scan list does not render these. */
+	addresses: string[],
 };
 
 /**
@@ -196,6 +227,8 @@ export type JourneyPlace = {
 };
 
 export type JourneyStatus = "not-started" | "in-progress" | "finished";
+
+export type ListOrder = "suggested" | "yours";
 
 /**  What a plugin declares in `manifest.toml`. The user approves it at install. */
 export type Manifest = Manifest_Serialize | Manifest_Deserialize;
@@ -333,6 +366,8 @@ export type ScanStatus_Deserialize = {
 	total: number,
 	message: string,
 	services: FoundService_Deserialize[],
+	order: ListOrder,
+	categories: CategoryOption[],
 };
 
 export type ScanStatus_Serialize = {
@@ -341,6 +376,8 @@ export type ScanStatus_Serialize = {
 	total: number,
 	message: string,
 	services: FoundService_Serialize[],
+	order: ListOrder,
+	categories: CategoryOption[],
 };
 
 export type TakeoutSummary = {

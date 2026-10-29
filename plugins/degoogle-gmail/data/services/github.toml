@@ -1,0 +1,6 @@
+# Work. Matched on the sender domain.
+
+id = "github"
+name = "GitHub"
+category = "work"
+domains = ["github.com"]

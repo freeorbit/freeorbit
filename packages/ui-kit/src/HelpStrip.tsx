@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import styles from "./HelpStrip.module.css";
 
 export interface HelpStripProps {
+  /** The bold line, such as "About the checklist". */
+  title?: string;
   /** The explanation for this step. */
   children: ReactNode;
   hidden: boolean;
@@ -11,7 +13,7 @@ export interface HelpStripProps {
 }
 
 /** A short explanation at the top of a step. Hide is remembered by the app. */
-export function HelpStrip({ children, hidden, onHide, onShow }: HelpStripProps) {
+export function HelpStrip({ title = "About this step", children, hidden, onHide, onShow }: HelpStripProps) {
   if (hidden) {
     return (
       <button type="button" className={styles.show} onClick={onShow}>
@@ -22,7 +24,7 @@ export function HelpStrip({ children, hidden, onHide, onShow }: HelpStripProps) 
   return (
     <aside className={styles.strip}>
       <div className={styles.copy}>
-        <div className={styles.title}>About this step</div>
+        <div className={styles.title}>{title}</div>
         <p className={styles.body}>{children}</p>
       </div>
       <button type="button" className={styles.hide} onClick={onHide}>

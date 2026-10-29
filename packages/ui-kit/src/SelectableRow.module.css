@@ -27,6 +27,26 @@
   background: var(--color-surface-raised);
 }
 
+.flat {
+  padding: 9px 10px;
+  background: transparent;
+  line-height: 1.2;
+}
+
+.flat:hover {
+  border-color: transparent;
+  background: var(--color-surface-raised);
+}
+
+.flat.selected {
+  border-color: transparent;
+  background: var(--color-surface-raised);
+}
+
+.flat.selected .title {
+  font-weight: 600;
+}
+
 .text {
   display: flex;
   flex: 1;

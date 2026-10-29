@@ -1,0 +1,6 @@
+# Newsletters. Matched on the sender domain.
+
+id = "nytimes"
+name = "The New York Times"
+category = "newsletters"
+domains = ["nytimes.com"]

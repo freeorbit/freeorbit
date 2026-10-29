@@ -7,6 +7,10 @@ alwaysApply: true
 
 Follow the four steps in [docs/process/approach.md](docs/process/approach.md), for the app and for each plugin. Do not treat Step 2 as finished for good. A later step can send the work back to design, then through architecture and implementation again. Do not pick a tech stack or architecture before Step 3. If an idea shows up early, log it in that area's `open-questions.md`.
 
+## Check stories against frames
+
+At the start of each chunk, and while building and comparing a screen, check the stories and flows against the frames both ways: a story with no frame showing it, a frame element with no story behind it, and a frame that disagrees with its story. Tell Ken what drifted, with the story ID and frame name, suggest one fix, and ask before building the part that depends on it. Details in [approach.md](docs/process/approach.md#check-stories-against-frames).
+
 ## Where a note goes
 
 | Kind | File |
