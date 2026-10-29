@@ -4,6 +4,7 @@ use rusqlite::Connection;
 
 use crate::error::PluginError;
 use crate::files::{ApprovedFile, ApprovedFiles};
+use crate::hosts::{ApprovedHost, ApprovedHosts};
 use crate::jobs::JobProgress;
 use crate::secrets::SecretStore;
 
@@ -16,6 +17,7 @@ pub struct PluginContext {
     db: Arc<Mutex<Connection>>,
     secrets: Arc<dyn SecretStore>,
     files: Arc<dyn ApprovedFiles>,
+    hosts: Arc<dyn ApprovedHosts>,
     progress: Arc<dyn JobProgress>,
 }
 
@@ -25,6 +27,7 @@ impl PluginContext {
         db: Arc<Mutex<Connection>>,
         secrets: Arc<dyn SecretStore>,
         files: Arc<dyn ApprovedFiles>,
+        hosts: Arc<dyn ApprovedHosts>,
         progress: Arc<dyn JobProgress>,
     ) -> Self {
         Self {
@@ -32,8 +35,14 @@ impl PluginContext {
             db,
             secrets,
             files,
+            hosts,
             progress,
         }
+    }
+
+    /// The server the user approved for a `user_entered` host line, if any.
+    pub fn host(&self, host_id: &str) -> Result<Option<ApprovedHost>, PluginError> {
+        self.hosts.host(&self.plugin_id, host_id)
     }
 
     /// The name and size of a file the user picked. There is no path.

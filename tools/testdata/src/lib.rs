@@ -6,6 +6,7 @@
 
 pub mod coverage;
 pub mod degoogle_gmail;
+pub mod greenmail;
 pub mod rng;
 pub mod scenarios;
 pub mod stamp;

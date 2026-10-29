@@ -181,7 +181,11 @@ export function Overview() {
           action={<Button onClick={() => openPart("move")}>{moveStarted ? "Open Move" : "Open"}</Button>}
           note={
             setup?.address ? (
-              `${site} does the import. Nothing runs here.`
+              moveState?.provider?.mailCopy === "imap" ? (
+                "The copy keeps going if you leave."
+              ) : (
+                `${site} does the import. Nothing runs here.`
+              )
             ) : (
               <>Needs the new account. {partLink("prepare", "Set it up in Prepare")}</>
             )

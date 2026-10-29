@@ -84,22 +84,21 @@ pub fn hash(text: &str) -> String {
 }
 
 /// The story ids listed for these chunks in the Stories column of the build
-/// order table.
-pub fn chunk_stories(build_order: &str, chunks: &[u32]) -> Vec<StoryId> {
+/// order table. A chunk id is its number with any letter, such as `14b`.
+pub fn chunk_stories(build_order: &str, chunks: &[String]) -> Vec<StoryId> {
     let mut out = Vec::new();
     for line in build_order.lines() {
         let cells: Vec<&str> = line.split('|').map(str::trim).collect();
         if cells.len() < 4 {
             continue;
         }
-        let Some(number) = cells[1]
-            .split('.')
-            .next()
-            .and_then(|n| n.parse::<u32>().ok())
-        else {
+        let Some(id) = cells[1].split('.').next().map(str::trim) else {
             continue;
         };
-        if chunks.contains(&number) {
+        if !id.starts_with(|c: char| c.is_ascii_digit()) {
+            continue;
+        }
+        if chunks.iter().any(|chunk| chunk.eq_ignore_ascii_case(id)) {
             out.extend(cells[2].split(',').filter_map(StoryId::parse));
         }
     }
@@ -256,9 +255,18 @@ mod tests {
         let order = "| Chunk | Stories | Pieces | Libraries |\n| --- | --- | --- | --- |\n\
             | 1. Skeleton | none | x | None |\n\
             | 13. Gmail: setup | GM-06, GM-24 | x | None |\n\
-            | 14. Gmail: move | GM-07, GM-08 | x | y |\n";
-        assert_eq!(chunk_stories(order, &[13]), [id("GM-06"), id("GM-24")]);
-        assert_eq!(chunk_stories(order, &[1]), Vec::<StoryId>::new());
+            | 14b. Gmail: copy | GM-07, GM-10 | x | y |\n";
+        let ids = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            chunk_stories(order, &ids(&["13"])),
+            [id("GM-06"), id("GM-24")]
+        );
+        assert_eq!(
+            chunk_stories(order, &ids(&["14B"])),
+            [id("GM-07"), id("GM-10")]
+        );
+        assert_eq!(chunk_stories(order, &ids(&["1"])), Vec::<StoryId>::new());
+        assert_eq!(chunk_stories(order, &ids(&["14"])), Vec::<StoryId>::new());
     }
 
     #[test]

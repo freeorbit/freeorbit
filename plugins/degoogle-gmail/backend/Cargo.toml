@@ -16,6 +16,11 @@ toml.workspace = true
 zip.workspace = true
 tar.workspace = true
 flate2.workspace = true
+async-imap.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+webpki-roots.workspace = true
+futures.workspace = true
 
 [dev-dependencies]
 dealphabet-core.workspace = true

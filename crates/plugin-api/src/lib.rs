@@ -7,6 +7,7 @@
 mod context;
 mod error;
 mod files;
+mod hosts;
 mod jobs;
 mod manifest;
 mod secrets;
@@ -14,6 +15,7 @@ mod secrets;
 pub use context::PluginContext;
 pub use error::{ManifestError, PluginError};
 pub use files::{ApprovedFile, ApprovedFiles};
+pub use hosts::{ApprovedHost, ApprovedHosts};
 pub use jobs::{Checkpoint, JobId, JobProgress, JobRun, JobSnapshot, JobState, SilentProgress};
 pub use manifest::{AccountAccess, AccountRequest, AiTool, Capability, HostRequest, Manifest};
 pub use rusqlite;

@@ -4,6 +4,34 @@ Issues we ran into, newest group first, so the next person (or agent) does not d
 
 Each entry has the symptom you see, the cause, and the fix. Add one in the same change that fixes an issue that took real debugging. Do not renumber or delete old entries. Mark one fixed or outdated instead.
 
+## Running the app after an upgrade
+
+### `table save_target already exists` at launch
+
+2026-10-30. Fixed.
+
+- **Symptom.** `pnpm dev` panicked with `storage migration failed: rusqlite_migration error while executing query 'CREATE TABLE save_target (...)': table save_target already exists`. Fresh test folders opened fine, so the app-testing runs did not show it.
+- **Cause.** Chunk 14b put the `approved_host` migration in the middle of the app's list, before `save_target`. A database that already had `save_target` counted the new entry as done and ran `save_target` again. The failed upgrade rolled back, so no data changed.
+- **Fix.** `approved_host` moved to the end. Core and the Gmail plugin now have a test that fingerprints every released migration, so editing, removing, or moving one fails. A new migration goes at the end, and its fingerprint is added to that test.
+
+## Mail servers
+
+### A created IMAP folder cannot be opened
+
+2026-10-30. Fixed.
+
+- **Symptom.** The copy into GreenMail failed every folder with `EXAMINE failed. No such mailbox` right after creating it.
+- **Cause.** async-imap already quotes mailbox names. The plugin quoted them again, so the server made a folder literally named `"Family"`, with the quotes, and the next command asked for `Family`.
+- **Fix.** Pass plain names to `create`, `examine`, `status`, and `append`. Do not quote them in the plugin.
+
+### The test script cannot fill a field that has only an aria-label
+
+2026-10-30. Workaround.
+
+- **Symptom.** `node $S type "Server" "127.0.0.1:44681"` printed `error: no field labelled "Server"`, and a later `type` threw `The HTMLInputElement.value setter can only be used on instances of HTMLInputElement`. The connect form kept its pre-filled `imap.fastmail.com`, so one wrong test password went to the real Fastmail server.
+- **Cause.** `type` matches fields by their visible label. The connect form labels its inputs with `aria-label` and a separate text cell.
+- **Fix.** Set the value through `eval` with the native setter and an `input` event, as in the app-testing skill, and check the Server field shows `127.0.0.1` before pressing "Allow and connect".
+
 ## Design frames
 
 ### Headless Chromium will not start in the sandbox

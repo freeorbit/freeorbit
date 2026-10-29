@@ -87,6 +87,11 @@ pub fn all() -> Vec<Scenario> {
             build: gmail_move_ready,
         },
         Scenario {
+            name: "gmail-move-imap-ready",
+            about: "The tiny archive is read, Fastmail is picked, and the GreenMail user is the new address. Start GreenMail with `greenmail start`, then connect to 127.0.0.1 and its port.",
+            build: gmail_move_imap_ready,
+        },
+        Scenario {
             name: "gmail-guides-before-update",
             about: "D20 on catalog v1: First Harbor Bank and Greenleaf have their own guides, Harbor Weekly's note was cleared, and City permits went back to ours. The app runs against the shipped catalog, so the .test guides themselves do not show.",
             build: super::guides::before_update,
@@ -135,6 +140,18 @@ fn gmail_advanced_own_domain(core: &Core) -> Result<(), CoreError> {
 pub(crate) fn gmail_move_ready(core: &Core) -> Result<(), CoreError> {
     gmail_setup_paused(core)?;
     let used = gmail::use_address(&core.context(GMAIL)?, "you@proton.example.net")?;
+    if let Some(refused) = used.refused {
+        return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
+    }
+    core.set_journey_place(GMAIL, "move", "")?;
+    Ok(())
+}
+
+fn gmail_move_imap_ready(core: &Core) -> Result<(), CoreError> {
+    gmail_archive_read(core)?;
+    let ctx = core.context(GMAIL)?;
+    gmail::pick_provider(&ctx, "fastmail")?;
+    let used = gmail::use_address(&ctx, crate::greenmail::USER)?;
     if let Some(refused) = used.refused {
         return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
     }
@@ -334,6 +351,15 @@ mod tests {
         let choice = gmail::provider_choice(&core.context(GMAIL).unwrap()).unwrap();
         assert_eq!(choice.picked_id, None);
         assert!(!choice.providers.is_empty());
+    }
+
+    #[test]
+    fn gmail_move_imap_ready_picks_fastmail_with_no_sign_in() {
+        let (_dir, core) = build("gmail-move-imap-ready");
+        let state = gmail::move_state(&core.context(GMAIL).unwrap(), &[]).unwrap();
+        let copy = state.copy.expect("Fastmail is copied over IMAP");
+        assert!(!copy.connected);
+        assert_eq!(state.address.as_deref(), Some(crate::greenmail::USER));
     }
 
     #[test]

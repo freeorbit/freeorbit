@@ -1,0 +1,358 @@
+//! The new mailbox over IMAP (chunk 14b). TLS on every real server. Plain
+//! IMAP is allowed only to a loopback address, which never leaves this
+//! computer: the test mail server runs there. The rule depends on the
+//! address, not on a setting, so a real server cannot be downgraded.
+//!
+//! The calls are async (async-imap on tokio) and run on a small runtime
+//! inside the calling thread, so the plugin's jobs stay synchronous.
+
+use std::collections::BTreeSet;
+use std::fmt;
+use std::net::IpAddr;
+use std::sync::Arc;
+
+use async_imap::imap_proto::NameAttribute;
+use async_imap::{Client, Session};
+use futures::StreamExt;
+use tokio::io::{AsyncRead, AsyncWrite};
+use tokio::net::TcpStream;
+use tokio_rustls::rustls::pki_types::ServerName;
+use tokio_rustls::rustls::{ClientConfig, RootCertStore};
+use tokio_rustls::TlsConnector;
+
+/// What it takes to sign in to the new mailbox.
+#[derive(Clone)]
+pub struct Account {
+    pub host: String,
+    pub port: u16,
+    pub user: String,
+    pub password: String,
+}
+
+impl fmt::Debug for Account {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Account")
+            .field("host", &self.host)
+            .field("port", &self.port)
+            .field("user", &self.user)
+            .finish_non_exhaustive()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ImapError {
+    /// The server turned down the sign-in.
+    Refused,
+    /// No connection, or it dropped.
+    Unreachable(String),
+    /// The server said no to one command.
+    No(String),
+    /// The mailbox is full.
+    Full(String),
+}
+
+impl fmt::Display for ImapError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ImapError::Refused => f.write_str("The server did not accept that password."),
+            ImapError::Unreachable(why) => write!(f, "The connection dropped: {why}"),
+            ImapError::No(why) => write!(f, "The server said no: {why}"),
+            ImapError::Full(why) => write!(f, "The new mailbox is full: {why}"),
+        }
+    }
+}
+
+impl From<async_imap::error::Error> for ImapError {
+    fn from(err: async_imap::error::Error) -> Self {
+        use async_imap::error::Error;
+        match err {
+            Error::No(why) | Error::Bad(why) => {
+                let upper = why.to_ascii_uppercase();
+                if upper.contains("OVERQUOTA") || upper.contains("QUOTA") {
+                    ImapError::Full(why)
+                } else {
+                    ImapError::No(why)
+                }
+            }
+            Error::Io(err) => ImapError::Unreachable(err.to_string()),
+            other => ImapError::Unreachable(other.to_string()),
+        }
+    }
+}
+
+pub trait Stream: AsyncRead + AsyncWrite + Unpin + Send + fmt::Debug {}
+impl<T: AsyncRead + AsyncWrite + Unpin + Send + fmt::Debug> Stream for T {}
+
+pub type Imap = Session<Box<dyn Stream>>;
+
+/// A loopback address, where plain IMAP is allowed.
+pub fn is_loopback(host: &str) -> bool {
+    host.eq_ignore_ascii_case("localhost")
+        || host
+            .trim_matches(['[', ']'])
+            .parse::<IpAddr>()
+            .is_ok_and(|ip| ip.is_loopback())
+}
+
+pub fn runtime() -> Result<tokio::runtime::Runtime, ImapError> {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_io()
+        .enable_time()
+        .build()
+        .map_err(|err| ImapError::Unreachable(err.to_string()))
+}
+
+/// Connect and sign in.
+pub async fn sign_in(account: &Account) -> Result<Imap, ImapError> {
+    let tcp = tokio::time::timeout(
+        std::time::Duration::from_secs(20),
+        TcpStream::connect((account.host.as_str(), account.port)),
+    )
+    .await
+    .map_err(|_| ImapError::Unreachable("the server did not answer".into()))?
+    .map_err(|err| ImapError::Unreachable(err.to_string()))?;
+    let stream: Box<dyn Stream> = if is_loopback(&account.host) {
+        Box::new(tcp)
+    } else {
+        let mut roots = RootCertStore::empty();
+        roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+        let config = ClientConfig::builder()
+            .with_root_certificates(roots)
+            .with_no_client_auth();
+        let name = ServerName::try_from(account.host.clone())
+            .map_err(|err| ImapError::Unreachable(err.to_string()))?;
+        let tls = TlsConnector::from(Arc::new(config))
+            .connect(name, tcp)
+            .await
+            .map_err(|err| ImapError::Unreachable(err.to_string()))?;
+        Box::new(tls)
+    };
+    let mut client = Client::new(stream);
+    client
+        .read_response()
+        .await
+        .map_err(|err| ImapError::Unreachable(err.to_string()))?
+        .ok_or_else(|| ImapError::Unreachable("the server closed the connection".into()))?;
+    client
+        .login(&account.user, &account.password)
+        .await
+        .map_err(|(err, _)| match err {
+            async_imap::error::Error::No(_) | async_imap::error::Error::Bad(_) => {
+                ImapError::Refused
+            }
+            other => ImapError::from(other),
+        })
+}
+
+/// A folder on the new side, from LIST.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Folder {
+    pub name: String,
+    pub special: Option<&'static str>,
+}
+
+pub async fn folders(imap: &mut Imap) -> Result<(Vec<Folder>, String), ImapError> {
+    let mut out = Vec::new();
+    let mut delimiter = "/".to_owned();
+    let mut list = imap.list(Some(""), Some("*")).await?;
+    while let Some(name) = list.next().await {
+        let name = name?;
+        if let Some(d) = name.delimiter() {
+            delimiter = d.to_owned();
+        }
+        if name.attributes().contains(&NameAttribute::NoSelect) {
+            continue;
+        }
+        let special = name.attributes().iter().find_map(|attr| match attr {
+            NameAttribute::Sent => Some("sent"),
+            NameAttribute::Archive => Some("archive"),
+            NameAttribute::Junk => Some("junk"),
+            NameAttribute::Trash => Some("trash"),
+            NameAttribute::Drafts => Some("drafts"),
+            _ => None,
+        });
+        out.push(Folder {
+            name: name.name().to_owned(),
+            special,
+        });
+    }
+    Ok((out, delimiter))
+}
+
+/// Where a Gmail folder goes on the new side. System folders go to the
+/// server's own special-use folder when it has one, else a folder by that
+/// name. A user folder keeps its name, with Gmail's `/` as the server's
+/// delimiter. Returns the name and whether it exists already.
+pub fn destination(gmail: &str, existing: &[Folder], delimiter: &str) -> (String, bool) {
+    let special = match gmail {
+        "Inbox" => return ("INBOX".to_owned(), true),
+        "Sent" => Some(("sent", "Sent")),
+        "Archived" => Some(("archive", "Archive")),
+        "Spam" => Some(("junk", "Junk")),
+        "Trash" => Some(("trash", "Trash")),
+        "Drafts" => Some(("drafts", "Drafts")),
+        _ => None,
+    };
+    if let Some((use_, fallback)) = special {
+        if let Some(folder) = existing.iter().find(|f| f.special == Some(use_)) {
+            return (folder.name.clone(), true);
+        }
+        let found = existing
+            .iter()
+            .any(|f| f.name.eq_ignore_ascii_case(fallback));
+        return (fallback.to_owned(), found);
+    }
+    let name = gmail.replace('/', delimiter);
+    let found = existing.iter().any(|f| f.name == name);
+    (name, found)
+}
+
+pub async fn create(imap: &mut Imap, name: &str) -> Result<(), ImapError> {
+    match imap.create(name).await {
+        Ok(()) => Ok(()),
+        // Another client may have made it meanwhile.
+        Err(async_imap::error::Error::No(why))
+            if why.to_ascii_uppercase().contains("ALREADYEXISTS") =>
+        {
+            Ok(())
+        }
+        Err(err) => Err(err.into()),
+    }
+}
+
+/// The Message-IDs already in a folder, so a retry or resume adds only what
+/// is missing.
+pub async fn message_ids(imap: &mut Imap, folder: &str) -> Result<BTreeSet<String>, ImapError> {
+    let mailbox = imap.examine(folder).await?;
+    let mut ids = BTreeSet::new();
+    if mailbox.exists == 0 {
+        return Ok(ids);
+    }
+    let mut fetch = imap
+        .fetch("1:*", "BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)]")
+        .await?;
+    while let Some(item) = fetch.next().await {
+        let item = item?;
+        if let Some(header) = item.header() {
+            if let Some(id) = message_id(header) {
+                ids.insert(id);
+            }
+        }
+    }
+    Ok(ids)
+}
+
+pub async fn count(imap: &mut Imap, folder: &str) -> Result<u64, ImapError> {
+    Ok(u64::from(imap.status(folder, "(MESSAGES)").await?.exists))
+}
+
+pub async fn append(
+    imap: &mut Imap,
+    folder: &str,
+    flags: &str,
+    date: Option<&str>,
+    message: &[u8],
+) -> Result<(), ImapError> {
+    let date = date.map(|d| format!("\"{d}\""));
+    imap.append(folder, Some(flags), date.as_deref(), message)
+        .await
+        .map_err(ImapError::from)
+}
+
+pub async fn sign_out(mut imap: Imap) {
+    let _ = imap.logout().await;
+}
+
+/// The Message-ID in a header block, without angle brackets or case.
+pub fn message_id(header: &[u8]) -> Option<String> {
+    let text = String::from_utf8_lossy(header);
+    let mut lines = text.lines().peekable();
+    while let Some(line) = lines.next() {
+        let Some((name, value)) = line.split_once(':') else {
+            continue;
+        };
+        if !name.trim().eq_ignore_ascii_case("message-id") {
+            continue;
+        }
+        let mut value = value.trim().to_owned();
+        while let Some(next) = lines.peek() {
+            if next.starts_with([' ', '\t']) {
+                value.push_str(next.trim());
+                lines.next();
+            } else {
+                break;
+            }
+        }
+        let id = value
+            .trim()
+            .trim_start_matches('<')
+            .trim_end_matches('>')
+            .trim();
+        if !id.is_empty() {
+            return Some(id.to_ascii_lowercase());
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn folder(name: &str, special: Option<&'static str>) -> Folder {
+        Folder {
+            name: name.to_owned(),
+            special,
+        }
+    }
+
+    #[test]
+    fn only_loopback_may_skip_tls() {
+        assert!(is_loopback("127.0.0.1"));
+        assert!(is_loopback("::1"));
+        assert!(is_loopback("[::1]"));
+        assert!(is_loopback("LocalHost"));
+        assert!(!is_loopback("imap.fastmail.com"));
+        assert!(!is_loopback("127.0.0.1.example.com"));
+        assert!(!is_loopback("10.0.0.1"));
+    }
+
+    #[test]
+    fn system_folders_go_to_the_servers_own() {
+        let existing = [
+            folder("INBOX", None),
+            folder("Sent Items", Some("sent")),
+            folder("Archive", None),
+        ];
+        assert_eq!(destination("Inbox", &existing, "/"), ("INBOX".into(), true));
+        assert_eq!(
+            destination("Sent", &existing, "/"),
+            ("Sent Items".into(), true)
+        );
+        assert_eq!(
+            destination("Archived", &existing, "/"),
+            ("Archive".into(), true)
+        );
+        assert_eq!(
+            destination("Trash", &existing, "/"),
+            ("Trash".into(), false)
+        );
+        assert_eq!(
+            destination("Work/Projects", &existing, "."),
+            ("Work.Projects".into(), false)
+        );
+    }
+
+    #[test]
+    fn message_ids_unfold_and_lose_brackets() {
+        assert_eq!(
+            message_id(b"Message-ID: <A.1@Host.test>\r\n").as_deref(),
+            Some("a.1@host.test")
+        );
+        assert_eq!(
+            message_id(b"message-id:\r\n <b@c>\r\n").as_deref(),
+            Some("b@c")
+        );
+        assert_eq!(message_id(b"Subject: x\r\n"), None);
+    }
+}

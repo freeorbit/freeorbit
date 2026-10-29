@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use dealphabet_core::{
     storage, Accent, AppState, Appearance, Core, CoreError, MemorySecrets, PermissionError,
-    SecretStore,
+    SecretStore, TestFolderSecrets,
 };
 use dealphabet_plugin_api::{Capability, Manifest, Migration, Plugin};
 
@@ -28,6 +28,16 @@ impl Sample {
             id = "source"
             label = "Source mailbox"
             access = "read-only"
+
+            [[hosts]]
+            id = "server"
+            reason = "Copy mail into the server you enter."
+            user_entered = true
+
+            [[hosts]]
+            id = "fixed"
+            reason = "A fixed server."
+            host = "imap.example.com"
             "#,
         )
         .unwrap();
@@ -531,4 +541,55 @@ fn a_plugin_writes_only_where_the_user_chose() {
     assert!(core
         .note_save_target("sample", "out", &missing, false)
         .is_err());
+}
+
+#[test]
+fn a_plugin_reads_back_only_the_server_the_user_approved() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample", &[]).unwrap();
+    let ctx = core.context("sample").unwrap();
+    assert_eq!(ctx.host("server").unwrap(), None);
+    core.approve_host("sample", "server", " IMAP.Example.org. ", 993)
+        .unwrap();
+    let approved = ctx.host("server").unwrap().unwrap();
+    assert_eq!(
+        (approved.host.as_str(), approved.port),
+        ("imap.example.org", 993)
+    );
+    core.approve_host("sample", "server", "imap.other.test", 143)
+        .unwrap();
+    assert_eq!(ctx.host("server").unwrap().unwrap().host, "imap.other.test");
+    assert!(core
+        .approve_host("sample", "fixed", "evil.test", 993)
+        .is_err());
+    assert!(core
+        .approve_host("sample", "missing", "a.test", 993)
+        .is_err());
+    assert!(core
+        .approve_host("sample", "server", "a b.test", 993)
+        .is_err());
+    assert!(core.approve_host("sample", "server", "a.test", 0).is_err());
+}
+
+#[test]
+fn a_test_folder_keeps_its_secrets_apart() {
+    let real = Arc::new(MemorySecrets::default());
+    let test = TestFolderSecrets::new(
+        real.clone(),
+        std::path::Path::new("/tmp/dealphabet-test/data"),
+    );
+    test.set("dealphabet.sample", "pw", "test").unwrap();
+    assert_eq!(real.get("dealphabet.sample", "pw").unwrap(), None);
+    assert_eq!(
+        test.get("dealphabet.sample", "pw").unwrap().as_deref(),
+        Some("test")
+    );
+    real.set("dealphabet.sample", "pw", "real").unwrap();
+    assert_eq!(
+        test.get("dealphabet.sample", "pw").unwrap().as_deref(),
+        Some("test")
+    );
+    let other = TestFolderSecrets::new(real.clone(), std::path::Path::new("/tmp/other"));
+    assert_eq!(other.get("dealphabet.sample", "pw").unwrap(), None);
 }

@@ -12,6 +12,8 @@ pub const GENERATOR_UPDATED: &str = "2026-10-29";
 pub const SPEC_FINGERPRINT: &str = "523698d7967d259e";
 
 pub mod addresses;
+#[cfg(test)]
+mod copy;
 pub mod d17;
 pub mod guides;
 pub mod local;

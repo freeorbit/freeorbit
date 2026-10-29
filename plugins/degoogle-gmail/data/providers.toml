@@ -11,7 +11,9 @@
 # The move (GM-07 to GM-09) uses `mail_copy`: "import" when the user brings
 # the mail file in with the provider's own import, "imap" when this app copies
 # it (chunk 14b). The three import links open the provider's app until each
-# import page is checked against the provider's help.
+# import page is checked against the provider's help. `imap_host` and
+# `app_password_page` are suggestions for the IMAP providers, written from
+# memory on 2026-10-30 and not checked yet.
 
 snapshot = "October 2026"
 note = "Check prices on the provider's own site."
@@ -69,6 +71,7 @@ mail_copy = "imap"
 mail_import = "https://mailfence.com/"
 contacts_import = "https://mailfence.com/"
 calendar_import = "https://mailfence.com/"
+imap_host = "imap.mailfence.com"
 
 [[provider]]
 id = "zoho"
@@ -87,6 +90,8 @@ mail_copy = "imap"
 mail_import = "https://mail.zoho.com"
 contacts_import = "https://contacts.zoho.com"
 calendar_import = "https://calendar.zoho.com"
+imap_host = "imap.zoho.com"
+app_password_page = "https://accounts.zoho.com/home#security/app_password"
 
 [[provider]]
 id = "fastmail"
@@ -105,3 +110,5 @@ mail_copy = "imap"
 mail_import = "https://app.fastmail.com"
 contacts_import = "https://app.fastmail.com"
 calendar_import = "https://app.fastmail.com"
+imap_host = "imap.fastmail.com"
+app_password_page = "https://app.fastmail.com/settings/security/integrations"

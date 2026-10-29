@@ -17,7 +17,8 @@ const USAGE: &str = "usage:
   dealphabet-testdata shape-check <plugin> <archive>
   dealphabet-testdata fixtures <plugin> --out <folder>
   dealphabet-testdata stale <plugin> [--chunks 13,14]
-  dealphabet-testdata covered <plugin> <story ids, comma-separated>";
+  dealphabet-testdata covered <plugin> <story ids, comma-separated>
+  dealphabet-testdata greenmail start|stop";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -81,16 +82,27 @@ fn run(args: &[String]) -> Result<(), String> {
         }
         Some("stale") => {
             let plugin_id = args.get(1).ok_or(USAGE)?;
-            let chunks = match flag(args, "--chunks") {
-                Some(text) => Some(
-                    text.split(',')
-                        .map(|n| n.trim().parse::<u32>().map_err(|_| USAGE.to_owned()))
-                        .collect::<Result<Vec<_>, _>>()?,
-                ),
-                None => None,
-            };
+            let chunks = flag(args, "--chunks").map(|text| {
+                text.split(',')
+                    .map(|chunk| chunk.trim().to_owned())
+                    .collect::<Vec<_>>()
+            });
             stale(plugin_id, chunks.as_deref())
         }
+        Some("greenmail") => match args.get(1).map(String::as_str) {
+            Some("start") => {
+                let server = dealphabet_testdata::greenmail::Greenmail::start_shared()?;
+                println!("GreenMail is running for app-testing.");
+                println!("  server:   127.0.0.1");
+                println!("  port:     {}", server.port);
+                println!("  sign in:  {}", dealphabet_testdata::greenmail::USER);
+                println!("  password: {}", dealphabet_testdata::greenmail::PASSWORD);
+                println!("Stop it with: cargo run -p dealphabet-testdata -- greenmail stop");
+                Ok(())
+            }
+            Some("stop") => dealphabet_testdata::greenmail::Greenmail::stop_shared(),
+            _ => Err(USAGE.to_owned()),
+        },
         Some("covered") => {
             let plugin_id = args.get(1).ok_or(USAGE)?;
             let ids = args.get(2).ok_or(USAGE)?;
@@ -148,7 +160,7 @@ fn read(path: &std::path::Path) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|err| format!("{}: {err}", path.display()))
 }
 
-fn stale(plugin_id: &str, chunks: Option<&[u32]>) -> Result<(), String> {
+fn stale(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
     plugin(plugin_id)?;
     let stories = read(&coverage::stories_path(plugin_id))?;
     let covered = match std::fs::read_to_string(coverage::coverage_path(plugin_id)) {

@@ -2,7 +2,7 @@ mod commands;
 
 use std::sync::Arc;
 
-use dealphabet_core::{Core, KeyringSecrets};
+use dealphabet_core::{Core, KeyringSecrets, SecretStore, TestFolderSecrets};
 use dealphabet_plugin_api::Plugin;
 use tauri::Manager;
 
@@ -40,6 +40,11 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::gmail_move_mark,
         commands::gmail_move_count,
         commands::gmail_move_accept,
+        commands::gmail_copy_connect,
+        commands::gmail_copy_disconnect,
+        commands::gmail_copy_start,
+        commands::gmail_copy_count,
+        commands::gmail_copy_accept,
         commands::list_jobs,
         commands::resume_jobs,
         commands::pause_jobs,
@@ -89,12 +94,34 @@ pub fn run() {
         .setup(move |app| {
             builder.mount_events(app);
             let data_dir = app.path().app_data_dir()?;
-            let core = Core::open(&data_dir, plugins(), Arc::new(KeyringSecrets))?;
+            let core = Core::open(&data_dir, plugins(), secrets_for(app, &data_dir))?;
             app.manage(core);
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("run Dealphabet");
+}
+
+/// The keychain for this data folder. The real folder is the platform's
+/// default, with no `XDG_DATA_HOME` override. Any other folder, such as the
+/// one the app-testing skill starts, gets its own keychain names, so a test
+/// password never sits beside a real one.
+fn secrets_for(app: &tauri::App, data_dir: &std::path::Path) -> Arc<dyn SecretStore> {
+    let real = real_data_dir(app);
+    if real.as_deref() == Some(data_dir) {
+        Arc::new(KeyringSecrets)
+    } else {
+        Arc::new(TestFolderSecrets::new(Arc::new(KeyringSecrets), data_dir))
+    }
+}
+
+fn real_data_dir(app: &tauri::App) -> Option<std::path::PathBuf> {
+    if cfg!(target_os = "linux") {
+        let home = app.path().home_dir().ok()?;
+        Some(home.join(".local/share").join(&app.config().identifier))
+    } else {
+        app.path().app_data_dir().ok()
+    }
 }
 
 #[cfg(test)]

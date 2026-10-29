@@ -164,6 +164,8 @@ pub struct MoveProvider {
     pub mail_import: String,
     pub contacts_import: String,
     pub calendar_import: String,
+    pub imap_host: Option<String>,
+    pub app_password_page: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -186,6 +188,8 @@ pub struct MoveState {
     pub check: Vec<CheckRow>,
     /// Every row is the same, accepted, or not counted, and something was saved.
     pub check_done: bool,
+    /// For a provider this app copies mail to over IMAP (chunk 14b).
+    pub copy: Option<crate::copy::CopyView>,
 }
 
 pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, PluginError> {
@@ -203,6 +207,8 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
             mail_import: p.mail_import.clone(),
             contacts_import: p.contacts_import.clone(),
             calendar_import: p.calendar_import.clone(),
+            imap_host: p.imap_host.clone(),
+            app_password_page: p.app_password_page.clone(),
         });
     let (sets, calendars_raw, choices, items, checks) = ctx.with_db(|conn| {
         let sets = crate::takeout::load_folder_sets(conn)?;
@@ -233,7 +239,7 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
             .copied()
             .unwrap_or(!OFF_BY_DEFAULT.contains(&name))
     };
-    let folders = order_folders(folder_counts)
+    let folders: Vec<Choice> = order_folders(folder_counts)
         .into_iter()
         .map(|(name, count)| Choice {
             included: folder_on(&name),
@@ -241,6 +247,10 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
             count,
         })
         .collect();
+    let copy = match &provider {
+        Some(p) if p.mail_copy == MailCopy::Imap => Some(crate::copy::view(ctx, &folders, jobs)?),
+        _ => None,
+    };
     let messages_in_file = sets
         .iter()
         .filter(|(key, _)| mbox::folders_in_key(key).iter().any(|f| folder_on(f)))
@@ -259,11 +269,14 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
         .collect();
 
     let status = |item: MoveItem| item_status(item, &items, jobs);
-    let (mail, contacts_item, calendar) = (
+    let (mut mail, contacts_item, calendar) = (
         status(MoveItem::Mail),
         status(MoveItem::Contacts),
         status(MoveItem::Calendar),
     );
+    if let (Some(copy), Some(p)) = (&copy, &provider) {
+        mail = copy_status(copy, &p.site_name);
+    }
     let check: Vec<CheckRow> = [
         (MoveItem::Mail, &mail),
         (MoveItem::Contacts, &contacts_item),
@@ -279,8 +292,11 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
         row.result == CheckResult::Same || (row.result == CheckResult::Differs && row.accepted)
     };
     let imported = |status: &ItemStatus| status.state == ItemState::Imported;
-    let check_done = imported(&mail)
-        && settled(&check[0])
+    let mail_settled = match &copy {
+        Some(copy) => copy.checked,
+        None => imported(&mail) && settled(&check[0]),
+    };
+    let check_done = mail_settled
         && [(&contacts_item, &check[1]), (&calendar, &check[2])]
             .iter()
             .all(|(status, row)| row.skipped || (imported(status) && settled(row)));
@@ -297,7 +313,34 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
         calendar,
         check,
         check_done,
+        copy,
     })
+}
+
+/// Mail's status when this app copies it: from the copy job and the folders.
+fn copy_status(copy: &crate::copy::CopyView, site: &str) -> ItemStatus {
+    use crate::copy::FolderState;
+    let ticked: Vec<_> = copy.folders.iter().filter(|f| f.included).collect();
+    let copied: u64 = ticked.iter().map(|f| f.copied).sum();
+    let state = if copy.running {
+        ItemState::Saving
+    } else if copy.paused {
+        ItemState::Paused
+    } else if ticked.iter().any(|f| f.state == FolderState::Failed) {
+        ItemState::Failed
+    } else if !ticked.is_empty() && ticked.iter().all(|f| f.state == FolderState::Copied) {
+        ItemState::Imported
+    } else {
+        ItemState::NotStarted
+    };
+    ItemStatus {
+        state,
+        saved: copied,
+        done: copy.done,
+        total: copy.total,
+        message: String::new(),
+        imported_into: (state == ItemState::Imported).then(|| site.to_owned()),
+    }
 }
 
 /// Inbox, Sent, and Archived first, then the user's folders, then Spam and

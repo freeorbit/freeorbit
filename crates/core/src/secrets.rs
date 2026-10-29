@@ -140,3 +140,47 @@ impl SecretStore for TrackedSecrets {
         Ok(())
     }
 }
+
+/// Keeps a test data folder's secrets apart from the real ones. Every service
+/// name `dealphabet.<plugin>` becomes `dealphabet-test-<tag>.<plugin>`, where
+/// the tag is a hash of the data folder. The app wraps the keychain with this
+/// for any data folder that is not the user's real one.
+pub struct TestFolderSecrets {
+    inner: Arc<dyn SecretStore>,
+    prefix: String,
+}
+
+impl TestFolderSecrets {
+    pub fn new(inner: Arc<dyn SecretStore>, data_dir: &std::path::Path) -> Self {
+        let mut hash = 0xcbf29ce484222325u64;
+        for byte in data_dir.to_string_lossy().as_bytes() {
+            hash ^= u64::from(*byte);
+            hash = hash.wrapping_mul(0x100000001b3);
+        }
+        Self {
+            inner,
+            prefix: format!("dealphabet-test-{:08x}.", hash as u32),
+        }
+    }
+
+    fn service(&self, service: &str) -> String {
+        match service.strip_prefix("dealphabet.") {
+            Some(rest) => format!("{}{rest}", self.prefix),
+            None => format!("{}{service}", self.prefix),
+        }
+    }
+}
+
+impl SecretStore for TestFolderSecrets {
+    fn get(&self, service: &str, key: &str) -> Result<Option<String>, SecretError> {
+        self.inner.get(&self.service(service), key)
+    }
+
+    fn set(&self, service: &str, key: &str, value: &str) -> Result<(), SecretError> {
+        self.inner.set(&self.service(service), key, value)
+    }
+
+    fn delete(&self, service: &str, key: &str) -> Result<(), SecretError> {
+        self.inner.delete(&self.service(service), key)
+    }
+}

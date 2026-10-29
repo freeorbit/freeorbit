@@ -80,6 +80,7 @@ pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
              DELETE FROM move_mail_progress;
              DELETE FROM move_choice;",
         )?;
+        crate::copy::clear(conn)?;
         Ok(())
     })
 }

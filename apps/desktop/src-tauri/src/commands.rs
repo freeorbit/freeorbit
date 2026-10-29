@@ -8,8 +8,8 @@ use dealphabet_core::{
 };
 use dealphabet_degoogle_gmail::{
     ItemState, JourneyStatus, MoveItem, MoveState, OwnGuide, PrepareStatus, ProviderChoice,
-    ScanStatus, ServiceGuide, Setup, UseAddress, FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE,
-    SCAN_JOB_KIND, SCAN_JOB_PART, SCAN_JOB_TITLE,
+    ScanStatus, ServiceGuide, Setup, UseAddress, COPY_HOST_ID, COPY_JOB_KIND, COPY_JOB_TITLE,
+    FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE, SCAN_JOB_KIND, SCAN_JOB_PART, SCAN_JOB_TITLE,
 };
 use dealphabet_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -254,6 +254,7 @@ fn drop_archive_jobs(core: &Core) -> Result<(), CommandError> {
     for item in MoveItem::ALL {
         core.delete_job(GMAIL, item.job())?;
     }
+    core.delete_job(GMAIL, COPY_JOB_KIND)?;
     Ok(())
 }
 
@@ -437,6 +438,108 @@ pub fn gmail_move_count(
 pub fn gmail_move_accept(core: State<'_, Core>, item: MoveItem) -> Result<MoveView, CommandError> {
     let ctx = core.context(GMAIL)?;
     dealphabet_degoogle_gmail::move_accept(&ctx, item)?;
+    gmail_move(&core)
+}
+
+/// What connecting did: the move page, and the line to show if the server
+/// refused (GM-07).
+#[derive(Debug, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectResult {
+    pub view: MoveView,
+    pub refused: Option<String>,
+}
+
+/// Approve the server the user typed, then sign in to it. The password is
+/// kept in the keychain only when the server accepts it.
+#[tauri::command]
+#[specta::specta]
+pub async fn gmail_copy_connect(
+    core: State<'_, Core>,
+    server: String,
+    port: u16,
+    user: String,
+    password: String,
+) -> Result<ConnectResult, CommandError> {
+    core.approve_host(GMAIL, COPY_HOST_ID, &server, port)?;
+    let ctx = core.context(GMAIL)?;
+    let folders: Vec<String> = gmail_move(&core)?
+        .state
+        .folders
+        .into_iter()
+        .map(|folder| folder.name)
+        .collect();
+    let refused = tauri::async_runtime::spawn_blocking(move || {
+        dealphabet_degoogle_gmail::copy_connect(&ctx, &user, &password, &folders)
+    })
+    .await??;
+    Ok(ConnectResult {
+        view: gmail_move(&core)?,
+        refused,
+    })
+}
+
+/// Forget the sign-in. Mail already copied stays (GM-07).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_copy_disconnect(core: State<'_, Core>) -> Result<MoveView, CommandError> {
+    core.delete_job(GMAIL, COPY_JOB_KIND)?;
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::copy_disconnect(&ctx)?;
+    gmail_move(&core)
+}
+
+/// Start the copy, or retry the folders that are not copied yet (GM-07).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_copy_start(core: State<'_, Core>) -> Result<MoveView, CommandError> {
+    core.delete_job(GMAIL, COPY_JOB_KIND)?;
+    let ctx = core.context(GMAIL)?;
+    let included = gmail_move(&core)?
+        .state
+        .folders
+        .into_iter()
+        .filter(|folder| folder.included)
+        .map(|folder| folder.name)
+        .collect();
+    dealphabet_degoogle_gmail::copy_begin(&ctx, &included)?;
+    core.start_job(
+        GMAIL,
+        COPY_JOB_KIND,
+        COPY_JOB_TITLE,
+        dealphabet_degoogle_gmail::MOVE_JOB_PART,
+    )?;
+    gmail_move(&core)
+}
+
+/// What counting did: the move page, and a line if the server could not be read.
+#[derive(Debug, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct CountResult {
+    pub view: MoveView,
+    pub problem: Option<String>,
+}
+
+/// Count each copied folder in the new mailbox (GM-10).
+#[tauri::command]
+#[specta::specta]
+pub async fn gmail_copy_count(core: State<'_, Core>) -> Result<CountResult, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    let problem =
+        tauri::async_runtime::spawn_blocking(move || dealphabet_degoogle_gmail::copy_count(&ctx))
+            .await??;
+    Ok(CountResult {
+        view: gmail_move(&core)?,
+        problem,
+    })
+}
+
+/// Accept a folder's count difference and go on (GM-10).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_copy_accept(core: State<'_, Core>, folder: String) -> Result<MoveView, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::copy_accept(&ctx, &folder)?;
     gmail_move(&core)
 }
 

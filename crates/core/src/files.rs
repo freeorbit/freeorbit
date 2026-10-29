@@ -4,7 +4,9 @@
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
-use dealphabet_plugin_api::{ApprovedFile, ApprovedFiles, PluginError};
+use dealphabet_plugin_api::{
+    ApprovedFile, ApprovedFiles, ApprovedHost, ApprovedHosts, PluginError,
+};
 use rusqlite::{params, OptionalExtension};
 
 use crate::error::CoreError;
@@ -87,6 +89,50 @@ impl ApprovedFiles for FileStore {
         }
         Ok(File::create(path.join(name))?)
     }
+}
+
+impl ApprovedHosts for FileStore {
+    fn host(&self, plugin_id: &str, host_id: &str) -> Result<Option<ApprovedHost>, PluginError> {
+        let db = self.lock()?;
+        let row: Option<(String, i64)> = db
+            .query_row(
+                "SELECT host, port FROM approved_host WHERE plugin_id = ?1 AND host_id = ?2",
+                params![plugin_id, host_id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        Ok(row.map(|(host, port)| ApprovedHost {
+            host,
+            port: port as u16,
+        }))
+    }
+}
+
+/// Record the server the user approved for one host line. Replaces any
+/// earlier one, so a changed server is approved again.
+pub fn approve_host(
+    db: &rusqlite::Connection,
+    plugin_id: &str,
+    host_id: &str,
+    host: &str,
+    port: u16,
+) -> Result<(), CoreError> {
+    let host = host.trim().trim_end_matches('.').to_ascii_lowercase();
+    let plain = !host.is_empty()
+        && host
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.');
+    if !plain || port == 0 {
+        return Err(CoreError::Plugin(PluginError::Other(
+            "Enter a server name such as imap.example.com.".into(),
+        )));
+    }
+    db.execute(
+        "INSERT INTO approved_host (plugin_id, host_id, host, port) VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT(plugin_id, host_id) DO UPDATE SET host = ?3, port = ?4",
+        params![plugin_id, host_id, host, port],
+    )?;
+    Ok(())
 }
 
 impl FileStore {
@@ -213,6 +259,10 @@ pub fn forget_plugin(db: &rusqlite::Connection, plugin_id: &str) -> Result<(), C
     )?;
     db.execute(
         "DELETE FROM save_target WHERE plugin_id = ?1",
+        params![plugin_id],
+    )?;
+    db.execute(
+        "DELETE FROM approved_host WHERE plugin_id = ?1",
         params![plugin_id],
     )?;
     Ok(())

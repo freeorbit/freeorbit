@@ -66,6 +66,13 @@ const APP_MIGRATIONS: &[Migration] = &[
         folder INTEGER NOT NULL,
         PRIMARY KEY (plugin_id, key)
     );",
+    "CREATE TABLE approved_host (
+        plugin_id TEXT NOT NULL,
+        host_id TEXT NOT NULL,
+        host TEXT NOT NULL,
+        port INTEGER NOT NULL,
+        PRIMARY KEY (plugin_id, host_id)
+    );",
 ];
 
 pub fn app_db_path(data_dir: &Path) -> PathBuf {
@@ -149,4 +156,54 @@ fn open_with(path: &Path, migrations: &'static [Migration]) -> Result<Connection
         Migrations::new(steps).to_latest(&mut conn)?;
     }
     Ok(conn)
+}
+
+#[cfg(test)]
+mod released_migrations {
+    /// One fingerprint per migration already in someone's database. A
+    /// migration is never edited, removed, or moved once listed here: a new
+    /// one goes at the end of the list, and its fingerprint is added here.
+    const RELEASED: &[&str] = &[
+        "09d572957158becd",
+        "424458ac79628918",
+        "5e2ac9961f2a95a7",
+        "669e0ffd4e373d88",
+        "65d9a2ee806eef9c",
+        "8a7c5ff735211e5b",
+        "bcc7867e330bba40",
+        "aa11a43854badd31",
+    ];
+
+    fn fingerprint(text: &str) -> String {
+        let mut hash = 0xcbf29ce484222325u64;
+        for byte in text.as_bytes() {
+            hash ^= u64::from(*byte);
+            hash = hash.wrapping_mul(0x100000001b3);
+        }
+        format!("{hash:016x}")
+    }
+
+    #[test]
+    fn released_migrations_are_unchanged_and_in_order() {
+        let now: Vec<String> = super::APP_MIGRATIONS
+            .iter()
+            .map(|m| fingerprint(m))
+            .collect();
+        assert!(
+            now.len() >= RELEASED.len(),
+            "a released migration was removed"
+        );
+        for (n, (got, want)) in now.iter().zip(RELEASED).enumerate() {
+            assert_eq!(
+                got, want,
+                "migration {n} changed or moved. Add new ones at the end."
+            );
+        }
+        assert_eq!(
+            now.len(),
+            RELEASED.len(),
+            "a new migration is not fingerprinted yet. Add these to RELEASED: {:?}",
+            &now[RELEASED.len()..]
+        );
+    }
 }

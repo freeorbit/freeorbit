@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-move-check-imap</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .form { display: grid; grid-template-columns: 140px 340px; gap: var(--space-2) var(--space-3); align-items: center; margin-top: var(--space-3); }
+  .form .label { margin: 0; }
+  .approve { margin-top: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-3); }
+  .dest { color: var(--color-text-muted); }
+
+  .folders { display: flex; flex-direction: column; gap: 4px; }
+  .frow { display: grid; grid-template-columns: 28px 212px 110px 1fr auto; align-items: center; min-height: 32px; border-radius: var(--radius-small); padding: 4px var(--space-3); background: var(--color-bg); font-size: 13px; }
+  .frow.head { min-height: 0; padding-block: var(--space-2) 2px; background: transparent; color: var(--color-text-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
+  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
+  .done-line { color: var(--color-accent); font-size: var(--font-size-small); }
+  .countfield { width: 120px; }
+  .after { margin-top: auto; }
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content compact">
+  <div class="crumb"><a>De-Google Gmail</a><span class="sep">/</span>Move</div>
+  <div class="hstack tight">
+    <h1 class="title">Move</h1>
+    <span class="pill">In progress</span>
+  </div>
+  <p class="lead mt-2">Copy mail, contacts and calendar to you@fastmail.com, check the copy, then forward new mail. Gmail is not changed.</p>
+
+  <div class="split mt-5" style="grid-template-columns: 260px 1fr">
+    <div class="steps vstack tight" style="gap: 2px">
+      <div class="step"><div class="row-title">Mail</div><div class="row-detail accent-text">Done. 19,101 of 19,102 copied.</div></div>
+      <div class="step"><div class="row-title">Contacts</div><div class="row-detail accent-text">Done. Imported in Fastmail.</div></div>
+      <div class="step"><div class="row-title">Calendar</div><div class="row-detail">Skipped</div></div>
+      <div class="step open"><div class="row-title">Check the copy</div><div class="row-detail accent-text">Archived differs. Waiting on you.</div></div>
+      <div class="step"><div class="row-title">Forward new mail</div><div class="row-detail">Not started. Can start now.</div></div>
+      <div class="step"><div class="row-title">Filters and labels</div><div class="row-detail">Not started. 14 filters, 22 labels.</div></div>
+    </div>
+
+    <section class="panel fill" style="padding-top: var(--space-5)">
+      <div class="hstack tight">
+        <h2 class="h2">Check the copy</h2>
+        <span class="pill">Waiting on you</span>
+        <span class="btn small push">Count again</span>
+      </div>
+      <div class="help mt-3" style="background: var(--color-bg)">
+        <div class="grow">
+          <div class="help-title">About checking the copy</div>
+          <p class="help-body">Each folder is counted in the archive and in you@fastmail.com, which this app reads. Counts can differ when Fastmail turns away a message, or when mail already sat in that folder.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+      <table class="table">
+        <thead><tr><th>Folder</th><th>In the archive</th><th>At Fastmail</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td class="medium">Inbox</td><td>8,201</td><td>8,201</td><td class="accent-text">Same.</td></tr>
+          <tr><td class="medium">Sent</td><td>2,310</td><td>2,310</td><td class="accent-text">Same.</td></tr>
+          <tr><td class="medium">Archived</td><td>6,940</td><td>6,939</td><td>1 fewer at Fastmail.</td></tr>
+          <tr><td class="medium">Receipts (label)</td><td>1,651</td><td>1,651</td><td class="accent-text">Same.</td></tr>
+          <tr><td class="medium">Contacts</td><td>412 saved</td><td><div class="field countfield">412</div></td><td class="accent-text">Same.</td></tr>
+          <tr><td class="medium muted">Calendar</td><td class="muted">Skipped</td><td class="muted">Not counted</td><td class="muted">Skipped.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="box mt-4" style="padding: var(--space-3)">
+        <div class="row-title">Archived: 1 message fewer at Fastmail</div>
+        <p class="small secondary mt-1">Fastmail turned away one message as too large. Retry copies only what is missing, or accept the difference and go on.</p>
+        <div class="hstack mt-3">
+          <span class="btn small">Retry the folder</span>
+          <span class="btn primary small">Accept and continue</span>
+        </div>
+      </div>
+
+      <p class="small faint after">Contacts and calendars are files you import, so you type their count, as before.</p>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

@@ -42,6 +42,14 @@ pub struct Provider {
     pub mail_import: String,
     pub contacts_import: String,
     pub calendar_import: String,
+    /// The IMAP server to suggest when `mail_copy` is "imap". The user can
+    /// change it, and approves the one used.
+    #[serde(default)]
+    pub imap_host: Option<String>,
+    /// Where the user makes an app password for this app, if the provider
+    /// has them.
+    #[serde(default)]
+    pub app_password_page: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize, specta::Type)]

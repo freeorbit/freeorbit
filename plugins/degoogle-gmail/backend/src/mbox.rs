@@ -322,6 +322,144 @@ pub fn copy_messages<R: Read>(
     }
 }
 
+/// One message from an mbox, for the IMAP copy.
+pub struct RawMessage<'a> {
+    /// The `X-Gmail-Labels` value, as written.
+    pub labels: &'a str,
+    /// The `Date` header value, if any.
+    pub date: Option<&'a str>,
+    /// The message without the mbox `From ` line, one level of `>From `
+    /// quoting removed, and every line ending CRLF, as IMAP wants it.
+    pub bytes: Vec<u8>,
+}
+
+/// Visit each message after the first `skip`. `visit` returns false to
+/// stop. Returns true when `pause` stopped it between messages.
+pub fn each_message<R: Read>(
+    reader: R,
+    skip: &mut u64,
+    seen: &mut u64,
+    pause: &mut dyn FnMut() -> bool,
+    visit: &mut dyn FnMut(RawMessage<'_>) -> std::io::Result<bool>,
+) -> std::io::Result<bool> {
+    let mut reader = BufReader::new(reader);
+    let mut line = Vec::new();
+    // True when the last line read was the next message's `From ` line.
+    let mut at_from = false;
+    loop {
+        if !at_from {
+            loop {
+                line.clear();
+                if reader.read_until(b'\n', &mut line)? == 0 {
+                    return Ok(false);
+                }
+                if starts_with_from(&line) {
+                    break;
+                }
+            }
+        }
+        at_from = false;
+        if pause() {
+            return Ok(true);
+        }
+        let mut bytes = Vec::new();
+        let mut header_lines: Vec<String> = Vec::new();
+        let mut in_headers = true;
+        loop {
+            line.clear();
+            if reader.read_until(b'\n', &mut line)? == 0 {
+                break;
+            }
+            if starts_with_from(&line) {
+                at_from = true;
+                break;
+            }
+            let body = strip_ending(&line);
+            if in_headers {
+                if body.is_empty() {
+                    in_headers = false;
+                } else {
+                    header_lines.push(String::from_utf8_lossy(body).into_owned());
+                }
+            }
+            let body = if body.starts_with(b">From ") {
+                &body[1..]
+            } else {
+                body
+            };
+            bytes.extend_from_slice(body);
+            bytes.extend_from_slice(b"\r\n");
+        }
+        if *skip > 0 {
+            *skip -= 1;
+            continue;
+        }
+        *seen += 1;
+        let headers = unfold(&header_lines);
+        let find = |key: &str| {
+            headers
+                .iter()
+                .find(|(name, _)| name == key)
+                .map(|(_, value)| value.as_str())
+        };
+        let message = RawMessage {
+            labels: find("x-gmail-labels").unwrap_or(""),
+            date: find("date"),
+            bytes,
+        };
+        if !visit(message)? {
+            return Ok(false);
+        }
+    }
+}
+
+/// IMAP flags for a message from its labels: read unless Unread, and
+/// flagged when Starred.
+pub fn flags_of(labels: &str) -> String {
+    let has = |name: &str| {
+        labels
+            .split(',')
+            .any(|l| l.trim().trim_matches('"') == name)
+    };
+    let mut flags = Vec::new();
+    if !has("Unread") {
+        flags.push("\\Seen");
+    }
+    if has("Starred") {
+        flags.push("\\Flagged");
+    }
+    format!("({})", flags.join(" "))
+}
+
+/// An RFC 5322 date as an IMAP date-time, such as
+/// `28-Oct-2026 00:00:00 +0000`. None when it does not parse.
+pub fn imap_date(date: &str) -> Option<String> {
+    let rest = match date.split_once(',') {
+        Some((_, rest)) => rest,
+        None => date,
+    };
+    let parts: Vec<&str> = rest.split_whitespace().collect();
+    let [day, month, year, time, zone, ..] = parts.as_slice() else {
+        return None;
+    };
+    let day: u32 = day.parse().ok()?;
+    let month = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ]
+    .into_iter()
+    .find(|m| m.eq_ignore_ascii_case(month))?;
+    let year: u32 = year.parse().ok()?;
+    let time_ok = time.len() == 8
+        && time
+            .split(':')
+            .all(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_digit()));
+    let zone_ok = zone.len() == 5 && (zone.starts_with('+') || zone.starts_with('-'));
+    if !(1..=31).contains(&day) || !time_ok || !zone_ok {
+        return None;
+    }
+    Some(format!("{day:02}-{month}-{year} {time} {zone}"))
+}
+
 /// Gmail labels that are not folders: they mark a message, and every message
 /// with them is also in a folder.
 fn is_flag(label: &str) -> bool {
@@ -429,6 +567,35 @@ mod tests {
              Hello {n}\r\n\
              \r\n"
         )
+    }
+
+    #[test]
+    fn each_message_is_ready_for_imap() {
+        let text = "From a\nX-Gmail-Labels: Inbox,Unread\nDate: Tue, 28 Oct 2026 09:05:00 +1100\n\nhi\n>From me\nFrom b\nX-Gmail-Labels: Starred\n\nyo\n";
+        let mut got = Vec::new();
+        let (mut skip, mut seen) = (0, 0);
+        each_message(
+            text.as_bytes(),
+            &mut skip,
+            &mut seen,
+            &mut || false,
+            &mut |m| {
+                got.push((
+                    m.labels.to_owned(),
+                    m.date.and_then(imap_date),
+                    String::from_utf8(m.bytes).unwrap(),
+                ));
+                Ok(true)
+            },
+        )
+        .unwrap();
+        assert_eq!(seen, 2);
+        assert_eq!(got[0].1.as_deref(), Some("28-Oct-2026 09:05:00 +1100"));
+        assert!(got[0].2.ends_with("\r\nhi\r\nFrom me\r\n"));
+        assert!(!got[0].2.contains("From a"));
+        assert_eq!(flags_of(&got[0].0), "()");
+        assert_eq!(flags_of(&got[1].0), "(\\Seen \\Flagged)");
+        assert_eq!(imap_date("not a date"), None);
     }
 
     #[test]

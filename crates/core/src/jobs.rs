@@ -330,6 +330,7 @@ fn job_context(
         db,
         env.secrets.clone(),
         env.files.clone(),
+        env.files.clone(),
         progress,
     ))
 }

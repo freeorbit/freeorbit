@@ -7,6 +7,7 @@ import {
   unwrap,
   type CheckRow,
   type Choice,
+  type CopyView,
   type ItemState,
   type ItemStatus,
   type MoveItem,
@@ -16,6 +17,7 @@ import { Button, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { percent } from "../format.ts";
+import { CopyCheckRows, CopyMail, copyResult } from "./Copy.tsx";
 import shell from "./Prepare.module.css";
 import styles from "./Move.module.css";
 
@@ -127,10 +129,20 @@ export function Move() {
   }
 
   const includedCalendars = state.calendars.filter((c) => c.included).length;
-  const firstDiff = state.check.find((row) => row.result === "differs" && !row.accepted);
+  const copy = state.copy ?? null;
+  const copyDiff = copy?.folders.find(
+    (f) => f.included && f.state === "copied" && f.counted != null && f.counted !== f.count && !f.accepted,
+  );
+  const firstDiff = state.check.find(
+    (row) => row.result === "differs" && !row.accepted && !(copy && row.item === "mail"),
+  );
 
   const steps: { id: StepId; title: string; note: string; accent?: boolean }[] = [
-    { id: "mail", title: "Mail", ...itemNote(state.mail, site, `${state.messagesInFile.toLocaleString()} messages`) },
+    {
+      id: "mail",
+      title: "Mail",
+      ...(copy ? copyNote(copy) : itemNote(state.mail, site, `${state.messagesInFile.toLocaleString()} messages`)),
+    },
     { id: "contacts", title: "Contacts", ...itemNote(state.contactsItem, site, counted(state.contacts, "contact")) },
     {
       id: "calendar",
@@ -142,9 +154,11 @@ export function Move() {
       title: "Check the copy",
       ...(state.checkDone
         ? { note: "Done", accent: true }
-        : firstDiff
+        : copyDiff
+          ? { note: `${copyDiff.name} differs. Waiting on you.`, accent: true }
+          : firstDiff
           ? { note: `${NAMES[firstDiff.item]} differs. Waiting on you.`, accent: true }
-          : state.check.some((row) => row.result === "waiting")
+          : state.check.some((row) => row.result === "waiting" && !(copy && row.item === "mail"))
             ? { note: "Waiting on you", accent: true }
             : { note: "Ready after an import." }),
     },
@@ -156,8 +170,9 @@ export function Move() {
     <div>
       {header}
       <p className={shell.lead}>
-        Bring mail, contacts and calendar into {address} with {site}'s own import, check the counts, then forward new
-        mail. Gmail is not changed.
+        {copy
+          ? `Copy mail, contacts and calendar to ${address}, check the copy, then forward new mail. Gmail is not changed.`
+          : `Bring mail, contacts and calendar into ${address} with ${site}'s own import, check the counts, then forward new mail. Gmail is not changed.`}
       </p>
       <div className={shell.layout}>
         <div className={shell.steps}>
@@ -176,7 +191,10 @@ export function Move() {
           ))}
         </div>
         <section className={shell.detail}>
-          {step === "mail" && (
+          {step === "mail" && copy && (
+            <CopyMail copy={copy} provider={provider} address={address} busy={busy} run={run} />
+          )}
+          {step === "mail" && !copy && (
             <Part
               item="mail"
               status={state.mail}
@@ -274,9 +292,19 @@ export function Move() {
           )}
           {step === "check" && (
             <Check
-              rows={state.check}
+              rows={copy ? state.check.filter((row) => row.item !== "mail") : state.check}
+              copy={copy}
               site={site}
               busy={busy}
+              onCountAgain={() =>
+                void run(async () => {
+                  const result = await unwrap(commands.gmailCopyCount());
+                  if (result.problem) setError(result.problem);
+                  return result.view;
+                })
+              }
+              onRetry={() => void run(() => unwrap(commands.gmailCopyStart()))}
+              onAcceptFolder={(name) => void run(() => unwrap(commands.gmailCopyAccept(name)))}
               onCount={(item, count) => void run(() => unwrap(commands.gmailMoveCount(item, count)))}
               onAccept={(item) => void run(() => unwrap(commands.gmailMoveAccept(item)))}
               onBack={(item) => setStep(item)}
@@ -297,6 +325,23 @@ export function Move() {
       </div>
     </div>
   );
+}
+
+function copyNote(copy: CopyView): { note: string; accent?: boolean } {
+  const ticked = copy.folders.filter((f) => f.included);
+  const copied = ticked.reduce((sum, f) => sum + f.copied, 0);
+  const failed = ticked.filter((f) => f.state === "failed").length;
+  if (copy.running) {
+    const pct = copy.copies ? Math.round((copied / copy.copies) * 100) : 0;
+    return { note: `Copying, ${pct}%.${failed ? ` ${failed} failed.` : ""}` };
+  }
+  if (copy.paused) return { note: "Copying paused" };
+  if (failed) return { note: `${failed} ${failed === 1 ? "folder" : "folders"} failed. Retry it.`, accent: true };
+  if (ticked.length > 0 && ticked.every((f) => f.state === "copied")) {
+    return { note: `Done. ${copied.toLocaleString()} of ${copy.copies.toLocaleString()} copied.`, accent: true };
+  }
+  if (copy.connected) return { note: `Ready. ${ticked.length} folders.`, accent: true };
+  return { note: "Not started. Connect first." };
 }
 
 function counted(n: number, one: string) {
@@ -545,39 +590,64 @@ function Choices({
 
 function Check({
   rows,
+  copy,
   site,
   busy,
   onCount,
   onAccept,
   onBack,
+  onCountAgain,
+  onRetry,
+  onAcceptFolder,
 }: {
   rows: CheckRow[];
+  copy: CopyView | null;
   site: string;
   busy: boolean;
   onCount: (item: MoveItem, count: number | null) => void;
   onAccept: (item: MoveItem) => void;
   onBack: (item: MoveItem) => void;
+  onCountAgain: () => void;
+  onRetry: () => void;
+  onAcceptFolder: (name: string) => void;
 }) {
   const open = rows.filter((row) => row.result === "differs" && !row.accepted);
+  const openFolders = (copy?.folders ?? []).filter(
+    (f) => f.included && f.state === "copied" && f.counted != null && f.counted !== f.count && !f.accepted,
+  );
   return (
     <div className={styles.pane}>
       <div className={styles.head}>
         <h2 className={styles.title}>Check the copy</h2>
-        <Pill>{open.length > 0 || rows.some((r) => r.result === "waiting") ? "Waiting on you" : "In progress"}</Pill>
+        <Pill>
+          {open.length > 0 || openFolders.length > 0 || rows.some((r) => r.result === "waiting")
+            ? "Waiting on you"
+            : "In progress"}
+        </Pill>
+        {copy && (
+          <span className={styles.headAction}>
+            <Button onClick={onCountAgain} disabled={busy || copy.running}>
+              Count again
+            </Button>
+          </span>
+        )}
       </div>
       <StepHelp stepId="move.check" title="About checking the copy">
-        {`The Gmail side is counted from the file this app saved. This app cannot read ${site}, so you type the count ${site} shows. Counts can differ when an import leaves out a message it cannot read, or merges two copies of one message.`}
+        {copy
+          ? `Each folder is counted in the archive and in the new mailbox, which this app reads. Counts can differ when ${site} turns away a message, or when mail already sat in that folder. Contacts and calendars are files you import, so you type their count.`
+          : `The Gmail side is counted from the file this app saved. This app cannot read ${site}, so you type the count ${site} shows. Counts can differ when an import leaves out a message it cannot read, or merges two copies of one message.`}
       </StepHelp>
       <table className={styles.table}>
         <thead>
           <tr>
             <th>What</th>
-            <th>Saved from Gmail</th>
+            <th>{copy ? "In the archive" : "Saved from Gmail"}</th>
             <th>In {new Set(rows.map((row) => row.providerName ?? site)).size > 1 ? "the new provider" : (rows.find((row) => row.providerName)?.providerName ?? site)}</th>
             <th>Result</th>
           </tr>
         </thead>
         <tbody>
+          {copy && <CopyCheckRows copy={copy} site={site} />}
           {rows.map((row) => {
             const saved = row.saved ?? null;
             return (
@@ -605,6 +675,25 @@ function Check({
           })}
         </tbody>
       </table>
+      {openFolders.map((folder) => (
+        <div key={folder.name} className={styles.diff}>
+          <div className={styles.strong}>
+            {folder.name}: {copyResult(folder, site).replace(/\.$/, "")}
+          </div>
+          <p className={styles.quiet}>
+            {folder.turnedAway > 0 ? `${folder.message} ` : ""}Retry copies only what is missing, or accept the
+            difference and go on.
+          </p>
+          <div className={styles.row}>
+            <Button onClick={onRetry} disabled={busy || copy?.running}>
+              Retry the folder
+            </Button>
+            <Button variant="primary" onClick={() => onAcceptFolder(folder.name)} disabled={busy}>
+              Accept and continue
+            </Button>
+          </div>
+        </div>
+      ))}
       {open.map((row) => {
         const diff = (row.typed ?? 0) - (row.saved ?? 0);
         return (
@@ -626,7 +715,11 @@ function Check({
           </div>
         );
       })}
-      <p className={styles.footnote}>Type the totals {site} shows once its import has finished.</p>
+      <p className={styles.footnote}>
+        {copy
+          ? `Type the contact and calendar totals ${site} shows once you have imported those files.`
+          : `Type the totals ${site} shows once its import has finished.`}
+      </p>
     </div>
   );
 }

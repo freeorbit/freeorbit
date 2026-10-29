@@ -59,6 +59,14 @@ node $S stop                                           # always stop when done
 | `reset` | Stops the app and deletes the throwaway data folder. |
 | `status` | Which units run, page memory, and the saved state. |
 
+To test the IMAP copy, start GreenMail first: `cargo run -p dealphabet-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Fill the connect form through `eval`, because `type` does not find fields labelled only by `aria-label`:
+
+```bash
+node $S eval '(()=>{const el=document.querySelector("input[aria-label=\"Server\"]");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,"127.0.0.1:44681");el.dispatchEvent(new Event("input",{bubbles:true}));return el.value})()'
+```
+
+Check the Server field reads `127.0.0.1` before you press "Allow and connect", so no test password goes to a real server.
+
 To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p dealphabet-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `test-data` skill. Never test with real personal data.
 
 The app runs with `MemoryMax=1500M` and stops itself after 15 minutes. Vite stays up between runs until `stop`. If the user's own `pnpm dev` already serves port 1420, the script uses that Vite and leaves it running.

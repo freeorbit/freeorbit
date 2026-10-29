@@ -30,7 +30,7 @@ use specta::Type;
 pub use error::{CoreError, PermissionError};
 use permissions::PluginFlags;
 use secrets::TrackedSecrets;
-pub use secrets::{service_name, KeyringSecrets, MemorySecrets, SecretStore};
+pub use secrets::{service_name, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets};
 pub use settings::{Accent, AppState, Appearance};
 
 /// Where plugin data is stored (APP-18). Moving the folder is a later step.
@@ -323,6 +323,34 @@ impl Core {
         files::note_save_target(&db, plugin_id, key, path, folder)
     }
 
+    /// Approve the server the user typed for a host line marked
+    /// `user_entered` (an IMAP server). The plugin can then connect to it.
+    pub fn approve_host(
+        &self,
+        plugin_id: &str,
+        host_id: &str,
+        host: &str,
+        port: u16,
+    ) -> Result<(), CoreError> {
+        self.check(plugin_id, &Capability::Host(host_id.to_owned()))?;
+        let entered = self
+            .plugins
+            .iter()
+            .map(|p| p.manifest())
+            .find(|m| m.id == plugin_id)
+            .and_then(|m| m.hosts.iter().find(|h| h.id == host_id))
+            .is_some_and(|h| h.user_entered);
+        if !entered {
+            return Err(CoreError::Plugin(
+                dealphabet_plugin_api::PluginError::Other(format!(
+                    "`{host_id}` is not a server the user enters"
+                )),
+            ));
+        }
+        let db = self.app_db()?;
+        files::approve_host(&db, plugin_id, host_id, host, port)
+    }
+
     /// Where a save target points, for the app to show the user.
     pub fn save_target(&self, plugin_id: &str, key: &str) -> Result<Option<PathBuf>, CoreError> {
         let db = self.app_db()?;
@@ -514,6 +542,7 @@ impl Core {
             plugin_id.to_owned(),
             db,
             self.secrets.clone(),
+            self.files.clone(),
             self.files.clone(),
             Arc::new(SilentProgress),
         ))

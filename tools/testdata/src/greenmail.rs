@@ -1,0 +1,185 @@
+//! GreenMail in a Podman container, as the fake new mailbox (Gmail chunk
+//! 14b). It serves plain IMAP on a loopback port, which the plugin allows
+//! only for loopback. A small proxy in front of it can drop the connection
+//! partway, for the dropped-connection fault.
+//!
+//! GreenMail cannot fill a quota or turn away one message on its own, so
+//! those faults are not covered here yet.
+
+use std::io::{Read, Write};
+use std::net::{Shutdown, TcpListener, TcpStream};
+use std::process::Command;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+pub const IMAGE: &str = "docker.io/greenmail/standalone:2.1.3";
+pub const USER: &str = "mara.lindqvist@newmail.example.net";
+pub const PASSWORD: &str = "dlph-app-password-1";
+/// The name `greenmail start` gives its container, so `stop` can find it.
+pub const SHARED_NAME: &str = "dealphabet-greenmail";
+
+/// One running GreenMail. Stopped when dropped, unless it is the shared one.
+pub struct Greenmail {
+    pub port: u16,
+    name: String,
+    keep: bool,
+}
+
+pub fn podman_available() -> bool {
+    Command::new("podman")
+        .arg("--version")
+        .output()
+        .is_ok_and(|out| out.status.success())
+}
+
+impl Greenmail {
+    /// Start a fresh GreenMail with one user. None when Podman is missing.
+    pub fn start() -> Result<Option<Self>, String> {
+        if !podman_available() {
+            return Ok(None);
+        }
+        let port = free_port()?;
+        let name = format!("dlph-greenmail-{}-{port}", std::process::id());
+        Self::run(&name, port, false).map(Some)
+    }
+
+    /// Start the shared container for an app-testing run.
+    pub fn start_shared() -> Result<Self, String> {
+        if !podman_available() {
+            return Err("Podman is not installed. Install it with: sudo pacman -S podman".into());
+        }
+        let _ = Command::new("podman")
+            .args(["rm", "-f", SHARED_NAME])
+            .output();
+        Self::run(SHARED_NAME, free_port()?, true)
+    }
+
+    pub fn stop_shared() -> Result<(), String> {
+        let out = Command::new("podman")
+            .args(["rm", "-f", SHARED_NAME])
+            .output()
+            .map_err(|err| err.to_string())?;
+        if out.status.success() {
+            Ok(())
+        } else {
+            Err(String::from_utf8_lossy(&out.stderr).into_owned())
+        }
+    }
+
+    fn run(name: &str, port: u16, keep: bool) -> Result<Self, String> {
+        let (login, domain) = USER.split_once('@').unwrap_or((USER, "example.net"));
+        let opts = format!(
+            "-Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 \
+             -Dgreenmail.users={login}:{PASSWORD}@{domain} -Dgreenmail.users.login=email \
+             -Dgreenmail.verbose=false"
+        );
+        let out = Command::new("podman")
+            .args(["run", "-d", "--rm", "--name", name, "-p"])
+            .arg(format!("127.0.0.1:{port}:3143"))
+            .args(["-e", &format!("GREENMAIL_OPTS={opts}"), IMAGE])
+            .output()
+            .map_err(|err| err.to_string())?;
+        if !out.status.success() {
+            return Err(String::from_utf8_lossy(&out.stderr).into_owned());
+        }
+        let started = Self {
+            port,
+            name: name.to_owned(),
+            keep,
+        };
+        started.wait_ready()?;
+        Ok(started)
+    }
+
+    fn wait_ready(&self) -> Result<(), String> {
+        let deadline = Instant::now() + Duration::from_secs(60);
+        while Instant::now() < deadline {
+            if let Ok(mut stream) = TcpStream::connect(("127.0.0.1", self.port)) {
+                let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+                let mut buf = [0u8; 64];
+                if let Ok(n) = stream.read(&mut buf) {
+                    if buf[..n].starts_with(b"* OK") {
+                        return Ok(());
+                    }
+                }
+            }
+            std::thread::sleep(Duration::from_millis(250));
+        }
+        Err("GreenMail did not answer within 60 seconds".into())
+    }
+}
+
+impl Drop for Greenmail {
+    fn drop(&mut self) {
+        if !self.keep {
+            let _ = Command::new("podman")
+                .args(["rm", "-f", &self.name])
+                .output();
+        }
+    }
+}
+
+fn free_port() -> Result<u16, String> {
+    let listener = TcpListener::bind("127.0.0.1:0").map_err(|err| err.to_string())?;
+    Ok(listener.local_addr().map_err(|err| err.to_string())?.port())
+}
+
+/// A loopback proxy that drops each connection once the client has sent
+/// `drop_after` bytes, while dropping is on.
+pub struct DropProxy {
+    pub port: u16,
+    dropping: Arc<AtomicBool>,
+}
+
+impl DropProxy {
+    pub fn start(upstream: u16, drop_after: u64) -> Result<Self, String> {
+        let listener = TcpListener::bind("127.0.0.1:0").map_err(|err| err.to_string())?;
+        let port = listener.local_addr().map_err(|err| err.to_string())?.port();
+        let dropping = Arc::new(AtomicBool::new(true));
+        let flag = dropping.clone();
+        std::thread::spawn(move || {
+            for client in listener.incoming().flatten() {
+                let Ok(server) = TcpStream::connect(("127.0.0.1", upstream)) else {
+                    continue;
+                };
+                let sent = Arc::new(AtomicU64::new(0));
+                let limit = flag.load(Ordering::SeqCst).then_some(drop_after);
+                pipe(
+                    client.try_clone().unwrap(),
+                    server.try_clone().unwrap(),
+                    Some(sent),
+                    limit,
+                );
+                pipe(server, client, None, None);
+            }
+        });
+        Ok(Self { port, dropping })
+    }
+
+    pub fn stop_dropping(&self) {
+        self.dropping.store(false, Ordering::SeqCst);
+    }
+}
+
+fn pipe(mut from: TcpStream, mut to: TcpStream, sent: Option<Arc<AtomicU64>>, limit: Option<u64>) {
+    std::thread::spawn(move || {
+        let mut buf = [0u8; 8192];
+        loop {
+            let n = match from.read(&mut buf) {
+                Ok(0) | Err(_) => break,
+                Ok(n) => n,
+            };
+            if to.write_all(&buf[..n]).is_err() {
+                break;
+            }
+            if let (Some(sent), Some(limit)) = (&sent, limit) {
+                if sent.fetch_add(n as u64, Ordering::SeqCst) + n as u64 >= limit {
+                    break;
+                }
+            }
+        }
+        let _ = from.shutdown(Shutdown::Both);
+        let _ = to.shutdown(Shutdown::Both);
+    });
+}

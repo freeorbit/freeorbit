@@ -115,6 +115,8 @@ Copying mail, scanning, and model downloads run as background jobs in core.
 - The runner is one background thread, started when the app opens. A job id is `{plugin-id}:{kind}`. Quitting marks a running job paused. Turning a plugin off pauses its jobs and waits until the thread is outside that plugin.
 - The first job reads a Takeout archive. The user picks the file in a dialog. Core stores the path. The plugin sees the name, the size, and a read-only handle, and never the path.
 - A plugin writes a file only to a save target: a file or a folder the user picked in a save dialog. Core stores the path under a key. The plugin opens that one file for writing, or creates a plain-named file inside that one folder, and never sees the path. The app may show the path to the user. No manifest line is needed, because the user's pick is the approval.
+- A manifest host line marked `user_entered` is approved on the screen that names it. Core records the server and port per line, and the plugin reads them back from its context. Changing the server approves it again.
+- Keychain entries for any data folder other than the user's real one use the service name `dealphabet-test-<folder hash>.<plugin>`, so a test password never sits beside a real one.
 
 ## Data on disk
 

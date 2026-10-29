@@ -63,6 +63,19 @@ export const commands = {
 	gmailMoveCount: (item: MoveItem, count: number | null) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_count", { item, count })),
 	/**  Accept a count difference and go on (GM-10). */
 	gmailMoveAccept: (item: MoveItem) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_accept", { item })),
+	/**
+	 *  Approve the server the user typed, then sign in to it. The password is
+	 *  kept in the keychain only when the server accepts it.
+	 */
+	gmailCopyConnect: (server: string, port: number, user: string, password: string) => typedError<ConnectResult_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_connect", { server, port, user, password })),
+	/**  Forget the sign-in. Mail already copied stays (GM-07). */
+	gmailCopyDisconnect: () => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_disconnect")),
+	/**  Start the copy, or retry the folders that are not copied yet (GM-07). */
+	gmailCopyStart: () => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_start")),
+	/**  Count each copied folder in the new mailbox (GM-10). */
+	gmailCopyCount: () => typedError<CountResult_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_count")),
+	/**  Accept a folder's count difference and go on (GM-10). */
+	gmailCopyAccept: (folder: string) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_accept", { folder })),
 	/**  Jobs the shell's Activity box shows (GM-01, and later long jobs). */
 	listJobs: () => typedError<JobSnapshot[], CommandError>(__TAURI_INVOKE("list_jobs")),
 	/**  Continue paused jobs for one plugin (APP-11). */
@@ -200,12 +213,123 @@ export type CommandError = {
 	message: string,
 };
 
+/**
+ *  What connecting did: the move page, and the line to show if the server
+ *  refused (GM-07).
+ */
+export type ConnectResult = ConnectResult_Serialize | ConnectResult_Deserialize;
+
+/**
+ *  What connecting did: the move page, and the line to show if the server
+ *  refused (GM-07).
+ */
+export type ConnectResult_Deserialize = {
+	view: MoveView_Deserialize,
+	refused?: string | null,
+};
+
+/**
+ *  What connecting did: the move page, and the line to show if the server
+ *  refused (GM-07).
+ */
+export type ConnectResult_Serialize = {
+	view: MoveView_Serialize,
+	refused: string | null,
+};
+
+export type CopyFolder = CopyFolder_Serialize | CopyFolder_Deserialize;
+
+export type CopyFolder_Deserialize = {
+	name: string,
+	count: number,
+	included: boolean,
+	/**  Where it goes on the new side, once connected. */
+	destination?: string | null,
+	/**  The destination does not exist yet and will be made. */
+	newFolder: boolean,
+	state: FolderState,
+	copied: number,
+	/**  Messages the server would not take. */
+	turnedAway: number,
+	message: string,
+	/**  The last count read from the new side, for the check. */
+	counted?: number | null,
+	accepted: boolean,
+};
+
+export type CopyFolder_Serialize = {
+	name: string,
+	count: number,
+	included: boolean,
+	/**  Where it goes on the new side, once connected. */
+	destination: string | null,
+	/**  The destination does not exist yet and will be made. */
+	newFolder: boolean,
+	state: FolderState,
+	copied: number,
+	/**  Messages the server would not take. */
+	turnedAway: number,
+	message: string,
+	/**  The last count read from the new side, for the check. */
+	counted: number | null,
+	accepted: boolean,
+};
+
+export type CopyView = CopyView_Serialize | CopyView_Deserialize;
+
+export type CopyView_Deserialize = {
+	server?: string | null,
+	user?: string | null,
+	connected: boolean,
+	folders: CopyFolder_Deserialize[],
+	/**  Copies the ticked folders add up to. A message in two folders counts twice. */
+	copies: number,
+	running: boolean,
+	paused: boolean,
+	done: number,
+	total: number,
+	/**  Every ticked folder is copied and its count is the same or accepted. */
+	checked: boolean,
+};
+
+export type CopyView_Serialize = {
+	server: string | null,
+	user: string | null,
+	connected: boolean,
+	folders: CopyFolder_Serialize[],
+	/**  Copies the ticked folders add up to. A message in two folders counts twice. */
+	copies: number,
+	running: boolean,
+	paused: boolean,
+	done: number,
+	total: number,
+	/**  Every ticked folder is copied and its count is the same or accepted. */
+	checked: boolean,
+};
+
+/**  What counting did: the move page, and a line if the server could not be read. */
+export type CountResult = CountResult_Serialize | CountResult_Deserialize;
+
+/**  What counting did: the move page, and a line if the server could not be read. */
+export type CountResult_Deserialize = {
+	view: MoveView_Deserialize,
+	problem?: string | null,
+};
+
+/**  What counting did: the move page, and a line if the server could not be read. */
+export type CountResult_Serialize = {
+	view: MoveView_Serialize,
+	problem: string | null,
+};
+
 /**  Where plugin data is stored (APP-18). Moving the folder is a later step. */
 export type DataFolder = {
 	path: string,
 	/**  Size of the folder, such as "12 KB" or "0 B". */
 	usedLabel: string,
 };
+
+export type FolderState = "left-out" | "pending" | "copying" | "copied" | "failed";
 
 export type FoundService = FoundService_Serialize | FoundService_Deserialize;
 
@@ -428,13 +552,28 @@ export type Manifest_Serialize = {
 
 export type MoveItem = "mail" | "contacts" | "calendar";
 
-export type MoveProvider = {
+export type MoveProvider = MoveProvider_Serialize | MoveProvider_Deserialize;
+
+export type MoveProvider_Deserialize = {
 	name: string,
 	siteName: string,
 	mailCopy: MailCopy,
 	mailImport: string,
 	contactsImport: string,
 	calendarImport: string,
+	imapHost?: string | null,
+	appPasswordPage?: string | null,
+};
+
+export type MoveProvider_Serialize = {
+	name: string,
+	siteName: string,
+	mailCopy: MailCopy,
+	mailImport: string,
+	contactsImport: string,
+	calendarImport: string,
+	imapHost: string | null,
+	appPasswordPage: string | null,
 };
 
 export type MoveState = MoveState_Serialize | MoveState_Deserialize;
@@ -442,7 +581,7 @@ export type MoveState = MoveState_Serialize | MoveState_Deserialize;
 export type MoveState_Deserialize = {
 	/**  The archive is read, so there is something to move. */
 	ready: boolean,
-	provider?: MoveProvider | null,
+	provider?: MoveProvider_Deserialize | null,
 	address?: string | null,
 	folders: Choice[],
 	/**  Distinct messages the mail file would hold with the folders as ticked. */
@@ -455,12 +594,14 @@ export type MoveState_Deserialize = {
 	check: CheckRow_Deserialize[],
 	/**  Every row is the same, accepted, or not counted, and something was saved. */
 	checkDone: boolean,
+	/**  For a provider this app copies mail to over IMAP (chunk 14b). */
+	copy?: CopyView_Deserialize | null,
 };
 
 export type MoveState_Serialize = {
 	/**  The archive is read, so there is something to move. */
 	ready: boolean,
-	provider: MoveProvider | null,
+	provider: MoveProvider_Serialize | null,
 	address: string | null,
 	folders: Choice[],
 	/**  Distinct messages the mail file would hold with the folders as ticked. */
@@ -473,6 +614,8 @@ export type MoveState_Serialize = {
 	check: CheckRow_Serialize[],
 	/**  Every row is the same, accepted, or not counted, and something was saved. */
 	checkDone: boolean,
+	/**  For a provider this app copies mail to over IMAP (chunk 14b). */
+	copy: CopyView_Serialize | null,
 };
 
 /**

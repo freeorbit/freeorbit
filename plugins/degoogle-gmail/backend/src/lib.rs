@@ -4,8 +4,10 @@ mod archive;
 mod catalog;
 mod checklist;
 mod choice;
+mod copy;
 mod export;
 mod guide;
+mod imap;
 mod mbox;
 mod moving;
 mod placement;
@@ -30,6 +32,11 @@ pub use checklist::{add_service, remove_service, set_status, AddedService, Servi
 pub use choice::{
     pick_provider, pick_provider_with, provider_choice, provider_choice_with, ProviderChoice,
     ProviderRow,
+};
+pub use copy::{
+    accept as copy_accept, begin as copy_begin, connect as copy_connect, count as copy_count,
+    disconnect as copy_disconnect, run as run_copy_job, view as copy_view, CopyFolder, CopyView,
+    FolderState, HOST_ID as COPY_HOST_ID, JOB_KIND as COPY_JOB_KIND, JOB_TITLE as COPY_JOB_TITLE,
 };
 pub use export::export_checklist;
 pub use guide::{
@@ -177,6 +184,25 @@ const MIGRATIONS: &[Migration] = &[
         accepted INTEGER NOT NULL
     );",
     "ALTER TABLE move_item ADD COLUMN provider_id TEXT;",
+    "CREATE TABLE imap_account (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        user TEXT NOT NULL
+    );
+    CREATE TABLE imap_folder (
+        gmail TEXT PRIMARY KEY,
+        dest TEXT NOT NULL,
+        new_folder INTEGER NOT NULL,
+        state TEXT NOT NULL,
+        copied INTEGER NOT NULL,
+        turned_away INTEGER NOT NULL,
+        message TEXT NOT NULL,
+        counted INTEGER,
+        accepted INTEGER NOT NULL
+    );
+    CREATE TABLE imap_progress (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        seen INTEGER NOT NULL
+    );",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -219,6 +245,9 @@ impl Plugin for DegoogleGmail {
         }
         if kind == scan::JOB_KIND {
             return scan::read(ctx, pause);
+        }
+        if kind == copy::JOB_KIND {
+            return copy::run(ctx, pause);
         }
         if kind.starts_with("move-") {
             return moving::run(ctx, kind, pause);
@@ -560,5 +589,57 @@ mod tests {
             )
             .unwrap();
         assert_eq!(picked, "tuta");
+    }
+}
+
+#[cfg(test)]
+mod released_migrations {
+    /// One fingerprint per migration already in someone's database. A
+    /// migration is never edited, removed, or moved once listed here: a new
+    /// one goes at the end of the list, and its fingerprint is added here.
+    const RELEASED: &[&str] = &[
+        "4c440bff398cd5b4",
+        "c26a63679fe572e4",
+        "ae9c11ddc849c8da",
+        "f3d13c49eaf48947",
+        "9e56e169a8dcb2f4",
+        "a27dfa51a6dbf8b9",
+        "1e7b28be27909813",
+        "42011cbd64f5f4be",
+        "f9185306b59a516d",
+        "6fb62927fdf0aa19",
+        "bccec26daa67d8f1",
+        "a870cf7199d61e6a",
+        "4d88e3a6824d198c",
+    ];
+
+    fn fingerprint(text: &str) -> String {
+        let mut hash = 0xcbf29ce484222325u64;
+        for byte in text.as_bytes() {
+            hash ^= u64::from(*byte);
+            hash = hash.wrapping_mul(0x100000001b3);
+        }
+        format!("{hash:016x}")
+    }
+
+    #[test]
+    fn released_migrations_are_unchanged_and_in_order() {
+        let now: Vec<String> = super::MIGRATIONS.iter().map(|m| fingerprint(m)).collect();
+        assert!(
+            now.len() >= RELEASED.len(),
+            "a released migration was removed"
+        );
+        for (n, (got, want)) in now.iter().zip(RELEASED).enumerate() {
+            assert_eq!(
+                got, want,
+                "migration {n} changed or moved. Add new ones at the end."
+            );
+        }
+        assert_eq!(
+            now.len(),
+            RELEASED.len(),
+            "a new migration is not fingerprinted yet. Add these to RELEASED: {:?}",
+            &now[RELEASED.len()..]
+        );
     }
 }
