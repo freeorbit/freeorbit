@@ -74,6 +74,17 @@ export const commands = {
 	gmailMoveCategory: (categoryId: string, direction: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_category", { categoryId, direction })),
 	/**  Put the groups and the rows back on the suggested order (GM-15). */
 	gmailResetServiceOrder: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_reset_service_order")),
+	/**  Record what the user did with one service. This does not log in or send mail (GM-17). */
+	gmailSetServiceStatus: (organization: string, status: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_set_service_status", { organization, status })),
+	/**  Add a service the scan missed, by name (GM-32). */
+	gmailAddService: (name: string) => typedError<GmailServiceAdded_Serialize, CommandError>(__TAURI_INVOKE("gmail_add_service", { name })),
+	/**  Remove a service the user added, with its status (GM-32). */
+	gmailRemoveService: (organization: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_remove_service", { organization })),
+	/**
+	 *  Write the whole checklist to a file the user chose (GM-27).
+	 *  `format` is `markdown` or `csv`.
+	 */
+	gmailExportChecklist: (format: string, path: string) => typedError<null, CommandError>(__TAURI_INVOKE("gmail_export_checklist", { format, path })),
 };
 
 /* Types */
@@ -150,6 +161,10 @@ export type FoundService_Deserialize = {
 	domains: string[],
 	/**  Seen addresses. The scan list does not render these. */
 	addresses: string[],
+	/**  To do until the user records one (GM-17). */
+	status: ServiceStatus,
+	/**  The user added it by name (GM-32). It has no mail behind it. */
+	added: boolean,
 };
 
 export type FoundService_Serialize = {
@@ -169,6 +184,26 @@ export type FoundService_Serialize = {
 	domains: string[],
 	/**  Seen addresses. The scan list does not render these. */
 	addresses: string[],
+	/**  To do until the user records one (GM-17). */
+	status: ServiceStatus,
+	/**  The user added it by name (GM-32). It has no mail behind it. */
+	added: boolean,
+};
+
+export type GmailServiceAdded = GmailServiceAdded_Serialize | GmailServiceAdded_Deserialize;
+
+export type GmailServiceAdded_Deserialize = {
+	/**  The row to open: the new one, or the one already on the list. */
+	organization: string,
+	alreadyListed: boolean,
+	scan: ScanStatus_Deserialize,
+};
+
+export type GmailServiceAdded_Serialize = {
+	/**  The row to open: the new one, or the one already on the list. */
+	organization: string,
+	alreadyListed: boolean,
+	scan: ScanStatus_Serialize,
 };
 
 /**
@@ -379,6 +414,11 @@ export type ScanStatus_Serialize = {
 	order: ListOrder,
 	categories: CategoryOption[],
 };
+
+/**  The five statuses in GM-17. A service with no row is to do. */
+export type ServiceStatus = "todo" | "done" | "skipped" | 
+/**  "Delete account instead". */
+"delete-account" | "unsubscribe";
 
 export type TakeoutSummary = {
 	/**  A JavaScript number holds these counts exactly. */

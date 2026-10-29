@@ -451,6 +451,22 @@ fn ranks(ctx: &PluginContext) -> Result<StoredRanks, PluginError> {
 }
 
 fn read_bare(ctx: &PluginContext) -> Result<Vec<BareRow>, PluginError> {
+    let mut rows = read_found(ctx)?;
+    rows.extend(
+        crate::checklist::added(ctx)?
+            .into_iter()
+            .map(|(organization, name)| BareRow {
+                organization,
+                name,
+                kinds: BTreeSet::new(),
+                domains: BTreeSet::new(),
+                addresses: BTreeSet::new(),
+            }),
+    );
+    Ok(rows)
+}
+
+fn read_found(ctx: &PluginContext) -> Result<Vec<BareRow>, PluginError> {
     ctx.with_db(|conn| {
         let mut stmt = conn.prepare(
             "SELECT organization, name, count, kinds, domains, addresses FROM found_service",

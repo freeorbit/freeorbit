@@ -44,6 +44,18 @@ The match order, the guide sections, the pasted note, the assistant proposal, th
 
 - [architecture.md](architecture.md) was brought in line on 2026-10-29. Ken accepted the test-data refresh's proposed rules the same day. Chunk 9 is already built and is not rebuilt for this wording. Chunk 10 was built the same day. Chunk 11 is the next build.
 
+## Checklist status frames (chunk 11)
+
+Checked 2026-10-29 against `gm-accounts`, `gm-accounts-no-guide`, `gm-accounts-reorder`, and `gm-accounts-scan`.
+
+- **GM-32. Add a service by name.** Answered 2026-10-29, see [decisions.md](../../decisions.md). Drawn on `gm-accounts-added` and `gm-confirm-remove-service`. Waiting for Ken to accept the frames.
+- **GM-27. Export the checklist.** Answered 2026-10-29: Export at the end of the tab row while advanced mode is on, Markdown or CSV. Drawn on `gm-accounts-added`. Waiting for Ken to accept the frame.
+- **Bordered groups.** Answered 2026-10-29: each category group is a bordered box with lines between rows, the name above it, and a chevron that collapses it. Redrawn on `gm-accounts` and `gm-accounts-added`. The other Accounts frames follow once Ken accepts.
+
+Next is not an open question. `gm-accounts` shows "Next: Wise", and `gm-accounts-no-guide` shows "Next: Chase", which is the first row again. Ken accepted those frames. Next opens the next service in the current list and wraps.
+
+GM-17 and GM-18 are on `gm-accounts`: the counts, the two filters, the status on each row, and "What did you do?". Those are in progress. The button "Changed the email" records done, "Unsubscribed" records unsubscribe, "Delete account instead" records delete account, and "Skip" records skipped, matching the count labels on that frame.
+
 ## Does the plugin ever change the email for the user?
 
 The default is no. The user opens the service and follows the instructions. The plugin records the status.

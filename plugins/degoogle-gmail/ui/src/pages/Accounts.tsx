@@ -1,3 +1,4 @@
+import { save } from "@tauri-apps/plugin-dialog";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -5,10 +6,11 @@ import {
   unwrap,
   type CategoryOption,
   type FoundService,
+  type GmailServiceAdded,
   type ListOrder,
   type ScanStatus,
 } from "@dealphabet/plugin-client";
-import { Button, ListDetail, Pill, SectionLabel, SelectableRow } from "@dealphabet/ui-kit";
+import { Button, ConfirmDialog, ListDetail, Pill, SectionLabel, SelectableRow } from "@dealphabet/ui-kit";
 
 import { counted, percent } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
@@ -78,6 +80,21 @@ export function Accounts() {
   const [status, setStatus] = useState<ScanStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [advanced, setAdvanced] = useState(false);
+
+  useEffect(() => {
+    let gone = false;
+    void unwrap(commands.appState())
+      .then((state) => {
+        if (!gone) setAdvanced(state.advancedMode);
+      })
+      .catch(() => {
+        // Without the app state, Export stays hidden.
+      });
+    return () => {
+      gone = true;
+    };
+  }, []);
 
   useEffect(() => {
     let gone = false;
@@ -145,7 +162,7 @@ export function Accounts() {
       </div>
       <div className={styles.tabs} role="tablist">
         <button type="button" role="tab" aria-selected={tab === "checklist"} onClick={() => setTab("checklist")}>
-          Checklist
+          Checklist{checklistLabel(services)}
         </button>
         <button type="button" role="tab" aria-selected={tab === "scan"} onClick={() => setTab("scan")}>
           {phase === "running" && status ? `Scan ${percent(status.done, status.total)}` : "Scan"}
@@ -153,6 +170,11 @@ export function Accounts() {
         <button type="button" role="tab" aria-selected={tab === "contacts"} onClick={() => setTab("contacts")}>
           Tell your contacts
         </button>
+        {advanced && services.length > 0 && (
+          <button type="button" className={styles.export} onClick={() => void exportChecklist()} disabled={busy}>
+            Export
+          </button>
+        )}
       </div>
 
       {tab === "scan" && (
@@ -245,9 +267,12 @@ export function Accounts() {
               categories={status?.categories ?? []}
               busy={busy}
               onCategory={(organization, categoryId) => void setCategory(organization, categoryId)}
+              onStatus={(organization, statusId) => void setServiceStatus(organization, statusId)}
               onMove={(organization, direction) => void moveService(organization, direction)}
               onMoveGroup={(categoryId, direction) => void moveGroup(categoryId, direction)}
               onReset={() => void resetOrder()}
+              onAdd={addService}
+              onRemove={removeService}
             />
           )}
         </section>
@@ -299,6 +324,18 @@ export function Accounts() {
     }
   }
 
+  async function setServiceStatus(organization: string, statusId: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      setStatus(await unwrap(commands.gmailSetServiceStatus(organization, statusId)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function setCategory(organization: string, categoryId: string) {
     setBusy(true);
     setError(null);
@@ -335,6 +372,57 @@ export function Accounts() {
     }
   }
 
+  async function addService(name: string): Promise<GmailServiceAdded | null> {
+    setBusy(true);
+    setError(null);
+    try {
+      const added = await unwrap(commands.gmailAddService(name));
+      setStatus(added.scan);
+      return added;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeService(organization: string): Promise<boolean> {
+    setBusy(true);
+    setError(null);
+    try {
+      setStatus(await unwrap(commands.gmailRemoveService(organization)));
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function exportChecklist() {
+    setError(null);
+    try {
+      const path = await save({
+        title: "Export the checklist",
+        defaultPath: "gmail-checklist.md",
+        filters: [
+          { name: "Markdown", extensions: ["md"] },
+          { name: "CSV", extensions: ["csv"] },
+        ],
+      });
+      if (!path) return;
+      setBusy(true);
+      const format = path.toLowerCase().endsWith(".csv") ? "csv" : "markdown";
+      await unwrap(commands.gmailExportChecklist(format, path));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function resetOrder() {
     setBusy(true);
     setError(null);
@@ -348,32 +436,86 @@ export function Accounts() {
   }
 }
 
+/** Handled services over the whole list. The frame puts this on the Checklist tab. */
+function checklistLabel(rows: FoundService[]): string {
+  if (rows.length === 0) return "";
+  const todo = rows.filter((row) => row.status === "todo").length;
+  return ` ${rows.length - todo} of ${rows.length}`;
+}
+
+const STATUS_BUTTONS: { id: FoundService["status"]; label: string }[] = [
+  { id: "todo", label: "To do" },
+  { id: "done", label: "Changed the email" },
+  { id: "unsubscribe", label: "Unsubscribed" },
+  { id: "delete-account", label: "Delete account instead" },
+  { id: "skipped", label: "Skip" },
+];
+
+/** Count order on `gm-accounts`: done first, to do last and largest. */
+const STATUS_COUNTS: { id: FoundService["status"]; label: string; segment?: string }[] = [
+  { id: "done", label: "Done", segment: "done" },
+  { id: "unsubscribe", label: "Unsubscribe", segment: "unsubscribe" },
+  { id: "delete-account", label: "Delete account", segment: "delete" },
+  { id: "skipped", label: "Skipped", segment: "skipped" },
+  { id: "todo", label: "To do" },
+];
+
+const ROW_STATUS: Record<FoundService["status"], string> = {
+  todo: "To do",
+  done: "Done",
+  unsubscribe: "Unsubscribe",
+  "delete-account": "Delete account",
+  skipped: "Skipped",
+};
+
 function Checklist({
   rows,
   order,
   categories,
   busy,
   onCategory,
+  onStatus,
   onMove,
   onMoveGroup,
   onReset,
+  onAdd,
+  onRemove,
 }: {
   rows: FoundService[];
   order: ListOrder;
   categories: CategoryOption[];
   busy: boolean;
   onCategory: (organization: string, categoryId: string) => void;
+  onStatus: (organization: string, statusId: string) => void;
   onMove: (organization: string, direction: "earlier" | "later") => void;
   onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
   onReset: () => void;
+  onAdd: (name: string) => Promise<GmailServiceAdded | null>;
+  onRemove: (organization: string) => Promise<boolean>;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [reordering, setReordering] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("todo");
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [listed, setListed] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<FoundService | null>(null);
   const ordered = [...rows].sort(
     (a, b) => a.groupPosition - b.groupPosition || a.position - b.position || a.name.localeCompare(b.name),
   );
+  const usedCategories = categories.filter((category) => rows.some((row) => row.categoryId === category.id));
+  const category = usedCategories.some((option) => option.id === categoryFilter) ? categoryFilter : "all";
+  const shown = reordering
+    ? ordered
+    : ordered.filter(
+        (row) =>
+          (category === "all" || row.categoryId === category) &&
+          (statusFilter === "all" || row.status === statusFilter),
+      );
   const groups: { id: string; label: string; rows: FoundService[] }[] = [];
-  for (const row of ordered) {
+  for (const row of shown) {
     const last = groups[groups.length - 1];
     if (!last || last.id !== row.categoryId) {
       groups.push({ id: row.categoryId, label: row.category, rows: [row] });
@@ -382,16 +524,60 @@ function Checklist({
     }
   }
   const lead = order === "suggested" ? groups.find((group) => PRIORITY.has(group.id)) : undefined;
-  const selected = ordered.find((row) => row.organization === selectedId) ?? ordered[0];
+  const selected = shown.find((row) => row.organization === selectedId) ?? shown[0];
+  const selectedAt = shown.findIndex((row) => row.organization === selected?.organization);
+  const next = shown.length > 1 ? shown[(selectedAt + 1) % shown.length] : undefined;
   useEffect(() => {
     if (selected && selected.organization !== selectedId) setSelectedId(selected.organization);
   }, [selected, selectedId]);
+  const panel = useRef<HTMLDivElement>(null);
+  const openId = selected?.organization;
+  const openCollapsed = selected ? collapsed.has(selected.categoryId) : false;
+  useEffect(() => {
+    panel.current?.querySelector('[role="option"][aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [openId, openCollapsed]);
   const orderLabel = order === "suggested" ? "Suggested order" : "Your order";
 
+  function open(row: FoundService) {
+    setSelectedId(row.organization);
+    if (collapsed.has(row.categoryId)) {
+      setCollapsed((before) => {
+        const after = new Set(before);
+        after.delete(row.categoryId);
+        return after;
+      });
+    }
+  }
+
+  function toggle(groupId: string) {
+    setCollapsed((before) => {
+      const after = new Set(before);
+      if (after.has(groupId)) after.delete(groupId);
+      else after.add(groupId);
+      return after;
+    });
+  }
+
+  async function add() {
+    const result = await onAdd(draft);
+    if (!result) return;
+    const row = result.scan.services.find((item) => item.organization === result.organization);
+    setDraft("");
+    setAdding(false);
+    setListed(result.alreadyListed ? `${row?.name ?? draft.trim()} is already on your list.` : null);
+    if (row) {
+      if (category !== "all" && row.categoryId !== category) setCategoryFilter("all");
+      if (statusFilter !== "all" && row.status !== statusFilter) setStatusFilter("all");
+      open(row);
+    }
+  }
+
   return (
-    <ListDetail
+    <>
+      <Progress rows={rows} active={statusFilter} />
+      <ListDetail
       list={
-        <div className={styles.listPanel}>
+        <div className={styles.listPanel} ref={panel}>
           {reordering ? (
             <>
               <div className={styles.listBar}>
@@ -410,15 +596,33 @@ function Checklist({
               <p className={styles.reorderNote}>Move a service, or a whole group.</p>
             </>
           ) : (
-            <div className={styles.listBar}>
-              <span className={styles.orderLabel}>{orderLabel}</span>
+            <div className={styles.toolbar}>
+              <div className={styles.toolbarMain}>
+                <div className={styles.filters}>
+                  <FilterMenu
+                    label="Category"
+                    value={category}
+                    options={[{ id: "all", label: "All categories" }, ...usedCategories]}
+                    onChange={setCategoryFilter}
+                  />
+                  <FilterMenu
+                    label="Status"
+                    value={statusFilter}
+                    options={[{ id: "all", label: "All statuses" }, ...STATUS_COUNTS]}
+                    onChange={setStatusFilter}
+                  />
+                </div>
+                <span className={styles.orderLabel}>{orderLabel}</span>
+              </div>
               <button type="button" className={styles.quiet} onClick={() => setReordering(true)}>
                 Reorder
               </button>
             </div>
           )}
+          {shown.length === 0 && <p className={styles.emptyFilter}>No services match this filter.</p>}
           {groups.map((group, groupIndex) => {
             const label = lead?.id === group.id ? `${group.label} · Suggested first` : group.label;
+            const isCollapsed = !reordering && collapsed.has(group.id);
             return (
               <div key={group.id} className={styles.group}>
                 {reordering ? (
@@ -433,42 +637,105 @@ function Checklist({
                     />
                   </div>
                 ) : (
-                  <SectionLabel>{label}</SectionLabel>
+                  <button
+                    type="button"
+                    className={styles.groupToggle}
+                    aria-expanded={!isCollapsed}
+                    onClick={() => toggle(group.id)}
+                  >
+                    <span className={styles.chevron} aria-hidden="true">
+                      {isCollapsed ? "▸" : "▾"}
+                    </span>
+                    <span className={styles.groupLabel}>{label}</span>
+                    <span className={styles.groupCount}>{group.rows.length}</span>
+                  </button>
                 )}
-                <div role="listbox" aria-label={group.label} className={styles.rows}>
-                  {group.rows.map((row, rowIndex) => {
-                    const isSelected = row.organization === selected?.organization;
-                    const item = (
-                      <SelectableRow
-                        key={row.organization}
-                        flat
-                        title={row.name}
-                        detail={kindsLine(row)}
-                        selected={isSelected}
-                        onSelect={() => setSelectedId(row.organization)}
-                      />
-                    );
-                    if (!reordering) return item;
-                    return (
-                      <div
-                        key={row.organization}
-                        className={isSelected ? `${styles.reorderRow} ${styles.reorderSelected}` : styles.reorderRow}
-                      >
-                        {item}
-                        <Arrows
-                          what={row.name}
-                          busy={busy}
-                          canEarlier={rowIndex > 0}
-                          canLater={rowIndex < group.rows.length - 1}
-                          onMove={(direction) => onMove(row.organization, direction)}
+                {!isCollapsed && (
+                  <div role="listbox" aria-label={group.label} className={styles.rows}>
+                    {group.rows.map((row, rowIndex) => {
+                      const isSelected = row.organization === selected?.organization;
+                      const item = (
+                        <SelectableRow
+                          key={row.organization}
+                          flat
+                          title={row.name}
+                          detail={row.added ? "You added this" : kindsLine(row)}
+                          trailing={
+                            reordering ? undefined : <span className={styles.rowStatus}>{ROW_STATUS[row.status]}</span>
+                          }
+                          selected={isSelected}
+                          onSelect={() => setSelectedId(row.organization)}
                         />
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                      if (!reordering) return item;
+                      return (
+                        <div
+                          key={row.organization}
+                          className={isSelected ? `${styles.reorderRow} ${styles.reorderSelected}` : styles.reorderRow}
+                        >
+                          {item}
+                          <Arrows
+                            what={row.name}
+                            busy={busy}
+                            canEarlier={rowIndex > 0}
+                            canLater={rowIndex < group.rows.length - 1}
+                            onMove={(direction) => onMove(row.organization, direction)}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })}
+          {!reordering && listed && <p className={styles.listed}>{listed}</p>}
+          {!reordering &&
+            (adding ? (
+              <form
+                className={styles.addForm}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void add();
+                }}
+              >
+                <input
+                  className={styles.addInput}
+                  aria-label="Name of the service"
+                  placeholder="Name of the service"
+                  value={draft}
+                  autoFocus
+                  onChange={(event) => setDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") setAdding(false);
+                  }}
+                />
+                <Button type="submit" variant="primary" disabled={busy || draft.trim() === ""}>
+                  Add
+                </Button>
+                <button
+                  type="button"
+                  className={styles.cancel}
+                  onClick={() => {
+                    setAdding(false);
+                    setDraft("");
+                  }}
+                >
+                  Cancel
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                className={styles.addLink}
+                onClick={() => {
+                  setAdding(true);
+                  setListed(null);
+                }}
+              >
+                + Add a service
+              </button>
+            ))}
         </div>
       }
       detail={
@@ -484,11 +751,207 @@ function Checklist({
                 busy={busy}
                 onPick={(categoryId) => onCategory(selected.organization, categoryId)}
               />
+              {selected.added && (
+                <button
+                  type="button"
+                  className={styles.remove}
+                  disabled={busy}
+                  onClick={() => setRemoving(selected)}
+                >
+                  Remove
+                </button>
+              )}
             </div>
+            {selected.added && (
+              <div className={styles.why}>
+                <strong>Why it is on your list</strong>
+                <span>You added this. There is no mail behind it.</span>
+              </div>
+            )}
+            <StatusChoice
+              name={selected.name}
+              current={selected.status}
+              busy={busy}
+              next={next?.name}
+              onPick={(statusId) => onStatus(selected.organization, statusId)}
+              onNext={() => next && open(next)}
+            />
           </div>
         )
       }
     />
+      {removing && (
+        <ConfirmDialog
+          title={`Remove ${removing.name}?`}
+          confirmLabel="Remove"
+          cancelLabel="Keep it"
+          busy={busy}
+          onConfirm={() => {
+            void onRemove(removing.organization).then((gone) => {
+              if (gone) setRemoving(null);
+            });
+          }}
+          onCancel={() => setRemoving(null)}
+        >
+          <p className={styles.dialogLead}>
+            {removing.name} comes off your checklist. Its status, and any guide you wrote for it, are deleted from
+            this computer.
+          </p>
+          <p className={styles.dialogNote}>This does not contact {removing.name} or change your account there.</p>
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}
+
+function segmentClass(segment: string): string {
+  if (segment === "done") return styles.segDone ?? "";
+  if (segment === "unsubscribe") return styles.segUnsubscribe ?? "";
+  if (segment === "delete") return styles.segDelete ?? "";
+  return styles.segSkipped ?? "";
+}
+
+function Progress({ rows, active }: { rows: FoundService[]; active: string }) {
+  const total = rows.length;
+  const counts = new Map<string, number>();
+  for (const row of rows) counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
+  const summary = STATUS_COUNTS.map((status) => `${status.label} ${counts.get(status.id) ?? 0}`).join(", ");
+  return (
+    <div className={styles.progress}>
+      <div className={styles.bar} role="img" aria-label={summary}>
+        {STATUS_COUNTS.filter((status) => status.segment).map((status) => (
+          <span
+            key={status.id}
+            className={segmentClass(status.segment ?? "")}
+            style={{ width: total === 0 ? 0 : `${((counts.get(status.id) ?? 0) / total) * 100}%` }}
+          />
+        ))}
+      </div>
+      <div className={styles.counts}>
+        {STATUS_COUNTS.map((status) => {
+          const text = `${status.label} ${counts.get(status.id) ?? 0}`;
+          return status.id === active ? (
+            <strong key={status.id}>{text}</strong>
+          ) : (
+            <span key={status.id}>{text}</span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function StatusChoice({
+  name,
+  current,
+  busy,
+  next,
+  onPick,
+  onNext,
+}: {
+  name: string;
+  current: FoundService["status"];
+  busy: boolean;
+  next?: string;
+  onPick: (statusId: string) => void;
+  onNext: () => void;
+}) {
+  return (
+    <div className={styles.statusBlock}>
+      <SectionLabel>What did you do?</SectionLabel>
+      <div className={styles.statusActions} role="group" aria-label={`What did you do with ${name}?`}>
+        {STATUS_BUTTONS.map((status) => (
+          <button
+            key={status.id}
+            type="button"
+            className={styles.statusButton}
+            aria-pressed={current === status.id}
+            disabled={busy}
+            onClick={() => {
+              if (current !== status.id) onPick(status.id);
+            }}
+          >
+            {status.label}
+          </button>
+        ))}
+      </div>
+      <div className={styles.statusFoot}>
+        <p className={styles.statusNote}>Marking a status does not sign in to {name} or send mail.</p>
+        {next && (
+          <button type="button" className={styles.next} onClick={onNext}>
+            Next: {next}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FilterMenu({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { id: string; label: string }[];
+  onChange: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const current = options.find((option) => option.id === value)?.label ?? value;
+
+  useEffect(() => {
+    if (!open) return;
+    function away(event: MouseEvent) {
+      if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
+    }
+    function key(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+
+  return (
+    <div className={styles.menuBox} ref={box}>
+      <button
+        type="button"
+        className={styles.filterButton}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={label}
+        onClick={() => setOpen((shown) => !shown)}
+      >
+        <span>{current}</span>
+        <span className={styles.caret} aria-hidden="true" />
+      </button>
+      {open && (
+        <div role="menu" className={styles.menu} aria-label={label}>
+          {options.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={option.id === value}
+              className={option.id === value ? `${styles.menuItem} ${styles.menuCurrent}` : styles.menuItem}
+              onClick={() => {
+                setOpen(false);
+                onChange(option.id);
+              }}
+            >
+              <span>{option.label}</span>
+              {option.id === value && <span className={styles.tick}>✓</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

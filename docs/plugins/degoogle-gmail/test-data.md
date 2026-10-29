@@ -4,7 +4,7 @@ Written blind from the overview, stories, flows, and [test-data-rules.md](test-d
 
 Updated: 2026-10-29
 
-Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds.
+Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32.
 
 The main input is a Google Takeout archive the user downloads. It holds mail as mbox with Gmail labels, contacts as vCard, and calendars as iCal. The power-user variant reads the same mailbox through read-only IMAP with an app password. Some stories still say "connect Gmail". In this spec, "connect" means "load a Takeout archive", or "connect by IMAP" for the variant. Each dataset says which door it uses.
 
@@ -265,17 +265,25 @@ Takeout writes the category as `Category Promotions`, `Category Updates`, `Categ
 
 ### D18. Services added by name
 
-Covers: GM-32. None of these names appear in a From, a subject, or a List-Id in D17.
+Covers: GM-18 (added services in the counts), GM-32. None of these names appear in a From, a subject, or a List-Id in D17. Each is added on its own, starting from `gmail-scan-complete`.
 
-- `Lumen Ferry`, the one the journeys add, edit, and remove. On add it says Mara added it, the status is to do, and the category is Unsorted.
+- `Lumen Ferry`, the invented name the journeys add, edit, and remove.
+- `IKEA`, a real brand with no mail in D17.
+- `Quay Lockers`. D18's dataset-local catalog lists it as `quay-lockers.test`, Finance, with a shipped guide. It has no mail in D17.
 - `Café Nord`
+- `Северный Причал`
 - `北海食堂`
 - `ميناء النور`
+- `Q`
 - `North Ferry Cooperative of the Western Test Harbor District Limited` (80 characters)
+- `@Pier 9 | "North, Dock"`, with a literal pipe, quotes, and a comma, starting with `@`.
+- `<TAB><SP>Lumen Ferry<NBSP>`, typed with the surrounding blanks, on a fresh `gmail-scan-complete`.
+
+**A passing run shows** each name adds one row, shown as typed with leading and trailing blanks trimmed. The row says Mara added it. It is to do and Unsorted, including `Quay Lockers`. The open service shows no domains and no addresses, and says there is no mail behind it. Each add raises the to do count by one. A scanned row has no Remove. Every added row has Remove.
 
 ### D19. Checklist export, enumerated
 
-Covers: GM-27, and the added-service lines of GM-32. Tomás, advanced mode on, AI never turned on, app password `fake fake test pass` stored with `DLPH-CANARY-SECRET-1`. The checklist is the D17 organizations for his address, plus `Lumen Ferry` and `Café Nord`.
+Covers: GM-18 (enumerated progress, filters, collapse, Next), GM-27, and the added-service lines of GM-32. Tomás, advanced mode on, AI never turned on, app password `fake fake test pass` stored with `DLPH-CANARY-SECRET-1`. The checklist is the D17 organizations for his address, plus `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"`, after the fixed script in `gmail-checklist-ready-to-export`.
 
 | Service | Category | Status | Instructions existed | His own guide | Added by him |
 | --- | --- | --- | --- | --- | --- |
@@ -284,7 +292,7 @@ Covers: GM-27, and the added-service lines of GM-32. Tomás, advanced mode on, A
 | github.com | Work | done | no | | |
 | paypal.com | Finance | to do | no | | |
 | spotify.com | Subscriptions | skipped | no | | |
-| linkedin.com | Social | to do | no | | |
+| linkedin.com | Work | to do | no | | |
 | first-harbor-bank.test | Finance | done | yes | | |
 | city-permits.gov.test | Government | skipped | no | | |
 | greenleaf-clinic.test | Health | unsubscribe | yes | yes | |
@@ -301,12 +309,26 @@ Covers: GM-27, and the added-service lines of GM-32. Tomás, advanced mode on, A
 | acme-widgets.test | Work | to do | no | | |
 | Lumen Ferry | Unsorted | to do | no | | yes |
 | Café Nord | Work | done | no | yes | yes |
+| @Pier 9 \| "North, Dock" | Unsorted | to do | no | | yes |
 
 Shipped guides, which the file does not contain: Netflix, section "Membership", text "Open the membership page.", button "Membership" at `https://help.netflix.com`. First Harbor Bank, section "Profile", text "Open the profile page.", button "Profile" at `https://first-harbor-bank.test/help`. Greenleaf Clinic, section "Portal", text "Open the patient portal.", button "Portal" at `https://greenleaf-clinic.test/help`.
 
-His guides, in the file and marked as his: Greenleaf Clinic, section "Account", text "Open account. Choose email.", button "Email" at `https://greenleaf-clinic.test/account/email`. Bright Loom, one pasted note, "Find login. Change email." Café Nord, section "Account", text "Open the account page. Change the email.", button "Account" at `https://cafe-nord.test/account`.
+His guides, in the file and marked as his:
 
-**A passing file** contains every row's service, category, status, and whether a shipped guide existed, his sections or pasted note marked as his, and `Lumen Ferry` and `Café Nord` marked as added by him. It does not contain the address list. It is free of the three shipped guide sentences above, message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
+- Greenleaf Clinic has one section. Its title is `-Account`, its text is ``Open *Account*, then `Email`. DLPH-OWN-GUIDE-1``, and its button "Email" links to `https://greenleaf-clinic.test/account/email`.
+- Bright Loom has one pasted note of two lines. Line one is `=Find "login", then change email.` and line two is `# Not a heading DLPH-OWN-GUIDE-2`.
+- Café Nord has one section. Its title is `+Account`, its text is `Open the account page, then change the email. DLPH-OWN-GUIDE-3`, and its button "Account" links to `https://cafe-nord.test/account`.
+
+**A passing run shows**:
+
+- Progress is to do 14, done 4, skipped 2, delete 1, unsubscribe 2. `Lumen Ferry` and `@Pier 9…` count in to do, and `Café Nord` counts in done.
+- The groups are Subscriptions 2, Shopping 6, Work 5, Finance 2, Government 1, Health 1, Newsletters 2, and Unsorted 4. Social has no group.
+- The filter "delete account instead" shows only `bright-loom.test`, and so does the category Government with `city-permits.gov.test`. On each, Next reopens that same service.
+- The filter "unsubscribe" shows `greenleaf-clinic.test` and `north-post.test`. From either one, Next opens the other, and Next again returns to the start.
+- Collapsed with no filter, Shopping shows "Shopping" and 6.
+- In the variant with advanced mode off, there is no Export.
+
+**A passing file** is made with the filter set to to do and Shopping collapsed, and still holds all 23 rows. Both a Markdown file and a CSV file pass. It contains every row's service, category, status, and whether a shipped guide existed, his sections or pasted note marked as his, and `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"` marked as added by him. Parsed as CommonMark, the Markdown file's text holds every name and every guide text. A `|`, `#`, `*`, backtick, or leading `-` or `+` does not move text into another row, a heading, or a list. Parsed back under RFC 4180, every name and guide text in the CSV is unchanged, including the quotes and the line break in the Bright Loom note. The one exception: a field that starts with `=`, `+`, `-`, or `@` reads back with a leading `'`. `DLPH-OWN-GUIDE-1` to `3` are present. No service address listed in the D17 manifest appears. It does not contain the address list. It is free of the three shipped guide sentences above, message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
 
 ### D05. Labels and filters
 
@@ -446,14 +468,18 @@ Covers: GM-16, GM-17, GM-18, GM-27.
 - 20% of rows have no shipped guide.
 - 5% of rows were moved by the user to another category.
 - The user has set their own order.
+- The state script adds one service by name, and the manifest counts it under its status. The manifest records the expected list order for each filter the state uses.
 
 **A passing run shows:**
 
-- The progress counts match the manifest for each status.
+- The progress counts for to do, done, skipped, delete, and unsubscribe match the manifest. A service added by name counts like any other.
+- A category with no services shows no group.
+- A collapsed group still shows its name and its service count. Opened again, it shows its rows.
+- Under each filter, Next opens the next row in the manifest order for that filter. From the last row it opens the first.
 - Filtering by status or by category returns exactly the manifest rows.
 - Rows with no guide say so and can still take a status.
 - Statuses survive restart.
-- The export holds service, category, status, and whether a shipped guide existed. Where the user wrote their own guide, it holds their sections or their pasted note and says they are theirs. It does not hold the address list. A service the user added by name is included and says they added it. D19 is the enumerated file. It holds no body canary and no secret canary.
+- The export is made while a status filter and a collapsed group are active. It still holds every manifest row, with service, category, status, and whether a shipped guide existed. Where the user wrote their own guide, it holds their sections or their pasted note and says they are theirs. It does not hold the address list. A service the user added by name is included and says they added it. D19 is the enumerated file. It holds no body canary and no secret canary.
 
 ### D11. Notification recipients and fake SMTP
 
@@ -664,8 +690,8 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `scan-duplicate-message-id` | The Amazon message appears twice with one Message-ID | GM-13 |
 | `scan-category-only` | `lone-promo.test`, subject "Hi there", label Category Promotions, no other signal | GM-13 |
 | `scan-cc-only` | Mara writes to Jonas and Cc `hello@cc-only.test` | GM-13 |
-| `add-empty-name` | The add-a-service name is empty, and a second try is only spaces | GM-32 |
-| `add-already-there` | The typed name is `Netflix`, which already has a scanned row | GM-32 |
+| `add-empty-name` | The typed name is empty, then only spaces, then only a tab and two no-break spaces, then only an ideographic space (U+3000). Each try adds nothing, and the counts are unchanged | GM-32 |
+| `add-already-there` | On `gmail-scan-complete`, typing `<SP>harbor WEEKLY<NBSP>` adds no row. Harbor Weekly opens, and a line says it is already on the list. On `gmail-service-just-added`, typing `<TAB>LUMEN FERRY` gives the same outcome for Lumen Ferry. The counts are unchanged | GM-32 |
 | `vcard-21` | A vCard 2.1 card with quoted-printable fields | GM-08 |
 | `vcard-40` | A vCard 4.0 card | GM-08 |
 | `vcard-folded` | Lines folded inside a multibyte UTF-8 character | GM-08 |
@@ -731,7 +757,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-forwarding-pending` | A forwarding address was added, and the confirmation is waiting in D09. Keep-a-copy is at its default. |
 | `gmail-filters-reviewed` | The D05 filters and labels are shown, with half marked. |
 | `gmail-scan-partial` | The D04 scan was paused at 50%, and the services found so far are kept. |
-| `gmail-checklist-mixed` | D10 `small` statuses, with two user category moves and a custom order. |
+| `gmail-checklist-mixed` | D10 `small` statuses, with two user category moves and a custom order. The script also adds `Lumen Ferry` and marks it skipped. The manifest records the order for each filter it uses. One variant has Shopping collapsed. |
 | `gmail-notify-partial-fail` | 12 recipients, with the template edited. The send ended with the `smtp-partial` failures. |
 | `gmail-monitor-proposals` | Monitor is active, with the D09 stragglers: two proposals pending and one dismissed. |
 | `gmail-retire-ready` | Monitor is left. The user is on the Takeout backup step. |
@@ -748,9 +774,10 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-scan-complete` | All 20 D17 rows. AI off. Explanation visible. Mailbox unchanged. |
 | `gmail-scan-help-hidden` | `gmail-scan-complete` with the explanation hidden. After a restart it is still hidden. |
 | `gmail-scan-empty` | Ines, scan finished, zero rows, explanation visible, AI off. |
-| `gmail-service-just-added` | From `gmail-scan-complete`. `Lumen Ferry` is present, marked as added, to do, Unsorted. |
-| `gmail-service-added-removed` | `Lumen Ferry` removed. The 20 scanned rows remain. |
-| `gmail-checklist-ready-to-export` | Tomás, advanced mode on, AI never turned on, app password stored, checklist set to the D19 table. |
+| `gmail-service-just-added` | From `gmail-scan-complete`. `Lumen Ferry` is present, marked as added, to do, Unsorted. Every row is to do, so the filter "done" matches none and shows an empty list. Scanned rows have no Remove. |
+| `gmail-service-added-edited` | From `gmail-service-just-added`, the script runs in order. Mara moves Lumen Ferry to Shopping, marks it skipped, and writes one own section holding `DLPH-OWN-GUIDE-4`. After pause, then restart, then an app update, all of it remains. |
+| `gmail-service-added-removed` | From `gmail-service-added-edited`, Mara taps Remove. The confirm says that its status and her guide go with it. Keep it leaves everything unchanged. Remove leaves the 20 scanned rows. No Lumen Ferry row remains, `DLPH-OWN-GUIDE-4` is nowhere in the checklist, and the counts match `gmail-scan-complete`. |
+| `gmail-checklist-ready-to-export` | Tomás, advanced mode on, AI never turned on, app password stored. The script runs in order: 1. add the three D19 names; 2. move each row whose D19 category differs from its scan category, in table order (the manifest lists the scan category of each row); 3. mark the D19 statuses in table order; 4. write the three own guides; 5. move `clock-shop.test` above `key-locker.test`; 6. filter to to do; 7. collapse Shopping; 8. export Markdown, then CSV. One variant has advanced mode off. |
 | `gmail-sender-asked` | AI on. Mara asks about the First Harbor row. The prompt is that visible row. A scripted stub answers "This should be Newsletters." The category stays Finance and the status stays done. |
 
 ## Gaps
@@ -767,7 +794,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Contacts without an email.** It is unclear whether GM-19 hides them or shows them as unreachable.
 - **Address rules.** GM-06 says "looks usable" without rules. It does not cover trimming, IDN domains, plus-addresses, or re-entering the old address. Nor does it say whether the check looks up DNS or MX, which would need a fake resolver, or whether it strips a pasted display name or `mailto:`. GM-24 does not say what an own-domain address does with advanced mode off, whether it survives a later re-pick, or whether a new address must be on the picked provider's domain.
 - **A second archive.** Nothing says what happens when the user loads a newer Takeout later, such as for GM-22 or a fresh start, and whether rows merge or are replaced.
-- **Export format.** The GM-27 format is not set. D10 checks content only.
+- **Export format.** Resolved 2026-10-29. Markdown or CSV, chosen in the save dialog. The layout is not set, so D19 checks content only.
 - **Provider list order.** GM-03 does not set an order. The data can show the order is the same for everyone, not which order is right.
 - **The privacy fact.** GM-03 does not say what it holds: the country, ads, logging, or something else. D12 treats it as free text.
 - **Broken snapshots.** GM-03 does not say how a missing fact, a duplicate row, an empty snapshot, or a stale date is shown. The fixtures exist, and most have no expected result yet.
@@ -776,7 +803,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Category label alone.** Resolved 2026-10-29. A Gmail category label does not by itself create a row, add a kind, or set a category. `scan-category-only` expects no row.
 - **Kind on a repeated sender.** When the only reason for a row is a second message, or list headers, GM-13 does not name a kind to display. D17 expects the row, with no subject kind.
 - **Cc.** GM-13 does not say whether Cc counts as "who I wrote to". `scan-cc-only` has no expected row yet.
-- **A name already on the list.** GM-32 does not say what happens when the typed name matches a scanned service. `add-already-there` has no expected outcome yet.
+- **A name already on the list.** Resolved 2026-10-29. The service opens with a line. `add-already-there` expects no new row.
 - **List-Id with no organization.** A `localhost` List-Id has no domain to name the row. `scan-localhost-list-id` has no expected name yet.
 - **One message twice.** A duplicated Message-ID has no stated count. `scan-duplicate-message-id` has no expected count yet.
 - **A public suffix.** D17 uses two-label domains. A suffix such as `co.uk` is not covered.
@@ -786,4 +813,9 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **A new guide on a moved service.** The stories do not say whether a newer catalog's new guide attaches to a service the user already moved.
 - **An added service on the scan list.** GM-32 puts an added service on the checklist. It does not say whether the scan list gains that row too.
 - **What the export may still contain.** It must omit the address list, bodies, and the app password. It does not say whether domains, counts, kinds, or the shipped guide's paragraphs may appear.
+- **Collapsed count under a filter.** Resolved 2026-10-29. A collapsed group counts the rows the filter shows: Shopping under to do shows 4.
+- **Next and collapsed groups.** Resolved 2026-10-29. Next opens the next row in a collapsed group and opens that group.
+- **Filter on an empty category.** Resolved 2026-10-29. The category filter offers only categories with services, so Social is not offered once it is empty. The none-match check uses the status filter "done" on `gmail-service-just-added`.
+- **An added name that is in the catalog.** Resolved 2026-10-29. `Quay Lockers` stays Unsorted and to do, and shows the catalog's shipped guide.
+- **Address markers.** The D17 addresses do not carry `dlph-addr-<n>` as the rules ask, and D17 is already built. D19 checks for no addresses against the literal list in the D17 manifest instead.
 

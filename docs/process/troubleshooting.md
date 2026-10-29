@@ -127,6 +127,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 - **Cause.** The agent's sandbox blocks the script from reaching Lunacy on localhost. It reads the same as Lunacy being closed.
 - **Fix.** Run the export with the `full_network` permission.
 - **Seen again 2026-10-29.** With `full_network`, the script reached Lunacy but failed after about 100 seconds with `RuntimeError: no image data for gm-accounts.png`. The same call outside the sandbox (`all` permission) returned the PNG in seconds. Run the export with `all`.
+- **Seen again 2026-10-29, with `all`.** A full export ran for about 110 seconds, then stopped with `RuntimeError: no image data for gm-finish.png`. The frames before it were written. The document was also saved again during the next run, so `review_status.py` showed drift on frames written before that save. Running the full export once more finished in seconds and left every frame in sync. If it stops partway, run it again with no names, then check `review_status.py`.
 
 ### A review copy says in sync but shows unsaved changes
 

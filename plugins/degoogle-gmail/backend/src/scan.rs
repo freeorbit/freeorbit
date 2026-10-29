@@ -98,6 +98,10 @@ pub struct FoundService {
     pub domains: Vec<String>,
     /// Seen addresses. The scan list does not render these.
     pub addresses: Vec<String>,
+    /// To do until the user records one (GM-17).
+    pub status: crate::checklist::ServiceStatus,
+    /// The user added it by name (GM-32). It has no mail behind it.
+    pub added: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -326,13 +330,30 @@ fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
     })
 }
 
-fn load_visible(
+pub(crate) fn load_visible(
     ctx: &PluginContext,
 ) -> Result<(Vec<FoundService>, crate::placement::ListOrder), PluginError> {
-    let map = load_all(ctx)?;
+    let mut map = load_all(ctx)?;
+    map.retain(|_, org| org.count >= 2 || !org.kinds.is_empty());
+    let added = crate::checklist::added(ctx)?;
+    for (organization, name) in &added {
+        map.insert(
+            organization.clone(),
+            Org {
+                name: name.clone(),
+                name_rank: 0,
+                count: 0,
+                earliest: None,
+                latest: None,
+                kinds: BTreeSet::new(),
+                domains: BTreeSet::new(),
+                addresses: BTreeSet::new(),
+            },
+        );
+    }
+    let marked = crate::checklist::statuses(ctx)?;
     let bare: Vec<crate::placement::BareRow> = map
         .iter()
-        .filter(|(_, org)| org.count >= 2 || !org.kinds.is_empty())
         .map(|(organization, org)| crate::placement::BareRow {
             organization: organization.clone(),
             name: org.name.clone(),
@@ -346,6 +367,11 @@ fn load_visible(
         .into_iter()
         .filter_map(|decoration| {
             let org = map.get(&decoration.organization)?;
+            let status = marked
+                .get(&decoration.organization)
+                .copied()
+                .unwrap_or_default();
+            let is_added = added.contains_key(&decoration.organization);
             Some(FoundService {
                 organization: decoration.organization,
                 name: decoration.name,
@@ -359,6 +385,8 @@ fn load_visible(
                 position: decoration.position,
                 domains: org.domains.iter().cloned().collect(),
                 addresses: org.addresses.iter().cloned().collect(),
+                status,
+                added: is_added,
             })
         })
         .collect();

@@ -19,7 +19,9 @@ The kinds of real data the plugin handles in use, so the synthetic data covers e
 - Credentials: an app password, and any token from the default connect (GM-01, GM-26).
 - Forwarding settings, and Google's forwarding-confirmation mail with its code (GM-11).
 - Mail still arriving at Gmail after forwarding starts (GM-21).
-- The checklist: services, categories, statuses, and order (GM-14 to GM-18, GM-27).
+- The checklist covers services, categories, statuses, order, the services the user added by name, and the user's own guides (GM-14 to GM-18, GM-27, GM-31, GM-32).
+- Names the user types in to add a service are user input, not mail. They may name a real company the user remembers (GM-32).
+- The checklist export is a file outside the app that holds the user's own guide text (GM-27).
 - The notification: the selected recipients, the edited subject and body, and per-recipient send results (GM-19, GM-20, GM-30).
 - What the optional assistant would be shown: the providers on screen, one sender row, a service name and its seen domains, or the two addresses for a draft (GM-05, GM-28 to GM-30).
 
@@ -43,6 +45,10 @@ The exact stand-ins to use: addresses, names, numbers, ids, secrets, and canary 
 - Message-IDs use `<seeded-id@gmail.test>` or `<seeded-id@<service-domain>>`. A real Google Message-ID never appears.
 - Gmail thread and message ids (`X-GM-THRID`, `X-GM-MSGID`) are seeded 64-bit decimals. They do not come from a real mailbox.
 - Dates fall between 2004-04-01 (Gmail's launch) and today. A small share falls at edges: 1970, before 2004, in the future, and at DST changes.
+- Text the user writes in their own guide holds a marker `DLPH-OWN-GUIDE-<n>`. A passing export contains it. After Clear, "Use our guide", or Remove, it is gone from the checklist (GM-27, GM-31, GM-32).
+- Each seen service address uses a local part that holds `dlph-addr-<n>` on the service's own domain, so a check can show that no address is in the export (GM-27).
+- Names the user adds come from a fixed list (GM-32): an invented `.test`-style name and a real brand name; a name in accented Latin, Cyrillic, CJK, and Arabic; a one-character name and a very long name; the empty string, a string of only spaces, and a string of only a tab and no-break spaces; a scanned row's shown name with different case and leading or trailing spaces; and the same name added twice.
+- Guide text and added names include characters that are special in Markdown and CSV (GM-27): `|`, `#`, `*`, and a backtick; a comma and a double quote; a line break inside a field; and a leading `=`, `+`, `-`, or `@`.
 
 ## Generation
 
@@ -95,6 +101,19 @@ Accepted from the spec's proposed rules on 2026-10-29, after the categorization 
 - The GM-29 prompt is the shown name and the seen domains. Its proposal is stored only when the user saves it, as their sections.
 - Clear returns to the shipped sections when one exists, and to the gap when none exists.
 
+Accepted from the rules refresh on 2026-10-29, after GM-18, GM-27, and GM-32 changed.
+
+- The user actions in a journey state are a fixed script listed with that state, in order (GM-18, GM-27, GM-32). They cover status marks, moves, reorders, added names, own guides, the filter applied, and collapsed groups. The expected checklist after the script goes in the manifest.
+- A seeded checklist state has at least one service in each of the five statuses. It has one category with exactly one service, and at least one category with none (GM-18).
+- The manifest records the expected order of the list for each filter the state uses, so Next and its wrap from last back to first can be checked (GM-18).
+- Each checklist state includes a filter that matches exactly one service and a filter that matches none (GM-18).
+- The manifest counts services added by name in the progress totals like any other service, by status (GM-18, GM-32). Ken confirmed this on 2026-10-29.
+- A category with no services is not shown as a group (GM-18). The accepted frames show no empty group.
+- Leading and trailing whitespace of any kind, including a tab and a no-break space, is trimmed from an added name. A name of only whitespace adds nothing (GM-32). Ken decided this on 2026-10-29.
+- The export state includes all of these at once (GM-27): a filter and a collapsed group, both active when the user exports; a service with a shipped guide and no own guide; a service with a shipped guide and own sections; a service with no shipped guide and an own pasted note; and an added service with a status other than to do.
+- An added service has no domains, no addresses, and no messages in the manifest. It is Unsorted and to do, even when its name matches a catalog service (GM-32).
+- The Remove fixture is an added service with a status other than to do and its own guide. After Remove, neither its marker nor its row remains (GM-32).
+
 ## Real names allowed
 
 Which real public names (services, brands, places, providers) may appear, and why.
@@ -108,6 +127,7 @@ Which real public names (services, brands, places, providers) may appear, and wh
 - Bulk-mail platforms may appear in list and bounce headers, such as `mailchimp.com` or `sendgrid.net`, so a service behind a sending platform is tested.
 - Real cities and countries may appear in addresses, event locations, and time zones.
 - No real person may be named, including public figures, Google staff, or provider founders.
+- A name the user adds may be a real public brand, because a user adds companies they remember. It carries no domains, addresses, or account details (GM-32).
 
 ## Formats that matter
 
@@ -133,7 +153,9 @@ The input and output formats, the public spec for each, and details to confirm b
 - Contacts and calendars on the new side may go in by CardDAV under RFC 6352, by CalDAV under RFC 4791, or by a file the user imports. The test data must hold vCard and iCal that work for either path.
 - The notice is sent by SMTP submission under RFC 6409 and RFC 5321, as an RFC 5322 message from the new address. A fake SMTP server must cover per-recipient rejection, a temporary failure, and an auth failure (GM-20).
 - Google's forwarding-confirmation mail and the straggler mail arrive at the new address. Their subject and body shape come from Google's public help pages, using synthetic codes (GM-11, GM-21).
-- The checklist export format is not set by the stories. Test data checks the content rules in GM-27, whatever the format.
+- The checklist export is a Markdown file under CommonMark, or a CSV file whose quoting follows RFC 4180 (GM-27).
+- The stories do not set the export's column names, heading layout, byte order mark, or line endings, so test data does not assert them. It checks only what the export contains (GM-27).
+- A CSV export is checked by parsing it back. Every name and every guide text survives the round trip unchanged, including line breaks and quotes inside a field. The one exception: a value that starts with `=`, `+`, `-`, or `@` reads back with a leading `'`, so a spreadsheet does not run it as a formula. Ken decided this on 2026-10-29 (GM-27).
 
 ## Never
 
@@ -148,4 +170,6 @@ What must not appear in any test data for this plugin.
 - No real unsubscribe URL, or other link, that would act on a real account if opened. Links to real services point only at their public home or help pages.
 - No test data that sends mail to a real address, or forwards to one. Fake SMTP and IMAP servers only.
 - No secret or canary in a checklist export, backup, log, or assistant prompt fixture that is meant to pass.
+- No seen domain list or service address in an export fixture that is meant to pass (GM-27).
+- No link on a section of the user's own guide that would act on a real account. Links point at `.test` pages or at a real service's public help pages (GM-27, GM-31).
 - No dataset that needs a model, an AI account, or a network connection to be generated.

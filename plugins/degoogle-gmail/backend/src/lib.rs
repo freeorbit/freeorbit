@@ -2,7 +2,9 @@
 
 mod archive;
 mod catalog;
+mod checklist;
 mod choice;
+mod export;
 mod mbox;
 mod placement;
 mod providers;
@@ -20,7 +22,9 @@ pub use archive::inspect as inspect_takeout;
 pub use catalog::{
     parse_files as parse_service_files, shipped as shipped_catalog, Catalog, Category,
 };
+pub use checklist::{add_service, remove_service, set_status, AddedService, ServiceStatus};
 pub use choice::{pick_provider, provider_choice, ProviderChoice, ProviderRow};
+pub use export::export_checklist;
 pub use placement::{
     move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
     ListOrder,
@@ -101,6 +105,14 @@ const MIGRATIONS: &[Migration] = &[
     CREATE TABLE service_rank (
         organization TEXT PRIMARY KEY,
         position INTEGER NOT NULL
+    );",
+    "CREATE TABLE service_status (
+        organization TEXT PRIMARY KEY,
+        status TEXT NOT NULL
+    );",
+    "CREATE TABLE added_service (
+        organization TEXT PRIMARY KEY,
+        name TEXT NOT NULL
     );",
 ];
 

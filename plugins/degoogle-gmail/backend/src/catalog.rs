@@ -231,6 +231,15 @@ impl Catalog {
         &self.services
     }
 
+    /// The service a name the user typed matches, ignoring case and blanks
+    /// at either end (GM-32).
+    pub fn named(&self, name: &str) -> Option<&Service> {
+        let wanted = name.trim().to_lowercase();
+        self.services
+            .iter()
+            .find(|service| service.name.to_lowercase() == wanted)
+    }
+
     /// The service this organization hits, if any. A longer, closer domain
     /// beats a shorter one. An exact address beats a domain that only shares
     /// the organization suffix.

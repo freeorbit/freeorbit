@@ -47,6 +47,10 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::gmail_move_service,
         commands::gmail_move_category,
         commands::gmail_reset_service_order,
+        commands::gmail_set_service_status,
+        commands::gmail_add_service,
+        commands::gmail_remove_service,
+        commands::gmail_export_checklist,
     ])
 }
 

@@ -242,8 +242,11 @@ As an everyday user, I want to see how much of the list is done, so that the rem
 
 Acceptance:
 
-- Progress counts to do, done, skipped, delete, and unsubscribe separately.
-- I can filter the list to one status or one category.
+- Progress counts to do, done, skipped, delete, and unsubscribe separately. A service I added counts like any other.
+- I can filter the list to one status or one category. The category filter offers only categories that have services.
+- A category with no services is not shown as a group.
+- I can collapse a category group and open it again. A collapsed group still shows its name and how many of its services the filter shows.
+- Next opens the next service in the list as it is filtered, and goes back to the first after the last. If that service is in a collapsed group, the group opens.
 - The step finishes with AI off.
 
 ### GM-31. Write my own guide for a service
@@ -267,9 +270,11 @@ As an everyday user, I want to add a service that has no mail left in the archiv
 
 Acceptance:
 
-- I can add a service by name from the checklist. The row says I added it.
-- It starts as to do, in Unsorted, with no domains or addresses. The open service says there is no mail behind it. I can move it (GM-14), mark a status (GM-17), and write a guide for it (GM-31).
-- Remove deletes a service I added.
+- I can add a service by name from the bottom of the checklist. The row says I added it.
+- An empty name, or one that is only spaces, tabs, or other blank characters, adds nothing.
+- If the name is already on the checklist, ignoring case and blank characters at either end, nothing is added. That service opens, and a line says it is already on my list.
+- It starts as to do, in Unsorted, with no domains or addresses. The open service says there is no mail behind it. If the name matches a service we ship a guide for, ignoring case, that guide is shown. I can move it (GM-14), mark a status (GM-17), and write a guide for it (GM-31).
+- Remove deletes a service I added. It asks first, and says that its status and any guide I wrote go with it. A service the scan found has no Remove.
 - It is still there after pause, restart, and an app update (APP-20).
 - The step finishes with AI off.
 
@@ -374,6 +379,8 @@ As a power user, I want to export the checklist, so that I can keep a copy outsi
 
 Acceptance:
 
+- Export is at the end of the checklist's tabs while advanced mode is on. It always writes the whole checklist, whatever the list is filtered to.
+- In the save dialog I choose a Markdown file, which reads well as text, or a CSV file, for a spreadsheet.
 - Export writes a file I choose, containing service, category, status, and whether a shipped guide existed. Where I wrote my own guide (GM-31), it contains my sections or my pasted note and says they are mine. It does not contain the address list. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
 - Export works with AI off, including if I never turned AI on.
 - The step finishes with AI off.

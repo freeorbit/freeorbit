@@ -61,6 +61,16 @@ pub fn all() -> Vec<Scenario> {
             about: "The enumerated mailbox is scanned. Accounts is open on the checklist.",
             build: gmail_scan_complete,
         },
+        Scenario {
+            name: "gmail-checklist-mixed",
+            about: "The small Takeout is scanned. Statuses follow the D10 shares, two services were moved to Health, the group order is the user's, and Lumen Ferry was added and skipped.",
+            build: gmail_checklist_mixed,
+        },
+        Scenario {
+            name: "gmail-service-just-added",
+            about: "The enumerated mailbox is scanned, and Lumen Ferry was added by name. Every row is to do.",
+            build: gmail_service_just_added,
+        },
     ]
 }
 
@@ -138,6 +148,102 @@ fn gmail_scan_complete(core: &Core) -> Result<(), CoreError> {
     gmail_scan_not_started(core)?;
     gmail::read_scan(&core.context(GMAIL)?, &mut || false)?;
     core.set_journey_place(GMAIL, "accounts", "checklist")?;
+    Ok(())
+}
+
+/// D10 shares, in order: to do, done, skipped, delete account, unsubscribe.
+fn d10_shares(rows: usize) -> [usize; 5] {
+    let percent = [45, 25, 10, 10, 10];
+    let exact: Vec<f64> = percent
+        .iter()
+        .map(|share| rows as f64 * f64::from(*share) / 100.0)
+        .collect();
+    let mut counts: Vec<usize> = exact.iter().map(|share| *share as usize).collect();
+    let mut left = rows - counts.iter().sum::<usize>();
+    let mut order: Vec<usize> = (0..percent.len()).collect();
+    order.sort_by(|a, b| {
+        let remainder = |index: usize| exact[index] - counts[index] as f64;
+        remainder(*b)
+            .partial_cmp(&remainder(*a))
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(a.cmp(b))
+    });
+    for index in order {
+        if left == 0 {
+            break;
+        }
+        counts[index] += 1;
+        left -= 1;
+    }
+    [counts[0], counts[1], counts[2], counts[3], counts[4]]
+}
+
+fn gmail_checklist_mixed(core: &Core) -> Result<(), CoreError> {
+    note_archive(core, Profile::Small)?;
+    let ctx = core.context(GMAIL)?;
+    gmail::read_takeout(&ctx, &mut || false)?;
+    gmail::read_scan(&ctx, &mut || false)?;
+    let status = gmail::scan_status(&ctx, None)?;
+    let mut organizations: Vec<_> = status
+        .services
+        .iter()
+        .map(|row| row.organization.clone())
+        .collect();
+    organizations.sort();
+    let shares = d10_shares(organizations.len());
+    let statuses = [
+        gmail::ServiceStatus::Todo,
+        gmail::ServiceStatus::Done,
+        gmail::ServiceStatus::Skipped,
+        gmail::ServiceStatus::DeleteAccount,
+        gmail::ServiceStatus::Unsubscribe,
+    ];
+    let mut cursor = 0;
+    for (status, count) in statuses.into_iter().zip(shares) {
+        for organization in organizations.iter().skip(cursor).take(count) {
+            gmail::set_status(&ctx, organization, status.id())?;
+        }
+        cursor += count;
+    }
+    let mut moved = 0;
+    for organization in &organizations {
+        if moved == 2 {
+            break;
+        }
+        let category = status
+            .services
+            .iter()
+            .find(|row| &row.organization == organization)
+            .map(|row| row.category_id.as_str());
+        if category != Some("health") {
+            gmail::set_category(&ctx, organization, "health")?;
+            moved += 1;
+        }
+    }
+    if moved != 2 {
+        return Err(dealphabet_plugin_api::PluginError::Other(
+            "the small scan needs two services that are not already Health".into(),
+        )
+        .into());
+    }
+    let status = gmail::scan_status(&ctx, None)?;
+    let last = status
+        .services
+        .iter()
+        .max_by_key(|row| row.group_position)
+        .map(|row| row.category_id.clone());
+    if let Some(category) = last {
+        gmail::move_category(&ctx, &category, "earlier")?;
+    }
+    let lumen = gmail::add_service(&ctx, "Lumen Ferry")?;
+    gmail::set_status(&ctx, &lumen.organization, "skipped")?;
+    core.set_journey_place(GMAIL, "accounts", "checklist")?;
+    Ok(())
+}
+
+fn gmail_service_just_added(core: &Core) -> Result<(), CoreError> {
+    gmail_scan_complete(core)?;
+    gmail::add_service(&core.context(GMAIL)?, "Lumen Ferry")?;
     Ok(())
 }
 
@@ -248,6 +354,73 @@ mod tests {
         let place = core.journey_place().unwrap().unwrap();
         assert_eq!(place.part, "accounts");
         assert_eq!(place.item, "checklist");
+    }
+
+    #[test]
+    fn d10_shares_cover_every_row() {
+        assert_eq!(d10_shares(40), [18, 10, 4, 4, 4]);
+        assert_eq!(d10_shares(20), [9, 5, 2, 2, 2]);
+        assert_eq!(d10_shares(0), [0, 0, 0, 0, 0]);
+    }
+
+    #[test]
+    fn gmail_checklist_mixed_spreads_statuses_and_keeps_moves() {
+        let (_dir, core) = build("gmail-checklist-mixed");
+        let ctx = core.context(GMAIL).unwrap();
+        let state = core.app_state().unwrap();
+        assert!(!state.assistant_on);
+        assert!(!state.advanced_mode);
+        let status = gmail::scan_status(&ctx, None).unwrap();
+        let added: Vec<_> = status.services.iter().filter(|row| row.added).collect();
+        assert_eq!(added.len(), 1);
+        assert_eq!(added[0].name, "Lumen Ferry");
+        assert_eq!(added[0].status, gmail::ServiceStatus::Skipped);
+        let shares = d10_shares(status.services.len() - 1);
+        let count = |kind: gmail::ServiceStatus| {
+            status
+                .services
+                .iter()
+                .filter(|row| row.status == kind)
+                .count()
+        };
+        assert_eq!(count(gmail::ServiceStatus::Todo), shares[0]);
+        assert_eq!(count(gmail::ServiceStatus::Done), shares[1]);
+        assert_eq!(count(gmail::ServiceStatus::Skipped), shares[2] + 1);
+        assert_eq!(count(gmail::ServiceStatus::DeleteAccount), shares[3]);
+        assert_eq!(count(gmail::ServiceStatus::Unsubscribe), shares[4]);
+        assert!(
+            status
+                .services
+                .iter()
+                .filter(|row| row.category_id == "health")
+                .count()
+                >= 2
+        );
+        assert_eq!(status.order, gmail::ListOrder::Yours);
+        let place = core.journey_place().unwrap().unwrap();
+        assert_eq!(
+            (place.part.as_str(), place.item.as_str()),
+            ("accounts", "checklist")
+        );
+    }
+
+    #[test]
+    fn gmail_service_just_added_has_lumen_ferry_unsorted_and_to_do() {
+        let (_dir, core) = build("gmail-service-just-added");
+        let ctx = core.context(GMAIL).unwrap();
+        let status = gmail::scan_status(&ctx, None).unwrap();
+        assert_eq!(status.services.len(), 21);
+        assert!(status
+            .services
+            .iter()
+            .all(|row| row.status == gmail::ServiceStatus::Todo));
+        let lumen = status.services.iter().find(|row| row.added).unwrap();
+        assert_eq!(lumen.name, "Lumen Ferry");
+        assert_eq!(lumen.category_id, "unsorted");
+        assert!(lumen.domains.is_empty() && lumen.addresses.is_empty());
+        let again = gmail::add_service(&ctx, "\t LUMEN FERRY\u{a0}").unwrap();
+        assert!(again.already_listed);
+        assert_eq!(again.organization, lumen.organization);
     }
 
     #[test]

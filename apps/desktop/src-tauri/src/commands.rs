@@ -372,3 +372,68 @@ pub fn gmail_reset_service_order(core: State<'_, Core>) -> Result<ScanStatus, Co
     dealphabet_degoogle_gmail::reset_order(&ctx)?;
     gmail_scan(&core)
 }
+
+/// Record what the user did with one service. This does not log in or send mail (GM-17).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_set_service_status(
+    core: State<'_, Core>,
+    organization: String,
+    status: String,
+) -> Result<ScanStatus, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::set_status(&ctx, &organization, &status)?;
+    gmail_scan(&core)
+}
+
+#[derive(Debug, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct GmailServiceAdded {
+    /// The row to open: the new one, or the one already on the list.
+    pub organization: String,
+    pub already_listed: bool,
+    pub scan: ScanStatus,
+}
+
+/// Add a service the scan missed, by name (GM-32).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_add_service(
+    core: State<'_, Core>,
+    name: String,
+) -> Result<GmailServiceAdded, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    let added = dealphabet_degoogle_gmail::add_service(&ctx, &name)?;
+    Ok(GmailServiceAdded {
+        organization: added.organization,
+        already_listed: added.already_listed,
+        scan: gmail_scan(&core)?,
+    })
+}
+
+/// Remove a service the user added, with its status (GM-32).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_remove_service(
+    core: State<'_, Core>,
+    organization: String,
+) -> Result<ScanStatus, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::remove_service(&ctx, &organization)?;
+    gmail_scan(&core)
+}
+
+/// Write the whole checklist to a file the user chose (GM-27).
+/// `format` is `markdown` or `csv`.
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_export_checklist(
+    core: State<'_, Core>,
+    format: String,
+    path: String,
+) -> Result<(), CommandError> {
+    let ctx = core.context(GMAIL)?;
+    let text = dealphabet_degoogle_gmail::export_checklist(&ctx, &format)?;
+    std::fs::write(Path::new(&path), text)?;
+    Ok(())
+}
