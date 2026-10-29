@@ -12,19 +12,19 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [SEC-001](#sec-001) | High | accepted | A non-ASCII Date or Subject header panics the scan and stops every job | `scan.rs:802` |
-| [SEC-002](#sec-002) | Medium | accepted | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
+| [SEC-001](#sec-001) | High | fixed | A non-ASCII Date or Subject header panics the scan and stops every job | `scan.rs:802` |
+| [SEC-002](#sec-002) | Medium | fixed | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
 | [SEC-003](#sec-003) | Low | fixed | The checklist export writes to a path from the webview, outside save targets | `commands.rs:799` |
-| [DEP-001](#dep-001) | High | accepted | quick-xml 0.38.4 has two advisories, one reachable from a filter file | `Cargo.toml:45` |
-| [DEP-002](#dep-002) | High | accepted | zip 2.6.1 has six advisories, none reachable by how the app reads archives | `Cargo.toml:35` |
+| [DEP-001](#dep-001) | High | fixed | quick-xml 0.38.4 has two advisories, one reachable from a filter file | `Cargo.toml:45` |
+| [DEP-002](#dep-002) | High | fixed | zip 2.6.1 has six advisories, none reachable by how the app reads archives | `Cargo.toml:35` |
 | [ARCH-001](#arch-001) | High | accepted | The Gmail plugin UI depends on Tauri plugin packages directly | `package.json:18` |
 | [ARCH-002](#arch-002) | Medium | fixed | The shell's commands.rs holds Gmail workflow logic | `commands.rs:251` |
 | [ARCH-003](#arch-003) | Medium | fixed | The test-data CLI's archive command is Gmail-only | `main.rs:16` |
 | [MOD-001](#mod-001) | Medium | fixed | commands.rs is 850 lines, and one plugin command touches four hand-edited files | `commands.rs` |
-| [MOD-002](#mod-002) | Medium | accepted | The multi-part archive finder is copied between core and the plugin | `files.rs:292` |
+| [MOD-002](#mod-002) | Medium | fixed | The multi-part archive finder is copied between core and the plugin | `files.rs:292` |
 | [MOD-003](#mod-003) | Medium | accepted | The polling loop and error-text code are repeated across the UI | `TellContacts.tsx:53` |
 | [MOD-004](#mod-004) | Medium | accepted | Accounts.tsx is 1146 lines and Move.tsx is 761 | `Accounts.tsx`, `Move.tsx` |
-| [MOD-005](#mod-005) | Medium | accepted | Four Rust files are above 600 lines without their tests | `scan.rs`, `moving.rs`, `archive.rs`, core `lib.rs` |
+| [MOD-005](#mod-005) | Medium | fixed | Four Rust files are above 600 lines without their tests | `scan.rs`, `moving.rs`, `archive.rs`, core `lib.rs` |
 | [MOD-006](#mod-006) | Medium | accepted | The part-page breadcrumb and title are copied, and Move borrows Prepare's stylesheet | `Prepare.tsx:195` |
 | [MOD-007](#mod-007) | Medium | accepted | Three copies of the web-address rule and of `counted` | `catalog.rs:374` |
 
@@ -46,7 +46,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | High |
 | Confidence | high |
 | Rule | SEC-PARSE |
@@ -55,6 +55,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 | Why it matters | Anyone who mails the user controls these headers, and some mail clients write such dates on their own. The job thread dies, so no later job runs until a restart, and resuming panics again at the same message. |
 | Suggestion | Parse on bytes or check `is_char_boundary` in both functions, with tests for both headers. Separately, wrap `run_job` in `catch_unwind`, so one plugin bug fails one job. |
 | Decision | Accepted, 2026-10-30. |
+| Fixed | 2026-10-30, uncommitted on `claude/mystifying-bun-c794b0`. `parse_date` and `decode_q` moved to plugins/degoogle-gmail/backend/src/headers.rs and now parse on bytes, with tests for both headers (`a_date_with_a_non_ascii_zone_name_does_not_panic`, `a_q_word_with_a_non_ascii_byte_after_equals_does_not_panic`). crates/core/src/jobs.rs wraps `run_job` in `catch_unwind`, so a panic fails that job, tested by `a_panicking_job_fails_alone_and_the_next_job_still_runs` in crates/core/tests/core.rs. `cargo test --workspace` passes. |
 
 ### SEC-002
 
@@ -62,7 +63,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | SEC-PARSE |
@@ -71,6 +72,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 | Why it matters | Deflate can expand about 1000 to 1, so a small crafted entry or a one-line mbox can force gigabytes of allocation and crash the app during the Takeout read. |
 | Suggestion | `Read::take(MAX)` per kind of entry, returning the existing "could not be read" error. Cap line and header-block length in the mbox reader, and skip and count an oversized message in the copy. |
 | Decision | Accepted, 2026-10-30. |
+| Fixed | 2026-10-30, uncommitted on `claude/mystifying-bun-c794b0`. New backend/src/limits.rs: vCard and calendar entries are capped at 128 MiB and filter XML at 16 MiB through `read_entry` (archive.rs, moving/save.rs), returning the "could not be read" error. mbox and calendar lines are cut at 64 KiB and still counted in full, and a header block keeps at most 256 KiB. `each_message` visits a message over 64 MiB with `too_big` and no bytes, and copy.rs counts it as turned away. Tests: `a_long_line_is_cut_and_keeps_its_ending`, `an_entry_past_its_cap_is_refused`, `long_lines_are_cut_but_counted_in_full`, `a_message_too_big_to_hold_is_visited_without_bytes`. Not covered: `copy_messages` (the move's mail file) still holds one whole message and reads unbounded lines, because cutting would change the copied bytes. |
 
 ### SEC-003
 
@@ -95,7 +97,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | High |
 | Confidence | high |
 | Rule | SEC-DEP |
@@ -104,6 +106,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 | Why it matters | A crafted filter file can keep a CPU core busy for seconds to minutes during the Takeout read. |
 | Suggestion | `quick-xml = "0.41"` or later (a semver-breaking bump). Until then, `.with_checks(false)` at filters.rs:42. |
 | Decision | Accepted, 2026-10-30. |
+| Fixed | 2026-10-30, uncommitted on `claude/mystifying-bun-c794b0`. Cargo.toml `quick-xml = "0.41"`, resolved to 0.42.0. filters.rs uses `normalized_value(XmlVersion::Implicit1_0)` in place of the deprecated `unescape_value`. `cargo audit` lists no quick-xml advisory. |
 
 ### DEP-002
 
@@ -111,7 +114,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | High (the rubric rates a known advisory High) |
 | Confidence | high |
 | Rule | SEC-DEP |
@@ -120,6 +123,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 | Why it matters | Not exploitable today. A later change that calls `extract` or the stream reader would be. |
 | Suggestion | `zip = { version = "9.0.5", default-features = false, features = ["deflate"] }`, a major jump. Recheck the `ZipWriter` and `SimpleFileOptions` calls in tools/testdata/src/degoogle_gmail/takeout.rs and the tests. |
 | Decision | Accepted, 2026-10-30. |
+| Fixed | 2026-10-30, uncommitted on `claude/mystifying-bun-c794b0`. Cargo.toml `zip = { version = "9.0.5", default-features = false, features = ["deflate"] }`, resolved to 9.1.3. `ZipFile::name` now returns a `Result`, handled in archive.rs `list_zip`. The `ZipWriter` and `SimpleFileOptions` uses compile unchanged. Four zip fixtures were regenerated with `dealphabet-testdata fixtures degoogle-gmail`, because zip 9 compresses to different bytes. `cargo audit` lists no zip advisory. |
 
 ### ARCH-001
 
@@ -194,7 +198,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | CS-MOD |
@@ -203,6 +207,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 | Why it matters | The app splits archives with core's copy while the shape check and fixture tests use the plugin's, so the tested path is not the shipped path. The plugin copy also opens a raw path. |
 | Suggestion | Delete the plugin copy and have testdata go through core's approved file. |
 | Decision | Accepted, 2026-10-30. |
+| Fixed | 2026-10-30, uncommitted on `claude/mystifying-bun-c794b0`. `sibling_paths`, `split_part`, and `read_path` are gone from archive.rs. `inspect_takeout` now takes a `PluginContext` and reads the approved file (takeout.rs `inspect`). The testdata shape check opens a throwaway data folder, approves the archive through `Core::note_file` (core's `parts_of`), and reads it there. `fixtures_fail_or_read_as_their_names_say` still sees "Part 2 of 3 is missing". |
 
 ### MOD-003
 
@@ -242,7 +247,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | CS-SIZE |
@@ -251,6 +256,7 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 | Why it matters | Each holds two or three separate jobs. Header decoding is general mail parsing that belongs beside mbox.rs. |
 | Suggestion | `scan.rs` → `headers.rs`. `moving.rs` → `moving/save.rs`. `archive.rs` → `mail_pass.rs` (and drop the copy in MOD-002). Core `lib.rs` → `lifecycle.rs` and `journey.rs`. |
 | Decision | Accepted, 2026-10-30. |
+| Fixed | 2026-10-30, uncommitted on `claude/mystifying-bun-c794b0`. Header decoding moved to backend/src/headers.rs (315 lines with tests), and scan.rs is 590. The mail header pass moved to backend/src/mail_pass.rs (221), and archive.rs is 661 with its tests. The save jobs moved to backend/src/moving/save.rs (260), and moving.rs is 640 with its tests. The core plugin lifecycle moved to crates/core/src/lifecycle.rs (236) and the journey place to journey.rs (84), and core lib.rs is 454. |
 
 ### MOD-006
 

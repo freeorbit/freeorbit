@@ -6,6 +6,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, BufReader, Read};
 
+use crate::limits::{read_line_capped, MAX_HEADER_BLOCK, MAX_LINE, MAX_MESSAGE};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HeaderScan {
     pub messages: u64,
@@ -58,7 +60,8 @@ pub type MessageHeaders = [(String, String)];
 /// Each `pull` then records up to `limit` more.
 pub struct MboxScan<R> {
     reader: BufReader<R>,
-    pending: Option<Vec<u8>>,
+    /// A line read ahead, with its full length before any cut.
+    pending: Option<(Vec<u8>, u64)>,
     skip_left: u64,
     pub scan: HeaderScan,
 }
@@ -97,10 +100,10 @@ impl<R: Read> MboxScan<R> {
             if pause() {
                 return Ok(Pull::Paused);
             }
-            let Some(from_line) = self.next_from_line()? else {
+            let Some(from_len) = self.next_from_line()? else {
                 return Ok(Pull::Eof);
             };
-            self.scan.bytes += from_line.len() as u64;
+            self.scan.bytes += from_len;
             let headers = self.read_headers()?;
             if self.skip_left > 0 {
                 self.skip_left -= 1;
@@ -162,55 +165,64 @@ impl<R: Read> MboxScan<R> {
 
     fn read_headers(&mut self) -> std::io::Result<Vec<(String, String)>> {
         let mut lines = Vec::new();
-        while let Some(line) = self.read_line()? {
-            self.scan.bytes += line.len() as u64;
+        let mut kept = 0usize;
+        while let Some((line, len)) = self.read_line()? {
+            if starts_with_from(&line) {
+                // A message with no blank line ends at the next one.
+                self.pending = Some((line, len));
+                break;
+            }
+            self.scan.bytes += len;
             if line == b"\n" || line == b"\r\n" || line.is_empty() {
                 break;
             }
-            let text = String::from_utf8_lossy(strip_ending(&line)).into_owned();
-            lines.push(text);
+            if kept < MAX_HEADER_BLOCK {
+                kept += line.len();
+                lines.push(String::from_utf8_lossy(strip_ending(&line)).into_owned());
+            }
         }
         Ok(unfold(&lines))
     }
 
     fn skip_body(&mut self) -> std::io::Result<()> {
         loop {
-            let Some(line) = self.read_line()? else {
+            let Some((line, len)) = self.read_line()? else {
                 return Ok(());
             };
             if starts_with_from(&line) {
-                self.pending = Some(line);
+                self.pending = Some((line, len));
                 return Ok(());
             }
-            self.scan.bytes += line.len() as u64;
+            self.scan.bytes += len;
         }
     }
 
-    /// The next `From ` line, skipping anything before it.
-    fn next_from_line(&mut self) -> std::io::Result<Option<Vec<u8>>> {
+    /// The length of the next `From ` line, skipping anything before it.
+    fn next_from_line(&mut self) -> std::io::Result<Option<u64>> {
         loop {
-            let Some(line) = self.read_line()? else {
+            let Some((line, len)) = self.read_line()? else {
                 return Ok(None);
             };
             if starts_with_from(&line) {
-                return Ok(Some(line));
+                return Ok(Some(len));
             }
-            self.scan.bytes += line.len() as u64;
+            self.scan.bytes += len;
         }
     }
 
-    fn read_line(&mut self) -> std::io::Result<Option<Vec<u8>>> {
-        if let Some(line) = self.pending.take() {
+    /// The next line, cut to `MAX_LINE`, with its full length.
+    fn read_line(&mut self) -> std::io::Result<Option<(Vec<u8>, u64)>> {
+        if let Some((line, len)) = self.pending.take() {
             note_ending(&line, &mut self.scan);
-            return Ok(Some(line));
+            return Ok(Some((line, len)));
         }
         let mut buf = Vec::new();
-        let n = self.reader.read_until(b'\n', &mut buf)?;
+        let n = read_line_capped(&mut self.reader, &mut buf, MAX_LINE)?;
         if n == 0 {
             return Ok(None);
         }
         note_ending(&buf, &mut self.scan);
-        Ok(Some(buf))
+        Ok(Some((buf, n as u64)))
     }
 }
 
@@ -346,11 +358,15 @@ pub struct RawMessage<'a> {
     pub date: Option<&'a str>,
     /// The message without the mbox `From ` line, one level of `>From `
     /// quoting removed, and every line ending CRLF, as IMAP wants it.
+    /// Empty when `too_big` is set.
     pub bytes: Vec<u8>,
+    /// The message is larger than `MAX_MESSAGE` and was not kept.
+    pub too_big: bool,
 }
 
 /// Visit each message after the first `skip`. `visit` returns false to
-/// stop. Returns true when `pause` stopped it between messages.
+/// stop. Returns true when `pause` stopped it between messages. A message
+/// over `MAX_MESSAGE` is visited with `too_big` set and no bytes.
 pub fn each_message<R: Read>(
     reader: R,
     skip: &mut u64,
@@ -366,7 +382,7 @@ pub fn each_message<R: Read>(
         if !at_from {
             loop {
                 line.clear();
-                if reader.read_until(b'\n', &mut line)? == 0 {
+                if read_line_capped(&mut reader, &mut line, MAX_LINE)? == 0 {
                     return Ok(false);
                 }
                 if starts_with_from(&line) {
@@ -379,11 +395,20 @@ pub fn each_message<R: Read>(
             return Ok(true);
         }
         let mut bytes = Vec::new();
+        let mut too_big = false;
         let mut header_lines: Vec<String> = Vec::new();
+        let mut header_kept = 0usize;
         let mut in_headers = true;
         loop {
             line.clear();
-            if reader.read_until(b'\n', &mut line)? == 0 {
+            // Room for the rest of the message; past it, lines are only scanned.
+            let room = if too_big {
+                MAX_LINE
+            } else {
+                MAX_MESSAGE.saturating_sub(bytes.len()).max(MAX_LINE)
+            };
+            let len = read_line_capped(&mut reader, &mut line, room)?;
+            if len == 0 {
                 break;
             }
             if starts_with_from(&line) {
@@ -394,15 +419,25 @@ pub fn each_message<R: Read>(
             if in_headers {
                 if body.is_empty() {
                     in_headers = false;
-                } else {
-                    header_lines.push(String::from_utf8_lossy(body).into_owned());
+                } else if header_kept < MAX_HEADER_BLOCK {
+                    let kept = &body[..body.len().min(MAX_LINE)];
+                    header_kept += kept.len();
+                    header_lines.push(String::from_utf8_lossy(kept).into_owned());
                 }
+            }
+            if too_big {
+                continue;
             }
             let body = if body.starts_with(b">From ") {
                 &body[1..]
             } else {
                 body
             };
+            if len > room || bytes.len() + body.len() + 2 > MAX_MESSAGE {
+                too_big = true;
+                bytes = Vec::new();
+                continue;
+            }
             bytes.extend_from_slice(body);
             bytes.extend_from_slice(b"\r\n");
         }
@@ -422,6 +457,7 @@ pub fn each_message<R: Read>(
             labels: find("x-gmail-labels").unwrap_or(""),
             date: find("date"),
             bytes,
+            too_big,
         };
         if !visit(message)? {
             return Ok(false);
@@ -672,6 +708,51 @@ mod tests {
         assert!(!out.contains("body two") && out.contains("body three"));
         assert_eq!((mark.seen, mark.written), (3, 2));
         assert_eq!(mark.bytes, out.len() as u64);
+    }
+
+    #[test]
+    fn long_lines_are_cut_but_counted_in_full() {
+        let long = "x".repeat(MAX_LINE * 3);
+        let raw = format!(
+            "From a\nFrom: A <a@one.example.test>\nX-Long: {long}\nFrom b\nFrom: B <b@two.example.test>\n\n{long}\n"
+        );
+        let mut scan = MboxScan::new(raw.as_bytes(), 0);
+        let mut longest = 0;
+        scan.pull_visiting(10, &mut || false, &mut |headers| {
+            longest = longest.max(headers.iter().map(|(_, v)| v.len()).max().unwrap_or(0));
+        })
+        .unwrap();
+        assert_eq!(scan.scan.messages, 2);
+        assert_eq!(scan.scan.bytes, raw.len() as u64);
+        assert!(longest <= MAX_LINE);
+        assert!(scan.scan.domains.contains("two.example.test"));
+    }
+
+    #[test]
+    fn a_message_too_big_to_hold_is_visited_without_bytes() {
+        let line = "y".repeat(1000);
+        let mut raw = String::from("From a\nX-Gmail-Labels: Inbox\n\n");
+        while raw.len() <= MAX_MESSAGE {
+            raw.push_str(&line);
+            raw.push('\n');
+        }
+        raw.push_str("From b\nX-Gmail-Labels: Inbox\n\nsmall\n");
+        let (mut skip, mut seen) = (0, 0);
+        let mut got = Vec::new();
+        each_message(
+            raw.as_bytes(),
+            &mut skip,
+            &mut seen,
+            &mut || false,
+            &mut |m| {
+                got.push((m.too_big, m.bytes.len(), m.labels.to_owned()));
+                Ok(true)
+            },
+        )
+        .unwrap();
+        assert_eq!(seen, 2);
+        assert_eq!(got[0], (true, 0, "Inbox".to_owned()));
+        assert!(!got[1].0 && got[1].1 > 0);
     }
 
     #[test]

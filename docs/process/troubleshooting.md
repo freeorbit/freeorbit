@@ -170,6 +170,14 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ## Agent environment
 
+### A worktree session cannot sync with main after main changes `.claude/`
+
+2026-10-30. Workaround.
+
+- **Symptom.** The app's `sync_with_base_branch` refused a fast-forward with: `Merging main would change sandbox-protected files (.claude/agents/code-reviewer.md, ...) ... this repository's origin was pinned before the app asked them. Nothing was merged.`
+- **Cause.** The desktop app takes protected `.claude/` files only from an origin the user has confirmed, and this repository's origin was pinned before the app started asking.
+- **Workaround.** Ken confirms the origin under Help → Troubleshooting → Review Pinned Git Origins. Until then, a session can bring in the non-protected files it needs with `git checkout main -- <paths>`. Merging main later is clean, because those files match.
+
 ### The linker dies with signal 7, then tests say disk quota exceeded
 
 2026-10-28. Workaround.
