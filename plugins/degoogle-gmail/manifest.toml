@@ -8,6 +8,7 @@ storage = [
   "Your journey: the phase you are on and what you chose at each step.",
   "The checklist of services found in your mail, with the status you set.",
   "Mail headers and counts used for the scan and the move check. Not message bodies.",
+  "Names and email addresses from your contacts, to pick who to tell. They stay on this computer. Nothing is sent anywhere except the messages you choose to send from your new mailbox, and there is no telemetry.",
 ]
 
 [[accounts]]

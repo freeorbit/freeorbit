@@ -94,7 +94,8 @@ fn run(args: &[String]) -> Result<(), String> {
                 let server = dealphabet_testdata::greenmail::Greenmail::start_shared()?;
                 println!("GreenMail is running for app-testing.");
                 println!("  server:   127.0.0.1");
-                println!("  port:     {}", server.port);
+                println!("  port:     {} (IMAP)", server.port);
+                println!("  smtp:     {} (SMTP)", server.smtp_port);
                 println!("  sign in:  {}", dealphabet_testdata::greenmail::USER);
                 println!("  password: {}", dealphabet_testdata::greenmail::PASSWORD);
                 println!("Stop it with: cargo run -p dealphabet-testdata -- greenmail stop");

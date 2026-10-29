@@ -302,6 +302,7 @@ Acceptance:
 - A template is filled with my old address and my new address. I can edit the subject and the body before anything is sent.
 - Nothing is sent until I confirm, and the confirmation shows the recipient count.
 - A send failure tells me which recipients failed and lets me retry those. Successful sends stay sent.
+- Where the plugin cannot send from my new provider, it gives me the addresses and the message to copy into a new message there, and records who I said I told.
 - The step finishes with AI off. The template does not require AI to exist or to be edited.
 
 ## Monitor stragglers

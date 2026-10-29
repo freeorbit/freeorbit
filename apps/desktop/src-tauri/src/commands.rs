@@ -570,6 +570,103 @@ pub fn gmail_review_mark(
     gmail_move(&core)
 }
 
+fn gmail_tell(core: &Core) -> Result<dealphabet_degoogle_gmail::Tell, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    let jobs: Vec<JobSnapshot> = core
+        .jobs()?
+        .into_iter()
+        .filter(|job| job.plugin_id == GMAIL)
+        .collect();
+    Ok(dealphabet_degoogle_gmail::tell_state(&ctx, &jobs)?)
+}
+
+/// The Tell your contacts tab (GM-19, GM-20).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_tell_state(
+    core: State<'_, Core>,
+) -> Result<dealphabet_degoogle_gmail::Tell, CommandError> {
+    gmail_tell(&core)
+}
+
+/// Pick or unpick people by address, or every contact with `all`.
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_tell_pick(
+    core: State<'_, Core>,
+    emails: Vec<String>,
+    picked: bool,
+    all: bool,
+) -> Result<dealphabet_degoogle_gmail::Tell, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    if all {
+        dealphabet_degoogle_gmail::tell_pick_all(&ctx, picked)?;
+    } else {
+        dealphabet_degoogle_gmail::tell_pick(&ctx, &emails, picked)?;
+    }
+    gmail_tell(&core)
+}
+
+/// Keep the edited subject and body.
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_tell_message(
+    core: State<'_, Core>,
+    subject: String,
+    body: String,
+) -> Result<dealphabet_degoogle_gmail::Tell, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::tell_set_message(&ctx, &subject, &body)?;
+    gmail_tell(&core)
+}
+
+/// After the user confirms: approve the SMTP server named in the
+/// confirmation, then send one message to each person as a job (GM-20).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_tell_send(
+    core: State<'_, Core>,
+    server: String,
+    port: u16,
+) -> Result<dealphabet_degoogle_gmail::Tell, CommandError> {
+    core.approve_host(
+        GMAIL,
+        dealphabet_degoogle_gmail::TELL_HOST_ID,
+        &server,
+        port,
+    )?;
+    core.delete_job(GMAIL, dealphabet_degoogle_gmail::TELL_JOB_KIND)?;
+    core.start_job(
+        GMAIL,
+        dealphabet_degoogle_gmail::TELL_JOB_KIND,
+        dealphabet_degoogle_gmail::TELL_JOB_TITLE,
+        "accounts",
+    )?;
+    gmail_tell(&core)
+}
+
+/// "I sent it": the user sent the message at their provider themselves.
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_tell_told(
+    core: State<'_, Core>,
+) -> Result<dealphabet_degoogle_gmail::Tell, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::tell_mark_told(&ctx)?;
+    gmail_tell(&core)
+}
+
+/// "Finish without telling anyone" (GM-19).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_tell_finish_without(
+    core: State<'_, Core>,
+) -> Result<dealphabet_degoogle_gmail::Tell, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::tell_finish_without(&ctx)?;
+    gmail_tell(&core)
+}
+
 fn gmail_scan(core: &Core) -> Result<ScanStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
     let job = core

@@ -69,6 +69,19 @@ function findProblems() {
     const clipsX = /(hidden|clip)/.test(s.overflowX);
     if (clipsX && el.scrollWidth > el.clientWidth + 2 && s.textOverflow !== "ellipsis" && !el.closest(".overlay")) {
       out.push(`cut off inside its box: ${label(el)}`);
+      continue;
+    }
+    // A box that hides overflow top to bottom and has more inside than shows.
+    // Only below the breakpoint: wide frames draw a scrolling list as a pane
+    // cut at the bottom on purpose, and narrow panes grow instead (APP-25).
+    const clipsY = width < 1100 && /(hidden|clip)/.test(s.overflowY);
+    if (clipsY && el.scrollHeight > el.clientHeight + 4 && !el.closest(".overlay") && !el.matches("body, html")) {
+      out.push(`cut off at the bottom: ${label(el)}`);
+      continue;
+    }
+    // A list or panel squeezed to nothing although it has content.
+    if (el.children.length > 0 && r.height < 8 && el.scrollHeight > 40) {
+      out.push(`squeezed to ${Math.round(r.height)}px high: ${label(el)}`);
     }
   }
   // Report the outermost element only: drop a problem whose element sits inside another reported one.
@@ -144,8 +157,12 @@ async function main() {
     ws.close();
     process.exitCode = problems ? 1 : 0;
   } finally {
+    // Chromium can still be writing to its profile as it exits. Wait for it,
+    // and retry the removal.
+    const exited = new Promise((r) => chrome.once("exit", r));
     chrome.kill();
-    rmSync(profile, { recursive: true, force: true });
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 3000))]);
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 }
 

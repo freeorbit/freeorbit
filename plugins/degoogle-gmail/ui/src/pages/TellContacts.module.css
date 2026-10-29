@@ -1,0 +1,276 @@
+/* Who to tell on the left, the message on the right. One column below the
+   breakpoint, with the list keeping its own height (APP-25). */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.people,
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.message,
+.results,
+.box {
+  border-radius: var(--radius-large);
+  padding: var(--space-4);
+  background: var(--color-surface);
+}
+
+.box {
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--color-border);
+}
+
+.listHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.listHead > :nth-child(2) {
+  margin-left: auto;
+}
+
+.push {
+  margin-left: auto;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fieldLabel {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.input,
+.body {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  padding: 7px var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.input:focus,
+.body:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.body {
+  min-height: 180px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.pickRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pickRow .hint {
+  margin-left: auto;
+}
+
+.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  max-height: 46vh;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.person {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding: 6px var(--space-3);
+  cursor: pointer;
+}
+
+.person + .person {
+  border-top: 1px solid var(--color-border);
+}
+
+.person input {
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.off {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.strong {
+  font-weight: 500;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.quiet {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.done {
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.outbound {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  padding: 5px 10px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.namesBox {
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.resultsTitle {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.tableWrap {
+  margin-top: var(--space-3);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table td {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+}
+
+/* A failure: the "!" pattern, not the danger color. */
+.refused {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--color-text-secondary);
+  color: var(--color-bg);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.error {
+  margin: var(--space-2) 0 0;
+  color: var(--color-danger);
+}

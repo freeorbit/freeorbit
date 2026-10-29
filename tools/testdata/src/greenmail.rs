@@ -65,6 +65,8 @@ pub fn next_user() -> String {
 /// One running GreenMail. Stopped when dropped, unless it is the shared one.
 pub struct Greenmail {
     pub port: u16,
+    /// Plain SMTP, for sending the notice (GM-20).
+    pub smtp_port: u16,
     name: String,
     keep: bool,
 }
@@ -111,6 +113,7 @@ impl Greenmail {
     }
 
     fn run(name: &str, port: u16, keep: bool) -> Result<Self, String> {
+        let smtp_port = free_port()?;
         let users = std::iter::once(USER.to_owned())
             .chain((0..TEST_USERS).map(test_user))
             .map(|address| {
@@ -120,7 +123,7 @@ impl Greenmail {
             .collect::<Vec<_>>()
             .join(",");
         let opts = format!(
-            "-Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 \
+            "-Dgreenmail.setup.test.imap -Dgreenmail.setup.test.smtp -Dgreenmail.hostname=0.0.0.0 \
              -Dgreenmail.users={users} -Dgreenmail.users.login=email \
              -Dgreenmail.verbose=false"
         );
@@ -136,6 +139,8 @@ impl Greenmail {
                 "-p",
             ])
             .arg(format!("127.0.0.1:{port}:3143"))
+            .arg("-p")
+            .arg(format!("127.0.0.1:{smtp_port}:3025"))
             .args(["-e", &format!("GREENMAIL_OPTS={opts}"), IMAGE])
             .output()
             .map_err(|err| err.to_string())?;
@@ -144,6 +149,7 @@ impl Greenmail {
         }
         let started = Self {
             port,
+            smtp_port,
             name: name.to_owned(),
             keep,
         };

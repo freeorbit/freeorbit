@@ -45,6 +45,13 @@ The new mailbox is the second account in the manifest, marked read-write. Its pa
 - Labels come from the mbox: every folder from `X-Gmail-Labels` that is not one of Gmail's own. Filters come from an XML file under the archive's `Mail` folder with "filter" in its name, read during the Takeout read with quick-xml. Without one, the step tells the user where to read them in Gmail (GM-12). Marks are kept per filter (by its lines) and per label (by name), and a new archive clears them.
 - Forwarding stores only what the user says they did: added, confirmed, on, and whether Gmail keeps a copy. "I turned it off" clears it.
 
+## Telling contacts
+
+- The Takeout read keeps each contact's name and email addresses (from the "All Contacts" file when there is one) and the user's own Gmail address (the most common Delivered-To, then To). They stay on this computer.
+- The template fills in both addresses. The user's picks and edits are kept until they send.
+- Where the provider takes IMAP, the send is a job: one message to each person over SMTP with lettre, from the new address, signed in with the same app password as the copy. The SMTP server is the provider's (`smtp_host`), approved when the user confirms the send. A per-person result is kept, and a retry sends only to those who failed. A dropped connection fails the rest without trying them.
+- Elsewhere (Proton, Tuta) the step copies the addresses for Bcc, the subject, and the message to the clipboard, and "I sent it" records those people as told. Only the address and the name are kept, never the message.
+
 ## Scan and checklist
 
 - The scan (GM-13) reads headers only: who wrote, who the user wrote to, subject, date, list headers, and Gmail's category labels. It groups by the organization's domain. A bulk platform is not the row when the headers name the organization. It reads them from the mbox, or over IMAP in advanced mode. Message bodies are not read or stored. The scan list shows the count, the years, the kinds, and the category. It does not show domains, addresses, subjects, or bodies. A service the user adds by name (GM-32) starts Unsorted, with no domains or addresses, and says there is no mail behind it.

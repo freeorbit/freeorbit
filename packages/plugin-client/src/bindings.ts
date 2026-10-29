@@ -83,6 +83,21 @@ export const commands = {
 	gmailForwardStep: (step: ForwardStep) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_forward_step", { step })),
 	/**  Mark a filter or label "recreate myself" or "ignore", or clear it (GM-12). */
 	gmailReviewMark: (kind: string, key: string, mark: Mark | null) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_review_mark", { kind, key, mark })),
+	/**  The Tell your contacts tab (GM-19, GM-20). */
+	gmailTellState: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_state")),
+	/**  Pick or unpick people by address, or every contact with `all`. */
+	gmailTellPick: (emails: string[], picked: boolean, all: boolean) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_pick", { emails, picked, all })),
+	/**  Keep the edited subject and body. */
+	gmailTellMessage: (subject: string, body: string) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_message", { subject, body })),
+	/**
+	 *  After the user confirms: approve the SMTP server named in the
+	 *  confirmation, then send one message to each person as a job (GM-20).
+	 */
+	gmailTellSend: (server: string, port: number) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_send", { server, port })),
+	/**  "I sent it": the user sent the message at their provider themselves. */
+	gmailTellTold: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_told")),
+	/**  "Finish without telling anyone" (GM-19). */
+	gmailTellFinishWithout: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_finish_without")),
 	/**  Jobs the shell's Activity box shows (GM-01, and later long jobs). */
 	listJobs: () => typedError<JobSnapshot[], CommandError>(__TAURI_INVOKE("list_jobs")),
 	/**  Continue paused jobs for one plugin (APP-11). */
@@ -689,8 +704,43 @@ export type NewAddress = {
 	sameProvider: boolean,
 };
 
+export type Outcome = "sent" | "failed" | 
+/**
+ *  The user said they told this person themselves, at a provider this
+ *  app cannot send from.
+ */
+"told";
+
 /**  What the user wrote: sections, or one pasted note. Never both (GM-31). */
 export type OwnGuide = { kind: "sections"; sections: GuideSection[] } | { kind: "note"; note: string };
+
+export type Person = Person_Serialize | Person_Deserialize;
+
+export type Person_Deserialize = {
+	name: string,
+	/**
+	 *  The address this app would use: the contact's first. None when the
+	 *  contact has no address, so they cannot be told.
+	 */
+	email?: string | null,
+	picked: boolean,
+	outcome?: Outcome | null,
+	/**  Why sending failed, when it did. */
+	message: string,
+};
+
+export type Person_Serialize = {
+	name: string,
+	/**
+	 *  The address this app would use: the contact's first. None when the
+	 *  contact has no address, so they cannot be told.
+	 */
+	email: string | null,
+	picked: boolean,
+	outcome: Outcome | null,
+	/**  Why sending failed, when it did. */
+	message: string,
+};
 
 /**  A plugin as the catalog shows it. */
 export type PluginSummary = PluginSummary_Serialize | PluginSummary_Deserialize;
@@ -912,6 +962,74 @@ export type TakeoutSummary = {
 	serviceEstimate: number,
 	/**  Which of `mail`, `contacts`, and `calendars` were absent. */
 	missing: string[],
+};
+
+export type Tell = Tell_Serialize | Tell_Deserialize;
+
+export type Tell_Deserialize = {
+	people: Person_Deserialize[],
+	subject: string,
+	body: string,
+	oldAddress?: string | null,
+	newAddress?: string | null,
+	/**  This app can send from the new provider, and is signed in to it. */
+	canSend: boolean,
+	/**
+	 *  The provider is one this app sends from, but the user has not signed
+	 *  in yet (on Move).
+	 */
+	needsSignIn: boolean,
+	/**  The SMTP server sending would use. */
+	server?: string | null,
+	/**
+	 *  The provider's short name, and where to write a new message there,
+	 *  for the copy path.
+	 */
+	siteName?: string | null,
+	composeUrl?: string | null,
+	sending: boolean,
+	done: number,
+	total: number,
+	/**  The user chose to finish without telling anyone. */
+	nobody: boolean,
+	/**
+	 *  The archive has contacts, but was read before they were kept, so it
+	 *  has to be read again to list them.
+	 */
+	needsReread: boolean,
+};
+
+export type Tell_Serialize = {
+	people: Person_Serialize[],
+	subject: string,
+	body: string,
+	oldAddress: string | null,
+	newAddress: string | null,
+	/**  This app can send from the new provider, and is signed in to it. */
+	canSend: boolean,
+	/**
+	 *  The provider is one this app sends from, but the user has not signed
+	 *  in yet (on Move).
+	 */
+	needsSignIn: boolean,
+	/**  The SMTP server sending would use. */
+	server: string | null,
+	/**
+	 *  The provider's short name, and where to write a new message there,
+	 *  for the copy path.
+	 */
+	siteName: string | null,
+	composeUrl: string | null,
+	sending: boolean,
+	done: number,
+	total: number,
+	/**  The user chose to finish without telling anyone. */
+	nobody: boolean,
+	/**
+	 *  The archive has contacts, but was read before they were kept, so it
+	 *  has to be read again to list them.
+	 */
+	needsReread: boolean,
 };
 
 /**  What "Use this address" did. A refused address keeps the user on the step. */

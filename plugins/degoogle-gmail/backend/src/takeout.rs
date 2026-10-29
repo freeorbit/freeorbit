@@ -81,7 +81,10 @@ pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
              DELETE FROM move_choice;
              DELETE FROM takeout_filter_file;
              DELETE FROM takeout_filter;
-             DELETE FROM review_mark;",
+             DELETE FROM review_mark;
+             DELETE FROM takeout_owner;
+             DELETE FROM contact;
+             DELETE FROM tell_pick;",
         )?;
         crate::copy::clear(conn)?;
         Ok(())
@@ -163,6 +166,20 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
             conn.execute(
                 "INSERT INTO takeout_filter (n, criteria, action, forwards) VALUES (?1, ?2, ?3, ?4)",
                 params![n as i64, filter.criteria, filter.action, filter.forwards],
+            )?;
+        }
+        conn.execute("DELETE FROM contact", [])?;
+        for (n, card) in snap.contact_list.iter().enumerate() {
+            conn.execute(
+                "INSERT INTO contact (n, name, emails) VALUES (?1, ?2, ?3)",
+                params![n as i64, card.name, card.emails.join("\n")],
+            )?;
+        }
+        conn.execute("DELETE FROM takeout_owner", [])?;
+        if let Some(owner) = &snap.owner {
+            conn.execute(
+                "INSERT INTO takeout_owner (id, address) VALUES (1, ?1)",
+                params![owner],
             )?;
         }
         conn.execute("DELETE FROM takeout_calendar", [])?;

@@ -4,6 +4,7 @@ mod archive;
 mod catalog;
 mod checklist;
 mod choice;
+mod contacts;
 mod copy;
 mod export;
 mod filters;
@@ -17,6 +18,7 @@ mod review;
 mod scan;
 mod setup;
 mod takeout;
+mod tell;
 
 use std::sync::OnceLock;
 
@@ -71,6 +73,12 @@ pub use takeout::{
     clear as clear_takeout, read as read_takeout, status as prepare_status,
     summary as takeout_summary, PrepareStatus, ReadPhase, TakeoutSummary, FILE_KEY, JOB_KIND,
     JOB_PART, JOB_TITLE,
+};
+pub use tell::{
+    finish_without as tell_finish_without, mark_told as tell_mark_told, pick as tell_pick,
+    pick_all as tell_pick_all, run as run_tell_job, set_message as tell_set_message,
+    state as tell_state, to_send as tell_to_send, Outcome as TellOutcome, Person as TellPerson,
+    Tell, HOST_ID as TELL_HOST_ID, JOB_KIND as TELL_JOB_KIND, JOB_TITLE as TELL_JOB_TITLE,
 };
 
 const MANIFEST: &str = include_str!("../../manifest.toml");
@@ -231,6 +239,33 @@ const MIGRATIONS: &[Migration] = &[
         turned_on INTEGER NOT NULL,
         keep_copy INTEGER NOT NULL
     );",
+    "CREATE TABLE takeout_owner (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        address TEXT NOT NULL
+    );
+    CREATE TABLE contact (
+        n INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        emails TEXT NOT NULL
+    );
+    CREATE TABLE tell_pick (
+        email TEXT PRIMARY KEY
+    );
+    CREATE TABLE tell_message (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        subject TEXT NOT NULL,
+        body TEXT NOT NULL
+    );
+    CREATE TABLE tell_result (
+        email TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        state TEXT NOT NULL,
+        message TEXT NOT NULL
+    );
+    CREATE TABLE tell_done (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        nobody INTEGER NOT NULL
+    );",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -273,6 +308,9 @@ impl Plugin for DegoogleGmail {
         }
         if kind == scan::JOB_KIND {
             return scan::read(ctx, pause);
+        }
+        if kind == tell::JOB_KIND {
+            return tell::run(ctx, pause);
         }
         if kind == copy::JOB_KIND {
             return copy::run(ctx, pause);
@@ -640,6 +678,7 @@ mod released_migrations {
         "a870cf7199d61e6a",
         "4d88e3a6824d198c",
         "2760f6bb023aa6e6",
+        "91dbdf6cce8c4db6",
     ];
 
     fn fingerprint(text: &str) -> String {

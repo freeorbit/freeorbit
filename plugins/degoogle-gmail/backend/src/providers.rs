@@ -46,6 +46,9 @@ pub struct Provider {
     /// change it, and approves the one used.
     #[serde(default)]
     pub imap_host: Option<String>,
+    /// The SMTP server to send the notice from (GM-20), with implicit TLS on 465.
+    #[serde(default)]
+    pub smtp_host: Option<String>,
     /// Where the user makes an app password for this app, if the provider
     /// has them.
     #[serde(default)]

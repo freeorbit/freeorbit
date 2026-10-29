@@ -464,6 +464,13 @@ struct Row {
     accepted: bool,
 }
 
+/// The sign-in for the new mailbox, for sending as well as copying.
+pub(crate) fn credentials(ctx: &PluginContext) -> Result<Option<(String, String)>, PluginError> {
+    let user = ctx.with_db(load_user)?;
+    let password = ctx.secret(PASSWORD_KEY)?;
+    Ok(user.zip(password))
+}
+
 fn account(ctx: &PluginContext) -> Result<Account, PluginError> {
     let server = ctx
         .host(HOST_ID)?

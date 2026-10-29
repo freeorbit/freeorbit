@@ -55,6 +55,11 @@ pub struct Snapshot {
     pub calendar_list: Vec<(String, u64)>,
     /// Gmail's filters, or none when the archive has no filter file (GM-12).
     pub filters: Option<Vec<crate::filters::Filter>>,
+    /// Each contact's name and addresses (GM-19). From the "All Contacts"
+    /// file when there is one, since Takeout repeats contacts in group files.
+    pub contact_list: Vec<crate::contacts::Contact>,
+    /// The user's own Gmail address, the most common Delivered-To or To.
+    pub owner: Option<String>,
 }
 
 /// How far an earlier attempt got. Mail messages already counted are skipped.
@@ -180,6 +185,7 @@ fn read_listed(
     let mut calendars = 0u64;
     let mut calendar_list = Vec::new();
     let mut filters: Option<Vec<crate::filters::Filter>> = None;
+    let mut contact_cards: Vec<(bool, Vec<crate::contacts::Contact>)> = Vec::new();
     let mut mail = MailScan::new(resume);
     let mut bytes_done = 0u64;
     let mut paused = false;
@@ -203,7 +209,7 @@ fn read_listed(
                         .map_err(|_| INCOMPLETE.to_owned())?;
                     match class {
                         Class::Contacts => {
-                            contacts += count_marker(&mut entry, "BEGIN:VCARD")?;
+                            contacts += read_contacts(&mut entry, &item.path, &mut contact_cards)?;
                             bytes_done += item.size;
                         }
                         Class::Calendars => {
@@ -247,7 +253,7 @@ fn read_listed(
                     let size = entry.size();
                     match class {
                         Class::Contacts => {
-                            contacts += count_marker(&mut entry, "BEGIN:VCARD")?;
+                            contacts += read_contacts(&mut entry, &path, &mut contact_cards)?;
                             bytes_done += size;
                         }
                         Class::Calendars => {
@@ -302,7 +308,50 @@ fn read_listed(
         folder_sets: mail.folder_sets,
         calendar_list,
         filters,
+        contact_list: pick_contacts(contact_cards),
+        owner: crate::mbox::top_address(&mail.delivered_to)
+            .or_else(|| crate::mbox::top_address(&mail.to)),
     })
+}
+
+/// Count and read one vCard file. Returns how many cards it has.
+fn read_contacts<R: Read>(
+    entry: &mut R,
+    path: &str,
+    files: &mut Vec<(bool, Vec<crate::contacts::Contact>)>,
+) -> Result<u64, String> {
+    let mut text = String::new();
+    entry
+        .read_to_string(&mut text)
+        .map_err(|_| INCOMPLETE.to_owned())?;
+    let cards = text
+        .lines()
+        .filter(|line| line.trim().eq_ignore_ascii_case("BEGIN:VCARD"))
+        .count() as u64;
+    let all = path
+        .rsplit('/')
+        .next()
+        .is_some_and(|file| file.starts_with("All Contacts"));
+    files.push((all, crate::contacts::parse(&text)));
+    Ok(cards)
+}
+
+/// The "All Contacts" files when there are any, else every file, with a
+/// contact listed once by its first address.
+fn pick_contacts(
+    files: Vec<(bool, Vec<crate::contacts::Contact>)>,
+) -> Vec<crate::contacts::Contact> {
+    let any_all = files.iter().any(|(all, _)| *all);
+    let mut seen = BTreeSet::new();
+    files
+        .into_iter()
+        .filter(|(all, _)| *all || !any_all)
+        .flat_map(|(_, cards)| cards)
+        .filter(|card| match card.emails.first() {
+            Some(first) => seen.insert(first.to_ascii_lowercase()),
+            None => true,
+        })
+        .collect()
 }
 
 /// Add one filter file's filters. A file that does not parse counts as a
@@ -330,6 +379,8 @@ struct MailScan {
     lf: bool,
     crlf: bool,
     folder_sets: BTreeMap<String, u64>,
+    delivered_to: BTreeMap<String, u64>,
+    to: BTreeMap<String, u64>,
 }
 
 impl MailScan {
@@ -344,6 +395,8 @@ impl MailScan {
             lf: false,
             crlf: false,
             folder_sets: resume.folder_sets.clone(),
+            delivered_to: BTreeMap::new(),
+            to: BTreeMap::new(),
         }
     }
 
@@ -367,6 +420,12 @@ impl MailScan {
         self.messages = base + scan.scan.messages;
         for (key, count) in &scan.scan.folder_sets {
             *self.folder_sets.entry(key.clone()).or_default() += count;
+        }
+        for (key, count) in &scan.scan.delivered_to {
+            *self.delivered_to.entry(key.clone()).or_default() += count;
+        }
+        for (key, count) in &scan.scan.to {
+            *self.to.entry(key.clone()).or_default() += count;
         }
         Ok(paused)
     }
@@ -592,6 +651,8 @@ fn empty_paused(resume: &Resume) -> Snapshot {
         folder_sets: resume.folder_sets.clone(),
         calendar_list: Vec::new(),
         filters: None,
+        contact_list: Vec::new(),
+        owner: None,
     }
 }
 
@@ -639,25 +700,6 @@ fn list_tgz(file: &mut File) -> Result<Vec<Listed>, String> {
         });
     }
     Ok(out)
-}
-
-fn count_marker<R: Read>(reader: &mut R, marker: &str) -> Result<u64, String> {
-    let mut reader = std::io::BufReader::new(reader);
-    let mut line = String::new();
-    let mut count = 0u64;
-    loop {
-        line.clear();
-        let n = reader
-            .read_line(&mut line)
-            .map_err(|_| INCOMPLETE.to_owned())?;
-        if n == 0 {
-            break;
-        }
-        if line.trim().eq_ignore_ascii_case(marker) {
-            count += 1;
-        }
-    }
-    Ok(count)
 }
 
 /// The event count of a calendar file, or none when it is not a calendar.

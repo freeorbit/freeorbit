@@ -143,6 +143,12 @@ Accepted from the spec's proposed rules on 2026-10-29, after the GM-06 and GM-24
 - Setup-step checks find the three things the plugin cannot do, the action on the provider's site, and when to come back. They do not assert the wording (GM-06).
 - An own-domain address is accepted with advanced mode on or off. Only the own-domain note depends on advanced mode (GM-24).
 
+Accepted from the spec's proposed rules on 2026-10-30, after the GM-20 refresh.
+
+- Whether the plugin can send from a provider is a per-provider flag in the dataset manifest. Tests never infer it from a real provider's name (GM-20).
+- The no-send path runs with no fake SMTP server listening. Any connection attempt fails the run (GM-20).
+- A "told" record holds only recipient addresses and when the user marked them. It holds no body canary and no message text (GM-20).
+
 ## Real names allowed
 
 Which real public names (services, brands, places, providers) may appear, and why.

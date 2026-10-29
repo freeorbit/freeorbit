@@ -18,6 +18,10 @@ pub struct HeaderScan {
     pub bytes: u64,
     /// Messages per set of folders, keyed by `folder_key`.
     pub folder_sets: BTreeMap<String, u64>,
+    /// How often each address appears as Delivered-To, then as To. The most
+    /// common one is the user's own Gmail address, for the notice (GM-20).
+    pub delivered_to: BTreeMap<String, u64>,
+    pub to: BTreeMap<String, u64>,
 }
 
 impl HeaderScan {
@@ -32,6 +36,8 @@ impl HeaderScan {
             crlf: false,
             bytes: 0,
             folder_sets: BTreeMap::new(),
+            delivered_to: BTreeMap::new(),
+            to: BTreeMap::new(),
         }
     }
 }
@@ -121,6 +127,16 @@ impl<R: Read> MboxScan<R> {
             .entry(folder_key(&folders_of(labels)))
             .or_default() += 1;
         for (name, value) in headers {
+            if name == "delivered-to" || name == "to" {
+                if let Some(address) = first_address(value) {
+                    let counts = if name == "to" {
+                        &mut self.scan.to
+                    } else {
+                        &mut self.scan.delivered_to
+                    };
+                    *counts.entry(address).or_default() += 1;
+                }
+            }
             self.scan.header_names.insert(name.clone());
             if name == "from" {
                 if let Some(domain) = sender_domain(value) {
@@ -504,6 +520,24 @@ pub fn folder_key(folders: &[String]) -> String {
 
 pub fn folders_in_key(key: &str) -> Vec<String> {
     key.split('\u{1f}').map(str::to_owned).collect()
+}
+
+/// The first address in a header value, in lower case.
+pub fn first_address(value: &str) -> Option<String> {
+    let first = value.split(',').next()?;
+    let address = match first.rfind('<') {
+        Some(start) => first[start + 1..].split('>').next()?.trim(),
+        None => first.trim(),
+    };
+    (address.contains('@') && !address.contains(' ')).then(|| address.to_ascii_lowercase())
+}
+
+/// The most common address in the counts, if any.
+pub fn top_address(counts: &BTreeMap<String, u64>) -> Option<String> {
+    counts
+        .iter()
+        .max_by(|a, b| a.1.cmp(b.1).then(b.0.cmp(a.0)))
+        .map(|(address, _)| address.clone())
 }
 
 /// The domain of the address in a From header. The local part is not kept.

@@ -5,7 +5,8 @@ import styles from "./ConfirmDialog.module.css";
 
 /**
  * A confirmation over the screen, with the consequence in the body.
- * Cancel is the quiet action. Confirm is the filled danger action.
+ * Cancel is the quiet action. Confirm is the filled danger action, or the
+ * accent action with `tone="primary"` when nothing is deleted.
  */
 export function ConfirmDialog({
   title,
@@ -13,6 +14,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel = "Cancel",
   busy = false,
+  tone = "danger",
   onConfirm,
   onCancel,
 }: {
@@ -21,6 +23,7 @@ export function ConfirmDialog({
   confirmLabel: string;
   cancelLabel?: string;
   busy?: boolean;
+  tone?: "danger" | "primary";
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -53,7 +56,7 @@ export function ConfirmDialog({
           <Button onClick={onCancel} disabled={busy}>
             {cancelLabel}
           </Button>
-          <Button variant="dangerSolid" onClick={onConfirm} disabled={busy}>
+          <Button variant={tone === "primary" ? "primary" : "dangerSolid"} onClick={onConfirm} disabled={busy}>
             {confirmLabel}
           </Button>
         </div>

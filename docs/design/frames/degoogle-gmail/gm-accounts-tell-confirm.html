@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-accounts-tell-confirm</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .tell { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
+  .people { display: flex; flex-direction: column; min-height: 0; }
+  .people .rows2 { flex: 1; overflow: hidden; }
+  .rows2 { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: var(--radius); }
+  .rows2 > div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-2); align-items: center; padding: 6px var(--space-3); }
+  .rows2 > div + div { border-top: 1px solid var(--color-border); }
+  .rows2 .off { color: var(--color-text-muted); }
+  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
+  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+  .box-check.no { opacity: 0.35; }
+  .msg { display: flex; flex-direction: column; min-height: 0; }
+  .body-field { flex: 1; min-height: 160px; white-space: pre-line; line-height: 1.5; }
+  .gsteps > .hstack + .hstack { margin-top: var(--space-2); }
+  .gsteps .hstack { align-items: center; }
+  .msg.guided .body-field { flex: none; min-height: 0; }
+  /* Narrow: the list sits above the message. The list keeps a height of its
+     own, and the page scrolls instead of the panel clipping (APP-25). */
+  @media (max-width: 1100px) {
+    .tell { grid-template-columns: 1fr; flex: none; }
+    .people .rows2 { flex: none; max-height: 42vh; overflow-y: auto; }
+    .msg { overflow: visible; }
+    .body-field { flex: none; }
+  }
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content">
+  <div class="crumb"><a>De-Google Gmail</a><span class="sep">/</span>Accounts</div>
+  <div class="hstack tight">
+    <h1 class="title">Accounts</h1>
+    <span class="pill">In progress</span>
+  </div>
+
+  <nav class="tabs mt-3">
+    <span class="tab">Checklist <span class="status">90 of 142</span></span>
+    <span class="tab">Scan <span class="status">Done</span></span>
+    <span class="tab active">Tell your contacts <span class="status">12 picked</span></span>
+  </nav>
+
+  <div class="ghost mt-2" style="height: 44px"></div>
+  <div class="hstack mt-3" style="gap: var(--space-4); align-items: stretch; flex: 1">
+    <div class="ghost" style="width: 340px"></div>
+    <div class="ghost grow"></div>
+  </div>
+</main>
+<div class="overlay"><div class="dialog">
+  <h2 class="h2">Send to 12 people?</h2>
+  <p class="secondary mt-2">Each person gets their own message from you@fastmail.com, with the subject "My new email address". A message cannot be taken back once it is sent.</p>
+  <div class="inset mt-3"><p class="small secondary">Lena Okafor, Tomás Ruiz, Priya Nair, Sam Whitlock, and 8 more.</p></div>
+  <p class="small muted mt-3">This app connects to smtp.fastmail.com to send, signed in as you@fastmail.com. It connects to no other server for this.</p>
+  <div class="dialog-actions">
+    <span class="btn">Back to the message</span>
+    <span class="btn primary">Send 12 messages</span>
+  </div>
+</div></div>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

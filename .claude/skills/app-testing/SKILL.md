@@ -78,6 +78,8 @@ Put a label with spaces in quotes: `'click "I added it"'`. A step waits until th
 
 To test the IMAP copy, start GreenMail first: `cargo run -p dealphabet-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Put `expect This app will connect to 127.0.0.1` before you press "Allow and connect", so no test password goes to a real server:
 
+GreenMail also serves SMTP, on the port `greenmail start` prints as `smtp`. The Tell your contacts tab sends to the provider's own SMTP server, so to send into GreenMail, open the confirmation with the button and then start the send with `eval "window.__TAURI_INTERNALS__.invoke('gmail_tell_send',{server:'127.0.0.1',port:<smtp>})"`.
+
 ```bash
 node $S run 'go #/plugins/degoogle-gmail/move' 'type Server 127.0.0.1:44681' \
   'type "App password" dlph-app-password-1' 'expect This app will connect to 127.0.0.1' 'click "Allow and connect"'

@@ -16,6 +16,7 @@ import { counted, percent } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
 import { GuideEditor, type EditMode } from "./GuideEditor.tsx";
 import { GuideActions, GuideView, useServiceGuide, WhyLine } from "./ServiceGuide.tsx";
+import { TellContacts, tellStatus } from "./TellContacts.tsx";
 import styles from "./Accounts.module.css";
 
 const PLUGIN = "degoogle-gmail";
@@ -79,6 +80,7 @@ function defaultTab(status: ScanStatus): Tab {
 
 export function Accounts() {
   const [tab, setTabState] = useState<Tab | null>(null);
+  const [tellSummary, setTellSummary] = useState("");
   const [status, setStatus] = useState<ScanStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -170,7 +172,7 @@ export function Accounts() {
           {phase === "running" && status ? `Scan ${percent(status.done, status.total)}` : "Scan"}
         </button>
         <button type="button" role="tab" aria-selected={tab === "contacts"} onClick={() => setTab("contacts")}>
-          Tell your contacts
+          Tell your contacts{tellSummary ? <span className={styles.tabStatus}> {tellSummary}</span> : null}
         </button>
         {advanced && services.length > 0 && (
           <button type="button" className={styles.export} onClick={() => void exportChecklist()} disabled={busy}>
@@ -281,9 +283,7 @@ export function Accounts() {
         </section>
       )}
 
-      {tab === "contacts" && (
-        <p className={styles.note}>Telling your contacts comes next. Nothing is sent until you confirm.</p>
-      )}
+      {tab === "contacts" && <TellContacts onChange={(tell) => setTellSummary(tellStatus(tell))} />}
 
       {error && (
         <p role="alert" className={styles.error}>

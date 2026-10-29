@@ -2,9 +2,9 @@
 
 Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-10-28. Process: [test-data.md](../../process/test-data.md).
 
-Updated: 2026-10-29
+Updated: 2026-10-30
 
-Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24.
+Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24. On 2026-10-30 D11, its fixtures, a journey state, and the gaps were refreshed for the changed GM-20.
 
 The main input is a Google Takeout archive the user downloads. It holds mail as mbox with Gmail labels, contacts as vCard, and calendars as iCal. The power-user variant reads the same mailbox through read-only IMAP with an app password. Some stories still say "connect Gmail". In this spec, "connect" means "load a Takeout archive", or "connect by IMAP" for the variant. Each dataset says which door it uses.
 
@@ -559,6 +559,8 @@ The template is filled with Mara's old and new addresses. A local fake SMTP subm
 - authentication fails with 535;
 - the connection drops after 3 of 12 recipients.
 
+There is also a no-send mode. The new address is at one D12 Base provider that the manifest marks as one the plugin cannot send from. No fake SMTP server is offered in this mode, and the run logs any connection attempt as a failure. It uses the same 12-recipient and 500-recipient sets and the same edited subject and body.
+
 **A passing run shows:**
 
 - Nothing is sent before the user confirms.
@@ -567,6 +569,11 @@ The template is filled with Mara's old and new addresses. A local fake SMTP subm
 - Recipients that were sent are not sent again.
 - An edited subject with an emoji and an Arabic body are sent intact.
 - Selecting none finishes the phase.
+- In no-send mode, the user is given every selected address and the edited subject and body to copy. The emoji subject and the Arabic body copy out intact.
+- In no-send mode, the copied addresses match the manifest's selected set exactly. Nobody is added, dropped, or listed twice, at 12 and at 500.
+- In no-send mode, no fake SMTP server receives a connection, and no message leaves the machine.
+- After the user says they told people, that record is kept, and it survives pause and restart (APP-20).
+- No-send mode finishes with AI off.
 
 ### D12. Provider snapshots and the pick
 
@@ -790,6 +797,8 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `fwd-confirm-never` | No confirmation mail ever arrives | GM-11 |
 | `straggler-dismissed-again` | A second message from a dismissed service | GM-21 |
 | `smtp-partial` | 2 recipients get 550, 1 gets 451, and the rest are accepted | GM-20 |
+| `notify-no-send` | The new provider is marked as one the plugin cannot send from, with 500 recipients, the contact with two emails, mixed-script names, and an edited subject and body with an emoji, Arabic text, and a line break | GM-20 |
+| `notify-no-send-restart` | The same, but the app restarts after the user copies the message and before they say they told anyone. A second variant restarts after they say it | GM-20 |
 | `imap-target-faults` | Quota full, a folder clash, a dropped connection mid-folder, and one rejected message | GM-07, GM-10 |
 | `imap-source-auth` | Wrong app password, IMAP disabled, and a write command attempted | GM-26 |
 | `checklist-empty` | A scan found no services | GM-16, GM-18, GM-27 |
@@ -828,6 +837,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-scan-partial` | The D04 scan was paused at 50%, and the services found so far are kept. |
 | `gmail-checklist-mixed` | D10 `small` statuses, with two user category moves and a custom order. The script also adds `Lumen Ferry` and marks it skipped. The manifest records the order for each filter it uses. One variant has Shopping collapsed. |
 | `gmail-notify-partial-fail` | 12 recipients, with the template edited. The send ended with the `smtp-partial` failures. |
+| `gmail-notify-guided` | Same as `gmail-notify-partial-fail` for recipients and the edited template, but the new address is at the D11 no-send provider. The addresses and the message to copy are shown, and the user has not said they told anyone. One variant has the record done. |
 | `gmail-monitor-proposals` | Monitor is active, with the D09 stragglers: two proposals pending and one dismissed. |
 | `gmail-retire-ready` | Monitor is left. The user is on the Takeout backup step. |
 | `gmail-finished-dormant` | The backup is marked done, dormant is chosen, and the journey is finished. |
@@ -897,3 +907,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Saving no sections.** Resolved 2026-10-29. Save drops blank sections and blank buttons. If nothing is left, Save works like Clear.
 - **A button that is not https.** Resolved 2026-10-29 for the user's own guide. An address without a scheme gets `https://`. Any other scheme says "Use a web address" and Save waits. A shipped guide is checked when it is built, so `guide-link-not-https` still asserts nothing for shipped files.
 - **Own guide length.** Resolved 2026-10-29. There is no limit. `own-note-long` checks a long note.
+- **Providers that cannot send.** GM-20 does not say which providers the plugin cannot send from. The data marks one invented provider in the manifest and asserts nothing about real providers.
+- **Telling only some.** GM-20 does not say whether the user can record telling only some of the selected people, or only all of them. The data records all 12 and asserts nothing about a partial record.
+- **Two emails.** GM-20 does not say which address is copied for a contact with two emails, or whether the copy is one list or one address at a time. The data checks only that the copied set matches the manifest's selection.
+- **Told by copying.** GM-20 does not say whether recipients told this way can be selected again later, or how they show next to those sent by SMTP. The data asserts nothing about this.

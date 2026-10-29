@@ -436,13 +436,19 @@ fn vcards(n: u64) -> Vec<u8> {
     // People use the reserved personal domains. A service never does.
     const PERSONAL: &[&str] = &["example.com", "example.org", "example.net"];
     let mut out = String::new();
+    // D06: some contacts have no email, and some have two (GM-19).
     for i in 0..n {
         let host = PERSONAL[(i % PERSONAL.len() as u64) as usize];
+        let emails = match (i % 5 == 4, i % 3 == 0) {
+            (true, _) => String::new(),
+            (false, true) => format!("EMAIL:person-{i}@{host}\nEMAIL:person-{i}.work@{host}\n"),
+            (false, false) => format!("EMAIL:person-{i}@{host}\n"),
+        };
         out.push_str(&format!(
             "BEGIN:VCARD\n\
              VERSION:3.0\n\
              FN:Person {i}\n\
-             EMAIL:person-{i}@{host}\n\
+             {emails}\
              END:VCARD\n"
         ));
     }
