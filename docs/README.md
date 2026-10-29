@@ -55,6 +55,7 @@ The live status is the table in [process/approach.md](process/approach.md). Each
 | [plugins/degoogle-gmail/architecture.md](plugins/degoogle-gmail/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
 | [plugins/degoogle-gmail/test-data-rules.md](plugins/degoogle-gmail/test-data-rules.md) | Step 3: the Gmail-specific rules for synthetic data: placeholders, allowed real names, formats, and what never appears. |
 | [plugins/degoogle-gmail/test-data.md](plugins/degoogle-gmail/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |
+| [plugins/degoogle-gmail/test-data-coverage.toml](plugins/degoogle-gmail/test-data-coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
 | [plugins/degoogle-gmail/design/screens.md](plugins/degoogle-gmail/design/screens.md) | Gmail frames, mapped to `GM-` stories. |
 
 ## Adding something

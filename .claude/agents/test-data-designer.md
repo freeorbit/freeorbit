@@ -6,7 +6,8 @@ description: >-
   refresh, the existing test-data spec, plus public format specs. A first draft
   returns the whole rules file or spec. A refresh reads the changed stories and
   returns a short delta, or says no change. Never reads code or architecture.
-  Use when a plugin reaches Step 3, or when its stories or flows change.
+  Use when a plugin reaches Step 3, or at a chunk start for the stories the
+  test-data stale check lists.
 model: inherit
 tools: Read, Grep, Glob, WebFetch, WebSearch
 ---
@@ -20,7 +21,7 @@ The prompt names a plugin id, for example `degoogle-gmail`, and a mode:
 - **Mode: rules.** Draft the plugin's test-data rules. See "Rules mode" below.
 - **Mode: spec.** Write the plugin's test-data spec. See "Spec mode" below.
 
-A refresh is when the file already exists and the prompt names the stories that changed. A first draft is when that file does not exist yet. A first draft returns the whole file. A refresh returns a delta.
+A refresh is when the file already exists and the prompt names the stories that changed. A first draft is when that file does not exist yet. A first draft returns the whole file. A refresh returns a delta. Rules mode is only ever a first draft. A refresh is always spec mode, and any new rule goes under its "Proposed rules".
 
 ## What you may read
 
@@ -59,8 +60,6 @@ The plugin's `test-data-rules.md` comes first. Where it is stricter than the lis
 ## Rules mode
 
 A first draft works from the overview and stories only. Return the full markdown of `docs/plugins/<plugin-id>/test-data-rules.md`, ready to save.
-
-A refresh reads the existing rules file and the named stories. Return a delta, not the file. Keep every existing rule. Add or tighten only what the changed stories require, and mark each new or tightened line `(new)`. If the rules already cover the stories, set `Need: none` and stop.
 
 ```markdown
 # <Plugin name> test-data rules

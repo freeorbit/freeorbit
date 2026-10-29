@@ -4,7 +4,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use dealphabet_core::storage;
-use dealphabet_testdata::{open, scenarios, test_data_plugin, test_data_plugins, DEFAULT_SEED};
+use dealphabet_testdata::{
+    coverage, open, scenarios, test_data_plugin, test_data_plugins, DEFAULT_SEED,
+};
 
 const USAGE: &str = "usage:
   dealphabet-testdata plugins
@@ -13,7 +15,9 @@ const USAGE: &str = "usage:
   dealphabet-testdata scenario <name> --data <app data folder>
   dealphabet-testdata generate <plugin> <profile> --format zip|tgz --out <file> [--seed N]
   dealphabet-testdata shape-check <plugin> <archive>
-  dealphabet-testdata fixtures <plugin> --out <folder>";
+  dealphabet-testdata fixtures <plugin> --out <folder>
+  dealphabet-testdata stale <plugin> [--chunks 13,14]
+  dealphabet-testdata covered <plugin> <story ids, comma-separated>";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -75,6 +79,23 @@ fn run(args: &[String]) -> Result<(), String> {
             let out = flag(args, "--out").ok_or(USAGE)?;
             (plugin(plugin_id)?.write_fixtures)(std::path::Path::new(out))
         }
+        Some("stale") => {
+            let plugin_id = args.get(1).ok_or(USAGE)?;
+            let chunks = match flag(args, "--chunks") {
+                Some(text) => Some(
+                    text.split(',')
+                        .map(|n| n.trim().parse::<u32>().map_err(|_| USAGE.to_owned()))
+                        .collect::<Result<Vec<_>, _>>()?,
+                ),
+                None => None,
+            };
+            stale(plugin_id, chunks.as_deref())
+        }
+        Some("covered") => {
+            let plugin_id = args.get(1).ok_or(USAGE)?;
+            let ids = args.get(2).ok_or(USAGE)?;
+            covered(plugin_id, ids)
+        }
         _ => Err(USAGE.to_owned()),
     }
 }
@@ -120,5 +141,52 @@ fn scenario(name: &str, data: PathBuf) -> Result<(), String> {
     let core = open(&data).map_err(|e| e.to_string())?;
     (found.build)(&core).map_err(|e| e.to_string())?;
     println!("built scenario {name} in {}", data.display());
+    Ok(())
+}
+
+fn read(path: &std::path::Path) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|err| format!("{}: {err}", path.display()))
+}
+
+fn stale(plugin_id: &str, chunks: Option<&[u32]>) -> Result<(), String> {
+    plugin(plugin_id)?;
+    let stories = read(&coverage::stories_path(plugin_id))?;
+    let covered = match std::fs::read_to_string(coverage::coverage_path(plugin_id)) {
+        Ok(text) => coverage::read_covered(&text)?,
+        Err(_) => Default::default(),
+    };
+    let only = match chunks {
+        Some(chunks) => Some(coverage::chunk_stories(
+            &read(&coverage::build_order_path())?,
+            chunks,
+        )),
+        None => None,
+    };
+    let found = coverage::stale(&stories, &covered, only.as_deref());
+    if found.is_empty() {
+        println!("none");
+    }
+    for id in found {
+        println!("{id}");
+    }
+    Ok(())
+}
+
+fn covered(plugin_id: &str, ids: &str) -> Result<(), String> {
+    plugin(plugin_id)?;
+    let ids = ids
+        .split(',')
+        .map(|id| coverage::StoryId::parse(id).ok_or_else(|| format!("`{id}` is not a story id")))
+        .collect::<Result<Vec<_>, _>>()?;
+    let stories = read(&coverage::stories_path(plugin_id))?;
+    let path = coverage::coverage_path(plugin_id);
+    let mut covered = match std::fs::read_to_string(&path) {
+        Ok(text) => coverage::read_covered(&text)?,
+        Err(_) => Default::default(),
+    };
+    coverage::mark(&stories, &mut covered, &ids)?;
+    std::fs::write(&path, coverage::write_covered(plugin_id, &covered))
+        .map_err(|err| err.to_string())?;
+    println!("wrote {}", path.display());
     Ok(())
 }

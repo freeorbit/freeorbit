@@ -10,10 +10,10 @@ publish.workspace = true
 dealphabet-core.workspace = true
 dealphabet-plugin-api.workspace = true
 dealphabet-degoogle-gmail.workspace = true
+toml.workspace = true
 flate2.workspace = true
 tar.workspace = true
 zip.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
-toml.workspace = true

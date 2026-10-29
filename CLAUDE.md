@@ -2,9 +2,9 @@
 
 Follow the four steps in [docs/process/approach.md](docs/process/approach.md), for the app and for each plugin. Do not treat Step 2 as finished for good. A later step can send the work back to design, then through architecture and implementation again. Do not pick a tech stack or architecture before Step 3. If an idea shows up early, log it in that area's `open-questions.md`.
 
-## Check stories against frames
+## Chunk start
 
-At the start of each chunk, and while building a screen, check the stories against the frames both ways. Tell Ken what drifted, with the story ID and the frame name, suggest one fix, and ask before building the part that depends on it. The check is in [approach.md](docs/process/approach.md#check-stories-against-frames).
+At the start of each chunk, check the stories against the frames both ways, and run the test-data stale check for this chunk and the next. Then ask Ken once: each drift with the story ID, the frame name, and one suggested fix, plus any test-data spec edits and proposed rules. Do not build the part that depends on an answer. Check the frames again while building a screen. A story edit on its own does not start the test-data designer. The steps are in [approach.md](docs/process/approach.md#chunk-start).
 
 ## Where a note goes
 

@@ -1,0 +1,283 @@
+//! Which stories the test-data spec still covers. Each story's Acceptance
+//! block is hashed, and `docs/plugins/<plugin-id>/test-data-coverage.toml`
+//! keeps the hash the spec last covered. A story whose hash differs, or that
+//! has no entry, is stale. Stale stories wait for the next chunk start, where
+//! one designer refresh covers them. See `docs/process/test-data.md`.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+/// A story id sorts by its prefix, then its number, so GM-2 comes before GM-10.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct StoryId {
+    prefix: String,
+    number: u32,
+}
+
+impl StoryId {
+    pub fn parse(text: &str) -> Option<Self> {
+        let (prefix, number) = text.trim().split_once('-')?;
+        if prefix.is_empty() || !prefix.chars().all(|c| c.is_ascii_uppercase()) {
+            return None;
+        }
+        Some(Self {
+            prefix: prefix.to_owned(),
+            number: number.parse().ok()?,
+        })
+    }
+}
+
+impl std::fmt::Display for StoryId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}-{:02}", self.prefix, self.number)
+    }
+}
+
+/// Each story's normalized Acceptance text. A removed story has none.
+pub fn acceptance(stories: &str) -> BTreeMap<StoryId, Option<String>> {
+    let mut out = BTreeMap::new();
+    let mut current: Option<(StoryId, Vec<String>, bool)> = None;
+    let finish = |story: Option<(StoryId, Vec<String>, bool)>,
+                  out: &mut BTreeMap<StoryId, Option<String>>| {
+        if let Some((id, lines, seen)) = story {
+            out.insert(id, seen.then(|| lines.join("\n")));
+        }
+    };
+    for line in stories.lines() {
+        if let Some(head) = line.strip_prefix("### ") {
+            finish(current.take(), &mut out);
+            let id = head.split('.').next().and_then(StoryId::parse);
+            current = id.map(|id| (id, Vec::new(), false));
+            continue;
+        }
+        if line.starts_with("## ") {
+            finish(current.take(), &mut out);
+            continue;
+        }
+        let Some((_, lines, seen)) = current.as_mut() else {
+            continue;
+        };
+        if line.trim() == "Acceptance:" {
+            *seen = true;
+        } else if *seen && !line.trim().is_empty() {
+            lines.push(normalize(line));
+        }
+    }
+    finish(current.take(), &mut out);
+    out
+}
+
+/// Runs of whitespace become one space, and a trailing period is dropped.
+fn normalize(line: &str) -> String {
+    let joined = line.split_whitespace().collect::<Vec<_>>().join(" ");
+    joined.strip_suffix('.').unwrap_or(&joined).to_owned()
+}
+
+/// The same FNV-1a hash the spec stamp uses.
+pub fn hash(text: &str) -> String {
+    let mut hash = 0xcbf29ce484222325u64;
+    for byte in text.as_bytes() {
+        hash ^= u64::from(*byte);
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    format!("{hash:016x}")
+}
+
+/// The story ids listed for these chunks in the Stories column of the build
+/// order table.
+pub fn chunk_stories(build_order: &str, chunks: &[u32]) -> Vec<StoryId> {
+    let mut out = Vec::new();
+    for line in build_order.lines() {
+        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
+        if cells.len() < 4 {
+            continue;
+        }
+        let Some(number) = cells[1]
+            .split('.')
+            .next()
+            .and_then(|n| n.parse::<u32>().ok())
+        else {
+            continue;
+        };
+        if chunks.contains(&number) {
+            out.extend(cells[2].split(',').filter_map(StoryId::parse));
+        }
+    }
+    out
+}
+
+/// The hashes the spec last covered, from the coverage file.
+pub fn read_covered(text: &str) -> Result<BTreeMap<StoryId, String>, String> {
+    let table: toml::Table = toml::from_str(text).map_err(|err| err.to_string())?;
+    let Some(stories) = table.get("stories").and_then(|v| v.as_table()) else {
+        return Ok(BTreeMap::new());
+    };
+    stories
+        .iter()
+        .map(|(id, value)| {
+            let id = StoryId::parse(id).ok_or_else(|| format!("`{id}` is not a story id"))?;
+            let value = value.as_str().ok_or_else(|| format!("{id} has no hash"))?;
+            Ok((id, value.to_owned()))
+        })
+        .collect()
+}
+
+pub fn write_covered(plugin: &str, covered: &BTreeMap<StoryId, String>) -> String {
+    let mut out = format!(
+        "# The acceptance hash of each story when the test-data spec last covered it.\n\
+         # A story whose hash differs is stale until the next chunk start.\n\
+         # Written by `cargo run -p dealphabet-testdata -- covered {plugin} <ids>`.\n\
+         # Do not edit by hand. See docs/process/test-data.md.\n\n[stories]\n"
+    );
+    for (id, hash) in covered {
+        out.push_str(&format!("{id} = \"{hash}\"\n"));
+    }
+    out
+}
+
+/// Stories whose acceptance is not what the spec last covered. With
+/// `only`, just those stories are checked.
+pub fn stale(
+    stories: &str,
+    covered: &BTreeMap<StoryId, String>,
+    only: Option<&[StoryId]>,
+) -> Vec<StoryId> {
+    acceptance(stories)
+        .into_iter()
+        .filter(|(id, _)| only.is_none_or(|ids| ids.contains(id)))
+        .filter_map(|(id, text)| {
+            let text = text?;
+            (covered.get(&id) != Some(&hash(&text))).then_some(id)
+        })
+        .collect()
+}
+
+/// Record the current hashes for these stories. Removed stories leave the file.
+pub fn mark(
+    stories: &str,
+    covered: &mut BTreeMap<StoryId, String>,
+    ids: &[StoryId],
+) -> Result<(), String> {
+    let all = acceptance(stories);
+    for id in ids {
+        match all.get(id) {
+            Some(Some(text)) => {
+                covered.insert(id.clone(), hash(text));
+            }
+            Some(None) => {
+                covered.remove(id);
+            }
+            None => return Err(format!("{id} is not in the stories")),
+        }
+    }
+    covered.retain(|id, _| matches!(all.get(id), Some(Some(_))));
+    Ok(())
+}
+
+pub fn repo_root() -> PathBuf {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    root.canonicalize().unwrap_or(root)
+}
+
+pub fn stories_path(plugin: &str) -> PathBuf {
+    repo_root().join(format!("docs/plugins/{plugin}/user-stories.md"))
+}
+
+pub fn coverage_path(plugin: &str) -> PathBuf {
+    repo_root().join(format!("docs/plugins/{plugin}/test-data-coverage.toml"))
+}
+
+pub fn build_order_path() -> PathBuf {
+    repo_root().join("docs/process/build-order.md")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const STORIES: &str = "# Stories\n\n## Part\n\n\
+        ### GM-02. Two\n\nAs a user.\n\nAcceptance:\n\n- First line.\n- Second  line.\n\n\
+        ### GM-10. Ten\n\nAcceptance:\n\n- Only line.\n\n\
+        ### GM-25. Gone\n\nRemoved 2026-10-28. Merged into GM-02.\n\n## Next\n";
+
+    fn id(text: &str) -> StoryId {
+        StoryId::parse(text).unwrap()
+    }
+
+    #[test]
+    fn ids_sort_by_number_and_print_padded() {
+        let mut ids = [id("GM-10"), id("GM-2"), id("APP-3")];
+        ids.sort();
+        let shown: Vec<String> = ids.iter().map(ToString::to_string).collect();
+        assert_eq!(shown, ["APP-03", "GM-02", "GM-10"]);
+    }
+
+    #[test]
+    fn acceptance_reads_each_block_and_marks_removed_stories() {
+        let all = acceptance(STORIES);
+        assert_eq!(
+            all[&id("GM-02")].as_deref(),
+            Some("- First line\n- Second line")
+        );
+        assert_eq!(all[&id("GM-10")].as_deref(), Some("- Only line"));
+        assert_eq!(all[&id("GM-25")], None);
+    }
+
+    #[test]
+    fn spacing_and_a_final_period_do_not_make_a_story_stale() {
+        let mut covered = BTreeMap::new();
+        mark(STORIES, &mut covered, &[id("GM-02"), id("GM-10")]).unwrap();
+        let respaced = STORIES.replace("- First line.", "-  First line");
+        assert!(stale(&respaced, &covered, None).is_empty());
+    }
+
+    #[test]
+    fn a_changed_word_or_a_new_story_is_stale() {
+        let mut covered = BTreeMap::new();
+        mark(STORIES, &mut covered, &[id("GM-02")]).unwrap();
+        let changed = STORIES.replace("First line", "First rule");
+        assert_eq!(stale(&changed, &covered, None), [id("GM-02"), id("GM-10")]);
+        assert_eq!(
+            stale(&changed, &covered, Some(&[id("GM-10")])),
+            [id("GM-10")]
+        );
+    }
+
+    #[test]
+    fn marking_a_removed_story_drops_it() {
+        let mut covered = BTreeMap::from([(id("GM-25"), "old".to_owned())]);
+        mark(STORIES, &mut covered, &[id("GM-25")]).unwrap();
+        assert!(!covered.contains_key(&id("GM-25")));
+        assert!(mark(STORIES, &mut covered, &[id("GM-99")]).is_err());
+    }
+
+    #[test]
+    fn chunks_read_the_stories_column() {
+        let order = "| Chunk | Stories | Pieces | Libraries |\n| --- | --- | --- | --- |\n\
+            | 1. Skeleton | none | x | None |\n\
+            | 13. Gmail: setup | GM-06, GM-24 | x | None |\n\
+            | 14. Gmail: move | GM-07, GM-08 | x | y |\n";
+        assert_eq!(chunk_stories(order, &[13]), [id("GM-06"), id("GM-24")]);
+        assert_eq!(chunk_stories(order, &[1]), Vec::<StoryId>::new());
+    }
+
+    #[test]
+    fn the_coverage_file_round_trips() {
+        let covered = BTreeMap::from([(id("GM-06"), "abc".to_owned())]);
+        let text = write_covered("degoogle-gmail", &covered);
+        assert_eq!(read_covered(&text).unwrap(), covered);
+    }
+
+    #[test]
+    fn the_committed_gmail_coverage_parses_and_names_real_stories() {
+        let stories = std::fs::read_to_string(stories_path("degoogle-gmail")).unwrap();
+        let text = std::fs::read_to_string(coverage_path("degoogle-gmail")).unwrap();
+        let all = acceptance(&stories);
+        for id in read_covered(&text).unwrap().keys() {
+            assert!(
+                matches!(all.get(id), Some(Some(_))),
+                "{id} is not a live story"
+            );
+        }
+    }
+}

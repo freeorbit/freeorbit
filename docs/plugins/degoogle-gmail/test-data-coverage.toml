@@ -1,0 +1,37 @@
+# The acceptance hash of each story when the test-data spec last covered it.
+# A story whose hash differs is stale until the next chunk start.
+# Written by `cargo run -p dealphabet-testdata -- covered degoogle-gmail <ids>`.
+# Do not edit by hand. See docs/process/test-data.md.
+
+[stories]
+GM-01 = "be8fc0480127af5a"
+GM-02 = "2e9b8557204bbf3e"
+GM-03 = "0e3e4f2b5d0961cf"
+GM-04 = "f109f7aa8ac5f6cb"
+GM-05 = "f275d2fdb86793fd"
+GM-06 = "e547b8edbd6eced7"
+GM-07 = "078162e068be145b"
+GM-08 = "3e0912f5b6f752dd"
+GM-09 = "88d8145ce7c20bea"
+GM-10 = "5fbaccf2c3744c7c"
+GM-11 = "a280035ceb755962"
+GM-12 = "2c03ded7c0a9599e"
+GM-13 = "79bb7a3bf990da4e"
+GM-14 = "7383184bc9f909dc"
+GM-15 = "a449ef22e8c72f09"
+GM-16 = "a5dd859977643bb0"
+GM-17 = "dda4557d20b070e6"
+GM-18 = "16fadf3a2b182a9f"
+GM-19 = "6349428d553d6a85"
+GM-20 = "64e7266e9a052611"
+GM-21 = "f4cee1f6af547bb5"
+GM-22 = "59f8f6e7523dc42a"
+GM-23 = "71689aae68bd5b51"
+GM-24 = "5274cc2f7f4614d0"
+GM-26 = "bf87186527649dc3"
+GM-27 = "c9ed891b9c0bb72c"
+GM-28 = "4bf35e966b77fa7f"
+GM-29 = "c4acd5c0df0e83c4"
+GM-30 = "d153fac13ea52d4b"
+GM-31 = "56fa506af4aaa940"
+GM-32 = "9eb8b263603dc131"

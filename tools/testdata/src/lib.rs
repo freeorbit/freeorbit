@@ -4,6 +4,7 @@
 //!
 //! The app never depends on this crate. Tests and the CLI do.
 
+pub mod coverage;
 pub mod degoogle_gmail;
 pub mod rng;
 pub mod scenarios;

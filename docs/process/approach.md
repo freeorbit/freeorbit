@@ -18,7 +18,7 @@ Where code lives, how a plugin is loaded, how the frontend and backend of a plug
 
 ### Step 4. Implementation
 
-Build what Step 2 and Step 3 describe. Stories are the acceptance check. Before building a chunk, and again while building it, check the stories against the frames. See [Check stories against frames](#check-stories-against-frames).
+Build what Step 2 and Step 3 describe. Stories are the acceptance check. Each chunk opens with the [chunk-start check](#chunk-start), and checks the stories against the frames again while it builds.
 
 ## Per plugin
 
@@ -40,6 +40,16 @@ Step 2 can be reopened after Step 3 or Step 4. A return to Step 2 is followed by
 The same loop applies to the app and to each plugin on its own. Revising one plugin does not reopen another plugin's steps.
 
 When a frame, story, or architecture note changes, update the matching doc in the same pass. That is the screen list, [frames.md](../design/frames.md) if the file layout changes, and [decisions.md](../decisions.md) only when something is actually agreed.
+
+## Chunk start
+
+Before anything in a chunk is built:
+
+1. Check the stories against the frames, below.
+2. Run `cargo run -p dealphabet-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `test-data` skill, and apply the delta.
+3. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, and each proposed test-data rule to accept or drop. Work that depends on none of the answers can go on.
+
+Story edits during Steps 1 and 2 only make stories stale. They do not start the test-data designer.
 
 ## Check stories against frames
 

@@ -4,10 +4,12 @@ description: >-
   Designs and builds synthetic test data for Dealphabet plugins, so
   development never uses real personal data. Runs the blind
   test-data-designer agent to draft a plugin's test-data-rules.md and write
-  its test-data.md, reviews both for blindness, merges accepted proposed rules, and keeps the seeded generator, fixtures, and scenarios in
-  tools/testdata in step. Use when a plugin reaches Step 3, when a chunk needs
-  data or a journey state to test from, when stories change, or when the user
-  mentions test data, fixtures, synthetic data, or scenarios.
+  its test-data.md, refreshes the spec at chunk start for stale stories,
+  reviews both for blindness, merges accepted proposed rules, and keeps the
+  seeded generator, fixtures, and scenarios in tools/testdata in step. Use
+  when a plugin reaches Step 3, at the start of each build chunk, when a chunk
+  needs data or a journey state to test from, or when the user mentions test
+  data, fixtures, synthetic data, or scenarios.
 ---
 
 # Test data
@@ -25,17 +27,29 @@ Mode: rules
 
 Save the result as `docs/plugins/<plugin-id>/test-data-rules.md` and ask Ken to review it. The rules are drafted, never written from scratch by hand. Do not add rules to it yourself from what you know of the code: you are not blind.
 
-When the rules file already exists and stories changed, run the same mode with the changed story IDs. The designer returns a delta of new or tightened lines, or `Need: none`. A `Need: none` result does not touch the file. Ask Ken which of the new lines to accept, then add those to the rules file. Do not add a line he has not accepted.
+Rules mode runs only for this first draft. Later, a spec refresh returns any new rule under "Proposed rules", and Ken accepts or drops each one.
 
-```text
-Plugin id: degoogle-gmail
-Mode: rules
-Changed stories: GM-14, GM-16
+## When to refresh
+
+A story edit does not start the designer. Each story's Acceptance block is hashed, and `docs/plugins/<plugin-id>/test-data-coverage.toml` keeps the hash the spec last covered. A story whose hash differs, or that has no entry, is stale. Spacing and a final period do not count. Any other wording change does. A flow-only change does not make a story stale.
+
+```bash
+cargo run -p dealphabet-testdata -- stale degoogle-gmail                 # every stale story
+cargo run -p dealphabet-testdata -- stale degoogle-gmail --chunks 13,14  # only what those chunks build
+cargo run -p dealphabet-testdata -- covered degoogle-gmail GM-06,GM-24   # record them as covered
 ```
+
+Refresh at these points, and only these:
+
+- **Chunk start.** Run `stale --chunks <this>,<next>`, the chunk numbers from `docs/process/build-order.md`. If it lists stories, run one spec refresh for exactly those. Other stale stories wait for a later chunk start.
+- **During a chunk**, when a story this chunk builds changes. Refresh before building the part that depends on it.
+- **When Ken asks** ("refresh test data now"). Refresh every story `stale` lists.
+
+After the delta is applied, or after `Need: none`, run `covered` for the same stories. Commit the coverage file with the spec.
 
 ## 2. Write or refresh the spec
 
-Run the subagent in spec mode. Do not paste code, architecture, rules, or the current spec into its prompt. It reads the rules file itself, and on a refresh it reads the spec sections that cover the named stories. Name only the plugin id, the mode, and, for a refresh, the story IDs that changed.
+Run the subagent in spec mode. Do not paste code, architecture, rules, or the current spec into its prompt. It reads the rules file itself, and on a refresh it reads the spec sections that cover the named stories. Name only the plugin id, the mode, and, for a refresh, the stale story IDs.
 
 ```text
 Plugin id: degoogle-gmail
@@ -63,7 +77,7 @@ Send it back, or fix the line, when any of these is true, in either file:
 - A dataset has no seed or no counts.
 - The spec breaks a rule in `test-data-rules.md`.
 
-Then ask Ken to review the spec, as for a story file. Ask him which lines in its "Proposed rules" section to accept. Move the accepted ones into `test-data-rules.md`, and delete them from the spec. A refresh that returned `Need: none` has nothing to review. Update the status table in `docs/process/approach.md`.
+Then ask Ken to review. A first draft gets its own review, as for a story file. A refresh is reviewed in the chunk-start question in `docs/process/approach.md`, with any story and frame drift, so there is one ask per chunk: the spec edits in a line each, and each line in "Proposed rules" to accept or drop. Move the accepted ones into `test-data-rules.md`, and delete them from the spec. A refresh that returned `Need: none` has nothing to review. Update the status table in `docs/process/approach.md`.
 
 ## 4. Build the data for the current chunk
 
