@@ -47,7 +47,7 @@ Known issues, with their causes and fixes, are in [troubleshooting.md](troublesh
 
 ## Testing by the agent
 
-The `app-testing` skill in `.cursor/skills/app-testing/` lets the agent run the checks, start the app on your screen under a memory cap, read and click through screens, take screenshots, and read the app's data. Pass `--virtual` to use a hidden Xvfb display instead (needs `sudo pacman -S xorg-server-xvfb`).
+The `app-testing` skill in `.claude/skills/app-testing/` lets the agent run the checks, start the app on your screen under a memory cap, read and click through screens, take screenshots, and read the app's data. Pass `--virtual` to use a hidden Xvfb display instead (needs `sudo pacman -S xorg-server-xvfb`).
 
 ## Test data
 
@@ -55,7 +55,7 @@ Development and tests use only the synthetic data from `tools/testdata`. When th
 
 ```sh
 cargo run -p dealphabet-testdata -- list
-node .cursor/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-prepare-started
+node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-prepare-started
 ```
 
 ## Generated TypeScript bindings

@@ -7,10 +7,12 @@ import {
   type PrepareStatus,
   type ProviderChoice,
   type ProviderRow,
+  type Setup as SetupState,
 } from "@dealphabet/plugin-client";
 import { Button, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
+import { Setup } from "./Setup.tsx";
 
 import {
   archiveLine,
@@ -38,10 +40,13 @@ const FACTS: { key: keyof Pick<ProviderRow, "privacy" | "price" | "domain" | "en
   ];
 
 // gm-prepare. Bring in a Takeout archive, then the size of that snapshot,
-// then the provider list (GM-01, GM-02, GM-03, GM-04). Setup comes later.
-// The page works with the assistant off.
+// then the provider list (GM-01, GM-02, GM-03, GM-04), then the new account
+// (GM-06, GM-24). The page works with the assistant off.
 export function Prepare() {
   const [choice, setChoice] = useState<ProviderChoice | null>(null);
+  const [setup, setSetup] = useState<SetupState | null>(null);
+  const [advanced, setAdvanced] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<PrepareStatus | null>(null);
   const [step, setStep] = useState<StepId>("connect");
   const [selected, setSelected] = useState<string | null>(null);
@@ -55,9 +60,14 @@ export function Prepare() {
       try {
         await unwrap(commands.gmailStartJourney());
         const next = await unwrap(commands.gmailProviderChoice());
+        const nextSetup = await unwrap(commands.gmailSetup());
+        const state = await unwrap(commands.appState());
         if (gone) return;
         setChoice(next);
         setSelected(next.pickedId ?? null);
+        setSetup(nextSetup);
+        setAdvanced(state.advancedMode);
+        setLoaded(true);
       } catch (err) {
         if (!gone) setError(err instanceof Error ? err.message : String(err));
       }
@@ -75,10 +85,6 @@ export function Prepare() {
         const next = await unwrap(commands.gmailPrepareStatus());
         if (gone) return;
         setStatus(next);
-        if (!opened.current) {
-          opened.current = true;
-          setStep(next.phase === "ready" ? "size" : "connect");
-        }
       } catch (err) {
         if (!gone) setError(err instanceof Error ? err.message : String(err));
       }
@@ -90,6 +96,15 @@ export function Prepare() {
       window.clearTimeout(timer);
     };
   }, []);
+
+  // Open where the user left off. With a provider picked and no address yet,
+  // that is setup, which is how a paused signup resumes (GM-06).
+  useEffect(() => {
+    if (opened.current || !loaded || !status) return;
+    opened.current = true;
+    if (setup && !setup.address) setStep("setup");
+    else setStep(status.phase === "ready" ? "size" : "connect");
+  }, [loaded, status, setup]);
 
   async function chooseArchive() {
     setError(null);
@@ -154,18 +169,21 @@ export function Prepare() {
   const chosen = choice?.providers.find((row) => row.id === selected);
   const phase = status?.phase;
 
-  const steps: { id: StepId; title: string; note: string }[] = [
-    { id: "connect", title: "Bring in your Takeout", note: bringNote(phase) },
+  // Done and waiting-on-you notes use the accent, as on gm-prepare-setup.
+  const steps: { id: StepId; title: string; note: string; accent?: boolean }[] = [
+    { id: "connect", title: "Bring in your Takeout", note: bringNote(phase), accent: phase === "ready" },
     { id: "size", title: "Size of the job", note: sizeNote(status?.summary, phase) },
     {
       id: "choose",
       title: "Choose a provider",
       note: picked ? picked.name : step === "choose" ? "In progress" : "Not started",
+      accent: Boolean(picked),
     },
     {
       id: "setup",
       title: "Set up the new account",
-      note: picked ? "Setup comes later" : "Needs a provider picked.",
+      note: setup?.address ? setup.address.address : picked ? "Waiting on you" : "Needs a provider picked.",
+      accent: Boolean(setup),
     },
   ];
 
@@ -194,7 +212,9 @@ export function Prepare() {
               onClick={() => setStep(item.id)}
             >
               <span className={styles.stepTitle}>{item.title}</span>
-              <span className={styles.stepNote}>{item.note}</span>
+              <span className={item.accent ? `${styles.stepNote} ${styles.stepNoteAccent}` : styles.stepNote}>
+                {item.note}
+              </span>
             </button>
           ))}
           {status?.fileName && (
@@ -225,19 +245,13 @@ export function Prepare() {
               onStop={() => void forgetArchive()}
             />
           )}
-          {step === "setup" && (
-            <>
-              <StepHelp stepId="prepare.setup">
-                This is what you do on the provider's site. The plugin cannot create the account for you. Come back
-                here when the account exists.
-              </StepHelp>
-              <h2 className={styles.detailTitle}>Set up the new account</h2>
-              <p>
-                {picked
-                  ? `You picked ${picked.name}. The setup guide for it comes in a later step.`
-                  : "Pick a provider first. The setup guide matches the one you pick."}
-              </p>
-            </>
+          {step === "setup" && loaded && (
+            <Setup
+              setup={setup}
+              advanced={advanced}
+              onChange={setSetup}
+              onChooseProvider={() => setStep("choose")}
+            />
           )}
           {step === "choose" && choice && (
             <Providers
@@ -268,6 +282,7 @@ export function Prepare() {
       const next = await unwrap(commands.gmailPickProvider(selected));
       setChoice(next);
       setSelected(next.pickedId ?? null);
+      setSetup(await unwrap(commands.gmailSetup()));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {

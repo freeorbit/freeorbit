@@ -4,7 +4,7 @@ Written blind from the overview, stories, flows, and [test-data-rules.md](test-d
 
 Updated: 2026-10-29
 
-Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31.
+Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24.
 
 The main input is a Google Takeout archive the user downloads. It holds mail as mbox with Gmail labels, contacts as vCard, and calendars as iCal. The power-user variant reads the same mailbox through read-only IMAP with an app password. Some stories still say "connect Gmail". In this spec, "connect" means "load a Takeout archive", or "connect by IMAP" for the variant. Each dataset says which door it uses.
 
@@ -611,7 +611,8 @@ Accepted:
 - an uppercase version of the same;
 - `mara.lindqvist+move@newmail.example.net`;
 - a 64-character local part;
-- `tomas@okafor.example.org` with advanced mode on.
+- `tomas@okafor.example.org`, with advanced mode on and with it off;
+- an address on a domain that is not the picked provider's, such as `mara.lindqvist@other-provider.example.net` while Kestrel Mail is picked.
 
 Refused:
 
@@ -625,14 +626,17 @@ Unclear:
 
 - an IDN domain written in Unicode and the same domain in `xn--` form.
 
-**A passing run shows:**
+**Own-domain run.**
 
-With advanced mode on, Tomás has picked Kestrel Mail and enters the `addr-own-*` fixtures. Both `tomas@okafor.example.org` and the alias `mail@okafor.example.org` are accepted.
+With advanced mode on, Tomás has picked Kestrel Mail and enters the `addr-own-*` fixtures. Both `tomas@okafor.example.org` and the alias `mail@okafor.example.org` are accepted. Tomás then turns advanced mode off and enters `tomas@okafor.example.org` again.
 
 **A passing run shows:**
 
 - Each input gets the expected accept or refuse result, and refused inputs keep the user on the address step.
-- The own-domain screen says that domain registration and DNS happen at the registrar and the provider.
+- With advanced mode on, the step shows the own-domain note, and the note says that domain registration and DNS happen at the registrar and the provider. With advanced mode off, the note is not shown, and the same own-domain address is still accepted.
+- The guide shown is the one for the picked provider. Its `DLPH-SETUP-GUIDE-<n>` marker matches the pick in the manifest. After a D12 re-pick to a second provider, the step shows that provider's marker and no longer shows the first one.
+- The guide or the step's help names the three things the plugin cannot do: create the account, pay, and pass the provider's identity checks. The help also says what the user does on the provider's site and when to come back. The check looks for each item. It does not check the wording.
+- From `gmail-setup-paused`, a pause and restart reopens the setup step with the same provider's guide marker and an empty address field. No later phase has started.
 - No request leaves the machine to register a domain or change DNS, and the step completes with the network blocked.
 - The accepted own-domain address is the new address for forwarding (GM-11) and the notice (GM-20).
 - The step finishes with AI off.
@@ -766,9 +770,10 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `filters-empty` | A filters file with no entries | GM-12 |
 | `filters-deleted-label` | A filter pointing at a label that no longer exists | GM-12 |
 | `addr-inputs` | The D13 accepted, refused, and unclear inputs | GM-06, GM-24 |
-| `addr-own-accept` | Accepted: `tomas@okafor.example.org`, `tomas@mail.okafor.example.org`, `Tomas@OKAFOR.Example.ORG` (the domain compares without case), and `tomas+move@okafor.example.org` | GM-24 |
+| `addr-own-accept` | Accepted: `tomas@okafor.example.org`, `tomas@mail.okafor.example.org`, `Tomas@OKAFOR.Example.ORG` (the domain compares without case), and `tomas+move@okafor.example.org`, and `tomas@okafor.example.org` with advanced mode off (no own-domain note is shown) | GM-24 |
 | `addr-own-refuse` | Refused: a zero-width space in the domain, a 65-octet local part, a 64-character label, a 255-octet address, `tomas@@okafor.example.org`, `@okafor.example.org`, `tomas@okafor.invalid`, and `tomas@localhost` | GM-24 |
-| `addr-own-unclear` | No verdict yet (see Gaps): spaces around the address, a pasted display name, `mailto:`, an IDN domain in Unicode and as `xn--`, a Cyrillic `о` for the Latin `o`, `tomás@`, a quoted local part, `tomas@[192.0.2.10]`, a trailing dot, `tomas@okafor`, the old address, another address on the old domain, and an own-domain address with advanced mode off | GM-24 |
+| `addr-own-unclear` | No verdict yet (see Gaps): spaces around the address, a pasted display name, `mailto:`, an IDN domain in Unicode and as `xn--`, a Cyrillic `о` for the Latin `o`, `tomás@`, a quoted local part, `tomas@[192.0.2.10]`, a trailing dot, `tomas@okafor`, the old address, and another address on the old domain | GM-24 |
+| `setup-guide-missing` | A synthetic snapshot provider with no setup guide. No verdict yet (see Gaps). Kept apart from the D12 snapshots the passing runs use. | GM-06 |
 | `snapshot-empty` | A dated snapshot with no providers | GM-03 |
 | `snapshot-no-date` | Provider rows and no date | GM-03 |
 | `snapshot-dates` | Dated 2027-01-01, later than the test clock, and dated 2024-03-31, over two years old | GM-03 |
@@ -813,7 +818,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-provider-repick-after-copy` | The D12 re-pick state: Inbox and Receipts copied, Work not, and Mara back on the provider list. |
 | `gmail-provider-empty-account` | Ines, with the `empty` profile, on the provider list with nothing picked. |
 | `gmail-ai-on-providers` | Same as `gmail-provider-list`, with AI on and the D16 stub. One variant has a provider picked and one stub answer in the panel. |
-| `gmail-setup-paused` | The user is on the setup step with no new address entered (GM-06 pause and resume). |
+| `gmail-setup-paused` | Kestrel Mail is picked, and its setup guide is shown with its `DLPH-SETUP-GUIDE-<n>` marker. No new address is entered. Advanced mode is off. One variant has advanced mode on, so the own-domain note shows (GM-06 pause and resume, GM-24). |
 | `gmail-move-ready` | The new address is accepted, and the folder, contact, and calendar choices are shown. One user label is excluded. |
 | `gmail-move-paused` | The mail copy is paused partway through the third folder, against D08 (APP-10, APP-11). |
 | `gmail-move-folder-failed` | One folder is marked failed after the D08 drop. The other folders are copied. |
@@ -858,7 +863,8 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Service estimate tolerance.** GM-02 says the service count is an estimate. Nothing sets how close it must be to the manifest.
 - **Filters in Takeout.** It is unclear whether Takeout includes filters at all, or whether the user exports them separately. GM-12 data waits on the shape check.
 - **Contacts without an email.** It is unclear whether GM-19 hides them or shows them as unreachable.
-- **Address rules.** GM-06 says "looks usable" without rules. It does not cover trimming, IDN domains, plus-addresses, or re-entering the old address. Nor does it say whether the check looks up DNS or MX, which would need a fake resolver, or whether it strips a pasted display name or `mailto:`. GM-24 does not say what an own-domain address does with advanced mode off, whether it survives a later re-pick, or whether a new address must be on the picked provider's domain.
+- **Address rules.** GM-06 says "looks usable" without rules. It does not cover trimming, IDN domains, plus-addresses, or re-entering the old address. Nor does it say whether the check looks up DNS or MX, which would need a fake resolver, or whether it strips a pasted display name or `mailto:`. GM-24 now accepts an address on any domain, with advanced mode on or off, so D13 accepts both. It still does not say whether an accepted address survives a later re-pick.
+- **Setup guide content.** GM-06 says the guide matches the pick. It does not say what the step shows when the snapshot has no guide for the picked provider (`setup-guide-missing`). It also does not say whether a typed address that has not been accepted yet survives a pause.
 - **A second archive.** Nothing says what happens when the user loads a newer Takeout later, such as for GM-22 or a fresh start, and whether rows merge or are replaced.
 - **Export format.** Resolved 2026-10-29. Markdown or CSV, chosen in the save dialog. The layout is not set, so D19 checks content only.
 - **Provider list order.** GM-03 does not set an order. The data can show the order is the same for everyone, not which order is right.

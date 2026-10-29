@@ -10,6 +10,7 @@ mod mbox;
 mod placement;
 mod providers;
 mod scan;
+mod setup;
 mod takeout;
 
 use std::sync::OnceLock;
@@ -25,7 +26,10 @@ pub use catalog::{
     Category, GuideBody, GuideLink, GuideSection,
 };
 pub use checklist::{add_service, remove_service, set_status, AddedService, ServiceStatus};
-pub use choice::{pick_provider, provider_choice, ProviderChoice, ProviderRow};
+pub use choice::{
+    pick_provider, pick_provider_with, provider_choice, provider_choice_with, ProviderChoice,
+    ProviderRow,
+};
 pub use export::export_checklist;
 pub use guide::{
     clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
@@ -35,9 +39,13 @@ pub use placement::{
     move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
     ListOrder,
 };
+pub use providers::{parse as parse_providers, Catalog as ProviderCatalog};
 pub use scan::{
     clear as clear_scan, read as read_scan, status as scan_status, FoundService, ScanPhase,
     ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,
+};
+pub use setup::{
+    check_address, setup, setup_with, use_address, use_address_with, NewAddress, Setup, UseAddress,
 };
 pub use takeout::{
     clear as clear_takeout, read as read_takeout, status as prepare_status,
@@ -124,6 +132,11 @@ const MIGRATIONS: &[Migration] = &[
         organization TEXT PRIMARY KEY,
         guide TEXT NOT NULL,
         ours_fingerprint TEXT NOT NULL
+    );",
+    "CREATE TABLE new_address (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        address TEXT NOT NULL,
+        provider_id TEXT NOT NULL
     );",
 ];
 

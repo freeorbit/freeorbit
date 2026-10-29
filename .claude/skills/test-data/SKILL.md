@@ -81,7 +81,7 @@ When the spec or the archive format changes, follow "When the spec or the format
 
 ```bash
 cargo run -p dealphabet-testdata -- list
-node .cursor/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh
+node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh
 ```
 
 `--scenario` needs `--fresh`. Follow the `app-testing` skill for the rest.

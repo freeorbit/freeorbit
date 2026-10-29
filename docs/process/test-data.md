@@ -6,7 +6,7 @@ How Dealphabet is developed and tested without anyone's real data. It applies to
 
 Test data has two authors who never share context.
 
-- **The blind side decides what to test.** A data-design agent reads the plugin's `overview.md`, `user-stories.md`, `user-flows.md`, `test-data-rules.md`, and public format specs. A first draft writes the plugin's `test-data.md`: personas, datasets, size profiles, and edge cases, each tied to story IDs. A refresh reads the changed stories and the spec sections that already cover them, then returns only the lines to add or edit, or says the spec already covers the change. It never reads code or `architecture.md`, so the data does not copy the implementation's assumptions. The agent is [.cursor/agents/test-data-designer.md](../../.cursor/agents/test-data-designer.md).
+- **The blind side decides what to test.** A data-design agent reads the plugin's `overview.md`, `user-stories.md`, `user-flows.md`, `test-data-rules.md`, and public format specs. A first draft writes the plugin's `test-data.md`: personas, datasets, size profiles, and edge cases, each tied to story IDs. A refresh reads the changed stories and the spec sections that already cover them, then returns only the lines to add or edit, or says the spec already covers the change. It never reads code or `architecture.md`, so the data does not copy the implementation's assumptions. The agent is [.claude/agents/test-data-designer.md](../../.claude/agents/test-data-designer.md).
 - **The code side makes it.** A seeded Rust generator in `tools/testdata/` implements that spec, including the edge fixtures. The same seed gives the same bytes, so a failing test fails the same way every time. Development and tests use that output. They do not invent a second mailbox, contact file, or calendar beside it.
 
 ```mermaid
@@ -55,12 +55,12 @@ Where a plugin rule is stricter or more specific than a generic one, the plugin 
 - **Reserved domains for people.** Every person, including the user, uses a reserved domain: `example.com`, `example.org`, `example.net`, or a `.test` or `.invalid` name (RFC 2606, RFC 6761). Service senders may use real public service domains, such as `netflix.com`, so sender-grouping rules can be tested. No real person's address, name, or message appears anywhere.
 - **No real data folder.** Agents and tests use the throwaway folder. The app-testing skill already defaults to it. `--real` is only used when Ken asks.
 - **No generated output in git.** Generated datasets go under `target/` or `/tmp`, which are ignored.
-- **No real keychain entries.** Test runs use `MemorySecrets`, or a separate keychain service name. Which one the running app uses in a test run is decided when the first secret is stored (Gmail chunk 13).
+- **No real keychain entries.** Test runs use `MemorySecrets`, or a separate keychain service name. Which one the running app uses in a test run is decided when the first secret is stored (Gmail chunk 14).
 - **Shape check of a real export.** Some formats, such as the Takeout folder layout, are not fully documented. Ken may run `cargo run -p dealphabet-testdata -- shape-check <plugin-id> <archive>` on his own export. It prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It never prints a header value. Ken reads the output before sharing it. It is used to correct the generator's layout, and is never committed as data.
 
 ## Per plugin
 
-1. **At Step 3**, run the blind agent for the plugin: first in rules mode for `test-data-rules.md`, then in spec mode for `docs/plugins/<plugin-id>/test-data.md`. Ken reviews both like a story file, and accepts or drops the spec's proposed rules. How to run the agent is in the `test-data` skill, `.cursor/skills/test-data/SKILL.md`. A later story change is a refresh. The agent reads the spec sections those stories already cover and returns a delta. The main agent applies that delta. When the delta says no change, the spec, its `Updated` line, and the stamp stay as they are.
+1. **At Step 3**, run the blind agent for the plugin: first in rules mode for `test-data-rules.md`, then in spec mode for `docs/plugins/<plugin-id>/test-data.md`. Ken reviews both like a story file, and accepts or drops the spec's proposed rules. How to run the agent is in the `test-data` skill, `.claude/skills/test-data/SKILL.md`. A later story change is a refresh. The agent reads the spec sections those stories already cover and returns a delta. The main agent applies that delta. When the delta says no change, the spec, its `Updated` line, and the stamp stay as they are.
 2. **In each chunk of Step 4**, teach `tools/testdata` the data that chunk needs, before or with the code. Then develop and test against what it writes:
    - a scenario for each new journey point, so app-testing can start there;
    - generator support for each dataset and profile the spec gives that chunk;
@@ -98,7 +98,7 @@ cargo run -p dealphabet-testdata -- list
 cargo run -p dealphabet-testdata -- scenario gmail-fresh --data /tmp/dealphabet-test/app.dealphabet.desktop
 cargo run -p dealphabet-testdata -- generate degoogle-gmail tiny --format zip --out /tmp/takeout-tiny.zip
 cargo run -p dealphabet-testdata -- shape-check degoogle-gmail /tmp/takeout-tiny.zip
-node .cursor/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh
+node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh
 ```
 
 `scenario` refuses a folder that already holds an `app.sqlite`. A scenario always starts from an empty folder. Tests call the same scenario functions directly, with `MemorySecrets`.

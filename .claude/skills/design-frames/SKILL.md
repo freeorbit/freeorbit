@@ -1,4 +1,4 @@
----
+/---
 name: design-frames
 description: >-
   Draw, change, render, and read Dealphabet design frames. A frame is one
@@ -7,7 +7,7 @@ description: >-
   redrawing a screen (Step 2), implementing or comparing a screen that has a
   frame, refreshing review PNGs, or adding a plugin's frames.
 ---
-
+z
 # Design frames
 
 The design is plain files in the repo. The HTML is the source. The PNG is what Ken reviews and what the app is compared against. Frame names and their stories are in `docs/app/design/screens.md` and each plugin's `design/screens.md`. The rules are in `docs/design/frames.md`, and layout choices are in `docs/design/direction.md` and `docs/design/choices.md`.

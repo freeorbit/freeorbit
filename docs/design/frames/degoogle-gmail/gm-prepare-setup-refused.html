@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-prepare-setup-refused</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .setup-steps > .hstack + .hstack { margin-top: var(--space-4); }
+  .addr { width: 340px; min-height: 34px; }
+  .after { margin-top: auto; }
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content">
+  <div class="crumb"><a>De-Google Gmail</a><span class="sep">/</span>Prepare</div>
+  <div class="hstack tight">
+    <h1 class="title">Prepare</h1>
+    <span class="pill">In progress</span>
+  </div>
+  <p class="lead">Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account. Open any step.</p>
+
+  <div class="split mt-4" style="grid-template-columns: 260px 1fr">
+    <div class="vstack" style="gap: 0">
+      <div class="step"><div class="row-title">Bring in your Takeout</div><div class="small accent-text">Done. Read-only.</div></div>
+      <div class="step"><div class="row-title">Size of the job</div><div class="small muted">19,102 messages. About 140 services, an estimate. A snapshot.</div></div>
+      <div class="step"><div class="row-title">Choose a provider</div><div class="small accent-text">Proton Mail</div></div>
+      <div class="step open"><div class="row-title">Set up the new account</div><div class="small accent-text">Waiting on you</div></div>
+      <div class="panel tight" style="margin-top: auto">
+        <p class="small muted">Read-only. Takeout-2026-10-15.zip, 1.4 GB. The file is unchanged.</p>
+        <a class="small mt-2" style="display: block">Forget this archive</a>
+      </div>
+    </div>
+
+    <section class="panel fill">
+      <div class="hstack">
+        <h2 class="h2 grow">Set up the new account</h2>
+        <span class="small muted">For Proton Mail</span>
+      </div>
+
+      <div class="help mt-3">
+        <div class="grow">
+          <div class="help-title">About setting up the new account</div>
+          <p class="help-body">You create the account on Proton's site: pick an address and a plan. This app cannot create it for you, pay, or pass Proton's identity checks. Come back when you can sign in to the new mailbox. You can leave now and pick up here later.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+
+      <div class="setup-steps">
+        <div class="hstack top">
+          <span class="badge">1</span>
+          <div class="grow">
+            <p>Open the signup page in your browser.</p>
+            <span class="btn small out mt-2">Open Proton's signup page </span>
+          </div>
+        </div>
+        <div class="hstack top">
+          <span class="badge">2</span>
+          <div class="grow">
+            <p>Pick an address and a plan, and create the account.</p>
+            <p class="small muted mt-1">Proton may ask you to pay, or to confirm who you are.</p>
+          </div>
+        </div>
+        <div class="hstack top">
+          <span class="badge">3</span>
+          <div class="grow">
+            <p>Enter the new address.</p>
+            <div class="hstack mt-2">
+              <div class="field addr refused">you@</div>
+              <span class="btn primary dim">Use this address</span>
+            </div>
+            <p class="small refused-line mt-2"><span class="badge">!</span>This is not a full address. It needs a name, an @, and a domain, such as name@proton.me.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="inset after">
+        <div class="label">After this step</div>
+        <p class="small secondary">Move copies your mail, contacts, and calendar to this address, and forwards new Gmail to it. Nothing is sent to it until you start those steps.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

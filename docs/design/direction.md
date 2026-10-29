@@ -67,6 +67,7 @@ A screen is built from these. A new piece needs a reason.
 - List-detail split: a grouped list on the left, the selected item on the right.
 - Table, for counts and comparisons.
 - Button: one accent button for the expected action, quieter buttons for the rest, danger only for delete.
+- Refused value: the field gets a stronger border, and a line under it with a small "!" badge says what is wrong and gives an example. It does not use the danger color.
 - Status pill: not started, in progress, waiting on you, done, failed, skipped.
 - Activity indicator: running jobs, with a count and a link to each job's part.
 

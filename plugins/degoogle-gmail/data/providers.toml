@@ -2,6 +2,11 @@
 # domains were rechecked against each provider's own pages on 2026-10-28.
 # Every provider states the same five facts. A provider added later is one
 # more [[provider]] with the same keys, and the list shows it in file order.
+#
+# The setup step (GM-06) uses `site_name`, `signup`, `example`, and
+# `signup_note`. The signup pages were opened on 2026-10-29. Mailfence blocked
+# the check, so its entry is the home page until someone confirms the signup
+# address. The signup notes were written from memory and are not checked yet.
 
 snapshot = "October 2026"
 note = "Check prices on the provider's own site."
@@ -15,6 +20,10 @@ price = "Free plan. 150 mails a day."
 domain = "Paid plans"
 encryption = "End-to-end between Proton users"
 storage = "500 MB, up to 1 GB"
+site_name = "Proton"
+signup = "https://account.proton.me/mail/signup"
+example = "name@proton.me"
+signup_note = "Proton may ask you to pay, or to confirm who you are."
 
 [[provider]]
 id = "tuta"
@@ -25,6 +34,10 @@ price = "Free plan"
 domain = "Paid plans"
 encryption = "End-to-end, subjects included"
 storage = "1 GB"
+site_name = "Tuta"
+signup = "https://app.tuta.com/signup"
+example = "name@tuta.com"
+signup_note = "Tuta may ask you to wait before a free account can send mail."
 
 [[provider]]
 id = "mailfence"
@@ -35,6 +48,10 @@ price = "Free plan. IMAP is paid."
 domain = "Paid plans"
 encryption = "OpenPGP, built in"
 storage = "500 MB mail, 500 MB documents"
+site_name = "Mailfence"
+signup = "https://mailfence.com/"
+example = "name@mailfence.com"
+signup_note = "Mailfence may ask you to pay, or to confirm who you are."
 
 [[provider]]
 id = "zoho"
@@ -45,6 +62,10 @@ price = "Free plan. Web only, some regions."
 domain = "Free, one domain"
 encryption = "Not end-to-end by default"
 storage = "5 GB per user, up to 5 users"
+site_name = "Zoho"
+signup = "https://www.zoho.com/mail/signup.html"
+example = "name@zohomail.com"
+signup_note = "Zoho may ask for a phone number to confirm who you are."
 
 [[provider]]
 id = "fastmail"
@@ -55,3 +76,7 @@ price = "30-day trial, then paid"
 domain = "Paid plans, not Basic"
 encryption = "Not end-to-end"
 storage = "Set by the paid plan"
+site_name = "Fastmail"
+signup = "https://app.fastmail.com/signup/"
+example = "name@fastmail.com"
+signup_note = "Fastmail starts a trial, then asks you to pay."

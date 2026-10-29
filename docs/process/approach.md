@@ -64,6 +64,6 @@ If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, wri
 | Area | Step 1 stories and flows | Step 2 design frames | Step 3 architecture | Step 4 implementation |
 | --- | --- | --- | --- | --- |
 | App | Done 2026-10-29. | Accepted 2026-10-29. [Frames](../design/frames/app). | Done 2026-10-27. [Architecture](../app/architecture.md). | In progress. Chunks 1 to 12 are done. [Build order](build-order.md). |
-| Plugin: De-Google Gmail | Accepted 2026-10-29. | Accepted 2026-10-29. [Frames](../design/frames/degoogle-gmail). | Done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review. | In progress. Chunks 1 to 12 are done. Chunks 13 to 20 are not started. [Build order](build-order.md). |
+| Plugin: De-Google Gmail | Accepted 2026-10-29. | Accepted 2026-10-29. [Frames](../design/frames/degoogle-gmail). | Done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review. | In progress. Chunks 1 to 13 are done. Chunks 14 to 20 are not started. [Build order](build-order.md). |
 
 Status lives only in this table: the current state, the date, and a link. History stays in [decisions.md](../decisions.md). Update a cell when a step starts or finishes. [The docs index](../README.md) links here. A new doc gets an index row there, and does not get this change retold.

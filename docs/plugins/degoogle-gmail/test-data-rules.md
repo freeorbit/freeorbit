@@ -137,6 +137,12 @@ Accepted from the spec's proposed rules on 2026-10-29, after the guide refresh.
 - Shipped link labels use `DLPH-LINK-1` to `19`, and own-guide labels start at `21`, so a check can tell them apart. Own-guide markers in D20 start at `11`, apart from D19's.
 - A passing run shows that no fake SMTP or IMAP server, link stub, or assistant stub receives a `DLPH-OWN-GUIDE-` marker (GM-31).
 
+Accepted from the spec's proposed rules on 2026-10-29, after the GM-06 and GM-24 refresh.
+
+- Each provider in a synthetic snapshot has a setup guide whose text holds `DLPH-SETUP-GUIDE-<n>`, so a check can tell which provider's guide is on screen (GM-06).
+- Setup-step checks find the three things the plugin cannot do, the action on the provider's site, and when to come back. They do not assert the wording (GM-06).
+- An own-domain address is accepted with advanced mode on or off. Only the own-domain note depends on advanced mode (GM-24).
+
 ## Real names allowed
 
 Which real public names (services, brands, places, providers) may appear, and why.

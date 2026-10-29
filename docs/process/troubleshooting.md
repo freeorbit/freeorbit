@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Issues we ran into, newest group first, so the next person (or agent) does not debug them again. How to run the app is in [development.md](development.md). The agent's test tool is the `app-testing` skill in `.cursor/skills/app-testing/`.
+Issues we ran into, newest group first, so the next person (or agent) does not debug them again. How to run the app is in [development.md](development.md). The agent's test tool is the `app-testing` skill in `.claude/skills/app-testing/`.
 
 Each entry has the symptom you see, the cause, and the fix. Add one in the same change that fixes an issue that took real debugging. Do not renumber or delete old entries. Mark one fixed or outdated instead.
 

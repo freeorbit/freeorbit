@@ -8,7 +8,7 @@ description: >-
   returns a short delta, or says no change. Never reads code or architecture.
   Use when a plugin reaches Step 3, or when its stories or flows change.
 model: inherit
-readonly: true
+tools: Read, Grep, Glob, WebFetch, WebSearch
 ---
 
 # Test data designer

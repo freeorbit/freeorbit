@@ -15,7 +15,7 @@ description: >-
 
 The user is new to Rust and frontend tools. Test changes yourself before handing back, and say what you checked. Do not ask the user to run the app for something this skill can check.
 
-All commands run from the repo root. Commands that start the app, read it, or stop it need the `all` permission: they use systemd user units, `/tmp`, and the repo's `target/` folder. Cargo and pnpm commands that download need `full_network`.
+All commands run from the repo root. Commands that start the app, read it, or stop it run outside the sandbox: they use systemd user units, `/tmp`, and the repo's `target/` folder. Cargo and pnpm commands that download need network access.
 
 ## 1. Checks
 
@@ -36,7 +36,7 @@ The window opens on the user's screen so they can watch. Prefer that. Use `--vir
 
 ```bash
 env -u CARGO_TARGET_DIR cargo build -p dealphabet-desktop   # all permission; must land in target/
-S=.cursor/skills/app-testing/scripts/app.mjs
+S=.claude/skills/app-testing/scripts/app.mjs
 node $S start --fresh                                  # fresh install; opens a visible window; prints the first screen
 node $S click "Continue to the catalog"                # prints the next screen
 node $S screenshot /tmp/dealphabet-agent/catalog.png   # then read the PNG
@@ -86,7 +86,7 @@ Known issues and their fixes are in `docs/process/troubleshooting.md`. Read it w
 ## Do not
 
 - Do not run the app without the memory cap: no plain `pnpm dev` or `target/debug/dealphabet-desktop` from the agent. A runaway page once used all the VM's memory and froze the machine.
-- Do not drive the app through the Cursor browser. A normal browser has no Tauri backend, so the app only shows its "could not read its data folder" message.
+- Do not drive the app through a browser (Chrome or the built-in browser tools). A normal browser has no Tauri backend, so the app only shows its "could not read its data folder" message.
 - Do not use the user's real data folder (`--real`, or `db` on it) unless the user asks.
 - Do not leave units running at the end of a turn. Run `node $S stop`.
 - Do not use `--virtual` by default. The user wants to see the window.

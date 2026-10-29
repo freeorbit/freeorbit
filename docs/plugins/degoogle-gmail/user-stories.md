@@ -356,7 +356,7 @@ As a power user, I want the new address to be on a domain I control, so that the
 
 Acceptance:
 
-- I can enter a custom-domain address during setup (GM-06) when advanced mode is on.
+- Setup (GM-06) accepts an address on any domain. With advanced mode on, the step also explains using a domain I control.
 - The plugin does not register the domain or edit DNS for me. It tells me that those happen at the registrar and the provider.
 - The step finishes with AI off.
 

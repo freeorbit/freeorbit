@@ -1,8 +1,3 @@
----
-description: How Dealphabet docs are organized and how new work is recorded
-alwaysApply: true
----
-
 # Project docs
 
 Follow the four steps in [docs/process/approach.md](docs/process/approach.md), for the app and for each plugin. Do not treat Step 2 as finished for good. A later step can send the work back to design, then through architecture and implementation again. Do not pick a tech stack or architecture before Step 3. If an idea shows up early, log it in that area's `open-questions.md`.
@@ -32,3 +27,13 @@ Development and tests never use real personal data. Use the synthetic data from 
 Design frames are in [docs/design/frames.md](docs/design/frames.md). Draw and render them with the `design-frames` skill.
 
 After adding a doc, add its row to [docs/README.md](docs/README.md). When a step starts or finishes, update its cell in the status table. Do not retell the change in the index.
+
+# Log issues
+
+When an issue takes real debugging (a failed build, a crash, a blank screen, a tool that misbehaves, a sandbox or machine quirk), add an entry to [docs/process/troubleshooting.md](docs/process/troubleshooting.md) in the same change that fixes it. That includes issues fixed by a workaround and issues left open.
+
+Each entry gets a short title, the date, and a status (Fixed, Workaround, Open, Harmless, or Avoid). Then it has the symptom as the user or the agent saw it, with the exact error text, the cause, and the fix or workaround. Put it under the matching group, or start a new group.
+
+Read the log before debugging a symptom that looks familiar. Do not delete old entries. Mark an outdated one instead.
+
+A typo, or a compile error fixed on the first try, does not need an entry.

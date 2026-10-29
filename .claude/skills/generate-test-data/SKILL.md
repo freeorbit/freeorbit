@@ -12,10 +12,10 @@ argument-hint: "<plugin> [profile=all|none] [fixtures=all|none] [--profile-out t
 Run the script. Do not assemble the `cargo` commands yourself. The design of the data stays in the `test-data` skill.
 
 ```bash
-.cursor/skills/generate-test-data/scripts/generate.sh <plugin> [profile] [fixtures] [options]
+.claude/skills/generate-test-data/scripts/generate.sh <plugin> [profile] [fixtures] [options]
 ```
 
-Words typed after `/generate-test-data` are the script arguments, in that order. A flag the user names replaces the matching default.
+Words typed after `/generate-test-data` are the script arguments, in that order. They arrive as `$ARGUMENTS`. A flag the user names replaces the matching default.
 
 | Argument | Omitted | Passed |
 | --- | --- | --- |

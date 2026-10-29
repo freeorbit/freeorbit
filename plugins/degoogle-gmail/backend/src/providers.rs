@@ -27,6 +27,15 @@ pub struct Provider {
     pub domain: String,
     pub encryption: String,
     pub storage: String,
+    /// The short name the setup steps use, such as "Proton".
+    pub site_name: String,
+    /// The provider's own signup page (GM-06).
+    pub signup: String,
+    /// A sample address on the provider's domain, for the field.
+    pub example: String,
+    /// The provider's own line under "create the account", such as what it
+    /// may ask for.
+    pub signup_note: String,
 }
 
 pub struct Catalog {
@@ -37,21 +46,26 @@ pub struct Catalog {
 
 pub fn catalog() -> &'static Catalog {
     static CATALOG: OnceLock<Catalog> = OnceLock::new();
-    CATALOG.get_or_init(|| {
-        let file: File =
-            toml::from_str(FILE).expect("plugins/degoogle-gmail/data/providers.toml is valid");
-        Catalog {
-            snapshot: file.snapshot,
-            note: file.note,
-            providers: file.provider,
-        }
+    CATALOG
+        .get_or_init(|| parse(FILE).expect("plugins/degoogle-gmail/data/providers.toml is valid"))
+}
+
+/// Read a provider list in the shipped file's shape. Test data uses this for
+/// its own snapshots, as `parse_service_files` does for services.
+pub fn parse(text: &str) -> Result<Catalog, String> {
+    let file: File = toml::from_str(text).map_err(|err| err.to_string())?;
+    Ok(Catalog {
+        snapshot: file.snapshot,
+        note: file.note,
+        providers: file.provider,
     })
 }
 
-pub fn get(id: &str) -> Result<&'static Provider, PluginError> {
-    catalog()
-        .providers
-        .iter()
-        .find(|provider| provider.id == id)
-        .ok_or_else(|| PluginError::Other(format!("no provider `{id}`")))
+impl Catalog {
+    pub fn get(&self, id: &str) -> Result<&Provider, PluginError> {
+        self.providers
+            .iter()
+            .find(|provider| provider.id == id)
+            .ok_or_else(|| PluginError::Other(format!("no provider `{id}`")))
+    }
 }

@@ -72,6 +72,16 @@ pub fn all() -> Vec<Scenario> {
             build: gmail_service_just_added,
         },
         Scenario {
+            name: "gmail-setup-paused",
+            about: "The tiny archive is read and Proton Mail is picked. No new address yet, so Prepare opens on setup. The app runs against the shipped providers, so Kestrel Mail and its guide marker do not show.",
+            build: gmail_setup_paused,
+        },
+        Scenario {
+            name: "gmail-advanced-own-domain",
+            about: "Advanced mode on, Proton Mail picked, and tomas@okafor.example.org kept as the new address.",
+            build: gmail_advanced_own_domain,
+        },
+        Scenario {
             name: "gmail-guides-before-update",
             about: "D20 on catalog v1: First Harbor Bank and Greenleaf have their own guides, Harbor Weekly's note was cleared, and City permits went back to ours. The app runs against the shipped catalog, so the .test guides themselves do not show.",
             build: super::guides::before_update,
@@ -98,6 +108,22 @@ fn gmail_prepare_started(core: &Core) -> Result<(), CoreError> {
 fn gmail_provider_chosen(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     gmail::pick_provider(&core.context(GMAIL)?, "proton")?;
+    Ok(())
+}
+
+fn gmail_setup_paused(core: &Core) -> Result<(), CoreError> {
+    gmail_archive_read(core)?;
+    gmail::pick_provider(&core.context(GMAIL)?, "proton")?;
+    Ok(())
+}
+
+fn gmail_advanced_own_domain(core: &Core) -> Result<(), CoreError> {
+    gmail_setup_paused(core)?;
+    core.set_advanced_mode(true)?;
+    let used = gmail::use_address(&core.context(GMAIL)?, "tomas@okafor.example.org")?;
+    if let Some(refused) = used.refused {
+        return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
+    }
     Ok(())
 }
 
@@ -293,6 +319,28 @@ mod tests {
         let choice = gmail::provider_choice(&core.context(GMAIL).unwrap()).unwrap();
         assert_eq!(choice.picked_id, None);
         assert!(!choice.providers.is_empty());
+    }
+
+    #[test]
+    fn gmail_setup_paused_has_a_pick_and_no_address() {
+        let (_dir, core) = build("gmail-setup-paused");
+        let setup = gmail::setup(&core.context(GMAIL).unwrap())
+            .unwrap()
+            .unwrap();
+        assert_eq!(setup.provider_id, "proton");
+        assert_eq!(setup.address, None);
+    }
+
+    #[test]
+    fn gmail_advanced_own_domain_keeps_the_own_domain_address() {
+        let (_dir, core) = build("gmail-advanced-own-domain");
+        assert!(core.app_state().unwrap().advanced_mode);
+        let setup = gmail::setup(&core.context(GMAIL).unwrap())
+            .unwrap()
+            .unwrap();
+        let kept = setup.address.unwrap();
+        assert_eq!(kept.address, "tomas@okafor.example.org");
+        assert!(kept.same_provider);
     }
 
     #[test]

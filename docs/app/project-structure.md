@@ -14,7 +14,8 @@ project-dealphabet/
   tsconfig.base.json      TypeScript settings every UI package extends
   README.md
   docs/                   Steps 1 to 3: stories, flows, design, architecture
-  .cursor/                Rules and skills for this repo
+  CLAUDE.md               Agent rules for this repo
+  .claude/                Agent skills and subagents for this repo
   apps/
     desktop/
       src-tauri/          Tauri entry: window, config, capabilities, command wiring
@@ -40,7 +41,7 @@ project-dealphabet/
 
 ### Repo root
 
-Workspace files, the README, `docs/`, and `.cursor/`. No app code lives at the root. `Cargo.toml` lists the Rust crates and pins their versions. `pnpm-workspace.yaml` lists the UI packages, and `package.json` holds the root scripts.
+Workspace files, the README, `docs/`, `CLAUDE.md`, and `.claude/`. No app code lives at the root. `Cargo.toml` lists the Rust crates and pins their versions. `pnpm-workspace.yaml` lists the UI packages, and `package.json` holds the root scripts.
 
 ### `apps/desktop`
 

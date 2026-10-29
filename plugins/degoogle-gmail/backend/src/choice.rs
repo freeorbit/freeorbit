@@ -6,7 +6,7 @@ use dealphabet_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
-use crate::providers;
+use crate::providers::{self, Catalog};
 
 /// The list in snapshot order, and the provider picked, if any.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -33,6 +33,13 @@ pub struct ProviderRow {
 }
 
 pub fn provider_choice(ctx: &PluginContext) -> Result<ProviderChoice, PluginError> {
+    provider_choice_with(ctx, providers::catalog())
+}
+
+pub fn provider_choice_with(
+    ctx: &PluginContext,
+    catalog: &Catalog,
+) -> Result<ProviderChoice, PluginError> {
     let picked_id = ctx.with_db(|conn| {
         let picked = conn
             .query_row(
@@ -43,12 +50,11 @@ pub fn provider_choice(ctx: &PluginContext) -> Result<ProviderChoice, PluginErro
             .optional()?;
         Ok(picked)
     })?;
-    let catalog = providers::catalog();
     Ok(ProviderChoice {
         snapshot: catalog.snapshot.clone(),
         note: catalog.note.clone(),
         // A pick that left the snapshot is shown as no pick, not as an error.
-        picked_id: picked_id.filter(|id| providers::get(id).is_ok()),
+        picked_id: picked_id.filter(|id| catalog.get(id).is_ok()),
         providers: catalog
             .providers
             .iter()
@@ -70,7 +76,15 @@ pub fn pick_provider(
     ctx: &PluginContext,
     provider_id: &str,
 ) -> Result<ProviderChoice, PluginError> {
-    providers::get(provider_id)?;
+    pick_provider_with(ctx, provider_id, providers::catalog())
+}
+
+pub fn pick_provider_with(
+    ctx: &PluginContext,
+    provider_id: &str,
+    catalog: &Catalog,
+) -> Result<ProviderChoice, PluginError> {
+    catalog.get(provider_id)?;
     ctx.with_db(|conn| {
         conn.execute(
             "INSERT INTO provider_pick (id, provider_id) VALUES (1, ?1)
@@ -79,5 +93,5 @@ pub fn pick_provider(
         )?;
         Ok(())
     })?;
-    provider_choice(ctx)
+    provider_choice_with(ctx, catalog)
 }

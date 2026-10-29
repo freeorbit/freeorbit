@@ -44,6 +44,10 @@ export const commands = {
 	gmailProviderChoice: () => typedError<ProviderChoice_Serialize, CommandError>(__TAURI_INVOKE("gmail_provider_choice")),
 	/**  Record the provider the user picked. Nothing is picked until this (GM-04). */
 	gmailPickProvider: (providerId: string) => typedError<ProviderChoice_Serialize, CommandError>(__TAURI_INVOKE("gmail_pick_provider", { providerId })),
+	/**  The setup step for the picked provider, and the address if one is kept (GM-06). */
+	gmailSetup: () => typedError<Setup_Serialize | null, CommandError>(__TAURI_INVOKE("gmail_setup")),
+	/**  Check the new address and keep it, or say why it was refused (GM-06, GM-24). */
+	gmailUseAddress: (address: string) => typedError<UseAddress_Serialize, CommandError>(__TAURI_INVOKE("gmail_use_address", { address })),
 	/**  Jobs the shell's Activity box shows (GM-01, and later long jobs). */
 	listJobs: () => typedError<JobSnapshot[], CommandError>(__TAURI_INVOKE("list_jobs")),
 	/**  Continue paused jobs for one plugin (APP-11). */
@@ -330,6 +334,16 @@ export type Manifest_Serialize = {
 	ai_tools: AiTool[],
 };
 
+export type NewAddress = {
+	address: string,
+	/**
+	 *  The provider picked when the address was entered. It differs from the
+	 *  current pick after a re-pick, and the address is kept.
+	 */
+	providerName: string,
+	sameProvider: boolean,
+};
+
 /**  What the user wrote: sections, or one pasted note. Never both (GM-31). */
 export type OwnGuide = { kind: "sections"; sections: GuideSection[] } | { kind: "note"; note: string };
 
@@ -475,6 +489,31 @@ export type ServiceStatus = "todo" | "done" | "skipped" |
 /**  "Delete account instead". */
 "delete-account" | "unsubscribe";
 
+/**  The setup step for the picked provider. Absent until a provider is picked. */
+export type Setup = Setup_Serialize | Setup_Deserialize;
+
+/**  The setup step for the picked provider. Absent until a provider is picked. */
+export type Setup_Deserialize = {
+	providerId: string,
+	providerName: string,
+	siteName: string,
+	signup: string,
+	example: string,
+	signupNote: string,
+	address?: NewAddress | null,
+};
+
+/**  The setup step for the picked provider. Absent until a provider is picked. */
+export type Setup_Serialize = {
+	providerId: string,
+	providerName: string,
+	siteName: string,
+	signup: string,
+	example: string,
+	signupNote: string,
+	address: NewAddress | null,
+};
+
 export type TakeoutSummary = {
 	/**  A JavaScript number holds these counts exactly. */
 	messages: number,
@@ -484,6 +523,21 @@ export type TakeoutSummary = {
 	serviceEstimate: number,
 	/**  Which of `mail`, `contacts`, and `calendars` were absent. */
 	missing: string[],
+};
+
+/**  What "Use this address" did. A refused address keeps the user on the step. */
+export type UseAddress = UseAddress_Serialize | UseAddress_Deserialize;
+
+/**  What "Use this address" did. A refused address keeps the user on the step. */
+export type UseAddress_Deserialize = {
+	setup?: Setup_Deserialize | null,
+	refused?: string | null,
+};
+
+/**  What "Use this address" did. A refused address keeps the user on the step. */
+export type UseAddress_Serialize = {
+	setup: Setup_Serialize | null,
+	refused: string | null,
 };
 
 /* Tauri Specta runtime */

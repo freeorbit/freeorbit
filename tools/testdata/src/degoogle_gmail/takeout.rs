@@ -235,6 +235,8 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `guide-empty-text.toml` | A service file whose section has empty text. Asserts nothing yet. APP-24, GM-16. |
 | `guide-link-not-https.toml` | Buttons on `http://`, `mailto:`, and `javascript:` addresses. Asserts nothing yet. GM-16, GM-31. |
 | `own-note-long.txt` | A pasted note of 100,000 characters with mixed CRLF and LF, a tab, and CJK, ending in `DLPH-OWN-GUIDE-15-NOTE`. GM-31, GM-27. |
+| `addr-inputs.toml` | D13 and the `addr-own` inputs, each listed as accepted or refused by the new-address check. GM-06, GM-24. |
+| `setup-guide-missing.toml` | A provider snapshot whose one provider has no setup guide. No verdict yet, so it asserts only that the parser refuses it. GM-06. |
 
 An archive over 4 GB is not stored here. The reader test forces the zip64 record on a small file instead.
 
@@ -284,6 +286,8 @@ Hi\n"
     write_file(&split.join("takeout-001.zip"), &one)?;
     write_file(&split.join("takeout-003.zip"), &one)?;
     super::guides::write_fixtures(dir)?;
+    super::addresses::write_fixtures(dir)?;
+    super::providers::write_fixtures(dir)?;
     write_file(&dir.join("README.md"), FIXTURE_README.as_bytes())?;
     Ok(())
 }
@@ -652,6 +656,8 @@ mod tests {
             "guide-empty-text.toml",
             "guide-link-not-https.toml",
             "own-note-long.txt",
+            "addr-inputs.toml",
+            "setup-guide-missing.toml",
         ] {
             let expected = std::fs::read(fresh.path().join(name)).unwrap();
             let got = std::fs::read(committed.join(name))

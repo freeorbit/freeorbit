@@ -7,8 +7,9 @@ use dealphabet_core::{
     Accent, AppState, Appearance, Core, DataFolder, JourneyPlace, PluginSummary,
 };
 use dealphabet_degoogle_gmail::{
-    JourneyStatus, OwnGuide, PrepareStatus, ProviderChoice, ScanStatus, ServiceGuide, FILE_KEY,
-    JOB_KIND, JOB_PART, JOB_TITLE, SCAN_JOB_KIND, SCAN_JOB_PART, SCAN_JOB_TITLE,
+    JourneyStatus, OwnGuide, PrepareStatus, ProviderChoice, ScanStatus, ServiceGuide, Setup,
+    UseAddress, FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE, SCAN_JOB_KIND, SCAN_JOB_PART,
+    SCAN_JOB_TITLE,
 };
 use dealphabet_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -296,6 +297,25 @@ pub fn gmail_pick_provider(
         &ctx,
         &provider_id,
     )?)
+}
+
+/// The setup step for the picked provider, and the address if one is kept (GM-06).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_setup(core: State<'_, Core>) -> Result<Option<Setup>, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    Ok(dealphabet_degoogle_gmail::setup(&ctx)?)
+}
+
+/// Check the new address and keep it, or say why it was refused (GM-06, GM-24).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_use_address(
+    core: State<'_, Core>,
+    address: String,
+) -> Result<UseAddress, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    Ok(dealphabet_degoogle_gmail::use_address(&ctx, &address)?)
 }
 
 fn gmail_scan(core: &Core) -> Result<ScanStatus, CommandError> {

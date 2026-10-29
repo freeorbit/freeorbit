@@ -7,6 +7,7 @@ import {
   type PrepareStatus,
   type ProviderChoice,
   type ScanStatus,
+  type Setup,
 } from "@dealphabet/plugin-client";
 import { Button, OverviewBlock, PageHeader } from "@dealphabet/ui-kit";
 
@@ -53,6 +54,7 @@ export function Overview() {
   const [choice, setChoice] = useState<ProviderChoice | null>(null);
   const [jobs, setJobs] = useState<JobSnapshot[]>([]);
   const [scan, setScan] = useState<ScanStatus | null>(null);
+  const [setup, setSetup] = useState<Setup | null>(null);
 
   useEffect(() => {
     let gone = false;
@@ -60,11 +62,12 @@ export function Overview() {
     async function tick() {
       try {
         await unwrap(commands.gmailStartJourney());
-        const [nextStatus, nextChoice, nextJobs, nextScan] = await Promise.all([
+        const [nextStatus, nextChoice, nextJobs, nextScan, nextSetup] = await Promise.all([
           unwrap(commands.gmailPrepareStatus()),
           unwrap(commands.gmailProviderChoice()),
           unwrap(commands.listJobs()),
           unwrap(commands.gmailScanStatus()),
+          unwrap(commands.gmailSetup()),
         ]);
         if (gone) return;
         setError(null);
@@ -72,6 +75,7 @@ export function Overview() {
         setChoice(nextChoice);
         setJobs(nextJobs.filter((job) => job.pluginId === PLUGIN));
         setScan(nextScan);
+        setSetup(nextSetup);
       } catch (err) {
         if (!gone) setError(err instanceof Error ? err.message : String(err));
       }
@@ -123,7 +127,10 @@ export function Overview() {
             { label: "Bring in your Takeout", status: bringNote(phase) === "Not yet" ? NOT_STARTED : bringNote(phase) },
             { label: "See the size of the job", status: sizeNote(status?.summary, phase) === "Not yet" ? NOT_STARTED : sizeNote(status?.summary, phase) },
             { label: "Choose a provider", status: picked ? picked.name : NOT_STARTED },
-            { label: "Set up the new account", status: NOT_STARTED },
+            {
+              label: "Set up the new account",
+              status: setup?.address ? setup.address.address : setup ? "Waiting on you" : NOT_STARTED,
+            },
           ]}
           action={
             <Button variant="primary" onClick={() => openPart("prepare")}>
