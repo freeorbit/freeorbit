@@ -91,11 +91,19 @@ Automating the change would mean storing credentials or driving a browser on ban
 The process is agreed, in [test-data.md](../../process/test-data.md). The spec is [test-data.md](test-data.md), and its Gaps section lists what the stories leave unclear for testing. Most of those gaps follow from the Takeout rewording above. Still open:
 
 - **Shape check of a real Takeout export (chunk 8).** A script Ken runs on his own export. It prints the folder layout, file names, counts, every header name it sees, the encodings it sees, and the line endings (LF, CRLF, or mixed). It never prints a header value. Ken reads its output before sharing it. Decided 2026-10-28.
-- **A fake new mailbox (chunk 14).** Moving mail, the check step, notify, and monitor need an IMAP and SMTP server to talk to. Candidates: a mail server in a container, such as GreenMail or Dovecot, or a small in-process fake in the tests. It is a new tool, so it is asked about at the start of chunk 14. The new mailbox password and the user-entered host approval wait with it. Chunk 13 saves the address only.
-- **Keychain during test runs (chunk 14).** Tests use an in-memory store. Open: whether the app started by the app-testing skill writes to a separate keychain service name, or to an in-memory store, so a test password never sits next to a real one. The first secret is the new mailbox password, stored in chunk 14.
+- **A fake new mailbox (chunk 14b).** Moving mail, the check step, notify, and monitor need an IMAP and SMTP server to talk to. Candidates: a mail server in a container, such as GreenMail or Dovecot, or a small in-process fake in the tests. It is a new tool, so it is asked about at the start of chunk 14b. The new mailbox password and the user-entered host approval wait with it. Chunk 13 saves the address only.
+- **Keychain during test runs (chunk 14b).** Tests use an in-memory store. Open: whether the app started by the app-testing skill writes to a separate keychain service name, or to an in-memory store, so a test password never sits next to a real one. The first secret is the new mailbox password, stored in chunk 14b.
 
 ## Smaller questions for Step 3
 
 - How "estimate of linked services" in GM-02 is counted: a quick pass over the headers before the full scan, counting the same organizations GM-13 would. How wrong it is allowed to be is still open, until Step 4 measures it on real archives.
 - Monitoring: answered. It watches the new mailbox, checking at launch and while the app is open. It is not a scheduled background service. How long the phase lasts is the user's choice, because they decide when to retire.
 - "Delete the mailbox" in GM-23: answered. The plugin guides the user to Google's own delete page and calls no delete API.
+
+## Move frames (chunk 14)
+
+Checked 2026-10-29 against `gm-move`. It showed an IMAP copy to Proton, and the folder choice, the guided import, contacts, calendar, and the check had no frame. Ken split the chunk and chose to draw first. `gm-move-guided`, `gm-move-contacts`, `gm-move-calendar`, `gm-move-check`, and `gm-overview-guided` are drawn, and `gm-move` and the running and waiting overviews show Fastmail for 14b. Ken accepted them on 2026-10-30.
+
+- **Proton and Tuta import steps.** The frames name Proton's import page, contacts, and calendar in general terms. The exact pages and whether each takes an mbox, a vCard, and an iCal file are checked against Proton's and Tuta's help pages before the step text and links ship.
+- **Folder list for the test data.** The spec's D05 asks which system labels are folders. Decided 2026-10-30 ([decisions](../../decisions.md)). The generator's mail has only Inbox and four user labels, so Spam, Trash, and the flags are not exercised yet. The next refresh that touches GM-07 can bring D05 in line.
+- **Tuta and Proton import links.** The step buttons open each provider's app (`mail_import`, `contacts_import`, `calendar_import` in `data/providers.toml`), not a checked import page.

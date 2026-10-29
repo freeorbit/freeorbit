@@ -59,6 +59,13 @@ const APP_MIGRATIONS: &[Migration] = &[
         step_id TEXT NOT NULL,
         PRIMARY KEY (plugin_id, step_id)
     );",
+    "CREATE TABLE save_target (
+        plugin_id TEXT NOT NULL,
+        key TEXT NOT NULL,
+        path TEXT NOT NULL,
+        folder INTEGER NOT NULL,
+        PRIMARY KEY (plugin_id, key)
+    );",
 ];
 
 pub fn app_db_path(data_dir: &Path) -> PathBuf {

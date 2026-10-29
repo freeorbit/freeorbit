@@ -168,6 +168,9 @@ export function Prepare() {
   const picked = choice?.providers.find((row) => row.id === choice.pickedId);
   const chosen = choice?.providers.find((row) => row.id === selected);
   const phase = status?.phase;
+  // Prepare is done when the archive is read, a provider is picked, and the
+  // new address is kept. Size of the job has nothing to do once it shows.
+  const done = phase === "ready" && Boolean(setup?.address);
 
   // Done and waiting-on-you notes use the accent, as on gm-prepare-setup.
   const steps: { id: StepId; title: string; note: string; accent?: boolean }[] = [
@@ -196,7 +199,7 @@ export function Prepare() {
       </div>
       <div className={styles.titleRow}>
         <h1 className={styles.title}>Prepare</h1>
-        <Pill>In progress</Pill>
+        <Pill tone={done ? "accent" : "neutral"}>{done ? "Done" : "In progress"}</Pill>
       </div>
       <p className={styles.lead}>
         Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account. Open any

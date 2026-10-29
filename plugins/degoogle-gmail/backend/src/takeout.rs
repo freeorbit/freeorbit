@@ -2,7 +2,7 @@
 //! The archive is read in place. Forgetting drops the plugin's copy of the
 //! path and the summary, and does not change the file.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
 use dealphabet_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
@@ -62,14 +62,23 @@ pub struct PrepareStatus {
     pub summary: Option<TakeoutSummary>,
 }
 
+/// Forget the read archive and everything taken from it: the summary, the
+/// scan, and the move's saved files, checks, and folder choices. A new
+/// archive is a new snapshot, so none of that applies to it.
 pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         conn.execute_batch(
             "DELETE FROM takeout_summary;
              DELETE FROM takeout_progress;
              DELETE FROM takeout_domain;
+             DELETE FROM takeout_folder_set;
+             DELETE FROM takeout_calendar;
              DELETE FROM found_service;
-             DELETE FROM scan_progress;",
+             DELETE FROM scan_progress;
+             DELETE FROM move_item;
+             DELETE FROM move_check;
+             DELETE FROM move_mail_progress;
+             DELETE FROM move_choice;",
         )?;
         Ok(())
     })
@@ -134,9 +143,21 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     .map_err(PluginError::Other)?;
     if snap.paused {
         save_progress(ctx, snap.messages, &snap.domains)?;
+        save_folder_sets(ctx, &snap.folder_sets)?;
         return Ok(JobRun::Paused);
     }
     save_summary(ctx, &snap)?;
+    save_folder_sets(ctx, &snap.folder_sets)?;
+    ctx.with_db(|conn| {
+        conn.execute("DELETE FROM takeout_calendar", [])?;
+        for (name, events) in &snap.calendar_list {
+            conn.execute(
+                "INSERT OR REPLACE INTO takeout_calendar (name, events) VALUES (?1, ?2)",
+                params![name, *events as i64],
+            )?;
+        }
+        Ok(())
+    })?;
     Ok(JobRun::Finished)
 }
 
@@ -156,6 +177,7 @@ fn load_resume(ctx: &PluginContext) -> Result<Resume, PluginError> {
         Ok(Resume {
             messages: messages.unwrap_or(0) as u64,
             domains,
+            folder_sets: load_folder_sets(conn)?,
         })
     })
 }
@@ -243,4 +265,30 @@ fn load_summary(
         service_estimate: estimate as u64,
         missing,
     }))
+}
+
+/// Messages per set of folders, kept through a pause and after the read.
+pub(crate) fn load_folder_sets(
+    conn: &dealphabet_plugin_api::rusqlite::Connection,
+) -> Result<BTreeMap<String, u64>, PluginError> {
+    let mut stmt = conn.prepare("SELECT folders, messages FROM takeout_folder_set")?;
+    let rows = stmt
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)? as u64))
+        })?
+        .collect::<Result<BTreeMap<_, _>, _>>()?;
+    Ok(rows)
+}
+
+fn save_folder_sets(ctx: &PluginContext, sets: &BTreeMap<String, u64>) -> Result<(), PluginError> {
+    ctx.with_db(|conn| {
+        conn.execute("DELETE FROM takeout_folder_set", [])?;
+        for (folders, messages) in sets {
+            conn.execute(
+                "INSERT INTO takeout_folder_set (folders, messages) VALUES (?1, ?2)",
+                params![folders, *messages as i64],
+            )?;
+        }
+        Ok(())
+    })
 }

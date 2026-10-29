@@ -82,6 +82,11 @@ pub fn all() -> Vec<Scenario> {
             build: gmail_advanced_own_domain,
         },
         Scenario {
+            name: "gmail-move-ready",
+            about: "The tiny archive is read, Proton Mail is picked, and you@proton.example.net is the new address. Move has not started.",
+            build: gmail_move_ready,
+        },
+        Scenario {
             name: "gmail-guides-before-update",
             about: "D20 on catalog v1: First Harbor Bank and Greenleaf have their own guides, Harbor Weekly's note was cleared, and City permits went back to ours. The app runs against the shipped catalog, so the .test guides themselves do not show.",
             build: super::guides::before_update,
@@ -111,7 +116,7 @@ fn gmail_provider_chosen(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn gmail_setup_paused(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_setup_paused(core: &Core) -> Result<(), CoreError> {
     gmail_archive_read(core)?;
     gmail::pick_provider(&core.context(GMAIL)?, "proton")?;
     Ok(())
@@ -124,6 +129,16 @@ fn gmail_advanced_own_domain(core: &Core) -> Result<(), CoreError> {
     if let Some(refused) = used.refused {
         return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
     }
+    Ok(())
+}
+
+pub(crate) fn gmail_move_ready(core: &Core) -> Result<(), CoreError> {
+    gmail_setup_paused(core)?;
+    let used = gmail::use_address(&core.context(GMAIL)?, "you@proton.example.net")?;
+    if let Some(refused) = used.refused {
+        return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
+    }
+    core.set_journey_place(GMAIL, "move", "")?;
     Ok(())
 }
 

@@ -309,6 +309,26 @@ impl Core {
         files::note_file(&db, plugin_id, key, path)
     }
 
+    /// Remember where the user chose to save, a file or a folder. The plugin
+    /// can write there and cannot see the path.
+    pub fn note_save_target(
+        &self,
+        plugin_id: &str,
+        key: &str,
+        path: &Path,
+        folder: bool,
+    ) -> Result<(), CoreError> {
+        self.require_on(plugin_id)?;
+        let db = self.app_db()?;
+        files::note_save_target(&db, plugin_id, key, path, folder)
+    }
+
+    /// Where a save target points, for the app to show the user.
+    pub fn save_target(&self, plugin_id: &str, key: &str) -> Result<Option<PathBuf>, CoreError> {
+        let db = self.app_db()?;
+        files::save_target(&db, plugin_id, key)
+    }
+
     /// Forget a picked file. The file on disk is left as it is.
     pub fn forget_file(&self, plugin_id: &str, key: &str) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;

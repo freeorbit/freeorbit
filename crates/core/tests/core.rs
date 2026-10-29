@@ -489,3 +489,46 @@ fn hidden_help_survives_restart_and_clears_with_the_plugin_data() {
     core.set_enabled("sample", true).unwrap();
     assert!(core.hidden_help("sample").unwrap().is_empty());
 }
+
+#[test]
+fn a_plugin_writes_only_where_the_user_chose() {
+    use std::io::Write;
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample", &[]).unwrap();
+    let ctx = core.context("sample").unwrap();
+    assert!(ctx.create_file("out", false).is_err());
+
+    let out = dir.path().join("saved.txt");
+    core.note_save_target("sample", "out", &out, false).unwrap();
+    ctx.create_file("out", false)
+        .unwrap()
+        .write_all(b"one\n")
+        .unwrap();
+    ctx.create_file("out", true)
+        .unwrap()
+        .write_all(b"two\n")
+        .unwrap();
+    assert_eq!(std::fs::read_to_string(&out).unwrap(), "one\ntwo\n");
+    assert!(ctx.create_in_folder("out", "x.txt").is_err());
+    assert_eq!(
+        core.save_target("sample", "out").unwrap(),
+        Some(out.canonicalize().unwrap())
+    );
+
+    let folder = dir.path().join("folder");
+    std::fs::create_dir(&folder).unwrap();
+    core.note_save_target("sample", "folder", &folder, true)
+        .unwrap();
+    ctx.create_in_folder("folder", "a.ics").unwrap();
+    assert!(folder.join("a.ics").exists());
+    for bad in ["../escape.ics", "sub/a.ics", "..", ""] {
+        assert!(ctx.create_in_folder("folder", bad).is_err(), "{bad}");
+    }
+    assert!(ctx.create_file("folder", false).is_err());
+
+    let missing = dir.path().join("nowhere").join("x.txt");
+    assert!(core
+        .note_save_target("sample", "out", &missing, false)
+        .is_err());
+}

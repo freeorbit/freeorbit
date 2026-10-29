@@ -7,9 +7,9 @@ use dealphabet_core::{
     Accent, AppState, Appearance, Core, DataFolder, JourneyPlace, PluginSummary,
 };
 use dealphabet_degoogle_gmail::{
-    JourneyStatus, OwnGuide, PrepareStatus, ProviderChoice, ScanStatus, ServiceGuide, Setup,
-    UseAddress, FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE, SCAN_JOB_KIND, SCAN_JOB_PART,
-    SCAN_JOB_TITLE,
+    ItemState, JourneyStatus, MoveItem, MoveState, OwnGuide, PrepareStatus, ProviderChoice,
+    ScanStatus, ServiceGuide, Setup, UseAddress, FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE,
+    SCAN_JOB_KIND, SCAN_JOB_PART, SCAN_JOB_TITLE,
 };
 use dealphabet_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -246,6 +246,17 @@ pub fn gmail_prepare_status(core: State<'_, Core>) -> Result<PrepareStatus, Comm
     gmail_status(&core)
 }
 
+/// A new or forgotten archive stops every job that reads it: the Takeout
+/// read, the scan, and the move's saves.
+fn drop_archive_jobs(core: &Core) -> Result<(), CommandError> {
+    core.delete_job(GMAIL, JOB_KIND)?;
+    core.delete_job(GMAIL, SCAN_JOB_KIND)?;
+    for item in MoveItem::ALL {
+        core.delete_job(GMAIL, item.job())?;
+    }
+    Ok(())
+}
+
 /// Remember an archive the user picked. This does not read it (GM-01).
 #[tauri::command]
 #[specta::specta]
@@ -253,8 +264,7 @@ pub fn gmail_note_archive(
     core: State<'_, Core>,
     path: String,
 ) -> Result<PrepareStatus, CommandError> {
-    core.delete_job(GMAIL, JOB_KIND)?;
-    core.delete_job(GMAIL, SCAN_JOB_KIND)?;
+    drop_archive_jobs(&core)?;
     core.note_file(GMAIL, FILE_KEY, Path::new(&path))?;
     let ctx = core.context(GMAIL)?;
     dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
@@ -265,8 +275,7 @@ pub fn gmail_note_archive(
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_read_archive(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
-    core.delete_job(GMAIL, JOB_KIND)?;
-    core.delete_job(GMAIL, SCAN_JOB_KIND)?;
+    drop_archive_jobs(&core)?;
     let ctx = core.context(GMAIL)?;
     dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
     core.start_job(GMAIL, JOB_KIND, JOB_TITLE, JOB_PART)?;
@@ -277,8 +286,7 @@ pub fn gmail_read_archive(core: State<'_, Core>) -> Result<PrepareStatus, Comman
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_forget_archive(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
-    core.delete_job(GMAIL, JOB_KIND)?;
-    core.delete_job(GMAIL, SCAN_JOB_KIND)?;
+    drop_archive_jobs(&core)?;
     let ctx = core.context(GMAIL)?;
     dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
     core.forget_file(GMAIL, FILE_KEY)?;
@@ -316,6 +324,120 @@ pub fn gmail_use_address(
 ) -> Result<UseAddress, CommandError> {
     let ctx = core.context(GMAIL)?;
     Ok(dealphabet_degoogle_gmail::use_address(&ctx, &address)?)
+}
+
+/// The move page, with where each file was saved. Plugins never see these
+/// paths. The app shows them so the user can find the file (GM-07 to GM-10).
+#[derive(Debug, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MoveView {
+    pub state: MoveState,
+    pub mail_to: Option<String>,
+    pub contacts_to: Option<String>,
+    pub calendar_to: Option<String>,
+}
+
+fn gmail_move(core: &Core) -> Result<MoveView, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    let jobs: Vec<JobSnapshot> = core
+        .jobs()?
+        .into_iter()
+        .filter(|job| job.plugin_id == GMAIL)
+        .collect();
+    let place = |item: MoveItem| -> Result<Option<String>, CommandError> {
+        Ok(core
+            .save_target(GMAIL, item.target())?
+            .map(|path| path.to_string_lossy().into_owned()))
+    };
+    Ok(MoveView {
+        state: dealphabet_degoogle_gmail::move_state(&ctx, &jobs)?,
+        mail_to: place(MoveItem::Mail)?,
+        contacts_to: place(MoveItem::Contacts)?,
+        calendar_to: place(MoveItem::Calendar)?,
+    })
+}
+
+/// The move page (GM-07 to GM-10).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_move_state(core: State<'_, Core>) -> Result<MoveView, CommandError> {
+    gmail_move(&core)
+}
+
+/// Tick or untick a folder (`folder`) or a calendar (`calendar`).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_move_choose(
+    core: State<'_, Core>,
+    kind: String,
+    name: String,
+    included: bool,
+) -> Result<MoveView, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::move_choose(&ctx, &kind, &name, included)?;
+    gmail_move(&core)
+}
+
+/// Save an item where the user picked: a file for mail and contacts, a
+/// folder for calendars. The save runs as a job.
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_move_save(
+    core: State<'_, Core>,
+    item: MoveItem,
+    path: String,
+) -> Result<MoveView, CommandError> {
+    core.delete_job(GMAIL, item.job())?;
+    core.note_save_target(
+        GMAIL,
+        item.target(),
+        Path::new(&path),
+        item.saves_to_folder(),
+    )?;
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::move_begin_save(&ctx, item)?;
+    core.start_job(
+        GMAIL,
+        item.job(),
+        item.job_title(),
+        dealphabet_degoogle_gmail::MOVE_JOB_PART,
+    )?;
+    gmail_move(&core)
+}
+
+/// "I imported it", "Skip", or undo a skip (`not-started`).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_move_mark(
+    core: State<'_, Core>,
+    item: MoveItem,
+    state: ItemState,
+) -> Result<MoveView, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::move_mark(&ctx, item, state)?;
+    gmail_move(&core)
+}
+
+/// The count the user typed from the new provider, or none to clear it (GM-10).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_move_count(
+    core: State<'_, Core>,
+    item: MoveItem,
+    count: Option<u32>,
+) -> Result<MoveView, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::move_set_count(&ctx, item, count.map(u64::from))?;
+    gmail_move(&core)
+}
+
+/// Accept a count difference and go on (GM-10).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_move_accept(core: State<'_, Core>, item: MoveItem) -> Result<MoveView, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::move_accept(&ctx, item)?;
+    gmail_move(&core)
 }
 
 fn gmail_scan(core: &Core) -> Result<ScanStatus, CommandError> {

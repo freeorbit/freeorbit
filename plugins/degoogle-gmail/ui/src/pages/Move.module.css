@@ -1,0 +1,263 @@
+/* The open step of the Move part. The page shell comes from Prepare.module.css. */
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.quietAction {
+  margin-left: auto;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.note {
+  margin: var(--space-2) 0 var(--space-3);
+  border-left: 2px solid var(--color-border-strong);
+  padding-left: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.lead {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.label {
+  margin: var(--space-3) 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 110px 120px;
+  align-items: center;
+  min-height: 32px;
+  border-radius: var(--radius-small);
+  padding: 2px var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.choice input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.choiceHead {
+  min-height: 0;
+  padding-block: var(--space-1) 2px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: default;
+}
+
+.choiceName {
+  overflow: hidden;
+  color: var(--color-text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.off,
+.off .choiceName {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.line {
+  margin: 1px 0 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.quiet {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.done {
+  margin: var(--space-1) 0 0;
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+}
+
+.link {
+  margin-top: var(--space-2);
+  padding: 5px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  line-height: 15px;
+  cursor: pointer;
+}
+
+.link:hover {
+  border-color: var(--color-accent);
+}
+
+/* A value the app will not take. Not the danger color: nothing is deleted. */
+.refusedLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-small);
+}
+
+.mark {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--color-text-secondary);
+  color: var(--color-bg);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.footnote {
+  margin: auto 0 0;
+  padding-top: var(--space-4);
+  color: var(--color-text-faint);
+  font-size: var(--font-size-small);
+}
+
+.table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.table td {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+}
+
+.muted td {
+  color: var(--color-text-muted);
+}
+
+.strong {
+  font-weight: 500;
+}
+
+.same {
+  color: var(--color-accent);
+}
+
+.count {
+  width: 120px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  padding: 6px var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.count:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.diff {
+  margin-top: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}

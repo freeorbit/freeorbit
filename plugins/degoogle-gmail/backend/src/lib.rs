@@ -7,6 +7,7 @@ mod choice;
 mod export;
 mod guide;
 mod mbox;
+mod moving;
 mod placement;
 mod providers;
 mod scan;
@@ -35,10 +36,17 @@ pub use guide::{
     clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
     web_address, GuideState, OwnGuide, ServiceGuide,
 };
+pub use moving::run as run_move_job;
+pub use moving::{
+    accept as move_accept, begin_save as move_begin_save, choose as move_choose, mark as move_mark,
+    set_count as move_set_count, state as move_state, CheckResult, CheckRow, Choice, ItemState,
+    ItemStatus, MoveItem, MoveProvider, MoveState, JOB_PART as MOVE_JOB_PART,
+};
 pub use placement::{
     move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
     ListOrder,
 };
+pub use providers::MailCopy;
 pub use providers::{parse as parse_providers, Catalog as ProviderCatalog};
 pub use scan::{
     clear as clear_scan, read as read_scan, status as scan_status, FoundService, ScanPhase,
@@ -138,6 +146,37 @@ const MIGRATIONS: &[Migration] = &[
         address TEXT NOT NULL,
         provider_id TEXT NOT NULL
     );",
+    "CREATE TABLE takeout_folder_set (
+        folders TEXT PRIMARY KEY,
+        messages INTEGER NOT NULL
+    );
+    CREATE TABLE takeout_calendar (
+        name TEXT PRIMARY KEY,
+        events INTEGER NOT NULL
+    );
+    CREATE TABLE move_choice (
+        kind TEXT NOT NULL,
+        name TEXT NOT NULL,
+        included INTEGER NOT NULL,
+        PRIMARY KEY (kind, name)
+    );
+    CREATE TABLE move_item (
+        item TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        saved INTEGER NOT NULL
+    );
+    CREATE TABLE move_mail_progress (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        seen INTEGER NOT NULL,
+        written INTEGER NOT NULL,
+        bytes INTEGER NOT NULL
+    );
+    CREATE TABLE move_check (
+        item TEXT PRIMARY KEY,
+        typed INTEGER,
+        accepted INTEGER NOT NULL
+    );",
+    "ALTER TABLE move_item ADD COLUMN provider_id TEXT;",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -180,6 +219,9 @@ impl Plugin for DegoogleGmail {
         }
         if kind == scan::JOB_KIND {
             return scan::read(ctx, pause);
+        }
+        if kind.starts_with("move-") {
+            return moving::run(ctx, kind, pause);
         }
         Err(PluginError::Other(format!("no job of kind {kind}")))
     }

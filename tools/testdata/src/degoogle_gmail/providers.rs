@@ -23,6 +23,10 @@ site_name = "Harbor Post"
 signup = "https://harborpost.test/signup"
 example = "name@harborpost.test"
 signup_note = "Harbor Post asks you to confirm a recovery address. DLPH-SETUP-GUIDE-1."
+mail_copy = "import"
+mail_import = "https://harborpost.test/import"
+contacts_import = "https://harborpost.test/contacts"
+calendar_import = "https://harborpost.test/calendar"
 
 [[provider]]
 id = "kestrel-mail"
@@ -37,6 +41,10 @@ site_name = "Kestrel"
 signup = "https://kestrel-mail.test/join"
 example = "name@kestrel-mail.test"
 signup_note = "Kestrel asks for a card before the trial starts. DLPH-SETUP-GUIDE-2."
+mail_copy = "import"
+mail_import = "https://kestrel-mail.test/import"
+contacts_import = "https://kestrel-mail.test/contacts"
+calendar_import = "https://kestrel-mail.test/calendar"
 
 [[provider]]
 id = "lumen-box"
@@ -51,6 +59,10 @@ site_name = "Lumen Box"
 signup = "https://lumenbox.test/new"
 example = "name@lumenbox.test"
 signup_note = "Lumen Box may ask you to solve a check before signup. DLPH-SETUP-GUIDE-3."
+mail_copy = "import"
+mail_import = "https://lumenbox.test/import"
+contacts_import = "https://lumenbox.test/contacts"
+calendar_import = "https://lumenbox.test/calendar"
 
 [[provider]]
 id = "sever-mail"
@@ -65,6 +77,10 @@ site_name = "Северная Почта"
 signup = "https://sever-mail.test/signup"
 example = "name@sever-mail.test"
 signup_note = "Северная Почта asks you to pay before the account opens. DLPH-SETUP-GUIDE-4."
+mail_copy = "import"
+mail_import = "https://sever-mail.test/import"
+contacts_import = "https://sever-mail.test/contacts"
+calendar_import = "https://sever-mail.test/calendar"
 
 [[provider]]
 id = "yunyou"
@@ -79,6 +95,10 @@ site_name = "雲郵"
 signup = "https://yunyou.test/signup"
 example = "name@yunyou.test"
 signup_note = "雲郵 asks for a phone number. DLPH-SETUP-GUIDE-5."
+mail_copy = "import"
+mail_import = "https://yunyou.test/import"
+contacts_import = "https://yunyou.test/contacts"
+calendar_import = "https://yunyou.test/calendar"
 
 [[provider]]
 id = "northern-valleys"
@@ -93,6 +113,10 @@ site_name = "Northern Valleys"
 signup = "https://northern-valleys.test/signup"
 example = "name@northern-valleys.test"
 signup_note = "Northern Valleys asks new members to agree to the cooperative's rules. DLPH-SETUP-GUIDE-6."
+mail_copy = "import"
+mail_import = "https://northern-valleys.test/import"
+contacts_import = "https://northern-valleys.test/contacts"
+calendar_import = "https://northern-valleys.test/calendar"
 "#;
 
 /// `setup-guide-missing`: one provider with no setup guide. No verdict yet,

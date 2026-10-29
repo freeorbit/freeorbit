@@ -46,6 +46,16 @@ impl PluginContext {
         self.files.open(&self.plugin_id, key)
     }
 
+    /// Write to the file the user picked in a save dialog under this key.
+    pub fn create_file(&self, key: &str, append: bool) -> Result<std::fs::File, PluginError> {
+        self.files.create(&self.plugin_id, key, append)
+    }
+
+    /// Write one file into the folder the user picked under this key.
+    pub fn create_in_folder(&self, key: &str, name: &str) -> Result<std::fs::File, PluginError> {
+        self.files.create_in(&self.plugin_id, key, name)
+    }
+
     /// Tell the shell how far the current job has got.
     pub fn report(&self, done: u64, total: u64, message: &str) {
         self.progress.report(done, total, message);

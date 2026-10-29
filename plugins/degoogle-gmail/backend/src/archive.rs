@@ -1,7 +1,7 @@
 //! Read a Takeout `.zip` or `.tgz` without writing it anywhere.
 //! Mail is read as headers only. A path that leaves the archive is refused.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{BufRead, Read, Seek, SeekFrom};
 use std::path::Path;
@@ -18,7 +18,7 @@ const ESCAPES: &str = "This archive contains a path that leaves its folder.";
 const CHUNK: u64 = 32;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Class {
+pub enum Class {
     Mail,
     Contacts,
     Calendars,
@@ -47,6 +47,10 @@ pub struct Snapshot {
     pub bytes_done: u64,
     pub bytes_total: u64,
     pub paused: bool,
+    /// Messages per set of folders (GM-07).
+    pub folder_sets: BTreeMap<String, u64>,
+    /// Each calendar file's name and its event count (GM-09).
+    pub calendar_list: Vec<(String, u64)>,
 }
 
 /// How far an earlier attempt got. Mail messages already counted are skipped.
@@ -55,6 +59,7 @@ pub struct Snapshot {
 pub struct Resume {
     pub messages: u64,
     pub domains: BTreeSet<String>,
+    pub folder_sets: BTreeMap<String, u64>,
 }
 
 pub fn kind_of(name: &str) -> Result<&'static str, String> {
@@ -75,6 +80,7 @@ pub fn inspect(path: &Path) -> Result<Snapshot, String> {
         &Resume {
             messages: 0,
             domains: BTreeSet::new(),
+            folder_sets: BTreeMap::new(),
         },
         &mut || false,
         &mut |_, _| {},
@@ -167,6 +173,7 @@ fn read_listed(
 
     let mut contacts = 0u64;
     let mut calendars = 0u64;
+    let mut calendar_list = Vec::new();
     let mut mail = MailScan::new(resume);
     let mut bytes_done = 0u64;
     let mut paused = false;
@@ -194,8 +201,9 @@ fn read_listed(
                             bytes_done += item.size;
                         }
                         Class::Calendars => {
-                            if contains_marker(&mut entry, "BEGIN:VCALENDAR")? {
+                            if let Some(events) = calendar_events(&mut entry)? {
                                 calendars += 1;
+                                calendar_list.push((calendar_name(&item.path), events));
                             }
                             bytes_done += item.size;
                         }
@@ -233,8 +241,9 @@ fn read_listed(
                             bytes_done += size;
                         }
                         Class::Calendars => {
-                            if contains_marker(&mut entry, "BEGIN:VCALENDAR")? {
+                            if let Some(events) = calendar_events(&mut entry)? {
                                 calendars += 1;
+                                calendar_list.push((calendar_name(&path), events));
                             }
                             bytes_done += size;
                         }
@@ -276,6 +285,8 @@ fn read_listed(
         bytes_done: bytes_done.min(bytes_total),
         bytes_total,
         paused,
+        folder_sets: mail.folder_sets,
+        calendar_list,
     })
 }
 
@@ -288,6 +299,7 @@ struct MailScan {
     encodings: BTreeSet<String>,
     lf: bool,
     crlf: bool,
+    folder_sets: BTreeMap<String, u64>,
 }
 
 impl MailScan {
@@ -301,6 +313,7 @@ impl MailScan {
             encodings: BTreeSet::new(),
             lf: false,
             crlf: false,
+            folder_sets: resume.folder_sets.clone(),
         }
     }
 
@@ -322,6 +335,9 @@ impl MailScan {
         };
         self.skip_left = scan.remaining_skip();
         self.messages = base + scan.scan.messages;
+        for (key, count) in &scan.scan.folder_sets {
+            *self.folder_sets.entry(key.clone()).or_default() += count;
+        }
         Ok(paused)
     }
 
@@ -459,6 +475,74 @@ impl HeaderPass {
     }
 }
 
+/// Visit each entry of one class, in archive order, with its path. `visit`
+/// returns true to stop early, and so does this.
+pub fn each_entry(
+    files: &mut [File],
+    kind: &str,
+    class: Class,
+    visit: &mut dyn FnMut(&str, &mut dyn Read) -> Result<bool, String>,
+) -> Result<bool, String> {
+    let mut plans: Vec<Vec<Listed>> = Vec::new();
+    for file in files.iter_mut() {
+        file.seek(SeekFrom::Start(0))
+            .map_err(|_| INCOMPLETE.to_owned())?;
+        plans.push(match kind {
+            "zip" => list_zip(file)?,
+            _ => list_tgz(file)?,
+        });
+        file.seek(SeekFrom::Start(0))
+            .map_err(|_| INCOMPLETE.to_owned())?;
+    }
+    if !plans
+        .iter()
+        .flatten()
+        .any(|item| item.path.split('/').any(|p| p == "Takeout"))
+    {
+        return Err(NOT_TAKEOUT.to_owned());
+    }
+    for (file, plan) in files.iter_mut().zip(plans.iter()) {
+        file.seek(SeekFrom::Start(0))
+            .map_err(|_| INCOMPLETE.to_owned())?;
+        match kind {
+            "zip" => {
+                let mut archive = ZipArchive::new(file).map_err(|_| INCOMPLETE.to_owned())?;
+                for item in plan {
+                    if item.class != Some(class) {
+                        continue;
+                    }
+                    let mut entry = archive
+                        .by_index(item.index)
+                        .map_err(|_| INCOMPLETE.to_owned())?;
+                    if visit(&item.path, &mut entry)? {
+                        return Ok(true);
+                    }
+                }
+            }
+            _ => {
+                let mut archive = Archive::new(GzDecoder::new(file));
+                let entries = archive.entries().map_err(|_| INCOMPLETE.to_owned())?;
+                for entry in entries {
+                    let mut entry = entry.map_err(|_| INCOMPLETE.to_owned())?;
+                    let raw = entry
+                        .path()
+                        .map_err(|_| INCOMPLETE.to_owned())?
+                        .to_string_lossy()
+                        .into_owned();
+                    let path = check_path(&raw)?;
+                    if classify(&path) != Some(class) {
+                        continue;
+                    }
+                    if visit(&path, &mut entry)? {
+                        return Ok(true);
+                    }
+                }
+            }
+        }
+    }
+    Ok(false)
+}
+
 fn empty_paused(resume: &Resume) -> Snapshot {
     Snapshot {
         messages: resume.messages,
@@ -475,6 +559,8 @@ fn empty_paused(resume: &Resume) -> Snapshot {
         bytes_done: 0,
         bytes_total: 0,
         paused: true,
+        folder_sets: resume.folder_sets.clone(),
+        calendar_list: Vec::new(),
     }
 }
 
@@ -543,8 +629,37 @@ fn count_marker<R: Read>(reader: &mut R, marker: &str) -> Result<u64, String> {
     Ok(count)
 }
 
-fn contains_marker<R: Read>(reader: &mut R, marker: &str) -> Result<bool, String> {
-    Ok(count_marker(reader, marker)? > 0)
+/// The event count of a calendar file, or none when it is not a calendar.
+fn calendar_events<R: Read>(reader: &mut R) -> Result<Option<u64>, String> {
+    let mut reader = std::io::BufReader::new(reader);
+    let mut line = String::new();
+    let (mut calendar, mut events) = (false, 0u64);
+    loop {
+        line.clear();
+        if reader
+            .read_line(&mut line)
+            .map_err(|_| INCOMPLETE.to_owned())?
+            == 0
+        {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.eq_ignore_ascii_case("BEGIN:VCALENDAR") {
+            calendar = true;
+        } else if trimmed.eq_ignore_ascii_case("BEGIN:VEVENT") {
+            events += 1;
+        }
+    }
+    Ok(calendar.then_some(events))
+}
+
+/// A calendar's name is its file name without `.ics`.
+pub fn calendar_name(path: &str) -> String {
+    let file = path.rsplit('/').next().unwrap_or(path);
+    file.strip_suffix(".ics")
+        .or_else(|| file.strip_suffix(".ICS"))
+        .unwrap_or(file)
+        .to_owned()
 }
 
 fn classify(path: &str) -> Option<Class> {
@@ -657,6 +772,7 @@ mod tests {
         let resume = Resume {
             messages: 0,
             domains: BTreeSet::new(),
+            folder_sets: BTreeMap::new(),
         };
         // NamedTempFile path ends in no zip suffix. Read as zip directly.
         read_files(

@@ -1,8 +1,9 @@
 //! Header-only mbox reading. Message bodies are counted for size and then
 //! discarded. Nothing here keeps a header value except the sender's domain,
-//! which is the service estimate.
+//! which is the service estimate, and the folder names from Gmail's labels,
+//! for the move (GM-07).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, BufReader, Read};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,6 +16,8 @@ pub struct HeaderScan {
     pub lf: bool,
     pub crlf: bool,
     pub bytes: u64,
+    /// Messages per set of folders, keyed by `folder_key`.
+    pub folder_sets: BTreeMap<String, u64>,
 }
 
 impl HeaderScan {
@@ -28,6 +31,7 @@ impl HeaderScan {
             lf: false,
             crlf: false,
             bytes: 0,
+            folder_sets: BTreeMap::new(),
         }
     }
 }
@@ -106,6 +110,16 @@ impl<R: Read> MboxScan<R> {
     }
 
     fn record(&mut self, headers: &[(String, String)]) {
+        let labels = headers
+            .iter()
+            .find(|(name, _)| name == "x-gmail-labels")
+            .map(|(_, value)| value.as_str())
+            .unwrap_or("");
+        *self
+            .scan
+            .folder_sets
+            .entry(folder_key(&folders_of(labels)))
+            .or_default() += 1;
         for (name, value) in headers {
             self.scan.header_names.insert(name.clone());
             if name == "from" {
@@ -221,6 +235,139 @@ fn unfold(lines: &[String]) -> Vec<(String, String)> {
     out
 }
 
+/// Where a copy has got to: messages passed, messages written, and bytes
+/// written. A checkpoint stores these so a resume can carry on.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct CopyMark {
+    pub seen: u64,
+    pub written: u64,
+    pub bytes: u64,
+}
+
+/// Copy whole messages from one mbox to `out`, byte for byte, keeping those
+/// whose folders `keep` accepts. The first `skip` messages are passed over.
+/// `checkpoint` runs every `every` messages, after `out` is flushed. Returns
+/// true when `pause` stopped it between messages.
+#[allow(clippy::too_many_arguments)]
+pub fn copy_messages<R: Read>(
+    reader: R,
+    skip: &mut u64,
+    mark: &mut CopyMark,
+    every: u64,
+    pause: &mut dyn FnMut() -> bool,
+    keep: &mut dyn FnMut(&[String]) -> bool,
+    out: &mut dyn std::io::Write,
+    checkpoint: &mut dyn FnMut(CopyMark) -> std::io::Result<()>,
+) -> std::io::Result<bool> {
+    let mut reader = BufReader::new(reader);
+    let mut line = Vec::new();
+    let mut pending: Option<Vec<u8>> = None;
+    loop {
+        // The next From line, or the end.
+        let from = match pending.take() {
+            Some(from) => from,
+            None => loop {
+                line.clear();
+                if reader.read_until(b'\n', &mut line)? == 0 {
+                    return Ok(false);
+                }
+                if starts_with_from(&line) {
+                    break line.clone();
+                }
+            },
+        };
+        if pause() {
+            return Ok(true);
+        }
+        let mut message = from;
+        let mut header_lines: Vec<String> = Vec::new();
+        let mut in_headers = true;
+        loop {
+            line.clear();
+            if reader.read_until(b'\n', &mut line)? == 0 {
+                break;
+            }
+            if starts_with_from(&line) {
+                pending = Some(line.clone());
+                break;
+            }
+            if in_headers {
+                if line == b"\n" || line == b"\r\n" {
+                    in_headers = false;
+                } else {
+                    header_lines.push(String::from_utf8_lossy(strip_ending(&line)).into_owned());
+                }
+            }
+            message.extend_from_slice(&line);
+        }
+        if *skip > 0 {
+            *skip -= 1;
+            continue;
+        }
+        mark.seen += 1;
+        let labels = unfold(&header_lines)
+            .into_iter()
+            .find(|(name, _)| name == "x-gmail-labels")
+            .map(|(_, value)| value)
+            .unwrap_or_default();
+        if keep(&folders_of(&labels)) {
+            out.write_all(&message)?;
+            mark.written += 1;
+            mark.bytes += message.len() as u64;
+        }
+        if every > 0 && mark.seen.is_multiple_of(every) {
+            out.flush()?;
+            checkpoint(*mark)?;
+        }
+    }
+}
+
+/// Gmail labels that are not folders: they mark a message, and every message
+/// with them is also in a folder.
+fn is_flag(label: &str) -> bool {
+    matches!(
+        label,
+        "All Mail" | "Important" | "Starred" | "Unread" | "Opened"
+    ) || label.starts_with("Category ")
+}
+
+/// The folders a message is in, from its `X-Gmail-Labels` value. A message
+/// with no folder label is Archived. Labels are split on commas outside
+/// double quotes.
+pub fn folders_of(labels: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut current = String::new();
+    let mut quoted = false;
+    for c in labels.chars() {
+        match c {
+            '"' => quoted = !quoted,
+            ',' if !quoted => out.push(std::mem::take(&mut current)),
+            c => current.push(c),
+        }
+    }
+    out.push(current);
+    let mut folders: Vec<String> = out
+        .into_iter()
+        .map(|label| label.trim().to_owned())
+        .filter(|label| !label.is_empty() && !is_flag(label))
+        .collect();
+    folders.sort();
+    folders.dedup();
+    if folders.is_empty() {
+        folders.push("Archived".to_owned());
+    }
+    folders
+}
+
+/// One string per set of folders. The unit separator cannot be in a label.
+pub fn folder_key(folders: &[String]) -> String {
+    folders.join("\u{1f}")
+}
+
+pub fn folders_in_key(key: &str) -> Vec<String> {
+    key.split('\u{1f}').map(str::to_owned).collect()
+}
+
 /// The domain of the address in a From header. The local part is not kept.
 pub fn sender_domain(from: &str) -> Option<String> {
     let addr = if let Some(start) = from.rfind('<') {
@@ -282,6 +429,48 @@ mod tests {
              Hello {n}\r\n\
              \r\n"
         )
+    }
+
+    #[test]
+    fn labels_become_folders_and_flags_are_dropped() {
+        assert_eq!(
+            folders_of("Important,Inbox,Category Updates,Receipts,Opened"),
+            ["Inbox", "Receipts"]
+        );
+        assert_eq!(folders_of("All Mail,Starred"), ["Archived"]);
+        assert_eq!(folders_of(""), ["Archived"]);
+        assert_eq!(
+            folders_of("Inbox,\"Trips, 2026\",Inbox"),
+            ["Inbox", "Trips, 2026"]
+        );
+        let key = folder_key(&folders_of("Sent,Work/Projects"));
+        assert_eq!(folders_in_key(&key), ["Sent", "Work/Projects"]);
+    }
+
+    #[test]
+    fn a_copy_keeps_whole_messages_whose_folders_are_ticked() {
+        let text = "From a\nX-Gmail-Labels: Inbox\n\nbody one\n>From quoted\n\
+                    From b\nX-Gmail-Labels: Spam\n\nbody two\n\
+                    From c\nX-Gmail-Labels: Spam,\n Receipts\n\nbody three\n";
+        let mut out = Vec::new();
+        let mut mark = CopyMark::default();
+        let paused = copy_messages(
+            text.as_bytes(),
+            &mut 0,
+            &mut mark,
+            0,
+            &mut || false,
+            &mut |folders| folders.iter().any(|f| f != "Spam"),
+            &mut out,
+            &mut |_| Ok(()),
+        )
+        .unwrap();
+        assert!(!paused);
+        let out = String::from_utf8(out).unwrap();
+        assert!(out.starts_with("From a\n") && out.contains(">From quoted\n"));
+        assert!(!out.contains("body two") && out.contains("body three"));
+        assert_eq!((mark.seen, mark.written), (3, 2));
+        assert_eq!(mark.bytes, out.len() as u64);
     }
 
     #[test]

@@ -60,6 +60,107 @@ impl ApprovedFiles for FileStore {
         }
         Ok(files)
     }
+
+    fn create(&self, plugin_id: &str, key: &str, append: bool) -> Result<File, PluginError> {
+        let (path, folder) = self.target(plugin_id, key)?;
+        if folder {
+            return Err(PluginError::Other("That save target is a folder.".into()));
+        }
+        let file = std::fs::OpenOptions::new()
+            .create(true)
+            .write(true)
+            .append(append)
+            .truncate(!append)
+            .open(path)?;
+        Ok(file)
+    }
+
+    fn create_in(&self, plugin_id: &str, key: &str, name: &str) -> Result<File, PluginError> {
+        let (path, folder) = self.target(plugin_id, key)?;
+        if !folder {
+            return Err(PluginError::Other("That save target is a file.".into()));
+        }
+        if !plain_name(name) {
+            return Err(PluginError::Other(format!(
+                "`{name}` is not a plain file name."
+            )));
+        }
+        Ok(File::create(path.join(name))?)
+    }
+}
+
+impl FileStore {
+    fn target(&self, plugin_id: &str, key: &str) -> Result<(PathBuf, bool), PluginError> {
+        let db = self.lock()?;
+        let row: Option<(String, bool)> = db
+            .query_row(
+                "SELECT path, folder FROM save_target WHERE plugin_id = ?1 AND key = ?2",
+                params![plugin_id, key],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        row.map(|(path, folder)| (PathBuf::from(path), folder))
+            .ok_or_else(|| PluginError::Other("Choose where to save it first.".into()))
+    }
+}
+
+/// A file name with no folder in it.
+fn plain_name(name: &str) -> bool {
+    !name.is_empty() && name != "." && name != ".." && !name.contains(['/', '\\', '\0'])
+}
+
+/// Record where the user chose to save. A file target must sit in a folder
+/// that exists. A folder target must exist.
+pub fn note_save_target(
+    db: &rusqlite::Connection,
+    plugin_id: &str,
+    key: &str,
+    path: &Path,
+    folder: bool,
+) -> Result<(), CoreError> {
+    let place = if folder {
+        path.to_path_buf()
+    } else {
+        path.parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| PathBuf::from("."))
+    };
+    if !place.is_dir() {
+        return Err(CoreError::Plugin(PluginError::Other(
+            "Choose a folder that is on this computer.".into(),
+        )));
+    }
+    let canonical = if folder {
+        place.canonicalize()?
+    } else {
+        let name = path
+            .file_name()
+            .ok_or_else(|| CoreError::Plugin(PluginError::Other("Choose a file name.".into())))?;
+        place.canonicalize()?.join(name)
+    };
+    db.execute(
+        "INSERT INTO save_target (plugin_id, key, path, folder) VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT(plugin_id, key) DO UPDATE SET path = ?3, folder = ?4",
+        params![plugin_id, key, canonical.to_string_lossy().as_ref(), folder],
+    )?;
+    Ok(())
+}
+
+/// Where a save target points, for the app to show. Plugins never get this.
+pub fn save_target(
+    db: &rusqlite::Connection,
+    plugin_id: &str,
+    key: &str,
+) -> Result<Option<PathBuf>, CoreError> {
+    let path: Option<String> = db
+        .query_row(
+            "SELECT path FROM save_target WHERE plugin_id = ?1 AND key = ?2",
+            params![plugin_id, key],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(path.map(PathBuf::from))
 }
 
 /// Record a file the user picked. Replaces any earlier file under the same key.
@@ -108,6 +209,10 @@ pub fn forget_file(db: &rusqlite::Connection, plugin_id: &str, key: &str) -> Res
 pub fn forget_plugin(db: &rusqlite::Connection, plugin_id: &str) -> Result<(), CoreError> {
     db.execute(
         "DELETE FROM approved_file WHERE plugin_id = ?1",
+        params![plugin_id],
+    )?;
+    db.execute(
+        "DELETE FROM save_target WHERE plugin_id = ?1",
         params![plugin_id],
     )?;
     Ok(())

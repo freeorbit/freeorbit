@@ -36,6 +36,21 @@ pub struct Provider {
     /// The provider's own line under "create the account", such as what it
     /// may ask for.
     pub signup_note: String,
+    /// How mail reaches the provider (GM-07).
+    pub mail_copy: MailCopy,
+    /// Where the user imports each file at the provider.
+    pub mail_import: String,
+    pub contacts_import: String,
+    pub calendar_import: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize, specta::Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum MailCopy {
+    /// The user brings the mail file in with the provider's own import.
+    Import,
+    /// This app copies mail over IMAP (chunk 14b).
+    Imap,
 }
 
 pub struct Catalog {
@@ -59,6 +74,11 @@ pub fn parse(text: &str) -> Result<Catalog, String> {
         note: file.note,
         providers: file.provider,
     })
+}
+
+/// A provider by id in this catalog, or none.
+pub fn get_in<'a>(catalog: &'a Catalog, id: &str) -> Option<&'a Provider> {
+    catalog.providers.iter().find(|provider| provider.id == id)
 }
 
 impl Catalog {

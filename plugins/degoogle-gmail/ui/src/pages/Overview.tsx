@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import {
   commands,
   unwrap,
+  type ItemStatus,
   type JobSnapshot,
+  type MoveView,
   type PrepareStatus,
   type ProviderChoice,
   type ScanStatus,
@@ -55,6 +57,7 @@ export function Overview() {
   const [jobs, setJobs] = useState<JobSnapshot[]>([]);
   const [scan, setScan] = useState<ScanStatus | null>(null);
   const [setup, setSetup] = useState<Setup | null>(null);
+  const [move, setMove] = useState<MoveView | null>(null);
 
   useEffect(() => {
     let gone = false;
@@ -69,6 +72,7 @@ export function Overview() {
           unwrap(commands.gmailScanStatus()),
           unwrap(commands.gmailSetup()),
         ]);
+        const nextMove = await unwrap(commands.gmailMoveState());
         if (gone) return;
         setError(null);
         setStatus(nextStatus);
@@ -76,6 +80,7 @@ export function Overview() {
         setJobs(nextJobs.filter((job) => job.pluginId === PLUGIN));
         setScan(nextScan);
         setSetup(nextSetup);
+        setMove(nextMove);
       } catch (err) {
         if (!gone) setError(err instanceof Error ? err.message : String(err));
       }
@@ -88,10 +93,18 @@ export function Overview() {
     };
   }, []);
 
+  const moveState = setup?.address && move?.state.ready ? move.state : null;
+  const site = move?.state.provider?.siteName ?? "Your provider";
+  const moveStarted = Boolean(
+    moveState &&
+      [moveState.mail, moveState.contactsItem, moveState.calendar].some((item) => item.state !== "not-started"),
+  );
   const phase = status?.phase;
   const started = phase !== undefined && phase !== "none";
   const picked = choice?.providers.find((row) => row.id === choice.pickedId);
   const active = jobs.find((job) => job.state === "running" || job.state === "paused");
+  const prepareDone = phase === "ready" && Boolean(setup?.address);
+  const partsDone = prepareDone ? 1 : 0;
   const overall = started || picked ? "In progress" : NOT_STARTED;
 
   return (
@@ -107,7 +120,9 @@ export function Overview() {
       <div className={styles.summary}>
         <div>
           <div className={styles.summaryLabel}>Overall</div>
-          <div className={styles.summaryValue}>{overall}. 0 of 4 parts done.</div>
+          <div className={styles.summaryValue}>
+            {overall}. {partsDone} of 4 parts done.
+          </div>
           <div className={styles.track} />
         </div>
         <div className={styles.running}>
@@ -120,8 +135,8 @@ export function Overview() {
       <div className={styles.grid}>
         <OverviewBlock
           title="Prepare"
-          status={started || picked ? "In progress" : NOT_STARTED}
-          suggested
+          status={prepareDone ? "Done" : started || picked ? "In progress" : NOT_STARTED}
+          suggested={!prepareDone}
           summary="Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account."
           steps={[
             { label: "Bring in your Takeout", status: bringNote(phase) === "Not yet" ? NOT_STARTED : bringNote(phase) },
@@ -140,17 +155,37 @@ export function Overview() {
           note="About 30 minutes, with breaks allowed."
         />
         <OverviewBlock
+          suggested={prepareDone && !moveState?.checkDone}
           title="Move"
-          status={NOT_STARTED}
-          summary="Copy mail, contacts and calendar, check the copy landed, then forward new mail."
-          steps={[
-            { label: "Mail, contacts and calendar", status: NOT_STARTED },
-            { label: "Check the copy", status: NOT_STARTED },
-            { label: "Forward new mail", status: NOT_STARTED },
-            { label: "Filters and labels", status: NOT_STARTED },
-          ]}
-          action={<Button onClick={() => openPart("move")}>Open</Button>}
-          note={<>Needs the new account. {partLink("prepare", "Set it up in Prepare")}</>}
+          status={moveStarted ? "In progress" : NOT_STARTED}
+          summary={
+            moveState?.provider?.mailCopy === "import"
+              ? `Bring mail, contacts and calendar into ${setup?.address?.address ?? "the new address"} with ${site}'s own import, then check the counts.`
+              : "Copy mail, contacts and calendar, check the copy landed, then forward new mail."
+          }
+          steps={
+            moveState
+              ? [
+                  { label: "Mail", status: moveNote(moveState.mail, site) },
+                  { label: "Contacts", status: moveNote(moveState.contactsItem, site) },
+                  { label: "Calendar", status: moveNote(moveState.calendar, site) },
+                  { label: "Check the copy", status: moveState.checkDone ? "Done" : "After an import" },
+                ]
+              : [
+                  { label: "Mail, contacts and calendar", status: NOT_STARTED },
+                  { label: "Check the copy", status: NOT_STARTED },
+                  { label: "Forward new mail", status: NOT_STARTED },
+                  { label: "Filters and labels", status: NOT_STARTED },
+                ]
+          }
+          action={<Button onClick={() => openPart("move")}>{moveStarted ? "Open Move" : "Open"}</Button>}
+          note={
+            setup?.address ? (
+              `${site} does the import. Nothing runs here.`
+            ) : (
+              <>Needs the new account. {partLink("prepare", "Set it up in Prepare")}</>
+            )
+          }
         />
         <OverviewBlock
           title="Accounts"
@@ -190,4 +225,23 @@ export function Overview() {
       )}
     </div>
   );
+}
+
+function moveNote(item: ItemStatus, site: string): string {
+  switch (item.state) {
+    case "saving":
+      return "Saving the file";
+    case "paused":
+      return "Saving paused";
+    case "failed":
+      return "Could not save";
+    case "saved":
+      return "File saved. Waiting on you.";
+    case "imported":
+      return `Done. Imported in ${item.importedInto ?? site}.`;
+    case "skipped":
+      return "Skipped";
+    default:
+      return "Not started";
+  }
 }

@@ -33,7 +33,7 @@ export function OverviewBlock({
     <section className={suggested ? `${styles.block} ${styles.suggested}` : styles.block}>
       <div className={styles.titleRow}>
         <h2 className={styles.title}>{title}</h2>
-        <Pill>{status}</Pill>
+        <Pill tone={status === "Done" ? "accent" : "neutral"}>{status}</Pill>
         {suggested && <span className={styles.suggestedLabel}>Suggested next</span>}
       </div>
       <p className={styles.summary}>{summary}</p>

@@ -7,6 +7,11 @@
 # `signup_note`. The signup pages were opened on 2026-10-29. Mailfence blocked
 # the check, so its entry is the home page until someone confirms the signup
 # address. The signup notes were written from memory and are not checked yet.
+#
+# The move (GM-07 to GM-09) uses `mail_copy`: "import" when the user brings
+# the mail file in with the provider's own import, "imap" when this app copies
+# it (chunk 14b). The three import links open the provider's app until each
+# import page is checked against the provider's help.
 
 snapshot = "October 2026"
 note = "Check prices on the provider's own site."
@@ -24,6 +29,10 @@ site_name = "Proton"
 signup = "https://account.proton.me/mail/signup"
 example = "name@proton.me"
 signup_note = "Proton may ask you to pay, or to confirm who you are."
+mail_copy = "import"
+mail_import = "https://mail.proton.me"
+contacts_import = "https://mail.proton.me"
+calendar_import = "https://calendar.proton.me"
 
 [[provider]]
 id = "tuta"
@@ -38,6 +47,10 @@ site_name = "Tuta"
 signup = "https://app.tuta.com/signup"
 example = "name@tuta.com"
 signup_note = "Tuta may ask you to wait before a free account can send mail."
+mail_copy = "import"
+mail_import = "https://app.tuta.com"
+contacts_import = "https://app.tuta.com"
+calendar_import = "https://app.tuta.com"
 
 [[provider]]
 id = "mailfence"
@@ -52,6 +65,10 @@ site_name = "Mailfence"
 signup = "https://mailfence.com/"
 example = "name@mailfence.com"
 signup_note = "Mailfence may ask you to pay, or to confirm who you are."
+mail_copy = "imap"
+mail_import = "https://mailfence.com/"
+contacts_import = "https://mailfence.com/"
+calendar_import = "https://mailfence.com/"
 
 [[provider]]
 id = "zoho"
@@ -66,6 +83,10 @@ site_name = "Zoho"
 signup = "https://www.zoho.com/mail/signup.html"
 example = "name@zohomail.com"
 signup_note = "Zoho may ask for a phone number to confirm who you are."
+mail_copy = "imap"
+mail_import = "https://mail.zoho.com"
+contacts_import = "https://contacts.zoho.com"
+calendar_import = "https://calendar.zoho.com"
 
 [[provider]]
 id = "fastmail"
@@ -80,3 +101,7 @@ site_name = "Fastmail"
 signup = "https://app.fastmail.com/signup/"
 example = "name@fastmail.com"
 signup_note = "Fastmail starts a trial, then asks you to pay."
+mail_copy = "imap"
+mail_import = "https://app.fastmail.com"
+contacts_import = "https://app.fastmail.com"
+calendar_import = "https://app.fastmail.com"

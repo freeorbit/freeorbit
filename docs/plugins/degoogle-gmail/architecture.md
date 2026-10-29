@@ -35,6 +35,9 @@ The new mailbox is the second account in the manifest, marked read-write. Its pa
 - An IMAP copy is a job with a checkpoint per folder and per message. A failed folder is retried on its own. Gmail is never changed (GM-07).
 - When the user is guided to the provider's importer, the step shows the instructions and records when the user says it is done. The check step (GM-10) still compares counts where the new mailbox can be read.
 - Contacts and calendars are always files. The plugin writes the vCard and iCal files from the archive, with the user's exclusions, and the user imports them at the new provider (GM-08, GM-09). CardDAV and CalDAV writes are not in the first build.
+- The guided path (chunk 14) saves three things to save targets: one mbox with the ticked folders, one vCard file, and one iCal file per ticked calendar. Each save is a job. The mail save copies whole messages byte for byte, checkpoints every 64 messages, and on resume trims the file to the last checkpoint. The archive read records the messages per set of folders and each calendar's event count, so the lists show before anything is saved. A message stays in the mbox while any of its folders is ticked.
+- Folders come from `X-Gmail-Labels`. Important, Starred, Unread, Opened, All Mail, and the Category labels are flags, not folders. A message with no folder label is Archived. Spam and Trash start unticked.
+- The check (GM-10) counts the Gmail side from what was saved. For a provider the plugin cannot read, the user types the provider's count. A difference stays open until it is the same or accepted.
 
 ## Forwarding and filters
 

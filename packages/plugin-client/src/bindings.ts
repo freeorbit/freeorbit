@@ -48,6 +48,21 @@ export const commands = {
 	gmailSetup: () => typedError<Setup_Serialize | null, CommandError>(__TAURI_INVOKE("gmail_setup")),
 	/**  Check the new address and keep it, or say why it was refused (GM-06, GM-24). */
 	gmailUseAddress: (address: string) => typedError<UseAddress_Serialize, CommandError>(__TAURI_INVOKE("gmail_use_address", { address })),
+	/**  The move page (GM-07 to GM-10). */
+	gmailMoveState: () => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_state")),
+	/**  Tick or untick a folder (`folder`) or a calendar (`calendar`). */
+	gmailMoveChoose: (kind: string, name: string, included: boolean) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_choose", { kind, name, included })),
+	/**
+	 *  Save an item where the user picked: a file for mail and contacts, a
+	 *  folder for calendars. The save runs as a job.
+	 */
+	gmailMoveSave: (item: MoveItem, path: string) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_save", { item, path })),
+	/**  "I imported it", "Skip", or undo a skip (`not-started`). */
+	gmailMoveMark: (item: MoveItem, state: ItemState) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_mark", { item, state })),
+	/**  The count the user typed from the new provider, or none to clear it (GM-10). */
+	gmailMoveCount: (item: MoveItem, count: number | null) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_count", { item, count })),
+	/**  Accept a count difference and go on (GM-10). */
+	gmailMoveAccept: (item: MoveItem) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_accept", { item })),
 	/**  Jobs the shell's Activity box shows (GM-01, and later long jobs). */
 	listJobs: () => typedError<JobSnapshot[], CommandError>(__TAURI_INVOKE("list_jobs")),
 	/**  Continue paused jobs for one plugin (APP-11). */
@@ -142,6 +157,43 @@ export type Appearance = "light" | "dark";
 export type CategoryOption = {
 	id: string,
 	label: string,
+};
+
+export type CheckResult = 
+/**  Not saved, or skipped: nothing to compare. */
+"not-counted" | 
+/**  Saved. The provider's count is not typed yet. */
+"waiting" | "same" | "differs";
+
+export type CheckRow = CheckRow_Serialize | CheckRow_Deserialize;
+
+export type CheckRow_Deserialize = {
+	item: MoveItem,
+	skipped: boolean,
+	saved?: number | null,
+	typed?: number | null,
+	result: CheckResult,
+	accepted: boolean,
+	/**  The provider the count is from: the one the file was imported into. */
+	providerName?: string | null,
+};
+
+export type CheckRow_Serialize = {
+	item: MoveItem,
+	skipped: boolean,
+	saved: number | null,
+	typed: number | null,
+	result: CheckResult,
+	accepted: boolean,
+	/**  The provider the count is from: the one the file was imported into. */
+	providerName: string | null,
+};
+
+export type Choice = {
+	name: string,
+	/**  Messages in the folder, or events in the calendar. */
+	count: number,
+	included: boolean,
 };
 
 export type CommandError = {
@@ -270,6 +322,40 @@ export type HostRequest_Serialize = {
 	user_entered: boolean,
 };
 
+export type ItemState = "not-started" | "saving" | "paused" | "failed" | "saved" | "imported" | "skipped";
+
+export type ItemStatus = ItemStatus_Serialize | ItemStatus_Deserialize;
+
+export type ItemStatus_Deserialize = {
+	state: ItemState,
+	/**  What the saved file holds: messages, contacts, or events. */
+	saved: number,
+	/**  While saving: how far it has got. */
+	done: number,
+	total: number,
+	message: string,
+	/**
+	 *  The short name of the provider the user imported into, such as
+	 *  "Proton". It stays after a re-pick.
+	 */
+	importedInto?: string | null,
+};
+
+export type ItemStatus_Serialize = {
+	state: ItemState,
+	/**  What the saved file holds: messages, contacts, or events. */
+	saved: number,
+	/**  While saving: how far it has got. */
+	done: number,
+	total: number,
+	message: string,
+	/**
+	 *  The short name of the provider the user imported into, such as
+	 *  "Proton". It stays after a re-pick.
+	 */
+	importedInto: string | null,
+};
+
 /**  One job as the shell's Activity box shows it. */
 export type JobSnapshot = {
 	id: string,
@@ -300,6 +386,12 @@ export type JourneyPlace = {
 export type JourneyStatus = "not-started" | "in-progress" | "finished";
 
 export type ListOrder = "suggested" | "yours";
+
+export type MailCopy = 
+/**  The user brings the mail file in with the provider's own import. */
+"import" | 
+/**  This app copies mail over IMAP (chunk 14b). */
+"imap";
 
 /**  What a plugin declares in `manifest.toml`. The user approves it at install. */
 export type Manifest = Manifest_Serialize | Manifest_Deserialize;
@@ -332,6 +424,83 @@ export type Manifest_Serialize = {
 	storage: string[],
 	/**  Inert while AI is off. */
 	ai_tools: AiTool[],
+};
+
+export type MoveItem = "mail" | "contacts" | "calendar";
+
+export type MoveProvider = {
+	name: string,
+	siteName: string,
+	mailCopy: MailCopy,
+	mailImport: string,
+	contactsImport: string,
+	calendarImport: string,
+};
+
+export type MoveState = MoveState_Serialize | MoveState_Deserialize;
+
+export type MoveState_Deserialize = {
+	/**  The archive is read, so there is something to move. */
+	ready: boolean,
+	provider?: MoveProvider | null,
+	address?: string | null,
+	folders: Choice[],
+	/**  Distinct messages the mail file would hold with the folders as ticked. */
+	messagesInFile: number,
+	contacts: number,
+	calendars: Choice[],
+	mail: ItemStatus_Deserialize,
+	contactsItem: ItemStatus_Deserialize,
+	calendar: ItemStatus_Deserialize,
+	check: CheckRow_Deserialize[],
+	/**  Every row is the same, accepted, or not counted, and something was saved. */
+	checkDone: boolean,
+};
+
+export type MoveState_Serialize = {
+	/**  The archive is read, so there is something to move. */
+	ready: boolean,
+	provider: MoveProvider | null,
+	address: string | null,
+	folders: Choice[],
+	/**  Distinct messages the mail file would hold with the folders as ticked. */
+	messagesInFile: number,
+	contacts: number,
+	calendars: Choice[],
+	mail: ItemStatus_Serialize,
+	contactsItem: ItemStatus_Serialize,
+	calendar: ItemStatus_Serialize,
+	check: CheckRow_Serialize[],
+	/**  Every row is the same, accepted, or not counted, and something was saved. */
+	checkDone: boolean,
+};
+
+/**
+ *  The move page, with where each file was saved. Plugins never see these
+ *  paths. The app shows them so the user can find the file (GM-07 to GM-10).
+ */
+export type MoveView = MoveView_Serialize | MoveView_Deserialize;
+
+/**
+ *  The move page, with where each file was saved. Plugins never see these
+ *  paths. The app shows them so the user can find the file (GM-07 to GM-10).
+ */
+export type MoveView_Deserialize = {
+	state: MoveState_Deserialize,
+	mailTo?: string | null,
+	contactsTo?: string | null,
+	calendarTo?: string | null,
+};
+
+/**
+ *  The move page, with where each file was saved. Plugins never see these
+ *  paths. The app shows them so the user can find the file (GM-07 to GM-10).
+ */
+export type MoveView_Serialize = {
+	state: MoveState_Serialize,
+	mailTo: string | null,
+	contactsTo: string | null,
+	calendarTo: string | null,
 };
 
 export type NewAddress = {

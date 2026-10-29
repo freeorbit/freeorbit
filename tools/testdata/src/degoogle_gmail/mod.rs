@@ -15,6 +15,8 @@ pub mod addresses;
 pub mod d17;
 pub mod guides;
 pub mod local;
+#[cfg(test)]
+mod moving;
 pub mod providers;
 pub mod scenarios;
 pub mod takeout;
