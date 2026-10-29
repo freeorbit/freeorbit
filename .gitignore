@@ -37,6 +37,9 @@ __pycache__/
 .venv/
 venv/
 
+# Local scratch, such as the Chromium profile for rendering frames
+.cache/
+
 # Editor scratch
 .idea/
 *.swp

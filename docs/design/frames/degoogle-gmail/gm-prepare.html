@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-prepare</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-nav="gmail">
+<main class="content">
+  <div class="crumb"><a>De-Google Gmail</a><span class="sep">/</span>Prepare</div>
+  <div class="hstack tight">
+    <h1 class="title">Prepare</h1>
+    <span class="pill">In progress</span>
+  </div>
+  <p class="lead">Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account. Open any step.</p>
+
+  <div class="split mt-4" style="grid-template-columns: 260px 1fr">
+    <div class="vstack" style="gap: 0">
+      <div class="step"><div class="row-title">Bring in your Takeout</div><div class="small accent-text">Done. Read-only.</div></div>
+      <div class="step"><div class="row-title">Size of the job</div><div class="small muted">19,102 messages. About 140 services, an estimate. A snapshot.</div></div>
+      <div class="step open"><div class="row-title">Choose a provider</div><div class="small muted">In progress</div></div>
+      <div class="step"><div class="row-title">Set up the new account</div><div class="small muted">Needs a provider picked.</div></div>
+      <div class="panel tight" style="margin-top: auto">
+        <p class="small muted">Read-only. Takeout-2026-10-15.zip, 1.4 GB. The file is unchanged.</p>
+        <a class="small mt-2" style="display: block">Forget this archive</a>
+      </div>
+    </div>
+
+    <section class="panel fill">
+      <h2 class="h2">Choose a provider</h2>
+
+      <div class="help mt-3 mb-3">
+        <div class="grow">
+          <div class="help-title">About choosing a provider</div>
+          <p class="help-body">Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and mail already copied stays.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+
+      <div class="providers">
+        <div class="provider selected">
+          <div class="hstack tight"><span class="radio on"></span><span class="medium">Proton Mail</span><span class="small muted">Privacy, wider ecosystem</span></div>
+          <div class="facts">
+            <div><div class="label">Privacy</div>Swiss company. No ads.</div>
+            <div><div class="label">Price</div>Free plan. 150 mails a day.</div>
+            <div><div class="label">Own domain</div>Paid plans</div>
+            <div><div class="label">Encryption</div>End-to-end between Proton users</div>
+            <div><div class="label">Storage</div>500 MB, up to 1 GB</div>
+          </div>
+        </div>
+        <div class="provider">
+          <div class="hstack tight"><span class="radio"></span><span class="medium">Tuta</span><span class="small muted">Encrypted free tier</span></div>
+          <div class="facts">
+            <div><div class="label">Privacy</div>German company. No ads.</div>
+            <div><div class="label">Price</div>Free plan</div>
+            <div><div class="label">Own domain</div>Paid plans</div>
+            <div><div class="label">Encryption</div>End-to-end, subjects included</div>
+            <div><div class="label">Storage</div>1 GB</div>
+          </div>
+        </div>
+        <div class="provider">
+          <div class="hstack tight"><span class="radio"></span><span class="medium">Mailfence</span><span class="small muted">OpenPGP</span></div>
+          <div class="facts">
+            <div><div class="label">Privacy</div>Belgian company. No ads.</div>
+            <div><div class="label">Price</div>Free plan. IMAP is paid.</div>
+            <div><div class="label">Own domain</div>Paid plans</div>
+            <div><div class="label">Encryption</div>OpenPGP, built in</div>
+            <div><div class="label">Storage</div>500 MB mail, 500 MB documents</div>
+          </div>
+        </div>
+        <div class="provider">
+          <div class="hstack tight"><span class="radio"></span><span class="medium">Zoho Mail</span><span class="small muted">A free custom domain</span></div>
+          <div class="facts">
+            <div><div class="label">Privacy</div>Indian company. Ad-free.</div>
+            <div><div class="label">Price</div>Free plan. Web only, some regions.</div>
+            <div><div class="label">Own domain</div>Free, one domain</div>
+            <div><div class="label">Encryption</div>Not end-to-end by default</div>
+            <div><div class="label">Storage</div>5 GB per user, up to 5 users</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="small faint mt-3">From our provider snapshot, October 2026. Check prices on the provider's own site.</p>
+      <div class="hstack mt-3">
+        <span class="btn primary">Use Proton Mail</span>
+        <span class="small muted">You can change this later. Mail already copied stays.</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

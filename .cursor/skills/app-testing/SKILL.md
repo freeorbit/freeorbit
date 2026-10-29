@@ -4,7 +4,7 @@ description: >-
   Runs, tests, and debugs the Dealphabet desktop app (Tauri 2, Rust, React)
   without the user: runs the checks, launches the app on the user's screen
   under a memory cap, reads the window text and console, clicks and types,
-  takes screenshots to compare with the Lunacy review PNGs, and reads the
+  takes screenshots to compare with the rendered design frames, and reads the
   app's SQLite data. Use after changing app, plugin, or UI code, before
   proposing a commit, and when the user asks to run, test, try, debug, or
   screenshot the app, or reports a blank window, a crash, or a screen that
@@ -69,9 +69,7 @@ The window uses the desktop GPU. Leave `WEBKIT_DISABLE_DMABUF_RENDERER` unset. S
 
 ## 3. Compare with the design
 
-Follow the `lunacy` skill first. If Lunacy is not answering, compare against the review PNG and SVG only when `review_status.py` says that frame is in sync. If it reports drift, a missing copy, or no export, stop. Do not read the `.free` file instead.
-
-When Lunacy is open, screenshot the frame and screenshot the same state of the app. Read both images. Report differences in layout, text, and color. Inter is not installed on this machine, so text renders in the system font. That difference is expected. Frame names are in `docs/app/design/screens.md` and each plugin's `design/screens.md`.
+Follow the `design-frames` skill. Render the frame with `python3 tools/design/render.py <frame>`, screenshot the same state of the app, and read both images. Report differences in layout, text, and color. Frames and the app share the ui-kit tokens and the same font, Inter, so a difference is real. Frame names are in `docs/app/design/screens.md` and each plugin's `design/screens.md`.
 
 ## 4. When something is wrong
 

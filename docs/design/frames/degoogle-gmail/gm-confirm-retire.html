@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-confirm-retire</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .dialog { display: flex; flex-direction: column; min-height: 480px; }
+  .dialog .inset { display: flex; flex-direction: column; gap: 4px; padding: var(--space-3); font-size: 13px; }
+  .dialog-actions { margin-top: auto; }
+
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content compact">
+  <div class="crumb"><a>De-Google Gmail</a><span class="sep">/</span>Finish</div>
+  <h1 class="title">Finish</h1>
+
+  <div class="split" style="grid-template-columns: 260px 1fr; margin-top: 52px">
+    <div class="vstack" style="gap: 6px">
+      <div class="ghost" style="height: 54px"></div>
+      <div class="ghost" style="height: 54px"></div>
+      <div class="ghost" style="height: 56px"></div>
+    </div>
+    <div class="ghost" style="padding: 56px 24px">
+      <div class="ghost" style="height: 70px; background: var(--color-surface-raised)"></div>
+    </div>
+  </div>
+</main>
+
+<div class="overlay">
+  <div class="dialog">
+    <h2 class="h2">Delete the Gmail mailbox?</h2>
+    <p class="secondary">Google deletes you@gmail.com and all of its mail. Google may not let you undo it. You finish this on Google's own page.</p>
+
+    <div class="label danger mt-3">Still in your Google account. This plugin does not remove it.</div>
+    <div class="inset">
+      <span>Drive and Photos</span>
+      <span>Purchases and subscriptions on Google Play</span>
+      <span>Sign-in on your Android phone</span>
+    </div>
+
+    <div class="label accent mt-4">Kept</div>
+    <div class="inset">
+      <span>Mail copied to you@proton.me</span>
+      <span>Your Takeout backup from 2 November</span>
+      <span>Your checklist in Dealphabet</span>
+    </div>
+
+    <div class="dialog-actions">
+      <span class="btn">Keep Gmail dormant</span>
+      <span class="btn danger-solid">Continue to Google</span>
+    </div>
+  </div>
+</div>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-catalog</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-nav="catalog">
+<main class="content">
+  <h1 class="title">Catalog</h1>
+  <p class="lead">Plugins that help you leave a service. Installed plugins also show here, with updates and the option to turn them off.</p>
+
+  <div class="split mt-5">
+    <div>
+      <div class="label">Installed</div>
+      <div class="card selected hstack">
+        <div class="grow">
+          <div class="row-title">De-Google Gmail</div>
+          <div class="row-detail">Your move is in progress.</div>
+        </div>
+        <span class="pill accent">Update ready</span>
+      </div>
+
+      <div class="label mt-5">Coming later</div>
+      <div class="vstack tight">
+        <div class="card disabled"><div class="row-title">Leave Google Drive</div><div class="row-detail">Not built yet.</div></div>
+        <div class="card disabled"><div class="row-title">Leave Google Photos</div><div class="row-detail">Not built yet.</div></div>
+      </div>
+    </div>
+
+    <section class="panel fill">
+      <h2 class="h2">De-Google Gmail</h2>
+      <div class="hstack tight mt-2">
+        <span class="pill accent">Installed</span>
+        <span class="pill">Version 1.2</span>
+        <span class="pill">Works without AI</span>
+      </div>
+
+      <div class="rows mt-4">
+        <div class="row">
+          <div class="grow">
+            <div class="row-title">Your move</div>
+            <div class="row-detail">Prepare done. Move in progress. Accounts and Finish not started.</div>
+          </div>
+          <span class="btn primary">Open</span>
+        </div>
+      </div>
+
+      <div class="box row mt-3" style="border-color: var(--color-accent-soft)">
+        <div class="grow">
+          <div class="row-title">Version 1.3 is ready</div>
+          <div class="row-detail">Fixes contact import for Fastmail. Your move and checklist are kept.</div>
+        </div>
+        <span class="btn">Update</span>
+        <span class="btn text muted small">Later</span>
+      </div>
+
+      <div class="label mt-4">What it uses</div>
+      <div class="rows">
+        <div class="row"><span class="medium">Gmail: you@gmail.com</span><span class="row-trail accent-text">Read-only</span></div>
+        <div class="row"><span class="medium">Saved on this computer</span><span class="row-trail">38 MB</span></div>
+        <div class="row"><span class="medium">Assistant tools</span><span class="row-trail">Off</span></div>
+      </div>
+
+      <div class="hstack divider mt-5" style="margin-top: auto; padding-top: var(--space-4)">
+        <span class="btn">Turn off</span>
+        <span class="small muted">Hides it and keeps your data.</span>
+        <span class="btn danger push">Uninstall</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

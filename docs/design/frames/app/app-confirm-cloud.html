@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-confirm-cloud</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-nav="settings" data-ai="Assistant on, local">
+<main class="content">
+  <h1 class="title">Settings</h1>
+  <div class="cols" style="margin-top: 60px; gap: var(--space-5)">
+    <div class="vstack" style="gap: var(--space-5)">
+      <div class="ghost" style="height: 50px"></div>
+      <div class="ghost" style="height: 110px"></div>
+      <div class="ghost" style="height: 80px"></div>
+    </div>
+    <div class="ghost" style="height: 250px"></div>
+  </div>
+</main>
+
+<div class="overlay">
+  <div class="dialog" style="width: 520px">
+    <h2 class="h2">Use a cloud model?</h2>
+    <p class="secondary">With a cloud model, what you ask the assistant leaves this computer and goes to the provider you pick. That can include sender names, subjects, and service names from your checklist.</p>
+
+    <div class="inset vstack tight mt-3 small secondary">
+      <p>Still stays here: your checklist, mail headers, and anything you do not ask about.</p>
+      <p>You can switch back to This computer at any time.</p>
+    </div>
+
+    <div class="dialog-actions">
+      <span class="btn">Use cloud</span>
+      <span class="btn primary">Stay on this computer</span>
+    </div>
+  </div>
+</div>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

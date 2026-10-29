@@ -23,7 +23,7 @@ project-dealphabet/
     core/                 Storage, permissions, jobs, secrets, backup, updates, AI runner
     plugin-api/           Plugin trait, manifest types, the context a plugin is given
   packages/
-    ui-kit/               Shared React pieces and design tokens from the Lunacy frames
+    ui-kit/               Shared React pieces and design tokens, also used by the design frames
     plugin-client/        TypeScript types and calls for plugin commands, generated from Rust
   plugins/
     degoogle-gmail/
@@ -47,7 +47,7 @@ Workspace files, the README, `docs/`, and `.cursor/`. No app code lives at the r
 The one program the user installs.
 
 - `src-tauri` is the Tauri entry. It opens the window, loads config and Tauri capabilities, registers the built-in plugins in `src/lib.rs`, and maps each Tauri command in `src/commands.rs` to a core or plugin call. It stays thin. No migration logic lives here.
-- `src` is the React shell. It draws the App section of the Lunacy file: first run, catalog, settings, the sidebar, the activity indicator, and the assistant panel. Routes are in `src/router.tsx` (TanStack Router). It hosts plugin pages but does not know what is inside them. `src/plugins.ts` lists the built-in plugin UIs.
+- `src` is the React shell. It draws the app frames in `docs/design/frames/app`: first run, catalog, settings, the sidebar, the activity indicator, and the assistant panel. Routes are in `src/router.tsx` (TanStack Router). It hosts plugin pages but does not know what is inside them. `src/plugins.ts` lists the built-in plugin UIs.
 
 ### `crates/core`
 
@@ -88,7 +88,7 @@ Everything one migration needs, in one folder.
 - `ui` is a React package with the plugin's pages.
 - `data` holds lists that ship with the plugin. The provider list is one file. The service catalog is one TOML file per service, in `data/services/`.
 
-A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and its Lunacy section.
+A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and its frames folder in `docs/design/frames/`.
 
 ### `tools/testdata`
 

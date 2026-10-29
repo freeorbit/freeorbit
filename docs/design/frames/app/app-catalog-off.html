@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-catalog-off</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-nav="catalog" data-plugins="off">
+<main class="content">
+  <h1 class="title">Catalog</h1>
+  <p class="lead">Plugins that help you leave a service. Installed plugins also show here, with updates and the option to turn them off.</p>
+
+  <div class="split mt-5">
+    <div>
+      <div class="label">Installed</div>
+      <div class="card selected hstack">
+        <div class="grow">
+          <div class="row-title">De-Google Gmail</div>
+          <div class="row-detail">Turned off. Your data is kept.</div>
+        </div>
+        <span class="pill">Off</span>
+      </div>
+
+      <div class="label mt-5">Coming later</div>
+      <div class="vstack tight">
+        <div class="card disabled"><div class="row-title">Leave Google Drive</div><div class="row-detail">Not built yet.</div></div>
+        <div class="card disabled"><div class="row-title">Leave Google Photos</div><div class="row-detail">Not built yet.</div></div>
+      </div>
+    </div>
+
+    <section class="panel fill">
+      <h2 class="h2">De-Google Gmail</h2>
+      <div class="hstack tight mt-2">
+        <span class="pill">Turned off</span>
+        <span class="pill">Version 1.3</span>
+      </div>
+
+      <div class="rows mt-4">
+        <div class="row">
+          <div class="grow">
+            <div class="row-title">Your data is kept</div>
+            <div class="row-detail">Your checklist, your move progress, and 38 MB of mail headers stay on this computer. Turn it on to carry on where you left off.</div>
+          </div>
+          <span class="btn primary">Turn on</span>
+        </div>
+      </div>
+
+      <div class="label mt-4">While it is off</div>
+      <div class="rows">
+        <div class="row"><span class="medium">Connects to Gmail</span><span class="row-trail">No</span></div>
+        <div class="row"><span class="medium">Shows in the sidebar</span><span class="row-trail">No</span></div>
+        <div class="row"><span class="medium">Saved on this computer</span><span class="row-trail accent-text">38 MB, kept</span></div>
+      </div>
+
+      <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-4)">
+        <span class="small muted">Deleting data does not touch your Gmail.</span>
+        <span class="btn danger push">Delete data</span>
+        <span class="btn danger">Uninstall</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

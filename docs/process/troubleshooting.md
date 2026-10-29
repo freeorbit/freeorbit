@@ -4,6 +4,24 @@ Issues we ran into, newest group first, so the next person (or agent) does not d
 
 Each entry has the symptom you see, the cause, and the fix. Add one in the same change that fixes an issue that took real debugging. Do not renumber or delete old entries. Mark one fixed or outdated instead.
 
+## Design frames
+
+### Headless Chromium will not start in the sandbox
+
+2026-10-29. Fixed.
+
+- **Symptom.** `chromium --headless --screenshot=/tmp/t.png ...` printed `ERROR:chrome/app/chrome_main.cc:210] Failed to create a unique user data directory for headless.` and wrote no PNG.
+- **Cause.** The sandbox only allows writes inside the workspace. Chromium makes its profile under `/tmp` by default.
+- **Fix.** `tools/design/render.py` passes `--user-data-dir` under `.cache/chromium-design/` in the repo, one per frame, and deletes it after. The dbus and OOM-score errors it still prints are harmless.
+
+### A re-rendered PNG still shows the old picture
+
+2026-10-29. Workaround.
+
+- **Symptom.** After changing a frame and rendering again, reading `docs/design/review/<area>/<frame>.png` showed the image from before the change. The file's time and hash had changed.
+- **Cause.** The agent's image reader caches by path.
+- **Fix.** Copy the PNG to a new name under `.cache/view/` and read the copy, such as `<frame>-2.png`, then `<frame>-3.png` on the next pass.
+
 ## Running the app
 
 ### Resume says "at checklist" but Accounts opens on Scan
@@ -63,10 +81,11 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ### Text is not in Inter
 
-2026-10-27. Open.
+2026-10-27. Workaround. Inter (`inter-font`) was installed on this machine on 2026-10-29, so the frames and the app both render in it here. The app still does not ship the font, so on a machine without it both fall back to the system font.
 
 - **Symptom.** Screens use the system font, while the Lunacy frames use Inter.
 - **Cause.** Inter is not installed, and the app does not ship font files. Shipping Inter (OFL license) is a choice to make when the ui-kit is reviewed.
+- **Since 2026-10-29.** The HTML frames use the same font list as the app, so both render in the system font and a comparison no longer shows this difference. Installing `inter-font` would switch both.
 
 ## Building
 
@@ -129,7 +148,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ### The Lunacy export says connection refused while Lunacy is open
 
-2026-10-28. Workaround.
+2026-10-28. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
 
 - **Symptom.** `export_reviews.py` fails with `Failed to get layers in area: Connection refused (localhost:31415)`, while the Lunacy MCP tools in the chat still answer.
 - **Cause.** The agent's sandbox blocks the script from reaching Lunacy on localhost. It reads the same as Lunacy being closed.
@@ -139,7 +158,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ### A review copy says in sync but shows unsaved changes
 
-2026-10-28. Open.
+2026-10-28. Open. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
 
 - **Symptom.** `review_status.py` reports `in sync`, but the "design saved" time is older than the frame change, and the PNG shows the new drawing.
 - **Cause.** The export reads the open canvas. The stamp hashes `Dealphabet.free` on disk. If the document was not saved after drawing, the copies are newer than the file the stamp vouches for.
@@ -148,7 +167,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ### A Lunacy update batch applies only its first item
 
-2026-10-28. Workaround.
+2026-10-28. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
 
 - **Symptom.** `update_layers` with many layers says `Updated 20 layers successfully`, but only the first change shows. The rest of the batch is unchanged.
 - **Cause.** Seen when the first item renames a frame, and when an item sets a fill to `00000000`. The call still reports success.
@@ -156,7 +175,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ### Reordering a nested frame moves it to the section
 
-2026-10-28. Workaround.
+2026-10-28. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
 
 - **Symptom.** After `update_layers` on a nested header row with its full `layers` list, the row showed on the canvas over `gm-accounts-no-guide`, outside the detail pane.
 - **Cause.** The update reparented the nested frame to the section root. `create_layers` with a parent also adds new children first, in reverse order, so a new item lands at the start of an auto-layout row.
@@ -164,7 +183,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ### Lunacy ignores size, hidden, and auto-layout on an existing frame
 
-2026-10-29. Workaround.
+2026-10-29. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
 
 - **Symptom.** `update_layers` reports `Updated 5 layers successfully` for `"hidden":true`, a new `size`, or a new `autoLayout` on frames that already exist. The screenshot shows them unchanged. Text and `pos` changes in the same kind of call do apply.
 - **Cause.** The update does not apply those frame properties. It still reports success.
@@ -172,7 +191,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ### Lunacy delete fails with no reason, and undo is blocked
 
-2026-10-29. Workaround.
+2026-10-29. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
 
 - **Symptom.** `delete_layers` returned only `An error occurred invoking 'delete_layers'.` The layer stayed. Calling `undo` to back out a bad edit was rejected by auto-review, because the undo has no target and could revert more than the agent's own edit. Once, `update_layers` returned `net_http_request_timedout, 100`, but the edit had applied.
 - **Cause.** The delete was called with `ids`. Its argument is `layerIds`. The tool does not say which argument is wrong. The other Lunacy tools take `ids`.
@@ -181,7 +200,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ### A new menu or overlay is drawn under the panel it should cover
 
-2026-10-29. Workaround.
+2026-10-29. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
 
 - **Symptom.** `create_layers` reported `Created 1 layers successfully` for a category menu in `gm-accounts-reorder`, but the screenshot did not show it. Reading the frame showed the menu as its first child, under the detail panel.
 - **Cause.** A layer created in a parent becomes its first child, and the first child is drawn at the bottom. This is the same rule as "Reordering a nested frame moves it to the section", seen as stacking rather than order.
@@ -197,7 +216,7 @@ Each entry has the symptom you see, the cause, and the fix. Add one in the same 
 
 ### Lunacy's command line hangs
 
-2026-10-27. Workaround.
+2026-10-27. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
 
 - **Symptom.** `lunacy --help` never returns.
 - **Fix.** Do not run it. The MCP server is `/usr/bin/lunacy -mcp`, speaking one JSON object per line. A `Content-Length` header is rejected. The `lunacy-export` skill already does this. If a frame is needed and Lunacy is closed, the `lunacy` skill uses the review copies only when `export.json` shows they still match the saved design. Otherwise it asks to open Lunacy with MCP enabled. Do not unzip the `.free` file.

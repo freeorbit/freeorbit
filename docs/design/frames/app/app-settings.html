@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-settings</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .swatch { width: 16px; height: 16px; border-radius: 50%; }
+  .swatch.on { outline: 2px solid var(--color-text); outline-offset: 3px; }
+  .off-row { opacity: 0.5; }
+</style>
+</head>
+<body data-nav="settings">
+<main class="content">
+  <h1 class="title">Settings</h1>
+  <p class="lead">Change any of this at any time. Your moves are not reset.</p>
+
+  <div class="cols mt-5" style="gap: var(--space-5)">
+    <div>
+      <div class="label">Privacy</div>
+      <div class="rows">
+        <div class="row"><div class="grow"><div class="row-title">Privacy promise</div><div class="row-detail">What Dealphabet does with your data.</div></div><span class="btn small">Read again</span></div>
+      </div>
+
+      <div class="label mt-4">Storage and backup</div>
+      <div class="rows">
+        <div class="row"><div class="grow"><div class="row-title">Data folder</div><div class="row-detail">~/Dealphabet. 38 MB used.</div></div><span class="btn small">Change</span></div>
+        <div class="row"><div class="grow"><div class="row-title">Backup</div><div class="row-detail">Not backed up yet. Saves what your plugins stored, to a file you pick.</div></div><span class="btn small">Back up now</span><span class="btn text muted small">Restore</span></div>
+      </div>
+
+      <div class="label mt-5">App</div>
+      <div class="rows" style="box-shadow: inset 0 0 0 1px var(--color-accent-soft)">
+        <div class="row"><div class="grow"><div class="row-title">Version 0.5 is ready</div><div class="row-detail">You have 0.4. Your moves and plugin data are kept.</div></div><span class="btn small">Update</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Appearance</div>
+      <div class="rows">
+        <div class="row"><div class="grow"><div class="row-title">Theme</div><div class="row-detail">The app and every plugin use it.</div></div><span class="seg"><span>Light</span><span class="on">Dark</span></span></div>
+        <div class="row">
+          <div class="grow"><div class="row-title">Accent</div><div class="row-detail">The main button and the selected item.</div></div>
+          <span class="hstack" style="gap: 14px">
+            <span class="swatch on" style="background: #8fbfb2"></span>
+            <span class="swatch" style="background: #8fa9d6"></span>
+            <span class="swatch" style="background: #b2a2d6"></span>
+            <span class="swatch" style="background: #d6b27e"></span>
+            <span class="small secondary">Sage</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="label mt-4">Assistant</div>
+      <div class="rows">
+        <div class="row"><div class="grow"><div class="row-title">Assistant</div><div class="row-detail">Off. Plugins work the same without it. When on, Explain and Draft buttons appear next to the things they help with.</div></div><span class="switch"></span></div>
+        <div class="row off-row"><div class="grow"><div class="row-title">Where it runs</div><div class="row-detail">On this computer by default. A cloud model is a separate choice.</div></div><span class="row-trail">Local</span></div>
+        <div class="row off-row"><div class="grow"><div class="row-title">Model</div><div class="row-detail">None downloaded. Picked when you turn the assistant on.</div></div><span class="row-trail">None</span></div>
+      </div>
+
+      <div class="label mt-4">Advanced</div>
+      <div class="rows">
+        <div class="row"><div class="grow"><div class="row-title">Advanced mode</div><div class="row-detail">Shows technical options in plugins, such as IMAP, app passwords, Takeout files, and your own domain.</div></div><span class="switch"></span></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

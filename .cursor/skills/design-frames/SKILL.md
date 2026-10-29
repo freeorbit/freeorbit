@@ -1,0 +1,84 @@
+---
+name: design-frames
+description: >-
+  Draw, change, render, and read Dealphabet design frames. A frame is one
+  HTML file under docs/design/frames/<area>/, rendered to a 1280 by 800 PNG
+  under docs/design/review/<area>/ by headless Chromium. Use when drawing or
+  redrawing a screen (Step 2), implementing or comparing a screen that has a
+  frame, refreshing review PNGs, or adding a plugin's frames.
+---
+
+# Design frames
+
+The design is plain files in the repo. The HTML is the source. The PNG is what Ken reviews and what the app is compared against. Frame names and their stories are in `docs/app/design/screens.md` and each plugin's `design/screens.md`. The rules are in `docs/design/frames.md`, and layout choices are in `docs/design/direction.md` and `docs/design/choices.md`.
+
+## Files
+
+```
+docs/design/frames/shared/frame.css   every piece: shell, buttons, pills, rows, help strip, guide, dialog, assistant panel,
+                                      overview grid, step list, provider card, reorder arrows
+docs/design/frames/shared/shell.js    draws the shell from the body's data attributes
+docs/design/frames/app/<frame>.html
+docs/design/frames/<plugin-id>/<frame>.html
+docs/design/review/<area>/<frame>.png  rendered, do not edit
+```
+
+`frame.css` imports `packages/ui-kit/src/tokens.css`, so colors, type, and spacing are the app's. Use `var(--color-...)` and the shared classes. Do not hard-code a color.
+
+## Draw or change a frame
+
+1. Read the stories and the frame's row in `screens.md`. Design follows the stories. It does not invent a journey.
+2. Start from the closest existing frame. Copy it and change only what the new state changes. The Accounts frames start from `gm-accounts.html`.
+3. Each frame has this skeleton:
+
+   ```html
+   <!doctype html>
+   <html lang="en">
+   <head>
+   <meta charset="utf-8">
+   <title>gm-accounts</title>
+   <link rel="stylesheet" href="../shared/frame.css">
+   </head>
+   <body data-nav="gmail">
+   <main class="content"> ... </main>
+   <script src="../shared/shell.js"></script>
+   </body>
+   </html>
+   ```
+
+   Body attributes for the shell:
+
+   | Attribute | Values |
+   | --- | --- |
+   | `data-nav` | `gmail`, `catalog`, `settings`, or absent. The highlighted item. |
+   | `data-plugins` | `installed` (default), `none` ("None installed yet"), `off` ("None turned on"). |
+   | `data-ai` | The note under Settings. Default "Assistant off". |
+   | `data-ai-on` | Present when the assistant is on. The note shows in the accent. |
+   | `data-jobs` | JSON list of `[title, meta, percent]`. Empty means "Nothing running". |
+   | `data-shell="none"` | No shell, as on the first-run screen. |
+
+4. Dialogs: the page behind is `.ghost` placeholder blocks, then `<div class="overlay"><div class="dialog">`. The overlay covers the shell.
+5. Frames ending in `-ai` add `<aside class="ai-panel">` after `<main class="content with-panel">`. The same screen must already work without it.
+6. A piece used by more than one frame goes in `frame.css`, and a change to a shared piece is checked on every frame that uses it. A one-off may use a small `<style>` in the frame's head.
+
+## Render and check
+
+```bash
+python3 tools/design/render.py                    # every frame
+python3 tools/design/render.py degoogle-gmail     # one area
+python3 tools/design/render.py gm-accounts gm-move
+```
+
+A frame renders in under a second, inside the sandbox. Then read the PNG. The image reader caches by path, so copy the PNG to a new name first, such as `cp docs/design/review/app/app-catalog.png .cache/view/app-catalog-2.png`, and read the copy. Look for clipped or overflowing text, missing pieces, and a layout that does not match the story. Fix and render again. Two or three passes should be enough. Ken then reviews the PNG.
+
+Render again after changing a frame or `frame.css`, and commit the HTML and PNG together. A PNG that is older than its HTML is out of date. Render it rather than trusting it.
+
+## Compare the app with a frame
+
+Render the frame, then screenshot the same state of the app with the `app-testing` skill. Read both images and report differences in layout, text, and color. Both use the same tokens and the same font, Inter, so a difference is real.
+
+## Do not
+
+- Do not edit a PNG under `docs/design/review/` by hand. Render it.
+- Do not use JavaScript in a frame beyond `shell.js`. A frame is a still picture of one state.
+- Do not add a font, an image library, or a build step to frames without asking Ken.

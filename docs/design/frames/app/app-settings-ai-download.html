@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-settings-ai-download</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-nav="settings" data-ai="Assistant getting ready" data-jobs='[["Downloading model", "42% of 4.1 GB", 42]]'>
+<main class="content">
+  <h1 class="title">Settings</h1>
+  <p class="lead">Change any of this at any time. Your moves are not reset.</p>
+
+  <div class="cols mt-5" style="gap: var(--space-5)">
+    <div>
+      <div class="label">Privacy</div>
+      <div class="rows">
+        <div class="row"><div class="grow"><div class="row-title">Privacy promise</div><div class="row-detail">What Dealphabet does with your data.</div></div><span class="btn small">Read again</span></div>
+      </div>
+
+      <div class="label mt-4">Storage and backup</div>
+      <div class="rows">
+        <div class="row"><div class="grow"><div class="row-title">Data folder</div><div class="row-detail">~/Dealphabet. 38 MB used, plus the model when it finishes.</div></div><span class="btn small">Change</span></div>
+        <div class="row"><div class="grow"><div class="row-title">Backup</div><div class="row-detail">Not backed up yet. Saves your checklists to a file you pick.</div></div><span class="btn small">Back up now</span><span class="btn text muted small">Restore</span></div>
+      </div>
+
+      <div class="label mt-5">Advanced</div>
+      <div class="rows">
+        <div class="row"><div class="grow"><div class="row-title">Advanced mode</div><div class="row-detail">Shows technical options in plugins, such as IMAP, app passwords, Takeout files, and your own domain.</div></div><span class="switch"></span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Assistant</div>
+      <div class="rows">
+        <div class="row"><div class="grow"><div class="row-title">Assistant</div><div class="row-detail">On. Explain and Draft buttons appear once the model is ready. Plugins keep working while it downloads.</div></div><span class="switch on"></span></div>
+        <div class="row"><div class="grow"><div class="row-title">Where it runs</div><div class="row-detail">Nothing leaves this computer.</div></div><span class="seg"><span class="on">This computer</span><span>Cloud</span></span></div>
+        <div class="row" style="flex-wrap: wrap">
+          <div class="grow"><div class="row-title">Model: recommended local model</div><div class="row-detail">4.1 GB. You can keep using Dealphabet, or close it and the download carries on next time.</div></div>
+          <span class="btn small">Cancel</span>
+          <div style="flex-basis: 100%">
+            <div class="progress"><span style="width: 42%"></span></div>
+            <div class="small secondary mt-2">1.7 of 4.1 GB. About 6 minutes left.</div>
+          </div>
+        </div>
+        <div class="row"><div class="grow"><div class="row-title">Use a model runner you already have</div><div class="row-detail">Instead of downloading. Advanced mode shows this option.</div></div><span class="row-trail faint">Advanced</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

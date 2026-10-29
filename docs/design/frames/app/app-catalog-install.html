@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-catalog-install</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-nav="catalog" data-plugins="none">
+<main class="content">
+  <h1 class="title">Catalog</h1>
+  <p class="lead">Plugins that help you leave a service. Pick one to see what it will use before you install it.</p>
+
+  <div class="split mt-5">
+    <div>
+      <div class="label">Built in</div>
+      <div class="card selected hstack">
+        <div class="grow">
+          <div class="row-title">De-Google Gmail</div>
+          <div class="row-detail">Move a Gmail address and the accounts tied to it.</div>
+        </div>
+        <span class="pill">Not installed</span>
+      </div>
+
+      <div class="label mt-5">Coming later</div>
+      <div class="vstack tight">
+        <div class="card disabled"><div class="row-title">Leave Google Drive</div><div class="row-detail">Not built yet.</div></div>
+        <div class="card disabled"><div class="row-title">Leave Google Photos</div><div class="row-detail">Not built yet.</div></div>
+      </div>
+    </div>
+
+    <section class="panel fill">
+      <h2 class="h2">De-Google Gmail</h2>
+      <p class="secondary mt-3" style="font-size: 15px">Move one Gmail address to a new provider: mail, contacts, calendar, and every account that uses the address. You decide the order and can stop at any point.</p>
+      <div class="hstack tight mt-3">
+        <span class="pill">Built in</span>
+        <span class="pill">Version 1.2</span>
+        <span class="pill">Works without AI</span>
+      </div>
+
+      <div class="label mt-4">What it will use</div>
+      <div class="rows">
+        <div class="row"><div class="grow"><div class="row-title">Your Gmail account</div><div class="row-detail">Read-only. Nothing in Gmail is changed without its own confirm.</div></div><span class="row-trail accent-text">Read-only</span></div>
+        <div class="row"><div class="grow"><div class="row-title">Your new mail provider</div><div class="row-detail">To copy mail, contacts, and calendar into it.</div></div><span class="row-trail">When you move</span></div>
+        <div class="row"><div class="grow"><div class="row-title">Websites it opens</div><div class="row-detail">Gmail, your provider, and services you update. Only when you click.</div></div><span class="row-trail">On click</span></div>
+        <div class="row"><div class="grow"><div class="row-title">Saved on this computer</div><div class="row-detail">Your checklist and mail headers. Not the messages themselves.</div></div><span class="row-trail">Local</span></div>
+        <div class="row"><div class="grow"><div class="row-title">Assistant tools</div><div class="row-detail">Explain and Draft. Only if you turn the assistant on.</div></div><span class="row-trail">Optional</span></div>
+      </div>
+
+      <div class="hstack" style="margin-top: auto">
+        <span class="btn primary">Install</span>
+        <span class="btn">Not now</span>
+        <span class="small muted">Installing does not touch your Gmail.</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>
