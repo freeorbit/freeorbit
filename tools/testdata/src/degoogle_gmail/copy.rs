@@ -1,5 +1,6 @@
-//! The IMAP copy (GM-07, GM-10) into GreenMail. Each test starts its own
-//! container, so they are slow. When Podman is missing they say so and pass.
+//! The IMAP copy (GM-07, GM-10) into GreenMail. One container serves every
+//! test in the run, and each test signs in as its own mailbox user. When
+//! Podman is missing they say so and pass.
 
 use std::collections::BTreeSet;
 
@@ -7,21 +8,22 @@ use dealphabet_core::Core;
 use dealphabet_degoogle_gmail::{self as gmail, FolderState};
 use dealphabet_plugin_api::JobRun;
 
-use crate::greenmail::{DropProxy, Greenmail, PASSWORD, USER};
+use crate::greenmail::{self, DropProxy, Greenmail, PASSWORD};
 
 const GMAIL: &str = "degoogle-gmail";
 
-fn greenmail() -> Option<Greenmail> {
-    let started = Greenmail::start().unwrap();
-    if started.is_none() {
+/// The shared GreenMail and a mailbox user for this test.
+fn greenmail() -> Option<(&'static Greenmail, String)> {
+    let Some(server) = greenmail::shared() else {
         eprintln!("skipped: Podman is not installed, so there is no GreenMail");
-    }
-    started
+        return None;
+    };
+    Some((server, greenmail::next_user()))
 }
 
-/// The small archive read, Fastmail picked, the new address kept, and the
+/// The tiny archive read, Fastmail picked, the new address kept, and the
 /// server approved at `port`.
-fn ready(port: u16) -> (tempfile::TempDir, Core) {
+fn ready(port: u16, user: &str) -> (tempfile::TempDir, Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     crate::scenarios::fresh(&core).unwrap();
@@ -29,12 +31,12 @@ fn ready(port: u16) -> (tempfile::TempDir, Core) {
     let ctx = core.context(GMAIL).unwrap();
     gmail::start_journey(&ctx).unwrap();
     let path = core.data_dir().join("Takeout.zip");
-    let built = super::takeout::build(super::takeout::Profile::Small, crate::DEFAULT_SEED);
+    let built = super::takeout::build(super::takeout::Profile::Tiny, crate::DEFAULT_SEED);
     super::takeout::write_zip(&built, &path).unwrap();
     core.note_file(GMAIL, gmail::FILE_KEY, &path).unwrap();
     gmail::read_takeout(&ctx, &mut || false).unwrap();
     gmail::pick_provider(&ctx, "fastmail").unwrap();
-    gmail::use_address(&ctx, USER).unwrap();
+    gmail::use_address(&ctx, user).unwrap();
     core.approve_host(GMAIL, gmail::COPY_HOST_ID, "127.0.0.1", port)
         .unwrap();
     (dir, core)
@@ -69,14 +71,16 @@ fn run(core: &Core, pause: &mut dyn FnMut() -> bool) -> JobRun {
 
 #[test]
 fn a_wrong_password_is_refused_and_not_kept() {
-    let Some(server) = greenmail() else { return };
-    let (_dir, core) = ready(server.port);
+    let Some((server, user)) = greenmail() else {
+        return;
+    };
+    let (_dir, core) = ready(server.port, &user);
     let ctx = core.context(GMAIL).unwrap();
-    let refused = gmail::copy_connect(&ctx, USER, "not-it", &folder_names(&core)).unwrap();
+    let refused = gmail::copy_connect(&ctx, &user, "not-it", &folder_names(&core)).unwrap();
     assert!(refused.unwrap().contains("did not accept"));
     assert!(!copy(&core).connected);
     assert_eq!(
-        gmail::copy_connect(&ctx, USER, PASSWORD, &folder_names(&core)).unwrap(),
+        gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap(),
         None
     );
     let view = copy(&core);
@@ -90,10 +94,12 @@ fn a_wrong_password_is_refused_and_not_kept() {
 
 #[test]
 fn every_ticked_folder_is_copied_and_counted_and_a_retry_adds_nothing() {
-    let Some(server) = greenmail() else { return };
-    let (_dir, core) = ready(server.port);
+    let Some((server, user)) = greenmail() else {
+        return;
+    };
+    let (_dir, core) = ready(server.port, &user);
     let ctx = core.context(GMAIL).unwrap();
-    gmail::copy_connect(&ctx, USER, PASSWORD, &folder_names(&core)).unwrap();
+    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
     start(&core);
     assert_eq!(run(&core, &mut || false), JobRun::Finished);
     let view = copy(&core);
@@ -115,7 +121,7 @@ fn every_ticked_folder_is_copied_and_counted_and_a_retry_adds_nothing() {
     assert!(counted.checked);
 
     // A second run of every folder adds no duplicates.
-    gmail::copy_connect(&ctx, USER, PASSWORD, &folder_names(&core)).unwrap();
+    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
     start(&core);
     run(&core, &mut || false);
     gmail::copy_count(&ctx).unwrap();
@@ -131,11 +137,13 @@ fn every_ticked_folder_is_copied_and_counted_and_a_retry_adds_nothing() {
 
 #[test]
 fn a_dropped_connection_fails_the_folders_and_a_retry_finishes_without_duplicates() {
-    let Some(server) = greenmail() else { return };
-    let proxy = DropProxy::start(server.port, 60_000).unwrap();
-    let (_dir, core) = ready(proxy.port);
+    let Some((server, user)) = greenmail() else {
+        return;
+    };
+    let proxy = DropProxy::start(server.port, 4_000).unwrap();
+    let (_dir, core) = ready(proxy.port, &user);
     let ctx = core.context(GMAIL).unwrap();
-    gmail::copy_connect(&ctx, USER, PASSWORD, &folder_names(&core)).unwrap();
+    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
     start(&core);
     run(&core, &mut || false);
     let failed = copy(&core);
@@ -168,16 +176,18 @@ fn a_dropped_connection_fails_the_folders_and_a_retry_finishes_without_duplicate
 
 #[test]
 fn a_paused_copy_resumes_where_it_stopped() {
-    let Some(server) = greenmail() else { return };
-    let (_dir, core) = ready(server.port);
+    let Some((server, user)) = greenmail() else {
+        return;
+    };
+    let (_dir, core) = ready(server.port, &user);
     let ctx = core.context(GMAIL).unwrap();
-    gmail::copy_connect(&ctx, USER, PASSWORD, &folder_names(&core)).unwrap();
+    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
     start(&core);
     let mut calls = 0;
     assert_eq!(
         run(&core, &mut || {
             calls += 1;
-            calls == 150
+            calls == 12
         }),
         JobRun::Paused
     );
@@ -188,10 +198,12 @@ fn a_paused_copy_resumes_where_it_stopped() {
 
 #[test]
 fn a_new_archive_forgets_the_copy_but_keeps_the_sign_in() {
-    let Some(server) = greenmail() else { return };
-    let (_dir, core) = ready(server.port);
+    let Some((server, user)) = greenmail() else {
+        return;
+    };
+    let (_dir, core) = ready(server.port, &user);
     let ctx = core.context(GMAIL).unwrap();
-    gmail::copy_connect(&ctx, USER, PASSWORD, &folder_names(&core)).unwrap();
+    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
     start(&core);
     run(&core, &mut || false);
     gmail::clear_takeout(&ctx).unwrap();

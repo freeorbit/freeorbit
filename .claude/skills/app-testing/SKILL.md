@@ -37,16 +37,33 @@ The window opens on the user's screen so they can watch. Prefer that. Use `--vir
 ```bash
 env -u CARGO_TARGET_DIR cargo build -p dealphabet-desktop   # all permission; must land in target/
 S=.claude/skills/app-testing/scripts/app.mjs
-node $S start --fresh                                  # fresh install; opens a visible window; prints the first screen
-node $S click "Continue to the catalog"                # prints the next screen
-node $S screenshot /tmp/dealphabet-agent/catalog.png   # then read the PNG
+node $S start --fresh --scenario gmail-move-ready      # about 1.5 s; prints the first screen
+node $S run 'go #/plugins/degoogle-gmail/move' 'click "Forward new mail"' 'click "I added it"' \
+  'expect Done. You said you added it.' 'fits' 'shot /tmp/dealphabet-agent/forward.png'
 node $S stop                                           # always stop when done
 ```
+
+Check a flow with one `run`, not one command per action. Plan the steps up front, then read the result: one line per step, and on the first failure the step, the reason, and the page text. A run of ten steps takes one to two seconds. Use the single commands below to look around when you do not know the page yet.
+
+| `run` step | What it does |
+| --- | --- |
+| `go <#hash>` | Navigates, then waits for the page to settle. |
+| `click <label>` | Clicks the button, link, or field with that text, aria-label, or placeholder. |
+| `type <label> <value>` | Fills a field so React sees it. A field is found by its aria-label, its `<label>`, or its placeholder, not by what is typed in it. |
+| `expect <text>` / `absent <text>` | Fails unless the text is, or is not, on the page. |
+| `lines <text>` | Prints the page lines that contain the text. Cheaper than `text`. |
+| `text` / `url` / `eval <js>` | Prints the whole page text, the URL, or a value. |
+| `wait <ms>` | Waits, for a job that takes a while. |
+| `shot [file]` | Saves a screenshot. Read it with the Read tool. |
+| `fits` | Fails if anything is wider than the window (APP-25). Use it with `start --size 800x560`. |
+
+Put a label with spaces in quotes: `'click "I added it"'`. A step waits until the page has not changed for 150 ms, at most 3 s.
 
 | Command | What it does |
 | --- | --- |
 | `start [--fresh] [--scenario <name>] [--size 800x560] [--virtual] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--size` opens the window at that size, to check the narrow layout (APP-25). `--fresh` wipes the throwaway data first. `--scenario` (with `--fresh`) seeds that data with a synthetic journey state from `tools/testdata`. `--virtual` uses a hidden Xvfb display instead. `--real` uses the user's real data folder: only when asked. |
 | `text` | URL and all visible text. |
+| `run <step> <step> ...` | Several steps in one call. See above. |
 | `go "#/settings"` | Navigates, then prints the page. |
 | `click "label"` | Clicks the button, link, or field whose text matches, then prints the page. |
 | `type "label" "value"` | Fills an input, textarea, or select so React sees it, then prints the page. |
@@ -59,13 +76,12 @@ node $S stop                                           # always stop when done
 | `reset` | Stops the app and deletes the throwaway data folder. |
 | `status` | Which units run, page memory, and the saved state. |
 
-To test the IMAP copy, start GreenMail first: `cargo run -p dealphabet-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Fill the connect form through `eval`, because `type` does not find fields labelled only by `aria-label`:
+To test the IMAP copy, start GreenMail first: `cargo run -p dealphabet-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Put `expect This app will connect to 127.0.0.1` before you press "Allow and connect", so no test password goes to a real server:
 
 ```bash
-node $S eval '(()=>{const el=document.querySelector("input[aria-label=\"Server\"]");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,"127.0.0.1:44681");el.dispatchEvent(new Event("input",{bubbles:true}));return el.value})()'
+node $S run 'go #/plugins/degoogle-gmail/move' 'type Server 127.0.0.1:44681' \
+  'type "App password" dlph-app-password-1' 'expect This app will connect to 127.0.0.1' 'click "Allow and connect"'
 ```
-
-Check the Server field reads `127.0.0.1` before you press "Allow and connect", so no test password goes to a real server.
 
 To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p dealphabet-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `test-data` skill. Never test with real personal data.
 

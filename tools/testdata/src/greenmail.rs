@@ -9,8 +9,8 @@
 use std::io::{Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::process::Command;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
 pub const IMAGE: &str = "docker.io/greenmail/standalone:2.1.3";
@@ -18,6 +18,49 @@ pub const USER: &str = "mara.lindqvist@newmail.example.net";
 pub const PASSWORD: &str = "dlph-app-password-1";
 /// The name `greenmail start` gives its container, so `stop` can find it.
 pub const SHARED_NAME: &str = "dealphabet-greenmail";
+/// Mailbox users the test container has besides `USER`, one per test, so tests
+/// sharing one container do not see each other's mail.
+const TEST_USERS: usize = 24;
+/// A test container stops itself after this long, even if the run is killed.
+const TEST_TIMEOUT_SECS: &str = "900";
+
+/// The test user for the `n`th test, with `PASSWORD`.
+pub fn test_user(n: usize) -> String {
+    format!("box{n}@newmail.example.net")
+}
+
+/// One GreenMail for every test in this run. None when Podman is missing.
+/// Each test takes its own user with `next_user`.
+pub fn shared() -> Option<&'static Greenmail> {
+    static SHARED: OnceLock<Option<Greenmail>> = OnceLock::new();
+    SHARED
+        .get_or_init(|| {
+            if !podman_available() {
+                return None;
+            }
+            // Earlier runs leave theirs until it times out. Clear them first.
+            if let Ok(out) = Command::new("podman")
+                .args(["ps", "-aq", "--filter", "name=dlph-greenmail-test-"])
+                .output()
+            {
+                for id in String::from_utf8_lossy(&out.stdout).split_whitespace() {
+                    let _ = Command::new("podman").args(["rm", "-f", id]).output();
+                }
+            }
+            let port = free_port().expect("a free port");
+            let name = format!("dlph-greenmail-test-{}", std::process::id());
+            Some(Greenmail::run(&name, port, true).expect("GreenMail starts"))
+        })
+        .as_ref()
+}
+
+/// A mailbox user no other test in this run has.
+pub fn next_user() -> String {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, Ordering::SeqCst);
+    assert!(n < TEST_USERS, "add more TEST_USERS in greenmail.rs");
+    test_user(n)
+}
 
 /// One running GreenMail. Stopped when dropped, unless it is the shared one.
 pub struct Greenmail {
@@ -68,14 +111,30 @@ impl Greenmail {
     }
 
     fn run(name: &str, port: u16, keep: bool) -> Result<Self, String> {
-        let (login, domain) = USER.split_once('@').unwrap_or((USER, "example.net"));
+        let users = std::iter::once(USER.to_owned())
+            .chain((0..TEST_USERS).map(test_user))
+            .map(|address| {
+                let (login, domain) = address.split_once('@').unwrap_or((&address, "example.net"));
+                format!("{login}:{PASSWORD}@{domain}")
+            })
+            .collect::<Vec<_>>()
+            .join(",");
         let opts = format!(
             "-Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 \
-             -Dgreenmail.users={login}:{PASSWORD}@{domain} -Dgreenmail.users.login=email \
+             -Dgreenmail.users={users} -Dgreenmail.users.login=email \
              -Dgreenmail.verbose=false"
         );
         let out = Command::new("podman")
-            .args(["run", "-d", "--rm", "--name", name, "-p"])
+            .args([
+                "run",
+                "-d",
+                "--rm",
+                "--timeout",
+                TEST_TIMEOUT_SECS,
+                "--name",
+                name,
+                "-p",
+            ])
             .arg(format!("127.0.0.1:{port}:3143"))
             .args(["-e", &format!("GREENMAIL_OPTS={opts}"), IMAGE])
             .output()

@@ -4,6 +4,24 @@ Issues we ran into, newest group first, so the next person (or agent) does not d
 
 Each entry has the symptom you see, the cause, and the fix. Add one in the same change that fixes an issue that took real debugging. Do not renumber or delete old entries. Mark one fixed or outdated instead.
 
+## Testing speed
+
+### Every app-testing command took 10 seconds
+
+2026-10-30. Fixed.
+
+- **Symptom.** `node $S eval "1+1"` printed `2` and then took 10 s to return. Every command did, and `start` took 11 s.
+- **Cause.** Each inspector request raced its reply against a 10 s timeout timer that was never cleared, and Node stays alive until every timer has fired.
+- **Fix.** `app.mjs` exits as soon as the command is done. Commands now take about 50 ms, and a step waits for the page to stop changing instead of a fixed 800 ms.
+
+### The IMAP copy tests took over a minute
+
+2026-10-30. Fixed.
+
+- **Symptom.** Each GreenMail copy test took about 80 s, and `cargo test --workspace` about 87 s.
+- **Cause.** The IMAP socket had Nagle's algorithm on. Each APPEND is a short line, a wait for the server's go-ahead, and the message, so the small writes waited about 40 ms each on delayed ACKs. The tests also copied the 600-message archive, and each started its own container.
+- **Fix.** `TCP_NODELAY` on the IMAP socket, one GreenMail container for the whole test run with a mailbox user per test, and the tiny archive in the copy tests. The copy tests take about 14 s and the whole suite about 23 s. The setting helps real servers too.
+
 ## Running the app after an upgrade
 
 ### `table save_target already exists` at launch

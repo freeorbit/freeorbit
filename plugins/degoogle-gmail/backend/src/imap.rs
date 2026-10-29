@@ -111,6 +111,12 @@ pub async fn sign_in(account: &Account) -> Result<Imap, ImapError> {
     .await
     .map_err(|_| ImapError::Unreachable("the server did not answer".into()))?
     .map_err(|err| ImapError::Unreachable(err.to_string()))?;
+    // Each APPEND is a short line, a wait for the server's go-ahead, then the
+    // message. With Nagle's algorithm on, those small writes wait on delayed
+    // ACKs, about 40 ms each, which made a copy of a few hundred messages
+    // take a minute.
+    tcp.set_nodelay(true)
+        .map_err(|err| ImapError::Unreachable(err.to_string()))?;
     let stream: Box<dyn Stream> = if is_loopback(&account.host) {
         Box::new(tcp)
     } else {

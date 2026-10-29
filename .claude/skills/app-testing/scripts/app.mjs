@@ -144,19 +144,85 @@ async function withPage(fn) {
 
 const PAGE_TEXT = `JSON.stringify({ url: location.href, text: document.body.innerText })`;
 
-// Finds a button, link, or labelled field whose visible text contains the label.
+// Finds a button, link, or field by its visible text, its aria-label, its
+// <label>, or its placeholder. A field's typed value does not count.
 const FIND = (label) => `(() => {
   const want = ${JSON.stringify(label)}.toLowerCase();
   const nodes = [...document.querySelectorAll('button, a, [role=button], input, textarea, select, label')];
-  const text = (n) => (n.innerText || n.value || n.getAttribute('aria-label') || n.placeholder || '').trim().toLowerCase();
-  const exact = nodes.find((n) => text(n) === want);
-  const node = exact || nodes.find((n) => text(n).includes(want));
+  const names = (n) => {
+    const field = ['INPUT', 'TEXTAREA', 'SELECT'].includes(n.tagName);
+    return [
+      n.getAttribute('aria-label'),
+      field ? [...(n.labels || [])].map((l) => l.innerText).join(' ') : n.innerText,
+      n.placeholder,
+      !field ? n.value : null,
+    ].filter(Boolean).map((t) => t.trim().toLowerCase());
+  };
+  const exact = nodes.find((n) => names(n).includes(want));
+  const node = exact || nodes.find((n) => names(n).some((t) => t.includes(want)));
   if (!node) return null;
   return node.tagName === 'LABEL' && node.control ? node.control : node;
 })()`;
 
-async function settle(page, ms = 800) {
-  await sleep(ms);
+// Sets a field's value the way React sees a user's typing.
+const SET = (label, value) => `(() => {
+  const n = ${FIND(label)};
+  if (!n || !('value' in n)) return false;
+  const proto = n.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : n.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, 'value').set.call(n, ${JSON.stringify(value)});
+  n.dispatchEvent(new Event('input', { bubbles: true }));
+  n.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`;
+
+// Anything wider than the window that is not inside a box that scrolls (APP-25).
+const FITS = `(() => {
+  const w = innerWidth;
+  const out = [];
+  const scrolls = (e) => {
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (/(auto|scroll)/.test(s.overflowX) && p.clientWidth < w - 50) return true;
+    }
+    return false;
+  };
+  for (const e of document.querySelectorAll('body *')) {
+    const s = getComputedStyle(e);
+    if (s.display === 'none' || s.position === 'fixed') continue;
+    const r = e.getBoundingClientRect();
+    if (r.width && r.right > w + 1 && !scrolls(e)) out.push(e.tagName.toLowerCase() + ' "' + (e.innerText || '').trim().slice(0, 40) + '" +' + Math.round(r.right - w) + 'px');
+  }
+  return JSON.stringify(out.slice(0, 8));
+})()`;
+
+/** Split one step into words, keeping "quoted words" together. */
+function words(step) {
+  const out = [];
+  const re = /"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+)/g;
+  for (const m of step.matchAll(re)) out.push(m[1] !== undefined ? m[1].replace(/\\"/g, '"') : m[2] ?? m[3]);
+  return out;
+}
+
+// How long since the page last changed, in ms. The first call starts watching.
+const QUIET = `(() => {
+  if (!window.__dlphQuiet) {
+    window.__dlphQuiet = { at: performance.now() };
+    new MutationObserver(() => { window.__dlphQuiet.at = performance.now(); })
+      .observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
+  }
+  return performance.now() - window.__dlphQuiet.at;
+})()`;
+
+// Wait until the page has not changed for 150 ms, after at least 250 ms so a
+// backend reply has time to land. At most 3 s.
+async function settle(page, max = 3000) {
+  const began = Date.now();
+  await page.evaluate(QUIET);
+  await sleep(250);
+  while (Date.now() - began < max) {
+    if ((await page.evaluate(QUIET)) >= 150) break;
+    await sleep(50);
+  }
   return JSON.parse(await page.evaluate(PAGE_TEXT));
 }
 
@@ -284,18 +350,103 @@ const commands = {
   async type([label, value]) {
     if (!label || value === undefined) throw new Error('usage: type "New address" "me@example.com"');
     printPage(await withPage(async (p) => {
-      const found = await p.evaluate(`(() => {
-        const n = ${FIND(label)};
-        if (!n || !('value' in n)) return false;
-        const proto = n.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : n.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
-        Object.getOwnPropertyDescriptor(proto, 'value').set.call(n, ${JSON.stringify(value)});
-        n.dispatchEvent(new Event('input', { bubbles: true }));
-        n.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
-      })()`);
+      const found = await p.evaluate(SET(label, value));
       if (!found) throw new Error(`no field labelled "${label}"`);
-      return settle(p, 400);
+      return settle(p);
     }));
+  },
+
+  // Several steps in one call, on one connection. Each step is one argument:
+  //   run 'go #/catalog' 'click "Install"' 'expect Installed' 'shot /tmp/a.png'
+  // It prints one line per step and stops at the first failure, with the page
+  // text for context. Nothing else is printed unless a step asks for it.
+  async run(steps) {
+    if (steps.length === 0) throw new Error(`usage: run 'go #/catalog' 'click Install' 'expect Installed'
+steps: go <#hash> · click <label> · type <label> <value> · expect <text> · absent <text>
+       lines <text> · text · url · eval <js> · wait <ms> · shot [file] · fits`);
+    await withPage(async (p) => {
+      let page = null;
+      const current = async () => (page ??= JSON.parse(await p.evaluate(PAGE_TEXT)));
+      for (const [n, step] of steps.entries()) {
+        const [verb, ...rest] = words(step);
+        const tag = `${n + 1}. ${step}`;
+        try {
+          switch (verb) {
+            case "go":
+              await p.evaluate(`location.hash = ${JSON.stringify((rest[0] ?? "").replace(/^#?/, "#"))}`);
+              page = await settle(p);
+              break;
+            case "click": {
+              const found = await p.evaluate(`(() => { const n = ${FIND(rest[0] ?? "")}; if (!n) return false; n.click(); return true; })()`);
+              if (!found) throw new Error(`nothing clickable with text "${rest[0]}"`);
+              page = await settle(p);
+              break;
+            }
+            case "type":
+            case "set": {
+              if (!(await p.evaluate(SET(rest[0] ?? "", rest[1] ?? "")))) throw new Error(`no field labelled "${rest[0]}"`);
+              page = await settle(p);
+              break;
+            }
+            case "expect": {
+              const want = rest.join(" ");
+              if (!(await current()).text.includes(want)) throw new Error(`"${want}" is not on the page`);
+              break;
+            }
+            case "absent": {
+              const want = rest.join(" ");
+              if ((await current()).text.includes(want)) throw new Error(`"${want}" is on the page`);
+              break;
+            }
+            case "lines": {
+              const want = rest.join(" ").toLowerCase();
+              const hits = (await current()).text.split("\n").filter((l) => l.toLowerCase().includes(want));
+              console.log(`${tag}\n${hits.map((l) => `   ${l}`).join("\n") || "   (no lines)"}`);
+              continue;
+            }
+            case "text":
+              console.log(`${tag}\n${(await current()).text}`);
+              continue;
+            case "url":
+              console.log(`${tag}: ${(await current()).url}`);
+              continue;
+            case "eval": {
+              const value = await p.evaluate(rest.join(" "));
+              console.log(`${tag}: ${typeof value === "string" ? value : JSON.stringify(value)}`);
+              page = null;
+              continue;
+            }
+            case "wait":
+              await sleep(Number(rest[0] ?? 500));
+              page = null;
+              break;
+            case "shot": {
+              const out = rest[0] ?? join(STATE, `step-${n + 1}.png`);
+              const size = JSON.parse(await p.evaluate("JSON.stringify([innerWidth, innerHeight])"));
+              const { dataURL } = await p.call("Page.snapshotRect", { x: 0, y: 0, width: size[0], height: size[1], coordinateSystem: "Viewport" });
+              writeFileSync(out, Buffer.from(dataURL.split(",")[1], "base64"));
+              console.log(`${tag}: saved ${out} (${size[0]}x${size[1]})`);
+              continue;
+            }
+            case "fits": {
+              const wide = JSON.parse(await p.evaluate(FITS));
+              if (wide.length) throw new Error(`wider than the window: ${wide.join("; ")}`);
+              break;
+            }
+            default:
+              throw new Error(`no step "${verb}"`);
+          }
+          console.log(`ok ${tag}`);
+        } catch (err) {
+          console.log(`FAIL ${tag}: ${err.message}`);
+          const now = await current().catch(() => null);
+          if (now) console.log(`url: ${now.url}\n---\n${now.text.split("\n").slice(0, 40).join("\n")}`);
+          process.exitCode = 1;
+          return;
+        }
+      }
+      console.log(`url: ${(await current()).url}`);
+    });
   },
 
   async eval([expression]) {
@@ -361,6 +512,9 @@ if (!name || !commands[name]) {
 }
 try {
   await commands[name](rest);
+  // Exit now. A request's timeout timer would otherwise keep Node alive for
+  // up to 10 s after the command finished.
+  process.exit(process.exitCode ?? 0);
 } catch (err) {
   console.error(`error: ${err.message}`);
   process.exit(1);
