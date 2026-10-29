@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 
-import { commands, unwrap } from "@dealphabet/plugin-client";
+import { commands, errorText, unwrap } from "@dealphabet/plugin-client";
 import {
   Button,
   ConfirmDialog,
@@ -91,7 +91,7 @@ export function Catalog() {
       setDialog(null);
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }

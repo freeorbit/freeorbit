@@ -1,18 +1,22 @@
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useState } from "react";
 
-import { commands, unwrap, type FoundService, type ServiceGuide as Loaded } from "@dealphabet/plugin-client";
+import {
+  commands,
+  errorText,
+  openWebAddress,
+  unwrap,
+  type FoundService,
+  type ServiceGuide as Loaded,
+} from "@dealphabet/plugin-client";
 import { Button, Guide, GuideNote } from "@dealphabet/ui-kit";
 
 import type { EditMode } from "./GuideEditor.tsx";
 
 import styles from "./ServiceGuide.module.css";
 
-const WEB = /^https?:\/\/[^\s/?#]+/i;
-
-/** Only http and https leave the app. The capability allows nothing else either. */
+/** Open a guide link. openWebAddress lets only http and https leave the app. */
 function openLink(address: string) {
-  if (WEB.test(address)) void openUrl(address);
+  void openWebAddress(address);
 }
 
 /** The facts, on one line with the domains and addresses seen in this archive (GM-16). */
@@ -84,7 +88,7 @@ export function useServiceGuide(row: FoundService, onChanged: () => void): Guide
         if (!gone) setLoaded(guide);
       })
       .catch((err: unknown) => {
-        if (!gone) setError(err instanceof Error ? err.message : String(err));
+        if (!gone) setError(errorText(err));
       });
     return () => {
       gone = true;
@@ -99,7 +103,7 @@ export function useServiceGuide(row: FoundService, onChanged: () => void): Guide
       setViewingOurs(false);
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }

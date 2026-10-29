@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { open } from "@tauri-apps/plugin-dialog";
 
 import {
   commands,
+  errorText,
+  pickFile,
   unwrap,
+  usePolled,
   type PrepareStatus,
   type ProviderChoice,
   type ProviderRow,
   type Setup as SetupState,
 } from "@dealphabet/plugin-client";
-import { Button, PartLayout, Pill } from "@dealphabet/ui-kit";
+import { Button, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { Setup } from "./Setup.tsx";
@@ -69,7 +71,7 @@ export function Prepare() {
         setAdvanced(state.advancedMode);
         setLoaded(true);
       } catch (err) {
-        if (!gone) setError(err instanceof Error ? err.message : String(err));
+        if (!gone) setError(errorText(err));
       }
     })();
     return () => {
@@ -77,25 +79,10 @@ export function Prepare() {
     };
   }, []);
 
-  useEffect(() => {
-    let gone = false;
-    let timer = 0;
-    async function tick() {
-      try {
-        const next = await unwrap(commands.gmailPrepareStatus());
-        if (gone) return;
-        setStatus(next);
-      } catch (err) {
-        if (!gone) setError(err instanceof Error ? err.message : String(err));
-      }
-      if (!gone) timer = window.setTimeout(() => void tick(), 1000);
-    }
-    void tick();
-    return () => {
-      gone = true;
-      window.clearTimeout(timer);
-    };
-  }, []);
+  usePolled(() => unwrap(commands.gmailPrepareStatus()), 1000, {
+    onData: setStatus,
+    onError: (err) => setError(errorText(err)),
+  });
 
   // Open where the user left off. With a provider picked and no address yet,
   // that is setup, which is how a paused signup resumes (GM-06).
@@ -108,19 +95,17 @@ export function Prepare() {
 
   async function chooseArchive() {
     setError(null);
-    const picked = await open({
-      multiple: false,
-      directory: false,
+    const picked = await pickFile({
       title: "Choose a Takeout archive",
       filters: [{ name: "Takeout archive", extensions: ["zip", "tgz", "gz"] }],
     });
-    if (typeof picked !== "string") return;
+    if (!picked) return;
     setBusy(true);
     try {
       setStatus(await unwrap(commands.gmailNoteArchive(picked)));
       setStep("connect");
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -133,7 +118,7 @@ export function Prepare() {
       setStatus(await unwrap(commands.gmailReadArchive()));
       setStep("connect");
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -146,7 +131,7 @@ export function Prepare() {
       setStatus(await unwrap(commands.gmailForgetArchive()));
       setStep("connect");
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -159,7 +144,7 @@ export function Prepare() {
       await unwrap(commands.resumeJobs(PLUGIN));
       setStatus(await unwrap(commands.gmailPrepareStatus()));
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -192,19 +177,13 @@ export function Prepare() {
 
   return (
     <div>
-      <div className={styles.crumb}>
-        <a href={`#/plugins/${PLUGIN}`}>De-Google Gmail</a>
-        <span> / </span>
-        <span>Prepare</span>
-      </div>
-      <div className={styles.titleRow}>
-        <h1 className={styles.title}>Prepare</h1>
-        <Pill tone={done ? "accent" : "neutral"}>{done ? "Done" : "In progress"}</Pill>
-      </div>
-      <p className={styles.lead}>
-        Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account. Open any
-        step.
-      </p>
+      <PartHeader
+        plugin="De-Google Gmail"
+        pluginHref={`#/plugins/${PLUGIN}`}
+        title="Prepare"
+        pill={<Pill tone={done ? "accent" : "neutral"}>{done ? "Done" : "In progress"}</Pill>}
+        lead="Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account. Open any step."
+      />
       <PartLayout
         steps={steps}
         open={step}
@@ -276,7 +255,7 @@ export function Prepare() {
       setSelected(next.pickedId ?? null);
       setSetup(await unwrap(commands.gmailSetup()));
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }

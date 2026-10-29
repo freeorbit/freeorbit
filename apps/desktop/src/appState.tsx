@@ -10,6 +10,7 @@ import {
 
 import {
   commands,
+  errorText,
   unwrap,
   type AppState,
   type JourneyPlace,
@@ -59,7 +60,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       placeRef.current = next.place;
       setLoaded(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     }
   }, []);
 

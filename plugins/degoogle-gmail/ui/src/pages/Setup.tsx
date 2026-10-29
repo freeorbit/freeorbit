@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { openUrl } from "@tauri-apps/plugin-opener";
 
-import { commands, unwrap, type Setup as SetupState } from "@dealphabet/plugin-client";
+import { commands, errorText, openWebAddress, unwrap, type Setup as SetupState } from "@dealphabet/plugin-client";
 import { Button, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
@@ -54,7 +53,7 @@ export function Setup({
         setDraft("");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -81,7 +80,7 @@ export function Setup({
               type="button"
               className={styles.link}
               title={setup.signup}
-              onClick={() => void openUrl(setup.signup)}
+              onClick={() => void openWebAddress(setup.signup)}
             >
               Open {site}'s signup page<span aria-hidden="true"> ↗</span>
             </button>

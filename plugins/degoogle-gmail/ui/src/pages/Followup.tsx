@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { openUrl } from "@tauri-apps/plugin-opener";
 
 import {
   commands,
+  openWebAddress,
   unwrap,
   type Forward,
   type ForwardStep,
@@ -14,7 +14,7 @@ import {
 import { Button, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
-import styles from "./Move.module.css";
+import styles from "./MoveSteps.module.css";
 
 const GMAIL_FORWARDING = "https://mail.google.com/mail/u/0/#settings/fwdandpop";
 const GMAIL_FILTERS = "https://mail.google.com/mail/u/0/#settings/filters";
@@ -220,7 +220,7 @@ export function ForwardMail({
 
 function OpenGmail({ label, url }: { label: string; url: string }) {
   return (
-    <button type="button" className={styles.link} title={url} onClick={() => void openUrl(url)}>
+    <button type="button" className={styles.link} title={url} onClick={() => void openWebAddress(url)}>
       {label}
       <span aria-hidden="true"> ↗</span>
     </button>

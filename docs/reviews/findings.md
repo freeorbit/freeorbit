@@ -17,16 +17,16 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 | [SEC-003](#sec-003) | Low | fixed | The checklist export writes to a path from the webview, outside save targets | `commands.rs:799` |
 | [DEP-001](#dep-001) | High | fixed | quick-xml 0.38.4 has two advisories, one reachable from a filter file | `Cargo.toml:45` |
 | [DEP-002](#dep-002) | High | fixed | zip 2.6.1 has six advisories, none reachable by how the app reads archives | `Cargo.toml:35` |
-| [ARCH-001](#arch-001) | High | accepted | The Gmail plugin UI depends on Tauri plugin packages directly | `package.json:18` |
+| [ARCH-001](#arch-001) | High | fixed | The Gmail plugin UI depends on Tauri plugin packages directly | `package.json:18` |
 | [ARCH-002](#arch-002) | Medium | fixed | The shell's commands.rs holds Gmail workflow logic | `commands.rs:251` |
 | [ARCH-003](#arch-003) | Medium | fixed | The test-data CLI's archive command is Gmail-only | `main.rs:16` |
 | [MOD-001](#mod-001) | Medium | fixed | commands.rs is 850 lines, and one plugin command touches four hand-edited files | `commands.rs` |
 | [MOD-002](#mod-002) | Medium | fixed | The multi-part archive finder is copied between core and the plugin | `files.rs:292` |
-| [MOD-003](#mod-003) | Medium | accepted | The polling loop and error-text code are repeated across the UI | `TellContacts.tsx:53` |
-| [MOD-004](#mod-004) | Medium | accepted | Accounts.tsx is 1146 lines and Move.tsx is 761 | `Accounts.tsx`, `Move.tsx` |
+| [MOD-003](#mod-003) | Medium | fixed | The polling loop and error-text code are repeated across the UI | `TellContacts.tsx:53` |
+| [MOD-004](#mod-004) | Medium | fixed | Accounts.tsx is 1146 lines and Move.tsx is 761 | `Accounts.tsx`, `Move.tsx` |
 | [MOD-005](#mod-005) | Medium | fixed | Four Rust files are above 600 lines without their tests | `scan.rs`, `moving.rs`, `archive.rs`, core `lib.rs` |
-| [MOD-006](#mod-006) | Medium | accepted | The part-page breadcrumb and title are copied, and Move borrows Prepare's stylesheet | `Prepare.tsx:195` |
-| [MOD-007](#mod-007) | Medium | accepted | Three copies of the web-address rule and of `counted` | `catalog.rs:374` |
+| [MOD-006](#mod-006) | Medium | fixed | The part-page breadcrumb and title are copied, and Move borrows Prepare's stylesheet | `Prepare.tsx:195` |
+| [MOD-007](#mod-007) | Medium | fixed | Three copies of the web-address rule and of `counted` | `catalog.rs:374` |
 
 ### Closed
 
@@ -131,10 +131,11 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | High |
 | Confidence | high |
 | Rule | project-structure.md dependency rules ("A plugin UI depends only on `ui-kit` and `plugin-client`") |
+| Note | Fixed 2026-10-30, uncommitted on claude/gifted-wozniak-00e77c: `pickFile`, `pickFolder`, `pickSaveTarget`, `isWebAddress`, and `openWebAddress` (http or https only) are in packages/plugin-client/src/desktop.ts. The two Tauri plugin packages moved from plugins/degoogle-gmail/ui/package.json to packages/plugin-client/package.json, and no file under plugins/ imports `@tauri-apps`. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | plugins/degoogle-gmail/ui/package.json:18-19 declares `@tauri-apps/plugin-dialog` and `@tauri-apps/plugin-opener`. Eight pages import them: TellContacts, Prepare, Copy, ServiceGuide, Setup, Move, Accounts, and Followup, under plugins/degoogle-gmail/ui/src/pages/. Only ServiceGuide.tsx:14-15 checks for http or https before `openUrl`. |
 | Why it matters | A second plugin would copy the pattern, and the scheme check and the dialog calls would spread across plugins instead of living in one place. |
@@ -215,10 +216,11 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | CS-MOD |
+| Note | Fixed 2026-10-30, uncommitted on claude/gifted-wozniak-00e77c: `usePolled(command, ms, { onData, onError })` in packages/plugin-client/src/polling.ts runs the six loops (TellContacts, Prepare, Overview, Move, Accounts, Shell Activity). `errorText(err)` in packages/plugin-client/src/index.ts replaces every `err instanceof Error ? err.message : String(err)`. TellContacts now keeps polling after a failed poll, at 3 s, where before it stopped. The busy and error wrapper in Move.tsx:60-70 is unchanged. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | The same polling `useEffect` (a `gone` flag, a timer, `window.setTimeout(() => void tick(), …)`) is in TellContacts.tsx:53, Prepare.tsx:91, Overview.tsx:87, Move.tsx:40-58, Accounts.tsx:142, and apps/desktop/src/shell/Shell.tsx:98. `err instanceof Error ? err.message : String(err)` appears 38 times in 15 `.tsx` files. Move.tsx:60-70 has a busy and error wrapper other pages repeat. |
 | Why it matters | Each new page copies the loop, and a timing or cleanup fix needs six edits. |
@@ -231,10 +233,11 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | CS-SIZE |
+| Note | Fixed 2026-10-30, uncommitted on claude/gifted-wozniak-00e77c: Accounts.tsx is 321 lines, with Checklist.tsx (334), ChecklistControls.tsx (215), OpenService.tsx (141), ScanTab.tsx (127), and the service text helpers in format.ts. Move.tsx is 328 lines, with MoveItemStep.tsx (235) and MoveCheck.tsx (202). Accounts.module.css is split into Accounts, ScanTab, Checklist, ChecklistControls, and OpenService stylesheets, the largest 275 lines. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | plugins/degoogle-gmail/ui/src/pages/Accounts.tsx: text helpers 36-79, the page 81-449, `Checklist` 450-794, `OpenService` 795-877, list controls 878-1131, `ServiceList` 1132-1146. Move.tsx: the page 34-311, note helpers 312-360, item steps 362-571, the check 573-761. Accounts.module.css is 694 lines. |
 | Why it matters | Both are well past 600, and Accounts mixes three tabs, the list controls, and the open service. |
@@ -264,10 +267,11 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | CS-MOD |
+| Note | Fixed 2026-10-30, uncommitted on claude/gifted-wozniak-00e77c: packages/ui-kit/src/PartHeader.tsx draws the breadcrumb back, the title, an optional pill, and the lead. Prepare, Move, and Accounts use it, and `.crumb`, `.titleRow`, and `.title` are gone from Prepare.module.css and Accounts.module.css. Move.module.css became MoveSteps.module.css, the stylesheet of the Move part's steps, which Move, MoveItemStep, MoveCheck, Copy, and Followup import. No page imports Prepare.module.css but Prepare. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | The same breadcrumb markup is at Prepare.tsx:195-199, Move.tsx:96-100, and Accounts.tsx:158-162. `.crumb`, `.titleRow`, and `.title` are the same in Prepare.module.css:1-27 and Accounts.module.css:8-35. Move.tsx:22 imports `./Prepare.module.css`, and Copy.tsx and Followup.tsx use Move.module.css. packages/ui-kit/src/PageHeader.tsx has no breadcrumb. |
 | Why it matters | Every part page in every plugin has this header (decision 2026-10-27), so it is a shared piece kept inside one feature. |
@@ -280,10 +284,11 @@ Statuses: proposed, accepted, deferred, fixed (Open); verified, rejected, accept
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | CS-MOD |
+| Note | Fixed 2026-10-30 for the UI, uncommitted on claude/gifted-wozniak-00e77c: the one `isWebAddress` is in packages/plugin-client/src/desktop.ts, with the backend's rule (no whitespace anywhere). GuideEditor imports it, and ServiceGuide opens links through `openWebAddress`. GuideEditor and Move use format.ts's `counted`. The backend copies in catalog.rs and guide.rs are left to the backend session. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | The http/https rule is in backend catalog.rs:374-386 and guide.rs:171-190, in ui GuideEditor.tsx:35-47, and in ServiceGuide.tsx:11 as `/^https?:\/\/[^\s/?#]+/i`, which unlike the others does not reject whitespace later in the address. `counted` is in ui/src/format.ts:7, GuideEditor.tsx:93, and Move.tsx:329, and they format numbers differently. |
 | Why it matters | The two UI copies of the rule already differ. |

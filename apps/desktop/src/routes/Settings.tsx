@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import { commands, unwrap, type Accent, type Appearance, type DataFolder } from "@dealphabet/plugin-client";
+import { commands, errorText, unwrap, type Accent, type Appearance, type DataFolder } from "@dealphabet/plugin-client";
 import { Button, InfoList, InfoRow, PageHeader, SectionLabel, Switch } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
@@ -31,7 +31,7 @@ export function Settings() {
         if (!gone) setFolder(next);
       })
       .catch((err: unknown) => {
-        if (!gone) setError(err instanceof Error ? err.message : String(err));
+        if (!gone) setError(errorText(err));
       });
     return () => {
       gone = true;
@@ -44,7 +44,7 @@ export function Settings() {
     try {
       setState(await unwrap(commands.setAdvancedMode(on)));
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -56,7 +56,7 @@ export function Settings() {
     try {
       setState(await unwrap(commands.setAppearance(appearance, accent)));
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }

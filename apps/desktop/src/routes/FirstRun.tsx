@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { commands, unwrap } from "@dealphabet/plugin-client";
+import { commands, errorText, unwrap } from "@dealphabet/plugin-client";
 import { Button, InfoList, InfoRow, PageHeader, Pill } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
@@ -24,7 +24,7 @@ export function FirstRun() {
       if (!again) setState(await unwrap(commands.acceptPrivacy()));
       await navigate({ to: again ? "/settings" : "/catalog" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
       setBusy(false);
     }
   }

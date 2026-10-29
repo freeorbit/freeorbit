@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
 
-import { commands, unwrap } from "@dealphabet/plugin-client";
+import { commands, errorText, unwrap } from "@dealphabet/plugin-client";
 import { PageHeader } from "@dealphabet/ui-kit";
 
 // A part page before its own chunk. The breadcrumb is the way back. Opening
@@ -13,7 +13,7 @@ export function placeholder(label: string): ComponentType {
     useEffect(() => {
       let gone = false;
       void unwrap(commands.gmailStartJourney()).catch((err: unknown) => {
-        if (!gone) setError(err instanceof Error ? err.message : String(err));
+        if (!gone) setError(errorText(err));
       });
       return () => {
         gone = true;

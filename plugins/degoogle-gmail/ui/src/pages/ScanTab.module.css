@@ -1,0 +1,87 @@
+/* The Scan tab: the scan's progress and the services found so far. */
+.panel {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.panel p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.progressHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.progressTitle {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.progressMeta {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.listTitle {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-lead);
+  font-weight: 600;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.list li:first-child {
+  border-top: 0;
+}
+
+.name {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.sub {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.footer p {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+}
+
+.error {
+  color: var(--color-danger);
+}

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { openUrl } from "@tauri-apps/plugin-opener";
 
 import {
   commands,
+  openWebAddress,
   unwrap,
   type CopyFolder,
   type CopyView,
@@ -13,7 +13,7 @@ import { Button, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { percent } from "../format.ts";
-import styles from "./Move.module.css";
+import styles from "./MoveSteps.module.css";
 
 const PLUGIN = "degoogle-gmail";
 
@@ -182,7 +182,7 @@ function Connect({
               type="button"
               className={styles.link}
               title={provider.appPasswordPage}
-              onClick={() => void openUrl(provider.appPasswordPage!)}
+              onClick={() => void openWebAddress(provider.appPasswordPage!)}
             >
               Make an app password at {site}
               <span aria-hidden="true"> ↗</span>
