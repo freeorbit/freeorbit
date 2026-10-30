@@ -162,7 +162,7 @@ A plugin registers its AI tools through the plugin API. The assistant only sees 
 
 ## Still open
 
-These stay in [open-questions.md](open-questions.md), with the reason:
+These stay under "Open questions" in the [build order](../process/build-order.md#open-questions), with the reason:
 
 - Which local model is recommended. It depends on model size and quality when the assistant is built.
 - Which cloud providers get a first-party opt-in.

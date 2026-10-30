@@ -14,7 +14,7 @@ The live status is the table in [process/approach.md](process/approach.md). Each
 | --- | --- |
 | [process/approach.md](process/approach.md) | The four steps, for the app and for each plugin, the check of stories against frames, and the status table. |
 | [process/conventions.md](process/conventions.md) | Story format, flow format, IDs, and where a new note goes. |
-| [process/build-order.md](process/build-order.md) | Step 4: the order stories are built in, chunk by chunk, what each chunk leaves for the next, and its status. |
+| [process/build-order.md](process/build-order.md) | Step 4: the order stories are built in, chunk by chunk, what each chunk leaves for the next, and its status. Also every open question, for the app and each plugin, and the resolved ones. |
 | [process/development.md](process/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
 | [process/test-data.md](process/test-data.md) | How the app and plugins are built and tested with synthetic data only. The tool in `tools/testdata` is the only writer. A stamp says when the spec and the generator were last updated, and a test fails when they drift. |
 | [process/testing-by-hand.md](process/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
@@ -44,7 +44,6 @@ The live status is the table in [process/approach.md](process/approach.md). Each
 | [app/personas.md](app/personas.md) | The everyday user and the power user. |
 | [app/user-stories.md](app/user-stories.md) | `APP-` stories with acceptance criteria. |
 | [app/user-flows.md](app/user-flows.md) | Mermaid flows for the app shell. |
-| [app/open-questions.md](app/open-questions.md) | App questions: which Step 3 answered, and which are still open and why. |
 | [app/architecture.md](app/architecture.md) | Step 3: stack, plugin API and manifest, commands and permissions, jobs, data, backup, updates, the optional assistant. |
 | [app/project-structure.md](app/project-structure.md) | Step 3: the repo layout level by level, and the dependency rules between levels. |
 | [app/design/screens.md](app/design/screens.md) | App frames, mapped to `APP-` stories. |
@@ -56,7 +55,6 @@ The live status is the table in [process/approach.md](process/approach.md). Each
 | [plugins/degoogle-gmail/overview.md](plugins/degoogle-gmail/overview.md) | Purpose, phases, scope, and what is explicitly later. |
 | [plugins/degoogle-gmail/user-stories.md](plugins/degoogle-gmail/user-stories.md) | `GM-` stories, grouped by phase. |
 | [plugins/degoogle-gmail/user-flows.md](plugins/degoogle-gmail/user-flows.md) | Mermaid flows per phase. |
-| [plugins/degoogle-gmail/open-questions.md](plugins/degoogle-gmail/open-questions.md) | Gmail-plugin questions: which Step 3 answered, which are still open, and the story rewrite for the Takeout path. |
 | [plugins/degoogle-gmail/architecture.md](plugins/degoogle-gmail/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
 | [plugins/degoogle-gmail/test-data-rules.md](plugins/degoogle-gmail/test-data-rules.md) | Step 3: the Gmail-specific rules for synthetic data: placeholders, allowed real names, formats, and what never appears. |
 | [plugins/degoogle-gmail/test-data.md](plugins/degoogle-gmail/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |

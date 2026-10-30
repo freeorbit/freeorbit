@@ -1,6 +1,6 @@
 # Project docs
 
-Follow the four steps in [docs/process/approach.md](docs/process/approach.md), for the app and for each plugin. Do not treat Step 2 as finished for good. A later step can send the work back to design, then through architecture and implementation again. Do not pick a tech stack or architecture before Step 3. If an idea shows up early, log it in that area's `open-questions.md`.
+Follow the four steps in [docs/process/approach.md](docs/process/approach.md), for the app and for each plugin. Do not treat Step 2 as finished for good. A later step can send the work back to design, then through architecture and implementation again. Do not pick a tech stack or architecture before Step 3. If an idea shows up early, log it under "Open questions" in [build-order.md](docs/process/build-order.md#open-questions).
 
 ## Chunk start
 
@@ -11,7 +11,7 @@ At the start of each chunk, check the stories against the frames both ways, and 
 | Kind | File |
 | --- | --- |
 | Agreed decision | `docs/decisions.md` |
-| Unresolved question | the area's `open-questions.md` |
+| Unresolved question | "Open questions" in `docs/process/build-order.md`, under the chunk it blocks |
 | App story or flow | `docs/app/user-stories.md`, `docs/app/user-flows.md` |
 | Plugin work | `docs/plugins/<plugin-id>/` |
 | App architecture and repo layout | `docs/app/architecture.md`, `docs/app/project-structure.md` |

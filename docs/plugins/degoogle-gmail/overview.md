@@ -60,7 +60,7 @@ Held back so Step 1 stays about the mailbox. Several of these are future plugins
 - Google Drive, Photos, YouTube, Chrome passwords, and Android. Calendar and contacts move here only as part of the mailbox migration.
 - Acting as a day-to-day mail client after the move.
 - Changing passwords, enabling two-factor, or auditing security on the services it finds.
-- Logging into third-party sites and changing the email for the user. The default is a guide. Whether automation is ever in scope is an [open question](open-questions.md).
+- Logging into third-party sites and changing the email for the user. The default is a guide. Whether automation is ever in scope is settled as no for now, in the [build order](../../process/build-order.md#resolved).
 - Picking the provider for the user, or taking payment for a provider.
 - Hosting the new mailbox.
 

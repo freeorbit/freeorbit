@@ -69,17 +69,17 @@ Stories and frames drift apart as both grow. Each chunk checks them in both dire
 
 When the check finds a drift, stop the part of the chunk that depends on it. Tell Ken what drifted, with the story ID and the frame name, and ask how to close it. Suggest one fix and say why: draw a frame, change the story, or drop the element. Do not settle it by building a guess. Work that does not depend on it can go on.
 
-Log the open drift in the area's `open-questions.md` until Ken answers. Once he answers, the fix goes back through Step 1 or Step 2, then the chunk continues.
+Log the open drift under "Open questions" in [build-order.md](build-order.md#open-questions) until Ken answers. Once he answers, the fix goes back through Step 1 or Step 2, then the chunk continues.
 
 ## What to do with an idea that arrives early
 
-If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, write it in the relevant `open-questions.md`. Do not treat it as decided. Agreed decisions go in [decisions.md](../decisions.md).
+If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, write it under "Open questions" in [build-order.md](build-order.md#open-questions). Do not treat it as decided. Agreed decisions go in [decisions.md](../decisions.md).
 
 ## Status
 
 | Area | Step 1 stories and flows | Step 2 design frames | Step 3 architecture | Step 4 implementation |
 | --- | --- | --- | --- | --- |
-| App | Done 2026-10-29. APP-25 accepted 2026-10-30. | Accepted 2026-10-29. [Frames](../design/frames/app). | Done 2026-10-27. [Architecture](../app/architecture.md). | In progress. Chunks 1 to 12 are done. Chunk 14 added save targets to core. [Build order](build-order.md). |
-| Plugin: De-Google Gmail | Accepted 2026-10-29. | Accepted 2026-10-30. [Frames](../design/frames/degoogle-gmail). | Done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review. | In progress. Chunks 1 to 17 are done. Chunks 18 to 20 are not started. [Build order](build-order.md). |
+| App | Done 2026-10-29. APP-25 accepted 2026-10-30. | Accepted 2026-10-29. [Frames](../design/frames/app). | Done 2026-10-27. [Architecture](../app/architecture.md). | In progress. Chunks 1 to 12 are done. Chunk 14 added save targets to core. Chunk 17b restyled the app in the Breeze look. Chunk 21, appearance customization, is planned after chunk 20. [Build order](build-order.md). |
+| Plugin: De-Google Gmail | Accepted 2026-10-29. | Accepted 2026-10-30. [Frames](../design/frames/degoogle-gmail). | Done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review. | In progress. Chunks 1 to 17 and 17b are done. Chunks 18 to 21 are not started. [Build order](build-order.md). |
 
 Status lives only in this table: the current state, the date, and a link. History stays in [decisions.md](../decisions.md). Update a cell when a step starts or finishes. [The docs index](../README.md) links here. A new doc gets an index row there, and does not get this change retold.

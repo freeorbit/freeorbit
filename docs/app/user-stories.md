@@ -261,13 +261,33 @@ Acceptance:
 
 - The choice is in Settings.
 - Light and Dark are both available. Dark is selected until I change it.
-- I can pick one accent from a small built-in set: Sage, Blue, Violet, and Amber. Sage, the accent on the frames, is selected until I change it.
+- I can pick one accent from a small built-in set: Blue, Sage, Violet, and Amber. Blue, the accent on the frames, is selected until I change it (decision 2026-10-30).
 - The selected accent is named next to the swatches, so the choice does not rely on color alone.
 - The shell and the open plugin use that appearance and accent.
 - The choice is still in effect the next time I open the app.
 - Changing it does not change plugin data, a journey, or whether AI is on.
 - The step finishes with AI off.
-- Importing a theme is not part of this step.
+- Importing a theme is not part of this step. More appearance choices are APP-26.
+
+### APP-26. Make the app look my way
+
+As an everyday user who likes to adjust my desktop, I want to choose the app's color scheme, density, font, and corners, so that it feels like the rest of my desktop and is easy on my eyes.
+
+Acceptance:
+
+- The choices are in Settings, under Appearance, next to Light or Dark and the accent from APP-22.
+- Color scheme: I pick one built-in scheme. Breeze, with neutral greys, is selected until I change it. Sage, with greys tinted green, is the other one. Each scheme has a light and a dark version, and Light or Dark from APP-22 picks which one I see. The accent stays my own choice on any scheme.
+- Density: Comfortable or Compact. Comfortable is selected until I change it. Compact puts more rows on a screen.
+- Font: the bundled Noto Sans or my system's font. Noto Sans is selected until I change it. A text size of Small, Normal, or Large. Normal is selected until I change it.
+- Corners: Square, Breeze, or Round. Breeze is selected until I change it.
+- Each choice is named in words, so it does not rely on a picture or a color alone.
+- A choice applies to the whole app as soon as I make it, with no Apply button. The shell and the open plugin both follow it.
+- "Reset to defaults" puts every appearance choice back, including Light or Dark and the accent.
+- At every combination of choices, text keeps enough contrast to read, and every screen still fits the window as APP-25 asks.
+- The choices are still in effect the next time I open the app.
+- Changing them does not change plugin data, a journey, or whether AI is on.
+- The step finishes with AI off.
+- Making, editing, or importing my own color scheme is not part of this step. Neither is picking any installed font, or setting spacing and corners with a slider.
 
 ## Updates, backup, recovery
 

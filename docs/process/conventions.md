@@ -40,7 +40,7 @@ Flows live in `user-flows.md` for that area, as mermaid flowcharts. Name nodes i
 ## Decisions and open questions
 
 - Something we have agreed: a dated row in [decisions.md](../decisions.md), with the decision and the reason.
-- Something we have not agreed: a bullet in the `open-questions.md` next to the area it affects (`docs/app/` or `docs/plugins/<plugin-id>/`).
+- Something we have not agreed: a bullet under "Open questions" in [build-order.md](build-order.md#open-questions), under the chunk it blocks, or under "Not tied to a chunk yet".
 - Do not record a tech stack, a library, or an architecture boundary as a decision before Step 3 of that area.
 
 ## Architecture
@@ -64,7 +64,6 @@ docs/plugins/<plugin-id>/
   overview.md
   user-stories.md
   user-flows.md
-  open-questions.md
   design/screens.md
 ```
 
