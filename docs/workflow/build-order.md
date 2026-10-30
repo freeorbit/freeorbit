@@ -110,7 +110,7 @@ One row per chunk, with what it builds and where it stands. A done chunk says wh
 | 19b. Updates | APP-05, APP-20 | App | Signed updates from Settings, tested against a local signed feed. A plugin with a new permission line stays off until accepted. | `tauri-plugin-updater` | Built 2026-10-30. Review deferred. |
 | 19c. Release workflow | APP-27 | App | One step that builds, signs, and publishes a release with its feed. | None | Not started. Waits on the release host. |
 | 20. AI setting and local runner | APP-12, APP-17 | App | The assistant setting, the default model, and connecting to an Ollama already on this computer. | `reqwest` | Built 2026-10-30. Review deferred. |
-| 20b. Model download | APP-13 | App | The app's vetted model list, and downloading a llama.cpp server and a model with size, progress, and cancel. | To be asked at its start | Not started |
+| 20b. Model download | APP-13 | App | The app's vetted model list, downloading a llama.cpp server and a model with size, progress, resume, and cancel, seeing the runner answer, and removing a model. | `sha2` | Built 2026-10-31. Review deferred. |
 | 20c. Panel and plugin helper | APP-15, APP-16, APP-29, APP-30, APP-31 | App | The shared panel, plugin instructions and tool registration, in-memory conversations, the recommendation card, and the model picker. | None expected | Not started |
 | 20d. Gmail questions and drafts | GM-05, GM-28, GM-30 | Gmail | The Gmail instructions and tools that use what is already on screen. | None expected | Not started |
 | 20e. Guide proposals | APP-32, GM-29 | App, Gmail | Connecting the user's own tool server in Advanced. A proposal of sections from the service name and its domains, stored only when the user saves it as their guide. The proposal does not mark the row done. | MCP client | Not started |
@@ -156,9 +156,10 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Chunk 20 to 20f: AI
 
+- **Windows runner and a card that can hold the model.** The Linux build ran here on the processor, since the VM's card is too small. The Windows build and running on a graphics card are not tested.
+- **Low disk space.** A full disk stops a download with a plain save error. The app does not check the space first.
 - **MCP source check.** That Ollama does not run tools itself rests on third-party listings. Check Ollama's own docs at the start of 20e.
 - **Your own model file.** The runner is answered (an Ollama already on the computer, or a downloaded llama.cpp server). Bringing your own model file depends on which formats the runner is set up for.
-- **Which local model**, and who publishes it. It depends on size and quality when the assistant is built, and models change faster than this doc.
 - **What the assistant may see** from a plugin: the current screen only, the checklist, or message contents. The first build limits each tool to the row on screen and the plugin's own data. A broader rule waits until the assistant is built and tested.
 - **Cloud providers** worth a first-party opt-in, if any. API keys are stored in the OS keychain.
 

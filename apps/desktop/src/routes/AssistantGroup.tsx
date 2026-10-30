@@ -6,30 +6,44 @@ import {
   unwrap,
   type AppState,
   type AssistantSettings,
+  type FoundModels,
+  type ModelStatus,
 } from "@dealphabet/plugin-client";
-import { Button, FormRow, GroupBox, Pill, Select, Switch } from "@dealphabet/ui-kit";
+import { Button, FormRow, GroupBox, Icon, Pill, Select, Switch } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import styles from "./Settings.module.css";
 
+const NOTHING_FOUND: FoundModels = { ollamaAnswering: false, choices: [] };
+
 /** What the Model row says under the list. */
-function modelNote(models: string[] | null, here: boolean, looking: boolean): string {
+function modelNote(found: FoundModels, settings: AssistantSettings, freed: string | null, looking: boolean): string {
   if (looking) return "Looking for models…";
-  if (models === null) return "Ollama is not answering at the address below. Start it, then check again.";
-  if (models.length === 0) return "Ollama is answering, and has no models yet. Pull one, then check again.";
-  const found = models.length === 1 ? "1 model" : `${models.length} models`;
-  const where = here ? "on this computer" : "at that address";
-  return `${found} found in Ollama ${where}. Every plugin uses this one unless you pick another.`;
+  if (freed) {
+    return `Downloaded, and answering on this computer. Every plugin uses this one unless you pick another. Remove frees ${freed}.`;
+  }
+  const served = found.choices.filter((choice) => !choice.downloaded).length;
+  if (!found.ollamaAnswering) {
+    return found.choices.length > 0
+      ? "Ollama is not answering, so only downloaded models are listed."
+      : "Ollama is not answering at the address below. Start it, then check again.";
+  }
+  if (served === 0) return "Ollama is answering, and has no models yet. Pull one, then check again.";
+  const count = served === 1 ? "1 model" : `${served} models`;
+  const where = settings.onThisComputer ? "on this computer" : "at that address";
+  return `${count} found in Ollama ${where}. Every plugin uses this one unless you pick another.`;
 }
 
-// The Assistant group on app-settings, app-settings-ai-ollama, -remote, and
-// -none. APP-12: off on a fresh install, and nothing is looked for while off.
-// APP-17: the default model and, marked Advanced, where Ollama is. The screen
-// says so when what the user asks goes to another computer.
+// The Assistant group on app-settings and the app-settings-ai frames. APP-12:
+// off on a fresh install, and nothing is looked for while off. APP-13: a
+// download only when the user presses it, with the size, memory, and sources
+// first. APP-17: the default model and, marked Advanced, where Ollama is.
 export function AssistantGroup() {
   const { setState } = useAppState();
   const [settings, setSettings] = useState<AssistantSettings | null>(null);
-  const [models, setModels] = useState<string[] | null>(null);
+  const [found, setFound] = useState<FoundModels>(NOTHING_FOUND);
+  const [status, setStatus] = useState<ModelStatus | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const [address, setAddress] = useState("");
   const [looking, setLooking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +51,7 @@ export function AssistantGroup() {
   const look = useCallback(async () => {
     setLooking(true);
     try {
-      setModels((await unwrap(commands.findModels())) ?? null);
+      setFound(await unwrap(commands.findModels()));
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -46,8 +60,9 @@ export function AssistantGroup() {
   }, []);
 
   const load = useCallback(async () => {
-    const next = await unwrap(commands.assistantSettings());
+    const [next, models] = await Promise.all([unwrap(commands.assistantSettings()), unwrap(commands.modelStatus())]);
     setSettings(next);
+    setStatus(models);
     setAddress(next.address);
     if (next.on) await look();
   }, [look]);
@@ -56,10 +71,36 @@ export function AssistantGroup() {
     load().catch((err: unknown) => setError(errorText(err)));
   }, [load]);
 
+  // While a download runs, show its progress. When it ends, read everything again.
+  const running = status?.download != null && !status.download.failed;
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => {
+      void unwrap(commands.modelStatus()).then((next) => {
+        setStatus(next);
+        if (next.download === null || next.download.failed) {
+          void unwrap(commands.appState()).then(setState);
+          void load();
+        }
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [running, load, setState]);
+
   async function change(action: () => Promise<AppState>) {
     setError(null);
     try {
       setState(await action());
+      await load();
+    } catch (err) {
+      setError(errorText(err));
+    }
+  }
+
+  async function act(action: () => Promise<unknown>) {
+    setError(null);
+    try {
+      await action();
       await load();
     } catch (err) {
       setError(errorText(err));
@@ -72,7 +113,7 @@ export function AssistantGroup() {
     }
   }
 
-  if (!settings) {
+  if (!settings || !status) {
     return error ? (
       <GroupBox title="Assistant" icon="assistant">
         <p role="alert" className={styles.error}>
@@ -82,8 +123,12 @@ export function AssistantGroup() {
     ) : null;
   }
   const here = settings.onThisComputer;
-  const choices = models ?? [];
   const chosen = settings.defaultModel ?? "";
+  const download = status.download;
+  const toFetch = status.options.filter((option) => !option.downloaded);
+  const option = toFetch.find((item) => item.id === picked) ?? toFetch.find((item) => item.recommended) ?? toFetch[0];
+  const downloaded = found.choices.find((choice) => choice.id === chosen && choice.downloaded);
+  const freed = downloaded ? (status.options.find((item) => item.id === chosen)?.sizeLabel ?? null) : null;
 
   return (
     <GroupBox title="Assistant" icon="assistant">
@@ -117,32 +162,80 @@ export function AssistantGroup() {
       >
         <span className={styles.plainValue}>{here ? "On this computer" : "Another computer"}</span>
       </FormRow>
-      <FormRow
-        label="Model"
-        off={!settings.on}
-        note={settings.on ? modelNote(models, here, looking) : "Picked when you turn the assistant on."}
-      >
-        {settings.on ? (
+      {settings.on && running && download ? (
+        <FormRow
+          label="Model"
+          note={`${download.message}. You can keep using Dealphabet, or close it and the download carries on next time.`}
+        >
+          <div className={styles.wide}>
+            <div className={styles.buttons}>
+              <span>{download.label}</span>
+              <Pill>Downloading</Pill>
+              <Button onClick={() => void act(() => unwrap(commands.cancelModelDownload()))}>Cancel</Button>
+            </div>
+            <div className={styles.progress} role="progressbar" aria-valuenow={download.percent}>
+              <span style={{ width: `${download.percent}%` }} />
+            </div>
+          </div>
+        </FormRow>
+      ) : (
+        <FormRow
+          label="Model"
+          off={!settings.on}
+          note={settings.on ? modelNote(found, settings, freed, looking) : "Picked when you turn the assistant on."}
+        >
+          {settings.on ? (
+            <div className={styles.buttons}>
+              {found.choices.length > 0 ? (
+                <Select
+                  label="Model"
+                  placeholder="Pick a model"
+                  value={chosen}
+                  options={found.choices.map((choice) => ({ value: choice.id, label: choice.label }))}
+                  onChange={(model) => void change(() => unwrap(commands.setDefaultModel(model)))}
+                />
+              ) : (
+                <span>None found</span>
+              )}
+              <Button disabled={looking} onClick={() => void look()}>
+                Check again
+              </Button>
+              {downloaded && (
+                <Button variant="danger" onClick={() => void change(() => unwrap(commands.removeModel(chosen)))}>
+                  Remove
+                </Button>
+              )}
+            </div>
+          ) : (
+            <span className={styles.plainValue}>None chosen</span>
+          )}
+        </FormRow>
+      )}
+      {settings.on && !running && status.canDownload && option && (
+        <FormRow
+          label="Download"
+          note={`Needs ${option.memoryLabel} of memory. Comes from Hugging Face and GitHub, which see your internet address. Saved in your data folder, not in backups.`}
+        >
           <div className={styles.buttons}>
-            {choices.length > 0 ? (
-              <Select
-                label="Model"
-                placeholder="Pick a model"
-                value={chosen}
-                options={choices.map((model) => ({ value: model, label: model }))}
-                onChange={(model) => void change(() => unwrap(commands.setDefaultModel(model)))}
-              />
-            ) : (
-              <span>None found</span>
-            )}
-            <Button disabled={looking} onClick={() => void look()}>
-              Check again
+            <Select
+              label="Model to download"
+              value={option.id}
+              options={toFetch.map((item) => ({ value: item.id, label: `${item.label}, ${item.sizeLabel}` }))}
+              onChange={setPicked}
+            />
+            {option.recommended && <Pill tone="accent">Recommended</Pill>}
+            <Button onClick={() => void act(() => unwrap(commands.startModelDownload(option.id)))}>
+              <Icon name="download" />
+              Download
             </Button>
           </div>
-        ) : (
-          <span className={styles.plainValue}>None chosen</span>
-        )}
-      </FormRow>
+        </FormRow>
+      )}
+      {download?.failed && (
+        <p role="alert" className={styles.error}>
+          {download.message}
+        </p>
+      )}
       {settings.on && (
         <FormRow
           label="Ollama address"

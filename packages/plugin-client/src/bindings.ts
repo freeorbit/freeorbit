@@ -47,8 +47,16 @@ export const commands = {
 	setOllamaAddress: (address: string) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_ollama_address", { address })),
 	/**  Store the default model (APP-17). */
 	setDefaultModel: (model: string) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_default_model", { model })),
-	/**  Ask Ollama for its models. Null when nothing answers (APP-17). */
-	findModels: () => typedError<string[] | null, CommandError>(__TAURI_INVOKE("find_models")),
+	/**  Downloaded models, and those Ollama has (APP-13, APP-17). */
+	findModels: () => typedError<FoundModels, CommandError>(__TAURI_INVOKE("find_models")),
+	/**  The vetted models, and any download under way (APP-13). */
+	modelStatus: () => typedError<ModelStatus_Serialize, CommandError>(__TAURI_INVOKE("model_status")),
+	/**  Start downloading a listed model, because the user pressed Download. */
+	startModelDownload: (modelId: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_model_download", { modelId })),
+	/**  Stop the download and remove what it fetched of the model (APP-13). */
+	cancelModelDownload: () => typedError<null, CommandError>(__TAURI_INVOKE("cancel_model_download")),
+	/**  Delete a downloaded model to get the space back (APP-13). */
+	removeModel: (modelId: string) => typedError<AppState, CommandError>(__TAURI_INVOKE("remove_model", { modelId })),
 	/**  Store the scheme, density, font, text size, and corners (APP-26). */
 	setLook: (look: Look) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_look", { look })),
 	/**  Put Light or Dark, the accent, and the look back to their defaults (APP-26). */
@@ -469,6 +477,15 @@ export type DataFolder_Serialize = {
 /**  Compact puts more rows on a screen. */
 export type Density = "comfortable" | "compact";
 
+/**  A download under way, or one that stopped with a reason. */
+export type DownloadState = {
+	modelId: string,
+	label: string,
+	percent: number,
+	message: string,
+	failed: boolean,
+};
+
 export type Finish = Finish_Serialize | Finish_Deserialize;
 
 export type Finish_Deserialize = {
@@ -517,6 +534,12 @@ export type ForwardStep = "added" | "confirmed" |
 "on-not-keeping" | 
 /**  The user turned it off in Gmail. The step starts again. */
 "off";
+
+/**  What the Model row shows. */
+export type FoundModels = {
+	ollamaAnswering: boolean,
+	choices: ModelChoice[],
+};
 
 export type FoundService = FoundService_Serialize | FoundService_Deserialize;
 
@@ -798,6 +821,40 @@ export type Manifest_Serialize = {
 };
 
 export type Mark = "recreate" | "ignore";
+
+/**  One line of the Model list. */
+export type ModelChoice = {
+	id: string,
+	label: string,
+	/**  Downloaded by the app, so it can be removed. */
+	downloaded: boolean,
+};
+
+/**  One line of the Download row. */
+export type ModelOption = {
+	id: string,
+	label: string,
+	sizeLabel: string,
+	memoryLabel: string,
+	recommended: boolean,
+	downloaded: boolean,
+};
+
+export type ModelStatus = ModelStatus_Serialize | ModelStatus_Deserialize;
+
+export type ModelStatus_Deserialize = {
+	/**  False on a platform the app has no runner for. */
+	canDownload: boolean,
+	options: ModelOption[],
+	download?: DownloadState | null,
+};
+
+export type ModelStatus_Serialize = {
+	/**  False on a platform the app has no runner for. */
+	canDownload: boolean,
+	options: ModelOption[],
+	download: DownloadState | null,
+};
 
 export type MoveItem = "mail" | "contacts" | "calendar";
 

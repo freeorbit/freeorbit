@@ -93,8 +93,26 @@ fn check_address(text: &str) -> Result<Url, CoreError> {
     }
 }
 
+/// One line of the Model list.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ModelChoice {
+    pub id: String,
+    pub label: String,
+    /// Downloaded by the app, so it can be removed.
+    pub downloaded: bool,
+}
+
+/// What the Model row shows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct FoundModels {
+    pub ollama_answering: bool,
+    pub choices: Vec<ModelChoice>,
+}
+
 /// TLS with the same provider and roots the mail clients use, and certificates checked.
-fn tls_config() -> Result<rustls::ClientConfig, rustls::Error> {
+pub(crate) fn tls_config() -> Result<rustls::ClientConfig, rustls::Error> {
     let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     Ok(rustls::ClientConfig::builder_with_provider(provider)
@@ -131,15 +149,24 @@ impl Core {
         let db = self.app_db()?;
         let address = settings::get(&db, settings::OLLAMA_ADDRESS)?
             .unwrap_or_else(|| DEFAULT_OLLAMA_ADDRESS.to_owned());
-        let on_this_computer = Url::parse(&address)
-            .ok()
-            .and_then(|url| url.host_str().map(is_this_computer))
-            .unwrap_or(false);
+        let default_model = settings::get(&db, settings::DEFAULT_MODEL)?;
+        let on = settings::get_flag(&db, settings::ASSISTANT_ON)?;
+        drop(db);
+        // A downloaded model runs here, wherever Ollama is.
+        let downloaded = self
+            .ready_models()?
+            .iter()
+            .any(|(id, _)| Some(id) == default_model.as_ref());
+        let on_this_computer = downloaded
+            || Url::parse(&address)
+                .ok()
+                .and_then(|url| url.host_str().map(is_this_computer))
+                .unwrap_or(false);
         Ok(AssistantSettings {
-            on: settings::get_flag(&db, settings::ASSISTANT_ON)?,
+            on,
             address,
             on_this_computer,
-            default_model: settings::get(&db, settings::DEFAULT_MODEL)?,
+            default_model,
         })
     }
 
@@ -170,14 +197,32 @@ impl Core {
         settings::app_state(&db)
     }
 
-    /// The models at the saved address, or None when nothing answers. With the
-    /// assistant off this looks for nothing (APP-12), and it holds no lock
-    /// while it waits on the network.
-    pub fn find_models(&self) -> Result<Option<Vec<String>>, CoreError> {
+    /// Downloaded models, and those at the saved address. With the assistant
+    /// off this asks nothing (APP-12), and it holds no lock on the network.
+    pub fn find_models(&self) -> Result<FoundModels, CoreError> {
         let settings = self.assistant_settings()?;
-        if !settings.on {
-            return Ok(None);
-        }
-        Ok(list_models(&settings.address))
+        let mut choices: Vec<ModelChoice> = self
+            .ready_models()?
+            .into_iter()
+            .map(|(id, label)| ModelChoice {
+                id,
+                label,
+                downloaded: true,
+            })
+            .collect();
+        let served = settings
+            .on
+            .then(|| list_models(&settings.address))
+            .flatten();
+        let ollama_answering = served.is_some();
+        choices.extend(served.into_iter().flatten().map(|name| ModelChoice {
+            id: name.clone(),
+            label: name,
+            downloaded: false,
+        }));
+        Ok(FoundModels {
+            ollama_answering,
+            choices,
+        })
     }
 }

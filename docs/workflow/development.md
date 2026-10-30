@@ -26,6 +26,8 @@ A restore or a folder move restarts the app, which ends `tauri dev` and its Vite
 
 To try updates, a debug build reads `DEALPHABET_UPDATE_ADDRESS` and `DEALPHABET_UPDATE_PUBLIC_KEY` for a local signed feed, with a throwaway key from `pnpm tauri signer generate`. A release build ignores both. An update replaces the file `APPIMAGE` names, so point that at a copy. Never use the real key for this.
 
+To try a model download, set `DEALPHABET_TEST_MODEL=1`. A debug build then lists only a 1.2 MB test model, so a run exercises the real runner, checksum, and start check without fetching gigabytes. It writes nonsense, and that is fine for this. A release build ignores it. Fetch a full model only to check that model itself.
+
 ## Checks
 
 Run these before a commit:

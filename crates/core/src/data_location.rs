@@ -128,8 +128,9 @@ impl Core {
         for id in &ids {
             self.pause_plugin_jobs(id)?;
         }
+        self.pause_download();
         let waited = std::time::Instant::now();
-        while ids.iter().any(|id| self.gate.busy_plugin(id)) {
+        while ids.iter().any(|id| self.gate.busy_plugin(id)) || self.download.is_running() {
             if waited.elapsed() > IDLE_WAIT {
                 return Err(CoreError::Refused(
                     "A job is still stopping. Try again in a moment.".into(),

@@ -15,6 +15,7 @@ pub const LAST_BACKUP: &str = "last_backup";
 pub const RESTORED_FROM: &str = "restored_from";
 pub const OLLAMA_ADDRESS: &str = "ollama_address";
 pub const DEFAULT_MODEL: &str = "default_model";
+pub const DOWNLOADING_MODEL: &str = "downloading_model";
 pub const UPDATE_CHECK: &str = "update_check";
 pub const LAST_UPDATE_CHECK: &str = "last_update_check";
 

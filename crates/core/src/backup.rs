@@ -19,7 +19,7 @@ use rusqlite::{params, Connection, OpenFlags};
 use tar::{Archive, EntryType};
 
 use crate::data_copy::{
-    copy_data, is_data_entry, schema_version, PENDING_RESTORE, REPLACED, STAGING,
+    copy_backed_up, is_backed_up_entry, schema_version, PENDING_RESTORE, REPLACED, STAGING,
 };
 use crate::error::CoreError;
 use crate::{settings, storage, Core};
@@ -136,7 +136,7 @@ fn write_archive(
     if staging.exists() {
         fs::remove_dir_all(staging)?;
     }
-    copy_data(data_dir, staging)?;
+    copy_backed_up(data_dir, staging)?;
     fs::write(staging.join(STAMP_FILE), unix_seconds().to_string())?;
 
     let encryptor = age::Encryptor::with_user_passphrase(SecretString::from(passphrase));
@@ -203,7 +203,7 @@ pub(crate) fn apply_pending_restore(data_dir: &Path) -> Result<(), CoreError> {
         fs::create_dir_all(&replaced)?;
         for entry in fs::read_dir(data_dir)? {
             let entry = entry?;
-            if is_data_entry(&entry.file_name().to_string_lossy()) {
+            if is_backed_up_entry(&entry.file_name().to_string_lossy()) {
                 fs::rename(entry.path(), replaced.join(entry.file_name()))?;
             }
         }

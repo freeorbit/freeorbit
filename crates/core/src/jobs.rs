@@ -286,7 +286,7 @@ fn next_running(env: &JobEnv) -> Option<JobSnapshot> {
     list(&db)
         .ok()?
         .into_iter()
-        .find(|job| job.state == JobState::Running)
+        .find(|job| job.state == JobState::Running && job.plugin_id != crate::models::APP_JOBS)
 }
 
 fn set_state(env: &JobEnv, id: &str, state: JobState) -> Result<(), CoreError> {

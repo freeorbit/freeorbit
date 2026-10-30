@@ -186,7 +186,12 @@ Acceptance:
 
 - This download is offered only after I turn AI on and accept the local default.
 - I see the download size before it starts, and progress while it runs.
+- Before it starts, I also see how much memory the model needs and which sites the files come from.
 - I can cancel the download. Canceling leaves AI off or returns me to the choice, and the plugin keeps working.
+- If I quit during the download, it carries on from where it stopped next time.
+- A file that does not match what the app expects is refused.
+- When it is done, the model appears in the Model list, and the app has checked that it answers.
+- I can remove a downloaded model to get the space back. The plugin keeps working.
 - The plugin's journey is still completable if I never start this download.
 
 ### APP-14. Cloud model as a further opt-in

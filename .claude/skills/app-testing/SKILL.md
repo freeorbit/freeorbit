@@ -97,6 +97,8 @@ The window uses the desktop GPU. Leave `WEBKIT_DISABLE_DMABUF_RENDERER` unset. S
 
 Follow the `design-frames` skill. Render the frame with `python3 tools/design/render.py <frame>`, screenshot the same state of the app, and read both images. Report differences in layout, text, and color. Frames and the app share the ui-kit tokens and the same font, Noto Sans, so a difference is real. Frame names are in `docs/app/design/screens.md` and each plugin's `design/screens.md`.
 
+To test a model download, run `DEALPHABET_TEST_MODEL=1 node $S start --fresh`. The app then lists a 1.2 MB test model instead of the full ones. Do not download a full model unless the task is about that model.
+
 ## 4. When something is wrong
 
 Work through this before guessing:

@@ -1,6 +1,7 @@
 //! A consistent copy of the data folder, shared by backup and the folder move.
 
 use std::fs;
+use std::io::Read;
 use std::path::Path;
 
 use rusqlite::Connection;
@@ -15,13 +16,21 @@ pub(crate) const REPLACED: &str = ".replaced";
 pub(crate) const LOCATION_FILE: &str = "location.txt";
 pub(crate) const MOVE_DONE_FILE: &str = "move-done.txt";
 
-/// What the data is. The default folder also holds WebKit's own files, which
+/// What a backup holds. The default folder also holds WebKit's own files, which
 /// are in use while the app runs, so nothing here treats the folder as a whole.
 const DATA_ENTRIES: [&str; 2] = ["app.sqlite", "plugins"];
+/// Downloaded models. They move with the data, and a backup leaves them out,
+/// because they can be downloaded again.
+pub(crate) const MODELS: &str = "models";
 
-/// Whether a top-level entry is data, counting SQLite's journal files.
-pub(crate) fn is_data_entry(name: &str) -> bool {
+/// Whether a top-level entry is what a backup holds or a restore replaces.
+pub(crate) fn is_backed_up_entry(name: &str) -> bool {
     DATA_ENTRIES.contains(&name) || name.starts_with("app.sqlite-")
+}
+
+/// Whether a top-level entry moves with the data folder.
+pub(crate) fn is_data_entry(name: &str) -> bool {
+    is_backed_up_entry(name) || name == MODELS
 }
 
 /// Bytes the data takes up in this folder.
@@ -51,11 +60,20 @@ fn is_sqlite_journal(path: &Path) -> bool {
         .is_some_and(|ext| ext == "sqlite-wal" || ext == "sqlite-shm")
 }
 
-/// Copy the data folder into `dest`. Each SQLite file is a snapshot, so a
+/// Copy what a backup holds into `dest`. Each SQLite file is a snapshot, so a
 /// database that is open and in use still copies whole.
+pub(crate) fn copy_backed_up(source: &Path, dest: &Path) -> Result<(), CoreError> {
+    copy_entries(source, dest, &DATA_ENTRIES)
+}
+
+/// Copy everything that moves with the data folder into `dest`.
 pub(crate) fn copy_data(source: &Path, dest: &Path) -> Result<(), CoreError> {
+    copy_entries(source, dest, &[DATA_ENTRIES[0], DATA_ENTRIES[1], MODELS])
+}
+
+fn copy_entries(source: &Path, dest: &Path, names: &[&str]) -> Result<(), CoreError> {
     fs::create_dir_all(dest)?;
-    for name in DATA_ENTRIES {
+    for name in names {
         let from = source.join(name);
         if from.exists() {
             copy_entry(&from, &dest.join(name))?;
@@ -91,7 +109,7 @@ fn snapshot_sqlite(from: &Path, to: &Path) -> Result<(), CoreError> {
 /// Check every file in the copy against its source. Plain files match byte
 /// for byte. A SQLite snapshot is rewritten, so it is checked by SQLite.
 pub(crate) fn verify_copy(source: &Path, dest: &Path) -> Result<(), CoreError> {
-    for name in DATA_ENTRIES {
+    for name in [DATA_ENTRIES[0], DATA_ENTRIES[1], MODELS] {
         let from = source.join(name);
         if from.exists() {
             verify_entry(&from, &dest.join(name))?;
@@ -111,7 +129,7 @@ fn verify_entry(from: &Path, to: &Path) -> Result<(), CoreError> {
         let same = if is_sqlite(from) {
             sqlite_matches(from, to)?
         } else {
-            to.is_file() && fs::read(from)? == fs::read(to)?
+            same_bytes(from, to)?
         };
         if !same {
             return Err(CoreError::Refused(format!(
@@ -121,6 +139,25 @@ fn verify_entry(from: &Path, to: &Path) -> Result<(), CoreError> {
         }
     }
     Ok(())
+}
+
+/// Compare two files a piece at a time, since a model is many gigabytes.
+fn same_bytes(from: &Path, to: &Path) -> Result<bool, CoreError> {
+    if !to.is_file() || fs::metadata(from)?.len() != fs::metadata(to)?.len() {
+        return Ok(false);
+    }
+    let (mut left, mut right) = (fs::File::open(from)?, fs::File::open(to)?);
+    let (mut one, mut two) = (vec![0u8; 1 << 20], vec![0u8; 1 << 20]);
+    loop {
+        let read = left.read(&mut one)?;
+        if read == 0 {
+            return Ok(true);
+        }
+        right.read_exact(&mut two[..read])?;
+        if one[..read] != two[..read] {
+            return Ok(false);
+        }
+    }
 }
 
 fn sqlite_matches(from: &Path, to: &Path) -> Result<bool, CoreError> {

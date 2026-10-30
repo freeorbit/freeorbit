@@ -271,6 +271,7 @@ const commands = {
       env.DEALPHABET_WINDOW_SIZE = size;
     }
     if (dataHome) env.XDG_DATA_HOME = dataHome;
+    if (process.env.DEALPHABET_TEST_MODEL) env.DEALPHABET_TEST_MODEL = "1";
     if (visible) {
       for (const key of ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR"]) if (process.env[key]) env[key] = process.env[key];
       if (!env.DISPLAY && !env.WAYLAND_DISPLAY) {

@@ -14,6 +14,8 @@ mod jobs;
 mod journey;
 mod lifecycle;
 pub mod look;
+mod model_fetch;
+pub mod models;
 pub mod permissions;
 pub mod secrets;
 pub mod settings;
@@ -35,7 +37,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 use specta::Type;
 
-pub use assistant::{AssistantSettings, DEFAULT_OLLAMA_ADDRESS};
+pub use assistant::{AssistantSettings, FoundModels, ModelChoice, DEFAULT_OLLAMA_ADDRESS};
 pub use error::{CoreError, PermissionError};
 pub use journey::JourneyPlace;
 pub use look::{Corners, Density, Font, Look, Scheme, TextSize};
@@ -80,6 +82,8 @@ pub struct Core {
     files: Arc<files::FileStore>,
     gate: Arc<jobs::Gate>,
     job_thread: Mutex<Option<JoinHandle<()>>>,
+    catalog: Mutex<models::Catalog>,
+    download: Arc<models::DownloadControl>,
 }
 
 impl Core {
@@ -122,8 +126,11 @@ impl Core {
             files,
             gate,
             job_thread: Mutex::new(Some(job_thread)),
+            catalog: Mutex::new(models::shipped_catalog()),
+            download: Arc::new(models::DownloadControl::default()),
         };
         core.hold_plugins_with_new_lines()?;
+        core.resume_model_download()?;
         Ok(core)
     }
 
@@ -476,6 +483,7 @@ impl Drop for Core {
     fn drop(&mut self) {
         self.gate.quit.store(true, Ordering::Relaxed);
         self.gate.wake();
+        self.download.pause();
         if let Ok(mut slot) = self.job_thread.lock() {
             if let Some(handle) = slot.take() {
                 let _ = handle.join();

@@ -63,11 +63,11 @@ fn with_the_assistant_off_no_runner_is_looked_for() {
     let core = open(dir.path());
     core.set_ollama_address(&address).unwrap();
 
-    assert_eq!(core.find_models().unwrap(), None);
+    assert!(!core.find_models().unwrap().ollama_answering);
     assert_eq!(served.load(Ordering::SeqCst), 0);
 
     core.set_assistant_on(true).unwrap();
-    assert!(core.find_models().unwrap().is_some());
+    assert!(core.find_models().unwrap().ollama_answering);
     assert_eq!(served.load(Ordering::SeqCst), 1);
 }
 
@@ -79,10 +79,14 @@ fn the_models_come_from_the_server_and_the_choice_is_kept() {
     core.set_ollama_address(&address).unwrap();
     assert!(!core.set_assistant_on(true).unwrap().assistant_ready);
 
-    assert_eq!(
-        core.find_models().unwrap().unwrap(),
-        ["model-a:1b", "model-b:4b"]
-    );
+    let names: Vec<String> = core
+        .find_models()
+        .unwrap()
+        .choices
+        .into_iter()
+        .map(|choice| choice.id)
+        .collect();
+    assert_eq!(names, ["model-a:1b", "model-b:4b"]);
     assert!(
         core.set_default_model("model-b:4b")
             .unwrap()
@@ -132,7 +136,7 @@ fn a_server_that_does_not_answer_properly_finds_nothing() {
     drop(closed);
     core.set_ollama_address(&format!("http://127.0.0.1:{port}"))
         .unwrap();
-    assert_eq!(core.find_models().unwrap(), None);
+    assert!(!core.find_models().unwrap().ollama_answering);
 
     for (status, body) in [
         ("500 Oops", String::new()),
@@ -141,7 +145,7 @@ fn a_server_that_does_not_answer_properly_finds_nothing() {
     ] {
         let (address, _) = stand_in(status, body);
         core.set_ollama_address(&address).unwrap();
-        assert_eq!(core.find_models().unwrap(), None);
+        assert!(!core.find_models().unwrap().ollama_answering);
     }
 }
 
@@ -166,7 +170,7 @@ fn a_redirect_is_not_followed() {
     let core = open(dir.path());
     core.set_assistant_on(true).unwrap();
     core.set_ollama_address(&address).unwrap();
-    assert_eq!(core.find_models().unwrap(), None);
+    assert!(!core.find_models().unwrap().ollama_answering);
     assert_eq!(served.load(Ordering::SeqCst), 0);
 }
 

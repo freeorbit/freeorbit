@@ -160,7 +160,9 @@ Off on a fresh install (APP-02, APP-12). With AI off, no runner is looked for, n
 When the user turns AI on and keeps the local default:
 
 - If an Ollama server answers at the address in Settings, 127.0.0.1 until changed, the app offers to use it. An address outside this computer and its private network must use https.
-- Otherwise the app offers to download a llama.cpp server and the recommended model into the app-data folder, with the size shown first and a cancel (APP-13).
+- Otherwise the app offers to download a llama.cpp server and the recommended model into `models/` in the data folder, with the size shown first and a cancel (APP-13). Both are pinned by checksum, and a file that does not match is refused. The download is an app job that resumes after a quit.
+- The app starts the runner on 127.0.0.1 with a random port, using the Vulkan build, on the graphics card and then the processor. A download starts it once to see it answer, then stops it, so it holds no memory until chat needs it.
+- A download has its own thread, so it does not hold up plugin jobs on the shared runner. It shows in the job list as an app job.
 - No runner ships in the installer.
 
 A cloud model is a second opt-in with its own confirmation (APP-14). Its API key goes in the keychain.

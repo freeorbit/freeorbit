@@ -1,7 +1,7 @@
 # Review findings
 
 Last reviewed: 76fa728 on 2026-10-30, full, plus uncommitted changes.
-Deferred: 7 times, last at a4dc44b on 2026-10-30.
+Deferred: 8 times, last at b80261d on 2026-10-31.
 
 Rubric: [code-standards.md](code-standards.md). Process: the `code-review-ledger` skill.
 

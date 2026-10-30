@@ -1,9 +1,10 @@
 //! The app's own commands: privacy, settings, plugins, the journey place,
 //! jobs, and help.
 
+use dealphabet_core::models::ModelStatus;
 use dealphabet_core::{
-    Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, JourneyPlace, Look,
-    PluginSummary,
+    Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels, JourneyPlace,
+    Look, PluginSummary,
 };
 use dealphabet_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -79,16 +80,46 @@ pub fn set_default_model(core: State<'_, Core>, model: String) -> Result<AppStat
     Ok(core.set_default_model(&model)?)
 }
 
-/// Ask Ollama for its models. Null when nothing answers (APP-17).
+/// Downloaded models, and those Ollama has (APP-13, APP-17).
 #[tauri::command]
 #[specta::specta]
-pub async fn find_models(app: AppHandle) -> Result<Option<Vec<String>>, CommandError> {
+pub async fn find_models(app: AppHandle) -> Result<FoundModels, CommandError> {
     tauri::async_runtime::spawn_blocking(move || {
         app.state::<Core>()
             .find_models()
             .map_err(CommandError::from)
     })
     .await?
+}
+
+/// The vetted models, and any download under way (APP-13).
+#[tauri::command]
+#[specta::specta]
+pub fn model_status(core: State<'_, Core>) -> Result<ModelStatus, CommandError> {
+    Ok(core.model_status()?)
+}
+
+/// Start downloading a listed model, because the user pressed Download.
+#[tauri::command]
+#[specta::specta]
+pub fn start_model_download(core: State<'_, Core>, model_id: String) -> Result<(), CommandError> {
+    core.start_model_download(&model_id)?;
+    Ok(())
+}
+
+/// Stop the download and remove what it fetched of the model (APP-13).
+#[tauri::command]
+#[specta::specta]
+pub fn cancel_model_download(core: State<'_, Core>) -> Result<(), CommandError> {
+    core.cancel_model_download()?;
+    Ok(())
+}
+
+/// Delete a downloaded model to get the space back (APP-13).
+#[tauri::command]
+#[specta::specta]
+pub fn remove_model(core: State<'_, Core>, model_id: String) -> Result<AppState, CommandError> {
+    Ok(core.remove_model(&model_id)?)
 }
 
 /// Store the scheme, density, font, text size, and corners (APP-26).

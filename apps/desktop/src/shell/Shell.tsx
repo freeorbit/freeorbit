@@ -94,9 +94,17 @@ function JourneyPlace() {
 function StatusBar() {
   const [jobs, setJobs] = useState<JobSnapshot[]>([]);
 
+  const { setState } = useAppState();
+  const wasDownloading = useRef(false);
   // A missed poll leaves the bar as it was.
   usePolled(() => unwrap(commands.listJobs()), 1000, {
-    onData: (next) => setJobs((prev) => (sameJobs(prev, next) ? prev : next)),
+    onData: (next) => {
+      // A finished model download changes whether the assistant is ready, on any page.
+      const downloading = next.some((job) => job.pluginId === "app");
+      if (wasDownloading.current && !downloading) void unwrap(commands.appState()).then(setState);
+      wasDownloading.current = downloading;
+      setJobs((prev) => (sameJobs(prev, next) ? prev : next));
+    },
   });
 
   const visible = jobs.filter((job) => job.state === "running" || job.state === "paused");
@@ -129,6 +137,14 @@ function StatusBar() {
 }
 
 function JobLink({ job }: { job: JobSnapshot }) {
+  // A job that belongs to the app, such as a model download, is shown in Settings.
+  if (job.pluginId === "app") {
+    return (
+      <Link to="/settings" className={styles.job}>
+        {job.title}
+      </Link>
+    );
+  }
   if (job.part) {
     return (
       <Link to="/plugins/$pluginId/$part" params={{ pluginId: job.pluginId, part: job.part }} className={styles.job}>

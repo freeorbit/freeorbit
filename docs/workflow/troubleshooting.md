@@ -18,6 +18,18 @@ Cause: WebKitGTK draws a `<select>` popup with the system toolkit, so the shared
 
 Fix: `Select` in `packages/ui-kit`, drawn with the tokens. Do not use a plain `<select>`.
 
+## Assistant
+
+### A model that fits the computer can still fail on its graphics card
+
+2026-10-31. Fixed.
+
+Symptom: `llama-server -ngl 99` exits with `ggml_vulkan: Device memory allocation of size 1069037712 failed` and `unable to allocate Vulkan0 buffer`, on a machine with enough ordinary memory.
+
+Cause: the graphics card has less memory than the model needs, and `-ngl 99` puts every layer on it.
+
+Fix: the start check in `crates/core/src/model_fetch.rs` tries the card, then the processor with `-ngl 0`. On the 2 GB card in the test VM, Gemma 4 E4B ran on the processor at about 16 tokens a second, using 5.5 GB.
+
 ## Data folder
 
 ### The default data folder also holds WebKit's files
