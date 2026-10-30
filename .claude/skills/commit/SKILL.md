@@ -45,16 +45,16 @@ Good, one topic: `Record the agreed dashboard direction so the frames can be red
 Good, mixed:
 
 ```
-Show the app on the desktop GPU, read frames from open Lunacy, and install a plugin only after its permissions are reviewed.
+Show the app on the desktop GPU, draw frames as HTML, and install a plugin only after its permissions are reviewed.
 
 The test window opens on the desktop display so a run can be watched. A hidden display is only for when that is asked.
 
-Review copies stand in for Lunacy only while they still match the saved design, so a stale export is not treated as the frame.
+One HTML file per frame can be written in one pass and diffs in git, so frames no longer depend on a drawing tool.
 
 A plugin installs after each required line is accepted, and a declined optional AI tool is recorded without blocking the install.
 ```
 
-Bad: `docs: update direction.md, screens.md, and approach.md`
+Bad: `docs: update build-order.md, screens.md, and four-steps.md`
 
 The commit itself always carries the whole message and description.
 

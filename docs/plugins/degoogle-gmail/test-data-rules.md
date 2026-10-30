@@ -1,6 +1,6 @@
 # De-Google Gmail test-data rules
 
-Rules the test-data designer follows for this plugin, on top of the generic rules. Drafted blind from the overview and stories on 2026-10-28. Process: [test-data.md](../../process/test-data.md).
+Rules the test-data designer follows for this plugin, on top of the generic rules. Drafted blind from the overview and stories on 2026-10-28. Process: [test-data-process.md](../../workflow/test-data-process.md).
 
 Status: reviewed by Ken on 2026-10-28.
 

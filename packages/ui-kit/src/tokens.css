@@ -1,6 +1,6 @@
 /*
  * Design tokens. One list, read by the shell and every plugin.
- * The look and the rules behind each value are in docs/design/conventions.md.
+ * The look and the rules behind each value are in docs/design/design-system.md.
  * :root is Dark with Blue, which is what the frames use: classic KDE Breeze,
  * with neutral Breeze Dark greys that suit every accent.
  * Light, and the other accents, are other values of the same names.

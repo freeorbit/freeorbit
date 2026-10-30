@@ -27,7 +27,7 @@ It builds the scenario in its own folder under `~/.cache/dealphabet-try/<name>/`
 
 `--archive` takes a profile name (`tiny`, `small`, `typical`, `large`, `huge`, `empty`), a fixture name (`takeout-truncated`, `takeout-no-mail`, and the others `pnpm try --files` lists), or a path to any archive.
 
-Because that folder is not your real one, the app also keeps its keychain entries apart: test folders use `dealphabet-test-<hash>` names (see [decisions](../decisions.md)).
+Because that folder is not your real one, the app also keeps its keychain entries apart: test folders use `dealphabet-test-<hash>` names (see [decisions](decisions.md)).
 
 ## Three kinds of test data
 

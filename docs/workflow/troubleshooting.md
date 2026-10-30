@@ -2,7 +2,9 @@
 
 Issues we ran into, newest group first, so the next person (or agent) does not debug them again. How to run the app is in [development.md](development.md). The agent's test tool is the `app-testing` skill in `.claude/skills/app-testing/`.
 
-Each entry has the symptom you see, the cause, and the fix. Add one in the same change that fixes an issue that took real debugging. Do not renumber or delete old entries. Mark one fixed or outdated instead.
+Add an entry in the same change that fixes an issue that took real debugging: a failed build, a crash, a blank screen, a tool that misbehaves, a sandbox or machine quirk. That includes issues fixed by a workaround and issues left open. A typo, or a compile error fixed on the first try, does not need one.
+
+Each entry has a short title, the date, and a status (Fixed, Workaround, Open, Harmless, or Avoid). Then the symptom as the user or the agent saw it, with the exact error text, the cause, and the fix or workaround. Put it under the matching group, or start a new group. Do not renumber or delete old entries. Mark an outdated one instead.
 
 ## Code review
 

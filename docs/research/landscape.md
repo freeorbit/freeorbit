@@ -53,4 +53,4 @@ Also mentioned, without a full comparison: Mailo (French, GDPR), Runbox, Soverin
 - Discovery tools stop at a list. The slow part, changing the address on each service, stays a spreadsheet.
 - Importers lock the move to one provider's own tool.
 
-Dealphabet's first plugin is that missing journey, with the user free to pick the destination. Account changes stay guided rather than automated until that question is decided. See [the plugin's open questions](../process/build-order.md#resolved).
+Dealphabet's first plugin is that missing journey, with the user free to pick the destination. Account changes stay guided rather than automated until that question is decided. See [the plugin's open questions](../workflow/build-order.md#resolved).

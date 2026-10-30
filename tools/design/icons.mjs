@@ -16,7 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const LUCIDE = join(ROOT, "packages/ui-kit/node_modules/lucide-react/dist/esm/icons");
 const OUT = join(ROOT, "docs/design/frames/shared/icons.css");
 
-// Stroke width from docs/design/conventions.md.
+// Stroke width from docs/design/design-system.md.
 const STROKE = 1.75;
 
 const ICONS = [

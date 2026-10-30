@@ -27,7 +27,7 @@ export interface PageHeaderProps {
 /**
  * The top of a page. In the shell it is the Breeze toolbar strip: the path,
  * as Dolphin's location bar, then the title, its status, and the lead
- * (docs/design/conventions.md, "Pieces in Breeze terms"). The strip reaches
+ * (docs/design/design-system.md, "Pieces"). The strip reaches
  * the window's edges only from the page's own top level, so a page keeps any
  * width limit on what sits under the header, never on a box around it.
  */

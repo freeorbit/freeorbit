@@ -1,6 +1,6 @@
 # De-Google Gmail screens
 
-Frames in [docs/design/frames/degoogle-gmail](../../../design/frames/degoogle-gmail), drawn to the [design direction](../../../design/direction.md). Each one is 1280 by 800, with the app shell on the left and De-Google Gmail highlighted. AI is off unless the frame name ends in `-ai`. See [design frames](../../../design/frames.md). The rendered PNGs are in [docs/design/review/degoogle-gmail](../../../design/review/degoogle-gmail).
+Frames in [docs/design/frames/degoogle-gmail](../../../design/frames/degoogle-gmail), drawn to the [design system](../../../design/design-system.md). Each one is 1280 by 800, with the app shell on the left and De-Google Gmail highlighted. AI is off unless the frame name ends in `-ai`. See [design frames](../../../design/frames.md). The rendered PNGs are in [docs/design/review/degoogle-gmail](../../../design/review/degoogle-gmail).
 
 The plugin opens on an overview of four parts (Prepare, Move, Accounts, Finish). Each part opens as a full page with a breadcrumb back. Prepare, Move, and Finish list their steps on the left, with the open step on the right. Accounts is a list-detail with tabs for the checklist, the scan, and telling contacts. Every step, and the overview, has a step help strip (APP-23) with Hide. On a step-list page it sits at the top of the open step's pane, under the step title. On the overview and on Accounts it sits under the page header.
 

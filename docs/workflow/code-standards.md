@@ -6,7 +6,7 @@ The code is written by people and by agents. A rule here serves both: a person c
 
 ## How this file grows
 
-The reviewer may propose a new rule or a change to one, as an `STD-` finding in [the ledger](../reviews/findings.md). Ken accepts, rejects, or defers it like any other finding. An accepted rule is added here with its date. A rejected one stays closed in the ledger, so it is not proposed again. Nobody adds a rule here without a finding Ken accepted.
+The reviewer may propose a new rule or a change to one, as an `STD-` finding in [the ledger](review-findings.md). Ken accepts, rejects, or defers it like any other finding. An accepted rule is added here with its date. A rejected one stays closed in the ledger, so it is not proposed again. Nobody adds a rule here without a finding Ken accepted.
 
 ## Severity
 
@@ -35,4 +35,4 @@ The reviewer may propose a new rule or a change to one, as an `STD-` finding in 
 - **SEC-NET.** Network calls use TLS and verify certificates, and only reach the hosts the plugin's manifest lists.
 - **SEC-SECRET.** Credentials live only in the OS keychain. They are not written to SQLite, logs, backups, exports, or error text. No secret is committed to the repo.
 - **SEC-CMD.** Every Tauri command checks its plugin's approved manifest before it acts. Tauri capabilities and the CSP in `tauri.conf.json` allow no more than the app uses.
-- **SEC-DATA.** No real personal data in the repo, in tests, or in fixtures. Test data follows [test-data.md](test-data.md).
+- **SEC-DATA.** No real personal data in the repo, in tests, or in fixtures. Test data follows [test-data-process.md](test-data-process.md).

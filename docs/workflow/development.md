@@ -51,7 +51,7 @@ The `app-testing` skill in `.claude/skills/app-testing/` lets the agent run the 
 
 ## Test data
 
-Development and tests use only the synthetic data from `tools/testdata`. When the spec changes, update that tool, regenerate its fixtures, and test against the new output. A plugin test does not invent its own mailbox. The process is in [test-data.md](test-data.md). To try the app yourself at a point in a journey:
+Development and tests use only the synthetic data from `tools/testdata`. When the spec changes, update that tool, regenerate its fixtures, and test against the new output. A plugin test does not invent its own mailbox. The process is in [test-data-process.md](test-data-process.md). To try the app yourself at a point in a journey:
 
 ```sh
 pnpm try                         # pick a plugin, then a scenario

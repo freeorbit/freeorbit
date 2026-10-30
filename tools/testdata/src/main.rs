@@ -1,4 +1,4 @@
-//! `cargo run -p dealphabet-testdata -- <command>`. See `docs/process/test-data.md`.
+//! `cargo run -p dealphabet-testdata -- <command>`. See `docs/workflow/test-data-process.md`.
 
 use std::path::PathBuf;
 use std::process::ExitCode;

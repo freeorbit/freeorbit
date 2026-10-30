@@ -1,6 +1,6 @@
 # De-Google Gmail test data
 
-Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-10-28. Process: [test-data.md](../../process/test-data.md).
+Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-10-28. Process: [test-data-process.md](../../workflow/test-data-process.md).
 
 Updated: 2026-10-30
 

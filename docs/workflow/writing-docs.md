@@ -39,13 +39,15 @@ Flows live in `user-flows.md` for that area, as mermaid flowcharts. Name nodes i
 
 ## Decisions and open questions
 
-- Something we have agreed: a dated row in [decisions.md](../decisions.md), with the decision and the reason.
-- Something we have not agreed: a bullet under "Open questions" in [build-order.md](build-order.md#open-questions), under the chunk it blocks, or under "Not tied to a chunk yet".
+Where each note goes is the table in [CLAUDE.md](../../CLAUDE.md).
+
+- A decision is a dated row with the reason, under its topic.
+- An open question is a bullet under the chunk it blocks, or under "Not tied to a chunk yet".
 - Do not record a tech stack, a library, or an architecture boundary as a decision before Step 3 of that area.
 
 ## Architecture
 
-Step 3 notes go in `architecture.md` next to the area: [docs/app/architecture.md](../app/architecture.md) for the app, and `docs/plugins/<plugin-id>/architecture.md` for each plugin. The repo layout is in [docs/app/project-structure.md](../app/project-structure.md). A library named in these docs is a candidate. It is agreed before it is added in Step 4.
+A library named in these docs is a candidate. It is agreed before it is added in Step 4.
 
 ## Plugins and AI
 
@@ -67,4 +69,4 @@ docs/plugins/<plugin-id>/
   design/screens.md
 ```
 
-`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a frames folder with that same id, as in [frames.md](../design/frames.md). Add `architecture.md`, `test-data-rules.md`, and `test-data.md` when the plugin reaches Step 3. How the two test-data files are written is in [test-data.md](test-data.md). Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, add an index row in [docs/README.md](../README.md) and a status row in [approach.md](approach.md).
+`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a frames folder with that same id, as in [frames.md](../design/frames.md). Add `architecture.md`, `test-data-rules.md`, and `test-data.md` when the plugin reaches Step 3. How the two test-data files are written is in [test-data-process.md](test-data-process.md). Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, add an index row in [docs/README.md](../README.md) and a section under [Areas in the build order](build-order.md#areas).

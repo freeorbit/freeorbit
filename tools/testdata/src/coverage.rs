@@ -2,7 +2,7 @@
 //! block is hashed, and `docs/plugins/<plugin-id>/test-data-coverage.toml`
 //! keeps the hash the spec last covered. A story whose hash differs, or that
 //! has no entry, is stale. Stale stories wait for the next chunk start, where
-//! one designer refresh covers them. See `docs/process/test-data.md`.
+//! one designer refresh covers them. See `docs/workflow/test-data-process.md`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -126,7 +126,7 @@ pub fn write_covered(plugin: &str, covered: &BTreeMap<StoryId, String>) -> Strin
         "# The acceptance hash of each story when the test-data spec last covered it.\n\
          # A story whose hash differs is stale until the next chunk start.\n\
          # Written by `cargo run -p dealphabet-testdata -- covered {plugin} <ids>`.\n\
-         # Do not edit by hand. See docs/process/test-data.md.\n\n[stories]\n"
+         # Do not edit by hand. See docs/workflow/test-data-process.md.\n\n[stories]\n"
     );
     for (id, hash) in covered {
         out.push_str(&format!("{id} = \"{hash}\"\n"));
@@ -187,7 +187,7 @@ pub fn coverage_path(plugin: &str) -> PathBuf {
 }
 
 pub fn build_order_path() -> PathBuf {
-    repo_root().join("docs/process/build-order.md")
+    repo_root().join("docs/workflow/build-order.md")
 }
 
 #[cfg(test)]

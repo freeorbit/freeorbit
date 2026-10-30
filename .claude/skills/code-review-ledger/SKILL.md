@@ -4,7 +4,7 @@ description: >-
   Runs Dealphabet's read-only code review and keeps its findings ledger. Runs
   the dependency scanners, then the code-reviewer agent in security and
   structure modes, then a verify pass on another model, merges the delta into
-  docs/reviews/findings.md, and asks Ken for a verdict on each new or changed
+  docs/workflow/review-findings.md, and asks Ken for a verdict on each new or changed
   finding. Diff mode reviews everything changed since the last reviewed
   commit, including any backlog Ken deferred; full mode reviews everything. At
   chunk end it asks Ken to run now or defer. Use at chunk end before the commit
@@ -14,7 +14,7 @@ description: >-
 
 # Code review ledger
 
-The rubric is `docs/process/code-standards.md`. The ledger is `docs/reviews/findings.md`. The agent is `code-reviewer`. It is read-only. Only this skill writes the ledger.
+The rubric is `docs/workflow/code-standards.md`. The ledger is `docs/workflow/review-findings.md`. The agent is `code-reviewer`. It is read-only. Only this skill writes the ledger.
 
 The ledger's header keeps two lines of state:
 
@@ -81,13 +81,13 @@ Run the `code-reviewer` agent twice, and the two runs may go in parallel. The pr
 Mode: security
 Scope: full | <file list>
 Scanner output: <scratchpad>/scan
-Ledger: docs/reviews/findings.md
+Ledger: docs/workflow/review-findings.md
 ```
 
 ```text
 Mode: structure
 Scope: full | <file list>
-Ledger: docs/reviews/findings.md
+Ledger: docs/workflow/review-findings.md
 ```
 
 ## 4. Verify
@@ -125,7 +125,7 @@ Ask once, with AskUserQuestion, in batches of about 5. One question per new or c
 
 Write each answer into the finding's Status cell (in both tables) and its Decision row as `<note>, <date>`. Move a rejected, accepted-risk, or superseded finding under Closed. A deferred one stays under Open.
 
-An accepted `STD-` finding adds its rule to `docs/process/code-standards.md`, with the date, and the finding moves to Closed as `verified`.
+An accepted `STD-` finding adds its rule to `docs/workflow/code-standards.md`, with the date, and the finding moves to Closed as `verified`.
 
 Accepted findings are work. Fix the small ones in this chunk if Ken agrees. A larger one is proposed as a session of its own.
 

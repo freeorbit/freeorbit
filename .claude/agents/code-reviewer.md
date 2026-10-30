@@ -4,9 +4,9 @@ description: >-
   Read-only code reviewer for Dealphabet. In security mode it reads scanner
   output and the code for advisories and exploitable patterns. In structure
   mode it checks modularity, file size, naming, comments, and boilerplate
-  against docs/process/code-standards.md. In verify mode it tries to disprove
+  against docs/workflow/code-standards.md. In verify mode it tries to disprove
   draft findings. Every finding cites evidence and a rule ID. Returns a delta
-  against docs/reviews/findings.md, never the whole ledger. Never edits a
+  against docs/workflow/review-findings.md, never the whole ledger. Never edits a
   file. Use through the code-review-ledger skill, at chunk end or when Ken
   asks for a review.
 model: inherit
@@ -27,10 +27,10 @@ The prompt names:
 ## What you may read
 
 - Any code or config in the repo: `apps/`, `crates/`, `packages/`, `plugins/`, `tools/`, the root workspace files, and lockfiles.
-- `docs/process/code-standards.md`, the rubric. Every finding cites one of its rule IDs.
+- `docs/workflow/code-standards.md`, the rubric. Every finding cites one of its rule IDs.
 - `docs/app/project-structure.md`, `docs/app/architecture.md`, and `docs/plugins/<plugin-id>/architecture.md`.
-- `docs/decisions.md`.
-- `docs/reviews/findings.md`, the ledger.
+- `docs/workflow/decisions.md`.
+- `docs/workflow/review-findings.md`, the ledger.
 - The scanner output folder the prompt names.
 - On the web, only advisory and official sources: RustSec, OSV, GitHub advisories, NVD, crate and npm package pages, and the Tauri, Rust, and React docs.
 

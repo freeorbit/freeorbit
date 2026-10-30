@@ -49,7 +49,7 @@ import {
 
 /**
  * Every icon the app draws, by what it stands for. One concept has one icon
- * everywhere (docs/design/conventions.md, "Icons"), so pages name the
+ * everywhere (docs/design/design-system.md, "Icons"), so pages name the
  * concept and never import Lucide themselves.
  */
 const ICONS = {
@@ -104,7 +104,7 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-/** Sizes from conventions.md: 16 inline and in rows, 18 in buttons, 22 in the sidebar. */
+/** Sizes from design-system.md: 16 inline and in rows, 18 in buttons, 22 in the sidebar. */
 const SIZES = { small: 16, medium: 18, large: 22 } as const;
 
 /** A Lucide line icon in the current text color. It is decoration, so screen readers skip it. */

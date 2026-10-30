@@ -6,27 +6,24 @@ Stories and flows are Step 1. The design frames are Step 2, HTML files in [desig
 
 ## Status
 
-The live status is the table in [process/approach.md](process/approach.md). Each cell is the current state of one step, its date, and a link.
+Where each area stands is in [workflow/build-order.md](workflow/build-order.md): its Steps line under [Areas](workflow/build-order.md#areas), and the status of each chunk under [Chunks](workflow/build-order.md#chunks).
 
-## Process
+## Workflow
 
 | Doc | What it holds |
 | --- | --- |
-| [process/approach.md](process/approach.md) | The four steps, for the app and for each plugin, the check of stories against frames, and the status table. |
-| [process/conventions.md](process/conventions.md) | Story format, flow format, IDs, and where a new note goes. |
-| [process/build-order.md](process/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's reasons and map, and the chunks with what each leaves for the next and its status. Also every open question, for the app and each plugin, and the resolved ones. |
-| [process/development.md](process/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
-| [process/test-data.md](process/test-data.md) | How the app and plugins are built and tested with synthetic data only. The tool in `tools/testdata` is the only writer. A stamp says when the spec and the generator were last updated, and a test fails when they drift. |
-| [process/testing-by-hand.md](process/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
-| [process/code-standards.md](process/code-standards.md) | The rules code is written and reviewed against: structure, naming, comments, size, security, and the severity scale. It grows only by findings Ken accepts. |
-| [reviews/findings.md](reviews/findings.md) | The code reviewer's findings, each with evidence, a rule, and Ken's verdict. Written by the `code-review-ledger` skill. |
-| [process/troubleshooting.md](process/troubleshooting.md) | Every issue we hit, with the symptom, cause, and fix. Read it before debugging. |
-| [decisions.md](decisions.md) | Agreed decisions, with the date and the reason. |
+| [workflow/four-steps.md](workflow/four-steps.md) | The four steps, for the app and for each plugin, chunk start and end, and the check of stories against frames. |
+| [workflow/writing-docs.md](workflow/writing-docs.md) | Story format, flow format, IDs, and a new plugin's folder. |
+| [workflow/build-order.md](workflow/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's step status, reasons, and map, and the chunks with what each leaves for the next and its status. Also every open question, for the app and each plugin, and the resolved ones. |
+| [workflow/development.md](workflow/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
+| [workflow/test-data-process.md](workflow/test-data-process.md) | How the app and plugins are built and tested with synthetic data only. The tool in `tools/testdata` is the only writer. A stamp says when the spec and the generator were last updated, and a test fails when they drift. |
+| [workflow/testing-by-hand.md](workflow/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
+| [workflow/code-standards.md](workflow/code-standards.md) | The rules code is written and reviewed against: structure, naming, comments, size, security, and the severity scale. It grows only by findings Ken accepts. |
+| [workflow/review-findings.md](workflow/review-findings.md) | The code reviewer's findings, each with evidence, a rule, and Ken's verdict. Written by the `code-review-ledger` skill. |
+| [workflow/troubleshooting.md](workflow/troubleshooting.md) | Every issue we hit, with the symptom, cause, and fix. Read it before debugging. |
+| [workflow/decisions.md](workflow/decisions.md) | Agreed decisions, with the date and the reason. |
 | [design/frames.md](design/frames.md) | The HTML design frames, the shared pieces and shell, one folder per area, and the rendered PNGs. |
-| [design/direction.md](design/direction.md) | The design direction: overview dashboard per plugin, shell, pieces, and the frames for the next pass. |
-| [design/choices.md](design/choices.md) | How frames are revised, and the rules a screen follows. |
-| [design/conventions.md](design/conventions.md) | The visual system and best practices: tokens, type, color and contrast, icons, depth, states, motion, and accessibility. |
-| [design/explore](design/explore) | Throwaway comparisons: the Gmail overview in six styles and three icon sets (`style-options.html`), the blue accent on two sets of greys, and the overview and Settings checked against Dolphin and System Settings. |
+| [design/design-system.md](design/design-system.md) | How screens are organized and how they look: layout, every window size, pieces, tokens, type, color and contrast, icons, states, motion, and accessibility. |
 
 ## Research
 
@@ -63,4 +60,4 @@ The live status is the table in [process/approach.md](process/approach.md). Each
 
 ## Adding something
 
-Follow [process/conventions.md](process/conventions.md) for a new plugin's files. Then add a row in this index and a row in the status table. Do not retell the change here.
+Follow [workflow/writing-docs.md](workflow/writing-docs.md) for a new plugin's files. Then add a row in this index and a section under Areas in the build order. Do not retell the change here.

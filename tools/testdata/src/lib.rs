@@ -1,5 +1,5 @@
 //! Synthetic test data for Dealphabet. Nothing here is real personal data.
-//! The process is in `docs/process/test-data.md`. Each plugin's spec is its
+//! The process is in `docs/workflow/test-data-process.md`. Each plugin's spec is its
 //! `docs/plugins/<plugin-id>/test-data.md`.
 //!
 //! The app never depends on this crate. Tests and the CLI do.

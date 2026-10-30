@@ -2,7 +2,7 @@
 
 The repo layout Step 4 builds, level by level: what lives at each level, what it may depend on, and what it must not do. The architecture behind it is in [architecture.md](architecture.md).
 
-The skeleton was built in Step 4, chunk 1. The JavaScript workspace tool is pnpm. How to run and check it is in [development.md](../process/development.md).
+The skeleton was built in Step 4, chunk 1. The JavaScript workspace tool is pnpm. How to run and check it is in [development.md](../workflow/development.md).
 
 ## Tree
 
@@ -93,7 +93,7 @@ A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and i
 
 ### `tools/testdata`
 
-Synthetic test data, so development never uses real personal data. The process is in [test-data.md](../process/test-data.md).
+Synthetic test data, so development never uses real personal data. The process is in [test-data-process.md](../workflow/test-data-process.md).
 
 - A seeded generator: the same seed gives the same bytes. Profiles, named mailboxes, and edge fixtures all come from here.
 - One folder per plugin, `src/<plugin-id>/`, with hyphens in the id written as underscores. Shared pieces stay at the top: `rng.rs`, `scenarios.rs`, and `stamp.rs`. A plugin's generator, named mailboxes, and journey scenarios live in its folder. The stamp records when that plugin's spec and generator were last updated.
@@ -105,7 +105,7 @@ The app never depends on this crate. It depends on `core` and on the plugin back
 
 ### `tools/catalog`
 
-Drafts one service file for the De-Google Gmail catalog. It is a maintainer tool. The app does not ship it, and the plugin does not depend on it. It asks a model for the service's fields as JSON, checks them, and writes that service's TOML under `plugins/degoogle-gmail/data/services/`. A person reviews the file before it ships. The decision is in [decisions.md](../decisions.md).
+Drafts one service file for the De-Google Gmail catalog. It is a maintainer tool. The app does not ship it, and the plugin does not depend on it. It asks a model for the service's fields as JSON, checks them, and writes that service's TOML under `plugins/degoogle-gmail/data/services/`. A person reviews the file before it ships. The decision is in [decisions.md](../workflow/decisions.md).
 
 ## Dependency rules
 

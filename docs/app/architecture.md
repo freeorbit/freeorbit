@@ -1,6 +1,6 @@
 # App architecture
 
-Step 3 for the app. It says how the shell is built, how a plugin plugs in, and where data lives. The folder layout is in [project-structure.md](project-structure.md). The Gmail plugin's own architecture is in [its architecture doc](../plugins/degoogle-gmail/architecture.md). The agreed choices are dated rows in [decisions.md](../decisions.md).
+Step 3 for the app. It says how the shell is built, how a plugin plugs in, and where data lives. The folder layout is in [project-structure.md](project-structure.md). The Gmail plugin's own architecture is in [its architecture doc](../plugins/degoogle-gmail/architecture.md). The agreed choices are dated rows in [decisions.md](../workflow/decisions.md).
 
 The libraries below were chosen in Step 4, chunk 1. A library not listed here is still asked about before it is added to the project.
 
@@ -162,7 +162,7 @@ A plugin registers its AI tools through the plugin API. The assistant only sees 
 
 ## Still open
 
-These stay under "Open questions" in the [build order](../process/build-order.md#open-questions), with the reason:
+These stay under "Open questions" in the [build order](../workflow/build-order.md#open-questions), with the reason:
 
 - Which local model is recommended. It depends on model size and quality when the assistant is built.
 - Which cloud providers get a first-party opt-in.

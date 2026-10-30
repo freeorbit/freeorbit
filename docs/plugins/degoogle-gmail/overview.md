@@ -44,6 +44,15 @@ The user can pause between any two phases, and inside a phase. They can go back 
 
 The advanced options are own domain and IMAP with an app password. They are always shown, each with an Advanced tag. Checklist export is shown for everyone, untagged. They are extra doors into the same phases, not a second journey. The Takeout archive is the everyday path, not an advanced door.
 
+The plugin's overview groups these phases into four blocks:
+
+| Block | Phases inside it |
+| --- | --- |
+| Prepare | Assess, choose provider, set up the new account |
+| Move | Mail, contacts, calendar, forwarding, filters |
+| Accounts | Discover, guided updates, notify contacts |
+| Finish | Monitor stragglers, Takeout backup, retire Gmail |
+
 ## In scope
 
 - One Gmail mailbox per journey. A second address is a second run, not a batch.
@@ -60,7 +69,7 @@ Held back so Step 1 stays about the mailbox. Several of these are future plugins
 - Google Drive, Photos, YouTube, Chrome passwords, and Android. Calendar and contacts move here only as part of the mailbox migration.
 - Acting as a day-to-day mail client after the move.
 - Changing passwords, enabling two-factor, or auditing security on the services it finds.
-- Logging into third-party sites and changing the email for the user. The default is a guide. Whether automation is ever in scope is settled as no for now, in the [build order](../../process/build-order.md#resolved).
+- Logging into third-party sites and changing the email for the user. The default is a guide. Whether automation is ever in scope is settled as no for now, in the [build order](../../workflow/build-order.md#resolved).
 - Picking the provider for the user, or taking payment for a provider.
 - Hosting the new mailbox.
 

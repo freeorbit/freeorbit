@@ -14,7 +14,7 @@ description: >-
 
 # Test data
 
-The process is in `docs/process/test-data.md`. Read it first.
+The process is in `docs/workflow/test-data-process.md`. Read it first.
 
 ## 1. Draft the rules, once per plugin
 
@@ -41,7 +41,7 @@ cargo run -p dealphabet-testdata -- covered degoogle-gmail GM-06,GM-24   # recor
 
 Refresh at these points, and only these:
 
-- **Chunk start.** Run `stale --chunks <this>,<next>`, the chunk numbers from `docs/process/build-order.md`. If it lists stories, run one spec refresh for exactly those. Other stale stories wait for a later chunk start.
+- **Chunk start.** Run `stale --chunks <this>,<next>`, the chunk numbers from `docs/workflow/build-order.md`. If it lists stories, run one spec refresh for exactly those. Other stale stories wait for a later chunk start.
 - **During a chunk**, when a story this chunk builds changes. Refresh before building the part that depends on it.
 - **When Ken asks** ("refresh test data now"). Refresh every story `stale` lists.
 
@@ -65,7 +65,7 @@ A refresh is a delta. Apply it onto the existing spec. Do not replace a dataset,
 
 - `Need: none`. Stop. Do not change the spec, its `Updated` line, or the stamp.
 - `Need: rules` or `both`. Leave the proposed rules in the spec until Ken accepts them, then move the accepted ones into `test-data-rules.md` and delete them from the spec.
-- `Need: spec` or `both`. Apply the spec edits. Set `Updated: YYYY-MM-DD` to the day the spec changed. Then follow "When the spec or the format changes" in `docs/process/test-data.md`.
+- `Need: spec` or `both`. Apply the spec edits. Set `Updated: YYYY-MM-DD` to the day the spec changed. Then follow "When the spec or the format changes" in `docs/workflow/test-data-process.md`.
 
 ## 3. Check the spec and rules are blind
 
@@ -77,7 +77,7 @@ Send it back, or fix the line, when any of these is true, in either file:
 - A dataset has no seed or no counts.
 - The spec breaks a rule in `test-data-rules.md`.
 
-Then ask Ken to review. A first draft gets its own review, as for a story file. A refresh is reviewed in the chunk-start question in `docs/process/approach.md`, with any story and frame drift, so there is one ask per chunk: the spec edits in a line each, and each line in "Proposed rules" to accept or drop. Move the accepted ones into `test-data-rules.md`, and delete them from the spec. A refresh that returned `Need: none` has nothing to review. Update the status table in `docs/process/approach.md`.
+Then ask Ken to review. A first draft gets its own review, as for a story file. A refresh is reviewed in the chunk-start question in `docs/workflow/four-steps.md`, with any story and frame drift, so there is one ask per chunk: the spec edits in a line each, and each line in "Proposed rules" to accept or drop. Move the accepted ones into `test-data-rules.md`, and delete them from the spec. A refresh that returned `Need: none` has nothing to review. Update the plugin's Steps line in `docs/workflow/build-order.md`.
 
 ## 4. Build the data for the current chunk
 
@@ -89,7 +89,7 @@ The generator is the `dealphabet-testdata` crate in `tools/testdata/`.
 
 Plugin tests open those fixture files. They do not assemble their own mail. Data for a later chunk waits for that chunk.
 
-When the spec or the archive format changes, follow "When the spec or the format changes" in `docs/process/test-data.md`. Set the spec's `Updated:` line if the spec changed. Then update this crate, set that plugin's spec date, generator date, and spec fingerprint, regenerate the fixtures, and point the tests at the new output. The stamp test fails until the dates and the fingerprint match.
+When the spec or the archive format changes, follow "When the spec or the format changes" in `docs/workflow/test-data-process.md`. Set the spec's `Updated:` line if the spec changed. Then update this crate, set that plugin's spec date, generator date, and spec fingerprint, regenerate the fixtures, and point the tests at the new output. The stamp test fails until the dates and the fingerprint match.
 
 ## 5. Use it
 

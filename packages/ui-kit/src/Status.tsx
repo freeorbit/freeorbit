@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Icon } from "./Icon.tsx";
 import styles from "./Status.module.css";
 
-/** Where something stands. Each state has its own icon and color (docs/design/conventions.md, "Color"). */
+/** Where something stands. Each state has its own icon and color (docs/design/design-system.md, "Color"). */
 export type StatusState = "done" | "progress" | "waiting" | "failed" | "none" | "skipped";
 
 /** A status as an icon and a word in the state's color. Color is never the only signal. */

@@ -1,4 +1,4 @@
-/---
+---
 name: design-frames
 description: >-
   Draw, change, render, and read Dealphabet design frames. A frame is one
@@ -8,16 +8,16 @@ description: >-
   redrawing a screen (Step 2), implementing or comparing a screen that has a
   frame, refreshing review PNGs, or adding a plugin's frames.
 ---
-z
+
 # Design frames
 
-The design is plain files in the repo. The HTML is the source. The PNG is what Ken reviews and what the app is compared against. Frame names and their stories are in `docs/app/design/screens.md` and each plugin's `design/screens.md`. The rules are in `docs/design/frames.md`, and layout choices are in `docs/design/direction.md` and `docs/design/choices.md`.
+The design is plain files in the repo. The HTML is the source. The PNG is what Ken reviews and what the app is compared against. Frame names and their stories are in `docs/app/design/screens.md` and each plugin's `design/screens.md`. The rules are in `docs/design/frames.md`, and the layout and the look are in `docs/design/design-system.md`.
 
 ## Files
 
 Folders, size, tokens, and the shell are in `docs/design/frames.md`. A frame is `docs/design/frames/<area>/<frame>.html`. Its PNG is `docs/design/review/<area>/<frame>.png`.
 
-Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a color. The look follows `docs/design/conventions.md`: a page starts with `<header class="toolbar">`, statuses use the `s-` classes, and icons are `<span class="i i-<name>"></span>` from `icons.css` (see `docs/design/frames.md`). A piece used by more than one frame goes in `frame.css`, and a change to a shared piece is checked on every frame that uses it. A one-off may use a small `<style>` in the frame's head.
+Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a color. The look follows `docs/design/design-system.md`: a page starts with `<header class="toolbar">`, statuses use the `s-` classes, and icons are `<span class="i i-<name>"></span>` from `icons.css` (see `docs/design/frames.md`). A piece used by more than one frame goes in `frame.css`, and a change to a shared piece is checked on every frame that uses it. A one-off may use a small `<style>` in the frame's head.
 
 ## Draw or change a frame
 
@@ -81,5 +81,5 @@ Render the frame, then screenshot the same state of the app with the `app-testin
 
 - Do not edit a PNG under `docs/design/review/` by hand. Render it.
 - Do not use JavaScript in a frame beyond `shell.js`. A frame is a still picture of one state.
-- Do not give anything a fixed width that can push past an 800-wide window, and do not add a breakpoint in a frame. The narrow rules are in `frame.css`, in [choices.md](../../../docs/design/choices.md#every-size-of-window-app-25).
+- Do not give anything a fixed width that can push past an 800-wide window, and do not add a breakpoint in a frame. The narrow rules are in `frame.css`, in [design-system.md](../../../docs/design/design-system.md#every-size-of-window-app-25).
 - Do not add a font, an image library, or a build step to frames without asking Ken.

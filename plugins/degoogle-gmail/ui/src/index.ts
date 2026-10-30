@@ -8,7 +8,7 @@ import { Overview } from "./pages/Overview.tsx";
 import { Move } from "./pages/Move.tsx";
 import { Prepare } from "./pages/Prepare.tsx";
 
-// Parts from docs/design/direction.md.
+// Parts from docs/design/design-system.md.
 export const degoogleGmail: PluginUi = {
   id: "degoogle-gmail",
   name: "De-Google Gmail",

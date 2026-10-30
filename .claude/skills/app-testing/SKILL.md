@@ -95,7 +95,7 @@ The window uses the desktop GPU. Leave `WEBKIT_DISABLE_DMABUF_RENDERER` unset. S
 
 ## 3. Compare with the design
 
-Follow the `design-frames` skill. Render the frame with `python3 tools/design/render.py <frame>`, screenshot the same state of the app, and read both images. Report differences in layout, text, and color. Frames and the app share the ui-kit tokens and the same font, Inter, so a difference is real. Frame names are in `docs/app/design/screens.md` and each plugin's `design/screens.md`.
+Follow the `design-frames` skill. Render the frame with `python3 tools/design/render.py <frame>`, screenshot the same state of the app, and read both images. Report differences in layout, text, and color. Frames and the app share the ui-kit tokens and the same font, Noto Sans, so a difference is real. Frame names are in `docs/app/design/screens.md` and each plugin's `design/screens.md`.
 
 ## 4. When something is wrong
 
@@ -107,7 +107,7 @@ Work through this before guessing:
 4. Blank page with no error: `node $S console`, then `node $S eval "document.getElementById('root').innerHTML"`.
 5. A command returned an error: the UI shows the backend's message. Check the command in `apps/desktop/src-tauri/src/commands/` and the core call behind it.
 
-Known issues and their fixes are in `docs/process/troubleshooting.md`. Read it when a symptom looks familiar. When a new issue takes real debugging, add an entry there in the same change that fixes it.
+Known issues and their fixes are in `docs/workflow/troubleshooting.md`. Read it when a symptom looks familiar. When a new issue takes real debugging, add an entry there in the same change that fixes it.
 
 ## Do not
 
