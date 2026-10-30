@@ -22,9 +22,6 @@ Three groups, by what is left to do:
 | [ARCH-004](#arch-004) | Medium | accepted | Journey rules are back in the shell's Gmail commands and start-up | `prepare.rs:157` |
 | [ARCH-005](#arch-005) | Medium | accepted | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
 | [ARCH-006](#arch-006) | Medium | accepted | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
-| [MOD-008](#mod-008) | Medium | accepted | mbox.rs and copy.rs are above 600 lines without their tests | `mbox.rs`, `copy.rs` |
-| [MOD-009](#mod-009) | Medium | accepted | The two mail sources repeat their passes and their stored summary | `mail_pass.rs:110` |
-| [MOD-005](#mod-005) | Medium | accepted | Four Rust files are above 600 lines without their tests | `scan.rs`, `moving.rs`, `archive.rs`, core `lib.rs` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 | [MOD-013](#mod-013) | Low | accepted | Mixed folders are past the CS-FOLDER line | `crates/core/src` |
 
@@ -32,6 +29,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-008](#mod-008) | Medium | fixed | mbox.rs and copy.rs are above 600 lines without their tests | `mail/mbox.rs`, `moving/copy.rs` |
+| [MOD-009](#mod-009) | Medium | fixed | The two mail sources repeat their passes and their stored summary | `takeout/mail_pass.rs` |
+| [MOD-005](#mod-005) | Medium | fixed | Four Rust files are above 600 lines without their tests | `services/scan.rs`, `moving.rs` |
 | [SEC-002](#sec-002) | Medium | fixed | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
 | [SEC-004](#sec-004) | High | fixed | A crafted backup can put a program in the runner folder, and the next launch starts it | `backup.rs:213` |
 | [SEC-005](#sec-005) | Medium | fixed | The backup limit counts compressed bytes, so a small backup can unpack without limit | `backup.rs:172` |
@@ -119,56 +119,6 @@ Three groups, by what is left to do:
 | Suggestion | Move these to fixtures or to tests in tools/testdata, or say in project-structure.md that very small parser strings are fine. |
 | Decision | Accepted. Allow very small parser strings in project-structure.md, and move the larger cases to fixtures, 2026-10-31. |
 
-### MOD-008
-
-**mbox.rs and copy.rs are above 600 lines without their tests**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-SIZE |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `mbox.rs` has 624 lines before tests, and `copy.rs` 639, where `run` alone is 188 lines. |
-| Why it matters | Each holds several jobs, and both grow with the two mail sources. |
-| Suggestion | Move address helpers beside headers.rs, message passes to `mbox/messages.rs`, and the copy job to `copy/run.rs`. |
-| Decision | Accepted, in the refactor session with the CS-FOLDER grouping of backend/src, 2026-10-31. |
-
-### MOD-009
-
-**The two mail sources repeat their passes and their stored summary**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `mail_pass.rs:110-181` repeats `archive.rs:348-405`. `gmail_imap/pass.rs:34-100` and `:105-169` repeat one another. `gmail_imap.rs:106-125` and `:172-193` follow `copy.rs:143-157` and `:515-531`. `gmail_imap.rs:413-435` writes the same SQL as `takeout.rs:367-373` and `:442-447`. |
-| Why it matters | A fix to archive walking needs two edits, and the summary table has two writers. |
-| Suggestion | Build `scan_mail` on `each_entry`, share a folder walk and a sign-in helper, and have `takeout.rs` own the writes. |
-| Decision | Accepted, in the refactor session, 2026-10-31. |
-
-### MOD-005
-
-**Four Rust files are above 600 lines without their tests**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-SIZE |
-| Note | 2026-10-31: `scan.rs` is 619 lines and `moving.rs` is 616 before tests, so two are above the line again. |
-| Found | 2026-10-30 at 76fa728 |
-| Evidence | plugins/degoogle-gmail/backend/src/scan.rs is 837 lines, with no tests: jobs and storage 136-405, organization rules 407-689, header decoding 515-620 and 690-837. moving.rs is 825 before its tests, archive.rs 822 before its tests, and crates/core/src/lib.rs 740, with the plugin lifecycle at 203-298 and 599-740 and the journey place at 462-523. |
-| Why it matters | Each holds two or three separate jobs. Header decoding is general mail parsing that belongs beside mbox.rs. |
-| Suggestion | `scan.rs` → `headers.rs`. `moving.rs` → `moving/save.rs`. `archive.rs` → `mail_pass.rs` (and drop the copy in MOD-002). Core `lib.rs` → `lifecycle.rs` and `journey.rs`. |
-| Decision | Accepted, 2026-10-30. Accepted again, in the same refactor session, 2026-10-31. |
-| Fixed | 2026-10-30, in 11c38ea. Header decoding moved to backend/src/headers.rs (315 lines with tests), and scan.rs is 590. The mail header pass moved to backend/src/mail_pass.rs (221), and archive.rs is 661 with its tests. The save jobs moved to backend/src/moving/save.rs (260), and moving.rs is 640 with its tests. The core plugin lifecycle moved to crates/core/src/lifecycle.rs (236) and the journey place to journey.rs (84), and core lib.rs is 454. |
-
 ### SEC-007
 
 **The app's backup and data-folder commands take raw paths from the webview**
@@ -195,6 +145,7 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-FOLDER |
+| Note | 2026-10-31: the Gmail part is done, with `backend/src` grouped in f1259d3 and `ui/src/pages` in 55a72ce. `crates/core/src` is left, at the start of 20c, so this stays open. |
 | Found | 2026-10-31 at f7e848e |
 | Evidence | `plugins/degoogle-gmail/ui/src/pages` has 22 code files, `plugins/degoogle-gmail/backend/src` 25, and `crates/core/src` 19, each with groups available. The structure run held this back under its cap, and it was brought back because Ken asked for the new standard to be checked. |
 | Why it matters | A folder listing that shows what the code does helps people and agents find code. |
@@ -202,6 +153,59 @@ Three groups, by what is left to do:
 | Decision | Accepted. crates/core/src at the start of 20c, the other two in the refactor session, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-008
+
+**mbox.rs and copy.rs are above 600 lines without their tests**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `mbox.rs` has 624 lines before tests, and `copy.rs` 639, where `run` alone is 188 lines. |
+| Why it matters | Each holds several jobs, and both grow with the two mail sources. |
+| Suggestion | Move address helpers beside headers.rs, message passes to `mbox/messages.rs`, and the copy job to `copy/run.rs`. |
+| Decision | Accepted, in the refactor session with the CS-FOLDER grouping of backend/src, 2026-10-31. |
+| Fixed | 2026-10-31, in 0e367f8 and af18676, grouped in f1259d3. Before tests, `mail/mbox.rs` is 388 lines, with the message passes in `mail/mbox/messages.rs` (262), and the address helpers moved to `mail/headers.rs` (325). `moving/copy.rs` is 351, with the job in `moving/copy/run.rs` (286). No behavior changed. |
+
+### MOD-009
+
+**The two mail sources repeat their passes and their stored summary**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `mail_pass.rs:110-181` repeats `archive.rs:348-405`. `gmail_imap/pass.rs:34-100` and `:105-169` repeat one another. `gmail_imap.rs:106-125` and `:172-193` follow `copy.rs:143-157` and `:515-531`. `gmail_imap.rs:413-435` writes the same SQL as `takeout.rs:367-373` and `:442-447`. |
+| Why it matters | A fix to archive walking needs two edits, and the summary table has two writers. |
+| Suggestion | Build `scan_mail` on `each_entry`, share a folder walk and a sign-in helper, and have `takeout.rs` own the writes. |
+| Decision | Accepted, in the refactor session, 2026-10-31. |
+| Fixed | 2026-10-31, in 2ab26b1. `scan_mail` is built on `archive::each_entry`. `gmail_imap/pass.rs` has one `walk` behind `each_message` and `each_header`. `imap.rs` has `typed_account` and `kept_account`, used by Gmail and the copy. `takeout.rs` owns `write_summary` and `write_folder_sets`, and Gmail's read calls them in its transaction. No behavior changed. Checked with the GreenMail tests, and in the app against GreenMail: connect, read, scan, and copy. |
+
+### MOD-005
+
+**Four Rust files are above 600 lines without their tests**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Note | 2026-10-31: `scan.rs` is 619 lines and `moving.rs` is 616 before tests, so two are above the line again. |
+| Found | 2026-10-30 at 76fa728 |
+| Evidence | plugins/degoogle-gmail/backend/src/scan.rs is 837 lines, with no tests: jobs and storage 136-405, organization rules 407-689, header decoding 515-620 and 690-837. moving.rs is 825 before its tests, archive.rs 822 before its tests, and crates/core/src/lib.rs 740, with the plugin lifecycle at 203-298 and 599-740 and the journey place at 462-523. |
+| Why it matters | Each holds two or three separate jobs. Header decoding is general mail parsing that belongs beside mbox.rs. |
+| Suggestion | `scan.rs` → `headers.rs`. `moving.rs` → `moving/save.rs`. `archive.rs` → `mail_pass.rs` (and drop the copy in MOD-002). Core `lib.rs` → `lifecycle.rs` and `journey.rs`. |
+| Decision | Accepted, 2026-10-30. Accepted again, in the same refactor session, 2026-10-31. |
+| Fixed | 2026-10-30, in 11c38ea. Header decoding moved to backend/src/headers.rs (315 lines with tests), and scan.rs is 590. The mail header pass moved to backend/src/mail_pass.rs (221), and archive.rs is 661 with its tests. The save jobs moved to backend/src/moving/save.rs (260), and moving.rs is 640 with its tests. The core plugin lifecycle moved to crates/core/src/lifecycle.rs (236) and the journey place to journey.rs (84), and core lib.rs is 454. |
+| Fixed again | 2026-10-31, in af18676 and 0e367f8, grouped in f1259d3. Before tests, `services/scan.rs` is 391 lines, with the organization rules in `services/scan/organizations.rs` (238), and `moving.rs` is 298, with the page state in `moving/view.rs` (332). No behavior changed. |
 
 ### SEC-002
 

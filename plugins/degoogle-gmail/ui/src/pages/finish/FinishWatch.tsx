@@ -1,0 +1,179 @@
+import { useState } from "react";
+
+import { openWebAddress, type Finish, type Proposal } from "@dealphabet/plugin-client";
+import { Button, counted, Icon, Pill } from "@dealphabet/ui-kit";
+
+import { TAKEOUT_PAGE } from "../../constants.ts";
+import { StepHelp } from "../../StepHelp.tsx";
+import { dayLabel } from "../../format.ts";
+import styles from "./Finish.module.css";
+
+// gm-finish-watch and gm-finish-watch-takeout (GM-21). Nothing is added to
+// Accounts until the user accepts a proposal.
+export function FinishWatch({
+  finish,
+  busy,
+  onCheck,
+  onChooseArchive,
+  onDecide,
+  onStop,
+}: {
+  finish: Finish;
+  busy: boolean;
+  onCheck: () => void;
+  onChooseArchive: () => void;
+  onDecide: (organization: string, accept: boolean) => void;
+  onStop: (stopped: boolean) => void;
+}) {
+  const watch = finish.watch;
+  const [showDismissed, setShowDismissed] = useState(false);
+  const mailbox = watch.mode === "mailbox";
+  const where = watch.newAddress ?? "your new mailbox";
+
+  return (
+    <section className={styles.pane}>
+      <div className={styles.head}>
+        <h2 className={styles.title}>Watch for services you missed</h2>
+        {mailbox && <Pill tone={watch.stopped ? "skipped" : "progress"}>{watch.stopped ? "Stopped" : "Watching"}</Pill>}
+      </div>
+      <StepHelp stepId="finish.watch" title="About watching">
+        {mailbox
+          ? `Your Takeout is a snapshot. This app reads the senders of mail that Gmail forwards to ${where}, when it starts and while it is open. Nothing is added to Accounts until you accept it.`
+          : `${unreadable(watch.problem, watch.providerName ?? null, where)} A newer Takeout shows senders since your first one. It is only read for new senders. Your archive in Prepare and your move stay as they are. Nothing is added to Accounts until you accept it.`}
+      </StepHelp>
+
+      {mailbox ? (
+        <div className={styles.inset}>
+          <span>{checkedLine(finish)}</span>
+          <button type="button" className={styles.link} disabled={busy || watch.checking || watch.stopped} onClick={onCheck}>
+            {watch.checking ? "Checking…" : "Check now"}
+          </button>
+        </div>
+      ) : (
+        <ol className={styles.steps}>
+          <li className={styles.step}>
+            <span className={styles.badge} aria-hidden="true">1</span>
+            <div>
+              <p>Ask Google for a new Takeout with Mail ticked. Google mails you a link when it is ready.</p>
+              <Button className={styles.small} onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
+                Open Google Takeout
+                <Icon name="external" />
+              </Button>
+            </div>
+          </li>
+          <li className={styles.step}>
+            <span className={styles.badge} aria-hidden="true">2</span>
+            <div>
+              <p>
+                Pick the new archive.
+                {watch.archiveRead ? ` Last looked at ${watch.archive ?? "an archive"} on ${dayLabel(watch.archiveRead)}.` : ""}
+              </p>
+              <Button className={styles.small} disabled={busy || watch.checking} onClick={onChooseArchive}>
+                {watch.checking ? "Looking for new senders…" : "Choose a newer archive"}
+              </Button>
+            </div>
+          </li>
+        </ol>
+      )}
+
+      <p className={styles.label}>
+        <span>New services</span>
+        <span>{watch.pending.length === 0 ? "Nothing to review" : `${watch.pending.length} to review`}</span>
+      </p>
+      {watch.pending.length > 0 && (
+        <div className={styles.rows}>
+          {watch.pending.map((proposal) => (
+            <ProposalRow key={proposal.organization} proposal={proposal} busy={busy} onDecide={onDecide} />
+          ))}
+        </div>
+      )}
+      <p className={styles.faint}>
+        An added service starts as To do in Accounts.
+        {watch.dismissed.length > 0 && ` ${counted(watch.dismissed.length, "dismissed service stays", "dismissed services stay")} dismissed. `}
+        {watch.dismissed.length > 0 && (
+          <button type="button" className={styles.link} onClick={() => setShowDismissed(!showDismissed)}>
+            {showDismissed ? "Hide dismissed" : "Show dismissed"}
+          </button>
+        )}
+      </p>
+      {showDismissed && watch.dismissed.length > 0 && (
+        <div className={styles.list}>
+          {watch.dismissed.map((proposal) => (
+            <span key={proposal.organization}>{proposal.name}</span>
+          ))}
+        </div>
+      )}
+
+      {mailbox && (
+        <div className={styles.foot}>
+          <Button className={styles.small} disabled={busy} onClick={() => onStop(!watch.stopped)}>
+            {watch.stopped ? "Start watching" : "Stop watching"}
+          </Button>
+          <span className={styles.footNote}>
+            {watch.stopped
+              ? "Nothing new is proposed while watching is stopped."
+              : "Watching goes on after you finish, until you stop it here."}
+          </span>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// One proposed service with its sender, count, first date, and kinds.
+function ProposalRow({
+  proposal,
+  busy,
+  onDecide,
+}: {
+  proposal: Proposal;
+  busy: boolean;
+  onDecide: (organization: string, accept: boolean) => void;
+}) {
+  const parts = [
+    proposal.address,
+    proposal.count === 1
+      ? `1 message${proposal.earliest ? ` on ${dayLabel(proposal.earliest)}` : ""}`
+      : `${counted(proposal.count, "message", "messages")}${proposal.earliest ? `, first on ${dayLabel(proposal.earliest)}` : ""}`,
+    proposal.kinds.map((kind) => kind.charAt(0).toUpperCase() + kind.slice(1)).join(", "),
+  ].filter(Boolean);
+  return (
+    <div className={styles.row}>
+      <span>
+        <span className={styles.name}>{proposal.name}</span>
+        <span className={styles.meta}>{parts.join(" · ")}</span>
+      </span>
+      <span className={styles.acts}>
+        <Button className={styles.small} disabled={busy} onClick={() => onDecide(proposal.organization, false)}>
+          Dismiss
+        </Button>
+        <Button variant="primary" className={styles.small} disabled={busy} onClick={() => onDecide(proposal.organization, true)}>
+          Add to Accounts
+        </Button>
+      </span>
+    </div>
+  );
+}
+
+// When the last check ran, and how much forwarded mail it saw.
+function checkedLine(finish: Finish): string {
+  const watch = finish.watch;
+  if (watch.stopped) return "Watching is stopped. The services below still wait for you.";
+  if (!watch.checked) return "Not checked yet. The first check runs now and then while the app is open.";
+  const [day = "", time = ""] = watch.checked.split(" ");
+  return `Checked on ${dayLabel(day)} at ${time}. ${counted(watch.forwarded, "forwarded message", "forwarded messages")} so far.`;
+}
+
+// Why the new mailbox cannot be read, in the user's words.
+function unreadable(problem: Finish["watch"]["problem"], provider: string | null, where: string): string {
+  switch (problem) {
+    case "no-imap":
+      return `This app cannot read a ${provider ?? "new"} mailbox, so it cannot watch ${where}.`;
+    case "not-connected":
+      return `This app is not signed in to ${where}, so it cannot watch it. Connecting happens in Move.`;
+    case "refused":
+      return `${where} refused this app's sign-in, so it cannot be watched.`;
+    default:
+      return `This app could not reach ${where}, so it cannot be watched right now.`;
+  }
+}

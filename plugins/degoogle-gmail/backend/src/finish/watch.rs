@@ -10,10 +10,10 @@ use dealphabet_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, Plugin
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::headers::{header, headers_named, mailboxes, parse_date};
 use crate::imap::{self, ImapError};
-use crate::providers::{self, MailCopy};
-use crate::scan::{self, Org};
+use crate::mail::headers::{header, headers_named, mailboxes, parse_date};
+use crate::provider::providers::{self, MailCopy};
+use crate::services::scan::{self, organizations, Org};
 
 pub const JOB_KIND: &str = "finish-watch";
 pub const JOB_TITLE: &str = "Checking for services you missed";
@@ -75,12 +75,12 @@ pub struct Watch {
 }
 
 pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginError> {
-    let setup = crate::setup::setup(ctx)?;
+    let setup = crate::provider::setup::setup(ctx)?;
     let provider = setup
         .as_ref()
         .and_then(|s| providers::get_in(providers::catalog(), &s.provider_id));
-    let connected =
-        crate::copy::credentials(ctx)?.is_some() && ctx.host(crate::copy::HOST_ID)?.is_some();
+    let connected = crate::moving::copy::credentials(ctx)?.is_some()
+        && ctx.host(crate::moving::copy::HOST_ID)?.is_some();
     let stored = ctx.with_db(load_state)?;
     let problem = if provider.is_some_and(|p| p.mail_copy != MailCopy::Imap) {
         Some(WatchProblem::NoImap)
@@ -167,9 +167,9 @@ pub(crate) fn accepted(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, Plu
                     count: row.get::<_, i64>(2)? as u64,
                     earliest: row.get(3)?,
                     latest: row.get(4)?,
-                    kinds: crate::placement::split_list(&row.get::<_, String>(5)?),
-                    domains: crate::placement::split_list(&row.get::<_, String>(6)?),
-                    addresses: crate::placement::split_list(&row.get::<_, String>(7)?),
+                    kinds: crate::services::placement::split_list(&row.get::<_, String>(5)?),
+                    domains: crate::services::placement::split_list(&row.get::<_, String>(6)?),
+                    addresses: crate::services::placement::split_list(&row.get::<_, String>(7)?),
                 },
             ))
         })?;
@@ -185,11 +185,12 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     if !should_check(ctx)? {
         return Ok(JobRun::Finished);
     }
-    let account = crate::copy::account(ctx)?;
+    let account = crate::moving::copy::account(ctx)?;
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
     let read = rt.block_on(async {
         let mut session = imap::sign_in(&account).await?;
-        let blocks = imap::headers(&mut session, "INBOX", crate::limits::MAX_HEADER_BLOCK).await;
+        let blocks =
+            imap::headers(&mut session, "INBOX", crate::mail::limits::MAX_HEADER_BLOCK).await;
         imap::sign_out(session).await;
         blocks
     });
@@ -209,7 +210,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     let mut forwarded = 0;
     for headers in blocks.iter().filter(|h| was_forwarded(h, old.as_deref())) {
         forwarded += 1;
-        scan::absorb(&mut orgs, headers);
+        organizations::absorb(&mut orgs, headers);
     }
     propose(ctx, orgs)?;
     ctx.with_db(|conn| save_check(conn, None, Some(forwarded)))?;
@@ -226,10 +227,10 @@ pub fn run_takeout(
         .file(FILE_KEY)?
         .ok_or_else(|| PluginError::Other("Choose the newer Takeout first.".into()))?;
     let mut files = ctx.open_file(FILE_KEY)?;
-    let kind = crate::archive::kind_of(&info.name).map_err(PluginError::Other)?;
+    let kind = crate::takeout::archive::kind_of(&info.name).map_err(PluginError::Other)?;
     let after = scan::newest_scanned(ctx)?;
     let mut orgs = BTreeMap::new();
-    let (_, paused) = crate::mail_pass::scan_mail(
+    let (_, paused) = crate::takeout::mail_pass::scan_mail(
         &mut files,
         kind,
         0,
@@ -243,7 +244,7 @@ pub fn run_takeout(
                 (Some(_), None) => false,
             };
             if newer {
-                scan::absorb(&mut orgs, headers);
+                organizations::absorb(&mut orgs, headers);
             }
         },
     )
@@ -284,7 +285,7 @@ fn was_forwarded(headers: &[(String, String)], old: Option<&str>) -> bool {
 /// A known proposal keeps its state and gets the new counts.
 fn propose(ctx: &PluginContext, orgs: BTreeMap<String, Org>) -> Result<(), PluginError> {
     let known = scan::scanned_keys(ctx)?;
-    let added: BTreeSet<String> = crate::checklist::added(ctx)?
+    let added: BTreeSet<String> = crate::services::checklist::added(ctx)?
         .into_values()
         .map(|name| name.to_lowercase())
         .collect();
@@ -307,9 +308,9 @@ fn propose(ctx: &PluginContext, orgs: BTreeMap<String, Org>) -> Result<(), Plugi
                     org.count as i64,
                     org.earliest,
                     org.latest,
-                    crate::placement::join_list(&org.kinds),
-                    crate::placement::join_list(&org.domains),
-                    crate::placement::join_list(&org.addresses),
+                    crate::services::placement::join_list(&org.kinds),
+                    crate::services::placement::join_list(&org.domains),
+                    crate::services::placement::join_list(&org.addresses),
                 ],
             )?;
         }
@@ -340,10 +341,10 @@ fn proposals(conn: &Connection, state: &str) -> Result<Vec<Proposal>, PluginErro
             name: row.get(1)?,
             count: row.get::<_, i64>(2)? as u64,
             earliest: row.get(3)?,
-            kinds: crate::placement::labels_in_order(&crate::placement::split_list(
-                &row.get::<_, String>(4)?,
-            )),
-            address: crate::placement::split_list(&row.get::<_, String>(5)?)
+            kinds: crate::services::placement::labels_in_order(
+                &crate::services::placement::split_list(&row.get::<_, String>(4)?),
+            ),
+            address: crate::services::placement::split_list(&row.get::<_, String>(5)?)
                 .into_iter()
                 .next(),
         })

@@ -17,7 +17,7 @@ use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::providers::{self, MailCopy};
+use crate::provider::providers::{self, MailCopy};
 
 pub const JOB_KIND: &str = "tell-send";
 pub const JOB_TITLE: &str = "Telling your contacts";
@@ -91,7 +91,7 @@ pub fn template(old: Option<&str>, new: Option<&str>) -> String {
 }
 
 pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginError> {
-    let setup = crate::setup::setup(ctx)?;
+    let setup = crate::provider::setup::setup(ctx)?;
     let new_address = setup
         .as_ref()
         .and_then(|s| s.address.as_ref().map(|a| a.address.clone()));
@@ -99,7 +99,7 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         .as_ref()
         .and_then(|s| providers::get_in(providers::catalog(), &s.provider_id));
     let sends = provider.is_some_and(|p| p.mail_copy == MailCopy::Imap);
-    let signed_in = crate::copy::credentials(ctx)?.is_some();
+    let signed_in = crate::moving::copy::credentials(ctx)?.is_some();
     let server = ctx
         .host(HOST_ID)?
         .map(|h| h.host)
@@ -327,7 +327,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
         .new_address
         .clone()
         .ok_or_else(|| PluginError::Other("Set up the new address first.".into()))?;
-    let (user, password) = crate::copy::credentials(ctx)?
+    let (user, password) = crate::moving::copy::credentials(ctx)?
         .ok_or_else(|| PluginError::Other("Connect to the new mailbox on Move first.".into()))?;
     let server = ctx
         .host(HOST_ID)?

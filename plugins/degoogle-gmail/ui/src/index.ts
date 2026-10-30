@@ -3,11 +3,11 @@ import { Icon } from "@dealphabet/ui-kit";
 import { createElement } from "react";
 
 import { PLUGIN } from "./constants.ts";
-import { Accounts } from "./pages/Accounts.tsx";
-import { Finish } from "./pages/Finish.tsx";
+import { Accounts } from "./pages/accounts/Accounts.tsx";
+import { Finish } from "./pages/finish/Finish.tsx";
 import { Overview } from "./pages/Overview.tsx";
-import { Move } from "./pages/Move.tsx";
-import { Prepare } from "./pages/Prepare.tsx";
+import { Move } from "./pages/move/Move.tsx";
+import { Prepare } from "./pages/prepare/Prepare.tsx";
 
 // Parts from docs/design/design-system.md.
 export const degoogleGmail: PluginUi = {

@@ -13,6 +13,7 @@ use std::sync::Arc;
 
 use async_imap::imap_proto::NameAttribute;
 use async_imap::{Client, Session};
+use dealphabet_plugin_api::{PluginContext, PluginError};
 use futures::StreamExt;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::net::TcpStream;
@@ -37,6 +38,45 @@ impl fmt::Debug for Account {
             .field("user", &self.user)
             .finish_non_exhaustive()
     }
+}
+
+/// The approved server with the sign-in the user just typed.
+pub fn typed_account(
+    ctx: &PluginContext,
+    host_id: &str,
+    user: &str,
+    password: &str,
+) -> Result<Account, PluginError> {
+    let server = ctx
+        .host(host_id)?
+        .ok_or_else(|| PluginError::Other("Approve the server first.".into()))?;
+    Ok(Account {
+        host: server.host,
+        port: server.port,
+        user: user.trim().to_owned(),
+        password: password.to_owned(),
+    })
+}
+
+/// The approved server with the kept sign-in. `missing` is the line to show
+/// when the server, the user, or the password is gone.
+pub fn kept_account(
+    ctx: &PluginContext,
+    host_id: &str,
+    password_key: &str,
+    user: Option<String>,
+    missing: &str,
+) -> Result<Account, PluginError> {
+    let not_connected = || PluginError::Other(missing.to_owned());
+    let server = ctx.host(host_id)?.ok_or_else(not_connected)?;
+    let user = user.ok_or_else(not_connected)?;
+    let password = ctx.secret(password_key)?.ok_or_else(not_connected)?;
+    Ok(Account {
+        host: server.host,
+        port: server.port,
+        user,
+        password,
+    })
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -255,7 +295,7 @@ pub async fn headers(
         }
         let text = String::from_utf8_lossy(header);
         let lines: Vec<String> = text.lines().map(str::to_owned).collect();
-        out.push(crate::mbox::unfold(&lines));
+        out.push(crate::mail::mbox::unfold(&lines));
     }
     Ok(out)
 }

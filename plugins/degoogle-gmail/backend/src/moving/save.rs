@@ -7,10 +7,11 @@ use std::io::{BufWriter, Seek, SeekFrom, Write};
 use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
 use dealphabet_plugin_api::{JobRun, PluginContext, PluginError};
 
-use super::{state, MoveItem, CALENDAR_TARGET, CHECKPOINT_EVERY, CONTACTS_TARGET, MAIL_TARGET};
-use crate::archive::{self, Class};
-use crate::limits;
-use crate::mbox::{self, CopyMark};
+use super::view::state;
+use super::{MoveItem, CALENDAR_TARGET, CHECKPOINT_EVERY, CONTACTS_TARGET, MAIL_TARGET};
+use crate::mail::limits;
+use crate::mail::mbox::messages::{self, CopyMark};
+use crate::takeout::archive::{self, Class};
 
 /// Run one save job.
 pub fn run(
@@ -104,7 +105,7 @@ fn save_mail(
         .map_err(std::io::Error::other)
     };
     archive::each_entry(files, kind, Class::Mail, &mut |_, entry| {
-        paused = mbox::copy_messages(
+        paused = messages::copy_messages(
             entry,
             &mut skip,
             &mut mark,

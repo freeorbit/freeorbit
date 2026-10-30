@@ -9,7 +9,7 @@ use dealphabet_plugin_api::{JobSnapshot, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::checklist::ServiceStatus;
+use crate::services::checklist::ServiceStatus;
 
 pub const JOB_PART: &str = "finish";
 /// Google's own page for deleting Gmail or the account (GM-23).
@@ -48,7 +48,7 @@ pub struct Finish {
 
 pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Finish, PluginError> {
     let watch = watch::view(ctx, jobs)?;
-    let (rows, _) = crate::scan::load_visible(ctx)?;
+    let (rows, _) = crate::services::scan::load_visible(ctx)?;
     let to_do = rows
         .iter()
         .filter(|row| row.status == ServiceStatus::Todo)

@@ -1,0 +1,97 @@
+//! The provider list and the pick (GM-03, GM-04). One row holds the pick.
+//! Picking again replaces it and leaves any copied mail where it is.
+
+use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
+use dealphabet_plugin_api::{PluginContext, PluginError};
+use serde::Serialize;
+use specta::Type;
+
+use crate::provider::providers::{self, Catalog};
+
+/// The list in snapshot order, and the provider picked, if any.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ProviderChoice {
+    pub snapshot: String,
+    /// The sentence after the snapshot date.
+    pub note: String,
+    pub picked_id: Option<String>,
+    pub providers: Vec<ProviderRow>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ProviderRow {
+    pub id: String,
+    pub name: String,
+    pub chosen_for: String,
+    pub privacy: String,
+    pub price: String,
+    pub domain: String,
+    pub encryption: String,
+    pub storage: String,
+}
+
+pub fn provider_choice(ctx: &PluginContext) -> Result<ProviderChoice, PluginError> {
+    provider_choice_with(ctx, providers::catalog())
+}
+
+pub fn provider_choice_with(
+    ctx: &PluginContext,
+    catalog: &Catalog,
+) -> Result<ProviderChoice, PluginError> {
+    let picked_id = ctx.with_db(|conn| {
+        let picked = conn
+            .query_row(
+                "SELECT provider_id FROM provider_pick WHERE id = 1",
+                [],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()?;
+        Ok(picked)
+    })?;
+    Ok(ProviderChoice {
+        snapshot: catalog.snapshot.clone(),
+        note: catalog.note.clone(),
+        // A pick that left the snapshot is shown as no pick, not as an error.
+        picked_id: picked_id.filter(|id| catalog.get(id).is_ok()),
+        providers: catalog
+            .providers
+            .iter()
+            .map(|provider| ProviderRow {
+                id: provider.id.clone(),
+                name: provider.name.clone(),
+                chosen_for: provider.chosen_for.clone(),
+                privacy: provider.privacy.clone(),
+                price: provider.price.clone(),
+                domain: provider.domain.clone(),
+                encryption: provider.encryption.clone(),
+                storage: provider.storage.clone(),
+            })
+            .collect(),
+    })
+}
+
+pub fn pick_provider(
+    ctx: &PluginContext,
+    provider_id: &str,
+) -> Result<ProviderChoice, PluginError> {
+    pick_provider_with(ctx, provider_id, providers::catalog())
+}
+
+pub fn pick_provider_with(
+    ctx: &PluginContext,
+    provider_id: &str,
+    catalog: &Catalog,
+) -> Result<ProviderChoice, PluginError> {
+    catalog.get(provider_id)?;
+    ctx.with_db(|conn| {
+        conn.execute(
+            "INSERT INTO provider_pick (id, provider_id) VALUES (1, ?1)
+             ON CONFLICT(id) DO UPDATE SET provider_id = ?1",
+            params![provider_id],
+        )?;
+        Ok(())
+    })?;
+    provider_choice_with(ctx, catalog)
+}

@@ -1,0 +1,123 @@
+import type { FoundService, ScanStatus } from "@dealphabet/plugin-client";
+import { percent } from "@dealphabet/plugin-client";
+import { Button, ErrorLine, Pill } from "@dealphabet/ui-kit";
+
+import { PLUGIN } from "../../constants.ts";
+import { subtitle } from "../../format.ts";
+import { StepHelp } from "../../StepHelp.tsx";
+import styles from "./ScanTab.module.css";
+
+const SCAN_HELP =
+  "Reads who wrote, who you wrote to, and the subject. Mail you deleted cannot be found. You can add a service by name. It does not send mail or change Gmail.";
+
+function openPrepare() {
+  window.location.hash = `/plugins/${PLUGIN}/prepare`;
+}
+
+/** The Scan tab on Accounts: start, pause, or resume the header scan, and the services found so far. */
+export function ScanTab({
+  status,
+  busy,
+  onStart,
+  onPause,
+  onResume,
+  onOpenChecklist,
+}: {
+  status: ScanStatus | null;
+  busy: boolean;
+  onStart: () => void;
+  onPause: () => void;
+  onResume: () => void;
+  onOpenChecklist: () => void;
+}) {
+  const phase = status?.phase ?? "need-archive";
+  const services = status?.services ?? [];
+  return (
+    <>
+      <StepHelp stepId="accounts.scan" title="About the scan">
+        {SCAN_HELP}
+      </StepHelp>
+      {phase === "need-archive" && (
+        <div className={styles.panel}>
+          <p>The scan reads a Takeout archive you have already brought in.</p>
+          <Button variant="primary" onClick={openPrepare}>
+            Bring in a Takeout
+          </Button>
+        </div>
+      )}
+      {phase === "idle" && (
+        <div className={styles.panel}>
+          <p>This reads headers only. It does not send mail or change Gmail.</p>
+          <Button variant="primary" onClick={onStart} disabled={busy}>
+            Start the scan
+          </Button>
+        </div>
+      )}
+      {(phase === "running" || phase === "paused" || phase === "failed") && status && (
+        <div className={styles.panel}>
+          <div className={styles.progressHead}>
+            <div>
+              <div className={styles.progressTitle}>
+                {phase === "paused" ? "Scan paused" : phase === "failed" ? "Scan stopped" : "Scanning your Takeout"}
+              </div>
+              <div className={styles.progressMeta}>
+                {status.total > 0
+                  ? `${status.done.toLocaleString("en-US")} of ${status.total.toLocaleString("en-US")}`
+                  : "Starting"}
+                {phase === "running" ? ` · ${percent(status.done, status.total)}` : ""}
+              </div>
+            </div>
+            {phase === "running" && (
+              <Button onClick={onPause} disabled={busy}>
+                Pause
+              </Button>
+            )}
+            {phase === "paused" && (
+              <Button variant="primary" onClick={onResume} disabled={busy}>
+                Resume
+              </Button>
+            )}
+            {phase === "failed" && (
+              <Button variant="primary" onClick={onStart} disabled={busy}>
+                Try again
+              </Button>
+            )}
+          </div>
+          {phase === "failed" && <ErrorLine text={status.message} />}
+        </div>
+      )}
+      {services.length > 0 && (
+        <section>
+          <h2 className={styles.listTitle}>{phase === "done" ? "Found" : "Found so far"}</h2>
+          <ServiceList rows={services} />
+          {phase === "done" && (
+            <div className={styles.footer}>
+              <p>The checklist fills in as the scan goes.</p>
+              <Button onClick={onOpenChecklist}>Open checklist</Button>
+            </div>
+          )}
+        </section>
+      )}
+      {phase === "done" && services.length === 0 && (
+        <p>No services showed up in the headers. Mail you deleted cannot be found. You can add a service by name.</p>
+      )}
+    </>
+  );
+}
+
+/** The services found, each with its counts and category. */
+function ServiceList({ rows }: { rows: FoundService[] }) {
+  return (
+    <ul className={styles.list}>
+      {rows.map((row) => (
+        <li key={row.organization}>
+          <div>
+            <div className={styles.name}>{row.name}</div>
+            <div className={styles.sub}>{subtitle(row)}</div>
+          </div>
+          <Pill tone="neutral">{row.category}</Pill>
+        </li>
+      ))}
+    </ul>
+  );
+}

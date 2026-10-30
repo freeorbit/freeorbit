@@ -19,7 +19,7 @@ use specta::Type;
 use crate::imap::{self, Account, Folder, ImapError};
 
 mod pass;
-use crate::mbox;
+use crate::mail::mbox;
 pub(crate) use pass::{each_header, each_message};
 
 pub const HOST_ID: &str = "gmail-imap";
@@ -72,13 +72,7 @@ pub fn is_source(conn: &Connection) -> Result<bool, PluginError> {
 pub fn view(ctx: &PluginContext) -> Result<GmailImap, PluginError> {
     let server = ctx.host(HOST_ID)?.map(|s| s.host);
     let (user, folders) = ctx.with_db(|conn| {
-        let user: Option<String> = conn
-            .query_row(
-                "SELECT user FROM gmail_imap_account WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?;
+        let user = load_user(conn)?;
         let mut stmt = conn.prepare("SELECT name, count FROM gmail_imap_folder ORDER BY n")?;
         let folders = stmt
             .query_map([], |row| {
@@ -108,15 +102,7 @@ pub fn connect(
     user: &str,
     password: &str,
 ) -> Result<Option<String>, PluginError> {
-    let server = ctx
-        .host(HOST_ID)?
-        .ok_or_else(|| PluginError::Other("Approve the server first.".into()))?;
-    let account = Account {
-        host: server.host,
-        port: server.port,
-        user: user.trim().to_owned(),
-        password: password.to_owned(),
-    };
+    let account = imap::typed_account(ctx, HOST_ID, user, password)?;
     let counted = count_folders(&account);
     let folders = match counted {
         Ok(folders) => folders,
@@ -170,26 +156,24 @@ pub(crate) fn forget_source(conn: &Connection) -> Result<(), PluginError> {
 }
 
 pub(crate) fn account(ctx: &PluginContext) -> Result<Account, PluginError> {
-    let not_connected = || PluginError::Other("Connect to Gmail again on Prepare.".into());
-    let server = ctx.host(HOST_ID)?.ok_or_else(not_connected)?;
-    let user: String = ctx
-        .with_db(|conn| {
-            Ok(conn
-                .query_row(
-                    "SELECT user FROM gmail_imap_account WHERE id = 1",
-                    [],
-                    |row| row.get(0),
-                )
-                .optional()?)
-        })?
-        .ok_or_else(not_connected)?;
-    let password = ctx.secret(PASSWORD_KEY)?.ok_or_else(not_connected)?;
-    Ok(Account {
-        host: server.host,
-        port: server.port,
+    let user = ctx.with_db(load_user)?;
+    imap::kept_account(
+        ctx,
+        HOST_ID,
+        PASSWORD_KEY,
         user,
-        password,
-    })
+        "Connect to Gmail again on Prepare.",
+    )
+}
+
+fn load_user(conn: &Connection) -> Result<Option<String>, PluginError> {
+    Ok(conn
+        .query_row(
+            "SELECT user FROM gmail_imap_account WHERE id = 1",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?)
 }
 
 /// What a Gmail folder stands for, as a Takeout label. `None` is All Mail,
@@ -369,7 +353,7 @@ fn from_domain(header: &[u8]) -> Option<String> {
         .into_iter()
         .find(|(name, _)| name.eq_ignore_ascii_case("from"))?
         .1;
-    let address = mbox::first_address(&from)?;
+    let address = crate::mail::headers::first_address(&from)?;
     address
         .rsplit_once('@')
         .map(|(_, domain)| domain.to_owned())
@@ -409,30 +393,23 @@ fn save_read(
             row.get(0)
         })?;
         let extras = crate::takeout::archive_extras_read(&tx)?;
-        let missing = if extras { "" } else { "contacts,calendars" };
-        tx.execute(
-            "INSERT INTO takeout_summary
-                (id, messages, mailbox_bytes, contacts, calendars, service_estimate, missing)
-             VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6)
-             ON CONFLICT(id) DO UPDATE SET
-                messages = ?1, mailbox_bytes = ?2, contacts = ?3, calendars = ?4,
-                service_estimate = ?5, missing = ?6",
-            params![
-                seen.len() as i64,
-                bytes as i64,
-                contacts,
-                calendars,
-                domains.len() as i64,
-                missing
-            ],
+        let missing = if extras {
+            Vec::new()
+        } else {
+            vec!["contacts".to_owned(), "calendars".to_owned()]
+        };
+        crate::takeout::write_summary(
+            &tx,
+            &crate::takeout::TakeoutSummary {
+                messages: seen.len() as u64,
+                mailbox_bytes: bytes,
+                contacts: contacts as u64,
+                calendars: calendars as u64,
+                service_estimate: domains.len() as u64,
+                missing,
+            },
         )?;
-        tx.execute("DELETE FROM takeout_folder_set", [])?;
-        for (folders, count) in &sets {
-            tx.execute(
-                "INSERT INTO takeout_folder_set (folders, messages) VALUES (?1, ?2)",
-                params![folders, *count as i64],
-            )?;
-        }
+        crate::takeout::write_folder_sets(&tx, &sets)?;
         tx.execute(
             "INSERT INTO takeout_owner (id, address) VALUES (1, ?1)
              ON CONFLICT(id) DO UPDATE SET address = ?1",
