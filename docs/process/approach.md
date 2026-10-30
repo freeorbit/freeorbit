@@ -16,11 +16,11 @@ Every screen works at every window size from 800 by 560 up (APP-25). Each frame 
 
 ### Step 3. Architecture
 
-Where code lives, how a plugin is loaded, how the frontend and backend of a plugin talk, and the tech stack. Open questions from Step 1 get answered here, or get an explicit "still open" with a reason.
+Where code lives, how a plugin is loaded, how the frontend and backend of a plugin talk, and the tech stack. Open questions from Step 1 get answered here, or get an explicit "still open" with a reason. Step 3 ends by adding the area's chunks to [build-order.md](build-order.md), following its checklist.
 
 ### Step 4. Implementation
 
-Build what Step 2 and Step 3 describe. Stories are the acceptance check. Each chunk opens with the [chunk-start check](#chunk-start), and checks the stories against the frames again while it builds.
+Build what Step 2 and Step 3 describe, in the order from [build-order.md](build-order.md). Stories are the acceptance check. Each chunk opens with the [chunk-start check](#chunk-start), and checks the stories against the frames again while it builds.
 
 ## Per plugin
 
@@ -28,7 +28,7 @@ Each plugin repeats the four steps on its own:
 
 1. Stories and flows for that plugin's journey.
 2. Design frames for that plugin's UI.
-3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI). Step 3 also adds the plugin's `test-data-rules.md` and `test-data.md`, drafted by the blind data agent from the stories and flows only. See [test-data.md](test-data.md).
+3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI). Step 3 also adds the plugin's `test-data-rules.md` and `test-data.md`, drafted by the blind data agent from the stories and flows only. See [test-data.md](test-data.md). It ends by adding the plugin's chunks to [build-order.md](build-order.md).
 4. Implementation. Each chunk builds the test data its stories need in `tools/testdata`, from that spec, and tests against what the tool writes.
 
 A plugin is not started at Step 3 because the app reached Step 3. The plugin has its own Step 1.
@@ -49,7 +49,8 @@ Before anything in a chunk is built:
 
 1. Check the stories against the frames, below.
 2. Run `cargo run -p dealphabet-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `test-data` skill, and apply the delta.
-3. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, and each proposed test-data rule to accept or drop. Work that depends on none of the answers can go on.
+3. Put any story added or changed since the last chunk start into the [build order](build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row.
+4. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
 
 Story edits during Steps 1 and 2 only make stories stale. They do not start the test-data designer.
 
