@@ -43,10 +43,11 @@ pub use choice::{
     pick_provider, pick_provider_with, provider_choice, provider_choice_with, ProviderChoice,
     ProviderRow,
 };
+pub use copy::run::run as run_copy_job;
 pub use copy::{
     accept as copy_accept, begin as copy_begin, connect as copy_connect, count as copy_count,
-    disconnect as copy_disconnect, run as run_copy_job, view as copy_view, CopyFolder, CopyView,
-    FolderState, HOST_ID as COPY_HOST_ID, JOB_KIND as COPY_JOB_KIND, JOB_TITLE as COPY_JOB_TITLE,
+    disconnect as copy_disconnect, view as copy_view, CopyFolder, CopyView, FolderState,
+    HOST_ID as COPY_HOST_ID, JOB_KIND as COPY_JOB_KIND, JOB_TITLE as COPY_JOB_TITLE,
 };
 pub use export::{export_checklist, write_checklist, TARGET as EXPORT_TARGET};
 pub use finish::watch::{
@@ -386,7 +387,7 @@ impl Plugin for DegoogleGmail {
             return tell::run(ctx, pause);
         }
         if kind == copy::JOB_KIND {
-            return copy::run(ctx, pause);
+            return copy::run::run(ctx, pause);
         }
         if kind == finish::watch::JOB_KIND {
             return finish::watch::run(ctx, pause);

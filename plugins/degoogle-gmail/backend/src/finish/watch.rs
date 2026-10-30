@@ -13,7 +13,7 @@ use specta::Type;
 use crate::headers::{header, headers_named, mailboxes, parse_date};
 use crate::imap::{self, ImapError};
 use crate::providers::{self, MailCopy};
-use crate::scan::{self, Org};
+use crate::scan::{self, organizations, Org};
 
 pub const JOB_KIND: &str = "finish-watch";
 pub const JOB_TITLE: &str = "Checking for services you missed";
@@ -209,7 +209,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     let mut forwarded = 0;
     for headers in blocks.iter().filter(|h| was_forwarded(h, old.as_deref())) {
         forwarded += 1;
-        scan::absorb(&mut orgs, headers);
+        organizations::absorb(&mut orgs, headers);
     }
     propose(ctx, orgs)?;
     ctx.with_db(|conn| save_check(conn, None, Some(forwarded)))?;
@@ -243,7 +243,7 @@ pub fn run_takeout(
                 (Some(_), None) => false,
             };
             if newer {
-                scan::absorb(&mut orgs, headers);
+                organizations::absorb(&mut orgs, headers);
             }
         },
     )
