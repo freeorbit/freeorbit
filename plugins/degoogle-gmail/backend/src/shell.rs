@@ -12,9 +12,9 @@ use crate::moving::{MoveItem, MoveState};
 /// A new or forgotten archive stops every job that reads it: the Takeout
 /// read, the scan, the move's saves, and the copy.
 pub fn archive_jobs() -> Vec<&'static str> {
-    let mut kinds = vec![crate::takeout::JOB_KIND, crate::scan::JOB_KIND];
+    let mut kinds = vec![crate::takeout::JOB_KIND, crate::services::scan::JOB_KIND];
     kinds.extend(MoveItem::ALL.map(MoveItem::job));
-    kinds.push(crate::copy::JOB_KIND);
+    kinds.push(crate::moving::copy::JOB_KIND);
     kinds
 }
 
@@ -73,8 +73,8 @@ mod tests {
         let kinds = archive_jobs();
         for kind in [
             crate::takeout::JOB_KIND,
-            crate::scan::JOB_KIND,
-            crate::copy::JOB_KIND,
+            crate::services::scan::JOB_KIND,
+            crate::moving::copy::JOB_KIND,
         ] {
             assert!(kinds.contains(&kind), "{kind}");
         }

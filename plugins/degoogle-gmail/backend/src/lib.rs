@@ -1,27 +1,27 @@
 //! De-Google Gmail. Stories are `GM-` in `docs/plugins/degoogle-gmail/`.
 
-mod archive;
-mod catalog;
-mod checklist;
-mod choice;
-mod contacts;
-mod copy;
-mod export;
-mod filters;
 mod finish;
 mod gmail_imap;
-mod guide;
-mod headers;
 mod imap;
-mod limits;
-mod mail_pass;
-mod mbox;
+mod mail {
+    pub(crate) mod headers;
+    pub(crate) mod limits;
+    pub(crate) mod mbox;
+}
 mod moving;
-mod placement;
-mod providers;
-mod review;
-mod scan;
-mod setup;
+mod provider {
+    pub(crate) mod choice;
+    pub(crate) mod providers;
+    pub(crate) mod setup;
+}
+mod services {
+    pub(crate) mod catalog;
+    pub(crate) mod checklist;
+    pub(crate) mod export;
+    pub(crate) mod guide;
+    pub(crate) mod placement;
+    pub(crate) mod scan;
+}
 mod shell;
 mod takeout;
 mod tell;
@@ -33,23 +33,6 @@ use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, 
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-pub use archive::Snapshot as TakeoutSnapshot;
-pub use catalog::{
-    is_web_address, parse_files as parse_service_files, shipped as shipped_catalog, Catalog,
-    Category, GuideBody, GuideLink, GuideSection,
-};
-pub use checklist::{add_service, remove_service, set_status, AddedService, ServiceStatus};
-pub use choice::{
-    pick_provider, pick_provider_with, provider_choice, provider_choice_with, ProviderChoice,
-    ProviderRow,
-};
-pub use copy::run::run as run_copy_job;
-pub use copy::{
-    accept as copy_accept, begin as copy_begin, connect as copy_connect, count as copy_count,
-    disconnect as copy_disconnect, view as copy_view, CopyFolder, CopyView, FolderState,
-    HOST_ID as COPY_HOST_ID, JOB_KIND as COPY_JOB_KIND, JOB_TITLE as COPY_JOB_TITLE,
-};
-pub use export::{export_checklist, write_checklist, TARGET as EXPORT_TARGET};
 pub use finish::watch::{
     decide as watch_decide, run as run_watch_job, run_takeout as run_watch_takeout_job,
     set_stopped as watch_set_stopped, should_check as watch_should_check, Proposal, Watch,
@@ -67,9 +50,14 @@ pub use gmail_imap::{
     HOST_ID as GMAIL_IMAP_HOST_ID, JOB_KIND as GMAIL_IMAP_JOB_KIND,
     JOB_TITLE as GMAIL_IMAP_JOB_TITLE,
 };
-pub use guide::{
-    clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
-    web_address, GuideState, OwnGuide, ServiceGuide,
+pub use moving::copy::run::run as run_copy_job;
+pub use moving::copy::{
+    accept as copy_accept, begin as copy_begin, connect as copy_connect, count as copy_count,
+    disconnect as copy_disconnect, view as copy_view, CopyFolder, CopyView, FolderState,
+    HOST_ID as COPY_HOST_ID, JOB_KIND as COPY_JOB_KIND, JOB_TITLE as COPY_JOB_TITLE,
+};
+pub use moving::review::{
+    forward_step, set_mark as review_mark, Forward, ForwardStep, Mark, Review, ReviewRow,
 };
 pub use moving::run as run_move_job;
 pub use moving::view::state as move_state;
@@ -78,23 +66,37 @@ pub use moving::{
     set_count as move_set_count, CheckResult, CheckRow, Choice, ItemState, ItemStatus, MoveItem,
     MoveProvider, MoveState, JOB_PART as MOVE_JOB_PART,
 };
-pub use placement::{
+pub use provider::choice::{
+    pick_provider, pick_provider_with, provider_choice, provider_choice_with, ProviderChoice,
+    ProviderRow,
+};
+pub use provider::providers::MailCopy;
+pub use provider::providers::{parse as parse_providers, Catalog as ProviderCatalog};
+pub use provider::setup::{
+    check_address, setup, setup_with, use_address, use_address_with, NewAddress, Setup, UseAddress,
+};
+pub use services::catalog::{
+    is_web_address, parse_files as parse_service_files, shipped as shipped_catalog, Catalog,
+    Category, GuideBody, GuideLink, GuideSection,
+};
+pub use services::checklist::{
+    add_service, remove_service, set_status, AddedService, ServiceStatus,
+};
+pub use services::export::{export_checklist, write_checklist, TARGET as EXPORT_TARGET};
+pub use services::guide::{
+    clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
+    web_address, GuideState, OwnGuide, ServiceGuide,
+};
+pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
     ListOrder,
 };
-pub use providers::MailCopy;
-pub use providers::{parse as parse_providers, Catalog as ProviderCatalog};
-pub use review::{
-    forward_step, set_mark as review_mark, Forward, ForwardStep, Mark, Review, ReviewRow,
-};
-pub use scan::{
+pub use services::scan::{
     clear as clear_scan, read as read_scan, status as scan_status, FoundService, ScanPhase,
     ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,
 };
-pub use setup::{
-    check_address, setup, setup_with, use_address, use_address_with, NewAddress, Setup, UseAddress,
-};
 pub use shell::{archive_jobs, copy_folders, move_view, ticked_folders, MoveView};
+pub use takeout::archive::Snapshot as TakeoutSnapshot;
 pub use takeout::{
     clear as clear_takeout, inspect as inspect_takeout, read as read_takeout,
     status as prepare_status, summary as takeout_summary, PrepareStatus, ReadPhase, TakeoutSummary,
@@ -378,8 +380,8 @@ impl Plugin for DegoogleGmail {
         if kind == takeout::JOB_KIND {
             return takeout::read(ctx, pause);
         }
-        if kind == scan::JOB_KIND {
-            return scan::read(ctx, pause);
+        if kind == services::scan::JOB_KIND {
+            return services::scan::read(ctx, pause);
         }
         if kind == gmail_imap::JOB_KIND {
             return gmail_imap::read(ctx, pause);
@@ -387,8 +389,8 @@ impl Plugin for DegoogleGmail {
         if kind == tell::JOB_KIND {
             return tell::run(ctx, pause);
         }
-        if kind == copy::JOB_KIND {
-            return copy::run::run(ctx, pause);
+        if kind == moving::copy::JOB_KIND {
+            return moving::copy::run::run(ctx, pause);
         }
         if kind == finish::watch::JOB_KIND {
             return finish::watch::run(ctx, pause);

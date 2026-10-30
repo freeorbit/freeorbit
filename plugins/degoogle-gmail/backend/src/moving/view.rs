@@ -7,8 +7,8 @@ use dealphabet_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
 use super::{
     CheckResult, CheckRow, Choice, ItemState, ItemStatus, MoveItem, MoveProvider, MoveState,
 };
-use crate::mbox;
-use crate::providers::{self, MailCopy};
+use crate::mail::mbox;
+use crate::provider::providers::{self, MailCopy};
 
 /// A stored item: its state, what the saved file holds, and the provider it
 /// was imported into.
@@ -19,7 +19,7 @@ const OFF_BY_DEFAULT: &[&str] = &["Spam", "Trash"];
 
 pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, PluginError> {
     let summary = crate::takeout::summary(ctx)?;
-    let provider = crate::setup::setup(ctx)?;
+    let provider = crate::provider::setup::setup(ctx)?;
     let address = provider
         .as_ref()
         .and_then(|setup| setup.address.as_ref().map(|a| a.address.clone()));
@@ -72,7 +72,7 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
             count,
         })
         .collect();
-    let review = crate::review::review(
+    let review = crate::moving::review::review(
         ctx,
         &folders
             .iter()
@@ -80,7 +80,9 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
             .collect::<Vec<_>>(),
     )?;
     let copy = match &provider {
-        Some(p) if p.mail_copy == MailCopy::Imap => Some(crate::copy::view(ctx, &folders, jobs)?),
+        Some(p) if p.mail_copy == MailCopy::Imap => {
+            Some(crate::moving::copy::view(ctx, &folders, jobs)?)
+        }
         _ => None,
     };
     let messages_in_file = sets
@@ -158,14 +160,14 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
         check,
         check_done,
         copy,
-        forward: crate::review::forward(ctx)?,
+        forward: crate::moving::review::forward(ctx)?,
         review,
     })
 }
 
 /// Mail's status when this app copies it: from the copy job and the folders.
-fn copy_status(copy: &crate::copy::CopyView, site: &str) -> ItemStatus {
-    use crate::copy::FolderState;
+fn copy_status(copy: &crate::moving::copy::CopyView, site: &str) -> ItemStatus {
+    use crate::moving::copy::FolderState;
     let ticked: Vec<_> = copy.folders.iter().filter(|f| f.included).collect();
     let copied: u64 = ticked.iter().map(|f| f.copied).sum();
     let state = if copy.running {

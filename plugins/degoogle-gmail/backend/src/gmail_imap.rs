@@ -19,7 +19,7 @@ use specta::Type;
 use crate::imap::{self, Account, Folder, ImapError};
 
 mod pass;
-use crate::mbox;
+use crate::mail::mbox;
 pub(crate) use pass::{each_header, each_message};
 
 pub const HOST_ID: &str = "gmail-imap";
@@ -353,7 +353,7 @@ fn from_domain(header: &[u8]) -> Option<String> {
         .into_iter()
         .find(|(name, _)| name.eq_ignore_ascii_case("from"))?
         .1;
-    let address = crate::headers::first_address(&from)?;
+    let address = crate::mail::headers::first_address(&from)?;
     address
         .rsplit_once('@')
         .map(|(_, domain)| domain.to_owned())

@@ -11,8 +11,10 @@ use dealphabet_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::providers::MailCopy;
+use crate::provider::providers::MailCopy;
 
+pub(crate) mod copy;
+pub(crate) mod review;
 mod save;
 pub(crate) mod view;
 pub use save::run;
@@ -187,11 +189,11 @@ pub struct MoveState {
     /// Every row is the same, accepted, or not counted, and something was saved.
     pub check_done: bool,
     /// For a provider this app copies mail to over IMAP (chunk 14b).
-    pub copy: Option<crate::copy::CopyView>,
+    pub copy: Option<crate::moving::copy::CopyView>,
     /// Forwarding new mail, as the user set it in Gmail (GM-11).
-    pub forward: crate::review::Forward,
+    pub forward: crate::moving::review::Forward,
     /// The filters and labels to recreate or ignore (GM-12).
-    pub review: crate::review::Review,
+    pub review: crate::moving::review::Review,
 }
 
 /// Tick or untick a folder or a calendar. A saved file is not changed: the
@@ -231,7 +233,7 @@ pub fn begin_save(ctx: &PluginContext, item: MoveItem) -> Result<(), PluginError
 /// "I imported it", "Skip", or back to not started. An import records the
 /// provider picked at that moment, so a later re-pick does not rename it.
 pub fn mark(ctx: &PluginContext, item: MoveItem, state: ItemState) -> Result<(), PluginError> {
-    let provider = crate::setup::setup(ctx)?.map(|setup| setup.provider_id);
+    let provider = crate::provider::setup::setup(ctx)?.map(|setup| setup.provider_id);
     ctx.with_db(|conn| {
         match state {
             ItemState::Imported => {

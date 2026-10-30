@@ -8,10 +8,10 @@ use std::io::Write;
 
 use dealphabet_plugin_api::{PluginContext, PluginError};
 
-use crate::catalog::{GuideBody, GuideSection};
-use crate::checklist::ServiceStatus;
-use crate::guide::OwnGuide;
-use crate::scan::FoundService;
+use crate::services::catalog::{GuideBody, GuideSection};
+use crate::services::checklist::ServiceStatus;
+use crate::services::guide::OwnGuide;
+use crate::services::scan::FoundService;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExportFormat {
@@ -52,11 +52,11 @@ pub fn write_checklist(ctx: &PluginContext, format_id: &str) -> Result<(), Plugi
 pub fn export_checklist(ctx: &PluginContext, format_id: &str) -> Result<String, PluginError> {
     let format = ExportFormat::parse(format_id)
         .ok_or_else(|| PluginError::Other(format!("no export format `{format_id}`")))?;
-    let (mut rows, _) = crate::scan::load_visible(ctx)?;
+    let (mut rows, _) = crate::services::scan::load_visible(ctx)?;
     rows.sort_by(|a, b| {
         (a.group_position, a.position, &a.name).cmp(&(b.group_position, b.position, &b.name))
     });
-    let mut own = crate::guide::own_guides(ctx)?;
+    let mut own = crate::services::guide::own_guides(ctx)?;
     let lines: Vec<Line> = rows
         .iter()
         .map(|row| line(row, own.remove(&row.organization)))
@@ -68,7 +68,7 @@ pub fn export_checklist(ctx: &PluginContext, format_id: &str) -> Result<String, 
 }
 
 fn line(row: &FoundService, own: Option<OwnGuide>) -> Line {
-    let service = crate::guide::shipped_for(row, crate::catalog::shipped());
+    let service = crate::services::guide::shipped_for(row, crate::services::catalog::shipped());
     let shipped_guide = service.is_some_and(|service| !service.sections.is_empty());
     Line {
         service: row.name.clone(),
@@ -333,8 +333,8 @@ mod tests {
             "DLPH-CANARY-x@harbor.test",
         );
         crate::set_status(&ctx, "harbor.test", "done").unwrap();
-        crate::checklist::add_service(&ctx, "Lumen Ferry").unwrap();
-        crate::checklist::add_service(&ctx, " spotify ").unwrap();
+        crate::services::checklist::add_service(&ctx, "Lumen Ferry").unwrap();
+        crate::services::checklist::add_service(&ctx, " spotify ").unwrap();
 
         let md = export_checklist(&ctx, "markdown").unwrap();
         assert!(md.contains("| Netflix | Subscriptions | To do | Yes | No | No |"));
@@ -367,14 +367,14 @@ mod tests {
     fn an_added_name_with_a_shipped_guide_says_so_and_stays_unsorted() {
         let (_dir, core) = installed();
         let ctx = core.context("degoogle-gmail").unwrap();
-        crate::checklist::add_service(&ctx, " NETFLIX ").unwrap();
+        crate::services::checklist::add_service(&ctx, " NETFLIX ").unwrap();
         let csv = export_checklist(&ctx, "csv").unwrap();
         assert!(csv.contains("NETFLIX,Unsorted,To do,Yes,No,Yes,\r\n"));
     }
 
     #[test]
     fn the_users_guides_are_in_both_formats_and_marked_as_theirs() {
-        use crate::catalog::{GuideBody, GuideLink, GuideSection};
+        use crate::services::catalog::{GuideBody, GuideLink, GuideSection};
 
         let (_dir, core) = installed();
         let ctx = core.context("degoogle-gmail").unwrap();
@@ -385,7 +385,7 @@ mod tests {
             "invoice",
             "",
         );
-        crate::checklist::add_service(&ctx, "Bright Loom").unwrap();
+        crate::services::checklist::add_service(&ctx, "Bright Loom").unwrap();
         let sections = OwnGuide::Sections {
             sections: vec![
                 GuideSection {
@@ -407,8 +407,8 @@ mod tests {
                 },
             ],
         };
-        crate::guide::save_guide(&ctx, "first-harbor-bank.test", sections).unwrap();
-        crate::guide::save_guide(
+        crate::services::guide::save_guide(&ctx, "first-harbor-bank.test", sections).unwrap();
+        crate::services::guide::save_guide(
             &ctx,
             "added:bright loom",
             OwnGuide::Note {
@@ -443,8 +443,8 @@ mod tests {
             "Bright Loom,Unsorted,To do,No,Yes,Yes,\"'=Find \"\"login\"\", then change email.\n# Not a heading DLPH-OWN-GUIDE-2-NOTE\"\r\n"
         ));
 
-        crate::checklist::remove_service(&ctx, "added:bright loom").unwrap();
-        crate::guide::clear_guide(&ctx, "first-harbor-bank.test").unwrap();
+        crate::services::checklist::remove_service(&ctx, "added:bright loom").unwrap();
+        crate::services::guide::clear_guide(&ctx, "first-harbor-bank.test").unwrap();
         let md = export_checklist(&ctx, "markdown").unwrap();
         assert!(!md.contains("DLPH-OWN-GUIDE") && !md.contains("Your guides"));
     }

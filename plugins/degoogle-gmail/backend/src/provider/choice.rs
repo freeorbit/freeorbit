@@ -6,7 +6,7 @@ use dealphabet_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
-use crate::providers::{self, Catalog};
+use crate::provider::providers::{self, Catalog};
 
 /// The list in snapshot order, and the provider picked, if any.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]

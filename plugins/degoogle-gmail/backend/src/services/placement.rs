@@ -13,7 +13,7 @@ use dealphabet_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::catalog::{Catalog, Category, Service};
+use crate::services::catalog::{Catalog, Category, Service};
 
 /// Display order for the kind words the scan already recorded.
 pub const KIND_LABELS: &[(&str, &str)] = &[
@@ -166,7 +166,7 @@ pub fn decorate(
     ctx: &PluginContext,
     rows: &[BareRow],
 ) -> Result<(Vec<Decoration>, ListOrder), PluginError> {
-    let catalog = crate::catalog::shipped();
+    let catalog = crate::services::catalog::shipped();
     let choices = choices(ctx)?;
     let stored = ranks(ctx)?;
     let order = if stored.categories.is_empty() && stored.services.is_empty() {
@@ -453,7 +453,7 @@ fn ranks(ctx: &PluginContext) -> Result<StoredRanks, PluginError> {
 fn read_bare(ctx: &PluginContext) -> Result<Vec<BareRow>, PluginError> {
     let mut rows = read_found(ctx)?;
     rows.extend(
-        crate::checklist::added(ctx)?
+        crate::services::checklist::added(ctx)?
             .into_iter()
             .map(|(organization, name)| BareRow {
                 organization,
@@ -511,7 +511,7 @@ pub fn join_list(values: &BTreeSet<String>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::catalog::Category;
+    use crate::services::catalog::Category;
 
     #[test]
     fn one_clear_kind_suggests_a_category_and_a_conflict_does_not() {
@@ -665,7 +665,7 @@ mod tests {
             .find(|row| row.category_id == "shopping")
             .unwrap()
             .group_position;
-        assert!(shopping_pos < crate::catalog::Category::Shopping.position());
+        assert!(shopping_pos < crate::services::catalog::Category::Shopping.position());
 
         reset_order(&ctx).unwrap();
         let status = crate::scan_status(&ctx, None).unwrap();

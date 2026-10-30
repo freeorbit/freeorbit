@@ -9,9 +9,9 @@ use dealphabet_plugin_api::{JobRun, PluginContext, PluginError};
 
 use super::view::state;
 use super::{MoveItem, CALENDAR_TARGET, CHECKPOINT_EVERY, CONTACTS_TARGET, MAIL_TARGET};
-use crate::archive::{self, Class};
-use crate::limits;
-use crate::mbox::messages::{self, CopyMark};
+use crate::mail::limits;
+use crate::mail::mbox::messages::{self, CopyMark};
+use crate::takeout::archive::{self, Class};
 
 /// Run one save job.
 pub fn run(

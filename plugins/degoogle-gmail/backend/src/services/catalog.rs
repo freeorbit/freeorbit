@@ -85,44 +85,53 @@ impl Category {
 const FILES: &[(&str, &str)] = &[
     (
         "amazon.toml",
-        include_str!("../../data/services/amazon.toml"),
+        include_str!("../../../data/services/amazon.toml"),
     ),
-    ("chase.toml", include_str!("../../data/services/chase.toml")),
-    ("etsy.toml", include_str!("../../data/services/etsy.toml")),
+    (
+        "chase.toml",
+        include_str!("../../../data/services/chase.toml"),
+    ),
+    (
+        "etsy.toml",
+        include_str!("../../../data/services/etsy.toml"),
+    ),
     (
         "facebook.toml",
-        include_str!("../../data/services/facebook.toml"),
+        include_str!("../../../data/services/facebook.toml"),
     ),
     (
         "github.toml",
-        include_str!("../../data/services/github.toml"),
+        include_str!("../../../data/services/github.toml"),
     ),
-    ("irs.toml", include_str!("../../data/services/irs.toml")),
+    ("irs.toml", include_str!("../../../data/services/irs.toml")),
     (
         "kaiser.toml",
-        include_str!("../../data/services/kaiser.toml"),
+        include_str!("../../../data/services/kaiser.toml"),
     ),
     (
         "linkedin.toml",
-        include_str!("../../data/services/linkedin.toml"),
+        include_str!("../../../data/services/linkedin.toml"),
     ),
     (
         "netflix.toml",
-        include_str!("../../data/services/netflix.toml"),
+        include_str!("../../../data/services/netflix.toml"),
     ),
     (
         "nytimes.toml",
-        include_str!("../../data/services/nytimes.toml"),
+        include_str!("../../../data/services/nytimes.toml"),
     ),
     (
         "paypal.toml",
-        include_str!("../../data/services/paypal.toml"),
+        include_str!("../../../data/services/paypal.toml"),
     ),
     (
         "spotify.toml",
-        include_str!("../../data/services/spotify.toml"),
+        include_str!("../../../data/services/spotify.toml"),
     ),
-    ("wise.toml", include_str!("../../data/services/wise.toml")),
+    (
+        "wise.toml",
+        include_str!("../../../data/services/wise.toml"),
+    ),
 ];
 
 /// A link button. The address is `http` or `https`.

@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 use dealphabet_plugin_api::PluginError;
 use serde::Deserialize;
 
-const FILE: &str = include_str!("../../data/providers.toml");
+const FILE: &str = include_str!("../../../data/providers.toml");
 
 #[derive(Debug, Deserialize)]
 struct File {

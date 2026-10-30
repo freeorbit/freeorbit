@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::Read;
 
-use crate::archive::{each_entry, Class, Resume, CHUNK, INCOMPLETE};
-use crate::mbox::{HeaderScan, MboxScan, MessageHeaders, Pull};
+use crate::mail::mbox::{HeaderScan, MboxScan, MessageHeaders, Pull};
+use crate::takeout::archive::{each_entry, Class, Resume, CHUNK, INCOMPLETE};
 
 /// The running totals of a header-only read of every mailbox.
 pub(crate) struct MailScan {

@@ -115,7 +115,7 @@ pub fn review(ctx: &PluginContext, labels: &[(String, u64)]) -> Result<Review, P
         .collect();
     let labels = labels
         .iter()
-        .filter(|(name, _)| !crate::filters::is_system(name))
+        .filter(|(name, _)| !crate::takeout::filters::is_system(name))
         .map(|(name, count)| ReviewRow {
             key: name.clone(),
             title: name.clone(),

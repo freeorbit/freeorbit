@@ -6,8 +6,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufReader, Read};
 
-use crate::headers::{first_address, sender_domain};
-use crate::limits::{read_line_capped, MAX_HEADER_BLOCK, MAX_LINE};
+use crate::mail::headers::{first_address, sender_domain};
+use crate::mail::limits::{read_line_capped, MAX_HEADER_BLOCK, MAX_LINE};
 
 pub(crate) mod messages;
 

@@ -10,7 +10,7 @@ use tokio::runtime::Runtime;
 
 use super::{account, key_of, label_of, SourceMessage};
 use crate::imap::{self, Account, Folder, Imap, ImapError};
-use crate::mbox;
+use crate::mail::mbox;
 
 /// Messages fetched per round trip.
 const BATCH: u32 = 200;
@@ -114,7 +114,7 @@ pub(crate) fn each_message(
                 .collect())
         },
         |place, _, key, head| {
-            let too_big = head.size > crate::limits::MAX_MESSAGE as u64;
+            let too_big = head.size > crate::mail::limits::MAX_MESSAGE as u64;
             let bytes = if too_big {
                 Vec::new()
             } else {
@@ -143,7 +143,7 @@ pub(crate) fn each_header(
     skip: u64,
     pause: &mut dyn FnMut() -> bool,
     progress: &mut dyn FnMut(u64),
-    visit: &mut dyn FnMut(&crate::mbox::MessageHeaders),
+    visit: &mut dyn FnMut(&crate::mail::mbox::MessageHeaders),
 ) -> Result<(u64, bool), PluginError> {
     let account = account(ctx)?;
     let labels = load_labels(ctx)?;
@@ -227,7 +227,7 @@ async fn fetch_blocks(
         let Some(header) = item.header() else {
             continue;
         };
-        if header.len() > crate::limits::MAX_HEADER_BLOCK {
+        if header.len() > crate::mail::limits::MAX_HEADER_BLOCK {
             continue;
         }
         blocks.push((key_of(header, folder, item.uid), header.to_vec()));

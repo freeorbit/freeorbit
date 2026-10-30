@@ -9,11 +9,11 @@ use flate2::read::GzDecoder;
 use tar::Archive;
 use zip::ZipArchive;
 
-use crate::limits::{
+use crate::mail::limits::{
     read_entry, read_line_capped, MAX_ARCHIVE_ENTRIES, MAX_CONTACTS_FILE, MAX_FILTER_FILE, MAX_LINE,
 };
-use crate::mail_pass::MailScan;
-use crate::mbox::line_endings;
+use crate::mail::mbox::line_endings;
+use crate::takeout::mail_pass::MailScan;
 
 pub(crate) const INCOMPLETE: &str = "This archive could not be read. It may be incomplete.";
 pub(crate) const NOT_TAKEOUT: &str = "This file does not look like a Google Takeout archive.";
@@ -57,10 +57,10 @@ pub struct Snapshot {
     /// Each calendar file's name and its event count (GM-09).
     pub calendar_list: Vec<(String, u64)>,
     /// Gmail's filters, or none when the archive has no filter file (GM-12).
-    pub filters: Option<Vec<crate::filters::Filter>>,
+    pub filters: Option<Vec<crate::takeout::filters::Filter>>,
     /// Each contact's name and addresses (GM-19). From the "All Contacts"
     /// file when there is one, since Takeout repeats contacts in group files.
-    pub contact_list: Vec<crate::contacts::Contact>,
+    pub contact_list: Vec<crate::takeout::contacts::Contact>,
     /// The user's own Gmail address, the most common Delivered-To or To.
     pub owner: Option<String>,
 }
@@ -151,8 +151,8 @@ fn read_listed(
     let mut contacts = 0u64;
     let mut calendars = 0u64;
     let mut calendar_list = Vec::new();
-    let mut filters: Option<Vec<crate::filters::Filter>> = None;
-    let mut contact_cards: Vec<(bool, Vec<crate::contacts::Contact>)> = Vec::new();
+    let mut filters: Option<Vec<crate::takeout::filters::Filter>> = None;
+    let mut contact_cards: Vec<(bool, Vec<crate::takeout::contacts::Contact>)> = Vec::new();
     let mut mail = MailScan::new(resume);
     let mut bytes_done = 0u64;
     let mut paused = false;
@@ -276,8 +276,8 @@ fn read_listed(
         calendar_list,
         filters,
         contact_list: pick_contacts(contact_cards),
-        owner: crate::headers::top_address(&mail.delivered_to)
-            .or_else(|| crate::headers::top_address(&mail.to)),
+        owner: crate::mail::headers::top_address(&mail.delivered_to)
+            .or_else(|| crate::mail::headers::top_address(&mail.to)),
     })
 }
 
@@ -285,7 +285,7 @@ fn read_listed(
 fn read_contacts<R: Read>(
     entry: &mut R,
     path: &str,
-    files: &mut Vec<(bool, Vec<crate::contacts::Contact>)>,
+    files: &mut Vec<(bool, Vec<crate::takeout::contacts::Contact>)>,
 ) -> Result<u64, String> {
     let text = read_text(entry, MAX_CONTACTS_FILE)?;
     let cards = text
@@ -296,15 +296,15 @@ fn read_contacts<R: Read>(
         .rsplit('/')
         .next()
         .is_some_and(|file| file.starts_with("All Contacts"));
-    files.push((all, crate::contacts::parse(&text)));
+    files.push((all, crate::takeout::contacts::parse(&text)));
     Ok(cards)
 }
 
 /// The "All Contacts" files when there are any, else every file, with a
 /// contact listed once by its first address.
 fn pick_contacts(
-    files: Vec<(bool, Vec<crate::contacts::Contact>)>,
-) -> Vec<crate::contacts::Contact> {
+    files: Vec<(bool, Vec<crate::takeout::contacts::Contact>)>,
+) -> Vec<crate::takeout::contacts::Contact> {
     let any_all = files.iter().any(|(all, _)| *all);
     let mut seen = BTreeSet::new();
     files
@@ -331,10 +331,10 @@ fn read_text<R: Read>(entry: &mut R, max: u64) -> Result<String, String> {
 /// filter file with nothing readable in it.
 fn read_filters<R: Read>(
     entry: &mut R,
-    filters: &mut Option<Vec<crate::filters::Filter>>,
+    filters: &mut Option<Vec<crate::takeout::filters::Filter>>,
 ) -> Result<(), String> {
     let text = read_text(entry, MAX_FILTER_FILE)?;
-    let parsed = crate::filters::parse(&text).unwrap_or_default();
+    let parsed = crate::takeout::filters::parse(&text).unwrap_or_default();
     filters.get_or_insert_with(Vec::new).extend(parsed);
     Ok(())
 }

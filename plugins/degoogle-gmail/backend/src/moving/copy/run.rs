@@ -7,9 +7,9 @@ use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
 use dealphabet_plugin_api::{JobRun, PluginContext, PluginError};
 
 use super::{account, load_folders, FolderState, JOB_TITLE};
-use crate::archive::{self, Class};
 use crate::imap::{self, ImapError};
-use crate::mbox;
+use crate::mail::mbox;
+use crate::takeout::archive::{self, Class};
 
 const CHECKPOINT_EVERY: u64 = 32;
 

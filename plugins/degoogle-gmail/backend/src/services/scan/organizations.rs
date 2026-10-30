@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::Org;
-use crate::headers::{
+use crate::mail::headers::{
     decode_subject, domains_in, header, headers_named, list_host, list_phrase, mailboxes,
     parse_date,
 };

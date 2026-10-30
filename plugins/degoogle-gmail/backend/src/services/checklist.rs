@@ -118,7 +118,7 @@ pub fn add_service(ctx: &PluginContext, name: &str) -> Result<AddedService, Plug
         return Err(PluginError::Other("Type the name of the service.".into()));
     }
     let wanted = name.to_lowercase();
-    let (shown, _) = crate::scan::load_visible(ctx)?;
+    let (shown, _) = crate::services::scan::load_visible(ctx)?;
     if let Some(row) = shown
         .iter()
         .find(|row| row.name.trim().to_lowercase() == wanted)

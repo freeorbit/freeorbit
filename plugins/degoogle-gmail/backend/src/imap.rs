@@ -295,7 +295,7 @@ pub async fn headers(
         }
         let text = String::from_utf8_lossy(header);
         let lines: Vec<String> = text.lines().map(str::to_owned).collect();
-        out.push(crate::mbox::unfold(&lines));
+        out.push(crate::mail::mbox::unfold(&lines));
     }
     Ok(out)
 }

@@ -10,8 +10,10 @@ use dealphabet_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::catalog::{is_web_address, Catalog, GuideBody, GuideLink, GuideSection, Service};
-use crate::scan::FoundService;
+use crate::services::catalog::{
+    is_web_address, Catalog, GuideBody, GuideLink, GuideSection, Service,
+};
+use crate::services::scan::FoundService;
 
 /// What the user wrote: sections, or one pasted note. Never both (GM-31).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -53,7 +55,7 @@ pub(crate) fn shipped_for<'a>(row: &FoundService, catalog: &'a Catalog) -> Optio
 }
 
 pub fn service_guide(ctx: &PluginContext, organization: &str) -> Result<ServiceGuide, PluginError> {
-    service_guide_with(ctx, organization, crate::catalog::shipped())
+    service_guide_with(ctx, organization, crate::services::catalog::shipped())
 }
 
 pub fn service_guide_with(
@@ -82,7 +84,12 @@ pub fn save_guide(
     organization: &str,
     guide: OwnGuide,
 ) -> Result<ServiceGuide, PluginError> {
-    save_guide_with(ctx, organization, guide, crate::catalog::shipped())
+    save_guide_with(
+        ctx,
+        organization,
+        guide,
+        crate::services::catalog::shipped(),
+    )
 }
 
 pub fn save_guide_with(
@@ -111,7 +118,7 @@ pub fn save_guide_with(
 
 /// Clear and "Use our guide" both remove the user's guide.
 pub fn clear_guide(ctx: &PluginContext, organization: &str) -> Result<ServiceGuide, PluginError> {
-    clear_guide_with(ctx, organization, crate::catalog::shipped())
+    clear_guide_with(ctx, organization, crate::services::catalog::shipped())
 }
 
 pub fn clear_guide_with(
@@ -137,7 +144,7 @@ pub(crate) fn mark_rows(ctx: &PluginContext, rows: &mut [FoundService]) -> Resul
         let keys = stmt.query_map([], |row| row.get::<_, String>(0))?;
         Ok(keys.collect::<Result<_, _>>()?)
     })?;
-    let catalog = crate::catalog::shipped();
+    let catalog = crate::services::catalog::shipped();
     for row in rows {
         row.guide = if own.contains(&row.organization) {
             GuideState::Yours
@@ -256,7 +263,7 @@ fn shipped_sections(
     organization: &str,
     catalog: &Catalog,
 ) -> Result<Vec<GuideSection>, PluginError> {
-    let (rows, _) = crate::scan::load_visible(ctx)?;
+    let (rows, _) = crate::services::scan::load_visible(ctx)?;
     let row = rows
         .iter()
         .find(|row| row.organization == organization)
@@ -351,7 +358,7 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
     }
 
     fn v1() -> Catalog {
-        crate::catalog::parse_files(&[("first-harbor-bank.toml", V1)])
+        crate::services::catalog::parse_files(&[("first-harbor-bank.toml", V1)])
     }
 
     fn v2() -> Catalog {
@@ -359,7 +366,7 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
             .replace("v1-1", "v2-1")
             .replace("v1-2", "v2-2")
             .replace("\"Change the email.", "\"Save.\", \"Change the email.");
-        crate::catalog::parse_files(&[("first-harbor-bank.toml", &file)])
+        crate::services::catalog::parse_files(&[("first-harbor-bank.toml", &file)])
     }
 
     fn mine(marker: &str) -> OwnGuide {
@@ -583,7 +590,7 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
         })
         .unwrap();
         let guide = |org: &str| {
-            crate::scan::status(&ctx, None)
+            crate::services::scan::status(&ctx, None)
                 .unwrap()
                 .services
                 .into_iter()

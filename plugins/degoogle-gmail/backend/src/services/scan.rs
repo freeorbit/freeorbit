@@ -11,7 +11,7 @@ use dealphabet_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, Plugin
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::archive;
+use crate::takeout::archive;
 use crate::takeout::{self, FILE_KEY};
 
 pub(crate) mod organizations;
@@ -56,10 +56,10 @@ pub struct FoundService {
     /// Seen addresses. The scan list does not render these.
     pub addresses: Vec<String>,
     /// To do until the user records one (GM-17).
-    pub status: crate::checklist::ServiceStatus,
+    pub status: crate::services::checklist::ServiceStatus,
     /// The user added it by name (GM-32). It has no mail behind it.
     pub added: bool,
-    pub guide: crate::guide::GuideState,
+    pub guide: crate::services::guide::GuideState,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -72,8 +72,8 @@ pub struct ScanStatus {
     pub total: u64,
     pub message: String,
     pub services: Vec<FoundService>,
-    pub order: crate::placement::ListOrder,
-    pub categories: Vec<crate::placement::CategoryOption>,
+    pub order: crate::services::placement::ListOrder,
+    pub categories: Vec<crate::services::placement::CategoryOption>,
 }
 
 /// One organization as seen in mail headers.
@@ -137,7 +137,7 @@ pub fn status(ctx: &PluginContext, job: Option<&JobSnapshot>) -> Result<ScanStat
         message,
         services,
         order,
-        categories: crate::placement::category_options(),
+        categories: crate::services::placement::category_options(),
     })
 }
 
@@ -179,7 +179,7 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
             return Err(PluginError::Other("Choose a Takeout archive first.".into()));
         }
         let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
-        crate::mail_pass::scan_mail(
+        crate::takeout::mail_pass::scan_mail(
             &mut files,
             kind,
             skip,
@@ -243,7 +243,7 @@ fn save(
             params![messages as i64, if done { 1 } else { 0 }],
         )?;
         for (organization, org) in orgs {
-            let kinds = crate::placement::join_list(&org.kinds);
+            let kinds = crate::services::placement::join_list(&org.kinds);
             tx.execute(
                 "INSERT INTO found_service
                     (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
@@ -256,8 +256,8 @@ fn save(
                     org.earliest,
                     org.latest,
                     kinds,
-                    crate::placement::join_list(&org.domains),
-                    crate::placement::join_list(&org.addresses),
+                    crate::services::placement::join_list(&org.domains),
+                    crate::services::placement::join_list(&org.addresses),
                 ],
             )?;
         }
@@ -281,9 +281,9 @@ fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
                     count: row.get::<_, i64>(3)? as u64,
                     earliest: row.get(4)?,
                     latest: row.get(5)?,
-                    kinds: crate::placement::split_list(&row.get::<_, String>(6)?),
-                    domains: crate::placement::split_list(&row.get::<_, String>(7)?),
-                    addresses: crate::placement::split_list(&row.get::<_, String>(8)?),
+                    kinds: crate::services::placement::split_list(&row.get::<_, String>(6)?),
+                    domains: crate::services::placement::split_list(&row.get::<_, String>(7)?),
+                    addresses: crate::services::placement::split_list(&row.get::<_, String>(8)?),
                 },
             ))
         })?;
@@ -317,13 +317,13 @@ pub(crate) fn newest_scanned(ctx: &PluginContext) -> Result<Option<String>, Plug
 
 pub(crate) fn load_visible(
     ctx: &PluginContext,
-) -> Result<(Vec<FoundService>, crate::placement::ListOrder), PluginError> {
+) -> Result<(Vec<FoundService>, crate::services::placement::ListOrder), PluginError> {
     let mut map = load_all(ctx)?;
     map.retain(|_, org| is_visible(org));
     for (organization, org) in crate::finish::watch::accepted(ctx)? {
         map.entry(organization).or_insert(org);
     }
-    let added = crate::checklist::added(ctx)?;
+    let added = crate::services::checklist::added(ctx)?;
     for (organization, name) in &added {
         map.insert(
             organization.clone(),
@@ -339,10 +339,10 @@ pub(crate) fn load_visible(
             },
         );
     }
-    let marked = crate::checklist::statuses(ctx)?;
-    let bare: Vec<crate::placement::BareRow> = map
+    let marked = crate::services::checklist::statuses(ctx)?;
+    let bare: Vec<crate::services::placement::BareRow> = map
         .iter()
-        .map(|(organization, org)| crate::placement::BareRow {
+        .map(|(organization, org)| crate::services::placement::BareRow {
             organization: organization.clone(),
             name: org.name.clone(),
             kinds: org.kinds.clone(),
@@ -350,7 +350,7 @@ pub(crate) fn load_visible(
             addresses: org.addresses.clone(),
         })
         .collect();
-    let (decorations, order) = crate::placement::decorate(ctx, &bare)?;
+    let (decorations, order) = crate::services::placement::decorate(ctx, &bare)?;
     let mut rows: Vec<FoundService> = decorations
         .into_iter()
         .filter_map(|decoration| {
@@ -366,7 +366,7 @@ pub(crate) fn load_visible(
                 count: org.count,
                 earliest: org.earliest.clone(),
                 latest: org.latest.clone(),
-                kinds: crate::placement::labels_in_order(&org.kinds),
+                kinds: crate::services::placement::labels_in_order(&org.kinds),
                 category: decoration.category.label().to_owned(),
                 category_id: decoration.category.id().to_owned(),
                 group_position: decoration.group_position,
@@ -375,11 +375,11 @@ pub(crate) fn load_visible(
                 addresses: org.addresses.iter().cloned().collect(),
                 status,
                 added: is_added,
-                guide: crate::guide::GuideState::None,
+                guide: crate::services::guide::GuideState::None,
             })
         })
         .collect();
-    crate::guide::mark_rows(ctx, &mut rows)?;
+    crate::services::guide::mark_rows(ctx, &mut rows)?;
     rows.sort_by(|a, b| {
         b.latest
             .as_deref()

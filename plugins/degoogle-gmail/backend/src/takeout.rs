@@ -9,7 +9,12 @@ use dealphabet_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, Plugin
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::archive::{self, Resume};
+pub(crate) mod archive;
+pub(crate) mod contacts;
+pub(crate) mod filters;
+pub(crate) mod mail_pass;
+
+use archive::Resume;
 
 pub const FILE_KEY: &str = "takeout";
 pub const JOB_KIND: &str = "takeout-read";
@@ -110,7 +115,7 @@ pub(crate) fn clear_all(ctx: &PluginContext) -> Result<(), PluginError> {
              DELETE FROM archive_extras;
              DELETE FROM gmail_imap_message;",
         )?;
-        crate::copy::clear(conn)?;
+        crate::moving::copy::clear(conn)?;
         Ok(())
     })
 }

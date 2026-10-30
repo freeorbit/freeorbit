@@ -11,7 +11,7 @@ use dealphabet_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
-use crate::providers::{self, Catalog};
+use crate::provider::providers::{self, Catalog};
 
 /// The setup step for the picked provider. Absent until a provider is picked.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]

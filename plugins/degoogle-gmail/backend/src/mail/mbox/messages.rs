@@ -5,7 +5,7 @@
 use std::io::{BufRead, BufReader, Read};
 
 use super::{folders_of, starts_with_from, strip_ending, unfold};
-use crate::limits::{read_line_capped, MAX_HEADER_BLOCK, MAX_LINE, MAX_MESSAGE};
+use crate::mail::limits::{read_line_capped, MAX_HEADER_BLOCK, MAX_LINE, MAX_MESSAGE};
 
 /// Where a copy has got to: messages passed, messages written, and bytes
 /// written. A checkpoint stores these so a resume can carry on.
