@@ -7,7 +7,7 @@ import {
   type AppState,
   type AssistantSettings,
 } from "@dealphabet/plugin-client";
-import { Button, FormRow, GroupBox, Pill, Switch } from "@dealphabet/ui-kit";
+import { Button, FormRow, GroupBox, Pill, Select, Switch } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import styles from "./Settings.module.css";
@@ -125,22 +125,13 @@ export function AssistantGroup() {
         {settings.on ? (
           <div className={styles.buttons}>
             {choices.length > 0 ? (
-              <select
-                className={styles.select}
-                aria-label="Model"
+              <Select
+                label="Model"
+                placeholder="Pick a model"
                 value={chosen}
-                onChange={(event) => {
-                  const model = event.target.value;
-                  void change(() => unwrap(commands.setDefaultModel(model)));
-                }}
-              >
-                {!choices.includes(chosen) && <option value={chosen}>{chosen || "Pick a model"}</option>}
-                {choices.map((model) => (
-                  <option key={model} value={model}>
-                    {model}
-                  </option>
-                ))}
-              </select>
+                options={choices.map((model) => ({ value: model, label: model }))}
+                onChange={(model) => void change(() => unwrap(commands.setDefaultModel(model)))}
+              />
             ) : (
               <span>None found</span>
             )}

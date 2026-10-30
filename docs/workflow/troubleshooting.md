@@ -6,6 +6,18 @@ Add an entry in the same change that fixes an issue that took real debugging: a 
 
 Each entry has a short title, the date, and a status (Fixed, Workaround, Open, Harmless, or Avoid). Then the symptom as the user or the agent saw it, with the exact error text, the cause, and the fix or workaround. Put it under the matching group, or start a new group. Do not renumber or delete old entries. Mark an outdated one instead.
 
+## UI
+
+### A native dropdown ignores the theme
+
+2026-10-30. Fixed.
+
+Symptom: the Model list in Settings opened with a bright blue selection and a system arrow, unlike the rest of the app. CSS on the `<select>` styled only the closed box.
+
+Cause: WebKitGTK draws a `<select>` popup with the system toolkit, so the shared tokens do not reach it.
+
+Fix: `Select` in `packages/ui-kit`, drawn with the tokens. Do not use a plain `<select>`.
+
 ## Data folder
 
 ### The default data folder also holds WebKit's files

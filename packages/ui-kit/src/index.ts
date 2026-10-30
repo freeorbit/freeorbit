@@ -24,6 +24,7 @@ export { HelpStrip, type HelpStripProps } from "./HelpStrip.tsx";
 export { Icon, type IconName } from "./Icon.tsx";
 export { PageHeader, type PageHeaderProps, type PathStep } from "./PageHeader.tsx";
 export { PartHeader, type PartHeaderProps } from "./PartHeader.tsx";
+export { Select, type SelectOption } from "./Select.tsx";
 export { SelectableRow } from "./SelectableRow.tsx";
 export { Pill, type PillTone } from "./Pill.tsx";
 export { Status, type StatusState } from "./Status.tsx";
