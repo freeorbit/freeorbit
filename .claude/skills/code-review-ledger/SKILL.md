@@ -106,15 +106,17 @@ Drop what it drops. Apply its downgrades. Keep a dropped draft's ID and reason f
 
 Edit the ledger. Do not rewrite it. Its layout is tables, so Ken can scan it:
 
-- **Summary** has two tables, Open and Closed, one row per finding: `| [ID](#id) | Severity | Status | Title | Where |`. Where is the main file and line, or the advisory ID, as a short code span.
-- **Open** and **Closed** hold the details. Each finding is `### <ID>`, its title in bold, and a two-column `| Field | Value |` table with the rows Status, Severity, Confidence, Rule, Note (only when there is one, such as a conflict with a decision), Found, Evidence, Why it matters, Suggestion, Decision. Escape `|` in a cell as `\|`.
+- **Three groups**, by what is left to do. **Open**: proposed, accepted, deferred. **Fixed, waiting for review**: fixed. **Closed**: verified, rejected, accepted-risk, superseded. An empty group says "None." and is kept.
+- **Summary** has one table per group, one row per finding: `| [ID](#id) | Severity | Status | Title | Where |`. Where is the main file and line, or the advisory ID, as a short code span.
+- **The detail sections** use the same three headings. Each finding is `### <ID>`, its title in bold, and a two-column `| Field | Value |` table with the rows Status, Severity, Confidence, Rule, Note (only when there is one, such as a conflict with a decision), Found, Evidence, Why it matters, Suggestion, Decision. Escape `|` in a cell as `\|`.
 
-Keep the summary row and the detail table in step on every change. When a finding moves between Open and Closed, move both.
+Keep the summary row and the detail table in step on every change. When a finding moves between groups, move both.
 
 - A new finding gets the next free number for its prefix, Status `proposed`, Found `<date> at <short commit>`, and goes under Open.
 - "Changed" edits that finding's Evidence or Severity cell and adds the date and what changed to the Note row.
-- "Now fixed" moves a `fixed` finding to `verified` under Closed. A finding still `proposed` or `accepted` that is gone becomes `fixed` with the evidence in its Note row, and is shown to Ken.
-- A `fixed` finding the agent found still there goes back to `accepted`, with a dated Note.
+- A finding fixed in a chunk becomes `fixed`, moves to Fixed, waiting for review, and its Note row names the commit that holds the fix.
+- "Now fixed" moves a `fixed` finding to `verified` under Closed. A finding still `proposed` or `accepted` that is gone becomes `fixed` with the evidence in its Note row, moves to Fixed, waiting for review, and is shown to Ken.
+- A `fixed` finding the agent found still there goes back to `accepted` under Open, with a dated Note.
 - Leave "Still present" findings as they are.
 
 ## 6. Ask Ken
