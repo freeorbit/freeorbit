@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { commands, percent, unwrap, type PrepareStatus } from "@dealphabet/plugin-client";
 import { Button, GroupBox, grouped, Pill } from "@dealphabet/ui-kit";
 
-import { ConnectForm } from "../ConnectForm.tsx";
-import { StepHelp } from "../StepHelp.tsx";
-import { archiveLine } from "../format.ts";
+import { ConnectForm } from "../../ConnectForm.tsx";
+import { StepHelp } from "../../StepHelp.tsx";
+import { archiveLine } from "../../format.ts";
 import styles from "./BringMail.module.css";
 
 const GMAIL_SERVER = "imap.gmail.com";

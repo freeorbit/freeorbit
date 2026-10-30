@@ -12,8 +12,8 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Icon, Pill } from "@dealphabet/ui-kit";
 
-import { PLUGIN } from "../constants.ts";
-import { StepHelp } from "../StepHelp.tsx";
+import { PLUGIN } from "../../constants.ts";
+import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./TellContacts.module.css";
 
 /** SMTP with implicit TLS. A loopback test server is plain SMTP on 3025. */

@@ -3,8 +3,8 @@ import { useState } from "react";
 import { openWebAddress, type Finish, type RetireChoice } from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, counted, Icon, Pill } from "@dealphabet/ui-kit";
 
-import { StepHelp } from "../StepHelp.tsx";
-import { dayLabel } from "../format.ts";
+import { StepHelp } from "../../StepHelp.tsx";
+import { dayLabel } from "../../format.ts";
 import styles from "./Finish.module.css";
 
 // gm-finish, gm-finish-retire-waiting, gm-confirm-retire, and gm-finish-done

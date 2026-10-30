@@ -3,9 +3,9 @@ import { useState } from "react";
 import { openWebAddress, type Finish } from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, Icon, Pill } from "@dealphabet/ui-kit";
 
-import { TAKEOUT_PAGE } from "../constants.ts";
-import { StepHelp } from "../StepHelp.tsx";
-import { dayLabel } from "../format.ts";
+import { TAKEOUT_PAGE } from "../../constants.ts";
+import { StepHelp } from "../../StepHelp.tsx";
+import { dayLabel } from "../../format.ts";
 import styles from "./Finish.module.css";
 
 const NOT_BACKED_UP = ["Drive and Photos", "YouTube, Keep, and Maps", "Purchases on Google Play"];

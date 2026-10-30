@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { PLUGIN } from "../constants.ts";
+import { PLUGIN } from "../../constants.ts";
 import {
   commands,
   errorText,
@@ -15,12 +15,12 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
 
-import { StepHelp } from "../StepHelp.tsx";
+import { StepHelp } from "../../StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
 import { Bring } from "./BringTakeout.tsx";
 import { Setup } from "./Setup.tsx";
 
-import { archiveLine, bringNote, formatBytes, missingLine, sizeNote } from "../format.ts";
+import { archiveLine, bringNote, formatBytes, missingLine, sizeNote } from "../../format.ts";
 import styles from "./Prepare.module.css";
 
 type StepId = "connect" | "size" | "choose" | "setup";

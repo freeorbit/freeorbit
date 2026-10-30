@@ -9,9 +9,9 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button, Pill } from "@dealphabet/ui-kit";
 
-import { PLUGIN } from "../constants.ts";
-import { ConnectForm } from "../ConnectForm.tsx";
-import { StepHelp } from "../StepHelp.tsx";
+import { PLUGIN } from "../../constants.ts";
+import { ConnectForm } from "../../ConnectForm.tsx";
+import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./MoveSteps.module.css";
 
 // gm-move-connect, gm-move-connect-refused, gm-move-imap-ready, gm-move

@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { CategoryOption, FoundService } from "@dealphabet/plugin-client";
 import { Pill, SectionLabel } from "@dealphabet/ui-kit";
 
-import { subtitle } from "../format.ts";
+import { subtitle } from "../../format.ts";
 import { CategoryMenu } from "./ChecklistControls.tsx";
 import { GuideEditor, type EditMode } from "./GuideEditor.tsx";
 import { GuideActions, GuideView, useServiceGuide, WhyLine } from "./ServiceGuide.tsx";

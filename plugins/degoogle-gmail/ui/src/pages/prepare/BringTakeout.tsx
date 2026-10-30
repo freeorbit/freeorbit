@@ -2,7 +2,7 @@ import type { PrepareStatus } from "@dealphabet/plugin-client";
 import { percent } from "@dealphabet/plugin-client";
 import { Button, ErrorLine } from "@dealphabet/ui-kit";
 
-import { archiveLine, fileSizeLabel } from "../format.ts";
+import { archiveLine, fileSizeLabel } from "../../format.ts";
 import styles from "./Prepare.module.css";
 
 // gm-prepare-imap: bring in a Takeout archive and read it (GM-01), inside

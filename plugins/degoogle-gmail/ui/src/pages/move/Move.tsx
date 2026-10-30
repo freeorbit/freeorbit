@@ -16,7 +16,7 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
 
-import { PLUGIN } from "../constants.ts";
+import { PLUGIN } from "../../constants.ts";
 import { CopyMail } from "./Copy.tsx";
 import { FiltersAndLabels, ForwardMail, forwardNote, reviewNote } from "./Followup.tsx";
 import { MoveCheck } from "./MoveCheck.tsx";
