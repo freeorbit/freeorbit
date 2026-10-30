@@ -6,10 +6,9 @@
 //! launch, when no database is open.
 
 use std::fs::{self, File};
-use std::io::{self, Read, Write};
+use std::io;
 use std::iter;
 use std::path::Path;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use age::secrecy::SecretString;
 use flate2::read::GzDecoder;
@@ -30,7 +29,7 @@ const STAMP_FILE: &str = "backup-made.txt";
 const READY: &str = "READY";
 /// Written once the old data is out of the way.
 const APPLYING: &str = "APPLYING";
-/// Limits on what a backup may unpack to.
+/// Limits on what a backup may unpack to, counted after decompression.
 const MAX_UNPACKED_BYTES: u64 = 8 * 1024 * 1024 * 1024;
 const MAX_ENTRIES: u64 = 200_000;
 
@@ -57,7 +56,7 @@ impl Core {
         settings::set(
             &*self.app_db()?,
             settings::LAST_BACKUP,
-            &unix_seconds().to_string(),
+            &settings::now_seconds().to_string(),
         )
     }
 
@@ -121,12 +120,6 @@ fn check_version(db: &Path, known: usize) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn unix_seconds() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |time| time.as_secs())
-}
-
 fn write_archive(
     data_dir: &Path,
     staging: &Path,
@@ -137,7 +130,10 @@ fn write_archive(
         fs::remove_dir_all(staging)?;
     }
     copy_backed_up(data_dir, staging)?;
-    fs::write(staging.join(STAMP_FILE), unix_seconds().to_string())?;
+    fs::write(
+        staging.join(STAMP_FILE),
+        settings::now_seconds().to_string(),
+    )?;
 
     let encryptor = age::Encryptor::with_user_passphrase(SecretString::from(passphrase));
     let sealed = encryptor
@@ -169,13 +165,18 @@ fn unpack_archive(backup: &Path, passphrase: &str, dest: &Path) -> Result<(), Co
         })?;
 
     fs::create_dir_all(dest)?;
-    let limited = plain.take(MAX_UNPACKED_BYTES);
-    let mut archive = Archive::new(GzDecoder::new(limited));
+    let mut archive = Archive::new(GzDecoder::new(plain));
     let entries = archive.entries().map_err(|_| not_a_backup())?;
+    let mut unpacked = 0u64;
     for (count, entry) in entries.enumerate() {
         let mut entry = entry.map_err(|_| not_a_backup())?;
         let kind = entry.header().entry_type();
-        if count as u64 >= MAX_ENTRIES || !matches!(kind, EntryType::Regular | EntryType::Directory)
+        // The limit is on what comes out, since gzip can expand a thousand to one.
+        unpacked = unpacked.saturating_add(entry.size());
+        if count as u64 >= MAX_ENTRIES
+            || unpacked > MAX_UNPACKED_BYTES
+            || !matches!(kind, EntryType::Regular | EntryType::Directory)
+            || !belongs_in_backup(&entry.path().map_err(|_| not_a_backup())?)
         {
             return Err(not_a_backup());
         }
@@ -185,6 +186,19 @@ fn unpack_archive(backup: &Path, passphrase: &str, dest: &Path) -> Result<(), Co
         }
     }
     Ok(())
+}
+
+/// A backup holds the data and its date, and nothing else. A file anywhere else
+/// could reach a folder the app runs programs from, or the folder's own pointer.
+fn belongs_in_backup(path: &Path) -> bool {
+    let first = path.components().find(|part| part.as_os_str() != ".");
+    match first {
+        None => true,
+        Some(part) => {
+            let name = part.as_os_str().to_string_lossy();
+            name == STAMP_FILE || is_backed_up_entry(&name)
+        }
+    }
 }
 
 /// Finish a restore staged before the last restart, before any database opens.
@@ -213,7 +227,7 @@ pub(crate) fn apply_pending_restore(data_dir: &Path) -> Result<(), CoreError> {
     for entry in fs::read_dir(&pending)? {
         let entry = entry?;
         let name = entry.file_name();
-        if name != APPLYING && name != STAMP_FILE {
+        if is_backed_up_entry(&name.to_string_lossy()) {
             fs::rename(entry.path(), data_dir.join(name))?;
         }
     }
@@ -255,15 +269,5 @@ fn keep_secret_list(conn: &Connection, replaced: &Path) -> Result<(), CoreError>
             params![plugin_id, key],
         )?;
     }
-    Ok(())
-}
-
-/// Write bytes through to `path`, then rename, so a reader never sees half.
-pub(crate) fn write_whole(path: &Path, text: &str) -> Result<(), CoreError> {
-    let part = path.with_extension("part");
-    let mut file = File::create(&part)?;
-    file.write_all(text.as_bytes())?;
-    file.sync_all()?;
-    fs::rename(part, path)?;
     Ok(())
 }

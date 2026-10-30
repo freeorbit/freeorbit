@@ -10,12 +10,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use reqwest::blocking::Client;
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 use serde::Serialize;
 use specta::Type;
 
 use crate::data_copy::MODELS;
 use crate::model_fetch::{check_model, download_client, fetch, find_server, unpack_runner, Stop};
+use crate::storage::format_bytes;
 use crate::{jobs, settings, Core, CoreError};
 
 /// The job list's owner for work that belongs to the app, not a plugin.
@@ -231,15 +232,6 @@ fn job_id() -> String {
     jobs::job_id(APP_JOBS, DOWNLOAD_KIND)
 }
 
-/// Sizes the way the screen writes them, such as "5.2 GB" or "36 MB".
-fn size_label(bytes: u64) -> String {
-    if bytes < 1_000_000_000 {
-        format!("{} MB", bytes / 1_000_000)
-    } else {
-        format!("{:.1} GB", bytes as f64 / 1_000_000_000.0)
-    }
-}
-
 /// What a download thread needs from core.
 struct DownloadRun {
     app_db: Arc<Mutex<Connection>>,
@@ -251,12 +243,11 @@ struct DownloadRun {
 
 impl DownloadRun {
     fn report(&self, done: u64, total: u64) {
-        let Ok(db) = self.app_db.lock() else { return };
-        let message = format!("{} of {}", size_label(done), size_label(total));
-        let _ = db.execute(
-            "UPDATE job SET done = ?2, total = ?3, message = ?4 WHERE id = ?1",
-            params![job_id(), done as i64, total as i64, message],
-        );
+        let Ok(db) = self.app_db.lock() else {
+            return;
+        };
+        let message = format!("{} of {}", format_bytes(done), format_bytes(total));
+        let _ = jobs::report(&db, &job_id(), done, total, &message);
     }
 
     fn fetch_runner(&self, client: &Client) -> Result<PathBuf, Stop> {
@@ -324,16 +315,10 @@ impl DownloadRun {
                 finish(&db);
             }
             Err(Stop::Asked) => {
-                let _ = db.execute(
-                    "UPDATE job SET state = 'paused' WHERE id = ?1",
-                    params![job_id()],
-                );
+                let _ = jobs::set_paused(&db, &job_id());
             }
             Err(Stop::Failed(message)) => {
-                let _ = db.execute(
-                    "UPDATE job SET state = 'failed', message = ?2 WHERE id = ?1",
-                    params![job_id(), message],
-                );
+                let _ = jobs::set_failed(&db, &job_id(), &message);
             }
         }
         self.control.running.store(false, Ordering::SeqCst);
@@ -397,7 +382,7 @@ impl Core {
             .map(|model| ModelOption {
                 id: model.id.clone(),
                 label: model.label.clone(),
-                size_label: size_label(model.file.bytes),
+                size_label: format_bytes(model.file.bytes),
                 memory_label: model.memory_label.clone(),
                 recommended: model.recommended,
                 downloaded: ready.iter().any(|(id, _)| id == &model.id),

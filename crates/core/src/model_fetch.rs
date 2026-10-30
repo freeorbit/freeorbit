@@ -15,8 +15,8 @@ use reqwest::redirect::Policy;
 use reqwest::StatusCode;
 use sha2::{Digest, Sha256};
 
-use crate::assistant::tls_config;
 use crate::models::{DownloadControl, PinnedFile};
+use crate::net::tls_config;
 
 const CHUNK: usize = 1024 * 1024;
 /// A stalled transfer ends here, and the next try carries on from the part.

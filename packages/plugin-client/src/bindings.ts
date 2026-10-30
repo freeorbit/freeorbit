@@ -168,7 +168,7 @@ export const commands = {
 	 *  Either finishes the journey (GM-23).
 	 */
 	gmailRetire: (choice: RetireChoice) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_retire", { choice })),
-	/**  Jobs the shell's Activity box shows (GM-01, and later long jobs). */
+	/**  Jobs the shell's status bar shows (GM-01, and later long jobs). */
 	listJobs: () => typedError<JobSnapshot[], CommandError>(__TAURI_INVOKE("list_jobs")),
 	/**  Continue paused jobs for one plugin (APP-11). */
 	resumeJobs: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("resume_jobs", { pluginId })),
@@ -741,7 +741,7 @@ export type ItemStatus_Serialize = {
 	importedInto: string | null,
 };
 
-/**  One job as the shell's Activity box shows it. */
+/**  One job as the shell's status bar shows it. */
 export type JobSnapshot = {
 	id: string,
 	pluginId: string,
@@ -1083,7 +1083,7 @@ export type PrepareStatus_Deserialize = {
 	summary?: TakeoutSummary | null,
 	/**  Mail comes from Gmail over IMAP (GM-26). `phase` is then Gmail's read. */
 	mailFromGmail: boolean,
-	/**  The Gmail connection, for advanced mode. */
+	/**  The Gmail connection, for the Advanced way in. */
 	gmail: GmailImap_Deserialize,
 	/**
 	 *  Beside Gmail over IMAP: the archive read for contacts, calendars, and
@@ -1104,7 +1104,7 @@ export type PrepareStatus_Serialize = {
 	summary: TakeoutSummary | null,
 	/**  Mail comes from Gmail over IMAP (GM-26). `phase` is then Gmail's read. */
 	mailFromGmail: boolean,
-	/**  The Gmail connection, for advanced mode. */
+	/**  The Gmail connection, for the Advanced way in. */
 	gmail: GmailImap_Serialize,
 	/**
 	 *  Beside Gmail over IMAP: the archive read for contacts, calendars, and

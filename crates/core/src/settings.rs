@@ -1,6 +1,8 @@
 //! App settings: one row per key in `app.sqlite`. A missing key is the
 //! fresh-install default, so a new setting needs no migration.
 
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -53,6 +55,13 @@ pub struct AppState {
     pub accent: Accent,
     /// Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install.
     pub look: crate::look::Look,
+}
+
+/// Now, as Unix seconds, for the dates kept in settings.
+pub(crate) fn now_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |time| time.as_secs())
 }
 
 pub fn get(conn: &Connection, key: &str) -> Result<Option<String>, CoreError> {

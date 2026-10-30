@@ -27,7 +27,7 @@ pub struct Checkpoint {
     pub detail: Option<String>,
 }
 
-/// One job as the shell's Activity box shows it.
+/// One job as the shell's status bar shows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct JobSnapshot {

@@ -103,19 +103,23 @@ pub fn open_app_db(data_dir: &Path) -> Result<Connection, CoreError> {
     open_with(&app_db_path(data_dir), APP_MIGRATIONS)
 }
 
-/// A short size, or an empty string when there is nothing stored.
+/// A short size, or an empty string when there is nothing stored. Sizes count
+/// in thousands, as a download page does, so a model reads the same everywhere.
 pub fn format_bytes(bytes: u64) -> String {
     if bytes == 0 {
         return String::new();
     }
-    if bytes < 1024 {
+    if bytes < 1000 {
         return format!("{bytes} B");
     }
-    let kb = bytes as f64 / 1024.0;
-    if kb < 1024.0 {
+    let kb = bytes as f64 / 1000.0;
+    if kb < 1000.0 {
         return format!("{} KB", kb.round() as u64);
     }
-    let mb = kb / 1024.0;
+    let mb = kb / 1000.0;
+    if mb >= 1000.0 {
+        return format!("{:.1} GB", mb / 1000.0);
+    }
     if mb >= 10.0 {
         format!("{} MB", mb.round() as u64)
     } else {
@@ -123,7 +127,7 @@ pub fn format_bytes(bytes: u64) -> String {
     }
 }
 
-/// Bytes in the plugin folder, including its SQLite file. Zero when the folder is gone.
+/// Bytes in a folder and everything under it. Zero when the folder is gone.
 pub fn dir_size(path: &Path) -> Result<u64, CoreError> {
     if !path.exists() {
         return Ok(0);

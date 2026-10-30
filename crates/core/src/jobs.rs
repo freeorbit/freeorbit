@@ -106,10 +106,7 @@ impl JobProgress for Report {
         let Ok(db) = self.app_db.lock() else {
             return;
         };
-        let _ = db.execute(
-            "UPDATE job SET done = ?2, total = ?3, message = ?4 WHERE id = ?1",
-            params![self.job_id, done as i64, total as i64, message],
-        );
+        let _ = report(&db, &self.job_id, done, total, message);
     }
 }
 
@@ -193,6 +190,36 @@ fn panic_text(panic: &(dyn std::any::Any + Send)) -> String {
     format!("This job stopped on an internal error. {detail}")
         .trim_end()
         .to_owned()
+}
+
+/// Record how far a job has got.
+pub(crate) fn report(
+    db: &Connection,
+    id: &str,
+    done: u64,
+    total: u64,
+    message: &str,
+) -> Result<(), CoreError> {
+    db.execute(
+        "UPDATE job SET done = ?2, total = ?3, message = ?4 WHERE id = ?1",
+        params![id, done as i64, total as i64, message],
+    )?;
+    Ok(())
+}
+
+/// Mark a job failed, with the reason the user sees.
+pub(crate) fn set_failed(db: &Connection, id: &str, message: &str) -> Result<(), CoreError> {
+    db.execute(
+        "UPDATE job SET state = 'failed', message = ?2 WHERE id = ?1",
+        params![id, message],
+    )?;
+    Ok(())
+}
+
+/// Mark a job paused, so it can carry on later.
+pub(crate) fn set_paused(db: &Connection, id: &str) -> Result<(), CoreError> {
+    db.execute("UPDATE job SET state = 'paused' WHERE id = ?1", params![id])?;
+    Ok(())
 }
 
 /// A quit leaves a running job paused, so the next launch can resume it.
@@ -307,11 +334,7 @@ fn set_state(env: &JobEnv, id: &str, state: JobState) -> Result<(), CoreError> {
 
 fn fail(env: &JobEnv, id: &str, message: &str) -> Result<(), CoreError> {
     let db = env.app_db.lock().map_err(|_| CoreError::StorageLock)?;
-    db.execute(
-        "UPDATE job SET state = 'failed', message = ?2 WHERE id = ?1",
-        params![id, message],
-    )?;
-    Ok(())
+    set_failed(&db, id, message)
 }
 
 fn enabled(env: &JobEnv, plugin_id: &str) -> bool {

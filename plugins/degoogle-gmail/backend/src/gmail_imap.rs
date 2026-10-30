@@ -1,4 +1,4 @@
-//! Gmail over IMAP with an app password (GM-26), in advanced mode. While it
+//! Gmail over IMAP with an app password (GM-26), the Advanced way in. While it
 //! is connected it is the mail source: the read builds the same summary and
 //! folder sets a Takeout archive does, and the scan and the copy read mail
 //! from it. Every folder is opened with EXAMINE and fetched with PEEK, so

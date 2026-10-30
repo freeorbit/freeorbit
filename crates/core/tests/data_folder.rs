@@ -249,6 +249,84 @@ fn a_backup_that_reaches_outside_or_holds_a_link_is_refused() {
     assert!(!dir.path().join("../escape.tx").exists());
 }
 
+/// A tar holding one small file at this path, with an optional claimed size.
+fn tar_with(path: &str, claimed_size: u64) -> Vec<u8> {
+    let mut header = tar::Header::new_gnu();
+    header.set_size(claimed_size);
+    header.set_mode(0o755);
+    header.set_path(path).unwrap();
+    header.set_cksum();
+    let mut bytes = header.as_bytes().to_vec();
+    bytes.extend_from_slice(&[0u8; 1024]);
+    bytes
+}
+
+#[test]
+fn a_backup_can_hold_nothing_outside_the_data() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+
+    for path in [
+        "models/runner/b12017/llama-server",
+        "models/gemma-4-e4b/model.gguf",
+        "location.txt",
+        "move-done.txt",
+        ".pending-restore/READY",
+        "anything-else",
+        "./models/runner/b12017/llama-server",
+    ] {
+        let backup = files.path().join("planted.age");
+        seal(tar_with(path, 0), &backup);
+        refused(core.stage_restore(&backup, PASSPHRASE));
+        assert!(!dir.path().join(".pending-restore").exists(), "{path}");
+    }
+    assert!(!dir.path().join("models").exists());
+    assert!(!dir.path().join("location.txt").exists());
+}
+
+#[test]
+fn a_restore_moves_only_the_data_even_if_more_was_unpacked() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+    core.back_up(PASSPHRASE, &backup).unwrap();
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    drop(core);
+
+    // Written by an app from before the check, or by hand.
+    let pending = dir.path().join(".pending-restore");
+    fs::create_dir(pending.join("models")).unwrap();
+    fs::write(pending.join("models/planted"), "x").unwrap();
+    fs::write(pending.join("location.txt"), "/somewhere/else").unwrap();
+
+    assert_eq!(ready(dir.path()), dir.path());
+    assert!(!dir.path().join("models").exists());
+    assert!(!dir.path().join("location.txt").exists());
+    assert_eq!(note_count(dir.path()), 1);
+}
+
+#[test]
+fn the_size_limit_counts_what_comes_out_of_the_archive() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("huge.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+
+    // A tiny file that claims nine gigabytes.
+    seal(
+        tar_with("plugins/huge.bin", 9 * 1024 * 1024 * 1024),
+        &backup,
+    );
+    assert!(fs::metadata(&backup).unwrap().len() < 4096);
+    refused(core.stage_restore(&backup, PASSPHRASE));
+    assert!(!dir.path().join(".pending-restore").exists());
+}
+
 #[test]
 fn a_backup_from_a_newer_app_is_refused() {
     let dir = tempfile::tempdir().unwrap();

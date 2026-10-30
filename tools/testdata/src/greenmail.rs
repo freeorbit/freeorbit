@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 pub const IMAGE: &str = "docker.io/greenmail/standalone:2.1.3";
 pub const USER: &str = "mara.lindqvist@newmail.example.net";
 pub const PASSWORD: &str = "dlph-app-password-1";
-/// The Gmail side for GM-26: a Gmail-shaped mailbox, seeded by `seed_gmail`.
+/// The Gmail side for GM-26: a Gmail-shaped mailbox, seeded by `gmail_mailbox::seed`.
 pub const GMAIL_USER: &str = "tomas.okafor@gmail.test";
 /// The name `greenmail start` gives its container, so `stop` can find it.
 pub const SHARED_NAME: &str = "dealphabet-greenmail";

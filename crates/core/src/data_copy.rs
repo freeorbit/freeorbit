@@ -1,7 +1,7 @@
 //! A consistent copy of the data folder, shared by backup and the folder move.
 
 use std::fs;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::Path;
 
 use rusqlite::Connection;
@@ -188,5 +188,15 @@ pub(crate) fn remove_data(folder: &Path) -> Result<(), CoreError> {
             fs::remove_file(entry.path())?;
         }
     }
+    Ok(())
+}
+
+/// Write bytes through to `path`, then rename, so a reader never sees half.
+pub(crate) fn write_whole(path: &Path, text: &str) -> Result<(), CoreError> {
+    let part = path.with_extension("part");
+    let mut file = fs::File::create(&part)?;
+    file.write_all(text.as_bytes())?;
+    file.sync_all()?;
+    fs::rename(part, path)?;
     Ok(())
 }

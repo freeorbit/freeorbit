@@ -228,7 +228,7 @@ pub fn set_journey_place(
     Ok(core.set_journey_place(&plugin_id, &part, &item)?)
 }
 
-/// Jobs the shell's Activity box shows (GM-01, and later long jobs).
+/// Jobs the shell's status bar shows (GM-01, and later long jobs).
 #[tauri::command]
 #[specta::specta]
 pub fn list_jobs(core: State<'_, Core>) -> Result<Vec<JobSnapshot>, CommandError> {

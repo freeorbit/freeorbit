@@ -62,7 +62,7 @@ pub struct PrepareStatus {
     pub summary: Option<TakeoutSummary>,
     /// Mail comes from Gmail over IMAP (GM-26). `phase` is then Gmail's read.
     pub mail_from_gmail: bool,
-    /// The Gmail connection, for advanced mode.
+    /// The Gmail connection, for the Advanced way in.
     pub gmail: crate::gmail_imap::GmailImap,
     /// Beside Gmail over IMAP: the archive read for contacts, calendars, and
     /// filters. `None` when no archive is picked.

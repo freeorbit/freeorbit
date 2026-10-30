@@ -5,9 +5,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use crate::backup::{apply_pending_restore, write_whole};
+use crate::backup::apply_pending_restore;
 use crate::data_copy::{
-    copy_data, is_data_entry, remove_data, verify_copy, LOCATION_FILE, MOVE_DONE_FILE, STAGING,
+    copy_data, is_data_entry, remove_data, verify_copy, write_whole, LOCATION_FILE, MOVE_DONE_FILE,
+    STAGING,
 };
 use crate::error::CoreError;
 use crate::{storage, Core};

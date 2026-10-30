@@ -1,5 +1,5 @@
-//! Services every plugin shares: storage, permissions, and secrets. Jobs,
-//! backup, updates, and the AI runner are added with their stories.
+//! Services every plugin shares: storage, permissions, secrets, jobs, backup,
+//! updates, and the assistant's link to a model runner.
 //!
 //! Core never names a plugin. The shell passes the built-in plugins in.
 
@@ -16,6 +16,7 @@ mod lifecycle;
 pub mod look;
 mod model_fetch;
 pub mod models;
+mod net;
 pub mod permissions;
 pub mod secrets;
 pub mod settings;
@@ -33,7 +34,7 @@ use dealphabet_plugin_api::{
     ApprovedFile, Capability, JobSnapshot, Manifest, Plugin, PluginContext, PluginError,
     SilentProgress,
 };
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection};
 use serde::Serialize;
 use specta::Type;
 
@@ -462,16 +463,7 @@ impl Core {
     }
 
     fn flags(&self, plugin_id: &str) -> Result<PluginFlags, CoreError> {
-        let row = self
-            .app_db()?
-            .query_row(
-                "SELECT installed, enabled FROM plugin_state WHERE id = ?1",
-                params![plugin_id],
-                |row| Ok((row.get::<_, bool>(0)?, row.get::<_, bool>(1)?)),
-            )
-            .optional()?;
-        let (installed, enabled) = row.unwrap_or((false, false));
-        Ok(PluginFlags { installed, enabled })
+        jobs::flags_query(&*self.app_db()?, plugin_id)
     }
 
     fn app_db(&self) -> Result<std::sync::MutexGuard<'_, Connection>, CoreError> {

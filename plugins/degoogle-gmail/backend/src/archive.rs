@@ -9,7 +9,9 @@ use flate2::read::GzDecoder;
 use tar::Archive;
 use zip::ZipArchive;
 
-use crate::limits::{read_entry, read_line_capped, MAX_CONTACTS_FILE, MAX_FILTER_FILE, MAX_LINE};
+use crate::limits::{
+    read_entry, read_line_capped, MAX_ARCHIVE_ENTRIES, MAX_CONTACTS_FILE, MAX_FILTER_FILE, MAX_LINE,
+};
 use crate::mail_pass::MailScan;
 use crate::mbox::line_endings;
 
@@ -451,11 +453,18 @@ pub(crate) fn list_zip(file: &mut File) -> Result<Vec<Listed>, String> {
 }
 
 pub(crate) fn list_tgz(file: &mut File) -> Result<Vec<Listed>, String> {
+    list_tgz_up_to(file, MAX_ARCHIVE_ENTRIES)
+}
+
+fn list_tgz_up_to(file: &mut File, max_entries: usize) -> Result<Vec<Listed>, String> {
     let mut archive = Archive::new(GzDecoder::new(file));
     let entries = archive.entries().map_err(|_| INCOMPLETE.to_owned())?;
     let mut out = Vec::new();
     for (index, entry) in entries.enumerate() {
         let entry = entry.map_err(|_| INCOMPLETE.to_owned())?;
+        if index >= max_entries {
+            return Err(INCOMPLETE.to_owned());
+        }
         if entry.header().entry_type().is_dir() {
             continue;
         }
@@ -655,5 +664,28 @@ Hi\n";
         let cut = &bytes[..bytes.len() / 2];
         let err = read_bytes(cut).unwrap_err();
         assert_eq!(err, INCOMPLETE);
+    }
+
+    #[test]
+    fn a_tgz_with_too_many_entries_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("many.tgz");
+        let mut gz = flate2::write::GzEncoder::new(
+            File::create(&path).unwrap(),
+            flate2::Compression::fast(),
+        );
+        let mut header = tar::Header::new_gnu();
+        header.set_size(0);
+        header.set_path("Takeout/Mail/empty.txt").unwrap();
+        header.set_cksum();
+        for _ in 0..=10 {
+            std::io::Write::write_all(&mut gz, header.as_bytes()).unwrap();
+        }
+        std::io::Write::write_all(&mut gz, &[0u8; 1024]).unwrap();
+        gz.finish().unwrap();
+
+        let result = list_tgz_up_to(&mut File::open(&path).unwrap(), 10);
+        assert_eq!(result.err().as_deref(), Some(INCOMPLETE));
+        assert!(list_tgz_up_to(&mut File::open(&path).unwrap(), 11).is_ok());
     }
 }

@@ -4,7 +4,6 @@
 
 use std::io::Read;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
-use std::sync::Arc;
 use std::time::Duration;
 
 use reqwest::redirect::Policy;
@@ -12,6 +11,7 @@ use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+use crate::net::tls_config;
 use crate::{settings, Core, CoreError};
 
 pub const DEFAULT_OLLAMA_ADDRESS: &str = "http://127.0.0.1:11434";
@@ -109,16 +109,6 @@ pub struct ModelChoice {
 pub struct FoundModels {
     pub ollama_answering: bool,
     pub choices: Vec<ModelChoice>,
-}
-
-/// TLS with the same provider and roots the mail clients use, and certificates checked.
-pub(crate) fn tls_config() -> Result<rustls::ClientConfig, rustls::Error> {
-    let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
-    Ok(rustls::ClientConfig::builder_with_provider(provider)
-        .with_safe_default_protocol_versions()?
-        .with_root_certificates(roots)
-        .with_no_client_auth())
 }
 
 /// Ask an Ollama server which models it has. None when it does not answer.

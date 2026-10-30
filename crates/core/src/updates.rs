@@ -6,8 +6,6 @@
 //! they reach outside this computer. A storage line or an optional AI tool is
 //! not a reason to hold a plugin back.
 
-use std::time::{SystemTime, UNIX_EPOCH};
-
 use dealphabet_plugin_api::{AccountAccess, Manifest};
 use rusqlite::{params, Connection};
 
@@ -51,12 +49,6 @@ pub(crate) fn record_lines(conn: &Connection, manifest: &Manifest) -> Result<(),
         params![manifest.id],
     )?;
     Ok(())
-}
-
-fn unix_seconds() -> u32 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |time| time.as_secs() as u32)
 }
 
 impl Core {
@@ -151,7 +143,7 @@ impl Core {
         settings::set(
             &*self.app_db()?,
             settings::LAST_UPDATE_CHECK,
-            &unix_seconds().to_string(),
+            &settings::now_seconds().to_string(),
         )
     }
 }

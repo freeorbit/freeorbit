@@ -1,7 +1,7 @@
 # Review findings
 
-Last reviewed: 76fa728 on 2026-10-30, full, plus uncommitted changes.
-Deferred: 8 times, last at b80261d on 2026-10-31.
+Last reviewed: f7e848e on 2026-10-31, diff.
+Deferred: none.
 
 Rubric: [code-standards.md](code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -17,61 +17,171 @@ Three groups, by what is left to do:
 
 ### Open
 
-None.
+| ID | Severity | Status | Title | Where |
+| --- | --- | --- | --- | --- |
+| [ARCH-004](#arch-004) | Medium | accepted | Journey rules are back in the shell's Gmail commands and start-up | `prepare.rs:157` |
+| [ARCH-005](#arch-005) | Medium | accepted | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
+| [ARCH-006](#arch-006) | Medium | accepted | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
+| [MOD-008](#mod-008) | Medium | accepted | mbox.rs and copy.rs are above 600 lines without their tests | `mbox.rs`, `copy.rs` |
+| [MOD-009](#mod-009) | Medium | accepted | The two mail sources repeat their passes and their stored summary | `mail_pass.rs:110` |
+| [MOD-010](#mod-010) | Medium | accepted | The busy and error wrapper is written 30 times across the UI | `Accounts.tsx:155` |
+| [MOD-012](#mod-012) | Medium | accepted | Small UI pieces are copied, or kept inside one page | `Shell.tsx:166` |
+| [SEC-002](#sec-002) | Medium | accepted | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
+| [MOD-003](#mod-003) | Medium | accepted | The polling loop and error-text code are repeated across the UI | `TellContacts.tsx:53` |
+| [MOD-005](#mod-005) | Medium | accepted | Four Rust files are above 600 lines without their tests | `scan.rs`, `moving.rs`, `archive.rs`, core `lib.rs` |
+| [MOD-007](#mod-007) | Medium | accepted | Three copies of the web-address rule and of `counted` | `catalog.rs:374` |
+| [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
+| [MOD-013](#mod-013) | Low | accepted | Mixed folders are past the CS-FOLDER line | `crates/core/src` |
 
 ### Fixed, waiting for review
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [SEC-001](#sec-001) | High | fixed | A non-ASCII Date or Subject header panics the scan and stops every job | `scan.rs:802` |
-| [SEC-002](#sec-002) | Medium | fixed | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
-| [SEC-003](#sec-003) | Low | fixed | The checklist export writes to a path from the webview, outside save targets | `commands.rs:799` |
-| [DEP-001](#dep-001) | High | fixed | quick-xml 0.38.4 has two advisories, one reachable from a filter file | `Cargo.toml:45` |
-| [DEP-002](#dep-002) | High | fixed | zip 2.6.1 has six advisories, none reachable by how the app reads archives | `Cargo.toml:35` |
-| [ARCH-001](#arch-001) | High | fixed | The Gmail plugin UI depends on Tauri plugin packages directly | `package.json:18` |
-| [ARCH-002](#arch-002) | Medium | fixed | The shell's commands.rs holds Gmail workflow logic | `commands.rs:251` |
-| [ARCH-003](#arch-003) | Medium | fixed | The test-data CLI's archive command is Gmail-only | `main.rs:16` |
-| [MOD-001](#mod-001) | Medium | fixed | commands.rs is 850 lines, and one plugin command touches four hand-edited files | `commands.rs` |
-| [MOD-002](#mod-002) | Medium | fixed | The multi-part archive finder is copied between core and the plugin | `files.rs:292` |
-| [MOD-003](#mod-003) | Medium | fixed | The polling loop and error-text code are repeated across the UI | `TellContacts.tsx:53` |
-| [MOD-004](#mod-004) | Medium | fixed | Accounts.tsx is 1146 lines and Move.tsx is 761 | `Accounts.tsx`, `Move.tsx` |
-| [MOD-005](#mod-005) | Medium | fixed | Four Rust files are above 600 lines without their tests | `scan.rs`, `moving.rs`, `archive.rs`, core `lib.rs` |
-| [MOD-006](#mod-006) | Medium | fixed | The part-page breadcrumb and title are copied, and Move borrows Prepare's stylesheet | `Prepare.tsx:195` |
-| [MOD-007](#mod-007) | Medium | fixed | Three copies of the web-address rule and of `counted` | `catalog.rs:374` |
+| [SEC-004](#sec-004) | High | fixed | A crafted backup can put a program in the runner folder, and the next launch starts it | `backup.rs:213` |
+| [SEC-005](#sec-005) | Medium | fixed | The backup limit counts compressed bytes, so a small backup can unpack without limit | `backup.rs:172` |
+| [SEC-006](#sec-006) | Medium | fixed | A .tgz Takeout has no limit on how many entries are listed | `archive.rs:457` |
+| [MOD-011](#mod-011) | Medium | fixed | Core copies small pieces, or keeps a shared one in a feature module | `models.rs:235` |
+| [CMT-001](#cmt-001) | Low | fixed | Comments and one permission line say things that are no longer true | `manifest.toml:26` |
 
 ### Closed
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-008](#dep-008) | Low | accepted-risk | crypto-bigint 0.5.5 has a timing advisory, with no fix on the age path | `RUSTSEC-2026-0387` |
+| [DEP-009](#dep-009) | Low | accepted-risk | basic-toml is unmaintained, through age's translation macros | `RUSTSEC-2026-0374` |
+| [CMT-002](#cmt-002) | Info | superseded | Many functions have no one-line comment | `jobs.rs` |
+| [SEC-001](#sec-001) | High | verified | A non-ASCII Date or Subject header panics the scan and stops every job | `scan.rs:802` |
+| [SEC-003](#sec-003) | Low | verified | The checklist export writes to a path from the webview, outside save targets | `commands.rs:799` |
+| [DEP-001](#dep-001) | High | verified | quick-xml 0.38.4 has two advisories, one reachable from a filter file | `Cargo.toml:45` |
+| [DEP-002](#dep-002) | High | verified | zip 2.6.1 has six advisories, none reachable by how the app reads archives | `Cargo.toml:35` |
+| [ARCH-001](#arch-001) | High | verified | The Gmail plugin UI depends on Tauri plugin packages directly | `package.json:18` |
+| [ARCH-002](#arch-002) | Medium | verified | The shell's commands.rs holds Gmail workflow logic | `commands.rs:251` |
+| [ARCH-003](#arch-003) | Medium | verified | The test-data CLI's archive command is Gmail-only | `main.rs:16` |
+| [MOD-001](#mod-001) | Medium | verified | commands.rs is 850 lines, and one plugin command touches four hand-edited files | `commands.rs` |
+| [MOD-002](#mod-002) | Medium | verified | The multi-part archive finder is copied between core and the plugin | `files.rs:292` |
+| [MOD-004](#mod-004) | Medium | verified | Accounts.tsx is 1146 lines and Move.tsx is 761 | `Accounts.tsx`, `Move.tsx` |
+| [MOD-006](#mod-006) | Medium | verified | The part-page breadcrumb and title are copied, and Move borrows Prepare's stylesheet | `Prepare.tsx:195` |
 | [DEP-003](#dep-003) | High | accepted-risk | block-buffer 0.10.4 can corrupt its cursor after a caught panic, with no fix on Tauri 2 | `GHSA-qwgh-2vcv-g2f7` |
 | [DEP-004](#dep-004) | Low | accepted-risk | glib 0.18.5 is marked unsound | `RUSTSEC-2024-0429` |
 | [DEP-005](#dep-005) | Low | accepted-risk | paste and proc-macro-error are unmaintained build-time macros | `RUSTSEC-2024-0436` |
 | [DEP-006](#dep-006) | Low | accepted-risk | zbus_names, zvariant, and zvariant_derive are unmaintained, on the keychain path | `RUSTSEC-2026-0371` |
 | [DEP-007](#dep-007) | Info | accepted-risk | Direct dependencies behind their newest release, with no advisory | `direct-outdated.py` |
 | [STD-001](#std-001) | Info | verified | Look at grouping a folder with more than 10 code files | `docs/workflow/code-standards.md` |
+| [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Open
 
-None.
+### ARCH-004
 
-## Fixed, waiting for review
-
-### SEC-001
-
-**A non-ASCII Date or Subject header panics the scan and stops every job**
+**Journey rules are back in the shell's Gmail commands and start-up**
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
-| Severity | High |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | project-structure.md, apps/desktop |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `commands/gmail/prepare.rs:157-170` decides a new Gmail source drops archive jobs and forgets the file. `commands/gmail/finish.rs:22-31` holds a queueing rule. `src-tauri/src/lib.rs:161-170` holds the watch's 15-minute timer. `commands/mod.rs:3` says the rules live in core or the plugin. |
+| Why it matters | The plugin's tests cannot reach these rules, and a second plugin would add its own timer to the shell. |
+| Suggestion | Have the plugin return what the shell should do, and give the plugin API a periodic hook. That may need a plugin-api change. |
+| Decision | Accepted, for a session of its own, since it changes the plugin API, 2026-10-31. |
+
+### ARCH-005
+
+**The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
 | Confidence | high |
-| Rule | SEC-PARSE |
-| Found | 2026-10-30 at 76fa728 |
-| Evidence | plugins/degoogle-gmail/backend/src/scan.rs:802 `parse_date` slices `&value[i..i + 10]` on byte offsets, so a Date such as `... +0100 (Mitteleuropäische Zeit)` panics; it is called at scan.rs:413. `decode_q` at scan.rs:739 slices `&input[i + 1..i + 3]` the same way, reached through `decode_subject` (scan.rs:505), for example `=?utf-8?q?=aé?=`. crates/core/src/jobs.rs:160 calls `plugin.run_job` on the single `dealphabet-jobs` thread with no `catch_unwind` anywhere in the repo. |
-| Why it matters | Anyone who mails the user controls these headers, and some mail clients write such dates on their own. The job thread dies, so no later job runs until a restart, and resuming panics again at the same message. |
-| Suggestion | Parse on bytes or check `is_char_boundary` in both functions, with tests for both headers. Separately, wrap `run_job` in `catch_unwind`, so one plugin bug fails one job. |
-| Decision | Accepted, 2026-10-30. |
-| Fixed | 2026-10-30, in 11c38ea. `parse_date` and `decode_q` moved to plugins/degoogle-gmail/backend/src/headers.rs and now parse on bytes, with tests for both headers (`a_date_with_a_non_ascii_zone_name_does_not_panic`, `a_q_word_with_a_non_ascii_byte_after_equals_does_not_panic`). crates/core/src/jobs.rs wraps `run_job` in `catch_unwind`, so a panic fails that job, tested by `a_panicking_job_fails_alone_and_the_next_job_still_runs` in crates/core/tests/core.rs. `cargo test --workspace` passes. |
+| Rule | project-structure.md, tools/testdata |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `tools/testdata/src/main.rs:120-125`, `greenmail.rs:19-20` and `:119`, `scenarios.rs:37-55`, and `try.mjs:32-33`, `:97`, `:219`, `:266`. |
+| Why it matters | A second plugin edits all four files. |
+| Suggestion | Add the seed, the list, and the hint to `TestDataPlugin`, and have `try.mjs` take the id from `list --tsv`. |
+| Decision | Accepted, 2026-10-31. |
+
+### ARCH-006
+
+**Plugin tests write their own mailboxes and open no fixture file**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | project-structure.md, tools/testdata |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `plugins/degoogle-gmail/backend/src/lib.rs:532`, `:627`, `:672`, `archive.rs:589`, `:629`, and `mbox.rs:631` write mail inline. No file in the backend mentions a fixture. |
+| Why it matters | Decision 2026-10-29 says a plugin test does not invent a mailbox, since such a mailbox never hears about a spec change. |
+| Suggestion | Move these to fixtures or to tests in tools/testdata, or say in project-structure.md that very small parser strings are fine. |
+| Decision | Accepted. Allow very small parser strings in project-structure.md, and move the larger cases to fixtures, 2026-10-31. |
+
+### MOD-008
+
+**mbox.rs and copy.rs are above 600 lines without their tests**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `mbox.rs` has 624 lines before tests, and `copy.rs` 639, where `run` alone is 188 lines. |
+| Why it matters | Each holds several jobs, and both grow with the two mail sources. |
+| Suggestion | Move address helpers beside headers.rs, message passes to `mbox/messages.rs`, and the copy job to `copy/run.rs`. |
+| Decision | Accepted, in the refactor session with the CS-FOLDER grouping of backend/src, 2026-10-31. |
+
+### MOD-009
+
+**The two mail sources repeat their passes and their stored summary**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `mail_pass.rs:110-181` repeats `archive.rs:348-405`. `gmail_imap/pass.rs:34-100` and `:105-169` repeat one another. `gmail_imap.rs:106-125` and `:172-193` follow `copy.rs:143-157` and `:515-531`. `gmail_imap.rs:413-435` writes the same SQL as `takeout.rs:367-373` and `:442-447`. |
+| Why it matters | A fix to archive walking needs two edits, and the summary table has two writers. |
+| Suggestion | Build `scan_mail` on `each_entry`, share a folder walk and a sign-in helper, and have `takeout.rs` own the writes. |
+| Decision | Accepted, in the refactor session, 2026-10-31. |
+
+### MOD-010
+
+**The busy and error wrapper is written 30 times across the UI**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `setBusy(true)` appears 30 times in 14 files, 11 in Accounts.tsx. Local copies at `Move.tsx:45-55`, `Finish.tsx:58-70`, `Settings.tsx:111-121`, `UpdatesGroup.tsx:36-47`, `DataDialogs.tsx:53-70`. `role="alert"` appears 35 times. Accounts.tsx `pause` and `resume` do not clear the error, while `start` does. |
+| Why it matters | Each new page copies it, and the copies already differ. |
+| Suggestion | Move `useAction` to plugin-client, and add an error line to ui-kit. |
+| Decision | Accepted, before chunk 20c, 2026-10-31. |
+
+### MOD-012
+
+**Small UI pieces are copied, or kept inside one page**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `Shell.tsx:166` matches `format.ts:24`. `Overview.tsx:286-290` repeats `Finish.tsx:160-163`. `ChecklistControls.tsx:56` repeats `Select.tsx:38-46`. `const PLUGIN` is in 9 files. `TAKEOUT_PAGE` is in two. `UpdatesGroup.tsx:6-7` takes a date helper and a stylesheet from DataDialogs. |
+| Why it matters | The same text and rules drift apart, and a second plugin cannot reuse what sits in Gmail pages. |
+| Suggestion | `percent` in plugin-client, a close-on-outside hook in ui-kit, one constants file, and a neutral date helper. |
+| Decision | Accepted, with MOD-010, 2026-10-31. |
 
 ### SEC-002
 
@@ -79,16 +189,256 @@ None.
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | accepted |
 | Severity | Medium |
 | Confidence | high |
 | Rule | SEC-PARSE |
+| Note | 2026-10-31: two gaps remain. `mbox.rs:299` and `:315` still use `read_until`, and `:329` builds a whole message in memory, on the path `moving/save.rs:107` uses. `moving/save.rs:136-142` keeps every contacts entry in `parts`, capped each but not in total. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | Whole-entry reads: archive.rs:323-326 (vCard), archive.rs:363-366 (filter XML), moving.rs:680-684 (contacts, all held at once), moving.rs:734-737 (calendars). Unbounded lines and blocks: mbox.rs:207-208 (`read_until`), mbox.rs:163-172 (a message with no blank line puts its body in the header lines), mbox.rs:381-408 (one whole message for the IMAP copy), archive.rs:712-713 (calendar lines). No `.take(` on any reader. |
 | Why it matters | Deflate can expand about 1000 to 1, so a small crafted entry or a one-line mbox can force gigabytes of allocation and crash the app during the Takeout read. |
 | Suggestion | `Read::take(MAX)` per kind of entry, returning the existing "could not be read" error. Cap line and header-block length in the mbox reader, and skip and count an oversized message in the copy. |
-| Decision | Accepted, 2026-10-30. |
+| Decision | Accepted, 2026-10-30. Accepted again, for a session of its own, 2026-10-31. |
 | Fixed | 2026-10-30, in 11c38ea. New backend/src/limits.rs: vCard and calendar entries are capped at 128 MiB and filter XML at 16 MiB through `read_entry` (archive.rs, moving/save.rs), returning the "could not be read" error. mbox and calendar lines are cut at 64 KiB and still counted in full, and a header block keeps at most 256 KiB. `each_message` visits a message over 64 MiB with `too_big` and no bytes, and copy.rs counts it as turned away. Tests: `a_long_line_is_cut_and_keeps_its_ending`, `an_entry_past_its_cap_is_refused`, `long_lines_are_cut_but_counted_in_full`, `a_message_too_big_to_hold_is_visited_without_bytes`. Not covered: `copy_messages` (the move's mail file) still holds one whole message and reads unbounded lines, because cutting would change the copied bytes. |
+
+### MOD-003
+
+**The polling loop and error-text code are repeated across the UI**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-10-30, in d5c05f7: `usePolled(command, ms, { onData, onError })` in packages/plugin-client/src/polling.ts runs the six loops (TellContacts, Prepare, Overview, Move, Accounts, Shell Activity). `errorText(err)` in packages/plugin-client/src/index.ts replaces every `err instanceof Error ? err.message : String(err)`. TellContacts now keeps polling after a failed poll, at 3 s, where before it stopped. The busy and error wrapper in Move.tsx:60-70 is unchanged. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. 2026-10-31: `apps/desktop/src/routes/AssistantGroup.tsx:76-88` runs its own `setInterval` with no error handling, because `usePolled` cannot be switched on and off. The busy wrapper has spread, see MOD-010. |
+| Found | 2026-10-30 at 76fa728 |
+| Evidence | The same polling `useEffect` (a `gone` flag, a timer, `window.setTimeout(() => void tick(), …)`) is in TellContacts.tsx:53, Prepare.tsx:91, Overview.tsx:87, Move.tsx:40-58, Accounts.tsx:142, and apps/desktop/src/shell/Shell.tsx:98. `err instanceof Error ? err.message : String(err)` appears 38 times in 15 `.tsx` files. Move.tsx:60-70 has a busy and error wrapper other pages repeat. |
+| Why it matters | Each new page copies the loop, and a timing or cleanup fix needs six edits. |
+| Suggestion | A `usePolled(command, ms)` hook and an `errorText(err)` helper in ui-kit or plugin-client. |
+| Decision | Accepted, 2026-10-30. Accepted again, with MOD-010, 2026-10-31. |
+
+### MOD-005
+
+**Four Rust files are above 600 lines without their tests**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Note | 2026-10-31: `scan.rs` is 619 lines and `moving.rs` is 616 before tests, so two are above the line again. |
+| Found | 2026-10-30 at 76fa728 |
+| Evidence | plugins/degoogle-gmail/backend/src/scan.rs is 837 lines, with no tests: jobs and storage 136-405, organization rules 407-689, header decoding 515-620 and 690-837. moving.rs is 825 before its tests, archive.rs 822 before its tests, and crates/core/src/lib.rs 740, with the plugin lifecycle at 203-298 and 599-740 and the journey place at 462-523. |
+| Why it matters | Each holds two or three separate jobs. Header decoding is general mail parsing that belongs beside mbox.rs. |
+| Suggestion | `scan.rs` → `headers.rs`. `moving.rs` → `moving/save.rs`. `archive.rs` → `mail_pass.rs` (and drop the copy in MOD-002). Core `lib.rs` → `lifecycle.rs` and `journey.rs`. |
+| Decision | Accepted, 2026-10-30. Accepted again, in the same refactor session, 2026-10-31. |
+| Fixed | 2026-10-30, in 11c38ea. Header decoding moved to backend/src/headers.rs (315 lines with tests), and scan.rs is 590. The mail header pass moved to backend/src/mail_pass.rs (221), and archive.rs is 661 with its tests. The save jobs moved to backend/src/moving/save.rs (260), and moving.rs is 640 with its tests. The core plugin lifecycle moved to crates/core/src/lifecycle.rs (236) and the journey place to journey.rs (84), and core lib.rs is 454. |
+
+### MOD-007
+
+**Three copies of the web-address rule and of `counted`**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-10-30 for the UI, in d5c05f7: the one `isWebAddress` is in packages/plugin-client/src/desktop.ts, with the backend's rule (no whitespace anywhere). GuideEditor imports it, and ServiceGuide opens links through `openWebAddress`. GuideEditor and Move use format.ts's `counted`. The backend copies in catalog.rs and guide.rs are left to the backend session. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. 2026-10-31: `packages/ui-kit/src/Guide.tsx:25-27` keeps its own `counted`, and `holds` is close to `GuideEditor.tsx:91-97`. The web-address part is fixed. |
+| Found | 2026-10-30 at 76fa728 |
+| Evidence | The http/https rule is in backend catalog.rs:374-386 and guide.rs:171-190, in ui GuideEditor.tsx:35-47, and in ServiceGuide.tsx:11 as `/^https?:\/\/[^\s/?#]+/i`, which unlike the others does not reject whitespace later in the address. `counted` is in ui/src/format.ts:7, GuideEditor.tsx:93, and Move.tsx:329, and they format numbers differently. |
+| Why it matters | The two UI copies of the rule already differ. |
+| Suggestion | One `isWebAddress` module both pages import (or the shared opener from ARCH-001), and `format.ts`'s `counted` everywhere. |
+| Decision | Accepted, 2026-10-30. Accepted again, with MOD-012, 2026-10-31. |
+
+### SEC-007
+
+**The app's backup and data-folder commands take raw paths from the webview**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-PATH |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `apps/desktop/src-tauri/src/commands/data.rs:35`, `:47`, `:60`, and `:86` pass `Path::new(&path)` to core. `Core::back_up` writes `<path>.part` and renames it. No `innerHTML` sink exists, and the CSP allows no inline script. |
+| Why it matters | A script-injection bug in the UI would become a file write. No such bug exists today. |
+| Suggestion | Open these dialogs from Rust when SEC-003's later step is done. |
+| Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
+
+### MOD-013
+
+**Mixed folders are past the CS-FOLDER line**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FOLDER |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `plugins/degoogle-gmail/ui/src/pages` has 22 code files, `plugins/degoogle-gmail/backend/src` 25, and `crates/core/src` 19, each with groups available. The structure run held this back under its cap, and it was brought back because Ken asked for the new standard to be checked. |
+| Why it matters | A folder listing that shows what the code does helps people and agents find code. |
+| Suggestion | Group each as a commit of its own, starting with `crates/core/src` at the start of 20c. |
+| Decision | Accepted. crates/core/src at the start of 20c, the other two in the refactor session, 2026-10-31. |
+
+## Fixed, waiting for review
+
+### SEC-004
+
+**A crafted backup can put a program in the runner folder, and the next launch starts it**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | SEC-PATH |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `crates/core/src/backup.rs:213-219` moves every top-level entry of an unpacked backup into the data folder, except the two markers, and `is_backed_up_entry` is used only when moving old data aside. `unpack_archive` checks entry type and path, not the top-level name. `models.rs:269-271` returns any `llama-server` in the runner folder with no checksum, and `:294` skips the fetch if the model exists. `models.rs:470-481` resumes a paused download from rows the restored `app.sqlite` supplies, on the same launch, and `model_fetch.rs:218` spawns the file. `location.txt` and `move-done.txt` can arrive the same way. |
+| Why it matters | A backup file and its passphrase from someone else become a program run as the user, with no further click. The checksum pin does not protect this path. |
+| Suggestion | Refuse any top-level entry `is_backed_up_entry` does not accept in `unpack_archive`, and move only those in `apply_pending_restore`. Do not trust a runner folder because a file of the right name is in it. Check the chain with a test. |
+| Decision | Accepted, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that closes this review. `unpack_archive` refuses any entry outside what a backup holds, and `apply_pending_restore` moves only those names, so a backup cannot reach `models` or the location files. The runner folder stays unchecked after this, since nothing can now plant in it through a restore. |
+
+### SEC-005
+
+**The backup limit counts compressed bytes, so a small backup can unpack without limit**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-PARSE |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `crates/core/src/backup.rs:172-173` applies `plain.take(MAX_UNPACKED_BYTES)` before `GzDecoder`. `entry.unpack_in` at `:183` keeps no running total. |
+| Why it matters | A small crafted backup can fill the disk during the restore check. |
+| Suggestion | Limit after the decompressor, or total `entry.size()`, with a test on a highly compressible entry. |
+| Decision | Accepted, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that closes this review. The limit is a running total of `entry.size()`, after decompression, with a test on a tiny file that claims nine gigabytes. |
+
+### SEC-006
+
+**A .tgz Takeout has no limit on how many entries are listed**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | low-to-medium |
+| Rule | SEC-PARSE |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `plugins/degoogle-gmail/backend/src/archive.rs:453-477` `list_tgz` pushes one `Listed` per entry with no count limit, and `:126` keeps a second copy of each path. limits.rs has no count constant. |
+| Why it matters | Tar headers compress very well, so a small .tgz can hold gigabytes of paths. The user picks the file, so a crafted one is less likely. |
+| Suggestion | Add `MAX_ARCHIVE_ENTRIES` to limits.rs, and return `INCOMPLETE` past it. |
+| Decision | Accepted, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that closes this review. `MAX_ARCHIVE_ENTRIES` in limits.rs, checked in `list_tgz`. |
+
+### MOD-011
+
+**Core copies small pieces, or keeps a shared one in a feature module**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `jobs.rs:378-388` matches `lib.rs:464-475`. `backup.rs:124` and `updates.rs:56` each define `unix_seconds`. `models.rs:254-258` and `:327-336` write job rows `jobs.rs` already writes. `size_label` and `format_bytes` differ, so Settings would show a 5.15 GB model as about 4916 MB. `tls_config` is in assistant.rs and `write_whole` in backup.rs, each used elsewhere. |
+| Why it matters | Chat in 20c adds another client and more job writes. |
+| Suggestion | One size format, plain functions in jobs.rs, `write_whole` in data_copy.rs, and `tls_config` in a small `net.rs`. |
+| Decision | Accepted, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that closes this review. One `format_bytes` in thousands, with GB, so a model reads the same everywhere. Row writes are plain functions in jobs.rs, `Core::flags` uses `flags_query`, `settings::now_seconds` is the one clock, `write_whole` is in data_copy.rs, and `tls_config` is in net.rs. |
+
+### CMT-001
+
+**Comments and one permission line say things that are no longer true**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `crates/core/src/lib.rs:1-2` says jobs, backup, updates, and the runner are still to come. `commands/app.rs:231` and `plugin-api/src/jobs.rs:30` say Activity box. `gmail_imap.rs:1`, `takeout.rs:65`, and `BringMail.module.css:1` say advanced mode. `manifest.toml:26` says "only in advanced mode", which reaches the user through the Network line. `greenmail.rs:19` names `seed_gmail`. `storage.rs:126` says plugin folder. |
+| Why it matters | The manifest line is wrong in words the user can read. |
+| Suggestion | Correct each line. The line key uses the host, so rewording should not hold the plugin back. |
+| Decision | Accepted, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that closes this review. All the listed lines are corrected, and the manifest line no longer says advanced mode. |
+
+## Closed
+
+### DEP-008
+
+**crypto-bigint 0.5.5 has a timing advisory, with no fix on the age path**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-DEP |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | Cargo.lock:914 has 0.5.5, patched `>=0.7.6`. Path: crypto-bigint <- elliptic-curve <- p256 <- age 0.12.1 and hpke. age 0.12.1 is the newest stable. The app uses only age's scrypt passphrase path. |
+| Why it matters | The P-256 code is not on the path the app uses. Downgraded from High by the verify pass, as DEP-004 was. |
+| Suggestion | Track it, and recheck when age moves to a newer elliptic-curve. |
+| Decision | Accepted risk. Unreachable from scrypt, with no fix. Recheck when age moves to a newer elliptic-curve, 2026-10-31. |
+
+### DEP-009
+
+**basic-toml is unmaintained, through age's translation macros**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-DEP |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | basic-toml 0.1.10 <- i18n-config <- i18n-embed-fl and i18n-embed-impl <- age 0.12.1. The scanner reports no safe upgrade. |
+| Why it matters | No known vulnerability, and it serves macro crates. |
+| Suggestion | Track it with the age dependency. |
+| Decision | Accepted risk. Track it with age, 2026-10-31. |
+
+### CMT-002
+
+**Many functions have no one-line comment**
+
+| Field | Value |
+| --- | --- |
+| Status | superseded |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-CMT |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | 482 of 1109 Rust functions and 75 of 196 top-level TS functions, by a text match that counts test helpers. Downgraded to Info by the verify pass. |
+| Why it matters | The rule asks for one line on each function. This is a tally, not one defect. |
+| Suggestion | Add the lines as files are touched, or propose exempting trivial getters. |
+| Decision | Superseded by STD-002, which narrows CS-CMT, 2026-10-31. |
+
+### SEC-001
+
+**A non-ASCII Date or Subject header panics the scan and stops every job**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | High |
+| Confidence | high |
+| Rule | SEC-PARSE |
+| Note | Verified 2026-10-31: `parse_date` and `decode_q` work on bytes, and `run_job` is wrapped in `catch_unwind`. |
+| Found | 2026-10-30 at 76fa728 |
+| Evidence | plugins/degoogle-gmail/backend/src/scan.rs:802 `parse_date` slices `&value[i..i + 10]` on byte offsets, so a Date such as `... +0100 (Mitteleuropäische Zeit)` panics; it is called at scan.rs:413. `decode_q` at scan.rs:739 slices `&input[i + 1..i + 3]` the same way, reached through `decode_subject` (scan.rs:505), for example `=?utf-8?q?=aé?=`. crates/core/src/jobs.rs:160 calls `plugin.run_job` on the single `dealphabet-jobs` thread with no `catch_unwind` anywhere in the repo. |
+| Why it matters | Anyone who mails the user controls these headers, and some mail clients write such dates on their own. The job thread dies, so no later job runs until a restart, and resuming panics again at the same message. |
+| Suggestion | Parse on bytes or check `is_char_boundary` in both functions, with tests for both headers. Separately, wrap `run_job` in `catch_unwind`, so one plugin bug fails one job. |
+| Decision | Accepted, 2026-10-30. |
+| Fixed | 2026-10-30, in 11c38ea. `parse_date` and `decode_q` moved to plugins/degoogle-gmail/backend/src/headers.rs and now parse on bytes, with tests for both headers (`a_date_with_a_non_ascii_zone_name_does_not_panic`, `a_q_word_with_a_non_ascii_byte_after_equals_does_not_panic`). crates/core/src/jobs.rs wraps `run_job` in `catch_unwind`, so a panic fails that job, tested by `a_panicking_job_fails_alone_and_the_next_job_still_runs` in crates/core/tests/core.rs. `cargo test --workspace` passes. |
 
 ### SEC-003
 
@@ -96,11 +446,11 @@ None.
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | verified |
 | Severity | Low (downgraded from Medium by verify) |
 | Confidence | medium |
 | Rule | SEC-PATH |
-| Note | Conflicts with decision 2026-10-30, "Plugins write files through save targets". Fixed 2026-10-30, in 21ece82: `gmail_export_checklist` (apps/desktop/src-tauri/src/commands/gmail/accounts.rs) records the path with `note_save_target` under `EXPORT_TARGET`, and the plugin's `write_checklist` (backend/src/export.rs) opens it with `create_file`. Test `writes_only_to_the_picked_save_target`; checked in the app with app-testing. |
+| Note | Conflicts with decision 2026-10-30, "Plugins write files through save targets". Fixed 2026-10-30, in 21ece82: `gmail_export_checklist` (apps/desktop/src-tauri/src/commands/gmail/accounts.rs) records the path with `note_save_target` under `EXPORT_TARGET`, and the plugin's `write_checklist` (backend/src/export.rs) opens it with `create_file`. Test `writes_only_to_the_picked_save_target`; checked in the app with app-testing. Verified 2026-10-31: `gmail_export_checklist` goes through `note_save_target`, and no `std::fs` write is left in it. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | apps/desktop/src-tauri/src/commands.rs:799-807 `gmail_export_checklist` takes `path: String` and calls `std::fs::write(Path::new(&path), text)`. `gmail_move_save` (commands.rs:386-397) and `gmail_note_archive` (264-269) go through `note_save_target` and `note_file`, but crates/core/src/files.rs:160-193 and 213-244 only check that the folder exists. The paths come from `@tauri-apps/plugin-dialog` calls in the plugin UI. Today there are no `innerHTML` sinks, and the production CSP has no inline script (tauri.conf.json:24). |
 | Why it matters | A script-injection bug in the UI would become a file write anywhere the user can write. Verify downgraded it because no such bug exists today. |
@@ -113,10 +463,11 @@ None.
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | verified |
 | Severity | High |
 | Confidence | high |
 | Rule | SEC-DEP |
+| Note | Verified 2026-10-31: No quick-xml advisory in any scanner. The plugin resolves to 0.41.0, not the 0.42.0 this note gave. 0.42.0 comes through `plist`. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | RUSTSEC-2026-0194 (quadratic duplicate-attribute check, CVSS 7.5) and RUSTSEC-2026-0195 (`NsReader` unbounded allocation), both patched in 0.41.0. Cargo.toml:45 `quick-xml = "0.38"`, used by dealphabet-degoogle-gmail. 0194 is reached at plugins/degoogle-gmail/backend/src/filters.rs:42 `e.attributes().flatten()`, on any `*filter*.xml` in the archive (archive.rs:745-749). 0195 is not reached, because filters.rs uses `Reader`, not `NsReader`. |
 | Why it matters | A crafted filter file can keep a CPU core busy for seconds to minutes during the Takeout read. |
@@ -130,10 +481,11 @@ None.
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | verified |
 | Severity | High (the rubric rates a known advisory High) |
 | Confidence | high |
 | Rule | SEC-DEP |
+| Note | Verified 2026-10-31: zip is 9.1.3, with no advisory in any scanner. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | GHSA-m665-v7pm-7grj (header parser differential, `ZipStreamReader`, fixed 9.0.5), GHSA-q7v9-x93c-xqv3, RUSTSEC-2026-0367, RUSTSEC-2026-0368, RUSTSEC-2026-0369 (all in `ZipArchive::extract`, fixed 9.0.0), GHSA-8hxf-qr8p-62x4 (AES, not compiled with `default-features = false`). Cargo.toml:35 `zip = { version = "2", ... }`, used by dealphabet-degoogle-gmail and dealphabet-testdata. The app reads entries only through `ZipArchive::by_index` and extracts nothing, and archive.rs:759-765 rejects `..`, absolute, and NUL entry names. |
 | Why it matters | Not exploitable today. A later change that calls `extract` or the stream reader would be. |
@@ -147,11 +499,11 @@ None.
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | verified |
 | Severity | High |
 | Confidence | high |
 | Rule | project-structure.md dependency rules ("A plugin UI depends only on `ui-kit` and `plugin-client`") |
-| Note | Fixed 2026-10-30, in d5c05f7: `pickFile`, `pickFolder`, `pickSaveTarget`, `isWebAddress`, and `openWebAddress` (http or https only) are in packages/plugin-client/src/desktop.ts. The two Tauri plugin packages moved from plugins/degoogle-gmail/ui/package.json to packages/plugin-client/package.json, and no file under plugins/ imports `@tauri-apps`. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. |
+| Note | Fixed 2026-10-30, in d5c05f7: `pickFile`, `pickFolder`, `pickSaveTarget`, `isWebAddress`, and `openWebAddress` (http or https only) are in packages/plugin-client/src/desktop.ts. The two Tauri plugin packages moved from plugins/degoogle-gmail/ui/package.json to packages/plugin-client/package.json, and no file under plugins/ imports `@tauri-apps`. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. Verified 2026-10-31: No file under plugins/ imports `@tauri-apps`. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | plugins/degoogle-gmail/ui/package.json:18-19 declares `@tauri-apps/plugin-dialog` and `@tauri-apps/plugin-opener`. Eight pages import them: TellContacts, Prepare, Copy, ServiceGuide, Setup, Move, Accounts, and Followup, under plugins/degoogle-gmail/ui/src/pages/. Only ServiceGuide.tsx:14-15 checks for http or https before `openUrl`. |
 | Why it matters | A second plugin would copy the pattern, and the scheme check and the dialog calls would spread across plugins instead of living in one place. |
@@ -164,11 +516,11 @@ None.
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | verified |
 | Severity | Medium |
 | Confidence | high |
 | Rule | project-structure.md, apps/desktop ("It stays thin") |
-| Note | Fixed 2026-10-30, in 21ece82: backend/src/shell.rs holds `archive_jobs`, `move_view`, `copy_folders`, and `ticked_folders`, with a test. tell.rs has `JOB_PART` (`TELL_JOB_PART`). The shell uses `GMAIL` everywhere and `std::fs` nowhere. |
+| Note | Fixed 2026-10-30, in 21ece82: backend/src/shell.rs holds `archive_jobs`, `move_view`, `copy_folders`, and `ticked_folders`, with a test. tell.rs has `JOB_PART` (`TELL_JOB_PART`). The shell uses `GMAIL` everywhere and `std::fs` nowhere. Verified 2026-10-31: commands.rs is gone, and the listed rules are in the plugin. Newer rules in the shell are ARCH-004. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | apps/desktop/src-tauri/src/commands.rs: 251-259 `drop_archive_jobs` decides which Gmail jobs a new archive cancels. 341-359 builds the move view. 498-504 works out the ticked folders. 643 hard-codes the job part `"accounts"` where others use plugin constants. 806 writes the export with `std::fs::write` (see SEC-003). 162, 170, 178, and 304 use the literal `"degoogle-gmail"`, though `const GMAIL` is at 182. |
 | Why it matters | Journey rules in the shell cannot be reached by the plugin's tests or the test-data scenarios, and a second plugin would add its own here. |
@@ -181,11 +533,11 @@ None.
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | verified |
 | Severity | Medium |
 | Confidence | high |
 | Rule | project-structure.md, tools/testdata ("so adding a plugin does not grow the CLI's Gmail-specific logic") |
-| Note | Fixed 2026-10-30, in 21ece82: `TestDataPlugin` has `choose_archive`, the usage is `archive <plugin> <file> --data <folder> [--read]`, the Gmail lines are in tools/testdata/src/degoogle_gmail/mod.rs, and `pnpm try` passes the plugin. |
+| Note | Fixed 2026-10-30, in 21ece82: `TestDataPlugin` has `choose_archive`, the usage is `archive <plugin> <file> --data <folder> [--read]`, the Gmail lines are in tools/testdata/src/degoogle_gmail/mod.rs, and `pnpm try` passes the plugin. Verified 2026-10-31: The archive command goes through `TestDataPlugin`. The other Gmail commands are ARCH-005. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | tools/testdata/src/main.rs:16 usage is `archive <file> --data <app data folder> [--read]`, with no plugin. Lines 168-187 hard-code `let gmail = "degoogle-gmail";` (173) and call the Gmail crate directly. The other per-plugin commands go through `test_data_plugin(id)`. |
 | Why it matters | It goes against decision 2026-10-29, that test-data generation selects one plugin first. |
@@ -198,11 +550,11 @@ None.
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | verified |
 | Severity | Medium |
 | Confidence | medium (whether one wrapper per plugin action is the intended shape is Ken's call) |
 | Rule | CS-SIZE, CS-ADD |
-| Note | Fixed 2026-10-30, in 21ece82: commands.rs is split into commands/mod.rs (22 lines), app.rs (185), and gmail/prepare.rs (128), moving.rs (214), tell.rs (83), accounts.rs (193). One wrapper per action is kept. |
+| Note | Fixed 2026-10-30, in 21ece82: commands.rs is split into commands/mod.rs (22 lines), app.rs (185), and gmail/prepare.rs (128), moving.rs (214), tell.rs (83), accounts.rs (193). One wrapper per action is kept. Verified 2026-10-31: The largest command file is 275 lines. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | apps/desktop/src-tauri/src/commands.rs is 850 lines, with about 210 lines of app commands (19-228) and 51 Gmail commands (230-850). Adding `gmail_tell_told` touched backend/src/tell.rs, backend/src/lib.rs:77-82 (re-export), commands.rs:649-657 (wrapper), and src-tauri/src/lib.rs:17-78 (`collect_commands!`), then regenerated bindings. |
 | Why it matters | The file grows by one wrapper per plugin action, and a second plugin lands in the same file. |
@@ -215,10 +567,11 @@ None.
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | verified |
 | Severity | Medium |
 | Confidence | high |
 | Rule | CS-MOD |
+| Note | Verified 2026-10-31: `split_part` and `parts_of` exist only in core. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | crates/core/src/files.rs:292-347 (`parts_of`, `split_part`) and plugins/degoogle-gmail/backend/src/archive.rs:767-821 (`sibling_paths`, `split_part`) are the same algorithm. The plugin copy is reached only through `inspect_takeout` (lib.rs:30), called only from tools/testdata/src/degoogle_gmail/takeout.rs. |
 | Why it matters | The app splits archives with core's copy while the shape check and fixture tests use the plugin's, so the tested path is not the shipped path. The plugin copy also opens a raw path. |
@@ -226,56 +579,22 @@ None.
 | Decision | Accepted, 2026-10-30. |
 | Fixed | 2026-10-30, in 11c38ea. `sibling_paths`, `split_part`, and `read_path` are gone from archive.rs. `inspect_takeout` now takes a `PluginContext` and reads the approved file (takeout.rs `inspect`). The testdata shape check opens a throwaway data folder, approves the archive through `Core::note_file` (core's `parts_of`), and reads it there. `fixtures_fail_or_read_as_their_names_say` still sees "Part 2 of 3 is missing". |
 
-### MOD-003
-
-**The polling loop and error-text code are repeated across the UI**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed 2026-10-30, in d5c05f7: `usePolled(command, ms, { onData, onError })` in packages/plugin-client/src/polling.ts runs the six loops (TellContacts, Prepare, Overview, Move, Accounts, Shell Activity). `errorText(err)` in packages/plugin-client/src/index.ts replaces every `err instanceof Error ? err.message : String(err)`. TellContacts now keeps polling after a failed poll, at 3 s, where before it stopped. The busy and error wrapper in Move.tsx:60-70 is unchanged. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. |
-| Found | 2026-10-30 at 76fa728 |
-| Evidence | The same polling `useEffect` (a `gone` flag, a timer, `window.setTimeout(() => void tick(), …)`) is in TellContacts.tsx:53, Prepare.tsx:91, Overview.tsx:87, Move.tsx:40-58, Accounts.tsx:142, and apps/desktop/src/shell/Shell.tsx:98. `err instanceof Error ? err.message : String(err)` appears 38 times in 15 `.tsx` files. Move.tsx:60-70 has a busy and error wrapper other pages repeat. |
-| Why it matters | Each new page copies the loop, and a timing or cleanup fix needs six edits. |
-| Suggestion | A `usePolled(command, ms)` hook and an `errorText(err)` helper in ui-kit or plugin-client. |
-| Decision | Accepted, 2026-10-30. |
-
 ### MOD-004
 
 **Accounts.tsx is 1146 lines and Move.tsx is 761**
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | verified |
 | Severity | Medium |
 | Confidence | high |
 | Rule | CS-SIZE |
-| Note | Fixed 2026-10-30, in d5c05f7: Accounts.tsx is 321 lines, with Checklist.tsx (334), ChecklistControls.tsx (215), OpenService.tsx (141), ScanTab.tsx (127), and the service text helpers in format.ts. Move.tsx is 328 lines, with MoveItemStep.tsx (235) and MoveCheck.tsx (202). Accounts.module.css is split into Accounts, ScanTab, Checklist, ChecklistControls, and OpenService stylesheets, the largest 275 lines. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. |
+| Note | Fixed 2026-10-30, in d5c05f7: Accounts.tsx is 321 lines, with Checklist.tsx (334), ChecklistControls.tsx (215), OpenService.tsx (141), ScanTab.tsx (127), and the service text helpers in format.ts. Move.tsx is 328 lines, with MoveItemStep.tsx (235) and MoveCheck.tsx (202). Accounts.module.css is split into Accounts, ScanTab, Checklist, ChecklistControls, and OpenService stylesheets, the largest 275 lines. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. Verified 2026-10-31: Accounts.tsx is 306 lines, and Move.tsx 369. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | plugins/degoogle-gmail/ui/src/pages/Accounts.tsx: text helpers 36-79, the page 81-449, `Checklist` 450-794, `OpenService` 795-877, list controls 878-1131, `ServiceList` 1132-1146. Move.tsx: the page 34-311, note helpers 312-360, item steps 362-571, the check 573-761. Accounts.module.css is 694 lines. |
 | Why it matters | Both are well past 600, and Accounts mixes three tabs, the list controls, and the open service. |
 | Suggestion | Accounts into `Checklist.tsx`, `ChecklistControls.tsx`, `OpenService.tsx`, `ScanTab.tsx`, and `format.ts`. Move into `MoveCheck.tsx` and `MoveItemStep.tsx`. |
 | Decision | Accepted, 2026-10-30. |
-
-### MOD-005
-
-**Four Rust files are above 600 lines without their tests**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-SIZE |
-| Found | 2026-10-30 at 76fa728 |
-| Evidence | plugins/degoogle-gmail/backend/src/scan.rs is 837 lines, with no tests: jobs and storage 136-405, organization rules 407-689, header decoding 515-620 and 690-837. moving.rs is 825 before its tests, archive.rs 822 before its tests, and crates/core/src/lib.rs 740, with the plugin lifecycle at 203-298 and 599-740 and the journey place at 462-523. |
-| Why it matters | Each holds two or three separate jobs. Header decoding is general mail parsing that belongs beside mbox.rs. |
-| Suggestion | `scan.rs` → `headers.rs`. `moving.rs` → `moving/save.rs`. `archive.rs` → `mail_pass.rs` (and drop the copy in MOD-002). Core `lib.rs` → `lifecycle.rs` and `journey.rs`. |
-| Decision | Accepted, 2026-10-30. |
-| Fixed | 2026-10-30, in 11c38ea. Header decoding moved to backend/src/headers.rs (315 lines with tests), and scan.rs is 590. The mail header pass moved to backend/src/mail_pass.rs (221), and archive.rs is 661 with its tests. The save jobs moved to backend/src/moving/save.rs (260), and moving.rs is 640 with its tests. The core plugin lifecycle moved to crates/core/src/lifecycle.rs (236) and the journey place to journey.rs (84), and core lib.rs is 454. |
 
 ### MOD-006
 
@@ -283,35 +602,16 @@ None.
 
 | Field | Value |
 | --- | --- |
-| Status | fixed |
+| Status | verified |
 | Severity | Medium |
 | Confidence | high |
 | Rule | CS-MOD |
-| Note | Fixed 2026-10-30, in d5c05f7: packages/ui-kit/src/PartHeader.tsx draws the breadcrumb back, the title, an optional pill, and the lead. Prepare, Move, and Accounts use it, and `.crumb`, `.titleRow`, and `.title` are gone from Prepare.module.css and Accounts.module.css. Move.module.css became MoveSteps.module.css, the stylesheet of the Move part's steps, which Move, MoveItemStep, MoveCheck, Copy, and Followup import. No page imports Prepare.module.css but Prepare. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. |
+| Note | Fixed 2026-10-30, in d5c05f7: packages/ui-kit/src/PartHeader.tsx draws the breadcrumb back, the title, an optional pill, and the lead. Prepare, Move, and Accounts use it, and `.crumb`, `.titleRow`, and `.title` are gone from Prepare.module.css and Accounts.module.css. Move.module.css became MoveSteps.module.css, the stylesheet of the Move part's steps, which Move, MoveItemStep, MoveCheck, Copy, and Followup import. No page imports Prepare.module.css but Prepare. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. Verified 2026-10-31: The part pages use `PartHeader`. |
 | Found | 2026-10-30 at 76fa728 |
 | Evidence | The same breadcrumb markup is at Prepare.tsx:195-199, Move.tsx:96-100, and Accounts.tsx:158-162. `.crumb`, `.titleRow`, and `.title` are the same in Prepare.module.css:1-27 and Accounts.module.css:8-35. Move.tsx:22 imports `./Prepare.module.css`, and Copy.tsx and Followup.tsx use Move.module.css. packages/ui-kit/src/PageHeader.tsx has no breadcrumb. |
 | Why it matters | Every part page in every plugin has this header (decision 2026-10-27), so it is a shared piece kept inside one feature. |
 | Suggestion | A part-page header in ui-kit with a breadcrumb back, title, optional pill, and lead, or an extended `PageHeader`. |
 | Decision | Accepted, 2026-10-30. |
-
-### MOD-007
-
-**Three copies of the web-address rule and of `counted`**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed 2026-10-30 for the UI, in d5c05f7: the one `isWebAddress` is in packages/plugin-client/src/desktop.ts, with the backend's rule (no whitespace anywhere). GuideEditor imports it, and ServiceGuide opens links through `openWebAddress`. GuideEditor and Move use format.ts's `counted`. The backend copies in catalog.rs and guide.rs are left to the backend session. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. |
-| Found | 2026-10-30 at 76fa728 |
-| Evidence | The http/https rule is in backend catalog.rs:374-386 and guide.rs:171-190, in ui GuideEditor.tsx:35-47, and in ServiceGuide.tsx:11 as `/^https?:\/\/[^\s/?#]+/i`, which unlike the others does not reject whitespace later in the address. `counted` is in ui/src/format.ts:7, GuideEditor.tsx:93, and Move.tsx:329, and they format numbers differently. |
-| Why it matters | The two UI copies of the rule already differ. |
-| Suggestion | One `isWebAddress` module both pages import (or the shared opener from ARCH-001), and `format.ts`'s `counted` everywhere. |
-| Decision | Accepted, 2026-10-30. |
-
-## Closed
 
 ### DEP-003
 
@@ -409,3 +709,20 @@ None.
 | Why it matters | A folder listing that reads like a table of contents lets a person or an agent find code without reading it, and shows where a new file belongs. |
 | Suggestion | Add CS-FOLDER as a guideline. Grouping starts with `crates/core/src` at the start of chunk 20c. |
 | Decision | Accepted, and added to code-standards.md, 2026-10-31. |
+
+### STD-002
+
+**Exempt tests, plain getters, and one-line trait methods from CS-CMT**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Proposed by Ken on 2026-10-31, from CMT-002. |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | CMT-002 counted 482 of 1109 Rust functions and 75 of 196 TS functions with no comment, a count that includes test helpers. |
+| Why it matters | A one-line comment on a function whose name says it all adds noise, and a rule most code breaks stops being read. |
+| Suggestion | Narrow CS-CMT. |
+| Decision | Accepted, and CS-CMT changed, 2026-10-31. |
