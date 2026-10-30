@@ -1,5 +1,6 @@
 import {
   commands,
+  percent,
   unwrap,
   type CopyFolder,
   type CopyView,
@@ -8,12 +9,10 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button, Pill } from "@dealphabet/ui-kit";
 
+import { PLUGIN } from "../constants.ts";
 import { ConnectForm } from "../ConnectForm.tsx";
 import { StepHelp } from "../StepHelp.tsx";
-import { percent } from "../format.ts";
 import styles from "./MoveSteps.module.css";
-
-const PLUGIN = "degoogle-gmail";
 
 // gm-move-connect, gm-move-connect-refused, gm-move-imap-ready, gm-move
 // (GM-07). This app copies mail into the new mailbox over IMAP.

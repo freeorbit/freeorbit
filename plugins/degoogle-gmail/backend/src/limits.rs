@@ -12,6 +12,7 @@ pub const MAX_FILTER_FILE: u64 = 16 * 1024 * 1024;
 /// Longest line kept from a header, a calendar, or a scanned body.
 pub const MAX_LINE: usize = 64 * 1024;
 /// Most header bytes kept for one message; later header lines are dropped.
+/// The mail file copy holds this much to read the labels, then streams.
 pub const MAX_HEADER_BLOCK: usize = 256 * 1024;
 /// Largest message the IMAP copy holds in memory; a bigger one is skipped.
 pub const MAX_MESSAGE: usize = 64 * 1024 * 1024;

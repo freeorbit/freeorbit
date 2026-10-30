@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 
-import { openWebAddress, type Choice, type ItemState, type ItemStatus, type MoveItem } from "@dealphabet/plugin-client";
-import { Button, Icon, Pill, type StatusState } from "@dealphabet/ui-kit";
+import { openWebAddress, percent, type Choice, type ItemState, type ItemStatus, type MoveItem } from "@dealphabet/plugin-client";
+import { Button, counted, Icon, Pill, type StatusState } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
-import { counted, percent } from "../format.ts";
 import styles from "./MoveSteps.module.css";
 
 export const NAMES: Record<MoveItem, string> = { mail: "Mail", contacts: "Contacts", calendar: "Calendar" };

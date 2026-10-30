@@ -3,11 +3,11 @@ import { useState } from "react";
 import { openWebAddress, type Finish } from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, Icon, Pill } from "@dealphabet/ui-kit";
 
+import { TAKEOUT_PAGE } from "../constants.ts";
 import { StepHelp } from "../StepHelp.tsx";
 import { dayLabel } from "../format.ts";
 import styles from "./Finish.module.css";
 
-const TAKEOUT_PAGE = "https://takeout.google.com/";
 const NOT_BACKED_UP = ["Drive and Photos", "YouTube, Keep, and Maps", "Purchases on Google Play"];
 
 // gm-finish-backup and gm-confirm-skip-backup (GM-22). Skip needs the

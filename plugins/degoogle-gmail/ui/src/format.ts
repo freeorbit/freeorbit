@@ -1,12 +1,13 @@
-import type { FoundService, JobSnapshot, PrepareStatus, ReadPhase, TakeoutSummary } from "@dealphabet/plugin-client";
-
-export function grouped(n: number): string {
-  return n.toLocaleString("en-US");
-}
-
-export function counted(n: number, one: string, many: string): string {
-  return `${grouped(n)} ${n === 1 ? one : many}`;
-}
+import {
+  percent,
+  type Finish,
+  type FoundService,
+  type JobSnapshot,
+  type PrepareStatus,
+  type ReadPhase,
+  type TakeoutSummary,
+} from "@dealphabet/plugin-client";
+import { counted, type StatusState } from "@dealphabet/ui-kit";
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -19,12 +20,6 @@ export function fileSizeLabel(bytes: number, parts: number): string {
   const size = formatBytes(bytes);
   if (parts > 1) return `${parts} parts, ${size}`;
   return size;
-}
-
-export function percent(done: number, total: number): string {
-  if (total <= 0) return "Running";
-  const value = Math.min(100, Math.round((done / total) * 100));
-  return `${value}%`;
 }
 
 export function jobMeta(job: JobSnapshot): string {
@@ -130,6 +125,12 @@ export function checklistLabel(rows: FoundService[]): string {
   if (rows.length === 0) return "";
   const todo = rows.filter((row) => row.status === "todo").length;
   return ` ${rows.length - todo} of ${rows.length}`;
+}
+
+/** Where the watch stands: waiting on the user when there is something to review. */
+export function watchState(finish: Finish): StatusState {
+  if (finish.watch.pending.length > 0 || finish.watch.mode === "takeout") return "waiting";
+  return finish.watch.stopped ? "skipped" : "progress";
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

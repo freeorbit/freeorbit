@@ -2,16 +2,15 @@ import { useState } from "react";
 
 import {
   commands,
-  errorText,
   isWebAddress,
   unwrap,
+  useAction,
   type GuideSection,
   type OwnGuide,
   type ServiceGuide as Loaded,
 } from "@dealphabet/plugin-client";
-import { Button, Icon } from "@dealphabet/ui-kit";
+import { Button, ErrorLine, guideHolds, Icon } from "@dealphabet/ui-kit";
 
-import { counted } from "../format.ts";
 import styles from "./GuideEditor.module.css";
 
 export type EditMode = "sections" | "note";
@@ -88,14 +87,6 @@ function toGuide(mode: EditMode, sections: DraftSection[], note: string): OwnGui
   };
 }
 
-function holds(section: DraftSection): string {
-  const bits: string[] = [];
-  if (section.form === "steps") bits.push(counted(section.steps.length, "step", "steps"));
-  const links = section.links.filter((link) => !blankLink(link)).length;
-  if (links > 0) bits.push(counted(links, "link", "links"));
-  return bits.join(" · ");
-}
-
 function rows(text: string): number {
   return Math.max(1, text.split("\n").length);
 }
@@ -116,8 +107,7 @@ export function GuideEditor({
   const [sections, setSections] = useState<DraftSection[]>(() => startSections(loaded));
   const [note, setNote] = useState(loaded.own?.kind === "note" ? loaded.own.note : "");
   const [tried, setTried] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
   const ours = loaded.shipped.length > 0;
   const fromOurs = ours && loaded.own?.kind !== "sections";
@@ -166,14 +156,7 @@ export function GuideEditor({
       );
       return;
     }
-    setBusy(true);
-    setError(null);
-    try {
-      onSaved(await unwrap(commands.gmailSaveGuide(loaded.organization, toGuide(mode, sections, note))));
-    } catch (err) {
-      setError(errorText(err));
-      setBusy(false);
-    }
+    await run(async () => onSaved(await unwrap(commands.gmailSaveGuide(loaded.organization, toGuide(mode, sections, note)))));
   }
 
   return (
@@ -236,11 +219,7 @@ export function GuideEditor({
         </>
       )}
 
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      <ErrorLine text={error} className={styles.error} />
 
       <div className={styles.footer}>
         <span className={styles.footnote}>
@@ -279,7 +258,8 @@ function SectionEditor({
   onRemove: () => void;
 }) {
   const name = section.heading.trim() || "this section";
-  const summary = holds(section);
+  const links = section.links.filter((link) => !blankLink(link)).length;
+  const summary = guideHolds(section.form === "steps" ? section.steps.length : null, links);
 
   function setStep(n: number, value: string) {
     onChange((s) => ({ ...s, steps: s.steps.map((step, i) => (i === n ? value : step)) }));

@@ -468,6 +468,35 @@ fn vcards(n: u64) -> Vec<u8> {
     out.into_bytes()
 }
 
+/// A contacts file for one group, to add to or replace `build`'s (GM-08).
+pub fn contact_group(name: &str, contacts: u64) -> (String, Vec<u8>) {
+    (
+        format!("Takeout/Contacts/{name}/{name}.vcf"),
+        vcards(contacts),
+    )
+}
+
+/// Add an Inbox message to the mbox: `line` bytes of body on one line, and
+/// no blank line after the headers when `open_headers` is set (GM-07).
+pub fn add_long_line_message(built: &mut Built, line: usize, open_headers: bool) -> Vec<u8> {
+    let mut message = b"From long-line@example.test Mon Oct 28 00:00:00 2026\n\
+                        X-Gmail-Labels: Inbox\n\
+                        From: Long Line <long-line@example.test>\n"
+        .to_vec();
+    if !open_headers {
+        message.push(b'\n');
+    }
+    message.extend(std::iter::repeat_n(b'y', line));
+    message.extend_from_slice(b"\nDLPH-CANARY-BODY-LONG\n");
+    let (_, mbox) = built
+        .files
+        .iter_mut()
+        .find(|(name, _)| name == MBOX)
+        .expect("build always writes an mbox");
+    mbox.extend_from_slice(&message);
+    message
+}
+
 fn calendar(index: u64, events: u64) -> Vec<u8> {
     let mut out = String::from("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Dealphabet testdata//EN\n");
     for n in 0..events {

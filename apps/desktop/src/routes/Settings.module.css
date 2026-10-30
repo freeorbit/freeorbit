@@ -156,7 +156,3 @@
 .accentName {
   margin-left: var(--space-1);
 }
-
-.error {
-  color: var(--color-danger);
-}

@@ -4,9 +4,12 @@
 /// <reference path="./css.d.ts" />
 export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";
 export { ConfirmDialog } from "./ConfirmDialog.tsx";
+export { ErrorLine } from "./ErrorLine.tsx";
+export { counted, grouped } from "./format.ts";
 export {
   Guide,
   GuideNote,
+  guideHolds,
   type GuideBodyItem,
   type GuideLinkItem,
   type GuideNoteProps,
@@ -30,3 +33,4 @@ export { Pill, type PillTone } from "./Pill.tsx";
 export { Status, type StatusState } from "./Status.tsx";
 export { SectionLabel } from "./SectionLabel.tsx";
 export { Switch } from "./Switch.tsx";
+export { useCloseOnOutside } from "./useCloseOnOutside.ts";

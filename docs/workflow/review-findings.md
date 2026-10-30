@@ -24,12 +24,7 @@ Three groups, by what is left to do:
 | [ARCH-006](#arch-006) | Medium | accepted | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
 | [MOD-008](#mod-008) | Medium | accepted | mbox.rs and copy.rs are above 600 lines without their tests | `mbox.rs`, `copy.rs` |
 | [MOD-009](#mod-009) | Medium | accepted | The two mail sources repeat their passes and their stored summary | `mail_pass.rs:110` |
-| [MOD-010](#mod-010) | Medium | accepted | The busy and error wrapper is written 30 times across the UI | `Accounts.tsx:155` |
-| [MOD-012](#mod-012) | Medium | accepted | Small UI pieces are copied, or kept inside one page | `Shell.tsx:166` |
-| [SEC-002](#sec-002) | Medium | accepted | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
-| [MOD-003](#mod-003) | Medium | accepted | The polling loop and error-text code are repeated across the UI | `TellContacts.tsx:53` |
 | [MOD-005](#mod-005) | Medium | accepted | Four Rust files are above 600 lines without their tests | `scan.rs`, `moving.rs`, `archive.rs`, core `lib.rs` |
-| [MOD-007](#mod-007) | Medium | accepted | Three copies of the web-address rule and of `counted` | `catalog.rs:374` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 | [MOD-013](#mod-013) | Low | accepted | Mixed folders are past the CS-FOLDER line | `crates/core/src` |
 
@@ -37,10 +32,15 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-002](#sec-002) | Medium | fixed | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
 | [SEC-004](#sec-004) | High | fixed | A crafted backup can put a program in the runner folder, and the next launch starts it | `backup.rs:213` |
 | [SEC-005](#sec-005) | Medium | fixed | The backup limit counts compressed bytes, so a small backup can unpack without limit | `backup.rs:172` |
 | [SEC-006](#sec-006) | Medium | fixed | A .tgz Takeout has no limit on how many entries are listed | `archive.rs:457` |
 | [MOD-011](#mod-011) | Medium | fixed | Core copies small pieces, or keeps a shared one in a feature module | `models.rs:235` |
+| [MOD-010](#mod-010) | Medium | fixed | The busy and error wrapper is written 30 times across the UI | `Accounts.tsx:155` |
+| [MOD-012](#mod-012) | Medium | fixed | Small UI pieces are copied, or kept inside one page | `Shell.tsx:166` |
+| [MOD-003](#mod-003) | Medium | fixed | The polling loop and error-text code are repeated across the UI | `TellContacts.tsx:53` |
+| [MOD-007](#mod-007) | Medium | fixed | Three copies of the web-address rule and of `counted` | `catalog.rs:374` |
 | [CMT-001](#cmt-001) | Low | fixed | Comments and one permission line say things that are no longer true | `manifest.toml:26` |
 
 ### Closed
@@ -151,73 +151,6 @@ Three groups, by what is left to do:
 | Suggestion | Build `scan_mail` on `each_entry`, share a folder walk and a sign-in helper, and have `takeout.rs` own the writes. |
 | Decision | Accepted, in the refactor session, 2026-10-31. |
 
-### MOD-010
-
-**The busy and error wrapper is written 30 times across the UI**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `setBusy(true)` appears 30 times in 14 files, 11 in Accounts.tsx. Local copies at `Move.tsx:45-55`, `Finish.tsx:58-70`, `Settings.tsx:111-121`, `UpdatesGroup.tsx:36-47`, `DataDialogs.tsx:53-70`. `role="alert"` appears 35 times. Accounts.tsx `pause` and `resume` do not clear the error, while `start` does. |
-| Why it matters | Each new page copies it, and the copies already differ. |
-| Suggestion | Move `useAction` to plugin-client, and add an error line to ui-kit. |
-| Decision | Accepted, before chunk 20c, 2026-10-31. |
-
-### MOD-012
-
-**Small UI pieces are copied, or kept inside one page**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `Shell.tsx:166` matches `format.ts:24`. `Overview.tsx:286-290` repeats `Finish.tsx:160-163`. `ChecklistControls.tsx:56` repeats `Select.tsx:38-46`. `const PLUGIN` is in 9 files. `TAKEOUT_PAGE` is in two. `UpdatesGroup.tsx:6-7` takes a date helper and a stylesheet from DataDialogs. |
-| Why it matters | The same text and rules drift apart, and a second plugin cannot reuse what sits in Gmail pages. |
-| Suggestion | `percent` in plugin-client, a close-on-outside hook in ui-kit, one constants file, and a neutral date helper. |
-| Decision | Accepted, with MOD-010, 2026-10-31. |
-
-### SEC-002
-
-**Archive entries, lines, and messages are read into memory with no size cap**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-PARSE |
-| Note | 2026-10-31: two gaps remain. `mbox.rs:299` and `:315` still use `read_until`, and `:329` builds a whole message in memory, on the path `moving/save.rs:107` uses. `moving/save.rs:136-142` keeps every contacts entry in `parts`, capped each but not in total. |
-| Found | 2026-10-30 at 76fa728 |
-| Evidence | Whole-entry reads: archive.rs:323-326 (vCard), archive.rs:363-366 (filter XML), moving.rs:680-684 (contacts, all held at once), moving.rs:734-737 (calendars). Unbounded lines and blocks: mbox.rs:207-208 (`read_until`), mbox.rs:163-172 (a message with no blank line puts its body in the header lines), mbox.rs:381-408 (one whole message for the IMAP copy), archive.rs:712-713 (calendar lines). No `.take(` on any reader. |
-| Why it matters | Deflate can expand about 1000 to 1, so a small crafted entry or a one-line mbox can force gigabytes of allocation and crash the app during the Takeout read. |
-| Suggestion | `Read::take(MAX)` per kind of entry, returning the existing "could not be read" error. Cap line and header-block length in the mbox reader, and skip and count an oversized message in the copy. |
-| Decision | Accepted, 2026-10-30. Accepted again, for a session of its own, 2026-10-31. |
-| Fixed | 2026-10-30, in 11c38ea. New backend/src/limits.rs: vCard and calendar entries are capped at 128 MiB and filter XML at 16 MiB through `read_entry` (archive.rs, moving/save.rs), returning the "could not be read" error. mbox and calendar lines are cut at 64 KiB and still counted in full, and a header block keeps at most 256 KiB. `each_message` visits a message over 64 MiB with `too_big` and no bytes, and copy.rs counts it as turned away. Tests: `a_long_line_is_cut_and_keeps_its_ending`, `an_entry_past_its_cap_is_refused`, `long_lines_are_cut_but_counted_in_full`, `a_message_too_big_to_hold_is_visited_without_bytes`. Not covered: `copy_messages` (the move's mail file) still holds one whole message and reads unbounded lines, because cutting would change the copied bytes. |
-
-### MOD-003
-
-**The polling loop and error-text code are repeated across the UI**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed 2026-10-30, in d5c05f7: `usePolled(command, ms, { onData, onError })` in packages/plugin-client/src/polling.ts runs the six loops (TellContacts, Prepare, Overview, Move, Accounts, Shell Activity). `errorText(err)` in packages/plugin-client/src/index.ts replaces every `err instanceof Error ? err.message : String(err)`. TellContacts now keeps polling after a failed poll, at 3 s, where before it stopped. The busy and error wrapper in Move.tsx:60-70 is unchanged. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. 2026-10-31: `apps/desktop/src/routes/AssistantGroup.tsx:76-88` runs its own `setInterval` with no error handling, because `usePolled` cannot be switched on and off. The busy wrapper has spread, see MOD-010. |
-| Found | 2026-10-30 at 76fa728 |
-| Evidence | The same polling `useEffect` (a `gone` flag, a timer, `window.setTimeout(() => void tick(), …)`) is in TellContacts.tsx:53, Prepare.tsx:91, Overview.tsx:87, Move.tsx:40-58, Accounts.tsx:142, and apps/desktop/src/shell/Shell.tsx:98. `err instanceof Error ? err.message : String(err)` appears 38 times in 15 `.tsx` files. Move.tsx:60-70 has a busy and error wrapper other pages repeat. |
-| Why it matters | Each new page copies the loop, and a timing or cleanup fix needs six edits. |
-| Suggestion | A `usePolled(command, ms)` hook and an `errorText(err)` helper in ui-kit or plugin-client. |
-| Decision | Accepted, 2026-10-30. Accepted again, with MOD-010, 2026-10-31. |
-
 ### MOD-005
 
 **Four Rust files are above 600 lines without their tests**
@@ -235,23 +168,6 @@ Three groups, by what is left to do:
 | Suggestion | `scan.rs` → `headers.rs`. `moving.rs` → `moving/save.rs`. `archive.rs` → `mail_pass.rs` (and drop the copy in MOD-002). Core `lib.rs` → `lifecycle.rs` and `journey.rs`. |
 | Decision | Accepted, 2026-10-30. Accepted again, in the same refactor session, 2026-10-31. |
 | Fixed | 2026-10-30, in 11c38ea. Header decoding moved to backend/src/headers.rs (315 lines with tests), and scan.rs is 590. The mail header pass moved to backend/src/mail_pass.rs (221), and archive.rs is 661 with its tests. The save jobs moved to backend/src/moving/save.rs (260), and moving.rs is 640 with its tests. The core plugin lifecycle moved to crates/core/src/lifecycle.rs (236) and the journey place to journey.rs (84), and core lib.rs is 454. |
-
-### MOD-007
-
-**Three copies of the web-address rule and of `counted`**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed 2026-10-30 for the UI, in d5c05f7: the one `isWebAddress` is in packages/plugin-client/src/desktop.ts, with the backend's rule (no whitespace anywhere). GuideEditor imports it, and ServiceGuide opens links through `openWebAddress`. GuideEditor and Move use format.ts's `counted`. The backend copies in catalog.rs and guide.rs are left to the backend session. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. 2026-10-31: `packages/ui-kit/src/Guide.tsx:25-27` keeps its own `counted`, and `holds` is close to `GuideEditor.tsx:91-97`. The web-address part is fixed. |
-| Found | 2026-10-30 at 76fa728 |
-| Evidence | The http/https rule is in backend catalog.rs:374-386 and guide.rs:171-190, in ui GuideEditor.tsx:35-47, and in ServiceGuide.tsx:11 as `/^https?:\/\/[^\s/?#]+/i`, which unlike the others does not reject whitespace later in the address. `counted` is in ui/src/format.ts:7, GuideEditor.tsx:93, and Move.tsx:329, and they format numbers differently. |
-| Why it matters | The two UI copies of the rule already differ. |
-| Suggestion | One `isWebAddress` module both pages import (or the shared opener from ARCH-001), and `format.ts`'s `counted` everywhere. |
-| Decision | Accepted, 2026-10-30. Accepted again, with MOD-012, 2026-10-31. |
 
 ### SEC-007
 
@@ -286,6 +202,25 @@ Three groups, by what is left to do:
 | Decision | Accepted. crates/core/src at the start of 20c, the other two in the refactor session, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### SEC-002
+
+**Archive entries, lines, and messages are read into memory with no size cap**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-PARSE |
+| Note | 2026-10-31: two gaps remain. `mbox.rs:299` and `:315` still use `read_until`, and `:329` builds a whole message in memory, on the path `moving/save.rs:107` uses. `moving/save.rs:136-142` keeps every contacts entry in `parts`, capped each but not in total. |
+| Found | 2026-10-30 at 76fa728 |
+| Evidence | Whole-entry reads: archive.rs:323-326 (vCard), archive.rs:363-366 (filter XML), moving.rs:680-684 (contacts, all held at once), moving.rs:734-737 (calendars). Unbounded lines and blocks: mbox.rs:207-208 (`read_until`), mbox.rs:163-172 (a message with no blank line puts its body in the header lines), mbox.rs:381-408 (one whole message for the IMAP copy), archive.rs:712-713 (calendar lines). No `.take(` on any reader. |
+| Why it matters | Deflate can expand about 1000 to 1, so a small crafted entry or a one-line mbox can force gigabytes of allocation and crash the app during the Takeout read. |
+| Suggestion | `Read::take(MAX)` per kind of entry, returning the existing "could not be read" error. Cap line and header-block length in the mbox reader, and skip and count an oversized message in the copy. |
+| Decision | Accepted, 2026-10-30. Accepted again, for a session of its own, 2026-10-31. |
+| Fixed | 2026-10-30, in 11c38ea. New backend/src/limits.rs: vCard and calendar entries are capped at 128 MiB and filter XML at 16 MiB through `read_entry` (archive.rs, moving/save.rs), returning the "could not be read" error. mbox and calendar lines are cut at 64 KiB and still counted in full, and a header block keeps at most 256 KiB. `each_message` visits a message over 64 MiB with `too_big` and no bytes, and copy.rs counts it as turned away. Tests: `a_long_line_is_cut_and_keeps_its_ending`, `an_entry_past_its_cap_is_refused`, `long_lines_are_cut_but_counted_in_full`, `a_message_too_big_to_hold_is_visited_without_bytes`. Not covered: `copy_messages` (the move's mail file) still holds one whole message and reads unbounded lines, because cutting would change the copied bytes. |
+| Fixed again | 2026-10-31, on `claude/sec-002-streaming-905a30`. The mail file now streams, so a message of any size, the 64 MiB ones the IMAP copy skips included, is copied whole and byte for byte. `copy_messages` reads at most `MAX_LINE` at a time, holds at most `MAX_HEADER_BLOCK` plus one piece of a message to read its labels, then writes the rest as it reads. A label past that block is not seen, so such a message counts as Archived. Contacts: one pass finds any "All Contacts" file, a second writes each chosen entry and drops it, so one entry of at most 128 MiB is held. An entry over that cap still gives the "could not be read" error, and now leaves a part-written contacts file, which the next save replaces. Tests: `a_one_line_message_past_the_cap_is_copied_in_pieces`, `a_large_message_left_out_writes_nothing`, `a_skipped_large_message_is_neither_counted_nor_written`, `from_inside_a_long_line_does_not_start_a_message`, `headers_with_no_end_stop_being_held_at_the_block_cap`, `only_the_all_contacts_file_counts_as_it`, and in tools/testdata `a_message_with_very_long_lines_is_saved_byte_for_byte` and `group_files_are_saved_only_when_there_is_no_all_contacts_file`. Not covered: the saved mail file has no size cap, so a crafted archive can fill the disk it is saved to. |
 
 ### SEC-004
 
@@ -354,6 +289,76 @@ Three groups, by what is left to do:
 | Suggestion | One size format, plain functions in jobs.rs, `write_whole` in data_copy.rs, and `tls_config` in a small `net.rs`. |
 | Decision | Accepted, fix now, 2026-10-31. |
 | Fixed | 2026-10-31, in the commit that closes this review. One `format_bytes` in thousands, with GB, so a model reads the same everywhere. Row writes are plain functions in jobs.rs, `Core::flags` uses `flags_query`, `settings::now_seconds` is the one clock, `write_whole` is in data_copy.rs, and `tls_config` is in net.rs. |
+
+### MOD-010
+
+**The busy and error wrapper is written 30 times across the UI**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `setBusy(true)` appears 30 times in 14 files, 11 in Accounts.tsx. Local copies at `Move.tsx:45-55`, `Finish.tsx:58-70`, `Settings.tsx:111-121`, `UpdatesGroup.tsx:36-47`, `DataDialogs.tsx:53-70`. `role="alert"` appears 35 times. Accounts.tsx `pause` and `resume` do not clear the error, while `start` does. |
+| Why it matters | Each new page copies it, and the copies already differ. |
+| Suggestion | Move `useAction` to plugin-client, and add an error line to ui-kit. |
+| Decision | Accepted, before chunk 20c, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that shares the UI pieces. `useAction` moved to packages/plugin-client/src/action.ts, beside `usePolled`, and `run` now resolves to whether the action worked. `ErrorLine` is new in ui-kit. Each page keeps only its own spacing in its `.error` class, and the ui-kit piece sets the color. No `setBusy` is left outside `useAction`: all 14 files use it, including Catalog, FirstRun, Resume, Setup, ServiceGuide, GuideEditor, and TellContacts. Accounts `pause` and `resume` now clear the old error, and `resume` shows a failure, where before it was unhandled. Left as they are: the start-up message in appState.tsx, ErrorBoundary, and the refused lines and BringMail's `.problem`, which have their own look. Checked in the app against scenarios, with `fits` on every touched screen at 1280×800 and 800×560, and a real failed read on Prepare showing in the danger color with its 12px margin. Not checked in the app: Accounts clearing an old error, because its poll clears the error within a second. |
+
+### MOD-012
+
+**Small UI pieces are copied, or kept inside one page**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `Shell.tsx:166` matches `format.ts:24`. `Overview.tsx:286-290` repeats `Finish.tsx:160-163`. `ChecklistControls.tsx:56` repeats `Select.tsx:38-46`. `const PLUGIN` is in 9 files. `TAKEOUT_PAGE` is in two. `UpdatesGroup.tsx:6-7` takes a date helper and a stylesheet from DataDialogs. |
+| Why it matters | The same text and rules drift apart, and a second plugin cannot reuse what sits in Gmail pages. |
+| Suggestion | `percent` in plugin-client, a close-on-outside hook in ui-kit, one constants file, and a neutral date helper. |
+| Decision | Accepted, with MOD-010, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that shares the UI pieces. `percent` and `longDate` (was `backupDate`) are in packages/plugin-client/src/format.ts, with `errorText`, and Shell uses `percent`. `useCloseOnOutside` is in ui-kit, used by Select and by ChecklistControls, which keeps its own Escape. `PLUGIN` and `TAKEOUT_PAGE` are in plugins/degoogle-gmail/ui/src/constants.ts. `watchState` is one function in the plugin's format.ts, for Overview and Finish. Left: UpdatesGroup still imports DataDialogs.module.css for its dialog text. Checked in the app: Select and the filter menu close on an outside click, and the menu on Escape. |
+
+### MOD-003
+
+**The polling loop and error-text code are repeated across the UI**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-10-30, in d5c05f7: `usePolled(command, ms, { onData, onError })` in packages/plugin-client/src/polling.ts runs the six loops (TellContacts, Prepare, Overview, Move, Accounts, Shell Activity). `errorText(err)` in packages/plugin-client/src/index.ts replaces every `err instanceof Error ? err.message : String(err)`. TellContacts now keeps polling after a failed poll, at 3 s, where before it stopped. The busy and error wrapper in Move.tsx:60-70 is unchanged. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. 2026-10-31: `apps/desktop/src/routes/AssistantGroup.tsx:76-88` runs its own `setInterval` with no error handling, because `usePolled` cannot be switched on and off. The busy wrapper has spread, see MOD-010. |
+| Found | 2026-10-30 at 76fa728 |
+| Evidence | The same polling `useEffect` (a `gone` flag, a timer, `window.setTimeout(() => void tick(), …)`) is in TellContacts.tsx:53, Prepare.tsx:91, Overview.tsx:87, Move.tsx:40-58, Accounts.tsx:142, and apps/desktop/src/shell/Shell.tsx:98. `err instanceof Error ? err.message : String(err)` appears 38 times in 15 `.tsx` files. Move.tsx:60-70 has a busy and error wrapper other pages repeat. |
+| Why it matters | Each new page copies the loop, and a timing or cleanup fix needs six edits. |
+| Suggestion | A `usePolled(command, ms)` hook and an `errorText(err)` helper in ui-kit or plugin-client. |
+| Decision | Accepted, 2026-10-30. Accepted again, with MOD-010, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that shares the UI pieces. `usePolled` takes a fourth argument, `on`, and AssistantGroup uses it in place of its `setInterval`. A failed poll now shows in the group's error line. Turning `on` true polls at once, where the `setInterval` waited a second. Checked in the app with the test model: Downloading shows, and the row refreshes when the download ends. A failed poll was not forced, since the app's command call cannot be replaced from a test. |
+
+### MOD-007
+
+**Three copies of the web-address rule and of `counted`**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-10-30 for the UI, in d5c05f7: the one `isWebAddress` is in packages/plugin-client/src/desktop.ts, with the backend's rule (no whitespace anywhere). GuideEditor imports it, and ServiceGuide opens links through `openWebAddress`. GuideEditor and Move use format.ts's `counted`. The backend copies in catalog.rs and guide.rs are left to the backend session. Checked 2026-10-30 in the app at 1280×800 and 800×560 against gm-accounts, gm-move-guided, gm-move-check, gm-move-connect, and gm-prepare, with `fits` passing on every touched screen. 2026-10-31: `packages/ui-kit/src/Guide.tsx:25-27` keeps its own `counted`, and `holds` is close to `GuideEditor.tsx:91-97`. The web-address part is fixed. |
+| Found | 2026-10-30 at 76fa728 |
+| Evidence | The http/https rule is in backend catalog.rs:374-386 and guide.rs:171-190, in ui GuideEditor.tsx:35-47, and in ServiceGuide.tsx:11 as `/^https?:\/\/[^\s/?#]+/i`, which unlike the others does not reject whitespace later in the address. `counted` is in ui/src/format.ts:7, GuideEditor.tsx:93, and Move.tsx:329, and they format numbers differently. |
+| Why it matters | The two UI copies of the rule already differ. |
+| Suggestion | One `isWebAddress` module both pages import (or the shared opener from ARCH-001), and `format.ts`'s `counted` everywhere. |
+| Decision | Accepted, 2026-10-30. Accepted again, with MOD-012, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that shares the UI pieces. `counted` and `grouped` moved to packages/ui-kit/src/format.ts, since ui-kit does not depend on plugin-client, and Guide.tsx and the plugin import them from there. `guideHolds` in Guide.tsx replaces both `holds`. A count of 1,000 or more in a guide summary now has its comma. Checked in the app: a collapsed section says "1 link", and a guide saves and clears. The backend copies of the web-address rule remain, as the Note says. |
 
 ### CMT-001
 

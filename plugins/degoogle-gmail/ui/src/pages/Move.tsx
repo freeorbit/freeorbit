@@ -3,25 +3,25 @@ import { useEffect, useState } from "react";
 import {
   commands,
   errorText,
+  percent,
   pickFolder,
   pickSaveTarget,
   unwrap,
+  useAction,
   usePolled,
   type CopyView,
   type ItemStatus,
   type MoveItem,
   type MoveView,
 } from "@dealphabet/plugin-client";
-import { Button, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
+import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
 
-import { counted, percent } from "../format.ts";
+import { PLUGIN } from "../constants.ts";
 import { CopyMail } from "./Copy.tsx";
 import { FiltersAndLabels, ForwardMail, forwardNote, reviewNote } from "./Followup.tsx";
 import { MoveCheck } from "./MoveCheck.tsx";
 import { Choices, MoveItemStep, NAMES, NeedsArchive } from "./MoveItemStep.tsx";
 import styles from "./MoveSteps.module.css";
-
-const PLUGIN = "degoogle-gmail";
 
 type StepId = MoveItem | "check" | "forward" | "filters";
 
@@ -31,8 +31,7 @@ type StepId = MoveItem | "check" | "forward" | "filters";
 export function Move() {
   const [view, setView] = useState<MoveView | null>(null);
   const [step, setStep] = useState<StepId>("mail");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, setError, run: act } = useAction();
 
   useEffect(() => {
     void unwrap(commands.gmailStartJourney()).catch(() => undefined);
@@ -43,15 +42,7 @@ export function Move() {
   });
 
   async function run(action: () => Promise<MoveView>) {
-    setBusy(true);
-    setError(null);
-    try {
-      setView(await action());
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
+    await act(async () => setView(await action()));
   }
 
   async function saveItem(item: MoveItem) {
@@ -90,7 +81,7 @@ export function Move() {
     return (
       <div>
         {header(error ? undefined : "Loading…")}
-        {error && <p role="alert" className={styles.error}>{error}</p>}
+        <ErrorLine text={error} className={styles.error} />
       </div>
     );
   }
@@ -313,11 +304,7 @@ export function Move() {
             <ForwardMail forward={state.forward} address={address} site={site} busy={busy} run={run} />
           )}
           {step === "filters" && <FiltersAndLabels review={state.review} site={site} busy={busy} run={run} />}
-          {error && (
-            <p role="alert" className={styles.error}>
-              {error}
-            </p>
-          )}
+          <ErrorLine text={error} className={styles.error} />
       </PartLayout>
     </div>
   );

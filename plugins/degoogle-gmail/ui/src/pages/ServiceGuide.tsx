@@ -5,10 +5,11 @@ import {
   errorText,
   openWebAddress,
   unwrap,
+  useAction,
   type FoundService,
   type ServiceGuide as Loaded,
 } from "@dealphabet/plugin-client";
-import { Button, Guide, GuideNote } from "@dealphabet/ui-kit";
+import { Button, ErrorLine, Guide, GuideNote } from "@dealphabet/ui-kit";
 
 import type { EditMode } from "./GuideEditor.tsx";
 
@@ -76,8 +77,7 @@ export interface GuideState {
 export function useServiceGuide(row: FoundService, onChanged: () => void): GuideState {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [viewingOurs, setViewingOurs] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, setError, run } = useAction();
 
   useEffect(() => {
     let gone = false;
@@ -93,20 +93,14 @@ export function useServiceGuide(row: FoundService, onChanged: () => void): Guide
     return () => {
       gone = true;
     };
-  }, [row.organization, row.guide]);
+  }, [row.organization, row.guide, setError]);
 
   async function clear() {
-    setBusy(true);
-    setError(null);
-    try {
+    await run(async () => {
       setLoaded(await unwrap(commands.gmailClearGuide(row.organization)));
       setViewingOurs(false);
       onChanged();
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   function saved(guide: Loaded) {
@@ -170,11 +164,7 @@ export function GuideView({
 }) {
   const { loaded, viewingOurs, busy, error } = state;
   if (error) {
-    return (
-      <p role="alert" className={styles.error}>
-        {error}
-      </p>
-    );
+    return <ErrorLine text={error} className={styles.error} />;
   }
   if (!loaded) return null;
   const own = loaded.own;

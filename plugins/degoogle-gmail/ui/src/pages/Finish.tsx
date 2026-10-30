@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 
-import { commands, errorText, pickFile, unwrap, usePolled, type Finish as FinishState, type RetireChoice } from "@dealphabet/plugin-client";
-import { PartHeader, PartLayout, Pill, type StatusState } from "@dealphabet/ui-kit";
+import { commands, errorText, pickFile, unwrap, useAction, usePolled, type Finish as FinishState, type RetireChoice } from "@dealphabet/plugin-client";
+import { counted, ErrorLine, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
 
-import { counted, dayLabel } from "../format.ts";
+import { PLUGIN } from "../constants.ts";
+import { dayLabel, watchState } from "../format.ts";
 import { FinishBackup } from "./FinishBackup.tsx";
 import { FinishRetire } from "./FinishRetire.tsx";
 import { FinishWatch } from "./FinishWatch.tsx";
 import styles from "./Finish.module.css";
-
-const PLUGIN = "degoogle-gmail";
 
 type StepId = "watch" | "backup" | "retire";
 
@@ -18,8 +17,7 @@ type StepId = "watch" | "backup" | "retire";
 export function Finish() {
   const [finish, setFinish] = useState<FinishState | null>(null);
   const [step, setStep] = useState<StepId | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, setError, run: act } = useAction();
   const placed = useRef(false);
 
   usePolled(() => unwrap(commands.gmailFinish()), (last) => (last?.watch.checking ? 700 : 3000), {
@@ -55,19 +53,7 @@ export function Finish() {
     void unwrap(commands.setJourneyPlace(PLUGIN, "finish", next)).catch(() => {});
   }
 
-  async function run(action: () => Promise<FinishState>): Promise<boolean> {
-    setBusy(true);
-    setError(null);
-    try {
-      setFinish(await action());
-      return true;
-    } catch (err) {
-      setError(errorText(err));
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
+  const run = (action: () => Promise<FinishState>) => act(async () => setFinish(await action()));
 
   async function chooseArchive() {
     const picked = await pickFile({
@@ -139,29 +125,15 @@ export function Finish() {
               }}
             />
           )}
-          {error && (
-            <p role="alert" className={styles.error}>
-              {error}
-            </p>
-          )}
+          <ErrorLine text={error} className={styles.error} />
         </PartLayout>
       )}
-      {!finish && error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      {!finish && <ErrorLine text={error} className={styles.error} />}
     </div>
   );
 }
 
 // The step list notes, as on the gm-finish frames.
-// Where the watch stands: waiting on the user when there is something to review.
-function watchState(finish: FinishState): StatusState {
-  if (finish.watch.pending.length > 0 || finish.watch.mode === "takeout") return "waiting";
-  return finish.watch.stopped ? "skipped" : "progress";
-}
-
 function watchNote(finish: FinishState): string {
   const watch = finish.watch;
   const review = watch.pending.length > 0 ? `${counted(watch.pending.length, "new", "new")} to review.` : "Nothing new.";

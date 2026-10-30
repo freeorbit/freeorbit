@@ -11,10 +11,9 @@ import {
   type Review,
   type ReviewRow,
 } from "@dealphabet/plugin-client";
-import { Button, Icon, Pill, type StatusState } from "@dealphabet/ui-kit";
+import { Button, counted, Icon, Pill, type StatusState } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
-import { counted } from "../format.ts";
 import styles from "./MoveSteps.module.css";
 
 const GMAIL_FORWARDING = "https://mail.google.com/mail/u/0/#settings/fwdandpop";

@@ -7,19 +7,21 @@ export interface PollHandlers<T> {
 
 /**
  * Run `command` now, then again `ms` after each run ends, until the component
- * unmounts. `ms` can depend on the last result, which is null after a failure.
- * The latest `command` and handlers are used on each run, so callers can pass
- * inline functions.
+ * unmounts or `on` turns false. Turning `on` back to true starts again at once.
+ * `ms` can depend on the last result, which is null after a failure. The latest
+ * `command` and handlers are used on each run, so callers can pass inline functions.
  */
 export function usePolled<T>(
   command: () => Promise<T>,
   ms: number | ((last: T | null) => number),
   handlers: PollHandlers<T>,
+  on = true,
 ): void {
   const latest = useRef({ command, ms, handlers });
   latest.current = { command, ms, handlers };
 
   useEffect(() => {
+    if (!on) return;
     let gone = false;
     let timer = 0;
     async function tick() {
@@ -39,5 +41,5 @@ export function usePolled<T>(
       gone = true;
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [on]);
 }

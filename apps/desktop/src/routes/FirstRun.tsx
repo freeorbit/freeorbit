@@ -1,8 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { commands, errorText, unwrap } from "@dealphabet/plugin-client";
-import { Button, InfoList, InfoRow, PageHeader, Pill } from "@dealphabet/ui-kit";
+import { commands, unwrap, useAction } from "@dealphabet/plugin-client";
+import { Button, ErrorLine, InfoList, InfoRow, PageHeader, Pill } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { RestoreDialog } from "./DataDialogs.tsx";
@@ -15,21 +15,15 @@ import styles from "./FirstRun.module.css";
 export function FirstRun() {
   const { state, setState } = useAppState();
   const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
   const [restoring, setRestoring] = useState(false);
   const again = state.privacyAccepted;
 
   async function continueOn() {
-    setBusy(true);
-    setError(null);
-    try {
+    await run(async () => {
       if (!again) setState(await unwrap(commands.acceptPrivacy()));
       await navigate({ to: again ? "/settings" : "/catalog" });
-    } catch (err) {
-      setError(errorText(err));
-      setBusy(false);
-    }
+    });
   }
 
   return (
@@ -74,11 +68,7 @@ export function FirstRun() {
             </button>
           )}
         </div>
-        {error && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
+        <ErrorLine text={error} />
       </div>
       {restoring && <RestoreDialog fresh onCancel={() => setRestoring(false)} />}
     </div>

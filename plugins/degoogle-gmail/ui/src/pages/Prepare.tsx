@@ -1,34 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 
+import { PLUGIN } from "../constants.ts";
 import {
   commands,
   errorText,
   pickFile,
   unwrap,
+  useAction,
   usePolled,
   type PrepareStatus,
   type ProviderChoice,
   type ProviderRow,
   type Setup as SetupState,
 } from "@dealphabet/plugin-client";
-import { Button, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
+import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
 import { Bring } from "./BringTakeout.tsx";
 import { Setup } from "./Setup.tsx";
 
-import {
-  archiveLine,
-  bringNote,
-  counted,
-  formatBytes,
-  missingLine,
-  sizeNote,
-} from "../format.ts";
+import { archiveLine, bringNote, formatBytes, missingLine, sizeNote } from "../format.ts";
 import styles from "./Prepare.module.css";
-
-const PLUGIN = "degoogle-gmail";
 
 type StepId = "connect" | "size" | "choose" | "setup";
 
@@ -51,8 +44,7 @@ export function Prepare() {
   const [status, setStatus] = useState<PrepareStatus | null>(null);
   const [step, setStep] = useState<StepId>("connect");
   const [selected, setSelected] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, setError, run } = useAction();
   const opened = useRef(false);
 
   useEffect(() => {
@@ -97,67 +89,31 @@ export function Prepare() {
       filters: [{ name: "Takeout archive", extensions: ["zip", "tgz", "gz"] }],
     });
     if (!picked) return;
-    setBusy(true);
-    try {
+    await run(async () => {
       setStatus(await unwrap(commands.gmailNoteArchive(picked)));
       setStep("connect");
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   async function readArchive() {
-    setBusy(true);
-    setError(null);
-    try {
+    await run(async () => {
       setStatus(await unwrap(commands.gmailReadArchive()));
       setStep("connect");
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   async function forgetArchive() {
-    setBusy(true);
-    setError(null);
-    try {
+    await run(async () => {
       setStatus(await unwrap(commands.gmailForgetArchive()));
       setStep("connect");
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  // For the Gmail connection: one action at a time, with its error shown.
-  async function run(action: () => Promise<void>) {
-    setBusy(true);
-    setError(null);
-    try {
-      await action();
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   async function resumeRead() {
-    setBusy(true);
-    setError(null);
-    try {
+    await run(async () => {
       await unwrap(commands.resumeJobs(PLUGIN));
       setStatus(await unwrap(commands.gmailPrepareStatus()));
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   const picked = choice?.providers.find((row) => row.id === choice.pickedId);
@@ -272,29 +228,19 @@ export function Prepare() {
             />
           )}
           {step === "choose" && !choice && !error && <p>Loading the providers…</p>}
-          {error && (
-            <p role="alert" className={styles.error}>
-              {error}
-            </p>
-          )}
+          <ErrorLine text={error} className={styles.error} />
       </PartLayout>
     </div>
   );
 
   async function confirmPick() {
     if (!selected) return;
-    setBusy(true);
-    setError(null);
-    try {
+    await run(async () => {
       const next = await unwrap(commands.gmailPickProvider(selected));
       setChoice(next);
       setSelected(next.pickedId ?? null);
       setSetup(await unwrap(commands.gmailSetup()));
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 }
 

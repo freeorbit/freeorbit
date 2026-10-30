@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { Icon } from "./Icon.tsx";
 import styles from "./Select.module.css";
+import { useCloseOnOutside } from "./useCloseOnOutside.ts";
 
 export interface SelectOption {
   value: string;
@@ -35,14 +36,10 @@ export function Select({
   const list = useRef<HTMLUListElement>(null);
   const current = options.find((option) => option.value === value);
 
+  useCloseOnOutside(open, setOpen, box);
+
   useEffect(() => {
-    if (!open) return;
-    list.current?.focus();
-    function onOutside(event: MouseEvent) {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("mousedown", onOutside);
-    return () => document.removeEventListener("mousedown", onOutside);
+    if (open) list.current?.focus();
   }, [open]);
 
   function show() {

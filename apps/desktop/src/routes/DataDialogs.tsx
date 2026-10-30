@@ -1,20 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { commands, errorText, pickFile, pickSaveTarget, unwrap } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, FormRow, Icon } from "@dealphabet/ui-kit";
+import { commands, longDate, pickFile, pickSaveTarget, unwrap, useAction } from "@dealphabet/plugin-client";
+import { Button, ConfirmDialog, ErrorLine, FormRow, Icon } from "@dealphabet/ui-kit";
 
 import styles from "./DataDialogs.module.css";
 
 const BACKUP_FILTER = [{ name: "Dealphabet backup", extensions: ["age"] }];
-
-/** A date a backup was made, from Unix seconds. */
-export function backupDate(seconds: number): string {
-  return new Date(seconds * 1000).toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
 
 function PassphraseRow({
   label,
@@ -38,35 +29,6 @@ function PassphraseRow({
       />
     </FormRow>
   );
-}
-
-function Problem({ text }: { text: string | null }) {
-  if (!text) return null;
-  return (
-    <p role="alert" className={styles.error}>
-      {text}
-    </p>
-  );
-}
-
-/** Run a dialog's one action, keeping its error in the dialog. */
-function useAction() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function run(action: () => Promise<unknown>) {
-    setBusy(true);
-    setError(null);
-    try {
-      await action();
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return { busy, error, setError, run };
 }
 
 // app-backup. APP-21: the passphrase is typed twice, since the app does not keep it.
@@ -119,7 +81,7 @@ export function BackupDialog({ onDone, onCancel }: { onDone: () => void; onCance
         <li>Your passwords. You sign in again after a restore.</li>
       </ul>
       <p className={styles.note}>The app does not keep this passphrase. If you lose it, nobody can open the backup.</p>
-      <Problem text={error} />
+      <ErrorLine text={error} className={styles.error} />
     </ConfirmDialog>
   );
 }
@@ -172,7 +134,7 @@ export function RestoreDialog({ fresh = false, onCancel }: { fresh?: boolean; on
           </ul>
         </>
       )}
-      <Problem text={error} />
+      <ErrorLine text={error} className={styles.error} />
     </ConfirmDialog>
   );
 }
@@ -220,7 +182,7 @@ export function MoveFolderDialog({
         <li>The app restarts.</li>
         <li>The old folder is deleted. If the copy fails, nothing changes.</li>
       </ul>
-      <Problem text={error} />
+      <ErrorLine text={error} className={styles.error} />
     </ConfirmDialog>
   );
 }
@@ -239,7 +201,7 @@ export function RestoredNote() {
   const close = () => setMade(null);
   return (
     <ConfirmDialog title="Your data is back" tone="primary" confirmLabel="Continue" cancelLabel={null} onConfirm={close} onCancel={close}>
-      <p className={styles.lead}>Your settings and your progress are as they were on {backupDate(made)}.</p>
+      <p className={styles.lead}>Your settings and your progress are as they were on {longDate(made)}.</p>
       <p className={styles.plainLabel}>Still to do</p>
       <ul className={styles.consequence}>
         <li>Sign in again. Passwords are not in a backup, so each plugin asks when it needs one.</li>

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { commands, unwrap } from "@dealphabet/plugin-client";
 import { HelpStrip } from "@dealphabet/ui-kit";
 
-const PLUGIN = "degoogle-gmail";
+import { PLUGIN } from "./constants.ts";
 
 /** The app remembers Hide per step. The plugin supplies the sentence. */
 export function StepHelp({ stepId, title, children }: { stepId: string; title?: string; children: string }) {
