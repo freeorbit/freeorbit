@@ -26,7 +26,6 @@ Three groups, by what is left to do:
 | [MOD-009](#mod-009) | Medium | accepted | The two mail sources repeat their passes and their stored summary | `mail_pass.rs:110` |
 | [MOD-010](#mod-010) | Medium | accepted | The busy and error wrapper is written 30 times across the UI | `Accounts.tsx:155` |
 | [MOD-012](#mod-012) | Medium | accepted | Small UI pieces are copied, or kept inside one page | `Shell.tsx:166` |
-| [SEC-002](#sec-002) | Medium | accepted | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
 | [MOD-003](#mod-003) | Medium | accepted | The polling loop and error-text code are repeated across the UI | `TellContacts.tsx:53` |
 | [MOD-005](#mod-005) | Medium | accepted | Four Rust files are above 600 lines without their tests | `scan.rs`, `moving.rs`, `archive.rs`, core `lib.rs` |
 | [MOD-007](#mod-007) | Medium | accepted | Three copies of the web-address rule and of `counted` | `catalog.rs:374` |
@@ -37,6 +36,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-002](#sec-002) | Medium | fixed | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
 | [SEC-004](#sec-004) | High | fixed | A crafted backup can put a program in the runner folder, and the next launch starts it | `backup.rs:213` |
 | [SEC-005](#sec-005) | Medium | fixed | The backup limit counts compressed bytes, so a small backup can unpack without limit | `backup.rs:172` |
 | [SEC-006](#sec-006) | Medium | fixed | A .tgz Takeout has no limit on how many entries are listed | `archive.rs:457` |
@@ -189,7 +189,7 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | SEC-PARSE |
@@ -200,6 +200,7 @@ Three groups, by what is left to do:
 | Suggestion | `Read::take(MAX)` per kind of entry, returning the existing "could not be read" error. Cap line and header-block length in the mbox reader, and skip and count an oversized message in the copy. |
 | Decision | Accepted, 2026-10-30. Accepted again, for a session of its own, 2026-10-31. |
 | Fixed | 2026-10-30, in 11c38ea. New backend/src/limits.rs: vCard and calendar entries are capped at 128 MiB and filter XML at 16 MiB through `read_entry` (archive.rs, moving/save.rs), returning the "could not be read" error. mbox and calendar lines are cut at 64 KiB and still counted in full, and a header block keeps at most 256 KiB. `each_message` visits a message over 64 MiB with `too_big` and no bytes, and copy.rs counts it as turned away. Tests: `a_long_line_is_cut_and_keeps_its_ending`, `an_entry_past_its_cap_is_refused`, `long_lines_are_cut_but_counted_in_full`, `a_message_too_big_to_hold_is_visited_without_bytes`. Not covered: `copy_messages` (the move's mail file) still holds one whole message and reads unbounded lines, because cutting would change the copied bytes. |
+| Fixed again | 2026-10-31, on `claude/sec-002-streaming-905a30`. The mail file now streams, so a message of any size, the 64 MiB ones the IMAP copy skips included, is copied whole and byte for byte. `copy_messages` reads at most `MAX_LINE` at a time, holds at most `MAX_HEADER_BLOCK` plus one piece of a message to read its labels, then writes the rest as it reads. A label past that block is not seen, so such a message counts as Archived. Contacts: one pass finds any "All Contacts" file, a second writes each chosen entry and drops it, so one entry of at most 128 MiB is held. An entry over that cap still gives the "could not be read" error, and now leaves a part-written contacts file, which the next save replaces. Tests: `a_one_line_message_past_the_cap_is_copied_in_pieces`, `a_large_message_left_out_writes_nothing`, `a_skipped_large_message_is_neither_counted_nor_written`, `from_inside_a_long_line_does_not_start_a_message`, `headers_with_no_end_stop_being_held_at_the_block_cap`, `only_the_all_contacts_file_counts_as_it`, and in tools/testdata `a_message_with_very_long_lines_is_saved_byte_for_byte` and `group_files_are_saved_only_when_there_is_no_all_contacts_file`. Not covered: the saved mail file has no size cap, so a crafted archive can fill the disk it is saved to. |
 
 ### MOD-003
 

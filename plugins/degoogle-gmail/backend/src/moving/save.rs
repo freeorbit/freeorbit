@@ -127,45 +127,44 @@ fn save_mail(
 }
 
 /// One vCard file. When the archive has an "All Contacts" file, only that is
-/// saved, because Takeout repeats each contact in its group files.
+/// saved, because Takeout repeats each contact in its group files. One entry
+/// is held at a time, so the total can be any size.
 fn save_contacts(
     ctx: &PluginContext,
     files: &mut [std::fs::File],
     kind: &str,
 ) -> Result<JobRun, PluginError> {
-    let mut parts: Vec<(String, Vec<u8>)> = Vec::new();
+    let mut has_all = false;
+    archive::each_entry(files, kind, Class::Contacts, &mut |path, _| {
+        has_all = is_all_contacts(path);
+        Ok(has_all)
+    })
+    .map_err(PluginError::Other)?;
+    let mut out = BufWriter::new(ctx.create_file(CONTACTS_TARGET, false)?);
+    let mut cards = 0u64;
     archive::each_entry(files, kind, Class::Contacts, &mut |path, entry| {
+        if has_all && !is_all_contacts(path) {
+            return Ok(false);
+        }
         let bytes = limits::read_entry(entry, limits::MAX_CONTACTS_FILE)
             .map_err(|err| err.to_string())?
             .ok_or_else(|| archive::INCOMPLETE.to_owned())?;
-        parts.push((path.to_owned(), bytes));
+        cards += count_lines(&bytes, "BEGIN:VCARD");
+        out.write_all(&bytes).map_err(|err| err.to_string())?;
+        if !bytes.ends_with(b"\n") {
+            out.write_all(b"\n").map_err(|err| err.to_string())?;
+        }
         Ok(false)
     })
     .map_err(PluginError::Other)?;
-    let all: Vec<&(String, Vec<u8>)> = parts
-        .iter()
-        .filter(|(path, _)| {
-            path.rsplit('/')
-                .next()
-                .is_some_and(|f| f.starts_with("All Contacts"))
-        })
-        .collect();
-    let chosen: Vec<&(String, Vec<u8>)> = if all.is_empty() {
-        parts.iter().collect()
-    } else {
-        all
-    };
-    let mut out = BufWriter::new(ctx.create_file(CONTACTS_TARGET, false)?);
-    let mut cards = 0u64;
-    for (_, bytes) in chosen {
-        cards += count_lines(bytes, "BEGIN:VCARD");
-        out.write_all(bytes)?;
-        if !bytes.ends_with(b"\n") {
-            out.write_all(b"\n")?;
-        }
-    }
     out.flush()?;
     finish(ctx, MoveItem::Contacts, cards)
+}
+
+fn is_all_contacts(path: &str) -> bool {
+    path.rsplit('/')
+        .next()
+        .is_some_and(|file| file.starts_with("All Contacts"))
 }
 
 /// One iCal file per ticked calendar, named after the calendar.
@@ -248,6 +247,16 @@ mod tests {
     fn a_calendar_name_becomes_a_plain_file_name() {
         assert_eq!(safe_name("Work/Team: 2026"), "Work-Team- 2026");
         assert_eq!(safe_name(".."), "calendar");
+    }
+
+    #[test]
+    fn only_the_all_contacts_file_counts_as_it() {
+        assert!(is_all_contacts(
+            "Takeout/Contacts/All Contacts/All Contacts.vcf"
+        ));
+        assert!(!is_all_contacts(
+            "Takeout/Contacts/All Contacts/Friends.vcf"
+        ));
     }
 
     #[test]

@@ -7,6 +7,10 @@ use dealphabet_degoogle_gmail::{self as gmail, CheckResult, ItemState, MoveItem}
 const GMAIL: &str = "degoogle-gmail";
 
 fn ready(profile: super::takeout::Profile) -> (tempfile::TempDir, Core) {
+    ready_with(super::takeout::build(profile, crate::DEFAULT_SEED))
+}
+
+fn ready_with(built: super::takeout::Built) -> (tempfile::TempDir, Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     crate::scenarios::fresh(&core).unwrap();
@@ -14,7 +18,6 @@ fn ready(profile: super::takeout::Profile) -> (tempfile::TempDir, Core) {
     let ctx = core.context(GMAIL).unwrap();
     gmail::start_journey(&ctx).unwrap();
     let path = core.data_dir().join("Takeout.zip");
-    let built = super::takeout::build(profile, crate::DEFAULT_SEED);
     super::takeout::write_zip(&built, &path).unwrap();
     core.note_file(GMAIL, gmail::FILE_KEY, &path).unwrap();
     gmail::read_takeout(&ctx, &mut || false).unwrap();
@@ -119,6 +122,42 @@ fn contacts_are_one_file_with_the_archive_count() {
     let text = std::fs::read_to_string(&out).unwrap();
     assert_eq!(text.matches("BEGIN:VCARD").count(), 6);
     assert_eq!(state(&core).contacts_item.saved, 6);
+}
+
+#[test]
+fn group_files_are_saved_only_when_there_is_no_all_contacts_file() {
+    use super::takeout::{build, contact_group, Profile};
+    let mut with_all = build(Profile::Tiny, crate::DEFAULT_SEED);
+    with_all.files.push(contact_group("Friends", 2));
+    let (dir, core) = ready_with(with_all);
+    let out = dir.path().join("contacts.vcf");
+    save(&core, MoveItem::Contacts, &out, &mut || false);
+    assert_eq!(state(&core).contacts_item.saved, 6);
+
+    let mut groups = build(Profile::Tiny, crate::DEFAULT_SEED);
+    groups.files.retain(|(name, _)| !name.ends_with(".vcf"));
+    groups.files.push(contact_group("Friends", 2));
+    groups.files.push(contact_group("Family", 3));
+    let (dir, core) = ready_with(groups);
+    let out = dir.path().join("contacts.vcf");
+    save(&core, MoveItem::Contacts, &out, &mut || false);
+    assert_eq!(state(&core).contacts_item.saved, 5);
+    let text = std::fs::read_to_string(&out).unwrap();
+    assert_eq!(text.matches("BEGIN:VCARD").count(), 5);
+}
+
+#[test]
+fn a_message_with_very_long_lines_is_saved_byte_for_byte() {
+    use super::takeout::{add_long_line_message, build, Profile};
+    let long = 300 * 1024;
+    let mut built = build(Profile::Tiny, crate::DEFAULT_SEED);
+    let open = add_long_line_message(&mut built, long, true);
+    let closed = add_long_line_message(&mut built, long, false);
+    let (dir, core) = ready_with(built);
+    let out = dir.path().join("mail.mbox");
+    assert!(!save(&core, MoveItem::Mail, &out, &mut || false));
+    let saved = std::fs::read(&out).unwrap();
+    assert!(saved.ends_with(&[open, closed].concat()));
 }
 
 #[test]
