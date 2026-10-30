@@ -88,12 +88,12 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-move-imap-ready",
-            about: "The tiny archive is read, Fastmail is picked, and the GreenMail user is the new address. Start GreenMail with `greenmail start`, then connect to 127.0.0.1 and its port.",
+            about: "The tiny archive is read, Fastmail is picked, and the GreenMail user is the new address. Needs the GreenMail mail server, which pnpm try starts.",
             build: gmail_move_imap_ready,
         },
         Scenario {
             name: "gmail-imap-ready",
-            about: "Advanced mode on, Fastmail picked, and the GreenMail user is the new address. No archive. Start GreenMail with `greenmail start`, which also fills the Gmail side, then on Prepare connect Gmail to 127.0.0.1 and its port as tomas.okafor@gmail.test.",
+            about: "Advanced mode on, Fastmail picked, and the GreenMail user is the new address. No archive: connect Gmail over IMAP on Prepare. Needs the GreenMail mail server, which pnpm try starts with a Gmail-shaped mailbox.",
             build: gmail_imap_ready,
         },
         Scenario {
@@ -192,6 +192,24 @@ fn gmail_move_imap_ready(core: &Core) -> Result<(), CoreError> {
     }
     core.set_journey_place(GMAIL, "move", "")?;
     Ok(())
+}
+
+/// What to type where in a scenario that needs the GreenMail mail server,
+/// for `pnpm try`. `{port}` is GreenMail's IMAP port.
+pub fn mail_server(name: &str) -> Option<&'static str> {
+    match name {
+        "gmail-imap-ready" => Some(
+            "1. Prepare > Bring in your mail > Or connect to Gmail with IMAP:\n\
+             \x20  Server 127.0.0.1:{port}   Sign in as tomas.okafor@gmail.test   App password dlph-app-password-1\n\
+             2. Move > Mail, to copy into the new mailbox:\n\
+             \x20  Server 127.0.0.1:{port}   Sign in as mara.lindqvist@newmail.example.net   App password dlph-app-password-1",
+        ),
+        "gmail-move-imap-ready" => Some(
+            "Move > Mail, to copy into the new mailbox:\n\
+             \x20  Server 127.0.0.1:{port}   Sign in as mara.lindqvist@newmail.example.net   App password dlph-app-password-1",
+        ),
+        _ => None,
+    }
 }
 
 fn gmail_imap_ready(core: &Core) -> Result<(), CoreError> {

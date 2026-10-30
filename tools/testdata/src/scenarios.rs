@@ -20,6 +20,45 @@ pub fn all() -> Vec<Scenario> {
     list
 }
 
+/// One scenario as `list --tsv` prints it for `pnpm try`.
+pub struct Listed {
+    /// The plugin it belongs to, or `app` for the app on its own.
+    pub plugin: &'static str,
+    pub plugin_name: &'static str,
+    pub name: &'static str,
+    pub about: &'static str,
+    /// What to type where, when the scenario needs the GreenMail mail
+    /// server. `{port}` is GreenMail's IMAP port.
+    pub mail_server: Option<&'static str>,
+}
+
+/// Every scenario with its plugin, app ones first.
+pub fn listed() -> Vec<Listed> {
+    let gmail: Vec<&'static str> = crate::degoogle_gmail::scenarios::all()
+        .iter()
+        .map(|s| s.name)
+        .collect();
+    all()
+        .into_iter()
+        .map(|s| {
+            let in_gmail = gmail.contains(&s.name);
+            Listed {
+                plugin: if in_gmail { "degoogle-gmail" } else { "app" },
+                plugin_name: if in_gmail {
+                    "De-Google Gmail"
+                } else {
+                    "The app, no plugin"
+                },
+                name: s.name,
+                about: s.about,
+                mail_server: in_gmail
+                    .then(|| crate::degoogle_gmail::scenarios::mail_server(s.name))
+                    .flatten(),
+            }
+        })
+        .collect()
+}
+
 pub fn find(name: &str) -> Option<Scenario> {
     all().into_iter().find(|s| s.name == name)
 }

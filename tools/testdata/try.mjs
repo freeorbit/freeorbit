@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Open the app at a test scenario, by hand. Run it from the repo:
 //
-//   pnpm try                          ask which scenario, and which test archive to load
+//   pnpm try                          ask which plugin, which scenario, and which test archive
+//   pnpm try degoogle-gmail           that plugin's scenarios, then ask
 //   pnpm try gmail-prepare-started    that scenario, then ask about an archive
 //   pnpm try gmail-prepare-started --archive small --read    no questions
 //   pnpm try gmail-move-ready --keep  reopen last time's copy, as you left it
 //   pnpm try --files                  where the test archives and fixtures are
+//   pnpm try --dry-run                ask the questions, then say what it would do
 //
 // --archive takes a profile (tiny, small, typical, large, huge, empty), a
 // fixture name such as takeout-truncated, or a path. --read reads it too.
@@ -13,6 +15,8 @@
 // Each scenario gets its own data folder under ~/.cache/dealphabet-try/, so
 // your real data folder and your real keychain entries are never touched.
 // The app runs as `pnpm dev`, with hot reload, until you close the window.
+// A scenario that needs a mail server gets GreenMail, started before the app
+// and stopped after it, with what to type where printed first.
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
@@ -43,6 +47,7 @@ const flag = (name) => {
 };
 const keep = args.includes("--keep");
 const wantRead = args.includes("--read");
+const dryRun = args.includes("--dry-run");
 const archiveArg = flag("--archive");
 const name = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--archive");
 const interactive = process.stdin.isTTY && process.stdout.isTTY;
@@ -54,8 +59,9 @@ function testdata(...rest) {
   });
 }
 
+/** Every scenario with its plugin and, if it needs one, the mail-server hint. */
 function scenarios() {
-  const out = testdata("list");
+  const out = testdata("list", "--tsv");
   if (out.status !== 0) {
     console.error(out.stderr || out.stdout);
     process.exit(1);
@@ -64,8 +70,8 @@ function scenarios() {
     .trim()
     .split("\n")
     .map((line) => {
-      const [id, ...about] = line.trim().split(/\s{2,}/);
-      return { id, about: about.join(" ") };
+      const [plugin, pluginName, id, about, hint] = line.split("\t");
+      return { plugin, pluginName, id, about, mail: hint ? hint.replaceAll("\\n", "\n") : null };
     });
 }
 
@@ -121,39 +127,96 @@ async function ask(rl, question) {
   return (await rl.question(question)).trim();
 }
 
+/**
+ * The command that opens this again with no questions, and the steps it
+ * runs, so the same run can be repeated or done by hand.
+ */
+function printCommands(chosen, archive, archiveId, read) {
+  const home = join(HOME, chosen.id);
+  const shown = (path) => path.replace(homedir(), "~");
+  const again = ["pnpm try", chosen.id, ...(archiveId ? ["--archive", archiveId] : []), ...(read ? ["--read"] : [])];
+  console.log("\nTo open this again with no questions:");
+  console.log(`  ${again.join(" ")}`);
+  console.log(`  pnpm try ${chosen.id} --keep          # reopen it as you left it`);
+  console.log("\nWhat that runs, if you want to do it by hand:");
+  const steps = [];
+  if (chosen.mail) steps.push("cargo run -p dealphabet-testdata -- greenmail start");
+  steps.push(`cargo run -p dealphabet-testdata -- scenario ${chosen.id} --data ${shown(join(home, APP_DIR))}`);
+  if (archive) {
+    steps.push(
+      `cargo run -p dealphabet-testdata -- archive degoogle-gmail ${shown(archive.path)} --data ${shown(join(home, APP_DIR))}${read ? " --read" : ""}`,
+    );
+  }
+  steps.push(`XDG_DATA_HOME=${shown(home)} pnpm dev`);
+  if (chosen.mail) steps.push("cargo run -p dealphabet-testdata -- greenmail stop   # after you close the app");
+  for (const step of steps) console.log(`  ${step}`);
+}
+
+/** Ask for one of `items` by number or by `key`. */
+async function choose(rl, title, items, key, line) {
+  console.log(`\n${title}\n`);
+  items.forEach((item, i) => console.log(`  ${String(i + 1).padStart(2)}. ${line(item)}`));
+  const pick = await ask(rl, "\nNumber or name: ");
+  const found = items[Number(pick) - 1] ?? items.find((item) => item[key] === pick);
+  if (!found) {
+    console.error(`No ${pick}.`);
+    process.exit(1);
+  }
+  return found;
+}
+
+/** Start GreenMail, which fills the Gmail side too, and return its IMAP port. */
+function startMailServer() {
+  console.log("\nStarting the GreenMail mail server (Podman) ...");
+  const out = testdata("greenmail", "start");
+  if (out.status !== 0) {
+    console.error(out.stderr || out.stdout);
+    process.exit(1);
+  }
+  const port = /port:\s+(\d+) \(IMAP\)/.exec(out.stdout)?.[1];
+  if (!port) {
+    console.error(out.stdout);
+    process.exit(1);
+  }
+  return port;
+}
+
 async function main() {
   if (args.includes("--files")) {
     printFiles();
     return;
   }
   const all = scenarios();
-  let chosen = name;
+  const plugins = [...new Map(all.map((s) => [s.plugin, { plugin: s.plugin, pluginName: s.pluginName }])).values()];
+  let chosen = all.find((s) => s.id === name) ?? null;
+  let plugin = chosen ? chosen.plugin : plugins.find((p) => p.plugin === name)?.plugin ?? null;
+  if (name && !chosen && !plugin) {
+    console.error(`No plugin or scenario called ${name}. Run pnpm try to see them.`);
+    process.exit(1);
+  }
   let archive = archiveArg ? resolveArchive(archiveArg) : null;
+  let archiveId = archiveArg ?? null;
   let read = wantRead;
   let rl = null;
 
   if (!chosen) {
     if (!interactive) {
-      console.log("Scenarios. Open one with: pnpm try <name>\n");
-      for (const s of all) console.log(`${s.id.padEnd(28)} ${s.about}`);
+      for (const p of plugins.filter((p) => !plugin || p.plugin === plugin)) {
+        console.log(`\n${p.pluginName} (pnpm try ${p.plugin})`);
+        for (const s of all.filter((s) => s.plugin === p.plugin)) console.log(`  ${s.id.padEnd(28)} ${s.about}`);
+      }
+      console.log("\nOpen one with: pnpm try <scenario>");
       return;
     }
     rl = createInterface({ input: process.stdin, output: process.stdout });
-    console.log("Which scenario?\n");
-    all.forEach((s, i) => console.log(`  ${String(i + 1).padStart(2)}. ${s.id.padEnd(28)} ${s.about}`));
-    const pick = await ask(rl, "\nNumber or name: ");
-    chosen = all[Number(pick) - 1]?.id ?? all.find((s) => s.id === pick)?.id;
-    if (!chosen) {
-      console.error(`No scenario ${pick}.`);
-      process.exit(1);
+    if (!plugin) {
+      plugin = (await choose(rl, "Which plugin?", plugins, "plugin", (p) => `${p.pluginName.padEnd(22)} ${p.plugin}`)).plugin;
     }
-  }
-  if (!all.some((s) => s.id === chosen)) {
-    console.error(`No scenario ${chosen}. Run pnpm try to see them.`);
-    process.exit(1);
+    const mine = all.filter((s) => s.plugin === plugin);
+    chosen = await choose(rl, "Which scenario?", mine, "id", (s) => `${s.id.padEnd(28)} ${s.mail ? "[mail server] " : ""}${s.about}`);
   }
 
-  if (!archive && interactive && !keep && chosen.startsWith("gmail-")) {
+  if (!archive && interactive && !keep && chosen.plugin === "degoogle-gmail" && !chosen.mail) {
     rl ??= createInterface({ input: process.stdin, output: process.stdout });
     const fx = fixtures();
     console.log("\nLoad a test archive into it, as if you chose it on Prepare?\n");
@@ -168,6 +231,7 @@ async function main() {
         process.exit(1);
       }
       archive = resolveArchive(id);
+      archiveId = id;
       const def = archive.isFixture ? "n" : "y";
       const answer = (await ask(rl, `Read it now? (${def === "y" ? "Y/n" : "y/N"}) `)).toLowerCase() || def;
       read = answer.startsWith("y");
@@ -176,28 +240,54 @@ async function main() {
   }
   rl?.close();
 
-  const home = join(HOME, chosen);
+  printCommands(chosen, archive, archiveId, read);
+
+  if (dryRun) {
+    console.log(`\nWould open ${chosen.id} (${chosen.pluginName})${archive ? ` with ${archive.path}${read ? ", read" : ""}` : ""}.`);
+    if (chosen.mail) console.log(`It would start GreenMail and print:\n${chosen.mail.replace(/^/gm, "  ")}`);
+    return;
+  }
+
+  const home = join(HOME, chosen.id);
   const data = join(home, APP_DIR);
   if (!keep || !existsSync(data)) {
     rmSync(home, { recursive: true, force: true });
     mkdirSync(home, { recursive: true });
-    console.log(`\nBuilding ${chosen} in ${home} ...`);
-    const out = testdata("scenario", chosen, "--data", data);
+    console.log(`\nBuilding ${chosen.id} in ${home} ...`);
+    const out = testdata("scenario", chosen.id, "--data", data);
     if (out.status !== 0) {
       console.error(out.stderr || out.stdout);
       process.exit(1);
     }
   } else {
-    console.log(`\nOpening last time's ${chosen} in ${home} ...`);
+    console.log(`\nOpening last time's ${chosen.id} in ${home} ...`);
   }
   if (archive) {
     const out = testdata("archive", "degoogle-gmail", archive.path, "--data", data, ...(read ? ["--read"] : []));
     console.log((out.stdout || out.stderr).trim());
     if (out.status !== 0) process.exit(1);
   }
-  console.log("Starting the app. Your real data folder is not used. Close the window to stop.\n");
+
+  let stopMail = () => {};
+  if (chosen.mail) {
+    const port = startMailServer();
+    stopMail = () => {
+      console.log("\nStopping the GreenMail mail server ...");
+      testdata("greenmail", "stop");
+    };
+    console.log("\nThis scenario uses the GreenMail mail server. In the app, type:\n");
+    console.log(chosen.mail.replaceAll("{port}", port).replace(/^/gm, "  "));
+    console.log("\nKeep this terminal open. GreenMail stops when you close the app.");
+  }
+
+  console.log("\nStarting the app. Your real data folder is not used. Close the window to stop.\n");
   const app = spawn("pnpm", ["dev"], { cwd: REPO, stdio: "inherit", env: { ...process.env, XDG_DATA_HOME: home } });
-  app.on("exit", (code) => process.exit(code ?? 0));
+  const finish = (code) => {
+    stopMail();
+    process.exit(code ?? 0);
+  };
+  app.on("exit", finish);
+  process.on("SIGINT", () => app.kill("SIGINT"));
 }
 
 await main();

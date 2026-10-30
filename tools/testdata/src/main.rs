@@ -11,7 +11,7 @@ use dealphabet_testdata::{
 const USAGE: &str = "usage:
   dealphabet-testdata plugins
   dealphabet-testdata profiles <plugin>
-  dealphabet-testdata list
+  dealphabet-testdata list [--tsv]
   dealphabet-testdata scenario <name> --data <app data folder>
   dealphabet-testdata archive <plugin> <file> --data <app data folder> [--read]
   dealphabet-testdata generate <plugin> <profile> --format zip|tgz --out <file> [--seed N]
@@ -48,8 +48,19 @@ fn run(args: &[String]) -> Result<(), String> {
             Ok(())
         }
         Some("list") => {
-            for s in scenarios::all() {
-                println!("{:<24} {}", s.name, s.about);
+            // --tsv is for `pnpm try`: plugin, plugin name, scenario, about,
+            // and the mail-server hint with its newlines as `\n`.
+            let tsv = args.iter().any(|a| a == "--tsv");
+            for s in scenarios::listed() {
+                if tsv {
+                    let hint = s.mail_server.unwrap_or("").replace('\n', "\\n");
+                    println!(
+                        "{}\t{}\t{}\t{}\t{hint}",
+                        s.plugin, s.plugin_name, s.name, s.about
+                    );
+                } else {
+                    println!("{:<16} {:<28} {}", s.plugin, s.name, s.about);
+                }
             }
             Ok(())
         }
