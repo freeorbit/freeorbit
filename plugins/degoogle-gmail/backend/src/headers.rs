@@ -2,7 +2,7 @@
 //! Header values come from anyone who mails the user, so nothing here may
 //! panic on bad input (SEC-PARSE).
 
-use crate::mbox::sender_domain;
+use std::collections::BTreeMap;
 
 /// The first value of a header, by lower-case name.
 pub fn header<'a>(headers: &'a [(String, String)], name: &'a str) -> Option<&'a str> {
@@ -284,6 +284,43 @@ fn digits(bytes: &[u8]) -> Option<u32> {
         byte.is_ascii_digit()
             .then(|| n * 10 + u32::from(byte - b'0'))
     })
+}
+
+/// The first address in a header value, in lower case.
+pub fn first_address(value: &str) -> Option<String> {
+    let first = value.split(',').next()?;
+    let address = match first.rfind('<') {
+        Some(start) => first[start + 1..].split('>').next()?.trim(),
+        None => first.trim(),
+    };
+    (address.contains('@') && !address.contains(' ')).then(|| address.to_ascii_lowercase())
+}
+
+/// The most common address in the counts, if any.
+pub fn top_address(counts: &BTreeMap<String, u64>) -> Option<String> {
+    counts
+        .iter()
+        .max_by(|a, b| a.1.cmp(b.1).then(b.0.cmp(a.0)))
+        .map(|(address, _)| address.clone())
+}
+
+/// The domain of the address in a From header. The local part is not kept.
+pub fn sender_domain(from: &str) -> Option<String> {
+    let addr = if let Some(start) = from.rfind('<') {
+        let rest = &from[start + 1..];
+        let end = rest.find('>')?;
+        rest[..end].trim()
+    } else {
+        from.trim()
+    };
+    let at = addr.rfind('@')?;
+    let host = addr[at + 1..].trim().trim_matches(|c| c == '>' || c == '"');
+    let host = host.to_ascii_lowercase();
+    if host.is_empty() || host.contains(' ') {
+        None
+    } else {
+        Some(host)
+    }
 }
 
 #[cfg(test)]

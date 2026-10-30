@@ -38,7 +38,7 @@ pub fn move_view<E: From<PluginError>>(
     saved_to: impl Fn(&'static str) -> Result<Option<String>, E>,
 ) -> Result<MoveView, E> {
     Ok(MoveView {
-        state: crate::moving::state(ctx, jobs)?,
+        state: crate::moving::view::state(ctx, jobs)?,
         mail_to: saved_to(MoveItem::Mail.target())?,
         contacts_to: saved_to(MoveItem::Contacts.target())?,
         calendar_to: saved_to(MoveItem::Calendar.target())?,

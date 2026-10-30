@@ -72,10 +72,11 @@ pub use guide::{
     web_address, GuideState, OwnGuide, ServiceGuide,
 };
 pub use moving::run as run_move_job;
+pub use moving::view::state as move_state;
 pub use moving::{
     accept as move_accept, begin_save as move_begin_save, choose as move_choose, mark as move_mark,
-    set_count as move_set_count, state as move_state, CheckResult, CheckRow, Choice, ItemState,
-    ItemStatus, MoveItem, MoveProvider, MoveState, JOB_PART as MOVE_JOB_PART,
+    set_count as move_set_count, CheckResult, CheckRow, Choice, ItemState, ItemStatus, MoveItem,
+    MoveProvider, MoveState, JOB_PART as MOVE_JOB_PART,
 };
 pub use placement::{
     move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,

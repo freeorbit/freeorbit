@@ -276,8 +276,8 @@ fn read_listed(
         calendar_list,
         filters,
         contact_list: pick_contacts(contact_cards),
-        owner: crate::mbox::top_address(&mail.delivered_to)
-            .or_else(|| crate::mbox::top_address(&mail.to)),
+        owner: crate::headers::top_address(&mail.delivered_to)
+            .or_else(|| crate::headers::top_address(&mail.to)),
     })
 }
 

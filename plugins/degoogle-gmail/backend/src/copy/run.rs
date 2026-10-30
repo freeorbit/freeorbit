@@ -162,7 +162,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
         let mut files = ctx.open_file(crate::takeout::FILE_KEY)?;
         let mut skip = start;
         archive::each_entry(&mut files, kind, Class::Mail, &mut |_, entry| {
-            mbox::each_message(entry, &mut skip, &mut seen, pause, &mut |message| {
+            mbox::messages::each_message(entry, &mut skip, &mut seen, pause, &mut |message| {
                 copy_one(Incoming {
                     bytes: &message.bytes,
                     labels: message.labels,

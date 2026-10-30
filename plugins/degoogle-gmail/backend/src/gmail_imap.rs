@@ -353,7 +353,7 @@ fn from_domain(header: &[u8]) -> Option<String> {
         .into_iter()
         .find(|(name, _)| name.eq_ignore_ascii_case("from"))?
         .1;
-    let address = mbox::first_address(&from)?;
+    let address = crate::headers::first_address(&from)?;
     address
         .rsplit_once('@')
         .map(|(_, domain)| domain.to_owned())
