@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { Icon } from "./Icon.tsx";
 import styles from "./Guide.module.css";
 
 export interface GuideLinkItem {
@@ -58,8 +59,8 @@ export function Guide({ sections, onOpenLink }: GuideProps) {
         return (
           <section key={index} className={styles.section}>
             <button type="button" className={styles.header} aria-expanded={open} onClick={() => toggle(index)}>
-              <span className={styles.chevron} aria-hidden="true">
-                {open ? "▾" : "▸"}
+              <span className={styles.chevron}>
+                <Icon name={open ? "expanded" : "next"} />
               </span>
               <span className={styles.heading}>{section.heading}</span>
               {!open && summary && <span className={styles.holds}>{summary}</span>}
@@ -91,7 +92,7 @@ export function Guide({ sections, onOpenLink }: GuideProps) {
                         onClick={() => onOpenLink(link.address)}
                       >
                         {link.label}
-                        <span aria-hidden="true"> ↗</span>
+                        <Icon name="external" />
                       </button>
                     ))}
                   </div>

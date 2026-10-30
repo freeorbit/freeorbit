@@ -1,10 +1,12 @@
 /*
  * Pieces for design frames. Colors, type, and spacing come from the ui-kit
- * tokens, so a frame and the app share one set of values.
+ * tokens, so a frame and the app share one set of values. The look is
+ * classic KDE Breeze, set out in docs/design/conventions.md.
  * Every frame is one window, dark. It is drawn for 1280 by 800 and must
  * still work at 800 by 560 (APP-25). The narrow rules are at the end.
  */
 @import url("../../../../packages/ui-kit/src/tokens.css");
+@import url("icons.css");
 
 * {
   box-sizing: border-box;
@@ -47,20 +49,35 @@ a {
   display: flex;
   flex: none;
   flex-direction: column;
+  gap: 1px;
   width: var(--shell-width);
   height: 100vh;
-  padding: var(--space-5) var(--space-3) var(--space-4);
+  border-right: 1px solid var(--color-border-strong);
+  padding: var(--space-3) var(--space-2) var(--space-3);
   background: var(--color-shell);
 }
 
 .shell-brand {
-  margin: 0 var(--space-2) var(--space-5);
-  font-size: var(--font-size-lead);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) var(--space-2) var(--space-4);
+  font-size: var(--font-size-heading);
   font-weight: 600;
 }
 
+.shell-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-strong));
+}
+
+/* Section names, as in Dolphin's Places panel: grey, normal case. */
 .shell .label {
-  margin: 0 var(--space-2) var(--space-2);
+  margin: 0 var(--space-2) var(--space-1);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .shell-empty {
@@ -69,15 +86,26 @@ a {
 }
 
 .shell-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
   border-radius: var(--radius-small);
-  padding: var(--space-2);
+  padding: 5px var(--space-2);
   color: var(--color-text);
 }
 
+.shell-link .i {
+  color: var(--color-text-secondary);
+}
+
 .shell-link.active {
-  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
-  font-weight: 600;
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
+}
+
+.shell-link.active .i {
+  color: var(--color-text);
 }
 
 .shell-gap {
@@ -88,42 +116,65 @@ a {
   flex: 1;
 }
 
-.shell-activity {
-  margin-bottom: var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-surface);
-}
-
-.shell-activity.busy {
-  border-color: var(--color-accent-soft);
-}
-
-.shell-activity .label {
-  margin: 0;
-}
-
-.shell-activity.busy .label {
-  color: var(--color-accent);
-}
-
-.shell-job {
-  margin-top: var(--space-2);
-}
-
-.shell-job .progress {
-  margin: var(--space-1) 0;
-}
-
 .shell-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: var(--space-2) var(--space-2) 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
 
+.shell-note .i {
+  width: 14px;
+  height: 14px;
+}
+
 .shell-note.on {
   color: var(--color-accent);
+}
+
+/* Status bar along the bottom of the window, as in Dolphin. It shows the
+   running job and its progress, or "Nothing running". */
+.statusbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: var(--shell-width);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--statusbar-height);
+  border-top: 1px solid var(--color-border-strong);
+  padding: 0 var(--space-4);
+  background: var(--color-shell);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+/* Beside the assistant panel, the status bar runs under the page only. */
+body:has(.ai-panel) .statusbar {
+  right: 340px;
+}
+
+.statusbar > span:not(.i) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusbar .i {
+  color: var(--color-text-muted);
+}
+
+.statusbar .i.busy {
+  color: var(--color-status-progress);
+}
+
+.statusbar .progress {
+  flex: none;
+  width: 160px;
 }
 
 /* Content area to the right of the shell. */
@@ -135,11 +186,48 @@ a {
   min-width: 0;
   height: 100vh;
   overflow-y: auto;
-  padding: var(--space-6) var(--space-6) var(--space-5) var(--space-7);
+  padding: var(--space-6) var(--space-6) calc(var(--statusbar-height) + var(--space-5)) var(--space-7);
 }
 
 .content.with-panel {
   padding-right: var(--space-4);
+}
+
+/* Toolbar strip (Breeze): the page title, its status, one line beside it,
+   and actions on the right, across the top of the content. */
+.content:has(> .toolbar),
+.content.compact:has(> .toolbar) {
+  padding-top: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 calc(-1 * var(--space-6)) var(--space-4) calc(-1 * var(--space-7));
+  border-bottom: 1px solid var(--color-border-strong);
+  padding: 10px var(--space-6) 10px var(--space-7);
+  background: var(--color-surface);
+}
+
+.content.with-panel > .toolbar {
+  margin-right: calc(-1 * var(--space-4));
+  padding-right: var(--space-4);
+}
+
+.toolbar .crumb {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.toolbar .lead {
+  flex: 1 1 320px;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
 }
 
 /* Text */
@@ -147,17 +235,17 @@ a {
 .title {
   font-size: var(--font-size-title);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .h2 {
-  font-size: 18px;
+  font-size: var(--font-size-lead);
   font-weight: 600;
   line-height: 1.3;
 }
 
 .h3 {
-  font-size: var(--font-size-lead);
+  font-size: var(--font-size-heading);
   font-weight: 600;
 }
 
@@ -169,8 +257,8 @@ a {
 .label {
   margin-bottom: var(--space-2);
   color: var(--color-text-muted);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: var(--font-size-small);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -188,13 +276,22 @@ a {
   font-size: var(--font-size-small);
 }
 
-.crumb a {
-  color: var(--color-accent);
+/* The path, as Dolphin's location bar: segments with a chevron between. */
+.crumb .sep {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 var(--space-1);
+  overflow: hidden;
+  background: var(--color-text-faint);
+  color: transparent;
+  -webkit-mask: var(--i-chevron-right) center / contain no-repeat;
+  mask: var(--i-chevron-right) center / contain no-repeat;
+  vertical-align: -2px;
 }
 
-.crumb .sep {
-  margin: 0 var(--space-2);
-  color: var(--color-text-faint);
+.crumb a {
+  color: var(--color-text-secondary);
 }
 
 /* Layout helpers */
@@ -267,9 +364,11 @@ a {
 /* Panels and surfaces */
 
 .panel {
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-large);
   padding: var(--space-4) var(--space-5);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .panel.tight {
@@ -284,15 +383,15 @@ a {
 }
 
 .box {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
   background: var(--color-surface);
 }
 
 .inset {
   border-radius: var(--radius);
   padding: var(--space-3);
-  background: var(--color-bg);
+  background: var(--color-tint);
 }
 
 .divider {
@@ -306,31 +405,27 @@ a {
   flex: none;
   align-items: center;
   gap: var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-small);
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-surface-raised);
+  min-height: var(--control-height);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: 0 var(--space-4);
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
   color: var(--color-text);
   font-size: var(--font-size-body);
   line-height: 1.45;
   white-space: nowrap;
 }
 
-/* On a raised surface, a quiet button steps up one shade so it still reads. */
-.rows .btn,
-.card.selected .btn,
-.row.open .btn {
-  background: var(--color-border);
-}
+/* The default button, as Breeze marks it: an accent frame and tint. */
 
 .btn.primary {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+  background: linear-gradient(180deg, var(--color-accent-soft), color-mix(in srgb, var(--color-accent-soft) 70%, var(--color-surface)));
+  color: var(--color-text);
 }
 
 .btn.danger {
   border-color: var(--color-danger);
-  background: transparent;
   color: var(--color-danger);
 }
 
@@ -340,11 +435,13 @@ a {
 }
 
 .btn.selected {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
 }
 
 .btn.small {
-  padding: 3px var(--space-3);
+  min-height: 26px;
+  padding: 0 var(--space-3);
   font-size: var(--font-size-small);
 }
 
@@ -356,11 +453,13 @@ a {
 }
 
 .choices .btn {
-  padding: 5px var(--space-3);
-  font-size: 13px;
+  min-height: 28px;
+  padding: 0 var(--space-3);
 }
 
 .btn.text {
+  min-height: 0;
+  border: 0;
   padding-right: 0;
   padding-left: 0;
   background: transparent;
@@ -376,39 +475,82 @@ a {
 }
 
 .out::after {
-  content: "\2197";
-  font-size: 0.9em;
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--i-external-link) center / contain no-repeat;
+  mask: var(--i-external-link) center / contain no-repeat;
 }
 
 /* Pills, chips, badges */
 
 .pill {
-  display: inline-block;
+  display: inline-flex;
   flex: none;
-  border-radius: var(--radius-large);
-  padding: 1px var(--space-2);
-  background: var(--color-border);
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  padding: 0 6px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
   line-height: 18px;
   white-space: nowrap;
 }
 
+/* A status: an icon and a word in the status color, no frame.
+   s-done, s-progress, s-waiting, s-failed, s-none, s-skipped. */
+.pill:is(.s-done, .s-progress, .s-waiting, .s-failed, .s-none, .s-skipped),
+.status:is(.s-done, .s-progress, .s-waiting, .s-failed, .s-none, .s-skipped) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  padding: 0;
+}
+
+.pill:is(.s-done, .s-progress, .s-waiting, .s-failed, .s-none, .s-skipped)::before,
+.status:is(.s-done, .s-progress, .s-waiting, .s-failed, .s-none, .s-skipped)::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.s-done,
+.status.s-done { --icon: var(--i-circle-check); color: var(--color-status-done); }
+.s-progress,
+.status.s-progress { --icon: var(--i-circle-dot); color: var(--color-status-progress); }
+.s-waiting,
+.status.s-waiting { --icon: var(--i-clock); color: var(--color-status-waiting); }
+.s-failed,
+.status.s-failed { --icon: var(--i-circle-alert); color: var(--color-status-failed); }
+.s-none,
+.status.s-none { --icon: var(--i-circle-dashed); }
+.s-skipped,
+.status.s-skipped { --icon: var(--i-circle-slash); color: var(--color-text-muted); }
+.pill.s-none,
+.status.s-none { color: var(--color-text-muted); }
+
 .pill.accent {
+  border-color: var(--color-accent-strong);
   background: var(--color-accent-soft);
   color: var(--color-text);
 }
 
 .pill.danger {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--color-danger);
+  border-color: var(--color-danger);
   color: var(--color-danger);
 }
 
 .chip {
   display: inline-block;
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-small);
   padding: 0 var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
@@ -424,9 +566,10 @@ a {
   width: 20px;
   height: 20px;
   border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
   background: var(--color-surface-raised);
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
@@ -448,15 +591,19 @@ a {
 /* Progress bar. Set the width on the inner span. Extra spans stack after it. */
 .progress {
   display: flex;
-  height: 6px;
+  height: 8px;
   overflow: hidden;
-  border-radius: 3px;
-  background: var(--color-border);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-bg);
 }
 
 .progress > span {
   background: var(--color-accent);
 }
+
+.progress > span.s-done { background: var(--color-status-done); }
+.progress > span.s-progress { background: var(--color-status-progress); }
 
 .progress > span.soft {
   background: var(--color-accent-strong);
@@ -472,21 +619,30 @@ a {
 .help {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
-  border: 1px solid var(--color-border);
+  border: 1px solid color-mix(in srgb, var(--color-info) 45%, var(--color-surface));
   border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
+  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, var(--color-info) 12%, var(--color-surface));
+}
+
+.help::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  background: var(--color-info);
+  -webkit-mask: var(--i-info) center / contain no-repeat;
+  mask: var(--i-info) center / contain no-repeat;
 }
 
 .help-title {
-  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
 .help-body {
-  margin-top: 2px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
@@ -502,28 +658,29 @@ a {
 
 .rows {
   overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
 }
 
 .rows.bordered {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-color: var(--color-border-strong);
 }
 
 .row {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-}
-
-.row.compact {
+  min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
 }
 
+.row.compact {
+  padding: var(--space-1) var(--space-3);
+}
+
 .rows > .row + .row {
-  border-top: 1px solid var(--color-bg);
+  border-top: 1px solid var(--color-border);
 }
 
 .rows.bordered > .row + .row {
@@ -531,15 +688,16 @@ a {
 }
 
 .row.open {
-  background: var(--color-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--color-accent-strong);
+  background: var(--color-accent-soft);
 }
 
 .rows.bordered > .row.open {
-  background: var(--color-surface-raised);
+  background: var(--color-accent-soft);
 }
 
 .row-title {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .row-detail {
@@ -558,15 +716,15 @@ a {
 
 /* A selectable card, used for the catalog list and step lists. */
 .card {
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
 }
 
 .card.selected {
-  border-color: var(--color-accent);
-  background: var(--color-surface-raised);
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
 }
 
 .card.disabled {
@@ -575,32 +733,114 @@ a {
 
 /* Overview block */
 
+/* A group box, as Breeze draws one: a frame on the window, with the title,
+   its status, and any Suggested next mark set into the top edge. */
 .block {
+  position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid transparent;
+  margin-top: 9px;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-large);
-  padding: var(--space-4) var(--space-4) var(--space-4);
-  background: var(--color-surface);
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  background: var(--color-bg);
+}
+
+.block > .hstack:first-child {
+  position: absolute;
+  top: -11px;
+  right: var(--space-3);
+  left: var(--space-3);
+  gap: 0;
+}
+
+.block > .hstack:first-child > * {
+  padding: 0 6px;
+  background: var(--color-bg);
+}
+
+/* A part's icon sits inside its title, so the frame line stops behind both. */
+.block > .hstack:first-child .h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.block > .hstack:first-child .h3 .i {
+  color: var(--color-text-secondary);
+}
+
+/* Settings form, as in KDE System Settings: a label with a colon on the
+   left, the control beside it, and its note underneath. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.form-label {
+  padding-top: 4px;
+  text-align: right;
+}
+
+.form-row .hstack {
+  min-height: 28px;
+}
+
+.form-note {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.form-row.off {
+  opacity: 0.5;
+}
+
+/* Rows inside a group box use its frame, with no second box. */
+.block > .rows {
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .block.suggested {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
 }
 
 .block-steps {
-  margin-top: var(--space-3);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-bg);
+  margin-top: var(--space-2);
 }
 
 .block-steps li {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 3px 0;
-  font-size: 13px;
+  min-height: 30px;
+  border-top: 1px solid var(--color-border);
+}
+
+.block-steps li:first-child {
+  border-top: 0;
+}
+
+.block-steps li > .i {
+  color: var(--color-text-muted);
+}
+
+.block-steps li > .i + span {
+  flex: 1;
+  min-width: 0;
 }
 
 .block-foot {
@@ -649,8 +889,9 @@ a {
   flex: none;
   width: 36px;
   height: 20px;
+  border: 1px solid var(--color-line-input);
   border-radius: 999px;
-  background: var(--color-border-strong);
+  background: var(--color-bg);
 }
 
 .switch::after {
@@ -658,38 +899,43 @@ a {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--color-text);
+  background: var(--color-text-secondary);
 }
 
 .switch.on {
-  background: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 .switch.on::after {
   left: 18px;
-  background: var(--color-bg);
+  background: var(--color-accent);
 }
 
 .seg {
   display: inline-flex;
   flex: none;
-  border-radius: var(--radius-small);
-  padding: 2px;
-  background: var(--color-bg);
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
 }
 
 .seg > span {
-  border-radius: 4px;
-  padding: 3px var(--space-3);
-  color: var(--color-text-muted);
+  padding: 4px var(--space-3);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
 
+.seg > span + span {
+  border-left: 1px solid var(--color-border-strong);
+}
+
 .seg > span.on {
-  background: var(--color-surface-raised);
+  background: var(--color-accent-soft);
   color: var(--color-text);
 }
 
@@ -698,7 +944,7 @@ a {
   flex: none;
   width: 16px;
   height: 16px;
-  border: 1.5px solid var(--color-border-strong);
+  border: 1.5px solid var(--color-line-input);
   border-radius: 50%;
 }
 
@@ -719,24 +965,30 @@ a {
   flex: none;
   align-items: center;
   gap: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-small);
-  padding: 3px var(--space-3);
-  background: var(--color-surface-raised);
+  min-height: 28px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
   font-size: var(--font-size-small);
 }
 
 .select::after,
 .caret::after {
-  content: "\25BE";
-  color: var(--color-text-muted);
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: var(--color-text-muted);
+  -webkit-mask: var(--i-chevron-down) center / contain no-repeat;
+  mask: var(--i-chevron-down) center / contain no-repeat;
 }
 
 .field {
   max-width: 100%;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  padding: 6px var(--space-3);
+  min-height: var(--control-height);
+  border: 1px solid var(--color-line-input);
+  border-radius: var(--radius);
+  padding: 5px var(--space-3);
   background: var(--color-bg);
   color: var(--color-text);
 }
@@ -766,7 +1018,7 @@ a {
   height: 16px;
   background: var(--color-text-secondary);
   color: var(--color-bg);
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 
 /* Bordered group of list rows, with its name and count above. */
@@ -777,9 +1029,8 @@ a {
   gap: var(--space-2);
   margin: var(--space-3) 0 var(--space-1);
   color: var(--color-text-muted);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--font-size-small);
+  font-weight: 600;
 }
 
 .group-head .count {
@@ -788,23 +1039,26 @@ a {
 }
 
 .chev::before {
-  content: "\25BE";
+  content: "";
   display: inline-block;
-  width: 10px;
-  color: var(--color-text-muted);
-  font-size: 10px;
-  letter-spacing: 0;
+  width: 14px;
+  height: 14px;
+  background: var(--color-text-muted);
+  -webkit-mask: var(--i-chevron-down) center / contain no-repeat;
+  mask: var(--i-chevron-down) center / contain no-repeat;
+  vertical-align: -2px;
 }
 
 .chev.closed::before {
-  content: "\25B8";
+  -webkit-mask-image: var(--i-chevron-right);
+  mask-image: var(--i-chevron-right);
 }
 
 /* Guide document (APP-24): sections in one bordered box. */
 
 .guide {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
   background: var(--color-surface);
 }
 
@@ -817,7 +1071,6 @@ a {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  font-size: 13px;
   font-weight: 600;
 }
 
@@ -832,7 +1085,6 @@ a {
   gap: var(--space-2);
   padding: 0 var(--space-3) var(--space-3) 30px;
   color: var(--color-text-secondary);
-  font-size: 13px;
 }
 
 .guide-body .hstack {
@@ -853,10 +1105,11 @@ a {
 
 .dialog {
   width: var(--dialog-width);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-large);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-dialog);
   padding: var(--space-5);
   background: var(--color-surface);
+  box-shadow: var(--shadow-dialog);
 }
 
 .dialog .h2 {
@@ -872,6 +1125,7 @@ a {
 
 /* Placeholder shapes behind a dialog, standing in for the page under the dim. */
 .ghost {
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);
 }
@@ -893,7 +1147,6 @@ a {
   border-radius: var(--radius);
   padding: var(--space-3);
   background: var(--color-surface);
-  font-size: 13px;
 }
 
 .bubble.user {
@@ -912,14 +1165,13 @@ a {
   border-radius: var(--radius);
   padding: var(--space-1) 0;
   background: var(--color-surface-raised);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  box-shadow: var(--shadow-dialog);
 }
 
 .menu > div {
   display: flex;
   justify-content: space-between;
   padding: 5px var(--space-3);
-  font-size: 13px;
 }
 
 .menu > div.on {
@@ -931,15 +1183,14 @@ a {
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
 }
 
 .table th {
   padding: var(--space-2) var(--space-3);
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   font-weight: 400;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-align: left;
   text-transform: uppercase;
 }
@@ -956,12 +1207,14 @@ a {
 }
 
 .step {
-  border-radius: var(--radius);
-  padding: 9px var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  padding: 7px var(--space-3);
 }
 
 .step.open {
-  background: var(--color-surface-raised);
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
 }
 
 /* Overview: four blocks in a 2 by 2 grid that fills the height. */
@@ -976,9 +1229,8 @@ a {
 }
 
 .block-desc {
-  margin-top: 6px;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.45;
 }
 
@@ -986,30 +1238,18 @@ a {
   margin-top: var(--space-2);
 }
 
-.blocks .block-steps li {
-  padding: 2px 0;
-}
-
-.blocks .block-steps li .status {
-  font-size: 13px;
+.blocks {
+  row-gap: var(--space-5);
 }
 
 .help.tight {
   margin-bottom: var(--space-3);
-  padding-block: 9px;
 }
 
 /* More pill and button variants */
 
-.pill.done {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: 11px;
-}
-
 .pill.outline {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  border-color: var(--color-accent);
   color: var(--color-text);
 }
 
@@ -1020,7 +1260,8 @@ a {
 }
 
 .choices.tight .btn {
-  padding: 3px 10px;
+  min-height: 24px;
+  padding: 0 10px;
   font-size: var(--font-size-small);
 }
 
@@ -1048,15 +1289,12 @@ a {
   justify-content: center;
   width: 22px;
   height: 22px;
-  border-radius: 4px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
   background: var(--color-surface-raised);
   color: var(--color-text);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   letter-spacing: 0;
-}
-
-.row .arrow {
-  background: var(--color-border);
 }
 
 .arrow.dim {
@@ -1072,15 +1310,15 @@ a {
 }
 
 .provider {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
 }
 
 .provider.selected {
-  border-color: var(--color-accent);
-  background: var(--color-surface-raised);
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
 }
 
 .provider + .provider {
@@ -1099,7 +1337,8 @@ a {
 
 .facts .label {
   margin: 0 0 2px;
-  font-size: 10px;
+  font-size: var(--font-size-small);
+  letter-spacing: 0;
 }
 
 /* Assistant panel: suggested prompts and the text box with Ask inside. */
@@ -1108,14 +1347,13 @@ a {
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-small);
   padding: 6px var(--space-3);
-  font-size: 13px;
 }
 
 .ask {
   display: flex;
   align-items: center;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
+  border: 1px solid var(--color-line-input);
+  border-radius: var(--radius);
   padding: 4px 4px 4px var(--space-3);
   background: var(--color-surface);
 }
@@ -1152,7 +1390,7 @@ a {
 }
 
 .medium {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .strong {
@@ -1176,6 +1414,24 @@ a {
 
   .content.compact {
     padding-top: var(--space-4);
+  }
+
+  .content {
+    padding-bottom: calc(var(--statusbar-height) + var(--space-4));
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .form-label {
+    text-align: left;
+  }
+
+  .toolbar {
+    margin: 0 calc(-1 * var(--space-4)) var(--space-3) calc(-1 * var(--space-5));
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-5);
   }
 
   .lead {
@@ -1209,7 +1465,7 @@ a {
   }
 
   .split > :first-child:has(> .step) > .step.open {
-    border-color: var(--color-accent-soft);
+    border-color: var(--color-accent-strong);
   }
 
   /* A list above the item it opens. */
@@ -1229,13 +1485,17 @@ a {
     flex: none;
   }
 
+  body:has(.ai-panel) .statusbar {
+    right: 0;
+  }
+
   .ai-panel {
     position: fixed;
     top: 0;
     right: 0;
     z-index: 5;
     width: min(340px, 86vw);
-    box-shadow: -12px 0 32px rgb(0 0 0 / 35%);
+    box-shadow: var(--shadow-dialog);
   }
 
   .content.with-panel {

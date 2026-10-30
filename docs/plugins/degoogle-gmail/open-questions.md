@@ -4,7 +4,7 @@ Unresolved. The default in each case is what the stories already assume. A chang
 
 ## Overview grouping (Step 2)
 
-[design/direction.md](../../design/direction.md) assumes the overview groups the ten phases into four blocks: Prepare, Move, Accounts, and Finish. Whether that grouping holds, and whether Accounts deserves more than one block, is open until the overview is drawn and reviewed.
+Answered 2026-10-30, see [decisions.md](../../decisions.md). The overview keeps four blocks: Prepare, Move, Accounts, and Finish.
 
 ## How the plugin reaches Gmail
 

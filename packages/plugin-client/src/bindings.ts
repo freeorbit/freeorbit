@@ -171,7 +171,7 @@ export const commands = {
 };
 
 /* Types */
-/**  A built-in accent (APP-22). Sage until the user changes it. */
+/**  A built-in accent (APP-22). Blue until the user changes it (decision 2026-10-30). */
 export type Accent = "sage" | "blue" | "violet" | "amber";
 
 export type AccountAccess = "read-only" | "read-write";
@@ -202,7 +202,7 @@ export type AppState = {
 	assistantOn: boolean,
 	/**  Dark on a fresh install (APP-22). */
 	appearance: Appearance,
-	/**  Sage on a fresh install (APP-22). */
+	/**  Blue on a fresh install (APP-22). */
 	accent: Accent,
 };
 

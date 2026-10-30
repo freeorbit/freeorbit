@@ -1,0 +1,33 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--font-size-small);
+}
+
+.status svg {
+  width: 14px;
+  height: 14px;
+}
+
+.done {
+  color: var(--color-status-done);
+}
+
+.progress {
+  color: var(--color-status-progress);
+}
+
+.waiting {
+  color: var(--color-status-waiting);
+}
+
+.failed {
+  color: var(--color-status-failed);
+}
+
+.none,
+.skipped {
+  color: var(--color-text-muted);
+}

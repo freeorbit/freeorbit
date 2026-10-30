@@ -24,7 +24,7 @@ One topic per file. Do not append to raw research exports. How a story, a flow, 
 
 Development and tests never use real personal data. Use the synthetic data from `tools/testdata/`, following [docs/process/test-data.md](docs/process/test-data.md).
 
-Design frames are in [docs/design/frames.md](docs/design/frames.md). Draw and render them with the `design-frames` skill.
+Design frames are in [docs/design/frames.md](docs/design/frames.md). Draw and render them with the `design-frames` skill. Frames and UI code follow [docs/design/conventions.md](docs/design/conventions.md).
 
 Code follows [docs/process/code-standards.md](docs/process/code-standards.md). At chunk end, before the commit proposal, run the `code-review-ledger` skill. Its findings and Ken's verdicts are in [docs/reviews/findings.md](docs/reviews/findings.md).
 

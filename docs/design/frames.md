@@ -8,7 +8,7 @@ How to draw, render, and compare a frame is in the `design-frames` skill.
 
 | Folder | What belongs there |
 | --- | --- |
-| `frames/shared` | `frame.css`, every piece a frame is built from, and `shell.js`, which draws the shell. |
+| `frames/shared` | `frame.css`, every piece a frame is built from, `shell.js`, which draws the shell, and `icons.css`, the Lucide icons, written by `node tools/design/icons.mjs`. |
 | `frames/app` | Every app-shell frame. |
 | `frames/degoogle-gmail` | Every De-Google Gmail frame. |
 
@@ -36,4 +36,6 @@ The `design-frames` skill renders each frame to two PNGs: 1280 by 800 in `review
 - [docs/design/review/app](review/app)
 - [docs/design/review/degoogle-gmail](review/degoogle-gmail)
 
-Frames and the app share one font list, Inter first. Inter is installed on this machine (`inter-font`), so both render in it. The app does not ship the font yet, so where it is missing both fall back to the system font.
+Frames and the app share one font list, Noto Sans first, then Inter. Noto Sans is installed on this machine (`noto-fonts`), so both render in it. The app does not ship the font yet (chunk 17b bundles it), so where it is missing both fall back to Inter or the system font.
+
+How a frame looks, the Breeze pieces (toolbar strip, group box, inline message, status with an icon), and the icon sizes are in [conventions.md](conventions.md). A status is `class="pill s-done"` or `class="status s-done"` (also `s-progress`, `s-waiting`, `s-failed`, `s-none`, `s-skipped`). An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.

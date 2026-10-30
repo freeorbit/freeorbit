@@ -132,7 +132,7 @@ export function Catalog() {
 
   return (
     <div className={styles.page}>
-      <PageHeader title="Catalog" lead={installed.length > 0 ? INSTALLED_LEAD : INSTALL_LEAD} />
+      <PageHeader path={[{ label: "Catalog" }]} title="Catalog" lead={installed.length > 0 ? INSTALLED_LEAD : INSTALL_LEAD} />
       <ListDetail
         list={
           <>

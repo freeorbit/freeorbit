@@ -3,7 +3,8 @@
 //   data-plugins  installed (default) | none | off
 //   data-ai       the note under Settings (default "Assistant off")
 //   data-ai-on    present when the assistant is on, so the note shows in the accent
-//   data-jobs     JSON list of [title, meta, percent] for running jobs
+//   data-jobs     JSON list of [title, meta, percent] for running jobs, shown in
+//                 the status bar along the bottom, as in Dolphin
 // A frame with data-shell="none" has no shell.
 (function () {
   const body = document.body;
@@ -14,38 +15,39 @@
   const ai = body.dataset.ai || "Assistant off";
   const jobs = body.dataset.jobs ? JSON.parse(body.dataset.jobs) : [];
 
-  const link = (id, text) =>
-    `<a class="shell-link${nav === id ? " active" : ""}">${text}</a>`;
+  // Places panel rows, with Lucide icons from icons.css.
+  const link = (id, icon, text) =>
+    `<a class="shell-link${nav === id ? " active" : ""}"><span class="i md i-${icon}"></span>${text}</a>`;
 
   let pluginList;
   if (plugins === "none") pluginList = `<p class="shell-empty">None installed yet</p>`;
   else if (plugins === "off") pluginList = `<p class="shell-empty">None turned on</p>`;
-  else pluginList = link("gmail", "De-Google Gmail");
+  else pluginList = link("gmail", "mail", "De-Google Gmail");
 
-  let activity;
+  let status;
   if (jobs.length === 0) {
-    activity = `<div class="shell-activity"><div class="label">Activity</div><div class="mt-1">Nothing running</div></div>`;
+    status = `<span class="i i-activity"></span><span>Nothing running</span>`;
   } else {
-    const items = jobs
-      .map(
-        ([title, meta, pct]) =>
-          `<div class="shell-job"><div>${title}</div><div class="progress"><span style="width:${pct}%"></span></div><div class="small muted">${meta}</div></div>`,
-      )
-      .join("");
-    activity = `<div class="shell-activity busy"><div class="label">Activity · ${jobs.length} running</div>${items}</div>`;
+    const [title, meta, pct] = jobs[0];
+    const more = jobs.length > 1 ? `<span class="muted">and ${jobs.length - 1} more</span>` : "";
+    status = `<span class="i i-loader-circle busy"></span><span>${title} · ${meta}</span>${more}<span class="push">${pct}%</span><div class="progress"><span class="s-progress" style="width:${pct}%"></span></div>`;
   }
 
   const shell = document.createElement("aside");
   shell.className = "shell";
   shell.innerHTML = `
-    <div class="shell-brand">Dealphabet</div>
+    <div class="shell-brand"><span class="shell-logo"></span>Dealphabet</div>
     <div class="label">Plugins</div>
     ${pluginList}
     <div class="shell-gap"></div>
-    ${link("catalog", "Catalog")}
+    ${link("catalog", "layout-grid", "Catalog")}
     <div class="shell-spacer"></div>
-    ${activity}
-    ${link("settings", "Settings")}
-    <p class="shell-note${body.dataset.aiOn !== undefined ? " on" : ""}">${ai}</p>`;
+    ${link("settings", "settings", "Settings")}
+    <p class="shell-note${body.dataset.aiOn !== undefined ? " on" : ""}"><span class="i i-sparkles"></span>${ai}</p>`;
   body.prepend(shell);
+
+  const bar = document.createElement("footer");
+  bar.className = "statusbar";
+  bar.innerHTML = status;
+  body.append(bar);
 })();

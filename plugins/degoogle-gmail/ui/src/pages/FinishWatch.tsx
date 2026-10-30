@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish, type Proposal } from "@dealphabet/plugin-client";
-import { Button, Pill } from "@dealphabet/ui-kit";
+import { Button, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { counted, dayLabel } from "../format.ts";
@@ -35,7 +35,7 @@ export function FinishWatch({
     <section className={styles.pane}>
       <div className={styles.head}>
         <h2 className={styles.title}>Watch for services you missed</h2>
-        {mailbox && <Pill tone={watch.stopped ? "neutral" : "accent"}>{watch.stopped ? "Stopped" : "Watching"}</Pill>}
+        {mailbox && <Pill tone={watch.stopped ? "skipped" : "progress"}>{watch.stopped ? "Stopped" : "Watching"}</Pill>}
       </div>
       <StepHelp stepId="finish.watch" title="About watching">
         {mailbox
@@ -57,7 +57,8 @@ export function FinishWatch({
             <div>
               <p>Ask Google for a new Takeout with Mail ticked. Google mails you a link when it is ready.</p>
               <Button className={styles.small} onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
-                Open Google Takeout ↗
+                Open Google Takeout
+                <Icon name="external" />
               </Button>
             </div>
           </li>

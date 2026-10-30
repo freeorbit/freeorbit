@@ -21,7 +21,7 @@ pub enum Appearance {
     Dark,
 }
 
-/// A built-in accent (APP-22). Sage until the user changes it.
+/// A built-in accent (APP-22). Blue until the user changes it (decision 2026-10-30).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "lowercase")]
 pub enum Accent {
@@ -43,7 +43,7 @@ pub struct AppState {
     pub assistant_on: bool,
     /// Dark on a fresh install (APP-22).
     pub appearance: Appearance,
-    /// Sage on a fresh install (APP-22).
+    /// Blue on a fresh install (APP-22).
     pub accent: Accent,
 }
 
@@ -99,10 +99,10 @@ fn appearance(conn: &Connection) -> Result<Appearance, CoreError> {
 
 fn accent(conn: &Connection) -> Result<Accent, CoreError> {
     Ok(match get(conn, ACCENT)?.as_deref() {
-        Some("blue") => Accent::Blue,
+        Some("sage") => Accent::Sage,
         Some("violet") => Accent::Violet,
         Some("amber") => Accent::Amber,
-        _ => Accent::Sage,
+        _ => Accent::Blue,
     })
 }
 

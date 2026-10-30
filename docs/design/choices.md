@@ -2,7 +2,7 @@
 
 Working choices for the design frames. Ken is not a designer. The agent proposes the layout. Ken judges whether the screen is understandable, not type, spacing, or color.
 
-These are not a finished brand. Changing one is a row in [decisions.md](../decisions.md).
+These are not a finished brand. Changing one is a row in [decisions.md](../decisions.md). How a screen looks (type, color, icons, states, accessibility) is in [conventions.md](conventions.md).
 
 ## How a revision works
 

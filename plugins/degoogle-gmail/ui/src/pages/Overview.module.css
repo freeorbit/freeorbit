@@ -1,34 +1,53 @@
 .summary {
   display: flex;
   gap: var(--space-6);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-large);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.summary > div:first-child {
+  flex: 1;
 }
 
 .summaryLabel {
   color: var(--color-text-muted);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: var(--font-size-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .summaryValue {
   margin-top: var(--space-1);
+  font-weight: 600;
 }
 
+.running .summaryValue {
+  font-weight: 400;
+}
+
+/* Parts done, as a framed bar in the done color. */
 .track {
-  height: 4px;
+  display: flex;
+  height: 8px;
   margin-top: var(--space-2);
-  border-radius: var(--radius-large);
-  background: var(--color-border);
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-bg);
+}
+
+.track > span {
+  background: var(--color-status-done);
 }
 
 .running {
   margin-left: auto;
   text-align: right;
 }
-
 
 .error {
   margin: var(--space-3) 0 0;

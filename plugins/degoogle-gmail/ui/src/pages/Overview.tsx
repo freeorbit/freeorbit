@@ -14,7 +14,7 @@ import {
   type ScanStatus,
   type Setup,
 } from "@dealphabet/plugin-client";
-import { BlockGrid, Button, OverviewBlock, PageHeader } from "@dealphabet/ui-kit";
+import { BlockGrid, Button, OverviewBlock, PageHeader, type StatusState } from "@dealphabet/ui-kit";
 
 import { bringNote, jobMeta, percent, sizeNote } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
@@ -49,6 +49,15 @@ function scanNote(scan: ScanStatus | null): string {
   if (scan.phase === "failed") return "Stopped";
   if (scan.services.length === 0) return "None found";
   return `${scan.services.length} found`;
+}
+
+// Where the scan stands, for its status icon and color.
+function scanState(scan: ScanStatus | null): StatusState {
+  if (!scan || scan.phase === "need-archive" || scan.phase === "idle") return "none";
+  if (scan.phase === "running") return "progress";
+  if (scan.phase === "paused") return "waiting";
+  if (scan.phase === "failed") return "failed";
+  return "done";
 }
 
 /** Everything the overview blocks show, read in one poll. */
@@ -106,10 +115,12 @@ export function Overview() {
   const finished = finish?.retired != null;
   const partsDone = (prepareDone ? 1 : 0) + (finished ? 1 : 0);
   const overall = started || picked ? "In progress" : NOT_STARTED;
+  const finishStarted = Boolean(finish && (finish.backup !== "not-started" || finish.watch.pending.length > 0));
 
   return (
     <div>
       <PageHeader
+        path={[{ label: "De-Google Gmail" }]}
         title="De-Google Gmail"
         lead="Move your Gmail to a new provider. Do the parts in any order. A part that needs another one first says so."
       />
@@ -123,7 +134,9 @@ export function Overview() {
           <div className={styles.summaryValue}>
             {overall}. {partsDone} of 4 parts done.
           </div>
-          <div className={styles.track} />
+          <div className={styles.track}>
+            <span style={{ width: `${partsDone * 25}%` }} />
+          </div>
         </div>
         <div className={styles.running}>
           <div className={styles.summaryLabel}>Running</div>
@@ -135,16 +148,27 @@ export function Overview() {
       <BlockGrid>
         <OverviewBlock
           title="Prepare"
+          icon="prepare"
           status={prepareDone ? "Done" : started || picked ? "In progress" : NOT_STARTED}
+          state={prepareDone ? "done" : started || picked ? "progress" : "none"}
           suggested={!prepareDone}
           summary="Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account."
           steps={[
-            { label: "Bring in your Takeout", status: bringNote(phase) === "Not yet" ? NOT_STARTED : bringNote(phase) },
-            { label: "See the size of the job", status: sizeNote(status?.summary, phase) === "Not yet" ? NOT_STARTED : sizeNote(status?.summary, phase) },
-            { label: "Choose a provider", status: picked ? picked.name : NOT_STARTED },
+            {
+              label: "Bring in your Takeout",
+              status: bringNote(phase) === "Not yet" ? NOT_STARTED : bringNote(phase),
+              state: phase === "ready" ? "done" : started ? "progress" : "none",
+            },
+            {
+              label: "See the size of the job",
+              status: sizeNote(status?.summary, phase) === "Not yet" ? NOT_STARTED : sizeNote(status?.summary, phase),
+              state: phase === "ready" ? "done" : "none",
+            },
+            { label: "Choose a provider", status: picked ? picked.name : NOT_STARTED, state: picked ? "done" : "none" },
             {
               label: "Set up the new account",
               status: setup?.address ? setup.address.address : setup ? "Waiting on you" : NOT_STARTED,
+              state: setup?.address ? "done" : setup ? "waiting" : "none",
             },
           ]}
           action={
@@ -157,7 +181,9 @@ export function Overview() {
         <OverviewBlock
           suggested={prepareDone && !moveState?.checkDone}
           title="Move"
+          icon="move"
           status={moveStarted ? "In progress" : NOT_STARTED}
+          state={moveStarted ? "progress" : "none"}
           summary={
             moveState?.provider?.mailCopy === "import"
               ? `Bring mail, contacts and calendar into ${setup?.address?.address ?? "the new address"} with ${site}'s own import, then check the counts.`
@@ -166,16 +192,20 @@ export function Overview() {
           steps={
             moveState
               ? [
-                  { label: "Mail", status: moveNote(moveState.mail, site) },
-                  { label: "Contacts", status: moveNote(moveState.contactsItem, site) },
-                  { label: "Calendar", status: moveNote(moveState.calendar, site) },
-                  { label: "Check the copy", status: moveState.checkDone ? "Done" : "After an import" },
+                  { label: "Mail", status: moveNote(moveState.mail, site), state: itemState(moveState.mail) },
+                  { label: "Contacts", status: moveNote(moveState.contactsItem, site), state: itemState(moveState.contactsItem) },
+                  { label: "Calendar", status: moveNote(moveState.calendar, site), state: itemState(moveState.calendar) },
+                  {
+                    label: "Check the copy",
+                    status: moveState.checkDone ? "Done" : "After an import",
+                    state: moveState.checkDone ? "done" : "none",
+                  },
                 ]
               : [
-                  { label: "Mail, contacts and calendar", status: NOT_STARTED },
-                  { label: "Check the copy", status: NOT_STARTED },
-                  { label: "Forward new mail", status: NOT_STARTED },
-                  { label: "Filters and labels", status: NOT_STARTED },
+                  { label: "Mail, contacts and calendar", status: NOT_STARTED, state: "none" },
+                  { label: "Check the copy", status: NOT_STARTED, state: "none" },
+                  { label: "Forward new mail", status: NOT_STARTED, state: "none" },
+                  { label: "Filters and labels", status: NOT_STARTED, state: "none" },
                 ]
           }
           action={<Button onClick={() => openPart("move")}>{moveStarted ? "Open Move" : "Open"}</Button>}
@@ -193,12 +223,14 @@ export function Overview() {
         />
         <OverviewBlock
           title="Accounts"
+          icon="accounts"
           status={NOT_STARTED}
+          state="none"
           summary="Find the services tied to your Gmail, change the email on each one, and tell the people you choose."
           steps={[
-            { label: "Scan for services", status: scanNote(scan) },
-            { label: "Change the email on each service", status: NOT_STARTED },
-            { label: "Tell your contacts", status: NOT_STARTED },
+            { label: "Scan for services", status: scanNote(scan), state: scanState(scan) },
+            { label: "Change the email on each service", status: NOT_STARTED, state: "none" },
+            { label: "Tell your contacts", status: NOT_STARTED, state: "none" },
           ]}
           action={<Button onClick={() => openPart("accounts")}>Open</Button>}
           note={
@@ -211,12 +243,22 @@ export function Overview() {
         />
         <OverviewBlock
           title="Finish"
-          status={finished ? "Done" : finish && (finish.backup !== "not-started" || finish.watch.pending.length > 0) ? "In progress" : NOT_STARTED}
+          icon="finish"
+          status={finished ? "Done" : finishStarted ? "In progress" : NOT_STARTED}
+          state={finished ? "done" : finishStarted ? "progress" : "none"}
           summary="Catch services you missed, take a final Google backup, then keep Gmail dormant or delete it."
           steps={[
-            { label: "Watch for services you missed", status: finishWatchNote(finish) },
-            { label: "Final Takeout backup", status: finish?.backup === "done" ? "Done" : finish?.backup === "skipped" ? "Skipped" : "Can start any time" },
-            { label: "Retire Gmail", status: finished ? "Done" : finish?.backup === "not-started" ? "Waits for the backup" : "Ready" },
+            { label: "Watch for services you missed", status: finishWatchNote(finish), state: finishWatchState(finish) },
+            {
+              label: "Final Takeout backup",
+              status: finish?.backup === "done" ? "Done" : finish?.backup === "skipped" ? "Skipped" : "Can start any time",
+              state: finish?.backup === "done" ? "done" : finish?.backup === "skipped" ? "skipped" : "none",
+            },
+            {
+              label: "Retire Gmail",
+              status: finished ? "Done" : finish?.backup === "not-started" ? "Waits for the backup" : "Ready",
+              state: finished ? "done" : finish?.backup === "not-started" ? "none" : "waiting",
+            },
           ]}
           action={<Button onClick={() => openPart("finish")}>{finished ? "Open Finish" : "Open"}</Button>}
           note={
@@ -238,12 +280,37 @@ export function Overview() {
 }
 
 // The watch step on the Finish block.
+function finishWatchState(finish: FinishState | null): StatusState {
+  if (!finish) return "none";
+  if (finish.watch.pending.length > 0 || finish.watch.mode === "takeout") return "waiting";
+  return finish.watch.stopped ? "skipped" : "progress";
+}
+
 function finishWatchNote(finish: FinishState | null): string {
   if (!finish) return NOT_STARTED;
   const waiting = finish.watch.pending.length;
   if (waiting > 0) return `${waiting} to review`;
   if (finish.watch.mode === "takeout") return "Needs a newer Takeout";
   return finish.watch.stopped ? "Stopped" : "Watching";
+}
+
+// Where one moved item stands, for its status icon and color.
+function itemState(item: ItemStatus): StatusState {
+  switch (item.state) {
+    case "saving":
+      return "progress";
+    case "paused":
+    case "saved":
+      return "waiting";
+    case "failed":
+      return "failed";
+    case "imported":
+      return "done";
+    case "skipped":
+      return "skipped";
+    default:
+      return "none";
+  }
 }
 
 function moveNote(item: ItemStatus, site: string): string {

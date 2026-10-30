@@ -100,7 +100,7 @@ export function Accounts() {
         plugin="De-Google Gmail"
         pluginHref={`#/plugins/${PLUGIN}`}
         title="Accounts"
-        pill={<Pill>{started ? "In progress" : "Not started"}</Pill>}
+        pill={<Pill tone={started ? "progress" : "none"}>{started ? "In progress" : "Not started"}</Pill>}
       />
       <div className={styles.tabs} role="tablist">
         <button type="button" role="tab" aria-selected={tab === "checklist"} onClick={() => setTab("checklist")}>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
+import { Icon } from "@dealphabet/ui-kit";
 import type { CategoryOption, FoundService } from "@dealphabet/plugin-client";
 
 import styles from "./ChecklistControls.module.css";
@@ -188,7 +189,8 @@ export function CategoryMenu({
         disabled={busy}
         onClick={() => setOpen((value) => !value)}
       >
-        Change category ▾
+        Change category
+        <Icon name="expanded" />
       </button>
       {open && (
         <div role="menu" className={styles.menu}>

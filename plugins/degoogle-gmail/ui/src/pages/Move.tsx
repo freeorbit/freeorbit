@@ -12,7 +12,7 @@ import {
   type MoveItem,
   type MoveView,
 } from "@dealphabet/plugin-client";
-import { Button, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
+import { Button, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
 
 import { counted, percent } from "../format.ts";
 import { CopyMail } from "./Copy.tsx";
@@ -81,7 +81,7 @@ export function Move() {
       plugin="De-Google Gmail"
       pluginHref={`#/plugins/${PLUGIN}`}
       title="Move"
-      pill={<Pill>{state?.checkDone ? "Checked" : "In progress"}</Pill>}
+      pill={<Pill tone={state?.checkDone ? "done" : "progress"}>{state?.checkDone ? "Checked" : "In progress"}</Pill>}
       lead={lead}
     />
   );
@@ -118,37 +118,41 @@ export function Move() {
     (row) => row.result === "differs" && !row.accepted && !(copy && row.item === "mail"),
   );
 
-  const steps: { id: StepId; title: string; note: string; accent?: boolean }[] = [
+  const steps: { id: StepId; title: string; note: string; state?: StatusState; icon: IconName }[] = [
     {
       id: "mail",
       title: "Mail",
+      icon: "mail",
       ...(copy ? copyNote(copy) : itemNote(state.mail, site, `${state.messagesInFile.toLocaleString()} messages`)),
     },
     {
       id: "contacts",
       title: "Contacts",
+      icon: "contacts",
       ...itemNote(state.contactsItem, site, counted(state.contacts, "contact", "contacts")),
     },
     {
       id: "calendar",
       title: "Calendar",
+      icon: "calendar",
       ...itemNote(state.calendar, site, counted(state.calendars.length, "calendar", "calendars")),
     },
     {
       id: "check",
       title: "Check the copy",
+      icon: "checkCopy",
       ...(state.checkDone
-        ? { note: "Done", accent: true }
+        ? { note: "Done", state: "done" as const }
         : copyDiff
-          ? { note: `${copyDiff.name} differs. Waiting on you.`, accent: true }
+          ? { note: `${copyDiff.name} differs. Waiting on you.`, state: "waiting" as const }
           : firstDiff
-          ? { note: `${NAMES[firstDiff.item]} differs. Waiting on you.`, accent: true }
+          ? { note: `${NAMES[firstDiff.item]} differs. Waiting on you.`, state: "waiting" as const }
           : state.check.some((row) => row.result === "waiting" && !(copy && row.item === "mail"))
-            ? { note: "Waiting on you", accent: true }
-            : { note: "Ready after an import." }),
+            ? { note: "Waiting on you", state: "waiting" as const }
+            : { note: "Ready after an import.", state: "none" as const }),
     },
-    { id: "forward", title: "Forward new mail", ...forwardNote(state.forward) },
-    { id: "filters", title: "Filters and labels", ...reviewNote(state.review) },
+    { id: "forward", title: "Forward new mail", icon: "forward", ...forwardNote(state.forward) },
+    { id: "filters", title: "Filters and labels", icon: "filters", ...reviewNote(state.review) },
   ];
 
   return (
@@ -293,40 +297,40 @@ export function Move() {
 }
 
 /** The Mail step's note when this app copies over IMAP. */
-function copyNote(copy: CopyView): { note: string; accent?: boolean } {
+function copyNote(copy: CopyView): { note: string; state?: StatusState } {
   const ticked = copy.folders.filter((f) => f.included);
   const copied = ticked.reduce((sum, f) => sum + f.copied, 0);
   const failed = ticked.filter((f) => f.state === "failed").length;
   if (copy.running) {
     const pct = copy.copies ? Math.round((copied / copy.copies) * 100) : 0;
-    return { note: `Copying, ${pct}%.${failed ? ` ${failed} failed.` : ""}` };
+    return { note: `Copying, ${pct}%.${failed ? ` ${failed} failed.` : ""}`, state: "progress" };
   }
-  if (copy.paused) return { note: "Copying paused" };
-  if (failed) return { note: `${failed} ${failed === 1 ? "folder" : "folders"} failed. Retry it.`, accent: true };
+  if (copy.paused) return { note: "Copying paused", state: "waiting" };
+  if (failed) return { note: `${failed} ${failed === 1 ? "folder" : "folders"} failed. Retry it.`, state: "failed" };
   if (ticked.length > 0 && ticked.every((f) => f.state === "copied")) {
-    return { note: `Done. ${copied.toLocaleString()} of ${copy.copies.toLocaleString()} copied.`, accent: true };
+    return { note: `Done. ${copied.toLocaleString()} of ${copy.copies.toLocaleString()} copied.`, state: "done" };
   }
-  if (copy.connected) return { note: `Ready. ${ticked.length} folders.`, accent: true };
-  return { note: "Not started. Connect first." };
+  if (copy.connected) return { note: `Ready. ${ticked.length} folders.`, state: "waiting" };
+  return { note: "Not started. Connect first.", state: "none" };
 }
 
 
 /** A saved-file item's note in the step list. */
-function itemNote(status: ItemStatus, site: string, size: string): { note: string; accent?: boolean } {
+function itemNote(status: ItemStatus, site: string, size: string): { note: string; state?: StatusState } {
   switch (status.state) {
     case "saving":
-      return { note: status.total > 0 ? `Saving, ${percent(status.done, status.total)}` : "Saving…" };
+      return { note: status.total > 0 ? `Saving, ${percent(status.done, status.total)}` : "Saving…", state: "progress" };
     case "paused":
-      return { note: "Saving paused" };
+      return { note: "Saving paused", state: "waiting" };
     case "failed":
-      return { note: "Could not save" };
+      return { note: "Could not save", state: "failed" };
     case "saved":
-      return { note: "File saved. Waiting on you.", accent: true };
+      return { note: "File saved. Waiting on you.", state: "waiting" };
     case "imported":
-      return { note: `Done. Imported in ${status.importedInto ?? site}.`, accent: true };
+      return { note: `Done. Imported in ${status.importedInto ?? site}.`, state: "done" };
     case "skipped":
-      return { note: "Skipped" };
+      return { note: "Skipped", state: "skipped" };
     default:
-      return { note: `Not started. ${size}.` };
+      return { note: `Not started. ${size}.`, state: "none" };
   }
 }

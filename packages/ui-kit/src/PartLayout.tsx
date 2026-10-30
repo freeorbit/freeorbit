@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
 
+import { Icon, type IconName } from "./Icon.tsx";
+import { Status, type StatusState } from "./Status.tsx";
 import styles from "./PartLayout.module.css";
 
 export interface PartStep<Id extends string> {
   id: Id;
   title: string;
   note: string;
-  /** Done, or waiting on the user: the note uses the accent. */
-  accent?: boolean;
+  /** Where the step stands. The note then shows as a status with its icon. */
+  state?: StatusState;
+  icon?: IconName;
 }
 
 /**
@@ -40,9 +43,12 @@ export function PartLayout<Id extends string>({
             className={open === item.id ? `${styles.step} ${styles.stepOpen}` : styles.step}
             onClick={() => onOpen(item.id)}
           >
-            <span className={styles.stepTitle}>{item.title}</span>
-            <span className={item.accent ? `${styles.stepNote} ${styles.stepNoteAccent}` : styles.stepNote}>
-              {item.note}
+            <span className={styles.stepTitle}>
+              {item.icon && <Icon name={item.icon} size="medium" />}
+              {item.title}
+            </span>
+            <span className={styles.stepNote}>
+              {item.state ? <Status state={item.state}>{item.note}</Status> : item.note}
             </span>
           </button>
         ))}

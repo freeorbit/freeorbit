@@ -25,6 +25,8 @@ The live status is the table in [process/approach.md](process/approach.md). Each
 | [design/frames.md](design/frames.md) | The HTML design frames, the shared pieces and shell, one folder per area, and the rendered PNGs. |
 | [design/direction.md](design/direction.md) | The design direction: overview dashboard per plugin, shell, pieces, and the frames for the next pass. |
 | [design/choices.md](design/choices.md) | How frames are revised, and the rules a screen follows. |
+| [design/conventions.md](design/conventions.md) | The visual system and best practices: tokens, type, color and contrast, icons, depth, states, motion, and accessibility. |
+| [design/explore](design/explore) | Throwaway comparisons: the Gmail overview in six styles and three icon sets (`style-options.html`), the blue accent on two sets of greys, and the overview and Settings checked against Dolphin and System Settings. |
 
 ## Research
 

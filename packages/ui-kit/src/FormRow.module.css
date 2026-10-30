@@ -1,0 +1,50 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.row + .row {
+  margin-top: var(--space-3);
+}
+
+.label {
+  padding-top: 5px;
+  text-align: right;
+}
+
+.field {
+  min-width: 0;
+}
+
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 30px;
+}
+
+.note {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.off {
+  opacity: 0.5;
+}
+
+/* Below the breakpoint the label sits above its control (APP-25). */
+@media (max-width: 1100px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .label {
+    padding-top: 0;
+    text-align: left;
+  }
+}

@@ -11,7 +11,7 @@ import {
   type ProviderRow,
   type Setup as SetupState,
 } from "@dealphabet/plugin-client";
-import { Button, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
+import { Button, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { Setup } from "./Setup.tsx";
@@ -157,21 +157,29 @@ export function Prepare() {
   // new address is kept. Size of the job has nothing to do once it shows.
   const done = phase === "ready" && Boolean(setup?.address);
 
-  // Done and waiting-on-you notes use the accent, as on gm-prepare-setup.
-  const steps: { id: StepId; title: string; note: string; accent?: boolean }[] = [
-    { id: "connect", title: "Bring in your Takeout", note: bringNote(phase), accent: phase === "ready" },
-    { id: "size", title: "Size of the job", note: sizeNote(status?.summary, phase) },
+  // Each note shows where its step stands, as on gm-prepare-setup.
+  const steps: { id: StepId; title: string; note: string; state?: StatusState; icon: IconName }[] = [
+    {
+      id: "connect",
+      title: "Bring in your Takeout",
+      icon: "takeout",
+      note: bringNote(phase),
+      state: phase === "ready" ? "done" : phase && phase !== "none" ? "progress" : "none",
+    },
+    { id: "size", title: "Size of the job", icon: "size", note: sizeNote(status?.summary, phase) },
     {
       id: "choose",
       title: "Choose a provider",
+      icon: "provider",
       note: picked ? picked.name : step === "choose" ? "In progress" : "Not started",
-      accent: Boolean(picked),
+      state: picked ? "done" : step === "choose" ? "progress" : "none",
     },
     {
       id: "setup",
       title: "Set up the new account",
+      icon: "setup",
       note: setup?.address ? setup.address.address : picked ? "Waiting on you" : "Needs a provider picked.",
-      accent: Boolean(setup),
+      state: setup?.address ? "done" : picked ? "waiting" : "none",
     },
   ];
 
@@ -181,7 +189,7 @@ export function Prepare() {
         plugin="De-Google Gmail"
         pluginHref={`#/plugins/${PLUGIN}`}
         title="Prepare"
-        pill={<Pill tone={done ? "accent" : "neutral"}>{done ? "Done" : "In progress"}</Pill>}
+        pill={<Pill tone={done ? "done" : "progress"}>{done ? "Done" : "In progress"}</Pill>}
         lead="Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account. Open any step."
       />
       <PartLayout

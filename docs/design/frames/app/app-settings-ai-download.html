@@ -7,44 +7,48 @@
 </head>
 <body data-nav="settings" data-ai="Assistant getting ready" data-jobs='[["Downloading model", "42% of 4.1 GB", 42]]'>
 <main class="content">
-  <h1 class="title">Settings</h1>
-  <p class="lead">Change any of this at any time. Your moves are not reset.</p>
+  <header class="toolbar">
+    <div class="crumb"><a>Dealphabet</a><span class="sep">/</span>Settings</div>
+    <h1 class="title">Settings</h1>
+    <p class="lead">Change any of this at any time. Your moves are not reset.</p>
+  </header>
 
-  <div class="cols mt-5" style="gap: var(--space-5)">
-    <div>
-      <div class="label">Privacy</div>
-      <div class="rows">
-        <div class="row"><div class="grow"><div class="row-title">Privacy promise</div><div class="row-detail">What Dealphabet does with your data.</div></div><span class="btn small">Read again</span></div>
+  <div class="vstack" style="gap: var(--space-4); width: 100%; max-width: 760px; margin: 0 auto">
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-shield-check"></span>Privacy</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Privacy promise:</span><div><div class="hstack tight"><span class="btn small">Read again</span></div><div class="form-note">What Dealphabet does with your data.</div></div></div>
       </div>
+    </section>
 
-      <div class="label mt-4">Storage and backup</div>
-      <div class="rows">
-        <div class="row"><div class="grow"><div class="row-title">Data folder</div><div class="row-detail">~/Dealphabet. 38 MB used, plus the model when it finishes.</div></div><span class="btn small">Change</span></div>
-        <div class="row"><div class="grow"><div class="row-title">Backup</div><div class="row-detail">Not backed up yet. Saves your checklists to a file you pick.</div></div><span class="btn small">Back up now</span><span class="btn text muted small">Restore</span></div>
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-hard-drive"></span>Storage and backup</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Data folder:</span><div><div class="hstack tight"><span class="field" style="min-width: 260px">~/Dealphabet</span><span class="btn small"><span class="i i-folder"></span>Change</span></div><div class="form-note">38 MB used, plus the model when it finishes.</div></div></div>
+        <div class="form-row"><span class="form-label">Backup:</span><div><div class="hstack tight"><span class="btn small"><span class="i i-archive"></span>Back up now</span><span class="btn small">Restore</span></div><div class="form-note">Not backed up yet. Saves your checklists to a file you pick.</div></div></div>
       </div>
+    </section>
 
-      <div class="label mt-5">Advanced</div>
-      <div class="rows">
-        <div class="row"><div class="grow"><div class="row-title">Advanced mode</div><div class="row-detail">Shows technical options in plugins, such as IMAP, app passwords, Takeout files, and your own domain.</div></div><span class="switch"></span></div>
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-sparkles"></span>Assistant</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Assistant:</span><div><div class="hstack tight"><span class="switch on"></span><span class="small secondary">On</span></div><div class="form-note">Explain and Draft buttons appear once the model is ready. Plugins keep working while it downloads.</div></div></div>
+        <div class="form-row"><span class="form-label">Where it runs:</span><div><div class="hstack tight"><span class="seg"><span class="on">This computer</span><span>Cloud</span></span></div><div class="form-note">Nothing leaves this computer.</div></div></div>
+        <div class="form-row"><span class="form-label">Model:</span><div>
+          <div class="hstack tight"><span>Recommended local model, 4.1 GB</span><span class="pill s-progress">Downloading</span><span class="btn small">Cancel</span></div>
+          <div class="progress mt-2" style="max-width: 360px"><span class="s-progress" style="width: 42%"></span></div>
+          <div class="form-note">1.7 of 4.1 GB. About 6 minutes left. You can keep using Dealphabet, or close it and the download carries on next time.</div>
+        </div></div>
+        <div class="form-row"><span class="form-label">Model runner:</span><div><div class="hstack tight"><span class="small faint">Advanced</span></div><div class="form-note">Use a model runner you already have, instead of downloading. Advanced mode shows this option.</div></div></div>
       </div>
-    </div>
+    </section>
 
-    <div>
-      <div class="label">Assistant</div>
-      <div class="rows">
-        <div class="row"><div class="grow"><div class="row-title">Assistant</div><div class="row-detail">On. Explain and Draft buttons appear once the model is ready. Plugins keep working while it downloads.</div></div><span class="switch on"></span></div>
-        <div class="row"><div class="grow"><div class="row-title">Where it runs</div><div class="row-detail">Nothing leaves this computer.</div></div><span class="seg"><span class="on">This computer</span><span>Cloud</span></span></div>
-        <div class="row" style="flex-wrap: wrap">
-          <div class="grow"><div class="row-title">Model: recommended local model</div><div class="row-detail">4.1 GB. You can keep using Dealphabet, or close it and the download carries on next time.</div></div>
-          <span class="btn small">Cancel</span>
-          <div style="flex-basis: 100%">
-            <div class="progress"><span style="width: 42%"></span></div>
-            <div class="small secondary mt-2">1.7 of 4.1 GB. About 6 minutes left.</div>
-          </div>
-        </div>
-        <div class="row"><div class="grow"><div class="row-title">Use a model runner you already have</div><div class="row-detail">Instead of downloading. Advanced mode shows this option.</div></div><span class="row-trail faint">Advanced</span></div>
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-wrench"></span>Advanced</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Advanced mode:</span><div><div class="hstack tight"><span class="switch"></span><span class="small secondary">Off</span></div><div class="form-note">Shows technical options in plugins, such as IMAP, app passwords, Takeout files, and your own domain.</div></div></div>
       </div>
-    </div>
+    </section>
   </div>
 </main>
 <script src="../shared/shell.js"></script>

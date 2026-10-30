@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { commands, errorText, pickFile, unwrap, usePolled, type Finish as FinishState, type RetireChoice } from "@dealphabet/plugin-client";
-import { PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
+import { PartHeader, PartLayout, Pill, type StatusState } from "@dealphabet/ui-kit";
 
 import { counted, dayLabel } from "../format.ts";
 import { FinishBackup } from "./FinishBackup.tsx";
@@ -80,9 +80,27 @@ export function Finish() {
   const done = finish?.retired != null;
   const steps = finish
     ? [
-        { id: "watch" as const, title: "Watch for services you missed", note: watchNote(finish), accent: finish.watch.pending.length > 0 || (!finish.watch.stopped && finish.watch.mode === "mailbox") },
-        { id: "backup" as const, title: "Final Takeout backup", note: backupNote(finish), accent: finish.backup !== "not-started" },
-        { id: "retire" as const, title: "Retire Gmail", note: retireNote(finish), accent: done },
+        {
+          id: "watch" as const,
+          title: "Watch for services you missed",
+          icon: "watch" as const,
+          note: watchNote(finish),
+          state: watchState(finish),
+        },
+        {
+          id: "backup" as const,
+          title: "Final Takeout backup",
+          icon: "backup" as const,
+          note: backupNote(finish),
+          state: finish.backup === "done" ? ("done" as const) : finish.backup === "skipped" ? ("skipped" as const) : ("none" as const),
+        },
+        {
+          id: "retire" as const,
+          title: "Retire Gmail",
+          icon: "retire" as const,
+          note: retireNote(finish),
+          state: done ? ("done" as const) : finish.backup === "not-started" ? ("none" as const) : ("waiting" as const),
+        },
       ]
     : [];
 
@@ -92,7 +110,7 @@ export function Finish() {
         plugin="De-Google Gmail"
         pluginHref={`#/plugins/${PLUGIN}`}
         title="Finish"
-        pill={<Pill tone={done ? "accent" : "neutral"}>{done ? "Done" : "In progress"}</Pill>}
+        pill={<Pill tone={done ? "done" : "progress"}>{done ? "Done" : "In progress"}</Pill>}
         lead="Catch services you missed, take a final Google backup, then decide what happens to Gmail."
       />
       {finish && step && (
@@ -138,6 +156,12 @@ export function Finish() {
 }
 
 // The step list notes, as on the gm-finish frames.
+// Where the watch stands: waiting on the user when there is something to review.
+function watchState(finish: FinishState): StatusState {
+  if (finish.watch.pending.length > 0 || finish.watch.mode === "takeout") return "waiting";
+  return finish.watch.stopped ? "skipped" : "progress";
+}
+
 function watchNote(finish: FinishState): string {
   const watch = finish.watch;
   const review = watch.pending.length > 0 ? `${counted(watch.pending.length, "new", "new")} to review.` : "Nothing new.";

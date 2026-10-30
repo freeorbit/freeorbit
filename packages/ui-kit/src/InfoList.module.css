@@ -19,20 +19,18 @@
 }
 
 .cards .row {
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
 }
 
 .joined {
   overflow: hidden;
-  border-radius: var(--radius);
-}
-
-.joined .row {
-  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
 }
 
 .joined .row + .row {
-  border-top: 1px solid var(--color-bg);
+  border-top: 1px solid var(--color-border);
 }
 
 .text {
@@ -42,7 +40,7 @@
 
 .title {
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .detail {

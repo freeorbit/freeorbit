@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { CategoryOption, FoundService, GmailServiceAdded, ListOrder } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, ListDetail, SectionLabel, SelectableRow } from "@dealphabet/ui-kit";
+import { Button, ConfirmDialog, Icon, ListDetail, SectionLabel, SelectableRow } from "@dealphabet/ui-kit";
 
 import { rowLine } from "../format.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
@@ -198,7 +198,7 @@ export function Checklist({
                     onClick={() => toggle(group.id)}
                   >
                     <span className={styles.chevron} aria-hidden="true">
-                      {isCollapsed ? "▸" : "▾"}
+                      <Icon name={isCollapsed ? "next" : "expanded"} />
                     </span>
                     <span className={styles.groupLabel}>{label}</span>
                     <span className={styles.groupCount}>{group.rows.length}</span>

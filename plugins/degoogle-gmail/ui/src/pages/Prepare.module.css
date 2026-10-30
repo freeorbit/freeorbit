@@ -1,13 +1,13 @@
 .detailTitle {
   margin: 0 0 var(--space-2);
-  font-size: 18px;
+  font-size: var(--font-size-lead);
   font-weight: 600;
 }
 
 .intro {
   margin: 0 0 var(--space-4);
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-body);
   line-height: 1.45;
 }
 
@@ -54,12 +54,12 @@
 }
 
 .selected .name {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .chosenFor {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--font-size-body);
 }
 
 .facts {
@@ -72,15 +72,15 @@
 
 .facts dt {
   color: var(--color-text-muted);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: var(--font-size-small);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .facts dd {
   margin: 2px 0 0;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.25;
 }
 
@@ -95,7 +95,7 @@
   align-items: center;
   gap: var(--space-3);
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-body);
 }
 
 .error {

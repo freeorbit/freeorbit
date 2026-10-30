@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { commands, errorText, openWebAddress, unwrap, type Setup as SetupState } from "@dealphabet/plugin-client";
-import { Button, Pill } from "@dealphabet/ui-kit";
+import { Button, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import styles from "./Setup.module.css";
@@ -82,7 +82,7 @@ export function Setup({
               title={setup.signup}
               onClick={() => void openWebAddress(setup.signup)}
             >
-              Open {site}'s signup page<span aria-hidden="true"> ↗</span>
+              Open {site}'s signup page<Icon name="external" />
             </button>
           </div>
         </li>

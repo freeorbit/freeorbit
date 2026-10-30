@@ -1,4 +1,6 @@
 import type { PluginUi } from "@dealphabet/plugin-client";
+import { Icon } from "@dealphabet/ui-kit";
+import { createElement } from "react";
 
 import { Accounts } from "./pages/Accounts.tsx";
 import { Finish } from "./pages/Finish.tsx";
@@ -10,6 +12,7 @@ import { Prepare } from "./pages/Prepare.tsx";
 export const degoogleGmail: PluginUi = {
   id: "degoogle-gmail",
   name: "De-Google Gmail",
+  icon: createElement(Icon, { name: "mail", size: "large" }),
   overview: Overview,
   parts: [
     { id: "prepare", label: "Prepare", page: Prepare },

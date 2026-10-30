@@ -9,7 +9,7 @@ import {
   type MoveProvider,
   type MoveView,
 } from "@dealphabet/plugin-client";
-import { Button, Pill } from "@dealphabet/ui-kit";
+import { Button, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { percent } from "../format.ts";
@@ -54,7 +54,19 @@ export function CopyMail({
     <div className={styles.pane}>
       <div className={styles.head}>
         <h2 className={styles.title}>Mail</h2>
-        <Pill tone={pill === "Done" ? "accent" : "neutral"}>
+        <Pill
+          tone={
+            pill === "Done"
+              ? "done"
+              : pill === "Copying"
+                ? "progress"
+                : pill === "Ready" || pill === "Paused"
+                  ? "waiting"
+                  : pill === "Not started"
+                    ? "none"
+                    : "failed"
+          }
+        >
           {pill === "1 folder failed" ? failedLabel(ticked) : pill}
         </Pill>
         {copy.connected && !copy.running && (
@@ -185,7 +197,7 @@ function Connect({
               onClick={() => void openWebAddress(provider.appPasswordPage!)}
             >
               Make an app password at {site}
-              <span aria-hidden="true"> ↗</span>
+              <Icon name="external" />
             </button>
           </div>
         )}

@@ -32,15 +32,15 @@
 </head>
 <body data-nav="gmail">
 <main class="content">
-  <div class="crumb"><a>De-Google Gmail</a><span class="sep">/</span>Accounts</div>
-  <div class="hstack tight">
+  <header class="toolbar">
+    <div class="crumb"><a>Dealphabet</a><span class="sep">/</span><a>De-Google Gmail</a><span class="sep">/</span>Accounts</div>
     <h1 class="title">Accounts</h1>
-    <span class="pill">In progress</span>
-  </div>
+    <span class="pill s-progress">In progress</span>
+  </header>
 
-  <nav class="tabs mt-3">
+  <nav class="tabs">
     <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab">Scan <span class="status">Done</span></span>
+    <span class="tab">Scan <span class="status s-done">Done</span></span>
     <span class="tab active">Tell your contacts <span class="status">10 of 12 sent</span></span>
   </nav>
 
@@ -52,17 +52,17 @@
     <span class="help-hide">Hide</span>
   </div>
   <section class="panel mt-1">
-    <div class="hstack"><h2 class="h2">10 of 12 sent</h2><span class="pill">2 failed</span><span class="btn primary small push">Retry the 2</span></div>
+    <div class="hstack"><h2 class="h2">10 of 12 sent</h2><span class="pill s-failed">2 failed</span><span class="btn primary small push">Retry the 2</span></div>
     <p class="small secondary mt-1">Sent from you@fastmail.com today, one message each.</p>
     <table class="table mt-3">
       <thead><tr><th>Person</th><th>Address</th><th>Result</th></tr></thead>
       <tbody>
-        <tr><td class="medium">Jo Abara</td><td>jo.abara@example.net</td><td><span class="refused-line"><span class="badge">!</span>Failed. The server said the address does not exist.</span></td></tr>
-        <tr><td class="medium">Northside Dental</td><td>front.desk@northside-dental.test</td><td><span class="refused-line"><span class="badge">!</span>Failed. The connection dropped.</span></td></tr>
-        <tr><td class="medium">Lena Okafor</td><td>lena.okafor@example.org</td><td class="accent-text">Sent</td></tr>
-        <tr><td class="medium">Tomás Ruiz</td><td>tomas.ruiz@example.net</td><td class="accent-text">Sent</td></tr>
-        <tr><td class="medium">Priya Nair</td><td>priya@example.com</td><td class="accent-text">Sent</td></tr>
-        <tr><td class="muted">7 more</td><td></td><td class="accent-text">Sent</td></tr>
+        <tr><td class="medium">Jo Abara</td><td>jo.abara@example.net</td><td><span class="status s-failed">Failed. The server said the address does not exist.</span></td></tr>
+        <tr><td class="medium">Northside Dental</td><td>front.desk@northside-dental.test</td><td><span class="status s-failed">Failed. The connection dropped.</span></td></tr>
+        <tr><td class="medium">Lena Okafor</td><td>lena.okafor@example.org</td><td><span class="status s-done">Sent</span></td></tr>
+        <tr><td class="medium">Tomás Ruiz</td><td>tomas.ruiz@example.net</td><td><span class="status s-done">Sent</span></td></tr>
+        <tr><td class="medium">Priya Nair</td><td>priya@example.com</td><td><span class="status s-done">Sent</span></td></tr>
+        <tr><td class="muted">7 more</td><td></td><td><span class="status s-done">Sent</span></td></tr>
       </tbody>
     </table>
     <p class="small faint mt-3">To tell more people later, pick them and send again. People already told show as sent.</p>

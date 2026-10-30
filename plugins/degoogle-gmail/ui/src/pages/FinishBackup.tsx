@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, Pill } from "@dealphabet/ui-kit";
+import { Button, ConfirmDialog, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { dayLabel } from "../format.ts";
@@ -30,7 +30,7 @@ export function FinishBackup({
     <section className={styles.pane}>
       <div className={styles.head}>
         <h2 className={styles.title}>Final Takeout backup</h2>
-        <Pill tone={state === "not-started" ? "neutral" : "accent"}>{pill}</Pill>
+        <Pill tone={state === "done" ? "done" : state === "skipped" ? "skipped" : "none"}>{pill}</Pill>
       </div>
       <StepHelp stepId="finish.backup" title="About the final backup">
         Takeout is Google's own copy of your account, with every product you tick. This app copied your mail, contacts,
@@ -43,7 +43,8 @@ export function FinishBackup({
           <div>
             <p>Open Google Takeout and keep every product ticked.</p>
             <Button className={styles.small} onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
-              Open Google Takeout ↗
+              Open Google Takeout
+                <Icon name="external" />
             </Button>
           </div>
         </li>

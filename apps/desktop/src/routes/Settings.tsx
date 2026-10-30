@@ -2,14 +2,14 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { commands, errorText, unwrap, type Accent, type Appearance, type DataFolder } from "@dealphabet/plugin-client";
-import { Button, InfoList, InfoRow, PageHeader, SectionLabel, Switch } from "@dealphabet/ui-kit";
+import { Button, FormRow, GroupBox, Icon, PageHeader, Switch } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import styles from "./Settings.module.css";
 
 const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
+  { id: "blue", label: "Blue", swatch: "#6cb4e8" },
   { id: "sage", label: "Sage", swatch: "#8fbfb2" },
-  { id: "blue", label: "Blue", swatch: "#8fa9d6" },
   { id: "violet", label: "Violet", swatch: "#b2a2d6" },
   { id: "amber", label: "Amber", swatch: "#d6b27e" },
 ];
@@ -62,109 +62,89 @@ export function Settings() {
     }
   }
 
-  const folderDetail = folder ? `${folder.path}. ${folder.usedLabel} used.` : "Reading the folder…";
-  const accentName = ACCENTS.find((item) => item.id === state.accent)?.label ?? "Sage";
+  const accentName = ACCENTS.find((item) => item.id === state.accent)?.label ?? "Blue";
 
   return (
     <div>
       <PageHeader
+        path={[{ label: "Settings" }]}
         title="Settings"
         lead="Change any of this at any time. Your moves are not reset."
       />
-      <div className={styles.columns}>
-        <div className={styles.column}>
-          <section>
-            <SectionLabel>Privacy</SectionLabel>
-            <InfoList label="Privacy">
-              <InfoRow
-                title="Privacy promise"
-                detail="What Dealphabet does with your data."
-                trailing={
-                  <Button onClick={() => void navigate({ to: "/first-run" })}>Read again</Button>
-                }
-              />
-            </InfoList>
-          </section>
-          <section>
-            <SectionLabel>Storage and backup</SectionLabel>
-            <InfoList label="Storage">
-              <InfoRow title="Data folder" detail={folderDetail} />
-            </InfoList>
-          </section>
-        </div>
-        <div className={styles.column}>
-          <section>
-            <SectionLabel>Appearance</SectionLabel>
-            <InfoList variant="joined" label="Appearance">
-              <InfoRow
-                title="Theme"
-                detail="The app and every plugin use it."
-                trailing={
-                  <div className={styles.segment} role="radiogroup" aria-label="Theme">
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={state.appearance === "light"}
-                      disabled={busy}
-                      onClick={() => void choose("light", state.accent)}
-                    >
-                      Light
-                    </button>
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={state.appearance === "dark"}
-                      disabled={busy}
-                      onClick={() => void choose("dark", state.accent)}
-                    >
-                      Dark
-                    </button>
-                  </div>
-                }
-              />
-              <InfoRow
-                title="Accent"
-                detail="The main button and the selected item."
-                trailing={
-                  <div className={styles.swatches} role="radiogroup" aria-label="Accent">
-                    {ACCENTS.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={state.accent === item.id}
-                        aria-label={item.label}
-                        className={styles.swatch}
-                        disabled={busy}
-                        onClick={() => void choose(state.appearance, item.id)}
-                      >
-                        <span className={styles.dot} style={{ background: item.swatch }} />
-                      </button>
-                    ))}
-                    <span className={styles.accentName}>{accentName}</span>
-                  </div>
-                }
-              />
-            </InfoList>
-          </section>
-          <section>
-            <SectionLabel>Advanced</SectionLabel>
-            <InfoList label="Advanced">
-              <InfoRow
-                title="Advanced mode"
-                detail="Shows the technical options each plugin defines. What those are depends on the plugin."
-                trailing={
-                  <Switch
-                    checked={state.advancedMode}
-                    label="Advanced mode"
-                    disabled={busy}
-                    onChange={(on) => void setAdvanced(on)}
-                  />
-                }
-              />
-            </InfoList>
-          </section>
-        </div>
+      <div className={styles.form}>
+        <GroupBox title="Privacy" icon="privacy">
+          <FormRow label="Privacy promise" note="What Dealphabet does with your data.">
+            <Button onClick={() => void navigate({ to: "/first-run" })}>Read again</Button>
+          </FormRow>
+        </GroupBox>
+
+        <GroupBox title="Storage and backup" icon="storage">
+          <FormRow label="Data folder" note={folder ? `${folder.usedLabel} used.` : undefined}>
+            <span className={styles.path}>
+              <Icon name="folder" />
+              {folder ? folder.path : "Reading the folder…"}
+            </span>
+          </FormRow>
+        </GroupBox>
+
+        <GroupBox title="Appearance" icon="palette">
+          <FormRow label="Theme" note="The app and every plugin use it.">
+            <div className={styles.segment} role="radiogroup" aria-label="Theme">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={state.appearance === "light"}
+                disabled={busy}
+                onClick={() => void choose("light", state.accent)}
+              >
+                Light
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={state.appearance === "dark"}
+                disabled={busy}
+                onClick={() => void choose("dark", state.accent)}
+              >
+                Dark
+              </button>
+            </div>
+          </FormRow>
+          <FormRow label="Accent" note="The main button and the selected item.">
+            <div className={styles.swatches} role="radiogroup" aria-label="Accent">
+              {ACCENTS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={state.accent === item.id}
+                  aria-label={item.label}
+                  className={styles.swatch}
+                  disabled={busy}
+                  onClick={() => void choose(state.appearance, item.id)}
+                >
+                  <span className={styles.dot} style={{ background: item.swatch }} />
+                </button>
+              ))}
+              <span className={styles.accentName}>{accentName}</span>
+            </div>
+          </FormRow>
+        </GroupBox>
+
+        <GroupBox title="Advanced" icon="tools">
+          <FormRow
+            label="Advanced mode"
+            note="Shows the technical options each plugin defines. What those are depends on the plugin."
+          >
+            <Switch
+              checked={state.advancedMode}
+              label="Advanced mode"
+              disabled={busy}
+              onChange={(on) => void setAdvanced(on)}
+            />
+            <span className={styles.switchState}>{state.advancedMode ? "On" : "Off"}</span>
+          </FormRow>
+        </GroupBox>
       </div>
       {error && (
         <p role="alert" className={styles.error}>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish, type RetireChoice } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, Pill } from "@dealphabet/ui-kit";
+import { Button, ConfirmDialog, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { counted, dayLabel } from "../format.ts";
@@ -44,7 +44,7 @@ export function FinishRetire({
     <section className={styles.pane}>
       <div className={styles.head}>
         <h2 className={styles.title}>Retire Gmail</h2>
-        {finish.retired && <Pill tone="accent">Done</Pill>}
+        {finish.retired && <Pill tone="done">Done</Pill>}
       </div>
       <StepHelp stepId="finish.retire" title="About retiring Gmail">
         Either choice finishes the move. Keeping Gmail dormant leaves forwarding on. To delete, you confirm here, then
@@ -63,7 +63,8 @@ export function FinishRetire({
           <div className={styles.foot}>
             {finish.retired === "deleted" && (
               <Button className={styles.small} onClick={() => void openWebAddress(finish.deletePage)}>
-                Open Google's delete page ↗
+                Open Google's delete page
+                <Icon name="external" />
               </Button>
             )}
             <span className={styles.footNote}>Watching for missed services goes on until you stop it.</span>

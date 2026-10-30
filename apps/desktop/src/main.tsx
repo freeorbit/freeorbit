@@ -1,3 +1,7 @@
+// Noto Sans, the KDE font, bundled so every system draws the same text
+// (docs/design/conventions.md, "Type"). The browser loads only the subsets a page uses.
+import "@fontsource/noto-sans/400.css";
+import "@fontsource/noto-sans/600.css";
 import "@dealphabet/ui-kit/tokens.css";
 
 import { RouterProvider } from "@tanstack/react-router";

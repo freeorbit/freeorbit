@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { openWebAddress, type Choice, type ItemState, type ItemStatus, type MoveItem } from "@dealphabet/plugin-client";
-import { Button, Pill } from "@dealphabet/ui-kit";
+import { Button, Icon, Pill, type StatusState } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import { counted, percent } from "../format.ts";
@@ -17,6 +17,16 @@ const PILL: Record<ItemState, string> = {
   saved: "Waiting on you",
   imported: "Done",
   skipped: "Skipped",
+};
+
+const TONE: Record<ItemState, StatusState> = {
+  "not-started": "none",
+  saving: "progress",
+  paused: "waiting",
+  failed: "failed",
+  saved: "waiting",
+  imported: "done",
+  skipped: "skipped",
 };
 
 /** One saved-file item (mail, contacts, or calendar): save the file, open the import, then say it is done. */
@@ -54,7 +64,7 @@ export function MoveItemStep(props: {
       <div className={styles.pane}>
         <div className={styles.head}>
           <h2 className={styles.title}>{NAMES[props.item]}</h2>
-          <Pill>Skipped</Pill>
+          <Pill tone="skipped">Skipped</Pill>
         </div>
         <p className={styles.intro}>
           You skipped {props.item === "calendar" ? "calendars" : NAMES[props.item].toLowerCase()}. The journey goes on
@@ -70,7 +80,7 @@ export function MoveItemStep(props: {
     <div className={styles.pane}>
       <div className={styles.head}>
         <h2 className={styles.title}>{NAMES[props.item]}</h2>
-        <Pill>{PILL[state]}</Pill>
+        <Pill tone={TONE[state]}>{PILL[state]}</Pill>
         {props.canSkip && state !== "imported" && !saving && (
           <button type="button" className={styles.quietAction} onClick={() => props.onMark("skipped")} disabled={props.busy}>
             Skip {props.item === "contacts" ? "contacts" : "calendars"}
@@ -140,7 +150,7 @@ export function MoveItemStep(props: {
               onClick={() => void openWebAddress(props.openUrl)}
             >
               {props.openLabel}
-              <span aria-hidden="true"> ↗</span>
+              <Icon name="external" />
             </button>
           </div>
         </li>

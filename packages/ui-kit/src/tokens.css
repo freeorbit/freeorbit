@@ -1,40 +1,56 @@
 /*
  * Design tokens. One list, read by the shell and every plugin.
- * :root is Dark with Sage, which is what the frames use.
+ * The look and the rules behind each value are in docs/design/conventions.md.
+ * :root is Dark with Blue, which is what the frames use: classic KDE Breeze,
+ * with neutral Breeze Dark greys that suit every accent.
  * Light, and the other accents, are other values of the same names.
- * The light values and the Blue, Violet, and Amber values are a draft.
+ * The Sage, Violet, and Amber values are a draft.
  */
 :root {
   color-scheme: dark;
 
-  --color-bg: #121418;
-  --color-shell: #181b22;
-  --color-surface: #1e222b;
-  --color-surface-raised: #252a34;
-  --color-border: #2a3140;
-  --color-border-strong: #3a4150;
-  --color-overlay: rgb(10 12 16 / 72%);
+  --color-bg: #17191b;
+  --color-shell: #202326;
+  --color-surface: #1c1f22;
+  --color-surface-raised: #292c30;
+  --color-border: #2c3034;
+  --color-border-strong: #3d4248;
+  --color-line-input: #6b7178;
+  --color-overlay: rgb(8 9 10 / 72%);
+  --color-tint: rgb(255 255 255 / 4%);
+  --color-tint-strong: rgb(255 255 255 / 7%);
 
-  --color-text: #e7e4df;
-  --color-text-secondary: #c8c4bc;
-  --color-text-muted: #9b968c;
-  --color-text-faint: #6f6b64;
+  --color-text: #e8eaec;
+  --color-text-secondary: #c5c9cd;
+  --color-text-muted: #969ca2;
+  --color-text-faint: #6b7178;
 
-  --color-accent: #8fbfb2;
-  --color-accent-strong: #6fa396;
-  --color-accent-soft: #3a5a54;
-  --color-on-accent: #121418;
-  --color-danger: #d98a7e;
+  --color-accent: #6cb4e8;
+  --color-accent-strong: #3d8fc9;
+  --color-accent-soft: #1f3a50;
+  --color-on-accent: #0f1418;
+  --color-danger: #e08b7f;
 
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-status-done: #8fc7a0;
+  --color-status-progress: #b3a2e0;
+  --color-status-waiting: #dfb874;
+  --color-status-failed: #e08b7f;
+  --color-info: #6cb4e8;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 22%);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 45%);
+
+  --font-sans: "Noto Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-size-small: 12px;
   --font-size-body: 14px;
+  --font-size-heading: 15px;
   --font-size-lead: 16px;
-  --font-size-title: 24px;
+  --font-size-title: 20px;
 
-  --radius-small: 6px;
-  --radius: 8px;
-  --radius-large: 10px;
+  --radius-small: 3px;
+  --radius: 4px;
+  --radius-large: 5px;
+  --radius-dialog: 8px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -44,6 +60,10 @@
   --space-6: 32px;
   --space-7: 40px;
 
+  --control-height: 32px;
+  --statusbar-height: 30px;
+  --page-padding-start: 40px;
+  --page-padding-end: 32px;
   --shell-width: 220px;
   --dialog-width: 540px;
 }
@@ -53,38 +73,54 @@
 @media (max-width: 1100px) {
   :root {
     --shell-width: 184px;
+    --page-padding-start: 24px;
+    --page-padding-end: 16px;
   }
 }
 
-/* Light. Surfaces are warm paper. Accents are darker so text on them still holds. */
+/* Light: Breeze Light greys. Accents are darker so text on them still holds. */
 :root[data-appearance="light"] {
   color-scheme: light;
 
-  --color-bg: #f3f0e8;
-  --color-shell: #e7e3da;
-  --color-surface: #fffcf7;
-  --color-surface-raised: #f6f3ec;
-  --color-border: #ddd8ce;
-  --color-border-strong: #c8c2b6;
-  --color-overlay: rgb(28 27 25 / 48%);
+  --color-bg: #eff0f1;
+  --color-shell: #e3e5e7;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f7f8f8;
+  --color-border: #dfe1e3;
+  --color-border-strong: #c3c7cb;
+  --color-line-input: #84898e;
+  --color-overlay: rgb(24 26 28 / 45%);
+  --color-tint: rgb(0 0 0 / 3%);
+  --color-tint-strong: rgb(0 0 0 / 5%);
 
-  --color-text: #1c1b19;
-  --color-text-secondary: #3f3c37;
-  --color-text-muted: #6b665e;
-  --color-text-faint: #8a847c;
+  --color-text: #232629;
+  --color-text-secondary: #3b4045;
+  --color-text-muted: #62686e;
+  --color-text-faint: #8c9196;
 
-  --color-accent: #1f6b5c;
-  --color-accent-strong: #184f44;
-  --color-accent-soft: #d7ebe4;
-  --color-on-accent: #f3f0e8;
-  --color-danger: #a84b3e;
+  --color-accent: #1f6fb2;
+  --color-accent-strong: #185a91;
+  --color-accent-soft: #d8e8f6;
+  --color-on-accent: #ffffff;
+  --color-danger: #b04a3c;
+
+  --color-status-done: #2a7448;
+  --color-status-progress: #6b4fb8;
+  --color-status-waiting: #8d5c0e;
+  --color-status-failed: #b04a3c;
+  --color-info: #1f6fb2;
+
+  --shadow-card: 0 1px 2px rgb(30 25 15 / 8%);
+  --shadow-dialog: 0 12px 40px rgb(30 25 15 / 18%);
 }
 
-:root[data-accent="blue"] {
-  --color-accent: #8fa9d6;
-  --color-accent-strong: #6f89b6;
-  --color-accent-soft: #3a445a;
-  --color-on-accent: #121418;
+:root[data-accent="sage"] {
+  --color-accent: #8fbfb2;
+  --color-accent-strong: #6fa396;
+  --color-accent-soft: #24403a;
+  --color-on-accent: #0f1513;
+  --color-info: #8fb4e0;
+  --color-status-progress: #8fb4e0;
 }
 
 :root[data-accent="violet"] {
@@ -101,11 +137,13 @@
   --color-on-accent: #121418;
 }
 
-:root[data-appearance="light"][data-accent="blue"] {
-  --color-accent: #2c5288;
-  --color-accent-strong: #1f3d68;
-  --color-accent-soft: #d9e4f4;
-  --color-on-accent: #f3f0e8;
+:root[data-appearance="light"][data-accent="sage"] {
+  --color-accent: #1f6b5c;
+  --color-accent-strong: #184f44;
+  --color-accent-soft: #d6ebe4;
+  --color-on-accent: #f6f4ee;
+  --color-info: #2f62a8;
+  --color-status-progress: #2f62a8;
 }
 
 :root[data-appearance="light"][data-accent="violet"] {
@@ -135,4 +173,10 @@ body {
   font-family: var(--font-sans);
   font-size: var(--font-size-body);
   line-height: 1.45;
+}
+
+/* An "opens outside" icon after a link or button label keeps a small gap. */
+:is(a, button) > svg.lucide-external-link {
+  margin-left: 6px;
+  vertical-align: -2px;
 }

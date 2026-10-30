@@ -9,7 +9,7 @@ import {
   type OwnGuide,
   type ServiceGuide as Loaded,
 } from "@dealphabet/plugin-client";
-import { Button } from "@dealphabet/ui-kit";
+import { Button, Icon } from "@dealphabet/ui-kit";
 
 import { counted } from "../format.ts";
 import styles from "./GuideEditor.module.css";
@@ -299,7 +299,7 @@ function SectionEditor({
           aria-label={section.open ? `Close ${name}` : `Open ${name}`}
           onClick={() => onChange((s) => ({ ...s, open: !s.open }))}
         >
-          {section.open ? "▾" : "▸"}
+          <Icon name={section.open ? "expanded" : "next"} />
         </button>
         {section.open ? (
           <>

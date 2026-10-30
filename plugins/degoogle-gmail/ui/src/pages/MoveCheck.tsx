@@ -40,11 +40,11 @@ export function MoveCheck({
     <div className={styles.pane}>
       <div className={styles.head}>
         <h2 className={styles.title}>Check the copy</h2>
-        <Pill>
-          {open.length > 0 || openFolders.length > 0 || rows.some((r) => r.result === "waiting")
-            ? "Waiting on you"
-            : "In progress"}
-        </Pill>
+        {open.length > 0 || openFolders.length > 0 || rows.some((r) => r.result === "waiting") ? (
+          <Pill tone="waiting">Waiting on you</Pill>
+        ) : (
+          <Pill tone="progress">In progress</Pill>
+        )}
         {copy && (
           <span className={styles.headAction}>
             <Button onClick={onCountAgain} disabled={busy || copy.running}>

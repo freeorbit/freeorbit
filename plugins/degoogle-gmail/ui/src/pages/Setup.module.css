@@ -15,7 +15,7 @@
 .title {
   flex: 1;
   margin: 0;
-  font-size: 18px;
+  font-size: var(--font-size-lead);
   font-weight: 600;
 }
 
@@ -27,7 +27,7 @@
 .intro {
   margin: var(--space-2) 0 var(--space-4);
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-body);
 }
 
 .steps {
@@ -55,7 +55,7 @@
   border-radius: 10px;
   background: var(--color-surface-raised);
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
@@ -102,7 +102,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .ownDomain p {
@@ -162,12 +162,12 @@
   border-radius: 8px;
   background: var(--color-text-secondary);
   color: var(--color-bg);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
 .kept {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .error {
@@ -192,7 +192,7 @@
 .afterLabel {
   margin-bottom: var(--space-1);
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }

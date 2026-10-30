@@ -203,8 +203,8 @@
 .removedLabel,
 .keptLabel {
   margin: var(--space-4) 0 var(--space-2);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: var(--font-size-small);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 

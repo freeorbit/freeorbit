@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 /** One part of a plugin, opened as a full page under the plugin overview. */
 export interface PluginPart {
@@ -37,6 +37,8 @@ export interface PluginCatalogCopy {
 export interface PluginUi {
   id: string;
   name: string;
+  /** The plugin's icon in the sidebar, drawn with the ui-kit's Icon at the large size. */
+  icon?: ReactNode;
   overview: ComponentType;
   parts: PluginPart[];
   catalogCopy?: PluginCatalogCopy;

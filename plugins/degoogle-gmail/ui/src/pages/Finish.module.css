@@ -14,7 +14,7 @@
 
 .title {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--font-size-lead);
   font-weight: 600;
 }
 
@@ -27,7 +27,7 @@
   padding: 10px var(--space-3);
   background: var(--color-bg);
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-body);
 }
 
 .inset > span {
@@ -57,14 +57,14 @@
   border-radius: var(--radius);
   padding: 10px var(--space-3);
   background: var(--color-bg);
-  font-size: 13px;
+  font-size: var(--font-size-body);
 }
 
 .label {
   display: flex;
   margin: var(--space-4) 0 var(--space-2);
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -94,7 +94,7 @@
 }
 
 .name {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .meta {
@@ -146,7 +146,7 @@
   border-radius: 10px;
   background: var(--color-surface-raised);
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
@@ -185,7 +185,7 @@
 .optionBody {
   margin: 3px 0 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--font-size-body);
   line-height: 1.45;
 }
 
@@ -205,7 +205,7 @@
 
 .done {
   margin: 0;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .secondary {
@@ -227,13 +227,13 @@
   border-radius: var(--radius);
   padding: var(--space-3);
   background: var(--color-bg);
-  font-size: 13px;
+  font-size: var(--font-size-body);
 }
 
 .dangerLabel,
 .keptLabel {
   margin: var(--space-3) 0 var(--space-2);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -248,5 +248,5 @@
 
 .small {
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: var(--font-size-small);
 }

@@ -9,7 +9,7 @@ import {
   type Person as TellPerson,
   type Tell,
 } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, Pill } from "@dealphabet/ui-kit";
+import { Button, ConfirmDialog, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import styles from "./TellContacts.module.css";
@@ -231,7 +231,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
               <li>
                 <span className={styles.badge}>1</span>
                 <button type="button" className={styles.outbound} disabled={!tell.composeUrl} onClick={() => tell.composeUrl && void openWebAddress(tell.composeUrl)}>
-                  Open {site}'s new message<span aria-hidden="true"> ↗</span>
+                  Open {site}'s new message<Icon name="external" />
                 </button>
                 <span className={styles.hint}>at {site}</span>
               </li>
@@ -379,7 +379,7 @@ function Results({
           <span className={styles.resultsTitle}>
             {sent.length} of {picked.length} sent
           </span>
-          {failed.length > 0 && <Pill>{failed.length} failed</Pill>}
+          {failed.length > 0 && <Pill tone="failed">{failed.length} failed</Pill>}
           <span className={styles.push}>
             {failed.length > 0 && (
               <Button variant="primary" disabled={busy} onClick={onRetry}>

@@ -7,8 +7,11 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <h1 class="title">De-Google Gmail</h1>
-  <p class="lead mb-3" style="margin-top: 2px">Moving you@gmail.com to you@proton.me. Do the parts in any order. A part that needs another one first says so.</p>
+  <header class="toolbar">
+    <div class="crumb"><a>Dealphabet</a><span class="sep">/</span>De-Google Gmail</div>
+    <h1 class="title">De-Google Gmail</h1>
+    <p class="lead">Moving you@gmail.com to you@proton.me. Do the parts in any order. A part that needs another one first says so.</p>
+  </header>
 
   <div class="help mb-3">
     <div class="grow">
@@ -21,7 +24,7 @@
   <div class="panel tight hstack mb-4" style="gap: var(--space-6)">
     <div class="grow">
       <div class="hstack tight"><span class="label" style="margin: 0">Overall</span><span class="medium">1 of 4 parts done. Move is waiting on your import.</span></div>
-      <div class="progress mt-2"><span style="width: 41%"></span></div>
+      <div class="progress mt-2"><span class="s-done" style="width: 41%"></span></div>
     </div>
     <div style="width: 300px">
       <div class="label" style="margin-bottom: var(--space-1)">Running</div>
@@ -31,48 +34,48 @@
 
   <div class="blocks">
     <section class="block">
-      <div class="hstack tight"><h2 class="h3">Prepare</h2><span class="pill done">Done</span></div>
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-clipboard-list"></span>Prepare</h2><span class="pill s-done">Done</span></div>
       <p class="block-desc">Your Takeout was read, read-only. You picked Proton Mail and set up you@proton.me.</p>
       <ul class="block-steps">
-        <li>Bring in your Takeout<span class="status accent">Done</span></li>
-        <li>See the size of the job<span class="status accent">Done</span></li>
-        <li>Choose a provider<span class="status accent">Proton Mail</span></li>
-        <li>Set up the new account<span class="status accent">Done</span></li>
+        <li>Bring in your Takeout<span class="status s-done">Done</span></li>
+        <li>See the size of the job<span class="status s-done">Done</span></li>
+        <li>Choose a provider<span class="status s-done">Proton Mail</span></li>
+        <li>Set up the new account<span class="status s-done">Done</span></li>
       </ul>
       <div class="block-foot"><span class="btn">Open</span><span class="small muted">Change the provider or your answers here.</span></div>
     </section>
 
     <section class="block suggested">
-      <div class="hstack tight"><h2 class="h3">Move</h2><span class="pill outline">Waiting on you</span><span class="label accent push" style="margin-bottom: 0">Suggested next</span></div>
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-arrow-right-left"></span>Move</h2><span class="pill s-waiting">Waiting on you</span><span class="label accent push" style="margin-bottom: 0">Suggested next</span></div>
       <p class="block-desc">Your mail file is saved. Import it in Proton, then come back and say it is done.</p>
       <ul class="block-steps">
-        <li>Mail<span class="status accent">File saved. Waiting on you.</span></li>
-        <li>Contacts<span class="status accent">Done. Imported in Proton.</span></li>
-        <li>Calendar<span class="status">Not started</span></li>
-        <li>Check the copy<span class="status faint">After an import</span></li>
+        <li>Mail<span class="status s-waiting">File saved. Waiting on you.</span></li>
+        <li>Contacts<span class="status s-done">Done. Imported in Proton.</span></li>
+        <li>Calendar<span class="status s-none">Not started</span></li>
+        <li>Check the copy<span class="status s-none">After an import</span></li>
       </ul>
       <div class="block-foot"><span class="btn primary">Open Mail</span><span class="small muted">Proton does the import. Nothing runs here.</span></div>
     </section>
 
     <section class="block">
-      <div class="hstack tight"><h2 class="h3">Accounts</h2><span class="pill">In progress</span></div>
-      <div class="hstack mt-2"><span class="small secondary">90 of 142 services handled. 52 to do.</span><span class="small accent-text push">63%</span></div>
-      <div class="progress mt-1"><span style="width: 63%"></span></div>
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-users"></span>Accounts</h2><span class="pill s-progress">In progress</span></div>
+      <div class="hstack mt-2"><span class="small secondary">90 of 142 services handled. 52 to do.</span><span class="small push" style="color: var(--color-status-progress)">63%</span></div>
+      <div class="progress mt-1"><span class="s-progress" style="width: 63%"></span></div>
       <ul class="block-steps">
-        <li>Scan for services<span class="status accent">Done, 142 found</span></li>
+        <li>Scan for services<span class="status s-done">Done, 142 found</span></li>
         <li>Change the email on each service<span class="status" style="color: var(--color-text)">90 of 142</span></li>
-        <li>Tell your contacts<span class="status">Not started</span></li>
+        <li>Tell your contacts<span class="status s-none">Not started</span></li>
       </ul>
       <div class="block-foot"><span class="btn">Open</span><span class="small muted">Next on the list: Chase, Finance.</span></div>
     </section>
 
     <section class="block">
-      <div class="hstack tight"><h2 class="h3">Finish</h2><span class="pill">Not started</span></div>
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-flag"></span>Finish</h2><span class="pill s-none">Not started</span></div>
       <p class="block-desc">Catch services you missed, take a final Google backup, then keep Gmail dormant or delete it.</p>
       <ul class="block-steps">
-        <li>Watch for services you missed<span class="status">Needs forwarding on</span></li>
-        <li>Final Takeout backup<span class="status">Can start any time</span></li>
-        <li>Retire Gmail<span class="status">Needs Move done</span></li>
+        <li>Watch for services you missed<span class="status s-none">Needs forwarding on</span></li>
+        <li>Final Takeout backup<span class="status s-none">Can start any time</span></li>
+        <li>Retire Gmail<span class="status s-none">Needs Move done</span></li>
       </ul>
       <div class="block-foot"><span class="btn">Open</span><span class="small muted">Watching starts when forwarding is on.</span><a class="small" style="margin-left: calc(-1 * var(--space-1))">Go to Move</a></div>
     </section>

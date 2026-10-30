@@ -31,21 +31,21 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <div class="crumb"><a>De-Google Gmail</a><span class="sep">/</span>Move</div>
-  <div class="hstack tight">
+  <header class="toolbar">
+    <div class="crumb"><a>Dealphabet</a><span class="sep">/</span><a>De-Google Gmail</a><span class="sep">/</span>Move</div>
     <h1 class="title">Move</h1>
-    <span class="pill">In progress</span>
-  </div>
-  <p class="lead mt-2">Bring mail, contacts and calendar into you@proton.me with Proton's own import, check the counts, then forward new mail. Gmail is not changed.</p>
+    <span class="pill s-progress">In progress</span>
+    <p class="lead">Bring mail, contacts and calendar into you@proton.me with Proton's own import, check the counts, then forward new mail. Gmail is not changed.</p>
+  </header>
 
-  <div class="split mt-5" style="grid-template-columns: 260px 1fr">
+  <div class="split" style="grid-template-columns: 260px 1fr">
     <div class="steps vstack tight" style="gap: 2px">
-      <div class="step"><div class="row-title">Mail</div><div class="row-detail accent-text">Done. Imported in Proton.</div></div>
-      <div class="step"><div class="row-title">Contacts</div><div class="row-detail accent-text">Done. Imported in Proton.</div></div>
-      <div class="step"><div class="row-title">Calendar</div><div class="row-detail">Skipped</div></div>
-      <div class="step"><div class="row-title">Check the copy</div><div class="row-detail accent-text">Done</div></div>
-      <div class="step open"><div class="row-title">Forward new mail</div><div class="row-detail accent-text">On in Gmail. You kept a copy.</div></div>
-      <div class="step"><div class="row-title">Filters and labels</div><div class="row-detail">Not started. 14 filters, 22 labels.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-mail"></span>Mail</div><div class="row-detail status s-done">Done. Imported in Proton.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-contact"></span>Contacts</div><div class="row-detail status s-done">Done. Imported in Proton.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-calendar"></span>Calendar</div><div class="row-detail status s-skipped">Skipped</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-list-checks"></span>Check the copy</div><div class="row-detail status s-done">Done</div></div>
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-forward"></span>Forward new mail</div><div class="row-detail status s-done">On in Gmail. You kept a copy.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-filter"></span>Filters and labels</div><div class="row-detail status s-none">Not started. 14 filters, 22 labels.</div></div>
     </div>
 
     <section class="panel fill" style="padding-top: var(--space-5)">
@@ -77,7 +77,7 @@
                 <label class="opt"><span class="radio"></span><span><span class="medium">I chose not to keep a copy</span><br><span class="small muted">Gmail's option "delete Gmail's copy". It goes to Gmail's Trash.</span></span></label>
               </div>
             </div>
-            <p class="small accent-text mt-2 mb-3">You said forwarding is on in Gmail, keeping a copy there.</p>
+            <p class="small status s-done mt-2 mb-3">You said forwarding is on in Gmail, keeping a copy there.</p>
           </div>
         </div>
       </div>

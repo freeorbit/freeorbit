@@ -11,7 +11,7 @@ import {
   type Review,
   type ReviewRow,
 } from "@dealphabet/plugin-client";
-import { Button, Pill } from "@dealphabet/ui-kit";
+import { Button, Icon, Pill, type StatusState } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import styles from "./MoveSteps.module.css";
@@ -21,25 +21,25 @@ const GMAIL_FILTERS = "https://mail.google.com/mail/u/0/#settings/filters";
 
 type Run = (action: () => Promise<MoveView>) => Promise<void>;
 
-export function forwardNote(forward: Forward): { note: string; accent?: boolean } {
+export function forwardNote(forward: Forward): { note: string; state?: StatusState } {
   if (forward.turnedOn) {
     return {
       note: forward.keepCopy ? "On in Gmail. You kept a copy." : "On in Gmail. Gmail's copy is deleted.",
-      accent: true,
+      state: "done",
     };
   }
-  if (forward.added) return { note: "Waiting on you", accent: true };
-  return { note: "Not started. Can start now." };
+  if (forward.added) return { note: "Waiting on you", state: "waiting" };
+  return { note: "Not started. Can start now.", state: "none" };
 }
 
-export function reviewNote(review: Review): { note: string; accent?: boolean } {
+export function reviewNote(review: Review): { note: string; state?: StatusState } {
   const rows = [...review.filters, ...review.labels];
   const marked = rows.filter((row) => row.mark).length;
   if (marked === 0) {
     const filters = review.filterFile ? `${review.filters.length} filters, ` : "";
-    return { note: `Not started. ${filters}${review.labels.length} labels.` };
+    return { note: `Not started. ${filters}${review.labels.length} labels.`, state: "none" };
   }
-  return { note: `${marked} of ${rows.length} marked`, accent: true };
+  return { note: `${marked} of ${rows.length} marked`, state: "progress" };
 }
 
 // gm-move-forward, gm-move-forward-on (GM-11). The user does each step in
@@ -66,7 +66,7 @@ export function ForwardMail({
     <div className={styles.pane}>
       <div className={styles.head}>
         <h2 className={styles.title}>Forward new mail</h2>
-        <Pill tone={forward.turnedOn ? "accent" : "neutral"}>{pill}</Pill>
+        <Pill tone={forward.turnedOn ? "done" : forward.added ? "waiting" : "none"}>{pill}</Pill>
         {forward.turnedOn && (
           <span className={styles.headAction}>
             <Button onClick={() => setTurningOff(!turningOff)}>Steps to turn it off</Button>
@@ -222,7 +222,7 @@ function OpenGmail({ label, url }: { label: string; url: string }) {
   return (
     <button type="button" className={styles.link} title={url} onClick={() => void openWebAddress(url)}>
       {label}
-      <span aria-hidden="true"> ↗</span>
+      <Icon name="external" />
     </button>
   );
 }
@@ -247,7 +247,7 @@ export function FiltersAndLabels({
     <div className={styles.pane}>
       <div className={styles.head}>
         <h2 className={styles.title}>Filters and labels</h2>
-        <Pill>{marked ? "In progress" : "Not started"}</Pill>
+        <Pill tone={marked ? "progress" : "none"}>{marked ? "In progress" : "Not started"}</Pill>
       </div>
       <StepHelp stepId="move.filters" title="About filters and labels">
         {`Nothing is recreated for you. Mark each one “Recreate myself” to set it up at ${site} later, or “Ignore” to leave it behind. The marks are kept.`}

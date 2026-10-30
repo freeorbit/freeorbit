@@ -203,7 +203,7 @@ fn a_fresh_install_has_everything_off() {
             advanced_mode: false,
             assistant_on: false,
             appearance: Appearance::Dark,
-            accent: Accent::Sage,
+            accent: Accent::Blue,
         }
     );
 }

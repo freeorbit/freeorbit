@@ -1,39 +1,59 @@
+/* A group box: a frame on the window with the legend set into its top edge. */
 .block {
+  position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid transparent;
+  margin-top: 9px;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-large);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  background: var(--color-bg);
 }
 
 .suggested {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
 }
 
-.titleRow {
+.legend {
+  position: absolute;
+  top: -11px;
+  right: var(--space-3);
+  left: var(--space-3);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+}
+
+/* Each piece on the frame line hides the line behind it. */
+.title,
+.onFrame {
+  padding: 0 6px;
+  background: var(--color-bg);
 }
 
 .title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
-  font-size: var(--font-size-lead);
+  font-size: var(--font-size-heading);
   font-weight: 600;
+}
+
+.title svg {
+  color: var(--color-text-secondary);
 }
 
 .suggestedLabel {
   margin-left: auto;
   color: var(--color-accent);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: var(--font-size-small);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .summary {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
 }
 
 .steps {
@@ -44,10 +64,15 @@
 
 .step {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  min-height: 30px;
   border-top: 1px solid var(--color-border);
-  padding: var(--space-1) 0;
+}
+
+.step:first-child {
+  border-top: 0;
 }
 
 .step > span:first-child {
@@ -57,7 +82,7 @@
 /* A long status wraps on the right, and the step name stays on one line. */
 .stepStatus {
   min-width: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-small);
   text-align: right;
 }
@@ -76,6 +101,12 @@
   font-size: var(--font-size-small);
 }
 
-.note a {
+.note a,
+.note a:visited {
   color: var(--color-accent);
+  text-decoration: none;
+}
+
+.note a:hover {
+  text-decoration: underline;
 }

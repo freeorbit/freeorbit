@@ -55,7 +55,7 @@ export function Resume() {
 
   return (
     <div className={styles.page}>
-      <PageHeader title="Continue your move?" lead={where} />
+      <PageHeader path={[{ label: "Continue" }]} title="Continue your move?" lead={where} />
       <div className={styles.actions}>
         <Button variant="primary" onClick={() => void resume()} disabled={!place || busy}>
           Resume

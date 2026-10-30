@@ -3,19 +3,19 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
-  background: var(--color-surface-raised);
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
   color: var(--color-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-body);
   line-height: 1;
   padding: 6px 10px;
   cursor: pointer;
 }
 
 .filterButton:hover {
-  border-color: var(--color-border-strong);
+  border-color: var(--color-line-input);
 }
 
 .caret {
@@ -34,29 +34,32 @@
   margin-bottom: var(--space-3);
   padding: 10px 14px;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-large);
 }
 
+/* Each status is a share of one framed bar: done in its color, the other
+   handled ones in quieter steps of it. */
 .bar {
   display: flex;
   flex: 1 1 160px;
-  height: 6px;
+  height: 8px;
   overflow: hidden;
-  border-radius: 999px;
-  background: var(--color-border);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-bg);
 }
 
 .segDone {
-  background: var(--color-accent);
+  background: var(--color-status-done);
 }
 
 .segUnsubscribe {
-  background: var(--color-accent-strong);
+  background: color-mix(in srgb, var(--color-status-done) 60%, var(--color-bg));
 }
 
 .segDelete {
-  background: var(--color-accent-soft);
+  background: color-mix(in srgb, var(--color-status-done) 35%, var(--color-bg));
 }
 
 .segSkipped {
@@ -90,7 +93,7 @@
   background: var(--color-border);
   color: var(--color-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-body);
   line-height: 1;
   padding: 0;
   cursor: pointer;
@@ -137,7 +140,7 @@
   background: transparent;
   color: var(--color-text-secondary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-body);
   text-align: left;
   padding: 6px 10px;
   cursor: pointer;

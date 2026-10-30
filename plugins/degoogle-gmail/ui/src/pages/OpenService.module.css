@@ -15,7 +15,7 @@
   background: var(--color-surface-raised);
   color: var(--color-text-secondary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-body);
   padding: 6px 12px;
   cursor: pointer;
 }
@@ -51,7 +51,7 @@
   background: var(--color-surface-raised);
   color: var(--color-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-body);
   padding: 6px 12px;
   cursor: pointer;
 }
@@ -85,7 +85,7 @@
 
 .detailTitle {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--font-size-title);
   font-weight: 600;
 }
 

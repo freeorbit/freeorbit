@@ -32,7 +32,7 @@ flowchart LR
 | Shell sidebar | Left sidebar: installed plugins (De-Google Gmail first), then Catalog, then Settings at the bottom. | Moving between plugins is one click. Settings is always in the same place. |
 | Parts open as full pages | An opened part has a breadcrumb (`Gmail / Move mail`), its own status and actions, and a way back to the overview. | A part like moving mail has enough of its own to need the whole content area. The breadcrumb keeps the way back obvious. |
 | Accounts as list-detail | Linked services sit in a grouped list on the left (by category or status). The open service shows the scan facts, the domains and addresses seen in the archive, the guide, and the status. | There can be 100 or more services. The person works through them one at a time without losing the list. |
-| Long jobs visible from anywhere | Copying mail or scanning shows progress on its block and its page, plus a small activity indicator in the shell. | A job that runs for an hour should not need a screen left open. |
+| Long jobs visible from anywhere | Copying mail or scanning shows progress on its block and its page, plus a status bar along the bottom of the window (2026-10-30, was a box in the sidebar). | A job that runs for an hour should not need a screen left open. |
 | First-run privacy screen | One full screen on first launch, then the catalog. It can be reopened from Settings. | The promise is read once, on purpose, and is not a banner people dismiss without reading. |
 | AI is inline and additive | With AI on, small Explain, Draft, or Ask buttons sit next to the item they help with and open a right-side panel. Ask covers a whole list, such as the providers, and offers suggested prompts. With AI off, the buttons are absent and nothing else changes. | The screen works the same without AI. Help appears where the question comes up. |
 
@@ -57,8 +57,8 @@ Top of the overview, above the four blocks: overall progress, the Suggested-next
 
 A screen is built from these. A new piece needs a reason.
 
-- Shell (sidebar with plugins, Catalog, Settings, the activity indicator, and an "AI off" or "AI on" note).
-- Page header: breadcrumb, title, one short explanation.
+- Shell (sidebar with plugins, Catalog, Settings, and an "AI off" or "AI on" note, plus the status bar along the bottom).
+- Page header: the path (Dealphabet › De-Google Gmail › Move), title, one short explanation.
 - Step help strip (APP-23): a bold "About ..." line, one or two lines of help, and Hide on the right. It sits at the top of the open step's pane, or under the page header where there is no pane. Once hidden, "About this step" brings it back.
 - Guide document (APP-24): ordered sections in the open service, in one bordered box with thin lines between sections. A header row has a chevron, a bold title in normal case, and a short summary on the right when collapsed. The whole row toggles. Numbered steps use small round badges. The guide may add one or more link buttons at the bottom of a section, or none. They are quiet buttons with an outbound arrow, and they are hidden when the section is collapsed. Each button's label and address come from the guide. A pasted note uses that same place and has no section buttons. It is separate from the step help strip.
 - Why it is on your list: a small block above a service's guide. It shows the message count and years, then the domains and addresses seen in the archive as small chips.
@@ -70,7 +70,7 @@ A screen is built from these. A new piece needs a reason.
 - Button: one accent button for the expected action, quieter buttons for the rest, danger only for delete.
 - Refused value: the field gets a stronger border, and a line under it with a small "!" badge says what is wrong and gives an example. It does not use the danger color.
 - Status pill: not started, in progress, waiting on you, done, failed, skipped.
-- Activity indicator: running jobs, with a count and a link to each job's part.
+- Status bar (the activity indicator): running jobs, with a count, progress, and a link to each job's part. "Nothing running" when idle.
 
 The overview block replaces the generic "card" from the earlier list.
 

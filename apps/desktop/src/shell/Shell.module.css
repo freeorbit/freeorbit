@@ -3,24 +3,40 @@
   height: 100%;
 }
 
+/* The Places panel: plugins, Catalog, and Settings, with 22px icons. */
 .sidebar {
   display: flex;
   flex: none;
   flex-direction: column;
+  gap: 1px;
   box-sizing: border-box;
   width: var(--shell-width);
-  padding: var(--space-5) var(--space-3) var(--space-4);
+  border-right: 1px solid var(--color-border-strong);
+  padding: var(--space-3) var(--space-2);
   background: var(--color-shell);
 }
 
 .brand {
-  margin: 0 var(--space-2) var(--space-5);
-  font-size: var(--font-size-lead);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) var(--space-2) var(--space-4);
+  font-size: var(--font-size-heading);
   font-weight: 600;
 }
 
-.indent {
-  padding-left: var(--space-2);
+.logo {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-strong));
+}
+
+/* Section names as in Dolphin: grey, normal case. */
+.sectionName {
+  margin: 0 var(--space-2) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
 }
 
 .empty {
@@ -29,20 +45,38 @@
 }
 
 .link {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
   border-radius: var(--radius-small);
-  padding: var(--space-2);
+  padding: 5px var(--space-2);
   color: var(--color-text);
   text-decoration: none;
 }
 
-.link:hover {
-  background: var(--color-surface);
+.link svg {
+  color: var(--color-text-secondary);
 }
 
+.link:hover {
+  background: var(--color-tint);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* The selection: a tint with an accent frame. */
 .active,
 .active:hover {
-  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
+}
+
+.active svg {
+  color: var(--color-text);
 }
 
 .gap {
@@ -53,43 +87,31 @@
   flex: 1;
 }
 
-.activity {
-  margin-bottom: var(--space-2);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-surface);
-}
-
-.idle {
-  margin-top: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.job {
-  display: block;
-  margin-top: var(--space-2);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.job:hover .jobTitle {
-  text-decoration: underline;
-}
-
-.jobTitle {
-  display: block;
-}
-
-.jobMeta {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
 .note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: var(--space-2) var(--space-2) 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
+}
+
+.note svg {
+  width: 14px;
+  height: 14px;
+}
+
+.noteOn {
+  color: var(--color-accent);
+}
+
+/* The page and its status bar, to the right of the sidebar. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
 
 .content {
@@ -100,17 +122,75 @@
   min-height: 0;
   overflow: auto;
   box-sizing: border-box;
-  padding: var(--space-6) var(--space-6) var(--space-5);
+  padding: 0 var(--page-padding-end) var(--space-5) var(--page-padding-start);
+}
+
+/* Running jobs along the bottom of the window, as Dolphin shows progress. */
+.statusBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--statusbar-height);
+  border-top: 1px solid var(--color-border-strong);
+  padding: 0 var(--space-4);
+  background: var(--color-shell);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+.statusBar svg {
+  color: var(--color-text-muted);
+}
+
+.busy {
+  display: flex;
+}
+
+.busy svg {
+  color: var(--color-status-progress);
+}
+
+.job {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  text-overflow: ellipsis;
+}
+
+.job:hover {
+  text-decoration: underline;
+}
+
+.more {
+  color: var(--color-text-muted);
+}
+
+.percent {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  width: 160px;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-bg);
+}
+
+.bar > span {
+  background: var(--color-status-progress);
 }
 
 /* Below the breakpoint the sidebar is narrower and the page has less padding
    (APP-25). Only the page scrolls; the sidebar stays where it is. */
 @media (max-width: 1100px) {
-  .sidebar {
-    padding: var(--space-4) var(--space-2) var(--space-3);
-  }
-
-  .content {
-    padding: var(--space-5) var(--space-4) var(--space-4) var(--space-5);
+  .bar {
+    width: 100px;
   }
 }

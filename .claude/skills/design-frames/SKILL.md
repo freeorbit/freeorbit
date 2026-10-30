@@ -17,7 +17,7 @@ The design is plain files in the repo. The HTML is the source. The PNG is what K
 
 Folders, size, tokens, and the shell are in `docs/design/frames.md`. A frame is `docs/design/frames/<area>/<frame>.html`. Its PNG is `docs/design/review/<area>/<frame>.png`.
 
-Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a color. A piece used by more than one frame goes in `frame.css`, and a change to a shared piece is checked on every frame that uses it. A one-off may use a small `<style>` in the frame's head.
+Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a color. The look follows `docs/design/conventions.md`: a page starts with `<header class="toolbar">`, statuses use the `s-` classes, and icons are `<span class="i i-<name>"></span>` from `icons.css` (see `docs/design/frames.md`). A piece used by more than one frame goes in `frame.css`, and a change to a shared piece is checked on every frame that uses it. A one-off may use a small `<style>` in the frame's head.
 
 ## Draw or change a frame
 
@@ -75,7 +75,7 @@ Render again after changing a frame or `frame.css`, and commit the HTML and PNG 
 
 ## Compare the app with a frame
 
-Render the frame, then screenshot the same state of the app with the `app-testing` skill. Read both images and report differences in layout, text, and color. Both use the same tokens and the same font, Inter, so a difference is real.
+Render the frame, then screenshot the same state of the app with the `app-testing` skill. Read both images and report differences in layout, text, and color. Both use the same tokens and the same font, Noto Sans, so a difference is real.
 
 ## Do not
 

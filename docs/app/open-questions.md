@@ -4,10 +4,7 @@ Unresolved. Do not treat these as decisions. Answer them in Step 3 (architecture
 
 ## Step 2, design
 
-Defaults from [design/direction.md](../design/direction.md) that are not confirmed yet.
-
-- Which muted accent color the frames use.
-- Which one or two products, if any, are used to check a drawn frame.
+None open. Answered 2026-10-30, see [decisions.md](../decisions.md): the accent is blue on neutral Breeze greys, the tokens are planned for color schemes, density, font and size, and corner radius later, and frames are checked against Dolphin and System Settings.
 
 ## Step 3, architecture and stack
 
