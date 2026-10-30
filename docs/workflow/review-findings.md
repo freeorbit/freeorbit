@@ -48,6 +48,7 @@ None.
 | [DEP-005](#dep-005) | Low | accepted-risk | paste and proc-macro-error are unmaintained build-time macros | `RUSTSEC-2024-0436` |
 | [DEP-006](#dep-006) | Low | accepted-risk | zbus_names, zvariant, and zvariant_derive are unmaintained, on the keychain path | `RUSTSEC-2026-0371` |
 | [DEP-007](#dep-007) | Info | accepted-risk | Direct dependencies behind their newest release, with no advisory | `direct-outdated.py` |
+| [STD-001](#std-001) | Info | verified | Look at grouping a folder with more than 10 code files | `docs/workflow/code-standards.md` |
 
 ## Open
 
@@ -391,3 +392,20 @@ None.
 | Why it matters | No fix asked for. rusqlite and specta are pinned to their partners (see troubleshooting.md, Building). |
 | Suggestion | None. |
 | Decision | Accepted risk. No advisory, 2026-10-30. |
+
+### STD-001
+
+**Look at grouping a folder with more than 10 code files**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-FOLDER |
+| Note | Proposed by Ken on 2026-10-31, not by a review run. |
+| Found | 2026-10-31 at bbc7fe2 |
+| Evidence | `plugins/degoogle-gmail/backend/src` has 25 code files, `plugins/degoogle-gmail/ui/src/pages` 22, and `crates/core/src` 19, each mixing different jobs. `packages/ui-kit/src` has 22, one component per file, and stays flat. |
+| Why it matters | A folder listing that reads like a table of contents lets a person or an agent find code without reading it, and shows where a new file belongs. |
+| Suggestion | Add CS-FOLDER as a guideline. Grouping starts with `crates/core/src` at the start of chunk 20c. |
+| Decision | Accepted, and added to code-standards.md, 2026-10-31. |
