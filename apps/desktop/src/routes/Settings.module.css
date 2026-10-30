@@ -89,8 +89,13 @@
   border-radius: 50%;
 }
 
-.accentName,
-.switchState {
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.accentName {
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }

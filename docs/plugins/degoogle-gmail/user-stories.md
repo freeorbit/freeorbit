@@ -2,7 +2,7 @@
 
 Stories for the plugin journey in [overview.md](overview.md). App shell behavior (install, pause, resume, settings) is in [the app stories](../../app/user-stories.md).
 
-Every story in the phases and in advanced mode finishes with the AI assistant off and with no model downloaded. The last section is the optional assistant. Those stories name the path that already exists without them.
+Every story in the phases and in the advanced options finishes with the AI assistant off and with no model downloaded. The last section is the optional assistant. Those stories name the path that already exists without them.
 
 The overview and every step explain themselves in step help (APP-23), which the user can hide one step at a time. Each step story says what its help covers.
 
@@ -351,9 +351,9 @@ Acceptance:
 - The step's help says what each choice keeps, and that nothing is deleted until I confirm.
 - The step finishes with AI off.
 
-## Advanced mode
+## Advanced options
 
-Shown only when advanced mode is on (APP-19). Each one still finishes with AI off.
+Always shown, where each one belongs, with an Advanced tag so the everyday user can pass it by (APP-19, changed 2026-10-30). Each one still finishes with AI off.
 
 ### GM-24. Use my own domain
 
@@ -361,7 +361,7 @@ As a power user, I want the new address to be on a domain I control, so that the
 
 Acceptance:
 
-- Setup (GM-06) accepts an address on any domain. With advanced mode on, the step also explains using a domain I control.
+- Setup (GM-06) accepts an address on any domain. The step also explains using a domain I control, in a note with the Advanced tag.
 - The plugin does not register the domain or edit DNS for me. It tells me that those happen at the registrar and the provider.
 - The step finishes with AI off.
 
@@ -375,7 +375,7 @@ As a power user, I want to connect with IMAP and an app password, so that I can 
 
 Acceptance:
 
-- Advanced mode offers IMAP alongside the Takeout archive (GM-01), on Prepare's first step. With advanced mode on, that step is "Bring in your mail".
+- Prepare's first step, "Bring in your mail", offers IMAP alongside the Takeout archive (GM-01), with the Advanced tag.
 - Before it connects, the step names the server it will connect to (`imap.gmail.com`) and says the connection is read-only. Nothing in Gmail is changed, moved, or deleted.
 - A refused password says so, with an example of the app-password shape, and does not use the danger color.
 - Once connected, the step shows the folders and their message counts, read live. The size of the job (GM-02), the scan (GM-13), and the mail copy to the new provider (GM-07) read from this connection in place of an archive.
@@ -390,7 +390,7 @@ As a power user, I want to export the checklist, so that I can keep a copy outsi
 
 Acceptance:
 
-- Export is at the end of the checklist's tabs while advanced mode is on. It always writes the whole checklist, whatever the list is filtered to.
+- Export is at the end of the checklist's tabs, for everyone, with no Advanced tag (2026-10-30). It always writes the whole checklist, whatever the list is filtered to.
 - In the save dialog I choose a Markdown file, which reads well as text, or a CSV file, for a spreadsheet.
 - Export writes a file I choose, containing service, category, status, and whether a shipped guide existed. Where I wrote my own guide (GM-31), it contains my sections or my pasted note and says they are mine. It does not say whether our guide was updated. It does not contain the address list. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
 - Export works with AI off, including if I never turned AI on.

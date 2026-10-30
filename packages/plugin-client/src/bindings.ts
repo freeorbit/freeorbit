@@ -11,8 +11,10 @@ export const commands = {
 	acceptPrivacy: () => typedError<AppState, CommandError>(__TAURI_INVOKE("accept_privacy")),
 	/**  The data folder and how much of it is used (APP-18). This does not move it. */
 	dataFolder: () => typedError<DataFolder, CommandError>(__TAURI_INVOKE("data_folder")),
-	/**  Turn advanced mode on or off (APP-19). Plugin data and the assistant stay as they are. */
-	setAdvancedMode: (on: boolean) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_advanced_mode", { on })),
+	/**  Store the scheme, density, font, text size, and corners (APP-26). */
+	setLook: (look: Look) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_look", { look })),
+	/**  Put Light or Dark, the accent, and the look back to their defaults (APP-26). */
+	resetAppearance: () => typedError<AppState, CommandError>(__TAURI_INVOKE("reset_appearance")),
 	/**  Store Light or Dark, and one accent (APP-22). Plugin data and the assistant stay as they are. */
 	setAppearance: (appearance: Appearance, accent: Accent) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_appearance", { appearance, accent })),
 	listPlugins: () => typedError<PluginSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_plugins")),
@@ -207,14 +209,14 @@ export type AppInfo = {
 export type AppState = {
 	/**  The privacy promise was shown and continued past (APP-01). */
 	privacyAccepted: boolean,
-	/**  Off on a fresh install (APP-19). */
-	advancedMode: boolean,
 	/**  Off on a fresh install (APP-12). */
 	assistantOn: boolean,
 	/**  Dark on a fresh install (APP-22). */
 	appearance: Appearance,
 	/**  Blue on a fresh install (APP-22). */
 	accent: Accent,
+	/**  Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install. */
+	look: Look,
 };
 
 /**  Light or Dark (APP-22). Dark until the user changes it. */
@@ -362,6 +364,9 @@ export type CopyView_Serialize = {
 	checked: boolean,
 };
 
+/**  Corner roundness. Breeze is the default. */
+export type Corners = "breeze" | "square" | "round";
+
 /**  What counting did: the move page, and a line if the server could not be read. */
 export type CountResult = CountResult_Serialize | CountResult_Deserialize;
 
@@ -383,6 +388,9 @@ export type DataFolder = {
 	/**  Size of the folder, such as "12 KB" or "0 B". */
 	usedLabel: string,
 };
+
+/**  Compact puts more rows on a screen. */
+export type Density = "comfortable" | "compact";
 
 export type Finish = Finish_Serialize | Finish_Deserialize;
 
@@ -413,6 +421,9 @@ export type Finish_Serialize = {
 };
 
 export type FolderState = "left-out" | "pending" | "copying" | "copied" | "failed";
+
+/**  The bundled Noto Sans, or the desktop's own font. */
+export type Font = "noto" | "system";
 
 export type Forward = {
 	added: boolean,
@@ -660,6 +671,15 @@ export type JourneyPlace = {
 export type JourneyStatus = "not-started" | "in-progress" | "finished";
 
 export type ListOrder = "suggested" | "yours";
+
+/**  Every APP-26 choice together. */
+export type Look = {
+	scheme: Scheme,
+	density: Density,
+	font: Font,
+	textSize: TextSize,
+	corners: Corners,
+};
 
 export type MailCopy = 
 /**  The user brings the mail file in with the provider's own import. */
@@ -1075,6 +1095,9 @@ export type ScanStatus_Serialize = {
 	categories: CategoryOption[],
 };
 
+/**  The greys behind everything. Breeze is neutral, Sage is tinted green. */
+export type Scheme = "breeze" | "sage";
+
 export type ServiceGuide = ServiceGuide_Serialize | ServiceGuide_Deserialize;
 
 export type ServiceGuide_Deserialize = {
@@ -1203,6 +1226,9 @@ export type Tell_Serialize = {
 	 */
 	needsReread: boolean,
 };
+
+/**  The text size. Normal is the default. */
+export type TextSize = "normal" | "small" | "large";
 
 /**  What "Use this address" did. A refused address keeps the user on the step. */
 export type UseAddress = UseAddress_Serialize | UseAddress_Deserialize;

@@ -10,12 +10,10 @@ import styles from "./Setup.module.css";
 // Nothing is kept until "Use this address", so leaving the step is the pause.
 export function Setup({
   setup,
-  advanced,
   onChange,
   onChooseProvider,
 }: {
   setup: SetupState | null;
-  advanced: boolean;
   onChange: (next: SetupState | null) => void;
   onChooseProvider: () => void;
 }) {
@@ -93,18 +91,16 @@ export function Setup({
           <div className={styles.body}>
             <p className={styles.line}>Pick an address and a plan, and create the account.</p>
             <p className={styles.quiet}>{setup.signupNote}</p>
-            {advanced && (
-              <div className={styles.ownDomain}>
-                <div className={styles.ownDomainHead}>
-                  <span>Using your own domain</span>
-                  <Pill>Advanced</Pill>
-                </div>
-                <p>
-                  Add the domain in {site}'s settings, and change its DNS records at your registrar. Registering the
-                  domain and changing DNS happen there. This app does not do either.
-                </p>
+            <div className={styles.ownDomain}>
+              <div className={styles.ownDomainHead}>
+                <span>Using your own domain</span>
+                <Pill>Advanced</Pill>
               </div>
-            )}
+              <p>
+                Add the domain in {site}'s settings, and change its DNS records at your registrar. Registering the
+                domain and changing DNS happen there. This app does not do either.
+              </p>
+            </div>
           </div>
         </li>
         <li className={styles.step}>
@@ -161,7 +157,7 @@ export function Setup({
                   </p>
                 ) : (
                   <p className={styles.quiet}>
-                    {advanced ? `The address ${site} gave you, or one on your own domain.` : `The address ${site} gave you.`}
+                    The address {site} gave you, or one on your own domain.
                   </p>
                 )}
               </>

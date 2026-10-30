@@ -78,7 +78,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-advanced-own-domain",
-            about: "Advanced mode on, Proton Mail picked, and tomas@okafor.example.org kept as the new address.",
+            about: "Proton Mail picked, and tomas@okafor.example.org kept as the new address.",
             build: gmail_advanced_own_domain,
         },
         Scenario {
@@ -93,7 +93,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-imap-ready",
-            about: "Advanced mode on, Fastmail picked, and the GreenMail user is the new address. No archive: connect Gmail over IMAP on Prepare. Needs the GreenMail mail server, which pnpm try starts with a Gmail-shaped mailbox.",
+            about: "Fastmail picked, and the GreenMail user is the new address. No archive: connect Gmail over IMAP on Prepare. Needs the GreenMail mail server, which pnpm try starts with a Gmail-shaped mailbox.",
             build: gmail_imap_ready,
         },
         Scenario {
@@ -164,7 +164,6 @@ pub(crate) fn gmail_setup_paused(core: &Core) -> Result<(), CoreError> {
 
 fn gmail_advanced_own_domain(core: &Core) -> Result<(), CoreError> {
     gmail_setup_paused(core)?;
-    core.set_advanced_mode(true)?;
     let used = gmail::use_address(&core.context(GMAIL)?, "tomas@okafor.example.org")?;
     if let Some(refused) = used.refused {
         return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
@@ -214,7 +213,6 @@ pub fn mail_server(name: &str) -> Option<&'static str> {
 
 fn gmail_imap_ready(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
-    core.set_advanced_mode(true)?;
     let ctx = core.context(GMAIL)?;
     gmail::pick_provider(&ctx, "fastmail")?;
     let used = gmail::use_address(&ctx, crate::greenmail::USER)?;
@@ -512,9 +510,8 @@ mod tests {
     }
 
     #[test]
-    fn gmail_imap_ready_has_advanced_mode_and_no_mail_yet() {
+    fn gmail_imap_ready_has_no_mail_yet() {
         let (_dir, core) = build("gmail-imap-ready");
-        assert!(core.app_state().unwrap().advanced_mode);
         let status = gmail::prepare_status(&core.context(GMAIL).unwrap(), None, None).unwrap();
         assert!(status.summary.is_none());
         assert!(!status.mail_from_gmail);
@@ -533,7 +530,6 @@ mod tests {
     #[test]
     fn gmail_advanced_own_domain_keeps_the_own_domain_address() {
         let (_dir, core) = build("gmail-advanced-own-domain");
-        assert!(core.app_state().unwrap().advanced_mode);
         let setup = gmail::setup(&core.context(GMAIL).unwrap())
             .unwrap()
             .unwrap();
@@ -621,7 +617,6 @@ mod tests {
         let ctx = core.context(GMAIL).unwrap();
         let state = core.app_state().unwrap();
         assert!(!state.assistant_on);
-        assert!(!state.advanced_mode);
         let status = gmail::scan_status(&ctx, None).unwrap();
         let added: Vec<_> = status.services.iter().filter(|row| row.added).collect();
         assert_eq!(added.len(), 1);

@@ -2,7 +2,7 @@
 //! jobs, and help.
 
 use dealphabet_core::{
-    Accent, AppState, Appearance, Core, DataFolder, JourneyPlace, PluginSummary,
+    Accent, AppState, Appearance, Core, DataFolder, JourneyPlace, Look, PluginSummary,
 };
 use dealphabet_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -47,11 +47,18 @@ pub fn data_folder(core: State<'_, Core>) -> Result<DataFolder, CommandError> {
     Ok(core.data_folder()?)
 }
 
-/// Turn advanced mode on or off (APP-19). Plugin data and the assistant stay as they are.
+/// Store the scheme, density, font, text size, and corners (APP-26).
 #[tauri::command]
 #[specta::specta]
-pub fn set_advanced_mode(core: State<'_, Core>, on: bool) -> Result<AppState, CommandError> {
-    Ok(core.set_advanced_mode(on)?)
+pub fn set_look(core: State<'_, Core>, look: Look) -> Result<AppState, CommandError> {
+    Ok(core.set_look(&look)?)
+}
+
+/// Put Light or Dark, the accent, and the look back to their defaults (APP-26).
+#[tauri::command]
+#[specta::specta]
+pub fn reset_appearance(core: State<'_, Core>) -> Result<AppState, CommandError> {
+    Ok(core.reset_appearance()?)
 }
 
 /// Store Light or Dark, and one accent (APP-22). Plugin data and the assistant stay as they are.

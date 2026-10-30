@@ -1,14 +1,12 @@
 import type { PrepareStatus } from "@dealphabet/plugin-client";
 import { Button } from "@dealphabet/ui-kit";
 
-import { StepHelp } from "../StepHelp.tsx";
 import { archiveLine, fileSizeLabel, percent } from "../format.ts";
 import styles from "./Prepare.module.css";
 
-// gm-prepare: bring in a Takeout archive and read it (GM-01). In advanced
-// mode it sits inside the "From a Takeout archive" box (GM-26).
+// gm-prepare-imap: bring in a Takeout archive and read it (GM-01), inside
+// the "From a Takeout archive" box of the first step (GM-26).
 export function Bring({
-  embedded = false,
   status,
   busy,
   onChoose,
@@ -16,8 +14,6 @@ export function Bring({
   onForget,
   onResume,
 }: {
-  /** Inside the advanced-mode step, which has its own help and title. */
-  embedded?: boolean;
   status: PrepareStatus | null;
   busy: boolean;
   onChoose: () => void;
@@ -28,28 +24,10 @@ export function Bring({
   const phase = status?.phase ?? "none";
   return (
     <div>
-      {embedded ? (
-        <p className={styles.intro}>
-          Download your mail, contacts, and calendars from Google Takeout, then pick the file here. A snapshot of the
-          day you export.
-        </p>
-      ) : (
-        <>
-          <StepHelp stepId="prepare.connect">
-            The archive is read-only. It reads message headers, contacts, and calendars. The file and Gmail are not
-            changed.
-          </StepHelp>
-          <h2 className={styles.detailTitle}>Bring in your Takeout</h2>
-          <p className={styles.intro}>
-            This reads a Google Takeout archive you already downloaded. It is read-only. The file stays where it is,
-            and Gmail is not changed.
-          </p>
-          <p className={styles.intro}>
-            It reads message headers, enough to measure the mailbox and to find services later, plus contacts and
-            calendars.
-          </p>
-        </>
-      )}
+      <p className={styles.intro}>
+        Download your mail, contacts, and calendars from Google Takeout, then pick the file here. A snapshot of the day
+        you export.
+      </p>
       {phase === "none" && (
         <Button variant="primary" onClick={onChoose} disabled={busy}>
           Choose a Takeout archive

@@ -9,6 +9,7 @@ mod help;
 mod jobs;
 mod journey;
 mod lifecycle;
+pub mod look;
 pub mod permissions;
 pub mod secrets;
 pub mod settings;
@@ -31,6 +32,7 @@ use specta::Type;
 
 pub use error::{CoreError, PermissionError};
 pub use journey::JourneyPlace;
+pub use look::{Corners, Density, Font, Look, Scheme, TextSize};
 use permissions::PluginFlags;
 use secrets::TrackedSecrets;
 pub use secrets::{service_name, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets};
@@ -128,11 +130,24 @@ impl Core {
         settings::set_flag(&db, settings::PRIVACY_ACCEPTED, true)
     }
 
-    /// Turn advanced mode on or off (APP-19). Off on a fresh install.
-    /// This does not turn the assistant on, and it does not change plugin data.
-    pub fn set_advanced_mode(&self, on: bool) -> Result<AppState, CoreError> {
+    /// Store the user's own look (APP-26). This does not change plugin data
+    /// or the assistant.
+    pub fn set_look(&self, look: &look::Look) -> Result<AppState, CoreError> {
         let db = self.app_db()?;
-        settings::set_flag(&db, settings::ADVANCED_MODE, on)?;
+        look::write(&db, look)?;
+        settings::app_state(&db)
+    }
+
+    /// Put every appearance choice back to its default: Light or Dark, the
+    /// accent, and the APP-26 look.
+    pub fn reset_appearance(&self) -> Result<AppState, CoreError> {
+        let db = self.app_db()?;
+        for key in [settings::APPEARANCE, settings::ACCENT]
+            .iter()
+            .chain(look::KEYS)
+        {
+            settings::clear(&db, key)?;
+        }
         settings::app_state(&db)
     }
 

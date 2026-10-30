@@ -211,9 +211,8 @@ mod tests {
     }
 
     #[test]
-    fn an_own_domain_address_is_kept_with_advanced_mode_off() {
+    fn an_own_domain_address_is_kept() {
         let (_dir, core) = core();
-        assert!(!core.app_state().unwrap().advanced_mode);
         let ctx = core.context(GMAIL).unwrap();
         let catalog = base();
         gmail::pick_provider_with(&ctx, "kestrel-mail", &catalog).unwrap();

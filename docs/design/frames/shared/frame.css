@@ -285,6 +285,7 @@ body:has(.ai-panel) .statusbar {
   overflow: hidden;
   background: var(--color-text-faint);
   color: transparent;
+  font-size: 0;
   -webkit-mask: var(--i-chevron-right) center / contain no-repeat;
   mask: var(--i-chevron-right) center / contain no-repeat;
   vertical-align: -2px;

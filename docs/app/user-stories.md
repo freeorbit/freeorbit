@@ -242,15 +242,14 @@ Acceptance:
 - The default location works without me picking a folder.
 - The step finishes with AI off.
 
-### APP-19. Advanced mode
+### APP-19. Advanced settings
 
-As a power user, I want an advanced mode toggle, so that technical options stay hidden for the everyday path.
+As a power user, I want the app's technical settings in one place of their own, so that the everyday settings stay short.
 
 Acceptance:
 
-- Advanced mode is off by default.
-- Turning it on reveals advanced actions inside installed plugins. It does not by itself change Gmail or start a copy.
-- Turning it off hides those actions again. Data created while it was on (an imported mailbox, a checklist export) is kept.
+- Settings has an Advanced section. It holds the app's own advanced settings, and says so when there are none yet.
+- There is no app-wide advanced toggle (changed 2026-10-30). Each plugin decides how it shows its own advanced options. A plugin shows them where they belong, marked with an Advanced tag, so the everyday user can pass them by.
 - The step finishes with AI off.
 
 ### APP-22. Appearance

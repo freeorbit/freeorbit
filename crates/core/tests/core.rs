@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use dealphabet_core::{
-    storage, Accent, AppState, Appearance, Core, CoreError, MemorySecrets, PermissionError,
-    SecretStore, TestFolderSecrets,
+    storage, Accent, AppState, Appearance, Core, CoreError, Corners, Density, Font, Look,
+    MemorySecrets, PermissionError, Scheme, SecretStore, TestFolderSecrets, TextSize,
 };
 use dealphabet_plugin_api::{
     Capability, JobRun, JobState, Manifest, Migration, Plugin, PluginContext, PluginError,
@@ -200,28 +200,43 @@ fn a_fresh_install_has_everything_off() {
         state,
         AppState {
             privacy_accepted: false,
-            advanced_mode: false,
             assistant_on: false,
             appearance: Appearance::Dark,
             accent: Accent::Blue,
+            look: Look {
+                scheme: Scheme::Breeze,
+                density: Density::Comfortable,
+                font: Font::Noto,
+                text_size: TextSize::Normal,
+                corners: Corners::Breeze,
+            },
         }
     );
 }
 
 #[test]
-fn advanced_mode_is_remembered_and_leaves_ai_off() {
+fn the_look_is_remembered_and_reset_puts_every_appearance_choice_back() {
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path());
-    assert!(!core.app_state().unwrap().advanced_mode);
-
-    let state = core.set_advanced_mode(true).unwrap();
-    assert!(state.advanced_mode);
+    let fresh = core.app_state().unwrap();
+    let look = Look {
+        scheme: Scheme::Sage,
+        density: Density::Compact,
+        font: Font::System,
+        text_size: TextSize::Large,
+        corners: Corners::Round,
+    };
+    core.set_appearance(Appearance::Light, Accent::Amber)
+        .unwrap();
+    let state = core.set_look(&look).unwrap();
+    assert_eq!(state.look, look);
     assert!(!state.assistant_on);
 
     drop(core);
     let again = open(dir.path());
-    assert!(again.app_state().unwrap().advanced_mode);
-    assert!(!again.set_advanced_mode(false).unwrap().advanced_mode);
+    assert_eq!(again.app_state().unwrap().look, look);
+    let reset = again.reset_appearance().unwrap();
+    assert_eq!(reset, fresh);
 }
 
 #[test]

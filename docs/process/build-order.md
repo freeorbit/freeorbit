@@ -40,7 +40,7 @@ flowchart TD
   c14 --> c18
   c4 --> c19[19 Backup, updates, storage move]
   c17 --> c20[20 AI opt-in and plugin tools]
-  c20 --> c21[21 Appearance customization]
+  c6 --> c21[21 Appearance customization]
 ```
 
 ## Chunks
@@ -54,7 +54,7 @@ One row per chunk, with what it builds and where it stands. "As built" says what
 | 3. Catalog and install | APP-03, APP-04 | ui-kit: list-detail split, selectable list row. The "what it will use" lines built from any manifest. Install records which optional AI tools were declined. Installed plugins appear in the sidebar. | None | Done 2026-10-28 |
 | 4. Turn off, uninstall, delete data | APP-06, APP-07, APP-08 | ui-kit: confirm dialog with the consequence on it. Core: delete a plugin's folder and its keychain entries, which means core keeps a list of the keys a plugin set. | None | Done 2026-10-28 |
 | 5. Journey state and plugin overview | APP-09, APP-10, APP-11 | Core: where each journey is (plugin, part, item), saved as the user moves. The resume offer at launch. ui-kit: overview block with status pill and "Suggested next". The Gmail overview with four blocks, all not started. | None | Done 2026-10-28 |
-| 6. Settings basics | APP-18 (show the folder only), APP-19, APP-22 | The settings page layout. Advanced mode as an app-state flag that plugin UIs read. "Read again" for the privacy promise. Appearance: Light or Dark, and one built-in accent, applied by swapping the shared color tokens so the shell and plugin UI follow. | None | Done 2026-10-28 |
+| 6. Settings basics | APP-18 (show the folder only), APP-19, APP-22 | The settings page layout. Advanced mode as an app-state flag that plugin UIs read (removed in chunk 21). "Read again" for the privacy promise. Appearance: Light or Dark, and one built-in accent, applied by swapping the shared color tokens so the shell and plugin UI follow. | None | Done 2026-10-28 |
 | Test data process | none | [test-data.md](test-data.md), `tools/testdata` with the first scenarios. The Gmail rules are reviewed. The Gmail spec awaits review. On 2026-10-29 the tool became the only writer, and each spec carries a date and a fingerprint the generator must match. | None | Done 2026-10-28 |
 | 7. Gmail: choose a provider | GM-03, GM-04 | The Prepare part page with its step list. The provider list as data in `plugins/degoogle-gmail/data/`, with its snapshot date. A plugin row in SQLite for the pick. A scenario for the picked state. As built: the provider list and pick, after the stories were revised. | None | Built 2026-10-28. Awaits review. |
 | 8. Gmail: Takeout archive and jobs | GM-01 and GM-02, reworded for Takeout, with GM-25 merged in | Core job runner with checkpoints, pause on quit, and resume. Activity box and block progress fed by jobs. Header-only reading of the mbox. Synthetic Takeout generator (mbox with labels, vCard, iCal, folder layout, zip and tgz) with size profiles, the first fixtures, and the shape-check script. | Archive reading (zip, tgz) and mail header parsing | Built 2026-10-28 |
@@ -73,7 +73,7 @@ One row per chunk, with what it builds and where it stands. "As built" says what
 | 18. Gmail: advanced doors | GM-26 | Gmail over IMAP with an app password, read-only, using the chunk 14 client. As built: drawn first (`gm-prepare-imap`, `gm-prepare-imap-refused`, `gm-prepare-imap-connected`, `gm-move-imap-contacts`) and accepted 2026-10-30. In advanced mode Prepare's first step is "Bring in your mail", with a Takeout box and a Gmail IMAP box. Connected, Gmail is the mail source for the size, the scan, and the copy, and an archive adds only contacts, calendars, and filters. The Gmail server is typed, filled in with imap.gmail.com. The sign-in form is a shared `ConnectForm`, also used on Move. A provider that imports a mail file (Proton, Tuta) still needs a Takeout archive for that file. Tests run against a Gmail-shaped GreenMail mailbox that `greenmail start` fills, and scenario `gmail-imap-ready`. | None beyond chunk 14 | Built 2026-10-30 |
 | 19. Backup, updates, storage move | APP-05, APP-18 (move), APP-20, APP-21 | Encrypted backup archive and restore with migrations. Signed updates. Moving the data folder with jobs paused. | Archive encryption, Tauri updater | Not started |
 | 20. AI opt-in and plugin tools | APP-12 to APP-17, GM-05, GM-28, GM-29, GM-30 | Assistant panel, runner detection and download, cloud confirm, plugin tool registration. GM-29 asks with the service name and its domains, returns a proposal of sections, and stores it only when the user saves it as their guide. The proposal does not mark the row done. | HTTP client for the local runner and cloud | Not started |
-| 21. App: appearance customization | APP-26 | KDE-style choices on top of Light or Dark and the accent: a built-in color scheme (Breeze or Sage), density (Comfortable or Compact), the font (Noto Sans or the system font) and a text size, and corners (Square, Breeze, Round), applied at once, with Reset to defaults. Each is a set of token values, which chunk 17b already keeps in `tokens.css`. Needs Settings frames before it is built. Placed after chunk 20 on 2026-10-30. | None | Not started |
+| 21. App: appearance customization | APP-26, APP-19 | KDE-style choices on top of Light or Dark and the accent: a built-in color scheme (Breeze or Sage), density (Comfortable or Compact), the font (Noto Sans or the system font) and a text size, and corners (Square, Breeze, Round), applied at once, with Reset to defaults. Each is a set of token values, which chunk 17b already keeps in `tokens.css`. Needs Settings frames before it is built. Placed after chunk 20 on 2026-10-30, then built next, before 19 and 20, the same day. It also removes the app-wide advanced toggle (APP-19 rewritten): Settings keeps an empty Advanced section, and Gmail shows its advanced options always, with the Advanced tag. As built: core keeps the five choices as settings rows (`look.rs`), with `set_look` and `reset_appearance`. The shell sets each as an attribute on the page root, and `tokens.css` swaps values for it. Settings has the five segmented rows and Reset, and an empty Advanced section. The advanced-mode flag, command, and test are gone. Gmail's first step is always "Bring in your mail", the IMAP box and the own-domain note carry the Advanced tag, and Export shows for everyone. | None | Built 2026-10-30 |
 
 ## Open questions
 
@@ -81,7 +81,6 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Chunk 6: settings and appearance
 
-- **Advanced mode sentence.** The settings frames (`app-settings`, `app-settings-ai-download`) still say advanced mode shows "Takeout files". The app says each plugin defines its own technical options. The frame sentence changes with the story rewrite.
 - **Accent values.** Chunk 17b settled Blue as the default and the Light values on Breeze greys (2026-10-30). The Sage, Violet, and Amber values are still a draft in `packages/ui-kit/src/tokens.css`, for correction.
 - **Match this computer.** Left out on 2026-10-28. Settings offers Light and Dark only. It can come back as a third option on the same switch.
 
@@ -164,6 +163,7 @@ Settled. Kept so the reason behind a chunk is not lost. The decision itself is i
 - **Takeout shape check.** Decided 2026-10-28: a script Ken runs on his own export prints the layout, names, counts, header names, encodings, and line endings, never a header value. Running it is in the real-provider testing above.
 - **A fake new mailbox and the test keychain (chunk 14b).** Answered 2026-10-30: GreenMail in a Podman container, and any data folder other than the real one uses a separate keychain service name. GreenMail cannot fill a quota or turn away one message, so those paths are tested only through their messages.
 - **Own domain with advanced mode off.** Accepted 2026-10-29.
+- **Advanced mode sentence (chunk 6).** Resolved 2026-10-30: the toggle is gone (APP-19), so the settings frames drop it in chunk 21.
 - **Overview grouping.** Answered 2026-10-30: the overview keeps four blocks, Prepare, Move, Accounts, and Finish.
 - **Design questions, 2026-10-30.** The accent is blue on neutral Breeze greys, frames are checked against Dolphin and System Settings, and APP-26 scopes the later appearance choices.
 - **The scan.** Accepted 2026-10-28. GM-13 finds an organization from headers, and GM-32 adds a service by name. The scan was built in chunk 9 on 2026-10-29. Adding a service by name was built in chunk 11 on 2026-10-29. Ken accepted `gm-accounts-scan` on 2026-10-29.

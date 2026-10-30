@@ -160,6 +160,89 @@
   --color-on-accent: #f3f0e8;
 }
 
+/*
+ * APP-26: the user's own look, on top of Light or Dark and the accent. Each
+ * choice is an attribute on the root that swaps a set of these values. The
+ * defaults (Breeze, Comfortable, Noto Sans, Normal, Breeze corners) are the
+ * values above, so the attributes are only set for another choice.
+ */
+
+/* Scheme: Sage, the greys tinted toward green. Breeze is the default above. */
+:root:not([data-appearance="light"])[data-scheme="sage"] {
+  --color-bg: #111614;
+  --color-shell: #151b19;
+  --color-surface: #1a211f;
+  --color-surface-raised: #212a27;
+  --color-border: #27312e;
+  --color-border-strong: #34403c;
+  --color-line-input: #66716c;
+  --color-text: #e6e9e5;
+  --color-text-secondary: #c3cac5;
+  --color-text-muted: #929c97;
+  --color-text-faint: #67716d;
+}
+
+:root[data-appearance="light"][data-scheme="sage"] {
+  --color-bg: #f2f0ea;
+  --color-shell: #e8e5dd;
+  --color-surface: #fcfbf8;
+  --color-surface-raised: #f4f2ed;
+  --color-border: #e1ddd3;
+  --color-border-strong: #cbc5b8;
+  --color-line-input: #858178;
+  --color-text: #1b1d1b;
+  --color-text-secondary: #3c403d;
+  --color-text-muted: #6a706b;
+  --color-text-faint: #8b908b;
+}
+
+/* Density: Compact puts more rows on a screen. Comfortable is the default. */
+:root[data-density="compact"] {
+  --control-height: 28px;
+  --space-2: 6px;
+  --space-3: 10px;
+  --space-4: 12px;
+  --space-5: 20px;
+  --space-6: 26px;
+}
+
+/* Text size. Normal is the default. Small never goes under 12px. */
+:root[data-text-size="small"] {
+  --font-size-small: 12px;
+  --font-size-body: 13px;
+  --font-size-heading: 14px;
+  --font-size-lead: 15px;
+  --font-size-title: 18px;
+}
+
+:root[data-text-size="large"] {
+  --font-size-small: 13px;
+  --font-size-body: 16px;
+  --font-size-heading: 17px;
+  --font-size-lead: 18px;
+  --font-size-title: 22px;
+}
+
+/* Corners. Breeze is the default. */
+:root[data-corners="square"] {
+  --radius-small: 0;
+  --radius: 1px;
+  --radius-large: 2px;
+  --radius-dialog: 3px;
+}
+
+:root[data-corners="round"] {
+  --radius-small: 6px;
+  --radius: 8px;
+  --radius-large: 12px;
+  --radius-dialog: 14px;
+}
+
+/* Font: the system's own UI font. The bundled Noto Sans is the default. */
+:root[data-font="system"] {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
 html,
 body,
 #root {

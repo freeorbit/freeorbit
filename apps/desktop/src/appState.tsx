@@ -90,8 +90,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     return <p style={{ margin: 24, color: "var(--color-text-muted)" }}>Opening Dealphabet…</p>;
   }
 
-  document.documentElement.dataset.appearance = loaded.state.appearance;
-  document.documentElement.dataset.accent = loaded.state.accent;
+  // tokens.css swaps values for each of these (APP-22, APP-26).
+  const root = document.documentElement.dataset;
+  root.appearance = loaded.state.appearance;
+  root.accent = loaded.state.accent;
+  root.scheme = loaded.state.look.scheme;
+  root.density = loaded.state.look.density;
+  root.font = loaded.state.look.font;
+  root.textSize = loaded.state.look.textSize;
+  root.corners = loaded.state.look.corners;
 
   return (
     <Context.Provider value={{ ...loaded, getState, getPlace, setState, notePlace, refresh }}>

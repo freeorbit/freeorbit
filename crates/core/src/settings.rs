@@ -8,7 +8,6 @@ use specta::Type;
 use crate::error::CoreError;
 
 pub const PRIVACY_ACCEPTED: &str = "privacy_accepted";
-pub const ADVANCED_MODE: &str = "advanced_mode";
 pub const ASSISTANT_ON: &str = "assistant_on";
 pub const APPEARANCE: &str = "appearance";
 pub const ACCENT: &str = "accent";
@@ -37,14 +36,14 @@ pub enum Accent {
 pub struct AppState {
     /// The privacy promise was shown and continued past (APP-01).
     pub privacy_accepted: bool,
-    /// Off on a fresh install (APP-19).
-    pub advanced_mode: bool,
     /// Off on a fresh install (APP-12).
     pub assistant_on: bool,
     /// Dark on a fresh install (APP-22).
     pub appearance: Appearance,
     /// Blue on a fresh install (APP-22).
     pub accent: Accent,
+    /// Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install.
+    pub look: crate::look::Look,
 }
 
 pub fn get(conn: &Connection, key: &str) -> Result<Option<String>, CoreError> {
@@ -55,6 +54,12 @@ pub fn get(conn: &Connection, key: &str) -> Result<Option<String>, CoreError> {
             |row| row.get(0),
         )
         .optional()?)
+}
+
+/// Forget a setting, so it is back to its fresh-install default.
+pub fn clear(conn: &Connection, key: &str) -> Result<(), CoreError> {
+    conn.execute("DELETE FROM settings WHERE key = ?1", params![key])?;
+    Ok(())
 }
 
 pub fn set(conn: &Connection, key: &str, value: &str) -> Result<(), CoreError> {
@@ -109,9 +114,9 @@ fn accent(conn: &Connection) -> Result<Accent, CoreError> {
 pub fn app_state(conn: &Connection) -> Result<AppState, CoreError> {
     Ok(AppState {
         privacy_accepted: get_flag(conn, PRIVACY_ACCEPTED)?,
-        advanced_mode: get_flag(conn, ADVANCED_MODE)?,
         assistant_on: get_flag(conn, ASSISTANT_ON)?,
         appearance: appearance(conn)?,
         accent: accent(conn)?,
+        look: crate::look::read(conn)?,
     })
 }

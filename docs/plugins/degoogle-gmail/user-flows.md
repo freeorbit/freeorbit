@@ -51,7 +51,7 @@ flowchart TD
 
 ## Set up the new account
 
-Covers GM-06. GM-24 feeds the address when advanced mode is on.
+Covers GM-06. GM-24 feeds the address when it is on a domain the user controls.
 
 ```mermaid
 flowchart TD
@@ -190,13 +190,13 @@ flowchart TD
   deleted --> finish
 ```
 
-## Advanced mode doors
+## Advanced options
 
-These join the phases above. They are hidden while advanced mode is off. Covers GM-24, GM-26, and GM-27. GM-25 was removed and merged into GM-01.
+These join the phases above. They are always shown. Own domain and IMAP carry an Advanced tag, and export does not. Covers GM-24, GM-26, and GM-27. GM-25 was removed and merged into GM-01.
 
 ```mermaid
 flowchart TD
-  adv[Advanced mode on] --> domain[Enter an own-domain address at setup]
+  adv[Advanced options] --> domain[Enter an own-domain address at setup]
   adv --> imap[Connect with IMAP and an app password]
   adv --> export[Export the checklist at any time]
   domain --> mainPath[Same phases as the default journey]

@@ -1,8 +1,17 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import { commands, errorText, unwrap, type Accent, type Appearance, type DataFolder } from "@dealphabet/plugin-client";
-import { Button, FormRow, GroupBox, Icon, PageHeader, Switch } from "@dealphabet/ui-kit";
+import {
+  commands,
+  errorText,
+  unwrap,
+  type Accent,
+  type AppState,
+  type Appearance,
+  type DataFolder,
+  type Look,
+} from "@dealphabet/plugin-client";
+import { Button, FormRow, GroupBox, Icon, PageHeader } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import styles from "./Settings.module.css";
@@ -14,8 +23,63 @@ const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
   { id: "amber", label: "Amber", swatch: "#d6b27e" },
 ];
 
-// app-settings, for this chunk. APP-18 shows the folder and does not move it.
-// APP-19 is the advanced toggle. APP-22 is Light or Dark and one accent.
+/** The APP-26 rows: each choice, its label, and its options in order. */
+const LOOK_ROWS: {
+  key: keyof Look;
+  label: string;
+  note?: string;
+  options: { id: string; label: string }[];
+}[] = [
+  {
+    key: "scheme",
+    label: "Scheme",
+    note: "The greys behind everything. Sage tints them green.",
+    options: [
+      { id: "breeze", label: "Breeze" },
+      { id: "sage", label: "Sage" },
+    ],
+  },
+  {
+    key: "density",
+    label: "Density",
+    note: "Compact fits more rows on a screen.",
+    options: [
+      { id: "comfortable", label: "Comfortable" },
+      { id: "compact", label: "Compact" },
+    ],
+  },
+  {
+    key: "font",
+    label: "Font",
+    note: "Noto Sans comes with the app. The system font is your desktop's.",
+    options: [
+      { id: "noto", label: "Noto Sans" },
+      { id: "system", label: "System font" },
+    ],
+  },
+  {
+    key: "textSize",
+    label: "Text size",
+    options: [
+      { id: "small", label: "Small" },
+      { id: "normal", label: "Normal" },
+      { id: "large", label: "Large" },
+    ],
+  },
+  {
+    key: "corners",
+    label: "Corners",
+    options: [
+      { id: "square", label: "Square" },
+      { id: "breeze", label: "Breeze" },
+      { id: "round", label: "Round" },
+    ],
+  },
+];
+
+// app-settings and app-settings-custom. APP-18 shows the folder and does not
+// move it. APP-19 is the Advanced section, empty for now. APP-22 is Light or
+// Dark and one accent, and APP-26 the rest of the look, each applied at once.
 // Read again reopens APP-01. Backup, update, and the assistant are later chunks.
 export function Settings() {
   const { state, setState } = useAppState();
@@ -38,11 +102,12 @@ export function Settings() {
     };
   }, []);
 
-  async function setAdvanced(on: boolean) {
+  // One change at a time. The new state applies to the whole app at once.
+  async function save(action: () => Promise<AppState>) {
     setBusy(true);
     setError(null);
     try {
-      setState(await unwrap(commands.setAdvancedMode(on)));
+      setState(await action());
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -50,17 +115,10 @@ export function Settings() {
     }
   }
 
-  async function choose(appearance: Appearance, accent: Accent) {
-    setBusy(true);
-    setError(null);
-    try {
-      setState(await unwrap(commands.setAppearance(appearance, accent)));
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const choose = (appearance: Appearance, accent: Accent) =>
+    void save(() => unwrap(commands.setAppearance(appearance, accent)));
+  const setLook = (key: keyof Look, value: string) =>
+    void save(() => unwrap(commands.setLook({ ...state.look, [key]: value } as Look)));
 
   const accentName = ACCENTS.find((item) => item.id === state.accent)?.label ?? "Blue";
 
@@ -89,26 +147,16 @@ export function Settings() {
 
         <GroupBox title="Appearance" icon="palette">
           <FormRow label="Theme" note="The app and every plugin use it.">
-            <div className={styles.segment} role="radiogroup" aria-label="Theme">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={state.appearance === "light"}
-                disabled={busy}
-                onClick={() => void choose("light", state.accent)}
-              >
-                Light
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={state.appearance === "dark"}
-                disabled={busy}
-                onClick={() => void choose("dark", state.accent)}
-              >
-                Dark
-              </button>
-            </div>
+            <Segmented
+              label="Theme"
+              options={[
+                { id: "light", label: "Light" },
+                { id: "dark", label: "Dark" },
+              ]}
+              value={state.appearance}
+              busy={busy}
+              onChoose={(id) => choose(id as Appearance, state.accent)}
+            />
           </FormRow>
           <FormRow label="Accent" note="The main button and the selected item.">
             <div className={styles.swatches} role="radiogroup" aria-label="Accent">
@@ -121,7 +169,7 @@ export function Settings() {
                   aria-label={item.label}
                   className={styles.swatch}
                   disabled={busy}
-                  onClick={() => void choose(state.appearance, item.id)}
+                  onClick={() => choose(state.appearance, item.id)}
                 >
                   <span className={styles.dot} style={{ background: item.swatch }} />
                 </button>
@@ -129,21 +177,29 @@ export function Settings() {
               <span className={styles.accentName}>{accentName}</span>
             </div>
           </FormRow>
+          {LOOK_ROWS.map((row) => (
+            <FormRow key={row.key} label={row.label} note={row.note}>
+              <Segmented
+                label={row.label}
+                options={row.options}
+                value={state.look[row.key]}
+                busy={busy}
+                onChoose={(id) => setLook(row.key, id)}
+              />
+            </FormRow>
+          ))}
+          <FormRow label="" note="Puts every appearance choice back, theme and accent too.">
+            <Button disabled={busy} onClick={() => void save(() => unwrap(commands.resetAppearance()))}>
+              Reset to defaults
+            </Button>
+          </FormRow>
         </GroupBox>
 
         <GroupBox title="Advanced" icon="tools">
-          <FormRow
-            label="Advanced mode"
-            note="Shows the technical options each plugin defines. What those are depends on the plugin."
-          >
-            <Switch
-              checked={state.advancedMode}
-              label="Advanced mode"
-              disabled={busy}
-              onChange={(on) => void setAdvanced(on)}
-            />
-            <span className={styles.switchState}>{state.advancedMode ? "On" : "Off"}</span>
-          </FormRow>
+          <p className={styles.empty}>
+            No advanced settings yet. The app's own technical settings will go here. A plugin shows its advanced options
+            where they belong, marked Advanced.
+          </p>
         </GroupBox>
       </div>
       {error && (
@@ -151,6 +207,38 @@ export function Settings() {
           {error}
         </p>
       )}
+    </div>
+  );
+}
+
+/** A row of buttons for one choice, as a Breeze segmented button. The words say which is chosen. */
+function Segmented({
+  label,
+  options,
+  value,
+  busy,
+  onChoose,
+}: {
+  label: string;
+  options: { id: string; label: string }[];
+  value: string;
+  busy: boolean;
+  onChoose: (id: string) => void;
+}) {
+  return (
+    <div className={styles.segment} role="radiogroup" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          role="radio"
+          aria-checked={value === option.id}
+          disabled={busy}
+          onClick={() => onChoose(option.id)}
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
   );
 }

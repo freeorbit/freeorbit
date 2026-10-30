@@ -1,6 +1,6 @@
 # Personas
 
-Two people use the same app. The everyday user is the default. The power user is the same product with advanced mode on. We do not build a separate app for either of them.
+Two people use the same app. The everyday user is the default. The power user is the same product, using the options marked Advanced. We do not build a separate app for either of them.
 
 ## The everyday user
 
@@ -23,7 +23,7 @@ Someone who already cares about privacy, may run Linux, may own a domain, and ma
 
 They need:
 
-- Advanced mode: own domain, Takeout mbox import, IMAP with an app password, export of the checklist.
+- Advanced options, each with an Advanced tag: own domain, IMAP with an app password. Export of the checklist is there for everyone.
 - A clear statement of what the app stores and where.
 - AI off as a first-class choice. If they turn AI on, they want local first, and they may already have a model runner installed.
 - No telemetry they did not opt into.

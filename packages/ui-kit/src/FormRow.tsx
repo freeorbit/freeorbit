@@ -20,7 +20,7 @@ export function FormRow({
 }) {
   return (
     <div className={off ? `${styles.row} ${styles.off}` : styles.row}>
-      <span className={styles.label}>{label}:</span>
+      <span className={styles.label}>{label ? `${label}:` : ""}</span>
       <div className={styles.field}>
         <div className={styles.control}>{children}</div>
         {note && <div className={styles.note}>{note}</div>}

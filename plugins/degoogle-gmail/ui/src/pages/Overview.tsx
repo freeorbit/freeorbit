@@ -152,10 +152,10 @@ export function Overview() {
           status={prepareDone ? "Done" : started || picked ? "In progress" : NOT_STARTED}
           state={prepareDone ? "done" : started || picked ? "progress" : "none"}
           suggested={!prepareDone}
-          summary="Bring in a Takeout archive, see the size of the job, pick a provider, and set up the new account."
+          summary="Bring in your mail, see the size of the job, pick a provider, and set up the new account."
           steps={[
             {
-              label: "Bring in your Takeout",
+              label: "Bring in your mail",
               status: bringNote(phase) === "Not yet" ? NOT_STARTED : bringNote(phase),
               state: phase === "ready" ? "done" : started ? "progress" : "none",
             },

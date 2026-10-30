@@ -86,7 +86,7 @@ APP-18 (the folder, shown), APP-19, and APP-22. Moving the folder, backup, and a
 
 The data folder path and its size come from core. Settings shows them. It does not offer to move the folder yet.
 
-Advanced mode is the `advanced_mode` row in the settings table, off until the user turns it on. The app-state command returns it, which is how a plugin page reads it. Turning it on shows the technical options that plugin defines, and does not change plugin data, start a copy, or turn the assistant on. Turning it off hides those options again and keeps any data they created. No plugin has such an option yet, so the toggle changes nothing inside a plugin until one does.
+There is no app-wide advanced mode (removed 2026-10-30, APP-19). Settings has an Advanced section for the app's own advanced settings, empty for now. A plugin shows its own advanced options where they belong, marked with the Advanced tag, and decides itself whether any of them is hidden.
 
 Appearance is two more rows in that table: `appearance` (`light` or `dark`, dark until changed) and `accent` (`sage`, `blue`, `violet`, or `amber`, sage until changed). The shell sets those on the document, and `packages/ui-kit/src/tokens.css` swaps the shared color variables. Plugin pages use those variables, so they follow. The light values, and Blue, Violet, and Amber, are a draft in that file.
 

@@ -97,7 +97,7 @@ export function Move() {
 
   if (!state.ready || !provider || !address) {
     const need = !state.ready
-      ? "Bring in your Takeout on Prepare first. The files are saved from it."
+      ? "Bring in your mail on Prepare first. The move works from it."
       : "Set up the new account on Prepare first, so the move knows where your mail goes.";
     return (
       <div>

@@ -38,21 +38,6 @@ export function Accounts() {
   const [status, setStatus] = useState<ScanStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [advanced, setAdvanced] = useState(false);
-
-  useEffect(() => {
-    let gone = false;
-    void unwrap(commands.appState())
-      .then((state) => {
-        if (!gone) setAdvanced(state.advancedMode);
-      })
-      .catch(() => {
-        // Without the app state, Export stays hidden.
-      });
-    return () => {
-      gone = true;
-    };
-  }, []);
 
   useEffect(() => {
     let gone = false;
@@ -112,7 +97,7 @@ export function Accounts() {
         <button type="button" role="tab" aria-selected={tab === "contacts"} onClick={() => setTab("contacts")}>
           Tell your contacts{tellSummary ? <span className={styles.tabStatus}> {tellSummary}</span> : null}
         </button>
-        {advanced && services.length > 0 && (
+        {services.length > 0 && (
           <button type="button" className={styles.export} onClick={() => void exportChecklist()} disabled={busy}>
             Export
           </button>

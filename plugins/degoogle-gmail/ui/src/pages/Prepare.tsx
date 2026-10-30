@@ -47,7 +47,6 @@ const FACTS: { key: keyof Pick<ProviderRow, "privacy" | "price" | "domain" | "en
 export function Prepare() {
   const [choice, setChoice] = useState<ProviderChoice | null>(null);
   const [setup, setSetup] = useState<SetupState | null>(null);
-  const [advanced, setAdvanced] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<PrepareStatus | null>(null);
   const [step, setStep] = useState<StepId>("connect");
@@ -63,12 +62,10 @@ export function Prepare() {
         await unwrap(commands.gmailStartJourney());
         const next = await unwrap(commands.gmailProviderChoice());
         const nextSetup = await unwrap(commands.gmailSetup());
-        const state = await unwrap(commands.appState());
         if (gone) return;
         setChoice(next);
         setSelected(next.pickedId ?? null);
         setSetup(nextSetup);
-        setAdvanced(state.advancedMode);
         setLoaded(true);
       } catch (err) {
         if (!gone) setError(errorText(err));
@@ -170,14 +167,12 @@ export function Prepare() {
   // new address is kept. Size of the job has nothing to do once it shows.
   const done = phase === "ready" && Boolean(setup?.address);
   const fromGmail = Boolean(status?.mailFromGmail);
-  // Advanced mode offers Gmail over IMAP beside the archive (GM-26).
-  const mailDoor = advanced || fromGmail;
 
   // Each note shows where its step stands, as on gm-prepare-setup.
   const steps: { id: StepId; title: string; note: string; state?: StatusState; icon: IconName }[] = [
     {
       id: "connect",
-      title: mailDoor ? "Bring in your mail" : "Bring in your Takeout",
+      title: "Bring in your mail",
       icon: "takeout",
       ...bringStep(status),
     },
@@ -205,7 +200,7 @@ export function Prepare() {
         pluginHref={`#/plugins/${PLUGIN}`}
         title="Prepare"
         pill={<Pill tone={done ? "done" : "progress"}>{done ? "Done" : "In progress"}</Pill>}
-        lead={`Bring in ${mailDoor ? "your mail" : "a Takeout archive"}, see the size of the job, pick a provider, and set up the new account. Open any step.`}
+        lead="Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step."
       />
       <PartLayout
         steps={steps}
@@ -229,7 +224,8 @@ export function Prepare() {
           )
         }
       >
-          {step === "connect" && mailDoor && status && (
+          {/* The first step always offers Gmail over IMAP beside the archive, tagged Advanced (GM-26, APP-19). */}
+          {step === "connect" && status && (
             <BringMail
               status={status}
               busy={busy}
@@ -240,7 +236,6 @@ export function Prepare() {
               run={run}
               takeout={
                 <Bring
-                  embedded
                   status={status}
                   busy={busy}
                   onChoose={() => void chooseArchive()}
@@ -249,16 +244,6 @@ export function Prepare() {
                   onResume={() => void resumeRead()}
                 />
               }
-            />
-          )}
-          {step === "connect" && !mailDoor && (
-            <Bring
-              status={status}
-              busy={busy}
-              onChoose={() => void chooseArchive()}
-              onRead={() => void readArchive()}
-              onForget={() => void forgetArchive()}
-              onResume={() => void resumeRead()}
             />
           )}
           {step === "size" && (
@@ -272,7 +257,6 @@ export function Prepare() {
           {step === "setup" && loaded && (
             <Setup
               setup={setup}
-              advanced={advanced}
               onChange={setSetup}
               onChooseProvider={() => setStep("choose")}
             />

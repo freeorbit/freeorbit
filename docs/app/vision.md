@@ -10,7 +10,7 @@ The same shape will show up for other Google services, and for other vendors lat
 
 - One desktop app that can host a long, pausable migration, starting with leaving Gmail.
 - A plugin for each migration. The plugin brings its own screens and its own logic. The app supplies the shell: catalog, permissions, progress, storage, and an optional assistant.
-- A default path a non-technical person can finish, and an advanced mode for people who want IMAP, their own domain, or a Takeout file.
+- A default path a non-technical person can finish, and advanced options, marked as such, for people who want IMAP, their own domain, or an export.
 - Progress that survives quitting the app. A migration takes days or weeks, not one sitting.
 - Data stays on the machine. The user can see what a plugin stores and can delete it.
 
@@ -27,7 +27,7 @@ The same shape will show up for other Google services, and for other vendors lat
 ## Principles
 
 - **Plugins are complete.** A plugin's journey works with AI off, with no model downloaded, and with no account at a cloud AI vendor.
-- **User choice first.** Provider, AI on or off, local or cloud, advanced mode or not. The app recommends. The user decides.
+- **User choice first.** Provider, AI on or off, local or cloud, the advanced options or not. The app recommends. The user decides.
 - **Local first.** What a plugin saves, and any model, stay on the machine unless the user explicitly sends something (something a plugin sends, or a cloud model prompt).
 - **Smallest honest step.** Show the size of the job up front, then one phase at a time. Do not pretend a hundred account updates will be one click.
 - **Recoverable.** Pause, quit, reboot, resume. A failed step does not lose that plugin's progress.

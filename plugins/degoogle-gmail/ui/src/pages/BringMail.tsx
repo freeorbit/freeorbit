@@ -12,8 +12,8 @@ const GMAIL_SERVER = "imap.gmail.com";
 const APP_PASSWORDS = "https://myaccount.google.com/apppasswords";
 
 // gm-prepare-imap, gm-prepare-imap-refused, gm-prepare-imap-connected
-// (GM-26, GM-01). In advanced mode the first step offers a Takeout archive or
-// Gmail over IMAP. While Gmail is the mail source, an archive brings in only
+// (GM-26, GM-01). The first step offers a Takeout archive or Gmail over
+// IMAP, which carries the Advanced tag (APP-19). While Gmail is the mail source, an archive brings in only
 // contacts, calendars, and filters.
 export function BringMail({
   status,

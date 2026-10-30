@@ -10,7 +10,7 @@ The user can finish leaving Gmail without assembling Vanish, a spreadsheet, an i
 
 ## Who it is for
 
-The everyday user described in [personas](../../app/personas.md), with advanced mode for the power user. The journey is completable with the AI assistant off and with no model downloaded.
+The everyday user described in [personas](../../app/personas.md), with options marked Advanced for the power user. The journey is completable with the AI assistant off and with no model downloaded.
 
 ## Phases
 
@@ -42,7 +42,7 @@ The user can pause between any two phases, and inside a phase. They can go back 
 | Monitor | Mail that arrives after the Takeout export can add a service to the checklist. The plugin watches the new mailbox, because the archive cannot show that mail. |
 | Retire | A final Takeout backup, then either leave Gmail dormant or delete it, with a warning about the rest of the Google account. |
 
-Advanced mode adds: own domain, IMAP with an app password, and checklist export. Those are extra doors into the same phases, not a second journey. The Takeout archive is the everyday path, not an advanced door.
+The advanced options are own domain and IMAP with an app password. They are always shown, each with an Advanced tag. Checklist export is shown for everyone, untagged. They are extra doors into the same phases, not a second journey. The Takeout archive is the everyday path, not an advanced door.
 
 ## In scope
 
