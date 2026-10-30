@@ -48,7 +48,7 @@ When a frame, story, or architecture note changes, update the matching doc in th
 Before anything in a chunk is built:
 
 1. Check the stories against the frames, below.
-2. Run `cargo run -p dealphabet-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `test-data` skill, and apply the delta.
+2. Run `cargo run -p dealphabet-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta.
 3. Put any story added or changed since the last chunk start into the [build order](build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row.
 4. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
 

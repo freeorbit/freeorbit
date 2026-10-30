@@ -1,8 +1,8 @@
 ---
-name: test-data
+name: design-test-data
 description: >-
-  Designs and builds synthetic test data for Dealphabet plugins, so
-  development never uses real personal data. Runs the blind
+  Designs synthetic test data for Dealphabet plugins and builds the generator
+  that writes it, so development never uses real personal data. Runs the blind
   test-data-designer agent to draft a plugin's test-data-rules.md and write
   its test-data.md, refreshes the spec at chunk start for stale stories,
   reviews both for blindness, merges accepted proposed rules, and keeps the
@@ -12,7 +12,7 @@ description: >-
   data, fixtures, synthetic data, or scenarios.
 ---
 
-# Test data
+# Design test data
 
 The process is in `docs/workflow/test-data-process.md`. Read it first.
 

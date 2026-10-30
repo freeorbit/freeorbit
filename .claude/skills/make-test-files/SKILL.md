@@ -1,21 +1,22 @@
 ---
-name: generate-test-data
+name: make-test-files
 description: >-
-  Generates one Dealphabet plugin's synthetic profiles and edge fixtures with
-  dealphabet-testdata. Use when the user asks to generate a plugin's test
-  data, a size profile, or fixtures, or invokes /generate-test-data.
+  Runs dealphabet-testdata to write one Dealphabet plugin's synthetic size
+  profiles and edge fixtures. It changes no design or generator code. Use when
+  the user asks to generate or make a plugin's test files, a size profile, or
+  fixtures, or invokes /make-test-files.
 argument-hint: "<plugin> [profile=all|none] [fixtures=all|none] [--profile-out target/testdata/<plugin>] [--fixtures-out tools/testdata/fixtures/<plugin>] [--format zip|tgz] [--seed N]"
 ---
 
-# Generate test data
+# Make test files
 
-Run the script. Do not assemble the `cargo` commands yourself. The design of the data stays in the `test-data` skill.
+Run the script. Do not assemble the `cargo` commands yourself. The design of the data stays in the `design-test-data` skill.
 
 ```bash
-.claude/skills/generate-test-data/scripts/generate.sh <plugin> [profile] [fixtures] [options]
+.claude/skills/make-test-files/scripts/generate.sh <plugin> [profile] [fixtures] [options]
 ```
 
-Words typed after `/generate-test-data` are the script arguments, in that order. They arrive as `$ARGUMENTS`. A flag the user names replaces the matching default.
+Words typed after `/make-test-files` are the script arguments, in that order. They arrive as `$ARGUMENTS`. A flag the user names replaces the matching default.
 
 | Argument | Omitted | Passed |
 | --- | --- | --- |
@@ -29,4 +30,4 @@ Words typed after `/generate-test-data` are the script arguments, in that order.
 
 `none` skips that side. Both `none` is an error. Profiles land under `target/`, which is gitignored, and each archive gets a `.manifest.json` beside it. Fixture files under `tools/testdata/fixtures/` are the committed set.
 
-For example, `/generate-test-data degoogle-gmail tiny none` writes only the Gmail tiny profile. The Gmail `large` profile is 60,000 messages and `huge` is 250,000. Bodies are one line, so the files stay far under the spec's gigabyte notes, and the run still takes a while. Let the command finish.
+For example, `/make-test-files degoogle-gmail tiny none` writes only the Gmail tiny profile. The Gmail `large` profile is 60,000 messages and `huge` is 250,000. Bodies are one line, so the files stay far under the spec's gigabyte notes, and the run still takes a while. Let the command finish.
