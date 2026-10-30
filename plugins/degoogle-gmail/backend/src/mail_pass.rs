@@ -3,15 +3,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
-use std::io::{Read, Seek, SeekFrom};
+use std::io::Read;
 
-use flate2::read::GzDecoder;
-use tar::Archive;
-use zip::ZipArchive;
-
-use crate::archive::{
-    check_path, classify, list_tgz, list_zip, Class, Listed, Resume, CHUNK, INCOMPLETE, NOT_TAKEOUT,
-};
+use crate::archive::{each_entry, Class, Resume, CHUNK, INCOMPLETE};
 use crate::mbox::{HeaderScan, MboxScan, MessageHeaders, Pull};
 
 /// The running totals of a header-only read of every mailbox.
@@ -107,78 +101,13 @@ pub fn scan_mail(
     if pause() {
         return Ok((skip, true));
     }
-    let mut plans: Vec<Vec<Listed>> = Vec::new();
-    let mut saw_takeout = false;
-    for file in files.iter_mut() {
-        file.seek(SeekFrom::Start(0))
-            .map_err(|_| INCOMPLETE.to_owned())?;
-        let part = match kind {
-            "zip" => list_zip(file)?,
-            _ => list_tgz(file)?,
-        };
-        if part
-            .iter()
-            .any(|item| item.path.split('/').any(|p| p == "Takeout"))
-        {
-            saw_takeout = true;
-        }
-        plans.push(part);
-        file.seek(SeekFrom::Start(0))
-            .map_err(|_| INCOMPLETE.to_owned())?;
-    }
-    if !saw_takeout {
-        return Err(NOT_TAKEOUT.to_owned());
-    }
-
     let mut pass = HeaderPass {
         seen: 0,
         skip_left: skip,
     };
-    let mut paused = false;
-    for (file, plan) in files.iter_mut().zip(plans.iter()) {
-        if paused {
-            break;
-        }
-        file.seek(SeekFrom::Start(0))
-            .map_err(|_| INCOMPLETE.to_owned())?;
-        match kind {
-            "zip" => {
-                let mut archive = ZipArchive::new(file).map_err(|_| INCOMPLETE.to_owned())?;
-                for item in plan {
-                    if paused {
-                        break;
-                    }
-                    if item.class != Some(Class::Mail) {
-                        continue;
-                    }
-                    let entry = archive
-                        .by_index(item.index)
-                        .map_err(|_| INCOMPLETE.to_owned())?;
-                    paused = pass.read(entry, pause, progress, visit)?;
-                }
-            }
-            _ => {
-                let mut archive = Archive::new(GzDecoder::new(file));
-                let entries = archive.entries().map_err(|_| INCOMPLETE.to_owned())?;
-                for entry in entries {
-                    if paused {
-                        break;
-                    }
-                    let mut entry = entry.map_err(|_| INCOMPLETE.to_owned())?;
-                    let raw = entry
-                        .path()
-                        .map_err(|_| INCOMPLETE.to_owned())?
-                        .to_string_lossy()
-                        .into_owned();
-                    let path = check_path(&raw)?;
-                    if classify(&path) != Some(Class::Mail) {
-                        continue;
-                    }
-                    paused = pass.read(&mut entry, pause, progress, visit)?;
-                }
-            }
-        }
-    }
+    let paused = each_entry(files, kind, Class::Mail, &mut |_, entry| {
+        pass.read(entry, pause, progress, visit)
+    })?;
     Ok((pass.seen, paused))
 }
 

@@ -146,15 +146,7 @@ pub fn connect(
     password: &str,
     folders: &[String],
 ) -> Result<Option<String>, PluginError> {
-    let server = ctx
-        .host(HOST_ID)?
-        .ok_or_else(|| PluginError::Other("Approve the server first.".into()))?;
-    let account = Account {
-        host: server.host,
-        port: server.port,
-        user: user.trim().to_owned(),
-        password: password.to_owned(),
-    };
+    let account = imap::typed_account(ctx, HOST_ID, user, password)?;
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
     let result = rt.block_on(async {
         let mut session = imap::sign_in(&account).await?;
@@ -513,21 +505,14 @@ pub(crate) fn credentials(ctx: &PluginContext) -> Result<Option<(String, String)
 }
 
 pub(crate) fn account(ctx: &PluginContext) -> Result<Account, PluginError> {
-    let server = ctx
-        .host(HOST_ID)?
-        .ok_or_else(|| PluginError::Other("Connect to the new mailbox first.".into()))?;
-    let user = ctx
-        .with_db(load_user)?
-        .ok_or_else(|| PluginError::Other("Connect to the new mailbox first.".into()))?;
-    let password = ctx
-        .secret(PASSWORD_KEY)?
-        .ok_or_else(|| PluginError::Other("Connect to the new mailbox first.".into()))?;
-    Ok(Account {
-        host: server.host,
-        port: server.port,
+    let user = ctx.with_db(load_user)?;
+    imap::kept_account(
+        ctx,
+        HOST_ID,
+        PASSWORD_KEY,
         user,
-        password,
-    })
+        "Connect to the new mailbox first.",
+    )
 }
 
 fn fail_all(

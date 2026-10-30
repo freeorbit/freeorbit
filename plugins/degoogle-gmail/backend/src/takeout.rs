@@ -253,13 +253,13 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     if snap.paused {
         if !beside_imap {
             save_progress(ctx, snap.messages, &snap.domains)?;
-            save_folder_sets(ctx, &snap.folder_sets)?;
+            ctx.with_db(|conn| write_folder_sets(conn, &snap.folder_sets))?;
         }
         return Ok(JobRun::Paused);
     }
     if !beside_imap {
         save_summary(ctx, &snap)?;
-        save_folder_sets(ctx, &snap.folder_sets)?;
+        ctx.with_db(|conn| write_folder_sets(conn, &snap.folder_sets))?;
     }
     ctx.with_db(|conn| {
         conn.execute("DELETE FROM takeout_filter", [])?;
@@ -362,28 +362,46 @@ fn save_progress(
 }
 
 fn save_summary(ctx: &PluginContext, snap: &archive::Snapshot) -> Result<(), PluginError> {
-    let missing = snap.missing.join(",");
     ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO takeout_summary
-                (id, messages, mailbox_bytes, contacts, calendars, service_estimate, missing)
-             VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6)
-             ON CONFLICT(id) DO UPDATE SET
-                messages = ?1, mailbox_bytes = ?2, contacts = ?3, calendars = ?4,
-                service_estimate = ?5, missing = ?6",
-            params![
-                snap.messages as i64,
-                snap.mailbox_bytes as i64,
-                snap.contacts as i64,
-                snap.calendars as i64,
-                snap.domains.len() as i64,
-                missing,
-            ],
+        write_summary(
+            conn,
+            &TakeoutSummary {
+                messages: snap.messages,
+                mailbox_bytes: snap.mailbox_bytes,
+                contacts: snap.contacts,
+                calendars: snap.calendars,
+                service_estimate: snap.domains.len() as u64,
+                missing: snap.missing.clone(),
+            },
         )?;
         conn.execute("DELETE FROM takeout_progress", [])?;
         conn.execute("DELETE FROM takeout_domain", [])?;
         Ok(())
     })
+}
+
+/// The one writer of the summary, for the archive read and Gmail's read.
+pub(crate) fn write_summary(
+    conn: &Connection,
+    summary: &TakeoutSummary,
+) -> Result<(), PluginError> {
+    conn.execute(
+        "INSERT INTO takeout_summary
+            (id, messages, mailbox_bytes, contacts, calendars, service_estimate, missing)
+         VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT(id) DO UPDATE SET
+            messages = ?1, mailbox_bytes = ?2, contacts = ?3, calendars = ?4,
+            service_estimate = ?5, missing = ?6",
+        params![
+            summary.messages as i64,
+            summary.mailbox_bytes as i64,
+            summary.contacts as i64,
+            summary.calendars as i64,
+            summary.service_estimate as i64,
+            summary.missing.join(","),
+        ],
+    )?;
+    Ok(())
 }
 
 fn load_summary(
@@ -437,15 +455,17 @@ pub(crate) fn load_folder_sets(
     Ok(rows)
 }
 
-fn save_folder_sets(ctx: &PluginContext, sets: &BTreeMap<String, u64>) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute("DELETE FROM takeout_folder_set", [])?;
-        for (folders, messages) in sets {
-            conn.execute(
-                "INSERT INTO takeout_folder_set (folders, messages) VALUES (?1, ?2)",
-                params![folders, *messages as i64],
-            )?;
-        }
-        Ok(())
-    })
+/// The one writer of the folder sets, for the archive read and Gmail's read.
+pub(crate) fn write_folder_sets(
+    conn: &Connection,
+    sets: &BTreeMap<String, u64>,
+) -> Result<(), PluginError> {
+    conn.execute("DELETE FROM takeout_folder_set", [])?;
+    for (folders, messages) in sets {
+        conn.execute(
+            "INSERT INTO takeout_folder_set (folders, messages) VALUES (?1, ?2)",
+            params![folders, *messages as i64],
+        )?;
+    }
+    Ok(())
 }
