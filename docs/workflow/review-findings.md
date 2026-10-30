@@ -151,25 +151,6 @@ Three groups, by what is left to do:
 | Suggestion | Build `scan_mail` on `each_entry`, share a folder walk and a sign-in helper, and have `takeout.rs` own the writes. |
 | Decision | Accepted, in the refactor session, 2026-10-31. |
 
-### SEC-002
-
-**Archive entries, lines, and messages are read into memory with no size cap**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-PARSE |
-| Note | 2026-10-31: two gaps remain. `mbox.rs:299` and `:315` still use `read_until`, and `:329` builds a whole message in memory, on the path `moving/save.rs:107` uses. `moving/save.rs:136-142` keeps every contacts entry in `parts`, capped each but not in total. |
-| Found | 2026-10-30 at 76fa728 |
-| Evidence | Whole-entry reads: archive.rs:323-326 (vCard), archive.rs:363-366 (filter XML), moving.rs:680-684 (contacts, all held at once), moving.rs:734-737 (calendars). Unbounded lines and blocks: mbox.rs:207-208 (`read_until`), mbox.rs:163-172 (a message with no blank line puts its body in the header lines), mbox.rs:381-408 (one whole message for the IMAP copy), archive.rs:712-713 (calendar lines). No `.take(` on any reader. |
-| Why it matters | Deflate can expand about 1000 to 1, so a small crafted entry or a one-line mbox can force gigabytes of allocation and crash the app during the Takeout read. |
-| Suggestion | `Read::take(MAX)` per kind of entry, returning the existing "could not be read" error. Cap line and header-block length in the mbox reader, and skip and count an oversized message in the copy. |
-| Decision | Accepted, 2026-10-30. Accepted again, for a session of its own, 2026-10-31. |
-| Fixed | 2026-10-30, in 11c38ea. New backend/src/limits.rs: vCard and calendar entries are capped at 128 MiB and filter XML at 16 MiB through `read_entry` (archive.rs, moving/save.rs), returning the "could not be read" error. mbox and calendar lines are cut at 64 KiB and still counted in full, and a header block keeps at most 256 KiB. `each_message` visits a message over 64 MiB with `too_big` and no bytes, and copy.rs counts it as turned away. Tests: `a_long_line_is_cut_and_keeps_its_ending`, `an_entry_past_its_cap_is_refused`, `long_lines_are_cut_but_counted_in_full`, `a_message_too_big_to_hold_is_visited_without_bytes`. Not covered: `copy_messages` (the move's mail file) still holds one whole message and reads unbounded lines, because cutting would change the copied bytes. |
-| Fixed again | 2026-10-31, on `claude/sec-002-streaming-905a30`. The mail file now streams, so a message of any size, the 64 MiB ones the IMAP copy skips included, is copied whole and byte for byte. `copy_messages` reads at most `MAX_LINE` at a time, holds at most `MAX_HEADER_BLOCK` plus one piece of a message to read its labels, then writes the rest as it reads. A label past that block is not seen, so such a message counts as Archived. Contacts: one pass finds any "All Contacts" file, a second writes each chosen entry and drops it, so one entry of at most 128 MiB is held. An entry over that cap still gives the "could not be read" error, and now leaves a part-written contacts file, which the next save replaces. Tests: `a_one_line_message_past_the_cap_is_copied_in_pieces`, `a_large_message_left_out_writes_nothing`, `a_skipped_large_message_is_neither_counted_nor_written`, `from_inside_a_long_line_does_not_start_a_message`, `headers_with_no_end_stop_being_held_at_the_block_cap`, `only_the_all_contacts_file_counts_as_it`, and in tools/testdata `a_message_with_very_long_lines_is_saved_byte_for_byte` and `group_files_are_saved_only_when_there_is_no_all_contacts_file`. Not covered: the saved mail file has no size cap, so a crafted archive can fill the disk it is saved to. |
-
 ### MOD-005
 
 **Four Rust files are above 600 lines without their tests**
@@ -221,6 +202,25 @@ Three groups, by what is left to do:
 | Decision | Accepted. crates/core/src at the start of 20c, the other two in the refactor session, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### SEC-002
+
+**Archive entries, lines, and messages are read into memory with no size cap**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-PARSE |
+| Note | 2026-10-31: two gaps remain. `mbox.rs:299` and `:315` still use `read_until`, and `:329` builds a whole message in memory, on the path `moving/save.rs:107` uses. `moving/save.rs:136-142` keeps every contacts entry in `parts`, capped each but not in total. |
+| Found | 2026-10-30 at 76fa728 |
+| Evidence | Whole-entry reads: archive.rs:323-326 (vCard), archive.rs:363-366 (filter XML), moving.rs:680-684 (contacts, all held at once), moving.rs:734-737 (calendars). Unbounded lines and blocks: mbox.rs:207-208 (`read_until`), mbox.rs:163-172 (a message with no blank line puts its body in the header lines), mbox.rs:381-408 (one whole message for the IMAP copy), archive.rs:712-713 (calendar lines). No `.take(` on any reader. |
+| Why it matters | Deflate can expand about 1000 to 1, so a small crafted entry or a one-line mbox can force gigabytes of allocation and crash the app during the Takeout read. |
+| Suggestion | `Read::take(MAX)` per kind of entry, returning the existing "could not be read" error. Cap line and header-block length in the mbox reader, and skip and count an oversized message in the copy. |
+| Decision | Accepted, 2026-10-30. Accepted again, for a session of its own, 2026-10-31. |
+| Fixed | 2026-10-30, in 11c38ea. New backend/src/limits.rs: vCard and calendar entries are capped at 128 MiB and filter XML at 16 MiB through `read_entry` (archive.rs, moving/save.rs), returning the "could not be read" error. mbox and calendar lines are cut at 64 KiB and still counted in full, and a header block keeps at most 256 KiB. `each_message` visits a message over 64 MiB with `too_big` and no bytes, and copy.rs counts it as turned away. Tests: `a_long_line_is_cut_and_keeps_its_ending`, `an_entry_past_its_cap_is_refused`, `long_lines_are_cut_but_counted_in_full`, `a_message_too_big_to_hold_is_visited_without_bytes`. Not covered: `copy_messages` (the move's mail file) still holds one whole message and reads unbounded lines, because cutting would change the copied bytes. |
+| Fixed again | 2026-10-31, on `claude/sec-002-streaming-905a30`. The mail file now streams, so a message of any size, the 64 MiB ones the IMAP copy skips included, is copied whole and byte for byte. `copy_messages` reads at most `MAX_LINE` at a time, holds at most `MAX_HEADER_BLOCK` plus one piece of a message to read its labels, then writes the rest as it reads. A label past that block is not seen, so such a message counts as Archived. Contacts: one pass finds any "All Contacts" file, a second writes each chosen entry and drops it, so one entry of at most 128 MiB is held. An entry over that cap still gives the "could not be read" error, and now leaves a part-written contacts file, which the next save replaces. Tests: `a_one_line_message_past_the_cap_is_copied_in_pieces`, `a_large_message_left_out_writes_nothing`, `a_skipped_large_message_is_neither_counted_nor_written`, `from_inside_a_long_line_does_not_start_a_message`, `headers_with_no_end_stop_being_held_at_the_block_cap`, `only_the_all_contacts_file_counts_as_it`, and in tools/testdata `a_message_with_very_long_lines_is_saved_byte_for_byte` and `group_files_are_saved_only_when_there_is_no_all_contacts_file`. Not covered: the saved mail file has no size cap, so a crafted archive can fill the disk it is saved to. |
 
 ### SEC-004
 
