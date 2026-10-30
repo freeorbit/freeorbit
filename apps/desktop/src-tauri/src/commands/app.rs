@@ -2,12 +2,13 @@
 //! jobs, and help.
 
 use dealphabet_core::{
-    Accent, AppState, Appearance, Core, DataFolder, JourneyPlace, Look, PluginSummary,
+    Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, JourneyPlace, Look,
+    PluginSummary,
 };
 use dealphabet_plugin_api::JobSnapshot;
 use serde::Serialize;
 use specta::Type;
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 
 use super::CommandError;
 
@@ -45,6 +46,49 @@ pub fn accept_privacy(core: State<'_, Core>) -> Result<AppState, CommandError> {
 #[specta::specta]
 pub fn data_folder(core: State<'_, Core>) -> Result<DataFolder, CommandError> {
     Ok(core.data_folder()?)
+}
+
+/// The assistant setting, where Ollama is, and the default model (APP-17).
+#[tauri::command]
+#[specta::specta]
+pub fn assistant_settings(core: State<'_, Core>) -> Result<AssistantSettings, CommandError> {
+    Ok(core.assistant_settings()?)
+}
+
+/// Turn the assistant on or off (APP-12). Plugin progress does not change.
+#[tauri::command]
+#[specta::specta]
+pub fn set_assistant_on(core: State<'_, Core>, on: bool) -> Result<AppState, CommandError> {
+    Ok(core.set_assistant_on(on)?)
+}
+
+/// Store where Ollama is. A public address must use https (APP-17).
+#[tauri::command]
+#[specta::specta]
+pub fn set_ollama_address(
+    core: State<'_, Core>,
+    address: String,
+) -> Result<AppState, CommandError> {
+    Ok(core.set_ollama_address(&address)?)
+}
+
+/// Store the default model (APP-17).
+#[tauri::command]
+#[specta::specta]
+pub fn set_default_model(core: State<'_, Core>, model: String) -> Result<AppState, CommandError> {
+    Ok(core.set_default_model(&model)?)
+}
+
+/// Ask Ollama for its models. Null when nothing answers (APP-17).
+#[tauri::command]
+#[specta::specta]
+pub async fn find_models(app: AppHandle) -> Result<Option<Vec<String>>, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Core>()
+            .find_models()
+            .map_err(CommandError::from)
+    })
+    .await?
 }
 
 /// Store the scheme, density, font, text size, and corners (APP-26).

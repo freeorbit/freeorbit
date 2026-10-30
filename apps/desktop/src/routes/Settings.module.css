@@ -15,6 +15,33 @@
   gap: var(--space-2);
 }
 
+.select,
+.address {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-line-input);
+  border-radius: var(--radius);
+  padding: 4px var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.address {
+  width: 260px;
+}
+
+.select:focus-visible,
+.address:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.plainValue {
+  color: var(--color-text-secondary);
+}
+
 .path {
   display: inline-flex;
   align-items: center;

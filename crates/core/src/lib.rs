@@ -3,6 +3,7 @@
 //!
 //! Core never names a plugin. The shell passes the built-in plugins in.
 
+mod assistant;
 mod backup;
 mod data_copy;
 pub mod data_location;
@@ -34,6 +35,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 use specta::Type;
 
+pub use assistant::{AssistantSettings, DEFAULT_OLLAMA_ADDRESS};
 pub use error::{CoreError, PermissionError};
 pub use journey::JourneyPlace;
 pub use look::{Corners, Density, Font, Look, Scheme, TextSize};

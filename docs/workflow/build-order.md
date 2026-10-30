@@ -27,9 +27,9 @@ Each area has a section here from its Step 1. Its Steps line says where Steps 1 
 
 ### App
 
-Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29, and the chunk 19 frames 2026-10-30. [Architecture](../app/architecture.md) done 2026-10-27.
+Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30, APP-29 to APP-32 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29, and the chunk 19 frames 2026-10-30. [Architecture](../app/architecture.md) done 2026-10-27.
 
-Why this order: the shell, the catalog, and the plugin lifecycle come first because every plugin stands on them. Appearance came with the settings page in chunk 6, not in a later chunk that redraws every screen, since plugin screens use the shared color tokens. Chunks 15b and 17b apply to every screen built so far, so they depend on no one chunk. Chunk 20 comes after a plugin's journey is complete, and is on that plugin's map.
+Why this order: the shell, the catalog, and the plugin lifecycle come first because every plugin stands on them. Appearance came with the settings page in chunk 6, not in a later chunk that redraws every screen, since plugin screens use the shared color tokens. Chunks 15b and 17b apply to every screen built so far, so they depend on no one chunk. Chunks 20 to 20f come after a plugin's journey is complete, and are on that plugin's map. They run in order of outside dependencies: what is on this computer, then downloads, then the panel, then the cloud.
 
 ```mermaid
 flowchart TD
@@ -69,7 +69,13 @@ flowchart TD
   c14 --> c17
   c6 --> c18[18 Advanced doors]
   c14 --> c18
-  c17 --> c20[20 App: AI opt-in and plugin tools]
+  c17 --> c20[20 App: AI setting and local runner]
+  c20 --> c20b[20b App: model download]
+  c20 --> c20c[20c App: panel and plugin helper]
+  c20b --> c20c
+  c20c --> c20d[20d Gmail questions and drafts]
+  c20c --> c20e[20e Guide proposals]
+  c20c --> c20f[20f App: cloud models]
 ```
 
 ## Chunks
@@ -103,7 +109,12 @@ One row per chunk, with what it builds and where it stands. A done chunk says wh
 | 19. Backup, restore, storage move | APP-18 (move), APP-21 | App | Encrypted backup archive and restore with migrations, from Settings and the first-run screen. Moving the data folder with jobs paused, and the pointer file that finds it. Split from updates on 2026-10-30. | `age` | Built 2026-10-30. Review deferred. |
 | 19b. Updates | APP-05, APP-20 | App | Signed updates from Settings, tested against a local signed feed. A plugin with a new permission line stays off until accepted. | `tauri-plugin-updater` | Built 2026-10-30. Review deferred. |
 | 19c. Release workflow | APP-27 | App | One step that builds, signs, and publishes a release with its feed. | None | Not started. Waits on the release host. |
-| 20. AI opt-in and plugin tools | APP-12 to APP-17, GM-05, GM-28, GM-29, GM-30 | App, Gmail | Assistant panel, runner detection and download, cloud confirm, plugin tool registration. GM-29 asks with the service name and its domains, returns a proposal of sections, and stores it only when the user saves it as their guide. The proposal does not mark the row done. | HTTP client for the local runner and cloud | Not started |
+| 20. AI setting and local runner | APP-12, APP-17 | App | The assistant setting, the default model, and connecting to an Ollama already on this computer. | `reqwest` | Built 2026-10-30. Review deferred. |
+| 20b. Model download | APP-13 | App | The app's vetted model list, and downloading a llama.cpp server and a model with size, progress, and cancel. | To be asked at its start | Not started |
+| 20c. Panel and plugin helper | APP-15, APP-16, APP-29, APP-30, APP-31 | App | The shared panel, plugin instructions and tool registration, in-memory conversations, the recommendation card, and the model picker. | None expected | Not started |
+| 20d. Gmail questions and drafts | GM-05, GM-28, GM-30 | Gmail | The Gmail instructions and tools that use what is already on screen. | None expected | Not started |
+| 20e. Guide proposals | APP-32, GM-29 | App, Gmail | Connecting the user's own tool server in Advanced. A proposal of sections from the service name and its domains, stored only when the user saves it as their guide. The proposal does not mark the row done. | MCP client | Not started |
+| 20f. Cloud models | APP-14 | App | The cloud opt-in, its confirmation, and API keys in the keychain. | HTTP client with TLS for cloud | Not started |
 | 21. Appearance customization | APP-26, APP-19 | App | A color scheme, density, font and text size, and corners, applied at once, with Reset to defaults. Each is a set of token values. Built before 19 and 20. It also removes the app-wide advanced toggle: Settings keeps an empty Advanced section, and Gmail shows its advanced options with the Advanced tag. | None | Built 2026-10-30 |
 
 ## Open questions
@@ -143,8 +154,9 @@ The one place for every question the app and its plugins have not settled: desig
 - **Domain and signing key.** The update address is on a domain Ken owns (decided 2026-10-30). Which domain, and what serves the files behind it, is still needed for 19c. Ken generates the app key and keeps it outside the repo. 19c sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`, and turns on `createUpdaterArtifacts` in `tauri.conf.json`. Until then the app says it cannot update itself yet.
 - **A real AppImage.** 19b replaced a stand-in file through the updater, with a signed payload. A real AppImage update and its restart wait for a first release, as does the Windows installer path.
 
-### Chunk 20: AI opt-in
+### Chunk 20 to 20f: AI
 
+- **MCP source check.** That Ollama does not run tools itself rests on third-party listings. Check Ollama's own docs at the start of 20e.
 - **Your own model file.** The runner is answered (an Ollama already on the computer, or a downloaded llama.cpp server). Bringing your own model file depends on which formats the runner is set up for.
 - **Which local model**, and who publishes it. It depends on size and quality when the assistant is built, and models change faster than this doc.
 - **What the assistant may see** from a plugin: the current screen only, the checklist, or message contents. The first build limits each tool to the row on screen and the plugin's own data. A broader rule waits until the assistant is built and tested.

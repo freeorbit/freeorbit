@@ -80,6 +80,24 @@ flowchart TD
   close --> unchanged[Plugin phase and actions unchanged]
 ```
 
+## Use a plugin's assistant
+
+Covers APP-29, APP-30, and APP-31. AI is already on.
+
+```mermaid
+flowchart TD
+  open[Open the panel in a plugin] --> recommended{Plugin's recommended model downloaded?}
+  recommended -->|yes, or none named| chat[Ask by typing or a button]
+  recommended -->|no| card[Show name, reason, size, and Download]
+  card -->|Download| download[Download with progress and cancel]
+  card -->|Dismiss| chat
+  download --> chat
+  chat --> switch{Change model?}
+  switch -->|local, downloaded| chat
+  switch -->|"cloud, first time"| confirm[Second confirmation]
+  confirm --> chat
+```
+
 ## Choose appearance
 
 Covers APP-22.

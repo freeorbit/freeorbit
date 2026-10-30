@@ -159,13 +159,21 @@ Off on a fresh install (APP-02, APP-12). With AI off, no runner is looked for, n
 
 When the user turns AI on and keeps the local default:
 
-- If an Ollama server is already running on this computer, the app offers to use it.
+- If an Ollama server answers at the address in Settings, 127.0.0.1 until changed, the app offers to use it. An address outside this computer and its private network must use https.
 - Otherwise the app offers to download a llama.cpp server and the recommended model into the app-data folder, with the size shown first and a cancel (APP-13).
 - No runner ships in the installer.
 
 A cloud model is a second opt-in with its own confirmation (APP-14). Its API key goes in the keychain.
 
 A plugin registers its AI tools through the plugin API. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
+
+The runner, the model downloads, and the panel are all in the app. A plugin ships none of them.
+
+- **Instructions.** A plugin supplies its own instructions, and the app adds what the user asked (APP-29). The panel shows them, read only.
+- **Model list.** The app keeps a vetted list of models, with each one's size and download. A manifest may name one by id as its recommendation, and the panel shows a fixed card for it (APP-30). A model's reply cannot start a download.
+- **User's own tool.** In Advanced, the user can connect a tool server they run (APP-32). The app is the caller, with any model, and never installs or starts it. What a tool returns is text for the assistant, and it cannot change data, start a download, or save.
+- **Model choice.** Core stores a model per plugin, and falls back to the default from Settings (APP-31).
+- **Conversations.** They are held in memory, per plugin, until the app quits. They are never written to disk, so they are not in a backup.
 
 ## Still open
 

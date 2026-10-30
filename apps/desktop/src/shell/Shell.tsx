@@ -195,7 +195,7 @@ function Sidebar() {
       </Link>
       <p className={state.assistantOn ? `${styles.note} ${styles.noteOn}` : styles.note}>
         <Icon name="assistant" />
-        {state.assistantOn ? "Assistant on" : "Assistant off"}
+        {!state.assistantOn ? "Assistant off" : state.assistantReady ? "Assistant on" : "Assistant getting ready"}
       </p>
     </nav>
   );

@@ -9,12 +9,16 @@ publish.workspace = true
 [dependencies]
 age.workspace = true
 flate2.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
 tar.workspace = true
+webpki-roots.workspace = true
 dealphabet-plugin-api.workspace = true
 keyring.workspace = true
 rusqlite.workspace = true
 rusqlite_migration.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 specta.workspace = true
 thiserror.workspace = true
 

@@ -13,6 +13,8 @@ pub const APPEARANCE: &str = "appearance";
 pub const ACCENT: &str = "accent";
 pub const LAST_BACKUP: &str = "last_backup";
 pub const RESTORED_FROM: &str = "restored_from";
+pub const OLLAMA_ADDRESS: &str = "ollama_address";
+pub const DEFAULT_MODEL: &str = "default_model";
 pub const UPDATE_CHECK: &str = "update_check";
 pub const LAST_UPDATE_CHECK: &str = "last_update_check";
 
@@ -42,6 +44,8 @@ pub struct AppState {
     pub privacy_accepted: bool,
     /// Off on a fresh install (APP-12).
     pub assistant_on: bool,
+    /// On, with a model chosen. The sidebar says "getting ready" until then.
+    pub assistant_ready: bool,
     /// Dark on a fresh install (APP-22).
     pub appearance: Appearance,
     /// Blue on a fresh install (APP-22).
@@ -119,6 +123,7 @@ pub fn app_state(conn: &Connection) -> Result<AppState, CoreError> {
     Ok(AppState {
         privacy_accepted: get_flag(conn, PRIVACY_ACCEPTED)?,
         assistant_on: get_flag(conn, ASSISTANT_ON)?,
+        assistant_ready: get_flag(conn, ASSISTANT_ON)? && get(conn, DEFAULT_MODEL)?.is_some(),
         appearance: appearance(conn)?,
         accent: accent(conn)?,
         look: crate::look::read(conn)?,

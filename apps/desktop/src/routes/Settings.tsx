@@ -15,6 +15,7 @@ import {
 import { Button, FormRow, GroupBox, Icon, PageHeader } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
+import { AssistantGroup } from "./AssistantGroup.tsx";
 import { backupDate, BackupDialog, MoveFolderDialog, RestoreDialog } from "./DataDialogs.tsx";
 import styles from "./Settings.module.css";
 import { UpdatesGroup } from "./UpdatesGroup.tsx";
@@ -83,7 +84,7 @@ const LOOK_ROWS: {
 // app-settings and app-settings-custom. APP-18 shows and moves the folder, and
 // APP-21 is backup and restore. APP-19 is the Advanced section, empty for now.
 // APP-22 is Light or Dark and one accent, and APP-26 the rest of the look, each
-// applied at once. Read again reopens APP-01. APP-20 is UpdatesGroup. The assistant is a later chunk.
+// applied at once. Read again reopens APP-01. APP-20 is UpdatesGroup, and APP-12 and APP-17 are AssistantGroup.
 export function Settings() {
   const { state, setState } = useAppState();
   const navigate = useNavigate();
@@ -220,6 +221,8 @@ export function Settings() {
             </Button>
           </FormRow>
         </GroupBox>
+
+        <AssistantGroup />
 
         <GroupBox title="Advanced" icon="tools">
           <p className={styles.empty}>

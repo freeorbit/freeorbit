@@ -39,6 +39,16 @@ export const commands = {
 	takeRestoredFrom: () => typedError<number | null, CommandError>(__TAURI_INVOKE("take_restored_from")),
 	/**  Move the data to the folder the user picked, then restart (APP-18). */
 	moveDataFolder: (path: string) => typedError<null, CommandError>(__TAURI_INVOKE("move_data_folder", { path })),
+	/**  The assistant setting, where Ollama is, and the default model (APP-17). */
+	assistantSettings: () => typedError<AssistantSettings_Serialize, CommandError>(__TAURI_INVOKE("assistant_settings")),
+	/**  Turn the assistant on or off (APP-12). Plugin progress does not change. */
+	setAssistantOn: (on: boolean) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_assistant_on", { on })),
+	/**  Store where Ollama is. A public address must use https (APP-17). */
+	setOllamaAddress: (address: string) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_ollama_address", { address })),
+	/**  Store the default model (APP-17). */
+	setDefaultModel: (model: string) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_default_model", { model })),
+	/**  Ask Ollama for its models. Null when nothing answers (APP-17). */
+	findModels: () => typedError<string[] | null, CommandError>(__TAURI_INVOKE("find_models")),
 	/**  Store the scheme, density, font, text size, and corners (APP-26). */
 	setLook: (look: Look) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_look", { look })),
 	/**  Put Light or Dark, the accent, and the look back to their defaults (APP-26). */
@@ -241,6 +251,8 @@ export type AppState = {
 	privacyAccepted: boolean,
 	/**  Off on a fresh install (APP-12). */
 	assistantOn: boolean,
+	/**  On, with a model chosen. The sidebar says "getting ready" until then. */
+	assistantReady: boolean,
 	/**  Dark on a fresh install (APP-22). */
 	appearance: Appearance,
 	/**  Blue on a fresh install (APP-22). */
@@ -251,6 +263,27 @@ export type AppState = {
 
 /**  Light or Dark (APP-22). Dark until the user changes it. */
 export type Appearance = "light" | "dark";
+
+/**  Where the assistant stands, for the Assistant group in Settings. */
+export type AssistantSettings = AssistantSettings_Serialize | AssistantSettings_Deserialize;
+
+/**  Where the assistant stands, for the Assistant group in Settings. */
+export type AssistantSettings_Deserialize = {
+	on: boolean,
+	address: string,
+	/**  False when what the user asks goes to another computer. */
+	onThisComputer: boolean,
+	defaultModel?: string | null,
+};
+
+/**  Where the assistant stands, for the Assistant group in Settings. */
+export type AssistantSettings_Serialize = {
+	on: boolean,
+	address: string,
+	/**  False when what the user asks goes to another computer. */
+	onThisComputer: boolean,
+	defaultModel: string | null,
+};
 
 export type BackupState = "not-started" | "done" | "skipped";
 

@@ -219,6 +219,56 @@ Acceptance:
 - Every action the assistant offers has a matching control in the plugin UI that works with AI off.
 - Switching plugins switches the assistant context and does not carry the previous plugin's data into the new one.
 
+### APP-29. A helper built for each plugin
+
+As an everyday user, I want the assistant to act as a helper for the plugin I am in, so that it knows that journey without each plugin bringing its own AI.
+
+Acceptance:
+
+- The assistant is part of the app. A plugin brings no runner and no model of its own.
+- Each plugin supplies the instructions that make the assistant about that journey. What I ask is added to them, whether I typed it or pressed a button such as Explain.
+- I can read those instructions in the panel. I cannot edit them there.
+- A conversation belongs to its plugin. It is kept while the app is open, including when I close and reopen the panel (APP-15).
+- A conversation is never written to disk, and it is not in a backup. Quitting the app ends it.
+- With AI off, there is no panel and no conversation.
+
+### APP-30. A plugin recommends a model
+
+As an everyday user, I want a plugin to tell me which model suits it, so that I do not have to know which one to pick.
+
+Acceptance:
+
+- A plugin can name one model from the app's own list. It cannot name a model or an address outside that list.
+- If I have AI on and that model is not downloaded, the panel shows its name, why it is suggested, its size, and Download.
+- Nothing downloads until I press Download. The download works as in APP-13, and I can cancel it.
+- I can dismiss the suggestion. The plugin and any other model keep working.
+- The suggestion is a fixed part of the panel, not words from a model. Nothing a model writes can start a download.
+- With AI off, nothing is shown.
+
+### APP-31. Switch models from the chat
+
+As an everyday user, I want to change the model from the assistant panel, so that I can try another without leaving my work.
+
+Acceptance:
+
+- The panel shows which model is in use.
+- The list holds only models that are downloaded and configured.
+- A change applies to the plugin I am in. Other plugins keep theirs. A plugin with no choice of its own uses the default from Settings (APP-17).
+- Choosing a cloud model for the first time asks for the confirmation in APP-14.
+- Changing the model does not change plugin data or end the conversation.
+
+### APP-32. Connect a tool of my own
+
+As a power user, I want to connect a tool server I run myself, so that the assistant can reach the web with the setup I chose.
+
+Acceptance:
+
+- The setting is in Settings, under Advanced. Nothing is connected until I add one. The app does not install, start, or set up the tool.
+- A plugin's assistant can use it only for what that plugin asks for, and the prompt holds no more than the plugin's story allows.
+- A reply that used the tool says so.
+- What the tool returns is only text for the assistant. It cannot change plugin data, start a download, or save anything.
+- With no tool connected, the assistant says what needs a tool, and everything else works.
+
 ## Settings
 
 ### APP-17. AI settings
@@ -229,6 +279,8 @@ Acceptance:
 
 - The controls match APP-12, APP-13, and APP-14.
 - Changing model does not delete plugin data.
+- The model chosen here is the default. A plugin can use its own (APP-31).
+- Marked Advanced, I can set the address of an Ollama on another computer. The app then says that what I ask goes to that address. Unless the address is on this computer or my own network, it must use https.
 - The step is reachable with a journey already in progress.
 
 ### APP-18. Storage location

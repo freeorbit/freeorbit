@@ -199,6 +199,7 @@ fn a_fresh_install_has_everything_off() {
     assert_eq!(
         state,
         AppState {
+            assistant_ready: false,
             privacy_accepted: false,
             assistant_on: false,
             appearance: Appearance::Dark,
