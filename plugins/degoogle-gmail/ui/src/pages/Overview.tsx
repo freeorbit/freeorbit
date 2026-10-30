@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   commands,
   errorText,
+  percent,
   unwrap,
   usePolled,
   type Finish as FinishState,
@@ -14,13 +15,12 @@ import {
   type ScanStatus,
   type Setup,
 } from "@dealphabet/plugin-client";
-import { BlockGrid, Button, OverviewBlock, PageHeader, type StatusState } from "@dealphabet/ui-kit";
+import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader, type StatusState } from "@dealphabet/ui-kit";
 
-import { bringNote, jobMeta, percent, sizeNote } from "../format.ts";
+import { PLUGIN } from "../constants.ts";
+import { bringNote, jobMeta, sizeNote, watchState } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
 import styles from "./Overview.module.css";
-
-const PLUGIN = "degoogle-gmail";
 
 function openPart(part: string) {
   window.location.hash = `/plugins/${PLUGIN}/${part}`;
@@ -251,7 +251,7 @@ export function Overview() {
           state={finished ? "done" : finishStarted ? "progress" : "none"}
           summary="Catch services you missed, take a final Google backup, then keep Gmail dormant or delete it."
           steps={[
-            { label: "Watch for services you missed", status: finishWatchNote(finish), state: finishWatchState(finish) },
+            { label: "Watch for services you missed", status: finishWatchNote(finish), state: finish ? watchState(finish) : "none" },
             {
               label: "Final Takeout backup",
               status: finish?.backup === "done" ? "Done" : finish?.backup === "skipped" ? "Skipped" : "Can start any time",
@@ -273,20 +273,9 @@ export function Overview() {
           }
         />
       </BlockGrid>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      <ErrorLine text={error} className={styles.error} />
     </div>
   );
-}
-
-// The watch step on the Finish block.
-function finishWatchState(finish: FinishState | null): StatusState {
-  if (!finish) return "none";
-  if (finish.watch.pending.length > 0 || finish.watch.mode === "takeout") return "waiting";
-  return finish.watch.stopped ? "skipped" : "progress";
 }
 
 function finishWatchNote(finish: FinishState | null): string {

@@ -4,19 +4,21 @@ import { useCallback, useEffect, useState } from "react";
 import {
   commands,
   errorText,
+  longDate,
   pickFolder,
   unwrap,
+  useAction,
   type Accent,
   type AppState,
   type Appearance,
   type DataFolder,
   type Look,
 } from "@dealphabet/plugin-client";
-import { Button, FormRow, GroupBox, Icon, PageHeader } from "@dealphabet/ui-kit";
+import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { AssistantGroup } from "./AssistantGroup.tsx";
-import { backupDate, BackupDialog, MoveFolderDialog, RestoreDialog } from "./DataDialogs.tsx";
+import { BackupDialog, MoveFolderDialog, RestoreDialog } from "./DataDialogs.tsx";
 import styles from "./Settings.module.css";
 import { UpdatesGroup } from "./UpdatesGroup.tsx";
 
@@ -89,8 +91,7 @@ export function Settings() {
   const { state, setState } = useAppState();
   const navigate = useNavigate();
   const [folder, setFolder] = useState<DataFolder | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, setError, run } = useAction();
   const [dialog, setDialog] = useState<"backup" | "restore" | null>(null);
   const [moveTo, setMoveTo] = useState<string | null>(null);
 
@@ -98,7 +99,7 @@ export function Settings() {
     unwrap(commands.dataFolder())
       .then(setFolder)
       .catch((err: unknown) => setError(errorText(err)));
-  }, []);
+  }, [setError]);
 
   useEffect(loadFolder, [loadFolder]);
 
@@ -108,17 +109,7 @@ export function Settings() {
   }
 
   // One change at a time. The new state applies to the whole app at once.
-  async function save(action: () => Promise<AppState>) {
-    setBusy(true);
-    setError(null);
-    try {
-      setState(await action());
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const save = (action: () => Promise<AppState>) => run(async () => setState(await action()));
 
   const choose = (appearance: Appearance, accent: Accent) =>
     void save(() => unwrap(commands.setAppearance(appearance, accent)));
@@ -157,7 +148,7 @@ export function Settings() {
           <FormRow
             label="Backup"
             note={`${
-              folder?.lastBackup ? `Last backed up ${backupDate(folder.lastBackup)}.` : "Not backed up yet."
+              folder?.lastBackup ? `Last backed up ${longDate(folder.lastBackup)}.` : "Not backed up yet."
             } Saves what your plugins stored, to a file you pick.`}
           >
             <div className={styles.buttons}>
@@ -231,11 +222,7 @@ export function Settings() {
           </p>
         </GroupBox>
       </div>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      <ErrorLine text={error} />
       {dialog === "backup" && (
         <BackupDialog
           onDone={() => {

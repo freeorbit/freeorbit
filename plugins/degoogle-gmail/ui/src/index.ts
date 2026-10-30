@@ -2,6 +2,7 @@ import type { PluginUi } from "@dealphabet/plugin-client";
 import { Icon } from "@dealphabet/ui-kit";
 import { createElement } from "react";
 
+import { PLUGIN } from "./constants.ts";
 import { Accounts } from "./pages/Accounts.tsx";
 import { Finish } from "./pages/Finish.tsx";
 import { Overview } from "./pages/Overview.tsx";
@@ -10,7 +11,7 @@ import { Prepare } from "./pages/Prepare.tsx";
 
 // Parts from docs/design/design-system.md.
 export const degoogleGmail: PluginUi = {
-  id: "degoogle-gmail",
+  id: PLUGIN,
   name: "De-Google Gmail",
   icon: createElement(Icon, { name: "mail", size: "large" }),
   overview: Overview,

@@ -1,8 +1,8 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
-import { commands, errorText, unwrap, usePolled, type JobSnapshot } from "@dealphabet/plugin-client";
-import { Icon } from "@dealphabet/ui-kit";
+import { commands, errorText, percent, unwrap, usePolled, type JobSnapshot } from "@dealphabet/plugin-client";
+import { ErrorLine, Icon } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { findPlugin } from "../plugins.ts";
@@ -82,12 +82,7 @@ function JourneyPlace() {
     save();
   }, [pathname, notePlace, getPlace]);
 
-  if (!error) return null;
-  return (
-    <p role="alert" style={{ color: "var(--color-danger)" }}>
-      {error}
-    </p>
-  );
+  return <ErrorLine text={error} />;
 }
 
 /** The status bar: the first running job, its progress, and a link to its part, or "Nothing running". */
@@ -124,7 +119,7 @@ function StatusBar() {
           </span>
           <JobLink job={job} />
           {visible.length > 1 && <span className={styles.more}>and {visible.length - 1} more</span>}
-          <span className={styles.percent}>{job.state === "paused" ? "Paused" : jobPercent(job)}</span>
+          <span className={styles.percent}>{job.state === "paused" ? "Paused" : percent(job.done, job.total)}</span>
           {job.total > 0 && (
             <span className={styles.bar} aria-hidden>
               <span style={{ width: `${Math.min(100, (job.done / job.total) * 100)}%` }} />
@@ -161,11 +156,6 @@ function JobLink({ job }: { job: JobSnapshot }) {
 
 function sameJobs(prev: JobSnapshot[], next: JobSnapshot[]): boolean {
   return JSON.stringify(prev) === JSON.stringify(next);
-}
-
-function jobPercent(job: JobSnapshot): string {
-  if (job.total <= 0) return "Running";
-  return `${Math.min(100, Math.round((job.done / job.total) * 100))}%`;
 }
 
 /** The left sidebar, as Dolphin's Places panel: plugins, then Catalog, with Settings at the bottom. */

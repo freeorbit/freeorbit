@@ -5,16 +5,17 @@ import {
   errorText,
   openWebAddress,
   unwrap,
+  useAction,
   usePolled,
   type Person as TellPerson,
   type Tell,
 } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, Icon, Pill } from "@dealphabet/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, Icon, Pill } from "@dealphabet/ui-kit";
 
+import { PLUGIN } from "../constants.ts";
 import { StepHelp } from "../StepHelp.tsx";
 import styles from "./TellContacts.module.css";
 
-const PLUGIN = "degoogle-gmail";
 /** SMTP with implicit TLS. A loopback test server is plain SMTP on 3025. */
 const SMTP_PORT = 465;
 
@@ -34,8 +35,7 @@ export function tellStatus(tell: Tell | null): string {
 // confirms, and nothing goes anywhere but their own new mailbox.
 export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   const [tell, setTell] = useState<Tell | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, setError, run: act } = useAction();
   const [confirming, setConfirming] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [search, setSearch] = useState("");
@@ -56,17 +56,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
     onError: (err) => setError(errorText(err)),
   });
 
-  async function run(action: () => Promise<Tell>) {
-    setBusy(true);
-    setError(null);
-    try {
-      update(await action());
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const run = (action: () => Promise<Tell>) => act(async () => update(await action()));
 
   const shown = useMemo(() => {
     const want = search.trim().toLowerCase();
@@ -78,7 +68,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   }, [tell, search]);
 
   if (!tell) {
-    return error ? <p role="alert" className={styles.error}>{error}</p> : <p className={styles.quiet}>Loading…</p>;
+    return error ? <ErrorLine text={error} className={styles.error} /> : <p className={styles.quiet}>Loading…</p>;
   }
 
   if (tell.needsReread) {
@@ -277,11 +267,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
             </Button>
             {tell.nobody && <span className={styles.done}>Done. You chose to tell nobody.</span>}
           </div>
-          {error && (
-            <p role="alert" className={styles.error}>
-              {error}
-            </p>
-          )}
+          <ErrorLine text={error} className={styles.error} />
         </section>
       </div>
       {confirming && (

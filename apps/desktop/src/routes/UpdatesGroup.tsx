@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { commands, errorText, unwrap, type ReadyUpdate, type UpdateState } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, FormRow, GroupBox, Icon, Switch } from "@dealphabet/ui-kit";
+import { commands, errorText, longDate, unwrap, useAction, type ReadyUpdate, type UpdateState } from "@dealphabet/plugin-client";
+import { Button, ConfirmDialog, ErrorLine, FormRow, GroupBox, Icon, Switch } from "@dealphabet/ui-kit";
 
-import { backupDate } from "./DataDialogs.tsx";
 import dialogStyles from "./DataDialogs.module.css";
 import styles from "./Settings.module.css";
 
@@ -12,16 +11,15 @@ function checkedNote(state: UpdateState, newest: boolean): string {
   if (!state.available) return "This build cannot update itself yet.";
   if (newest) return "This is the newest version.";
   if (state.lastChecked == null) return "Not checked yet.";
-  const when = backupDate(state.lastChecked);
-  return when === backupDate(Date.now() / 1000) ? "Checked today." : `Checked ${when}.`;
+  const when = longDate(state.lastChecked);
+  return when === longDate(Date.now() / 1000) ? "Checked today." : `Checked ${when}.`;
 }
 
 // The Updates group on app-settings and app-settings-update. APP-20: the check
 // is off until the user allows it, and Check now is always the user's own ask.
 export function UpdatesGroup() {
   const [state, setState] = useState<UpdateState | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, setError, run: act } = useAction();
   const [newest, setNewest] = useState(false);
   const [installing, setInstalling] = useState<ReadyUpdate | null>(null);
 
@@ -29,21 +27,13 @@ export function UpdatesGroup() {
     unwrap(commands.updateState())
       .then(setState)
       .catch((err: unknown) => setError(errorText(err)));
-  }, []);
+  }, [setError]);
 
   useEffect(load, [load]);
 
   async function run(action: () => Promise<unknown>) {
-    setBusy(true);
-    setError(null);
-    try {
-      await action();
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-      load();
-    }
+    await act(action);
+    load();
   }
 
   const check = () =>
@@ -54,9 +44,7 @@ export function UpdatesGroup() {
   if (!state) {
     return error ? (
       <GroupBox title="Updates" icon="update">
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
+        <ErrorLine text={error} />
       </GroupBox>
     ) : null;
   }
@@ -96,11 +84,7 @@ export function UpdatesGroup() {
           <span>{state.checkAtLaunch ? "On" : "Off"}</span>
         </div>
       </FormRow>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      <ErrorLine text={error} />
       {installing && <InstallDialog update={installing} onCancel={() => setInstalling(null)} />}
     </GroupBox>
   );
@@ -110,25 +94,13 @@ export function UpdatesGroup() {
 // names come from the job list, so this holds for any plugin.
 function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: () => void }) {
   const [running, setRunning] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
   useEffect(() => {
     void unwrap(commands.listJobs()).then((jobs) =>
       setRunning(jobs.filter((job) => job.state === "running" || job.state === "queued").map((job) => job.title)),
     );
   }, []);
-
-  async function install() {
-    setBusy(true);
-    setError(null);
-    try {
-      await unwrap(commands.installUpdate());
-    } catch (err) {
-      setError(errorText(err));
-      setBusy(false);
-    }
-  }
 
   const label = running.length > 0 ? "Pause and install" : "Install";
   return (
@@ -138,7 +110,7 @@ function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: ()
       busy={busy}
       cancelLabel="Not now"
       confirmLabel={busy ? "Installing…" : label}
-      onConfirm={() => void install()}
+      onConfirm={() => void run(() => unwrap(commands.installUpdate()))}
       onCancel={onCancel}
     >
       <p className={dialogStyles.lead}>Your progress and settings are kept.</p>
@@ -151,11 +123,7 @@ function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: ()
         <li>The app restarts.</li>
         <li>A plugin that asks for something new stays off until you accept it.</li>
       </ul>
-      {error && (
-        <p role="alert" className={dialogStyles.error}>
-          {error}
-        </p>
-      )}
+      <ErrorLine text={error} className={dialogStyles.error} />
     </ConfirmDialog>
   );
 }

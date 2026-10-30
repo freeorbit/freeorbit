@@ -1,11 +1,11 @@
 import type { FoundService, ScanStatus } from "@dealphabet/plugin-client";
-import { Button, Pill } from "@dealphabet/ui-kit";
+import { percent } from "@dealphabet/plugin-client";
+import { Button, ErrorLine, Pill } from "@dealphabet/ui-kit";
 
-import { percent, subtitle } from "../format.ts";
+import { PLUGIN } from "../constants.ts";
+import { subtitle } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
 import styles from "./ScanTab.module.css";
-
-const PLUGIN = "degoogle-gmail";
 
 const SCAN_HELP =
   "Reads who wrote, who you wrote to, and the subject. Mail you deleted cannot be found. You can add a service by name. It does not send mail or change Gmail.";
@@ -83,11 +83,7 @@ export function ScanTab({
               </Button>
             )}
           </div>
-          {phase === "failed" && status.message && (
-            <p role="alert" className={styles.error}>
-              {status.message}
-            </p>
-          )}
+          {phase === "failed" && <ErrorLine text={status.message} />}
         </div>
       )}
       {services.length > 0 && (

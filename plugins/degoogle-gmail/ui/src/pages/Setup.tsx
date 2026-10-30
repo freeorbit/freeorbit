@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { commands, errorText, openWebAddress, unwrap, type Setup as SetupState } from "@dealphabet/plugin-client";
-import { Button, Icon, Pill } from "@dealphabet/ui-kit";
+import { commands, openWebAddress, unwrap, useAction, type Setup as SetupState } from "@dealphabet/plugin-client";
+import { Button, ErrorLine, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
 import styles from "./Setup.module.css";
@@ -20,8 +20,7 @@ export function Setup({
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
 
   if (!setup) {
     return (
@@ -40,9 +39,7 @@ export function Setup({
   const asking = !kept || editing;
 
   async function use() {
-    setBusy(true);
-    setError(null);
-    try {
+    await run(async () => {
       const result = await unwrap(commands.gmailUseAddress(draft));
       setRefused(result.refused);
       onChange(result.setup);
@@ -50,11 +47,7 @@ export function Setup({
         setEditing(false);
         setDraft("");
       }
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   return (
@@ -184,11 +177,7 @@ export function Setup({
         </li>
       </ol>
 
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      <ErrorLine text={error} className={styles.error} />
 
       <div className={styles.after}>
         <div className={styles.afterLabel}>After this step</div>

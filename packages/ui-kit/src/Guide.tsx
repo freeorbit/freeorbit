@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { counted } from "./format.ts";
 import { Icon } from "./Icon.tsx";
 import styles from "./Guide.module.css";
 
@@ -22,15 +23,11 @@ export interface GuideProps {
   onOpenLink: (address: string) => void;
 }
 
-function counted(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
-/** What a collapsed section still says it holds: "2 steps", "1 link". */
-function holds(section: GuideSectionItem): string {
+/** What a section still says it holds: "2 steps · 1 link". `steps` is null for a paragraph. */
+export function guideHolds(steps: number | null, links: number): string {
   const bits: string[] = [];
-  if (section.body.form === "steps") bits.push(counted(section.body.steps.length, "step", "steps"));
-  if (section.links.length > 0) bits.push(counted(section.links.length, "link", "links"));
+  if (steps !== null) bits.push(counted(steps, "step", "steps"));
+  if (links > 0) bits.push(counted(links, "link", "links"));
   return bits.join(" · ");
 }
 
@@ -55,7 +52,7 @@ export function Guide({ sections, onOpenLink }: GuideProps) {
     <div className={styles.box}>
       {sections.map((section, index) => {
         const open = !collapsed.has(index);
-        const summary = holds(section);
+        const summary = guideHolds(section.body.form === "steps" ? section.body.steps.length : null, section.links.length);
         return (
           <section key={index} className={styles.section}>
             <button type="button" className={styles.header} aria-expanded={open} onClick={() => toggle(index)}>
