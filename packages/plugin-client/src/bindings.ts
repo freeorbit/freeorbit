@@ -136,6 +136,17 @@ export const commands = {
 	gmailReadArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_read_archive")),
 	/**  Forget the archive and the summary. The file on disk is left as it is (GM-01, GM-02). */
 	gmailForgetArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_forget_archive")),
+	/**
+	 *  Approve the server the user typed, then sign in to Gmail read-only with
+	 *  the app password and start reading the folders. The password is kept in
+	 *  the keychain only when Gmail accepts it. An archive that was the mail
+	 *  source is forgotten, since Gmail is now (GM-26).
+	 */
+	gmailImapConnect: (server: string, port: number, user: string, password: string) => typedError<GmailImapResult_Serialize, CommandError>(__TAURI_INVOKE("gmail_imap_connect", { server, port, user, password })),
+	/**  Count each Gmail folder again, live (GM-26). */
+	gmailImapRecount: () => typedError<GmailImapResult_Serialize, CommandError>(__TAURI_INVOKE("gmail_imap_recount")),
+	/**  Forget the app password. What was read, scanned, or copied stays (GM-26). */
+	gmailImapDisconnect: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_imap_disconnect")),
 	/**  Organizations found so far, and whether the scan is running (GM-13). */
 	gmailScanStatus: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_scan_status")),
 	/**  Scan the Takeout mailbox that was already read. Headers only (GM-13). */
@@ -469,6 +480,57 @@ export type FoundService_Serialize = {
 	guide: GuideState,
 };
 
+/**  One Gmail folder and its message count, read live. */
+export type GmailFolder = {
+	name: string,
+	count: number,
+};
+
+/**  The Gmail connection as Prepare shows it. */
+export type GmailImap = GmailImap_Serialize | GmailImap_Deserialize;
+
+/**
+ *  What a Gmail sign-in or count did: Prepare, and the line to show if
+ *  Gmail refused or could not be read (GM-26).
+ */
+export type GmailImapResult = GmailImapResult_Serialize | GmailImapResult_Deserialize;
+
+/**
+ *  What a Gmail sign-in or count did: Prepare, and the line to show if
+ *  Gmail refused or could not be read (GM-26).
+ */
+export type GmailImapResult_Deserialize = {
+	status: PrepareStatus_Deserialize,
+	problem?: string | null,
+};
+
+/**
+ *  What a Gmail sign-in or count did: Prepare, and the line to show if
+ *  Gmail refused or could not be read (GM-26).
+ */
+export type GmailImapResult_Serialize = {
+	status: PrepareStatus_Serialize,
+	problem: string | null,
+};
+
+/**  The Gmail connection as Prepare shows it. */
+export type GmailImap_Deserialize = {
+	/**  The approved server, filled in with imap.gmail.com until one is. */
+	server?: string | null,
+	user?: string | null,
+	connected: boolean,
+	folders: GmailFolder[],
+};
+
+/**  The Gmail connection as Prepare shows it. */
+export type GmailImap_Serialize = {
+	/**  The approved server, filled in with imap.gmail.com until one is. */
+	server: string | null,
+	user: string | null,
+	connected: boolean,
+	folders: GmailFolder[],
+};
+
 export type GmailServiceAdded = GmailServiceAdded_Serialize | GmailServiceAdded_Deserialize;
 
 export type GmailServiceAdded_Deserialize = {
@@ -669,8 +731,15 @@ export type MoveProvider_Serialize = {
 export type MoveState = MoveState_Serialize | MoveState_Deserialize;
 
 export type MoveState_Deserialize = {
-	/**  The archive is read, so there is something to move. */
+	/**  The mail is read, from an archive or from Gmail, so there is something to move. */
 	ready: boolean,
+	/**  Mail comes from Gmail over IMAP (GM-26), not from an archive. */
+	mailFromGmail: boolean,
+	/**
+	 *  A Takeout archive is read, so there are contacts, calendars, and a
+	 *  mail file to save. False when only Gmail over IMAP was brought in.
+	 */
+	archive: boolean,
 	provider?: MoveProvider_Deserialize | null,
 	address?: string | null,
 	folders: Choice[],
@@ -693,8 +762,15 @@ export type MoveState_Deserialize = {
 };
 
 export type MoveState_Serialize = {
-	/**  The archive is read, so there is something to move. */
+	/**  The mail is read, from an archive or from Gmail, so there is something to move. */
 	ready: boolean,
+	/**  Mail comes from Gmail over IMAP (GM-26), not from an archive. */
+	mailFromGmail: boolean,
+	/**
+	 *  A Takeout archive is read, so there are contacts, calendars, and a
+	 *  mail file to save. False when only Gmail over IMAP was brought in.
+	 */
+	archive: boolean,
 	provider: MoveProvider_Serialize | null,
 	address: string | null,
 	folders: Choice[],
@@ -841,6 +917,15 @@ export type PrepareStatus_Deserialize = {
 	total: number,
 	message: string,
 	summary?: TakeoutSummary | null,
+	/**  Mail comes from Gmail over IMAP (GM-26). `phase` is then Gmail's read. */
+	mailFromGmail: boolean,
+	/**  The Gmail connection, for advanced mode. */
+	gmail: GmailImap_Deserialize,
+	/**
+	 *  Beside Gmail over IMAP: the archive read for contacts, calendars, and
+	 *  filters. `None` when no archive is picked.
+	 */
+	extras?: ReadPhase | null,
 };
 
 export type PrepareStatus_Serialize = {
@@ -853,6 +938,15 @@ export type PrepareStatus_Serialize = {
 	total: number,
 	message: string,
 	summary: TakeoutSummary | null,
+	/**  Mail comes from Gmail over IMAP (GM-26). `phase` is then Gmail's read. */
+	mailFromGmail: boolean,
+	/**  The Gmail connection, for advanced mode. */
+	gmail: GmailImap_Serialize,
+	/**
+	 *  Beside Gmail over IMAP: the archive read for contacts, calendars, and
+	 *  filters. `None` when no archive is picked.
+	 */
+	extras: ReadPhase | null,
 };
 
 export type Proposal = Proposal_Serialize | Proposal_Deserialize;

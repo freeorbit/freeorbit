@@ -65,6 +65,7 @@
 }
 
 .detail {
+  --legend-bg: var(--color-surface);
   flex: 1;
   min-width: 0;
   min-height: 520px;

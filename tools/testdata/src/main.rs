@@ -106,6 +106,12 @@ fn run(args: &[String]) -> Result<(), String> {
                 println!("  smtp:     {} (SMTP)", server.smtp_port);
                 println!("  sign in:  {}", dealphabet_testdata::greenmail::USER);
                 println!("  password: {}", dealphabet_testdata::greenmail::PASSWORD);
+                let gmail = dealphabet_testdata::greenmail::GMAIL_USER;
+                dealphabet_testdata::degoogle_gmail::gmail_mailbox::seed(server.port, gmail)?;
+                println!("The Gmail side (GM-26) is a Gmail-shaped mailbox. Connect Gmail on Prepare with:");
+                println!("  server:   127.0.0.1:{}", server.port);
+                println!("  sign in:  {gmail}");
+                println!("  password: {}", dealphabet_testdata::greenmail::PASSWORD);
                 println!("Stop it with: cargo run -p dealphabet-testdata -- greenmail stop");
                 Ok(())
             }

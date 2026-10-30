@@ -175,6 +175,11 @@ pub async fn folders(imap: &mut Imap) -> Result<(Vec<Folder>, String), ImapError
             NameAttribute::Junk => Some("junk"),
             NameAttribute::Trash => Some("trash"),
             NameAttribute::Drafts => Some("drafts"),
+            NameAttribute::All => Some("all"),
+            NameAttribute::Flagged => Some("flagged"),
+            NameAttribute::Extension(name) if name.eq_ignore_ascii_case("\\Important") => {
+                Some("important")
+            }
             _ => None,
         });
         out.push(Folder {

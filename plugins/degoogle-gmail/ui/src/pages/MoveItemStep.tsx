@@ -243,3 +243,50 @@ export function Choices({
     </>
   );
 }
+
+/**
+ * gm-move-imap-contacts (GM-26). Mail comes from Gmail over IMAP, which
+ * carries no contacts or calendars, and no archive is brought in. The step
+ * sends the user to Prepare for one, or lets them skip.
+ */
+export function NeedsArchive({
+  item,
+  site,
+  busy,
+  onSkip,
+}: {
+  item: MoveItem;
+  site: string;
+  busy: boolean;
+  onSkip: () => void;
+}) {
+  const what = item === "calendar" ? "calendars" : NAMES[item].toLowerCase();
+  const fileKind = item === "contacts" ? "one vCard file" : item === "calendar" ? "iCal files" : "one mail file";
+  return (
+    <div className={styles.pane}>
+      <div className={styles.head}>
+        <h2 className={styles.title}>{NAMES[item]}</h2>
+        <Pill tone="none">Not started</Pill>
+      </div>
+      <StepHelp stepId={`move.${item}.imap`} title={`About ${what} with IMAP`}>
+        {`Your mail comes from Gmail over IMAP, and IMAP carries mail only. ${NAMES[item]} are saved from a Takeout archive, as ${fileKind} you import at ${site}.`}
+      </StepHelp>
+      <p className={styles.intro}>
+        To move your {what}, bring in a Takeout archive with {NAMES[item]} ticked. Your mail still comes from IMAP.
+      </p>
+      <div className={styles.row}>
+        <Button variant="primary" onClick={() => (window.location.hash = "#/plugins/degoogle-gmail/prepare")}>
+          Bring in a Takeout on Prepare
+        </Button>
+        {item !== "mail" && (
+          <Button onClick={onSkip} disabled={busy}>
+            Skip {what}
+          </Button>
+        )}
+      </div>
+      {item !== "mail" && (
+        <p className={styles.quiet}>Skipping leaves your {what} in Google. You can come back and move them later.</p>
+      )}
+    </div>
+  );
+}

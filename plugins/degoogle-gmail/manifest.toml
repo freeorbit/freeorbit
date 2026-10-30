@@ -23,8 +23,8 @@ access = "read-write"
 
 [[hosts]]
 id = "gmail-imap"
-reason = "Read Gmail over IMAP, only in advanced mode."
-host = "imap.gmail.com"
+reason = "Read Gmail over IMAP with an app password, only in advanced mode. The server is imap.gmail.com unless you change it."
+user_entered = true
 
 [[hosts]]
 id = "new-mailbox-imap"

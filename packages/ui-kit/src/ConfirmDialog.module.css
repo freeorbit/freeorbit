@@ -10,6 +10,7 @@
 }
 
 .dialog {
+  --legend-bg: var(--color-surface);
   box-sizing: border-box;
   width: min(var(--dialog-width), 100%);
   border: 1px solid var(--color-border-strong);

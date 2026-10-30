@@ -743,7 +743,16 @@ body:has(.ai-panel) .statusbar {
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-large);
   padding: var(--space-5) var(--space-4) var(--space-3);
-  background: var(--color-bg);
+  background: var(--legend-bg);
+}
+
+/* A group box takes the color of what it sits on: the page, or a panel. */
+:root {
+  --legend-bg: var(--color-bg);
+}
+
+:is(.panel, .dialog, .box) {
+  --legend-bg: var(--color-surface);
 }
 
 .block > .hstack:first-child {
@@ -756,7 +765,7 @@ body:has(.ai-panel) .statusbar {
 
 .block > .hstack:first-child > * {
   padding: 0 6px;
-  background: var(--color-bg);
+  background: var(--legend-bg);
 }
 
 /* A part's icon sits inside its title, so the frame line stops behind both. */

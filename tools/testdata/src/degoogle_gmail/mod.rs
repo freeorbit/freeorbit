@@ -17,6 +17,9 @@ mod copy;
 pub mod d17;
 #[cfg(test)]
 mod finish;
+#[cfg(test)]
+mod gmail_imap;
+pub mod gmail_mailbox;
 pub mod guides;
 pub mod local;
 #[cfg(test)]

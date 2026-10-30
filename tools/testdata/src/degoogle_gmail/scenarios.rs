@@ -92,6 +92,11 @@ pub fn all() -> Vec<Scenario> {
             build: gmail_move_imap_ready,
         },
         Scenario {
+            name: "gmail-imap-ready",
+            about: "Advanced mode on, Fastmail picked, and the GreenMail user is the new address. No archive. Start GreenMail with `greenmail start`, which also fills the Gmail side, then on Prepare connect Gmail to 127.0.0.1 and its port as tomas.okafor@gmail.test.",
+            build: gmail_imap_ready,
+        },
+        Scenario {
             name: "gmail-retire-ready",
             about: "D10 checklist on the small archive, Proton picked, and the Finish part open on the final Takeout backup. Retire waits for it.",
             build: gmail_retire_ready,
@@ -186,6 +191,19 @@ fn gmail_move_imap_ready(core: &Core) -> Result<(), CoreError> {
         return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
     }
     core.set_journey_place(GMAIL, "move", "")?;
+    Ok(())
+}
+
+fn gmail_imap_ready(core: &Core) -> Result<(), CoreError> {
+    gmail_prepare_started(core)?;
+    core.set_advanced_mode(true)?;
+    let ctx = core.context(GMAIL)?;
+    gmail::pick_provider(&ctx, "fastmail")?;
+    let used = gmail::use_address(&ctx, crate::greenmail::USER)?;
+    if let Some(refused) = used.refused {
+        return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
+    }
+    core.set_journey_place(GMAIL, "prepare", "")?;
     Ok(())
 }
 
@@ -473,6 +491,15 @@ mod tests {
         let copy = state.copy.expect("Fastmail is copied over IMAP");
         assert!(!copy.connected);
         assert_eq!(state.address.as_deref(), Some(crate::greenmail::USER));
+    }
+
+    #[test]
+    fn gmail_imap_ready_has_advanced_mode_and_no_mail_yet() {
+        let (_dir, core) = build("gmail-imap-ready");
+        assert!(core.app_state().unwrap().advanced_mode);
+        let status = gmail::prepare_status(&core.context(GMAIL).unwrap(), None, None).unwrap();
+        assert!(status.summary.is_none());
+        assert!(!status.mail_from_gmail);
     }
 
     #[test]

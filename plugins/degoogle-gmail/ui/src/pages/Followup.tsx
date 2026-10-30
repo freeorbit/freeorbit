@@ -14,6 +14,7 @@ import {
 import { Button, Icon, Pill, type StatusState } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../StepHelp.tsx";
+import { counted } from "../format.ts";
 import styles from "./MoveSteps.module.css";
 
 const GMAIL_FORWARDING = "https://mail.google.com/mail/u/0/#settings/fwdandpop";
@@ -36,8 +37,8 @@ export function reviewNote(review: Review): { note: string; state?: StatusState 
   const rows = [...review.filters, ...review.labels];
   const marked = rows.filter((row) => row.mark).length;
   if (marked === 0) {
-    const filters = review.filterFile ? `${review.filters.length} filters, ` : "";
-    return { note: `Not started. ${filters}${review.labels.length} labels.`, state: "none" };
+    const filters = review.filterFile ? `${counted(review.filters.length, "filter", "filters")}, ` : "";
+    return { note: `Not started. ${filters}${counted(review.labels.length, "label", "labels")}.`, state: "none" };
   }
   return { note: `${marked} of ${rows.length} marked`, state: "progress" };
 }

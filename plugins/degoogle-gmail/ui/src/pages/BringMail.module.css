@@ -1,0 +1,94 @@
+/* Prepare's first step in advanced mode: a Takeout archive or Gmail over IMAP. */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lead);
+  font-weight: 600;
+}
+
+.boxes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.intro {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.quiet {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.problem {
+  margin: 0 0 var(--space-3);
+  color: var(--color-status-failed);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.folders {
+  width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.folders th {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  background: var(--color-tint);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.folders td {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-1) var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.folders td:first-child {
+  font-weight: 600;
+}
+
+.folders th:last-child,
+.folders td:last-child {
+  width: 120px;
+}
+
+.after {
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: var(--color-tint);
+}
+
+.afterLabel {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

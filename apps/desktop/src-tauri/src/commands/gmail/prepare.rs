@@ -5,9 +5,11 @@ use std::path::Path;
 
 use dealphabet_core::Core;
 use dealphabet_degoogle_gmail::{
-    JourneyStatus, PrepareStatus, ProviderChoice, Setup, UseAddress, FILE_KEY, JOB_KIND, JOB_PART,
-    JOB_TITLE,
+    JourneyStatus, PrepareStatus, ProviderChoice, Setup, UseAddress, FILE_KEY, GMAIL_IMAP_HOST_ID,
+    GMAIL_IMAP_JOB_KIND, GMAIL_IMAP_JOB_TITLE, JOB_KIND, JOB_PART, JOB_TITLE,
 };
+use serde::Serialize;
+use specta::Type;
 use tauri::State;
 
 use super::{job, CommandError, GMAIL};
@@ -37,10 +39,12 @@ pub fn gmail_provider_choice(core: State<'_, Core>) -> Result<ProviderChoice, Co
 
 fn gmail_status(core: &Core) -> Result<PrepareStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
-    let job = job(core, JOB_KIND)?;
+    let archive = job(core, JOB_KIND)?;
+    let gmail = job(core, GMAIL_IMAP_JOB_KIND)?;
     Ok(dealphabet_degoogle_gmail::prepare_status(
         &ctx,
-        job.as_ref(),
+        archive.as_ref(),
+        gmail.as_ref(),
     )?)
 }
 
@@ -125,4 +129,72 @@ pub fn gmail_use_address(
 ) -> Result<UseAddress, CommandError> {
     let ctx = core.context(GMAIL)?;
     Ok(dealphabet_degoogle_gmail::use_address(&ctx, &address)?)
+}
+
+/// What a Gmail sign-in or count did: Prepare, and the line to show if
+/// Gmail refused or could not be read (GM-26).
+#[derive(Debug, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct GmailImapResult {
+    pub status: PrepareStatus,
+    pub problem: Option<String>,
+}
+
+/// Approve the server the user typed, then sign in to Gmail read-only with
+/// the app password and start reading the folders. The password is kept in
+/// the keychain only when Gmail accepts it. An archive that was the mail
+/// source is forgotten, since Gmail is now (GM-26).
+#[tauri::command]
+#[specta::specta]
+pub async fn gmail_imap_connect(
+    core: State<'_, Core>,
+    server: String,
+    port: u16,
+    user: String,
+    password: String,
+) -> Result<GmailImapResult, CommandError> {
+    core.approve_host(GMAIL, GMAIL_IMAP_HOST_ID, &server, port)?;
+    let was_source = gmail_status(&core)?.mail_from_gmail;
+    let ctx = core.context(GMAIL)?;
+    let problem = tauri::async_runtime::spawn_blocking(move || {
+        dealphabet_degoogle_gmail::gmail_imap_connect(&ctx, &user, &password)
+    })
+    .await??;
+    if problem.is_none() {
+        if !was_source {
+            drop_archive_jobs(&core)?;
+            core.forget_file(GMAIL, FILE_KEY)?;
+        }
+        core.delete_job(GMAIL, GMAIL_IMAP_JOB_KIND)?;
+        core.start_job(GMAIL, GMAIL_IMAP_JOB_KIND, GMAIL_IMAP_JOB_TITLE, JOB_PART)?;
+    }
+    Ok(GmailImapResult {
+        status: gmail_status(&core)?,
+        problem,
+    })
+}
+
+/// Count each Gmail folder again, live (GM-26).
+#[tauri::command]
+#[specta::specta]
+pub async fn gmail_imap_recount(core: State<'_, Core>) -> Result<GmailImapResult, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    let problem = tauri::async_runtime::spawn_blocking(move || {
+        dealphabet_degoogle_gmail::gmail_imap_recount(&ctx)
+    })
+    .await??;
+    Ok(GmailImapResult {
+        status: gmail_status(&core)?,
+        problem,
+    })
+}
+
+/// Forget the app password. What was read, scanned, or copied stays (GM-26).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_imap_disconnect(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
+    core.delete_job(GMAIL, GMAIL_IMAP_JOB_KIND)?;
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::gmail_imap_disconnect(&ctx)?;
+    gmail_status(&core)
 }

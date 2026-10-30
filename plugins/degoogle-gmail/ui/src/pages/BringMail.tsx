@@ -1,0 +1,258 @@
+import type { ReactNode } from "react";
+
+import { commands, unwrap, type PrepareStatus } from "@dealphabet/plugin-client";
+import { Button, GroupBox, Pill } from "@dealphabet/ui-kit";
+
+import { ConnectForm } from "../ConnectForm.tsx";
+import { StepHelp } from "../StepHelp.tsx";
+import { archiveLine, grouped, percent } from "../format.ts";
+import styles from "./BringMail.module.css";
+
+const GMAIL_SERVER = "imap.gmail.com";
+const APP_PASSWORDS = "https://myaccount.google.com/apppasswords";
+
+// gm-prepare-imap, gm-prepare-imap-refused, gm-prepare-imap-connected
+// (GM-26, GM-01). In advanced mode the first step offers a Takeout archive or
+// Gmail over IMAP. While Gmail is the mail source, an archive brings in only
+// contacts, calendars, and filters.
+export function BringMail({
+  status,
+  busy,
+  takeout,
+  onStatus,
+  onChoose,
+  onRead,
+  onForget,
+  run,
+}: {
+  status: PrepareStatus;
+  busy: boolean;
+  /** The Takeout archive part, as Prepare draws it. */
+  takeout: ReactNode;
+  onStatus: (next: PrepareStatus) => void;
+  onChoose: () => void;
+  onRead: () => void;
+  onForget: () => void;
+  run: (action: () => Promise<void>) => Promise<void>;
+}) {
+  const gmail = status.gmail;
+
+  async function connect(host: string, port: number, user: string, password: string): Promise<string | null> {
+    let problem: string | null = null;
+    await run(async () => {
+      const result = await unwrap(commands.gmailImapConnect(host, port, user, password));
+      problem = result.problem ?? null;
+      onStatus(result.status);
+    });
+    return problem;
+  }
+
+  const form = (
+    <ConnectForm
+      server={gmail.server ?? GMAIL_SERVER}
+      user={gmail.user ?? ""}
+      appPasswordPage={APP_PASSWORDS}
+      site="Google"
+      example=", read-only"
+      why="It opens every folder read-only, so nothing in Gmail can change. The password is kept in this computer's keychain and is not shown again. It connects to no other server for Gmail."
+      after="Signing in checks the password and counts the folders."
+      busy={busy}
+      onConnect={connect}
+    />
+  );
+
+  return (
+    <div>
+      <StepHelp stepId="prepare.connect" title="About bringing in your mail">
+        The app reads your mail to measure it, find the services tied to it, and copy it. Either way it is read-only:
+        nothing in Gmail is changed, moved, or deleted.
+      </StepHelp>
+      <div className={styles.head}>
+        <h2 className={styles.title}>Bring in your mail</h2>
+        {status.mailFromGmail ? (
+          gmail.connected ? (
+            <Pill tone="done">Connected</Pill>
+          ) : (
+            <Pill tone="waiting">Disconnected</Pill>
+          )
+        ) : (
+          <Pill tone={status.phase === "ready" ? "done" : "none"}>
+            {status.phase === "ready" ? "Done" : "Not started"}
+          </Pill>
+        )}
+      </div>
+
+      {!status.mailFromGmail && (
+        <div className={styles.boxes}>
+          <GroupBox title="From a Takeout archive" icon="takeout">
+            {takeout}
+          </GroupBox>
+          <GroupBox title="Or connect to Gmail with IMAP" icon="mail" tag={<Pill>Advanced</Pill>}>
+            <p className={styles.intro}>
+              Reads Gmail live with an app password, which you make in your Google account. Mail only: contacts and
+              calendars still need a Takeout, or can be skipped.
+            </p>
+            {form}
+          </GroupBox>
+        </div>
+      )}
+
+      {status.mailFromGmail && (
+        <div className={styles.boxes}>
+          <GroupBox
+            title="Gmail over IMAP"
+            icon="mail"
+            tag={
+              gmail.connected ? (
+                <Pill tone="done">Connected, read-only</Pill>
+              ) : (
+                <Pill tone="waiting">Disconnected</Pill>
+              )
+            }
+          >
+            {gmail.connected ? (
+              <Connected status={status} busy={busy} onStatus={onStatus} run={run} />
+            ) : (
+              <>
+                <p className={styles.intro}>
+                  Disconnected. What was read, scanned, or copied stays. Connect again to scan or copy more.
+                </p>
+                {form}
+              </>
+            )}
+          </GroupBox>
+          <GroupBox title="A Takeout archive, for contacts and calendars" icon="archive">
+            <Extras status={status} busy={busy} onChoose={onChoose} onRead={onRead} onForget={onForget} />
+          </GroupBox>
+          <div className={styles.after}>
+            <div className={styles.afterLabel}>After this step</div>
+            <p className={styles.quiet}>
+              The size of the job, the Accounts scan, and copying mail on Move read from Gmail. Contacts and calendars
+              are not in IMAP: bring in a Takeout for them, or skip them on Move.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The connected account: the read's progress, the folders and their live
+// counts, Count again, and Disconnect.
+function Connected({
+  status,
+  busy,
+  onStatus,
+  run,
+}: {
+  status: PrepareStatus;
+  busy: boolean;
+  onStatus: (next: PrepareStatus) => void;
+  run: (action: () => Promise<void>) => Promise<void>;
+}) {
+  const gmail = status.gmail;
+  return (
+    <>
+      <p className={styles.intro}>
+        Signed in as {gmail.user} at {gmail.server}. The app password is in this computer's keychain.
+      </p>
+      {status.phase === "running" && (
+        <p role="status" className={styles.quiet}>
+          {status.total > 0 ? `Reading Gmail… ${percent(status.done, status.total)}` : "Reading Gmail…"}
+        </p>
+      )}
+      {status.phase === "failed" && (
+        <p role="alert" className={styles.problem}>
+          {status.message}
+        </p>
+      )}
+      <table className={styles.folders}>
+        <thead>
+          <tr>
+            <th>Folder</th>
+            <th>Messages</th>
+          </tr>
+        </thead>
+        <tbody>
+          {gmail.folders.map((folder) => (
+            <tr key={folder.name}>
+              <td>{folder.name}</td>
+              <td>{grouped(folder.count)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className={styles.row}>
+        <Button
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              const result = await unwrap(commands.gmailImapRecount());
+              onStatus(result.status);
+              if (result.problem) throw new Error(result.problem);
+            })
+          }
+        >
+          Count again
+        </Button>
+        <Button
+          disabled={busy}
+          onClick={() => void run(async () => onStatus(await unwrap(commands.gmailImapDisconnect())))}
+        >
+          Disconnect
+        </Button>
+        <span className={styles.quiet}>Disconnecting forgets the app password. What was already scanned or copied stays.</span>
+      </div>
+    </>
+  );
+}
+
+// The archive beside Gmail: contacts, calendars, and filters only.
+function Extras({
+  status,
+  busy,
+  onChoose,
+  onRead,
+  onForget,
+}: {
+  status: PrepareStatus;
+  busy: boolean;
+  onChoose: () => void;
+  onRead: () => void;
+  onForget: () => void;
+}) {
+  const extras = status.extras;
+  if (!extras) {
+    return (
+      <>
+        <p className={styles.intro}>Your mail comes from Gmail. A Takeout archive adds your contacts and calendars.</p>
+        <div className={styles.row}>
+          <Button onClick={onChoose} disabled={busy}>
+            Choose the archive
+          </Button>
+        </div>
+      </>
+    );
+  }
+  return (
+    <>
+      <p className={styles.intro}>{archiveLine(status)}</p>
+      {extras === "running" && (
+        <p role="status" className={styles.quiet}>
+          Reading contacts and calendars…
+        </p>
+      )}
+      {extras === "ready" && <p className={styles.quiet}>Contacts and calendars are read. The mail still comes from Gmail.</p>}
+      <div className={styles.row}>
+        {(extras === "noted" || extras === "failed" || extras === "paused") && (
+          <Button variant="primary" onClick={onRead} disabled={busy}>
+            Read this archive
+          </Button>
+        )}
+        <Button onClick={onForget} disabled={busy}>
+          Forget this archive
+        </Button>
+      </div>
+    </>
+  );
+}

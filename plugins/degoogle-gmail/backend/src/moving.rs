@@ -172,8 +172,13 @@ pub struct MoveProvider {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct MoveState {
-    /// The archive is read, so there is something to move.
+    /// The mail is read, from an archive or from Gmail, so there is something to move.
     pub ready: bool,
+    /// Mail comes from Gmail over IMAP (GM-26), not from an archive.
+    pub mail_from_gmail: bool,
+    /// A Takeout archive is read, so there are contacts, calendars, and a
+    /// mail file to save. False when only Gmail over IMAP was brought in.
+    pub archive: bool,
     pub provider: Option<MoveProvider>,
     pub address: Option<String>,
     pub folders: Vec<Choice>,
@@ -312,8 +317,20 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
         && [(&contacts_item, &check[1]), (&calendar, &check[2])]
             .iter()
             .all(|(status, row)| row.skipped || (imported(status) && settled(row)));
+    let (mail_from_gmail, extras) = ctx.with_db(|conn| {
+        Ok((
+            crate::gmail_imap::is_source(conn)?,
+            crate::takeout::archive_extras_read(conn)?,
+        ))
+    })?;
     Ok(MoveState {
         ready: summary.is_some(),
+        mail_from_gmail,
+        archive: if mail_from_gmail {
+            extras
+        } else {
+            summary.is_some()
+        },
         contacts: summary.as_ref().map(|s| s.contacts).unwrap_or(0),
         provider,
         address,

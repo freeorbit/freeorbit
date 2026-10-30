@@ -236,11 +236,6 @@ pub fn begin(ctx: &PluginContext, included: &BTreeSet<String>) -> Result<(), Plu
 /// they are.
 pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
     let account = account(ctx)?;
-    let info = ctx
-        .file(crate::takeout::FILE_KEY)?
-        .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
-    let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
-    let mut files = ctx.open_file(crate::takeout::FILE_KEY)?;
     let total = crate::takeout::summary(ctx)?
         .map(|s| s.messages)
         .unwrap_or(0);
@@ -294,7 +289,6 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     };
     set_states(ctx, &work, FolderState::Copying)?;
 
-    let mut skip = start;
     let mut seen = 0u64;
     let mut visited = 0u64;
     let mut stop: Option<ImapError> = None;
@@ -315,25 +309,19 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
             Ok(())
         })
     };
-    let paused = archive::each_entry(&mut files, kind, Class::Mail, &mut |_, entry| {
-        mbox::each_message(entry, &mut skip, &mut seen, pause, &mut |message| {
-            visited += 1;
-            let folders = mbox::folders_of(message.labels);
-            if message.too_big {
-                // Too large to hold for an append; counted as turned away.
-                for folder in &folders {
-                    if let Some(item) = work.get_mut(folder).filter(|item| item.failed.is_none()) {
-                        item.turned_away += 1;
-                    }
+    // One message into each ticked folder it is in. Returns false to stop.
+    let mut copy_one = |message: Incoming<'_>| -> Result<bool, PluginError> {
+        visited += 1;
+        let folders = mbox::folders_of(message.labels);
+        if message.too_big {
+            // Too large to hold for an append; counted as turned away.
+            for folder in &folders {
+                if let Some(item) = work.get_mut(folder).filter(|item| item.failed.is_none()) {
+                    item.turned_away += 1;
                 }
-                if (start + visited).is_multiple_of(CHECKPOINT_EVERY) {
-                    save(&work, start + visited).map_err(std::io::Error::other)?;
-                }
-                return Ok(true);
             }
-            let id = imap::message_id(&message.bytes[..header_end(&message.bytes)]);
-            let date = message.date.and_then(mbox::imap_date);
-            let flags = mbox::flags_of(message.labels);
+        } else {
+            let id = imap::message_id(&message.bytes[..header_end(message.bytes)]);
             for folder in &folders {
                 let Some(item) = work.get_mut(folder) else {
                     continue;
@@ -348,9 +336,9 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
                 let sent = rt.block_on(imap::append(
                     &mut session,
                     &item.destination,
-                    &flags,
-                    date.as_deref(),
-                    &message.bytes,
+                    &message.flags,
+                    message.date.as_deref(),
+                    message.bytes,
                 ));
                 match sent {
                     Ok(()) => {
@@ -366,15 +354,47 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
                     }
                 }
             }
-            if (start + visited).is_multiple_of(CHECKPOINT_EVERY) {
-                save(&work, start + visited).map_err(std::io::Error::other)?;
-            }
-            Ok(true)
+        }
+        if (start + visited).is_multiple_of(CHECKPOINT_EVERY) {
+            save(&work, start + visited)?;
+        }
+        Ok(true)
+    };
+    let paused = if ctx.with_db(crate::gmail_imap::is_source)? {
+        let (n, paused) = crate::gmail_imap::each_message(ctx, start, pause, &mut |message| {
+            copy_one(Incoming {
+                bytes: &message.bytes,
+                labels: &message.labels,
+                flags: message.flags.clone(),
+                date: message.date.clone(),
+                too_big: message.too_big,
+            })
+        })?;
+        seen = n.saturating_sub(start);
+        paused
+    } else {
+        let info = ctx
+            .file(crate::takeout::FILE_KEY)?
+            .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
+        let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
+        let mut files = ctx.open_file(crate::takeout::FILE_KEY)?;
+        let mut skip = start;
+        archive::each_entry(&mut files, kind, Class::Mail, &mut |_, entry| {
+            mbox::each_message(entry, &mut skip, &mut seen, pause, &mut |message| {
+                copy_one(Incoming {
+                    bytes: &message.bytes,
+                    labels: message.labels,
+                    flags: mbox::flags_of(message.labels),
+                    date: message.date.and_then(mbox::imap_date),
+                    too_big: message.too_big,
+                })
+                .map_err(std::io::Error::other)
+            })
+            .map_err(|err| err.to_string())
         })
-        .map(|paused| paused || stop.is_some())
-        .map_err(|err| err.to_string())
-    })
-    .map_err(PluginError::Other)?;
+        .map_err(PluginError::Other)?
+    };
+    let paused = paused || stop.is_some();
     save(&work, start + seen)?;
     rt.block_on(imap::sign_out(session));
 
@@ -454,6 +474,15 @@ pub fn accept(ctx: &PluginContext, folder: &str) -> Result<(), PluginError> {
 pub fn clear(conn: &dealphabet_plugin_api::rusqlite::Connection) -> Result<(), PluginError> {
     conn.execute_batch("DELETE FROM imap_folder; DELETE FROM imap_progress;")?;
     Ok(())
+}
+
+/// One message on its way into the new mailbox, from the archive or from Gmail.
+struct Incoming<'a> {
+    bytes: &'a [u8],
+    labels: &'a str,
+    flags: String,
+    date: Option<String>,
+    too_big: bool,
 }
 
 struct Work {

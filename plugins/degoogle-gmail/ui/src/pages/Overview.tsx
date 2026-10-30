@@ -161,7 +161,10 @@ export function Overview() {
             },
             {
               label: "See the size of the job",
-              status: sizeNote(status?.summary, phase) === "Not yet" ? NOT_STARTED : sizeNote(status?.summary, phase),
+              status:
+                sizeNote(status?.summary, phase) === "Not yet"
+                  ? NOT_STARTED
+                  : sizeNote(status?.summary, phase, status?.mailFromGmail),
               state: phase === "ready" ? "done" : "none",
             },
             { label: "Choose a provider", status: picked ? picked.name : NOT_STARTED, state: picked ? "done" : "none" },

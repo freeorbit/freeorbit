@@ -11,10 +11,14 @@ The first build does not use the Gmail API or Google sign-in. There is no Google
 | Route | Who | What it gives | Stories |
 | --- | --- | --- | --- |
 | Takeout archive | Everyday path | Mail as mbox, with Gmail labels in each message. Contacts as vCard. Calendars as iCal. The plugin holds no Google credential. | GM-01, GM-02, GM-07 to GM-10, GM-13 |
-| IMAP with an app password | Power user, advanced mode | A live, read-only view of the mailbox. Useful when the account allows app passwords and the user wants live counts. | GM-26 |
+| IMAP with an app password | Power user, advanced mode | A live, read-only view of the mailbox. While connected it is the mail source: it feeds the size of the job, the scan, and the mail copy in place of an archive. No contacts or calendars. | GM-26 |
 
 - The Takeout path is read-only by nature: the plugin reads a file the user downloaded. The read is the `takeout-read` job. Core keeps the path. The plugin sees the file name, the size, and a read-only handle.
 - IMAP opens folders read-only. The app password is in the keychain and is never shown again.
+- The server is one the user types, filled in with `imap.gmail.com`, and approved like the new mailbox's (the manifest's `gmail-imap` line is `user_entered`). Decided 2026-10-30.
+- The read (`gmail-imap-read`, in `gmail_imap.rs`) lists every folder and fetches each message's Message-ID, flags, size, and sender with PEEK. A folder is a label: `INBOX` is Inbox, the special-use or `[Gmail]/` folders are Sent, Spam, Trash, Drafts, Starred, and Important, All Mail is no label, and any other folder is a label of that name. One entry per Message-ID, so a message in three folders is one message with three labels, in the same form as the archive's `X-Gmail-Labels`. It saves the same summary and folder sets as the archive read, and each message's labels for the copy.
+- The scan and the copy each visit every distinct message once, in folder order, from their own read-only Gmail session. The copy writes to the new mailbox from a second session.
+- Connecting forgets an earlier archive's mail. An archive brought in while Gmail is connected adds only contacts, calendars, and filters (`archive_extras`). Disconnecting forgets the password and keeps what was read, scanned, or copied. An archive brought in after a disconnect becomes the mail source again.
 - Disconnecting forgets the app password, or the path to the archive, and keeps Gmail unchanged.
 
 A Takeout archive is a snapshot. Mail that arrives after the export is not in it. The monitor phase covers that from the new mailbox (below).

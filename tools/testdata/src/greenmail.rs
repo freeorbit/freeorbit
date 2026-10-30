@@ -16,6 +16,8 @@ use std::time::{Duration, Instant};
 pub const IMAGE: &str = "docker.io/greenmail/standalone:2.1.3";
 pub const USER: &str = "mara.lindqvist@newmail.example.net";
 pub const PASSWORD: &str = "dlph-app-password-1";
+/// The Gmail side for GM-26: a Gmail-shaped mailbox, seeded by `seed_gmail`.
+pub const GMAIL_USER: &str = "tomas.okafor@gmail.test";
 /// The name `greenmail start` gives its container, so `stop` can find it.
 pub const SHARED_NAME: &str = "dealphabet-greenmail";
 /// Mailbox users the test container has besides `USER`, one per test, so tests
@@ -114,7 +116,8 @@ impl Greenmail {
 
     fn run(name: &str, port: u16, keep: bool) -> Result<Self, String> {
         let smtp_port = free_port()?;
-        let users = std::iter::once(USER.to_owned())
+        let users = [USER.to_owned(), GMAIL_USER.to_owned()]
+            .into_iter()
             .chain((0..TEST_USERS).map(test_user))
             .map(|address| {
                 let (login, domain) = address.split_once('@').unwrap_or((&address, "example.net"));
@@ -287,5 +290,58 @@ pub fn deliver(smtp_port: u16, to: &str, raw: &str) -> Result<(), String> {
             .map_err(|err| err.to_string())?;
         expect(code)?;
     }
+    Ok(())
+}
+
+/// Put one message into a user's folder over plain IMAP, making the folder
+/// first. For seeding a mailbox; the app never writes this way to Gmail.
+pub fn append(port: u16, user: &str, folder: &str, flags: &str, raw: &str) -> Result<(), String> {
+    use std::io::{BufRead, BufReader, Write};
+    let stream =
+        std::net::TcpStream::connect(("127.0.0.1", port)).map_err(|err| err.to_string())?;
+    let mut reader = BufReader::new(stream.try_clone().map_err(|err| err.to_string())?);
+    let mut writer = stream;
+    let mut wait = |tag: &str| -> Result<String, String> {
+        loop {
+            let mut line = String::new();
+            reader.read_line(&mut line).map_err(|err| err.to_string())?;
+            if line.is_empty() {
+                return Err("IMAP closed the connection".into());
+            }
+            if line.starts_with('+') || line.starts_with(tag) {
+                return Ok(line);
+            }
+        }
+    };
+    wait("* OK")?;
+    let body = raw.replace("\r\n", "\n").replace('\n', "\r\n");
+    let mut send = |text: &str| {
+        writer
+            .write_all(text.as_bytes())
+            .map_err(|err| err.to_string())
+    };
+    send(&format!("a1 LOGIN \"{user}\" \"{PASSWORD}\"\r\n"))?;
+    let ok = wait("a1 ")?;
+    if !ok.starts_with("a1 OK") {
+        return Err(format!("LOGIN: {ok}"));
+    }
+    if !folder.eq_ignore_ascii_case("INBOX") {
+        send(&format!("a2 CREATE \"{folder}\"\r\n"))?;
+        wait("a2 ")?;
+    }
+    send(&format!(
+        "a3 APPEND \"{folder}\" ({flags}) {{{}}}\r\n",
+        body.len()
+    ))?;
+    let go = wait("a3 ")?;
+    if !go.starts_with('+') {
+        return Err(format!("APPEND: {go}"));
+    }
+    send(&format!("{body}\r\n"))?;
+    let done = wait("a3 ")?;
+    if !done.starts_with("a3 OK") {
+        return Err(format!("APPEND: {done}"));
+    }
+    send("a4 LOGOUT\r\n")?;
     Ok(())
 }

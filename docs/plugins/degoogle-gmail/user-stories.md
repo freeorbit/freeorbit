@@ -375,9 +375,13 @@ As a power user, I want to connect with IMAP and an app password, so that I can 
 
 Acceptance:
 
-- Advanced mode offers IMAP alongside the Takeout archive (GM-01).
+- Advanced mode offers IMAP alongside the Takeout archive (GM-01), on Prepare's first step. With advanced mode on, that step is "Bring in your mail".
+- Before it connects, the step names the server it will connect to (`imap.gmail.com`) and says the connection is read-only. Nothing in Gmail is changed, moved, or deleted.
+- A refused password says so, with an example of the app-password shape, and does not use the danger color.
+- Once connected, the step shows the folders and their message counts, read live. The size of the job (GM-02), the scan (GM-13), and the mail copy to the new provider (GM-07) read from this connection in place of an archive.
+- Contacts and calendars are not in IMAP. The Move steps for them say they need a Takeout archive, and they can be skipped.
 - The app password is not shown again after it is saved, and it is not written into a checklist export (GM-27) or a backup in plain text (APP-21).
-- I can forget the app password and disconnect.
+- I can disconnect. Disconnecting forgets the app password and keeps what was already scanned or copied.
 - The step finishes with AI off.
 
 ### GM-27. Export the checklist

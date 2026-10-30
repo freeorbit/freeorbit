@@ -9,6 +9,7 @@ mod copy;
 mod export;
 mod filters;
 mod finish;
+mod gmail_imap;
 mod guide;
 mod headers;
 mod imap;
@@ -58,6 +59,12 @@ pub use finish::watch::{
 pub use finish::{
     retire, set_backup, view as finish_view, BackupState, Finish, RetireChoice,
     JOB_PART as FINISH_JOB_PART,
+};
+pub use gmail_imap::{
+    connect as gmail_imap_connect, disconnect as gmail_imap_disconnect, read as gmail_imap_read,
+    recount as gmail_imap_recount, view as gmail_imap_view, GmailFolder, GmailImap,
+    HOST_ID as GMAIL_IMAP_HOST_ID, JOB_KIND as GMAIL_IMAP_JOB_KIND,
+    JOB_TITLE as GMAIL_IMAP_JOB_TITLE,
 };
 pub use guide::{
     clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
@@ -313,6 +320,22 @@ const MIGRATIONS: &[Migration] = &[
         choice TEXT NOT NULL,
         day TEXT NOT NULL
     );",
+    "CREATE TABLE gmail_imap_account (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        user TEXT NOT NULL
+    );
+    CREATE TABLE gmail_imap_folder (
+        n INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        count INTEGER NOT NULL
+    );
+    CREATE TABLE gmail_imap_message (
+        id TEXT PRIMARY KEY,
+        labels TEXT NOT NULL
+    );
+    CREATE TABLE archive_extras (
+        id INTEGER PRIMARY KEY CHECK (id = 1)
+    );",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -355,6 +378,9 @@ impl Plugin for DegoogleGmail {
         }
         if kind == scan::JOB_KIND {
             return scan::read(ctx, pause);
+        }
+        if kind == gmail_imap::JOB_KIND {
+            return gmail_imap::read(ctx, pause);
         }
         if kind == tell::JOB_KIND {
             return tell::run(ctx, pause);
@@ -733,6 +759,7 @@ mod released_migrations {
         "2760f6bb023aa6e6",
         "91dbdf6cce8c4db6",
         "cf373bb71e5be671",
+        "fe948456abad6389",
     ];
 
     fn fingerprint(text: &str) -> String {

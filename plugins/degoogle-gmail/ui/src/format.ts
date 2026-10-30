@@ -49,9 +49,13 @@ export function bringNote(phase: ReadPhase | undefined): string {
   }
 }
 
-export function sizeNote(summary: TakeoutSummary | null | undefined, phase: ReadPhase | undefined): string {
+export function sizeNote(
+  summary: TakeoutSummary | null | undefined,
+  phase: ReadPhase | undefined,
+  live = false,
+): string {
   if (summary) {
-    return `${counted(summary.messages, "message", "messages")}. About ${counted(summary.serviceEstimate, "service", "services")}, an estimate. A snapshot.`;
+    return `${counted(summary.messages, "message", "messages")}${live ? ", live" : ""}. About ${counted(summary.serviceEstimate, "service", "services")}, an estimate.${live ? "" : " A snapshot."}`;
   }
   if (phase === "running" || phase === "paused") return "Reading…";
   return "Not yet";
@@ -135,4 +139,13 @@ export function dayLabel(day: string): string {
   const [, month, date] = day.split("-").map(Number);
   if (!month || !date) return day;
   return `${date} ${MONTHS[month - 1]}`;
+}
+
+/** A typed server as host and port. "host:port" keeps the port, else IMAP over TLS on 993, or GreenMail's 3143 on loopback. */
+export function splitServer(text: string): { host: string; port: number } {
+  const trimmed = text.trim();
+  const match = /^(.*?):(\d{1,5})$/.exec(trimmed);
+  if (match?.[1] && match[2] && !match[1].includes(":")) return { host: match[1], port: Number(match[2]) };
+  const loopback = trimmed === "localhost" || trimmed === "127.0.0.1";
+  return { host: trimmed, port: loopback ? 3143 : 993 };
 }

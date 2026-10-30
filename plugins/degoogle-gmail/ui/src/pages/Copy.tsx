@@ -1,16 +1,14 @@
-import { useState } from "react";
-
 import {
   commands,
-  openWebAddress,
   unwrap,
   type CopyFolder,
   type CopyView,
   type MoveProvider,
   type MoveView,
 } from "@dealphabet/plugin-client";
-import { Button, Icon, Pill } from "@dealphabet/ui-kit";
+import { Button, Pill } from "@dealphabet/ui-kit";
 
+import { ConnectForm } from "../ConnectForm.tsx";
 import { StepHelp } from "../StepHelp.tsx";
 import { percent } from "../format.ts";
 import styles from "./MoveSteps.module.css";
@@ -109,6 +107,7 @@ function failedLabel(ticked: CopyFolder[]) {
   return n === 1 ? "1 folder failed" : `${n} folders failed`;
 }
 
+// gm-move-connect, gm-move-connect-refused: sign in to the new mailbox.
 function Connect({
   provider,
   address,
@@ -120,112 +119,27 @@ function Connect({
   busy: boolean;
   run: (action: () => Promise<MoveView>) => Promise<void>;
 }) {
-  const [server, setServer] = useState(provider.imapHost ?? "");
-  const [user, setUser] = useState(address);
-  const [password, setPassword] = useState("");
-  const [refused, setRefused] = useState<string | null>(null);
-  const site = provider.siteName;
-  const { host, port } = splitServer(server);
-
-  async function connect() {
-    await run(async () => {
-      const result = await unwrap(commands.gmailCopyConnect(host, port, user, password));
-      setRefused(result.refused ?? null);
-      return result.view;
-    });
-  }
-
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (host && password && !refused && !busy) void connect();
+    <ConnectForm
+      label="Connect to your new mailbox"
+      server={provider.imapHost ?? ""}
+      user={address}
+      appPasswordPage={provider.appPasswordPage ?? null}
+      site={provider.siteName}
+      why="To copy mail into your new mailbox and read forwarded mail. It connects to no other server for this. You can change the server later, and it asks again."
+      after="Signing in checks the password. Nothing is copied yet."
+      busy={busy}
+      onConnect={async (host, port, user, password) => {
+        let refused: string | null = null;
+        await run(async () => {
+          const result = await unwrap(commands.gmailCopyConnect(host, port, user, password));
+          refused = result.refused ?? null;
+          return result.view;
+        });
+        return refused;
       }}
-    >
-      <div className={styles.label}>Connect to your new mailbox</div>
-      <div className={styles.form}>
-        <span className={styles.formLabel}>Server</span>
-        <input
-          className={styles.input}
-          aria-label="Server"
-          value={server}
-          spellCheck={false}
-          placeholder="imap.example.com"
-          onChange={(event) => {
-            setServer(event.target.value);
-            setRefused(null);
-          }}
-        />
-        <span className={styles.formLabel}>Sign in as</span>
-        <input
-          className={styles.input}
-          aria-label="Sign in as"
-          value={user}
-          spellCheck={false}
-          onChange={(event) => {
-            setUser(event.target.value);
-            setRefused(null);
-          }}
-        />
-        <span className={styles.formLabel}>App password</span>
-        <input
-          className={refused ? `${styles.input} ${styles.refused}` : styles.input}
-          aria-label="App password"
-          type="password"
-          value={password}
-          placeholder="Paste the app password"
-          aria-invalid={refused ? true : undefined}
-          onChange={(event) => {
-            setPassword(event.target.value);
-            setRefused(null);
-          }}
-        />
-        {refused && (
-          <p className={`${styles.refusedLine} ${styles.formWide}`} role="alert">
-            <span className={styles.mark} aria-hidden="true">
-              !
-            </span>
-            {refused}
-          </p>
-        )}
-        {provider.appPasswordPage && (
-          <div className={styles.formWide}>
-            <button
-              type="button"
-              className={styles.link}
-              title={provider.appPasswordPage}
-              onClick={() => void openWebAddress(provider.appPasswordPage!)}
-            >
-              Make an app password at {site}
-              <Icon name="external" />
-            </button>
-          </div>
-        )}
-      </div>
-      <div className={styles.approve}>
-        <div className={styles.strong}>This app will connect to {host || "the server above"}</div>
-        <p className={styles.quiet}>
-          To copy mail into your new mailbox and read forwarded mail. It connects to no other server for this. You can
-          change the server later, and it asks again.
-        </p>
-        <div className={styles.row}>
-          <Button type="submit" variant="primary" disabled={!host || !password || Boolean(refused) || busy}>
-            Allow and connect
-          </Button>
-          <span className={styles.quiet}>Signing in checks the password. Nothing is copied yet.</span>
-        </div>
-      </div>
-    </form>
+    />
   );
-}
-
-/** `imap.example.com` or `host:port`. A loopback test server is plain IMAP on 3143. */
-function splitServer(text: string): { host: string; port: number } {
-  const trimmed = text.trim();
-  const match = /^(.*?):(\d{1,5})$/.exec(trimmed);
-  if (match?.[1] && match[2] && !match[1].includes(":")) return { host: match[1], port: Number(match[2]) };
-  const loopback = trimmed === "localhost" || trimmed === "127.0.0.1";
-  return { host: trimmed, port: loopback ? 3143 : 993 };
 }
 
 function Ready({

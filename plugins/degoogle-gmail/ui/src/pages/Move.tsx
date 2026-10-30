@@ -18,7 +18,7 @@ import { counted, percent } from "../format.ts";
 import { CopyMail } from "./Copy.tsx";
 import { FiltersAndLabels, ForwardMail, forwardNote, reviewNote } from "./Followup.tsx";
 import { MoveCheck } from "./MoveCheck.tsx";
-import { Choices, MoveItemStep, NAMES } from "./MoveItemStep.tsx";
+import { Choices, MoveItemStep, NAMES, NeedsArchive } from "./MoveItemStep.tsx";
 import styles from "./MoveSteps.module.css";
 
 const PLUGIN = "degoogle-gmail";
@@ -118,24 +118,32 @@ export function Move() {
     (row) => row.result === "differs" && !row.accepted && !(copy && row.item === "mail"),
   );
 
+  // With mail from Gmail over IMAP and no archive, a saved-file item has
+  // nothing to save from (GM-26). Skipped stays skipped.
+  const needsArchive = (item: ItemStatus) => state.mailFromGmail && !state.archive && item.state !== "skipped";
+  const fromArchive = (item: ItemStatus, size: string) =>
+    needsArchive(item) ? { note: "Needs a Takeout archive.", state: "none" as const } : itemNote(item, site, size);
+
   const steps: { id: StepId; title: string; note: string; state?: StatusState; icon: IconName }[] = [
     {
       id: "mail",
       title: "Mail",
       icon: "mail",
-      ...(copy ? copyNote(copy) : itemNote(state.mail, site, `${state.messagesInFile.toLocaleString()} messages`)),
+      ...(copy
+        ? fromGmail(copyNote(copy), state.mailFromGmail)
+        : fromArchive(state.mail, `${state.messagesInFile.toLocaleString()} messages`)),
     },
     {
       id: "contacts",
       title: "Contacts",
       icon: "contacts",
-      ...itemNote(state.contactsItem, site, counted(state.contacts, "contact", "contacts")),
+      ...fromArchive(state.contactsItem, counted(state.contacts, "contact", "contacts")),
     },
     {
       id: "calendar",
       title: "Calendar",
       icon: "calendar",
-      ...itemNote(state.calendar, site, counted(state.calendars.length, "calendar", "calendars")),
+      ...fromArchive(state.calendar, counted(state.calendars.length, "calendar", "calendars")),
     },
     {
       id: "check",
@@ -166,7 +174,10 @@ export function Move() {
           {step === "mail" && copy && (
             <CopyMail copy={copy} provider={provider} address={address} busy={busy} run={run} />
           )}
-          {step === "mail" && !copy && (
+          {step === "mail" && !copy && needsArchive(state.mail) && (
+            <NeedsArchive item="mail" site={site} busy={busy} onSkip={() => undefined} />
+          )}
+          {step === "mail" && !copy && !needsArchive(state.mail) && (
             <MoveItemStep
               item="mail"
               status={state.mail}
@@ -204,7 +215,15 @@ export function Move() {
               onResume={() => void run(async () => (await unwrap(commands.resumeJobs(PLUGIN)), unwrap(commands.gmailMoveState())))}
             />
           )}
-          {step === "contacts" && (
+          {step === "contacts" && needsArchive(state.contactsItem) && (
+            <NeedsArchive
+              item="contacts"
+              site={site}
+              busy={busy}
+              onSkip={() => void run(() => unwrap(commands.gmailMoveMark("contacts", "skipped")))}
+            />
+          )}
+          {step === "contacts" && !needsArchive(state.contactsItem) && (
             <MoveItemStep
               item="contacts"
               status={state.contactsItem}
@@ -228,7 +247,15 @@ export function Move() {
               onMark={(next) => void run(() => unwrap(commands.gmailMoveMark("contacts", next)))}
             />
           )}
-          {step === "calendar" && (
+          {step === "calendar" && needsArchive(state.calendar) && (
+            <NeedsArchive
+              item="calendar"
+              site={site}
+              busy={busy}
+              onSkip={() => void run(() => unwrap(commands.gmailMoveMark("calendar", "skipped")))}
+            />
+          )}
+          {step === "calendar" && !needsArchive(state.calendar) && (
             <MoveItemStep
               item="calendar"
               status={state.calendar}
@@ -294,6 +321,12 @@ export function Move() {
       </PartLayout>
     </div>
   );
+}
+
+/** The Mail step's note says when the mail comes from Gmail over IMAP (GM-26). */
+function fromGmail(note: { note: string; state?: StatusState }, gmail: boolean): { note: string; state?: StatusState } {
+  if (!gmail || !note.note.startsWith("Ready.")) return note;
+  return { ...note, note: `${note.note.replace(/\.$/, "")}, from Gmail over IMAP.` };
 }
 
 /** The Mail step's note when this app copies over IMAP. */

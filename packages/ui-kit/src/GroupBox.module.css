@@ -6,21 +6,35 @@
   padding: var(--space-5) var(--space-4) var(--space-4);
 }
 
-/* The title sits on the frame line and hides the line behind it. */
-.title {
+/* The title and tag sit on the frame line and hide the line behind them.
+   --legend-bg is the color the box sits on: the page, or a panel. */
+.legend {
   position: absolute;
   top: -11px;
   left: var(--space-3);
+  display: flex;
+  align-items: center;
+}
+
+.title,
+.tag {
+  padding: 0 6px;
+  background: var(--legend-bg, var(--color-bg));
+}
+
+.title {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  padding: 0 6px;
-  background: var(--color-bg);
   font-size: var(--font-size-heading);
   font-weight: 600;
 }
 
 .title svg {
   color: var(--color-text-secondary);
+}
+
+.tag {
+  display: inline-flex;
 }

@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
+use dealphabet_plugin_api::rusqlite::{params, Connection, OptionalExtension};
 use dealphabet_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -60,12 +60,34 @@ pub struct PrepareStatus {
     pub total: u64,
     pub message: String,
     pub summary: Option<TakeoutSummary>,
+    /// Mail comes from Gmail over IMAP (GM-26). `phase` is then Gmail's read.
+    pub mail_from_gmail: bool,
+    /// The Gmail connection, for advanced mode.
+    pub gmail: crate::gmail_imap::GmailImap,
+    /// Beside Gmail over IMAP: the archive read for contacts, calendars, and
+    /// filters. `None` when no archive is picked.
+    pub extras: Option<ReadPhase>,
 }
 
-/// Forget the read archive and everything taken from it: the summary, the
-/// scan, and the move's saved files, checks, and folder choices. A new
-/// archive is a new snapshot, so none of that applies to it.
+/// Forget the archive. While Gmail over IMAP is connected, only what the
+/// archive added is forgotten: contacts, calendars, and filters. Else
+/// everything is, as `clear_all` says, and the archive is the mail source.
 pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
+    if ctx.with_db(crate::gmail_imap::is_source)? {
+        if crate::gmail_imap::connected(ctx)? {
+            return ctx.with_db(clear_extras);
+        }
+        // Gmail was disconnected, so the archive becomes the mail source.
+        ctx.with_db(crate::gmail_imap::forget_source)?;
+    }
+    clear_all(ctx)
+}
+
+/// Forget the read mail and everything taken from it: the summary, the
+/// scan, and the move's saved files, checks, and folder choices. A new
+/// archive, or a new Gmail connection, is a new snapshot, so none of that
+/// applies to it.
+pub(crate) fn clear_all(ctx: &PluginContext) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         conn.execute_batch(
             "DELETE FROM takeout_summary;
@@ -84,40 +106,72 @@ pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
              DELETE FROM review_mark;
              DELETE FROM takeout_owner;
              DELETE FROM contact;
-             DELETE FROM tell_pick;",
+             DELETE FROM tell_pick;
+             DELETE FROM archive_extras;
+             DELETE FROM gmail_imap_message;",
         )?;
         crate::copy::clear(conn)?;
         Ok(())
     })
 }
 
+/// Forget what an archive added beside Gmail over IMAP, and say so in the summary.
+fn clear_extras(conn: &Connection) -> Result<(), PluginError> {
+    conn.execute_batch(
+        "DELETE FROM archive_extras;
+         DELETE FROM contact;
+         DELETE FROM tell_pick;
+         DELETE FROM takeout_calendar;
+         DELETE FROM takeout_filter_file;
+         DELETE FROM takeout_filter;
+         DELETE FROM move_item WHERE item IN ('contacts', 'calendar');
+         UPDATE takeout_summary SET contacts = 0, calendars = 0, missing = 'contacts,calendars';",
+    )?;
+    Ok(())
+}
+
+/// An archive brought in beside Gmail over IMAP has been read for its
+/// contacts, calendars, and filters.
+pub(crate) fn archive_extras_read(conn: &Connection) -> Result<bool, PluginError> {
+    Ok(conn
+        .query_row("SELECT 1 FROM archive_extras WHERE id = 1", [], |_| Ok(()))
+        .optional()?
+        .is_some())
+}
+
 pub fn summary(ctx: &PluginContext) -> Result<Option<TakeoutSummary>, PluginError> {
     ctx.with_db(load_summary)
 }
 
+/// Where Prepare stands. `job` is the archive read, and `gmail_job` is
+/// Gmail's read over IMAP.
 pub fn status(
     ctx: &PluginContext,
     job: Option<&JobSnapshot>,
+    gmail_job: Option<&JobSnapshot>,
 ) -> Result<PrepareStatus, PluginError> {
     let file = ctx.file(FILE_KEY)?;
     let summary = summary(ctx)?;
+    let (mail_from_gmail, extras_read) = ctx.with_db(|conn| {
+        Ok((
+            crate::gmail_imap::is_source(conn)?,
+            archive_extras_read(conn)?,
+        ))
+    })?;
+    let archive_job = job;
+    let extras = (mail_from_gmail && file.is_some()).then(|| {
+        if extras_read {
+            ReadPhase::Ready
+        } else {
+            phase_of(archive_job, false, true)
+        }
+    });
+    let job = if mail_from_gmail { gmail_job } else { job };
     let (done, total, message) = match job {
         Some(job) => (job.done, job.total, job.message.clone()),
         None => (0, 0, String::new()),
     };
-    let phase = if summary.is_some() {
-        ReadPhase::Ready
-    } else if matches!(job.map(|job| job.state), Some(JobState::Running)) {
-        ReadPhase::Running
-    } else if matches!(job.map(|job| job.state), Some(JobState::Paused)) {
-        ReadPhase::Paused
-    } else if matches!(job.map(|job| job.state), Some(JobState::Failed)) {
-        ReadPhase::Failed
-    } else if file.is_some() {
-        ReadPhase::Noted
-    } else {
-        ReadPhase::None
-    };
+    let phase = phase_of(job, summary.is_some(), file.is_some() && !mail_from_gmail);
     Ok(PrepareStatus {
         file_name: file.as_ref().map(|file| file.name.clone()),
         file_bytes: file.as_ref().map(|file| file.bytes).unwrap_or(0),
@@ -127,7 +181,23 @@ pub fn status(
         total,
         message,
         summary,
+        mail_from_gmail,
+        gmail: crate::gmail_imap::view(ctx)?,
+        extras,
     })
+}
+
+/// A read's phase from its job: ready once read, else what the job says,
+/// else noted when there is something to read.
+fn phase_of(job: Option<&JobSnapshot>, read: bool, noted: bool) -> ReadPhase {
+    match job.map(|job| job.state) {
+        _ if read => ReadPhase::Ready,
+        Some(JobState::Running | JobState::Queued) => ReadPhase::Running,
+        Some(JobState::Paused) => ReadPhase::Paused,
+        Some(JobState::Failed) => ReadPhase::Failed,
+        _ if noted => ReadPhase::Noted,
+        _ => ReadPhase::None,
+    }
 }
 
 /// Read the picked archive for the shape check, saving nothing.
@@ -147,11 +217,27 @@ pub fn inspect(ctx: &PluginContext) -> Result<archive::Snapshot, PluginError> {
 }
 
 /// Read the picked archive. A pause keeps the messages already counted.
+/// With Gmail over IMAP as the mail source, the archive adds only its
+/// contacts, calendars, and filters, and the mail summary stays Gmail's.
 pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
-    if summary(ctx)?.is_some() {
+    let beside_imap = ctx.with_db(crate::gmail_imap::is_source)?;
+    let finished = if beside_imap {
+        ctx.with_db(archive_extras_read)?
+    } else {
+        summary(ctx)?.is_some()
+    };
+    if finished {
         return Ok(JobRun::Finished);
     }
-    let resume = load_resume(ctx)?;
+    let resume = if beside_imap {
+        Resume {
+            messages: 0,
+            domains: BTreeSet::new(),
+            folder_sets: BTreeMap::new(),
+        }
+    } else {
+        load_resume(ctx)?
+    };
     let info = ctx
         .file(FILE_KEY)?
         .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
@@ -165,12 +251,16 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     })
     .map_err(PluginError::Other)?;
     if snap.paused {
-        save_progress(ctx, snap.messages, &snap.domains)?;
-        save_folder_sets(ctx, &snap.folder_sets)?;
+        if !beside_imap {
+            save_progress(ctx, snap.messages, &snap.domains)?;
+            save_folder_sets(ctx, &snap.folder_sets)?;
+        }
         return Ok(JobRun::Paused);
     }
-    save_summary(ctx, &snap)?;
-    save_folder_sets(ctx, &snap.folder_sets)?;
+    if !beside_imap {
+        save_summary(ctx, &snap)?;
+        save_folder_sets(ctx, &snap.folder_sets)?;
+    }
     ctx.with_db(|conn| {
         conn.execute("DELETE FROM takeout_filter", [])?;
         conn.execute(
@@ -191,18 +281,36 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
                 params![n as i64, card.name, card.emails.join("\n")],
             )?;
         }
-        conn.execute("DELETE FROM takeout_owner", [])?;
-        if let Some(owner) = &snap.owner {
-            conn.execute(
-                "INSERT INTO takeout_owner (id, address) VALUES (1, ?1)",
-                params![owner],
-            )?;
+        if !beside_imap {
+            conn.execute("DELETE FROM takeout_owner", [])?;
+            if let Some(owner) = &snap.owner {
+                conn.execute(
+                    "INSERT INTO takeout_owner (id, address) VALUES (1, ?1)",
+                    params![owner],
+                )?;
+            }
         }
         conn.execute("DELETE FROM takeout_calendar", [])?;
         for (name, events) in &snap.calendar_list {
             conn.execute(
                 "INSERT OR REPLACE INTO takeout_calendar (name, events) VALUES (?1, ?2)",
                 params![name, *events as i64],
+            )?;
+        }
+        if beside_imap {
+            conn.execute("INSERT OR REPLACE INTO archive_extras (id) VALUES (1)", [])?;
+            let missing = [
+                (snap.contacts == 0, "contacts"),
+                (snap.calendars == 0, "calendars"),
+            ]
+            .iter()
+            .filter(|(gone, _)| *gone)
+            .map(|(_, name)| *name)
+            .collect::<Vec<_>>()
+            .join(",");
+            conn.execute(
+                "UPDATE takeout_summary SET contacts = ?1, calendars = ?2, missing = ?3",
+                params![snap.contacts as i64, snap.calendars as i64, missing],
             )?;
         }
         Ok(())

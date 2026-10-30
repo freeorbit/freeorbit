@@ -187,47 +187,54 @@ pub fn status(ctx: &PluginContext, job: Option<&JobSnapshot>) -> Result<ScanStat
     })
 }
 
-/// Scan the Takeout mailbox that was already read. A pause keeps the rows so far.
+/// Scan the mailbox that was already read, from the Takeout archive or from
+/// Gmail over IMAP, whichever is the mail source. A pause keeps the rows so far.
 pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
     if finished(ctx)? {
         return Ok(JobRun::Finished);
     }
     let summary = takeout::summary(ctx)?
-        .ok_or_else(|| PluginError::Other("Read the Takeout archive before scanning it.".into()))?;
+        .ok_or_else(|| PluginError::Other("Bring in your mail before scanning it.".into()))?;
     let total = summary.messages;
-    let info = ctx
-        .file(FILE_KEY)?
-        .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
-    let mut files = ctx.open_file(FILE_KEY)?;
-    if files.is_empty() {
-        return Err(PluginError::Other("Choose a Takeout archive first.".into()));
-    }
-    let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
     let skip = progress_messages(ctx)?;
     let orgs = std::cell::RefCell::new(load_all(ctx)?);
     let seen = std::cell::Cell::new(skip);
     let failed: std::cell::RefCell<Option<PluginError>> = std::cell::RefCell::new(None);
-    let (end, paused) = crate::mail_pass::scan_mail(
-        &mut files,
-        kind,
-        skip,
-        pause,
-        &mut |n| {
-            seen.set(n);
-            ctx.report(n, total, "Scanning mail");
-            if failed.borrow().is_none() && n % 32 == 0 {
-                if let Err(err) = save(ctx, n, false, &orgs.borrow()) {
-                    *failed.borrow_mut() = Some(err);
-                }
+    let mut progress = |n: u64| {
+        seen.set(n);
+        ctx.report(n, total, "Scanning mail");
+        if failed.borrow().is_none() && n.is_multiple_of(32) {
+            if let Err(err) = save(ctx, n, false, &orgs.borrow()) {
+                *failed.borrow_mut() = Some(err);
             }
-        },
-        &mut |headers| {
-            if failed.borrow().is_none() {
-                absorb(&mut orgs.borrow_mut(), headers);
-            }
-        },
-    )
-    .map_err(PluginError::Other)?;
+        }
+    };
+    let mut visit = |headers: &[(String, String)]| {
+        if failed.borrow().is_none() {
+            absorb(&mut orgs.borrow_mut(), headers);
+        }
+    };
+    let (end, paused) = if ctx.with_db(crate::gmail_imap::is_source)? {
+        crate::gmail_imap::each_header(ctx, skip, pause, &mut progress, &mut visit)?
+    } else {
+        let info = ctx
+            .file(FILE_KEY)?
+            .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
+        let mut files = ctx.open_file(FILE_KEY)?;
+        if files.is_empty() {
+            return Err(PluginError::Other("Choose a Takeout archive first.".into()));
+        }
+        let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
+        crate::mail_pass::scan_mail(
+            &mut files,
+            kind,
+            skip,
+            pause,
+            &mut progress,
+            &mut |headers| visit(headers),
+        )
+        .map_err(PluginError::Other)?
+    };
     if let Some(err) = failed.into_inner() {
         return Err(err);
     }
