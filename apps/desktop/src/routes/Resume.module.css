@@ -1,10 +1,8 @@
-.page {
-  max-width: 640px;
-}
-
+/* The header runs the full width. Only what is under it is kept narrow. */
 .actions {
   display: flex;
   gap: var(--space-3);
+  max-width: 640px;
 }
 
 .error {

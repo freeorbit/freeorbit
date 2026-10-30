@@ -54,7 +54,7 @@ export function Resume() {
       : `You left ${plugin?.name ?? "this plugin"} on the overview.`;
 
   return (
-    <div className={styles.page}>
+    <div>
       <PageHeader path={[{ label: "Continue" }]} title="Continue your move?" lead={where} />
       <div className={styles.actions}>
         <Button variant="primary" onClick={() => void resume()} disabled={!place || busy}>
