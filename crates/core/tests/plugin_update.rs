@@ -1,0 +1,158 @@
+//! A plugin that asks for something new after an update (APP-05), and the
+//! allowance for the update check (APP-20).
+
+use std::path::Path;
+use std::sync::Arc;
+
+use dealphabet_core::{Core, CoreError, MemorySecrets};
+use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, PluginError};
+
+struct Sample {
+    manifest: Manifest,
+}
+
+impl Plugin for Sample {
+    fn manifest(&self) -> &Manifest {
+        &self.manifest
+    }
+
+    fn migrations(&self) -> &'static [Migration] {
+        &[]
+    }
+
+    fn run_job(
+        &self,
+        _ctx: &PluginContext,
+        _kind: &str,
+        _pause: &mut dyn FnMut() -> bool,
+    ) -> Result<JobRun, PluginError> {
+        Ok(JobRun::Finished)
+    }
+}
+
+const BASE: &str = r#"
+    id = "sample"
+    name = "Sample"
+    version = "0.1.0"
+    story_prefix = "SM"
+    summary = "A sample plugin."
+
+    [[accounts]]
+    id = "source"
+    label = "Source mailbox"
+    access = "read-only"
+
+    [[hosts]]
+    id = "server"
+    reason = "Copy mail into the server you enter."
+    user_entered = true
+"#;
+
+const NEW_HOST: &str = r#"
+    [[hosts]]
+    id = "calendar"
+    reason = "Read your calendar server."
+    user_entered = true
+"#;
+
+fn open_with(dir: &Path, toml: &str) -> Core {
+    let manifest = Manifest::from_toml(toml).unwrap();
+    let plugin: Arc<dyn Plugin> = Arc::new(Sample { manifest });
+    Core::open(dir, vec![plugin], Arc::new(MemorySecrets::default())).unwrap()
+}
+
+fn summary(core: &Core) -> dealphabet_core::PluginSummary {
+    core.plugins().unwrap().remove(0)
+}
+
+fn updated() -> String {
+    format!("{BASE}{NEW_HOST}").replace("0.1.0", "0.2.0")
+}
+
+#[test]
+fn an_update_with_no_new_line_leaves_the_plugin_on() {
+    let dir = tempfile::tempdir().unwrap();
+    open_with(dir.path(), BASE).install("sample", &[]).unwrap();
+
+    let core = open_with(dir.path(), &BASE.replace("0.1.0", "0.2.0"));
+    let plugin = summary(&core);
+    assert!(plugin.enabled);
+    assert!(plugin.new_lines.is_empty());
+}
+
+#[test]
+fn a_new_line_keeps_the_plugin_off_until_it_is_accepted() {
+    let dir = tempfile::tempdir().unwrap();
+    open_with(dir.path(), BASE).install("sample", &[]).unwrap();
+
+    let core = open_with(dir.path(), &updated());
+    let plugin = summary(&core);
+    assert!(plugin.installed);
+    assert!(!plugin.enabled);
+    assert_eq!(plugin.new_lines, ["Network: Read your calendar server."]);
+    assert!(core.context("sample").is_err());
+    match core.set_enabled("sample", true) {
+        Err(CoreError::Refused(text)) => assert!(text.contains("Accept"), "{text}"),
+        other => panic!("expected a refusal, got {other:?}"),
+    }
+
+    drop(core);
+    let core = open_with(dir.path(), &updated());
+    assert!(!summary(&core).enabled, "refusing lasts across a restart");
+    assert_eq!(summary(&core).new_lines.len(), 1);
+
+    core.accept_new_lines("sample").unwrap();
+    let plugin = summary(&core);
+    assert!(plugin.enabled);
+    assert!(plugin.new_lines.is_empty());
+
+    drop(core);
+    assert!(summary(&open_with(dir.path(), &updated())).enabled);
+}
+
+#[test]
+fn wider_access_on_an_account_counts_as_new() {
+    let dir = tempfile::tempdir().unwrap();
+    open_with(dir.path(), BASE).install("sample", &[]).unwrap();
+
+    let core = open_with(dir.path(), &BASE.replace("read-only", "read-write"));
+    let plugin = summary(&core);
+    assert!(!plugin.enabled);
+    assert_eq!(plugin.new_lines, ["Account: Source mailbox, read-write"]);
+}
+
+#[test]
+fn a_plugin_installed_before_lines_were_kept_is_not_held_back() {
+    let dir = tempfile::tempdir().unwrap();
+    open_with(dir.path(), BASE).install("sample", &[]).unwrap();
+    let db = rusqlite::Connection::open(dir.path().join("app.sqlite")).unwrap();
+    db.execute_batch("DELETE FROM approved_line; UPDATE plugin_state SET lines_recorded = 0;")
+        .unwrap();
+    drop(db);
+
+    let core = open_with(dir.path(), &updated());
+    assert!(summary(&core).enabled);
+    assert!(summary(&core).new_lines.is_empty());
+}
+
+#[test]
+fn a_plugin_that_is_not_installed_shows_no_new_lines() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_with(dir.path(), BASE);
+    assert!(summary(&core).new_lines.is_empty());
+}
+
+#[test]
+fn the_update_check_is_off_until_the_user_allows_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_with(dir.path(), BASE);
+    assert!(!core.update_check_allowed().unwrap());
+    assert_eq!(core.last_update_check().unwrap(), None);
+
+    core.set_update_check(true).unwrap();
+    core.note_update_check().unwrap();
+    drop(core);
+    let core = open_with(dir.path(), BASE);
+    assert!(core.update_check_allowed().unwrap());
+    assert!(core.last_update_check().unwrap().is_some());
+}

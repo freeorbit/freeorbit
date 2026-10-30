@@ -40,6 +40,7 @@ flowchart TD
   c5 --> c6[6 Settings basics]
   c4 --> c19[19 Backup, restore, storage move]
   c4 --> c19b[19b Updates]
+  c19b --> c19c[19c Release workflow]
   c6 --> c21[21 Appearance customization]
 ```
 
@@ -100,7 +101,8 @@ One row per chunk, with what it builds and where it stands. A done chunk says wh
 | 17b. Breeze restyle | None (a restyle, no story changes) | App | The look in the [design system](../design/design-system.md): classic KDE Breeze, Lucide icons, Noto Sans bundled, one layer of cards. Blue on neutral greys replaced the planned sage. The ui-kit gained `Icon`, `Status`, `GroupBox`, and `FormRow`. No backend change. | `lucide-react`, `@fontsource/noto-sans` | Built 2026-10-30. Review deferred. |
 | 18. Advanced doors | GM-26 | Gmail | Gmail over IMAP with an app password, read-only, using chunk 14b's client, as the mail source for the size, the scan, and the copy. An archive then adds only contacts, calendars, and filters. A shared `ConnectForm`. A provider that imports a mail file still needs a Takeout. | None beyond chunk 14 | Built 2026-10-30 |
 | 19. Backup, restore, storage move | APP-18 (move), APP-21 | App | Encrypted backup archive and restore with migrations, from Settings and the first-run screen. Moving the data folder with jobs paused, and the pointer file that finds it. Split from updates on 2026-10-30. | `age` | Built 2026-10-30. Review deferred. |
-| 19b. Updates | APP-05, APP-20 | App | Signed updates, and what a plugin's new permission does after one. | Tauri updater | Not started |
+| 19b. Updates | APP-05, APP-20 | App | Signed updates from Settings, tested against a local signed feed. A plugin with a new permission line stays off until accepted. | `tauri-plugin-updater` | Built 2026-10-30. Review deferred. |
+| 19c. Release workflow | APP-27 | App | One step that builds, signs, and publishes a release with its feed. | None | Not started. Waits on the release host. |
 | 20. AI opt-in and plugin tools | APP-12 to APP-17, GM-05, GM-28, GM-29, GM-30 | App, Gmail | Assistant panel, runner detection and download, cloud confirm, plugin tool registration. GM-29 asks with the service name and its domains, returns a proposal of sections, and stores it only when the user saves it as their guide. The proposal does not mark the row done. | HTTP client for the local runner and cloud | Not started |
 | 21. Appearance customization | APP-26, APP-19 | App | A color scheme, density, font and text size, and corners, applied at once, with Reset to defaults. Each is a set of token values. Built before 19 and 20. It also removes the app-wide advanced toggle: Settings keeps an empty Advanced section, and Gmail shows its advanced options with the Advanced tag. | None | Built 2026-10-30 |
 
@@ -138,9 +140,8 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Chunk 19b: updates
 
-- **APP-05 refusal.** The story says refusing a new permission leaves the user on the previous version, but a built-in plugin ships inside the app, so there is no previous version to stay on. The likely change: after an update, a plugin with a new line stays off with its data kept until the user accepts. `approved_version` is recorded and nothing reads it yet.
-- **App update on screen.** `screens.md` lists APP-20 on `app-settings`, but the frame has no update row, and the allow-the-check setting has no frame. `app-catalog` draws a plugin update card, which may not fit updates that come with the app.
-- **Signing key and host.** Ken generates the key and keeps it outside the repo. The repo is private, so its releases cannot serve the update check without a token. Where the releases live is open.
+- **Domain and signing key.** The update address is on a domain Ken owns (decided 2026-10-30). Which domain, and what serves the files behind it, is still needed for 19c. Ken generates the app key and keeps it outside the repo. 19c sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`, and turns on `createUpdaterArtifacts` in `tauri.conf.json`. Until then the app says it cannot update itself yet.
+- **A real AppImage.** 19b replaced a stand-in file through the updater, with a signed payload. A real AppImage update and its restart wait for a first release, as does the Windows installer path.
 
 ### Chunk 20: AI opt-in
 
@@ -155,7 +156,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Not tied to a chunk yet
 
-- **Open source and community plugins.** What "mature enough to open source" means, and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained.
+- **Open source and community plugins.** What "mature enough to open source" means, and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions.md](decisions.md).
 - **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.
 - **Sending a found link for review.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
 - **Theme import**, when it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out.

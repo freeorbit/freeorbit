@@ -17,6 +17,7 @@ pub mod permissions;
 pub mod secrets;
 pub mod settings;
 pub mod storage;
+mod updates;
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -63,6 +64,9 @@ pub struct PluginSummary {
     pub declined_ai_tools: Vec<String>,
     /// Size of the plugin folder, such as "12 KB". Empty when the folder is gone (APP-08).
     pub stored_label: String,
+    /// Lines an update added that the user has not accepted. The plugin stays
+    /// off until they do (APP-05).
+    pub new_lines: Vec<String>,
 }
 
 pub struct Core {
@@ -107,7 +111,7 @@ impl Core {
             data_dir: data_dir.to_owned(),
             gate: gate.clone(),
         });
-        Ok(Self {
+        let core = Self {
             data_dir: data_dir.to_owned(),
             app_db,
             plugins,
@@ -116,7 +120,9 @@ impl Core {
             files,
             gate,
             job_thread: Mutex::new(Some(job_thread)),
-        })
+        };
+        core.hold_plugins_with_new_lines()?;
+        Ok(core)
     }
 
     pub fn data_dir(&self) -> &Path {
@@ -203,12 +209,14 @@ impl Core {
                     &self.data_dir,
                     &manifest.id,
                 ))?);
+                let new_lines = self.new_lines(&manifest)?;
                 Ok(PluginSummary {
                     manifest,
                     installed: flags.installed,
                     enabled: flags.enabled,
                     declined_ai_tools,
                     stored_label,
+                    new_lines,
                 })
             })
             .collect()

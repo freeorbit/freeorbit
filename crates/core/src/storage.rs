@@ -73,6 +73,12 @@ const APP_MIGRATIONS: &[Migration] = &[
         port INTEGER NOT NULL,
         PRIMARY KEY (plugin_id, host_id)
     );",
+    "CREATE TABLE approved_line (
+        plugin_id TEXT NOT NULL,
+        line TEXT NOT NULL,
+        PRIMARY KEY (plugin_id, line)
+    );
+    ALTER TABLE plugin_state ADD COLUMN lines_recorded INTEGER NOT NULL DEFAULT 0;",
 ];
 
 /// How many migrations this app knows, to spot data from a newer one.
@@ -177,6 +183,7 @@ mod released_migrations {
         "8a7c5ff735211e5b",
         "bcc7867e330bba40",
         "aa11a43854badd31",
+        "0eb130e828a6b26b",
     ];
 
     fn fingerprint(text: &str) -> String {

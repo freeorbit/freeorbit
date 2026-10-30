@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-settings-update</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .swatch { width: 16px; height: 16px; border-radius: 50%; }
+  .swatch.on { outline: 2px solid var(--color-text); outline-offset: 3px; }
+</style>
+</head>
+<body data-nav="settings">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Dealphabet</a><span class="sep">/</span>Settings</div>
+    <h1 class="title">Settings</h1>
+    <p class="lead">Change any of this at any time. Your moves are not reset.</p>
+  </header>
+
+  <div class="vstack" style="gap: var(--space-4); width: 100%; max-width: 760px; margin: 0 auto">
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-shield-check"></span>Privacy</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Privacy promise:</span><div><div class="hstack tight"><span class="btn small">Read again</span></div><div class="form-note">What Dealphabet does with your data.</div></div></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-hard-drive"></span>Storage and backup</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Data folder:</span><div><div class="hstack tight"><span class="field" style="min-width: 260px">~/Dealphabet</span><span class="btn small"><span class="i i-folder"></span>Change</span></div><div class="form-note">38 MB used.</div></div></div>
+        <div class="form-row"><span class="form-label">Backup:</span><div><div class="hstack tight"><span class="btn small"><span class="i i-archive"></span>Back up now</span><span class="btn small">Restore</span></div><div class="form-note">Not backed up yet. Saves what your plugins stored, to a file you pick.</div></div></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-refresh-cw"></span>Updates</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Version:</span><div><div class="hstack tight"><span class="small">0.1.0</span><span class="btn small">Check now</span></div><div class="form-note">Checked today.</div></div></div>
+        <div class="form-row"><span class="form-label">Update:</span><div><div class="hstack tight"><span class="small">Version 0.2.0 is ready</span><span class="btn small primary"><span class="i i-download"></span>Install</span></div><div class="form-note">Fixes contact import for Fastmail. Your progress and settings are kept.</div></div></div>
+        <div class="form-row"><span class="form-label">Check at launch:</span><div><div class="hstack tight"><span class="switch"></span><span class="small secondary">Off</span></div><div class="form-note">Asks the update server when the app opens. It sees your internet address, and nothing else is sent.</div></div></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-palette"></span>Appearance</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Theme:</span><div><div class="hstack tight"><span class="seg"><span>Light</span><span class="on">Dark</span></span></div><div class="form-note">The app and every plugin use it.</div></div></div>
+        <div class="form-row"><span class="form-label">Accent:</span><div><div class="hstack tight"><span class="swatch on" style="background: #6cb4e8"></span><span class="swatch" style="background: #8fbfb2"></span><span class="swatch" style="background: #b2a2d6"></span><span class="swatch" style="background: #d6b27e"></span><span class="small secondary">Blue</span></div><div class="form-note">The main button and the selected item.</div></div></div>
+        <div class="form-row"><span class="form-label">Scheme:</span><div><div class="hstack tight"><span class="seg"><span class="on">Breeze</span><span>Sage</span></span></div><div class="form-note">The greys behind everything. Sage tints them green.</div></div></div>
+        <div class="form-row"><span class="form-label">Density:</span><div><div class="hstack tight"><span class="seg"><span class="on">Comfortable</span><span>Compact</span></span></div><div class="form-note">Compact fits more rows on a screen.</div></div></div>
+        <div class="form-row"><span class="form-label">Font:</span><div><div class="hstack tight"><span class="seg"><span class="on">Noto Sans</span><span>System font</span></span></div><div class="form-note">Noto Sans comes with the app. The system font is your desktop's.</div></div></div>
+        <div class="form-row"><span class="form-label">Text size:</span><div><div class="hstack tight"><span class="seg"><span>Small</span><span class="on">Normal</span><span>Large</span></span></div></div></div>
+        <div class="form-row"><span class="form-label">Corners:</span><div><div class="hstack tight"><span class="seg"><span>Square</span><span class="on">Breeze</span><span>Round</span></span></div></div></div>
+        <div class="form-row"><span class="form-label"></span><div><div class="hstack tight"><span class="btn small">Reset to defaults</span></div><div class="form-note">Puts every appearance choice back, theme and accent too.</div></div></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-sparkles"></span>Assistant</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Assistant:</span><div><div class="hstack tight"><span class="switch"></span><span class="small secondary">Off</span></div><div class="form-note">Plugins work the same without it. When on, Explain and Draft buttons appear next to the things they help with.</div></div></div>
+        <div class="form-row off"><span class="form-label">Where it runs:</span><div><div class="hstack tight"><span class="select">On this computer</span></div><div class="form-note">A cloud model is a separate choice.</div></div></div>
+        <div class="form-row off"><span class="form-label">Model:</span><div><div class="hstack tight"><span class="select">None downloaded</span></div><div class="form-note">Picked when you turn the assistant on.</div></div></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-wrench"></span>Advanced</h2></div>
+      <div class="form">
+        <p class="small muted">No advanced settings yet. The app's own technical settings will go here. A plugin shows its advanced options where they belong, marked Advanced.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

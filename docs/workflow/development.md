@@ -24,6 +24,8 @@ pnpm dev
 
 A restore or a folder move restarts the app, which ends `tauri dev` and its Vite server. The window then says it could not connect to localhost. Close it and run `pnpm dev` again. The restore or move has already gone through. Installed builds are not affected.
 
+To try updates, a debug build reads `DEALPHABET_UPDATE_ADDRESS` and `DEALPHABET_UPDATE_PUBLIC_KEY` for a local signed feed, with a throwaway key from `pnpm tauri signer generate`. A release build ignores both. An update replaces the file `APPIMAGE` names, so point that at a copy. Never use the real key for this.
+
 ## Checks
 
 Run these before a commit:

@@ -11,6 +11,17 @@ export const commands = {
 	acceptPrivacy: () => typedError<AppState, CommandError>(__TAURI_INVOKE("accept_privacy")),
 	/**  The data folder, how much of it is used, and the last backup (APP-18, APP-21). */
 	dataFolder: () => typedError<DataFolder_Serialize, CommandError>(__TAURI_INVOKE("data_folder")),
+	/**  The version, the allowance, and any update found (APP-20). */
+	updateState: () => typedError<UpdateState_Serialize, CommandError>(__TAURI_INVOKE("update_state")),
+	/**  Allow the check at launch, or stop it. */
+	setUpdateCheck: (allowed: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("set_update_check", { allowed })),
+	/**  Check now, because the user asked. Null means this is the newest version. */
+	checkForUpdate: () => typedError<ReadyUpdate_Serialize | null, CommandError>(__TAURI_INVOKE("check_for_update")),
+	/**
+	 *  Pause running jobs, install the update, and restart. A bad signature fails
+	 *  here, before anything is replaced, and paused jobs can be resumed.
+	 */
+	installUpdate: () => typedError<null, CommandError>(__TAURI_INVOKE("install_update")),
 	/**  The data folder the app expected and could not find, if any (APP-18). */
 	missingDataFolder: () => __TAURI_INVOKE<string | null>("missing_data_folder"),
 	/**  Look for the missing folder again. */
@@ -42,6 +53,8 @@ export const commands = {
 	installPlugin: (pluginId: string, declinedLines: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("install_plugin", { pluginId, declinedLines })),
 	/**  Turn a plugin off or on (APP-06). Its data stays either way. */
 	setPluginEnabled: (pluginId: string, enabled: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("set_plugin_enabled", { pluginId, enabled })),
+	/**  Accept what an updated plugin newly asks for, and turn it on (APP-05). */
+	acceptPluginLines: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("accept_plugin_lines", { pluginId })),
 	/**
 	 *  Hide the plugin and remove its keychain entries (APP-07).
 	 *  `deleteData` also removes the plugin folder.
@@ -940,6 +953,11 @@ export type PluginSummary_Deserialize = {
 	declined_ai_tools: string[],
 	/**  Size of the plugin folder, such as "12 KB". Empty when the folder is gone (APP-08). */
 	stored_label: string,
+	/**
+	 *  Lines an update added that the user has not accepted. The plugin stays
+	 *  off until they do (APP-05).
+	 */
+	new_lines: string[],
 };
 
 /**  A plugin as the catalog shows it. */
@@ -954,6 +972,11 @@ export type PluginSummary_Serialize = {
 	declined_ai_tools: string[],
 	/**  Size of the plugin folder, such as "12 KB". Empty when the folder is gone (APP-08). */
 	stored_label: string,
+	/**
+	 *  Lines an update added that the user has not accepted. The plugin stays
+	 *  off until they do (APP-05).
+	 */
+	new_lines: string[],
 };
 
 export type PrepareStatus = PrepareStatus_Serialize | PrepareStatus_Deserialize;
@@ -1053,6 +1076,18 @@ export type ProviderRow = {
 };
 
 export type ReadPhase = "none" | "noted" | "running" | "paused" | "failed" | "ready";
+
+export type ReadyUpdate = ReadyUpdate_Serialize | ReadyUpdate_Deserialize;
+
+export type ReadyUpdate_Deserialize = {
+	version: string,
+	notes?: string | null,
+};
+
+export type ReadyUpdate_Serialize = {
+	version: string,
+	notes: string | null,
+};
 
 export type RetireChoice = "dormant" | "deleted";
 
@@ -1260,6 +1295,26 @@ export type Tell_Serialize = {
 
 /**  The text size. Normal is the default. */
 export type TextSize = "normal" | "small" | "large";
+
+export type UpdateState = UpdateState_Serialize | UpdateState_Deserialize;
+
+export type UpdateState_Deserialize = {
+	version: string,
+	/**  False in a build with no update address yet. */
+	available: boolean,
+	checkAtLaunch: boolean,
+	lastChecked?: number | null,
+	ready?: ReadyUpdate_Deserialize | null,
+};
+
+export type UpdateState_Serialize = {
+	version: string,
+	/**  False in a build with no update address yet. */
+	available: boolean,
+	checkAtLaunch: boolean,
+	lastChecked: number | null,
+	ready: ReadyUpdate_Serialize | null,
+};
 
 /**  What "Use this address" did. A refused address keeps the user on the step. */
 export type UseAddress = UseAddress_Serialize | UseAddress_Deserialize;

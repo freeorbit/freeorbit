@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use dealphabet_plugin_api::{Manifest, PluginError};
 use rusqlite::{params, Connection};
 
-use crate::{files, help, jobs, service_name, storage, Core, CoreError, PermissionError};
+use crate::{files, help, jobs, service_name, storage, updates, Core, CoreError, PermissionError};
 
 impl Core {
     /// Record that the user approved this plugin's manifest (APP-04).
@@ -40,6 +40,7 @@ impl Core {
                     params![plugin_id, tool_id],
                 )?;
             }
+            updates::record_lines(&tx, self.plugin(plugin_id)?.manifest())?;
             tx.commit()?;
         }
         self.open_plugin_db(plugin_id)?;
@@ -51,6 +52,15 @@ impl Core {
         self.plugin(plugin_id)?;
         if !self.flags(plugin_id)?.installed {
             return Err(PermissionError::NotInstalled(plugin_id.to_owned()).into());
+        }
+        if enabled
+            && !self
+                .new_lines(self.plugin(plugin_id)?.manifest())?
+                .is_empty()
+        {
+            return Err(CoreError::Refused(
+                "This version asks for something new. Accept it to turn the plugin on.".into(),
+            ));
         }
         self.app_db()?.execute(
             "UPDATE plugin_state SET enabled = ?2 WHERE id = ?1",

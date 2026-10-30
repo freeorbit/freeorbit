@@ -1,0 +1,167 @@
+//! Updating the app (APP-20). The check is a network call, so it runs only
+//! when the user asks, or allowed it at launch. Nothing but the version
+//! request leaves the app, and an update installs only if its signature
+//! matches the public key built in here.
+
+use std::sync::Mutex;
+
+use dealphabet_core::Core;
+use serde::Serialize;
+use specta::Type;
+use tauri::{AppHandle, Manager, State, Url};
+use tauri_plugin_updater::{Update, UpdaterExt};
+
+use super::CommandError;
+
+/// Set when the first release exists (chunk 19c), with the app key's public half.
+const UPDATE_ADDRESS: Option<&str> = None;
+const UPDATE_PUBLIC_KEY: Option<&str> = None;
+
+/// The update found by the last check, kept until it is installed.
+#[derive(Default)]
+pub struct PendingUpdate(Mutex<Option<Update>>);
+
+#[derive(Debug, Clone, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ReadyUpdate {
+    pub version: String,
+    pub notes: Option<String>,
+}
+
+#[derive(Debug, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateState {
+    pub version: String,
+    /// False in a build with no update address yet.
+    pub available: bool,
+    pub check_at_launch: bool,
+    pub last_checked: Option<u32>,
+    pub ready: Option<ReadyUpdate>,
+}
+
+/// The address and the public key. A debug build can read test ones from the
+/// environment, so the app-testing skill can use a local signed feed.
+fn feed() -> Option<(String, String)> {
+    #[cfg(debug_assertions)]
+    if let (Ok(address), Ok(key)) = (
+        std::env::var("DEALPHABET_UPDATE_ADDRESS"),
+        std::env::var("DEALPHABET_UPDATE_PUBLIC_KEY"),
+    ) {
+        return Some((address, key));
+    }
+    Some((UPDATE_ADDRESS?.to_owned(), UPDATE_PUBLIC_KEY?.to_owned()))
+}
+
+fn ready_of(update: &Update) -> ReadyUpdate {
+    ReadyUpdate {
+        version: update.version.clone(),
+        notes: update.body.clone(),
+    }
+}
+
+fn ready_now(pending: &PendingUpdate) -> Option<ReadyUpdate> {
+    pending.0.lock().ok()?.as_ref().map(ready_of)
+}
+
+/// Ask the update address for a newer version, and keep what it offers.
+async fn ask(app: &AppHandle) -> Result<Option<ReadyUpdate>, CommandError> {
+    let Some((address, key)) = feed() else {
+        return Err(CommandError {
+            message: "This build has no update address yet.".into(),
+        });
+    };
+    let address = Url::parse(&address)?;
+    // A debug build accepts a plain http test feed. A release build refuses it.
+    let updater = app
+        .updater_builder()
+        .pubkey(key)
+        .endpoints(vec![address])?
+        .build()?;
+    let found = updater.check().await.map_err(|_| CommandError {
+        message: "Could not reach the update server. Try again later.".into(),
+    })?;
+    app.state::<Core>().note_update_check()?;
+    let ready = found.as_ref().map(ready_of);
+    if let Ok(mut slot) = app.state::<PendingUpdate>().0.lock() {
+        *slot = found;
+    }
+    Ok(ready)
+}
+
+/// With the user's allowance, look for an update once as the app opens.
+pub fn check_at_launch(app: AppHandle) {
+    let allowed = app
+        .try_state::<Core>()
+        .and_then(|core| core.update_check_allowed().ok());
+    if allowed == Some(true) && feed().is_some() {
+        tauri::async_runtime::spawn(async move {
+            let _ = ask(&app).await;
+        });
+    }
+}
+
+/// The version, the allowance, and any update found (APP-20).
+#[tauri::command]
+#[specta::specta]
+pub fn update_state(
+    app: AppHandle,
+    core: State<'_, Core>,
+    pending: State<'_, PendingUpdate>,
+) -> Result<UpdateState, CommandError> {
+    Ok(UpdateState {
+        version: app.package_info().version.to_string(),
+        available: feed().is_some(),
+        check_at_launch: core.update_check_allowed()?,
+        last_checked: core.last_update_check()?,
+        ready: ready_now(&pending),
+    })
+}
+
+/// Allow the check at launch, or stop it.
+#[tauri::command]
+#[specta::specta]
+pub fn set_update_check(core: State<'_, Core>, allowed: bool) -> Result<(), CommandError> {
+    core.set_update_check(allowed)?;
+    Ok(())
+}
+
+/// Check now, because the user asked. Null means this is the newest version.
+#[tauri::command]
+#[specta::specta]
+pub async fn check_for_update(app: AppHandle) -> Result<Option<ReadyUpdate>, CommandError> {
+    ask(&app).await
+}
+
+/// Pause running jobs, install the update, and restart. A bad signature fails
+/// here, before anything is replaced, and paused jobs can be resumed.
+#[tauri::command]
+#[specta::specta]
+pub async fn install_update(app: AppHandle) -> Result<(), CommandError> {
+    let update = app
+        .state::<PendingUpdate>()
+        .0
+        .lock()
+        .ok()
+        .and_then(|slot| slot.clone());
+    let Some(update) = update else {
+        return Err(CommandError {
+            message: "Check for the update again.".into(),
+        });
+    };
+    let handle = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        handle
+            .state::<Core>()
+            .pause_all_jobs()
+            .map_err(CommandError::from)
+    })
+    .await??;
+    update
+        .download_and_install(|_, _| {}, || {})
+        .await
+        .map_err(|_| CommandError {
+            message: "The update could not be installed, and nothing was changed. Try again later."
+                .into(),
+        })?;
+    app.restart();
+}

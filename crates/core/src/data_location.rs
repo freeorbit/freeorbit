@@ -119,7 +119,7 @@ impl Core {
     }
 
     /// Pause every plugin's jobs and wait until none is running.
-    fn pause_all_jobs(&self) -> Result<(), CoreError> {
+    pub fn pause_all_jobs(&self) -> Result<(), CoreError> {
         let ids: Vec<String> = self
             .plugins
             .iter()

@@ -37,7 +37,8 @@ type Dialog = "uninstall" | "delete";
 // APP-03 lists built-in plugins. APP-04 reviews each manifest line.
 // APP-06 turns a plugin off without deleting data. APP-07 uninstalls it.
 // APP-08 deletes the data, from the turned-off plugin or after an uninstall
-// that kept it. APP-09 opens the journey. Update is a later chunk.
+// that kept it. APP-09 opens the journey. APP-05 is app-catalog-new-permission:
+// a plugin an update left off, until the user accepts its new line.
 export function Catalog() {
   const { plugins, place, refresh } = useAppState();
   const navigate = useNavigate();
@@ -105,6 +106,11 @@ export function Catalog() {
   function setEnabled(enabled: boolean) {
     if (!selected) return;
     void run(() => unwrap(commands.setPluginEnabled(selected.manifest.id, enabled)));
+  }
+
+  function acceptLines() {
+    if (!selected) return;
+    void run(() => unwrap(commands.acceptPluginLines(selected.manifest.id)));
   }
 
   function uninstall() {
@@ -177,6 +183,9 @@ export function Catalog() {
                   whileOff={copy?.whileOff ?? ""}
                   deleteHint={copy?.deleteHint ?? ""}
                   busy={busy}
+                  newLines={selected.new_lines}
+                  name={selected.manifest.name}
+                  onAccept={acceptLines}
                   onTurnOn={() => setEnabled(true)}
                   onDelete={() => openDialog("delete")}
                   onUninstall={() => openDialog("uninstall")}
@@ -356,6 +365,9 @@ function TurnedOff({
   whileOff,
   deleteHint,
   busy,
+  newLines,
+  name,
+  onAccept,
   onTurnOn,
   onDelete,
   onUninstall,
@@ -366,25 +378,33 @@ function TurnedOff({
   whileOff: string;
   deleteHint: string;
   busy: boolean;
+  newLines: string[];
+  name: string;
+  onAccept: () => void;
   onTurnOn: () => void;
   onDelete: () => void;
   onUninstall: () => void;
 }) {
+  const asking = newLines.length > 0;
   return (
     <>
       <div className={styles.facts}>
-        <Pill>Turned off</Pill>
+        <Pill>{asking ? "Off until you accept" : "Turned off"}</Pill>
         <Pill>Version {version}</Pill>
       </div>
-      <div className={styles.kept}>
-        <div>
-          <div className={styles.keptTitle}>Your data is kept</div>
-          <p className={styles.keptDetail}>{turnedOff}</p>
+      {asking ? (
+        <NewLines name={name} lines={newLines} busy={busy} onAccept={onAccept} />
+      ) : (
+        <div className={styles.kept}>
+          <div>
+            <div className={styles.keptTitle}>Your data is kept</div>
+            <p className={styles.keptDetail}>{turnedOff}</p>
+          </div>
+          <Button variant="primary" onClick={onTurnOn} disabled={busy}>
+            Turn on
+          </Button>
         </div>
-        <Button variant="primary" onClick={onTurnOn} disabled={busy}>
-          Turn on
-        </Button>
-      </div>
+      )}
       <div className={styles.uses}>
         <SectionLabel>While it is off</SectionLabel>
         <InfoList variant="joined" label="While it is off">
@@ -408,6 +428,47 @@ function TurnedOff({
         </div>
       </div>
     </>
+  );
+}
+
+// APP-05: Keep it off changes nothing, so it only says so.
+function NewLines({
+  name,
+  lines,
+  busy,
+  onAccept,
+}: {
+  name: string;
+  lines: string[];
+  busy: boolean;
+  onAccept: () => void;
+}) {
+  const [keptOff, setKeptOff] = useState(false);
+  return (
+    <div className={styles.newLines}>
+      <div className={styles.keptTitle}>This version asks for one more thing</div>
+      <p className={styles.keptDetail}>
+        The app updated, and {name} stays off until you decide. Your data is kept either way.
+      </p>
+      <p className={styles.keptLabel}>New</p>
+      <ul className={styles.consequence}>
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <div className={styles.newLinesActions}>
+        <Button variant="primary" onClick={onAccept} disabled={busy}>
+          Accept and turn on
+        </Button>
+        {keptOff ? (
+          <span className={styles.hint}>It stays off. You can accept here at any time.</span>
+        ) : (
+          <Button onClick={() => setKeptOff(true)} disabled={busy}>
+            Keep it off
+          </Button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -457,18 +518,24 @@ function PluginGroup({
               key={plugin.manifest.id}
               title={plugin.manifest.name}
               detail={
-                off
-                  ? "Turned off. Your data is kept."
-                  : place?.pluginId === plugin.manifest.id
-                    ? "Your move is in progress."
-                    : plugin.manifest.summary
+                plugin.new_lines.length > 0
+                  ? "Needs your OK. Your data is kept."
+                  : off
+                    ? "Turned off. Your data is kept."
+                    : place?.pluginId === plugin.manifest.id
+                      ? "Your move is in progress."
+                      : plugin.manifest.summary
               }
               selected={plugin.manifest.id === selectedId}
               onSelect={() => onSelect(plugin.manifest.id)}
               trailing={
-                <Pill tone={plugin.installed && plugin.enabled ? "accent" : "neutral"}>
-                  {plugin.installed ? (plugin.enabled ? "Installed" : "Off") : "Not installed"}
-                </Pill>
+                plugin.new_lines.length > 0 ? (
+                  <Pill tone="accent">Your OK</Pill>
+                ) : (
+                  <Pill tone={plugin.installed && plugin.enabled ? "accent" : "neutral"}>
+                    {plugin.installed ? (plugin.enabled ? "Installed" : "Off") : "Not installed"}
+                  </Pill>
+                )
               }
             />
           );

@@ -20,6 +20,10 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app::app_state,
         commands::app::accept_privacy,
         commands::app::data_folder,
+        commands::update::update_state,
+        commands::update::set_update_check,
+        commands::update::check_for_update,
+        commands::update::install_update,
         commands::data::missing_data_folder,
         commands::data::retry_data_folder,
         commands::data::choose_data_folder,
@@ -33,6 +37,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app::list_plugins,
         commands::app::install_plugin,
         commands::app::set_plugin_enabled,
+        commands::app::accept_plugin_lines,
         commands::app::uninstall_plugin,
         commands::app::delete_plugin_data,
         commands::app::journey_place,
@@ -117,6 +122,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app);
@@ -134,6 +140,8 @@ pub fn run() {
                 default_dir,
                 missing,
             });
+            app.manage(commands::update::PendingUpdate::default());
+            commands::update::check_at_launch(app.handle().clone());
             watch_while_open(app.handle().clone());
             Ok(())
         })

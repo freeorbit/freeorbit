@@ -5,6 +5,7 @@
 pub mod app;
 pub mod data;
 pub mod gmail;
+pub mod update;
 
 use serde::Serialize;
 use specta::Type;

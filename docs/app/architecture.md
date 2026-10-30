@@ -143,6 +143,11 @@ APP-20.
 - Releases are signed. The signing key is kept outside the repo.
 - The app checks for an update only when the user has allowed it. Otherwise the user checks from settings.
 - Before an update installs, running jobs pause at a checkpoint. After the update, they offer to resume.
+- The address is on a domain the project owns, under `/app/`. The signature is what protects the content, so the host behind the domain can change with no app release. `/plugins/` and `/catalog/` stay free for later channels.
+- Each channel has its own signing key. The app key signs only the app.
+- After an update, core compares the lines the user approved with the lines the plugin's manifest now asks for. A plugin with a new line stays off, with its data kept, until the user accepts (APP-05). The check does not depend on where the plugin came from.
+- The check counts accounts and hosts, since they reach outside this computer. A storage line or an optional AI tool does not hold a plugin back. Wider access on an account counts as a new line.
+- Two later channels are not built. Community plugins (APP-28) need their own signed index, because the Tauri updater only replaces the whole app. A signed content pack for guides and provider lists stays a later option, under the 2026-10-28 decision that they ship with the plugin for now.
 
 ## No telemetry
 

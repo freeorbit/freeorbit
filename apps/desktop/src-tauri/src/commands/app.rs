@@ -117,6 +117,14 @@ pub fn uninstall_plugin(
     Ok(())
 }
 
+/// Accept what an updated plugin newly asks for, and turn it on (APP-05).
+#[tauri::command]
+#[specta::specta]
+pub fn accept_plugin_lines(core: State<'_, Core>, plugin_id: String) -> Result<(), CommandError> {
+    core.accept_new_lines(&plugin_id)?;
+    Ok(())
+}
+
 /// Delete the plugin folder and its keychain entries (APP-08).
 /// The plugin can be installed, or already uninstalled with data kept.
 #[tauri::command]

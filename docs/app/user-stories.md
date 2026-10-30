@@ -56,7 +56,7 @@ As an everyday user, I want to update an installed plugin, so that bug fixes rea
 Acceptance:
 
 - An update keeps the journey's progress and stored data.
-- If an update needs a new permission, I see the new line and can refuse. Refusing leaves me on the previous version.
+- A built-in plugin updates with the app (APP-20). If its new version needs a new permission, the plugin stays off with my data kept, I see the new line, and I can accept it. Refusing keeps the plugin off (changed 2026-10-30).
 - The step finishes with AI off.
 
 ### APP-06. Disable a plugin
@@ -309,4 +309,31 @@ Acceptance:
 
 - Backup includes plugin progress and settings. It does not include my password or app password in plain text.
 - Recover on a fresh install restores the journey to the same phase.
+- The step finishes with AI off.
+
+### APP-27. Publish a release
+
+As the maintainer, I want one repeatable way to build, sign, and publish a release, so that every update reaches users the same way and the signing key is never handled by hand on a build.
+
+Acceptance:
+
+- One step builds the Linux and Windows installers for a version, signs them, and publishes them with the update feed the app reads.
+- The signing key stays outside the repo and out of build logs.
+- A failed build publishes nothing, so the feed never names a file that is not there.
+
+## Community plugins
+
+Not built yet, and no chunk holds this. It waits on open source and a sandboxed plugin format. See "Open source and community plugins" in the [build order](../workflow/build-order.md#open-questions).
+
+### APP-28. Install a community plugin
+
+As an everyday user, I want to add a plugin someone else wrote, so that I can leave a service the built-in plugins do not cover, without trusting that author with the rest of the app.
+
+Acceptance:
+
+- A community plugin is marked as not from Dealphabet, wherever it appears, and I see what it asks for before it installs, as in APP-04.
+- It cannot reach another plugin's data, or anything its approved lines do not name.
+- It updates without an app update. A new permission line keeps it off until I accept the line, as in APP-05.
+- If a plugin is revoked as harmful, the app turns it off and tells me why, and my data stays until I delete it.
+- Looking for plugins, their updates, and revocations is a network call, so it stays off until I allow it.
 - The step finishes with AI off.

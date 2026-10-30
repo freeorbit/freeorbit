@@ -17,6 +17,7 @@ import { Button, FormRow, GroupBox, Icon, PageHeader } from "@dealphabet/ui-kit"
 import { useAppState } from "../appState.tsx";
 import { backupDate, BackupDialog, MoveFolderDialog, RestoreDialog } from "./DataDialogs.tsx";
 import styles from "./Settings.module.css";
+import { UpdatesGroup } from "./UpdatesGroup.tsx";
 
 const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
   { id: "blue", label: "Blue", swatch: "#6cb4e8" },
@@ -82,7 +83,7 @@ const LOOK_ROWS: {
 // app-settings and app-settings-custom. APP-18 shows and moves the folder, and
 // APP-21 is backup and restore. APP-19 is the Advanced section, empty for now.
 // APP-22 is Light or Dark and one accent, and APP-26 the rest of the look, each
-// applied at once. Read again reopens APP-01. Update and the assistant are later chunks.
+// applied at once. Read again reopens APP-01. APP-20 is UpdatesGroup. The assistant is a later chunk.
 export function Settings() {
   const { state, setState } = useAppState();
   const navigate = useNavigate();
@@ -167,6 +168,8 @@ export function Settings() {
             </div>
           </FormRow>
         </GroupBox>
+
+        <UpdatesGroup />
 
         <GroupBox title="Appearance" icon="palette">
           <FormRow label="Theme" note="The app and every plugin use it.">

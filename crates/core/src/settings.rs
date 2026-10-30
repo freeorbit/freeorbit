@@ -13,6 +13,8 @@ pub const APPEARANCE: &str = "appearance";
 pub const ACCENT: &str = "accent";
 pub const LAST_BACKUP: &str = "last_backup";
 pub const RESTORED_FROM: &str = "restored_from";
+pub const UPDATE_CHECK: &str = "update_check";
+pub const LAST_UPDATE_CHECK: &str = "last_update_check";
 
 /// Light or Dark (APP-22). Dark until the user changes it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
