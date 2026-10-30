@@ -14,10 +14,6 @@
   composes: actions from "./FirstRun.module.css";
 }
 
-.error {
-  composes: error from "./FirstRun.module.css";
-}
-
 .path {
   margin-top: var(--space-4);
   border: 1px solid var(--color-line-input);

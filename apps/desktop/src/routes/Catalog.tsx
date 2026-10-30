@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 
-import { commands, errorText, unwrap } from "@dealphabet/plugin-client";
+import { commands, unwrap, useAction } from "@dealphabet/plugin-client";
 import {
   Button,
   ConfirmDialog,
+  ErrorLine,
   InfoList,
   InfoRow,
   ListDetail,
@@ -44,8 +45,7 @@ export function Catalog() {
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState(plugins[0]?.manifest.id ?? "");
   const [declined, setDeclined] = useState<Set<string>>(() => new Set());
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, setError, run: act } = useAction();
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [deleteToo, setDeleteToo] = useState(false);
 
@@ -83,20 +83,13 @@ export function Catalog() {
     setDialog(next);
   }
 
-  async function run(action: () => Promise<unknown>) {
-    setBusy(true);
-    setError(null);
-    try {
+  const run = (action: () => Promise<unknown>) =>
+    act(async () => {
       await action();
       setDeclined(new Set());
       setDialog(null);
       await refresh();
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  }
+    });
 
   function install() {
     if (!selected) return;
@@ -277,11 +270,7 @@ export function Catalog() {
                   )}
                 </>
               )}
-              {error && !dialog && (
-                <p role="alert" className={styles.error}>
-                  {error}
-                </p>
-              )}
+              {!dialog && <ErrorLine text={error} className={styles.error} />}
             </>
           )
         }
@@ -309,11 +298,7 @@ export function Catalog() {
               onSelect={() => setDeleteToo(true)}
             />
           </div>
-          {error && (
-            <p role="alert" className={styles.error}>
-              {error}
-            </p>
-          )}
+          <ErrorLine text={error} className={styles.error} />
         </ConfirmDialog>
       )}
       {selected && dialog === "delete" && (
@@ -339,11 +324,7 @@ export function Catalog() {
               <li key={line}>{line}</li>
             ))}
           </ul>
-          {error && (
-            <p role="alert" className={styles.error}>
-              {error}
-            </p>
-          )}
+          <ErrorLine text={error} className={styles.error} />
         </ConfirmDialog>
       )}
     </div>

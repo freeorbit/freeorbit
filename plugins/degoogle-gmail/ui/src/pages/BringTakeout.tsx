@@ -1,7 +1,8 @@
 import type { PrepareStatus } from "@dealphabet/plugin-client";
-import { Button } from "@dealphabet/ui-kit";
+import { percent } from "@dealphabet/plugin-client";
+import { Button, ErrorLine } from "@dealphabet/ui-kit";
 
-import { archiveLine, fileSizeLabel, percent } from "../format.ts";
+import { archiveLine, fileSizeLabel } from "../format.ts";
 import styles from "./Prepare.module.css";
 
 // gm-prepare-imap: bring in a Takeout archive and read it (GM-01), inside
@@ -65,9 +66,7 @@ export function Bring({
       )}
       {phase === "failed" && status && (
         <>
-          <p role="alert" className={styles.error}>
-            {status.message}
-          </p>
+          <ErrorLine text={status.message} className={styles.error} />
           <div className={styles.useRow}>
             <Button variant="primary" onClick={onRead} disabled={busy}>
               Try again

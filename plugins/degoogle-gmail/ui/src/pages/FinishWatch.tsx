@@ -1,13 +1,12 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish, type Proposal } from "@dealphabet/plugin-client";
-import { Button, Icon, Pill } from "@dealphabet/ui-kit";
+import { Button, counted, Icon, Pill } from "@dealphabet/ui-kit";
 
+import { TAKEOUT_PAGE } from "../constants.ts";
 import { StepHelp } from "../StepHelp.tsx";
-import { counted, dayLabel } from "../format.ts";
+import { dayLabel } from "../format.ts";
 import styles from "./Finish.module.css";
-
-const TAKEOUT_PAGE = "https://takeout.google.com/";
 
 // gm-finish-watch and gm-finish-watch-takeout (GM-21). Nothing is added to
 // Accounts until the user accepts a proposal.

@@ -178,6 +178,7 @@ A screen is built from these. A dashboard is these pieces on one screen. A new p
 | Button | One accent button for the expected action, quieter buttons for the rest, danger only for delete. | Framed, with a faint top-to-bottom gradient. The default (accent) button has an accent border and tint, as Breeze marks the default button. Danger is a framed button with danger text. |
 | Select | Pick one from a short list. A framed button with a chevron opens a raised list, and the chosen item has the tinted fill and accent border. A native `<select>` is not used, because its open list ignores the theme. | Breeze combo box. |
 | Refused value | The field gets a stronger border, and a line under it with a small "!" badge says what is wrong and gives an example. | Does not use the danger color. |
+| Error line | What went wrong, in one line, near the action that failed. Pages and dialogs use the same piece. | Danger text, with no box or icon. |
 | Status | Not started, in progress, waiting on you, done, failed, skipped. | An icon and a word in the status color. No filled pill. |
 | Progress | How far a job has run. | A 6px bar with a frame, filled in the status color. |
 | Dialog | A confirmation with its consequence. | 540 wide, 8px corners, the one shadowed surface, over a dimmed page. |

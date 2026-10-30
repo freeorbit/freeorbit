@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-import { Icon } from "@dealphabet/ui-kit";
+import { Icon, useCloseOnOutside } from "@dealphabet/ui-kit";
 import type { CategoryOption, FoundService } from "@dealphabet/plugin-client";
 
 import styles from "./ChecklistControls.module.css";
@@ -54,21 +54,15 @@ export function Progress({ rows, active }: { rows: FoundService[]; active: strin
 
 /** Close an open menu on a click outside its box or on Escape. */
 function useCloseOnAway(open: boolean, setOpen: (open: boolean) => void, box: RefObject<HTMLDivElement | null>) {
+  useCloseOnOutside(open, setOpen, box);
   useEffect(() => {
     if (!open) return;
-    function away(event: MouseEvent) {
-      if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
-    }
     function key(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
     }
-    document.addEventListener("mousedown", away);
     document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("mousedown", away);
-      document.removeEventListener("keydown", key);
-    };
-  }, [open, setOpen, box]);
+    return () => document.removeEventListener("keydown", key);
+  }, [open, setOpen]);
 }
 
 /** A filter button that opens a menu of choices, with a tick on the current one. */

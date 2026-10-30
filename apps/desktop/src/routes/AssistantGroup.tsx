@@ -4,12 +4,14 @@ import {
   commands,
   errorText,
   unwrap,
+  useAction,
+  usePolled,
   type AppState,
   type AssistantSettings,
   type FoundModels,
   type ModelStatus,
 } from "@dealphabet/plugin-client";
-import { Button, FormRow, GroupBox, Icon, Pill, Select, Switch } from "@dealphabet/ui-kit";
+import { Button, ErrorLine, FormRow, GroupBox, Icon, Pill, Select, Switch } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import styles from "./Settings.module.css";
@@ -46,7 +48,7 @@ export function AssistantGroup() {
   const [picked, setPicked] = useState<string | null>(null);
   const [address, setAddress] = useState("");
   const [looking, setLooking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { error, setError, run } = useAction();
 
   const look = useCallback(async () => {
     setLooking(true);
@@ -57,7 +59,7 @@ export function AssistantGroup() {
     } finally {
       setLooking(false);
     }
-  }, []);
+  }, [setError]);
 
   const load = useCallback(async () => {
     const [next, models] = await Promise.all([unwrap(commands.assistantSettings()), unwrap(commands.modelStatus())]);
@@ -69,43 +71,35 @@ export function AssistantGroup() {
 
   useEffect(() => {
     load().catch((err: unknown) => setError(errorText(err)));
-  }, [load]);
+  }, [load, setError]);
 
   // While a download runs, show its progress. When it ends, read everything again.
   const running = status?.download != null && !status.download.failed;
-  useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(() => {
-      void unwrap(commands.modelStatus()).then((next) => {
+  usePolled(
+    () => unwrap(commands.modelStatus()),
+    1000,
+    {
+      onData: (next) => {
         setStatus(next);
         if (next.download === null || next.download.failed) {
-          void unwrap(commands.appState()).then(setState);
-          void load();
+          void run(async () => {
+            setState(await unwrap(commands.appState()));
+            await load();
+          });
         }
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [running, load, setState]);
+      },
+      onError: (err) => setError(errorText(err)),
+    },
+    running,
+  );
 
-  async function change(action: () => Promise<AppState>) {
-    setError(null);
-    try {
-      setState(await action());
-      await load();
-    } catch (err) {
-      setError(errorText(err));
-    }
-  }
-
-  async function act(action: () => Promise<unknown>) {
-    setError(null);
-    try {
+  const act = (action: () => Promise<unknown>) =>
+    run(async () => {
       await action();
       await load();
-    } catch (err) {
-      setError(errorText(err));
-    }
-  }
+    });
+
+  const change = (action: () => Promise<AppState>) => act(async () => setState(await action()));
 
   function saveAddress() {
     if (settings && address.trim() !== settings.address) {
@@ -116,9 +110,7 @@ export function AssistantGroup() {
   if (!settings || !status) {
     return error ? (
       <GroupBox title="Assistant" icon="assistant">
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
+        <ErrorLine text={error} />
       </GroupBox>
     ) : null;
   }
@@ -231,11 +223,7 @@ export function AssistantGroup() {
           </div>
         </FormRow>
       )}
-      {download?.failed && (
-        <p role="alert" className={styles.error}>
-          {download.message}
-        </p>
-      )}
+      {download?.failed && <ErrorLine text={download.message} />}
       {settings.on && (
         <FormRow
           label="Ollama address"
@@ -261,11 +249,7 @@ export function AssistantGroup() {
           </div>
         </FormRow>
       )}
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      <ErrorLine text={error} />
     </GroupBox>
   );
 }

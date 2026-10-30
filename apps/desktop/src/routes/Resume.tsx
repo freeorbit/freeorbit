@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 
-import { commands, errorText, unwrap } from "@dealphabet/plugin-client";
-import { Button, PageHeader } from "@dealphabet/ui-kit";
+import { commands, unwrap, useAction } from "@dealphabet/plugin-client";
+import { Button, ErrorLine, PageHeader } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { findPlugin } from "../plugins.ts";
@@ -16,8 +15,7 @@ export function Resume() {
   const navigate = useNavigate();
   const plugin = place ? findPlugin(place.pluginId) : undefined;
   const part = plugin?.parts.find((item) => item.id === place?.part);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
 
   function notNow() {
     dismissResumeOffer();
@@ -26,15 +24,7 @@ export function Resume() {
 
   async function resume() {
     if (!place) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await unwrap(commands.resumeJobs(place.pluginId));
-    } catch (err) {
-      setError(errorText(err));
-      setBusy(false);
-      return;
-    }
+    if (!(await run(() => unwrap(commands.resumeJobs(place.pluginId))))) return;
     if (place.part) {
       void navigate({
         to: "/plugins/$pluginId/$part",
@@ -62,11 +52,7 @@ export function Resume() {
         </Button>
         <Button onClick={notNow}>Not now</Button>
       </div>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
+      <ErrorLine text={error} className={styles.error} />
     </div>
   );
 }

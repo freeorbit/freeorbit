@@ -8,6 +8,8 @@ export {
   pickSaveTarget,
   type FileFilter,
 } from "./desktop";
+export { useAction } from "./action";
+export { errorText, longDate, percent } from "./format";
 export { usePolled, type PollHandlers } from "./polling";
 
 import type { CommandError } from "./bindings";
@@ -19,9 +21,4 @@ export async function unwrap<T>(result: Promise<CommandResult<T>>): Promise<T> {
   const settled = await result;
   if (settled.status === "error") throw new Error(settled.error.message);
   return settled.data;
-}
-
-/** The text to show for a caught error. */
-export function errorText(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 import { commands, errorText, pickFolder, unwrap } from "@dealphabet/plugin-client";
-import { Button, Icon, PageHeader } from "@dealphabet/ui-kit";
+import { Button, ErrorLine, Icon, PageHeader } from "@dealphabet/ui-kit";
 
 import styles from "./FolderMissing.module.css";
 
@@ -52,11 +52,7 @@ function FolderMissing({ path }: { path: string }) {
           </Button>
         </div>
         <p className={styles.note}>Your data has not been changed. Use another folder if you moved it yourself.</p>
-        {error && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
+        <ErrorLine text={error} />
       </div>
     </div>
   );
