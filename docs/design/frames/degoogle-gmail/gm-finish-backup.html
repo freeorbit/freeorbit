@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-finish-backup</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content compact">
+  <div class="crumb"><a>De-Google Gmail</a><span class="sep">/</span>Finish</div>
+  <div class="hstack tight">
+    <h1 class="title">Finish</h1>
+    <span class="pill">In progress</span>
+  </div>
+  <p class="lead mt-2">Catch services you missed, take a final Google backup, then decide what happens to Gmail.</p>
+
+  <div class="split mt-5" style="grid-template-columns: 260px 1fr">
+    <div class="steps vstack tight" style="gap: 2px">
+      <div class="step"><div class="row-title">Watch for services you missed</div><div class="row-detail accent-text">Watching. 2 new to review.</div></div>
+      <div class="step open"><div class="row-title">Final Takeout backup</div><div class="row-detail secondary">Not done yet.</div></div>
+      <div class="step"><div class="row-title">Retire Gmail</div><div class="row-detail muted">Waits for the backup.</div></div>
+    </div>
+
+    <section class="panel fill" style="padding-top: var(--space-5)">
+      <div class="hstack tight">
+        <h2 class="h2">Final Takeout backup</h2>
+        <span class="pill">Not started</span>
+      </div>
+
+      <div class="help mt-3" style="background: var(--color-bg)">
+        <div class="grow">
+          <div class="help-title">About the final backup</div>
+          <p class="help-body">Takeout is Google's own copy of your account, with every product you tick. This app copied your mail, contacts, and calendar only. That is not a full archive of the Google account.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+
+      <div class="gsteps">
+        <div class="hstack top">
+          <span class="badge">1</span>
+          <div class="grow">
+            <p>Open Google Takeout and keep every product ticked.</p>
+            <span class="btn small out mt-2">Open Google Takeout </span>
+          </div>
+        </div>
+        <div class="hstack top">
+          <span class="badge">2</span>
+          <div class="grow">
+            <p>Google mails a download link when the archive is ready. It can take hours or days.</p>
+          </div>
+        </div>
+        <div class="hstack top">
+          <span class="badge">3</span>
+          <div class="grow">
+            <p>Download every part, and keep them somewhere safe that is not this computer.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="label mt-4">Not backed up by this plugin</div>
+      <div class="inset" style="display: flex; flex-direction: column; gap: 4px; font-size: 13px">
+        <span>Drive and Photos</span>
+        <span>YouTube, Keep, and Maps</span>
+        <span>Purchases on Google Play</span>
+      </div>
+
+      <div class="hstack" style="margin-top: auto">
+        <span class="btn primary">Mark the backup done</span>
+        <span class="btn">Skip the backup</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

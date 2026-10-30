@@ -8,6 +8,7 @@ mod contacts;
 mod copy;
 mod export;
 mod filters;
+mod finish;
 mod guide;
 mod headers;
 mod imap;
@@ -47,6 +48,17 @@ pub use copy::{
     FolderState, HOST_ID as COPY_HOST_ID, JOB_KIND as COPY_JOB_KIND, JOB_TITLE as COPY_JOB_TITLE,
 };
 pub use export::{export_checklist, write_checklist, TARGET as EXPORT_TARGET};
+pub use finish::watch::{
+    decide as watch_decide, run as run_watch_job, run_takeout as run_watch_takeout_job,
+    set_stopped as watch_set_stopped, should_check as watch_should_check, Proposal, Watch,
+    WatchMode, WatchProblem, FILE_KEY as WATCH_FILE_KEY, JOB_KIND as WATCH_JOB_KIND,
+    JOB_TITLE as WATCH_JOB_TITLE, TAKEOUT_JOB_KIND as WATCH_TAKEOUT_JOB_KIND,
+    TAKEOUT_JOB_TITLE as WATCH_TAKEOUT_JOB_TITLE,
+};
+pub use finish::{
+    retire, set_backup, view as finish_view, BackupState, Finish, RetireChoice,
+    JOB_PART as FINISH_JOB_PART,
+};
 pub use guide::{
     clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
     web_address, GuideState, OwnGuide, ServiceGuide,
@@ -272,6 +284,35 @@ const MIGRATIONS: &[Migration] = &[
         id INTEGER PRIMARY KEY CHECK (id = 1),
         nobody INTEGER NOT NULL
     );",
+    "CREATE TABLE watch_proposal (
+        organization TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        count INTEGER NOT NULL,
+        earliest TEXT,
+        latest TEXT,
+        kinds TEXT NOT NULL,
+        domains TEXT NOT NULL,
+        addresses TEXT NOT NULL,
+        state TEXT NOT NULL
+    );
+    CREATE TABLE watch_state (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        stopped INTEGER NOT NULL,
+        checked TEXT,
+        forwarded INTEGER NOT NULL,
+        problem TEXT,
+        archive_read TEXT
+    );
+    CREATE TABLE finish_backup (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        state TEXT NOT NULL,
+        day TEXT NOT NULL
+    );
+    CREATE TABLE finish_retire (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        choice TEXT NOT NULL,
+        day TEXT NOT NULL
+    );",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -320,6 +361,12 @@ impl Plugin for DegoogleGmail {
         }
         if kind == copy::JOB_KIND {
             return copy::run(ctx, pause);
+        }
+        if kind == finish::watch::JOB_KIND {
+            return finish::watch::run(ctx, pause);
+        }
+        if kind == finish::watch::TAKEOUT_JOB_KIND {
+            return finish::watch::run_takeout(ctx, pause);
         }
         if kind.starts_with("move-") {
             return moving::run(ctx, kind, pause);
@@ -685,6 +732,7 @@ mod released_migrations {
         "4d88e3a6824d198c",
         "2760f6bb023aa6e6",
         "91dbdf6cce8c4db6",
+        "cf373bb71e5be671",
     ];
 
     fn fingerprint(text: &str) -> String {

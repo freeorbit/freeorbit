@@ -148,6 +148,13 @@ Accepted from the spec's proposed rules on 2026-10-30, after the GM-20 refresh.
 - Whether the plugin can send from a provider is a per-provider flag in the dataset manifest. Tests never infer it from a real provider's name (GM-20).
 - The no-send path runs with no fake SMTP server listening. Any connection attempt fails the run (GM-20).
 - A "told" record holds only recipient addresses and when the user marked them. It holds no body canary and no message text (GM-20).
+- The path where the new mailbox cannot be read uses a fake new mailbox that refuses login, and a variant with no listener. Neither reaches the network (GM-21). Accepted 2026-10-30.
+- A newer Takeout for Monitor uses the same seed's mailbox with a later seeded archive timestamp, plus the straggler mix as mail received at Gmail (GM-21). Accepted 2026-10-30.
+- Reading a newer Takeout causes no write to the fake new mailbox, and leaves the Prepare archive's manifest counts and the move results unchanged (GM-21). Accepted 2026-10-30.
+- Checks that watching goes on deliver straggler mail after a finished journey state. After Stop, a delivered message proposes nothing (GM-21). Accepted 2026-10-30.
+- "Still to do" counts only the To do status, including services added by name (GM-23). Accepted 2026-10-30.
+- Opening Google's delete page goes to the link stub, which records the address. It never opens a real browser or reaches the network. This widens the GM-16 link-stub rule to GM-23. Accepted 2026-10-30.
+- The `retire-none-to-do` fixture is exempt from the rule that a seeded checklist state has every status (GM-23). Accepted 2026-10-30.
 
 ## Real names allowed
 

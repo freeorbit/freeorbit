@@ -38,7 +38,16 @@ export function isWebAddress(address: string): boolean {
   return !!match && match[1] !== "" && !/\s/.test(address);
 }
 
+/** Tests set `window.__dealphabetLinkStub` to an array, and links are recorded there instead of opened (the link-stub rule). */
+type LinkStubWindow = { __dealphabetLinkStub?: string[] };
+
 /** Open a web address in the browser. Only http and https leave the app, and the capability allows nothing else. */
 export async function openWebAddress(address: string): Promise<void> {
-  if (isWebAddress(address)) await openUrl(address);
+  if (!isWebAddress(address)) return;
+  const stub = (globalThis as LinkStubWindow).__dealphabetLinkStub;
+  if (Array.isArray(stub)) {
+    stub.push(address);
+    return;
+  }
+  await openUrl(address);
 }

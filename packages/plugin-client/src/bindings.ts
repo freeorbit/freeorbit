@@ -98,6 +98,26 @@ export const commands = {
 	gmailTellTold: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_told")),
 	/**  "Finish without telling anyone" (GM-19). */
 	gmailTellFinishWithout: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_finish_without")),
+	/**  The Finish part page (GM-21, GM-22, GM-23). */
+	gmailFinish: () => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_finish")),
+	/**  Check the new mailbox now (GM-21). */
+	gmailWatchCheck: () => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_check")),
+	/**
+	 *  Read a newer Takeout for new senders only. The Prepare archive and the
+	 *  move stay as they are (GM-21).
+	 */
+	gmailWatchTakeout: (path: string) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_takeout", { path })),
+	/**  Add a proposed service to Accounts, or dismiss it (GM-21). */
+	gmailWatchDecide: (organization: string, accept: boolean) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_decide", { organization, accept })),
+	/**  Stop or start watching. Waiting proposals stay (GM-21). */
+	gmailWatchStop: (stopped: boolean) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_stop", { stopped })),
+	/**  Mark the final backup done, skip it, or undo either (GM-22). */
+	gmailFinishBackup: (state: BackupState) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_finish_backup", { state })),
+	/**
+	 *  Keep Gmail dormant, or record that deletion was started on Google's page.
+	 *  Either finishes the journey (GM-23).
+	 */
+	gmailRetire: (choice: RetireChoice) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_retire", { choice })),
 	/**  Jobs the shell's Activity box shows (GM-01, and later long jobs). */
 	listJobs: () => typedError<JobSnapshot[], CommandError>(__TAURI_INVOKE("list_jobs")),
 	/**  Continue paused jobs for one plugin (APP-11). */
@@ -188,6 +208,8 @@ export type AppState = {
 
 /**  Light or Dark (APP-22). Dark until the user changes it. */
 export type Appearance = "light" | "dark";
+
+export type BackupState = "not-started" | "done" | "skipped";
 
 export type CategoryOption = {
 	id: string,
@@ -349,6 +371,34 @@ export type DataFolder = {
 	path: string,
 	/**  Size of the folder, such as "12 KB" or "0 B". */
 	usedLabel: string,
+};
+
+export type Finish = Finish_Serialize | Finish_Deserialize;
+
+export type Finish_Deserialize = {
+	watch: Watch_Deserialize,
+	backup: BackupState,
+	/**  `YYYY-MM-DD` the backup was marked or skipped. */
+	backupOn?: string | null,
+	retired?: RetireChoice | null,
+	retiredOn?: string | null,
+	/**  Checklist rows still To do, including services added by name. */
+	toDo: number,
+	gmail?: string | null,
+	deletePage: string,
+};
+
+export type Finish_Serialize = {
+	watch: Watch_Serialize,
+	backup: BackupState,
+	/**  `YYYY-MM-DD` the backup was marked or skipped. */
+	backupOn: string | null,
+	retired: RetireChoice | null,
+	retiredOn: string | null,
+	/**  Checklist rows still To do, including services added by name. */
+	toDo: number,
+	gmail: string | null,
+	deletePage: string,
 };
 
 export type FolderState = "left-out" | "pending" | "copying" | "copied" | "failed";
@@ -805,6 +855,26 @@ export type PrepareStatus_Serialize = {
 	summary: TakeoutSummary | null,
 };
 
+export type Proposal = Proposal_Serialize | Proposal_Deserialize;
+
+export type Proposal_Deserialize = {
+	organization: string,
+	name: string,
+	count: number,
+	earliest?: string | null,
+	kinds: string[],
+	address?: string | null,
+};
+
+export type Proposal_Serialize = {
+	organization: string,
+	name: string,
+	count: number,
+	earliest: string | null,
+	kinds: string[],
+	address: string | null,
+};
+
 /**  The list in snapshot order, and the provider picked, if any. */
 export type ProviderChoice = ProviderChoice_Serialize | ProviderChoice_Deserialize;
 
@@ -838,6 +908,8 @@ export type ProviderRow = {
 };
 
 export type ReadPhase = "none" | "noted" | "running" | "paused" | "failed" | "ready";
+
+export type RetireChoice = "dormant" | "deleted";
 
 export type Review = Review_Serialize | Review_Deserialize;
 
@@ -1051,6 +1123,52 @@ export type UseAddress_Deserialize = {
 export type UseAddress_Serialize = {
 	setup: Setup_Serialize | null,
 	refused: string | null,
+};
+
+export type Watch = Watch_Serialize | Watch_Deserialize;
+
+/**  Where the watch reads from. */
+export type WatchMode = "mailbox" | "takeout";
+
+/**  Why the new mailbox cannot be read. */
+export type WatchProblem = 
+/**  The provider has no IMAP this app can use (Proton, Tuta). */
+"no-imap" | 
+/**  The provider has IMAP, but the move never connected to it. */
+"not-connected" | "refused" | "unreachable";
+
+export type Watch_Deserialize = {
+	mode: WatchMode,
+	problem?: WatchProblem | null,
+	providerName?: string | null,
+	newAddress?: string | null,
+	stopped: boolean,
+	checking: boolean,
+	/**  `YYYY-MM-DD HH:MM`, local time. */
+	checked?: string | null,
+	forwarded: number,
+	/**  The newer Takeout last read, and the day it was read. */
+	archive?: string | null,
+	archiveRead?: string | null,
+	pending: Proposal_Deserialize[],
+	dismissed: Proposal_Deserialize[],
+};
+
+export type Watch_Serialize = {
+	mode: WatchMode,
+	problem: WatchProblem | null,
+	providerName: string | null,
+	newAddress: string | null,
+	stopped: boolean,
+	checking: boolean,
+	/**  `YYYY-MM-DD HH:MM`, local time. */
+	checked: string | null,
+	forwarded: number,
+	/**  The newer Takeout last read, and the day it was read. */
+	archive: string | null,
+	archiveRead: string | null,
+	pending: Proposal_Serialize[],
+	dismissed: Proposal_Serialize[],
 };
 
 /* Tauri Specta runtime */

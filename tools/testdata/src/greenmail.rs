@@ -248,3 +248,44 @@ fn pipe(mut from: TcpStream, mut to: TcpStream, sent: Option<Arc<AtomicU64>>, li
         let _ = to.shutdown(Shutdown::Both);
     });
 }
+
+/// Deliver one raw message to `to` over GreenMail's plain SMTP, as mail
+/// arriving at the new mailbox (D09). Loopback only.
+pub fn deliver(smtp_port: u16, to: &str, raw: &str) -> Result<(), String> {
+    use std::io::{BufRead, BufReader, Write};
+    let stream =
+        std::net::TcpStream::connect(("127.0.0.1", smtp_port)).map_err(|err| err.to_string())?;
+    let mut reader = BufReader::new(stream.try_clone().map_err(|err| err.to_string())?);
+    let mut writer = stream;
+    let mut expect = |code: &str| -> Result<(), String> {
+        loop {
+            let mut line = String::new();
+            reader.read_line(&mut line).map_err(|err| err.to_string())?;
+            if !line.starts_with(code) {
+                return Err(format!("SMTP said {line:?}, expected {code}"));
+            }
+            if line.as_bytes().get(3) != Some(&b'-') {
+                return Ok(());
+            }
+        }
+    };
+    expect("220")?;
+    let body = raw
+        .replace("\r\n", "\n")
+        .replace('\n', "\r\n")
+        .replace("\r\n.", "\r\n..");
+    for (command, code) in [
+        ("EHLO dealphabet.test\r\n".to_owned(), "250"),
+        ("MAIL FROM:<sender@dealphabet.test>\r\n".to_owned(), "250"),
+        (format!("RCPT TO:<{to}>\r\n"), "250"),
+        ("DATA\r\n".to_owned(), "354"),
+        (format!("{body}\r\n.\r\n"), "250"),
+        ("QUIT\r\n".to_owned(), "221"),
+    ] {
+        writer
+            .write_all(command.as_bytes())
+            .map_err(|err| err.to_string())?;
+        expect(code)?;
+    }
+    Ok(())
+}

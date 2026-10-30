@@ -501,6 +501,9 @@ Covers: GM-11, GM-21.
   - mail from two new services, one real and one `.test`;
   - a second message from a service the user already dismissed;
   - personal mail.
+- **A newer Takeout of the same mailbox.** D01 `small` from seed `20261028`, with the archive timestamp 30 simulated days after the Prepare archive. The same straggler mix is stored as mail received at Gmail, so it has no forwarding headers. Part names follow the Takeout shape, with the later seeded timestamp.
+- **Late batch.** One message from a third new `.test` service, delivered after the journey is finished. One message from a fourth new `.test` service, delivered after watching is stopped.
+- **Unreadable new mailbox.** Two variants of the fake new mailbox: one refuses login, and one has no listener.
 
 **A passing run shows:**
 
@@ -509,6 +512,13 @@ Covers: GM-11, GM-21.
 - A dismissed service stays dismissed.
 - Personal mail proposes nothing.
 - An accepted proposal gets the GM-17 statuses.
+- With either unreadable variant, the step says a newer Takeout can be brought in to look for new senders.
+- The newer Takeout proposes the same two new services as the forwarded path. It proposes nothing for a service already on the checklist, for the dismissed service, or for personal mail.
+- After the newer Takeout is read, the Prepare archive's manifest counts, the checklist rows, and the D08 move results are unchanged. The fake new mailbox logs no APPEND or other write while it is read.
+- Leaving Monitor and coming back keeps pending proposals pending and dismissed proposals dismissed.
+- From `gmail-finished-dormant` or `gmail-finished-deleted`, the late batch's third service is proposed. From `gmail-monitor-stopped`, the fourth service proposes nothing, and the proposals pending before the stop are still there.
+- The step's help says what is watched and that nothing is added until the user accepts it. Checks find these two things, not the wording.
+- With AI off from the start, the step finishes.
 
 ### D10. Checklist states
 
@@ -684,10 +694,14 @@ Covers: GM-22, GM-23.
 
 - The Takeout walk-through lists what is not backed up.
 - Skipping the backup needs the stated confirmation.
-- Delete shows the Google account warning and needs a confirmation.
+- Delete shows the Google account warning: Drive, Photos, purchases, and Android sign-in stay, and the plugin does not remove them. Delete needs a confirmation with that consequence on screen.
 - Stopping at the confirmation leaves the user dormant.
 - Both choices can finish the journey.
 - No call is made that deletes anything at Google.
+- Before the choice, the step shows the manifest's To do count for the D10 state, and a link that opens Accounts.
+- Continuing to Google's delete page sends one Google address to the link stub. The journey is then finished, and the step says the deletion was started on Google.
+- The step's help says what dormant keeps and what delete keeps, and that nothing is deleted until the user confirms. Checks find these, not the wording.
+- With AI off from the start, the step finishes.
 
 ### D16. Assistant inputs
 
@@ -796,6 +810,12 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `fwd-confirm-twice` | The confirmation mail arrives twice, with different codes | GM-11 |
 | `fwd-confirm-never` | No confirmation mail ever arrives | GM-11 |
 | `straggler-dismissed-again` | A second message from a dismissed service | GM-21 |
+| `monitor-mailbox-login-refused` | The fake new mailbox refuses login during Monitor. The step offers a newer Takeout. | GM-21 |
+| `monitor-mailbox-no-listener` | Nothing listens where the new mailbox should be. Same expectation as the row above. | GM-21 |
+| `monitor-takeout-same-as-prepare` | The "newer" Takeout is the Prepare archive again. It proposes nothing, and the archive and the move are unchanged. | GM-21 |
+| `monitor-takeout-older` | The archive is older than the Prepare archive. Data asserts only that the Prepare archive and the move are unchanged. | GM-21 |
+| `retire-none-to-do` | Every row is done, skipped, delete, or unsubscribe. The count says none are left, and both choices stay available. | GM-23 |
+| `retire-added-name-to-do` | The only To do row is a service added by name. The count is 1. | GM-23 |
 | `smtp-partial` | 2 recipients get 550, 1 gets 451, and the rest are accepted | GM-20 |
 | `notify-no-send` | The new provider is marked as one the plugin cannot send from, with 500 recipients, the contact with two emails, mixed-script names, and an edited subject and body with an emoji, Arabic text, and a line break | GM-20 |
 | `notify-no-send-restart` | The same, but the app restarts after the user copies the message and before they say they told anyone. A second variant restarts after they say it | GM-20 |
@@ -840,8 +860,11 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-notify-guided` | Same as `gmail-notify-partial-fail` for recipients and the edited template, but the new address is at the D11 no-send provider. The addresses and the message to copy are shown, and the user has not said they told anyone. One variant has the record done. |
 | `gmail-monitor-proposals` | Monitor is active, with the D09 stragglers: two proposals pending and one dismissed. |
 | `gmail-retire-ready` | Monitor is left. The user is on the Takeout backup step. |
-| `gmail-finished-dormant` | The backup is marked done, dormant is chosen, and the journey is finished. |
-| `gmail-finished-deleted` | The backup is skipped with confirmation, delete is confirmed, and the journey is finished. |
+| `gmail-finished-dormant` | The backup is marked done, dormant is chosen, and the journey is finished. Watching is still on. |
+| `gmail-finished-deleted` | The backup is skipped with confirmation. Delete is confirmed and the user continues to Google's delete page (link stub). The journey is finished. Watching is still on. |
+| `gmail-monitor-unreadable` | Monitor is active, and the fake new mailbox refuses login. No proposals yet. |
+| `gmail-monitor-newer-takeout` | From `gmail-monitor-unreadable`, D09's newer Takeout has been read. Two proposals are pending. |
+| `gmail-monitor-stopped` | From `gmail-finished-dormant`, the user returned to Monitor and stopped watching. |
 | `gmail-empty-account` | Ines, with the `empty` profile loaded and the summary shown. |
 | `gmail-advanced-imap` | Tomás, advanced mode on, connected by D14 with the app password saved. The summary is shown. |
 | `gmail-advanced-own-domain` | Tomás, advanced mode on, with a provider picked, at setup with `tomas@okafor.example.org` entered. One variant has advanced mode off. |
@@ -875,7 +898,11 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Contacts without an email.** It is unclear whether GM-19 hides them or shows them as unreachable.
 - **Address rules.** GM-06 says "looks usable" without rules. It does not cover trimming, IDN domains, plus-addresses, or re-entering the old address. Nor does it say whether the check looks up DNS or MX, which would need a fake resolver, or whether it strips a pasted display name or `mailto:`. GM-24 now accepts an address on any domain, with advanced mode on or off, so D13 accepts both. It still does not say whether an accepted address survives a later re-pick.
 - **Setup guide content.** GM-06 says the guide matches the pick. It does not say what the step shows when the snapshot has no guide for the picked provider (`setup-guide-missing`). It also does not say whether a typed address that has not been accepted yet survives a pause.
-- **A second archive.** Nothing says what happens when the user loads a newer Takeout later, such as for GM-22 or a fresh start, and whether rows merge or are replaced.
+- **A second archive.** Resolved for Monitor on 2026-10-30. GM-21 reads a newer Takeout only for new senders. It does not replace the Prepare archive or clear the move. Still open for a fresh start.
+- **Older or foreign archive at Monitor.** GM-21 does not say what happens when the archive brought in is older than the Prepare archive, or comes from a different Gmail address. Data asserts only that nothing from Prepare changes.
+- **Stopping the watch.** Resolved 2026-10-30. Pending proposals stay after Stop, and watching can be started again. Nothing new is proposed while stopped.
+- **What counts as still to do.** Resolved 2026-10-30. Only the To do status, including services added by name.
+- **Delete confirmed, page not continued.** In the frames, Continue to Google is the confirmation, so there is no confirmed-but-not-continued state. The plugin cannot know whether Google finished the deletion, and data does not assert that.
 - **Export format.** Resolved 2026-10-29. Markdown or CSV, chosen in the save dialog. The layout is not set, so D19 checks content only.
 - **Provider list order.** GM-03 does not set an order. The data can show the order is the same for everyone, not which order is right.
 - **The privacy fact.** GM-03 does not say what it holds: the country, ads, logging, or something else. D12 treats it as free text.

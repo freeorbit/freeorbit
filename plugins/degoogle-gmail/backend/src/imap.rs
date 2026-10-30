@@ -226,6 +226,35 @@ pub async fn create(imap: &mut Imap, name: &str) -> Result<(), ImapError> {
     }
 }
 
+/// The header block of every message in a folder, read-only: EXAMINE and
+/// PEEK leave flags and mail as they are. A block over `limit` bytes is
+/// skipped, so one huge header cannot fill memory.
+pub async fn headers(
+    imap: &mut Imap,
+    folder: &str,
+    limit: usize,
+) -> Result<Vec<Vec<(String, String)>>, ImapError> {
+    let mailbox = imap.examine(folder).await?;
+    let mut out = Vec::new();
+    if mailbox.exists == 0 {
+        return Ok(out);
+    }
+    let mut fetch = imap.fetch("1:*", "BODY.PEEK[HEADER]").await?;
+    while let Some(item) = fetch.next().await {
+        let item = item?;
+        let Some(header) = item.header() else {
+            continue;
+        };
+        if header.len() > limit {
+            continue;
+        }
+        let text = String::from_utf8_lossy(header);
+        let lines: Vec<String> = text.lines().map(str::to_owned).collect();
+        out.push(crate::mbox::unfold(&lines));
+    }
+    Ok(out)
+}
+
 /// The Message-IDs already in a folder, so a retry or resume adds only what
 /// is missing.
 pub async fn message_ids(imap: &mut Imap, folder: &str) -> Result<BTreeSet<String>, ImapError> {

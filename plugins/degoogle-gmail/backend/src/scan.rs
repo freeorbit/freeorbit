@@ -122,16 +122,17 @@ pub struct ScanStatus {
     pub categories: Vec<crate::placement::CategoryOption>,
 }
 
+/// One organization as seen in mail headers.
 #[derive(Debug, Clone)]
-struct Org {
-    name: String,
-    name_rank: i64,
-    count: u64,
-    earliest: Option<String>,
-    latest: Option<String>,
-    kinds: BTreeSet<String>,
-    domains: BTreeSet<String>,
-    addresses: BTreeSet<String>,
+pub(crate) struct Org {
+    pub(crate) name: String,
+    pub(crate) name_rank: i64,
+    pub(crate) count: u64,
+    pub(crate) earliest: Option<String>,
+    pub(crate) latest: Option<String>,
+    pub(crate) kinds: BTreeSet<String>,
+    pub(crate) domains: BTreeSet<String>,
+    pub(crate) addresses: BTreeSet<String>,
 }
 
 /// Drops the scan. A category the user set, and any reorder, stay so the
@@ -334,11 +335,33 @@ fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
     })
 }
 
+/// Whether a row with this many messages and kinds is shown (GM-13).
+pub(crate) fn is_visible(org: &Org) -> bool {
+    org.count >= 2 || !org.kinds.is_empty()
+}
+
+/// Organizations the scan found, shown or not, so the watch does not
+/// propose one the archive already had.
+pub(crate) fn scanned_keys(ctx: &PluginContext) -> Result<BTreeSet<String>, PluginError> {
+    Ok(load_all(ctx)?.into_keys().collect())
+}
+
+/// The newest message date in the Prepare archive's scan, `YYYY-MM-DD`.
+pub(crate) fn newest_scanned(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
+    Ok(load_all(ctx)?
+        .into_values()
+        .filter_map(|org| org.latest)
+        .max())
+}
+
 pub(crate) fn load_visible(
     ctx: &PluginContext,
 ) -> Result<(Vec<FoundService>, crate::placement::ListOrder), PluginError> {
     let mut map = load_all(ctx)?;
-    map.retain(|_, org| org.count >= 2 || !org.kinds.is_empty());
+    map.retain(|_, org| is_visible(org));
+    for (organization, org) in crate::finish::watch::accepted(ctx)? {
+        map.entry(organization).or_insert(org);
+    }
     let added = crate::checklist::added(ctx)?;
     for (organization, name) in &added {
         map.insert(
@@ -407,7 +430,7 @@ pub(crate) fn load_visible(
 }
 
 /// Fold one message's headers into the organization map.
-fn absorb(orgs: &mut BTreeMap<String, Org>, headers: &[(String, String)]) {
+pub(crate) fn absorb(orgs: &mut BTreeMap<String, Org>, headers: &[(String, String)]) {
     let (keys, wrote) = organizations(headers);
     if keys.is_empty() {
         return;

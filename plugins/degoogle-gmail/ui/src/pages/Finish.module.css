@@ -1,0 +1,252 @@
+/* The Finish part: the watch, the final backup, and retiring Gmail (gm-finish frames). */
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.inset {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius);
+  padding: 10px var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.inset > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.link {
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.link:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--radius);
+  padding: 10px var(--space-3);
+  background: var(--color-bg);
+  font-size: 13px;
+}
+
+.label {
+  display: flex;
+  margin: var(--space-4) 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.label > span + span {
+  margin-left: auto;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--font-size-small);
+}
+
+.rows {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px var(--space-3);
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+
+.name {
+  font-weight: 500;
+}
+
+.meta {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.faint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.step p {
+  margin: 0 0 var(--space-2);
+}
+
+.badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1px transparent;
+  cursor: pointer;
+}
+
+.option input {
+  margin-top: 3px;
+  accent-color: var(--color-accent);
+}
+
+.optionOn {
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.optionOff {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.optionBody {
+  margin: 3px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+.footNote {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.done {
+  margin: 0;
+  font-weight: 500;
+}
+
+.secondary {
+  margin: var(--space-1) 0 var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-small);
+}
+
+.dialogList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: var(--color-bg);
+  font-size: 13px;
+}
+
+.dangerLabel,
+.keptLabel {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dangerLabel {
+  color: var(--color-danger);
+}
+
+.keptLabel {
+  color: var(--color-accent);
+}
+
+.small {
+  padding: 4px 10px;
+  font-size: 12px;
+}

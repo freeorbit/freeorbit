@@ -361,7 +361,7 @@ Hi\n"
 /// One organization per service. The first eight are one per category, so
 /// `tiny` does not collapse into a single domain. Later services are
 /// `harbor-<n>.test`. None of them sit under `example.test`.
-fn service_host(index: u64) -> String {
+pub(crate) fn service_host(index: u64) -> String {
     const NAMED: &[&str] = &[
         "amazon.com",
         "the-weekly-fern.test",

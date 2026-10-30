@@ -5,6 +5,7 @@ import {
   errorText,
   unwrap,
   usePolled,
+  type Finish as FinishState,
   type ItemStatus,
   type JobSnapshot,
   type MoveView,
@@ -61,7 +62,8 @@ async function loadOverview() {
     unwrap(commands.gmailSetup()),
   ]);
   const move = await unwrap(commands.gmailMoveState());
-  return { status, choice, jobs, scan, setup, move };
+  const finish = await unwrap(commands.gmailFinish());
+  return { status, choice, jobs, scan, setup, move, finish };
 }
 
 // gm-overview. APP-09 opens here. Prepare is the suggested next part. The
@@ -74,6 +76,7 @@ export function Overview() {
   const [scan, setScan] = useState<ScanStatus | null>(null);
   const [setup, setSetup] = useState<Setup | null>(null);
   const [move, setMove] = useState<MoveView | null>(null);
+  const [finish, setFinish] = useState<FinishState | null>(null);
 
   usePolled(loadOverview, 1000, {
     onData: (next) => {
@@ -84,6 +87,7 @@ export function Overview() {
       setScan(next.scan);
       setSetup(next.setup);
       setMove(next.move);
+      setFinish(next.finish);
     },
     onError: (err) => setError(errorText(err)),
   });
@@ -99,7 +103,8 @@ export function Overview() {
   const picked = choice?.providers.find((row) => row.id === choice.pickedId);
   const active = jobs.find((job) => job.state === "running" || job.state === "paused");
   const prepareDone = phase === "ready" && Boolean(setup?.address);
-  const partsDone = prepareDone ? 1 : 0;
+  const finished = finish?.retired != null;
+  const partsDone = (prepareDone ? 1 : 0) + (finished ? 1 : 0);
   const overall = started || picked ? "In progress" : NOT_STARTED;
 
   return (
@@ -206,15 +211,21 @@ export function Overview() {
         />
         <OverviewBlock
           title="Finish"
-          status={NOT_STARTED}
+          status={finished ? "Done" : finish && (finish.backup !== "not-started" || finish.watch.pending.length > 0) ? "In progress" : NOT_STARTED}
           summary="Catch services you missed, take a final Google backup, then keep Gmail dormant or delete it."
           steps={[
-            { label: "Watch for services you missed", status: NOT_STARTED },
-            { label: "Final Takeout backup", status: "Can start any time" },
-            { label: "Retire Gmail", status: NOT_STARTED },
+            { label: "Watch for services you missed", status: finishWatchNote(finish) },
+            { label: "Final Takeout backup", status: finish?.backup === "done" ? "Done" : finish?.backup === "skipped" ? "Skipped" : "Can start any time" },
+            { label: "Retire Gmail", status: finished ? "Done" : finish?.backup === "not-started" ? "Waits for the backup" : "Ready" },
           ]}
-          action={<Button onClick={() => openPart("finish")}>Open</Button>}
-          note={<>Retiring needs the move first. {partLink("move", "Go to Move")}</>}
+          action={<Button onClick={() => openPart("finish")}>{finished ? "Open Finish" : "Open"}</Button>}
+          note={
+            moveState?.checkDone || finished ? (
+              "Watching keeps going while the app is open."
+            ) : (
+              <>Retiring is best after the move. {partLink("move", "Go to Move")}</>
+            )
+          }
         />
       </BlockGrid>
       {error && (
@@ -224,6 +235,15 @@ export function Overview() {
       )}
     </div>
   );
+}
+
+// The watch step on the Finish block.
+function finishWatchNote(finish: FinishState | null): string {
+  if (!finish) return NOT_STARTED;
+  const waiting = finish.watch.pending.length;
+  if (waiting > 0) return `${waiting} to review`;
+  if (finish.watch.mode === "takeout") return "Needs a newer Takeout";
+  return finish.watch.stopped ? "Stopped" : "Watching";
 }
 
 function moveNote(item: ItemStatus, site: string): string {

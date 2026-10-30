@@ -92,6 +92,36 @@ pub fn all() -> Vec<Scenario> {
             build: gmail_move_imap_ready,
         },
         Scenario {
+            name: "gmail-retire-ready",
+            about: "D10 checklist on the small archive, Proton picked, and the Finish part open on the final Takeout backup. Retire waits for it.",
+            build: gmail_retire_ready,
+        },
+        Scenario {
+            name: "gmail-finished-dormant",
+            about: "From gmail-retire-ready: the backup is marked done, Gmail is kept dormant, and the journey is finished. Watching is still on.",
+            build: gmail_finished_dormant,
+        },
+        Scenario {
+            name: "gmail-finished-deleted",
+            about: "From gmail-retire-ready: the backup is skipped with confirmation, and deletion was started on Google's page. The journey is finished. Watching is still on.",
+            build: gmail_finished_deleted,
+        },
+        Scenario {
+            name: "gmail-monitor-unreadable",
+            about: "From gmail-retire-ready, on the watch step. Proton cannot be read, so the step offers a newer Takeout. No proposals yet. The refused and no-listener mailboxes are covered by the GreenMail tests.",
+            build: gmail_monitor_unreadable,
+        },
+        Scenario {
+            name: "gmail-monitor-newer-takeout",
+            about: "From gmail-monitor-unreadable, D09's newer Takeout has been read. Lumen Energy, Quill Mark, and Strava wait for review.",
+            build: gmail_monitor_newer_takeout,
+        },
+        Scenario {
+            name: "gmail-monitor-stopped",
+            about: "From gmail-finished-dormant, back on the watch step with watching stopped.",
+            build: gmail_monitor_stopped,
+        },
+        Scenario {
             name: "gmail-guides-before-update",
             about: "D20 on catalog v1: First Harbor Bank and Greenleaf have their own guides, Harbor Weekly's note was cleared, and City permits went back to ours. The app runs against the shipped catalog, so the .test guides themselves do not show.",
             build: super::guides::before_update,
@@ -304,6 +334,57 @@ fn gmail_checklist_mixed(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// D15: the D10 checklist with Proton picked, on Finish's backup step.
+fn gmail_retire_ready(core: &Core) -> Result<(), CoreError> {
+    gmail_checklist_mixed(core)?;
+    let ctx = core.context(GMAIL)?;
+    gmail::pick_provider(&ctx, "proton")?;
+    gmail::use_address(&ctx, "you@proton.example.net")?;
+    core.set_journey_place(GMAIL, "finish", "backup")?;
+    Ok(())
+}
+
+fn gmail_finished_dormant(core: &Core) -> Result<(), CoreError> {
+    gmail_retire_ready(core)?;
+    let ctx = core.context(GMAIL)?;
+    gmail::set_backup(&ctx, gmail::BackupState::Done)?;
+    gmail::retire(&ctx, gmail::RetireChoice::Dormant)?;
+    core.set_journey_place(GMAIL, "finish", "retire")?;
+    Ok(())
+}
+
+fn gmail_finished_deleted(core: &Core) -> Result<(), CoreError> {
+    gmail_retire_ready(core)?;
+    let ctx = core.context(GMAIL)?;
+    gmail::set_backup(&ctx, gmail::BackupState::Skipped)?;
+    gmail::retire(&ctx, gmail::RetireChoice::Deleted)?;
+    core.set_journey_place(GMAIL, "finish", "retire")?;
+    Ok(())
+}
+
+fn gmail_monitor_unreadable(core: &Core) -> Result<(), CoreError> {
+    gmail_retire_ready(core)?;
+    core.set_journey_place(GMAIL, "finish", "watch")?;
+    Ok(())
+}
+
+fn gmail_monitor_newer_takeout(core: &Core) -> Result<(), CoreError> {
+    gmail_monitor_unreadable(core)?;
+    let path = core.data_dir().join("Takeout-newer.zip");
+    let built = super::stragglers::newer_takeout(Profile::Small, DEFAULT_SEED);
+    takeout::write_zip(&built, &path).map_err(|err| CoreError::Io(std::io::Error::other(err)))?;
+    core.note_file(GMAIL, gmail::WATCH_FILE_KEY, &path)?;
+    gmail::run_watch_takeout_job(&core.context(GMAIL)?, &mut || false)?;
+    Ok(())
+}
+
+fn gmail_monitor_stopped(core: &Core) -> Result<(), CoreError> {
+    gmail_finished_dormant(core)?;
+    gmail::watch_set_stopped(&core.context(GMAIL)?, true)?;
+    core.set_journey_place(GMAIL, "finish", "watch")?;
+    Ok(())
+}
+
 fn gmail_service_just_added(core: &Core) -> Result<(), CoreError> {
     scan_complete(core)?;
     gmail::add_service(&core.context(GMAIL)?, "Lumen Ferry")?;
@@ -321,6 +402,38 @@ mod tests {
         let scenario = all().into_iter().find(|s| s.name == name).unwrap();
         (scenario.build)(&core).unwrap();
         (dir, core)
+    }
+
+    #[test]
+    fn the_finish_states_build_and_say_what_they_hold() {
+        for name in [
+            "gmail-retire-ready",
+            "gmail-monitor-unreadable",
+            "gmail-monitor-stopped",
+        ] {
+            build(name);
+        }
+        let (_dir, core) = build("gmail-finished-deleted");
+        let ctx = core.context(GMAIL).unwrap();
+        let view = gmail::finish_view(&ctx, &[]).unwrap();
+        assert_eq!(view.retired, Some(gmail::RetireChoice::Deleted));
+        assert_eq!(view.backup, gmail::BackupState::Skipped);
+        assert_eq!(
+            gmail::journey_status(&ctx).unwrap(),
+            JourneyStatus::Finished
+        );
+        let (_dir, core) = build("gmail-monitor-newer-takeout");
+        let view = gmail::finish_view(&core.context(GMAIL).unwrap(), &[]).unwrap();
+        let pending: Vec<_> = view
+            .watch
+            .pending
+            .iter()
+            .map(|p| p.organization.as_str())
+            .collect();
+        assert_eq!(
+            pending,
+            ["lumen-energy.test", "quill-mark.test", "strava.com"]
+        );
     }
 
     #[test]

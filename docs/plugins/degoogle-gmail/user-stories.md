@@ -318,6 +318,8 @@ Acceptance:
 - A proposal is not added until I accept it. I can dismiss it.
 - Accepting it uses the same statuses as GM-17.
 - I can leave this phase and come back. Dismissed proposals stay dismissed.
+- A newer Takeout brought in here is read only to look for new senders. It does not replace the archive from Prepare, and it does not clear the move.
+- Watching goes on after the journey is finished, until I stop it on this step.
 - The step's help says what is watched, and that nothing is added until I accept it.
 - The step finishes with AI off.
 
@@ -343,7 +345,9 @@ Acceptance:
 - The choices are: keep Gmail dormant (forwarding can stay on), or delete the mailbox.
 - Delete warns that the Google account may still hold Drive, Photos, purchases, and Android sign-in, and that this plugin does not remove those.
 - Nothing is deleted until I confirm with the consequence on screen. I can stop and stay dormant.
+- Before I choose, the step says how many services are still to do in Accounts, with a link there.
 - The journey can be marked finished from either choice.
+- Continuing to Google's delete page marks the journey finished, and says the deletion was started on Google.
 - The step's help says what each choice keeps, and that nothing is deleted until I confirm.
 - The step finishes with AI off.
 

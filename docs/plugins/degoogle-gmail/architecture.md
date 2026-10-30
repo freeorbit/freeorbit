@@ -79,7 +79,7 @@ The provider list (GM-03) lives in the same `data/` folder, in one `providers.to
 
 ## Monitor
 
-GM-21 watches the new mailbox, not Gmail, because forwarded Gmail lands there. Where the new mailbox has IMAP, the plugin reads the headers of forwarded mail. It checks once at launch and then while the app is open. It is not a background service. Where the new mailbox has no IMAP (Proton, Tuta), the user can import a fresh Takeout archive to look for new senders.
+GM-21 watches the new mailbox, not Gmail, because forwarded Gmail lands there. Where the new mailbox has IMAP and the Move copy is signed in, the plugin reads the headers of forwarded mail in its Inbox, read-only (EXAMINE and PEEK). A message counts when a delivery or forwarding header names the old Gmail address. It checks at launch and then every 15 minutes while the app is open, as a job. It is not a background service. Where the new mailbox has no IMAP (Proton, Tuta), is not signed in, refuses the sign-in, or cannot be reached, the user can bring in a newer Takeout. It is kept under its own file key, `takeout-watch`, and only messages newer than the Prepare archive's newest are read. The Prepare archive, its scan, and the move are not touched. Proposals use the scan's organization rules and are kept in `watch_proposal` as pending, accepted, or dismissed. An accepted one shows as a checklist row with its domains, so the catalog still names it and attaches its guide. Retire records the backup and the choice, and either choice sets the journey to finished.
 
 ## What the plugin never does
 

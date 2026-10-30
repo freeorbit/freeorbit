@@ -30,6 +30,10 @@ Code follows [docs/process/code-standards.md](docs/process/code-standards.md). A
 
 After adding a doc, add its row to [docs/README.md](docs/README.md). When a step starts or finishes, update its cell in the status table. Do not retell the change in the index.
 
+# Commits
+
+Commits follow this project's `commit` skill in `.claude/skills/commit/`. When Ken asks to commit, it commits without a proposal; when the agent wants to commit on its own, it proposes first. This overrides "Ask before commit or push" in the global CLAUDE.md for commits in this repo. Pushes and pull requests still need their own yes.
+
 # Log issues
 
 When an issue takes real debugging (a failed build, a crash, a blank screen, a tool that misbehaves, a sandbox or machine quirk), add an entry to [docs/process/troubleshooting.md](docs/process/troubleshooting.md) in the same change that fixes it. That includes issues fixed by a workaround and issues left open.

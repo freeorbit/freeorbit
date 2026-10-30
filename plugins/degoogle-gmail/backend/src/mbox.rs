@@ -248,7 +248,7 @@ fn starts_with_from(line: &[u8]) -> bool {
     line.starts_with(b"From ")
 }
 
-fn unfold(lines: &[String]) -> Vec<(String, String)> {
+pub(crate) fn unfold(lines: &[String]) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     for line in lines {
         if line.starts_with(' ') || line.starts_with('\t') {

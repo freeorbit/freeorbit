@@ -1,6 +1,7 @@
 //! De-Google Gmail's commands, one file per journey part.
 
 pub mod accounts;
+pub mod finish;
 pub mod moving;
 pub mod prepare;
 pub mod tell;

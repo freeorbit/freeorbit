@@ -55,7 +55,7 @@ Story edits during Steps 1 and 2 only make stories stale. They do not start the 
 
 ## Chunk end
 
-Before the commit proposal, run the `code-review-ledger` skill in diff mode. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../reviews/findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
+Before the commit proposal, run the `code-review-ledger` skill in diff mode. Ken can defer it to a later run, which then reviews every deferred chunk at once. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../reviews/findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
 
 ## Check stories against frames
 
@@ -80,6 +80,6 @@ If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, wri
 | Area | Step 1 stories and flows | Step 2 design frames | Step 3 architecture | Step 4 implementation |
 | --- | --- | --- | --- | --- |
 | App | Done 2026-10-29. APP-25 accepted 2026-10-30. | Accepted 2026-10-29. [Frames](../design/frames/app). | Done 2026-10-27. [Architecture](../app/architecture.md). | In progress. Chunks 1 to 12 are done. Chunk 14 added save targets to core. [Build order](build-order.md). |
-| Plugin: De-Google Gmail | Accepted 2026-10-29. | Accepted 2026-10-30. [Frames](../design/frames/degoogle-gmail). | Done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review. | In progress. Chunks 1 to 16 are done. Chunks 17 to 20 are not started. [Build order](build-order.md). |
+| Plugin: De-Google Gmail | Accepted 2026-10-29. | Accepted 2026-10-30. [Frames](../design/frames/degoogle-gmail). | Done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review. | In progress. Chunks 1 to 17 are done. Chunks 18 to 20 are not started. [Build order](build-order.md). |
 
 Status lives only in this table: the current state, the date, and a link. History stays in [decisions.md](../decisions.md). Update a cell when a step starts or finishes. [The docs index](../README.md) links here. A new doc gets an index row there, and does not get this change retold.

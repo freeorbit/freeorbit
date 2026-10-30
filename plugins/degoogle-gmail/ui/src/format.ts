@@ -127,3 +127,12 @@ export function checklistLabel(rows: FoundService[]): string {
   const todo = rows.filter((row) => row.status === "todo").length;
   return ` ${rows.length - todo} of ${rows.length}`;
 }
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** `2026-11-02` as "2 November". */
+export function dayLabel(day: string): string {
+  const [, month, date] = day.split("-").map(Number);
+  if (!month || !date) return day;
+  return `${date} ${MONTHS[month - 1]}`;
+}

@@ -168,8 +168,8 @@ pub fn remove_service(ctx: &PluginContext, organization: &str) -> Result<(), Plu
 }
 
 /// A checklist row is one the scan would show (two messages, or any kind),
-/// or one the user added.
-fn require_visible(ctx: &PluginContext, organization: &str) -> Result<(), PluginError> {
+/// one the user added, or a watch proposal the user accepted (GM-21).
+pub(crate) fn require_visible(ctx: &PluginContext, organization: &str) -> Result<(), PluginError> {
     let visible = ctx.with_db(|conn| {
         let row: Option<(i64, String)> = conn
             .query_row(
@@ -185,7 +185,15 @@ fn require_visible(ctx: &PluginContext, organization: &str) -> Result<(), Plugin
                 |row| row.get(0),
             )
             .optional()?;
+        let accepted: Option<String> = conn
+            .query_row(
+                "SELECT organization FROM watch_proposal WHERE organization = ?1 AND state = 'accepted'",
+                [organization],
+                |row| row.get(0),
+            )
+            .optional()?;
         Ok(added.is_some()
+            || accepted.is_some()
             || matches!(row, Some((count, kinds)) if count >= 2 || !kinds.is_empty()))
     })?;
     if visible {

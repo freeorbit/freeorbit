@@ -5,21 +5,38 @@ description: >-
   the dependency scanners, then the code-reviewer agent in security and
   structure modes, then a verify pass on another model, merges the delta into
   docs/reviews/findings.md, and asks Ken for a verdict on each new or changed
-  finding. Diff mode reviews what changed since the last reviewed commit; full
-  mode reviews everything. Use at chunk end before the commit proposal, and
-  when Ken asks for a review, a security check, a CVE or dependency check, or
-  an architecture or structure review.
+  finding. Diff mode reviews everything changed since the last reviewed
+  commit, including any backlog Ken deferred; full mode reviews everything. At
+  chunk end it asks Ken to run now or defer. Use at chunk end before the commit
+  proposal, and when Ken asks for a review, a security check, a CVE or
+  dependency check, or an architecture or structure review.
 ---
 
 # Code review ledger
 
 The rubric is `docs/process/code-standards.md`. The ledger is `docs/reviews/findings.md`. The agent is `code-reviewer`. It is read-only. Only this skill writes the ledger.
 
+The ledger's header keeps two lines of state:
+
+```text
+Last reviewed: <short commit> on <date>, <diff | full>[, plus uncommitted changes].
+Deferred: none. | Deferred: <n> times, last at <short HEAD> on <date>.
+```
+
+`Last reviewed` moves only when a review runs. A deferral never moves it, so the backlog is always `Last reviewed..HEAD` plus uncommitted changes.
+
+## 0. Trigger
+
+- **Manual**: Ken asks for a review. Run it now, no defer prompt. A full review runs as below. A diff review covers the whole backlog since `Last reviewed`, deferred chunks included.
+- **Automatic**: chunk end, before the commit proposal. Ask Ken once with AskUserQuestion: run the diff review now (recommended), or defer it. Show the range (`<Last reviewed>..HEAD`, plus uncommitted when there is any), the commit count from `git rev-list --count <Last reviewed>..HEAD`, and the `Deferred` line when it is not `none`.
+  - **Run now**: go on to step 1 in diff mode.
+  - **Defer**: run nothing, scans included. Set the `Deferred` line: add one to the count, or start at 1, with the short HEAD and the date. Leave `Last reviewed` alone. Tell Ken the backlog will be reviewed the next time he runs it, then go on to the commit proposal. The ledger edit is committed with the chunk.
+
 ## 1. Scope
 
 Read `Last reviewed:` at the top of the ledger.
 
-- **Diff mode**, the default at chunk end: the files from `git diff --name-only <commit>..HEAD`, plus uncommitted changes from `git status --porcelain`. Leave out `docs/`, generated `bindings.ts`, and fixture bytes under `tools/testdata/fixtures/`.
+- **Diff mode**, the default at chunk end: the files from `git diff --name-only <commit>..HEAD`, plus uncommitted changes from `git status --porcelain`. With a backlog, this one range already covers every deferred chunk; do not review them one at a time. Leave out `docs/`, generated `bindings.ts`, and fixture bytes under `tools/testdata/fixtures/`.
 - **Full mode**, when Ken asks, or when `Last reviewed` is `none`: every tracked code file.
 
 If diff mode has no code files and no lockfile changed, run only the every-run scans in step 2. If they have nothing new either, say "No new findings" and stop.
@@ -112,4 +129,4 @@ Accepted findings are work. Fix the small ones in this chunk if Ken agrees. A la
 
 ## 7. Close
 
-Set `Last reviewed: <short HEAD> on <date>`. When there were uncommitted changes, add "plus uncommitted changes". The ledger is committed with the chunk.
+Set `Last reviewed: <short HEAD> on <date>, <diff | full>`. When there were uncommitted changes, add "plus uncommitted changes". Set `Deferred: none.`, since a diff or full run covers the backlog. This applies to the "No new findings" stop in step 1 too. The ledger is committed with the chunk.

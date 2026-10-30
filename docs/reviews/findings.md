@@ -1,6 +1,9 @@
 # Review findings
 
-Last reviewed: 76fa728 on 2026-10-30, plus uncommitted changes. Rubric: [code-standards.md](../process/code-standards.md). Process: the `code-review-ledger` skill.
+Last reviewed: 76fa728 on 2026-10-30, full, plus uncommitted changes.
+Deferred: 1 times, last at 2d31571 on 2026-10-30.
+
+Rubric: [code-standards.md](../process/code-standards.md). Process: the `code-review-ledger` skill.
 
 Findings from the `code-reviewer` agent, with Ken's verdict on each one. Only the skill writes this file. A finding keeps its ID for good.
 

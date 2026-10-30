@@ -53,6 +53,13 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::gmail::tell::gmail_tell_send,
         commands::gmail::tell::gmail_tell_told,
         commands::gmail::tell::gmail_tell_finish_without,
+        commands::gmail::finish::gmail_finish,
+        commands::gmail::finish::gmail_watch_check,
+        commands::gmail::finish::gmail_watch_takeout,
+        commands::gmail::finish::gmail_watch_decide,
+        commands::gmail::finish::gmail_watch_stop,
+        commands::gmail::finish::gmail_finish_backup,
+        commands::gmail::finish::gmail_retire,
         commands::app::list_jobs,
         commands::app::resume_jobs,
         commands::app::pause_jobs,
@@ -106,10 +113,22 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             let core = Core::open(&data_dir, plugins(), secrets_for(app, &data_dir))?;
             app.manage(core);
+            watch_while_open(app.handle().clone());
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("run Dealphabet");
+}
+
+/// Check the new mailbox for missed services at launch, then every 15
+/// minutes while the app is open (GM-21). It is not a background service.
+fn watch_while_open(handle: tauri::AppHandle) {
+    std::thread::spawn(move || loop {
+        if let Some(core) = handle.try_state::<Core>() {
+            let _ = commands::gmail::finish::watch_tick(&core);
+        }
+        std::thread::sleep(std::time::Duration::from_secs(15 * 60));
+    });
 }
 
 /// In a debug build, `DEALPHABET_WINDOW_SIZE=800x560` opens the window at that

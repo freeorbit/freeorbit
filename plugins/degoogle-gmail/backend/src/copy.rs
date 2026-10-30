@@ -483,7 +483,7 @@ pub(crate) fn credentials(ctx: &PluginContext) -> Result<Option<(String, String)
     Ok(user.zip(password))
 }
 
-fn account(ctx: &PluginContext) -> Result<Account, PluginError> {
+pub(crate) fn account(ctx: &PluginContext) -> Result<Account, PluginError> {
     let server = ctx
         .host(HOST_ID)?
         .ok_or_else(|| PluginError::Other("Connect to the new mailbox first.".into()))?;
