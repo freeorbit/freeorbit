@@ -6,6 +6,38 @@ Add an entry in the same change that fixes an issue that took real debugging: a 
 
 Each entry has a short title, the date, and a status (Fixed, Workaround, Open, Harmless, or Avoid). Then the symptom as the user or the agent saw it, with the exact error text, the cause, and the fix or workaround. Put it under the matching group, or start a new group. Do not renumber or delete old entries. Mark an outdated one instead.
 
+## Data folder
+
+### The default data folder also holds WebKit's files
+
+2026-10-30. Fixed.
+
+Symptom: a backup of a small test profile was 4 MB, and the folder held `CacheStorage`, `WebKitCache`, `storage`, `mediakeys`, and `hsts-storage.sqlite` beside `app.sqlite`.
+
+Cause: Tauri's app-data folder is also the webview's data folder. Treating the folder as a whole put WebKit's caches in the backup and in the size in Settings, and a restore or a move would have swapped or deleted files WebKit had open.
+
+Fix: `DATA_ENTRIES` in `crates/core/src/data_copy.rs` names the data, `app.sqlite` and `plugins`. Backup, restore, move, and the size touch only those. Tests need a real run for this, since a test folder has no webview.
+
+### A restart stops the app under the test tool
+
+2026-10-30. Workaround.
+
+Symptom: after a restore or a move through the app-testing skill, `status` says `app: stopped`, and a command says `Runtime.evaluate timed out`.
+
+Cause: the tool runs the app as a systemd unit. `app.restart()` starts a new process and exits, and systemd stops the whole unit when the main process exits, new process included. A restart outside the tool is not affected, and a new process did appear.
+
+Workaround: after the call, `node $S stop`, then `node $S start` with no `--fresh`. The new launch finishes the restore or the move.
+
+### A restart shows "Could not connect to localhost" under `pnpm dev`
+
+2026-10-30. Workaround.
+
+Symptom: after a restore or a folder move under `pnpm dev`, the window says `Could not connect to localhost: Connection refused`. Running `pnpm dev` again shows the restored data and the "Your data is back" dialog.
+
+Cause: `tauri dev` stops Vite and exits when the app process it started goes away. The restart succeeds and its data work is done, but its window has no dev server to load from. An installed build carries its pages inside it, and a build with the `tauri/custom-protocol` feature restarted and showed the dialog on 2026-10-30.
+
+Workaround: close the window and run `pnpm dev` again. Only development runs see this.
+
 ## Code review
 
 ### `cargo outdated` says everything is up to date when it is not

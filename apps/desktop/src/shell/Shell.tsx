@@ -6,6 +6,7 @@ import { Icon } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { findPlugin } from "../plugins.ts";
+import { RestoredNote } from "../routes/DataDialogs.tsx";
 import styles from "./Shell.module.css";
 
 const linkProps = {
@@ -29,6 +30,7 @@ export function Shell() {
         </main>
         <StatusBar />
       </div>
+      <RestoredNote />
     </div>
   );
 }

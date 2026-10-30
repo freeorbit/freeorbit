@@ -1,9 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   commands,
   errorText,
+  pickFolder,
   unwrap,
   type Accent,
   type AppState,
@@ -14,6 +15,7 @@ import {
 import { Button, FormRow, GroupBox, Icon, PageHeader } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
+import { backupDate, BackupDialog, MoveFolderDialog, RestoreDialog } from "./DataDialogs.tsx";
 import styles from "./Settings.module.css";
 
 const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
@@ -77,30 +79,31 @@ const LOOK_ROWS: {
   },
 ];
 
-// app-settings and app-settings-custom. APP-18 shows the folder and does not
-// move it. APP-19 is the Advanced section, empty for now. APP-22 is Light or
-// Dark and one accent, and APP-26 the rest of the look, each applied at once.
-// Read again reopens APP-01. Backup, update, and the assistant are later chunks.
+// app-settings and app-settings-custom. APP-18 shows and moves the folder, and
+// APP-21 is backup and restore. APP-19 is the Advanced section, empty for now.
+// APP-22 is Light or Dark and one accent, and APP-26 the rest of the look, each
+// applied at once. Read again reopens APP-01. Update and the assistant are later chunks.
 export function Settings() {
   const { state, setState } = useAppState();
   const navigate = useNavigate();
   const [folder, setFolder] = useState<DataFolder | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dialog, setDialog] = useState<"backup" | "restore" | null>(null);
+  const [moveTo, setMoveTo] = useState<string | null>(null);
 
-  useEffect(() => {
-    let gone = false;
-    void unwrap(commands.dataFolder())
-      .then((next) => {
-        if (!gone) setFolder(next);
-      })
-      .catch((err: unknown) => {
-        if (!gone) setError(errorText(err));
-      });
-    return () => {
-      gone = true;
-    };
+  const loadFolder = useCallback(() => {
+    unwrap(commands.dataFolder())
+      .then(setFolder)
+      .catch((err: unknown) => setError(errorText(err)));
   }, []);
+
+  useEffect(loadFolder, [loadFolder]);
+
+  async function chooseFolder() {
+    const picked = await pickFolder({ title: "Choose a new data folder" });
+    if (picked) setMoveTo(picked);
+  }
 
   // One change at a time. The new state applies to the whole app at once.
   async function save(action: () => Promise<AppState>) {
@@ -138,10 +141,30 @@ export function Settings() {
 
         <GroupBox title="Storage and backup" icon="storage">
           <FormRow label="Data folder" note={folder ? `${folder.usedLabel} used.` : undefined}>
-            <span className={styles.path}>
-              <Icon name="folder" />
-              {folder ? folder.path : "Reading the folder…"}
-            </span>
+            <div className={styles.buttons}>
+              <span className={styles.path}>
+                <Icon name="folder" />
+                {folder ? folder.path : "Reading the folder…"}
+              </span>
+              <Button disabled={!folder} onClick={() => void chooseFolder()}>
+                <Icon name="folder" />
+                Change
+              </Button>
+            </div>
+          </FormRow>
+          <FormRow
+            label="Backup"
+            note={`${
+              folder?.lastBackup ? `Last backed up ${backupDate(folder.lastBackup)}.` : "Not backed up yet."
+            } Saves what your plugins stored, to a file you pick.`}
+          >
+            <div className={styles.buttons}>
+              <Button onClick={() => setDialog("backup")}>
+                <Icon name="archive" />
+                Back up now
+              </Button>
+              <Button onClick={() => setDialog("restore")}>Restore</Button>
+            </div>
           </FormRow>
         </GroupBox>
 
@@ -206,6 +229,24 @@ export function Settings() {
         <p role="alert" className={styles.error}>
           {error}
         </p>
+      )}
+      {dialog === "backup" && (
+        <BackupDialog
+          onDone={() => {
+            setDialog(null);
+            loadFolder();
+          }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {dialog === "restore" && <RestoreDialog onCancel={() => setDialog(null)} />}
+      {folder && moveTo && (
+        <MoveFolderDialog
+          from={folder.path}
+          to={moveTo}
+          usedLabel={folder.usedLabel}
+          onCancel={() => setMoveTo(null)}
+        />
       )}
     </div>
   );

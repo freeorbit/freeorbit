@@ -5,16 +5,19 @@ import { commands, errorText, unwrap } from "@dealphabet/plugin-client";
 import { Button, InfoList, InfoRow, PageHeader, Pill } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
+import { RestoreDialog } from "./DataDialogs.tsx";
 import styles from "./FirstRun.module.css";
 
 // app-privacy. APP-01: the promise is a statement, not an account. APP-02: the
 // next screen is the catalog, with no model or provider question on the way.
-// Read again from Settings opens this same screen and returns there.
+// Read again from Settings opens this same screen and returns there. APP-21:
+// a fresh install can restore from here.
 export function FirstRun() {
   const { state, setState } = useAppState();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [restoring, setRestoring] = useState(false);
   const again = state.privacyAccepted;
 
   async function continueOn() {
@@ -65,6 +68,11 @@ export function FirstRun() {
             {again ? "Back to settings" : "Continue to the catalog"}
           </Button>
           {!again && <span className={styles.hint}>You can read this again in Settings.</span>}
+          {!again && (
+            <button type="button" className={styles.restore} onClick={() => setRestoring(true)}>
+              Restore from a backup
+            </button>
+          )}
         </div>
         {error && (
           <p role="alert" className={styles.error}>
@@ -72,6 +80,7 @@ export function FirstRun() {
           </p>
         )}
       </div>
+      {restoring && <RestoreDialog fresh onCancel={() => setRestoring(false)} />}
     </div>
   );
 }

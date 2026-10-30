@@ -1,0 +1,68 @@
+.lead {
+  composes: dialogLead from "./Catalog.module.css";
+}
+
+.keptLabel {
+  composes: keptLabel from "./Catalog.module.css";
+}
+
+.removedLabel {
+  composes: removedLabel from "./Catalog.module.css";
+}
+
+/* The same label with no color, for a list that is neither kept nor removed. */
+.plainLabel {
+  composes: keptLabel from "./Catalog.module.css";
+  color: var(--color-text-secondary);
+}
+
+.consequence {
+  composes: consequence from "./Catalog.module.css";
+}
+
+.error {
+  composes: error from "./Catalog.module.css";
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.input,
+.value {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-line-input);
+  border-radius: var(--radius);
+  padding: 5px var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.fileRow {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.fileRow .value {
+  flex: 1;
+  min-width: 0;
+}
+
+.note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}

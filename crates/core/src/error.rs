@@ -17,6 +17,9 @@ pub enum CoreError {
     RequiredLine(String),
     #[error("no permission line `{0}`")]
     UnknownLine(String),
+    /// A backup, a restore, or a folder move the user can correct.
+    #[error("{0}")]
+    Refused(String),
     #[error(transparent)]
     Permission(#[from] PermissionError),
     #[error(transparent)]

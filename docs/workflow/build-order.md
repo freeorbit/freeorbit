@@ -27,7 +27,7 @@ Each area has a section here from its Step 1. Its Steps line says where Steps 1 
 
 ### App
 
-Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29. [Architecture](../app/architecture.md) done 2026-10-27.
+Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29, and the chunk 19 frames 2026-10-30. [Architecture](../app/architecture.md) done 2026-10-27.
 
 Why this order: the shell, the catalog, and the plugin lifecycle come first because every plugin stands on them. Appearance came with the settings page in chunk 6, not in a later chunk that redraws every screen, since plugin screens use the shared color tokens. Chunks 15b and 17b apply to every screen built so far, so they depend on no one chunk. Chunk 20 comes after a plugin's journey is complete, and is on that plugin's map.
 
@@ -38,7 +38,8 @@ flowchart TD
   c3 --> c4[4 Turn off, uninstall, delete data]
   c3 --> c5[5 Journey state and plugin overview]
   c5 --> c6[6 Settings basics]
-  c4 --> c19[19 Backup, updates, storage move]
+  c4 --> c19[19 Backup, restore, storage move]
+  c4 --> c19b[19b Updates]
   c6 --> c21[21 Appearance customization]
 ```
 
@@ -98,7 +99,8 @@ One row per chunk, with what it builds and where it stands. A done chunk says wh
 | 17. Monitor and retire | GM-21, GM-22, GM-23 | Gmail | Finish part page. The watch reads forwarded mail's headers over the Move copy's sign-in, or a newer Takeout where that mailbox cannot be read. An accepted proposal is a To do row. The backup is marked or skipped, Retire waits for it, and either choice finishes the journey. | None beyond chunk 14 | Built 2026-10-30 |
 | 17b. Breeze restyle | None (a restyle, no story changes) | App | The look in the [design system](../design/design-system.md): classic KDE Breeze, Lucide icons, Noto Sans bundled, one layer of cards. Blue on neutral greys replaced the planned sage. The ui-kit gained `Icon`, `Status`, `GroupBox`, and `FormRow`. No backend change. | `lucide-react`, `@fontsource/noto-sans` | Built 2026-10-30. Review deferred. |
 | 18. Advanced doors | GM-26 | Gmail | Gmail over IMAP with an app password, read-only, using chunk 14b's client, as the mail source for the size, the scan, and the copy. An archive then adds only contacts, calendars, and filters. A shared `ConnectForm`. A provider that imports a mail file still needs a Takeout. | None beyond chunk 14 | Built 2026-10-30 |
-| 19. Backup, updates, storage move | APP-05, APP-18 (move), APP-20, APP-21 | App | Encrypted backup archive and restore with migrations. Signed updates. Moving the data folder with jobs paused. | Archive encryption, Tauri updater | Not started |
+| 19. Backup, restore, storage move | APP-18 (move), APP-21 | App | Encrypted backup archive and restore with migrations, from Settings and the first-run screen. Moving the data folder with jobs paused, and the pointer file that finds it. Split from updates on 2026-10-30. | `age` | Built 2026-10-30. Review deferred. |
+| 19b. Updates | APP-05, APP-20 | App | Signed updates, and what a plugin's new permission does after one. | Tauri updater | Not started |
 | 20. AI opt-in and plugin tools | APP-12 to APP-17, GM-05, GM-28, GM-29, GM-30 | App, Gmail | Assistant panel, runner detection and download, cloud confirm, plugin tool registration. GM-29 asks with the service name and its domains, returns a proposal of sections, and stores it only when the user saves it as their guide. The proposal does not mark the row done. | HTTP client for the local runner and cloud | Not started |
 | 21. Appearance customization | APP-26, APP-19 | App | A color scheme, density, font and text size, and corners, applied at once, with Reset to defaults. Each is a set of token values. Built before 19 and 20. It also removes the app-wide advanced toggle: Settings keeps an empty Advanced section, and Gmail shows its advanced options with the Advanced tag. | None | Built 2026-10-30 |
 
@@ -129,6 +131,16 @@ The one place for every question the app and its plugins have not settled: desig
 - **Proton and Tuta import steps.** The frames name Proton's import page, contacts, and calendar in general terms. The exact pages, and whether each takes an mbox, a vCard, and an iCal file, are checked against Proton's and Tuta's help before the step text and links ship. The step buttons open each provider's app (`mail_import`, `contacts_import`, `calendar_import` in `data/providers.toml`), not a checked import page.
 - **IMAP servers and limits.** `imap_host` and `app_password_page` in `data/providers.toml` were written from memory on 2026-10-30. Check each against the provider's help, which plans allow IMAP, and each plan's IMAP and SMTP limits.
 - **Folder list for the test data.** D05's folder rule was decided on 2026-10-30. The generator's mail has only Inbox and four user labels, so Spam, Trash, and the flags are not exercised yet. The next refresh that touches GM-07 can bring D05 in line.
+
+### Chunk 19: backup, restore, storage move
+
+- **Windows restart.** A restore or a move finishes on the next launch, and the old process may still hold its database files for a moment. Linux does not mind. On Windows a rename of an open file fails, so this needs a real run there.
+
+### Chunk 19b: updates
+
+- **APP-05 refusal.** The story says refusing a new permission leaves the user on the previous version, but a built-in plugin ships inside the app, so there is no previous version to stay on. The likely change: after an update, a plugin with a new line stays off with its data kept until the user accepts. `approved_version` is recorded and nothing reads it yet.
+- **App update on screen.** `screens.md` lists APP-20 on `app-settings`, but the frame has no update row, and the allow-the-check setting has no frame. `app-catalog` draws a plugin update card, which may not fit updates that come with the app.
+- **Signing key and host.** Ken generates the key and keeps it outside the repo. The repo is private, so its releases cannot serve the update check without a token. Where the releases live is open.
 
 ### Chunk 20: AI opt-in
 

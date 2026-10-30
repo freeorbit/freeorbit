@@ -94,6 +94,45 @@ flowchart TD
 
 Changing appearance does not turn AI on, and does not change plugin data or a journey. Importing a theme is not this path.
 
+## Back up and restore
+
+Covers APP-21.
+
+```mermaid
+flowchart TD
+  settings[Settings: Back up now] --> pass[Choose a passphrase twice]
+  pass --> save[Pick where to save]
+  save --> done[Encrypted file written]
+  firstRun[First run: Restore from a backup] --> pick[Pick the backup file]
+  restore[Settings: Restore] --> pick
+  pick --> enter[Enter the passphrase]
+  enter --> replace{Data already here?}
+  replace -->|"yes, confirm it is replaced"| unpack[Pause jobs, unpack, migrate, restart]
+  replace -->|no| unpack
+  unpack --> reconnect[Say which accounts to reconnect]
+  reconnect --> resume[Offer to resume the journey]
+```
+
+A wrong passphrase changes nothing. A backup from a newer version of the app is refused.
+
+## Move the data folder
+
+Covers APP-18.
+
+```mermaid
+flowchart TD
+  change[Settings: Change] --> pick[Pick an empty folder]
+  pick --> confirm[Say what will happen]
+  confirm --> pause[Pause running jobs]
+  pause --> copy[Copy and check the copy]
+  copy -->|check fails| stay[Stay on the old folder, remove the copy]
+  copy -->|check passes| restart[Switch to it and restart]
+  restart --> remove[Delete the old folder]
+  launch[Launch] --> found{Folder there?}
+  found -->|yes| open[Open as usual]
+  found -->|no| missing[Say it is missing: Try again or Use another folder]
+```
+
 ## Resume a paused journey
 
 Covers APP-10 and APP-11.

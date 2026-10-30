@@ -6,7 +6,7 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16) are drawn in t
 
 | Frame | Stories | What it shows |
 | --- | --- | --- |
-| `app-privacy` | APP-01, APP-02 | First run, one full screen, no shell. Four promises, then "Continue to the catalog". The same promise opens again from Settings. No model prompt. |
+| `app-privacy` | APP-01, APP-02, APP-21 | First run, one full screen, no shell. Four promises, then "Continue to the catalog", and a "Restore from a backup" link. The same promise opens again from Settings. No model prompt. |
 | `app-catalog-install` | APP-03, APP-04 | Catalog with nothing installed. Plugin list on the left. The selected plugin on the right shows what it will use (hosts, accounts, storage, optional AI), with Install and Not now. |
 | `app-catalog` | APP-05, APP-09, APP-11 | Catalog with the plugin installed. "Your move" card with Open as the main action, a "Version 1.3 is ready" card with Update and Later, what it uses, Turn off, and Uninstall in the danger color. |
 | `app-catalog-off` | APP-06 | Plugin turned off. "Your data is kept" with Turn on, what still happens while off, then Delete data and Uninstall. |
@@ -16,3 +16,8 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16) are drawn in t
 | `app-settings-custom` | APP-26 | The same page with Sage, Compact, Large text, and Round corners chosen, drawn in them, so the effect of each choice shows. |
 | `app-settings-ai-download` | APP-13 | Assistant turned on, This computer selected, model download at 42% with Cancel. The shell Activity box shows the download. |
 | `app-confirm-cloud` | APP-14 | Dialog over settings. A cloud model sends text off this computer. Stay on this computer is the main action. |
+| `app-backup` | APP-21 | Dialog over settings. A passphrase entered twice, what the backup holds and leaves out, and that a lost passphrase cannot be recovered. Cancel, or Choose where to save. |
+| `app-restore` | APP-21 | Dialog over settings, also opened from first run. The picked file, its passphrase, and what it replaces. Cancel, or Restore. On a fresh install the replace warning is left out. |
+| `app-restore-done` | APP-21 | Dialog after the restart. The journey is back, and which accounts to reconnect. |
+| `app-move-folder` | APP-18 | Dialog over settings. From and to, then what happens: jobs pause, the app restarts, the old folder is deleted. Cancel, or Move. |
+| `app-folder-missing` | APP-18 | Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder. |

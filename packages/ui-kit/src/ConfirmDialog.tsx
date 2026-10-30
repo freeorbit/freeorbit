@@ -20,8 +20,9 @@ export function ConfirmDialog({
 }: {
   title: string;
   children: ReactNode;
-  confirmLabel: string;
-  cancelLabel?: string;
+  confirmLabel: ReactNode;
+  /** Null leaves only the confirm button, for a dialog with nothing to cancel. */
+  cancelLabel?: string | null;
   busy?: boolean;
   tone?: "danger" | "primary";
   onConfirm: () => void;
@@ -53,9 +54,11 @@ export function ConfirmDialog({
         </h2>
         {children}
         <div className={styles.actions}>
-          <Button onClick={onCancel} disabled={busy}>
-            {cancelLabel}
-          </Button>
+          {cancelLabel !== null && (
+            <Button onClick={onCancel} disabled={busy}>
+              {cancelLabel}
+            </Button>
+          )}
           <Button variant={tone === "primary" ? "primary" : "dangerSolid"} onClick={onConfirm} disabled={busy}>
             {confirmLabel}
           </Button>

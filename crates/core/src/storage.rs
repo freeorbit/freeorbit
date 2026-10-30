@@ -75,6 +75,11 @@ const APP_MIGRATIONS: &[Migration] = &[
     );",
 ];
 
+/// How many migrations this app knows, to spot data from a newer one.
+pub fn app_migration_count() -> usize {
+    APP_MIGRATIONS.len()
+}
+
 pub fn app_db_path(data_dir: &Path) -> PathBuf {
     data_dir.join("app.sqlite")
 }

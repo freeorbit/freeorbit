@@ -240,6 +240,7 @@ Acceptance:
 - The current location is shown in plain text.
 - Moving the folder moves existing plugin data or tells me clearly if I need to pause journeys first.
 - The default location works without me picking a folder.
+- If the folder I chose is not there when the app opens, such as an unplugged disk, the app says so and does not start empty.
 - The step finishes with AI off.
 
 ### APP-19. Advanced settings

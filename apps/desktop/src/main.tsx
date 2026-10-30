@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 
 import { AppStateProvider, useAppState } from "./appState.tsx";
 import { ErrorBoundary } from "./ErrorBoundary.tsx";
+import { DataFolderGate } from "./routes/FolderMissing.tsx";
 import { router } from "./router.tsx";
 
 function App() {
@@ -23,9 +24,11 @@ if (!root) throw new Error("index.html is missing #root");
 createRoot(root).render(
   <StrictMode>
     <ErrorBoundary>
-      <AppStateProvider>
-        <App />
-      </AppStateProvider>
+      <DataFolderGate>
+        <AppStateProvider>
+          <App />
+        </AppStateProvider>
+      </DataFolderGate>
     </ErrorBoundary>
   </StrictMode>,
 );

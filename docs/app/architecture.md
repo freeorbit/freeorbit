@@ -82,9 +82,9 @@ Deleting the plugin's data clears the place. Uninstalling and keeping the data l
 
 ## Settings
 
-APP-18 (the folder, shown), APP-19, and APP-22. Moving the folder, backup, and app update stay later stories.
+APP-18, APP-19, APP-21, and APP-22. App update stays a later story.
 
-The data folder path and its size come from core. Settings shows them. It does not offer to move the folder yet.
+The data folder path, its size, and the last backup come from core, and Settings shows them.
 
 There is no app-wide advanced mode (removed 2026-10-30, APP-19). Settings has an Advanced section for the app's own advanced settings, empty for now. A plugin shows its own advanced options where they belong, marked with the Advanced tag, and decides itself whether any of them is hidden.
 
@@ -116,12 +116,13 @@ Copying mail, scanning, and model downloads run as background jobs in core.
 - The first job reads a Takeout archive. The user picks the file in a dialog. Core stores the path. The plugin sees the name, the size, and a read-only handle, and never the path.
 - A plugin writes a file only to a save target: a file or a folder the user picked in a save dialog. Core stores the path under a key. The plugin opens that one file for writing, or creates a plain-named file inside that one folder, and never sees the path. The app may show the path to the user. No manifest line is needed, because the user's pick is the approval.
 - A manifest host line marked `user_entered` is approved on the screen that names it. Core records the server and port per line, and the plugin reads them back from its context. Changing the server approves it again.
-- Keychain entries for any data folder other than the user's real one use the service name `dealphabet-test-<folder hash>.<plugin>`, so a test password never sits beside a real one.
+- Keychain entries for a start folder other than the user's real one use the service name `dealphabet-test-<folder hash>.<plugin>`, so a test password never sits beside a real one. The start folder is the one the app looks in first, not where a move took the data, so moving the folder keeps the same keychain entries.
 
 ## Data on disk
 
 - The default folder is the OS app-data folder for Dealphabet. The user can move it from settings (APP-18). A move pauses running jobs first.
-- Inside it: `app.sqlite` for settings and the catalog state, and one folder per plugin with its own SQLite file and any files it keeps (an imported mbox index, a checklist export).
+- After a move, `location.txt` in the default folder names the new one, because `app.sqlite` moves with the data and cannot say where it went. With no such file, the data is in the default folder. A move copies, checks every file against its source, writes `location.txt`, restarts, and deletes the old folder. If the named folder is missing at launch, the app says so and does not create an empty one.
+- Inside it: `app.sqlite` for settings and the catalog state, and one folder per plugin under `plugins/`, with its own SQLite file and any files it keeps (an imported mbox index, a checklist export). Those two are the data. The default folder also holds WebKit's own caches, which are in use while the app runs, so a backup, a restore, a move, and the size in Settings touch only the two named entries.
 - Mail bodies are not stored. A plugin keeps the headers and counts it needs. Imported mail is read from the user's file and copied, not cached.
 - Credentials (app passwords, the new mailbox password, a cloud AI key) are only in the OS keychain, under an entry per plugin. They are never in SQLite, in a log, in an export, or in a backup.
 
@@ -129,10 +130,11 @@ Copying mail, scanning, and model downloads run as background jobs in core.
 
 APP-21.
 
-- Backup writes one archive. It holds `app.sqlite` and every plugin's data folder.
-- The archive is encrypted with a passphrase the user chooses at backup time. The app does not keep the passphrase.
+- Backup writes one archive. It holds `app.sqlite` and every plugin's data folder. Each SQLite file goes in as a consistent snapshot, so a WAL file is never copied.
+- The archive is tar and gzip, encrypted with the `age` passphrase format. The passphrase is one the user chooses at backup time. The app does not keep it.
 - Credentials are not in the archive. After recovering, the user reconnects accounts. Progress and statuses come back as they were.
-- Recover on a fresh install unpacks the archive, runs any data migrations, and opens the journey at the saved phase.
+- Recover unpacks the archive beside the data folder, swaps it in, restarts, runs any data migrations, and opens the journey at the saved phase. A wrong passphrase or a damaged file changes nothing. A backup from a newer app is refused.
+- A restore starts from a clean slate of running work: restored jobs come back paused. It leaves the keychain alone, so on the same computer a password that is still there keeps working.
 
 ## Updates
 

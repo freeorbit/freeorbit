@@ -2,6 +2,7 @@ mod commands;
 
 use std::sync::Arc;
 
+use dealphabet_core::data_location::{self, Located};
 use dealphabet_core::{Core, KeyringSecrets, SecretStore, TestFolderSecrets};
 use dealphabet_plugin_api::Plugin;
 use tauri::Manager;
@@ -19,6 +20,13 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app::app_state,
         commands::app::accept_privacy,
         commands::app::data_folder,
+        commands::data::missing_data_folder,
+        commands::data::retry_data_folder,
+        commands::data::choose_data_folder,
+        commands::data::back_up,
+        commands::data::restore_backup,
+        commands::data::take_restored_from,
+        commands::data::move_data_folder,
         commands::app::set_look,
         commands::app::reset_appearance,
         commands::app::set_appearance,
@@ -114,9 +122,18 @@ pub fn run() {
             builder.mount_events(app);
             #[cfg(debug_assertions)]
             test_window_size(app);
-            let data_dir = app.path().app_data_dir()?;
-            let core = Core::open(&data_dir, plugins(), secrets_for(app, &data_dir))?;
-            app.manage(core);
+            let default_dir = app.path().app_data_dir()?;
+            let missing = match data_location::locate(&default_dir)? {
+                Located::Ready(dir) => {
+                    app.manage(Core::open(&dir, plugins(), secrets_for(app, &default_dir))?);
+                    None
+                }
+                Located::Missing(dir) => Some(dir.display().to_string()),
+            };
+            app.manage(commands::data::Startup {
+                default_dir,
+                missing,
+            });
             watch_while_open(app.handle().clone());
             Ok(())
         })
@@ -153,16 +170,20 @@ fn test_window_size(app: &tauri::App) {
     }
 }
 
-/// The keychain for this data folder. The real folder is the platform's
-/// default, with no `XDG_DATA_HOME` override. Any other folder, such as the
-/// one the app-testing skill starts, gets its own keychain names, so a test
-/// password never sits beside a real one.
-fn secrets_for(app: &tauri::App, data_dir: &std::path::Path) -> Arc<dyn SecretStore> {
+/// The keychain for this app's start folder. The real one is the platform's
+/// default, with no `XDG_DATA_HOME` override. Any other, such as the one the
+/// app-testing skill starts, gets its own keychain names, so a test password
+/// never sits beside a real one. A folder move leaves the start folder alone,
+/// so the same keychain entries stay in use (APP-18).
+fn secrets_for(app: &tauri::App, default_dir: &std::path::Path) -> Arc<dyn SecretStore> {
     let real = real_data_dir(app);
-    if real.as_deref() == Some(data_dir) {
+    if real.as_deref() == Some(default_dir) {
         Arc::new(KeyringSecrets)
     } else {
-        Arc::new(TestFolderSecrets::new(Arc::new(KeyringSecrets), data_dir))
+        Arc::new(TestFolderSecrets::new(
+            Arc::new(KeyringSecrets),
+            default_dir,
+        ))
     }
 }
 

@@ -22,6 +22,8 @@ pnpm dev
 
 `pnpm dev` runs `tauri dev`. It starts Vite on port 1420 and opens the app window. The app keeps its data in the OS app-data folder, `~/.local/share/app.dealphabet.desktop` on Linux.
 
+A restore or a folder move restarts the app, which ends `tauri dev` and its Vite server. The window then says it could not connect to localhost. Close it and run `pnpm dev` again. The restore or move has already gone through. Installed builds are not affected.
+
 ## Checks
 
 Run these before a commit:

@@ -1,0 +1,517 @@
+//! Backup, restore, and moving the data folder (APP-18, APP-21).
+
+use std::fs;
+use std::io::Write;
+use std::path::Path;
+use std::sync::Arc;
+
+use dealphabet_core::{
+    data_location::{self, Located},
+    storage, Core, CoreError, MemorySecrets, SecretStore,
+};
+use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, PluginError};
+use rusqlite::Connection;
+
+const CANARY_SECRET: &str = "DLPH-CANARY-SECRET-1";
+const PASSPHRASE: &str = "correct horse battery staple";
+
+struct Sample {
+    manifest: Manifest,
+}
+
+impl Plugin for Sample {
+    fn manifest(&self) -> &Manifest {
+        &self.manifest
+    }
+
+    fn migrations(&self) -> &'static [Migration] {
+        &["CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL);"]
+    }
+
+    fn run_job(
+        &self,
+        _ctx: &PluginContext,
+        _kind: &str,
+        _pause: &mut dyn FnMut() -> bool,
+    ) -> Result<JobRun, PluginError> {
+        Ok(JobRun::Finished)
+    }
+}
+
+fn sample() -> Arc<dyn Plugin> {
+    let manifest = Manifest::from_toml(
+        r#"
+        id = "sample"
+        name = "Sample"
+        version = "0.1.0"
+        story_prefix = "SM"
+        summary = "A sample plugin."
+        "#,
+    )
+    .unwrap();
+    Arc::new(Sample { manifest })
+}
+
+fn open(dir: &Path, secrets: &Arc<MemorySecrets>) -> Core {
+    Core::open(dir, vec![sample()], secrets.clone()).unwrap()
+}
+
+/// A folder with an installed plugin, a note, a kept file, and a place.
+fn seeded(dir: &Path, secrets: &Arc<MemorySecrets>) -> Core {
+    let core = open(dir, secrets);
+    core.install("sample", &[]).unwrap();
+    core.set_journey_place("sample", "move", "mail").unwrap();
+    let ctx = core.context("sample").unwrap();
+    ctx.set_secret("password", CANARY_SECRET).unwrap();
+    ctx.with_db(|db| Ok(db.execute("INSERT INTO notes (body) VALUES ('kept')", [])?))
+        .unwrap();
+    fs::write(storage::plugin_dir(dir, "sample").join("index.txt"), "kept").unwrap();
+    core
+}
+
+fn note_count(dir: &Path) -> i64 {
+    Connection::open(storage::plugin_db_path(dir, "sample"))
+        .unwrap()
+        .query_row("SELECT COUNT(*) FROM notes", [], |row| row.get(0))
+        .unwrap()
+}
+
+fn ready(default_dir: &Path) -> std::path::PathBuf {
+    match data_location::locate(default_dir).unwrap() {
+        Located::Ready(dir) => dir,
+        Located::Missing(dir) => panic!("{} is missing", dir.display()),
+    }
+}
+
+fn refused(result: Result<(), CoreError>) -> String {
+    match result {
+        Err(CoreError::Refused(text)) => text,
+        other => panic!("expected a refusal, got {other:?}"),
+    }
+}
+
+#[test]
+fn a_restore_on_a_fresh_install_brings_the_journey_back() {
+    let old = tempfile::tempdir().unwrap();
+    let new = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    seeded(old.path(), &secrets)
+        .back_up(PASSPHRASE, &backup)
+        .unwrap();
+
+    let fresh_keys = Arc::new(MemorySecrets::default());
+    let core = open(new.path(), &fresh_keys);
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    assert!(
+        !storage::plugin_db_path(new.path(), "sample").exists(),
+        "nothing changes until the restart",
+    );
+    drop(core);
+
+    assert_eq!(ready(new.path()), new.path());
+    let core = open(new.path(), &fresh_keys);
+    assert_eq!(note_count(new.path()), 1);
+    let place = core.journey_place().unwrap().unwrap();
+    assert_eq!((place.part.as_str(), place.item.as_str()), ("move", "mail"));
+    assert!(core.last_backup().unwrap().is_some(), "that backup exists");
+    assert!(core.take_restored_from().unwrap().is_some());
+    assert!(core.take_restored_from().unwrap().is_none(), "said once");
+    assert_eq!(
+        fs::read_to_string(storage::plugin_dir(new.path(), "sample").join("index.txt")).unwrap(),
+        "kept"
+    );
+    let ctx = core.context("sample").unwrap();
+    assert_eq!(
+        ctx.secret("password").unwrap(),
+        None,
+        "the user signs in again"
+    );
+}
+
+#[test]
+fn a_backup_holds_no_password_and_shows_nothing_without_the_passphrase() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+    core.back_up(PASSPHRASE, &backup).unwrap();
+    assert!(core.last_backup().unwrap().is_some());
+    assert!(!dir.path().join(".staging").exists());
+
+    let bytes = fs::read(&backup).unwrap();
+    assert!(bytes.starts_with(b"age-encryption.org"));
+    let holds = |needle: &[u8]| bytes.windows(needle.len()).any(|part| part == needle);
+    assert!(!holds(CANARY_SECRET.as_bytes()));
+    assert!(!holds(b"SQLite format"));
+
+    let unpacked = tempfile::tempdir().unwrap();
+    let text = dump_plain(&backup, unpacked.path());
+    assert!(!text.contains(CANARY_SECRET));
+}
+
+/// Unpack a backup with the staged restore, and return every file's bytes as text.
+fn dump_plain(backup: &Path, dir: &Path) -> String {
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = open(dir, &secrets);
+    core.stage_restore(backup, PASSPHRASE).unwrap();
+    drop(core);
+    ready(dir);
+    let mut text = String::new();
+    collect(dir, &mut text);
+    text
+}
+
+fn collect(dir: &Path, text: &mut String) {
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            collect(&path, text);
+        } else {
+            text.push_str(&String::from_utf8_lossy(&fs::read(path).unwrap()));
+        }
+    }
+}
+
+#[test]
+fn a_wrong_passphrase_or_a_bad_file_changes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+    core.back_up(PASSPHRASE, &backup).unwrap();
+
+    let text = refused(core.stage_restore(&backup, "wrong"));
+    assert!(text.contains("passphrase"), "{text}");
+
+    let junk = files.path().join("junk.age");
+    fs::write(&junk, "this is not a backup").unwrap();
+    refused(core.stage_restore(&junk, PASSPHRASE));
+
+    let mut cut = fs::read(&backup).unwrap();
+    cut.truncate(cut.len() / 2);
+    let short = files.path().join("short.age");
+    fs::write(&short, cut).unwrap();
+    refused(core.stage_restore(&short, PASSPHRASE));
+
+    assert!(!dir.path().join(".pending-restore").exists());
+    drop(core);
+    assert_eq!(ready(dir.path()), dir.path());
+    assert_eq!(note_count(dir.path()), 1);
+}
+
+/// Encrypt an archive with the backup's format, for files a backup would not write.
+fn seal(tar_bytes: Vec<u8>, path: &Path) {
+    let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    gz.write_all(&tar_bytes).unwrap();
+    let plain = gz.finish().unwrap();
+    let encryptor =
+        age::Encryptor::with_user_passphrase(age::secrecy::SecretString::from(PASSPHRASE));
+    let mut out = encryptor
+        .wrap_output(fs::File::create(path).unwrap())
+        .unwrap();
+    out.write_all(&plain).unwrap();
+    out.finish().unwrap();
+}
+
+#[test]
+fn a_backup_that_reaches_outside_or_holds_a_link_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+
+    let mut link = tar::Builder::new(Vec::new());
+    let mut header = tar::Header::new_gnu();
+    header.set_entry_type(tar::EntryType::Symlink);
+    header.set_size(0);
+    link.append_link(&mut header, "app.sqlite", "/etc/passwd")
+        .unwrap();
+    let path = files.path().join("link.age");
+    seal(link.into_inner().unwrap(), &path);
+    refused(core.stage_restore(&path, PASSPHRASE));
+
+    let mut bytes = vec![0u8; 512];
+    bytes[..12].copy_from_slice(b"../escape.tx");
+    let mut raw = tar::Header::new_old();
+    raw.as_mut_bytes().copy_from_slice(&bytes);
+    raw.set_size(0);
+    raw.set_entry_type(tar::EntryType::Regular);
+    raw.set_cksum();
+    let mut tar_bytes = raw.as_bytes().to_vec();
+    tar_bytes.extend_from_slice(&[0u8; 1024]);
+    let path = files.path().join("escape.age");
+    seal(tar_bytes, &path);
+    refused(core.stage_restore(&path, PASSPHRASE));
+    assert!(!dir.path().join("../escape.tx").exists());
+}
+
+#[test]
+fn a_backup_from_a_newer_app_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+    let backup = files.path().join("backup.age");
+
+    let newer = tempfile::tempdir().unwrap();
+    let older_app = open(newer.path(), &secrets);
+    older_app.install("sample", &[]).unwrap();
+    drop(older_app);
+    Connection::open(storage::app_db_path(newer.path()))
+        .unwrap()
+        .pragma_update(None, "user_version", 999)
+        .unwrap();
+    open_unmigrated_backup(newer.path(), &backup);
+
+    let text = refused(core.stage_restore(&backup, PASSPHRASE));
+    assert!(text.contains("newer"), "{text}");
+}
+
+/// Pack a folder as a backup with no app open, as a newer app's would be.
+fn open_unmigrated_backup(dir: &Path, backup: &Path) {
+    let mut tar = tar::Builder::new(Vec::new());
+    tar.append_path_with_name(storage::app_db_path(dir), "app.sqlite")
+        .unwrap();
+    seal(tar.into_inner().unwrap(), backup);
+}
+
+#[test]
+fn restoring_keeps_the_list_of_passwords_set_here() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = open(dir.path(), &secrets);
+    core.install("sample", &[]).unwrap();
+    core.back_up(PASSPHRASE, &backup).unwrap();
+
+    core.context("sample")
+        .unwrap()
+        .set_secret("later", CANARY_SECRET)
+        .unwrap();
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    drop(core);
+    ready(dir.path());
+
+    let core = open(dir.path(), &secrets);
+    core.uninstall("sample", false).unwrap();
+    assert_eq!(
+        secrets
+            .get(&dealphabet_core::service_name("sample"), "later")
+            .unwrap(),
+        None,
+        "a key set after the backup is still cleared",
+    );
+}
+
+#[test]
+fn a_restore_interrupted_mid_swap_finishes_on_the_next_launch() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+    core.back_up(PASSPHRASE, &backup).unwrap();
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    drop(core);
+
+    // The old data is aside, and one restored entry has already moved up.
+    let pending = dir.path().join(".pending-restore");
+    let replaced = dir.path().join(".replaced");
+    fs::create_dir(&replaced).unwrap();
+    for name in ["app.sqlite", "plugins"] {
+        fs::rename(dir.path().join(name), replaced.join(name)).unwrap();
+    }
+    for name in ["app.sqlite-wal", "app.sqlite-shm"] {
+        let _ = fs::remove_file(dir.path().join(name));
+    }
+    fs::rename(pending.join("READY"), pending.join("APPLYING")).unwrap();
+    fs::rename(pending.join("plugins"), dir.path().join("plugins")).unwrap();
+
+    ready(dir.path());
+    assert_eq!(note_count(dir.path()), 1);
+    assert!(!pending.exists());
+    assert!(!replaced.exists());
+}
+
+#[test]
+fn a_move_copies_switches_and_deletes_the_old_folder() {
+    let home = tempfile::tempdir().unwrap();
+    let default_dir = home.path().join("default");
+    let target = home.path().join("disk/Dealphabet");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(&default_dir, &secrets);
+
+    core.move_folder(&default_dir, &target).unwrap();
+    assert_eq!(
+        note_count(&default_dir),
+        1,
+        "the old folder waits for the restart"
+    );
+    drop(core);
+
+    assert_eq!(ready(&default_dir), target);
+    assert!(!storage::app_db_path(&default_dir).exists());
+    assert!(!storage::plugin_dir(&default_dir, "sample").exists());
+    assert!(default_dir.join("location.txt").exists());
+    assert!(!default_dir.join("move-done.txt").exists());
+
+    let core = open(&target, &secrets);
+    assert_eq!(note_count(&target), 1);
+    assert_eq!(
+        core.data_folder().unwrap().path,
+        target.display().to_string()
+    );
+    assert!(core.journey_place().unwrap().is_some());
+    assert_eq!(
+        core.context("sample")
+            .unwrap()
+            .secret("password")
+            .unwrap()
+            .as_deref(),
+        Some(CANARY_SECRET),
+    );
+}
+
+#[test]
+fn a_move_can_go_on_to_another_folder_and_back_to_the_default() {
+    let home = tempfile::tempdir().unwrap();
+    let default_dir = home.path().join("default");
+    let first = home.path().join("first");
+    let second = home.path().join("second");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(&default_dir, &secrets);
+    core.move_folder(&default_dir, &first).unwrap();
+    drop(core);
+    assert_eq!(ready(&default_dir), first);
+
+    let core = open(&first, &secrets);
+    core.move_folder(&default_dir, &second).unwrap();
+    drop(core);
+    assert_eq!(ready(&default_dir), second);
+    assert!(!first.exists());
+
+    let core = open(&second, &secrets);
+    core.move_folder(&default_dir, &default_dir).unwrap();
+    drop(core);
+    assert_eq!(ready(&default_dir), default_dir);
+    assert!(!second.exists());
+    assert!(!default_dir.join("location.txt").exists());
+    assert_eq!(note_count(&default_dir), 1);
+}
+
+#[test]
+fn a_move_refuses_a_folder_it_should_not_use_and_stays_put() {
+    let home = tempfile::tempdir().unwrap();
+    let default_dir = home.path().join("default");
+    let used = home.path().join("used");
+    fs::create_dir(&used).unwrap();
+    fs::write(used.join("mine.txt"), "someone's file").unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(&default_dir, &secrets);
+
+    assert!(refused(core.move_folder(&default_dir, &used)).contains("empty"));
+    refused(core.move_folder(&default_dir, &default_dir));
+    refused(core.move_folder(&default_dir, &default_dir.join("inside")));
+    refused(core.move_folder(&default_dir, home.path()));
+    refused(core.move_folder(&default_dir, Path::new("relative/folder")));
+
+    assert_eq!(
+        fs::read_to_string(used.join("mine.txt")).unwrap(),
+        "someone's file"
+    );
+    drop(core);
+    assert_eq!(ready(&default_dir), default_dir);
+}
+
+#[test]
+fn a_missing_folder_is_reported_and_not_recreated() {
+    let home = tempfile::tempdir().unwrap();
+    let default_dir = home.path().join("default");
+    let target = home.path().join("disk");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(&default_dir, &secrets);
+    core.move_folder(&default_dir, &target).unwrap();
+    drop(core);
+    assert_eq!(ready(&default_dir), target);
+
+    let unplugged = home.path().join("unplugged");
+    fs::rename(&target, &unplugged).unwrap();
+    assert_eq!(
+        data_location::locate(&default_dir).unwrap(),
+        Located::Missing(target.clone())
+    );
+    assert!(!target.exists());
+
+    let empty = home.path().join("empty");
+    fs::create_dir(&empty).unwrap();
+    refused(data_location::use_folder(&default_dir, &empty));
+
+    data_location::use_folder(&default_dir, &unplugged).unwrap();
+    assert_eq!(ready(&default_dir), unplugged);
+    assert_eq!(note_count(&unplugged), 1);
+}
+
+/// WebKit's own files, which sit beside the data in the default folder.
+fn add_webkit_files(dir: &Path) {
+    fs::create_dir_all(dir.join("WebKitCache")).unwrap();
+    fs::write(dir.join("WebKitCache/entry"), "DLPH-WEBKIT").unwrap();
+    fs::write(
+        dir.join("hsts-storage.sqlite"),
+        "DLPH-WEBKIT".repeat(100_000),
+    )
+    .unwrap();
+}
+
+#[test]
+fn only_the_data_is_backed_up_moved_or_replaced() {
+    let home = tempfile::tempdir().unwrap();
+    let default_dir = home.path().join("default");
+    let target = home.path().join("disk");
+    let backup = home.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(&default_dir, &secrets);
+    let used = core.data_folder().unwrap().used_label;
+    add_webkit_files(&default_dir);
+    assert_eq!(core.data_folder().unwrap().used_label, used);
+
+    core.back_up(PASSPHRASE, &backup).unwrap();
+    let unpacked = tempfile::tempdir().unwrap();
+    assert!(!dump_plain(&backup, unpacked.path()).contains("DLPH-WEBKIT"));
+
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    drop(core);
+    ready(&default_dir);
+    assert!(default_dir.join("WebKitCache/entry").exists());
+    assert!(default_dir.join("hsts-storage.sqlite").exists());
+    assert_eq!(note_count(&default_dir), 1);
+
+    let core = open(&default_dir, &secrets);
+    core.move_folder(&default_dir, &target).unwrap();
+    drop(core);
+    assert_eq!(ready(&default_dir), target);
+    assert!(default_dir.join("WebKitCache/entry").exists());
+    assert!(!storage::app_db_path(&default_dir).exists());
+    assert!(!target.join("WebKitCache").exists());
+
+    let core = open(&target, &secrets);
+    core.move_folder(&default_dir, &default_dir).unwrap();
+    drop(core);
+    assert_eq!(ready(&default_dir), default_dir);
+    assert!(default_dir.join("WebKitCache/entry").exists());
+    assert_eq!(note_count(&default_dir), 1);
+}
+
+#[test]
+fn a_stale_move_marker_never_deletes_the_live_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    drop(seeded(dir.path(), &secrets));
+    fs::write(dir.path().join("move-done.txt"), "/some/other/place").unwrap();
+    assert_eq!(ready(dir.path()), dir.path());
+    assert_eq!(note_count(dir.path()), 1);
+}

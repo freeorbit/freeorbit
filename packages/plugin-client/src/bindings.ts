@@ -9,8 +9,25 @@ export const commands = {
 	appInfo: () => __TAURI_INVOKE<AppInfo>("app_info"),
 	appState: () => typedError<AppState, CommandError>(__TAURI_INVOKE("app_state")),
 	acceptPrivacy: () => typedError<AppState, CommandError>(__TAURI_INVOKE("accept_privacy")),
-	/**  The data folder and how much of it is used (APP-18). This does not move it. */
-	dataFolder: () => typedError<DataFolder, CommandError>(__TAURI_INVOKE("data_folder")),
+	/**  The data folder, how much of it is used, and the last backup (APP-18, APP-21). */
+	dataFolder: () => typedError<DataFolder_Serialize, CommandError>(__TAURI_INVOKE("data_folder")),
+	/**  The data folder the app expected and could not find, if any (APP-18). */
+	missingDataFolder: () => __TAURI_INVOKE<string | null>("missing_data_folder"),
+	/**  Look for the missing folder again. */
+	retryDataFolder: () => __TAURI_INVOKE<void>("retry_data_folder"),
+	/**  Use a folder the user found, if it holds Dealphabet data (APP-18). */
+	chooseDataFolder: (path: string) => typedError<null, CommandError>(__TAURI_INVOKE("choose_data_folder", { path })),
+	/**  Write an encrypted backup to the file the user picked (APP-21). */
+	backUp: (path: string, passphrase: string) => typedError<null, CommandError>(__TAURI_INVOKE("back_up", { path, passphrase })),
+	/**
+	 *  Check a backup and restart, and the next launch swaps it in (APP-21). A
+	 *  wrong passphrase or a bad file comes back here with nothing changed.
+	 */
+	restoreBackup: (path: string, passphrase: string) => typedError<null, CommandError>(__TAURI_INVOKE("restore_backup", { path, passphrase })),
+	/**  When the backup just restored was made, once, for the dialog after the restart. */
+	takeRestoredFrom: () => typedError<number | null, CommandError>(__TAURI_INVOKE("take_restored_from")),
+	/**  Move the data to the folder the user picked, then restart (APP-18). */
+	moveDataFolder: (path: string) => typedError<null, CommandError>(__TAURI_INVOKE("move_data_folder", { path })),
 	/**  Store the scheme, density, font, text size, and corners (APP-26). */
 	setLook: (look: Look) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_look", { look })),
 	/**  Put Light or Dark, the accent, and the look back to their defaults (APP-26). */
@@ -382,11 +399,25 @@ export type CountResult_Serialize = {
 	problem: string | null,
 };
 
-/**  Where plugin data is stored (APP-18). Moving the folder is a later step. */
-export type DataFolder = {
+/**  Where plugin data is stored (APP-18), and when it was last backed up (APP-21). */
+export type DataFolder = DataFolder_Serialize | DataFolder_Deserialize;
+
+/**  Where plugin data is stored (APP-18), and when it was last backed up (APP-21). */
+export type DataFolder_Deserialize = {
 	path: string,
 	/**  Size of the folder, such as "12 KB" or "0 B". */
 	usedLabel: string,
+	/**  When the last backup was made, as Unix seconds. */
+	lastBackup?: number | null,
+};
+
+/**  Where plugin data is stored (APP-18), and when it was last backed up (APP-21). */
+export type DataFolder_Serialize = {
+	path: string,
+	/**  Size of the folder, such as "12 KB" or "0 B". */
+	usedLabel: string,
+	/**  When the last backup was made, as Unix seconds. */
+	lastBackup: number | null,
 };
 
 /**  Compact puts more rows on a screen. */

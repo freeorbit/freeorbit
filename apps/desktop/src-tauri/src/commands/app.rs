@@ -40,7 +40,7 @@ pub fn accept_privacy(core: State<'_, Core>) -> Result<AppState, CommandError> {
     Ok(core.app_state()?)
 }
 
-/// The data folder and how much of it is used (APP-18). This does not move it.
+/// The data folder, how much of it is used, and the last backup (APP-18, APP-21).
 #[tauri::command]
 #[specta::specta]
 pub fn data_folder(core: State<'_, Core>) -> Result<DataFolder, CommandError> {

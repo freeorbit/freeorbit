@@ -3,6 +3,9 @@
 //!
 //! Core never names a plugin. The shell passes the built-in plugins in.
 
+mod backup;
+mod data_copy;
+pub mod data_location;
 mod error;
 mod files;
 mod help;
@@ -38,13 +41,15 @@ use secrets::TrackedSecrets;
 pub use secrets::{service_name, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets};
 pub use settings::{Accent, AppState, Appearance};
 
-/// Where plugin data is stored (APP-18). Moving the folder is a later step.
+/// Where plugin data is stored (APP-18), and when it was last backed up (APP-21).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct DataFolder {
     pub path: String,
     /// Size of the folder, such as "12 KB" or "0 B".
     pub used_label: String,
+    /// When the last backup was made, as Unix seconds.
+    pub last_backup: Option<u32>,
 }
 
 /// A plugin as the catalog shows it.
@@ -170,7 +175,7 @@ impl Core {
 
     /// The folder that holds app and plugin data, and how much of it is used (APP-18).
     pub fn data_folder(&self) -> Result<DataFolder, CoreError> {
-        let bytes = storage::dir_size(&self.data_dir)?;
+        let bytes = data_copy::data_size(&self.data_dir)?;
         let used_label = if bytes == 0 {
             "0 B".to_owned()
         } else {
@@ -179,6 +184,7 @@ impl Core {
         Ok(DataFolder {
             path: self.data_dir.display().to_string(),
             used_label,
+            last_backup: self.last_backup()?,
         })
     }
 

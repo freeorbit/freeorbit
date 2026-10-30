@@ -1,0 +1,269 @@
+//! Encrypted backup and restore (APP-21). A backup is a tar and gzip archive
+//! of the data folder, encrypted with the age passphrase format. Credentials
+//! are in the keychain, so they are never in it.
+//!
+//! A restore unpacks beside the live data, and the swap waits for the next
+//! launch, when no database is open.
+
+use std::fs::{self, File};
+use std::io::{self, Read, Write};
+use std::iter;
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use age::secrecy::SecretString;
+use flate2::read::GzDecoder;
+use flate2::write::GzEncoder;
+use flate2::Compression;
+use rusqlite::{params, Connection, OpenFlags};
+use tar::{Archive, EntryType};
+
+use crate::data_copy::{
+    copy_data, is_data_entry, schema_version, PENDING_RESTORE, REPLACED, STAGING,
+};
+use crate::error::CoreError;
+use crate::{settings, storage, Core};
+
+/// Holds when the backup was made, as Unix seconds.
+const STAMP_FILE: &str = "backup-made.txt";
+/// Written once a restore is fully unpacked and checked.
+const READY: &str = "READY";
+/// Written once the old data is out of the way.
+const APPLYING: &str = "APPLYING";
+/// Limits on what a backup may unpack to.
+const MAX_UNPACKED_BYTES: u64 = 8 * 1024 * 1024 * 1024;
+const MAX_ENTRIES: u64 = 200_000;
+
+fn not_a_backup() -> CoreError {
+    CoreError::Refused("This file is not a Dealphabet backup, or it is damaged.".into())
+}
+
+impl Core {
+    /// Write an encrypted backup to `dest`. The file appears only when it is
+    /// complete. A job left running comes back from its last checkpoint.
+    pub fn back_up(&self, passphrase: &str, dest: &Path) -> Result<(), CoreError> {
+        if passphrase.is_empty() {
+            return Err(CoreError::Refused("Choose a passphrase.".into()));
+        }
+        let staging = self.data_dir.join(STAGING);
+        let part = dest.with_extension("part");
+        let result = write_archive(&self.data_dir, &staging, passphrase, &part)
+            .and_then(|()| Ok(fs::rename(&part, dest)?));
+        let _ = fs::remove_dir_all(&staging);
+        if result.is_err() {
+            let _ = fs::remove_file(&part);
+        }
+        result?;
+        settings::set(
+            &*self.app_db()?,
+            settings::LAST_BACKUP,
+            &unix_seconds().to_string(),
+        )
+    }
+
+    /// Unpack and check a backup. Nothing live changes here: the swap happens
+    /// on the next launch, and the shell restarts the app straight after.
+    pub fn stage_restore(&self, backup: &Path, passphrase: &str) -> Result<(), CoreError> {
+        let pending = self.data_dir.join(PENDING_RESTORE);
+        if pending.exists() {
+            fs::remove_dir_all(&pending)?;
+        }
+        let result = unpack_archive(backup, passphrase, &pending)
+            .and_then(|()| self.check_versions(&pending))
+            .and_then(|()| Ok(File::create(pending.join(READY)).map(|_| ())?));
+        if result.is_err() {
+            let _ = fs::remove_dir_all(&pending);
+        }
+        result
+    }
+
+    /// Refuse a backup from a newer app, whose data this one cannot read.
+    fn check_versions(&self, unpacked: &Path) -> Result<(), CoreError> {
+        let app = storage::app_db_path(unpacked);
+        if !app.is_file() {
+            return Err(not_a_backup());
+        }
+        check_version(&app, storage::app_migration_count())?;
+        for plugin in &self.plugins {
+            let db = storage::plugin_db_path(unpacked, &plugin.manifest().id);
+            if db.is_file() {
+                check_version(&db, plugin.migrations().len())?;
+            }
+        }
+        Ok(())
+    }
+
+    /// When a restore finished, once, for the dialog after the restart.
+    pub fn take_restored_from(&self) -> Result<Option<u32>, CoreError> {
+        let db = self.app_db()?;
+        let made = settings::get(&db, settings::RESTORED_FROM)?;
+        settings::clear(&db, settings::RESTORED_FROM)?;
+        Ok(made.and_then(|text| text.parse().ok()))
+    }
+
+    /// When the last backup was made, as Unix seconds.
+    pub fn last_backup(&self) -> Result<Option<u32>, CoreError> {
+        let made = settings::get(&*self.app_db()?, settings::LAST_BACKUP)?;
+        Ok(made.and_then(|text| text.parse().ok()))
+    }
+}
+
+fn check_version(db: &Path, known: usize) -> Result<(), CoreError> {
+    let conn = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .map_err(|_| not_a_backup())?;
+    let version = schema_version(&conn).map_err(|_| not_a_backup())?;
+    if version > known as i64 {
+        return Err(CoreError::Refused(
+            "This backup is from a newer version of Dealphabet. Update the app, then restore."
+                .into(),
+        ));
+    }
+    Ok(())
+}
+
+fn unix_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |time| time.as_secs())
+}
+
+fn write_archive(
+    data_dir: &Path,
+    staging: &Path,
+    passphrase: &str,
+    part: &Path,
+) -> Result<(), CoreError> {
+    if staging.exists() {
+        fs::remove_dir_all(staging)?;
+    }
+    copy_data(data_dir, staging)?;
+    fs::write(staging.join(STAMP_FILE), unix_seconds().to_string())?;
+
+    let encryptor = age::Encryptor::with_user_passphrase(SecretString::from(passphrase));
+    let sealed = encryptor
+        .wrap_output(File::create(part)?)
+        .map_err(|e| CoreError::Refused(format!("Could not lock the backup: {e}")))?;
+    let mut tar = tar::Builder::new(GzEncoder::new(sealed, Compression::default()));
+    tar.follow_symlinks(false);
+    tar.append_dir_all(".", staging)?;
+    let sealed = tar.into_inner()?.finish()?;
+    sealed.finish()?.sync_all()?;
+    Ok(())
+}
+
+/// Unpack into `dest`, refusing anything that is not a plain file or folder
+/// and anything that would leave `dest`.
+fn unpack_archive(backup: &Path, passphrase: &str, dest: &Path) -> Result<(), CoreError> {
+    let decryptor = age::Decryptor::new(File::open(backup)?).map_err(|_| not_a_backup())?;
+    if !decryptor.is_scrypt() {
+        return Err(not_a_backup());
+    }
+    let identity = age::scrypt::Identity::new(SecretString::from(passphrase));
+    let plain = decryptor
+        .decrypt(iter::once(&identity as &dyn age::Identity))
+        .map_err(|error| match error {
+            age::DecryptError::DecryptionFailed | age::DecryptError::NoMatchingKeys => {
+                CoreError::Refused("That passphrase does not open this backup.".into())
+            }
+            _ => not_a_backup(),
+        })?;
+
+    fs::create_dir_all(dest)?;
+    let limited = plain.take(MAX_UNPACKED_BYTES);
+    let mut archive = Archive::new(GzDecoder::new(limited));
+    let entries = archive.entries().map_err(|_| not_a_backup())?;
+    for (count, entry) in entries.enumerate() {
+        let mut entry = entry.map_err(|_| not_a_backup())?;
+        let kind = entry.header().entry_type();
+        if count as u64 >= MAX_ENTRIES || !matches!(kind, EntryType::Regular | EntryType::Directory)
+        {
+            return Err(not_a_backup());
+        }
+        // unpack_in returns false for a path that would leave `dest`.
+        if !entry.unpack_in(dest).map_err(|_| not_a_backup())? {
+            return Err(not_a_backup());
+        }
+    }
+    Ok(())
+}
+
+/// Finish a restore staged before the last restart, before any database opens.
+pub(crate) fn apply_pending_restore(data_dir: &Path) -> Result<(), CoreError> {
+    let pending = data_dir.join(PENDING_RESTORE);
+    let replaced = data_dir.join(REPLACED);
+    if !pending.exists() {
+        return Ok(());
+    }
+    if !pending.join(READY).exists() && !pending.join(APPLYING).exists() {
+        // Unpacking stopped part way, so the live data is still whole.
+        fs::remove_dir_all(&pending)?;
+        return Ok(());
+    }
+    if pending.join(READY).exists() {
+        fs::create_dir_all(&replaced)?;
+        for entry in fs::read_dir(data_dir)? {
+            let entry = entry?;
+            if is_data_entry(&entry.file_name().to_string_lossy()) {
+                fs::rename(entry.path(), replaced.join(entry.file_name()))?;
+            }
+        }
+        fs::rename(pending.join(READY), pending.join(APPLYING))?;
+    }
+    let made = fs::read_to_string(pending.join(STAMP_FILE)).ok();
+    for entry in fs::read_dir(&pending)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        if name != APPLYING && name != STAMP_FILE {
+            fs::rename(entry.path(), data_dir.join(name))?;
+        }
+    }
+    let conn = storage::open_app_db(data_dir)?;
+    keep_secret_list(&conn, &replaced)?;
+    if let Some(made) = made {
+        settings::set(&conn, settings::RESTORED_FROM, made.trim())?;
+        settings::set(&conn, settings::LAST_BACKUP, made.trim())?;
+    }
+    drop(conn);
+    fs::remove_dir_all(&replaced).or_else(ignore_missing)?;
+    fs::remove_dir_all(&pending)?;
+    Ok(())
+}
+
+fn ignore_missing(error: io::Error) -> io::Result<()> {
+    match error.kind() {
+        io::ErrorKind::NotFound => Ok(()),
+        _ => Err(error),
+    }
+}
+
+/// Keep the list of keychain entries the replaced data set, so an uninstall
+/// can still clear them after a restore on the same computer.
+fn keep_secret_list(conn: &Connection, replaced: &Path) -> Result<(), CoreError> {
+    let old = storage::app_db_path(replaced);
+    if !old.is_file() {
+        return Ok(());
+    }
+    let old = Connection::open_with_flags(old, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let mut rows = old.prepare("SELECT plugin_id, key FROM plugin_secret")?;
+    let keys = rows.query_map([], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+    })?;
+    for key in keys {
+        let (plugin_id, key) = key?;
+        conn.execute(
+            "INSERT OR IGNORE INTO plugin_secret (plugin_id, key) VALUES (?1, ?2)",
+            params![plugin_id, key],
+        )?;
+    }
+    Ok(())
+}
+
+/// Write bytes through to `path`, then rename, so a reader never sees half.
+pub(crate) fn write_whole(path: &Path, text: &str) -> Result<(), CoreError> {
+    let part = path.with_extension("part");
+    let mut file = File::create(&part)?;
+    file.write_all(text.as_bytes())?;
+    file.sync_all()?;
+    fs::rename(part, path)?;
+    Ok(())
+}

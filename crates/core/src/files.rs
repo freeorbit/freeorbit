@@ -58,7 +58,7 @@ impl ApprovedFiles for FileStore {
         let parts = parts_of(Path::new(&path)).map_err(PluginError::Other)?;
         let mut files = Vec::with_capacity(parts.len());
         for part in parts {
-            files.push(File::open(part)?);
+            files.push(File::open(part).map_err(moved_file)?);
         }
         Ok(files)
     }
@@ -344,6 +344,16 @@ fn split_part(name: &str) -> Option<(String, u32, String)> {
         return None;
     }
     Some((head.to_owned(), n, ext.to_owned()))
+}
+
+/// The plain reason for a picked file that has gone, as after a restore on
+/// another computer (APP-21).
+fn moved_file(error: std::io::Error) -> PluginError {
+    if error.kind() == std::io::ErrorKind::NotFound {
+        PluginError::Other("That file is no longer where you picked it. Pick it again.".into())
+    } else {
+        error.into()
+    }
 }
 
 #[cfg(test)]
