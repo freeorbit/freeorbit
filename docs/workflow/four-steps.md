@@ -56,7 +56,7 @@ Story edits during Steps 1 and 2 only make stories stale. They do not start the 
 
 ## Chunk end
 
-Before the commit proposal, run the `code-review-ledger` skill in diff mode. Ken can defer it to a later run, which then reviews every deferred chunk at once. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
+Before the commit proposal, run the `code-review-ledger` skill in diff mode. Ken picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
 
 ## Check stories against frames
 

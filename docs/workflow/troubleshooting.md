@@ -6,6 +6,16 @@ Add an entry in the same change that fixes an issue that took real debugging: a 
 
 Each entry has a short title, the date, and a status (Fixed, Workaround, Open, Harmless, or Avoid). Then the symptom as the user or the agent saw it, with the exact error text, the cause, and the fix or workaround. Put it under the matching group, or start a new group. Do not renumber or delete old entries. Mark an outdated one instead.
 
+## Agent tools
+
+### A headless `opencode run` hangs with no output
+
+2026-11-01. Workaround.
+
+- **Symptom.** Under `timeout`, `opencode run --format json` wrote zero bytes and ended with exit 124. It hit some prompts and not others, in both service and `--standalone` runs.
+- **Cause.** Most likely stdin: in a shell with no terminal, stdin stays open and the run can wait on it. Every hung run had stdin open, and the runs with it closed all finished. The exact trigger was not found, because some runs with stdin open finished too.
+- **Workaround.** Run it with stdin from `/dev/null`.
+
 ## UI
 
 ### A native dropdown ignores the theme

@@ -16,25 +16,34 @@ description: >-
 
 The rubric is `docs/workflow/code-standards.md`. The ledger is `docs/workflow/review-findings.md`, and closed findings keep their details in `docs/workflow/review-findings-closed.md`. The agent is `code-reviewer`. It is read-only. Only this skill writes either file.
 
-The ledger's header keeps two lines of state:
+The ledger's header keeps three lines of state, and a `Light runs` table under them:
 
 ```text
 Last reviewed: <short commit> on <date>, <diff | full>[, plus uncommitted changes].
+Deep reviewed: <short commit> on <date>.
 Deferred: none. | Deferred: <n> times, last at <short HEAD> on <date>.
 ```
 
-`Last reviewed` moves only when a review runs. A deferral never moves it, so the backlog is always `Last reviewed..HEAD` plus uncommitted changes.
+`Last reviewed` moves when any review runs. A deferral never moves it, so the backlog is always `Last reviewed..HEAD` plus uncommitted changes.
+
+A run is **deep** or **light**. Step 3 has the models for each. `Deep reviewed` moves only on a deep run, so the code a deep pass has not seen is always `Deep reviewed..HEAD` plus uncommitted changes. Each light run adds a row to `Light runs`:
+
+```text
+| <range> | <date> | <diff or full> |
+```
 
 ## 0. Trigger
 
-- **Manual**: Ken asks for a review. Run it now, no defer prompt. A full review runs as below. A diff review covers the whole backlog since `Last reviewed`, deferred chunks included.
-- **Automatic**: chunk end, before the commit proposal. Ask Ken once with the structured question tool: run the diff review now (recommended), or defer it. Show the range (`<Last reviewed>..HEAD`, plus uncommitted when there is any), the commit count from `git rev-list --count <Last reviewed>..HEAD`, and the `Deferred` line when it is not `none`.
-  - **Run now**: go on to step 1 in diff mode.
+- **Manual**: Ken asks for a review. There is no defer prompt. Ask once with the structured question tool whether to run deep or light, unless he named one. A full review runs as below. A diff review covers the whole backlog since `Last reviewed`, deferred chunks included.
+- **Automatic**: chunk end, before the commit proposal. Ask Ken once with the structured question tool: run a light diff review now, run a deep one now, or defer it. Show the range (`<Last reviewed>..HEAD`, plus uncommitted when there is any), the commit count from `git rev-list --count <Last reviewed>..HEAD`, and the `Deferred` line when it is not `none`.
+  - **Run now**: go on to step 1 in diff mode, as the run he picked.
+
+Recommend light, or deep when two or more light runs are waiting. When `Light runs` has rows, also show the range a deep run would cover, `<Deep reviewed>..HEAD`, and its commit count.
   - **Defer**: run nothing, scans included. Set the `Deferred` line: add one to the count, or start at 1, with the short HEAD and the date. Leave `Last reviewed` alone. Tell Ken the backlog will be reviewed the next time he runs it, then go on to the commit proposal. The ledger edit is committed with the chunk.
 
 ## 1. Scope
 
-Read `Last reviewed:` at the top of the ledger.
+Read the state at the top of the ledger. A light run starts from `Last reviewed`. A deep run starts from `Deep reviewed`, so it covers every light run in one go. That commit is `<commit>` below.
 
 - **Diff mode**, the default at chunk end: the files from `git diff --name-only <commit>..HEAD`, plus uncommitted changes from `git status --porcelain`. With a backlog, this one range already covers every deferred chunk; do not review them one at a time. Leave out `docs/`, generated `bindings.ts`, and fixture bytes under `tools/testdata/fixtures/`.
 - **Full mode**, when Ken asks, or when `Last reviewed` is `none`: every tracked code file.
@@ -75,13 +84,27 @@ cargo deny check bans licenses sources > $SCAN/deny-policy.txt 2>&1
 
 `cargo deny check bans licenses sources` needs a `deny.toml` at the root. If there is none, draft a minimal one (the licenses the lockfile already uses, crates.io as the only source, `allow-wildcard-paths` for our own path dependencies), test it with `cargo deny --config <draft> check bans licenses sources`, show it to Ken, and skip that check until he agrees. Note that `--config` goes before `check`.
 
+A light diff run, when there are code changes, also writes the changes the agent starts from. A deep run does not, so it reads whole files. The pathspecs are the step 1 leave-outs, plus the lockfiles, which the scanners cover:
+
+```bash
+git diff <commit> -- . ':!docs' ':!*bindings.ts' ':!tools/testdata/fixtures' ':!Cargo.lock' ':!pnpm-lock.yaml' > $SCAN/changes.diff
+```
+
 ## 3. Review
+
+| Run | Security and structure | Verify |
+| --- | --- | --- |
+| Deep | `opus` | `sonnet` |
+| Light | `sonnet` | `opus` |
+
+In Claude Code, pass that `model` to each subagent. In OpenCode, use the session model for both passes and treat the run as light.
 
 Run the `code-reviewer` agent twice, and the two runs may go in parallel. The prompt holds only these lines. Name each scanner file, because search tools can skip a gitignored folder. Do not add your own view of the code, this chat's reasoning, or what you expect it to find:
 
 ```text
 Mode: security
 Scope: full | <file list>
+Diff: .cache/review-scan/changes.diff
 Scanner output: .cache/review-scan, files: <file names>
 Ledger: docs/workflow/review-findings.md
 ```
@@ -89,12 +112,15 @@ Ledger: docs/workflow/review-findings.md
 ```text
 Mode: structure
 Scope: full | <file list>
+Diff: .cache/review-scan/changes.diff
 Ledger: docs/workflow/review-findings.md
 ```
 
+Leave out the `Diff` line if no diff file was written.
+
 ## 4. Verify
 
-Merge the "New" and "Changed" sections of both deltas into one list of drafts. Run `code-reviewer` once more so a different model checks the work. In Claude Code, pass `model: sonnet`. In OpenCode, look up an available fully qualified `provider/model` different from the session model and pass it as the subagent model; do not guess the ID. If no different model is available, ask Ken instead of silently using the same model.
+Merge the "New" and "Changed" sections of both deltas into one list of drafts. Run `code-reviewer` once more so a different model checks the work. In Claude Code, use the verify model from step 3. In OpenCode, look up an available fully qualified `provider/model` different from the session model and pass it as the subagent model; do not guess the ID. If no different model is available, ask Ken instead of silently using the same model.
 
 ```text
 Mode: verify
@@ -135,4 +161,9 @@ Accepted findings are work. Fix the small ones in this chunk if Ken agrees. A la
 
 ## 7. Close
 
-Set `Last reviewed: <short HEAD> on <date>, <diff | full>`. When there were uncommitted changes, add "plus uncommitted changes". Set `Deferred: none.`, since a diff or full run covers the backlog. This applies to the "No new findings" stop in step 1 too. The ledger is committed with the chunk.
+Set `Last reviewed: <short HEAD> on <date>, <diff | full>`. When there were uncommitted changes, add "plus uncommitted changes". Set `Deferred: none.`, since a diff or full run covers the backlog. This applies to the "No new findings" stop in step 1 too.
+
+- **Light run**: add its row to `Light runs`, with the range it covered, such as `be1c00e..7bd3268`, plus "and uncommitted" when there were any. Remove the table's "None." line.
+- **Deep run**: set `Deep reviewed: <short HEAD> on <date>.` and clear `Light runs` back to "None.". A full deep run does the same.
+
+The ledger is committed with the chunk.

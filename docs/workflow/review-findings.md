@@ -1,7 +1,17 @@
 # Review findings
 
 Last reviewed: be1c00e on 2026-10-31, diff, plus uncommitted changes.
+Deep reviewed: be1c00e on 2026-10-31.
 Deferred: 2 times, last at db7a95d on 2026-11-01.
+
+## Light runs
+
+Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
+
+| Range | Date | Mode |
+| --- | --- | --- |
+
+None.
 
 Rubric: [code-standards.md](code-standards.md). Process: the `code-review-ledger` skill.
 

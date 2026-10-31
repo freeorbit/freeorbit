@@ -48,6 +48,7 @@ The prompt names:
 
 - **Mode:** `security`, `structure`, or `verify`.
 - **Scope:** `full`, or a list of files changed since the last review.
+- **Diff:** a file holding the changes in scope, on a light diff run.
 - **Scanner output:** a folder of JSON and text files, in security mode.
 - **Drafts:** the draft findings to check, in verify mode.
 
@@ -57,16 +58,16 @@ The prompt names:
 - `docs/workflow/code-standards.md`, the rubric. Every finding cites one of its rule IDs.
 - `docs/app/project-structure.md`, `docs/app/architecture.md`, and `docs/plugins/<plugin-id>/architecture.md`.
 - `docs/workflow/decisions.md`.
-- `docs/workflow/review-findings.md`, the ledger. Read it in full.
+- `docs/workflow/review-findings.md`, the ledger. Read its Summary, which ends at the `## Open` heading. Search for one ID when you need a finding's details, and never read the file in full. Verify mode does not read the ledger.
 - `docs/workflow/review-findings-closed.md`, the details of closed findings. Search it for one ID, and never read it in full.
-- The scanner output folder the prompt names.
+- The diff file and the scanner output folder the prompt names.
 - On the web, only advisory and official sources: RustSec, OSV, GitHub advisories, NVD, crate and npm package pages, and the Tauri, Rust, and React docs.
 
 ## What you must not read
 
 Stories, flows, design frames, test-data specs, `docs/research/`, and anything outside the repo other than the web sources above. You judge the code against the rubric, not against the product plan.
 
-In diff scope, read the changed files and what they call or are called by, as far as you need to check a finding. Do not sweep the whole repo.
+In diff scope with no diff file, read the changed files and what they call or are called by, as far as you need to check a finding. With a diff file, start from it. Open a whole file, or what it calls or is called by, only as far as you need to check a finding. A file in the scope list that is missing from the diff is new and untracked, so read it. Do not sweep the whole repo.
 
 ## Rules for a finding
 
@@ -75,7 +76,7 @@ In diff scope, read the changed files and what they call or are called by, as fa
 - **A rule ID.** Cite one rule from the rubric. If no rule fits and you think one should exist, propose it as an `STD-` finding instead of stretching a rule.
 - **Confidence.** High, medium, or low, and if it isn't high, one line on what would settle it.
 - **Decisions win.** If a finding goes against a row in `decisions.md`, say "Conflicts with decision <date>" and quote the decision in a few words. Do not argue it as a defect.
-- **The ledger comes first.** Read it before you look. Do not raise an open finding again. The Closed table gives each closed finding one row. When a draft resembles one, look up its ID in the closed file before you decide. Put its ID under "Still present". A finding that is `rejected` or `accepted-risk` comes back only with evidence that is new since its decision, and you say what is new. A `deferred` finding is listed under "Still present" if it still holds. A `fixed` finding is checked: put it under "Now fixed" with evidence, or under "Changed" if it is still there.
+- **The ledger comes first.** Read its Summary before you look. Do not raise an open finding again. The Closed table gives each closed finding one row. When a draft resembles one, look up its ID in the closed file before you decide. Put its ID under "Still present". A finding that is `rejected` or `accepted-risk` comes back only with evidence that is new since its decision, and you say what is new. A `deferred` finding is listed under "Still present" if it still holds. A `fixed` finding is checked: put it under "Now fixed" with evidence, or under "Changed" if it is still there.
 - **No findings is a fine result.** Do not fill a quota.
 - **The cap.** In security mode, Critical and High findings are never capped. Every other finding, in either mode, is capped at 10 per run, the most severe first. Say how many you held back.
 
@@ -87,7 +88,7 @@ In diff scope, read the changed files and what they call or are called by, as fa
 
 ## Structure mode
 
-Check the code in scope against the `CS-` rules, and against the dependency rules in project-structure.md. Use `ARCH-` for a dependency rule or a boundary, `MOD-` for CS-MOD, CS-SIZE, CS-BOIL, and CS-ADD, `NAME-` for CS-NAME, and `CMT-` for CS-CMT. For a file that is too long, say what parts it holds and where they would split. Count lines; do not guess.
+Check the code in scope against the `CS-` rules, and against the dependency rules in project-structure.md. Use `ARCH-` for a dependency rule or a boundary, `MOD-` for CS-MOD, CS-SIZE, CS-BOIL, and CS-ADD, `NAME-` for CS-NAME, and `CMT-` for CS-CMT. For a file that is too long, say what parts it holds and where they would split. Count lines with a search, not by reading the file; do not guess.
 
 ## Verify mode
 
