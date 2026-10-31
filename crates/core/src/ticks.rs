@@ -22,10 +22,11 @@ impl Core {
         Ok(())
     }
 
-    /// Give each plugin that is on and due its turn. A plugin turned on later
-    /// is due at once. One plugin's error does not stop the others, and the
+    /// Stop an idle model runner, and give each plugin that is on and due its
+    /// turn. A plugin turned on later is due at once. One plugin's error does not stop the others, and the
     /// next turn tries again.
     pub fn tick(&self, now: Instant) {
+        self.runner.stop_if_idle(now);
         for plugin in &self.plugins {
             let id = &plugin.manifest().id;
             if self.tick_due(plugin, now) && self.require_on(id).is_ok() {

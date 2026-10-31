@@ -41,6 +41,9 @@ pub use journey::JourneyPlace;
 pub use look::{Corners, Density, Font, Look, Scheme, TextSize};
 use permissions::PluginFlags;
 use secrets::TrackedSecrets;
+
+/// How long a pause waits for a job to reach its next checkpoint.
+const IDLE_WAIT: Duration = Duration::from_secs(30);
 pub use secrets::{service_name, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets};
 pub use settings::{Accent, AppState, Appearance};
 
@@ -75,13 +78,15 @@ pub struct Core {
     data_dir: PathBuf,
     app_db: Arc<Mutex<Connection>>,
     plugins: Vec<Arc<dyn Plugin>>,
-    plugin_dbs: Arc<Mutex<HashMap<String, Arc<Mutex<Connection>>>>>,
+    plugin_dbs: storage::PluginDbs,
     secrets: Arc<dyn SecretStore>,
     files: Arc<files::FileStore>,
     gate: Arc<jobs::Gate>,
     job_thread: Mutex<Option<JoinHandle<()>>>,
     catalog: Mutex<ai::models::Catalog>,
     download: Arc<ai::models::DownloadControl>,
+    runner: Arc<ai::runner::Runner>,
+    chats: Arc<ai::chat::Chats>,
     ticked: Mutex<HashMap<String, Instant>>,
 }
 
@@ -127,6 +132,8 @@ impl Core {
             job_thread: Mutex::new(Some(job_thread)),
             catalog: Mutex::new(ai::models::shipped_catalog()),
             download: Arc::new(ai::models::DownloadControl::default()),
+            runner: Arc::default(),
+            chats: Arc::default(),
             ticked: Mutex::new(HashMap::new()),
         };
         core.hold_plugins_with_new_lines()?;
@@ -381,6 +388,29 @@ impl Core {
         Ok(())
     }
 
+    /// Pause every plugin's jobs and wait until none is running.
+    pub fn pause_all_jobs(&self) -> Result<(), CoreError> {
+        let ids: Vec<String> = self
+            .plugins
+            .iter()
+            .map(|plugin| plugin.manifest().id.clone())
+            .collect();
+        for id in &ids {
+            self.pause_plugin_jobs(id)?;
+        }
+        self.pause_download();
+        let waited = std::time::Instant::now();
+        while ids.iter().any(|id| self.gate.busy_plugin(id)) || self.download.is_running() {
+            if waited.elapsed() > IDLE_WAIT {
+                return Err(CoreError::Refused(
+                    "A job is still stopping. Try again in a moment.".into(),
+                ));
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        Ok(())
+    }
+
     /// Drop one job row after it has stopped.
     pub fn delete_job(&self, plugin_id: &str, kind: &str) -> Result<(), CoreError> {
         let id = jobs::job_id(plugin_id, kind);
@@ -475,6 +505,7 @@ impl Drop for Core {
         self.gate.quit.store(true, Ordering::Relaxed);
         self.gate.wake();
         self.download.pause();
+        self.runner.stop();
         if let Ok(mut slot) = self.job_thread.lock() {
             if let Some(handle) = slot.take() {
                 let _ = handle.join();

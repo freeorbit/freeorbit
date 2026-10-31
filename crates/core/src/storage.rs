@@ -1,13 +1,18 @@
 //! One SQLite file for the app and one per plugin, under the data folder.
 
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 
 use dealphabet_plugin_api::Migration;
 use rusqlite::Connection;
 use rusqlite_migration::{Migrations, M};
 
 use crate::error::CoreError;
+
+/// Each plugin's open database, by plugin id.
+pub type PluginDbs = Arc<Mutex<HashMap<String, Arc<Mutex<Connection>>>>>;
 
 const APP_MIGRATIONS: &[Migration] = &[
     "CREATE TABLE settings (
@@ -151,6 +156,23 @@ pub fn remove_plugin_dir(data_dir: &Path, plugin_id: &str) -> Result<(), CoreErr
         fs::remove_dir_all(dir)?;
     }
     Ok(())
+}
+
+/// The plugin's shared database, opened and migrated on first use.
+pub fn shared_plugin_db(
+    dbs: &PluginDbs,
+    data_dir: &Path,
+    plugin_id: &str,
+    migrations: &'static [Migration],
+) -> Result<Arc<Mutex<Connection>>, CoreError> {
+    let mut dbs = dbs.lock().map_err(|_| CoreError::StorageLock)?;
+    if let Some(db) = dbs.get(plugin_id) {
+        return Ok(db.clone());
+    }
+    let conn = open_plugin_db(data_dir, plugin_id, migrations)?;
+    let db = Arc::new(Mutex::new(conn));
+    dbs.insert(plugin_id.to_owned(), db.clone());
+    Ok(db)
 }
 
 pub fn open_plugin_db(

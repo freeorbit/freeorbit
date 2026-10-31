@@ -7,7 +7,7 @@ use dealphabet_core::data_folder::location;
 use dealphabet_core::Core;
 use tauri::{AppHandle, Manager, State};
 
-use super::CommandError;
+use super::{restart, CommandError};
 
 /// What launch found. With a missing folder, no `Core` is managed, and the UI
 /// calls nothing but the commands in this file that take `Startup` alone.
@@ -27,7 +27,7 @@ pub fn missing_data_folder(startup: State<'_, Startup>) -> Option<String> {
 #[tauri::command]
 #[specta::specta]
 pub fn retry_data_folder(app: AppHandle) {
-    app.restart();
+    restart(&app);
 }
 
 /// Use a folder the user found, if it holds Dealphabet data (APP-18).
@@ -39,7 +39,7 @@ pub fn choose_data_folder(
     path: String,
 ) -> Result<(), CommandError> {
     location::use_folder(&startup.default_dir, Path::new(&path))?;
-    app.restart();
+    restart(&app);
 }
 
 /// Write an encrypted backup to the file the user picked (APP-21).
@@ -71,7 +71,7 @@ pub async fn restore_backup(
             .map_err(CommandError::from)
     })
     .await??;
-    app.restart();
+    restart(&app);
 }
 
 /// When the backup just restored was made, once, for the dialog after the restart.
@@ -94,5 +94,5 @@ pub async fn move_data_folder(app: AppHandle, path: String) -> Result<(), Comman
             .map_err(CommandError::from)
     })
     .await??;
-    app.restart();
+    restart(&app);
 }

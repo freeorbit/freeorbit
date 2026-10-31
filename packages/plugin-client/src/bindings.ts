@@ -49,6 +49,16 @@ export const commands = {
 	setDefaultModel: (model: string) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_default_model", { model })),
 	/**  Downloaded models, and those Ollama has (APP-13, APP-17). */
 	findModels: () => typedError<FoundModels, CommandError>(__TAURI_INVOKE("find_models")),
+	/**  What the panel draws for a plugin. It may ask Ollama for its models. */
+	assistantPanel: (pluginId: string) => typedError<AssistantPanel_Serialize, CommandError>(__TAURI_INVOKE("assistant_panel", { pluginId })),
+	/**  A plugin's conversation so far, with a reply as far as it has come. */
+	chatState: (pluginId: string) => typedError<ChatState_Serialize, CommandError>(__TAURI_INVOKE("chat_state", { pluginId })),
+	/**  Ask the plugin's helper. The reply arrives in `chat_state`. */
+	sendChat: (pluginId: string, text: string) => typedError<null, CommandError>(__TAURI_INVOKE("send_chat", { pluginId, text })),
+	/**  Change the model for this plugin only (APP-31). */
+	setPluginModel: (pluginId: string, model: string) => typedError<null, CommandError>(__TAURI_INVOKE("set_plugin_model", { pluginId, model })),
+	/**  Stop suggesting a model for this plugin (APP-30). */
+	dismissModelTip: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("dismiss_model_tip", { pluginId })),
 	/**  The vetted models, and any download under way (APP-13). */
 	modelStatus: () => typedError<ModelStatus_Serialize, CommandError>(__TAURI_INVOKE("model_status")),
 	/**  Start downloading a listed model, because the user pressed Download. */
@@ -252,14 +262,12 @@ export type AppInfo = {
 	dataDir: string,
 };
 
-/**  What the shell needs on launch to pick the first screen and the sidebar notes. */
+/**  What the shell needs on launch to pick the first screen. */
 export type AppState = {
 	/**  The privacy promise was shown and continued past (APP-01). */
 	privacyAccepted: boolean,
 	/**  Off on a fresh install (APP-12). */
 	assistantOn: boolean,
-	/**  On, with a model chosen. The sidebar says "getting ready" until then. */
-	assistantReady: boolean,
 	/**  Dark on a fresh install (APP-22). */
 	appearance: Appearance,
 	/**  Blue on a fresh install (APP-22). */
@@ -270,6 +278,36 @@ export type AppState = {
 
 /**  Light or Dark (APP-22). Dark until the user changes it. */
 export type Appearance = "light" | "dark";
+
+export type AssistantPanel = AssistantPanel_Serialize | AssistantPanel_Deserialize;
+
+export type AssistantPanel_Deserialize = {
+	pluginName: string,
+	instructions?: string | null,
+	choices: ModelChoice[],
+	/**  The model this plugin uses, or None when none is chosen. */
+	model?: string | null,
+	onThisComputer: boolean,
+	/**  The server what the user asks goes to, when it is another computer. */
+	server?: string | null,
+	/**  False when that server is reached over plain http. */
+	encrypted: boolean,
+	tip?: ModelTip | null,
+};
+
+export type AssistantPanel_Serialize = {
+	pluginName: string,
+	instructions: string | null,
+	choices: ModelChoice[],
+	/**  The model this plugin uses, or None when none is chosen. */
+	model: string | null,
+	onThisComputer: boolean,
+	/**  The server what the user asks goes to, when it is another computer. */
+	server: string | null,
+	/**  False when that server is reached over plain http. */
+	encrypted: boolean,
+	tip: ModelTip | null,
+};
 
 /**  Where the assistant stands, for the Assistant group in Settings. */
 export type AssistantSettings = AssistantSettings_Serialize | AssistantSettings_Deserialize;
@@ -297,6 +335,28 @@ export type BackupState = "not-started" | "done" | "skipped";
 export type CategoryOption = {
 	id: string,
 	label: string,
+};
+
+export type ChatLine = {
+	speaker: Speaker,
+	text: string,
+};
+
+/**  A plugin's conversation, as the panel shows it. */
+export type ChatState = ChatState_Serialize | ChatState_Deserialize;
+
+/**  A plugin's conversation, as the panel shows it. */
+export type ChatState_Deserialize = {
+	lines: ChatLine[],
+	replying: boolean,
+	problem?: string | null,
+};
+
+/**  A plugin's conversation, as the panel shows it. */
+export type ChatState_Serialize = {
+	lines: ChatLine[],
+	replying: boolean,
+	problem: string | null,
 };
 
 export type CheckResult = 
@@ -802,6 +862,8 @@ export type Manifest_Deserialize = {
 	storage?: string[],
 	/**  Inert while AI is off. */
 	ai_tools?: AiTool[],
+	/**  A model from the app's own list to suggest. It cannot name anything else. */
+	recommended_model?: RecommendedModel | null,
 };
 
 /**  What a plugin declares in `manifest.toml`. The user approves it at install. */
@@ -817,6 +879,8 @@ export type Manifest_Serialize = {
 	storage: string[],
 	/**  Inert while AI is off. */
 	ai_tools: AiTool[],
+	/**  A model from the app's own list to suggest. It cannot name anything else. */
+	recommended_model: RecommendedModel | null,
 };
 
 export type Mark = "recreate" | "ignore";
@@ -853,6 +917,13 @@ export type ModelStatus_Serialize = {
 	canDownload: boolean,
 	options: ModelOption[],
 	download: DownloadState | null,
+};
+
+/**  A plugin's suggested model, as a fixed card. No model's words reach it. */
+export type ModelTip = {
+	pluginName: string,
+	reason: string,
+	model: ModelOption,
 };
 
 export type MoveItem = "mail" | "contacts" | "calendar";
@@ -1178,6 +1249,13 @@ export type ReadyUpdate_Serialize = {
 	notes: string | null,
 };
 
+/**  The model a plugin suggests, by its id on the app's list (APP-30). */
+export type RecommendedModel = {
+	id: string,
+	/**  Why it suits this plugin, in plain words. */
+	reason: string,
+};
+
 export type RetireChoice = "dormant" | "deleted";
 
 export type Review = Review_Serialize | Review_Deserialize;
@@ -1302,6 +1380,9 @@ export type Setup_Serialize = {
 	signupNote: string,
 	address: NewAddress | null,
 };
+
+/**  One line of a conversation. */
+export type Speaker = "you" | "assistant";
 
 export type TakeoutSummary = {
 	/**  A JavaScript number holds these counts exactly. */

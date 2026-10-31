@@ -1,0 +1,577 @@
+//! A plugin's helper (APP-29, APP-30, APP-31), against a stand-in model server
+//! and, for a downloaded model, a stand-in runner.
+#![cfg(unix)]
+
+use std::fs;
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use dealphabet_core::ai::chat::{ChatState, Speaker};
+use dealphabet_core::ai::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
+use dealphabet_core::{settings, storage, Core, CoreError, MemorySecrets};
+use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, PluginError};
+use sha2::{Digest, Sha256};
+
+const INSTRUCTIONS: &str = "You help with the sample journey.";
+const CANARY: &str = "DLPH-CANARY-CHAT-1";
+
+struct Sample {
+    manifest: Manifest,
+    instructions: Option<&'static str>,
+}
+
+impl Plugin for Sample {
+    fn manifest(&self) -> &Manifest {
+        &self.manifest
+    }
+
+    fn migrations(&self) -> &'static [Migration] {
+        &[]
+    }
+
+    fn instructions(&self) -> Option<&str> {
+        self.instructions
+    }
+
+    fn run_job(
+        &self,
+        _ctx: &PluginContext,
+        _kind: &str,
+        _pause: &mut dyn FnMut() -> bool,
+    ) -> Result<JobRun, PluginError> {
+        Ok(JobRun::Finished)
+    }
+}
+
+fn plugin(id: &str, recommended: Option<&str>) -> Arc<dyn Plugin> {
+    let tip = recommended
+        .map(|id| format!("[recommended_model]\nid = \"{id}\"\nreason = \"It suits this.\"\n"))
+        .unwrap_or_default();
+    let manifest = Manifest::from_toml(&format!(
+        "id = \"{id}\"\nname = \"Sample {id}\"\nversion = \"0.1.0\"\nstory_prefix = \"SM\"\nsummary = \"A sample.\"\n{tip}"
+    ))
+    .unwrap();
+    Arc::new(Sample {
+        manifest,
+        instructions: Some(INSTRUCTIONS),
+    })
+}
+
+/// Requests the stand-in server has received.
+type Seen = Arc<Mutex<Vec<String>>>;
+
+/// A server that lists one model and streams the given words for any question.
+fn model_server(status: &'static str, words: &'static [&'static str]) -> (String, Seen) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    let seen: Seen = Arc::default();
+    let log = seen.clone();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut stream = stream.unwrap();
+            let log = log.clone();
+            std::thread::spawn(move || {
+                let mut request = vec![0u8; 256 * 1024];
+                let mut read = 0;
+                while let Ok(n) = stream.read(&mut request[read..]) {
+                    read += n;
+                    let text = String::from_utf8_lossy(&request[..read]);
+                    if n == 0 || body_complete(&text) {
+                        break;
+                    }
+                }
+                let text = String::from_utf8_lossy(&request[..read]).into_owned();
+                let is_chat = text.starts_with("POST");
+                if is_chat {
+                    log.lock().unwrap().push(text);
+                }
+                let mut body = String::new();
+                if !is_chat {
+                    body.push_str(r#"{"models":[{"name":"model-a:1b"},{"name":"model-b:4b"}]}"#);
+                } else {
+                    for word in words {
+                        let chunk =
+                            format!(r#"{{"choices":[{{"delta":{{"content":"{word}"}}}}]}}"#);
+                        body.push_str(&format!("data: {chunk}\n\n"));
+                    }
+                    body.push_str("data: [DONE]\n\n");
+                }
+                let reply = format!(
+                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = stream.write_all(reply.as_bytes());
+            });
+        }
+    });
+    (address, seen)
+}
+
+fn body_complete(text: &str) -> bool {
+    let Some((head, body)) = text.split_once("\r\n\r\n") else {
+        return false;
+    };
+    let length = head
+        .lines()
+        .find_map(|line| {
+            line.to_lowercase()
+                .strip_prefix("content-length:")
+                .map(|n| n.trim().to_owned())
+        })
+        .and_then(|n| n.parse::<usize>().ok())
+        .unwrap_or(0);
+    body.len() >= length
+}
+
+fn open(dir: &Path, plugins: Vec<Arc<dyn Plugin>>) -> Core {
+    Core::open(dir, plugins, Arc::new(MemorySecrets::default())).unwrap()
+}
+
+/// A Core with the plugin on, the assistant on, and a model at this address.
+fn ready(dir: &Path, address: &str) -> Core {
+    let core = open(dir, vec![plugin("sample", None), plugin("other", None)]);
+    core.install("sample", &[]).unwrap();
+    core.install("other", &[]).unwrap();
+    core.set_assistant_on(true).unwrap();
+    core.set_ollama_address(address).unwrap();
+    core.set_default_model("model-a:1b").unwrap();
+    core
+}
+
+fn settled(core: &Core, plugin_id: &str) -> ChatState {
+    let started = Instant::now();
+    while started.elapsed() < Duration::from_secs(30) {
+        let state = core.chat_state(plugin_id).unwrap();
+        if !state.replying {
+            return state;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    panic!("the reply did not finish");
+}
+
+#[test]
+fn a_reply_streams_in_and_the_plugin_instructions_go_first() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, seen) = model_server("200 OK", &["Hello", " there"]);
+    let core = ready(dir.path(), &address);
+
+    core.send_chat("sample", "First question").unwrap();
+    let state = settled(&core, "sample");
+    assert_eq!(state.lines.len(), 2);
+    assert_eq!(state.lines[0].speaker, Speaker::You);
+    assert_eq!(state.lines[1].speaker, Speaker::Assistant);
+    assert_eq!(state.lines[1].text, "Hello there");
+    assert_eq!(state.problem, None);
+
+    core.send_chat("sample", "Second question").unwrap();
+    settled(&core, "sample");
+    let requests = seen.lock().unwrap();
+    let body = requests[1].split("\r\n\r\n").nth(1).unwrap();
+    let sent: serde_json::Value = serde_json::from_str(body).unwrap();
+    let messages = sent["messages"].as_array().unwrap();
+    assert_eq!(sent["model"], "model-a:1b");
+    assert_eq!(sent["stream"], true);
+    assert_eq!(messages[0]["role"], "system");
+    assert_eq!(messages[0]["content"], INSTRUCTIONS);
+    assert_eq!(messages[1]["content"], "First question");
+    assert_eq!(messages[2]["content"], "Hello there");
+    assert_eq!(messages[3]["content"], "Second question");
+    assert_eq!(messages.len(), 4, "the empty reply on its way is not sent");
+}
+
+#[test]
+fn a_conversation_belongs_to_its_plugin() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, seen) = model_server("200 OK", &["Hi"]);
+    let core = ready(dir.path(), &address);
+
+    core.send_chat("sample", CANARY).unwrap();
+    settled(&core, "sample");
+    assert!(core.chat_state("other").unwrap().lines.is_empty());
+
+    core.send_chat("other", "Something else").unwrap();
+    settled(&core, "other");
+    assert!(!seen.lock().unwrap()[1].contains(CANARY));
+}
+
+fn contains(folder: &Path, needle: &[u8]) -> bool {
+    fs::read_dir(folder).unwrap().flatten().any(|entry| {
+        let path = entry.path();
+        if path.is_dir() {
+            contains(&path, needle)
+        } else {
+            fs::read(path).is_ok_and(|bytes| bytes.windows(needle.len()).any(|part| part == needle))
+        }
+    })
+}
+
+#[test]
+fn a_conversation_is_never_written_to_disk_and_ends_with_the_app() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, _) = model_server("200 OK", &["Hi"]);
+    let core = ready(dir.path(), &address);
+    core.send_chat("sample", CANARY).unwrap();
+    settled(&core, "sample");
+    core.back_up("a passphrase", &dir.path().join("backup.age"))
+        .unwrap();
+    assert!(!contains(dir.path(), CANARY.as_bytes()));
+    drop(core);
+
+    let core = open(
+        dir.path(),
+        vec![plugin("sample", None), plugin("other", None)],
+    );
+    assert!(core.chat_state("sample").unwrap().lines.is_empty());
+}
+
+#[test]
+fn deleting_a_plugins_data_ends_its_conversation() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, _) = model_server("200 OK", &["Hi"]);
+    let core = ready(dir.path(), &address);
+    core.send_chat("sample", "Hello").unwrap();
+    settled(&core, "sample");
+
+    core.delete_data("sample").unwrap();
+    assert!(core.chat_state("sample").unwrap().lines.is_empty());
+}
+
+#[test]
+fn it_needs_the_assistant_on_a_model_and_a_question() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, seen) = model_server("200 OK", &["Hi"]);
+    let core = ready(dir.path(), &address);
+    let refused = |result: Result<(), CoreError>| match result {
+        Err(CoreError::Refused(text)) => text,
+        other => panic!("expected a refusal, got {other:?}"),
+    };
+
+    assert!(refused(core.send_chat("sample", "   ")).contains("question"));
+    core.set_assistant_on(false).unwrap();
+    assert!(refused(core.send_chat("sample", "Hello")).contains("assistant"));
+    core.set_assistant_on(true).unwrap();
+    core.set_ollama_address("http://127.0.0.1:1").unwrap();
+    assert!(refused(core.send_chat("sample", "Hello")).contains("model"));
+    assert!(seen.lock().unwrap().is_empty());
+}
+
+#[test]
+fn a_server_that_fails_says_so_and_leaves_no_empty_line() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, _) = model_server("500 Oops", &[]);
+    let core = ready(dir.path(), &address);
+
+    core.send_chat("sample", "Hello").unwrap();
+    let state = settled(&core, "sample");
+    assert_eq!(state.lines.len(), 1, "the question stays");
+    assert!(state.problem.unwrap().contains("did not answer"));
+}
+
+#[test]
+fn switching_a_model_applies_to_that_plugin_and_keeps_the_conversation() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, seen) = model_server("200 OK", &["Hi"]);
+    let core = ready(dir.path(), &address);
+    core.send_chat("sample", "Hello").unwrap();
+    settled(&core, "sample");
+
+    core.set_plugin_model("sample", "model-b:4b").unwrap();
+    assert_eq!(
+        core.plugin_model("sample").unwrap().as_deref(),
+        Some("model-b:4b")
+    );
+    assert_eq!(
+        core.plugin_model("other").unwrap().as_deref(),
+        Some("model-a:1b")
+    );
+    assert_eq!(core.chat_state("sample").unwrap().lines.len(), 2);
+
+    core.send_chat("sample", "Again").unwrap();
+    settled(&core, "sample");
+    assert!(seen.lock().unwrap()[1].contains("model-b:4b"));
+}
+
+#[test]
+fn the_panel_shows_the_instructions_and_says_where_text_goes() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, _) = model_server("200 OK", &["Hi"]);
+    let core = ready(dir.path(), &address);
+
+    let panel = core.assistant_panel("sample").unwrap();
+    assert_eq!(panel.instructions.as_deref(), Some(INSTRUCTIONS));
+    assert_eq!(panel.choices.len(), 2);
+    assert_eq!(panel.model.as_deref(), Some("model-a:1b"));
+    assert!(panel.on_this_computer);
+    assert_eq!(panel.server, None);
+
+    core.set_ollama_address("http://192.168.1.20:11434")
+        .unwrap();
+    let panel = core.assistant_panel("sample").unwrap();
+    assert!(!panel.on_this_computer);
+    assert_eq!(panel.server.as_deref(), Some("192.168.1.20"));
+    assert!(
+        !panel.encrypted,
+        "the panel says when text is not encrypted"
+    );
+}
+
+#[test]
+fn a_reply_past_the_limit_stops_early_and_keeps_what_came() {
+    let dir = tempfile::tempdir().unwrap();
+    let word: &'static str = "x".repeat(64 * 1024).leak();
+    let words: &'static [&'static str] = vec![word; 8].leak();
+    let (address, _) = model_server("200 OK", words);
+    let core = ready(dir.path(), &address);
+
+    core.send_chat("sample", "Hello").unwrap();
+    let state = settled(&core, "sample");
+    assert_eq!(state.lines[1].text.len(), 4 * 64 * 1024);
+    assert_eq!(state.problem.as_deref(), Some("The reply stopped early."));
+}
+
+#[test]
+fn a_stored_address_is_checked_before_anything_is_sent() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, seen) = model_server("200 OK", &["Hi"]);
+    let core = ready(dir.path(), &address);
+    let db = rusqlite::Connection::open(storage::app_db_path(dir.path())).unwrap();
+    db.execute(
+        "UPDATE settings SET value = 'http://example.test:11434' WHERE key = ?1",
+        [settings::OLLAMA_ADDRESS],
+    )
+    .unwrap();
+
+    let refused = core.send_chat("sample", "Hello").unwrap_err();
+    assert!(matches!(refused, CoreError::Refused(_)));
+    assert!(seen.lock().unwrap().is_empty());
+    assert!(core.chat_state("sample").unwrap().lines.is_empty());
+}
+
+#[test]
+fn a_plugin_that_is_off_has_no_helper() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, _) = model_server("200 OK", &["Hi"]);
+    let core = ready(dir.path(), &address);
+    core.set_enabled("sample", false).unwrap();
+
+    assert!(core.chat_state("sample").is_err());
+    assert!(core.set_plugin_model("sample", "model-a:1b").is_err());
+    assert!(core.dismiss_model_tip("sample").is_err());
+}
+
+/// A runner that answers /health and streams one reply.
+const RUNNER: &str = r#"#!/bin/sh
+while [ "$1" != "--port" ]; do shift; done
+exec python3 -c '
+import http.server,os,sys
+class H(http.server.BaseHTTPRequestHandler):
+    def reply(self,body):
+        self.send_response(200);self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
+    def do_GET(self):
+        self.reply(b"")
+    def do_POST(self):
+        self.rfile.read(int(self.headers["Content-Length"]))
+        if self.headers.get("Authorization") != "Bearer " + os.environ["LLAMA_API_KEY"]:
+            self.send_response(401);self.send_header("Content-Length","0");self.end_headers();return
+        self.reply(b"data: {\"choices\":[{\"delta\":{\"content\":\"From the runner\"}}]}\n\ndata: [DONE]\n\n")
+    def log_message(self,*a):pass
+http.server.HTTPServer(("127.0.0.1",int(sys.argv[1])),H).serve_forever()
+' "$2"
+"#;
+
+fn sha(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+fn runner_archive() -> Vec<u8> {
+    let mut tar = tar::Builder::new(flate2::write::GzEncoder::new(
+        Vec::new(),
+        flate2::Compression::fast(),
+    ));
+    let mut header = tar::Header::new_gnu();
+    header.set_size(RUNNER.len() as u64);
+    header.set_mode(0o755);
+    header.set_cksum();
+    tar.append_data(&mut header, "build/bin/llama-server", RUNNER.as_bytes())
+        .unwrap();
+    tar.into_inner().unwrap().finish().unwrap()
+}
+
+/// Serve the runner and a tiny model file by name.
+fn file_server(runner: Vec<u8>, model: Vec<u8>) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut stream = stream.unwrap();
+            let mut request = [0u8; 2048];
+            let read = stream.read(&mut request).unwrap_or(0);
+            let text = String::from_utf8_lossy(&request[..read]);
+            let body = if text.starts_with("GET /model") {
+                &model
+            } else {
+                &runner
+            };
+            let head = format!(
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            );
+            let _ = stream.write_all(head.as_bytes());
+            let _ = stream.write_all(body);
+        }
+    });
+    address
+}
+
+fn catalog(address: &str, runner: &[u8], model: &[u8]) -> Catalog {
+    Catalog {
+        runner: Some(CatalogRunner {
+            build: "test-build".into(),
+            file: PinnedFile {
+                url: format!("{address}/runner.tar.gz"),
+                bytes: runner.len() as u64,
+                sha256: sha(runner),
+            },
+        }),
+        models: vec![CatalogModel {
+            id: "listed".into(),
+            label: "Listed model".into(),
+            memory_label: "about 1 GB".into(),
+            recommended: true,
+            file_name: "listed.gguf".into(),
+            file: PinnedFile {
+                url: format!("{address}/model.gguf"),
+                bytes: model.len() as u64,
+                sha256: sha(model),
+            },
+        }],
+    }
+}
+
+fn with_catalog(dir: &Path, plugins: Vec<Arc<dyn Plugin>>) -> Core {
+    let (runner, model) = (runner_archive(), b"a tiny model".to_vec());
+    let address = file_server(runner.clone(), model.clone());
+    let core = open(dir, plugins);
+    core.use_catalog(catalog(&address, &runner, &model))
+        .unwrap();
+    core.install("sample", &[]).unwrap();
+    core.set_assistant_on(true).unwrap();
+    core.set_ollama_address("http://127.0.0.1:1").unwrap();
+    core
+}
+
+fn download(core: &Core) {
+    core.start_model_download("listed").unwrap();
+    let started = Instant::now();
+    while core.model_status().unwrap().download.is_some() {
+        assert!(started.elapsed() < Duration::from_secs(30));
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[test]
+fn a_downloaded_model_starts_on_the_first_question_and_stops_when_idle() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = with_catalog(dir.path(), vec![plugin("sample", None)]);
+    download(&core);
+    assert!(
+        !core.model_runner_running(),
+        "the check leaves nothing running"
+    );
+
+    core.send_chat("sample", "Hello").unwrap();
+    let state = settled(&core, "sample");
+    assert_eq!(state.lines[1].text, "From the runner");
+    assert!(core.model_runner_running());
+
+    core.tick(Instant::now() + Duration::from_secs(9 * 60));
+    assert!(
+        core.model_runner_running(),
+        "nine idle minutes is not enough"
+    );
+
+    core.tick(Instant::now() + Duration::from_secs(11 * 60));
+    assert!(!core.model_runner_running());
+    assert_eq!(
+        core.chat_state("sample").unwrap().lines.len(),
+        2,
+        "the chat stays"
+    );
+
+    core.send_chat("sample", "Again").unwrap();
+    assert_eq!(settled(&core, "sample").lines[3].text, "From the runner");
+    assert!(core.model_runner_running());
+    core.stop_model_runner();
+    assert!(!core.model_runner_running());
+}
+
+#[test]
+fn a_listed_model_with_no_runner_refuses_and_never_reaches_ollama() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = with_catalog(dir.path(), vec![plugin("sample", None)]);
+    download(&core);
+    let (address, seen) = model_server("200 OK", &["Hi"]);
+    core.set_ollama_address(&address).unwrap();
+    core.set_plugin_model("sample", "listed").unwrap();
+    fs::remove_dir_all(dir.path().join("models").join("runner")).unwrap();
+
+    let refused = core.send_chat("sample", "Hello").unwrap_err();
+    assert!(matches!(refused, CoreError::Refused(_)));
+    assert!(seen.lock().unwrap().is_empty());
+    assert!(core.assistant_panel("sample").unwrap().on_this_computer);
+}
+
+#[test]
+fn a_plugin_recommends_only_a_listed_model_and_the_card_can_be_dismissed() {
+    let dir = tempfile::tempdir().unwrap();
+    let plugins = vec![
+        plugin("sample", Some("listed")),
+        plugin("other", Some("not-on-the-list")),
+    ];
+    let core = with_catalog(dir.path(), plugins);
+    core.install("other", &[]).unwrap();
+
+    let tip = core.assistant_panel("sample").unwrap().tip.unwrap();
+    assert_eq!(tip.model.id, "listed");
+    assert_eq!(tip.reason, "It suits this.");
+    assert!(core.assistant_panel("other").unwrap().tip.is_none());
+
+    core.dismiss_model_tip("sample").unwrap();
+    assert!(core.assistant_panel("sample").unwrap().tip.is_none());
+}
+
+#[test]
+fn the_card_goes_once_the_model_is_downloaded() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = with_catalog(dir.path(), vec![plugin("sample", Some("listed"))]);
+    assert!(core.assistant_panel("sample").unwrap().tip.is_some());
+    download(&core);
+    let panel = core.assistant_panel("sample").unwrap();
+    assert!(panel.tip.is_none());
+    assert!(panel.on_this_computer, "a downloaded model runs here");
+}
+
+#[test]
+fn removing_a_model_clears_a_plugins_choice_of_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = with_catalog(dir.path(), vec![plugin("sample", None)]);
+    download(&core);
+    core.set_plugin_model("sample", "listed").unwrap();
+    core.send_chat("sample", "Hello").unwrap();
+    settled(&core, "sample");
+    assert!(core.model_runner_running());
+
+    core.remove_model("listed").unwrap();
+    assert!(
+        !core.model_runner_running(),
+        "the runner cannot hold a removed file"
+    );
+    assert_eq!(core.plugin_model("sample").unwrap(), None);
+}

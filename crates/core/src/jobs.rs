@@ -113,7 +113,7 @@ impl JobProgress for Report {
 pub struct JobEnv {
     pub app_db: Arc<Mutex<Connection>>,
     pub plugins: Vec<Arc<dyn Plugin>>,
-    pub plugin_dbs: Arc<Mutex<std::collections::HashMap<String, Arc<Mutex<Connection>>>>>,
+    pub plugin_dbs: crate::storage::PluginDbs,
     pub secrets: Arc<dyn SecretStore>,
     pub files: Arc<FileStore>,
     pub data_dir: std::path::PathBuf,
@@ -300,6 +300,9 @@ pub fn delete_job(db: &Connection, plugin_id: &str, kind: &str) -> Result<(), Co
     Ok(())
 }
 
+/// The owner of jobs that are the app's, not a plugin's. No plugin can use it.
+pub(crate) const APP_JOBS: &str = dealphabet_plugin_api::RESERVED_ID;
+
 pub fn job_id(plugin_id: &str, kind: &str) -> String {
     format!("{plugin_id}:{kind}")
 }
@@ -313,7 +316,7 @@ fn next_running(env: &JobEnv) -> Option<JobSnapshot> {
     list(&db)
         .ok()?
         .into_iter()
-        .find(|job| job.state == JobState::Running && job.plugin_id != crate::ai::models::APP_JOBS)
+        .find(|job| job.state == JobState::Running && job.plugin_id != APP_JOBS)
 }
 
 fn set_state(env: &JobEnv, id: &str, state: JobState) -> Result<(), CoreError> {
@@ -375,15 +378,12 @@ fn job_context(
 }
 
 fn open_plugin_db(env: &JobEnv, plugin: &dyn Plugin) -> Result<Arc<Mutex<Connection>>, CoreError> {
-    let id = &plugin.manifest().id;
-    let mut dbs = env.plugin_dbs.lock().map_err(|_| CoreError::StorageLock)?;
-    if let Some(db) = dbs.get(id) {
-        return Ok(db.clone());
-    }
-    let conn = crate::storage::open_plugin_db(&env.data_dir, id, plugin.migrations())?;
-    let db = Arc::new(Mutex::new(conn));
-    dbs.insert(id.clone(), db.clone());
-    Ok(db)
+    crate::storage::shared_plugin_db(
+        &env.plugin_dbs,
+        &env.data_dir,
+        &plugin.manifest().id,
+        plugin.migrations(),
+    )
 }
 
 fn parse_state(value: &str) -> JobState {
@@ -397,7 +397,7 @@ fn parse_state(value: &str) -> JobState {
     }
 }
 
-/// Used by `enabled` without making `Core::flags` public.
+/// Whether a plugin is installed and on.
 pub fn flags_query(db: &Connection, plugin_id: &str) -> Result<PluginFlags, CoreError> {
     let row = db
         .query_row(

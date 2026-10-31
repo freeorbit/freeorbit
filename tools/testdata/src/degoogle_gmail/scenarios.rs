@@ -414,7 +414,7 @@ fn gmail_monitor_newer_takeout(core: &Core) -> Result<(), CoreError> {
 
 fn gmail_monitor_stopped(core: &Core) -> Result<(), CoreError> {
     gmail_finished_dormant(core)?;
-    gmail::watch_set_stopped(&core.context(GMAIL)?, true)?;
+    gmail::watch_set_stopped(&core.context(GMAIL)?, true, &[])?;
     core.set_journey_place(GMAIL, "finish", "watch")?;
     Ok(())
 }

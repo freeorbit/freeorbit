@@ -4,6 +4,7 @@ import { commands, longDate, pickFile, pickSaveTarget, unwrap, useAction } from 
 import { Button, ConfirmDialog, ErrorLine, FormRow, Icon } from "@dealphabet/ui-kit";
 
 import styles from "./DataDialogs.module.css";
+import text from "./DialogText.module.css";
 
 const BACKUP_FILTER = [{ name: "Dealphabet backup", extensions: ["age"] }];
 
@@ -66,22 +67,22 @@ export function BackupDialog({ onDone, onCancel }: { onDone: () => void; onCance
       onConfirm={() => void chooseAndSave()}
       onCancel={onCancel}
     >
-      <p className={styles.lead}>Choose a passphrase. It locks the backup file, and you need it to restore.</p>
+      <p className={text.lead}>Choose a passphrase. It locks the backup file, and you need it to restore.</p>
       <div className={styles.fields}>
         <PassphraseRow label="Passphrase" value={passphrase} onChange={setPassphrase} />
         <PassphraseRow label="Again" value={again} onChange={setAgain} />
       </div>
-      <p className={styles.keptLabel}>In the backup</p>
-      <ul className={styles.consequence}>
+      <p className={text.keptLabel}>In the backup</p>
+      <ul className={text.consequence}>
         <li>Your settings</li>
         <li>What your plugins saved, and where your move stands</li>
       </ul>
-      <p className={styles.plainLabel}>Not in the backup</p>
-      <ul className={styles.consequence}>
+      <p className={text.plainLabel}>Not in the backup</p>
+      <ul className={text.consequence}>
         <li>Your passwords. You sign in again after a restore.</li>
       </ul>
       <p className={styles.note}>The app does not keep this passphrase. If you lose it, nobody can open the backup.</p>
-      <ErrorLine text={error} className={styles.error} />
+      <ErrorLine text={error} className={text.error} />
     </ConfirmDialog>
   );
 }
@@ -112,7 +113,7 @@ export function RestoreDialog({ fresh = false, onCancel }: { fresh?: boolean; on
       onConfirm={() => void restore()}
       onCancel={onCancel}
     >
-      <p className={styles.lead}>The app restarts when the restore is done.</p>
+      <p className={text.lead}>The app restarts when the restore is done.</p>
       <div className={styles.fields}>
         <FormRow label="Backup file">
           <div className={styles.fileRow}>
@@ -127,14 +128,14 @@ export function RestoreDialog({ fresh = false, onCancel }: { fresh?: boolean; on
       </div>
       {!fresh && (
         <>
-          <p className={styles.removedLabel}>Replaced on this computer</p>
-          <ul className={styles.consequence}>
+          <p className={text.removedLabel}>Replaced on this computer</p>
+          <ul className={text.consequence}>
             <li>All your settings and everything your plugins saved</li>
             <li>Any work since this backup was made</li>
           </ul>
         </>
       )}
-      <ErrorLine text={error} className={styles.error} />
+      <ErrorLine text={error} className={text.error} />
     </ConfirmDialog>
   );
 }
@@ -166,7 +167,7 @@ export function MoveFolderDialog({
       onConfirm={() => void run(() => unwrap(commands.moveDataFolder(to)))}
       onCancel={onCancel}
     >
-      <p className={styles.lead}>Your progress and settings come with it.</p>
+      <p className={text.lead}>Your progress and settings come with it.</p>
       <div className={styles.fields}>
         <FormRow label="From">
           <span className={styles.value}>{from}</span>
@@ -175,14 +176,14 @@ export function MoveFolderDialog({
           <span className={styles.value}>{to}</span>
         </FormRow>
       </div>
-      <p className={styles.plainLabel}>What happens</p>
-      <ul className={styles.consequence}>
+      <p className={text.plainLabel}>What happens</p>
+      <ul className={text.consequence}>
         <li>Anything running pauses, and offers to resume afterward.</li>
         <li>{usedLabel} is copied and checked.</li>
         <li>The app restarts.</li>
         <li>The old folder is deleted. If the copy fails, nothing changes.</li>
       </ul>
-      <ErrorLine text={error} className={styles.error} />
+      <ErrorLine text={error} className={text.error} />
     </ConfirmDialog>
   );
 }
@@ -201,9 +202,9 @@ export function RestoredNote() {
   const close = () => setMade(null);
   return (
     <ConfirmDialog title="Your data is back" tone="primary" confirmLabel="Continue" cancelLabel={null} onConfirm={close} onCancel={close}>
-      <p className={styles.lead}>Your settings and your progress are as they were on {longDate(made)}.</p>
-      <p className={styles.plainLabel}>Still to do</p>
-      <ul className={styles.consequence}>
+      <p className={text.lead}>Your settings and your progress are as they were on {longDate(made)}.</p>
+      <p className={text.plainLabel}>Still to do</p>
+      <ul className={text.consequence}>
         <li>Sign in again. Passwords are not in a backup, so each plugin asks when it needs one.</li>
         <li>Pick your files again if they are not where they were.</li>
       </ul>

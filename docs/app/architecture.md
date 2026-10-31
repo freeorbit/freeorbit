@@ -40,7 +40,7 @@ flowchart LR
   core -.->|"AI on only"| runner[Ollama or llama.cpp]
 ```
 
-- The shell UI draws the App frames: first run, catalog, settings, the sidebar, and the status bar.
+- The shell UI draws the App frames: first run, catalog, settings, the sidebar, the status bar, the assistant button, and the assistant panel.
 - A plugin UI draws that plugin's frames inside the shell.
 - Both talk to the backend only through Tauri commands. The webview never opens a file or a network connection itself.
 - Core holds what every plugin shares. A plugin backend holds the migration logic. The plugin API is the line between them.
@@ -166,20 +166,23 @@ Off on a fresh install (APP-02, APP-12). With AI off, no runner is looked for, n
 
 When the user turns AI on and keeps the local default:
 
-- If an Ollama server answers at the address in Settings, 127.0.0.1 until changed, the app offers to use it. An address outside this computer and its private network must use https.
+- If an Ollama server answers at the address in Settings, 127.0.0.1 until changed, the app offers to use it. An address outside this computer and its private network must use https. Plain http on the private network is allowed, and the assistant panel says the link is not encrypted. The address is checked again before each question.
+- A model on the app's list runs only on the app's runner. If the runner is missing, chat refuses, so the question never goes to Ollama instead.
 - Otherwise the app offers to download a llama.cpp server and the recommended model into `models/` in the data folder, with the size shown first and a cancel (APP-13). Both are pinned by checksum, and a file that does not match is refused. The download is an app job that resumes after a quit.
-- The app starts the runner on 127.0.0.1 with a random port, using the Vulkan build, on the graphics card and then the processor. Someone who wants CUDA uses Ollama. A download starts it once to see it answer, then stops it, so it holds no memory until chat needs it.
+- The app starts the runner on 127.0.0.1 with a random port and a random key, using the Vulkan build, on the graphics card and then the processor. Only the app has the key, so other programs on the computer cannot ask the runner anything. Someone who wants CUDA uses Ollama. A download starts it once to see it answer, then stops it, so it holds no memory until chat needs it.
 - A download has its own thread, so it does not hold up plugin jobs on the shared runner. It shows in the job list as an app job.
 - No runner ships in the installer.
 
 A cloud model is a second opt-in with its own confirmation (APP-14). Its API key goes in the keychain.
 
-A plugin registers its AI tools through the plugin API. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
+A plugin will register its AI tools through the plugin API in chunk 20d. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
 
-The runner, the model downloads, and the panel are all in the app. A plugin ships none of them. The panel, plugin instructions, model switching, recommendations, conversations, and the user's own tool are designed here and arrive with chunks 20c to 20e.
+The runner, the model downloads, and the panel are all in the app. A plugin ships none of them. The panel, plugin instructions, model switching, recommendations, and conversations are built. A plugin's tools arrive with chunk 20d, and the user's own tool with 20e.
 
-- **Instructions.** A plugin supplies its own instructions, and the app adds what the user asked (APP-29). The panel shows them, read only.
-- **Model list.** The app keeps a vetted list of models, with each one's size and download, in `crates/core/src/ai/models.rs`: Gemma 4 E4B, recommended, and Gemma 4 26B. A manifest may name one by id as its recommendation, and the panel shows a fixed card for it (APP-30). A model's reply cannot start a download.
+- **Instructions.** A plugin supplies its own instructions through the plugin trait, from a text file in its `data/` folder, and the app adds what the user asked (APP-29). The panel shows them, read only. For now that is all the assistant sees, with the conversation: no plugin data reaches it until a tool in 20d adds exactly what its story allows.
+- **Chat.** Ollama and the downloaded runner stream the same `/v1/chat/completions` format, so one client serves both, in `crates/core/src/ai/chat.rs`. The panel draws replies as plain text, so a reply cannot add links, images, or controls.
+- **The runner while chatting.** It starts on the first question, stays up for the next, and stops after 10 idle minutes, on quit, or before a restart, so it holds gigabytes only while in use. One runs at a time.
+- **Model list.** The app keeps a vetted list of models, with each one's size and download, in `crates/core/src/ai/models.rs`: Gemma 4 E4B, recommended, and Gemma 4 26B. A manifest may name one by id, with a reason, as its recommendation, and the panel shows a fixed card for it (APP-30). An id that is not on the list shows nothing. A model's reply cannot start a download.
 - **User's own tool.** In Advanced, the user can connect a tool server they run (APP-32). The app is the caller, with any model, and never installs or starts it. What a tool returns is text for the assistant, and it cannot change data, start a download, or save.
 - **Model choice.** Core stores a model per plugin, and falls back to the default from Settings (APP-31).
 - **Conversations.** They are held in memory, per plugin, until the app quits. They are never written to disk, so they are not in a backup.
@@ -189,7 +192,7 @@ The runner, the model downloads, and the panel are all in the app. A plugin ship
 These stay under "Open questions" in the [build order](../workflow/build-order.md#open-questions), with the reason:
 
 - Which cloud providers get a first-party opt-in.
-- Exactly what the assistant may see from a plugin.
+- Exactly what the assistant may see from a plugin, beyond 20c's instructions and conversation.
 - The license, and how community plugins are signed, reviewed, and revoked.
 
 ## Window sizes

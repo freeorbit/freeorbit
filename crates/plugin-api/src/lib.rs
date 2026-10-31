@@ -20,7 +20,10 @@ pub use error::{ManifestError, PluginError};
 pub use files::{ApprovedFile, ApprovedFiles};
 pub use hosts::{ApprovedHost, ApprovedHosts};
 pub use jobs::{Checkpoint, JobId, JobProgress, JobRun, JobSnapshot, JobState, SilentProgress};
-pub use manifest::{AccountAccess, AccountRequest, AiTool, Capability, HostRequest, Manifest};
+pub use manifest::RESERVED_ID;
+pub use manifest::{
+    AccountAccess, AccountRequest, AiTool, Capability, HostRequest, Manifest, RecommendedModel,
+};
 pub use rusqlite;
 pub use secrets::{SecretError, SecretStore};
 pub use steps::CoreStep;
@@ -49,6 +52,12 @@ pub trait Plugin: Send + Sync {
     ) -> Result<JobRun, PluginError> {
         let _ = (ctx, pause);
         Err(PluginError::Other(format!("no job of kind {kind}")))
+    }
+
+    /// What the assistant is told about this plugin's journey (APP-29). The
+    /// panel shows it, read only. None leaves the assistant with no instructions.
+    fn instructions(&self) -> Option<&str> {
+        None
     }
 
     /// How often `tick` runs while the app is open. The default never does.

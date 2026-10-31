@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { commands, errorText, longDate, unwrap, useAction, type ReadyUpdate, type UpdateState } from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, FormRow, GroupBox, Icon, Switch } from "@dealphabet/ui-kit";
 
-import dialogStyles from "./DataDialogs.module.css";
+import dialogText from "./DialogText.module.css";
 import styles from "./Settings.module.css";
 
 /** What the Version row says under the number. */
@@ -113,9 +113,9 @@ function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: ()
       onConfirm={() => void run(() => unwrap(commands.installUpdate()))}
       onCancel={onCancel}
     >
-      <p className={dialogStyles.lead}>Your progress and settings are kept.</p>
-      <p className={dialogStyles.plainLabel}>What happens</p>
-      <ul className={dialogStyles.consequence}>
+      <p className={dialogText.lead}>Your progress and settings are kept.</p>
+      <p className={dialogText.plainLabel}>What happens</p>
+      <ul className={dialogText.consequence}>
         {running.length > 0 && (
           <li>Anything running pauses at a safe point, and offers to resume afterward. Running now: {running.join(", ")}.</li>
         )}
@@ -123,7 +123,7 @@ function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: ()
         <li>The app restarts.</li>
         <li>A plugin that asks for something new stays off until you accept it.</li>
       </ul>
-      <ErrorLine text={error} className={dialogStyles.error} />
+      <ErrorLine text={error} className={dialogText.error} />
     </ConfirmDialog>
   );
 }

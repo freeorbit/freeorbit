@@ -180,8 +180,13 @@ pub fn decide(ctx: &PluginContext, organization: &str, accept: bool) -> Result<(
     Ok(())
 }
 
-/// Stop or start watching. Waiting proposals stay either way.
-pub fn set_stopped(ctx: &PluginContext, stopped: bool) -> Result<(), PluginError> {
+/// Stop or start watching. Waiting proposals stay either way. Starting again
+/// takes a turn at once, so a check that is due does not wait for the timer.
+pub fn set_stopped(
+    ctx: &PluginContext,
+    stopped: bool,
+    jobs: &[JobSnapshot],
+) -> Result<Vec<CoreStep>, PluginError> {
     ctx.with_db(|conn| {
         ensure_state(conn)?;
         conn.execute(
@@ -189,7 +194,11 @@ pub fn set_stopped(ctx: &PluginContext, stopped: bool) -> Result<(), PluginError
             params![stopped as i64],
         )?;
         Ok(())
-    })
+    })?;
+    if stopped {
+        return Ok(Vec::new());
+    }
+    tick(ctx, jobs)
 }
 
 /// Accepted proposals, for the checklist (GM-21 uses the GM-17 statuses).

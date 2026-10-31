@@ -3,7 +3,6 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 use crate::data_folder::backup::apply_pending_restore;
 use crate::data_folder::copy::{
@@ -12,9 +11,6 @@ use crate::data_folder::copy::{
 };
 use crate::error::CoreError;
 use crate::{storage, Core};
-
-/// How long a move waits for a job to reach its next checkpoint.
-const IDLE_WAIT: Duration = Duration::from_secs(30);
 
 /// Where the data folder is, or the one that should be there and is not.
 #[derive(Debug, PartialEq, Eq)]
@@ -117,29 +113,6 @@ impl Core {
             &default_dir.join(MOVE_DONE_FILE),
             &self.data_dir.display().to_string(),
         )
-    }
-
-    /// Pause every plugin's jobs and wait until none is running.
-    pub fn pause_all_jobs(&self) -> Result<(), CoreError> {
-        let ids: Vec<String> = self
-            .plugins
-            .iter()
-            .map(|plugin| plugin.manifest().id.clone())
-            .collect();
-        for id in &ids {
-            self.pause_plugin_jobs(id)?;
-        }
-        self.pause_download();
-        let waited = std::time::Instant::now();
-        while ids.iter().any(|id| self.gate.busy_plugin(id)) || self.download.is_running() {
-            if waited.elapsed() > IDLE_WAIT {
-                return Err(CoreError::Refused(
-                    "A job is still stopping. Try again in a moment.".into(),
-                ));
-            }
-            std::thread::sleep(Duration::from_millis(50));
-        }
-        Ok(())
     }
 }
 

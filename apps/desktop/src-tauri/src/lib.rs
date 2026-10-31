@@ -39,6 +39,11 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app::set_ollama_address,
         commands::app::set_default_model,
         commands::app::find_models,
+        commands::assistant::assistant_panel,
+        commands::assistant::chat_state,
+        commands::assistant::send_chat,
+        commands::assistant::set_plugin_model,
+        commands::assistant::dismiss_model_tip,
         commands::app::model_status,
         commands::app::start_model_download,
         commands::app::cancel_model_download,
@@ -157,8 +162,16 @@ pub fn run() {
             tick_while_open(app.handle().clone());
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("run Dealphabet");
+        .build(tauri::generate_context!())
+        .expect("build Dealphabet")
+        .run(|app, event| {
+            // A quit must not leave the model runner holding its memory.
+            if let tauri::RunEvent::Exit = event {
+                if let Some(core) = app.try_state::<Core>() {
+                    core.stop_model_runner();
+                }
+            }
+        });
 }
 
 /// Give plugins their periodic turn at launch and while the app is open. Core

@@ -21,7 +21,7 @@ project-dealphabet/
   apps/
     desktop/
       src-tauri/          Tauri entry: window, config, capabilities, command wiring
-      src/                React shell: sidebar, catalog, settings, status bar
+      src/                React shell: sidebar, catalog, settings, status bar, assistant panel
   crates/
     core/                 Storage, permissions, jobs, secrets, backup, updates, model runner
     plugin-api/           Plugin trait, manifest types, steps, the context a plugin is given
@@ -49,8 +49,8 @@ Workspace files, the README, `docs/`, `CLAUDE.md`, and `.claude/`. No app code l
 
 The one program the user installs.
 
-- `src-tauri` is the Tauri entry. It opens the window, loads config and Tauri capabilities, registers the built-in plugins in `src/lib.rs`, and maps each Tauri command in `src/commands/` to a core or plugin call: `app.rs` for settings, plugins, and jobs, `data.rs` for backup and the data folder, `update.rs` for app updates, and one folder per plugin with a file per journey part. It stays thin. No migration logic lives here.
-- `src` is the React shell. It draws the app frames in `docs/design/frames/app`: first run, catalog, settings, the sidebar, and the status bar. The assistant panel arrives with chunk 20c. Routes are in `src/router.tsx` (TanStack Router). It hosts plugin pages but does not know what is inside them. `src/plugins.ts` lists the built-in plugin UIs.
+- `src-tauri` is the Tauri entry. It opens the window, loads config and Tauri capabilities, registers the built-in plugins in `src/lib.rs`, and maps each Tauri command in `src/commands/` to a core or plugin call: `app.rs` for settings, plugins, and jobs, `data.rs` for backup and the data folder, `update.rs` for app updates, `assistant.rs` for the panel, and one folder per plugin with a file per journey part. It stays thin. No migration logic lives here.
+- `src` is the React shell. It draws the app frames in `docs/design/frames/app`: first run, catalog, settings, the sidebar, the status bar, and the assistant button and panel. Routes are in `src/router.tsx` (TanStack Router). It hosts plugin pages but does not know what is inside them. `src/plugins.ts` lists the built-in plugin UIs.
 
 ### `crates/core`
 
@@ -63,7 +63,7 @@ The services every plugin shares.
 - Backup and restore, and moving the data folder.
 - The approved permission lines and the update settings. The update check itself is in `src-tauri`, because the Tauri updater runs there.
 - Plugin steps and periodic turns: core carries out what a plugin decides (`ticks.rs`).
-- The assistant setting, the link to an Ollama server, the vetted model list, downloads, and the check that a model answers.
+- The assistant setting, the link to an Ollama server, the vetted model list, downloads, the model runner, and chat.
 
 Two folders group what belongs together: `ai/` for the assistant, and `data_folder/` for backup, restore, and moving the folder.
 
@@ -73,10 +73,10 @@ Core knows nothing about Gmail or any other plugin.
 
 The contract between core and a plugin.
 
-- The plugin trait a plugin backend implements, with its periodic turn.
+- The plugin trait a plugin backend implements, with its periodic turn and the instructions for its helper.
 - The steps a plugin returns for core to carry out.
 - The manifest types.
-- The context a plugin receives: its storage, its secrets, the servers the user approved, the files the user picked, its save targets, and job progress. It gets no file path. A built-in plugin opens its own IMAP or SMTP connection to the server the context gives it. Registering AI tools arrives with chunk 20c.
+- The context a plugin receives: its storage, its secrets, the servers the user approved, the files the user picked, its save targets, and job progress. It gets no file path. A built-in plugin opens its own IMAP or SMTP connection to the server the context gives it. Registering AI tools arrives with chunk 20d.
 
 This crate is small and changes rarely. It is the boundary a sandboxed community format would replace later.
 
@@ -95,7 +95,7 @@ Everything one migration needs, in one folder.
 - `manifest.toml` is what the permission prompt shows.
 - `backend` is a Rust crate that implements the plugin trait. De-Google Gmail groups it by job: `mail/` reads messages and holds the size limits, `takeout/` reads the archive, `gmail_imap/` reads Gmail over IMAP, `provider/` is the choice and setup, `moving/` is the guided move, the IMAP copy, and the review, `services/` is the scan, catalog, checklist, guides, and export, and `finish/` is the watch and retire. `shell.rs` holds what the app's commands call.
 - `ui` is a React package with the plugin's pages. De-Google Gmail groups them under `src/pages/` by journey part: `prepare/`, `move/`, `accounts/`, and `finish/`, with the overview beside them.
-- `data` holds lists that ship with the plugin. The provider list is one file. The service catalog is one TOML file per service, in `data/services/`.
+- `data` holds what ships with the plugin: the helper's instructions in `assistant.md`, the provider list in one file, and the service catalog as one TOML file per service, in `data/services/`.
 
 A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and its frames folder in `docs/design/frames/`.
 

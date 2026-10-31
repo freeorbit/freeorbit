@@ -365,6 +365,10 @@ impl Plugin for DegoogleGmail {
         })
     }
 
+    fn instructions(&self) -> Option<&str> {
+        Some(include_str!("../../data/assistant.md"))
+    }
+
     fn migrations(&self) -> &'static [Migration] {
         MIGRATIONS
     }

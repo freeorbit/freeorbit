@@ -51,3 +51,7 @@ label = "Explain how to change the email on a service"
 [[ai_tools]]
 id = "draft-notification"
 label = "Draft the message to your contacts"
+
+[recommended_model]
+id = "gemma-4-e4b"
+reason = "It suits this plugin's guides and drafts."

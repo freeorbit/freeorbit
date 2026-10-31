@@ -11,6 +11,7 @@ use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+use crate::ai::models::ModelHome;
 use crate::net::tls_config;
 use crate::{settings, Core, CoreError};
 
@@ -66,6 +67,7 @@ fn is_private_host(host: &str) -> bool {
             .any(|s| host.ends_with(s))
 }
 
+/// Whether a host is this computer itself.
 fn is_this_computer(host: &str) -> bool {
     let host = host.trim_start_matches('[').trim_end_matches(']');
     host == "localhost" || host.parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback())
@@ -73,7 +75,7 @@ fn is_this_computer(host: &str) -> bool {
 
 /// Check a typed address, and return it in a plain form. Unencrypted http is
 /// only for this computer and the user's own network (SEC-NET).
-fn check_address(text: &str) -> Result<Url, CoreError> {
+pub(crate) fn check_address(text: &str) -> Result<Url, CoreError> {
     let refused = |text: &str| CoreError::Refused(text.into());
     let url = Url::parse(text.trim())
         .map_err(|_| refused("Enter a full address, such as http://192.168.1.20:11434."))?;
@@ -134,7 +136,28 @@ fn list_models(address: &str) -> Option<Vec<String>> {
     Some(list.models.into_iter().map(|tag| tag.name).collect())
 }
 
+/// Whether an address uses https.
+pub(crate) fn is_encrypted(address: &str) -> bool {
+    Url::parse(address).is_ok_and(|url| url.scheme() == "https")
+}
+
+/// The server in an address, as the panel names it.
+pub(crate) fn address_host(address: &str) -> Option<String> {
+    Url::parse(address).ok()?.host_str().map(str::to_owned)
+}
+
 impl Core {
+    /// Whether a model runs on this computer. A downloaded one does, wherever
+    /// Ollama is.
+    pub(crate) fn runs_here(&self, model: Option<&str>, address: &str) -> Result<bool, CoreError> {
+        let local = match model {
+            Some(model) => !matches!(self.model_home(model)?, ModelHome::Ollama),
+            None => false,
+        };
+        Ok(local || address_host(address).is_some_and(|host| is_this_computer(&host)))
+    }
+
+    /// The saved assistant settings, and where what the user asks would go.
     pub fn assistant_settings(&self) -> Result<AssistantSettings, CoreError> {
         let db = self.app_db()?;
         let address = settings::get(&db, settings::OLLAMA_ADDRESS)?
@@ -142,16 +165,7 @@ impl Core {
         let default_model = settings::get(&db, settings::DEFAULT_MODEL)?;
         let on = settings::get_flag(&db, settings::ASSISTANT_ON)?;
         drop(db);
-        // A downloaded model runs here, wherever Ollama is.
-        let downloaded = self
-            .ready_models()?
-            .iter()
-            .any(|(id, _)| Some(id) == default_model.as_ref());
-        let on_this_computer = downloaded
-            || Url::parse(&address)
-                .ok()
-                .and_then(|url| url.host_str().map(is_this_computer))
-                .unwrap_or(false);
+        let on_this_computer = self.runs_here(default_model.as_deref(), &address)?;
         Ok(AssistantSettings {
             on,
             address,

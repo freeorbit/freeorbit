@@ -1,12 +1,10 @@
-//! The work of a download: fetching a pinned file, unpacking the runner, and
-//! seeing the runner answer. `models` decides what to fetch and when.
+//! The work of a download: fetching a pinned file and unpacking the runner.
+//! `models` decides what to fetch and when.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
-use std::net::TcpListener;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use flate2::read::GzDecoder;
 use reqwest::blocking::Client;
@@ -21,8 +19,6 @@ use crate::net::tls_config;
 const CHUNK: usize = 1024 * 1024;
 /// A stalled transfer ends here, and the next try carries on from the part.
 const DOWNLOAD_LIMIT: Duration = Duration::from_secs(6 * 60 * 60);
-/// A big model can take minutes to load before the runner answers.
-const START_WAIT: Duration = Duration::from_secs(300);
 
 /// Why a fetch ended early.
 pub(crate) enum Stop {
@@ -57,6 +53,7 @@ pub(crate) fn download_client() -> Result<Client, Stop> {
         .map_err(|e| Stop::Failed(e.to_string()))
 }
 
+/// The SHA-256 of a file, as hex.
 fn file_sha256(path: &Path) -> io::Result<String> {
     let mut file = File::open(path)?;
     let mut hasher = Sha256::new();
@@ -196,89 +193,4 @@ pub(crate) fn find_server(folder: &Path) -> Option<PathBuf> {
         }
     }
     None
-}
-
-/// Stop the runner when this goes out of scope, however the check ends.
-struct RunningServer(Child);
-
-impl Drop for RunningServer {
-    fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
-    }
-}
-
-fn start_server(
-    server: &Path,
-    model: &Path,
-    port: u16,
-    gpu_layers: &str,
-) -> io::Result<RunningServer> {
-    let folder = server.parent().unwrap_or(Path::new("."));
-    Command::new(server)
-        .args(["--host", "127.0.0.1", "--port", &port.to_string()])
-        .args(["-ngl", gpu_layers, "-c", "512"])
-        .arg("-m")
-        .arg(model)
-        .current_dir(folder)
-        .env("LD_LIBRARY_PATH", folder)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .map(RunningServer)
-}
-
-/// Wait until the runner reports healthy. False when it exits or takes too long.
-fn answers(server: &mut RunningServer, port: u16, control: &DownloadControl) -> bool {
-    let Ok(tls) = tls_config() else {
-        return false;
-    };
-    let client = Client::builder()
-        .tls_backend_preconfigured(tls)
-        .timeout(Duration::from_secs(5))
-        .build();
-    let Ok(client) = client else {
-        return false;
-    };
-    let url = format!("http://127.0.0.1:{port}/health");
-    let started = Instant::now();
-    while started.elapsed() < START_WAIT && !control.should_stop() {
-        if !matches!(server.0.try_wait(), Ok(None)) {
-            return false;
-        }
-        if client
-            .get(&url)
-            .send()
-            .is_ok_and(|reply| reply.status().is_success())
-        {
-            return true;
-        }
-        std::thread::sleep(Duration::from_millis(300));
-    }
-    false
-}
-
-/// Start the runner on the model and see it answer, on the graphics card if it
-/// can and on the processor if it cannot. It stops again here: chat starts it
-/// when it needs it, so the check does not hold the memory.
-pub(crate) fn check_model(
-    server: &Path,
-    model: &Path,
-    control: &DownloadControl,
-) -> Result<(), Stop> {
-    for gpu_layers in ["99", "0"] {
-        let port = TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
-        let mut running = start_server(server, model, port, gpu_layers)?;
-        if answers(&mut running, port, control) {
-            return Ok(());
-        }
-        if control.should_stop() {
-            return Err(Stop::Asked);
-        }
-    }
-    Err(Stop::Failed(
-        "The model downloaded, but it would not start here. This computer may not have enough memory."
-            .into(),
-    ))
 }

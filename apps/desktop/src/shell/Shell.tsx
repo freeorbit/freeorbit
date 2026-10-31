@@ -1,5 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { commands, errorText, percent, unwrap, usePolled, type JobSnapshot } from "@dealphabet/plugin-client";
 import { ErrorLine, Icon } from "@dealphabet/ui-kit";
@@ -7,7 +7,11 @@ import { ErrorLine, Icon } from "@dealphabet/ui-kit";
 import { useAppState } from "../appState.tsx";
 import { findPlugin } from "../plugins.ts";
 import { RestoredNote } from "../routes/DataDialogs.tsx";
+import { AssistantPanel } from "./AssistantPanel.tsx";
 import styles from "./Shell.module.css";
+
+// The owner of jobs that are the app's, not a plugin's.
+const APP_JOBS = "app";
 
 const linkProps = {
   className: styles.link,
@@ -20,18 +24,48 @@ const linkProps = {
  * the bottom, as in Dolphin.
  */
 export function Shell() {
+  const { state } = useAppState();
+  const [panelOpen, setPanelOpen] = useState(false);
+  const pathname = useRouterState({ select: (router) => router.location.pathname });
+  const pluginId = /^\/plugins\/([^/]+)/.exec(pathname)?.[1] ?? null;
+  const open = state.assistantOn && panelOpen;
+  // A page's header keeps clear of the button while the panel is closed.
+  const page = state.assistantOn && !open ? ({ "--header-end-gap": "40px" } as CSSProperties) : undefined;
+
   return (
     <div className={styles.shell}>
       <Sidebar />
-      <div className={styles.page}>
+      <div className={styles.page} style={page}>
         <main className={styles.content}>
           <JourneyPlace />
           <Outlet />
         </main>
         <StatusBar />
       </div>
+      {open && <AssistantPanel pluginId={pluginId} />}
+      {state.assistantOn && <AssistantToggle open={open} onToggle={() => setPanelOpen(!open)} />}
       <RestoredNote />
     </div>
+  );
+}
+
+/**
+ * Opens and closes the assistant panel. It stays in the window's corner either
+ * way, so it lands in the panel's header. Outlined is closed, and filled is open.
+ */
+function AssistantToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const label = open ? "Close assistant" : "Open assistant";
+  return (
+    <button
+      type="button"
+      className={open ? `${styles.toggle} ${styles.toggleOn}` : styles.toggle}
+      aria-label={label}
+      aria-pressed={open}
+      title={label}
+      onClick={onToggle}
+    >
+      <Icon name="assistant" size="large" />
+    </button>
   );
 }
 
@@ -95,7 +129,7 @@ function StatusBar() {
   usePolled(() => unwrap(commands.listJobs()), 1000, {
     onData: (next) => {
       // A finished model download changes whether the assistant is ready, on any page.
-      const downloading = next.some((job) => job.pluginId === "app");
+      const downloading = next.some((job) => job.pluginId === APP_JOBS);
       if (wasDownloading.current && !downloading) void unwrap(commands.appState()).then(setState);
       wasDownloading.current = downloading;
       setJobs((prev) => (sameJobs(prev, next) ? prev : next));
@@ -133,7 +167,7 @@ function StatusBar() {
 
 function JobLink({ job }: { job: JobSnapshot }) {
   // A job that belongs to the app, such as a model download, is shown in Settings.
-  if (job.pluginId === "app") {
+  if (job.pluginId === APP_JOBS) {
     return (
       <Link to="/settings" className={styles.job}>
         {job.title}
@@ -154,13 +188,14 @@ function JobLink({ job }: { job: JobSnapshot }) {
   );
 }
 
+/** Whether a poll changed nothing, so the bar need not draw again. */
 function sameJobs(prev: JobSnapshot[], next: JobSnapshot[]): boolean {
   return JSON.stringify(prev) === JSON.stringify(next);
 }
 
 /** The left sidebar, as Dolphin's Places panel: plugins, then Catalog, with Settings at the bottom. */
 function Sidebar() {
-  const { state, plugins } = useAppState();
+  const { plugins } = useAppState();
   const installed = plugins.filter((plugin) => plugin.installed);
   const enabled = installed.filter((plugin) => plugin.enabled);
 
@@ -199,10 +234,6 @@ function Sidebar() {
         <Icon name="settings" size="large" />
         Settings
       </Link>
-      <p className={state.assistantOn ? `${styles.note} ${styles.noteOn}` : styles.note}>
-        <Icon name="assistant" />
-        {!state.assistantOn ? "Assistant off" : state.assistantReady ? "Assistant on" : "Assistant getting ready"}
-      </p>
     </nav>
   );
 }

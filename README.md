@@ -6,7 +6,7 @@ The app is a shell. It supplies the catalog, permissions, progress, storage, and
 
 Linux and Windows come first. macOS is later.
 
-It is a Tauri 2 app with a Rust backend and a React UI in TypeScript. The De-Google Gmail journey, backup and restore, and moving the data folder are built. App updates work against a test feed, and wait for a first release. The optional assistant can connect to Ollama or download a model, and its chat panel is not built yet. Screen design is HTML frames in [docs/design/frames](docs/design/frames), rendered to PNGs in [docs/design/review](docs/design/review). See [docs/app/architecture.md](docs/app/architecture.md).
+It is a Tauri 2 app with a Rust backend and a React UI in TypeScript. The De-Google Gmail journey, backup and restore, and moving the data folder are built. App updates work against a test feed, and wait for a first release. The optional assistant can use Ollama or a downloaded model, and each plugin has a helper to chat with. Its plugin-specific tools are not built yet. Screen design is HTML frames in [docs/design/frames](docs/design/frames), rendered to PNGs in [docs/design/review](docs/design/review). See [docs/app/architecture.md](docs/app/architecture.md).
 
 ## Develop
 

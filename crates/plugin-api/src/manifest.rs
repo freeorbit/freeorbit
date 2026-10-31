@@ -5,6 +5,9 @@ use specta::Type;
 
 use crate::error::ManifestError;
 
+/// Kept for the app's own jobs, so no plugin can be named this.
+pub const RESERVED_ID: &str = "app";
+
 /// What a plugin declares in `manifest.toml`. The user approves it at install.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
@@ -24,6 +27,18 @@ pub struct Manifest {
     /// Inert while AI is off.
     #[serde(default)]
     pub ai_tools: Vec<AiTool>,
+    /// A model from the app's own list to suggest. It cannot name anything else.
+    #[serde(default)]
+    pub recommended_model: Option<RecommendedModel>,
+}
+
+/// The model a plugin suggests, by its id on the app's list (APP-30).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct RecommendedModel {
+    pub id: String,
+    /// Why it suits this plugin, in plain words.
+    pub reason: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -89,6 +104,7 @@ impl Manifest {
 
     fn validate(&self) -> Result<(), ManifestError> {
         let id_ok = !self.id.is_empty()
+            && self.id != RESERVED_ID
             && !self.id.starts_with('-')
             && !self.id.ends_with('-')
             && self
@@ -148,6 +164,15 @@ mod tests {
     #[test]
     fn rejects_bad_id() {
         let source = MINIMAL.replace("\"sample\"", "\"Sample Plugin\"");
+        assert!(matches!(
+            Manifest::from_toml(&source),
+            Err(ManifestError::BadId(_))
+        ));
+    }
+
+    #[test]
+    fn rejects_the_id_kept_for_the_app() {
+        let source = MINIMAL.replace("\"sample\"", "\"app\"");
         assert!(matches!(
             Manifest::from_toml(&source),
             Err(ManifestError::BadId(_))

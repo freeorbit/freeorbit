@@ -87,22 +87,35 @@
   flex: 1;
 }
 
-.note {
-  display: flex;
+/* Opens and closes the assistant panel, in the window's corner either way. */
+.toggle {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 6;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-2) var(--space-2) 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: 0;
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  color: var(--color-text-secondary);
+  cursor: pointer;
 }
 
-.note svg {
-  width: 14px;
-  height: 14px;
+.toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
 
-.noteOn {
-  color: var(--color-accent);
+.toggleOn {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-bg);
 }
 
 /* The page and its status bar, to the right of the sidebar. */

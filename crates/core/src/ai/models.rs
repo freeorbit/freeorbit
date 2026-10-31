@@ -14,13 +14,12 @@ use rusqlite::Connection;
 use serde::Serialize;
 use specta::Type;
 
-use crate::ai::fetch::{check_model, download_client, fetch, find_server, unpack_runner, Stop};
+use crate::ai::fetch::{download_client, fetch, find_server, unpack_runner, Stop};
+use crate::ai::runner::check_model;
 use crate::data_folder::copy::MODELS;
 use crate::storage::format_bytes;
 use crate::{jobs, settings, Core, CoreError};
 
-/// The job list's owner for work that belongs to the app, not a plugin.
-pub const APP_JOBS: &str = "app";
 const DOWNLOAD_KIND: &str = "model-download";
 
 /// One file the app will fetch, pinned so a changed file is refused.
@@ -228,8 +227,19 @@ fn runner_dir(data_dir: &Path, runner: &CatalogRunner) -> PathBuf {
     models_dir(data_dir).join("runner").join(&runner.build)
 }
 
+/// Where a model the plugin picked runs.
+pub(crate) enum ModelHome {
+    /// Not on the app's list, so Ollama has it.
+    Ollama,
+    /// Downloaded and checked, with the runner and the model file.
+    Downloaded { server: PathBuf, file: PathBuf },
+    /// On the app's list, without a checked download or a runner to run it.
+    Missing,
+}
+
+/// The job row of the download.
 fn job_id() -> String {
-    jobs::job_id(APP_JOBS, DOWNLOAD_KIND)
+    jobs::job_id(jobs::APP_JOBS, DOWNLOAD_KIND)
 }
 
 /// What a download thread needs from core.
@@ -242,6 +252,7 @@ struct DownloadRun {
 }
 
 impl DownloadRun {
+    /// Show the bytes fetched so far on the job row.
     fn report(&self, done: u64, total: u64) {
         let Ok(db) = self.app_db.lock() else {
             return;
@@ -250,6 +261,7 @@ impl DownloadRun {
         let _ = jobs::report(&db, &job_id(), done, total, &message);
     }
 
+    /// The runner program, fetched and unpacked unless it is already here.
     fn fetch_runner(&self, client: &Client) -> Result<PathBuf, Stop> {
         let Some(runner) = &self.runner else {
             return Err(Stop::Failed(
@@ -278,6 +290,7 @@ impl DownloadRun {
             .ok_or_else(|| Stop::Failed("The runner archive had no server in it.".into()))
     }
 
+    /// Fetch what is missing, then see the model answer.
     fn work(&self) -> Result<(), Stop> {
         let client = download_client()?;
         let server = self.fetch_runner(&client)?;
@@ -325,17 +338,19 @@ impl DownloadRun {
     }
 }
 
+/// The setting that says a model was downloaded and seen to answer.
 fn ready_key(model_id: &str) -> String {
     format!("model_ready:{model_id}")
 }
 
 /// Clear the job row and the note of which model it was for.
 fn finish(db: &Connection) {
-    let _ = jobs::delete_job(db, APP_JOBS, DOWNLOAD_KIND);
+    let _ = jobs::delete_job(db, jobs::APP_JOBS, DOWNLOAD_KIND);
     let _ = settings::clear(db, settings::DOWNLOADING_MODEL);
 }
 
 impl Core {
+    /// A model on the list, or a refusal.
     fn catalog_model(&self, model_id: &str) -> Result<CatalogModel, CoreError> {
         let catalog = self.catalog()?;
         catalog
@@ -345,6 +360,7 @@ impl Core {
             .ok_or_else(|| CoreError::Refused("That model is not on the app's list.".into()))
     }
 
+    /// The list in use, shipped or from a test.
     fn catalog(&self) -> Result<Catalog, CoreError> {
         Ok(self
             .catalog
@@ -357,6 +373,37 @@ impl Core {
     pub fn use_catalog(&self, catalog: Catalog) -> Result<(), CoreError> {
         *self.catalog.lock().map_err(|_| CoreError::StorageLock)? = catalog;
         Ok(())
+    }
+
+    /// Where a model runs. One on the app's list never goes to Ollama, so what
+    /// the user asks stays on this computer even when its runner has gone.
+    pub(crate) fn model_home(&self, model_id: &str) -> Result<ModelHome, CoreError> {
+        let catalog = self.catalog()?;
+        let Some(model) = catalog.models.iter().find(|model| model.id == model_id) else {
+            return Ok(ModelHome::Ollama);
+        };
+        let ready = self.ready_models()?.iter().any(|(id, _)| id == model_id);
+        let server = catalog
+            .runner
+            .as_ref()
+            .and_then(|runner| find_server(&runner_dir(&self.data_dir, runner)));
+        Ok(match server {
+            Some(server) if ready => ModelHome::Downloaded {
+                server,
+                file: model_path(&self.data_dir, model),
+            },
+            _ => ModelHome::Missing,
+        })
+    }
+
+    /// Whether the model runner is up, to tell a stopped one from a running one.
+    pub fn model_runner_running(&self) -> bool {
+        self.runner.is_running()
+    }
+
+    /// Stop the model runner now, as the app quits or restarts.
+    pub fn stop_model_runner(&self) {
+        self.runner.stop();
     }
 
     /// Models the app has downloaded and seen answer, with their names.
@@ -428,11 +475,12 @@ impl Core {
         self.begin_download(model)
     }
 
+    /// Note the download and start its thread, unless one is under way.
     fn begin_download(&self, model: CatalogModel) -> Result<(), CoreError> {
         {
             let db = self.app_db()?;
-            jobs::delete_job(&db, APP_JOBS, DOWNLOAD_KIND)?;
-            jobs::start(&db, APP_JOBS, DOWNLOAD_KIND, "Downloading model", "")?;
+            jobs::delete_job(&db, jobs::APP_JOBS, DOWNLOAD_KIND)?;
+            jobs::start(&db, jobs::APP_JOBS, DOWNLOAD_KIND, "Downloading model", "")?;
             settings::set(&db, settings::DOWNLOADING_MODEL, &model.id)?;
         }
         self.download.cancel.store(false, Ordering::SeqCst);
@@ -494,6 +542,8 @@ impl Core {
                 "Wait for the download to finish.".into(),
             ));
         }
+        // A running model's file cannot go while the runner holds it.
+        self.runner.stop();
         let folder = models_dir(&self.data_dir).join(&model.id);
         if folder.exists() {
             fs::remove_dir_all(folder)?;
@@ -503,7 +553,9 @@ impl Core {
         if settings::get(&db, settings::DEFAULT_MODEL)?.as_deref() == Some(model_id) {
             settings::clear(&db, settings::DEFAULT_MODEL)?;
         }
-        settings::app_state(&db)
+        drop(db);
+        self.clear_plugin_models(model_id)?;
+        settings::app_state(&*self.app_db()?)
     }
 
     /// Ask a running download to stop and keep its place, for a folder move.

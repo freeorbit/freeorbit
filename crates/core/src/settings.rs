@@ -39,7 +39,7 @@ pub enum Accent {
     Amber,
 }
 
-/// What the shell needs on launch to pick the first screen and the sidebar notes.
+/// What the shell needs on launch to pick the first screen.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AppState {
@@ -47,8 +47,6 @@ pub struct AppState {
     pub privacy_accepted: bool,
     /// Off on a fresh install (APP-12).
     pub assistant_on: bool,
-    /// On, with a model chosen. The sidebar says "getting ready" until then.
-    pub assistant_ready: bool,
     /// Dark on a fresh install (APP-22).
     pub appearance: Appearance,
     /// Blue on a fresh install (APP-22).
@@ -133,7 +131,6 @@ pub fn app_state(conn: &Connection) -> Result<AppState, CoreError> {
     Ok(AppState {
         privacy_accepted: get_flag(conn, PRIVACY_ACCEPTED)?,
         assistant_on: get_flag(conn, ASSISTANT_ON)?,
-        assistant_ready: get_flag(conn, ASSISTANT_ON)? && get(conn, DEFAULT_MODEL)?.is_some(),
         appearance: appearance(conn)?,
         accent: accent(conn)?,
         look: crate::look::read(conn)?,

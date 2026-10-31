@@ -2,8 +2,8 @@
 //! provider's signup steps and keeps the new address. It never creates the
 //! account, and it does not look the address up on the network.
 //!
-//! An address on any domain is accepted. Advanced mode only adds the help for
-//! a domain the user controls. Nothing is saved until "Use this address", so
+//! An address on any domain is accepted. The Advanced help is for a domain the
+//! user controls. Nothing is saved until "Use this address", so
 //! leaving the step is the pause.
 
 use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};

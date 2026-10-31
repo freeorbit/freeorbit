@@ -75,13 +75,10 @@
   border-top: 0;
 }
 
-.step > span:first-child {
-  flex: none;
-}
-
-/* A long status wraps on the right, and the step name stays on one line. */
+/* A long status wraps on the right first. It never breaks a word, so where an
+   address still does not fit, the step name wraps instead. */
 .stepStatus {
-  min-width: 0;
+  flex-shrink: 1000;
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
   text-align: right;

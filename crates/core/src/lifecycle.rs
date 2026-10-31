@@ -123,6 +123,7 @@ impl Core {
         files::forget_plugin(&db, plugin_id)?;
         jobs::delete_plugin(&db, plugin_id)?;
         help::clear_plugin(&db, plugin_id)?;
+        self.chats.clear(plugin_id);
         Ok(())
     }
 
@@ -132,14 +133,12 @@ impl Core {
         plugin_id: &str,
     ) -> Result<Arc<Mutex<Connection>>, CoreError> {
         let plugin = self.plugin(plugin_id)?;
-        let mut dbs = self.plugin_dbs.lock().map_err(|_| CoreError::StorageLock)?;
-        if let Some(db) = dbs.get(plugin_id) {
-            return Ok(db.clone());
-        }
-        let conn = storage::open_plugin_db(&self.data_dir, plugin_id, plugin.migrations())?;
-        let db = Arc::new(Mutex::new(conn));
-        dbs.insert(plugin_id.to_owned(), db.clone());
-        Ok(db)
+        storage::shared_plugin_db(
+            &self.plugin_dbs,
+            &self.data_dir,
+            plugin_id,
+            plugin.migrations(),
+        )
     }
 
     /// Drop the open handle to the plugin's database.

@@ -11,7 +11,7 @@ use specta::Type;
 use tauri::{AppHandle, Manager, State, Url};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-use super::CommandError;
+use super::{restart, CommandError};
 
 /// Set when the first release exists (chunk 19c), with the app key's public half.
 const UPDATE_ADDRESS: Option<&str> = None;
@@ -163,5 +163,5 @@ pub async fn install_update(app: AppHandle) -> Result<(), CommandError> {
             message: "The update could not be installed, and nothing was changed. Try again later."
                 .into(),
         })?;
-    app.restart();
+    restart(&app);
 }

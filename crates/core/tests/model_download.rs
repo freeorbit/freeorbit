@@ -194,7 +194,7 @@ fn a_download_lands_is_checked_and_becomes_the_default() {
         core.assistant_settings().unwrap().default_model.as_deref(),
         Some("small")
     );
-    assert!(core.app_state().unwrap().assistant_ready);
+    assert!(core.app_state().unwrap().assistant_on);
 }
 
 #[test]
@@ -285,7 +285,7 @@ fn a_model_that_will_not_start_says_so_and_is_not_offered() {
         "no need to download it twice"
     );
     assert!(core.find_models().unwrap().choices.is_empty());
-    assert!(!core.app_state().unwrap().assistant_ready);
+    assert_eq!(core.assistant_settings().unwrap().default_model, None);
 }
 
 #[test]
@@ -310,8 +310,7 @@ fn removing_a_model_frees_it_and_clears_the_choice() {
     core.start_model_download("small").unwrap();
     assert_eq!(settle(&core), None);
 
-    let state = core.remove_model("small").unwrap();
-    assert!(!state.assistant_ready);
+    core.remove_model("small").unwrap();
     assert!(!model_file(dir.path()).exists());
     assert!(core.find_models().unwrap().choices.is_empty());
     assert_eq!(core.assistant_settings().unwrap().default_model, None);

@@ -1,0 +1,234 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import {
+  commands,
+  unwrap,
+  useAction,
+  usePolled,
+  type AssistantPanel as PanelState,
+  type ChatState,
+  type ModelTip,
+} from "@dealphabet/plugin-client";
+import { Button, ErrorLine, Icon, Pill, Select } from "@dealphabet/ui-kit";
+
+import styles from "./AssistantPanel.module.css";
+
+const NO_CHAT: ChatState = { lines: [], replying: false, problem: null };
+
+/** The fixed card for a plugin's suggested model. No model's words reach it. */
+function TipCard({
+  tip,
+  sources,
+  busy,
+  onDownload,
+  onDismiss,
+}: {
+  tip: ModelTip;
+  sources: boolean;
+  busy: boolean;
+  onDownload: () => void;
+  onDismiss: () => void;
+}) {
+  const { label, sizeLabel, memoryLabel } = tip.model;
+  return (
+    <div className={styles.tip}>
+      <div className={styles.tipTitle}>
+        {tip.pluginName} suggests {label}
+      </div>
+      <p className={styles.tipDetail}>
+        {tip.reason} {sizeLabel}, needs {memoryLabel} of memory.
+        {sources && " Comes from Hugging Face and GitHub, which see your internet address."}
+      </p>
+      <div className={styles.row}>
+        <Button onClick={onDownload} disabled={busy}>
+          <Icon name="download" />
+          Download
+        </Button>
+        <button type="button" className={styles.quiet} onClick={onDismiss}>
+          Not now
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** The conversation, keeping the latest words in view as they arrive. */
+function Conversation({ chat }: { chat: ChatState }) {
+  const end = useRef<HTMLDivElement>(null);
+  const last = chat.lines.at(-1)?.text.length;
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [chat.lines.length, last]);
+
+  return (
+    <div className={styles.lines}>
+      {chat.lines.map((line, index) =>
+        line.speaker === "you" ? (
+          <div key={index} className={styles.you}>
+            {line.text}
+          </div>
+        ) : (
+          <p key={index} className={styles.reply}>
+            {line.text || "Thinking…"}
+          </p>
+        ),
+      )}
+      <ErrorLine text={chat.problem} />
+      <div ref={end} />
+    </div>
+  );
+}
+
+// gm-ai-panel, gm-ai-instructions, and gm-ai-no-model. APP-29: a helper for the
+// plugin that is open, with its instructions shown read only. APP-30: the fixed
+// card. APP-31: the model for this plugin. It draws text as text, so a model's
+// reply cannot add links, images, or controls. The toggle is in the shell.
+export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
+  const [panel, setPanel] = useState<PanelState | null>(null);
+  const [chat, setChat] = useState<ChatState>(NO_CHAT);
+  const [question, setQuestion] = useState("");
+  const [showInstructions, setShowInstructions] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const { busy, error, setError, run } = useAction();
+
+  const load = useCallback(async () => {
+    if (!pluginId) return;
+    setPanel(await unwrap(commands.assistantPanel(pluginId)));
+  }, [pluginId]);
+
+  useEffect(() => {
+    setPanel(null);
+    setChat(NO_CHAT);
+    setShowInstructions(false);
+    load().catch(() => setError("The assistant could not be reached."));
+  }, [load, setError]);
+
+  usePolled(() => unwrap(commands.chatState(pluginId ?? "")), (last) => (last?.replying ? 200 : 1500), { onData: setChat }, pluginId !== null);
+
+  // A download started here ends with a model to choose.
+  usePolled(
+    () => unwrap(commands.modelStatus()),
+    1000,
+    {
+      onData: (status) => {
+        if (status.download === null || status.download.failed) {
+          setDownloading(false);
+          void load();
+        }
+      },
+    },
+    downloading,
+  );
+
+  if (!pluginId) {
+    return (
+      <aside className={styles.panel} aria-label="Assistant">
+        <h2 className={styles.title}>Assistant</h2>
+        <p className={styles.note}>Open a plugin to ask its helper.</p>
+      </aside>
+    );
+  }
+  const id = pluginId;
+
+  const send = () =>
+    void run(async () => {
+      await unwrap(commands.sendChat(id, question));
+      setQuestion("");
+      setChat(await unwrap(commands.chatState(id)));
+    });
+
+  const download = (modelId: string) =>
+    void run(async () => {
+      await unwrap(commands.startModelDownload(modelId));
+      setDownloading(true);
+      await load();
+    });
+
+  if (!panel) {
+    return (
+      <aside className={styles.panel} aria-label="Assistant">
+        <h2 className={styles.title}>Assistant</h2>
+        <ErrorLine text={error} />
+      </aside>
+    );
+  }
+  const noModel = panel.choices.length === 0;
+  const dismiss = () => void run(() => unwrap(commands.dismissModelTip(id)).then(load));
+  const tip = panel.tip && (
+    <TipCard
+      tip={panel.tip}
+      sources={noModel}
+      busy={busy}
+      onDownload={() => panel.tip && download(panel.tip.model.id)}
+      onDismiss={dismiss}
+    />
+  );
+
+  return (
+    <aside className={styles.panel} aria-label="Assistant">
+      <h2 className={styles.title}>Assistant</h2>
+      {noModel ? (
+        <>
+          <p className={styles.note}>
+            No model yet, so this helper cannot answer. Everything in {panel.pluginName} still works without it.
+          </p>
+          {tip}
+          {downloading && <p className={styles.note}>Downloading. You can follow it in the status bar.</p>}
+          <p className={styles.note}>Or connect Ollama in Settings.</p>
+        </>
+      ) : (
+        <>
+          <div className={styles.row}>
+            <div className={styles.grow}>
+              <Select
+                label="Model"
+                placeholder="Pick a model"
+                value={panel.model ?? ""}
+                options={panel.choices.map((choice) => ({ value: choice.id, label: choice.label }))}
+                onChange={(model) => void run(() => unwrap(commands.setPluginModel(id, model)).then(load))}
+              />
+            </div>
+            <Pill>{panel.onThisComputer ? "This computer" : "Another computer"}</Pill>
+          </div>
+          {panel.instructions && (
+            <button type="button" className={styles.quiet} onClick={() => setShowInstructions(!showInstructions)}>
+              {showInstructions ? "Hide what this helper is told" : "What this helper is told"}
+            </button>
+          )}
+          {showInstructions && (
+            <div className={styles.instructions}>
+              <p>{panel.instructions}</p>
+              <p className={styles.faint}>Written by {panel.pluginName}. You can read this here, and not change it.</p>
+            </div>
+          )}
+          {tip}
+          <Conversation chat={chat} />
+          <form
+            className={styles.ask}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (question.trim() && !chat.replying) send();
+            }}
+          >
+            <input
+              className={styles.input}
+              aria-label="Ask the assistant"
+              placeholder="Ask about this move"
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+            />
+            <Button type="submit" disabled={busy || chat.replying || !question.trim()}>
+              Ask
+            </Button>
+          </form>
+          <p className={styles.faint}>
+            {panel.onThisComputer
+              ? "Runs on this computer. Nothing is sent anywhere."
+              : `What you ask goes to ${panel.server}${panel.encrypted ? "" : " and is not encrypted"}.`}
+          </p>
+        </>
+      )}
+      <ErrorLine text={error} />
+    </aside>
+  );
+}

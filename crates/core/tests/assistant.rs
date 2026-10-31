@@ -77,7 +77,7 @@ fn the_models_come_from_the_server_and_the_choice_is_kept() {
     let (address, _) = stand_in("200 OK", models_reply());
     let core = open(dir.path());
     core.set_ollama_address(&address).unwrap();
-    assert!(!core.set_assistant_on(true).unwrap().assistant_ready);
+    core.set_assistant_on(true).unwrap();
 
     let names: Vec<String> = core
         .find_models()
@@ -87,11 +87,7 @@ fn the_models_come_from_the_server_and_the_choice_is_kept() {
         .map(|choice| choice.id)
         .collect();
     assert_eq!(names, ["model-a:1b", "model-b:4b"]);
-    assert!(
-        core.set_default_model("model-b:4b")
-            .unwrap()
-            .assistant_ready
-    );
+    core.set_default_model("model-b:4b").unwrap();
     drop(core);
 
     let core = open(dir.path());
@@ -99,8 +95,8 @@ fn the_models_come_from_the_server_and_the_choice_is_kept() {
         core.assistant_settings().unwrap().default_model.as_deref(),
         Some("model-b:4b")
     );
-    assert!(core.app_state().unwrap().assistant_ready);
-    assert!(!core.set_assistant_on(false).unwrap().assistant_ready);
+    assert!(core.app_state().unwrap().assistant_on);
+    assert!(!core.set_assistant_on(false).unwrap().assistant_on);
     assert_eq!(
         core.assistant_settings().unwrap().default_model.as_deref(),
         Some("model-b:4b"),

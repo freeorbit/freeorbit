@@ -151,7 +151,7 @@ fn watching_goes_on_after_finishing_until_it_is_stopped() {
     check(&core);
     assert_eq!(pending(&core), names(&["orbitline.test", "strava.com"]));
 
-    gmail::watch_set_stopped(&ctx, true).unwrap();
+    gmail::watch_set_stopped(&ctx, true, &[]).unwrap();
     deliver(smtp, &user, &stragglers::after_stopped(), 31);
     assert!(!gmail::watch_should_check(&ctx).unwrap());
     check(&core);
@@ -161,7 +161,7 @@ fn watching_goes_on_after_finishing_until_it_is_stopped() {
         "stopped proposes nothing and keeps what waits"
     );
 
-    gmail::watch_set_stopped(&ctx, false).unwrap();
+    gmail::watch_set_stopped(&ctx, false, &[]).unwrap();
     check(&core);
     assert!(
         pending(&core).contains("pebblecart.test"),

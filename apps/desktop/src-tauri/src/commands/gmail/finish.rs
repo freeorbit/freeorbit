@@ -60,11 +60,8 @@ pub fn gmail_watch_decide(
 #[specta::specta]
 pub fn gmail_watch_stop(core: State<'_, Core>, stopped: bool) -> Result<Finish, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::watch_set_stopped(&ctx, stopped)?;
-    if !stopped {
-        let steps = dealphabet_degoogle_gmail::watch_tick(&ctx, &jobs(&core)?)?;
-        core.apply(GMAIL, &steps)?;
-    }
+    let steps = dealphabet_degoogle_gmail::watch_set_stopped(&ctx, stopped, &jobs(&core)?)?;
+    core.apply(GMAIL, &steps)?;
     finish_view(&core)
 }
 

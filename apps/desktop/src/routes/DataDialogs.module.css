@@ -1,29 +1,3 @@
-.lead {
-  composes: dialogLead from "./Catalog.module.css";
-}
-
-.keptLabel {
-  composes: keptLabel from "./Catalog.module.css";
-}
-
-.removedLabel {
-  composes: removedLabel from "./Catalog.module.css";
-}
-
-/* The same label with no color, for a list that is neither kept nor removed. */
-.plainLabel {
-  composes: keptLabel from "./Catalog.module.css";
-  color: var(--color-text-secondary);
-}
-
-.consequence {
-  composes: consequence from "./Catalog.module.css";
-}
-
-.error {
-  composes: error from "./Catalog.module.css";
-}
-
 .fields {
   display: flex;
   flex-direction: column;

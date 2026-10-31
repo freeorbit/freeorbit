@@ -111,8 +111,8 @@ One row per chunk, with what it builds and where it stands. A done chunk says wh
 | 19c. Release workflow | APP-27 | App | One step that builds, signs, and publishes a release with its feed. | None | Not started. Waits on the release host. |
 | 20. AI setting and local runner | APP-12, APP-17 | App | The assistant setting, the default model, and connecting to an Ollama already on this computer. | `reqwest` | Built 2026-10-30. Reviewed 2026-10-31. |
 | 20b. Model download | APP-13 | App | The app's vetted model list, downloading a llama.cpp server and a model with size, progress, resume, and cancel, seeing the runner answer, and removing a model. | `sha2` | Built 2026-10-31. Reviewed 2026-10-31. |
-| 20c. Panel and plugin helper | APP-15, APP-16, APP-29, APP-30, APP-31 | App | The shared panel, plugin instructions and tool registration, in-memory conversations, the recommendation card, and the model picker. | None expected | Not started |
-| 20d. Gmail questions and drafts | GM-05, GM-28, GM-30 | Gmail | The Gmail instructions and tools that use what is already on screen. | None expected | Not started |
+| 20c. Panel and plugin helper | APP-15, APP-16, APP-29, APP-30, APP-31 | App | The assistant button and shared panel, plugin instructions, chat with Ollama or a downloaded model, the runner's idle stop, in-memory conversations, the recommendation card, and the model picker. | None | Built 2026-10-31 |
+| 20d. Gmail questions and drafts | GM-05, GM-28, GM-30 | Gmail | Plugin tool registration, and the Gmail tools that use what is already on screen. | None expected | Not started |
 | 20e. Guide proposals | APP-32, GM-29 | App, Gmail | Connecting the user's own tool server in Advanced. A proposal of sections from the service name and its domains, stored only when the user saves it as their guide. The proposal does not mark the row done. | MCP client | Not started |
 | 20f. Cloud models | APP-14 | App | The cloud opt-in, its confirmation, and API keys in the keychain. | HTTP client with TLS for cloud | Not started |
 | 21. Appearance customization | APP-26, APP-19 | App | A color scheme, density, font and text size, and corners, applied at once, with Reset to defaults. Each is a set of token values. Built before 19 and 20. It also removes the app-wide advanced toggle: Settings keeps an empty Advanced section, and Gmail shows its advanced options with the Advanced tag. | None | Built 2026-10-30 |
@@ -156,6 +156,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Chunk 20 to 20f: AI
 
+- **Follow-ups from the 20c review.** Two sets of accepted findings wait for sessions of their own. Parsing limits: SEC-002, SEC-009, SEC-015, SEC-016, and SEC-017. Lower value: MOD-017, MOD-018, and MOD-019.
 - **Windows runner and a card that can hold the model.** The Linux build ran here on the processor, since the VM's card is too small. The Windows build and running on a graphics card are not tested.
 - **Low disk space.** A full disk stops a download with a plain save error. The app does not check the space first.
 - **MCP source check.** That Ollama does not run tools itself rests on third-party listings. Check Ollama's own docs at the start of 20e.
