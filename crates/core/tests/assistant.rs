@@ -8,6 +8,10 @@ use std::sync::Arc;
 
 use dealphabet_core::{Core, CoreError, MemorySecrets};
 
+mod stand_ins;
+
+use stand_ins::{send_reply, serve_connections};
+
 fn open(dir: &std::path::Path) -> Core {
     Core::open(dir, Vec::new(), Arc::new(MemorySecrets::default())).unwrap()
 }
@@ -15,22 +19,13 @@ fn open(dir: &std::path::Path) -> Core {
 /// Answer every request with this status line and body. Returns the address
 /// and a count of the requests it has served.
 fn stand_in(status: &'static str, body: String) -> (String, Arc<AtomicUsize>) {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let address = format!("http://{}", listener.local_addr().unwrap());
     let served = Arc::new(AtomicUsize::new(0));
     let count = served.clone();
-    std::thread::spawn(move || {
-        for stream in listener.incoming() {
-            let mut stream = stream.unwrap();
-            let mut request = [0u8; 1024];
-            let _ = stream.read(&mut request);
-            count.fetch_add(1, Ordering::SeqCst);
-            let reply = format!(
-                "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                body.len()
-            );
-            let _ = stream.write_all(reply.as_bytes());
-        }
+    let address = serve_connections(move |mut stream| {
+        let mut request = [0u8; 1024];
+        let _ = stream.read(&mut request);
+        count.fetch_add(1, Ordering::SeqCst);
+        send_reply(&mut stream, status, &body);
     });
     (address, served)
 }
@@ -149,16 +144,12 @@ fn a_server_that_does_not_answer_properly_finds_nothing() {
 fn a_redirect_is_not_followed() {
     let dir = tempfile::tempdir().unwrap();
     let (target, served) = stand_in("200 OK", models_reply());
-    let body = String::new();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let address = format!("http://{}", listener.local_addr().unwrap());
     let location = target.clone();
-    std::thread::spawn(move || {
-        let (mut stream, _) = listener.accept().unwrap();
+    let address = serve_connections(move |mut stream| {
         let mut request = [0u8; 1024];
         let _ = stream.read(&mut request);
         let reply = format!(
-            "HTTP/1.1 302 Found\r\nLocation: {location}/api/tags\r\nContent-Length: 0\r\n\r\n{body}"
+            "HTTP/1.1 302 Found\r\nLocation: {location}/api/tags\r\nContent-Length: 0\r\n\r\n"
         );
         let _ = stream.write_all(reply.as_bytes());
     });

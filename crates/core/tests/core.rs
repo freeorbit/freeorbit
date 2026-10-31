@@ -4,17 +4,15 @@ use dealphabet_core::{
     storage, Accent, AppState, Appearance, Core, CoreError, Corners, Density, Font, Look,
     MemorySecrets, PermissionError, Scheme, SecretStore, TestFolderSecrets, TextSize,
 };
-use dealphabet_plugin_api::{
-    Capability, JobRun, JobState, Manifest, Migration, Plugin, PluginContext, PluginError,
-};
+use dealphabet_plugin_api::{Capability, JobState, Plugin};
 
-struct Sample {
-    manifest: Manifest,
-}
+mod stand_ins;
 
-impl Sample {
-    fn new() -> Self {
-        let manifest = Manifest::from_toml(
+use stand_ins::Sample;
+
+fn sample() -> Arc<dyn Plugin> {
+    Arc::new(
+        Sample::new(
             r#"
             id = "sample"
             name = "Sample"
@@ -42,40 +40,12 @@ impl Sample {
             host = "imap.example.com"
             "#,
         )
-        .unwrap();
-        Self { manifest }
-    }
-}
-
-impl Plugin for Sample {
-    fn manifest(&self) -> &Manifest {
-        &self.manifest
-    }
-
-    fn migrations(&self) -> &'static [Migration] {
-        &["CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL);"]
-    }
-
-    fn run_job(
-        &self,
-        _ctx: &PluginContext,
-        kind: &str,
-        _pause: &mut dyn FnMut() -> bool,
-    ) -> Result<JobRun, PluginError> {
-        if kind == "boom" {
-            panic!("a bad header");
-        }
-        Ok(JobRun::Finished)
-    }
+        .with_notes(),
+    )
 }
 
 fn open(dir: &std::path::Path) -> Core {
-    Core::open(
-        dir,
-        vec![Arc::new(Sample::new())],
-        Arc::new(MemorySecrets::default()),
-    )
-    .unwrap()
+    Core::open(dir, vec![sample()], Arc::new(MemorySecrets::default())).unwrap()
 }
 
 #[test]
@@ -171,7 +141,7 @@ fn refuses_an_unknown_plugin() {
 fn secrets_are_scoped_per_plugin() {
     let dir = tempfile::tempdir().unwrap();
     let secrets = Arc::new(MemorySecrets::default());
-    let core = Core::open(dir.path(), vec![Arc::new(Sample::new())], secrets.clone()).unwrap();
+    let core = Core::open(dir.path(), vec![sample()], secrets.clone()).unwrap();
     core.install("sample", &[]).unwrap();
 
     let ctx = core.context("sample").unwrap();
@@ -358,7 +328,7 @@ fn turning_a_plugin_off_keeps_its_data_and_refuses_commands() {
 fn uninstall_keeps_the_folder_and_removes_the_keychain_entry() {
     let dir = tempfile::tempdir().unwrap();
     let secrets = Arc::new(MemorySecrets::default());
-    let core = Core::open(dir.path(), vec![Arc::new(Sample::new())], secrets.clone()).unwrap();
+    let core = Core::open(dir.path(), vec![sample()], secrets.clone()).unwrap();
     core.install("sample", &[]).unwrap();
     let ctx = core.context("sample").unwrap();
     ctx.set_secret("app-password", "hunter2").unwrap();
@@ -394,7 +364,7 @@ fn uninstall_keeps_the_folder_and_removes_the_keychain_entry() {
 fn uninstall_can_delete_the_folder_with_the_plugin() {
     let dir = tempfile::tempdir().unwrap();
     let secrets = Arc::new(MemorySecrets::default());
-    let core = Core::open(dir.path(), vec![Arc::new(Sample::new())], secrets.clone()).unwrap();
+    let core = Core::open(dir.path(), vec![sample()], secrets.clone()).unwrap();
     core.install("sample", &[]).unwrap();
     core.context("sample")
         .unwrap()
@@ -414,7 +384,7 @@ fn uninstall_can_delete_the_folder_with_the_plugin() {
 fn delete_data_removes_the_folder_and_keeps_the_plugin_installed() {
     let dir = tempfile::tempdir().unwrap();
     let secrets = Arc::new(MemorySecrets::default());
-    let core = Core::open(dir.path(), vec![Arc::new(Sample::new())], secrets.clone()).unwrap();
+    let core = Core::open(dir.path(), vec![sample()], secrets.clone()).unwrap();
     core.install("sample", &[]).unwrap();
     core.context("sample")
         .unwrap()
@@ -462,7 +432,7 @@ fn duplicate_plugin_ids_are_rejected() {
     let dir = tempfile::tempdir().unwrap();
     let result = Core::open(
         dir.path(),
-        vec![Arc::new(Sample::new()), Arc::new(Sample::new())],
+        vec![sample(), sample()],
         Arc::new(MemorySecrets::default()),
     );
     assert!(matches!(result, Err(CoreError::DuplicatePlugin(_))));

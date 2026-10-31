@@ -3,8 +3,7 @@
 #![cfg(unix)]
 
 use std::fs;
-use std::io::{Read, Write};
-use std::net::TcpListener;
+use std::io::Read;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -12,52 +11,23 @@ use std::time::{Duration, Instant};
 use dealphabet_core::ai::chat::{ChatState, Speaker};
 use dealphabet_core::ai::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
 use dealphabet_core::{settings, storage, Core, CoreError, MemorySecrets};
-use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, PluginError};
-use sha2::{Digest, Sha256};
+use dealphabet_plugin_api::Plugin;
+
+mod stand_ins;
+
+use stand_ins::{runner_archive, send_reply, serve_connections, serve_files, sha, Sample};
 
 const INSTRUCTIONS: &str = "You help with the sample journey.";
 const CANARY: &str = "DLPH-CANARY-CHAT-1";
-
-struct Sample {
-    manifest: Manifest,
-    instructions: Option<&'static str>,
-}
-
-impl Plugin for Sample {
-    fn manifest(&self) -> &Manifest {
-        &self.manifest
-    }
-
-    fn migrations(&self) -> &'static [Migration] {
-        &[]
-    }
-
-    fn instructions(&self) -> Option<&str> {
-        self.instructions
-    }
-
-    fn run_job(
-        &self,
-        _ctx: &PluginContext,
-        _kind: &str,
-        _pause: &mut dyn FnMut() -> bool,
-    ) -> Result<JobRun, PluginError> {
-        Ok(JobRun::Finished)
-    }
-}
 
 fn plugin(id: &str, recommended: Option<&str>) -> Arc<dyn Plugin> {
     let tip = recommended
         .map(|id| format!("[recommended_model]\nid = \"{id}\"\nreason = \"It suits this.\"\n"))
         .unwrap_or_default();
-    let manifest = Manifest::from_toml(&format!(
+    let toml = format!(
         "id = \"{id}\"\nname = \"Sample {id}\"\nversion = \"0.1.0\"\nstory_prefix = \"SM\"\nsummary = \"A sample.\"\n{tip}"
-    ))
-    .unwrap();
-    Arc::new(Sample {
-        manifest,
-        instructions: Some(INSTRUCTIONS),
-    })
+    );
+    Arc::new(Sample::new(&toml).with_instructions(INSTRUCTIONS))
 }
 
 /// Requests the stand-in server has received.
@@ -65,47 +35,34 @@ type Seen = Arc<Mutex<Vec<String>>>;
 
 /// A server that lists one model and streams the given words for any question.
 fn model_server(status: &'static str, words: &'static [&'static str]) -> (String, Seen) {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let address = format!("http://{}", listener.local_addr().unwrap());
     let seen: Seen = Arc::default();
     let log = seen.clone();
-    std::thread::spawn(move || {
-        for stream in listener.incoming() {
-            let mut stream = stream.unwrap();
-            let log = log.clone();
-            std::thread::spawn(move || {
-                let mut request = vec![0u8; 256 * 1024];
-                let mut read = 0;
-                while let Ok(n) = stream.read(&mut request[read..]) {
-                    read += n;
-                    let text = String::from_utf8_lossy(&request[..read]);
-                    if n == 0 || body_complete(&text) {
-                        break;
-                    }
-                }
-                let text = String::from_utf8_lossy(&request[..read]).into_owned();
-                let is_chat = text.starts_with("POST");
-                if is_chat {
-                    log.lock().unwrap().push(text);
-                }
-                let mut body = String::new();
-                if !is_chat {
-                    body.push_str(r#"{"models":[{"name":"model-a:1b"},{"name":"model-b:4b"}]}"#);
-                } else {
-                    for word in words {
-                        let chunk =
-                            format!(r#"{{"choices":[{{"delta":{{"content":"{word}"}}}}]}}"#);
-                        body.push_str(&format!("data: {chunk}\n\n"));
-                    }
-                    body.push_str("data: [DONE]\n\n");
-                }
-                let reply = format!(
-                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                    body.len()
-                );
-                let _ = stream.write_all(reply.as_bytes());
-            });
+    let address = serve_connections(move |mut stream| {
+        let mut request = vec![0u8; 256 * 1024];
+        let mut read = 0;
+        while let Ok(n) = stream.read(&mut request[read..]) {
+            read += n;
+            let text = String::from_utf8_lossy(&request[..read]);
+            if n == 0 || body_complete(&text) {
+                break;
+            }
         }
+        let text = String::from_utf8_lossy(&request[..read]).into_owned();
+        let is_chat = text.starts_with("POST");
+        if is_chat {
+            log.lock().unwrap().push(text);
+        }
+        let mut body = String::new();
+        if !is_chat {
+            body.push_str(r#"{"models":[{"name":"model-a:1b"},{"name":"model-b:4b"}]}"#);
+        } else {
+            for word in words {
+                let chunk = format!(r#"{{"choices":[{{"delta":{{"content":"{word}"}}}}]}}"#);
+                body.push_str(&format!("data: {chunk}\n\n"));
+            }
+            body.push_str("data: [DONE]\n\n");
+        }
+        send_reply(&mut stream, status, &body);
     });
     (address, seen)
 }
@@ -383,53 +340,6 @@ http.server.HTTPServer(("127.0.0.1",int(sys.argv[1])),H).serve_forever()
 ' "$2"
 "#;
 
-fn sha(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
-}
-
-fn runner_archive() -> Vec<u8> {
-    let mut tar = tar::Builder::new(flate2::write::GzEncoder::new(
-        Vec::new(),
-        flate2::Compression::fast(),
-    ));
-    let mut header = tar::Header::new_gnu();
-    header.set_size(RUNNER.len() as u64);
-    header.set_mode(0o755);
-    header.set_cksum();
-    tar.append_data(&mut header, "build/bin/llama-server", RUNNER.as_bytes())
-        .unwrap();
-    tar.into_inner().unwrap().finish().unwrap()
-}
-
-/// Serve the runner and a tiny model file by name.
-fn file_server(runner: Vec<u8>, model: Vec<u8>) -> String {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let address = format!("http://{}", listener.local_addr().unwrap());
-    std::thread::spawn(move || {
-        for stream in listener.incoming() {
-            let mut stream = stream.unwrap();
-            let mut request = [0u8; 2048];
-            let read = stream.read(&mut request).unwrap_or(0);
-            let text = String::from_utf8_lossy(&request[..read]);
-            let body = if text.starts_with("GET /model") {
-                &model
-            } else {
-                &runner
-            };
-            let head = format!(
-                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                body.len()
-            );
-            let _ = stream.write_all(head.as_bytes());
-            let _ = stream.write_all(body);
-        }
-    });
-    address
-}
-
 fn catalog(address: &str, runner: &[u8], model: &[u8]) -> Catalog {
     Catalog {
         runner: Some(CatalogRunner {
@@ -456,8 +366,8 @@ fn catalog(address: &str, runner: &[u8], model: &[u8]) -> Catalog {
 }
 
 fn with_catalog(dir: &Path, plugins: Vec<Arc<dyn Plugin>>) -> Core {
-    let (runner, model) = (runner_archive(), b"a tiny model".to_vec());
-    let address = file_server(runner.clone(), model.clone());
+    let (runner, model) = (runner_archive(RUNNER), b"a tiny model".to_vec());
+    let address = serve_files(runner.clone(), model.clone()).address;
     let core = open(dir, plugins);
     core.use_catalog(catalog(&address, &runner, &model))
         .unwrap();

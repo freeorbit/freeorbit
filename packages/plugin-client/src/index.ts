@@ -9,7 +9,7 @@ export {
   type FileFilter,
 } from "./desktop";
 export { useAction } from "./action";
-export { errorText, longDate, percent } from "./format";
+export { errorText, formatBytes, longDate, percent } from "./format";
 export { usePolled, type PollHandlers } from "./polling";
 
 import type { CommandError } from "./bindings";

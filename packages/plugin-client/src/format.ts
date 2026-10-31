@@ -10,6 +10,16 @@ export function percent(done: number, total: number): string {
   return `${value}%`;
 }
 
+/** A short size, counted in thousands as core's `format_bytes` does, so a size reads the same on every screen. */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1000) return `${bytes} B`;
+  const kb = bytes / 1000;
+  if (kb < 1000) return `${Math.round(kb)} KB`;
+  const mb = kb / 1000;
+  if (mb >= 1000) return `${(mb / 1000).toFixed(1)} GB`;
+  return mb >= 10 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
+}
+
 /** A date from Unix seconds, as "2 November 2026" in the user's own order. */
 export function longDate(seconds: number): string {
   return new Date(seconds * 1000).toLocaleDateString(undefined, {
