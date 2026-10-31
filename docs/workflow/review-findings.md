@@ -25,8 +25,7 @@ Three groups, by what is left to do:
 | [SEC-015](#sec-015) | Low | accepted | One vCard can hold unlimited addresses, and the duplicate check is quadratic | `contacts.rs:66` |
 | [SEC-016](#sec-016) | Low | accepted | IMAP limits trust the server's stated size, or apply after the data is in memory | `pass.rs:117` |
 | [SEC-017](#sec-017) | Low | accepted | A Date header's zone can put a quote into the APPEND command | `mbox.rs:309` |
-| [MOD-017](#mod-017) | Low | accepted | The Gmail UI has a second size format | `format.ts:12` |
-| [MOD-018](#mod-018) | Low | accepted | Core's integration tests repeat the sample plugin and the stand-in server | `tests/chat.rs:21` |
+| [MOD-018](#mod-018) | Low | accepted | Core's integration tests repeat the sample plugin and the stand-in server | `tests/data_folder.rs:16` |
 | [MOD-019](#mod-019) | Low | accepted | The test-data plugin folder is past the CS-FOLDER line | `degoogle_gmail/` |
 
 ### Fixed, waiting for review
@@ -254,6 +253,23 @@ Three groups, by what is left to do:
 | Decision | Accepted, fix now, 2026-10-31. |
 | Fixed | 2026-10-31, in the commit that finishes chunk 20c. The working functions have their one-line comment. |
 
+### MOD-017
+
+**The Gmail UI has a second size format**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `plugins/degoogle-gmail/ui/src/format.ts:12-17` divides by 1024, and core counts in thousands. |
+| Why it matters | The same size reads 5.15 GB in one place and 4.8 GB in another. |
+| Suggestion | One rule, from a shared helper or the backend. |
+| Decision | Accepted, in a session of their own with MOD-018 and MOD-019, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that shares the size format and core's test stand-ins. `formatBytes` lives in `plugin-client`, counts in thousands with the same steps as core's `format_bytes`, and the Gmail copy is gone. It says "0 B" where core returns nothing, because Gmail shows a size for an empty mailbox. |
+
 ## Closed
 
 | ID | Severity | Status | Title | Where |
@@ -396,22 +412,6 @@ Three groups, by what is left to do:
 | Suggestion | Check the zone's digits. |
 | Decision | Accepted, in the parsing session, 2026-10-31. |
 
-### MOD-017
-
-**The Gmail UI has a second size format**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `plugins/degoogle-gmail/ui/src/format.ts:12-17` divides by 1024, and core counts in thousands. |
-| Why it matters | The same size reads 5.15 GB in one place and 4.8 GB in another. |
-| Suggestion | One rule, from a shared helper or the backend. |
-| Decision | Accepted, in a session of their own with MOD-018 and MOD-019, 2026-10-31. |
-
 ### MOD-018
 
 **Core's integration tests repeat the sample plugin and the stand-in server**
@@ -427,6 +427,7 @@ Three groups, by what is left to do:
 | Why it matters | Chunk 20d adds more chat tests. |
 | Suggestion | A `crates/core/tests/common/mod.rs`. |
 | Decision | Accepted, with MOD-017 and MOD-019, 2026-10-31. |
+| Note | 2026-10-31. `crates/core/tests/stand_ins/mod.rs` holds the sample plugin, the server loop, the file server, `sha`, and `runner_archive`, and every file in the evidence uses it except `data_folder.rs`. That file waits for the parsing limits commit, which edits it. The name is `stand_ins`, not `common`, because CS-NAME rules out `common`. |
 
 ### MOD-019
 

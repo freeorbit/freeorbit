@@ -4,6 +4,7 @@ import { PLUGIN } from "../../constants.ts";
 import {
   commands,
   errorText,
+  formatBytes,
   pickFile,
   unwrap,
   useAction,
@@ -20,7 +21,7 @@ import { BringMail } from "./BringMail.tsx";
 import { Bring } from "./BringTakeout.tsx";
 import { Setup } from "./Setup.tsx";
 
-import { archiveLine, bringNote, formatBytes, missingLine, sizeNote } from "../../format.ts";
+import { archiveLine, bringNote, missingLine, sizeNote } from "../../format.ts";
 import styles from "./Prepare.module.css";
 
 type StepId = "connect" | "size" | "choose" | "setup";

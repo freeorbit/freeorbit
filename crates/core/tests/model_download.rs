@@ -2,17 +2,18 @@
 #![cfg(unix)]
 
 use std::fs;
-use std::io::{Read, Write};
-use std::net::TcpListener;
 use std::path::Path;
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use dealphabet_core::ai::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
 use dealphabet_core::data_folder::location;
 use dealphabet_core::{Core, CoreError, MemorySecrets};
-use sha2::{Digest, Sha256};
+
+mod stand_ins;
+
+use stand_ins::{runner_archive, serve_files, sha, Files};
 
 const MODEL_BYTES: usize = 3 * 1024 * 1024;
 
@@ -29,89 +30,6 @@ http.server.HTTPServer(("127.0.0.1",int(sys.argv[1])),H).serve_forever()
 ' "$2"
 "#;
 const BROKEN_RUNNER: &str = "#!/bin/sh\nexit 1\n";
-
-struct Files {
-    address: String,
-    /// Bytes of the model the server has sent.
-    sent: Arc<AtomicUsize>,
-    /// Milliseconds to wait between pieces of the model.
-    delay: Arc<AtomicU64>,
-}
-
-fn sha(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
-}
-
-fn runner_archive(script: &str) -> Vec<u8> {
-    let mut tar = tar::Builder::new(flate2::write::GzEncoder::new(
-        Vec::new(),
-        flate2::Compression::fast(),
-    ));
-    let mut header = tar::Header::new_gnu();
-    header.set_size(script.len() as u64);
-    header.set_mode(0o755);
-    header.set_cksum();
-    tar.append_data(&mut header, "build/bin/llama-server", script.as_bytes())
-        .unwrap();
-    tar.into_inner().unwrap().finish().unwrap()
-}
-
-/// Serve /runner and /model, honouring a Range request.
-fn serve(runner: Vec<u8>, model: Vec<u8>) -> Files {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let address = format!("http://{}", listener.local_addr().unwrap());
-    let sent = Arc::new(AtomicUsize::new(0));
-    let delay = Arc::new(AtomicU64::new(0));
-    let (runner, model) = (Arc::new(runner), Arc::new(model));
-    let (count, pause) = (sent.clone(), delay.clone());
-    std::thread::spawn(move || {
-        for stream in listener.incoming() {
-            let mut stream = stream.unwrap();
-            let (runner, model, count, pause) =
-                (runner.clone(), model.clone(), count.clone(), pause.clone());
-            std::thread::spawn(move || {
-                let mut request = [0u8; 2048];
-                let read = stream.read(&mut request).unwrap_or(0);
-                let text = String::from_utf8_lossy(&request[..read]).to_lowercase();
-                let is_model = text.starts_with("get /model");
-                let body: &[u8] = if is_model { &model } else { &runner };
-                let from = text
-                    .split("range: bytes=")
-                    .nth(1)
-                    .and_then(|rest| rest.split('-').next())
-                    .and_then(|n| n.trim().parse::<usize>().ok());
-                let status = if from.is_some() {
-                    "206 Partial Content"
-                } else {
-                    "200 OK"
-                };
-                let body = &body[from.unwrap_or(0)..];
-                let head = format!(
-                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                    body.len()
-                );
-                let _ = stream.write_all(head.as_bytes());
-                for piece in body.chunks(64 * 1024) {
-                    if stream.write_all(piece).is_err() {
-                        return;
-                    }
-                    if is_model {
-                        count.fetch_add(piece.len(), Ordering::SeqCst);
-                        std::thread::sleep(Duration::from_millis(pause.load(Ordering::SeqCst)));
-                    }
-                }
-            });
-        }
-    });
-    Files {
-        address,
-        sent,
-        delay,
-    }
-}
 
 fn model_bytes() -> Vec<u8> {
     (0..MODEL_BYTES).map(|n| (n % 251) as u8).collect()
@@ -149,7 +67,7 @@ fn open(dir: &Path) -> Core {
 /// A Core with the assistant on, and a working download ready to start.
 fn ready(dir: &Path, script: &str) -> (Core, Files, Catalog) {
     let (runner, model) = (runner_archive(script), model_bytes());
-    let files = serve(runner.clone(), model.clone());
+    let files = serve_files(runner.clone(), model.clone());
     let list = catalog(&files, &runner, &model, sha(&model));
     let core = open(dir);
     core.use_catalog(list.clone()).unwrap();
@@ -201,7 +119,7 @@ fn a_download_lands_is_checked_and_becomes_the_default() {
 fn a_file_that_does_not_match_is_refused() {
     let dir = tempfile::tempdir().unwrap();
     let (runner, model) = (runner_archive(GOOD_RUNNER), model_bytes());
-    let files = serve(runner.clone(), model.clone());
+    let files = serve_files(runner.clone(), model.clone());
     let core = open(dir.path());
     core.use_catalog(catalog(&files, &runner, &model, sha(b"something else")))
         .unwrap();

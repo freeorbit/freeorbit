@@ -1,4 +1,5 @@
 import {
+  formatBytes,
   percent,
   type Finish,
   type FoundService,
@@ -8,13 +9,6 @@ import {
   type TakeoutSummary,
 } from "@dealphabet/plugin-client";
 import { counted, type StatusState } from "@dealphabet/ui-kit";
-
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
-}
 
 export function fileSizeLabel(bytes: number, parts: number): string {
   const size = formatBytes(bytes);

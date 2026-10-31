@@ -5,30 +5,10 @@ use std::path::Path;
 use std::sync::Arc;
 
 use dealphabet_core::{Core, CoreError, MemorySecrets};
-use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, PluginError};
 
-struct Sample {
-    manifest: Manifest,
-}
+mod stand_ins;
 
-impl Plugin for Sample {
-    fn manifest(&self) -> &Manifest {
-        &self.manifest
-    }
-
-    fn migrations(&self) -> &'static [Migration] {
-        &[]
-    }
-
-    fn run_job(
-        &self,
-        _ctx: &PluginContext,
-        _kind: &str,
-        _pause: &mut dyn FnMut() -> bool,
-    ) -> Result<JobRun, PluginError> {
-        Ok(JobRun::Finished)
-    }
-}
+use stand_ins::Sample;
 
 const BASE: &str = r#"
     id = "sample"
@@ -56,8 +36,7 @@ const NEW_HOST: &str = r#"
 "#;
 
 fn open_with(dir: &Path, toml: &str) -> Core {
-    let manifest = Manifest::from_toml(toml).unwrap();
-    let plugin: Arc<dyn Plugin> = Arc::new(Sample { manifest });
+    let plugin = Arc::new(Sample::new(toml));
     Core::open(dir, vec![plugin], Arc::new(MemorySecrets::default())).unwrap()
 }
 
