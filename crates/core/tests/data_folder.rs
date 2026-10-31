@@ -7,49 +7,29 @@ use std::sync::Arc;
 
 use dealphabet_core::data_folder::location::{self, Located};
 use dealphabet_core::{storage, Core, CoreError, MemorySecrets, SecretStore};
-use dealphabet_plugin_api::{
-    JobRun, Manifest, Migration, Plugin, PluginContext, PluginError, MAX_TAR_RECORDS,
-};
+use dealphabet_plugin_api::{Plugin, MAX_TAR_RECORDS};
 use rusqlite::Connection;
+
+mod stand_ins;
+
+use stand_ins::Sample;
 
 const CANARY_SECRET: &str = "DLPH-CANARY-SECRET-1";
 const PASSPHRASE: &str = "correct horse battery staple";
 
-struct Sample {
-    manifest: Manifest,
-}
-
-impl Plugin for Sample {
-    fn manifest(&self) -> &Manifest {
-        &self.manifest
-    }
-
-    fn migrations(&self) -> &'static [Migration] {
-        &["CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL);"]
-    }
-
-    fn run_job(
-        &self,
-        _ctx: &PluginContext,
-        _kind: &str,
-        _pause: &mut dyn FnMut() -> bool,
-    ) -> Result<JobRun, PluginError> {
-        Ok(JobRun::Finished)
-    }
-}
-
 fn sample() -> Arc<dyn Plugin> {
-    let manifest = Manifest::from_toml(
-        r#"
-        id = "sample"
-        name = "Sample"
-        version = "0.1.0"
-        story_prefix = "SM"
-        summary = "A sample plugin."
-        "#,
+    Arc::new(
+        Sample::new(
+            r#"
+            id = "sample"
+            name = "Sample"
+            version = "0.1.0"
+            story_prefix = "SM"
+            summary = "A sample plugin."
+            "#,
+        )
+        .with_notes(),
     )
-    .unwrap();
-    Arc::new(Sample { manifest })
 }
 
 fn open(dir: &Path, secrets: &Arc<MemorySecrets>) -> Core {

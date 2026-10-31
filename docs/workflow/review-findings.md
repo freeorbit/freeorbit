@@ -20,7 +20,6 @@ Three groups, by what is left to do:
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
-| [MOD-018](#mod-018) | Low | accepted | Core's integration tests repeat the sample plugin and the stand-in server | `tests/data_folder.rs:16` |
 | [MOD-019](#mod-019) | Low | accepted | The test-data plugin folder is past the CS-FOLDER line | `degoogle_gmail/` |
 
 ### Fixed, waiting for review
@@ -46,6 +45,7 @@ Three groups, by what is left to do:
 | [CMT-003](#cmt-003) | Low | fixed | Comments that no longer hold, and a field no screen reads | `settings.rs:50` |
 | [CMT-004](#cmt-004) | Low | fixed | Working functions in the assistant files have no one-line comment | `chat.rs:126` |
 | [MOD-017](#mod-017) | Low | fixed | The Gmail UI has a second size format | `format.ts:12` |
+| [MOD-018](#mod-018) | Low | fixed | Core's integration tests repeat the sample plugin and the stand-in server | `tests/stand_ins/mod.rs` |
 
 ### Closed
 
@@ -105,23 +105,6 @@ Three groups, by what is left to do:
 | Why it matters | A script-injection bug in the UI would become a file write. No such bug exists today. |
 | Suggestion | Open these dialogs from Rust when SEC-003's later step is done. |
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
-
-### MOD-018
-
-**Core's integration tests repeat the sample plugin and the stand-in server**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | Sample plugins at `core.rs:11`, `data_folder.rs:16`, `plugin_update.rs:10`, and `chat.rs:21`, and stand-ins at `assistant.rs:17`, `chat.rs:68`, and `model_download.rs:63`. |
-| Why it matters | Chunk 20d adds more chat tests. |
-| Suggestion | A `crates/core/tests/common/mod.rs`. |
-| Decision | Accepted, with MOD-017 and MOD-019, 2026-10-31. |
-| Note | 2026-10-31. `crates/core/tests/stand_ins/mod.rs` holds the sample plugin, the server loop, the file server, `sha`, and `runner_archive`, and every file in the evidence uses it except `data_folder.rs`. That file waits for the parsing limits commit, which edits it. The name is `stand_ins`, not `common`, because CS-NAME rules out `common`. |
 
 ### MOD-019
 
@@ -451,6 +434,23 @@ Three groups, by what is left to do:
 | Suggestion | Add the line to each. |
 | Decision | Accepted, fix now, 2026-10-31. |
 | Fixed | 2026-10-31, in the commit that finishes chunk 20c. The working functions have their one-line comment. |
+
+### MOD-018
+
+**Core's integration tests repeat the sample plugin and the stand-in server**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | Sample plugins at `core.rs:11`, `data_folder.rs:16`, `plugin_update.rs:10`, and `chat.rs:21`, and stand-ins at `assistant.rs:17`, `chat.rs:68`, and `model_download.rs:63`. |
+| Why it matters | Chunk 20d adds more chat tests. |
+| Suggestion | A `crates/core/tests/common/mod.rs`. |
+| Decision | Accepted, with MOD-017 and MOD-019, 2026-10-31. |
+| Fixed | 2026-10-31, in f2925a1 and the commit that moves `data_folder.rs` onto the shared module. `crates/core/tests/stand_ins/mod.rs` holds the sample plugin, the server loop, the file server, `sha`, and `runner_archive`. The name is `stand_ins`, not `common`, because CS-NAME rules out `common`. `plugin_ticks.rs` keeps its `Ticker`, which does a different job. |
 
 ### MOD-017
 
