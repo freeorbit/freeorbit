@@ -1,0 +1,63 @@
+# Claude Code and OpenCode
+
+Claude Code and OpenCode use the same project instructions, skills, and agent prompts. Both stay configured all the time; there is no mode switch and no need to rewrite files when changing tools.
+
+## Source and adapters
+
+| What | Canonical source | Compatibility layer |
+| --- | --- | --- |
+| Project instructions | `AGENTS.md` | `CLAUDE.md` imports it with `@AGENTS.md`. OpenCode discovers it directly. |
+| Skills and supporting scripts | `.claude/skills/` | Both tools discover this directory. Do not copy skills to `.opencode/skills/`. |
+| Subagents | `.claude/agents/` | `pnpm ai:sync` generates native OpenCode agents in `.opencode/agents/`. |
+| Selected slash commands | The skill named by the command | Thin wrappers in `.opencode/commands/` load the same skill. |
+| Settings, permissions, hooks, and model providers | Tool-specific configuration | Keep these native; their schemas and behavior are not interchangeable. |
+| Current task handoff | Written from the current conversation | `.cache/agent-handoff.md` is local and gitignored. |
+
+The generated files under `.opencode/agents/` are committed so a fresh checkout or worktree works without a setup step. Never edit them directly. After changing a canonical agent, run:
+
+```sh
+pnpm ai:sync
+pnpm ai:check
+```
+
+`ai:sync` also removes a generated agent whose canonical source is gone. It stops on a hand-written file in that folder rather than deleting it. `ai:check` also tests the adapter. Run it after editing the adapter or its tests. The adapter uses only Node's standard library.
+
+Generated agents deny every action they do not list, and OpenCode applies the last matching rule. So the adapter repeats OpenCode's `.env` read rules after the read allow, and an agent cannot read outside the repo. A workflow that hands an agent files writes them inside the repo, such as `.cache/review-scan/` for the review scanners.
+
+Canonical agents use `name`, `description`, `model: inherit`, and a comma-separated `tools` list. The generator requires the filename and `name` to match. It rejects unknown frontmatter fields, fixed models, and unmapped tools rather than silently dropping behavior. Add an explicit mapping in `tools/ai/adapters.mjs` when a new field or tool is needed.
+
+## Skills and commands
+
+Keep skill instructions portable. Both tools load `name`, `description`, and `disable-model-invocation`; Claude-specific frontmatter or behavior needs an explicit compatibility check before it is relied on.
+
+Claude Code exposes a project skill as `/<skill-name>`. OpenCode can load it with `@<skill-name>`. These OpenCode wrappers provide the slash commands used directly in this repo:
+
+- `/make-test-files <arguments>` forwards the exact arguments to the canonical skill.
+- `/handoff` writes a handoff.
+- `/handoff-resume` resumes one. The longer name avoids replacing either tool's built-in session-resume command.
+
+Other skills do not need command wrappers.
+
+## Model routing
+
+Canonical agents inherit the active model, so switching tools does not leave a Claude model ID in OpenCode or an OpenCode provider ID in Claude Code. When a workflow requires a particular or different model, keep that choice at the native invocation point.
+
+For the review verification pass, Claude Code uses `model: sonnet`. OpenCode looks up an available fully qualified `provider/model` different from the session model and passes it to the subagent. If no different model is available, ask Ken rather than silently verifying with the same model.
+
+## Switch mid-task
+
+In the tool that has the current conversation, run:
+
+```text
+/handoff
+```
+
+This replaces `.cache/agent-handoff.md` with a concise snapshot of the objective, decisions, changed files, checks, repository state, and exact next action. It contains no full transcript and must not contain secrets or real personal data.
+
+In the other tool, run:
+
+```text
+/handoff-resume
+```
+
+The new agent verifies the summary against the current branch, HEAD, status, and relevant files, reports any drift, and continues the next action. The handoff stays in place until the next `/handoff`; it is not committed or automatically updated.

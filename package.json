@@ -7,6 +7,8 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "tauri": "pnpm --filter @dealphabet/desktop tauri",
-    "try": "node tools/testdata/try.mjs"
+    "try": "node tools/testdata/try.mjs",
+    "ai:sync": "node tools/ai/adapters.mjs sync",
+    "ai:check": "node --test tools/ai/adapters.test.mjs && node tools/ai/adapters.mjs check"
   }
 }

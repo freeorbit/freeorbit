@@ -43,7 +43,7 @@ If diff mode has no code files and no lockfile changed, run only the every-run s
 
 ## 2. Scan
 
-Run the scanners yourself. The agent has no shell and no network for this. Write the output to a `scan/` folder in the scratchpad. A non-zero exit means "found something", not "failed". Read the stderr file before treating a run as failed.
+Run the scanners yourself. The agent has no shell and no network for this. Write the output to `.cache/review-scan/`. It is gitignored and inside the repo, because the agent in OpenCode cannot read outside it. Start from an empty folder so an old result is not read as new. A non-zero exit means "found something", not "failed". Read the stderr file before treating a run as failed.
 
 If any scanner is missing, stop and give Ken the install command. Do not install it:
 
@@ -54,6 +54,8 @@ sudo pacman -S cargo-audit cargo-deny osv-scanner cargo-machete
 Every run, about 15 seconds in all:
 
 ```bash
+SCAN=.cache/review-scan
+rm -rf $SCAN && mkdir -p $SCAN
 cargo audit --json > $SCAN/cargo-audit.json 2> $SCAN/cargo-audit.err
 cargo deny check advisories > $SCAN/deny-advisories.txt 2>&1
 osv-scanner scan source -L Cargo.lock -L pnpm-lock.yaml --format json > $SCAN/osv.json 2> $SCAN/osv.err
@@ -75,12 +77,12 @@ cargo deny check bans licenses sources > $SCAN/deny-policy.txt 2>&1
 
 ## 3. Review
 
-Run the `code-reviewer` agent twice, and the two runs may go in parallel. The prompt holds only these lines. Do not add your own view of the code, this chat's reasoning, or what you expect it to find:
+Run the `code-reviewer` agent twice, and the two runs may go in parallel. The prompt holds only these lines. Name each scanner file, because search tools can skip a gitignored folder. Do not add your own view of the code, this chat's reasoning, or what you expect it to find:
 
 ```text
 Mode: security
 Scope: full | <file list>
-Scanner output: <scratchpad>/scan
+Scanner output: .cache/review-scan, files: <file names>
 Ledger: docs/workflow/review-findings.md
 ```
 
@@ -92,7 +94,7 @@ Ledger: docs/workflow/review-findings.md
 
 ## 4. Verify
 
-Merge the "New" and "Changed" sections of both deltas into one list of drafts. Run `code-reviewer` once more, with `model: sonnet`, so a different model checks the work:
+Merge the "New" and "Changed" sections of both deltas into one list of drafts. Run `code-reviewer` once more so a different model checks the work. In Claude Code, pass `model: sonnet`. In OpenCode, look up an available fully qualified `provider/model` different from the session model and pass it as the subagent model; do not guess the ID. If no different model is available, ask Ken instead of silently using the same model.
 
 ```text
 Mode: verify

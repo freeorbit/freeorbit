@@ -9,15 +9,17 @@ The skeleton was built in Step 4, chunk 1. The JavaScript workspace tool is pnpm
 ```text
 project-dealphabet/
   Cargo.toml              Rust workspace: lists every crate
-  package.json            Root scripts: dev, build, typecheck, tauri, try
+  package.json            Root scripts: dev, build, typecheck, tauri, try, ai:sync, ai:check
   pnpm-workspace.yaml     JS workspace: apps/*, packages/*, plugins/*/ui
   tsconfig.base.json      TypeScript settings every UI package extends
   deny.toml               Licences and sources cargo-deny allows
   rustfmt.toml            Rust formatting
   README.md
   docs/                   Steps 1 to 3: stories, flows, design, architecture
-  CLAUDE.md               Agent rules for this repo
-  .claude/                Agent skills and subagents for this repo
+  AGENTS.md               Shared Claude Code and OpenCode rules for this repo
+  CLAUDE.md               Imports AGENTS.md for Claude Code
+  .claude/                Canonical agent skills and subagents for this repo
+  .opencode/              Generated OpenCode agents and selected command adapters
   apps/
     desktop/
       src-tauri/          Tauri entry: window, config, capabilities, command wiring
@@ -37,13 +39,14 @@ project-dealphabet/
   tools/
     testdata/             Rust crate: seeded synthetic data, fixtures, and app-state scenarios
     design/               Renders the design frames, checks them, and writes the icon sheet
+    ai/                   Generates and checks OpenCode agent adapters
 ```
 
 ## Each level
 
 ### Repo root
 
-Workspace files, the README, `docs/`, `CLAUDE.md`, and `.claude/`. No app code lives at the root. `Cargo.toml` lists the Rust crates and pins their versions. `pnpm-workspace.yaml` lists the UI packages, and `package.json` holds the root scripts.
+Workspace files, the README, `docs/`, `AGENTS.md`, the `CLAUDE.md` shim, `.claude/`, and `.opencode/`. No app code lives at the root. `Cargo.toml` lists the Rust crates and pins their versions. `pnpm-workspace.yaml` lists the UI packages, and `package.json` holds the root scripts. The shared agent configuration is described in [ai-tools.md](../workflow/ai-tools.md).
 
 ### `apps/desktop`
 

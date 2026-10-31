@@ -39,7 +39,7 @@ Flows live in `user-flows.md` for that area, as mermaid flowcharts. Name nodes i
 
 ## Decisions and open questions
 
-Where each note goes is the table in [CLAUDE.md](../../CLAUDE.md).
+Where each note goes is the table in [AGENTS.md](../../AGENTS.md).
 
 - A decision is a dated row with the reason, under its topic.
 - An open question is a bullet under the chunk it blocks, or under "Not tied to a chunk yet".

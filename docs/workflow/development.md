@@ -45,7 +45,7 @@ pnpm -r build
 pnpm --filter @dealphabet/desktop tauri build --debug --no-bundle
 ```
 
-There are no JavaScript lint or test tools yet.
+There is no general JavaScript lint or app test runner yet. The OpenCode agent adapter has its own Node tests: run `pnpm ai:check` after changing `.claude/agents/` or `tools/ai/`. See [ai-tools.md](ai-tools.md).
 
 ## When something goes wrong
 

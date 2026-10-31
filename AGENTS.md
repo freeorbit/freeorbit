@@ -1,0 +1,68 @@
+# Ask when the choice is Ken's
+
+On this machine, decide what you can from the repo, these rules, and the chat. When you cannot, ask Ken before you commit to the choice. This applies in every chat, including planning and implementation.
+
+Look first. Ask before writing the plan or the code that depends on the answer when any of these is unresolved:
+
+- Divergent plans: more than one valid plan, and picking one changes the work.
+- Missing information: a fact you need is not in the repo, the rules, or the chat, and guessing it would send the work the wrong way.
+- Design: UI, API shape, data model, or interaction, when the repo does not already decide it.
+- Architecture: where code lives, new boundaries, or a structure different from the one already in the project.
+- Approach: a different algorithm, library, or strategy, beyond a small reversible default.
+- Scope: the request is broad, and what is in or out changes the work.
+- Irreversible or expensive: deletes, migrations, breaking a public API, or a large rewrite.
+- New project libraries or services: adding one to the project is a choice. Ask before adding it.
+- Product, UX, or public naming, when the repo does not already decide it.
+- Security, privacy, auth, or what data is kept and for how long.
+- Conflict: the request fights an existing pattern, a rule, or an earlier decision in this chat.
+
+## Missing packages
+
+This machine is Arch Linux. Ken installs system packages himself. Do not install them. That includes sudo, pacman, yay, npm -g, pip outside a project, cargo install, and a download-and-unpack into `/usr` or the home directory. Checking whether a tool exists (`which`, `--version`) is fine. A temporary install under `/tmp` is not a substitute for asking.
+
+- Required. The task cannot be done without a program that is not installed (a CLI, a library, a browser, a font, a language runtime). Stop. Name what is missing and why, and give the exact install command. Prefer `sudo pacman -S <pkg>`. If it is not in the official repos, say so and give the AUR or `npm install -g` command. Wait until Ken says it is installed, then continue.
+- Easier, not required. The job can be done without it, but a particular missing dependency would make the job clearly easier. Ask if Ken can install it. Name the package, why it helps, and the install command, and recommend installing it when the gain is real. If Ken says no, continue without it. If Ken says yes, wait until it is installed. Do not install it either way.
+
+## When not to ask
+
+If a sensible default exists and changing it later is cheap, take it, say what you assumed, and keep going. A missing dependency that would make the job easier is the exception above: ask, even though the job can proceed without it. Do not ask something the repo, the rules, or this chat already answers. Do not re-ask a question Ken already answered.
+
+
+## How to ask
+
+- Ask at the fork, before the dependent work. Ask in batches of about 5–6 questions; if more remain, ask the next batch after Ken answers.
+- Recommend one option and say why.
+- Use the structured question tool when it is available. Otherwise ask in the message.
+- Stop only the work that depends on the answer. Unrelated work can continue.
+- Ken's answer in a later message is the decision. An unstated assumption is not.
+
+
+# Dealphabet
+
+The workflow docs are in [docs/workflow](docs/workflow). Every doc is indexed in [docs/README.md](docs/README.md).
+
+## Rules
+
+- **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for the app and for each plugin. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea under "Open questions" in [build-order.md](docs/workflow/build-order.md#open-questions).
+- **Chunks.** Run the [chunk-start](docs/workflow/four-steps.md#chunk-start) and [chunk-end](docs/workflow/four-steps.md#chunk-end) steps. Ask Ken once at the start, and do not build the part that depends on an answer. Chunk end runs the `code-review-ledger` skill before the commit proposal.
+- **No real personal data.** Development and tests use only the synthetic data from `tools/testdata`, following [test-data-process.md](docs/workflow/test-data-process.md).
+- **Code** follows [code-standards.md](docs/workflow/code-standards.md).
+- **Design.** Frames and UI code follow [design-system.md](docs/design/design-system.md). Draw and render frames with the `design-frames` skill.
+- **Commits** follow the `commit` skill. Pushes and pull requests need their own yes.
+- **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/workflow/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Read the log before debugging a symptom that looks familiar.
+- **Docs.** One topic per file. [writing-docs.md](docs/workflow/writing-docs.md) has the formats. After adding a doc, add its row to `docs/README.md`. When a step starts or finishes, update the area's Steps line in `build-order.md`.
+- **Agent configuration.** Claude Code and OpenCode share the instructions, skills, and agent prompts in this repo. Follow [ai-tools.md](docs/workflow/ai-tools.md) when changing them or switching tools mid-task.
+
+## Where a note goes
+
+| Kind | File |
+| --- | --- |
+| Agreed decision | `docs/workflow/decisions.md` |
+| Unresolved question | "Open questions" in `docs/workflow/build-order.md`, under the chunk it blocks |
+| App story or flow | `docs/app/user-stories.md`, `docs/app/user-flows.md` |
+| Plugin work | `docs/plugins/<plugin-id>/` |
+| App architecture and repo layout | `docs/app/architecture.md`, `docs/app/project-structure.md` |
+| Plugin architecture | `docs/plugins/<plugin-id>/architecture.md` |
+| Raw research | a new file under `docs/research/` |
+| An issue we hit, with its cause and fix | `docs/workflow/troubleshooting.md` |
+| Synthetic test data for a plugin | `docs/plugins/<plugin-id>/test-data.md`, its rules in `test-data-rules.md`, process in `docs/workflow/test-data-process.md` |
