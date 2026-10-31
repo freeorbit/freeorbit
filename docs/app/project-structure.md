@@ -65,6 +65,8 @@ The services every plugin shares.
 - Plugin steps and periodic turns: core carries out what a plugin decides (`ticks.rs`).
 - The assistant setting, the link to an Ollama server, the vetted model list, downloads, and the check that a model answers.
 
+Two folders group what belongs together: `ai/` for the assistant, and `data_folder/` for backup, restore, and moving the folder.
+
 Core knows nothing about Gmail or any other plugin.
 
 ### `crates/plugin-api`

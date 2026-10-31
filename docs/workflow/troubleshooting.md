@@ -28,7 +28,7 @@ Symptom: `llama-server -ngl 99` exits with `ggml_vulkan: Device memory allocatio
 
 Cause: the graphics card has less memory than the model needs, and `-ngl 99` puts every layer on it.
 
-Fix: the start check in `crates/core/src/model_fetch.rs` tries the card, then the processor with `-ngl 0`. On the 2 GB card in the test VM, Gemma 4 E4B ran on the processor at about 16 tokens a second, using 5.5 GB.
+Fix: the start check in `crates/core/src/ai/fetch.rs` tries the card, then the processor with `-ngl 0`. On the 2 GB card in the test VM, Gemma 4 E4B ran on the processor at about 16 tokens a second, using 5.5 GB.
 
 ## Data folder
 
@@ -40,7 +40,7 @@ Symptom: a backup of a small test profile was 4 MB, and the folder held `CacheSt
 
 Cause: Tauri's app-data folder is also the webview's data folder. Treating the folder as a whole put WebKit's caches in the backup and in the size in Settings, and a restore or a move would have swapped or deleted files WebKit had open.
 
-Fix: `DATA_ENTRIES` in `crates/core/src/data_copy.rs` names the data, `app.sqlite` and `plugins`. Backup, restore, move, and the size touch only those. Tests need a real run for this, since a test folder has no webview.
+Fix: `DATA_ENTRIES` in `crates/core/src/data_folder/copy.rs` names the data, `app.sqlite` and `plugins`. Backup, restore, move, and the size touch only those. Tests need a real run for this, since a test folder has no webview.
 
 ### A restart stops the app under the test tool
 

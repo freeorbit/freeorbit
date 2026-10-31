@@ -1,8 +1,8 @@
 // Draws the app shell at the left edge of a frame, from the body's data attributes:
 //   data-nav      gmail | catalog | settings   (the highlighted item, none if absent)
 //   data-plugins  installed (default) | none | off
-//   data-ai       the note under Settings (default "Assistant off")
-//   data-ai-on    present when the assistant is on, so the note shows in the accent
+//   data-ai-on    present when the assistant is on, so the assistant button shows.
+//                 It is filled while the frame has an .ai-panel open.
 //   data-jobs     JSON list of [title, meta, percent] for running jobs, shown in
 //                 the status bar along the bottom, as in Dolphin
 // A frame with data-shell="none" has no shell.
@@ -12,7 +12,6 @@
 
   const nav = body.dataset.nav || "";
   const plugins = body.dataset.plugins || "installed";
-  const ai = body.dataset.ai || "Assistant off";
   const jobs = body.dataset.jobs ? JSON.parse(body.dataset.jobs) : [];
 
   // Places panel rows, with Lucide icons from icons.css.
@@ -42,9 +41,16 @@
     <div class="shell-gap"></div>
     ${link("catalog", "layout-grid", "Catalog")}
     <div class="shell-spacer"></div>
-    ${link("settings", "settings", "Settings")}
-    <p class="shell-note${body.dataset.aiOn !== undefined ? " on" : ""}"><span class="i i-sparkles"></span>${ai}</p>`;
+    ${link("settings", "settings", "Settings")}`;
   body.prepend(shell);
+
+  if (body.dataset.aiOn !== undefined) {
+    const toggle = document.createElement("span");
+    const open = document.querySelector(".ai-panel") !== null;
+    toggle.className = `ai-toggle${open ? " on" : ""}`;
+    toggle.innerHTML = '<span class="i md i-sparkles"></span>';
+    body.append(toggle);
+  }
 
   const bar = document.createElement("footer");
   bar.className = "statusbar";

@@ -20,12 +20,12 @@ Three groups, by what is left to do:
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
-| [MOD-013](#mod-013) | Low | accepted | Mixed folders are past the CS-FOLDER line | `crates/core/src` |
 
 ### Fixed, waiting for review
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-013](#mod-013) | Low | fixed | Mixed folders are past the CS-FOLDER line | `crates/core/src` |
 | [SEC-004](#sec-004) | High | fixed | A crafted backup can put a program in the runner folder, and the next launch starts it | `backup.rs:213` |
 | [ARCH-005](#arch-005) | Medium | fixed | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
 | [ARCH-006](#arch-006) | Medium | fixed | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
@@ -87,13 +87,15 @@ Three groups, by what is left to do:
 | Suggestion | Open these dialogs from Rust when SEC-003's later step is done. |
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
+## Fixed, waiting for review
+
 ### MOD-013
 
 **Mixed folders are past the CS-FOLDER line**
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-FOLDER |
@@ -103,8 +105,7 @@ Three groups, by what is left to do:
 | Why it matters | A folder listing that shows what the code does helps people and agents find code. |
 | Suggestion | Group each as a commit of its own, starting with `crates/core/src` at the start of 20c. |
 | Decision | Accepted. crates/core/src at the start of 20c, the other two in the refactor session, 2026-10-31. |
-
-## Fixed, waiting for review
+| Fixed | 2026-10-31. `crates/core/src` groups `ai/` and `data_folder/`, and the Gmail backend and pages were grouped in the refactor. |
 
 ### SEC-004
 

@@ -2,7 +2,7 @@
 
 Frames in [docs/design/frames/app](../../design/frames/app), drawn to the [design system](../../design/design-system.md). Each one is 1280 by 800, with the shell sidebar on the left. AI is off in every frame except `app-settings-ai-download` and `app-confirm-cloud`, which are the opt-in path. See [design frames](../../design/frames.md). The rendered PNGs are in [docs/design/review/app](../../design/review/app).
 
-The open plugin (APP-10) and the assistant panel (APP-15, APP-16) are drawn in the plugin's section, as `gm-overview` and the `-ai` frames. The app does not have a separate workspace frame.
+The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-31) are drawn in the plugin's section, as `gm-overview`, the `gm-ai-` frames, and the `-ai` frames. The app does not have a separate workspace frame.
 
 | Frame | Stories | What it shows |
 | --- | --- | --- |

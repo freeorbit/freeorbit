@@ -179,7 +179,7 @@ A plugin registers its AI tools through the plugin API. The assistant only sees 
 The runner, the model downloads, and the panel are all in the app. A plugin ships none of them. The panel, plugin instructions, model switching, recommendations, conversations, and the user's own tool are designed here and arrive with chunks 20c to 20e.
 
 - **Instructions.** A plugin supplies its own instructions, and the app adds what the user asked (APP-29). The panel shows them, read only.
-- **Model list.** The app keeps a vetted list of models, with each one's size and download, in `crates/core/src/models.rs`: Gemma 4 E4B, recommended, and Gemma 4 26B. A manifest may name one by id as its recommendation, and the panel shows a fixed card for it (APP-30). A model's reply cannot start a download.
+- **Model list.** The app keeps a vetted list of models, with each one's size and download, in `crates/core/src/ai/models.rs`: Gemma 4 E4B, recommended, and Gemma 4 26B. A manifest may name one by id as its recommendation, and the panel shows a fixed card for it (APP-30). A model's reply cannot start a download.
 - **User's own tool.** In Advanced, the user can connect a tool server they run (APP-32). The app is the caller, with any model, and never installs or starts it. What a tool returns is text for the assistant, and it cannot change data, start a download, or save.
 - **Model choice.** Core stores a model per plugin, and falls back to the default from Settings (APP-31).
 - **Conversations.** They are held in memory, per plugin, until the app quits. They are never written to disk, so they are not in a backup.

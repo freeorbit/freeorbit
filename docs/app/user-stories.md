@@ -213,6 +213,7 @@ Acceptance:
 - Closing the panel does not change the plugin's phase, data, or available actions.
 - Opening it again restores the panel for the plugin that is active.
 - With AI off, the panel is not shown and there is no empty placeholder blocking the plugin UI.
+- With AI on, a button in the window's top right corner opens and closes the panel. It stays in the same place either way, and its icon shows which: outlined is closed, and filled is open. With AI off, there is no button.
 
 ### APP-16. Plugin tools stay additive
 

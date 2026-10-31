@@ -16,7 +16,7 @@ A later plugin gets its own folder, named with its plugin id (`docs/plugins/<plu
 
 `frame.css` imports the app's design tokens from `packages/ui-kit/src/tokens.css`. A frame and the app use the same colors, type sizes, and spacing. Changing a token in a redraw changes the app too.
 
-The shell is drawn once, by `shell.js`. The body's attributes, and how to draw a frame, are in the `design-frames` skill. Default screens show "Assistant off". Frames whose name ends in `-ai` add an assistant panel to a screen that already works without it.
+The shell is drawn once, by `shell.js`. The body's attributes, and how to draw a frame, are in the `design-frames` skill. Default screens have the assistant off, so no assistant button shows. Frames whose name ends in `-ai` add an assistant panel to a screen that already works without it.
 
 ## Frames
 

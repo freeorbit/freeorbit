@@ -46,8 +46,7 @@ Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a
    | --- | --- |
    | `data-nav` | `gmail`, `catalog`, `settings`, or absent. The highlighted item. |
    | `data-plugins` | `installed` (default), `none` ("None installed yet"), `off` ("None turned on"). |
-   | `data-ai` | The note under Settings. Default "Assistant off". |
-   | `data-ai-on` | Present when the assistant is on. The note shows in the accent. |
+   | `data-ai-on` | Present when the assistant is on. The assistant button shows in the top right corner, filled if the frame has an `.ai-panel`. |
    | `data-jobs` | JSON list of `[title, meta, percent]`. Empty means "Nothing running". |
    | `data-shell="none"` | No shell, as on the first-run screen. |
 

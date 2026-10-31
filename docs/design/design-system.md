@@ -163,7 +163,8 @@ A screen is built from these. A dashboard is these pieces on one screen. A new p
 
 | Piece | What it holds | Breeze form |
 | --- | --- | --- |
-| Shell sidebar | Installed plugins, Catalog, Settings, and an "Assistant off" or "Assistant on" note. | Places panel: 22px icons, the selection as a tinted fill with an accent border, section names in grey and normal case. |
+| Shell sidebar | Installed plugins, Catalog, and Settings. | Places panel: 22px icons, the selection as a tinted fill with an accent border, section names in grey and normal case. |
+| Assistant button | Icon only, in the window's top right corner, with a tooltip and a label read aloud. It stays there whether the panel is open or closed. Outlined is closed, and filled with the accent is open. It shows only while the assistant is on. | A panel toggle. |
 | Status bar (the activity indicator) | Running jobs, with a count, progress, and a link to each job's part. "Nothing running" when idle. | Along the bottom of the window, as in Dolphin: the running job, its progress, and how long is left. |
 | Page header | The path (Dealphabet › De-Google Gmail › Move), the title, and one short explanation. | Toolbar strip: the path above, as Dolphin's location bar, the title and its status, one short line beside it, actions on the right, a 1px line below. |
 | Settings | One setting per row. | System Settings form layout: one centered column of group boxes. Each setting is a label with a colon on the left, the control beside it, and its note underneath. |

@@ -156,7 +156,6 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Chunk 20 to 20f: AI
 
-- **Group `crates/core/src`.** It has 19 code files. At the start of 20c, group the AI files and the data folder files under CS-FOLDER, as a commit of its own.
 - **Windows runner and a card that can hold the model.** The Linux build ran here on the processor, since the VM's card is too small. The Windows build and running on a graphics card are not tested.
 - **Low disk space.** A full disk stops a download with a plain save error. The app does not check the space first.
 - **MCP source check.** That Ollama does not run tools itself rests on third-party listings. Check Ollama's own docs at the start of 20e.
