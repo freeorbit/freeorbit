@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use super::takeout::{build, write_file, zip64_bytes, zip_bytes, Profile};
+use super::takeout::{build, tgz_bytes, write_file, zip64_bytes, zip_bytes, Profile};
 use super::{addresses, guides, providers};
 use crate::DEFAULT_SEED;
 
@@ -21,6 +21,8 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `takeout-path-traversal.zip` | An entry whose path leaves the archive. |
 | `takeout-no-mail.zip` | A Takeout folder with only a Drive-like file. |
 | `takeout-localized.zip` | A Takeout folder whose mail folder is not named Mail. The names are placeholders until a shape check of a real export. |
+| `takeout-long-name.tgz` | A member whose GNU long name is 2 MiB, past the tar record cap. It compresses to a few KB. |
+| `takeout-deep-path.tgz` | One mbox at a path of about 4,000 bytes, a long name inside the cap. |
 | `takeout-zip64.zip` | The `tiny` profile with the zip64 record forced on every entry. GM-25. |
 | `mbox-empty.zip` | The `empty` profile: an empty mbox, an empty contacts file, and no calendar. |
 | `mbox-ten-senders.mbox` | A bare mbox of ten messages from ten domains, with CRLF line endings and full headers, for the mbox reader. GM-07. |
@@ -68,11 +70,21 @@ Hi\n"
         .to_vec();
     write_file(
         &dir.join("takeout-localized.zip"),
-        &zip_bytes(&[("Takeout/Courrier/Boite.mbox".into(), mbox)], 1)?,
+        &zip_bytes(&[("Takeout/Courrier/Boite.mbox".into(), mbox.clone())], 1)?,
     )?;
     write_file(
         &dir.join("takeout-zip64.zip"),
         &zip64_bytes(&tiny.files, DEFAULT_SEED)?,
+    )?;
+    let long = format!("Takeout/{}end", "a/".repeat(1024 * 1024));
+    write_file(
+        &dir.join("takeout-long-name.tgz"),
+        &tgz_bytes(&[(long, b"no".to_vec())], 1)?,
+    )?;
+    let deep = format!("Takeout/Mail/{}All.mbox", "deep/".repeat(800));
+    write_file(
+        &dir.join("takeout-deep-path.tgz"),
+        &tgz_bytes(&[(deep, mbox)], 1)?,
     )?;
     write_file(&dir.join("mbox-ten-senders.mbox"), &ten_senders())?;
     let empty = build(Profile::Empty, DEFAULT_SEED);
@@ -157,6 +169,8 @@ mod tests {
             "takeout-no-mail.zip",
             "takeout-localized.zip",
             "takeout-zip64.zip",
+            "takeout-long-name.tgz",
+            "takeout-deep-path.tgz",
             "mbox-ten-senders.mbox",
             "mbox-empty.zip",
             "takeout-split-missing-part/takeout-001.zip",

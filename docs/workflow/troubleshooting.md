@@ -203,6 +203,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Building
 
+### A shared target folder can give clippy another worktree's crate
+
+2026-10-31. Workaround.
+
+- **Symptom.** `cargo clippy` failed with `unresolved imports dealphabet_plugin_api::cap_tar_records` for a name the crate's `lib.rs` exports, while `cargo test` in the same worktree passed. A rerun failed the same way.
+- **Cause.** Probably several worktrees using one `CARGO_TARGET_DIR`. Cargo seems to name a workspace crate's build files the same way in each worktree, so another session's check can replace this one's and still look fresh. The rebuild below cleared it, but the collision itself was not traced.
+- **Fix.** Touch the crate that looks stale, such as `crates/plugin-api/src/lib.rs`, and run again. Suspect this when a name that plainly exists is reported missing, and other sessions are building.
+
 ### rusqlite and rusqlite_migration versions must match
 
 2026-10-27. Fixed.

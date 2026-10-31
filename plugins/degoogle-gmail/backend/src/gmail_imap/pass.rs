@@ -10,6 +10,7 @@ use tokio::runtime::Runtime;
 
 use super::{account, key_of, label_of, SourceMessage};
 use crate::imap::{self, Account, Folder, Imap, ImapError};
+use crate::mail::limits::{MAX_HEADER_BLOCK, MAX_MESSAGE};
 use crate::mail::mbox;
 
 /// Messages fetched per round trip.
@@ -114,17 +115,18 @@ pub(crate) fn each_message(
                 .collect())
         },
         |place, _, key, head| {
-            let too_big = head.size > crate::mail::limits::MAX_MESSAGE as u64;
-            let bytes = if too_big {
-                Vec::new()
+            let body = if stated_too_big(head.size) {
+                None
             } else {
                 place
                     .rt
                     .block_on(fetch_body(place.session, head.uid.unwrap_or(0)))
+                    .map(within_limit)
                     .map_err(|err| PluginError::Other(err.to_string()))?
             };
+            let too_big = body.is_none();
             visit(&SourceMessage {
-                bytes,
+                bytes: body.unwrap_or_default(),
                 labels: labels
                     .get(key)
                     .cloned()
@@ -135,6 +137,17 @@ pub(crate) fn each_message(
             })
         },
     )
+}
+
+/// True when the server's stated size rules a body out before the fetch. A
+/// server that states none is not trusted to send a small one.
+fn stated_too_big(size: Option<u32>) -> bool {
+    size.is_none_or(|size| size as usize > MAX_MESSAGE)
+}
+
+/// The body when it really is inside the limit, whatever the server stated.
+fn within_limit(body: Vec<u8>) -> Option<Vec<u8>> {
+    (body.len() <= MAX_MESSAGE).then_some(body)
 }
 
 /// Visit every distinct message's header block, for the scan.
@@ -175,7 +188,7 @@ pub(crate) fn each_header(
 struct Head {
     uid: Option<u32>,
     header: Vec<u8>,
-    size: u64,
+    size: Option<u32>,
     flags: String,
     date: Option<String>,
 }
@@ -198,10 +211,15 @@ async fn fetch_heads(session: &mut Imap, start: u32, end: u32) -> Result<Vec<Hea
                 _ => {}
             }
         }
+        let header = item.header().unwrap_or_default();
         out.push(Head {
             uid: item.uid,
-            header: item.header().unwrap_or_default().to_vec(),
-            size: u64::from(item.size.unwrap_or(0)),
+            header: if header.len() > MAX_HEADER_BLOCK {
+                Vec::new()
+            } else {
+                header.to_vec()
+            },
+            size: item.size,
             flags: format!("({})", flags.join(" ")),
             date: item
                 .internal_date()
@@ -227,7 +245,7 @@ async fn fetch_blocks(
         let Some(header) = item.header() else {
             continue;
         };
-        if header.len() > crate::mail::limits::MAX_HEADER_BLOCK {
+        if header.len() > MAX_HEADER_BLOCK {
             continue;
         }
         blocks.push((key_of(header, folder, item.uid), header.to_vec()));
@@ -244,4 +262,24 @@ async fn fetch_body(session: &mut Imap, uid: u32) -> Result<Vec<u8>, ImapError> 
         }
     }
     Ok(body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missing_or_large_stated_size_is_not_fetched() {
+        assert!(stated_too_big(None));
+        assert!(stated_too_big(Some(MAX_MESSAGE as u32 + 1)));
+        assert!(!stated_too_big(Some(MAX_MESSAGE as u32)));
+        assert!(!stated_too_big(Some(0)));
+    }
+
+    #[test]
+    fn a_body_past_the_limit_is_dropped_whatever_was_stated() {
+        let body = vec![0u8; MAX_MESSAGE + 1];
+        assert_eq!(within_limit(body), None);
+        assert_eq!(within_limit(vec![1, 2]), Some(vec![1, 2]));
+    }
 }

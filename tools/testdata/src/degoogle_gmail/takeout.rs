@@ -474,7 +474,7 @@ fn zip_with(files: &[(String, Vec<u8>)], options: SimpleFileOptions) -> Result<V
     Ok(cursor.into_inner())
 }
 
-fn tgz_bytes(files: &[(String, Vec<u8>)], seed: u64) -> Result<Vec<u8>, String> {
+pub(super) fn tgz_bytes(files: &[(String, Vec<u8>)], seed: u64) -> Result<Vec<u8>, String> {
     let when = mtime(seed);
     let cursor = Cursor::new(Vec::new());
     let encoder = flate2::GzBuilder::new()

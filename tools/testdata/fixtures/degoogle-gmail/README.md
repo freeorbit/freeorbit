@@ -11,6 +11,8 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `takeout-path-traversal.zip` | An entry whose path leaves the archive. |
 | `takeout-no-mail.zip` | A Takeout folder with only a Drive-like file. |
 | `takeout-localized.zip` | A Takeout folder whose mail folder is not named Mail. The names are placeholders until a shape check of a real export. |
+| `takeout-long-name.tgz` | A member whose GNU long name is 2 MiB, past the tar record cap. It compresses to a few KB. |
+| `takeout-deep-path.tgz` | One mbox at a path of about 4,000 bytes, a long name inside the cap. |
 | `takeout-zip64.zip` | The `tiny` profile with the zip64 record forced on every entry. GM-25. |
 | `mbox-empty.zip` | The `empty` profile: an empty mbox, an empty contacts file, and no calendar. |
 | `mbox-ten-senders.mbox` | A bare mbox of ten messages from ten domains, with CRLF line endings and full headers, for the mbox reader. GM-07. |

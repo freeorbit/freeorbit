@@ -7,19 +7,28 @@ use std::io::{BufRead, Read};
 pub const MAX_CONTACTS_FILE: u64 = 128 * 1024 * 1024;
 /// Largest calendar file read whole.
 pub const MAX_CALENDAR_FILE: u64 = 128 * 1024 * 1024;
-/// Largest filter file read whole.
+/// Most contact data kept from all of an archive's vCard files, once parsed.
+pub const MAX_CONTACTS_KEPT: u64 = 256 * 1024 * 1024;
+/// Largest filter file read whole, and the most across one archive.
 pub const MAX_FILTER_FILE: u64 = 16 * 1024 * 1024;
 /// Longest line kept from a header, a calendar, or a scanned body.
 pub const MAX_LINE: usize = 64 * 1024;
 /// Most header bytes kept for one message; later header lines are dropped.
 /// The mail file copy holds this much to read the labels, then streams.
 pub const MAX_HEADER_BLOCK: usize = 256 * 1024;
-/// Largest message the IMAP copy holds in memory; a bigger one is skipped.
+/// Longest Message-ID kept, the longest line a message may have.
+pub const MAX_MESSAGE_ID: usize = 998;
+/// Largest message the IMAP copy keeps; a bigger one is skipped. The copy checks
+/// the size the server states before it fetches, and the real size after, since
+/// a server can state anything. The IMAP library bounds what can arrive at all,
+/// at 512 MiB for one response.
 pub const MAX_MESSAGE: usize = 64 * 1024 * 1024;
 
 /// Most entries listed from a compressed archive. A tar header compresses to
 /// almost nothing, so a small file could otherwise list millions.
 pub const MAX_ARCHIVE_ENTRIES: usize = 500_000;
+/// Most bytes of paths listed from a compressed archive, for the same reason.
+pub const MAX_ARCHIVE_PATHS: usize = 256 * 1024 * 1024;
 
 /// Read a whole entry of at most `max` bytes. `None` when it is longer.
 pub fn read_entry<R: Read + ?Sized>(entry: &mut R, max: u64) -> std::io::Result<Option<Vec<u8>>> {

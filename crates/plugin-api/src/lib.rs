@@ -12,6 +12,7 @@ mod jobs;
 mod manifest;
 mod secrets;
 mod steps;
+mod tar_records;
 
 use std::time::Duration;
 
@@ -27,6 +28,7 @@ pub use manifest::{
 pub use rusqlite;
 pub use secrets::{SecretError, SecretStore};
 pub use steps::CoreStep;
+pub use tar_records::{cap_tar_records, TarCap, TarReader, MAX_TAR_RECORDS};
 
 /// A migration is one SQL batch. Migrations run in order and are never edited
 /// once released; a change is a new migration at the end.

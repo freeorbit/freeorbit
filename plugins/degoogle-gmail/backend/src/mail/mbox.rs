@@ -306,7 +306,9 @@ pub fn imap_date(date: &str) -> Option<String> {
         && time
             .split(':')
             .all(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_digit()));
-    let zone_ok = zone.len() == 5 && (zone.starts_with('+') || zone.starts_with('-'));
+    let zone_ok = zone.len() == 5
+        && zone.starts_with(['+', '-'])
+        && zone[1..].chars().all(|c| c.is_ascii_digit());
     if !(1..=31).contains(&day) || !time_ok || !zone_ok {
         return None;
     }

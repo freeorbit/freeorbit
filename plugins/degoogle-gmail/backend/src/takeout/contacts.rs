@@ -2,6 +2,11 @@
 //! Only the name and the email addresses are kept. They stay on this
 //! computer.
 
+use std::collections::BTreeSet;
+
+/// Most addresses kept from one card. Google allows far fewer.
+const MAX_CARD_EMAILS: usize = 100;
+
 /// One contact: a name to show, and its email addresses, the first one
 /// preferred.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -11,67 +16,137 @@ pub struct Contact {
 }
 
 /// Read every card in a vCard file. A card with no name shows its first
-/// address. A card with neither is left out.
+/// address. A card with neither is left out. Folded lines are joined as they
+/// pass, since one held `String` per line costs far more than the file.
 pub fn parse(text: &str) -> Vec<Contact> {
-    let mut out = Vec::new();
-    let mut lines: Vec<String> = Vec::new();
+    let mut cards = Cards::default();
+    let mut line: Option<String> = None;
     for raw in text.lines() {
         let raw = raw.strip_suffix('\r').unwrap_or(raw);
-        if let Some(rest) = raw.strip_prefix([' ', '\t']) {
-            if let Some(last) = lines.last_mut() {
-                last.push_str(rest);
-                continue;
-            }
+        if let (Some(rest), Some(line)) = (raw.strip_prefix([' ', '\t']), line.as_mut()) {
+            line.push_str(rest);
+        } else if let Some(done) = line.replace(raw.to_owned()) {
+            cards.read_line(&done);
         }
-        lines.push(raw.to_owned());
     }
-    let mut name = String::new();
-    let mut emails: Vec<String> = Vec::new();
-    let mut inside = false;
-    for line in lines {
+    if let Some(done) = line {
+        cards.read_line(&done);
+    }
+    cards.out
+}
+
+/// The cards read so far, and the one being read.
+#[derive(Default)]
+struct Cards {
+    out: Vec<Contact>,
+    name: String,
+    emails: Vec<String>,
+    inside: bool,
+}
+
+impl Cards {
+    /// Take in one whole unfolded line.
+    fn read_line(&mut self, line: &str) {
         let Some((key, value)) = line.split_once(':') else {
-            continue;
+            return;
         };
         let property = key.split(';').next().unwrap_or("").to_ascii_uppercase();
         let property = property.rsplit('.').next().unwrap_or(&property).to_owned();
         match property.as_str() {
             "BEGIN" if value.eq_ignore_ascii_case("VCARD") => {
-                inside = true;
-                name.clear();
-                emails.clear();
+                self.inside = true;
+                self.name.clear();
+                self.emails.clear();
             }
-            "END" if value.eq_ignore_ascii_case("VCARD") && inside => {
-                inside = false;
-                emails.dedup();
-                if let Some(first) = emails.first().cloned() {
-                    let shown = if name.trim().is_empty() {
-                        first
-                    } else {
-                        name.trim().to_owned()
-                    };
-                    out.push(Contact {
-                        name: shown,
-                        emails: std::mem::take(&mut emails),
-                    });
-                } else if !name.trim().is_empty() {
-                    out.push(Contact {
-                        name: name.trim().to_owned(),
-                        emails: Vec::new(),
-                    });
-                }
+            "END" if value.eq_ignore_ascii_case("VCARD") && self.inside => {
+                self.inside = false;
+                self.finish_card();
             }
-            "FN" if inside => name = unescape(value),
-            "EMAIL" if inside => {
-                let address = value.trim().trim_start_matches("mailto:").trim().to_owned();
-                if address.contains('@') && !emails.iter().any(|e| e.eq_ignore_ascii_case(&address))
-                {
-                    emails.push(address);
-                }
-            }
+            "FN" if self.inside => self.name = unescape(value),
+            "EMAIL" if self.inside => self.add_email(value),
             _ => {}
         }
     }
-    out
+
+    /// Keep an address not already on the card. Past `MAX_CARD_EMAILS` the rest
+    /// are dropped, which also keeps this check from growing with the card.
+    fn add_email(&mut self, value: &str) {
+        let address = value.trim().trim_start_matches("mailto:").trim();
+        if self.emails.len() < MAX_CARD_EMAILS
+            && address.contains('@')
+            && !self.emails.iter().any(|e| e.eq_ignore_ascii_case(address))
+        {
+            self.emails.push(address.to_owned());
+        }
+    }
+
+    /// Keep the card that just ended, if it has anything to show.
+    fn finish_card(&mut self) {
+        let emails = std::mem::take(&mut self.emails);
+        let name = self.name.trim();
+        match emails.first() {
+            Some(first) => {
+                let name = if name.is_empty() { first } else { name }.to_owned();
+                self.out.push(Contact { name, emails });
+            }
+            None if !name.is_empty() => {
+                self.out.push(Contact {
+                    name: name.to_owned(),
+                    emails,
+                });
+            }
+            None => {}
+        }
+    }
+}
+
+/// Each vCard file's contacts, kept up to a total across the whole archive.
+pub(crate) struct ContactFiles {
+    files: Vec<(bool, Vec<Contact>)>,
+    room: u64,
+}
+
+impl ContactFiles {
+    pub(crate) fn new(max_kept: u64) -> Self {
+        Self {
+            files: Vec::new(),
+            room: max_kept,
+        }
+    }
+
+    /// Add one file's cards. `all` marks an "All Contacts" file. False when
+    /// they go past the total.
+    pub(crate) fn add(&mut self, all: bool, cards: Vec<Contact>) -> bool {
+        let kept: u64 = cards.iter().map(kept_bytes).sum();
+        let Some(room) = self.room.checked_sub(kept) else {
+            return false;
+        };
+        self.room = room;
+        self.files.push((all, cards));
+        true
+    }
+
+    /// The "All Contacts" files when there are any, else every file, with a
+    /// contact listed once by its first address.
+    pub(crate) fn pick(self) -> Vec<Contact> {
+        let any_all = self.files.iter().any(|(all, _)| *all);
+        let mut seen = BTreeSet::new();
+        self.files
+            .into_iter()
+            .filter(|(all, _)| *all || !any_all)
+            .flat_map(|(_, cards)| cards)
+            .filter(|card| match card.emails.first() {
+                Some(first) => seen.insert(first.to_ascii_lowercase()),
+                None => true,
+            })
+            .collect()
+    }
+}
+
+/// About what one contact costs in memory, a card's own overhead included.
+fn kept_bytes(card: &Contact) -> u64 {
+    let text: usize = card.emails.iter().map(|email| email.len() + 24).sum();
+    (card.name.len() + text + 64) as u64
 }
 
 fn unescape(value: &str) -> String {
@@ -102,5 +177,27 @@ mod tests {
         assert!(cards[1].emails.is_empty());
         assert_eq!(cards[2].name, "only@example.net");
         assert_eq!(cards[3].name, "Long Name, Jr");
+    }
+
+    #[test]
+    fn a_card_keeps_at_most_its_cap_of_addresses() {
+        let mut text = String::from("BEGIN:VCARD\nFN:Many\n");
+        for n in 0..=MAX_CARD_EMAILS {
+            text.push_str(&format!("EMAIL:person{n}@example.test\n"));
+        }
+        text.push_str("END:VCARD\n");
+        let cards = parse(&text);
+        assert_eq!(cards[0].emails.len(), MAX_CARD_EMAILS);
+        assert_eq!(cards[0].emails[0], "person0@example.test");
+    }
+
+    #[test]
+    fn contacts_past_the_archive_total_are_refused() {
+        let cards = || parse("BEGIN:VCARD\nFN:Ana\nEMAIL:ana@example.test\nEND:VCARD\n");
+        let one = cards().iter().map(kept_bytes).sum::<u64>();
+        let mut files = ContactFiles::new(2 * one);
+        assert!(files.add(false, cards()));
+        assert!(files.add(false, cards()));
+        assert!(!files.add(false, cards()));
     }
 }

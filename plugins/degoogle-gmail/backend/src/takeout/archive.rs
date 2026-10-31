@@ -5,15 +5,18 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 
+use dealphabet_plugin_api::cap_tar_records;
 use flate2::read::GzDecoder;
 use tar::Archive;
 use zip::ZipArchive;
 
 use crate::mail::limits::{
-    read_entry, read_line_capped, MAX_ARCHIVE_ENTRIES, MAX_CONTACTS_FILE, MAX_FILTER_FILE, MAX_LINE,
+    read_entry, read_line_capped, MAX_CONTACTS_FILE, MAX_CONTACTS_KEPT, MAX_FILTER_FILE, MAX_LINE,
 };
 use crate::mail::mbox::line_endings;
+use crate::takeout::contacts::ContactFiles;
 use crate::takeout::mail_pass::MailScan;
+use crate::takeout::tgz::{list_tgz, tgz_member, tgz_path};
 
 pub(crate) const INCOMPLETE: &str = "This archive could not be read. It may be incomplete.";
 pub(crate) const NOT_TAKEOUT: &str = "This file does not look like a Google Takeout archive.";
@@ -152,7 +155,8 @@ fn read_listed(
     let mut calendars = 0u64;
     let mut calendar_list = Vec::new();
     let mut filters: Option<Vec<crate::takeout::filters::Filter>> = None;
-    let mut contact_cards: Vec<(bool, Vec<crate::takeout::contacts::Contact>)> = Vec::new();
+    let mut filter_bytes = 0u64;
+    let mut contact_cards = ContactFiles::new(MAX_CONTACTS_KEPT);
     let mut mail = MailScan::new(resume);
     let mut bytes_done = 0u64;
     let mut paused = false;
@@ -194,26 +198,22 @@ fn read_listed(
                             progress(bytes_done.min(bytes_total), bytes_total);
                         }
                         Class::Filters => {
-                            read_filters(&mut entry, &mut filters)?;
+                            read_filters(&mut entry, &mut filters, &mut filter_bytes)?;
                             bytes_done += item.size;
                         }
                     }
                 }
             }
             _ => {
-                let mut archive = Archive::new(GzDecoder::new(file));
+                let (reader, cap) = cap_tar_records(GzDecoder::new(file));
+                let mut archive = Archive::new(reader);
                 let entries = archive.entries().map_err(|_| INCOMPLETE.to_owned())?;
                 for entry in entries {
                     if paused {
                         break;
                     }
-                    let mut entry = entry.map_err(|_| INCOMPLETE.to_owned())?;
-                    let raw = entry
-                        .path()
-                        .map_err(|_| INCOMPLETE.to_owned())?
-                        .to_string_lossy()
-                        .into_owned();
-                    let path = check_path(&raw)?;
+                    let mut entry = tgz_member(entry, &cap)?;
+                    let path = tgz_path(&entry)?;
                     let Some(class) = classify(&path) else {
                         continue;
                     };
@@ -237,7 +237,7 @@ fn read_listed(
                             }
                         }
                         Class::Filters => {
-                            read_filters(&mut entry, &mut filters)?;
+                            read_filters(&mut entry, &mut filters, &mut filter_bytes)?;
                             bytes_done += size;
                         }
                     }
@@ -275,7 +275,7 @@ fn read_listed(
         folder_sets: mail.folder_sets,
         calendar_list,
         filters,
-        contact_list: pick_contacts(contact_cards),
+        contact_list: contact_cards.pick(),
         owner: crate::mail::headers::top_address(&mail.delivered_to)
             .or_else(|| crate::mail::headers::top_address(&mail.to)),
     })
@@ -285,7 +285,7 @@ fn read_listed(
 fn read_contacts<R: Read>(
     entry: &mut R,
     path: &str,
-    files: &mut Vec<(bool, Vec<crate::takeout::contacts::Contact>)>,
+    files: &mut ContactFiles,
 ) -> Result<u64, String> {
     let text = read_text(entry, MAX_CONTACTS_FILE)?;
     let cards = text
@@ -296,26 +296,10 @@ fn read_contacts<R: Read>(
         .rsplit('/')
         .next()
         .is_some_and(|file| file.starts_with("All Contacts"));
-    files.push((all, crate::takeout::contacts::parse(&text)));
+    if !files.add(all, crate::takeout::contacts::parse(&text)) {
+        return Err(INCOMPLETE.to_owned());
+    }
     Ok(cards)
-}
-
-/// The "All Contacts" files when there are any, else every file, with a
-/// contact listed once by its first address.
-fn pick_contacts(
-    files: Vec<(bool, Vec<crate::takeout::contacts::Contact>)>,
-) -> Vec<crate::takeout::contacts::Contact> {
-    let any_all = files.iter().any(|(all, _)| *all);
-    let mut seen = BTreeSet::new();
-    files
-        .into_iter()
-        .filter(|(all, _)| *all || !any_all)
-        .flat_map(|(_, cards)| cards)
-        .filter(|card| match card.emails.first() {
-            Some(first) => seen.insert(first.to_ascii_lowercase()),
-            None => true,
-        })
-        .collect()
 }
 
 /// A whole entry as text, refused past `max` bytes or when not UTF-8.
@@ -327,13 +311,16 @@ fn read_text<R: Read>(entry: &mut R, max: u64) -> Result<String, String> {
     String::from_utf8(bytes).map_err(|_| INCOMPLETE.to_owned())
 }
 
-/// Add one filter file's filters. A file that does not parse counts as a
-/// filter file with nothing readable in it.
+/// Add one filter file's filters, with `read` counting filter bytes across the
+/// archive. A file that does not parse counts as a filter file with nothing
+/// readable in it.
 fn read_filters<R: Read>(
     entry: &mut R,
     filters: &mut Option<Vec<crate::takeout::filters::Filter>>,
+    read: &mut u64,
 ) -> Result<(), String> {
-    let text = read_text(entry, MAX_FILTER_FILE)?;
+    let text = read_text(entry, MAX_FILTER_FILE - *read)?;
+    *read += text.len() as u64;
     let parsed = crate::takeout::filters::parse(&text).unwrap_or_default();
     filters.get_or_insert_with(Vec::new).extend(parsed);
     Ok(())
@@ -384,16 +371,12 @@ pub fn each_entry(
                 }
             }
             _ => {
-                let mut archive = Archive::new(GzDecoder::new(file));
+                let (reader, cap) = cap_tar_records(GzDecoder::new(file));
+                let mut archive = Archive::new(reader);
                 let entries = archive.entries().map_err(|_| INCOMPLETE.to_owned())?;
                 for entry in entries {
-                    let mut entry = entry.map_err(|_| INCOMPLETE.to_owned())?;
-                    let raw = entry
-                        .path()
-                        .map_err(|_| INCOMPLETE.to_owned())?
-                        .to_string_lossy()
-                        .into_owned();
-                    let path = check_path(&raw)?;
+                    let mut entry = tgz_member(entry, &cap)?;
+                    let path = tgz_path(&entry)?;
                     if classify(&path) != Some(class) {
                         continue;
                     }
@@ -441,39 +424,6 @@ pub(crate) fn list_zip(file: &mut File) -> Result<Vec<Listed>, String> {
         }
         let name = entry.name().map_err(|_| INCOMPLETE.to_owned())?;
         let path = check_path(&name)?;
-        let class = classify(&path);
-        out.push(Listed {
-            index,
-            path,
-            size: entry.size(),
-            class,
-        });
-    }
-    Ok(out)
-}
-
-pub(crate) fn list_tgz(file: &mut File) -> Result<Vec<Listed>, String> {
-    list_tgz_up_to(file, MAX_ARCHIVE_ENTRIES)
-}
-
-fn list_tgz_up_to(file: &mut File, max_entries: usize) -> Result<Vec<Listed>, String> {
-    let mut archive = Archive::new(GzDecoder::new(file));
-    let entries = archive.entries().map_err(|_| INCOMPLETE.to_owned())?;
-    let mut out = Vec::new();
-    for (index, entry) in entries.enumerate() {
-        let entry = entry.map_err(|_| INCOMPLETE.to_owned())?;
-        if index >= max_entries {
-            return Err(INCOMPLETE.to_owned());
-        }
-        if entry.header().entry_type().is_dir() {
-            continue;
-        }
-        let raw = entry
-            .path()
-            .map_err(|_| INCOMPLETE.to_owned())?
-            .to_string_lossy()
-            .into_owned();
-        let path = check_path(&raw)?;
         let class = classify(&path);
         out.push(Listed {
             index,
@@ -556,6 +506,14 @@ mod tests {
     use super::*;
 
     fn read_fixture(name: &str) -> Result<Snapshot, String> {
+        read_kind(name, "zip")
+    }
+
+    fn read_tgz(name: &str) -> Result<Snapshot, String> {
+        read_kind(name, "tgz")
+    }
+
+    fn read_kind(name: &str, kind: &str) -> Result<Snapshot, String> {
         let mut opened = File::open(crate::fixture(name)).unwrap();
         let resume = Resume {
             messages: 0,
@@ -564,7 +522,7 @@ mod tests {
         };
         read_files(
             std::slice::from_mut(&mut opened),
-            "zip",
+            kind,
             &resume,
             &mut || false,
             &mut |_, _| {},
@@ -597,25 +555,20 @@ mod tests {
     }
 
     #[test]
-    fn a_tgz_with_too_many_entries_is_refused() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("many.tgz");
-        let mut gz = flate2::write::GzEncoder::new(
-            File::create(&path).unwrap(),
-            flate2::Compression::fast(),
-        );
-        let mut header = tar::Header::new_gnu();
-        header.set_size(0);
-        header.set_path("Takeout/Mail/empty.txt").unwrap();
-        header.set_cksum();
-        for _ in 0..=10 {
-            std::io::Write::write_all(&mut gz, header.as_bytes()).unwrap();
-        }
-        std::io::Write::write_all(&mut gz, &[0u8; 1024]).unwrap();
-        gz.finish().unwrap();
+    fn a_long_name_past_the_cap_is_refused_and_one_inside_it_is_read() {
+        let refused = read_tgz("takeout-long-name.tgz");
+        assert_eq!(refused.err().as_deref(), Some(INCOMPLETE));
+        let snap = read_tgz("takeout-deep-path.tgz").unwrap();
+        assert_eq!(snap.messages, 1);
+    }
 
-        let result = list_tgz_up_to(&mut File::open(&path).unwrap(), 10);
+    #[test]
+    fn filter_text_past_its_total_is_refused() {
+        let mut filters = None;
+        let mut read = MAX_FILTER_FILE - 4;
+        let result = read_filters(&mut &b"<a/>"[..], &mut filters, &mut read);
+        assert!(result.is_ok());
+        let result = read_filters(&mut &b"x"[..], &mut filters, &mut read);
         assert_eq!(result.err().as_deref(), Some(INCOMPLETE));
-        assert!(list_tgz_up_to(&mut File::open(&path).unwrap(), 11).is_ok());
     }
 }

@@ -295,6 +295,15 @@ mod tests {
     }
 
     #[test]
+    fn a_date_zone_must_be_a_sign_and_four_digits() {
+        let date = |zone: &str| imap_date(&format!("28 Oct 2026 09:05:00 {zone}"));
+        assert!(date("-0530").is_some());
+        assert_eq!(date("+01\"0"), None);
+        assert_eq!(date("+é00"), None);
+        assert_eq!(date("0000+"), None);
+    }
+
+    #[test]
     fn a_copy_keeps_whole_messages_whose_folders_are_ticked() {
         let text = "From a\nX-Gmail-Labels: Inbox\n\nbody one\n>From quoted\n\
                     From b\nX-Gmail-Labels: Spam\n\nbody two\n\

@@ -13,6 +13,7 @@ pub(crate) mod archive;
 pub(crate) mod contacts;
 pub(crate) mod filters;
 pub(crate) mod mail_pass;
+mod tgz;
 
 use archive::Resume;
 

@@ -7,7 +7,9 @@ use std::sync::Arc;
 
 use dealphabet_core::data_folder::location::{self, Located};
 use dealphabet_core::{storage, Core, CoreError, MemorySecrets, SecretStore};
-use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, PluginError};
+use dealphabet_plugin_api::{
+    JobRun, Manifest, Migration, Plugin, PluginContext, PluginError, MAX_TAR_RECORDS,
+};
 use rusqlite::Connection;
 
 const CANARY_SECRET: &str = "DLPH-CANARY-SECRET-1";
@@ -353,6 +355,41 @@ fn open_unmigrated_backup(dir: &Path, backup: &Path) {
     tar.append_path_with_name(storage::app_db_path(dir), "app.sqlite")
         .unwrap();
     seal(tar.into_inner().unwrap(), backup);
+}
+
+/// A backup whose one file follows a PAX block of about `padding` bytes.
+fn backup_with_pax_block(dir: &Path, backup: &Path, padding: usize) {
+    let record = format!(" comment={}\n", "a".repeat(padding));
+    let mut length = record.len();
+    while length != record.len() + length.to_string().len() {
+        length = record.len() + length.to_string().len();
+    }
+    let body = format!("{length}{record}");
+    let mut header = tar::Header::new_gnu();
+    header.set_entry_type(tar::EntryType::XHeader);
+    header.set_size(body.len() as u64);
+    header.set_path("pax").unwrap();
+    header.set_cksum();
+    let mut tar = tar::Builder::new(Vec::new());
+    tar.append(&header, body.as_bytes()).unwrap();
+    tar.append_path_with_name(storage::app_db_path(dir), "app.sqlite")
+        .unwrap();
+    seal(tar.into_inner().unwrap(), backup);
+}
+
+#[test]
+fn a_backup_with_a_tar_record_past_the_cap_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+    let backup = files.path().join("pax.age");
+
+    backup_with_pax_block(dir.path(), &backup, 4096);
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+
+    backup_with_pax_block(dir.path(), &backup, MAX_TAR_RECORDS as usize + 1);
+    refused(core.stage_restore(&backup, PASSPHRASE));
 }
 
 #[test]

@@ -11,6 +11,7 @@ use std::iter;
 use std::path::Path;
 
 use age::secrecy::SecretString;
+use dealphabet_plugin_api::cap_tar_records;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use flate2::Compression;
@@ -165,11 +166,13 @@ fn unpack_archive(backup: &Path, passphrase: &str, dest: &Path) -> Result<(), Co
         })?;
 
     fs::create_dir_all(dest)?;
-    let mut archive = Archive::new(GzDecoder::new(plain));
+    let (reader, cap) = cap_tar_records(GzDecoder::new(plain));
+    let mut archive = Archive::new(reader);
     let entries = archive.entries().map_err(|_| not_a_backup())?;
     let mut unpacked = 0u64;
     for (count, entry) in entries.enumerate() {
         let mut entry = entry.map_err(|_| not_a_backup())?;
+        cap.member_at(entry.raw_file_position(), entry.size());
         let kind = entry.header().entry_type();
         // The limit is on what comes out, since gzip can expand a thousand to one.
         unpacked = unpacked.saturating_add(entry.size());

@@ -1134,6 +1134,7 @@ dependencies = [
  "serde",
  "specta",
  "specta-typescript",
+ "tar",
  "thiserror 2.0.21",
  "toml 1.1.8+spec-1.1.0",
 ]

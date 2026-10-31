@@ -368,7 +368,7 @@ pub fn message_id(header: &[u8]) -> Option<String> {
             .trim_start_matches('<')
             .trim_end_matches('>')
             .trim();
-        if !id.is_empty() {
+        if !id.is_empty() && id.len() <= crate::mail::limits::MAX_MESSAGE_ID {
             return Some(id.to_ascii_lowercase());
         }
     }
@@ -434,5 +434,11 @@ mod tests {
             Some("b@c")
         );
         assert_eq!(message_id(b"Subject: x\r\n"), None);
+    }
+
+    #[test]
+    fn a_message_id_past_the_limit_is_not_kept() {
+        let long = format!("Message-ID: <{}>\r\n", "a".repeat(999));
+        assert_eq!(message_id(long.as_bytes()), None);
     }
 }

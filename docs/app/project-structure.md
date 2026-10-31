@@ -78,6 +78,8 @@ The contract between core and a plugin.
 - The manifest types.
 - The context a plugin receives: its storage, its secrets, the servers the user approved, the files the user picked, its save targets, and job progress. It gets no file path. A built-in plugin opens its own IMAP or SMTP connection to the server the context gives it. Registering AI tools arrives with chunk 20d.
 
+- The size cap on tar records, in `tar_records.rs`. Core's backup and a plugin's archive reader both need it, and this is the one crate they share.
+
 This crate is small and changes rarely. It is the boundary a sandboxed community format would replace later.
 
 ### `packages/ui-kit`
