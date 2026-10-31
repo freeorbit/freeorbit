@@ -255,7 +255,7 @@ fn open_scan(core: &Core, profile: Profile) -> Result<(), CoreError> {
 fn gmail_scan_not_started(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let path = core.data_dir().join("Takeout-d17.zip");
-    let built = super::d17::build();
+    let built = super::scan_mailbox::build();
     takeout::write_zip(&built, &path).map_err(|err| CoreError::Io(std::io::Error::other(err)))?;
     core.note_file(GMAIL, gmail::FILE_KEY, &path)?;
     gmail::read_takeout(&core.context(GMAIL)?, &mut || false)?;

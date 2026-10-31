@@ -1,4 +1,4 @@
-//! D17, the enumerated header-scan mailbox from the Gmail test-data spec.
+//! Spec row D17, the enumerated header-scan mailbox from the Gmail test-data spec.
 //! Seed 20261028. Thirty-five messages, in the order the scan reads them.
 //! The spec names who is visible after message 4 and after message 6, and
 //! does not number the rest, so those two checks fix the start of this list.

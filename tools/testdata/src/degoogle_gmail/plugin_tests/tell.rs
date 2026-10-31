@@ -17,8 +17,11 @@ fn ready(provider: &str, address: &str) -> (tempfile::TempDir, Core) {
     let ctx = core.context(GMAIL).unwrap();
     gmail::start_journey(&ctx).unwrap();
     let path = core.data_dir().join("Takeout.zip");
-    let built = super::takeout::build(super::takeout::Profile::Small, crate::DEFAULT_SEED);
-    super::takeout::write_zip(&built, &path).unwrap();
+    let built = crate::degoogle_gmail::takeout::build(
+        crate::degoogle_gmail::takeout::Profile::Small,
+        crate::DEFAULT_SEED,
+    );
+    crate::degoogle_gmail::takeout::write_zip(&built, &path).unwrap();
     core.note_file(GMAIL, gmail::FILE_KEY, &path).unwrap();
     gmail::read_takeout(&ctx, &mut || false).unwrap();
     gmail::pick_provider(&ctx, provider).unwrap();

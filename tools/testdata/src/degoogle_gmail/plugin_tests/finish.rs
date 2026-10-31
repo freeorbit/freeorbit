@@ -7,8 +7,8 @@ use std::collections::BTreeSet;
 use dealphabet_core::Core;
 use dealphabet_degoogle_gmail::{self as gmail, BackupState, RetireChoice, ServiceStatus};
 
-use super::stragglers::{self, Straggler};
-use super::takeout::{self, Profile};
+use crate::degoogle_gmail::stragglers::{self, Straggler};
+use crate::degoogle_gmail::takeout::{self, Profile};
 use crate::greenmail::{self, PASSWORD};
 
 const GMAIL: &str = "degoogle-gmail";

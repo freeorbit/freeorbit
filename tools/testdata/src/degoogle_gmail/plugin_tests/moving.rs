@@ -6,11 +6,14 @@ use dealphabet_degoogle_gmail::{self as gmail, CheckResult, ItemState, MoveItem}
 
 const GMAIL: &str = "degoogle-gmail";
 
-fn ready(profile: super::takeout::Profile) -> (tempfile::TempDir, Core) {
-    ready_with(super::takeout::build(profile, crate::DEFAULT_SEED))
+fn ready(profile: crate::degoogle_gmail::takeout::Profile) -> (tempfile::TempDir, Core) {
+    ready_with(crate::degoogle_gmail::takeout::build(
+        profile,
+        crate::DEFAULT_SEED,
+    ))
 }
 
-fn ready_with(built: super::takeout::Built) -> (tempfile::TempDir, Core) {
+fn ready_with(built: crate::degoogle_gmail::takeout::Built) -> (tempfile::TempDir, Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     crate::scenarios::fresh(&core).unwrap();
@@ -18,7 +21,7 @@ fn ready_with(built: super::takeout::Built) -> (tempfile::TempDir, Core) {
     let ctx = core.context(GMAIL).unwrap();
     gmail::start_journey(&ctx).unwrap();
     let path = core.data_dir().join("Takeout.zip");
-    super::takeout::write_zip(&built, &path).unwrap();
+    crate::degoogle_gmail::takeout::write_zip(&built, &path).unwrap();
     core.note_file(GMAIL, gmail::FILE_KEY, &path).unwrap();
     gmail::read_takeout(&ctx, &mut || false).unwrap();
     gmail::pick_provider(&ctx, "proton").unwrap();
@@ -57,7 +60,7 @@ fn messages(path: &std::path::Path) -> Vec<String> {
 
 #[test]
 fn the_folder_list_counts_every_message_once_in_the_file() {
-    let (_dir, core) = ready(super::takeout::Profile::Tiny);
+    let (_dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let state = state(&core);
     let inbox = state.folders.iter().find(|f| f.name == "Inbox").unwrap();
     assert_eq!(inbox.count, 25);
@@ -67,7 +70,7 @@ fn the_folder_list_counts_every_message_once_in_the_file() {
 
 #[test]
 fn the_mail_file_holds_whole_messages_and_leaves_gmail_untouched() {
-    let (dir, core) = ready(super::takeout::Profile::Tiny);
+    let (dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let archive = std::fs::read(core.data_dir().join("Takeout.zip")).unwrap();
     let out = dir.path().join("mail.mbox");
     assert!(!save(&core, MoveItem::Mail, &out, &mut || false));
@@ -83,7 +86,7 @@ fn the_mail_file_holds_whole_messages_and_leaves_gmail_untouched() {
 
 #[test]
 fn a_message_stays_while_any_of_its_folders_is_ticked() {
-    let (dir, core) = ready(super::takeout::Profile::Tiny);
+    let (dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let ctx = core.context(GMAIL).unwrap();
     gmail::move_choose(&ctx, "folder", "Inbox", false).unwrap();
     let state = state(&core);
@@ -96,7 +99,7 @@ fn a_message_stays_while_any_of_its_folders_is_ticked() {
 
 #[test]
 fn a_paused_save_resumes_to_the_same_file() {
-    let (dir, core) = ready(super::takeout::Profile::Small);
+    let (dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Small);
     let whole = dir.path().join("whole.mbox");
     save(&core, MoveItem::Mail, &whole, &mut || false);
     let parts = dir.path().join("parts.mbox");
@@ -116,7 +119,7 @@ fn a_paused_save_resumes_to_the_same_file() {
 
 #[test]
 fn contacts_are_one_file_with_the_archive_count() {
-    let (dir, core) = ready(super::takeout::Profile::Tiny);
+    let (dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let out = dir.path().join("contacts.vcf");
     save(&core, MoveItem::Contacts, &out, &mut || false);
     let text = std::fs::read_to_string(&out).unwrap();
@@ -126,7 +129,7 @@ fn contacts_are_one_file_with_the_archive_count() {
 
 #[test]
 fn group_files_are_saved_only_when_there_is_no_all_contacts_file() {
-    use super::takeout::{build, contact_group, Profile};
+    use crate::degoogle_gmail::takeout::{build, contact_group, Profile};
     let mut with_all = build(Profile::Tiny, crate::DEFAULT_SEED);
     with_all.files.push(contact_group("Friends", 2));
     let (dir, core) = ready_with(with_all);
@@ -148,7 +151,7 @@ fn group_files_are_saved_only_when_there_is_no_all_contacts_file() {
 
 #[test]
 fn a_message_with_very_long_lines_is_saved_byte_for_byte() {
-    use super::takeout::{add_long_line_message, build, Profile};
+    use crate::degoogle_gmail::takeout::{add_long_line_message, build, Profile};
     let long = 300 * 1024;
     let mut built = build(Profile::Tiny, crate::DEFAULT_SEED);
     let open = add_long_line_message(&mut built, long, true);
@@ -162,7 +165,7 @@ fn a_message_with_very_long_lines_is_saved_byte_for_byte() {
 
 #[test]
 fn a_calendar_left_out_is_not_saved() {
-    let (dir, core) = ready(super::takeout::Profile::Small);
+    let (dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Small);
     let state_before = state(&core);
     assert_eq!(state_before.calendars.len(), 2);
     let left_out = &state_before.calendars[0];
@@ -179,7 +182,7 @@ fn a_calendar_left_out_is_not_saved() {
 
 #[test]
 fn the_check_compares_the_saved_count_with_the_typed_one() {
-    let (dir, core) = ready(super::takeout::Profile::Tiny);
+    let (dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let ctx = core.context(GMAIL).unwrap();
     save(
         &core,
@@ -205,7 +208,7 @@ fn the_check_compares_the_saved_count_with_the_typed_one() {
 
 #[test]
 fn import_needs_a_saved_file_and_skip_can_be_undone() {
-    let (_dir, core) = ready(super::takeout::Profile::Tiny);
+    let (_dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let ctx = core.context(GMAIL).unwrap();
     assert!(gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported).is_err());
     gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped).unwrap();
@@ -218,7 +221,7 @@ fn import_needs_a_saved_file_and_skip_can_be_undone() {
 fn gmail_move_ready_has_an_address_and_nothing_saved() {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
-    super::scenarios::gmail_move_ready(&core).unwrap();
+    crate::degoogle_gmail::scenarios::gmail_move_ready(&core).unwrap();
     let state = state(&core);
     assert!(state.ready);
     assert_eq!(state.address.as_deref(), Some("you@proton.example.net"));
@@ -227,7 +230,7 @@ fn gmail_move_ready_has_an_address_and_nothing_saved() {
 
 #[test]
 fn the_check_is_not_done_until_mail_is_imported() {
-    let (dir, core) = ready(super::takeout::Profile::Tiny);
+    let (dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let ctx = core.context(GMAIL).unwrap();
     save(
         &core,
@@ -243,7 +246,7 @@ fn the_check_is_not_done_until_mail_is_imported() {
 
 #[test]
 fn a_new_archive_starts_the_move_again() {
-    let (dir, core) = ready(super::takeout::Profile::Tiny);
+    let (dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let ctx = core.context(GMAIL).unwrap();
     save(
         &core,
@@ -268,7 +271,7 @@ fn a_new_archive_starts_the_move_again() {
 
 #[test]
 fn an_import_keeps_its_provider_after_a_repick() {
-    let (dir, core) = ready(super::takeout::Profile::Tiny);
+    let (dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let ctx = core.context(GMAIL).unwrap();
     save(
         &core,
@@ -294,7 +297,7 @@ fn an_import_keeps_its_provider_after_a_repick() {
 
 #[test]
 fn filters_come_from_the_archive_and_labels_from_the_mail() {
-    let (_dir, core) = ready(super::takeout::Profile::Tiny);
+    let (_dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let review = state(&core).review;
     assert!(review.filter_file);
     assert_eq!(review.filters.len(), 7);
@@ -310,7 +313,7 @@ fn filters_come_from_the_archive_and_labels_from_the_mail() {
 
 #[test]
 fn marks_are_kept_and_a_new_archive_clears_them() {
-    let (_dir, core) = ready(super::takeout::Profile::Tiny);
+    let (_dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let ctx = core.context(GMAIL).unwrap();
     let before = state(&core).review;
     let filter = before.filters[0].key.clone();
@@ -331,7 +334,7 @@ fn marks_are_kept_and_a_new_archive_clears_them() {
 
 #[test]
 fn an_archive_without_a_filter_file_says_so() {
-    let (_dir, core) = ready(super::takeout::Profile::Empty);
+    let (_dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Empty);
     let review = state(&core).review;
     assert!(!review.filter_file);
     assert!(review.filters.is_empty());
@@ -339,7 +342,7 @@ fn an_archive_without_a_filter_file_says_so() {
 
 #[test]
 fn forwarding_records_each_step_and_off_starts_again() {
-    let (_dir, core) = ready(super::takeout::Profile::Tiny);
+    let (_dir, core) = ready(crate::degoogle_gmail::takeout::Profile::Tiny);
     let ctx = core.context(GMAIL).unwrap();
     let start = state(&core).forward;
     assert!(!start.added && !start.turned_on && start.keep_copy);

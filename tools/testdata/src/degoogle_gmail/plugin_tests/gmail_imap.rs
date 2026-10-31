@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use dealphabet_core::Core;
 use dealphabet_degoogle_gmail::{self as gmail, FolderState};
 
-use super::gmail_mailbox;
+use crate::degoogle_gmail::gmail_mailbox;
 use crate::greenmail::{self, Greenmail, PASSWORD};
 
 const GMAIL: &str = "degoogle-gmail";
@@ -195,8 +195,11 @@ fn an_archive_beside_gmail_adds_only_contacts_and_calendars() {
     connect(&s);
     let ctx = s.core.context(GMAIL).unwrap();
     let path = s.core.data_dir().join("Takeout.zip");
-    let built = super::takeout::build(super::takeout::Profile::Tiny, crate::DEFAULT_SEED);
-    super::takeout::write_zip(&built, &path).unwrap();
+    let built = crate::degoogle_gmail::takeout::build(
+        crate::degoogle_gmail::takeout::Profile::Tiny,
+        crate::DEFAULT_SEED,
+    );
+    crate::degoogle_gmail::takeout::write_zip(&built, &path).unwrap();
     s.core.note_file(GMAIL, gmail::FILE_KEY, &path).unwrap();
     gmail::clear_takeout(&ctx).unwrap();
     gmail::read_takeout(&ctx, &mut || false).unwrap();
@@ -232,8 +235,11 @@ fn disconnecting_keeps_what_was_read_until_an_archive_replaces_it() {
     );
 
     let path = s.core.data_dir().join("Takeout.zip");
-    let built = super::takeout::build(super::takeout::Profile::Tiny, crate::DEFAULT_SEED);
-    super::takeout::write_zip(&built, &path).unwrap();
+    let built = crate::degoogle_gmail::takeout::build(
+        crate::degoogle_gmail::takeout::Profile::Tiny,
+        crate::DEFAULT_SEED,
+    );
+    crate::degoogle_gmail::takeout::write_zip(&built, &path).unwrap();
     s.core.note_file(GMAIL, gmail::FILE_KEY, &path).unwrap();
     gmail::clear_takeout(&ctx).unwrap();
     gmail::read_takeout(&ctx, &mut || false).unwrap();

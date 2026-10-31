@@ -12,28 +12,17 @@ pub const GENERATOR_UPDATED: &str = "2026-10-30";
 pub const SPEC_FINGERPRINT: &str = "3abdaf90b50856a5";
 
 pub mod addresses;
-#[cfg(test)]
-mod copy;
-pub mod d17;
-#[cfg(test)]
-mod finish;
 pub mod fixtures;
-#[cfg(test)]
-mod gmail_imap;
 pub mod gmail_mailbox;
 pub mod guides;
 pub mod local;
 #[cfg(test)]
-mod moving;
+mod plugin_tests;
 pub mod providers;
+pub mod scan_mailbox;
 pub mod scenarios;
 pub mod stragglers;
 pub mod takeout;
-#[cfg(test)]
-mod tell;
-
-#[cfg(test)]
-mod scan;
 
 use std::path::Path;
 

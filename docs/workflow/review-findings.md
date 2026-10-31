@@ -20,7 +20,6 @@ Three groups, by what is left to do:
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
-| [MOD-019](#mod-019) | Low | accepted | The test-data plugin folder is past the CS-FOLDER line | `degoogle_gmail/` |
 
 ### Fixed, waiting for review
 
@@ -46,6 +45,7 @@ Three groups, by what is left to do:
 | [CMT-004](#cmt-004) | Low | fixed | Working functions in the assistant files have no one-line comment | `chat.rs:126` |
 | [MOD-017](#mod-017) | Low | fixed | The Gmail UI has a second size format | `format.ts:12` |
 | [MOD-018](#mod-018) | Low | fixed | Core's integration tests repeat the sample plugin and the stand-in server | `tests/stand_ins/mod.rs` |
+| [MOD-019](#mod-019) | Low | fixed | The test-data plugin folder is past the CS-FOLDER line | `degoogle_gmail/` |
 
 ### Closed
 
@@ -105,22 +105,6 @@ Three groups, by what is left to do:
 | Why it matters | A script-injection bug in the UI would become a file write. No such bug exists today. |
 | Suggestion | Open these dialogs from Rust when SEC-003's later step is done. |
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
-
-### MOD-019
-
-**The test-data plugin folder is past the CS-FOLDER line**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FOLDER |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `tools/testdata/src/degoogle_gmail` has 17 code files, and `d17.rs` is named for a spec row. |
-| Why it matters | A listing does not separate what writes data from what tests the plugin. |
-| Suggestion | Group the test modules, and rename `d17.rs`, as a commit of its own. |
-| Decision | Accepted, with MOD-017 and MOD-018, 2026-10-31. |
 
 ## Fixed, waiting for review
 
@@ -451,6 +435,23 @@ Three groups, by what is left to do:
 | Suggestion | A `crates/core/tests/common/mod.rs`. |
 | Decision | Accepted, with MOD-017 and MOD-019, 2026-10-31. |
 | Fixed | 2026-10-31, in f2925a1 and the commit that moves `data_folder.rs` onto the shared module. `crates/core/tests/stand_ins/mod.rs` holds the sample plugin, the server loop, the file server, `sha`, and `runner_archive`. The name is `stand_ins`, not `common`, because CS-NAME rules out `common`. `plugin_ticks.rs` keeps its `Ticker`, which does a different job. |
+
+### MOD-019
+
+**The test-data plugin folder is past the CS-FOLDER line**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FOLDER |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `tools/testdata/src/degoogle_gmail` has 17 code files, and `d17.rs` is named for a spec row. |
+| Why it matters | A listing does not separate what writes data from what tests the plugin. |
+| Suggestion | Group the test modules, and rename `d17.rs`, as a commit of its own. |
+| Decision | Accepted, with MOD-017 and MOD-018, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that groups the Gmail test modules. The six test modules moved to `plugin_tests/`, and `d17.rs` is now `scan_mailbox.rs`. The folder holds 10 code files and `mod.rs`. |
 
 ### MOD-017
 

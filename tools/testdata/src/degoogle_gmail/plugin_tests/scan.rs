@@ -4,7 +4,7 @@
 use dealphabet_degoogle_gmail::{read_scan, read_takeout, scan_status, ScanPhase, FILE_KEY};
 use dealphabet_plugin_api::JobRun;
 
-use super::takeout::{self, Profile};
+use crate::degoogle_gmail::takeout::{self, Profile};
 use crate::open;
 use crate::DEFAULT_SEED;
 
