@@ -77,6 +77,7 @@ Agreed decisions, grouped by topic, each group in date order. A new row goes at 
 | 2026-10-30 | A fresh install can restore from a link on the first-run screen, as well as from Settings. | Someone recovering from a dead disk finds it at once. The restored data already holds the accepted promise. |
 | 2026-10-30 | Ken accepted the chunk 19 frames (`app-backup`, `app-restore`, `app-restore-done`, `app-move-folder`, `app-folder-missing`, and the restore link on `app-privacy`), and the APP-18 line for a missing folder. | The app says the folder is missing and does not start empty, so an unplugged disk does not look like lost data. |
 | 2026-10-30 | A folder move copies, checks the copy, switches to it, restarts, and then deletes the old folder. | The story says moves. A leftover copy of the checklist is a privacy cost the user may never notice. |
+| 2026-10-31 | A plugin returns what core should do as `CoreStep`s (delete a job, start a job, forget a file), and core applies them. The plugin API has a periodic hook, `tick_every` and `tick`. The plugin sets its interval, the shell's one timer wakes every minute, and core runs whichever plugin is on and due. The rule to start a job unless one is queued or running stays in the plugin. Only the rules in ARCH-004 moved: plain delete-then-start pairs in the commands stay. | Ken chose these on 2026-10-31. The plugin's tests reach the rules without core, plugins gain no direct power over jobs, and a second plugin adds no timer to the shell. |
 
 ## Workflow
 

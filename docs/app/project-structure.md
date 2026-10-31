@@ -66,7 +66,8 @@ Core knows nothing about Gmail or any other plugin.
 
 The contract between core and a plugin.
 
-- The plugin trait a plugin backend implements.
+- The plugin trait a plugin backend implements, with its periodic turn.
+- The steps a plugin returns for core to carry out.
 - The manifest types.
 - The context a plugin receives: its storage, its secrets, network clients limited to its approved hosts, starting a job, and registering AI tools.
 

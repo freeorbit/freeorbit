@@ -27,28 +27,26 @@ mod takeout;
 mod tell;
 
 use std::sync::OnceLock;
+use std::time::Duration;
 
 use dealphabet_plugin_api::rusqlite::OptionalExtension;
-use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, PluginError};
+use dealphabet_plugin_api::{
+    CoreStep, JobRun, JobSnapshot, Manifest, Migration, Plugin, PluginContext, PluginError,
+};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 pub use finish::watch::{
-    decide as watch_decide, run as run_watch_job, run_takeout as run_watch_takeout_job,
-    set_stopped as watch_set_stopped, should_check as watch_should_check, Proposal, Watch,
-    WatchMode, WatchProblem, FILE_KEY as WATCH_FILE_KEY, JOB_KIND as WATCH_JOB_KIND,
-    JOB_TITLE as WATCH_JOB_TITLE, TAKEOUT_JOB_KIND as WATCH_TAKEOUT_JOB_KIND,
-    TAKEOUT_JOB_TITLE as WATCH_TAKEOUT_JOB_TITLE,
+    check_steps as watch_check_steps, decide as watch_decide, run as run_watch_job,
+    run_takeout as run_watch_takeout_job, set_stopped as watch_set_stopped,
+    should_check as watch_should_check, takeout_steps as watch_takeout_steps, tick as watch_tick,
+    Proposal, Watch, WatchMode, WatchProblem, FILE_KEY as WATCH_FILE_KEY,
 };
-pub use finish::{
-    retire, set_backup, view as finish_view, BackupState, Finish, RetireChoice,
-    JOB_PART as FINISH_JOB_PART,
-};
+pub use finish::{retire, set_backup, view as finish_view, BackupState, Finish, RetireChoice};
 pub use gmail_imap::{
     connect as gmail_imap_connect, disconnect as gmail_imap_disconnect, read as gmail_imap_read,
     recount as gmail_imap_recount, view as gmail_imap_view, GmailFolder, GmailImap,
-    HOST_ID as GMAIL_IMAP_HOST_ID, JOB_KIND as GMAIL_IMAP_JOB_KIND,
-    JOB_TITLE as GMAIL_IMAP_JOB_TITLE,
+    SignIn as GmailSignIn, HOST_ID as GMAIL_IMAP_HOST_ID, JOB_KIND as GMAIL_IMAP_JOB_KIND,
 };
 pub use moving::copy::run::run as run_copy_job;
 pub use moving::copy::{
@@ -403,6 +401,18 @@ impl Plugin for DegoogleGmail {
         }
         Err(PluginError::Other(format!("no job of kind {kind}")))
     }
+
+    fn tick_every(&self) -> Option<Duration> {
+        Some(finish::watch::CHECK_EVERY)
+    }
+
+    fn tick(
+        &self,
+        ctx: &PluginContext,
+        jobs: &[JobSnapshot],
+    ) -> Result<Vec<CoreStep>, PluginError> {
+        finish::watch::tick(ctx, jobs)
+    }
 }
 
 pub fn journey_status(ctx: &PluginContext) -> Result<JourneyStatus, PluginError> {
@@ -475,6 +485,17 @@ mod tests {
         .unwrap();
         core.install("degoogle-gmail", &[]).unwrap();
         (dir, core)
+    }
+
+    #[test]
+    fn a_tick_asks_for_nothing_while_the_mailbox_cannot_be_read() {
+        let (_dir, core) = installed();
+        let ctx = core.context("degoogle-gmail").unwrap();
+        assert_eq!(
+            DegoogleGmail::new().tick_every(),
+            Some(Duration::from_secs(15 * 60))
+        );
+        assert_eq!(DegoogleGmail::new().tick(&ctx, &[]).unwrap(), Vec::new());
     }
 
     #[test]

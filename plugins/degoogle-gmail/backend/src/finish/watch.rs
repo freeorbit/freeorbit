@@ -4,9 +4,10 @@
 //! move. Nothing is added to the checklist until the user accepts it.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::time::Duration;
 
 use dealphabet_plugin_api::rusqlite::{params, Connection, OptionalExtension};
-use dealphabet_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
+use dealphabet_plugin_api::{CoreStep, JobRun, JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -21,6 +22,8 @@ pub const TAKEOUT_JOB_KIND: &str = "finish-watch-takeout";
 pub const TAKEOUT_JOB_TITLE: &str = "Looking for new senders";
 /// The newer Takeout, kept apart from the Prepare archive's `takeout` key.
 pub const FILE_KEY: &str = "takeout-watch";
+/// How often the app checks the mailbox while it is open.
+pub const CHECK_EVERY: Duration = Duration::from_secs(15 * 60);
 
 /// Where the watch reads from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -120,6 +123,44 @@ pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginEr
 pub fn should_check(ctx: &PluginContext) -> Result<bool, PluginError> {
     let watch = view(ctx, &[])?;
     Ok(!watch.stopped && watch.mode == WatchMode::Mailbox)
+}
+
+/// Replace a watch job's row with a fresh start.
+fn restart(kind: &str, title: &str) -> Vec<CoreStep> {
+    vec![
+        CoreStep::DeleteJob { kind: kind.into() },
+        CoreStep::StartJob {
+            kind: kind.into(),
+            title: title.into(),
+            part: super::JOB_PART.into(),
+        },
+    ]
+}
+
+/// Check the mailbox now, unless a check is already queued or running.
+pub fn check_steps(jobs: &[JobSnapshot]) -> Vec<CoreStep> {
+    let waiting = jobs.iter().any(|job| {
+        job.kind == JOB_KIND && matches!(job.state, JobState::Running | JobState::Queued)
+    });
+    if waiting {
+        return Vec::new();
+    }
+    restart(JOB_KIND, JOB_TITLE)
+}
+
+/// Read a newer Takeout from the start, stopping any read of an earlier one.
+pub fn takeout_steps() -> Vec<CoreStep> {
+    restart(TAKEOUT_JOB_KIND, TAKEOUT_JOB_TITLE)
+}
+
+/// The check at launch and while the app is open. It does nothing while
+/// watching is stopped or the mailbox cannot be read.
+pub fn tick(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Vec<CoreStep>, PluginError> {
+    if should_check(ctx)? {
+        Ok(check_steps(jobs))
+    } else {
+        Ok(Vec::new())
+    }
 }
 
 /// Accept or dismiss one proposal. An accepted one becomes a To do row.
@@ -426,4 +467,41 @@ fn save_check(
         params![problem, forwarded.map(|n| n as i64)],
     )?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn job(kind: &str, state: JobState) -> JobSnapshot {
+        JobSnapshot {
+            id: kind.into(),
+            plugin_id: "degoogle-gmail".into(),
+            kind: kind.into(),
+            title: String::new(),
+            part: String::new(),
+            state,
+            done: 0,
+            total: 0,
+            message: String::new(),
+        }
+    }
+
+    #[test]
+    fn a_check_waits_for_one_already_queued_or_running() {
+        for state in [JobState::Queued, JobState::Running] {
+            assert_eq!(check_steps(&[job(JOB_KIND, state)]), Vec::new());
+        }
+    }
+
+    #[test]
+    fn a_check_replaces_a_row_that_has_stopped() {
+        let fresh = restart(JOB_KIND, JOB_TITLE);
+        assert_eq!(check_steps(&[]), fresh);
+        for state in [JobState::Done, JobState::Failed, JobState::Paused] {
+            assert_eq!(check_steps(&[job(JOB_KIND, state)]), fresh);
+        }
+        let other = job(TAKEOUT_JOB_KIND, JobState::Running);
+        assert_eq!(check_steps(&[other]), fresh);
+    }
 }

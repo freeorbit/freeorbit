@@ -14,6 +14,9 @@ fn plugins() -> Vec<Arc<dyn Plugin>> {
 
 const BINDINGS: &str = "../../../packages/plugin-client/src/bindings.ts";
 
+/// How long the shell waits between asking core which plugins are due.
+const TICK_CHECK: std::time::Duration = std::time::Duration::from_secs(60);
+
 pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
         commands::app::app_info,
@@ -151,21 +154,22 @@ pub fn run() {
             });
             app.manage(commands::update::PendingUpdate::default());
             commands::update::check_at_launch(app.handle().clone());
-            watch_while_open(app.handle().clone());
+            tick_while_open(app.handle().clone());
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("run Dealphabet");
 }
 
-/// Check the new mailbox for missed services at launch, then every 15
-/// minutes while the app is open (GM-21). It is not a background service.
-fn watch_while_open(handle: tauri::AppHandle) {
+/// Give plugins their periodic turn at launch and while the app is open. Core
+/// decides which are due, so this wakes often and each plugin keeps its own
+/// interval. It is not a background service.
+fn tick_while_open(handle: tauri::AppHandle) {
     std::thread::spawn(move || loop {
         if let Some(core) = handle.try_state::<Core>() {
-            let _ = commands::gmail::finish::watch_tick(&core);
+            core.tick(std::time::Instant::now());
         }
-        std::thread::sleep(std::time::Duration::from_secs(15 * 60));
+        std::thread::sleep(TICK_CHECK);
     });
 }
 
