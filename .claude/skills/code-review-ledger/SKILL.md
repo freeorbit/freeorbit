@@ -14,7 +14,7 @@ description: >-
 
 # Code review ledger
 
-The rubric is `docs/workflow/code-standards.md`. The ledger is `docs/workflow/review-findings.md`. The agent is `code-reviewer`. It is read-only. Only this skill writes the ledger.
+The rubric is `docs/workflow/code-standards.md`. The ledger is `docs/workflow/review-findings.md`, and closed findings keep their details in `docs/workflow/review-findings-closed.md`. The agent is `code-reviewer`. It is read-only. Only this skill writes either file.
 
 The ledger's header keeps two lines of state:
 
@@ -104,11 +104,13 @@ Drop what it drops. Apply its downgrades. Keep a dropped draft's ID and reason f
 
 ## 5. Apply
 
-Edit the ledger. Do not rewrite it. Its layout is tables, so Ken can scan it:
+Edit the ledger. Do not rewrite it. Do not read the closed file in full. Its layout is tables, so Ken can scan it:
 
 - **Three groups**, by what is left to do. **Open**: proposed, accepted, deferred. **Fixed, waiting for review**: fixed. **Closed**: verified, rejected, accepted-risk, superseded. An empty group says "None." and is kept.
 - **Summary** has one table per group, one row per finding: `| [ID](#id) | Severity | Status | Title | Where |`. Where is the main file and line, or the advisory ID, as a short code span.
-- **The detail sections** use the same three headings. Each finding is `### <ID>`, its title in bold, and a two-column `| Field | Value |` table with the rows Status, Severity, Confidence, Rule, Note (only when there is one, such as a conflict with a decision), Found, Evidence, Why it matters, Suggestion, Decision. Escape `|` in a cell as `\|`.
+- **The detail sections** use the Open and Fixed, waiting for review headings here, and Closed details are in the closed file. Each finding is `### <ID>`, its title in bold, and a two-column `| Field | Value |` table with the rows Status, Severity, Confidence, Rule, Note (only when there is one, such as a conflict with a decision), Found, Evidence, Why it matters, Suggestion, Decision. Escape `|` in a cell as `\|`.
+
+- **The closed file** holds the detail sections of Closed findings, newest first. Their summary rows stay in the ledger and link to it as `[ID](review-findings-closed.md#id)`. A finding moves there in the step that closes it. A closed finding that comes back moves its details to the ledger, under Open, and its row link changes to `#id`.
 
 Keep the summary row and the detail table in step on every change. When a finding moves between groups, move both.
 

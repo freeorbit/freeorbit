@@ -13,7 +13,7 @@ description: >-
 
 # Commit
 
-This skill lives only in this project. It overrides "Ask before commit or push" in ~/.claude/CLAUDE.md for commits in this repo only. Pushes and pull requests still follow that file.
+This skill lives only in this project.
 
 ## When to ask
 

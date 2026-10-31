@@ -19,6 +19,7 @@ Where each area stands is in [workflow/build-order.md](workflow/build-order.md):
 | [workflow/test-data-process.md](workflow/test-data-process.md) | How the app and plugins are built and tested with synthetic data only. The tool in `tools/testdata` is the only writer. A stamp says when the spec and the generator were last updated, and a test fails when they drift. |
 | [workflow/testing-by-hand.md](workflow/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
 | [workflow/code-standards.md](workflow/code-standards.md) | The rules code is written and reviewed against: structure, naming, comments, size, security, and the severity scale. It grows only by findings Ken accepts. |
+| [workflow/review-findings-closed.md](workflow/review-findings-closed.md) | The full record of each closed review finding, looked up by ID. Written by the `code-review-ledger` skill. |
 | [workflow/review-findings.md](workflow/review-findings.md) | The code reviewer's findings, each with evidence, a rule, and Ken's verdict. Written by the `code-review-ledger` skill. |
 | [workflow/troubleshooting.md](workflow/troubleshooting.md) | Every issue we hit, with the symptom, cause, and fix. Read it before debugging. |
 | [workflow/decisions.md](workflow/decisions.md) | Agreed decisions, with the date and the reason. |

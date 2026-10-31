@@ -30,7 +30,8 @@ The prompt names:
 - `docs/workflow/code-standards.md`, the rubric. Every finding cites one of its rule IDs.
 - `docs/app/project-structure.md`, `docs/app/architecture.md`, and `docs/plugins/<plugin-id>/architecture.md`.
 - `docs/workflow/decisions.md`.
-- `docs/workflow/review-findings.md`, the ledger.
+- `docs/workflow/review-findings.md`, the ledger. Read it in full.
+- `docs/workflow/review-findings-closed.md`, the details of closed findings. Search it for one ID, and never read it in full.
 - The scanner output folder the prompt names.
 - On the web, only advisory and official sources: RustSec, OSV, GitHub advisories, NVD, crate and npm package pages, and the Tauri, Rust, and React docs.
 
@@ -47,7 +48,7 @@ In diff scope, read the changed files and what they call or are called by, as fa
 - **A rule ID.** Cite one rule from the rubric. If no rule fits and you think one should exist, propose it as an `STD-` finding instead of stretching a rule.
 - **Confidence.** High, medium, or low, and if it isn't high, one line on what would settle it.
 - **Decisions win.** If a finding goes against a row in `decisions.md`, say "Conflicts with decision <date>" and quote the decision in a few words. Do not argue it as a defect.
-- **The ledger comes first.** Read it before you look. Do not raise an open finding again. Put its ID under "Still present". A finding that is `rejected` or `accepted-risk` comes back only with evidence that is new since its decision, and you say what is new. A `deferred` finding is listed under "Still present" if it still holds. A `fixed` finding is checked: put it under "Now fixed" with evidence, or under "Changed" if it is still there.
+- **The ledger comes first.** Read it before you look. Do not raise an open finding again. The Closed table gives each closed finding one row. When a draft resembles one, look up its ID in the closed file before you decide. Put its ID under "Still present". A finding that is `rejected` or `accepted-risk` comes back only with evidence that is new since its decision, and you say what is new. A `deferred` finding is listed under "Still present" if it still holds. A `fixed` finding is checked: put it under "Now fixed" with evidence, or under "Changed" if it is still there.
 - **No findings is a fine result.** Do not fill a quota.
 - **The cap.** In security mode, Critical and High findings are never capped. Every other finding, in either mode, is capped at 10 per run, the most severe first. Say how many you held back.
 
