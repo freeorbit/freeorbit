@@ -28,7 +28,7 @@ Deferred: none. | Deferred: <n> times, last at <short HEAD> on <date>.
 ## 0. Trigger
 
 - **Manual**: Ken asks for a review. Run it now, no defer prompt. A full review runs as below. A diff review covers the whole backlog since `Last reviewed`, deferred chunks included.
-- **Automatic**: chunk end, before the commit proposal. Ask Ken once with AskUserQuestion: run the diff review now (recommended), or defer it. Show the range (`<Last reviewed>..HEAD`, plus uncommitted when there is any), the commit count from `git rev-list --count <Last reviewed>..HEAD`, and the `Deferred` line when it is not `none`.
+- **Automatic**: chunk end, before the commit proposal. Ask Ken once with the structured question tool: run the diff review now (recommended), or defer it. Show the range (`<Last reviewed>..HEAD`, plus uncommitted when there is any), the commit count from `git rev-list --count <Last reviewed>..HEAD`, and the `Deferred` line when it is not `none`.
   - **Run now**: go on to step 1 in diff mode.
   - **Defer**: run nothing, scans included. Set the `Deferred` line: add one to the count, or start at 1, with the short HEAD and the date. Leave `Last reviewed` alone. Tell Ken the backlog will be reviewed the next time he runs it, then go on to the commit proposal. The ledger edit is committed with the chunk.
 
@@ -125,7 +125,7 @@ Keep the summary row and the detail table in step on every change. When a findin
 
 ## 6. Ask Ken
 
-Ask once, with AskUserQuestion, in batches of about 5. One question per new or changed finding: the ID, severity, title, and evidence in a line. The options are Accept, Defer, and Reject, plus Accept risk for a `SEC-` or `DEP-` finding. Recommend one and say why. Ken can add a note with "Other".
+Ask once, with the structured question tool, in batches of about 5. One question per new or changed finding: the ID, severity, title, and evidence in a line. The options are Accept, Defer, and Reject, plus Accept risk for a `SEC-` or `DEP-` finding. Recommend one and say why. Ken can add a note with "Other".
 
 Write each answer into the finding's Status cell (in both tables) and its Decision row as `<note>, <date>`. Move a rejected, accepted-risk, or superseded finding under Closed. A deferred one stays under Open.
 

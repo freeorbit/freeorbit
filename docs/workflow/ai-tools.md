@@ -30,7 +30,7 @@ Canonical agents use `name`, `description`, `model: inherit`, and a comma-separa
 
 Keep skill instructions portable. Both tools load `name`, `description`, and `disable-model-invocation`; Claude-specific frontmatter or behavior needs an explicit compatibility check before it is relied on.
 
-Claude Code exposes a project skill as `/<skill-name>`. OpenCode can load it with `@<skill-name>`. These OpenCode wrappers provide the slash commands used directly in this repo:
+Claude Code exposes a project skill as `/<skill-name>`. OpenCode can load it with `@<skill-id>`, the ID OpenCode derives from the path (the folder name for `.claude/skills/<name>/SKILL.md`). These OpenCode wrappers provide the slash commands used directly in this repo:
 
 - `/make-test-files <arguments>` forwards the exact arguments to the canonical skill.
 - `/handoff` writes a handoff.
