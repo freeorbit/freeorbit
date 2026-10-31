@@ -1,0 +1,40 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.toolLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.note {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.waiting {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.link {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.address {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.host {
+  color: var(--color-text);
+  font-weight: 600;
+}

@@ -1,4 +1,5 @@
-//! Gmail's assistant tools (GM-05, GM-28, GM-30). Each adds only the fields
+//! Gmail's assistant tools (GM-05, GM-28, GM-30). The guide proposal (GM-29)
+//! is in `guide_proposal`. Each adds only the fields
 //! its story allows, and none can change the list, the pick, the category, or
 //! a status. What a tool reads never includes mail, subjects, or contacts.
 
@@ -7,6 +8,7 @@ use dealphabet_plugin_api::{AssistantDraft, AssistantTopic, PluginContext, Plugi
 use crate::provider::choice::{provider_choice_with, ProviderChoice};
 use crate::provider::providers::{self, Catalog};
 use crate::services::checklist::ServiceStatus;
+use crate::services::guide_proposal::{guide_row, guide_topic, GUIDE_TOOL};
 use crate::services::scan::{self, FoundService};
 use crate::tell;
 
@@ -24,6 +26,7 @@ pub fn topic(
     match tool_id {
         PROVIDERS_TOOL => providers_topic_with(ctx, providers::catalog()).map(Some),
         SENDER_TOOL => sender_topic(ctx, subject),
+        GUIDE_TOOL => Ok(guide_row(ctx, subject)?.as_ref().map(guide_topic)),
         _ => Ok(None),
     }
 }

@@ -20,6 +20,7 @@ mod services {
     pub(crate) mod checklist;
     pub(crate) mod export;
     pub(crate) mod guide;
+    pub(crate) mod guide_proposal;
     pub(crate) mod placement;
     pub(crate) mod scan;
 }
@@ -32,8 +33,8 @@ use std::time::Duration;
 
 use dealphabet_plugin_api::rusqlite::OptionalExtension;
 use dealphabet_plugin_api::{
-    AssistantDraft, AssistantTopic, CoreStep, JobRun, JobSnapshot, Manifest, Migration, Plugin,
-    PluginContext, PluginError,
+    AssistantDraft, AssistantProposal, AssistantTopic, CoreStep, JobRun, JobSnapshot, Manifest,
+    Migration, Plugin, PluginContext, PluginError, ProposalAsk,
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -91,6 +92,7 @@ pub use services::guide::{
     clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
     web_address, GuideState, OwnGuide, ServiceGuide,
 };
+pub use services::guide_proposal::{ask_with as guide_proposal_ask_with, GUIDE_TOOL};
 pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
     ListOrder,
@@ -392,6 +394,35 @@ impl Plugin for DegoogleGmail {
         tool_id: &str,
     ) -> Result<Option<AssistantDraft>, PluginError> {
         assistant::draft(ctx, tool_id)
+    }
+
+    fn assistant_proposal_ask(
+        &self,
+        ctx: &PluginContext,
+        tool_id: &str,
+        subject: &str,
+    ) -> Result<Option<ProposalAsk>, PluginError> {
+        services::guide_proposal::ask(ctx, tool_id, subject)
+    }
+
+    fn assistant_read_proposal(
+        &self,
+        ctx: &PluginContext,
+        _tool_id: &str,
+        subject: &str,
+        reply: &str,
+    ) -> Result<Option<AssistantProposal>, PluginError> {
+        services::guide_proposal::read(ctx, subject, reply)
+    }
+
+    fn assistant_save_proposal(
+        &self,
+        ctx: &PluginContext,
+        _tool_id: &str,
+        subject: &str,
+        reply: &str,
+    ) -> Result<(), PluginError> {
+        services::guide_proposal::save(ctx, subject, reply)
     }
 
     fn migrations(&self) -> &'static [Migration] {

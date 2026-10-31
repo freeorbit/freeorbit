@@ -27,3 +27,51 @@ pub struct AssistantDraft {
     pub instructions: String,
     pub request: String,
 }
+
+/// A structured proposal to ask for. The app calls the user's tool with
+/// `service`, if one is connected, and a model writes the reply.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProposalAsk {
+    /// What the user pressed, as the panel shows it.
+    pub asked: String,
+    /// The only thing that goes to the user's tool.
+    pub service: String,
+    pub instructions: String,
+    pub request: String,
+}
+
+/// A link in a proposal, split so the panel can show the whole address with
+/// the host picked out. It does not open from the panel.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ProposalLink {
+    pub label: String,
+    pub before: String,
+    pub host: String,
+    pub after: String,
+    /// The plugin's own check found this address off the expected sites.
+    pub marked: bool,
+    /// Save leaves this link out.
+    pub left_out: bool,
+}
+
+/// One section of a proposal.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ProposalSection {
+    pub heading: String,
+    pub text: Option<String>,
+    pub steps: Vec<String>,
+    pub links: Vec<ProposalLink>,
+}
+
+/// A model's reply, read into a proposal the user can save.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AssistantProposal {
+    /// The service's name, as the panel's fixed lines use it.
+    pub subject: String,
+    pub sections: Vec<ProposalSection>,
+    /// Save would replace something the user wrote, so it asks first.
+    pub replaces_own: bool,
+}

@@ -14,4 +14,5 @@ toml.workspace = true
 flate2.workspace = true
 tar.workspace = true
 zip.workspace = true
+serde_json.workspace = true
 tempfile.workspace = true

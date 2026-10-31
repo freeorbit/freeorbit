@@ -9,6 +9,7 @@
     "tauri": "pnpm --filter @dealphabet/desktop tauri",
     "try": "node tools/testdata/try.mjs",
     "ai:sync": "node tools/ai/adapters.mjs sync",
+    "ui:test": "node --test packages/ui-kit/src/*.test.ts",
     "ai:check": "node --test tools/ai/adapters.test.mjs && node tools/ai/adapters.mjs check"
   }
 }

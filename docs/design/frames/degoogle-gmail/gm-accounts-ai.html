@@ -104,21 +104,45 @@
   <div class="hstack tight mt-2"><span class="select" style="flex: 1">Gemma 4 E4B</span><span class="pill">This computer</span></div>
   <div class="small muted mt-2">What this helper is told</div>
   <div class="label mt-2">About: Chase, a proposal</div>
-  <div class="bubble mt-2">Check for newer steps</div>
-  <div class="vstack mt-4" style="font-size: 13px">
-    <p>Where to change it. Profile and settings, then Contact info. The link stays on the left.</p>
-    <p>Steps. Sign in, choose Email address, enter the new address, and confirm the code. A section on missing codes is included.</p>
+  <div class="bubble user mt-2">Check for newer steps</div>
+  <div class="tool-line mt-3"><span class="i i-search"></span>Used your tool: web_search</div>
+  <div class="guide mt-2">
+    <div class="guide-sec">
+      <div class="guide-head"><span class="chev"></span>Where to change it</div>
+      <div class="guide-body">
+        <p>Profile &amp; settings, then Contact info.</p>
+        <div class="link-row">
+          <div class="link-label">Contact info</div>
+          <div class="address">https://<span class="host">secure.chase.com</span>/profile/contact</div>
+        </div>
+        <div class="link-row">
+          <div class="link-label">Help with your email</div>
+          <div class="address">https://<span class="host">chase-help.example</span>/email</div>
+          <div class="status s-waiting">Not a domain from your mail</div>
+        </div>
+      </div>
+    </div>
+    <div class="guide-sec">
+      <div class="guide-head"><span class="chev"></span>Steps</div>
+      <ol class="guide-body">
+        <li class="hstack"><span class="badge">1</span>Sign in and open Profile &amp; settings.</li>
+        <li class="hstack"><span class="badge">2</span>Choose Contact info, then Email address.</li>
+      </ol>
+    </div>
+    <div class="guide-sec">
+      <div class="guide-head"><span class="chev closed"></span>If the code does not arrive<span class="status">2 steps</span></div>
+    </div>
   </div>
-  <div class="hstack mt-4">
+  <div class="hstack mt-3">
     <span class="btn primary">Save as my guide</span>
   </div>
-  <p class="small faint mt-2">Nothing on the left changes until you save. The category stays, and Chase is not marked done.</p>
+  <p class="small faint mt-2">Check each address first. Nothing on the left changes until you save, and Chase is not marked done.</p>
 
   <div class="ask" style="margin-top: auto">
     <span class="grow small faint">Check for newer steps</span>
     <span class="btn small">Ask</span>
   </div>
-  <p class="small faint mt-3">Runs on this computer. Nothing is sent anywhere.</p>
+  <p class="small faint mt-3">Runs on this computer. The service name goes to your tool.</p>
 </aside>
 <script src="../shared/shell.js"></script>
 </body>

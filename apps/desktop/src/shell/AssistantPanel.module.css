@@ -135,12 +135,9 @@
   white-space: pre-wrap;
 }
 
-.reply {
+.waiting {
   margin: 0;
-  font-size: var(--font-size-small);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+  color: var(--color-text-muted);
 }
 
 .ask {

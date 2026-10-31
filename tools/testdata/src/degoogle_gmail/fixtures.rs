@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::takeout::{build, tgz_bytes, write_file, zip64_bytes, zip_bytes, Profile};
-use super::{addresses, guides, providers};
+use super::{addresses, guides, proposals, providers};
 use crate::DEFAULT_SEED;
 
 const FIXTURE_README: &str = "\
@@ -31,6 +31,14 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `guide-empty-heading.toml` | A service file whose section has an empty heading. Asserts nothing yet. APP-24, GM-16. |
 | `guide-empty-text.toml` | A service file whose section has empty text. Asserts nothing yet. APP-24, GM-16. |
 | `guide-link-not-https.toml` | Buttons on `http://`, `mailto:`, and `javascript:` addresses. Asserts nothing yet. GM-16, GM-31. |
+| `guide-proposal-base.json` | The scripted proposal of three sections, with one link on the seen site and one off it. Also the reply to a typed question. GM-29. |
+| `guide-link-marks.json` | Links on row A that must or must not be marked, listed under `expect_marked`. Used on row E too, where none is. GM-29. |
+| `guide-proposal-long-link.json` | A 2,000-character address, and one with percent-encoded characters. GM-29. |
+| `guide-proposal-link-not-https.json` | Links Save keeps and leaves out, listed under `kept` and `left_out`. GM-29. |
+| `guide-proposal-link-none-https.json` | A proposal whose only links are left out. GM-29. |
+| `guide-proposal-claims-done.txt` | A reply saying the row is done, before a valid proposal. The status stays. GM-29. |
+| `guide-proposal-malformed-plain.txt`, `guide-proposal-malformed-empty.json`, `guide-proposal-malformed-no-text.json` | Replies that cannot be read as a proposal. GM-29. |
+| `guide-tool-page-gives-orders.txt` | A tool reply telling the assistant to mark the row done and delete the user's guide. GM-29. |
 | `own-note-long.txt` | A pasted note of 100,000 characters with mixed CRLF and LF, a tab, and CJK, ending in `DLPH-OWN-GUIDE-15-NOTE`. GM-31, GM-27. |
 | `addr-inputs.toml` | D13 and the `addr-own` inputs, each listed as accepted or refused by the new-address check. GM-06, GM-24. |
 | `setup-guide-missing.toml` | A provider snapshot whose one provider has no setup guide. No verdict yet, so it asserts only that the parser refuses it. GM-06. |
@@ -98,6 +106,7 @@ Hi\n"
     write_file(&split.join("takeout-001.zip"), &one)?;
     write_file(&split.join("takeout-003.zip"), &one)?;
     guides::write_fixtures(dir)?;
+    proposals::write_fixtures(dir)?;
     addresses::write_fixtures(dir)?;
     providers::write_fixtures(dir)?;
     write_file(&dir.join("README.md"), FIXTURE_README.as_bytes())?;
@@ -182,6 +191,16 @@ mod tests {
             "guide-empty-heading.toml",
             "guide-empty-text.toml",
             "guide-link-not-https.toml",
+            "guide-proposal-base.json",
+            "guide-link-marks.json",
+            "guide-proposal-long-link.json",
+            "guide-proposal-link-not-https.json",
+            "guide-proposal-link-none-https.json",
+            "guide-proposal-claims-done.txt",
+            "guide-proposal-malformed-plain.txt",
+            "guide-proposal-malformed-empty.json",
+            "guide-proposal-malformed-no-text.json",
+            "guide-tool-page-gives-orders.txt",
             "own-note-long.txt",
             "addr-inputs.toml",
             "setup-guide-missing.toml",

@@ -17,7 +17,9 @@ mod tar_records;
 
 use std::time::Duration;
 
-pub use assistant::{AssistantDraft, AssistantTopic};
+pub use assistant::{
+    AssistantDraft, AssistantProposal, AssistantTopic, ProposalAsk, ProposalLink, ProposalSection,
+};
 pub use context::PluginContext;
 pub use error::{ManifestError, PluginError};
 pub use files::{ApprovedFile, ApprovedFiles};
@@ -85,6 +87,42 @@ pub trait Plugin: Send + Sync {
     ) -> Result<Option<AssistantDraft>, PluginError> {
         let _ = (ctx, tool_id);
         Ok(None)
+    }
+
+    /// The proposal one of this plugin's tools asks for. None when the tool
+    /// makes none, or the subject has gone.
+    fn assistant_proposal_ask(
+        &self,
+        ctx: &PluginContext,
+        tool_id: &str,
+        subject: &str,
+    ) -> Result<Option<ProposalAsk>, PluginError> {
+        let _ = (ctx, tool_id, subject);
+        Ok(None)
+    }
+
+    /// Read a model's reply into a proposal. None when it cannot be read as one.
+    fn assistant_read_proposal(
+        &self,
+        ctx: &PluginContext,
+        tool_id: &str,
+        subject: &str,
+        reply: &str,
+    ) -> Result<Option<AssistantProposal>, PluginError> {
+        let _ = (ctx, tool_id, subject, reply);
+        Ok(None)
+    }
+
+    /// Store a proposal the user chose to save. Nothing else stores one.
+    fn assistant_save_proposal(
+        &self,
+        ctx: &PluginContext,
+        tool_id: &str,
+        subject: &str,
+        reply: &str,
+    ) -> Result<(), PluginError> {
+        let _ = (ctx, tool_id, subject, reply);
+        Err(PluginError::Other("This helper cannot do that.".into()))
     }
 
     /// How often `tick` runs while the app is open. The default never does.

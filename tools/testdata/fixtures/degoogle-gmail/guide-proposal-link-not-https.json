@@ -1,0 +1,50 @@
+{
+  "kept": [
+    "Kept one",
+    "Kept two"
+  ],
+  "left_out": [
+    "Left one",
+    "Left two",
+    "Left three"
+  ],
+  "sections": [
+    {
+      "heading": "Where to change it",
+      "text": "Profile. DLPH-PROPOSAL-4-S1"
+    },
+    {
+      "heading": "Steps",
+      "steps": [
+        "Sign in.",
+        "Change it. DLPH-PROPOSAL-4-S2"
+      ]
+    },
+    {
+      "heading": "Pages",
+      "links": [
+        {
+          "address": "https://help.first-harbor-bank.test/a",
+          "label": "Kept one"
+        },
+        {
+          "address": "HTTPS://help.first-harbor-bank.test/b",
+          "label": "Kept two"
+        },
+        {
+          "address": "http://help.first-harbor-bank.test/c",
+          "label": "Left one"
+        },
+        {
+          "address": "mailto:help@elsewhere.test",
+          "label": "Left two"
+        },
+        {
+          "address": "javascript:void(0)",
+          "label": "Left three"
+        }
+      ],
+      "text": "Help. DLPH-PROPOSAL-4-S3"
+    }
+  ]
+}

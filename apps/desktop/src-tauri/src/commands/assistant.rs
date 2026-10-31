@@ -3,6 +3,7 @@
 
 use dealphabet_core::ai::chat::{ChatState, DraftState};
 use dealphabet_core::ai::panel::AssistantPanel;
+use dealphabet_core::ai::tool_server::ToolServer;
 use dealphabet_core::Core;
 use tauri::{AppHandle, Manager, State};
 
@@ -101,6 +102,83 @@ pub fn assistant_draft(
 #[specta::specta]
 pub fn clear_assistant_draft(core: State<'_, Core>, plugin_id: String) -> Result<(), CommandError> {
     core.clear_draft(&plugin_id)?;
+    Ok(())
+}
+
+/// A control asked for a proposal. It arrives in `chat_state`.
+#[tauri::command]
+#[specta::specta]
+pub fn start_assistant_proposal(
+    core: State<'_, Core>,
+    plugin_id: String,
+    tool_id: String,
+    subject: String,
+) -> Result<(), CommandError> {
+    core.start_proposal(&plugin_id, &tool_id, &subject)?;
+    Ok(())
+}
+
+/// Store the proposal in the panel. `replace` is the user's yes to replacing
+/// what they wrote.
+#[tauri::command]
+#[specta::specta]
+pub fn save_assistant_proposal(
+    core: State<'_, Core>,
+    plugin_id: String,
+    replace: bool,
+) -> Result<(), CommandError> {
+    core.save_proposal(&plugin_id, replace)?;
+    Ok(())
+}
+
+/// The saved tool server, and what it offers now (APP-32).
+#[tauri::command]
+#[specta::specta]
+pub async fn tool_server(app: AppHandle) -> Result<ToolServer, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Core>()
+            .tool_server()
+            .map_err(CommandError::from)
+    })
+    .await?
+}
+
+/// Connect to a server the user runs. Saved only if it answers.
+#[tauri::command]
+#[specta::specta]
+pub async fn connect_tool_server(
+    app: AppHandle,
+    address: String,
+) -> Result<ToolServer, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Core>()
+            .connect_tool_server(&address)
+            .map_err(CommandError::from)
+    })
+    .await?
+}
+
+/// Pick the tool and the text to send.
+#[tauri::command]
+#[specta::specta]
+pub async fn set_tool_choice(
+    app: AppHandle,
+    tool: String,
+    text: String,
+) -> Result<ToolServer, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Core>()
+            .set_tool_choice(&tool, &text)
+            .map_err(CommandError::from)
+    })
+    .await?
+}
+
+/// Forget the tool server.
+#[tauri::command]
+#[specta::specta]
+pub fn remove_tool_server(core: State<'_, Core>) -> Result<(), CommandError> {
+    core.remove_tool_server()?;
     Ok(())
 }
 

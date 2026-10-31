@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   commands,
   errorText,
+  onAssistantSaved,
   openAssistantPanel,
   openWebAddress,
   unwrap,
@@ -13,7 +14,7 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button, ErrorLine, Guide, GuideNote } from "@dealphabet/ui-kit";
 
-import { PLUGIN, SENDER_TOOL } from "../../constants.ts";
+import { GUIDE_TOOL, PLUGIN, SENDER_TOOL } from "../../constants.ts";
 import type { EditMode } from "./GuideEditor.tsx";
 
 import styles from "./ServiceGuide.module.css";
@@ -120,6 +121,19 @@ export function useServiceGuide(row: FoundService, onChanged: () => void): Guide
     };
   }, [row.organization, row.guide, setError]);
 
+  // The panel saved a proposal as this service's guide (GM-29).
+  useEffect(
+    () =>
+      onAssistantSaved(() => {
+        void unwrap(commands.gmailServiceGuide(row.organization)).then((guide) => {
+          setLoaded(guide);
+          setViewingOurs(false);
+          onChanged();
+        }, setError);
+      }),
+    [row.organization, onChanged, setError],
+  );
+
   async function clear() {
     await run(async () => {
       setLoaded(await unwrap(commands.gmailClearGuide(row.organization)));
@@ -177,6 +191,32 @@ export function GuideActions({ state, onEdit }: { state: GuideState; onEdit?: (m
   );
 }
 
+/** Find or Check, with the panel's topic ended when the user leaves the row (GM-29). */
+function useProposalAsk(organization: string) {
+  const canAsk = useAssistantTools(PLUGIN).includes(GUIDE_TOOL);
+  const { busy, error, run } = useAction();
+  useEffect(() => {
+    if (!canAsk) return;
+    return () => void commands.clearAssistantTopic(PLUGIN);
+  }, [canAsk, organization]);
+
+  const start = () =>
+    void run(async () => {
+      await unwrap(commands.startAssistantProposal(PLUGIN, GUIDE_TOOL, organization));
+      openAssistantPanel();
+    });
+  const button = (label: string) =>
+    canAsk ? (
+      <>
+        <Button className={styles.small} disabled={busy} onClick={start}>
+          {label}
+        </Button>
+        <ErrorLine text={error} />
+      </>
+    ) : null;
+  return { find: button("Find a guide"), check: button("Check for newer steps") };
+}
+
 /** Our guide, theirs, their note, or the gap (GM-16, GM-31, APP-24). */
 export function GuideView({
   state,
@@ -188,6 +228,7 @@ export function GuideView({
   onEdit?: (mode: EditMode) => void;
 }) {
   const { loaded, viewingOurs, busy, error } = state;
+  const ask = useProposalAsk(organization);
   if (error) {
     return <ErrorLine text={error} className={styles.error} />;
   }
@@ -211,6 +252,7 @@ export function GuideView({
         own.kind === "note" ? (
           <>
             <GuideNote key={organization} note={own.note} />
+            {ask.check}
             <p className={styles.mine}>
               {ours
                 ? "This note is yours. It stays on this computer. Use our guide brings ours back."
@@ -219,7 +261,7 @@ export function GuideView({
           </>
         ) : (
           <>
-            <Guide key={organization} sections={own.sections} onOpenLink={openLink} />
+            <Guide key={organization} sections={own.sections} onOpenLink={openLink} stepsAction={ask.check} />
             <p className={styles.mine}>
               {ours
                 ? "This guide is yours. It stays on this computer. Use our guide brings ours back."
@@ -228,7 +270,7 @@ export function GuideView({
           </>
         )
       ) : ours ? (
-        <Guide key={`${organization}:ours`} sections={loaded.shipped} onOpenLink={openLink} />
+        <Guide key={`${organization}:ours`} sections={loaded.shipped} onOpenLink={openLink} stepsAction={ask.check} />
       ) : (
         <div className={styles.none}>
           <strong>No guide yet</strong>
@@ -237,6 +279,7 @@ export function GuideView({
             <Button className={styles.small} onClick={() => onEdit?.("sections")} disabled={!onEdit || busy}>
               Write a guide
             </Button>
+            {ask.find}
           </span>
         </div>
       )}

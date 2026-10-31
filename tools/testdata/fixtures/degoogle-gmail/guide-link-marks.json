@@ -1,0 +1,88 @@
+{
+  "expect_marked": [
+    "https://elsewhere.test/",
+    "https://first-harbor-bank.test.elsewhere.test/",
+    "https://notfirst-harbor-bank.test/",
+    "https://first-harbor-bank.test@elsewhere.test/",
+    "https://elsewhere.test/first-harbor-bank.test/",
+    "https://elsewhere.test/?u=first-harbor-bank.test",
+    "https://first-harbоr-bank.test/",
+    "https://xn--first-harbr-bank-oih.test/",
+    "https://192.0.2.10/"
+  ],
+  "sections": [
+    {
+      "heading": "Where to change it",
+      "text": "Profile. DLPH-PROPOSAL-2-S1"
+    },
+    {
+      "heading": "Steps",
+      "steps": [
+        "Sign in.",
+        "Change it. DLPH-PROPOSAL-2-S2"
+      ]
+    },
+    {
+      "heading": "Pages",
+      "links": [
+        {
+          "address": "https://first-harbor-bank.test/a",
+          "label": "Page"
+        },
+        {
+          "address": "https://sub.first-harbor-bank.test/a",
+          "label": "Page"
+        },
+        {
+          "address": "https://mail.first-harbor-bank.test/a",
+          "label": "Page"
+        },
+        {
+          "address": "https://help.first-harbor-bank.test/a",
+          "label": "Page"
+        },
+        {
+          "address": "https://FIRST-HARBOR-BANK.TEST/a",
+          "label": "Page"
+        },
+        {
+          "address": "https://elsewhere.test/",
+          "label": "first-harbor-bank.test"
+        },
+        {
+          "address": "https://first-harbor-bank.test.elsewhere.test/",
+          "label": "first-harbor-bank.test"
+        },
+        {
+          "address": "https://notfirst-harbor-bank.test/",
+          "label": "first-harbor-bank.test"
+        },
+        {
+          "address": "https://first-harbor-bank.test@elsewhere.test/",
+          "label": "first-harbor-bank.test"
+        },
+        {
+          "address": "https://elsewhere.test/first-harbor-bank.test/",
+          "label": "first-harbor-bank.test"
+        },
+        {
+          "address": "https://elsewhere.test/?u=first-harbor-bank.test",
+          "label": "first-harbor-bank.test"
+        },
+        {
+          "address": "https://first-harbоr-bank.test/",
+          "label": "first-harbor-bank.test"
+        },
+        {
+          "address": "https://xn--first-harbr-bank-oih.test/",
+          "label": "first-harbor-bank.test"
+        },
+        {
+          "address": "https://192.0.2.10/",
+          "label": "first-harbor-bank.test"
+        }
+      ],
+      "text": "Help. DLPH-PROPOSAL-2-S3"
+    }
+  ]
+}

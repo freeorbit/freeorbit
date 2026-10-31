@@ -45,6 +45,7 @@ import {
   Users,
   Wrench,
   type LucideIcon,
+  Search,
 } from "lucide-react";
 
 /**
@@ -89,6 +90,7 @@ const ICONS = {
   retire: MailX,
   retry: RotateCw,
   running: LoaderCircle,
+  search: Search,
   settings: Settings,
   setup: UserPlus,
   size: Gauge,

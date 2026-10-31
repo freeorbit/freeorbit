@@ -17,6 +17,7 @@ import {
 import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
+import { ToolServerRows } from "./ToolServerRows.tsx";
 import { AssistantGroup } from "./AssistantGroup.tsx";
 import { BackupDialog, MoveFolderDialog, RestoreDialog } from "./DataDialogs.tsx";
 import styles from "./Settings.module.css";
@@ -84,7 +85,8 @@ const LOOK_ROWS: {
 ];
 
 // app-settings and app-settings-custom. APP-18 shows and moves the folder, and
-// APP-21 is backup and restore. APP-19 is the Advanced section, empty for now.
+// APP-21 is backup and restore. APP-19 is the Advanced section, which holds the
+// tool server (APP-32) while the assistant is on.
 // APP-22 is Light or Dark and one accent, and APP-26 the rest of the look, each
 // applied at once. Read again reopens APP-01. APP-20 is UpdatesGroup, and APP-12 and APP-17 are AssistantGroup.
 export function Settings() {
@@ -216,10 +218,14 @@ export function Settings() {
         <AssistantGroup />
 
         <GroupBox title="Advanced" icon="tools">
-          <p className={styles.empty}>
-            No advanced settings yet. The app's own technical settings will go here. A plugin shows its advanced options
-            where they belong, marked Advanced.
-          </p>
+          {state.assistantOn ? (
+            <ToolServerRows />
+          ) : (
+            <p className={styles.empty}>
+              No advanced settings yet. The app's own technical settings will go here. A plugin shows its advanced
+              options where they belong, marked Advanced.
+            </p>
+          )}
         </GroupBox>
       </div>
       <ErrorLine text={error} />

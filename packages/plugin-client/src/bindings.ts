@@ -69,6 +69,21 @@ export const commands = {
 	assistantDraft: (pluginId: string) => typedError<DraftState_Serialize, CommandError>(__TAURI_INVOKE("assistant_draft", { pluginId })),
 	/**  Forget a finished draft, once the page has it. */
 	clearAssistantDraft: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("clear_assistant_draft", { pluginId })),
+	/**  A control asked for a proposal. It arrives in `chat_state`. */
+	startAssistantProposal: (pluginId: string, toolId: string, subject: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_assistant_proposal", { pluginId, toolId, subject })),
+	/**
+	 *  Store the proposal in the panel. `replace` is the user's yes to replacing
+	 *  what they wrote.
+	 */
+	saveAssistantProposal: (pluginId: string, replace: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("save_assistant_proposal", { pluginId, replace })),
+	/**  The saved tool server, and what it offers now (APP-32). */
+	toolServer: () => typedError<ToolServer_Serialize, CommandError>(__TAURI_INVOKE("tool_server")),
+	/**  Connect to a server the user runs. Saved only if it answers. */
+	connectToolServer: (address: string) => typedError<ToolServer_Serialize, CommandError>(__TAURI_INVOKE("connect_tool_server", { address })),
+	/**  Pick the tool and the text to send. */
+	setToolChoice: (tool: string, text: string) => typedError<ToolServer_Serialize, CommandError>(__TAURI_INVOKE("set_tool_choice", { tool, text })),
+	/**  Forget the tool server. */
+	removeToolServer: () => typedError<null, CommandError>(__TAURI_INVOKE("remove_tool_server")),
 	/**  Stop suggesting a model for this plugin (APP-30). */
 	dismissModelTip: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("dismiss_model_tip", { pluginId })),
 	/**  The vetted models, and any download under way (APP-13). */
@@ -325,6 +340,27 @@ export type AssistantPanel_Serialize = {
 	tip: ModelTip | null,
 };
 
+/**  A model's reply, read into a proposal the user can save. */
+export type AssistantProposal = AssistantProposal_Serialize | AssistantProposal_Deserialize;
+
+/**  A model's reply, read into a proposal the user can save. */
+export type AssistantProposal_Deserialize = {
+	/**  The service's name, as the panel's fixed lines use it. */
+	subject: string,
+	sections: ProposalSection_Deserialize[],
+	/**  Save would replace something the user wrote, so it asks first. */
+	replacesOwn: boolean,
+};
+
+/**  A model's reply, read into a proposal the user can save. */
+export type AssistantProposal_Serialize = {
+	/**  The service's name, as the panel's fixed lines use it. */
+	subject: string,
+	sections: ProposalSection_Serialize[],
+	/**  Save would replace something the user wrote, so it asks first. */
+	replacesOwn: boolean,
+};
+
 /**  Where the assistant stands, for the Assistant group in Settings. */
 export type AssistantSettings = AssistantSettings_Serialize | AssistantSettings_Deserialize;
 
@@ -382,6 +418,7 @@ export type ChatState_Deserialize = {
 	problem?: string | null,
 	/**  What the panel is about, set by a control in the plugin. */
 	topic?: AssistantTopic | null,
+	proposal?: ProposalState_Deserialize | null,
 };
 
 /**  A plugin's conversation, as the panel shows it. */
@@ -391,6 +428,7 @@ export type ChatState_Serialize = {
 	problem: string | null,
 	/**  What the panel is about, set by a control in the plugin. */
 	topic: AssistantTopic | null,
+	proposal: ProposalState_Serialize | null,
 };
 
 export type CheckResult = 
@@ -1238,6 +1276,76 @@ export type PrepareStatus_Serialize = {
 
 export type Proposal = Proposal_Serialize | Proposal_Deserialize;
 
+/**
+ *  A link in a proposal, split so the panel can show the whole address with
+ *  the host picked out. It does not open from the panel.
+ */
+export type ProposalLink = {
+	label: string,
+	before: string,
+	host: string,
+	after: string,
+	/**  The plugin's own check found this address off the expected sites. */
+	marked: boolean,
+	/**  Save leaves this link out. */
+	leftOut: boolean,
+};
+
+/**  One section of a proposal. */
+export type ProposalSection = ProposalSection_Serialize | ProposalSection_Deserialize;
+
+/**  One section of a proposal. */
+export type ProposalSection_Deserialize = {
+	heading: string,
+	text?: string | null,
+	steps: string[],
+	links: ProposalLink[],
+};
+
+/**  One section of a proposal. */
+export type ProposalSection_Serialize = {
+	heading: string,
+	text: string | null,
+	steps: string[],
+	links: ProposalLink[],
+};
+
+/**
+ *  A proposal in the panel. It is held with the conversation, and ends with
+ *  the topic it belongs to.
+ */
+export type ProposalState = ProposalState_Serialize | ProposalState_Deserialize;
+
+/**
+ *  A proposal in the panel. It is held with the conversation, and ends with
+ *  the topic it belongs to.
+ */
+export type ProposalState_Deserialize = {
+	running: boolean,
+	/**  How many lines of the conversation come before it. */
+	afterLines: number,
+	/**  The user's tool, when one was called for this. */
+	tool?: string | null,
+	view?: AssistantProposal_Deserialize | null,
+	/**  The reply came, and could not be read as a proposal. */
+	unreadable: boolean,
+};
+
+/**
+ *  A proposal in the panel. It is held with the conversation, and ends with
+ *  the topic it belongs to.
+ */
+export type ProposalState_Serialize = {
+	running: boolean,
+	/**  How many lines of the conversation come before it. */
+	afterLines: number,
+	/**  The user's tool, when one was called for this. */
+	tool: string | null,
+	view: AssistantProposal_Serialize | null,
+	/**  The reply came, and could not be read as a proposal. */
+	unreadable: boolean,
+};
+
 export type Proposal_Deserialize = {
 	organization: string,
 	name: string,
@@ -1522,6 +1630,33 @@ export type Tell_Serialize = {
 
 /**  The text size. Normal is the default. */
 export type TextSize = "normal" | "small" | "large";
+
+/**  The Tool server rows in Settings. */
+export type ToolServer = ToolServer_Serialize | ToolServer_Deserialize;
+
+/**  The Tool server rows in Settings. */
+export type ToolServer_Deserialize = {
+	address?: string | null,
+	/**  True when the server answered this check. */
+	answering: boolean,
+	/**  Tools the app can call: each takes one piece of text. */
+	tools: string[],
+	found: number,
+	tool?: string | null,
+	text: string,
+};
+
+/**  The Tool server rows in Settings. */
+export type ToolServer_Serialize = {
+	address: string | null,
+	/**  True when the server answered this check. */
+	answering: boolean,
+	/**  Tools the app can call: each takes one piece of text. */
+	tools: string[],
+	found: number,
+	tool: string | null,
+	text: string,
+};
 
 export type UpdateState = UpdateState_Serialize | UpdateState_Deserialize;
 

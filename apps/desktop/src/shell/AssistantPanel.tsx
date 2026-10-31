@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import {
   commands,
@@ -10,11 +10,12 @@ import {
   type ChatState,
   type ModelTip,
 } from "@dealphabet/plugin-client";
-import { Button, ErrorLine, Icon, Pill, Select } from "@dealphabet/ui-kit";
+import { Button, ErrorLine, Icon, Pill, Reply, Select } from "@dealphabet/ui-kit";
 
+import { ProposalCard } from "./ProposalCard.tsx";
 import styles from "./AssistantPanel.module.css";
 
-const NO_CHAT: ChatState = { lines: [], replying: false, problem: null, topic: null };
+const NO_CHAT: ChatState = { lines: [], replying: false, problem: null, topic: null, proposal: null };
 
 /** The fixed card for a plugin's suggested model. No model's words reach it. */
 function TipCard({
@@ -54,27 +55,29 @@ function TipCard({
 }
 
 /** The conversation, keeping the latest words in view as they arrive. */
-function Conversation({ chat }: { chat: ChatState }) {
+function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatState }) {
   const end = useRef<HTMLDivElement>(null);
   const last = chat.lines.at(-1)?.text.length;
+  const proposal = chat.proposal;
+  const hasView = Boolean(proposal?.view);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [chat.lines.length, last]);
+  }, [chat.lines.length, last, hasView]);
+  const card = proposal && <ProposalCard pluginId={pluginId} proposal={proposal} />;
 
   return (
     <div className={styles.lines}>
-      {chat.lines.map((line, index) =>
-        line.speaker === "you" ? (
-          <div key={index} className={styles.you}>
-            {line.text}
-          </div>
-        ) : (
-          <p key={index} className={styles.reply}>
-            {line.text || "Thinking…"}
-          </p>
-        ),
-      )}
-      {chat.topic && chat.lines.length > 0 && <p className={styles.faint}>{chat.topic.note}</p>}
+      {chat.lines.map((line, index) => (
+        <Fragment key={index}>
+          {line.speaker === "you" ? (
+            <div className={styles.you}>{line.text}</div>
+          ) : (
+            <div>{line.text ? <Reply text={line.text} /> : <p className={styles.waiting}>Thinking…</p>}</div>
+          )}
+          {index + 1 === proposal?.afterLines && card}
+        </Fragment>
+      ))}
+      {chat.topic?.note && chat.lines.length > 0 && <p className={styles.faint}>{chat.topic.note}</p>}
       <ErrorLine text={chat.problem} />
       <div ref={end} />
     </div>
@@ -83,8 +86,8 @@ function Conversation({ chat }: { chat: ChatState }) {
 
 // gm-ai-panel, gm-ai-instructions, and gm-ai-no-model. APP-29: a helper for the
 // plugin that is open, with its instructions shown read only. APP-30: the fixed
-// card. APP-31: the model for this plugin. It draws text as text, so a model's
-// reply cannot add links, images, or controls. The toggle is in the shell.
+// card. APP-31: the model for this plugin. A reply is laid out by the ui-kit's
+// Reply, which draws text as text, so it cannot add links, images, or controls. The toggle is in the shell.
 export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
   const [panel, setPanel] = useState<PanelState | null>(null);
   const [chat, setChat] = useState<ChatState>(NO_CHAT);
@@ -220,7 +223,7 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
           )}
           {tip}
           {chat.topic && <div className={styles.topic}>About: {chat.topic.label}</div>}
-          <Conversation chat={chat} />
+          <Conversation pluginId={id} chat={chat} />
           {chat.topic && chat.topic.prompts.length > 0 && (
             <div className={styles.prompts}>
               <div className={styles.topic}>Suggested</div>
@@ -257,7 +260,9 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
           </form>
           <p className={styles.faint}>
             {panel.onThisComputer
-              ? "Runs on this computer. Nothing is sent anywhere."
+              ? chat.proposal?.tool
+                ? "Runs on this computer. The service name goes to your tool."
+                : "Runs on this computer. Nothing is sent anywhere."
               : `What you ask goes to ${panel.server}${panel.encrypted ? "" : " and is not encrypted"}.`}
           </p>
         </>

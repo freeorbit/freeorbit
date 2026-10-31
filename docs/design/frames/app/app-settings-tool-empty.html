@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-settings-tool-empty</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-nav="settings" data-ai-on>
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Dealphabet</a><span class="sep">/</span>Settings</div>
+    <h1 class="title">Settings</h1>
+    <p class="lead">Change any of this at any time. Your moves are not reset.</p>
+  </header>
+
+  <div class="vstack" style="gap: var(--space-4); width: 100%; max-width: 760px; margin: 0 auto">
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-sparkles"></span>Assistant</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Assistant:</span><div><div class="hstack tight"><span class="switch on"></span><span class="small secondary">On</span></div><div class="form-note">Plugins work the same without it. Your progress is not reset.</div></div></div>
+        <div class="form-row"><span class="form-label">Where it runs:</span><div><div class="hstack tight"><span class="select">On this computer</span></div><div class="form-note">Nothing leaves this computer.</div></div></div>
+        <div class="form-row"><span class="form-label">Model:</span><div><div class="hstack tight"><span class="select">gemma3:4b</span><span class="btn small">Check again</span></div><div class="form-note">3 models found in Ollama on this computer. Every plugin uses this one unless you pick another.</div></div></div>
+        <div class="form-row"><span class="form-label">Ollama address:</span><div><div class="hstack tight"><span class="field" style="min-width: 260px">http://127.0.0.1:11434</span><span class="pill">Advanced</span></div><div class="form-note">Change this if Ollama runs on another computer.</div></div></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-wrench"></span>Advanced</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Tool server:</span><div><div class="hstack tight"><span class="field faint" style="min-width: 260px">http://127.0.0.1:8931/mcp</span><span class="btn small">Connect</span></div><div class="form-note">Nothing is connected. Add the address of a server you run, so the assistant can reach the web. The app does not install or start it.</div></div></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

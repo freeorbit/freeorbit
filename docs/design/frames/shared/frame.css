@@ -1083,6 +1083,11 @@ body:has(.ai-panel) .statusbar {
   gap: var(--space-2);
 }
 
+.ai-panel .guide-body li.hstack {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
 /* Dialog over a dimmed window */
 
 .overlay {
@@ -1176,6 +1181,90 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   align-self: flex-end;
   max-width: 85%;
   background: var(--color-accent-soft);
+}
+
+/* A reply in the panel: formatted text on the panel, with no box of its own. */
+
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.reply h3 {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+}
+
+.reply ul,
+.reply ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reply ul li {
+  position: relative;
+  padding-left: var(--space-4);
+}
+
+.reply ul li::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: var(--space-1);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+
+.reply .table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.reply .table {
+  font-size: var(--font-size-small);
+}
+
+/* What the app did for a reply: fixed words, never a model's. */
+
+.tool-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+/* A link in a proposal: its label, then its whole address. Not clickable. */
+
+.link-row {
+  min-width: 0;
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.link-row .link-label {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+}
+
+.link-row .address {
+  color: var(--color-text-muted);
+}
+
+.link-row .host {
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 /* Menu, opened from a select or a button */

@@ -4,6 +4,8 @@ mod assistant;
 mod copy;
 mod finish;
 mod gmail_imap;
+mod guide_proposal;
 mod moving;
 mod scan;
 mod tell;
+mod tool_stub;

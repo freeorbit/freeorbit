@@ -72,6 +72,11 @@ pub fn all() -> Vec<Scenario> {
             build: gmail_service_just_added,
         },
         Scenario {
+            name: "gmail-guide-assistant-ready",
+            about: "The enumerated mailbox is scanned with the assistant on. Two rows have the user's own guide, and Lumen Ferry was added.",
+            build: super::proposals::guide_assistant_ready,
+        },
+        Scenario {
             name: "gmail-setup-paused",
             about: "The tiny archive is read and Proton Mail is picked. No new address yet, so Prepare opens on setup. The app runs against the shipped providers, so Kestrel Mail and its guide marker do not show.",
             build: gmail_setup_paused,

@@ -45,8 +45,8 @@ id = "explain-sender"
 label = "Explain why a sender was flagged"
 
 [[ai_tools]]
-id = "explain-steps"
-label = "Explain how to change the email on a service"
+id = "guide-proposal"
+label = "Find or check the steps to change your email on a service"
 
 [[ai_tools]]
 id = "draft-notification"

@@ -4,6 +4,19 @@ import { commands } from "./bindings";
 
 const OPEN_EVENT = "dealphabet:open-assistant";
 
+const SAVED_EVENT = "dealphabet:assistant-saved";
+
+/** Tell a plugin's page that the panel saved a proposal. */
+export function notifyAssistantSaved(): void {
+  window.dispatchEvent(new Event(SAVED_EVENT));
+}
+
+/** Run `handler` when the panel saves a proposal. Returns how to stop. */
+export function onAssistantSaved(handler: () => void): () => void {
+  window.addEventListener(SAVED_EVENT, handler);
+  return () => window.removeEventListener(SAVED_EVENT, handler);
+}
+
 /** Open the assistant panel, from a control on a plugin's page. */
 export function openAssistantPanel(): void {
   window.dispatchEvent(new Event(OPEN_EVENT));

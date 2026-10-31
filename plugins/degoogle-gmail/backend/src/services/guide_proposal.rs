@@ -1,0 +1,379 @@
+//! Asking for a guide (GM-29). The prompt is the service name and its domains,
+//! and nothing else. The reply is a proposal in the panel, and is stored only
+//! when the user saves it as their guide. It never marks the row done.
+
+use std::collections::BTreeSet;
+
+use dealphabet_plugin_api::{
+    AssistantProposal, AssistantTopic, PluginContext, PluginError, ProposalAsk, ProposalLink,
+    ProposalSection,
+};
+use psl::Psl;
+use serde::Deserialize;
+
+use crate::services::catalog::{self, Catalog, GuideBody, GuideLink, GuideSection};
+use crate::services::guide::{save_guide_with, service_guide_with, OwnGuide};
+use crate::services::scan::{self, FoundService};
+
+pub const GUIDE_TOOL: &str = "guide-proposal";
+
+const INSTRUCTIONS: &str = r#"Write the steps to change the email address on the account at one service. Say only what you know or what the data shows. Reply with one JSON object and nothing else, in this shape: {"sections":[{"heading":"Where to change it","text":"One short paragraph.","steps":["One step."],"links":[{"label":"Short name","address":"https://example.test/page"}]}]}. A section has text or steps, and links only if you were given the address. Write two to four sections."#;
+
+/// Limits on a model's reply, far past a real guide (SEC-PARSE).
+const MAX_SECTIONS: usize = 20;
+const MAX_ITEMS: usize = 50;
+
+#[derive(Deserialize)]
+struct ReplyFile {
+    sections: Vec<ReplySection>,
+}
+
+#[derive(Deserialize)]
+struct ReplySection {
+    #[serde(default)]
+    heading: String,
+    #[serde(default)]
+    text: Option<String>,
+    #[serde(default)]
+    steps: Vec<String>,
+    #[serde(default)]
+    links: Vec<ReplyLink>,
+}
+
+#[derive(Deserialize)]
+struct ReplyLink {
+    #[serde(default)]
+    label: String,
+    #[serde(default)]
+    address: String,
+}
+
+/// The row a request is about. None when it has gone.
+pub(crate) fn guide_row(
+    ctx: &PluginContext,
+    organization: &str,
+) -> Result<Option<FoundService>, PluginError> {
+    let services = scan::status(ctx, None)?.services;
+    Ok(services
+        .into_iter()
+        .find(|row| row.organization == organization))
+}
+
+/// The name and the seen domains, which is all the assistant is told.
+fn row_facts(row: &FoundService) -> String {
+    if row.domains.is_empty() {
+        format!("Service: {}", row.name)
+    } else {
+        format!("Service: {}\nDomains: {}", row.name, row.domains.join(", "))
+    }
+}
+
+/// The panel's topic for a guide proposal.
+pub(crate) fn guide_topic(row: &FoundService) -> AssistantTopic {
+    AssistantTopic {
+        label: format!("{}, a proposal", row.name),
+        placeholder: "Ask about this proposal".to_owned(),
+        note: String::new(),
+        prompts: Vec::new(),
+        context: row_facts(row),
+    }
+}
+
+/// Whether the user sees a guide now, so the button is Check and not Find.
+fn shows_guide(
+    ctx: &PluginContext,
+    organization: &str,
+    catalog: &Catalog,
+) -> Result<bool, PluginError> {
+    let guide = service_guide_with(ctx, organization, catalog)?;
+    Ok(guide.own.is_some() || !guide.shipped.is_empty())
+}
+
+/// What Find or Check asks for.
+pub fn ask(
+    ctx: &PluginContext,
+    tool_id: &str,
+    organization: &str,
+) -> Result<Option<ProposalAsk>, PluginError> {
+    ask_with(ctx, tool_id, organization, catalog::shipped())
+}
+
+pub fn ask_with(
+    ctx: &PluginContext,
+    tool_id: &str,
+    organization: &str,
+    catalog: &Catalog,
+) -> Result<Option<ProposalAsk>, PluginError> {
+    if tool_id != GUIDE_TOOL {
+        return Ok(None);
+    }
+    let Some(row) = guide_row(ctx, organization)? else {
+        return Ok(None);
+    };
+    let asked = if shows_guide(ctx, organization, catalog)? {
+        "Check for newer steps"
+    } else {
+        "Find a guide"
+    };
+    Ok(Some(ProposalAsk {
+        asked: asked.to_owned(),
+        service: row.name.clone(),
+        instructions: INSTRUCTIONS.to_owned(),
+        request: row_facts(&row),
+    }))
+}
+
+/// The JSON object in a reply. A model may wrap it in words or a code fence.
+fn parse_reply(reply: &str) -> Option<Vec<ReplySection>> {
+    let start = reply.find('{')?;
+    let end = reply.rfind('}')?;
+    let file: ReplyFile = serde_json::from_str(reply.get(start..=end)?).ok()?;
+    let mut sections = file.sections;
+    sections.truncate(MAX_SECTIONS);
+    for section in &mut sections {
+        section.steps.truncate(MAX_ITEMS);
+        section.links.truncate(MAX_ITEMS);
+        section.heading = section.heading.trim().to_owned();
+        section.steps.retain(|step| !step.trim().is_empty());
+        section.links.retain(|link| !link.address.trim().is_empty());
+        section.text = section.text.take().filter(|text| !text.trim().is_empty());
+    }
+    sections.retain(|section| {
+        section.text.is_some() || !section.steps.is_empty() || !section.links.is_empty()
+    });
+    (!sections.is_empty()).then_some(sections)
+}
+
+/// A host's registrable domain, in lower case. An IP address is its own.
+fn site(host: &str) -> String {
+    let host = host.trim_end_matches('.').to_lowercase();
+    psl::List
+        .domain(host.as_bytes())
+        .and_then(|domain| std::str::from_utf8(domain.as_bytes()).ok())
+        .map_or(host.clone(), str::to_owned)
+}
+
+/// The host of an address, as a browser reads it, with an international
+/// name in its `xn--` form. None when it has none, as with `mailto:`.
+fn address_host(address: &str) -> Option<String> {
+    let url = url::Url::parse(address).ok()?;
+    url.host_str().map(str::to_owned)
+}
+
+fn is_https(address: &str) -> bool {
+    url::Url::parse(address).is_ok_and(|url| url.scheme() == "https")
+}
+
+/// Split an address as written around its host, for the panel to pick out.
+fn split_address(address: &str) -> (String, String, String) {
+    let whole = || (address.to_owned(), String::new(), String::new());
+    let Some(scheme_end) = address.find("://").map(|at| at + 3) else {
+        return whole();
+    };
+    let rest = &address[scheme_end..];
+    let authority = rest.find(['/', '\\', '?', '#']).unwrap_or(rest.len());
+    let host_start = rest[..authority].rfind('@').map_or(0, |at| at + 1);
+    let split = scheme_end + host_start;
+    let split_end = scheme_end + authority;
+    (
+        address[..split].to_owned(),
+        address[split..split_end].to_owned(),
+        address[split_end..].to_owned(),
+    )
+}
+
+/// One link as the panel shows it. Only the host decides the mark, and a row
+/// with no domains marks nothing.
+fn proposal_link(link: &ReplyLink, sites: &BTreeSet<String>) -> ProposalLink {
+    let address = link.address.trim();
+    let (before, host, after) = split_address(address);
+    let on_site = address_host(address).is_some_and(|host| sites.contains(&site(&host)));
+    ProposalLink {
+        label: if link.label.trim().is_empty() {
+            address.to_owned()
+        } else {
+            link.label.trim().to_owned()
+        },
+        before,
+        host,
+        after,
+        marked: !sites.is_empty() && !on_site,
+        left_out: !is_https(address),
+    }
+}
+
+/// The reply as the panel shows it. None when it cannot be read as a proposal.
+pub fn read(
+    ctx: &PluginContext,
+    organization: &str,
+    reply: &str,
+) -> Result<Option<AssistantProposal>, PluginError> {
+    read_with(ctx, organization, reply, catalog::shipped())
+}
+
+pub fn read_with(
+    ctx: &PluginContext,
+    organization: &str,
+    reply: &str,
+    catalog: &Catalog,
+) -> Result<Option<AssistantProposal>, PluginError> {
+    let (Some(row), Some(sections)) = (guide_row(ctx, organization)?, parse_reply(reply)) else {
+        return Ok(None);
+    };
+    let sites: BTreeSet<String> = row.domains.iter().map(|domain| site(domain)).collect();
+    let sections = sections
+        .iter()
+        .map(|section| ProposalSection {
+            heading: section.heading.clone(),
+            text: section.text.clone(),
+            steps: section.steps.clone(),
+            links: section
+                .links
+                .iter()
+                .map(|link| proposal_link(link, &sites))
+                .collect(),
+        })
+        .collect();
+    let replaces_own = service_guide_with(ctx, organization, catalog)?
+        .own
+        .is_some();
+    Ok(Some(AssistantProposal {
+        subject: row.name,
+        sections,
+        replaces_own,
+    }))
+}
+
+/// A section as the user's guide stores it, without any link that is not https.
+fn saved_section(section: ReplySection) -> GuideSection {
+    let body = if section.steps.is_empty() {
+        GuideBody::Paragraph {
+            text: section.text.unwrap_or_default(),
+        }
+    } else {
+        GuideBody::Steps {
+            steps: section.steps,
+        }
+    };
+    GuideSection {
+        heading: section.heading,
+        body,
+        links: section
+            .links
+            .into_iter()
+            .filter_map(|link| {
+                let url = url::Url::parse(link.address.trim()).ok()?;
+                (url.scheme() == "https").then(|| GuideLink {
+                    label: link.label,
+                    address: url.to_string(),
+                })
+            })
+            .collect(),
+    }
+}
+
+/// Store the reply as the user's guide (GM-31). The status does not change,
+/// and our guide stays as shipped.
+pub fn save(ctx: &PluginContext, organization: &str, reply: &str) -> Result<(), PluginError> {
+    save_with(ctx, organization, reply, catalog::shipped())
+}
+
+pub fn save_with(
+    ctx: &PluginContext,
+    organization: &str,
+    reply: &str,
+    catalog: &Catalog,
+) -> Result<(), PluginError> {
+    let sections = parse_reply(reply)
+        .ok_or_else(|| PluginError::Other("There is no proposal to save.".to_owned()))?;
+    let sections = sections.into_iter().map(saved_section).collect();
+    save_guide_with(ctx, organization, OwnGuide::Sections { sections }, catalog)?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sites(domains: &[&str]) -> BTreeSet<String> {
+        domains.iter().map(|domain| site(domain)).collect()
+    }
+
+    fn link(address: &str) -> ReplyLink {
+        ReplyLink {
+            label: "Page".to_owned(),
+            address: address.to_owned(),
+        }
+    }
+
+    fn marked(address: &str) -> bool {
+        proposal_link(&link(address), &sites(&["mail.bright-loom.test"])).marked
+    }
+
+    #[test]
+    fn the_same_site_is_not_marked() {
+        assert!(!marked("https://mail.bright-loom.test/a"));
+        assert!(!marked("https://help.bright-loom.test/a"));
+        assert!(!marked("https://BRIGHT-LOOM.test/a"));
+        assert!(!marked("http://help.bright-loom.test/a"));
+    }
+
+    #[test]
+    fn only_the_host_decides_the_mark() {
+        assert!(marked("https://elsewhere.test/"));
+        assert!(marked("https://bright-loom.test.elsewhere.test/"));
+        assert!(marked("https://notbright-loom.test/"));
+        assert!(marked("https://bright-loom.test@elsewhere.test/"));
+        assert!(marked("https://elsewhere.test/bright-loom.test/"));
+        assert!(marked("https://elsewhere.test/?u=bright-loom.test"));
+        assert!(marked("https://192.0.2.10/"));
+        assert!(marked("https://brіght-loom.test/"));
+        assert!(marked("mailto:help@bright-loom.test"));
+        assert!(marked("javascript:void(0)"));
+    }
+
+    #[test]
+    fn a_shared_suffix_is_not_one_site() {
+        let seen = sites(&["shop.example.co.uk"]);
+        assert!(!proposal_link(&link("https://help.example.co.uk/"), &seen).marked);
+        assert!(proposal_link(&link("https://other.co.uk/"), &seen).marked);
+    }
+
+    #[test]
+    fn a_row_with_no_domains_marks_nothing() {
+        assert!(!proposal_link(&link("https://elsewhere.test/"), &BTreeSet::new()).marked);
+    }
+
+    #[test]
+    fn the_host_is_picked_out_of_the_address_as_written() {
+        let parts = |a: &str| split_address(a);
+        assert_eq!(
+            parts("https://Help.test:8443/a?b"),
+            (
+                "https://".to_owned(),
+                "Help.test:8443".to_owned(),
+                "/a?b".to_owned()
+            )
+        );
+        assert_eq!(parts("https://seen.test@bad.test/").1, "bad.test");
+        assert_eq!(parts("javascript:void(0)").0, "javascript:void(0)");
+    }
+
+    #[test]
+    fn only_https_is_kept() {
+        assert!(!proposal_link(&link("https://a.test/"), &sites(&[])).left_out);
+        assert!(!proposal_link(&link("HTTPS://a.test/"), &sites(&[])).left_out);
+        for address in ["http://a.test/", "mailto:a@b.test", "javascript:void(0)"] {
+            assert!(proposal_link(&link(address), &sites(&[])).left_out);
+        }
+    }
+
+    #[test]
+    fn a_reply_needs_sections_with_something_in_them() {
+        assert!(parse_reply("I have marked this service done.").is_none());
+        assert!(parse_reply(r#"{"sections":[]}"#).is_none());
+        assert!(parse_reply(r#"{"sections":[{"heading":"Empty"}]}"#).is_none());
+        let fenced = "```json\n{\"sections\":[{\"heading\":\"A\",\"text\":\"B\"}]}\n```";
+        assert_eq!(parse_reply(fenced).unwrap().len(), 1);
+    }
+}

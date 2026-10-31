@@ -237,6 +237,7 @@ Acceptance:
 - A conversation belongs to its plugin. It is kept while the app is open, including when I close and reopen the panel (APP-15).
 - A conversation is never written to disk, and it is not in a backup. Quitting the app ends it.
 - With AI off, there is no panel and no conversation.
+- A reply is laid out in paragraphs, bold words, headings, lists, and tables. It holds no working links, images, or controls.
 
 ### APP-30. A plugin recommends a model
 
@@ -270,6 +271,7 @@ As a power user, I want to connect a tool server I run myself, so that the assis
 Acceptance:
 
 - The setting is in Settings, under Advanced. Nothing is connected until I add one. The app does not install, start, or set up the tool.
+- I give the server's address, pick one of its tools, and write the text to send. The app calls that tool once for each button press that needs it. A model cannot call it or choose what it reads.
 - A plugin's assistant can use it only for what that plugin asks for, and the prompt holds no more than the plugin's story allows.
 - A reply that used the tool says so.
 - What the tool returns is only text for the assistant. It cannot change plugin data, start a download, or save anything.

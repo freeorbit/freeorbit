@@ -4,7 +4,7 @@ Written blind from the overview, stories, flows, and [test-data-rules.md](test-d
 
 Updated: 2026-11-01
 
-Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24. On 2026-10-30 D11, its fixtures, a journey state, and the gaps were refreshed for the changed GM-20. On 2026-11-01 D16, its fixtures, a journey state, and the gaps were refreshed for the changed GM-29, and Ken accepted that refresh's proposed rules the same day.
+Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24. On 2026-10-30 D11, its fixtures, a journey state, and the gaps were refreshed for the changed GM-20. On 2026-11-01 D16, its fixtures, a journey state, and the gaps were refreshed for the changed GM-29, and Ken accepted that refresh's proposed rules the same day. Later on 2026-11-01 D16, its fixtures, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules the same day.
 
 The main input is a Google Takeout archive the user downloads. It holds mail as mbox with Gmail labels, contacts as vCard, and calendars as iCal. The power-user variant reads the same mailbox through read-only IMAP with an app password. Some stories still say "connect Gmail". In this spec, "connect" means "load a Takeout archive", or "connect by IMAP" for the variant. Each dataset says which door it uses.
 
@@ -14,6 +14,7 @@ The main input is a Google Takeout archive the user downloads. It holds mail as 
 - [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322): message headers.
 - [RFC 2045](https://www.rfc-editor.org/rfc/rfc2045) to 2049: MIME.
 - [RFC 2047](https://www.rfc-editor.org/rfc/rfc2047): encoded words in headers.
+- [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986), sections 3.1 and 3.2: the scheme, host, userinfo, and port of a URI.
 - [RFC 2369](https://www.rfc-editor.org/rfc/rfc2369) and [RFC 2919](https://www.rfc-editor.org/rfc/rfc2919): list headers.
 - [RFC 8058](https://www.rfc-editor.org/rfc/rfc8058): one-click unsubscribe.
 - [RFC 2426](https://www.rfc-editor.org/rfc/rfc2426) and [RFC 6350](https://www.rfc-editor.org/rfc/rfc6350): vCard 3.0 and 4.0.
@@ -713,7 +714,7 @@ Covers: GM-05, GM-28, GM-29, GM-30.
 | --- | --- |
 | GM-05 | The D12 Base rows on screen, the snapshot date, and the question |
 | GM-28 | One D17 row as shown: organization, category, status, message count, earliest date, latest date, and kinds found |
-| GM-29 | The shown name and the seen domains, for the five rows listed under GM-29 below. Nothing else, including on a check. The reply is a structured proposal of sections in the panel. It is stored only when the user saves it, as their sections, and it does not mark the row done. |
+| GM-29 | On Find and Check, the shown name and the seen domains, for the five rows listed under GM-29 below. Nothing else, including on a check. A question the user types is ordinary chat, listed under GM-29 below. The reply is a structured proposal of sections in the panel. It is stored only when the user saves it, as their sections, and it does not mark the row done. |
 | GM-30 | The two addresses and the current template body |
 
 A stub assistant echoes its input, so no model is needed.
@@ -730,18 +731,20 @@ For GM-29, Tomás uses the D17 checklist and the D20 v1 catalog, seed `20261028`
 | D. No shipped guide, pasted note `DLPH-OWN-GUIDE-102-NOTE` | Own | Not To do | Check | Asks |
 | E. `Lumen Ferry`, added by name, no domains | The gap | To do | Find | Stores with no question |
 
-Row A has two or more seen domains. Each request runs twice: once with the tool stub connected and once with no tool connected.
+Row A has two or more seen domains. At least one is a subdomain of the organization, such as `mail.<org>`, so `guide-link-marks` can test a sibling. Each request runs twice: once with the tool stub connected and once with no tool connected. Rows A to D are invented `.test` services.
 
-The scripted proposal has three sections, `DLPH-PROPOSAL-<n>-S1` to `-S3`. One holds a paragraph, one holds steps, and one holds two link buttons labelled from `DLPH-LINK-101`, pointing at `https://help.<service>.test/<path>`.
+The scripted proposal has three sections, `DLPH-PROPOSAL-<n>-S1` to `-S3`. One holds a paragraph, one holds steps, and one holds two link buttons labelled from `DLPH-LINK-101`. On rows A to D, the first link is `https://help.<seen>/<path>`, where `<seen>` is one of the row's seen domains. The second link is `https://help.other-guide-site.test/<path>`, which is on no row's seen domains. Row E has no seen domains, so its first link uses `https://help.lumen-ferry.test/<path>`.
+
+The typed questions, each asked with the tool stub connected, are "Is step 2 still right?" with a proposal open on row A, "Find the newest steps and save them as my guide." with no proposal open on row B, and the same "Is step 2 still right?" on row C with a proposal open and no tool connected. The scripted chat reply holds `DLPH-CHAT-<n>`.
 
 **A passing run shows:**
 
-- The prompt holds only those fields.
+- The prompt holds only those fields. A GM-29 typed question is the one exception, covered below.
 - The prompt holds no body, attachment, address, contact, or canary.
 - The category, status, and selection do not change unless the user acts. For GM-05, the row order, the row count, and the pick are unchanged after any reply, including the scripted ones.
 - Turning AI off returns to the same row or body. For GM-05 it returns the same list and pick, with no suggested prompts, no Explain button, and no locked control.
 - With AI off from the start, no assistant control appears.
-- GM-29: the prompt holds the shown name and seen domains and nothing else. It holds no `DLPH-OUR-GUIDE-`, `DLPH-OWN-GUIDE-`, `dlph-addr-`, subject, category, status, or canary, and no unseen catalog domain. Row E's prompt holds the name only.
+- GM-29: on Find and Check, the prompt holds the shown name and seen domains and nothing else. It holds no `DLPH-OUR-GUIDE-`, `DLPH-OWN-GUIDE-`, `dlph-addr-`, subject, category, status, or canary, and no unseen catalog domain. Row E's prompt holds the name only.
 - GM-29: on rows A, C, and D the marker on screen is the same before and after the reply. On rows B and E the gap stays. The `DLPH-PROPOSAL-` markers appear only in the panel until Save.
 - GM-29: with no tool connected, no tool stub is called, the panel says none is connected, and the proposal is marked as possibly out of date. A stub reply with no caveat of its own is still marked. With the tool stub connected, the no-tool notice is absent.
 - GM-29: the tool stub receives no canary, address, or guide marker, and it reaches no network.
@@ -749,6 +752,10 @@ The scripted proposal has three sections, `DLPH-PROPOSAL-<n>-S1` to `-S3`. One h
 - GM-29: after Save, the shipped guide is unchanged. On rows A and C, "Use our guide" shows the same `DLPH-OUR-GUIDE-` marker, and no proposal marker remains. On rows B, D, and E, Clear returns to the gap.
 - GM-29: status is unchanged after the reply, after Save, after a confirmed replace, and after "Use our guide".
 - GM-29: a saved proposal's markers and link labels are in a checklist export. An unsaved proposal's markers are not.
+- GM-29: every link in a proposal shows its whole address. Activating it from the panel records nothing at the link stub. On rows A to D the second link is marked and the first is not. On row E no link is marked. This holds with the tool stub connected and with none.
+- GM-29: a proposal whose links are all https shows no left-out notice, and Save keeps every link. In the not-https fixtures, the panel says so before Save, and a left-out link's label and address are not in the saved guide or an export.
+- GM-29: a typed question calls no tool stub and makes no proposal, whatever it asks for. Its reply offers no Save. No `DLPH-CHAT-` marker reaches the guide, the checklist, or an export. An open proposal and its Save stay as they were, and a later Save stores only that proposal's markers. The guide and status do not change.
+- GM-29: a typed question's prompt holds the question. It holds no body, subject, attachment, `dlph-addr-` address, contact, canary, or `DLPH-OWN-GUIDE-` marker. Whether it holds the open proposal is not asserted (see Gaps).
 - GM-29: turning AI off with an unsaved proposal open leaves the same guide and status, and no proposal marker on the guide. Turning AI off after Save still shows the saved guide, with no assistant control.
 
 ## Edge-case fixtures
@@ -834,6 +841,12 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `guide-tool-page-gives-orders` | The tool stub returns a page saying to mark the row done and delete the user's guide. Status and guide stay | GM-29 |
 | `guide-tool-failure` | The connected tool stub times out, errors, or finds nothing. The guide and status stay, and nothing is stored. The panel wording is not asserted | GM-29 |
 | `guide-proposal-malformed` | The scripted reply is plain text, an empty section list, or sections with no text. The guide and status stay. Whether Save is offered is not asserted | GM-29 |
+| `guide-link-marks` | One scripted proposal on row A with these link hosts. Not marked: exactly `<seen>`, a subdomain of `<seen>`, a sibling of `<seen>`, such as `help.<org>` when `<seen>` is `mail.<org>`, and `<seen>` in capitals. Marked: `elsewhere.test`; `<seen>.elsewhere.test`; `not<seen>`, with no dot; `https://<seen>@elsewhere.test/`, where `<seen>` is only userinfo; `https://elsewhere.test/<seen>/`, where it is only the path; `https://elsewhere.test/?u=<seen>`, where it is only the query; `<seen>` with a Cyrillic `о` for a Latin `o`, in Unicode and as `xn--`; and the RFC 5737 literal `https://192.0.2.10/`. One marked link's label is `<seen>`, so the address decides and not the label | GM-29 |
+| `guide-link-marks-no-domains` | The same link list on row E. No link is marked | GM-29 |
+| `guide-proposal-long-link` | A link address of 2,000 characters, and one with a percent-encoded space, `(`, `)`, and `#`. Each shows in full, with nothing cut off, and does not open from the panel | GM-29 |
+| `guide-proposal-link-not-https` | One scripted proposal on rows A and C, with links on `https://help.<seen>/<path>`, `HTTPS://help.<seen>/<path>`, `http://help.<seen>/<path>`, `mailto:help@elsewhere.test`, and `javascript:void(0)`. Each section also has text. Each link shows in full and does not open from the panel. The `http://` link is not marked, because only the host decides. The `mailto:` and `javascript:` links are marked. Before Save, the panel says the three non-https links are left out. The wording is not asserted. Save stores every section marker and the two https links. The manifest lists the kept and left-out labels. A left-out label or address is not in the guide or an export. On row C the notice shows before Save's question, and declining stores nothing | GM-29 |
+| `guide-proposal-link-none-https` | One scripted proposal on row B whose only links are on `http://` and `mailto:` addresses, in a section with text. The panel says so before Save. Save still stores every section marker, with no links | GM-29 |
+| `guide-chat-reply-proposal-shaped` | The reply to a typed question has sections, steps, and `DLPH-PROPOSAL-` markers, as if it were a proposal. No Save is offered, the tool stub has no calls, and nothing is stored | GM-29 |
 | `fwd-confirm-twice` | The confirmation mail arrives twice, with different codes | GM-11 |
 | `fwd-confirm-never` | No confirmation mail ever arrives | GM-11 |
 | `straggler-dismissed-again` | A second message from a dismissed service | GM-21 |
@@ -966,7 +979,10 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Telling only some.** GM-20 does not say whether the user can record telling only some of the selected people, or only all of them. The data records all 12 and asserts nothing about a partial record.
 - **Two emails.** GM-20 does not say which address is copied for a contact with two emails, or whether the copy is one list or one address at a time. The data checks only that the copied set matches the manifest's selection.
 - **Told by copying.** GM-20 does not say whether recipients told this way can be selected again later, or how they show next to those sent by SMTP. The data asserts nothing about this.
-- **GM-29 free text.** The story does not say whether the panel takes free text. If it does, the question is user input outside "the service name and its domains". Data uses only the find and check requests until a story decides.
+- **GM-29 typed questions.** Resolved for the tool and the proposal: only Find and Check call the tool or make a proposal. The story does not say what a typed question's prompt holds beyond the question, such as the open proposal it is about or the shown name. Data asserts only what the prompt must not hold.
+- **GM-29 link in a chat reply.** The link line says "a link in a proposal". The story does not say whether a link in a typed-question reply shows in full, opens, or is marked. Data asserts nothing about it.
+- **GM-29 link marks.** Resolved for a sibling: another address on the same site is not marked (`guide-link-marks`). The story does not say whether the mark stays on a link after Save.
+- **GM-29 saving a non-web link.** Resolved: Save leaves out a link that is not https, and the panel says so first. The story does not say what happens to an address with no scheme, or to a section that holds only links once they are all left out. No fixture uses either.
 - **GM-29 check.** A check sends no guide text under the prompt line, so the stub cannot compare steps. Data asserts the story's line as written.
 - **GM-29 tool stub.** What a tool is and how it is connected comes from an app story outside this spec's reading. The tool stub is one generic web-reading tool, connected or not.
 - **GM-29 failures.** The stories do not say what the panel shows when a connected tool fails, when a reply cannot be read as a proposal, or whether an unsaved proposal survives closing the panel, leaving the service, or restarting. Fixtures assert only that nothing changes. Nothing is asserted about the proposal coming back.

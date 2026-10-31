@@ -98,7 +98,7 @@ Accepted from the spec's proposed rules on 2026-10-29, after the categorization 
 - Kinds are shown in this order: sign-up, welcome, verify, password or security, receipt, invoice, statement, order, shipping, subscription, list, wrote.
 - The sent-mail kind is `wrote`, shown as "I wrote to them", and only the To header counts. A draft does not create a row.
 - A miss is shown under its organization domain. Seen domains and addresses are the ones in the mail. Unseen catalog domains and addresses stay off the open service.
-- The GM-29 prompt is the shown name and the seen domains. Its proposal is stored only when the user saves it, as their sections.
+- The GM-29 prompt on Find and Check is the shown name and the seen domains. A question the user types is ordinary chat and holds the question. Its proposal is stored only when the user saves it, as their sections.
 - Clear returns to the shipped sections when one exists, and to the gap when none exists.
 
 Accepted from the rules refresh on 2026-10-29, after GM-18, GM-27, and GM-32 changed.
@@ -149,6 +149,11 @@ Accepted from the spec's proposed rules on 2026-11-01, after the GM-29 refresh.
 - Proposal text holds `DLPH-PROPOSAL-<n>-S<k>`, so a check can tell an unsaved or saved proposal from text the user typed.
 - Proposal link labels and D16 own-guide markers start at `101`, apart from D19 and D20.
 - The tool stub for GM-29 is local, returns fixed text, and records what it receives. It never reaches the network, and it needs no account.
+- A scripted chat reply in a GM-29 test holds `DLPH-CHAT-<n>`, so a check can tell it from proposal text.
+- A proposal link is on a site from the mail when its registrable domain, compared case-insensitively, is that of a seen domain. Anything else is marked.
+- Only the host decides the mark. The label, userinfo, path, and query do not count.
+- A link's scheme is compared case-insensitively, per RFC 3986 section 3.1, so `HTTPS://` counts as https and Save keeps it.
+- When Save leaves out a link, the text of its section stays.
 - The tool stub, like the assistant stub, receives no `DLPH-OWN-GUIDE-` marker, canary, or address.
 - A saved proposal counts as the user's own guide in exports, Clear, "Use our guide", and the update note.
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 
 import { counted } from "./format.ts";
 import { Icon } from "./Icon.tsx";
@@ -20,7 +20,11 @@ export interface GuideSectionItem {
 export interface GuideProps {
   sections: GuideSectionItem[];
   /** A link button was pressed. The guide stays where it was. */
-  onOpenLink: (address: string) => void;
+  onOpenLink?: (address: string) => void;
+  /** Draw a link some other way, such as a proposal's, which does not open. */
+  renderLink?: (sectionIndex: number, linkIndex: number) => ReactNode;
+  /** Sits on the first Steps header, such as "Check for newer steps". */
+  stepsAction?: ReactNode;
 }
 
 /** What a section still says it holds: "2 steps · 1 link". `steps` is null for a paragraph. */
@@ -36,7 +40,7 @@ export function guideHolds(steps: number | null, links: number): string {
  * a paragraph or numbered steps, and link buttons. Every section starts open.
  * Key it by the service so a collapse is forgotten when the user leaves.
  */
-export function Guide({ sections, onOpenLink }: GuideProps) {
+export function Guide({ sections, onOpenLink, renderLink, stepsAction }: GuideProps) {
   const [collapsed, setCollapsed] = useState<Set<number>>(() => new Set());
 
   function toggle(index: number) {
@@ -48,6 +52,8 @@ export function Guide({ sections, onOpenLink }: GuideProps) {
     });
   }
 
+  const firstSteps = sections.findIndex((section) => section.body.form === "steps");
+
   return (
     <div className={styles.box}>
       {sections.map((section, index) => {
@@ -55,13 +61,16 @@ export function Guide({ sections, onOpenLink }: GuideProps) {
         const summary = guideHolds(section.body.form === "steps" ? section.body.steps.length : null, section.links.length);
         return (
           <section key={index} className={styles.section}>
-            <button type="button" className={styles.header} aria-expanded={open} onClick={() => toggle(index)}>
-              <span className={styles.chevron}>
-                <Icon name={open ? "expanded" : "next"} />
-              </span>
-              <span className={styles.heading}>{section.heading}</span>
-              {!open && summary && <span className={styles.holds}>{summary}</span>}
-            </button>
+            <div className={styles.headerRow}>
+              <button type="button" className={styles.header} aria-expanded={open} onClick={() => toggle(index)}>
+                <span className={styles.chevron}>
+                  <Icon name={open ? "expanded" : "next"} />
+                </span>
+                <span className={styles.heading}>{section.heading}</span>
+                {!open && summary && <span className={styles.holds}>{summary}</span>}
+              </button>
+              {index === firstSteps && stepsAction && <span className={styles.headerAction}>{stepsAction}</span>}
+            </div>
             {open && (
               <div className={section.body.form === "steps" ? `${styles.body} ${styles.steps}` : styles.body}>
                 {section.body.form === "paragraph" ? (
@@ -78,7 +87,14 @@ export function Guide({ sections, onOpenLink }: GuideProps) {
                     ))}
                   </ol>
                 )}
-                {section.links.length > 0 && (
+                {section.links.length > 0 && renderLink && (
+                  <div className={styles.linkRows}>
+                    {section.links.map((_, n) => (
+                      <Fragment key={n}>{renderLink(index, n)}</Fragment>
+                    ))}
+                  </div>
+                )}
+                {section.links.length > 0 && !renderLink && (
                   <div className={styles.links}>
                     {section.links.map((link, n) => (
                       <button
@@ -86,7 +102,7 @@ export function Guide({ sections, onOpenLink }: GuideProps) {
                         type="button"
                         className={styles.link}
                         title={link.address}
-                        onClick={() => onOpenLink(link.address)}
+                        onClick={() => onOpenLink?.(link.address)}
                       >
                         {link.label}
                         <Icon name="external" />

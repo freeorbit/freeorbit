@@ -38,7 +38,7 @@ fn ready() -> (tempfile::TempDir, Core) {
 }
 
 /// A stub model that answers `reply` to every question, and keeps each request.
-fn stub(reply: &'static str) -> (String, Arc<Mutex<Vec<String>>>) {
+pub(super) fn stub(reply: &'static str) -> (String, Arc<Mutex<Vec<String>>>) {
     let seen: Arc<Mutex<Vec<String>>> = Arc::default();
     let log = seen.clone();
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -68,7 +68,8 @@ fn stub(reply: &'static str) -> (String, Arc<Mutex<Vec<String>>>) {
             let text = String::from_utf8_lossy(&bytes[..read]).into_owned();
             let body = if text.starts_with("POST") {
                 log.lock().unwrap().push(text);
-                format!("data: {{\"choices\":[{{\"delta\":{{\"content\":\"{reply}\"}}}}]}}\n\ndata: [DONE]\n\n")
+                let chunk = serde_json::json!({ "choices": [{ "delta": { "content": reply } }] });
+                format!("data: {chunk}\n\ndata: [DONE]\n\n")
             } else {
                 r#"{"models":[{"name":"stub:1b"}]}"#.to_owned()
             };
@@ -89,7 +90,7 @@ fn assistant_on(core: &Core, address: &str) {
     core.set_default_model("stub:1b").unwrap();
 }
 
-fn wait_for(mut done: impl FnMut() -> bool) {
+pub(super) fn wait_for(mut done: impl FnMut() -> bool) {
     let started = Instant::now();
     while !done() {
         assert!(

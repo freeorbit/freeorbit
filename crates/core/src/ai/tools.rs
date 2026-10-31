@@ -25,7 +25,7 @@ impl Core {
             .collect())
     }
 
-    fn require_tool(&self, plugin_id: &str, tool_id: &str) -> Result<(), CoreError> {
+    pub(crate) fn require_tool(&self, plugin_id: &str, tool_id: &str) -> Result<(), CoreError> {
         if self
             .assistant_tools(plugin_id)?
             .iter()
@@ -36,7 +36,7 @@ impl Core {
         Err(CoreError::Refused("This helper cannot do that.".into()))
     }
 
-    fn read_topic(
+    pub(crate) fn read_topic(
         &self,
         plugin_id: &str,
         tool_id: &str,
@@ -77,6 +77,8 @@ impl Core {
         self.chats.with(plugin_id, |held| {
             held.chat.topic = None;
             held.topic_source = None;
+            held.chat.proposal = None;
+            held.proposal_reply = None;
         })
     }
 
@@ -134,6 +136,7 @@ impl Core {
                 json!({ "role": "system", "content": draft.instructions }),
                 json!({ "role": "user", "content": draft.request }),
             ],
+            json_reply: false,
             chats: self.chats.clone(),
             runner: self.runner.clone(),
         };
