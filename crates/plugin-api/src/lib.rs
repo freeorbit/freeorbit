@@ -11,6 +11,9 @@ mod hosts;
 mod jobs;
 mod manifest;
 mod secrets;
+mod steps;
+
+use std::time::Duration;
 
 pub use context::PluginContext;
 pub use error::{ManifestError, PluginError};
@@ -20,6 +23,7 @@ pub use jobs::{Checkpoint, JobId, JobProgress, JobRun, JobSnapshot, JobState, Si
 pub use manifest::{AccountAccess, AccountRequest, AiTool, Capability, HostRequest, Manifest};
 pub use rusqlite;
 pub use secrets::{SecretError, SecretStore};
+pub use steps::CoreStep;
 
 /// A migration is one SQL batch. Migrations run in order and are never edited
 /// once released; a change is a new migration at the end.
@@ -45,5 +49,21 @@ pub trait Plugin: Send + Sync {
     ) -> Result<JobRun, PluginError> {
         let _ = (ctx, pause);
         Err(PluginError::Other(format!("no job of kind {kind}")))
+    }
+
+    /// How often `tick` runs while the app is open. The default never does.
+    fn tick_every(&self) -> Option<Duration> {
+        None
+    }
+
+    /// A periodic turn, at launch and then every `tick_every`, with this
+    /// plugin's jobs. It is not a background service: it stops with the app.
+    fn tick(
+        &self,
+        ctx: &PluginContext,
+        jobs: &[JobSnapshot],
+    ) -> Result<Vec<CoreStep>, PluginError> {
+        let _ = (ctx, jobs);
+        Ok(Vec::new())
     }
 }

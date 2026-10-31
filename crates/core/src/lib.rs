@@ -21,6 +21,7 @@ pub mod permissions;
 pub mod secrets;
 pub mod settings;
 pub mod storage;
+mod ticks;
 mod updates;
 
 use std::collections::{HashMap, HashSet};
@@ -28,7 +29,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use dealphabet_plugin_api::{
     ApprovedFile, Capability, JobSnapshot, Manifest, Plugin, PluginContext, PluginError,
@@ -85,6 +86,7 @@ pub struct Core {
     job_thread: Mutex<Option<JoinHandle<()>>>,
     catalog: Mutex<models::Catalog>,
     download: Arc<models::DownloadControl>,
+    ticked: Mutex<HashMap<String, Instant>>,
 }
 
 impl Core {
@@ -129,6 +131,7 @@ impl Core {
             job_thread: Mutex::new(Some(job_thread)),
             catalog: Mutex::new(models::shipped_catalog()),
             download: Arc::new(models::DownloadControl::default()),
+            ticked: Mutex::new(HashMap::new()),
         };
         core.hold_plugins_with_new_lines()?;
         core.resume_model_download()?;

@@ -4,41 +4,14 @@
 use std::path::Path;
 
 use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{
-    BackupState, Finish, RetireChoice, FINISH_JOB_PART, WATCH_FILE_KEY, WATCH_JOB_KIND,
-    WATCH_JOB_TITLE, WATCH_TAKEOUT_JOB_KIND, WATCH_TAKEOUT_JOB_TITLE,
-};
-use dealphabet_plugin_api::JobState;
+use dealphabet_degoogle_gmail::{BackupState, Finish, RetireChoice, WATCH_FILE_KEY};
 use tauri::State;
 
-use super::{job, jobs, CommandError, GMAIL};
+use super::{jobs, CommandError, GMAIL};
 
 fn finish_view(core: &Core) -> Result<Finish, CommandError> {
     let ctx = core.context(GMAIL)?;
     Ok(dealphabet_degoogle_gmail::finish_view(&ctx, &jobs(core)?)?)
-}
-
-/// Start a watch job of `kind` unless one is already queued or running.
-fn start_watch(core: &Core, kind: &str, title: &str) -> Result<(), CommandError> {
-    if let Some(existing) = job(core, kind)? {
-        if matches!(existing.state, JobState::Running | JobState::Queued) {
-            return Ok(());
-        }
-        core.delete_job(GMAIL, kind)?;
-    }
-    core.start_job(GMAIL, kind, title, FINISH_JOB_PART)?;
-    Ok(())
-}
-
-/// The app checks the new mailbox at launch and then while it is open
-/// (GM-21). It does nothing while watching is stopped or the mailbox cannot
-/// be read.
-pub fn watch_tick(core: &Core) -> Result<(), CommandError> {
-    let ctx = core.context(GMAIL)?;
-    if dealphabet_degoogle_gmail::watch_should_check(&ctx)? {
-        start_watch(core, WATCH_JOB_KIND, WATCH_JOB_TITLE)?;
-    }
-    Ok(())
 }
 
 /// The Finish part page (GM-21, GM-22, GM-23).
@@ -52,7 +25,10 @@ pub fn gmail_finish(core: State<'_, Core>) -> Result<Finish, CommandError> {
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_watch_check(core: State<'_, Core>) -> Result<Finish, CommandError> {
-    start_watch(&core, WATCH_JOB_KIND, WATCH_JOB_TITLE)?;
+    core.apply(
+        GMAIL,
+        &dealphabet_degoogle_gmail::watch_check_steps(&jobs(&core)?),
+    )?;
     finish_view(&core)
 }
 
@@ -62,8 +38,7 @@ pub fn gmail_watch_check(core: State<'_, Core>) -> Result<Finish, CommandError> 
 #[specta::specta]
 pub fn gmail_watch_takeout(core: State<'_, Core>, path: String) -> Result<Finish, CommandError> {
     core.note_file(GMAIL, WATCH_FILE_KEY, Path::new(&path))?;
-    core.delete_job(GMAIL, WATCH_TAKEOUT_JOB_KIND)?;
-    start_watch(&core, WATCH_TAKEOUT_JOB_KIND, WATCH_TAKEOUT_JOB_TITLE)?;
+    core.apply(GMAIL, &dealphabet_degoogle_gmail::watch_takeout_steps())?;
     finish_view(&core)
 }
 
@@ -87,7 +62,8 @@ pub fn gmail_watch_stop(core: State<'_, Core>, stopped: bool) -> Result<Finish, 
     let ctx = core.context(GMAIL)?;
     dealphabet_degoogle_gmail::watch_set_stopped(&ctx, stopped)?;
     if !stopped {
-        watch_tick(&core)?;
+        let steps = dealphabet_degoogle_gmail::watch_tick(&ctx, &jobs(&core)?)?;
+        core.apply(GMAIL, &steps)?;
     }
     finish_view(&core)
 }

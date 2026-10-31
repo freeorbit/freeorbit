@@ -188,9 +188,8 @@ export const commands = {
 	gmailForgetArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_forget_archive")),
 	/**
 	 *  Approve the server the user typed, then sign in to Gmail read-only with
-	 *  the app password and start reading the folders. The password is kept in
-	 *  the keychain only when Gmail accepts it. An archive that was the mail
-	 *  source is forgotten, since Gmail is now (GM-26).
+	 *  the app password. The password is kept in the keychain only when Gmail
+	 *  accepts it (GM-26).
 	 */
 	gmailImapConnect: (server: string, port: number, user: string, password: string) => typedError<GmailImapResult_Serialize, CommandError>(__TAURI_INVOKE("gmail_imap_connect", { server, port, user, password })),
 	/**  Count each Gmail folder again, live (GM-26). */

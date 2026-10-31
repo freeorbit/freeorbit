@@ -11,7 +11,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use dealphabet_plugin_api::rusqlite::{params, Connection, OptionalExtension};
-use dealphabet_plugin_api::{JobRun, PluginContext, PluginError};
+use dealphabet_plugin_api::{CoreStep, JobRun, PluginContext, PluginError};
 use futures::StreamExt;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -93,21 +93,56 @@ pub fn view(ctx: &PluginContext) -> Result<GmailImap, PluginError> {
     })
 }
 
+/// What a sign-in did: the line to show if Gmail refused or could not be
+/// read, and what core does next.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SignIn {
+    pub problem: Option<String>,
+    pub steps: Vec<CoreStep>,
+}
+
+impl SignIn {
+    fn refused(problem: String) -> Self {
+        Self {
+            problem: Some(problem),
+            steps: Vec::new(),
+        }
+    }
+}
+
+/// After a sign-in the folders are read again. An archive that was the mail
+/// source stops and is forgotten, since Gmail is now.
+fn after_sign_in(was_source: bool) -> Vec<CoreStep> {
+    let mut steps = Vec::new();
+    if !was_source {
+        let archive_jobs = crate::shell::archive_jobs().into_iter();
+        steps.extend(archive_jobs.map(|kind| CoreStep::DeleteJob { kind: kind.into() }));
+        steps.push(CoreStep::ForgetFile {
+            key: crate::takeout::FILE_KEY.into(),
+        });
+    }
+    steps.push(CoreStep::DeleteJob {
+        kind: JOB_KIND.into(),
+    });
+    steps.push(CoreStep::StartJob {
+        kind: JOB_KIND.into(),
+        title: JOB_TITLE.into(),
+        part: crate::takeout::JOB_PART.into(),
+    });
+    steps
+}
+
 /// Sign in with the app password the user typed and count the folders. On
 /// success the password is kept in the keychain, an earlier archive's mail
 /// is forgotten, and Gmail becomes the mail source. A refusal is returned as
 /// the line to show, and the password is not kept.
-pub fn connect(
-    ctx: &PluginContext,
-    user: &str,
-    password: &str,
-) -> Result<Option<String>, PluginError> {
+pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn, PluginError> {
     let account = imap::typed_account(ctx, HOST_ID, user, password)?;
     let counted = count_folders(&account);
     let folders = match counted {
         Ok(folders) => folders,
-        Err(ImapError::Refused) => return Ok(Some(REFUSED.into())),
-        Err(err) => return Ok(Some(err.to_string())),
+        Err(ImapError::Refused) => return Ok(SignIn::refused(REFUSED.into())),
+        Err(err) => return Ok(SignIn::refused(err.to_string())),
     };
     let was_source = ctx.with_db(is_source)?;
     if !was_source {
@@ -122,7 +157,10 @@ pub fn connect(
         )?;
         save_folders(conn, &folders)
     })?;
-    Ok(None)
+    Ok(SignIn {
+        problem: None,
+        steps: after_sign_in(was_source),
+    })
 }
 
 /// Count each folder again, live.
@@ -423,6 +461,36 @@ fn save_read(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_new_source_stops_the_archive_and_forgets_it_before_reading_gmail() {
+        let steps = after_sign_in(false);
+        for kind in crate::shell::archive_jobs() {
+            assert!(steps.contains(&CoreStep::DeleteJob { kind: kind.into() }));
+        }
+        let forgets = CoreStep::ForgetFile {
+            key: crate::takeout::FILE_KEY.into(),
+        };
+        let forgot_at = steps.iter().position(|step| step == &forgets).unwrap();
+        assert_eq!(&steps[forgot_at + 1..], &after_sign_in(true)[..]);
+    }
+
+    #[test]
+    fn signing_in_again_leaves_the_archive_alone_and_reads_gmail_again() {
+        assert_eq!(
+            after_sign_in(true),
+            vec![
+                CoreStep::DeleteJob {
+                    kind: JOB_KIND.into()
+                },
+                CoreStep::StartJob {
+                    kind: JOB_KIND.into(),
+                    title: JOB_TITLE.into(),
+                    part: crate::takeout::JOB_PART.into(),
+                },
+            ]
+        );
+    }
 
     fn folder(name: &str, special: Option<&'static str>) -> Folder {
         Folder {

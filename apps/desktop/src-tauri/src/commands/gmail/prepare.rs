@@ -6,7 +6,7 @@ use std::path::Path;
 use dealphabet_core::Core;
 use dealphabet_degoogle_gmail::{
     JourneyStatus, PrepareStatus, ProviderChoice, Setup, UseAddress, FILE_KEY, GMAIL_IMAP_HOST_ID,
-    GMAIL_IMAP_JOB_KIND, GMAIL_IMAP_JOB_TITLE, JOB_KIND, JOB_PART, JOB_TITLE,
+    GMAIL_IMAP_JOB_KIND, JOB_KIND, JOB_PART, JOB_TITLE,
 };
 use serde::Serialize;
 use specta::Type;
@@ -141,9 +141,8 @@ pub struct GmailImapResult {
 }
 
 /// Approve the server the user typed, then sign in to Gmail read-only with
-/// the app password and start reading the folders. The password is kept in
-/// the keychain only when Gmail accepts it. An archive that was the mail
-/// source is forgotten, since Gmail is now (GM-26).
+/// the app password. The password is kept in the keychain only when Gmail
+/// accepts it (GM-26).
 #[tauri::command]
 #[specta::specta]
 pub async fn gmail_imap_connect(
@@ -154,23 +153,15 @@ pub async fn gmail_imap_connect(
     password: String,
 ) -> Result<GmailImapResult, CommandError> {
     core.approve_host(GMAIL, GMAIL_IMAP_HOST_ID, &server, port)?;
-    let was_source = gmail_status(&core)?.mail_from_gmail;
     let ctx = core.context(GMAIL)?;
-    let problem = tauri::async_runtime::spawn_blocking(move || {
+    let signed_in = tauri::async_runtime::spawn_blocking(move || {
         dealphabet_degoogle_gmail::gmail_imap_connect(&ctx, &user, &password)
     })
     .await??;
-    if problem.is_none() {
-        if !was_source {
-            drop_archive_jobs(&core)?;
-            core.forget_file(GMAIL, FILE_KEY)?;
-        }
-        core.delete_job(GMAIL, GMAIL_IMAP_JOB_KIND)?;
-        core.start_job(GMAIL, GMAIL_IMAP_JOB_KIND, GMAIL_IMAP_JOB_TITLE, JOB_PART)?;
-    }
+    core.apply(GMAIL, &signed_in.steps)?;
     Ok(GmailImapResult {
         status: gmail_status(&core)?,
-        problem,
+        problem: signed_in.problem,
     })
 }
 

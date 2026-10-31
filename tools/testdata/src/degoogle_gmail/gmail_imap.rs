@@ -57,8 +57,8 @@ fn setup() -> Option<(&'static Greenmail, Setup)> {
 /// Sign in to Gmail and run the read, as the app does after Allow and connect.
 fn connect(s: &Setup) {
     let ctx = s.core.context(GMAIL).unwrap();
-    let refused = gmail::gmail_imap_connect(&ctx, &s.gmail_user, PASSWORD).unwrap();
-    assert_eq!(refused, None);
+    let signed_in = gmail::gmail_imap_connect(&ctx, &s.gmail_user, PASSWORD).unwrap();
+    assert_eq!(signed_in.problem, None);
     gmail::gmail_imap_read(&ctx, &mut || false).unwrap();
 }
 
@@ -84,7 +84,8 @@ fn a_wrong_app_password_is_refused_and_not_kept() {
     let Some((_, s)) = setup() else { return };
     let ctx = s.core.context(GMAIL).unwrap();
     let refused = gmail::gmail_imap_connect(&ctx, &s.gmail_user, "not-it").unwrap();
-    assert!(refused.unwrap().contains("did not accept"));
+    assert!(refused.problem.unwrap().contains("did not accept"));
+    assert!(refused.steps.is_empty());
     let view = gmail::gmail_imap_view(&ctx).unwrap();
     assert!(!view.connected);
     assert!(!prepare(&s.core).mail_from_gmail);

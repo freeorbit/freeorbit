@@ -19,7 +19,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [ARCH-004](#arch-004) | Medium | accepted | Journey rules are back in the shell's Gmail commands and start-up | `prepare.rs:157` |
 | [ARCH-005](#arch-005) | Medium | accepted | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
 | [ARCH-006](#arch-006) | Medium | accepted | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
@@ -29,6 +28,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ARCH-004](#arch-004) | Medium | fixed | Journey rules are back in the shell's Gmail commands and start-up | `prepare.rs:157` |
 | [MOD-008](#mod-008) | Medium | fixed | mbox.rs and copy.rs are above 600 lines without their tests | `mail/mbox.rs`, `moving/copy.rs` |
 | [MOD-009](#mod-009) | Medium | fixed | The two mail sources repeat their passes and their stored summary | `takeout/mail_pass.rs` |
 | [MOD-005](#mod-005) | Medium | fixed | Four Rust files are above 600 lines without their tests | `services/scan.rs`, `moving.rs` |
@@ -70,22 +70,6 @@ Three groups, by what is left to do:
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Open
-
-### ARCH-004
-
-**Journey rules are back in the shell's Gmail commands and start-up**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | project-structure.md, apps/desktop |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `commands/gmail/prepare.rs:157-170` decides a new Gmail source drops archive jobs and forgets the file. `commands/gmail/finish.rs:22-31` holds a queueing rule. `src-tauri/src/lib.rs:161-170` holds the watch's 15-minute timer. `commands/mod.rs:3` says the rules live in core or the plugin. |
-| Why it matters | The plugin's tests cannot reach these rules, and a second plugin would add its own timer to the shell. |
-| Suggestion | Have the plugin return what the shell should do, and give the plugin API a periodic hook. That may need a plugin-api change. |
-| Decision | Accepted, for a session of its own, since it changes the plugin API, 2026-10-31. |
 
 ### ARCH-005
 
@@ -153,6 +137,23 @@ Three groups, by what is left to do:
 | Decision | Accepted. crates/core/src at the start of 20c, the other two in the refactor session, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### ARCH-004
+
+**Journey rules are back in the shell's Gmail commands and start-up**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | project-structure.md, apps/desktop |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `commands/gmail/prepare.rs:157-170` decides a new Gmail source drops archive jobs and forgets the file. `commands/gmail/finish.rs:22-31` holds a queueing rule. `src-tauri/src/lib.rs:161-170` holds the watch's 15-minute timer. `commands/mod.rs:3` says the rules live in core or the plugin. |
+| Why it matters | The plugin's tests cannot reach these rules, and a second plugin would add its own timer to the shell. |
+| Suggestion | Have the plugin return what the shell should do, and give the plugin API a periodic hook. That may need a plugin-api change. |
+| Decision | Accepted, for a session of its own, since it changes the plugin API, 2026-10-31. |
+| Note | Fixed 2026-10-31, in the commit that sets this status. The plugin returns `CoreStep`s, and `Core::apply` carries them out: `gmail_imap_connect` returns them with its problem line, and `finish/watch.rs` holds the queueing rule and the 15 minutes. `Plugin::tick_every` and `Plugin::tick` are the periodic hook, `Core::tick` runs whichever plugin is on and due, and the shell's one timer names no plugin. Ken chose this shape on 2026-10-31. Plain delete-then-start pairs in the commands stay. |
 
 ### MOD-008
 

@@ -46,6 +46,8 @@ flowchart LR
 
 Built-in plugins are compiled into the app. Each one implements the plugin trait from the plugin API and ships a manifest. A sandboxed format for community plugins is designed later. The plugin API is the boundary that format replaces, so built-in plugins do not depend on anything past it.
 
+A plugin does not reach into core. When a rule decides what core should do, the plugin returns it as steps (delete a job, start a job, forget a file), and core carries them out in order. A plugin that needs a periodic turn sets its own interval. The shell runs one timer that names no plugin and asks core every minute, and core gives each plugin that is on and due its turn, at launch and while the app is open. It is not a background service.
+
 ### Manifest
 
 `manifest.toml` in the plugin folder. It is what the permission prompt shows (APP-04).
