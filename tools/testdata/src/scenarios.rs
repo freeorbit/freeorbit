@@ -3,20 +3,29 @@
 
 use dealphabet_core::{Core, CoreError};
 
+use crate::test_data_plugins;
+
 pub struct Scenario {
     pub name: &'static str,
     pub about: &'static str,
     pub build: fn(&Core) -> Result<(), CoreError>,
 }
 
-pub fn all() -> Vec<Scenario> {
-    let mut list = vec![Scenario {
+/// The app on its own, with no plugin.
+fn shell() -> Vec<Scenario> {
+    vec![Scenario {
         name: "fresh",
         about:
             "First run finished, privacy promise accepted, nothing installed. Opens on the catalog.",
         build: fresh,
-    }];
-    list.extend(crate::degoogle_gmail::scenarios::all());
+    }]
+}
+
+pub fn all() -> Vec<Scenario> {
+    let mut list = shell();
+    for plugin in test_data_plugins() {
+        list.extend((plugin.scenarios)());
+    }
     list
 }
 
@@ -34,29 +43,26 @@ pub struct Listed {
 
 /// Every scenario with its plugin, app ones first.
 pub fn listed() -> Vec<Listed> {
-    let gmail: Vec<&'static str> = crate::degoogle_gmail::scenarios::all()
-        .iter()
-        .map(|s| s.name)
-        .collect();
-    all()
+    let mut list: Vec<Listed> = shell()
         .into_iter()
-        .map(|s| {
-            let in_gmail = gmail.contains(&s.name);
-            Listed {
-                plugin: if in_gmail { "degoogle-gmail" } else { "app" },
-                plugin_name: if in_gmail {
-                    "De-Google Gmail"
-                } else {
-                    "The app, no plugin"
-                },
-                name: s.name,
-                about: s.about,
-                mail_server: in_gmail
-                    .then(|| crate::degoogle_gmail::scenarios::mail_server(s.name))
-                    .flatten(),
-            }
+        .map(|s| Listed {
+            plugin: "app",
+            plugin_name: "The app, no plugin",
+            name: s.name,
+            about: s.about,
+            mail_server: None,
         })
-        .collect()
+        .collect();
+    for plugin in test_data_plugins() {
+        list.extend((plugin.scenarios)().into_iter().map(|s| Listed {
+            plugin: plugin.id,
+            plugin_name: plugin.name,
+            name: s.name,
+            about: s.about,
+            mail_server: (plugin.scenario_hint)(s.name),
+        }));
+    }
+    list
 }
 
 pub fn find(name: &str) -> Option<Scenario> {

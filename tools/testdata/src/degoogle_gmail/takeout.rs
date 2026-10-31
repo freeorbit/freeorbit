@@ -15,7 +15,6 @@ use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, DateTime, ZipWriter};
 
 use crate::rng::Rng;
-use crate::DEFAULT_SEED;
 
 const MBOX: &str = "Takeout/Mail/All mail Including Spam and Trash.mbox";
 const VCF: &str = "Takeout/Contacts/All Contacts.vcf";
@@ -280,84 +279,6 @@ pub fn shape_report(path: &Path) -> Result<String, String> {
     Ok(out)
 }
 
-const FIXTURE_README: &str = "\
-# De-Google Gmail fixtures
-
-Small archives for the Takeout reader. They are synthetic. None of them is a real export.
-
-`cargo run -p dealphabet-testdata -- fixtures degoogle-gmail --out <folder>` writes this folder again. The bytes come from that command, so a second run matches.
-
-| File | What it is |
-| --- | --- |
-| `takeout-truncated.zip` | A tiny archive cut off halfway through. |
-| `takeout-not-takeout.zip` | A zip of unrelated files, with no Takeout folder. |
-| `takeout-path-traversal.zip` | An entry whose path leaves the archive. |
-| `takeout-no-mail.zip` | A Takeout folder with only a Drive-like file. |
-| `takeout-localized.zip` | A Takeout folder whose mail folder is not named Mail. The names are placeholders until a shape check of a real export. |
-| `mbox-empty.zip` | The `empty` profile: an empty mbox, an empty contacts file, and no calendar. |
-| `takeout-split-missing-part/` | `takeout-001.zip` and `takeout-003.zip`, with part 2 absent. |
-| `guide-v2-plus-new/` | D20 catalog v2, plus a shipped guide for `harbor-weekly.test`. Asserts nothing yet. GM-16, GM-31. |
-| `guide-empty-heading.toml` | A service file whose section has an empty heading. Asserts nothing yet. APP-24, GM-16. |
-| `guide-empty-text.toml` | A service file whose section has empty text. Asserts nothing yet. APP-24, GM-16. |
-| `guide-link-not-https.toml` | Buttons on `http://`, `mailto:`, and `javascript:` addresses. Asserts nothing yet. GM-16, GM-31. |
-| `own-note-long.txt` | A pasted note of 100,000 characters with mixed CRLF and LF, a tab, and CJK, ending in `DLPH-OWN-GUIDE-15-NOTE`. GM-31, GM-27. |
-| `addr-inputs.toml` | D13 and the `addr-own` inputs, each listed as accepted or refused by the new-address check. GM-06, GM-24. |
-| `setup-guide-missing.toml` | A provider snapshot whose one provider has no setup guide. No verdict yet, so it asserts only that the parser refuses it. GM-06. |
-
-An archive over 4 GB is not stored here. The reader test forces the zip64 record on a small file instead.
-
-`cargo run -p dealphabet-testdata -- shape-check degoogle-gmail <path>` prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It does not print a header value. Read the output before sharing it.
-";
-
-/// Write the committed edge fixtures. `takeout-zip64` is a unit test, not a file.
-pub fn write_fixtures(dir: &Path) -> Result<(), String> {
-    std::fs::create_dir_all(dir).map_err(|err| err.to_string())?;
-    let tiny = build(Profile::Tiny, DEFAULT_SEED);
-    let full = zip_bytes(&tiny.files, DEFAULT_SEED)?;
-    let cut = &full[..full.len() / 2];
-    write_file(&dir.join("takeout-truncated.zip"), cut)?;
-    write_file(
-        &dir.join("takeout-not-takeout.zip"),
-        &zip_bytes(&[("notes/hello.txt".into(), b"placeholder".to_vec())], 1)?,
-    )?;
-    write_file(
-        &dir.join("takeout-path-traversal.zip"),
-        &zip_bytes(&[("../../outside.txt".into(), b"no".to_vec())], 1)?,
-    )?;
-    write_file(
-        &dir.join("takeout-no-mail.zip"),
-        &zip_bytes(
-            &[("Takeout/Drive/notes.txt".into(), b"placeholder".to_vec())],
-            1,
-        )?,
-    )?;
-    let mbox = b"\
-From a@lane-and-co.test Mon Oct 28 00:00:00 2026\n\
-From: Shop <a@lane-and-co.test>\n\
-\n\
-Hi\n"
-        .to_vec();
-    write_file(
-        &dir.join("takeout-localized.zip"),
-        &zip_bytes(&[("Takeout/Courrier/Boite.mbox".into(), mbox)], 1)?,
-    )?;
-    let empty = build(Profile::Empty, DEFAULT_SEED);
-    write_file(
-        &dir.join("mbox-empty.zip"),
-        &zip_bytes(&empty.files, DEFAULT_SEED)?,
-    )?;
-    let split = dir.join("takeout-split-missing-part");
-    std::fs::create_dir_all(&split).map_err(|err| err.to_string())?;
-    let one = zip_bytes(&tiny.files, DEFAULT_SEED)?;
-    write_file(&split.join("takeout-001.zip"), &one)?;
-    write_file(&split.join("takeout-003.zip"), &one)?;
-    super::guides::write_fixtures(dir)?;
-    super::addresses::write_fixtures(dir)?;
-    super::providers::write_fixtures(dir)?;
-    write_file(&dir.join("README.md"), FIXTURE_README.as_bytes())?;
-    Ok(())
-}
-
 /// One organization per service. The first eight are one per category, so
 /// `tiny` does not collapse into a single domain. Later services are
 /// `harbor-<n>.test`. None of them sit under `example.test`.
@@ -522,14 +443,26 @@ fn mtime(seed: u64) -> u64 {
     1_761_619_200 + (seed % 86_400)
 }
 
-fn zip_bytes(files: &[(String, Vec<u8>)], seed: u64) -> Result<Vec<u8>, String> {
+pub(super) fn zip_bytes(files: &[(String, Vec<u8>)], seed: u64) -> Result<Vec<u8>, String> {
+    zip_with(files, zip_options(seed))
+}
+
+/// The same archive, with the zip64 record forced on every entry.
+pub(super) fn zip64_bytes(files: &[(String, Vec<u8>)], seed: u64) -> Result<Vec<u8>, String> {
+    zip_with(files, zip_options(seed).large_file(true))
+}
+
+fn zip_options(seed: u64) -> SimpleFileOptions {
+    SimpleFileOptions::default()
+        .compression_method(CompressionMethod::Deflated)
+        .last_modified_time(stamp(seed))
+        .unix_permissions(0o644)
+}
+
+fn zip_with(files: &[(String, Vec<u8>)], options: SimpleFileOptions) -> Result<Vec<u8>, String> {
     let mut cursor = Cursor::new(Vec::new());
     {
         let mut writer = ZipWriter::new(&mut cursor);
-        let options = SimpleFileOptions::default()
-            .compression_method(CompressionMethod::Deflated)
-            .last_modified_time(stamp(seed))
-            .unix_permissions(0o644);
         for (name, body) in files {
             writer
                 .start_file(name, options)
@@ -564,7 +497,7 @@ fn tgz_bytes(files: &[(String, Vec<u8>)], seed: u64) -> Result<Vec<u8>, String> 
     Ok(cursor.into_inner())
 }
 
-fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
+pub(super) fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
             std::fs::create_dir_all(parent).map_err(|err| err.to_string())?;
@@ -577,7 +510,18 @@ fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
+    use dealphabet_core::Core;
+    use dealphabet_degoogle_gmail::{
+        clear_takeout, read_takeout, takeout_summary, JOB_KIND, JOB_PART, JOB_TITLE,
+    };
+    use dealphabet_plugin_api::{JobRun, JobState};
+
     use super::*;
+    use crate::DEFAULT_SEED;
+
+    const GMAIL: &str = "degoogle-gmail";
 
     #[test]
     fn profile_counts_match_the_spec() {
@@ -707,63 +651,88 @@ mod tests {
         assert!(snap.domains.is_empty());
     }
 
-    #[test]
-    fn fixtures_fail_or_read_as_their_names_say() {
+    /// A fresh install with this profile's archive chosen as `Takeout.zip`.
+    fn chosen(profile: Profile) -> (tempfile::TempDir, Core, PathBuf, Built) {
         let dir = tempfile::tempdir().unwrap();
-        write_fixtures(dir.path()).unwrap();
-        let err = inspect_takeout(&dir.path().join("takeout-truncated.zip")).unwrap_err();
-        assert!(err.contains("incomplete"), "{err}");
-        let err = inspect_takeout(&dir.path().join("takeout-not-takeout.zip")).unwrap_err();
-        assert!(err.contains("does not look like"), "{err}");
-        let err = inspect_takeout(&dir.path().join("takeout-path-traversal.zip")).unwrap_err();
-        assert!(err.contains("leaves its folder"), "{err}");
-        let snap = inspect_takeout(&dir.path().join("takeout-no-mail.zip")).unwrap();
-        assert_eq!(snap.messages, 0);
-        assert_eq!(snap.missing, vec!["mail", "contacts", "calendars"]);
-        let snap = inspect_takeout(&dir.path().join("takeout-localized.zip")).unwrap();
-        assert_eq!(snap.messages, 0);
-        assert!(snap.missing.iter().any(|item| item == "mail"));
-        let snap = inspect_takeout(&dir.path().join("mbox-empty.zip")).unwrap();
-        assert_eq!(snap.messages, 0);
-        assert_eq!(snap.contacts, 0);
-        assert!(snap.missing.iter().any(|item| item == "calendars"));
-        let split = dir
-            .path()
-            .join("takeout-split-missing-part/takeout-001.zip");
-        let err = inspect_takeout(&split).unwrap_err();
-        assert!(err.contains("Part 2 of 3 is missing"), "{err}");
+        let core = crate::open(dir.path()).unwrap();
+        core.install(GMAIL, &[]).unwrap();
+        let path = dir.path().join("Takeout.zip");
+        let built = build(profile, DEFAULT_SEED);
+        write_zip(&built, &path).unwrap();
+        core.note_file(GMAIL, FILE_KEY, &path).unwrap();
+        (dir, core, path, built)
     }
 
     #[test]
-    fn committed_fixtures_match_a_fresh_write() {
-        let committed = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/degoogle-gmail");
-        let fresh = tempfile::tempdir().unwrap();
-        write_fixtures(fresh.path()).unwrap();
-        for name in [
-            "README.md",
-            "takeout-truncated.zip",
-            "takeout-not-takeout.zip",
-            "takeout-path-traversal.zip",
-            "takeout-no-mail.zip",
-            "takeout-localized.zip",
-            "mbox-empty.zip",
-            "takeout-split-missing-part/takeout-001.zip",
-            "takeout-split-missing-part/takeout-003.zip",
-            "guide-v2-plus-new/first-harbor-bank.toml",
-            "guide-v2-plus-new/city-permits.toml",
-            "guide-v2-plus-new/greenleaf-clinic.toml",
-            "guide-v2-plus-new/harbor-weekly.toml",
-            "guide-empty-heading.toml",
-            "guide-empty-text.toml",
-            "guide-link-not-https.toml",
-            "own-note-long.txt",
-            "addr-inputs.toml",
-            "setup-guide-missing.toml",
-        ] {
-            let expected = std::fs::read(fresh.path().join(name)).unwrap();
-            let got = std::fs::read(committed.join(name))
-                .unwrap_or_else(|_| panic!("missing committed fixture {name}"));
-            assert_eq!(got, expected, "{name} drifted from the fixture writer");
+    fn a_takeout_is_named_before_it_is_read_and_the_file_stays_put() {
+        let (_dir, core, path, built) = chosen(Profile::Tiny);
+        let before = std::fs::read(&path).unwrap();
+        let noted = core.note_file(GMAIL, FILE_KEY, &path).unwrap();
+        assert_eq!(noted.name, "Takeout.zip");
+        assert!(noted.bytes > 0);
+        let ctx = core.context(GMAIL).unwrap();
+        assert!(takeout_summary(&ctx).unwrap().is_none());
+
+        assert_eq!(read_takeout(&ctx, &mut || false).unwrap(), JobRun::Finished);
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        let summary = takeout_summary(&ctx).unwrap().unwrap();
+        assert_eq!(summary.messages, built.manifest.messages);
+        assert_eq!(summary.contacts, built.manifest.contacts);
+        assert_eq!(summary.calendars, built.manifest.calendars);
+        assert_eq!(summary.service_estimate, built.manifest.services);
+        assert!(summary.missing.is_empty());
+        assert!(!format!("{summary:?}").contains("DLPH-CANARY-BODY"));
+        assert!(!format!("{summary:?}").contains("amazon.com"));
+
+        clear_takeout(&ctx).unwrap();
+        core.forget_file(GMAIL, FILE_KEY).unwrap();
+        let ctx = core.context(GMAIL).unwrap();
+        assert!(ctx.file(FILE_KEY).unwrap().is_none());
+        assert!(takeout_summary(&ctx).unwrap().is_none());
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+    }
+
+    #[test]
+    fn a_paused_read_resumes_without_counting_twice() {
+        let (_dir, core, _path, built) = chosen(Profile::Small);
+        let ctx = core.context(GMAIL).unwrap();
+        let mut checks = 0u32;
+        let paused = read_takeout(&ctx, &mut || {
+            checks += 1;
+            checks > 2
+        })
+        .unwrap();
+        assert_eq!(paused, JobRun::Paused);
+        assert!(takeout_summary(&ctx).unwrap().is_none());
+        assert_eq!(read_takeout(&ctx, &mut || false).unwrap(), JobRun::Finished);
+        let summary = takeout_summary(&ctx).unwrap().unwrap();
+        assert_eq!(summary.messages, built.manifest.messages);
+        assert_eq!(summary.service_estimate, built.manifest.services);
+    }
+
+    #[test]
+    fn the_job_thread_finishes_the_read() {
+        let (_dir, core, _path, built) = chosen(Profile::Tiny);
+        core.start_job(GMAIL, JOB_KIND, JOB_TITLE, JOB_PART)
+            .unwrap();
+        let ctx = core.context(GMAIL).unwrap();
+        let mut found = None;
+        for _ in 0..100 {
+            found = takeout_summary(&ctx).unwrap();
+            if found.is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
         }
+        let summary = found.expect("the job thread should finish the read");
+        assert_eq!(summary.messages, built.manifest.messages);
+        assert!(!format!("{summary:?}").contains("DLPH-CANARY-BODY"));
+        let job = core
+            .jobs()
+            .unwrap()
+            .into_iter()
+            .find(|job| job.kind == JOB_KIND)
+            .unwrap();
+        assert_eq!(job.state, JobState::Done);
     }
 }

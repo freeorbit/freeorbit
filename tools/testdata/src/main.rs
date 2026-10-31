@@ -10,7 +10,7 @@ use dealphabet_testdata::{
 
 const USAGE: &str = "usage:
   dealphabet-testdata plugins
-  dealphabet-testdata profiles <plugin>
+  dealphabet-testdata profiles <plugin> [--tsv]
   dealphabet-testdata list [--tsv]
   dealphabet-testdata scenario <name> --data <app data folder>
   dealphabet-testdata archive <plugin> <file> --data <app data folder> [--read]
@@ -36,14 +36,21 @@ fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("plugins") => {
             for plugin in test_data_plugins() {
-                println!("{:<24} {}", plugin.id, plugin.profiles.join(", "));
+                let names: Vec<_> = plugin.profiles.iter().map(|p| p.name).collect();
+                println!("{:<24} {}", plugin.id, names.join(", "));
             }
             Ok(())
         }
         Some("profiles") => {
             let plugin_id = args.get(1).ok_or(USAGE)?;
+            // --tsv is for `pnpm try`: profile, then what it holds.
+            let tsv = args.iter().any(|a| a == "--tsv");
             for profile in plugin(plugin_id)?.profiles {
-                println!("{profile}");
+                if tsv {
+                    println!("{}\t{}", profile.name, profile.about);
+                } else {
+                    println!("{}", profile.name);
+                }
             }
             Ok(())
         }
@@ -117,12 +124,12 @@ fn run(args: &[String]) -> Result<(), String> {
                 println!("  smtp:     {} (SMTP)", server.smtp_port);
                 println!("  sign in:  {}", dealphabet_testdata::greenmail::USER);
                 println!("  password: {}", dealphabet_testdata::greenmail::PASSWORD);
-                let gmail = dealphabet_testdata::greenmail::GMAIL_USER;
-                dealphabet_testdata::degoogle_gmail::gmail_mailbox::seed(server.port, gmail)?;
-                println!("The Gmail side (GM-26) is a Gmail-shaped mailbox. Connect Gmail on Prepare with:");
-                println!("  server:   127.0.0.1:{}", server.port);
-                println!("  sign in:  {gmail}");
-                println!("  password: {}", dealphabet_testdata::greenmail::PASSWORD);
+                for seed in test_data_plugins()
+                    .into_iter()
+                    .filter_map(|plugin| plugin.mail_server_seed)
+                {
+                    println!("{}", (seed.fill)(server.port)?);
+                }
                 println!("Stop it with: cargo run -p dealphabet-testdata -- greenmail stop");
                 Ok(())
             }

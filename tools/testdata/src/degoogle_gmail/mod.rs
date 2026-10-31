@@ -17,6 +17,7 @@ mod copy;
 pub mod d17;
 #[cfg(test)]
 mod finish;
+pub mod fixtures;
 #[cfg(test)]
 mod gmail_imap;
 pub mod gmail_mailbox;
@@ -38,24 +39,61 @@ use std::path::Path;
 
 use dealphabet_core::Core;
 
-use crate::TestDataPlugin;
+use crate::{greenmail, MailServerSeed, ProfileInfo, TestDataPlugin};
 
-const PROFILES: &[&str] = &["empty", "tiny", "small", "typical", "large", "huge"];
+const PROFILES: &[ProfileInfo] = &[
+    ProfileInfo {
+        name: "tiny",
+        about: "25 messages, 6 contacts",
+    },
+    ProfileInfo {
+        name: "small",
+        about: "600 messages, 60 contacts",
+    },
+    ProfileInfo {
+        name: "typical",
+        about: "9,000 messages, 400 contacts",
+    },
+    ProfileInfo {
+        name: "large",
+        about: "60,000 messages, slow to make",
+    },
+    ProfileInfo {
+        name: "huge",
+        about: "250,000 messages, slow to make",
+    },
+    ProfileInfo {
+        name: "empty",
+        about: "an empty mailbox",
+    },
+];
+
+/// The Gmail side for GM-26: a Gmail-shaped mailbox on the mail server.
+pub const GMAIL_USER: &str = "tomas.okafor@gmail.test";
 
 pub fn plugin() -> TestDataPlugin {
     TestDataPlugin {
         id: "degoogle-gmail",
+        name: "De-Google Gmail",
         profiles: PROFILES,
         generate,
-        write_fixtures: takeout::write_fixtures,
+        write_fixtures: fixtures::write_fixtures,
         shape_check,
         choose_archive,
+        scenarios: scenarios::all,
+        scenario_hint: scenarios::mail_server,
+        mail_server_seed: Some(MailServerSeed {
+            users: &[GMAIL_USER],
+            fill: fill_mail_server,
+        }),
     }
 }
 
 fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), String> {
-    let profile = takeout::Profile::parse(profile)
-        .ok_or_else(|| format!("profile must be one of: {}", PROFILES.join(", ")))?;
+    let profile = takeout::Profile::parse(profile).ok_or_else(|| {
+        let names: Vec<_> = PROFILES.iter().map(|p| p.name).collect();
+        format!("profile must be one of: {}", names.join(", "))
+    })?;
     let built = takeout::build(profile, seed);
     match format {
         "zip" => takeout::write_zip(&built, out)?,
@@ -80,6 +118,16 @@ fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), St
 
 fn shape_check(path: &Path) -> Result<String, String> {
     takeout::shape_report(path)
+}
+
+/// Fill the Gmail-shaped mailbox, and say how to connect to it on Prepare.
+fn fill_mail_server(port: u16) -> Result<String, String> {
+    gmail_mailbox::seed(port, GMAIL_USER)?;
+    Ok(format!(
+        "The Gmail side (GM-26) is a Gmail-shaped mailbox. Connect Gmail on Prepare with:\n  \
+         server:   127.0.0.1:{port}\n  sign in:  {GMAIL_USER}\n  password: {}",
+        greenmail::PASSWORD
+    ))
 }
 
 /// Choose a Takeout archive as on Prepare, and read it with `read_it`.

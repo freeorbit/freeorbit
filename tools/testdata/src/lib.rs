@@ -23,17 +23,40 @@ pub use scenarios::Scenario;
 /// The seed a generator uses when the caller gives none.
 pub const DEFAULT_SEED: u64 = 20_261_028;
 
+/// One size profile and what `pnpm try` says about it.
+pub struct ProfileInfo {
+    pub name: &'static str,
+    pub about: &'static str,
+}
+
+/// What a plugin puts on the shared GreenMail.
+pub struct MailServerSeed {
+    /// Mailbox users GreenMail makes for this plugin, with `greenmail::PASSWORD`.
+    pub users: &'static [&'static str],
+    /// Fill those mailboxes over this IMAP port. Returns what to tell the person.
+    pub fill: fn(u16) -> Result<String, String>,
+}
+
 /// One plugin's synthetic-data entry points. The command-line tool selects a
 /// plugin before it asks for one of that plugin's profiles or fixtures.
 pub struct TestDataPlugin {
     pub id: &'static str,
-    pub profiles: &'static [&'static str],
+    /// The name `pnpm try` shows.
+    pub name: &'static str,
+    pub profiles: &'static [ProfileInfo],
     pub generate: fn(&str, &str, &Path, u64) -> Result<(), String>,
     pub write_fixtures: fn(&Path) -> Result<(), String>,
     pub shape_check: fn(&Path) -> Result<String, String>,
     /// Put an archive into an app data folder, as if the user chose it in
     /// the plugin, and read it when the flag is set. Returns what it did.
     pub choose_archive: fn(&Core, &Path, bool) -> Result<String, String>,
+    /// This plugin's journey points.
+    pub scenarios: fn() -> Vec<Scenario>,
+    /// What to type where, for a scenario that needs the mail server.
+    /// `{port}` is GreenMail's IMAP port.
+    pub scenario_hint: fn(&str) -> Option<&'static str>,
+    /// None when this plugin puts nothing on the mail server.
+    pub mail_server_seed: Option<MailServerSeed>,
 }
 
 pub fn test_data_plugins() -> Vec<TestDataPlugin> {

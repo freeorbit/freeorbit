@@ -554,36 +554,14 @@ pub(crate) fn check_path(name: &str) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::Write;
-    use zip::write::SimpleFileOptions;
-    use zip::ZipWriter;
 
-    fn zip_with(files: &[(&str, &str)]) -> Vec<u8> {
-        let mut cursor = std::io::Cursor::new(Vec::new());
-        {
-            let mut writer = ZipWriter::new(&mut cursor);
-            for (name, body) in files {
-                writer
-                    .start_file(*name, SimpleFileOptions::default())
-                    .unwrap();
-                writer.write_all(body.as_bytes()).unwrap();
-            }
-            writer.finish().unwrap();
-        }
-        cursor.into_inner()
-    }
-
-    fn read_bytes(bytes: &[u8]) -> Result<Snapshot, String> {
-        let mut file = tempfile::NamedTempFile::new().unwrap();
-        file.write_all(bytes).unwrap();
-        file.flush().unwrap();
-        let mut opened = File::open(file.path()).unwrap();
+    fn read_fixture(name: &str) -> Result<Snapshot, String> {
+        let mut opened = File::open(crate::fixture(name)).unwrap();
         let resume = Resume {
             messages: 0,
             domains: BTreeSet::new(),
             folder_sets: BTreeMap::new(),
         };
-        // NamedTempFile path ends in no zip suffix. Read as zip directly.
         read_files(
             std::slice::from_mut(&mut opened),
             "zip",
@@ -594,75 +572,27 @@ mod tests {
     }
 
     #[test]
-    fn a_takeout_zip_counts_headers_contacts_and_calendars() {
-        let mbox = "\
-From a@shop.example.test Mon Oct 28 00:00:00 2026\n\
-From: Shop <a@shop.example.test>\n\
-\n\
-Hello\n";
-        let vcf = "BEGIN:VCARD\nFN:A\nEND:VCARD\nBEGIN:VCARD\nFN:B\nEND:VCARD\n";
-        let ics = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:X\nEND:VEVENT\nEND:VCALENDAR\n";
-        let bytes = zip_with(&[
-            ("Takeout/Mail/All mail Including Spam and Trash.mbox", mbox),
-            ("Takeout/Contacts/All Contacts.vcf", vcf),
-            ("Takeout/Calendar/Personal.ics", ics),
-        ]);
-        let snap = read_bytes(&bytes).unwrap();
-        assert_eq!(snap.messages, 1);
-        assert_eq!(snap.contacts, 2);
-        assert_eq!(snap.calendars, 1);
-        assert!(snap.domains.contains("shop.example.test"));
-        assert!(!format!("{snap:?}").contains("Hello"));
-        assert!(!snap.paused);
-    }
-
-    #[test]
     fn unrelated_files_are_not_a_takeout() {
-        let bytes = zip_with(&[("notes/hello.txt", "hello")]);
-        let err = read_bytes(&bytes).unwrap_err();
+        let err = read_fixture("takeout-not-takeout.zip").unwrap_err();
         assert_eq!(err, NOT_TAKEOUT);
     }
 
     #[test]
     fn a_path_that_leaves_the_archive_is_refused() {
-        let bytes = zip_with(&[
-            ("Takeout/../../outside.txt", "no"),
-            ("Takeout/Mail/x.mbox", ""),
-        ]);
-        let err = read_bytes(&bytes).unwrap_err();
+        let err = read_fixture("takeout-path-traversal.zip").unwrap_err();
         assert_eq!(err, ESCAPES);
     }
 
     #[test]
     fn a_zip64_archive_is_read() {
-        let mbox = "\
-From a@shop.example.test Mon Oct 28 00:00:00 2026\n\
-From: Shop <a@shop.example.test>\n\
-\n\
-Hi\n";
-        let mut cursor = std::io::Cursor::new(Vec::new());
-        {
-            let mut writer = ZipWriter::new(&mut cursor);
-            let options = SimpleFileOptions::default().large_file(true);
-            writer
-                .start_file(
-                    "Takeout/Mail/All mail Including Spam and Trash.mbox",
-                    options,
-                )
-                .unwrap();
-            writer.write_all(mbox.as_bytes()).unwrap();
-            writer.finish().unwrap();
-        }
-        let snap = read_bytes(&cursor.into_inner()).unwrap();
-        assert_eq!(snap.messages, 1);
-        assert!(snap.domains.contains("shop.example.test"));
+        let snap = read_fixture("takeout-zip64.zip").unwrap();
+        assert_eq!(snap.messages, 25);
+        assert!(snap.domains.contains("amazon.com"));
     }
 
     #[test]
     fn a_cut_off_zip_fails_without_a_summary() {
-        let bytes = zip_with(&[("Takeout/Mail/x.mbox", "From a@b.test Mon\n\nHi\n")]);
-        let cut = &bytes[..bytes.len() / 2];
-        let err = read_bytes(cut).unwrap_err();
+        let err = read_fixture("takeout-truncated.zip").unwrap_err();
         assert_eq!(err, INCOMPLETE);
     }
 

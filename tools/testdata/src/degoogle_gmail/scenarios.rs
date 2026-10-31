@@ -685,4 +685,18 @@ mod tests {
             assert!(status.services.is_empty(), "{name}");
         }
     }
+
+    #[test]
+    fn the_list_gives_each_scenario_its_plugin_and_hint() {
+        let listed = crate::scenarios::listed();
+        let row = |name: &str| listed.iter().find(|s| s.name == name).unwrap();
+        assert_eq!(row("fresh").plugin, "app");
+        assert_eq!(row("gmail-fresh").plugin, GMAIL);
+        assert_eq!(row("gmail-fresh").plugin_name, "De-Google Gmail");
+        assert_eq!(row("gmail-fresh").mail_server, None);
+        assert!(row("gmail-imap-ready")
+            .mail_server
+            .unwrap()
+            .contains("{port}"));
+    }
 }

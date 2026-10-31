@@ -16,8 +16,6 @@ use std::time::{Duration, Instant};
 pub const IMAGE: &str = "docker.io/greenmail/standalone:2.1.3";
 pub const USER: &str = "mara.lindqvist@newmail.example.net";
 pub const PASSWORD: &str = "dlph-app-password-1";
-/// The Gmail side for GM-26: a Gmail-shaped mailbox, seeded by `gmail_mailbox::seed`.
-pub const GMAIL_USER: &str = "tomas.okafor@gmail.test";
 /// The name `greenmail start` gives its container, so `stop` can find it.
 pub const SHARED_NAME: &str = "dealphabet-greenmail";
 /// Mailbox users the test container has besides `USER`, one per test, so tests
@@ -116,8 +114,12 @@ impl Greenmail {
 
     fn run(name: &str, port: u16, keep: bool) -> Result<Self, String> {
         let smtp_port = free_port()?;
-        let users = [USER.to_owned(), GMAIL_USER.to_owned()]
+        let plugin_users = crate::test_data_plugins()
             .into_iter()
+            .filter_map(|plugin| plugin.mail_server_seed)
+            .flat_map(|seed| seed.users.iter().map(|user| (*user).to_owned()));
+        let users = std::iter::once(USER.to_owned())
+            .chain(plugin_users)
             .chain((0..TEST_USERS).map(test_user))
             .map(|address| {
                 let (login, domain) = address.split_once('@').unwrap_or((&address, "example.net"));

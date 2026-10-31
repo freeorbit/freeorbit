@@ -19,8 +19,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [ARCH-005](#arch-005) | Medium | accepted | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
-| [ARCH-006](#arch-006) | Medium | accepted | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 | [MOD-013](#mod-013) | Low | accepted | Mixed folders are past the CS-FOLDER line | `crates/core/src` |
 
@@ -28,12 +26,14 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-004](#sec-004) | High | fixed | A crafted backup can put a program in the runner folder, and the next launch starts it | `backup.rs:213` |
+| [ARCH-005](#arch-005) | Medium | fixed | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
+| [ARCH-006](#arch-006) | Medium | fixed | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
 | [ARCH-004](#arch-004) | Medium | fixed | Journey rules are back in the shell's Gmail commands and start-up | `prepare.rs:157` |
 | [MOD-008](#mod-008) | Medium | fixed | mbox.rs and copy.rs are above 600 lines without their tests | `mail/mbox.rs`, `moving/copy.rs` |
 | [MOD-009](#mod-009) | Medium | fixed | The two mail sources repeat their passes and their stored summary | `takeout/mail_pass.rs` |
 | [MOD-005](#mod-005) | Medium | fixed | Four Rust files are above 600 lines without their tests | `services/scan.rs`, `moving.rs` |
 | [SEC-002](#sec-002) | Medium | fixed | Archive entries, lines, and messages are read into memory with no size cap | `archive.rs:323` |
-| [SEC-004](#sec-004) | High | fixed | A crafted backup can put a program in the runner folder, and the next launch starts it | `backup.rs:213` |
 | [SEC-005](#sec-005) | Medium | fixed | The backup limit counts compressed bytes, so a small backup can unpack without limit | `backup.rs:172` |
 | [SEC-006](#sec-006) | Medium | fixed | A .tgz Takeout has no limit on how many entries are listed | `archive.rs:457` |
 | [MOD-011](#mod-011) | Medium | fixed | Core copies small pieces, or keeps a shared one in a feature module | `models.rs:235` |
@@ -71,38 +71,6 @@ Three groups, by what is left to do:
 
 ## Open
 
-### ARCH-005
-
-**The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | project-structure.md, tools/testdata |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `tools/testdata/src/main.rs:120-125`, `greenmail.rs:19-20` and `:119`, `scenarios.rs:37-55`, and `try.mjs:32-33`, `:97`, `:219`, `:266`. |
-| Why it matters | A second plugin edits all four files. |
-| Suggestion | Add the seed, the list, and the hint to `TestDataPlugin`, and have `try.mjs` take the id from `list --tsv`. |
-| Decision | Accepted, 2026-10-31. |
-
-### ARCH-006
-
-**Plugin tests write their own mailboxes and open no fixture file**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | project-structure.md, tools/testdata |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `plugins/degoogle-gmail/backend/src/lib.rs:532`, `:627`, `:672`, `archive.rs:589`, `:629`, and `mbox.rs:631` write mail inline. No file in the backend mentions a fixture. |
-| Why it matters | Decision 2026-10-29 says a plugin test does not invent a mailbox, since such a mailbox never hears about a spec change. |
-| Suggestion | Move these to fixtures or to tests in tools/testdata, or say in project-structure.md that very small parser strings are fine. |
-| Decision | Accepted. Allow very small parser strings in project-structure.md, and move the larger cases to fixtures, 2026-10-31. |
-
 ### SEC-007
 
 **The app's backup and data-folder commands take raw paths from the webview**
@@ -137,6 +105,57 @@ Three groups, by what is left to do:
 | Decision | Accepted. crates/core/src at the start of 20c, the other two in the refactor session, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### SEC-004
+
+**A crafted backup can put a program in the runner folder, and the next launch starts it**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | SEC-PATH |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `crates/core/src/backup.rs:213-219` moves every top-level entry of an unpacked backup into the data folder, except the two markers, and `is_backed_up_entry` is used only when moving old data aside. `unpack_archive` checks entry type and path, not the top-level name. `models.rs:269-271` returns any `llama-server` in the runner folder with no checksum, and `:294` skips the fetch if the model exists. `models.rs:470-481` resumes a paused download from rows the restored `app.sqlite` supplies, on the same launch, and `model_fetch.rs:218` spawns the file. `location.txt` and `move-done.txt` can arrive the same way. |
+| Why it matters | A backup file and its passphrase from someone else become a program run as the user, with no further click. The checksum pin does not protect this path. |
+| Suggestion | Refuse any top-level entry `is_backed_up_entry` does not accept in `unpack_archive`, and move only those in `apply_pending_restore`. Do not trust a runner folder because a file of the right name is in it. Check the chain with a test. |
+| Decision | Accepted, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that closes this review. `unpack_archive` refuses any entry outside what a backup holds, and `apply_pending_restore` moves only those names, so a backup cannot reach `models` or the location files. The runner folder stays unchecked after this, since nothing can now plant in it through a restore. |
+
+### ARCH-005
+
+**The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | project-structure.md, tools/testdata |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `tools/testdata/src/main.rs:120-125`, `greenmail.rs:19-20` and `:119`, `scenarios.rs:37-55`, and `try.mjs:32-33`, `:97`, `:219`, `:266`. |
+| Why it matters | A second plugin edits all four files. |
+| Suggestion | Add the seed, the list, and the hint to `TestDataPlugin`, and have `try.mjs` take the id from `list --tsv`. |
+| Decision | Accepted, 2026-10-31. |
+| Note | Fixed 2026-10-31: `TestDataPlugin` has `name`, `scenarios`, `scenario_hint`, and `mail_server_seed`, and its `profiles` carry what `pnpm try` says about each. main.rs, greenmail.rs, and scenarios.rs loop over the registry and name no plugin. `GMAIL_USER` and the printed Gmail sign-in are in degoogle_gmail/mod.rs. try.mjs takes the plugin from `list --tsv` and the profiles from the new `profiles <plugin> --tsv`, so `--archive` resolves once the scenario is known. stamp.rs still lists the plugin's dates, and lib.rs its backend, as project-structure.md allows. |
+
+### ARCH-006
+
+**Plugin tests write their own mailboxes and open no fixture file**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | project-structure.md, tools/testdata |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `plugins/degoogle-gmail/backend/src/lib.rs:532`, `:627`, `:672`, `archive.rs:589`, `:629`, and `mbox.rs:631` write mail inline. No file in the backend mentions a fixture. |
+| Why it matters | Decision 2026-10-29 says a plugin test does not invent a mailbox, since such a mailbox never hears about a spec change. |
+| Suggestion | Move these to fixtures or to tests in tools/testdata, or say in project-structure.md that very small parser strings are fine. |
+| Decision | Accepted. Allow very small parser strings in project-structure.md, and move the larger cases to fixtures, 2026-10-31. |
+| Note | Fixed 2026-10-31: project-structure.md, test-data-process.md, the `design-test-data` skill, and decisions.md allow very small parser strings. The named, paused, and job-thread reads moved from lib.rs to `tools/testdata/src/degoogle_gmail/takeout.rs`, on the tiny and small profiles. The failed read and the archive.rs tests open fixtures, with `takeout-zip64.zip` new. The counts test was dropped, since `a_tiny_archive_matches_its_manifest_and_hides_bodies` covers it. mbox.rs reads the new `mbox-ten-senders.mbox`. No `ZipWriter` is left in the backend. Left inline as parser strings: the short mailboxes in mbox/messages.rs and the rest of mbox.rs, and the small files in takeout/contacts.rs and takeout/filters.rs. |
 
 ### ARCH-004
 
@@ -226,23 +245,6 @@ Three groups, by what is left to do:
 | Decision | Accepted, 2026-10-30. Accepted again, for a session of its own, 2026-10-31. |
 | Fixed | 2026-10-30, in 11c38ea. New backend/src/limits.rs: vCard and calendar entries are capped at 128 MiB and filter XML at 16 MiB through `read_entry` (archive.rs, moving/save.rs), returning the "could not be read" error. mbox and calendar lines are cut at 64 KiB and still counted in full, and a header block keeps at most 256 KiB. `each_message` visits a message over 64 MiB with `too_big` and no bytes, and copy.rs counts it as turned away. Tests: `a_long_line_is_cut_and_keeps_its_ending`, `an_entry_past_its_cap_is_refused`, `long_lines_are_cut_but_counted_in_full`, `a_message_too_big_to_hold_is_visited_without_bytes`. Not covered: `copy_messages` (the move's mail file) still holds one whole message and reads unbounded lines, because cutting would change the copied bytes. |
 | Fixed again | 2026-10-31, on `claude/sec-002-streaming-905a30`. The mail file now streams, so a message of any size, the 64 MiB ones the IMAP copy skips included, is copied whole and byte for byte. `copy_messages` reads at most `MAX_LINE` at a time, holds at most `MAX_HEADER_BLOCK` plus one piece of a message to read its labels, then writes the rest as it reads. A label past that block is not seen, so such a message counts as Archived. Contacts: one pass finds any "All Contacts" file, a second writes each chosen entry and drops it, so one entry of at most 128 MiB is held. An entry over that cap still gives the "could not be read" error, and now leaves a part-written contacts file, which the next save replaces. Tests: `a_one_line_message_past_the_cap_is_copied_in_pieces`, `a_large_message_left_out_writes_nothing`, `a_skipped_large_message_is_neither_counted_nor_written`, `from_inside_a_long_line_does_not_start_a_message`, `headers_with_no_end_stop_being_held_at_the_block_cap`, `only_the_all_contacts_file_counts_as_it`, and in tools/testdata `a_message_with_very_long_lines_is_saved_byte_for_byte` and `group_files_are_saved_only_when_there_is_no_all_contacts_file`. Not covered: the saved mail file has no size cap, so a crafted archive can fill the disk it is saved to. |
-
-### SEC-004
-
-**A crafted backup can put a program in the runner folder, and the next launch starts it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | medium |
-| Rule | SEC-PATH |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `crates/core/src/backup.rs:213-219` moves every top-level entry of an unpacked backup into the data folder, except the two markers, and `is_backed_up_entry` is used only when moving old data aside. `unpack_archive` checks entry type and path, not the top-level name. `models.rs:269-271` returns any `llama-server` in the runner folder with no checksum, and `:294` skips the fetch if the model exists. `models.rs:470-481` resumes a paused download from rows the restored `app.sqlite` supplies, on the same launch, and `model_fetch.rs:218` spawns the file. `location.txt` and `move-done.txt` can arrive the same way. |
-| Why it matters | A backup file and its passphrase from someone else become a program run as the user, with no further click. The checksum pin does not protect this path. |
-| Suggestion | Refuse any top-level entry `is_backed_up_entry` does not accept in `unpack_archive`, and move only those in `apply_pending_restore`. Do not trust a runner folder because a file of the right name is in it. Check the chain with a test. |
-| Decision | Accepted, fix now, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that closes this review. `unpack_archive` refuses any entry outside what a backup holds, and `apply_pending_restore` moves only those names, so a backup cannot reach `models` or the location files. The runner folder stays unchecked after this, since nothing can now plant in it through a restore. |
 
 ### SEC-005
 
