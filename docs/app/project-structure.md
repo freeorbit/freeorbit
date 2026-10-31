@@ -98,10 +98,10 @@ Synthetic test data, so development never uses real personal data. The process i
 - A seeded generator: the same seed gives the same bytes. Profiles, named mailboxes, and edge fixtures all come from here.
 - One folder per plugin, `src/<plugin-id>/`, with hyphens in the id written as underscores. Shared pieces stay at the top: `rng.rs`, `scenarios.rs`, and `stamp.rs`. A plugin's generator, named mailboxes, and journey scenarios live in its folder. The stamp records when that plugin's spec and generator were last updated.
 - Fixtures in `fixtures/<plugin-id>/`, rewritten by the fixtures command when the generator changes.
-- The test-data CLI selects a plugin before generating profiles, fixtures, or a shape report. The registry in `src/lib.rs` lists the plugin id, its profile names, and those three entry points, so adding a plugin does not grow the CLI's Gmail-specific logic.
-- Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill. Shell states are in `scenarios.rs`. Plugin states are in that plugin's folder, and the list in `scenarios.rs` includes them.
+- The test-data CLI selects a plugin before generating profiles, fixtures, or a shape report. The registry in `src/lib.rs` lists the plugin id and name, its profiles, those three entry points, its scenarios and their mail-server hints, and what it seeds on the mail server. A new plugin adds one registry row, so the CLI, `greenmail.rs`, `scenarios.rs`, and `try.mjs` stay free of plugin names. `try.mjs` reads plugin ids from `list --tsv`, and each plugin's profiles from `profiles <plugin> --tsv`.
+- Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill. Shell states are in `scenarios.rs`. Plugin states are in that plugin's folder, and the list in `scenarios.rs` takes them from the registry.
 
-The app never depends on this crate. It depends on `core` and on the plugin backends, like `src-tauri` does. This crate depends on the plugin backends, so a plugin does not depend on it. Plugin tests open the fixture files. Tests that build a profile live here.
+The app never depends on this crate. It depends on `core` and on the plugin backends, like `src-tauri` does. This crate depends on the plugin backends, so a plugin does not depend on it. Plugin tests open the fixture files. Tests that build a profile live here. A very small parser string may stay inline in a plugin test: a few lines that exercise one parsing rule and stand for no dataset, or the few lines around a cap test's filler. A mailbox, a contact file, a calendar, or an archive may not.
 
 ### `tools/catalog`
 

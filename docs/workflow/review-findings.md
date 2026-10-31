@@ -20,8 +20,6 @@ Three groups, by what is left to do:
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
 | [ARCH-004](#arch-004) | Medium | accepted | Journey rules are back in the shell's Gmail commands and start-up | `prepare.rs:157` |
-| [ARCH-005](#arch-005) | Medium | accepted | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
-| [ARCH-006](#arch-006) | Medium | accepted | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 | [MOD-013](#mod-013) | Low | accepted | Mixed folders are past the CS-FOLDER line | `crates/core/src` |
 
@@ -29,6 +27,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ARCH-005](#arch-005) | Medium | fixed | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
+| [ARCH-006](#arch-006) | Medium | fixed | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
 | [MOD-008](#mod-008) | Medium | fixed | mbox.rs and copy.rs are above 600 lines without their tests | `mail/mbox.rs`, `moving/copy.rs` |
 | [MOD-009](#mod-009) | Medium | fixed | The two mail sources repeat their passes and their stored summary | `takeout/mail_pass.rs` |
 | [MOD-005](#mod-005) | Medium | fixed | Four Rust files are above 600 lines without their tests | `services/scan.rs`, `moving.rs` |
@@ -87,38 +87,6 @@ Three groups, by what is left to do:
 | Suggestion | Have the plugin return what the shell should do, and give the plugin API a periodic hook. That may need a plugin-api change. |
 | Decision | Accepted, for a session of its own, since it changes the plugin API, 2026-10-31. |
 
-### ARCH-005
-
-**The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | project-structure.md, tools/testdata |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `tools/testdata/src/main.rs:120-125`, `greenmail.rs:19-20` and `:119`, `scenarios.rs:37-55`, and `try.mjs:32-33`, `:97`, `:219`, `:266`. |
-| Why it matters | A second plugin edits all four files. |
-| Suggestion | Add the seed, the list, and the hint to `TestDataPlugin`, and have `try.mjs` take the id from `list --tsv`. |
-| Decision | Accepted, 2026-10-31. |
-
-### ARCH-006
-
-**Plugin tests write their own mailboxes and open no fixture file**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | project-structure.md, tools/testdata |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `plugins/degoogle-gmail/backend/src/lib.rs:532`, `:627`, `:672`, `archive.rs:589`, `:629`, and `mbox.rs:631` write mail inline. No file in the backend mentions a fixture. |
-| Why it matters | Decision 2026-10-29 says a plugin test does not invent a mailbox, since such a mailbox never hears about a spec change. |
-| Suggestion | Move these to fixtures or to tests in tools/testdata, or say in project-structure.md that very small parser strings are fine. |
-| Decision | Accepted. Allow very small parser strings in project-structure.md, and move the larger cases to fixtures, 2026-10-31. |
-
 ### SEC-007
 
 **The app's backup and data-folder commands take raw paths from the webview**
@@ -153,6 +121,40 @@ Three groups, by what is left to do:
 | Decision | Accepted. crates/core/src at the start of 20c, the other two in the refactor session, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### ARCH-005
+
+**The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | project-structure.md, tools/testdata |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `tools/testdata/src/main.rs:120-125`, `greenmail.rs:19-20` and `:119`, `scenarios.rs:37-55`, and `try.mjs:32-33`, `:97`, `:219`, `:266`. |
+| Why it matters | A second plugin edits all four files. |
+| Suggestion | Add the seed, the list, and the hint to `TestDataPlugin`, and have `try.mjs` take the id from `list --tsv`. |
+| Decision | Accepted, 2026-10-31. |
+| Note | Fixed 2026-10-31: `TestDataPlugin` has `name`, `scenarios`, `scenario_hint`, and `mail_server_seed`, and its `profiles` carry what `pnpm try` says about each. main.rs, greenmail.rs, and scenarios.rs loop over the registry and name no plugin. `GMAIL_USER` and the printed Gmail sign-in are in degoogle_gmail/mod.rs. try.mjs takes the plugin from `list --tsv` and the profiles from the new `profiles <plugin> --tsv`, so `--archive` resolves once the scenario is known. stamp.rs still lists the plugin's dates, and lib.rs its backend, as project-structure.md allows. |
+
+### ARCH-006
+
+**Plugin tests write their own mailboxes and open no fixture file**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | project-structure.md, tools/testdata |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `plugins/degoogle-gmail/backend/src/lib.rs:532`, `:627`, `:672`, `archive.rs:589`, `:629`, and `mbox.rs:631` write mail inline. No file in the backend mentions a fixture. |
+| Why it matters | Decision 2026-10-29 says a plugin test does not invent a mailbox, since such a mailbox never hears about a spec change. |
+| Suggestion | Move these to fixtures or to tests in tools/testdata, or say in project-structure.md that very small parser strings are fine. |
+| Decision | Accepted. Allow very small parser strings in project-structure.md, and move the larger cases to fixtures, 2026-10-31. |
+| Note | Fixed 2026-10-31: project-structure.md, test-data-process.md, the `design-test-data` skill, and decisions.md allow very small parser strings. The named, paused, and job-thread reads moved from lib.rs to `tools/testdata/src/degoogle_gmail/takeout.rs`, on the tiny and small profiles. The failed read and the archive.rs tests open fixtures, with `takeout-zip64.zip` new. The counts test was dropped, since `a_tiny_archive_matches_its_manifest_and_hides_bodies` covers it. mbox.rs reads the new `mbox-ten-senders.mbox`. No `ZipWriter` is left in the backend. Left inline as parser strings: the short mailboxes in mbox/messages.rs and the rest of mbox.rs, and the small files in takeout/contacts.rs and takeout/filters.rs. |
 
 ### MOD-008
 

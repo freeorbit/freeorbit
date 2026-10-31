@@ -87,7 +87,7 @@ The generator is the `dealphabet-testdata` crate in `tools/testdata/`.
 - **Generated dataset**: add a module under `src/<plugin-id>/` that writes the format from a `Rng` seed, or the spec's enumerated mailbox. The same seed gives the same bytes. Test that two runs match. The test lives in this crate.
 - **Fixture**: code in this crate writes it. Run `cargo run -p dealphabet-testdata -- fixtures <plugin-id> --out tools/testdata/fixtures/<plugin-id>` and commit the result. One line in that folder's `README.md` says what is wrong with it and which story it covers.
 
-Plugin tests open those fixture files. They do not assemble their own mail. Data for a later chunk waits for that chunk.
+Plugin tests open those fixture files. They do not assemble their own mail. A very small parser string may stay inline, as `docs/app/project-structure.md` says. Data for a later chunk waits for that chunk.
 
 When the spec or the archive format changes, follow "When the spec or the format changes" in `docs/workflow/test-data-process.md`. Set the spec's `Updated:` line if the spec changed. Then update this crate, set that plugin's spec date, generator date, and spec fingerprint, regenerate the fixtures, and point the tests at the new output. The stamp test fails until the dates and the fingerprint match.
 
@@ -106,5 +106,5 @@ node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-f
 - Do not pass plugin rules in the designer's prompt. They live in `test-data-rules.md`.
 - Do not have a model write data files. Code writes them from a seed.
 - Do not commit generated datasets. Only the generator and the fixtures it writes.
-- Do not put a mailbox, contact file, or calendar in a plugin test. Use a fixture or a test in this crate.
+- Do not put a mailbox, contact file, calendar, or archive in a plugin test. Use a fixture or a test in this crate. A very small parser string is not a mailbox.
 - Do not read Ken's real data folder or real export. The shape check is a script Ken runs himself.

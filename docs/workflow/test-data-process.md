@@ -78,7 +78,7 @@ The app, a plugin test, and a scenario all read data the tool produced. A test d
 
 `tools/testdata` depends on the plugin, so the plugin does not depend on the tool. A plugin test opens a fixture file the tool wrote. A test that must build a profile or a named mailbox lives in `tools/testdata`, which can call the plugin. The running app reaches the same bytes through a scenario.
 
-A few lines inside a parser test, written before this rule, still invent a message. They are not the pattern. The next change that touches one moves that case into the tool.
+A plugin test may keep a very small parser string inline: a few lines that exercise one parsing rule and stand for no dataset, or the few lines around a cap test's filler. A mailbox, a contact file, a calendar, or an archive goes through the tool, as a fixture or a test in `tools/testdata`.
 
 ## When the spec or the format changes
 

@@ -29,16 +29,10 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const HOME = join(homedir(), ".cache", "dealphabet-try");
 // Where the app keeps its data inside XDG_DATA_HOME (its Tauri identifier).
 const APP_DIR = "app.dealphabet.desktop";
-const PROFILES = join(REPO, "target/testdata/degoogle-gmail");
-const FIXTURES = join(REPO, "tools/testdata/fixtures/degoogle-gmail");
-const PROFILE_NAMES = [
-  ["tiny", "25 messages, 6 contacts"],
-  ["small", "600 messages, 60 contacts"],
-  ["typical", "9,000 messages, 400 contacts"],
-  ["large", "60,000 messages, slow to make"],
-  ["huge", "250,000 messages, slow to make"],
-  ["empty", "an empty mailbox"],
-];
+// The plugin id `list --tsv` gives a scenario of the app on its own.
+const NO_PLUGIN = "app";
+const profilesDir = (plugin) => join(REPO, "target/testdata", plugin);
+const fixturesDir = (plugin) => join(REPO, "tools/testdata/fixtures", plugin);
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -75,26 +69,44 @@ function scenarios() {
     });
 }
 
+/** A plugin's size profiles as [name, what it holds]. The app on its own has none. */
+function profileNames(plugin) {
+  if (plugin === NO_PLUGIN) return [];
+  const out = testdata("profiles", plugin, "--tsv");
+  if (out.status !== 0) {
+    console.error(out.stderr || out.stdout);
+    process.exit(1);
+  }
+  return out.stdout
+    .trim()
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => line.split("\t"));
+}
+
 /** Archive fixtures: a zip, or a folder of numbered parts, with what is wrong with each. */
-function fixtures() {
+function fixtures(plugin) {
+  const FIXTURES = fixturesDir(plugin);
+  if (!existsSync(FIXTURES)) return [];
   const readme = existsSync(join(FIXTURES, "README.md")) ? readFileSync(join(FIXTURES, "README.md"), "utf8") : "";
   const about = (file) => readme.match(new RegExp("\\| `" + file.replace(/[.]/g, "\\.") + "/?` \\| ([^|]+)\\|"))?.[1]?.trim() ?? "";
+  const parts = (f) => readdirSync(join(FIXTURES, f)).filter((part) => part.endsWith(".zip"));
   return readdirSync(FIXTURES)
-    .filter((f) => f.endsWith(".zip") || (statSync(join(FIXTURES, f)).isDirectory() && f.startsWith("takeout")))
+    .filter((f) => f.endsWith(".zip") || (statSync(join(FIXTURES, f)).isDirectory() && parts(f).length > 0))
     .map((f) => {
       const dir = statSync(join(FIXTURES, f)).isDirectory();
-      const path = dir ? join(FIXTURES, f, readdirSync(join(FIXTURES, f)).sort()[0]) : join(FIXTURES, f);
+      const path = dir ? join(FIXTURES, f, parts(f).sort()[0]) : join(FIXTURES, f);
       return { id: f.replace(/\.zip$/, ""), path, about: about(f) };
     });
 }
 
 /** The archive for a profile, made first if it is missing. */
-function profile(id) {
-  const path = join(PROFILES, `${id}.zip`);
+function profile(plugin, id) {
+  const path = join(profilesDir(plugin), `${id}.zip`);
   if (!existsSync(path)) {
     console.log(`Making the ${id} test archive ...`);
-    mkdirSync(PROFILES, { recursive: true });
-    const out = testdata("generate", "degoogle-gmail", id, "--format", "zip", "--out", path);
+    mkdirSync(profilesDir(plugin), { recursive: true });
+    const out = testdata("generate", plugin, id, "--format", "zip", "--out", path);
     if (out.status !== 0) {
       console.error(out.stderr || out.stdout);
       process.exit(1);
@@ -103,24 +115,26 @@ function profile(id) {
   return path;
 }
 
-function resolveArchive(arg) {
-  if (PROFILE_NAMES.some(([id]) => id === arg)) return { path: profile(arg), isFixture: false };
-  const fixture = fixtures().find((f) => f.id === arg);
+function resolveArchive(plugin, arg) {
+  if (profileNames(plugin).some(([id]) => id === arg)) return { path: profile(plugin, arg), isFixture: false };
+  const fixture = fixtures(plugin).find((f) => f.id === arg);
   if (fixture) return { path: fixture.path, isFixture: true };
   if (existsSync(arg)) return { path: resolve(arg), isFixture: false };
   console.error(`No profile, fixture, or file called ${arg}. See: pnpm try --files`);
   process.exit(1);
 }
 
-function printFiles() {
-  console.log("Test archives (profiles). pnpm try makes a missing one for you:");
-  for (const [id, about] of PROFILE_NAMES) {
-    const path = join(PROFILES, `${id}.zip`);
-    console.log(`  ${id.padEnd(8)} ${about.padEnd(32)} ${existsSync(path) ? path : "(not made yet)"}`);
+function printFiles(plugins) {
+  for (const { plugin, pluginName } of plugins.filter((p) => p.plugin !== NO_PLUGIN)) {
+    console.log(`${pluginName}\n\nTest archives (profiles). pnpm try makes a missing one for you:`);
+    for (const [id, about] of profileNames(plugin)) {
+      const path = join(profilesDir(plugin), `${id}.zip`);
+      console.log(`  ${id.padEnd(8)} ${about.padEnd(32)} ${existsSync(path) ? path : "(not made yet)"}`);
+    }
+    console.log("\nEdge-case archives (fixtures):");
+    for (const f of fixtures(plugin)) console.log(`  ${f.id.padEnd(28)} ${f.about}\n  ${"".padEnd(28)} ${f.path}`);
+    console.log(`\nOther fixtures, and what each one is: ${join(fixturesDir(plugin), "README.md")}`);
   }
-  console.log("\nEdge-case archives (fixtures):");
-  for (const f of fixtures()) console.log(`  ${f.id.padEnd(28)} ${f.about}\n  ${"".padEnd(28)} ${f.path}`);
-  console.log(`\nOther fixtures, and what each one is: ${join(FIXTURES, "README.md")}`);
 }
 
 async function ask(rl, question) {
@@ -144,7 +158,7 @@ function printCommands(chosen, archive, archiveId, read) {
   steps.push(`cargo run -p dealphabet-testdata -- scenario ${chosen.id} --data ${shown(join(home, APP_DIR))}`);
   if (archive) {
     steps.push(
-      `cargo run -p dealphabet-testdata -- archive degoogle-gmail ${shown(archive.path)} --data ${shown(join(home, APP_DIR))}${read ? " --read" : ""}`,
+      `cargo run -p dealphabet-testdata -- archive ${chosen.plugin} ${shown(archive.path)} --data ${shown(join(home, APP_DIR))}${read ? " --read" : ""}`,
     );
   }
   steps.push(`XDG_DATA_HOME=${shown(home)} pnpm dev`);
@@ -165,7 +179,7 @@ async function choose(rl, title, items, key, line) {
   return found;
 }
 
-/** Start GreenMail, which fills the Gmail side too, and return its IMAP port. */
+/** Start GreenMail, which each plugin fills with its own mail, and return its IMAP port. */
 function startMailServer() {
   console.log("\nStarting the GreenMail mail server (Podman) ...");
   const out = testdata("greenmail", "start");
@@ -182,19 +196,19 @@ function startMailServer() {
 }
 
 async function main() {
-  if (args.includes("--files")) {
-    printFiles();
-    return;
-  }
   const all = scenarios();
   const plugins = [...new Map(all.map((s) => [s.plugin, { plugin: s.plugin, pluginName: s.pluginName }])).values()];
+  if (args.includes("--files")) {
+    printFiles(plugins);
+    return;
+  }
   let chosen = all.find((s) => s.id === name) ?? null;
   let plugin = chosen ? chosen.plugin : plugins.find((p) => p.plugin === name)?.plugin ?? null;
   if (name && !chosen && !plugin) {
     console.error(`No plugin or scenario called ${name}. Run pnpm try to see them.`);
     process.exit(1);
   }
-  let archive = archiveArg ? resolveArchive(archiveArg) : null;
+  let archive = null;
   let archiveId = archiveArg ?? null;
   let read = wantRead;
   let rl = null;
@@ -216,26 +230,34 @@ async function main() {
     chosen = await choose(rl, "Which scenario?", mine, "id", (s) => `${s.id.padEnd(28)} ${s.mail ? "[mail server] " : ""}${s.about}`);
   }
 
-  if (!archive && interactive && !keep && chosen.plugin === "degoogle-gmail" && !chosen.mail) {
+  if (archiveArg) {
+    if (chosen.plugin === NO_PLUGIN) {
+      console.error(`${chosen.id} has no plugin to load an archive into.`);
+      process.exit(1);
+    }
+    archive = resolveArchive(chosen.plugin, archiveArg);
+  }
+  const names = profileNames(chosen.plugin);
+  if (!archive && interactive && !keep && names.length > 0 && !chosen.mail) {
     rl ??= createInterface({ input: process.stdin, output: process.stdout });
-    const fx = fixtures();
-    console.log("\nLoad a test archive into it, as if you chose it on Prepare?\n");
-    PROFILE_NAMES.forEach(([id, about], i) => console.log(`  ${String(i + 1).padStart(2)}. ${id.padEnd(28)} ${about}`));
-    fx.forEach((f, i) => console.log(`  ${String(PROFILE_NAMES.length + i + 1).padStart(2)}. ${f.id.padEnd(28)} ${f.about}`));
+    const fx = fixtures(chosen.plugin);
+    console.log("\nLoad a test archive into it, as if you chose it in the plugin?\n");
+    names.forEach(([id, about], i) => console.log(`  ${String(i + 1).padStart(2)}. ${id.padEnd(28)} ${about}`));
+    fx.forEach((f, i) => console.log(`  ${String(names.length + i + 1).padStart(2)}. ${f.id.padEnd(28)} ${f.about}`));
     const pick = await ask(rl, "\nNumber or name, or Enter to keep the scenario's own: ");
     if (pick) {
       const n = Number(pick);
-      const id = n ? (n <= PROFILE_NAMES.length ? PROFILE_NAMES[n - 1]?.[0] : fx[n - PROFILE_NAMES.length - 1]?.id) : pick;
+      const id = n ? (n <= names.length ? names[n - 1]?.[0] : fx[n - names.length - 1]?.id) : pick;
       if (!id) {
         console.error(`No archive ${pick}.`);
         process.exit(1);
       }
-      archive = resolveArchive(id);
+      archive = resolveArchive(chosen.plugin, id);
       archiveId = id;
       const def = archive.isFixture ? "n" : "y";
       const answer = (await ask(rl, `Read it now? (${def === "y" ? "Y/n" : "y/N"}) `)).toLowerCase() || def;
       read = answer.startsWith("y");
-      if (archive.isFixture && !read) console.log("Press Read this archive on Prepare to see what the app does with it.");
+      if (archive.isFixture && !read) console.log("Press the read button in the plugin to see what the app does with it.");
     }
   }
   rl?.close();
@@ -263,7 +285,7 @@ async function main() {
     console.log(`\nOpening last time's ${chosen.id} in ${home} ...`);
   }
   if (archive) {
-    const out = testdata("archive", "degoogle-gmail", archive.path, "--data", data, ...(read ? ["--read"] : []));
+    const out = testdata("archive", chosen.plugin, archive.path, "--data", data, ...(read ? ["--read"] : []));
     console.log((out.stdout || out.stderr).trim());
     if (out.status !== 0) process.exit(1);
   }

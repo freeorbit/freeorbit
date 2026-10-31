@@ -1,0 +1,80 @@
+From sender1@s1.example.test Mon Oct 28 00:00:00 2026
+From: Sender 1 <sender1@s1.example.test>
+Subject: A note
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+DLPH-CANARY-BODY 1
+
+From sender2@s2.example.test Mon Oct 28 00:00:00 2026
+From: Sender 2 <sender2@s2.example.test>
+Subject: A note
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+DLPH-CANARY-BODY 2
+
+From sender3@s3.example.test Mon Oct 28 00:00:00 2026
+From: Sender 3 <sender3@s3.example.test>
+Subject: A note
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+DLPH-CANARY-BODY 3
+
+From sender4@s4.example.test Mon Oct 28 00:00:00 2026
+From: Sender 4 <sender4@s4.example.test>
+Subject: A note
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+DLPH-CANARY-BODY 4
+
+From sender5@s5.example.test Mon Oct 28 00:00:00 2026
+From: Sender 5 <sender5@s5.example.test>
+Subject: A note
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+DLPH-CANARY-BODY 5
+
+From sender6@s6.example.test Mon Oct 28 00:00:00 2026
+From: Sender 6 <sender6@s6.example.test>
+Subject: A note
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+DLPH-CANARY-BODY 6
+
+From sender7@s7.example.test Mon Oct 28 00:00:00 2026
+From: Sender 7 <sender7@s7.example.test>
+Subject: A note
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+DLPH-CANARY-BODY 7
+
+From sender8@s8.example.test Mon Oct 28 00:00:00 2026
+From: Sender 8 <sender8@s8.example.test>
+Subject: A note
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+DLPH-CANARY-BODY 8
+
+From sender9@s9.example.test Mon Oct 28 00:00:00 2026
+From: Sender 9 <sender9@s9.example.test>
+Subject: A note
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+DLPH-CANARY-BODY 9
+
+From sender10@s10.example.test Mon Oct 28 00:00:00 2026
+From: Sender 10 <sender10@s10.example.test>
+Subject: A note
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: 7bit
+
+DLPH-CANARY-BODY 10
+

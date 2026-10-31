@@ -11,7 +11,9 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `takeout-path-traversal.zip` | An entry whose path leaves the archive. |
 | `takeout-no-mail.zip` | A Takeout folder with only a Drive-like file. |
 | `takeout-localized.zip` | A Takeout folder whose mail folder is not named Mail. The names are placeholders until a shape check of a real export. |
+| `takeout-zip64.zip` | The `tiny` profile with the zip64 record forced on every entry. GM-25. |
 | `mbox-empty.zip` | The `empty` profile: an empty mbox, an empty contacts file, and no calendar. |
+| `mbox-ten-senders.mbox` | A bare mbox of ten messages from ten domains, with CRLF line endings and full headers, for the mbox reader. GM-07. |
 | `takeout-split-missing-part/` | `takeout-001.zip` and `takeout-003.zip`, with part 2 absent. |
 | `guide-v2-plus-new/` | D20 catalog v2, plus a shipped guide for `harbor-weekly.test`. Asserts nothing yet. GM-16, GM-31. |
 | `guide-empty-heading.toml` | A service file whose section has an empty heading. Asserts nothing yet. APP-24, GM-16. |
@@ -21,6 +23,6 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `addr-inputs.toml` | D13 and the `addr-own` inputs, each listed as accepted or refused by the new-address check. GM-06, GM-24. |
 | `setup-guide-missing.toml` | A provider snapshot whose one provider has no setup guide. No verdict yet, so it asserts only that the parser refuses it. GM-06. |
 
-An archive over 4 GB is not stored here. The reader test forces the zip64 record on a small file instead.
+An archive over 4 GB is not stored here. `takeout-zip64.zip` forces the zip64 record on a small file instead.
 
 `cargo run -p dealphabet-testdata -- shape-check degoogle-gmail <path>` prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It does not print a header value. Read the output before sharing it.

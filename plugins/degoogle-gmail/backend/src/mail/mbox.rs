@@ -390,17 +390,8 @@ pub fn line_endings(lf: bool, crlf: bool) -> &'static str {
 mod tests {
     use super::*;
 
-    fn message(n: u32, domain: &str) -> String {
-        format!(
-            "From sender{n}@{domain} Mon Oct 28 00:00:00 2026\r\n\
-             From: Sender {n} <sender{n}@{domain}>\r\n\
-             Subject: A note\r\n\
-             Content-Type: text/plain; charset=\"UTF-8\"\r\n\
-             Content-Transfer-Encoding: 7bit\r\n\
-             \r\n\
-             Hello {n}\r\n\
-             \r\n"
-        )
+    fn ten_senders() -> Vec<u8> {
+        std::fs::read(crate::fixture("mbox-ten-senders.mbox")).unwrap()
     }
 
     #[test]
@@ -439,24 +430,18 @@ mod tests {
 
     #[test]
     fn headers_are_counted_and_bodies_are_not_kept() {
-        let raw = format!(
-            "{}{}",
-            message(1, "shop.example.test"),
-            message(2, "shop.example.test")
-        );
-        let mut scan = MboxScan::new(raw.as_bytes(), 0);
-        assert_eq!(scan.pull(10, &mut || false).unwrap(), Pull::Eof);
-        assert_eq!(scan.scan.messages, 2);
-        assert_eq!(
-            scan.scan.domains.iter().cloned().collect::<Vec<_>>(),
-            vec!["shop.example.test".to_owned()]
-        );
+        let raw = ten_senders();
+        let mut scan = MboxScan::new(&raw[..], 0);
+        assert_eq!(scan.pull(11, &mut || false).unwrap(), Pull::Eof);
+        assert_eq!(scan.scan.messages, 10);
+        assert_eq!(scan.scan.domains.len(), 10);
+        assert!(scan.scan.domains.contains("s3.example.test"));
         assert!(scan.scan.header_names.contains("from"));
         assert!(scan.scan.header_names.contains("subject"));
         assert!(scan.scan.charsets.contains("utf-8"));
         assert!(scan.scan.encodings.contains("7bit"));
         assert!(scan.scan.crlf);
-        assert!(!format!("{:?}", scan.scan).contains("Hello"));
+        assert!(!format!("{:?}", scan.scan).contains("DLPH-CANARY-BODY"));
     }
 
     #[test]
@@ -471,11 +456,8 @@ mod tests {
 
     #[test]
     fn skip_then_pause_then_the_rest() {
-        let mut raw = String::new();
-        for n in 1..=10 {
-            raw.push_str(&message(n, &format!("s{n}.example.test")));
-        }
-        let mut scan = MboxScan::new(raw.as_bytes(), 4);
+        let raw = ten_senders();
+        let mut scan = MboxScan::new(&raw[..], 4);
         assert_eq!(scan.pull(3, &mut || false).unwrap(), Pull::Chunk);
         assert_eq!(scan.scan.messages, 3);
         assert_eq!(scan.scan.domains.len(), 3);
@@ -485,7 +467,7 @@ mod tests {
                 .unwrap(),
             Pull::Paused
         );
-        let mut rest = MboxScan::new(raw.as_bytes(), 7);
+        let mut rest = MboxScan::new(&raw[..], 7);
         assert_eq!(rest.pull(10, &mut || false).unwrap(), Pull::Eof);
         assert_eq!(rest.scan.messages, 3);
         assert_eq!(rest.scan.domains.len(), 3);
