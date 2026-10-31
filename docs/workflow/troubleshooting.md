@@ -350,3 +350,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 - **Symptom.** `lunacy --help` never returns.
 - **Fix.** Do not run it. The MCP server is `/usr/bin/lunacy -mcp`, speaking one JSON object per line. A `Content-Length` header is rejected. The `lunacy-export` skill already does this. If a frame is needed and Lunacy is closed, the `lunacy` skill uses the review copies only when `export.json` shows they still match the saved design. Otherwise it asks to open Lunacy with MCP enabled. Do not unzip the `.free` file.
+
+### An app test says text is missing from the assistant panel
+
+2026-11-01. Fixed by changing the test.
+
+- **Symptom.** `expect About: the providers on screen` failed with the label plainly on screen, and a reply or a cleared topic looked late.
+- **Cause.** `expect` reads what the page renders, so a CSS uppercase label reads as `ABOUT: ...`. The panel also polls every 1.5 s between replies. Setting `assistant_on` through `invoke` leaves the shell's state stale until a reload, and `eval` does not wait for a promise, so it prints `{}`.
+- **Fix.** Expect the uppercase text, wait past one poll, and reload after setting app state from a test.

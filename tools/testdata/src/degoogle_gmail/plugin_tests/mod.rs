@@ -1,5 +1,6 @@
 //! Tests that run the Gmail plugin against this data, on a real Core.
 
+mod assistant;
 mod copy;
 mod finish;
 mod gmail_imap;

@@ -143,6 +143,15 @@ Accepted from the spec's proposed rules on 2026-10-29, after the GM-06 and GM-24
 - Setup-step checks find the three things the plugin cannot do, the action on the provider's site, and when to come back. They do not assert the wording (GM-06).
 - An own-domain address is accepted with advanced mode on or off. Only the own-domain note depends on advanced mode (GM-24).
 
+Accepted from the spec's proposed rules on 2026-11-01, after the GM-29 refresh.
+
+- Besides the echo stub, GM-29 assistant tests may use scripted stub replies. They are fixed strings, not model output.
+- Proposal text holds `DLPH-PROPOSAL-<n>-S<k>`, so a check can tell an unsaved or saved proposal from text the user typed.
+- Proposal link labels and D16 own-guide markers start at `101`, apart from D19 and D20.
+- The tool stub for GM-29 is local, returns fixed text, and records what it receives. It never reaches the network, and it needs no account.
+- The tool stub, like the assistant stub, receives no `DLPH-OWN-GUIDE-` marker, canary, or address.
+- A saved proposal counts as the user's own guide in exports, Clear, "Use our guide", and the update note.
+
 Accepted from the spec's proposed rules on 2026-10-30, after the GM-20 refresh.
 
 - Whether the plugin can send from a provider is a per-provider flag in the dataset manifest. Tests never infer it from a real provider's name (GM-20).

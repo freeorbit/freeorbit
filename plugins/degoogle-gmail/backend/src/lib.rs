@@ -1,5 +1,6 @@
 //! De-Google Gmail. Stories are `GM-` in `docs/plugins/degoogle-gmail/`.
 
+mod assistant;
 mod finish;
 mod gmail_imap;
 mod imap;
@@ -31,11 +32,16 @@ use std::time::Duration;
 
 use dealphabet_plugin_api::rusqlite::OptionalExtension;
 use dealphabet_plugin_api::{
-    CoreStep, JobRun, JobSnapshot, Manifest, Migration, Plugin, PluginContext, PluginError,
+    AssistantDraft, AssistantTopic, CoreStep, JobRun, JobSnapshot, Manifest, Migration, Plugin,
+    PluginContext, PluginError,
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+pub use assistant::{
+    draft as assistant_draft, providers_topic_with, topic as assistant_topic, DRAFT_TOOL,
+    PROVIDERS_TOOL, SENDER_TOOL,
+};
 pub use finish::watch::{
     check_steps as watch_check_steps, decide as watch_decide, run as run_watch_job,
     run_takeout as run_watch_takeout_job, set_stopped as watch_set_stopped,
@@ -103,8 +109,9 @@ pub use takeout::{
 pub use tell::{
     finish_without as tell_finish_without, mark_told as tell_mark_told, pick as tell_pick,
     pick_all as tell_pick_all, run as run_tell_job, set_message as tell_set_message,
-    state as tell_state, to_send as tell_to_send, Outcome as TellOutcome, Person as TellPerson,
-    Tell, HOST_ID as TELL_HOST_ID, JOB_KIND as TELL_JOB_KIND, JOB_PART as TELL_JOB_PART,
+    state as tell_state, to_send as tell_to_send, use_draft as tell_use_draft,
+    use_template as tell_use_template, Outcome as TellOutcome, Person as TellPerson, Tell,
+    HOST_ID as TELL_HOST_ID, JOB_KIND as TELL_JOB_KIND, JOB_PART as TELL_JOB_PART,
     JOB_TITLE as TELL_JOB_TITLE,
 };
 
@@ -338,6 +345,7 @@ const MIGRATIONS: &[Migration] = &[
     CREATE TABLE archive_extras (
         id INTEGER PRIMARY KEY CHECK (id = 1)
     );",
+    "ALTER TABLE tell_message ADD COLUMN drafted INTEGER NOT NULL DEFAULT 0;",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -367,6 +375,23 @@ impl Plugin for DegoogleGmail {
 
     fn instructions(&self) -> Option<&str> {
         Some(include_str!("../../data/assistant.md"))
+    }
+
+    fn assistant_topic(
+        &self,
+        ctx: &PluginContext,
+        tool_id: &str,
+        subject: &str,
+    ) -> Result<Option<AssistantTopic>, PluginError> {
+        assistant::topic(ctx, tool_id, subject)
+    }
+
+    fn assistant_draft(
+        &self,
+        ctx: &PluginContext,
+        tool_id: &str,
+    ) -> Result<Option<AssistantDraft>, PluginError> {
+        assistant::draft(ctx, tool_id)
     }
 
     fn migrations(&self) -> &'static [Migration] {
@@ -616,6 +641,7 @@ mod released_migrations {
         "91dbdf6cce8c4db6",
         "cf373bb71e5be671",
         "fe948456abad6389",
+        "8513b136174b0f25",
     ];
 
     fn fingerprint(text: &str) -> String {

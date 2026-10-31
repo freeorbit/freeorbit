@@ -477,7 +477,7 @@ impl Core {
             .ok_or_else(|| PermissionError::UnknownPlugin(plugin_id.to_owned()).into())
     }
 
-    fn declined_ai_tools(&self, manifest: &Manifest) -> Result<Vec<String>, CoreError> {
+    pub(crate) fn declined_ai_tools(&self, manifest: &Manifest) -> Result<Vec<String>, CoreError> {
         let db = self.app_db()?;
         let mut stmt = db.prepare("SELECT tool_id FROM declined_ai_tool WHERE plugin_id = ?1")?;
         let stored: HashSet<String> = stmt

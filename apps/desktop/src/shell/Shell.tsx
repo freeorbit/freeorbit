@@ -1,7 +1,7 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { commands, errorText, percent, unwrap, usePolled, type JobSnapshot } from "@dealphabet/plugin-client";
+import { commands, errorText, onOpenAssistant, percent, unwrap, usePolled, type JobSnapshot } from "@dealphabet/plugin-client";
 import { ErrorLine, Icon } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
@@ -29,6 +29,7 @@ export function Shell() {
   const pathname = useRouterState({ select: (router) => router.location.pathname });
   const pluginId = /^\/plugins\/([^/]+)/.exec(pathname)?.[1] ?? null;
   const open = state.assistantOn && panelOpen;
+  useEffect(() => onOpenAssistant(() => setPanelOpen(true)), []);
   // A page's header keeps clear of the button while the panel is closed.
   const page = state.assistantOn && !open ? ({ "--header-end-gap": "40px" } as CSSProperties) : undefined;
 

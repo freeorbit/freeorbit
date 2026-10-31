@@ -3,17 +3,22 @@ import { useEffect, useState } from "react";
 import {
   commands,
   errorText,
+  openAssistantPanel,
   openWebAddress,
   unwrap,
   useAction,
+  useAssistantTools,
   type FoundService,
   type ServiceGuide as Loaded,
 } from "@dealphabet/plugin-client";
 import { Button, ErrorLine, Guide, GuideNote } from "@dealphabet/ui-kit";
 
+import { PLUGIN, SENDER_TOOL } from "../../constants.ts";
 import type { EditMode } from "./GuideEditor.tsx";
 
 import styles from "./ServiceGuide.module.css";
+
+const EXPLAIN_LABEL = "Explain why it was flagged";
 
 /** Open a guide link. openWebAddress lets only http and https leave the app. */
 function openLink(address: string) {
@@ -23,6 +28,20 @@ function openLink(address: string) {
 /** The facts, on one line with the domains and addresses seen in this archive (GM-16). */
 export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
   const [all, setAll] = useState(false);
+  const { busy, error, run } = useAction();
+  const canExplain = useAssistantTools(PLUGIN).includes(SENDER_TOOL) && !row.added;
+  // The panel's topic ends when the user leaves this row (GM-28).
+  useEffect(() => {
+    if (!canExplain) return;
+    return () => void commands.clearAssistantTopic(PLUGIN);
+  }, [canExplain, row.organization]);
+
+  const explain = () =>
+    void run(async () => {
+      await unwrap(commands.askAssistantAbout(PLUGIN, SENDER_TOOL, row.organization, EXPLAIN_LABEL));
+      openAssistantPanel();
+    });
+
   if (row.added) {
     return (
       <div className={styles.why}>
@@ -57,6 +76,12 @@ export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
           )}
         </span>
       )}
+      {canExplain && (
+        <Button disabled={busy} onClick={explain}>
+          {EXPLAIN_LABEL}
+        </Button>
+      )}
+      <ErrorLine text={error} />
     </div>
   );
 }

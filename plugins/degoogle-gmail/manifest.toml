@@ -37,8 +37,8 @@ reason = "Send the message telling your contacts you moved, after you confirm."
 user_entered = true
 
 [[ai_tools]]
-id = "explain-provider"
-label = "Explain a provider in the comparison"
+id = "ask-providers"
+label = "Answer questions about the providers on screen"
 
 [[ai_tools]]
 id = "explain-sender"

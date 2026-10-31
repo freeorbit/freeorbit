@@ -175,11 +175,12 @@ When the user turns AI on and keeps the local default:
 
 A cloud model is a second opt-in with its own confirmation (APP-14). Its API key goes in the keychain.
 
-A plugin will register its AI tools through the plugin API in chunk 20d. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
+A plugin's AI tools are declared in its manifest and built through the plugin API. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
 
-The runner, the model downloads, and the panel are all in the app. A plugin ships none of them. The panel, plugin instructions, model switching, recommendations, and conversations are built. A plugin's tools arrive with chunk 20d, and the user's own tool with 20e.
+The runner, the model downloads, and the panel are all in the app. A plugin ships none of them. The panel, plugin instructions, model switching, recommendations, and conversations are built. A plugin's tools arrived with chunk 20d, and the user's own tool comes with 20e.
 
-- **Instructions.** A plugin supplies its own instructions through the plugin trait, from a text file in its `data/` folder, and the app adds what the user asked (APP-29). The panel shows them, read only. For now that is all the assistant sees, with the conversation: no plugin data reaches it until a tool in 20d adds exactly what its story allows.
+- **Instructions.** A plugin supplies its own instructions through the plugin trait, from a text file in its `data/` folder, and the app adds what the user asked (APP-29). The panel shows them, read only. With the conversation, that is all the assistant sees unless a tool adds more.
+- **Tools.** A tool starts from a control the user pressed, and the model calls nothing, in `crates/core/src/ai/tools.rs`. `assistant_topic` returns the panel's topic: its label, fixed note, suggested prompts, and the data for each question, read afresh and sent as a marked data block. `assistant_draft` returns a one-off request with no conversation. A tool is offered only with AI on, and never one the user declined.
 - **Chat.** Ollama and the downloaded runner stream the same `/v1/chat/completions` format, so one client serves both, in `crates/core/src/ai/chat.rs`. The panel draws replies as plain text, so a reply cannot add links, images, or controls.
 - **The runner while chatting.** It starts on the first question, stays up for the next, and stops after 10 idle minutes, on quit, or before a restart, so it holds gigabytes only while in use. One runs at a time.
 - **Model list.** The app keeps a vetted list of models, with each one's size and download, in `crates/core/src/ai/models.rs`: Gemma 4 E4B, recommended, and Gemma 4 26B. A manifest may name one by id, with a reason, as its recommendation, and the panel shows a fixed card for it (APP-30). An id that is not on the list shows nothing. A model's reply cannot start a download.
@@ -192,7 +193,7 @@ The runner, the model downloads, and the panel are all in the app. A plugin ship
 These stay under "Open questions" in the [build order](../workflow/build-order.md#open-questions), with the reason:
 
 - Which cloud providers get a first-party opt-in.
-- Exactly what the assistant may see from a plugin, beyond 20c's instructions and conversation.
+- What the assistant may see from a plugin beyond a pressed control's fields.
 - The license, and how community plugins are signed, reviewed, and revoked.
 
 ## Window sizes

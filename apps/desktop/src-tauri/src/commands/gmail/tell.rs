@@ -49,6 +49,24 @@ pub fn gmail_tell_message(
     gmail_tell(&core)
 }
 
+/// Put the assistant's draft in the message box (GM-30).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_tell_use_draft(core: State<'_, Core>, body: String) -> Result<Tell, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::tell_use_draft(&ctx, &body)?;
+    gmail_tell(&core)
+}
+
+/// Discard the draft and return to the template (GM-30).
+#[tauri::command]
+#[specta::specta]
+pub fn gmail_tell_use_template(core: State<'_, Core>) -> Result<Tell, CommandError> {
+    let ctx = core.context(GMAIL)?;
+    dealphabet_degoogle_gmail::tell_use_template(&ctx)?;
+    gmail_tell(&core)
+}
+
 /// After the user confirms: approve the SMTP server named in the
 /// confirmation, then send one message to each person as a job (GM-20).
 #[tauri::command]

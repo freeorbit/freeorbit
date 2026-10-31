@@ -46,7 +46,7 @@ flowchart TD
 
 ### De-Google Gmail
 
-Steps: stories accepted 2026-10-29. [Frames](../design/frames/degoogle-gmail) accepted 2026-10-30. [Architecture](../plugins/degoogle-gmail/architecture.md) done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review.
+Steps: stories accepted 2026-10-29. [Frames](../design/frames/degoogle-gmail) accepted 2026-10-30. [Architecture](../plugins/degoogle-gmail/architecture.md) done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review. The chunk 20d frames were accepted 2026-11-01.
 
 Why this order: the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
 
@@ -112,7 +112,7 @@ One row per chunk, with what it builds and where it stands. A done chunk says wh
 | 20. AI setting and local runner | APP-12, APP-17 | App | The assistant setting, the default model, and connecting to an Ollama already on this computer. | `reqwest` | Built 2026-10-30. Reviewed 2026-10-31. |
 | 20b. Model download | APP-13 | App | The app's vetted model list, downloading a llama.cpp server and a model with size, progress, resume, and cancel, seeing the runner answer, and removing a model. | `sha2` | Built 2026-10-31. Reviewed 2026-10-31. |
 | 20c. Panel and plugin helper | APP-15, APP-16, APP-29, APP-30, APP-31 | App | The assistant button and shared panel, plugin instructions, chat with Ollama or a downloaded model, the runner's idle stop, in-memory conversations, the recommendation card, and the model picker. | None | Built 2026-10-31 |
-| 20d. Gmail questions and drafts | GM-05, GM-28, GM-30 | Gmail | Plugin tool registration, and the Gmail tools that use what is already on screen. | None expected | Not started |
+| 20d. Gmail questions and drafts | GM-05, GM-28, GM-30 | Gmail | A plugin's tools as controls that add fixed data to a question, with the panel's topic and suggested prompts. Comparing the providers on screen, explaining a row, and a note draft in the message box with Back to the template. | None | Built 2026-11-01 |
 | 20e. Guide proposals | APP-32, GM-29 | App, Gmail | Connecting the user's own tool server in Advanced. A proposal of sections from the service name and its domains, stored only when the user saves it as their guide. The proposal does not mark the row done. | MCP client | Not started |
 | 20f. Cloud models | APP-14 | App | The cloud opt-in, its confirmation, and API keys in the keychain. | HTTP client with TLS for cloud | Not started |
 | 21. Appearance customization | APP-26, APP-19 | App | A color scheme, density, font and text size, and corners, applied at once, with Reset to defaults. Each is a set of token values. Built before 19 and 20. It also removes the app-wide advanced toggle: Settings keeps an empty Advanced section, and Gmail shows its advanced options with the Advanced tag. | None | Built 2026-10-30 |
@@ -160,7 +160,9 @@ The one place for every question the app and its plugins have not settled: desig
 - **Low disk space.** A full disk stops a download with a plain save error. The app does not check the space first.
 - **MCP source check.** That Ollama does not run tools itself rests on third-party listings. Check Ollama's own docs at the start of 20e.
 - **Your own model file.** The runner is answered (an Ollama already on the computer, or a downloaded llama.cpp server). Bringing your own model file depends on which formats the runner is set up for.
-- **What the assistant may see** from a plugin: the current screen only, the checklist, or message contents. The first build limits each tool to the row on screen and the plugin's own data. A broader rule waits until the assistant is built and tested.
+- **What the assistant may see** beyond 20d. Chunk 20d shows only what a pressed control adds (decided 2026-11-01). Checklist-wide questions and message contents stay undecided.
+- **Real models.** Chunk 20d ran against a stub model. How well a real model compares, explains, and keeps both addresses in a draft is not tested.
+- **GM-29 test data.** The spec was refreshed on 2026-11-01. Its fixtures, the `gmail-guide-assistant-ready` state, and its tool stub are built with 20e. Its gaps on free text and on a check seeing no guide text are for the 20e start.
 - **Cloud providers** worth a first-party opt-in, if any. API keys are stored in the OS keychain.
 
 ### Chunk 21: appearance customization

@@ -56,6 +56,8 @@ pub struct Tell {
     pub people: Vec<Person>,
     pub subject: String,
     pub body: String,
+    /// The body came from the assistant, so it can go back to the template.
+    pub drafted: bool,
     pub old_address: Option<String>,
     pub new_address: Option<String>,
     /// This app can send from the new provider, and is signed in to it.
@@ -115,11 +117,11 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         let picks = stmt
             .query_map([], |row| row.get::<_, String>(0))?
             .collect::<Result<BTreeSet<_>, _>>()?;
-        let message: Option<(String, String)> = conn
+        let message: Option<(String, String, bool)> = conn
             .query_row(
-                "SELECT subject, body FROM tell_message WHERE id = 1",
+                "SELECT subject, body, drafted FROM tell_message WHERE id = 1",
                 [],
-                |row| Ok((row.get(0)?, row.get(1)?)),
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )
             .optional()?;
         let mut stmt = conn.prepare("SELECT email, state, message FROM tell_result")?;
@@ -170,10 +172,11 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
             }
         })
         .collect();
-    let (subject, body) = message.unwrap_or_else(|| {
+    let (subject, body, drafted) = message.unwrap_or_else(|| {
         (
             SUBJECT.to_owned(),
             template(owner.as_deref(), new_address.as_deref()),
+            false,
         )
     });
     let job = jobs.iter().find(|job| job.kind == JOB_KIND);
@@ -188,6 +191,7 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         people,
         subject,
         body,
+        drafted,
         old_address: owner,
         new_address,
         can_send: sends && signed_in,
@@ -262,6 +266,32 @@ pub fn set_message(ctx: &PluginContext, subject: &str, body: &str) -> Result<(),
             "INSERT INTO tell_message (id, subject, body) VALUES (1, ?1, ?2)
              ON CONFLICT(id) DO UPDATE SET subject = ?1, body = ?2",
             params![subject, body],
+        )?;
+        Ok(())
+    })
+}
+
+/// Put the assistant's draft in the message box (GM-30). The subject stays.
+pub fn use_draft(ctx: &PluginContext, body: &str) -> Result<(), PluginError> {
+    let subject = state(ctx, &[])?.subject;
+    ctx.with_db(|conn| {
+        conn.execute(
+            "INSERT INTO tell_message (id, subject, body, drafted) VALUES (1, ?1, ?2, 1)
+             ON CONFLICT(id) DO UPDATE SET body = ?2, drafted = 1",
+            params![subject, body],
+        )?;
+        Ok(())
+    })
+}
+
+/// Discard a draft and return to the template with both addresses (GM-30).
+pub fn use_template(ctx: &PluginContext) -> Result<(), PluginError> {
+    let tell = state(ctx, &[])?;
+    let body = template(tell.old_address.as_deref(), tell.new_address.as_deref());
+    ctx.with_db(|conn| {
+        conn.execute(
+            "UPDATE tell_message SET body = ?1, drafted = 0 WHERE id = 1",
+            params![body],
         )?;
         Ok(())
     })

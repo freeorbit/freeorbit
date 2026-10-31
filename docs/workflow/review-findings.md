@@ -1,7 +1,7 @@
 # Review findings
 
 Last reviewed: be1c00e on 2026-10-31, diff, plus uncommitted changes.
-Deferred: none.
+Deferred: 1 times, last at 05cb3ba on 2026-11-01.
 
 Rubric: [code-standards.md](code-standards.md). Process: the `code-review-ledger` skill.
 

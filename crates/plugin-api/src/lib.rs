@@ -4,6 +4,7 @@
 //! it a [`PluginContext`] scoped to that plugin. A plugin depends on this crate
 //! only, never on core, the shell, or another plugin.
 
+mod assistant;
 mod context;
 mod error;
 mod files;
@@ -16,6 +17,7 @@ mod tar_records;
 
 use std::time::Duration;
 
+pub use assistant::{AssistantDraft, AssistantTopic};
 pub use context::PluginContext;
 pub use error::{ManifestError, PluginError};
 pub use files::{ApprovedFile, ApprovedFiles};
@@ -60,6 +62,29 @@ pub trait Plugin: Send + Sync {
     /// panel shows it, read only. None leaves the assistant with no instructions.
     fn instructions(&self) -> Option<&str> {
         None
+    }
+
+    /// The topic for one of this plugin's tools, about `subject` where the tool
+    /// takes one. None when the tool has no topic, or the subject has gone.
+    fn assistant_topic(
+        &self,
+        ctx: &PluginContext,
+        tool_id: &str,
+        subject: &str,
+    ) -> Result<Option<AssistantTopic>, PluginError> {
+        let _ = (ctx, tool_id, subject);
+        Ok(None)
+    }
+
+    /// The text one of this plugin's tools asks the model to write. None when
+    /// the tool writes nothing, or cannot yet.
+    fn assistant_draft(
+        &self,
+        ctx: &PluginContext,
+        tool_id: &str,
+    ) -> Result<Option<AssistantDraft>, PluginError> {
+        let _ = (ctx, tool_id);
+        Ok(None)
     }
 
     /// How often `tick` runs while the app is open. The default never does.

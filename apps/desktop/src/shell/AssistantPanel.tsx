@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   commands,
+  onOpenAssistant,
   unwrap,
   useAction,
   usePolled,
@@ -13,7 +14,7 @@ import { Button, ErrorLine, Icon, Pill, Select } from "@dealphabet/ui-kit";
 
 import styles from "./AssistantPanel.module.css";
 
-const NO_CHAT: ChatState = { lines: [], replying: false, problem: null };
+const NO_CHAT: ChatState = { lines: [], replying: false, problem: null, topic: null };
 
 /** The fixed card for a plugin's suggested model. No model's words reach it. */
 function TipCard({
@@ -73,6 +74,7 @@ function Conversation({ chat }: { chat: ChatState }) {
           </p>
         ),
       )}
+      {chat.topic && chat.lines.length > 0 && <p className={styles.faint}>{chat.topic.note}</p>}
       <ErrorLine text={chat.problem} />
       <div ref={end} />
     </div>
@@ -105,6 +107,15 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
 
   usePolled(() => unwrap(commands.chatState(pluginId ?? "")), (last) => (last?.replying ? 200 : 1500), { onData: setChat }, pluginId !== null);
 
+  // A control on the page asked: show its topic now, not at the next poll.
+  useEffect(
+    () =>
+      onOpenAssistant(() => {
+        if (pluginId) void unwrap(commands.chatState(pluginId)).then(setChat, () => undefined);
+      }),
+    [pluginId],
+  );
+
   // A download started here ends with a model to choose.
   usePolled(
     () => unwrap(commands.modelStatus()),
@@ -130,9 +141,9 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
   }
   const id = pluginId;
 
-  const send = () =>
+  const send = (text: string) =>
     void run(async () => {
-      await unwrap(commands.sendChat(id, question));
+      await unwrap(commands.sendChat(id, text));
       setQuestion("");
       setChat(await unwrap(commands.chatState(id)));
     });
@@ -199,21 +210,44 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
             <div className={styles.instructions}>
               <p>{panel.instructions}</p>
               <p className={styles.faint}>Written by {panel.pluginName}. You can read this here, and not change it.</p>
+              {chat.topic && (
+                <>
+                  <p className={styles.topicContext}>{chat.topic.context}</p>
+                  <p className={styles.faint}>Added from the screen by the button you pressed.</p>
+                </>
+              )}
             </div>
           )}
           {tip}
+          {chat.topic && <div className={styles.topic}>About: {chat.topic.label}</div>}
           <Conversation chat={chat} />
+          {chat.topic && chat.topic.prompts.length > 0 && (
+            <div className={styles.prompts}>
+              <div className={styles.topic}>Suggested</div>
+              {chat.topic.prompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  className={styles.prompt}
+                  disabled={busy || chat.replying}
+                  onClick={() => send(prompt)}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
           <form
             className={styles.ask}
             onSubmit={(event) => {
               event.preventDefault();
-              if (question.trim() && !chat.replying) send();
+              if (question.trim() && !chat.replying) send(question);
             }}
           >
             <input
               className={styles.input}
               aria-label="Ask the assistant"
-              placeholder="Ask about this move"
+              placeholder={chat.topic?.placeholder ?? "Ask about this move"}
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
             />

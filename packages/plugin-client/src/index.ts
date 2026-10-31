@@ -9,6 +9,7 @@ export {
   type FileFilter,
 } from "./desktop";
 export { useAction } from "./action";
+export { onOpenAssistant, openAssistantPanel, useAssistantTools } from "./assistant";
 export { errorText, formatBytes, longDate, percent } from "./format";
 export { usePolled, type PollHandlers } from "./polling";
 

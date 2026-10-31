@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
-import { PLUGIN } from "../../constants.ts";
+import { PLUGIN, PROVIDERS_TOOL } from "../../constants.ts";
 import {
   commands,
   errorText,
   formatBytes,
+  openAssistantPanel,
   pickFile,
   unwrap,
   useAction,
+  useAssistantTools,
   usePolled,
   type PrepareStatus,
   type ProviderChoice,
@@ -313,13 +315,31 @@ function Providers({
   onSelect: (id: string) => void;
   onUse: () => void;
 }) {
+  const canAsk = useAssistantTools(PLUGIN).includes(PROVIDERS_TOOL);
+  const { error: askError, run: runAsk } = useAction();
+  // The panel's topic ends when the user leaves this step (GM-05).
+  useEffect(() => {
+    if (!canAsk) return;
+    return () => void commands.clearAssistantTopic(PLUGIN);
+  }, [canAsk]);
+
+  const ask = () =>
+    void runAsk(async () => {
+      await unwrap(commands.askAssistantAbout(PLUGIN, PROVIDERS_TOOL, "", null));
+      openAssistantPanel();
+    });
+
   return (
     <div className={styles.choose}>
       <StepHelp stepId="prepare.choose" title="About choosing a provider">
         Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and
         mail already copied stays.
       </StepHelp>
-      <h2 className={styles.detailTitle}>Choose a provider</h2>
+      <div className={styles.titleRow}>
+        <h2 className={styles.detailTitle}>Choose a provider</h2>
+        {canAsk && <Button onClick={ask}>Ask about these providers</Button>}
+      </div>
+      <ErrorLine text={askError} />
       <p className={styles.intro}>What each provider offers. Nothing is picked for you.</p>
       <div className={styles.list} role="radiogroup" aria-label="Providers">
         {choice.providers.map((row) => (

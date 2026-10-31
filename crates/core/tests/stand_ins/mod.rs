@@ -8,7 +8,9 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, PluginError};
+use dealphabet_plugin_api::{
+    AssistantDraft, AssistantTopic, JobRun, Manifest, Migration, Plugin, PluginContext, PluginError,
+};
 use sha2::{Digest, Sha256};
 
 /// A plugin that does nothing but what a test sets on it. The job "boom" panics.
@@ -16,6 +18,7 @@ pub struct Sample {
     manifest: Manifest,
     migrations: &'static [Migration],
     instructions: Option<&'static str>,
+    tools: bool,
 }
 
 impl Sample {
@@ -24,12 +27,19 @@ impl Sample {
             manifest: Manifest::from_toml(toml).unwrap(),
             migrations: &[],
             instructions: None,
+            tools: false,
         }
     }
 
     /// Give the plugin a database with a `notes` table.
     pub fn with_notes(mut self) -> Self {
         self.migrations = &["CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL);"];
+        self
+    }
+
+    /// Give the plugin a topic for any subject but "gone", and a draft.
+    pub fn with_tools(mut self) -> Self {
+        self.tools = true;
         self
     }
 
@@ -50,6 +60,32 @@ impl Plugin for Sample {
 
     fn instructions(&self) -> Option<&str> {
         self.instructions
+    }
+
+    fn assistant_topic(
+        &self,
+        _ctx: &PluginContext,
+        tool_id: &str,
+        subject: &str,
+    ) -> Result<Option<AssistantTopic>, PluginError> {
+        Ok((self.tools && subject != "gone").then(|| AssistantTopic {
+            label: format!("{subject}, a row"),
+            placeholder: "Ask".to_owned(),
+            note: "Nothing changes.".to_owned(),
+            prompts: vec!["A prompt".to_owned()],
+            context: format!("{tool_id} data about {subject}"),
+        }))
+    }
+
+    fn assistant_draft(
+        &self,
+        _ctx: &PluginContext,
+        tool_id: &str,
+    ) -> Result<Option<AssistantDraft>, PluginError> {
+        Ok(self.tools.then(|| AssistantDraft {
+            instructions: format!("{tool_id} instructions"),
+            request: "Write it".to_owned(),
+        }))
     }
 
     fn run_job(

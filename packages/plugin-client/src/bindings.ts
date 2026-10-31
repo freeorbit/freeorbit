@@ -57,6 +57,18 @@ export const commands = {
 	sendChat: (pluginId: string, text: string) => typedError<null, CommandError>(__TAURI_INVOKE("send_chat", { pluginId, text })),
 	/**  Change the model for this plugin only (APP-31). */
 	setPluginModel: (pluginId: string, model: string) => typedError<null, CommandError>(__TAURI_INVOKE("set_plugin_model", { pluginId, model })),
+	/**  The tools this plugin can offer now. Empty with the assistant off. */
+	assistantTools: (pluginId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("assistant_tools", { pluginId })),
+	/**  A control asked about something: set the topic, and send its question. */
+	askAssistantAbout: (pluginId: string, toolId: string, subject: string, question: string | null) => typedError<null, CommandError>(__TAURI_INVOKE("ask_assistant_about", { pluginId, toolId, subject, question })),
+	/**  The user left what the topic was about. */
+	clearAssistantTopic: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("clear_assistant_topic", { pluginId })),
+	/**  Ask the model to write a tool's text. It arrives in `assistant_draft`. */
+	startAssistantDraft: (pluginId: string, toolId: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_assistant_draft", { pluginId, toolId })),
+	/**  How the plugin's draft stands. */
+	assistantDraft: (pluginId: string) => typedError<DraftState_Serialize, CommandError>(__TAURI_INVOKE("assistant_draft", { pluginId })),
+	/**  Forget a finished draft, once the page has it. */
+	clearAssistantDraft: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("clear_assistant_draft", { pluginId })),
 	/**  Stop suggesting a model for this plugin (APP-30). */
 	dismissModelTip: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("dismiss_model_tip", { pluginId })),
 	/**  The vetted models, and any download under way (APP-13). */
@@ -149,6 +161,10 @@ export const commands = {
 	gmailTellPick: (emails: string[], picked: boolean, all: boolean) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_pick", { emails, picked, all })),
 	/**  Keep the edited subject and body. */
 	gmailTellMessage: (subject: string, body: string) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_message", { subject, body })),
+	/**  Put the assistant's draft in the message box (GM-30). */
+	gmailTellUseDraft: (body: string) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_use_draft", { body })),
+	/**  Discard the draft and return to the template (GM-30). */
+	gmailTellUseTemplate: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_use_template")),
 	/**
 	 *  After the user confirms: approve the SMTP server named in the
 	 *  confirmation, then send one message to each person as a job (GM-20).
@@ -330,6 +346,20 @@ export type AssistantSettings_Serialize = {
 	defaultModel: string | null,
 };
 
+/**  What the panel is about, and the plugin data that goes with each question. */
+export type AssistantTopic = {
+	/**  Follows "About:", such as "the providers on screen". */
+	label: string,
+	/**  What the question box says. */
+	placeholder: string,
+	/**  A fixed line under the answers, in the plugin's words and not a model's. */
+	note: string,
+	/**  Questions the user can send with one press. */
+	prompts: string[],
+	/**  The data the assistant sees. The panel shows it under what the helper is told. */
+	context: string,
+};
+
 export type BackupState = "not-started" | "done" | "skipped";
 
 export type CategoryOption = {
@@ -350,6 +380,8 @@ export type ChatState_Deserialize = {
 	lines: ChatLine[],
 	replying: boolean,
 	problem?: string | null,
+	/**  What the panel is about, set by a control in the plugin. */
+	topic?: AssistantTopic | null,
 };
 
 /**  A plugin's conversation, as the panel shows it. */
@@ -357,6 +389,8 @@ export type ChatState_Serialize = {
 	lines: ChatLine[],
 	replying: boolean,
 	problem: string | null,
+	/**  What the panel is about, set by a control in the plugin. */
+	topic: AssistantTopic | null,
 };
 
 export type CheckResult = 
@@ -543,6 +577,25 @@ export type DownloadState = {
 	percent: number,
 	message: string,
 	failed: boolean,
+};
+
+/**  A piece of text being written, apart from the conversation. */
+export type DraftState = DraftState_Serialize | DraftState_Deserialize;
+
+/**  A piece of text being written, apart from the conversation. */
+export type DraftState_Deserialize = {
+	running: boolean,
+	/**  The whole text, once it has finished. A reply cut short leaves none. */
+	text?: string | null,
+	problem?: string | null,
+};
+
+/**  A piece of text being written, apart from the conversation. */
+export type DraftState_Serialize = {
+	running: boolean,
+	/**  The whole text, once it has finished. A reply cut short leaves none. */
+	text: string | null,
+	problem: string | null,
 };
 
 export type Finish = Finish_Serialize | Finish_Deserialize;
@@ -1401,6 +1454,8 @@ export type Tell_Deserialize = {
 	people: Person_Deserialize[],
 	subject: string,
 	body: string,
+	/**  The body came from the assistant, so it can go back to the template. */
+	drafted: boolean,
 	oldAddress?: string | null,
 	newAddress?: string | null,
 	/**  This app can send from the new provider, and is signed in to it. */
@@ -1434,6 +1489,8 @@ export type Tell_Serialize = {
 	people: Person_Serialize[],
 	subject: string,
 	body: string,
+	/**  The body came from the assistant, so it can go back to the template. */
+	drafted: boolean,
 	oldAddress: string | null,
 	newAddress: string | null,
 	/**  This app can send from the new provider, and is signed in to it. */

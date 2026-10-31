@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   commands,
@@ -6,18 +6,25 @@ import {
   openWebAddress,
   unwrap,
   useAction,
+  useAssistantTools,
   usePolled,
   type Person as TellPerson,
   type Tell,
 } from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Icon, Pill } from "@dealphabet/ui-kit";
 
-import { PLUGIN } from "../../constants.ts";
+import { DRAFT_TOOL, PLUGIN } from "../../constants.ts";
 import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./TellContacts.module.css";
 
 /** SMTP with implicit TLS. A loopback test server is plain SMTP on 3025. */
 const SMTP_PORT = 465;
+
+/** Says what a draft uses and where it goes, as the panel does for a question (GM-30). */
+function draftLine(onThisComputer: boolean, server: string | null, encrypted: boolean): string {
+  if (onThisComputer) return "A draft uses only your two addresses and this message, and runs on this computer.";
+  return `A draft sends only your two addresses and this message to ${server}${encrypted ? "" : ", not encrypted"}.`;
+}
 
 /** The tab label's status, such as "12 picked" or "10 of 12 sent". */
 export function tellStatus(tell: Tell | null): string {
@@ -42,6 +49,40 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   const [subject, setSubject] = useState<string | null>(null);
   const [body, setBody] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const canDraft = useAssistantTools(PLUGIN).includes(DRAFT_TOOL);
+  const [drafting, setDrafting] = useState(false);
+  const [whereDraftGoes, setWhereDraftGoes] = useState("");
+  const taking = useRef(false);
+
+  useEffect(() => {
+    if (!canDraft) return;
+    void unwrap(commands.assistantPanel(PLUGIN))
+      .then((panel) => setWhereDraftGoes(draftLine(panel.onThisComputer, panel.server, panel.encrypted)))
+      .catch(() => setWhereDraftGoes(""));
+  }, [canDraft]);
+
+  // The draft takes the box only when it is whole, even if the user left the
+  // tab while it was written. Then the body is the user's to edit (GM-30).
+  usePolled(() => unwrap(commands.assistantDraft(PLUGIN)), (last) => (last?.running ? 500 : 3000), {
+    onData: (draft) => {
+      setDrafting(draft.running);
+      if (taking.current || (!draft.text && !draft.problem)) return;
+      taking.current = true;
+      void act(async () => {
+        try {
+          if (draft.text) {
+            update(await unwrap(commands.gmailTellUseDraft(draft.text)));
+            setBody(null);
+          } else {
+            setError(draft.problem);
+          }
+          await unwrap(commands.clearAssistantDraft(PLUGIN));
+        } finally {
+          taking.current = false;
+        }
+      });
+    },
+  }, canDraft);
 
   function update(next: Tell) {
     setTell(next);
@@ -99,6 +140,20 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
     if (subject === null && body === null) return;
     void run(() => unwrap(commands.gmailTellMessage(subjectNow, bodyNow)));
   }
+
+  const draft = () =>
+    void act(async () => {
+      update(await unwrap(commands.gmailTellMessage(subjectNow, bodyNow)));
+      setBody(null);
+      await unwrap(commands.startAssistantDraft(PLUGIN, DRAFT_TOOL));
+      setDrafting(true);
+    });
+
+  const backToTemplate = () =>
+    void act(async () => {
+      update(await unwrap(commands.gmailTellUseTemplate()));
+      setBody(null);
+    });
 
   async function copy(label: string, text: string) {
     try {
@@ -200,17 +255,34 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
             onChange={(event) => setSubject(event.target.value)}
             onBlur={saveMessage}
           />
-          <label className={styles.fieldLabel} htmlFor="tell-body">
-            Message
-          </label>
+          <div className={styles.bodyHead}>
+            <label className={styles.fieldLabel} htmlFor="tell-body">
+              Message
+            </label>
+            {canDraft &&
+              (tell.drafted ? (
+                <button type="button" className={styles.link} disabled={busy || drafting} onClick={backToTemplate}>
+                  Back to the template
+                </button>
+              ) : (
+                <Button disabled={busy || drafting || !tell.oldAddress || !tell.newAddress} onClick={draft}>
+                  {drafting ? "Drafting…" : "Draft with the assistant"}
+                </Button>
+              ))}
+          </div>
           <textarea
             id="tell-body"
             className={styles.body}
             value={bodyNow}
+            readOnly={drafting}
             onChange={(event) => setBody(event.target.value)}
             onBlur={saveMessage}
           />
-          <p className={styles.hint}>Your old and new addresses are filled in. Change anything before it is sent.</p>
+          <p className={styles.hint}>
+            {canDraft && tell.drafted
+              ? "Drafted by the assistant. Check it, above all both addresses, and change anything before it is sent. Nothing is sent until you confirm."
+              : `Your old and new addresses are filled in. Change anything before it is sent.${canDraft && whereDraftGoes ? ` ${whereDraftGoes}` : ""}`}
+          </p>
           {guided && pending.length === 0 && picked.length > 0 ? (
             <p className={styles.done}>
               Done. You said you told {picked.length} {picked.length === 1 ? "person" : "people"}. Pick more to tell them
