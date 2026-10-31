@@ -2,7 +2,7 @@
 
 Step 3 for the app. It says how the shell is built, how a plugin plugs in, and where data lives. The folder layout is in [project-structure.md](project-structure.md). The Gmail plugin's own architecture is in [its architecture doc](../plugins/degoogle-gmail/architecture.md). The agreed choices are dated rows in [decisions.md](../workflow/decisions.md).
 
-The libraries below were chosen in Step 4, chunk 1. A library not listed here is still asked about before it is added to the project.
+The libraries below were chosen in Step 4, as the chunks that need them started. A library not listed here is still asked about before it is added to the project.
 
 ## Stack
 
@@ -19,6 +19,9 @@ The libraries below were chosen in Step 4, chunk 1. A library not listed here is
 | Command types | tauri-specta, generating TypeScript types and typed calls |
 | Installers | AppImage on Linux. MSI or NSIS on Windows. |
 | Updates | The Tauri updater, with signed releases |
+| Backup encryption | The `age` crate, with its passphrase format |
+| HTTP in core | `reqwest`, with rustls on the `ring` provider |
+| Model runner | llama.cpp server, pinned by checksum, or an Ollama the user runs |
 
 Python and C# are not used in the app. Tauri builds on Linux, Windows, and macOS, so macOS stays a port when its turn comes.
 
@@ -28,7 +31,7 @@ Python and C# are not used in the app. Tauri builds on Linux, Windows, and macOS
 flowchart LR
   shellUi[React shell UI] --> cmds[Tauri commands]
   pluginUi[Plugin UI] --> cmds
-  cmds --> core[Core: permissions storage jobs secrets]
+  cmds --> core[Core: permissions storage jobs secrets backup]
   core --> api[Plugin API]
   api --> gmail[degoogle-gmail backend]
   core --> sqlite[(SQLite per plugin)]
@@ -37,7 +40,7 @@ flowchart LR
   core -.->|"AI on only"| runner[Ollama or llama.cpp]
 ```
 
-- The shell UI draws the App frames: first run, catalog, settings, the sidebar, and the activity indicator.
+- The shell UI draws the App frames: first run, catalog, settings, the sidebar, and the status bar.
 - A plugin UI draws that plugin's frames inside the shell.
 - Both talk to the backend only through Tauri commands. The webview never opens a file or a network connection itself.
 - Core holds what every plugin shares. A plugin backend holds the migration logic. The plugin API is the line between them.
@@ -64,7 +67,7 @@ A plugin does not reach into core. When a rule decides what core should do, the 
 - **Turn off and on** (APP-06). Off means the plugin's commands refuse and its jobs stop at the next checkpoint. Data stays. The sidebar lists a plugin only while it is on.
 - **Uninstall** (APP-07). The plugin is hidden and its keychain entries are removed. Core keeps a list of the keys a plugin set, because the keychain is not asked to list them. Data is kept unless the user also chose to delete it. A later install opens the same folder.
 - **Delete data** (APP-08). Core deletes the plugin's data folder and its keychain entries. This works while the plugin is installed, and after an uninstall that kept the folder. Nothing outside this computer is touched.
-- **Update** (APP-05). A built-in plugin updates with the app. Its SQLite file has numbered migrations, run on first launch after the update.
+- **Update** (APP-05). A built-in plugin updates with the app. Its SQLite file has numbered migrations, run on first launch after the update. If the new version asks for a new account or host, the plugin stays off, with its data kept, until the user accepts the line. Refusing keeps it off.
 
 ### UI
 
@@ -84,13 +87,13 @@ Deleting the plugin's data clears the place. Uninstalling and keeping the data l
 
 ## Settings
 
-APP-18, APP-19, APP-21, and APP-22. App update stays a later story.
+APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, and APP-26.
 
-The data folder path, its size, and the last backup come from core, and Settings shows them.
+Settings holds these groups: Privacy, Storage and backup, Updates, Appearance, Assistant, and Advanced. The data folder path, its size, and the last backup come from core. The Updates group is `UpdatesGroup.tsx`, and the Assistant group is `AssistantGroup.tsx`.
 
 There is no app-wide advanced mode (removed 2026-10-30, APP-19). Settings has an Advanced section for the app's own advanced settings, empty for now. A plugin shows its own advanced options where they belong, marked with the Advanced tag, and decides itself whether any of them is hidden.
 
-Appearance is two more rows in that table: `appearance` (`light` or `dark`, dark until changed) and `accent` (`sage`, `blue`, `violet`, or `amber`, sage until changed). The shell sets those on the document, and `packages/ui-kit/src/tokens.css` swaps the shared color variables. Plugin pages use those variables, so they follow. The light values, and Blue, Violet, and Amber, are a draft in that file.
+Appearance is two more rows in that table: `appearance` (`light` or `dark`, dark until changed) and `accent` (`sage`, `blue`, `violet`, or `amber`, blue until changed). The shell sets those on the document, and `packages/ui-kit/src/tokens.css` swaps the shared color variables. Plugin pages use those variables, so they follow. The Sage, Violet, and Amber values are a draft in that file. APP-26 adds the look: scheme, density, font, text size, and corners.
 
 Read again opens the same privacy screen as first launch. Continuing from there returns to Settings. The promise stays accepted, so the rest of the app does not go back to first run.
 
@@ -104,16 +107,16 @@ Core sits between the command and the plugin. A command gets the plugin's contex
 - the account, host, or file the call names is one the user approved,
 - and the call does not reach another plugin's data.
 
-A plugin never gets a raw file path or a raw network socket. It gets a context from core: its own storage, its own secrets, an HTTP or IMAP client limited to its approved hosts, and a way to start jobs.
+A plugin never gets a raw file path. It gets a context from core: its own storage, its own secrets, the servers the user approved, read handles to files the user picked, its save targets, and a way to report job progress. A built-in plugin opens its own IMAP or SMTP connection to a server the context gives it, because built-in plugins are trusted code. A sandboxed format would have to enforce this instead.
 
 ## Long jobs
 
-Copying mail, scanning, and model downloads run as background jobs in core.
+Copying mail and scanning run as background jobs in core. A model download shows in the same job list, but has its own thread (see [Optional assistant](#optional-assistant)).
 
 - A job writes a checkpoint to its plugin's SQLite file as it goes: which folder, which message, what failed.
 - Quitting the app is a pause (APP-10). On the next launch, core offers to resume the job from its last checkpoint (APP-11).
 - A failed unit (a folder, a calendar) is recorded as failed. The units that finished stay finished, and the failed one can be retried on its own.
-- Jobs report progress to the shell activity indicator and to the block on the plugin overview.
+- Jobs report progress to the shell status bar and to the block on the plugin overview.
 - The runner is one background thread, started when the app opens. A job id is `{plugin-id}:{kind}`. Quitting marks a running job paused. Turning a plugin off pauses its jobs and waits until the thread is outside that plugin.
 - The first job reads a Takeout archive. The user picks the file in a dialog. Core stores the path. The plugin sees the name, the size, and a read-only handle, and never the path.
 - A plugin writes a file only to a save target: a file or a folder the user picked in a save dialog. Core stores the path under a key. The plugin opens that one file for writing, or creates a plain-named file inside that one folder, and never sees the path. The app may show the path to the user. No manifest line is needed, because the user's pick is the approval.
@@ -122,9 +125,10 @@ Copying mail, scanning, and model downloads run as background jobs in core.
 
 ## Data on disk
 
-- The default folder is the OS app-data folder for Dealphabet. The user can move it from settings (APP-18). A move pauses running jobs first.
+- The default folder is the OS app-data folder for Dealphabet. The user can move it from settings (APP-18). A move pauses running jobs and any model download first.
 - After a move, `location.txt` in the default folder names the new one, because `app.sqlite` moves with the data and cannot say where it went. With no such file, the data is in the default folder. A move copies, checks every file against its source, writes `location.txt`, restarts, and deletes the old folder. If the named folder is missing at launch, the app says so and does not create an empty one.
-- Inside it: `app.sqlite` for settings and the catalog state, and one folder per plugin under `plugins/`, with its own SQLite file and any files it keeps (an imported mbox index, a checklist export). Those two are the data. The default folder also holds WebKit's own caches, which are in use while the app runs, so a backup, a restore, a move, and the size in Settings touch only the two named entries.
+- Inside it: `app.sqlite` for settings and the catalog state, and one folder per plugin under `plugins/`, with its own SQLite file and any files it keeps (an imported mbox index, a checklist export). Downloaded models and the runner are in `models/`. The default folder also holds WebKit's own caches, which are in use while the app runs, so nothing here treats the folder as a whole.
+- What each operation touches: a backup and a restore take `app.sqlite` and `plugins/`. A move and the size in Settings also take `models/`. A restore leaves `models/` where it is, and a backup leaves it out, because a model can be downloaded again.
 - Mail bodies are not stored. A plugin keeps the headers and counts it needs. Imported mail is read from the user's file and copied, not cached.
 - Credentials (app passwords, the new mailbox password, a cloud AI key) are only in the OS keychain, under an entry per plugin. They are never in SQLite, in a log, in an export, or in a backup.
 
@@ -132,10 +136,10 @@ Copying mail, scanning, and model downloads run as background jobs in core.
 
 APP-21.
 
-- Backup writes one archive. It holds `app.sqlite` and every plugin's data folder. Each SQLite file goes in as a consistent snapshot, so a WAL file is never copied.
+- Backup writes one archive. It holds `app.sqlite` and every plugin's data folder, and nothing else. Each SQLite file goes in as a consistent snapshot, so a WAL file is never copied.
 - The archive is tar and gzip, encrypted with the `age` passphrase format. The passphrase is one the user chooses at backup time. The app does not keep it.
 - Credentials are not in the archive. After recovering, the user reconnects accounts. Progress and statuses come back as they were.
-- Recover unpacks the archive beside the data folder, swaps it in, restarts, runs any data migrations, and opens the journey at the saved phase. A wrong passphrase or a damaged file changes nothing. A backup from a newer app is refused.
+- Recover unpacks the archive beside the data folder, swaps it in, restarts, runs any data migrations, and opens the journey at the saved phase. A wrong passphrase or a damaged file changes nothing. A backup from a newer app is refused. So is one holding anything but the data, or more than the size limit counted after decompression, because a crafted backup could otherwise reach a folder the app runs programs from.
 - A restore starts from a clean slate of running work: restored jobs come back paused. It leaves the keychain alone, so on the same computer a password that is still there keeps working.
 
 ## Updates
@@ -143,6 +147,7 @@ APP-21.
 APP-20.
 
 - Releases are signed. The signing key is kept outside the repo.
+- The address and the public key are constants in `apps/desktop/src-tauri/src/commands/update.rs`. Both are empty until the first release (chunk 19c), so a build says it cannot update itself yet.
 - The app checks for an update only when the user has allowed it. Otherwise the user checks from settings.
 - Before an update installs, running jobs pause at a checkpoint. After the update, they offer to resume.
 - The address is on a domain the project owns, under `/app/`. The signature is what protects the content, so the host behind the domain can change with no app release. `/plugins/` and `/catalog/` stay free for later channels.
@@ -153,7 +158,7 @@ APP-20.
 
 ## No telemetry
 
-The app sends no usage data and no crash reports, opt-in or otherwise. The only network calls are the ones a plugin's approved manifest allows, the update check the user allowed, a model download the user started, and a cloud AI call the user chose.
+The app sends no usage data and no crash reports, opt-in or otherwise. The only network calls are the ones a plugin's approved manifest allows, the update check the user allowed, a model download the user started, a call to the Ollama address the user set, and a cloud AI call the user chose.
 
 ## Optional assistant
 
@@ -163,7 +168,7 @@ When the user turns AI on and keeps the local default:
 
 - If an Ollama server answers at the address in Settings, 127.0.0.1 until changed, the app offers to use it. An address outside this computer and its private network must use https.
 - Otherwise the app offers to download a llama.cpp server and the recommended model into `models/` in the data folder, with the size shown first and a cancel (APP-13). Both are pinned by checksum, and a file that does not match is refused. The download is an app job that resumes after a quit.
-- The app starts the runner on 127.0.0.1 with a random port, using the Vulkan build, on the graphics card and then the processor. A download starts it once to see it answer, then stops it, so it holds no memory until chat needs it.
+- The app starts the runner on 127.0.0.1 with a random port, using the Vulkan build, on the graphics card and then the processor. Someone who wants CUDA uses Ollama. A download starts it once to see it answer, then stops it, so it holds no memory until chat needs it.
 - A download has its own thread, so it does not hold up plugin jobs on the shared runner. It shows in the job list as an app job.
 - No runner ships in the installer.
 
@@ -171,10 +176,10 @@ A cloud model is a second opt-in with its own confirmation (APP-14). Its API key
 
 A plugin registers its AI tools through the plugin API. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
 
-The runner, the model downloads, and the panel are all in the app. A plugin ships none of them.
+The runner, the model downloads, and the panel are all in the app. A plugin ships none of them. The panel, plugin instructions, model switching, recommendations, conversations, and the user's own tool are designed here and arrive with chunks 20c to 20e.
 
 - **Instructions.** A plugin supplies its own instructions, and the app adds what the user asked (APP-29). The panel shows them, read only.
-- **Model list.** The app keeps a vetted list of models, with each one's size and download. A manifest may name one by id as its recommendation, and the panel shows a fixed card for it (APP-30). A model's reply cannot start a download.
+- **Model list.** The app keeps a vetted list of models, with each one's size and download, in `crates/core/src/models.rs`: Gemma 4 E4B, recommended, and Gemma 4 26B. A manifest may name one by id as its recommendation, and the panel shows a fixed card for it (APP-30). A model's reply cannot start a download.
 - **User's own tool.** In Advanced, the user can connect a tool server they run (APP-32). The app is the caller, with any model, and never installs or starts it. What a tool returns is text for the assistant, and it cannot change data, start a download, or save.
 - **Model choice.** Core stores a model per plugin, and falls back to the default from Settings (APP-31).
 - **Conversations.** They are held in memory, per plugin, until the app quits. They are never written to disk, so they are not in a backup.
@@ -183,7 +188,6 @@ The runner, the model downloads, and the panel are all in the app. A plugin ship
 
 These stay under "Open questions" in the [build order](../workflow/build-order.md#open-questions), with the reason:
 
-- Which local model is recommended. It depends on model size and quality when the assistant is built.
 - Which cloud providers get a first-party opt-in.
 - Exactly what the assistant may see from a plugin.
 - The license, and how community plugins are signed, reviewed, and revoked.

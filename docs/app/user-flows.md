@@ -69,11 +69,15 @@ Covers APP-12, APP-13, APP-14, APP-15, and APP-17. This flow is optional. Skippi
 flowchart TD
   settings[Open settings] --> toggle[Turn AI on]
   toggle --> where{Local or cloud?}
-  where -->|local, the default| size[Show model size]
+  where -->|local, the default| found{Ollama answering at the address?}
+  found -->|yes| pick[Pick a default model]
+  found -->|no| size[Show size, memory, and sources]
+  pick --> panel
   size --> download{Download recommended model?}
   download -->|yes| progress[Show download progress]
-  download -->|cancel| stillWorks[Plugin keeps working, AI stays off]
-  progress --> panel[Assistant panel available]
+  download -->|not now, or cancel| stillWorks[Plugin keeps working]
+  progress --> check[Start the runner and see it answer]
+  check --> panel[Assistant panel available]
   where -->|"cloud, second confirm"| warn[Warn that prompts leave the machine]
   warn --> panel
   panel --> close[Close panel]
@@ -96,6 +100,27 @@ flowchart TD
   switch -->|local, downloaded| chat
   switch -->|"cloud, first time"| confirm[Second confirmation]
   confirm --> chat
+```
+
+The app may look at another address the user set, on their own network. It then says that what they ask goes there. The panel arrives with chunk 20c.
+
+## Update the app
+
+Covers APP-05 and APP-20. The check is a network call, so it runs only when the user asks or allowed it at launch.
+
+```mermaid
+flowchart TD
+  check[Check now, or at launch if allowed] --> ready{Newer version?}
+  ready -->|no| done[Stay on this version]
+  ready -->|yes| install[Install, after saying what pauses]
+  install --> verify{Signature matches?}
+  verify -->|no| refused[Refused, nothing changes]
+  verify -->|yes| restart[Pause jobs, install, restart]
+  restart --> lines{Plugin asks for something new?}
+  lines -->|no| resume[Offer to resume]
+  lines -->|yes| ask[Plugin stays off, data kept, ask]
+  ask -->|accept| resume
+  ask -->|keep it off| off[Plugin stays off]
 ```
 
 ## Choose appearance

@@ -176,6 +176,7 @@ A screen is built from these. A dashboard is these pieces on one screen. A new p
 | Part layout | A part page's steps on the left with their status, the open step on the right. Below the breakpoint the steps become a scrolling row above the open step. | |
 | Table | Counts and comparisons. | |
 | Button | One accent button for the expected action, quieter buttons for the rest, danger only for delete. | Framed, with a faint top-to-bottom gradient. The default (accent) button has an accent border and tint, as Breeze marks the default button. Danger is a framed button with danger text. |
+| Error line | The reason an action failed, in the danger color, under what it belongs to. It is announced to screen readers. | Inline message. |
 | Select | Pick one from a short list. A framed button with a chevron opens a raised list, and the chosen item has the tinted fill and accent border. A native `<select>` is not used, because its open list ignores the theme. | Breeze combo box. |
 | Refused value | The field gets a stronger border, and a line under it with a small "!" badge says what is wrong and gives an example. | Does not use the danger color. |
 | Error line | What went wrong, in one line, near the action that failed. Pages and dialogs use the same piece. | Danger text, with no box or icon. |

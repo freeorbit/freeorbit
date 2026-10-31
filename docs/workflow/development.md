@@ -51,6 +51,8 @@ There are no JavaScript lint or test tools yet.
 
 Known issues, with their causes and fixes, are in [troubleshooting.md](troubleshooting.md). This VM's display is the passed-through Quadro K620, so `pnpm dev` uses that GPU. A machine with no GPU still needs `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 
+Low on disk? Run `.claude/skills/disk-check/scripts/check.sh`. It cleans only leftovers, and nothing needs downloading again. A worktree has its own build folder, so set `CARGO_TARGET_DIR` to the main checkout's `target` when working in one. See the `disk-check` skill.
+
 ## Testing by the agent
 
 The `app-testing` skill in `.claude/skills/app-testing/` lets the agent run the checks, start the app on your screen under a memory cap, read and click through screens, take screenshots, and read the app's data. Pass `--virtual` to use a hidden Xvfb display instead (needs `sudo pacman -S xorg-server-xvfb`).
@@ -78,6 +80,6 @@ A new command is added to `commands/app.rs`, or for a plugin to its part file in
 2. Add `plugins/<plugin-id>/backend` to the members in the root `Cargo.toml`, and add it as a workspace dependency.
 3. Register the backend in `plugins()` in `apps/desktop/src-tauri/src/lib.rs`.
 4. Register the UI in `apps/desktop/src/plugins.ts`, and add the package to `apps/desktop/package.json`.
-5. Add the backend to `plugins()` in `tools/testdata/src/lib.rs`, and to that crate's dependencies. Add `tools/testdata/src/<plugin-id>/` for its generator and scenarios, and include that folder's scenarios in `scenarios.rs`. Hyphens in the plugin id are underscores in the folder name. Record the spec date, the generator date, and the spec fingerprint on that module, and add the plugin to the stamp check in `tools/testdata/src/stamp.rs`.
+5. Add one registry row for the plugin in `tools/testdata/src/lib.rs`, and the backend to that crate's dependencies. Add `tools/testdata/src/<plugin-id>/` for its generator and scenarios. Hyphens in the id become underscores in the folder name. The CLI, `scenarios.rs`, `greenmail.rs`, and `try.mjs` then pick it up from the registry.
 
 These are the only places outside the plugin folder that name it.

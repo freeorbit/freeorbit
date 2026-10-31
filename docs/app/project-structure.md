@@ -9,9 +9,11 @@ The skeleton was built in Step 4, chunk 1. The JavaScript workspace tool is pnpm
 ```text
 project-dealphabet/
   Cargo.toml              Rust workspace: lists every crate
-  package.json            Root scripts: dev, build, typecheck
+  package.json            Root scripts: dev, build, typecheck, tauri, try
   pnpm-workspace.yaml     JS workspace: apps/*, packages/*, plugins/*/ui
   tsconfig.base.json      TypeScript settings every UI package extends
+  deny.toml               Licences and sources cargo-deny allows
+  rustfmt.toml            Rust formatting
   README.md
   docs/                   Steps 1 to 3: stories, flows, design, architecture
   CLAUDE.md               Agent rules for this repo
@@ -19,22 +21,22 @@ project-dealphabet/
   apps/
     desktop/
       src-tauri/          Tauri entry: window, config, capabilities, command wiring
-      src/                React shell: sidebar, catalog, settings, activity, assistant panel
+      src/                React shell: sidebar, catalog, settings, status bar
   crates/
-    core/                 Storage, permissions, jobs, secrets, backup, updates, AI runner
-    plugin-api/           Plugin trait, manifest types, the context a plugin is given
+    core/                 Storage, permissions, jobs, secrets, backup, updates, model runner
+    plugin-api/           Plugin trait, manifest types, steps, the context a plugin is given
   packages/
     ui-kit/               Shared React pieces and design tokens, also used by the design frames
-    plugin-client/        TypeScript types and calls for plugin commands, generated from Rust
+    plugin-client/        Generated command types and calls, and what every page repeats
   plugins/
     degoogle-gmail/
       manifest.toml       Hosts, accounts, storage, optional AI tools, story prefix
-      backend/            Rust crate: mbox and IMAP, scan, checklist, move jobs
-      ui/                 React package: overview, Prepare, Move, Accounts, Finish
+      backend/            Rust crate, grouped by job (see below)
+      ui/                 React package, with pages grouped by journey part
       data/               Provider list, and one catalog file per service
   tools/
     testdata/             Rust crate: seeded synthetic data, fixtures, and app-state scenarios
-    catalog/              Maintainer tool that drafts one service file. The app does not ship it.
+    design/               Renders the design frames, checks them, and writes the icon sheet
 ```
 
 ## Each level
@@ -47,8 +49,8 @@ Workspace files, the README, `docs/`, `CLAUDE.md`, and `.claude/`. No app code l
 
 The one program the user installs.
 
-- `src-tauri` is the Tauri entry. It opens the window, loads config and Tauri capabilities, registers the built-in plugins in `src/lib.rs`, and maps each Tauri command in `src/commands/` to a core or plugin call: `app.rs` for the app's own, and one folder per plugin with a file per journey part. It stays thin. No migration logic lives here.
-- `src` is the React shell. It draws the app frames in `docs/design/frames/app`: first run, catalog, settings, the sidebar, the activity indicator, and the assistant panel. Routes are in `src/router.tsx` (TanStack Router). It hosts plugin pages but does not know what is inside them. `src/plugins.ts` lists the built-in plugin UIs.
+- `src-tauri` is the Tauri entry. It opens the window, loads config and Tauri capabilities, registers the built-in plugins in `src/lib.rs`, and maps each Tauri command in `src/commands/` to a core or plugin call: `app.rs` for settings, plugins, and jobs, `data.rs` for backup and the data folder, `update.rs` for app updates, and one folder per plugin with a file per journey part. It stays thin. No migration logic lives here.
+- `src` is the React shell. It draws the app frames in `docs/design/frames/app`: first run, catalog, settings, the sidebar, and the status bar. The assistant panel arrives with chunk 20c. Routes are in `src/router.tsx` (TanStack Router). It hosts plugin pages but does not know what is inside them. `src/plugins.ts` lists the built-in plugin UIs.
 
 ### `crates/core`
 
@@ -58,7 +60,10 @@ The services every plugin shares.
 - Permissions: every plugin call is checked against the manifest the user approved.
 - Jobs: long work with checkpoints, so it resumes after a quit or a reboot.
 - Secrets: keychain entries, scoped per plugin.
-- Backup and restore, the update check, and the link to the local model runner when AI is on.
+- Backup and restore, and moving the data folder.
+- The approved permission lines and the update settings. The update check itself is in `src-tauri`, because the Tauri updater runs there.
+- Plugin steps and periodic turns: core carries out what a plugin decides (`ticks.rs`).
+- The assistant setting, the link to an Ollama server, the vetted model list, downloads, and the check that a model answers.
 
 Core knows nothing about Gmail or any other plugin.
 
@@ -69,25 +74,25 @@ The contract between core and a plugin.
 - The plugin trait a plugin backend implements, with its periodic turn.
 - The steps a plugin returns for core to carry out.
 - The manifest types.
-- The context a plugin receives: its storage, its secrets, network clients limited to its approved hosts, starting a job, and registering AI tools.
+- The context a plugin receives: its storage, its secrets, the servers the user approved, the files the user picked, its save targets, and job progress. It gets no file path. A built-in plugin opens its own IMAP or SMTP connection to the server the context gives it. Registering AI tools arrives with chunk 20c.
 
 This crate is small and changes rarely. It is the boundary a sandboxed community format would replace later.
 
 ### `packages/ui-kit`
 
-Shared React components that match the frames: shell pieces, overview blocks, rows, dialogs, status chips, buttons, the step help strip (APP-23), the guide document (APP-24), and the colors and spacing. The shell and every plugin UI use it, so the screens look the same. The colors, type sizes, radii, and spacing are CSS variables in `src/tokens.css`, read from the frames. Components use CSS Modules on top of those variables.
+Shared React components that match the frames: shell pieces, overview blocks, rows, dialogs, status chips, buttons, the dropdown (`Select`, since a native dropdown ignores the theme), the error line, the step help strip (APP-23), the guide document (APP-24), and the colors and spacing. The shell and every plugin UI use it, so the screens look the same. The colors, type sizes, radii, and spacing are CSS variables in `src/tokens.css`, read from the frames. Components use CSS Modules on top of those variables.
 
 ### `packages/plugin-client`
 
-The TypeScript side of plugin commands. `src/bindings.ts` is generated by tauri-specta from the Rust command types, so the UI and the backend cannot drift apart. It is committed, so the UI type-checks without a Rust build. `src/ui.ts` defines `PluginUi`, the shape every plugin UI package exports. It also holds what every page repeats: `usePolled`, `useAction`, and the small text helpers in `src/format.ts`.
+The TypeScript side of plugin commands. `src/bindings.ts` is generated by tauri-specta from the Rust command types, so the UI and the backend cannot drift apart. It is committed, so the UI type-checks without a Rust build. `src/ui.ts` defines `PluginUi`, the shape every plugin UI package exports. It also holds what every page repeats: `usePolled`, `useAction`, the small text helpers in `src/format.ts`, and, in `src/desktop.ts`, the file pickers and opening a web address. This is the only package that imports `@tauri-apps`, so a plugin UI does not depend on Tauri.
 
 ### `plugins/<plugin-id>`
 
 Everything one migration needs, in one folder.
 
 - `manifest.toml` is what the permission prompt shows.
-- `backend` is a Rust crate that implements the plugin trait.
-- `ui` is a React package with the plugin's pages.
+- `backend` is a Rust crate that implements the plugin trait. De-Google Gmail groups it by job: `mail/` reads messages and holds the size limits, `takeout/` reads the archive, `gmail_imap/` reads Gmail over IMAP, `provider/` is the choice and setup, `moving/` is the guided move, the IMAP copy, and the review, `services/` is the scan, catalog, checklist, guides, and export, and `finish/` is the watch and retire. `shell.rs` holds what the app's commands call.
+- `ui` is a React package with the plugin's pages. De-Google Gmail groups them under `src/pages/` by journey part: `prepare/`, `move/`, `accounts/`, and `finish/`, with the overview beside them.
 - `data` holds lists that ship with the plugin. The provider list is one file. The service catalog is one TOML file per service, in `data/services/`.
 
 A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and its frames folder in `docs/design/frames/`.
@@ -104,9 +109,13 @@ Synthetic test data, so development never uses real personal data. The process i
 
 The app never depends on this crate. It depends on `core` and on the plugin backends, like `src-tauri` does. This crate depends on the plugin backends, so a plugin does not depend on it. Plugin tests open the fixture files. Tests that build a profile live here. A very small parser string may stay inline in a plugin test: a few lines that exercise one parsing rule and stand for no dataset, or the few lines around a cap test's filler. A mailbox, a contact file, a calendar, or an archive may not.
 
-### `tools/catalog`
+### `tools/design`
 
-Drafts one service file for the De-Google Gmail catalog. It is a maintainer tool. The app does not ship it, and the plugin does not depend on it. It asks a model for the service's fields as JSON, checks them, and writes that service's TOML under `plugins/degoogle-gmail/data/services/`. A person reviews the file before it ships. The decision is in [decisions.md](../workflow/decisions.md).
+Scripts for the design frames: `render.py` writes the review PNGs, `check.mjs` finds anything past the window, and `icons.mjs` writes the icon sheet. The app does not use them.
+
+### `tools/catalog` (not built)
+
+A planned maintainer tool that drafts one service file for the De-Google Gmail catalog. The app would not ship it, and the plugin would not depend on it. It would ask a model for the service's fields as JSON, check them, and write that service's TOML under `plugins/degoogle-gmail/data/services/`, and a person would review the file before it ships. The decision is in [decisions.md](../workflow/decisions.md), and the folder does not exist yet.
 
 ## Dependency rules
 
@@ -114,16 +123,22 @@ Drafts one service file for the De-Google Gmail catalog. It is a maintainer tool
 flowchart TD
   desktopSrc[apps/desktop/src] --> uiKit[packages/ui-kit]
   desktopSrc --> pluginClient[packages/plugin-client]
-  pluginUi[plugins/id/ui] --> uiKit
+  desktopSrc --> pluginUi[plugins/id/ui]
+  pluginUi --> uiKit
   pluginUi --> pluginClient
   srcTauri[apps/desktop/src-tauri] --> core[crates/core]
   srcTauri --> pluginBackend[plugins/id/backend]
+  srcTauri --> pluginApi[crates/plugin-api]
   testdata[tools/testdata] --> core
   testdata --> pluginBackend
-  core --> pluginApi[crates/plugin-api]
+  testdata --> pluginApi
+  core --> pluginApi
   pluginBackend --> pluginApi
+  pluginBackend -.->|"tests only"| core
 ```
 
-- A plugin backend depends only on `plugin-api`. A plugin UI depends only on `ui-kit` and `plugin-client`, with React as a peer dependency. A plugin never depends on `core`, on the shell, or on another plugin. A plugin's tests may use `core` as a dev dependency.
+- A plugin backend depends only on `plugin-api`. A plugin UI depends only on `ui-kit` and `plugin-client`, with React as a peer dependency. A plugin never depends on `core`, on the shell, or on another plugin. A plugin's tests may use `core` as a dev dependency, which is the dotted line above.
+- The shell depends on each plugin UI, because it hosts them. `src-tauri` and `tools/testdata` depend on `plugin-api` as well as on `core`, for the plugin trait and the job types.
+- `plugin-client` is the only UI package with Tauri dependencies. `ui-kit` depends on nothing of ours, and takes React as a peer dependency.
 - `core` never names a plugin. Two files list which plugins are built in: `apps/desktop/src-tauri/src/lib.rs` for the backends and `apps/desktop/src/plugins.ts` for the UIs. `tools/testdata/src/lib.rs` repeats the backend list for test data.
 - The UI reaches files and the network only through plugin commands.
