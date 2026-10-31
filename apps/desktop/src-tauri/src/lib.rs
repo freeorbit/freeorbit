@@ -2,7 +2,7 @@ mod commands;
 
 use std::sync::Arc;
 
-use dealphabet_core::data_location::{self, Located};
+use dealphabet_core::data_folder::location::{self, Located};
 use dealphabet_core::{Core, KeyringSecrets, SecretStore, TestFolderSecrets};
 use dealphabet_plugin_api::Plugin;
 use tauri::Manager;
@@ -141,7 +141,7 @@ pub fn run() {
             #[cfg(debug_assertions)]
             test_window_size(app);
             let default_dir = app.path().app_data_dir()?;
-            let missing = match data_location::locate(&default_dir)? {
+            let missing = match location::locate(&default_dir)? {
                 Located::Ready(dir) => {
                     app.manage(Core::open(&dir, plugins(), secrets_for(app, &default_dir))?);
                     None

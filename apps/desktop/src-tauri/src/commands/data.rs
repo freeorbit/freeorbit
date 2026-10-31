@@ -3,7 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use dealphabet_core::{data_location, Core};
+use dealphabet_core::data_folder::location;
+use dealphabet_core::Core;
 use tauri::{AppHandle, Manager, State};
 
 use super::CommandError;
@@ -37,7 +38,7 @@ pub fn choose_data_folder(
     startup: State<'_, Startup>,
     path: String,
 ) -> Result<(), CommandError> {
-    data_location::use_folder(&startup.default_dir, Path::new(&path))?;
+    location::use_folder(&startup.default_dir, Path::new(&path))?;
     app.restart();
 }
 

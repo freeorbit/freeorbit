@@ -9,8 +9,9 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dealphabet_core::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
-use dealphabet_core::{data_location, Core, CoreError, MemorySecrets};
+use dealphabet_core::ai::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
+use dealphabet_core::data_folder::location;
+use dealphabet_core::{Core, CoreError, MemorySecrets};
 use sha2::{Digest, Sha256};
 
 const MODEL_BYTES: usize = 3 * 1024 * 1024;
@@ -334,7 +335,7 @@ fn a_backup_leaves_models_out_a_restore_keeps_them_and_a_move_takes_them() {
 
     core.stage_restore(&backup, "a passphrase").unwrap();
     drop(core);
-    data_location::locate(&default_dir).unwrap();
+    location::locate(&default_dir).unwrap();
     assert!(model_file(&default_dir).exists(), "a restore keeps a model");
 
     let core = open(&default_dir);
@@ -342,7 +343,7 @@ fn a_backup_leaves_models_out_a_restore_keeps_them_and_a_move_takes_them() {
     assert!(core.model_status().unwrap().options[0].downloaded);
     core.move_folder(&default_dir, &target).unwrap();
     drop(core);
-    data_location::locate(&default_dir).unwrap();
+    location::locate(&default_dir).unwrap();
     assert_eq!(fs::read(model_file(&target)).unwrap(), model_bytes());
     assert!(!default_dir.join("models").exists());
 }

@@ -1,7 +1,7 @@
 //! The app's own commands: privacy, settings, plugins, the journey place,
 //! jobs, and help.
 
-use dealphabet_core::models::ModelStatus;
+use dealphabet_core::ai::models::ModelStatus;
 use dealphabet_core::{
     Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels, JourneyPlace,
     Look, PluginSummary,

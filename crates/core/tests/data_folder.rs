@@ -5,10 +5,8 @@ use std::io::Write;
 use std::path::Path;
 use std::sync::Arc;
 
-use dealphabet_core::{
-    data_location::{self, Located},
-    storage, Core, CoreError, MemorySecrets, SecretStore,
-};
+use dealphabet_core::data_folder::location::{self, Located};
+use dealphabet_core::{storage, Core, CoreError, MemorySecrets, SecretStore};
 use dealphabet_plugin_api::{JobRun, Manifest, Migration, Plugin, PluginContext, PluginError};
 use rusqlite::Connection;
 
@@ -77,7 +75,7 @@ fn note_count(dir: &Path) -> i64 {
 }
 
 fn ready(default_dir: &Path) -> std::path::PathBuf {
-    match data_location::locate(default_dir).unwrap() {
+    match location::locate(default_dir).unwrap() {
         Located::Ready(dir) => dir,
         Located::Missing(dir) => panic!("{} is missing", dir.display()),
     }
@@ -520,16 +518,16 @@ fn a_missing_folder_is_reported_and_not_recreated() {
     let unplugged = home.path().join("unplugged");
     fs::rename(&target, &unplugged).unwrap();
     assert_eq!(
-        data_location::locate(&default_dir).unwrap(),
+        location::locate(&default_dir).unwrap(),
         Located::Missing(target.clone())
     );
     assert!(!target.exists());
 
     let empty = home.path().join("empty");
     fs::create_dir(&empty).unwrap();
-    refused(data_location::use_folder(&default_dir, &empty));
+    refused(location::use_folder(&default_dir, &empty));
 
-    data_location::use_folder(&default_dir, &unplugged).unwrap();
+    location::use_folder(&default_dir, &unplugged).unwrap();
     assert_eq!(ready(&default_dir), unplugged);
     assert_eq!(note_count(&unplugged), 1);
 }

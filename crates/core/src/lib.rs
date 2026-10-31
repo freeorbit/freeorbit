@@ -3,10 +3,8 @@
 //!
 //! Core never names a plugin. The shell passes the built-in plugins in.
 
-mod assistant;
-mod backup;
-mod data_copy;
-pub mod data_location;
+pub mod ai;
+pub mod data_folder;
 mod error;
 mod files;
 mod help;
@@ -14,8 +12,6 @@ mod jobs;
 mod journey;
 mod lifecycle;
 pub mod look;
-mod model_fetch;
-pub mod models;
 mod net;
 pub mod permissions;
 pub mod secrets;
@@ -39,7 +35,7 @@ use rusqlite::{params, Connection};
 use serde::Serialize;
 use specta::Type;
 
-pub use assistant::{AssistantSettings, FoundModels, ModelChoice, DEFAULT_OLLAMA_ADDRESS};
+pub use ai::assistant::{AssistantSettings, FoundModels, ModelChoice, DEFAULT_OLLAMA_ADDRESS};
 pub use error::{CoreError, PermissionError};
 pub use journey::JourneyPlace;
 pub use look::{Corners, Density, Font, Look, Scheme, TextSize};
@@ -84,8 +80,8 @@ pub struct Core {
     files: Arc<files::FileStore>,
     gate: Arc<jobs::Gate>,
     job_thread: Mutex<Option<JoinHandle<()>>>,
-    catalog: Mutex<models::Catalog>,
-    download: Arc<models::DownloadControl>,
+    catalog: Mutex<ai::models::Catalog>,
+    download: Arc<ai::models::DownloadControl>,
     ticked: Mutex<HashMap<String, Instant>>,
 }
 
@@ -129,8 +125,8 @@ impl Core {
             files,
             gate,
             job_thread: Mutex::new(Some(job_thread)),
-            catalog: Mutex::new(models::shipped_catalog()),
-            download: Arc::new(models::DownloadControl::default()),
+            catalog: Mutex::new(ai::models::shipped_catalog()),
+            download: Arc::new(ai::models::DownloadControl::default()),
             ticked: Mutex::new(HashMap::new()),
         };
         core.hold_plugins_with_new_lines()?;
@@ -194,7 +190,7 @@ impl Core {
 
     /// The folder that holds app and plugin data, and how much of it is used (APP-18).
     pub fn data_folder(&self) -> Result<DataFolder, CoreError> {
-        let bytes = data_copy::data_size(&self.data_dir)?;
+        let bytes = data_folder::copy::data_size(&self.data_dir)?;
         let used_label = if bytes == 0 {
             "0 B".to_owned()
         } else {

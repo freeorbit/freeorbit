@@ -15,7 +15,7 @@ use reqwest::redirect::Policy;
 use reqwest::StatusCode;
 use sha2::{Digest, Sha256};
 
-use crate::models::{DownloadControl, PinnedFile};
+use crate::ai::models::{DownloadControl, PinnedFile};
 use crate::net::tls_config;
 
 const CHUNK: usize = 1024 * 1024;

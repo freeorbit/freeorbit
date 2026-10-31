@@ -14,8 +14,8 @@ use rusqlite::Connection;
 use serde::Serialize;
 use specta::Type;
 
-use crate::data_copy::MODELS;
-use crate::model_fetch::{check_model, download_client, fetch, find_server, unpack_runner, Stop};
+use crate::ai::fetch::{check_model, download_client, fetch, find_server, unpack_runner, Stop};
+use crate::data_folder::copy::MODELS;
 use crate::storage::format_bytes;
 use crate::{jobs, settings, Core, CoreError};
 

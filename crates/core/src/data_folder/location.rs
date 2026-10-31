@@ -5,8 +5,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use crate::backup::apply_pending_restore;
-use crate::data_copy::{
+use crate::data_folder::backup::apply_pending_restore;
+use crate::data_folder::copy::{
     copy_data, is_data_entry, remove_data, verify_copy, write_whole, LOCATION_FILE, MOVE_DONE_FILE,
     STAGING,
 };

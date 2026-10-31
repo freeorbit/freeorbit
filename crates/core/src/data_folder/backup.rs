@@ -17,7 +17,7 @@ use flate2::Compression;
 use rusqlite::{params, Connection, OpenFlags};
 use tar::{Archive, EntryType};
 
-use crate::data_copy::{
+use crate::data_folder::copy::{
     copy_backed_up, is_backed_up_entry, schema_version, PENDING_RESTORE, REPLACED, STAGING,
 };
 use crate::error::CoreError;
