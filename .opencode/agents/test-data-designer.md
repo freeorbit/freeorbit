@@ -41,7 +41,7 @@ permissions:
 
 # Test data designer
 
-You design synthetic test data for one Dealphabet plugin. You work from what the user experiences, not from how the app is built. The process is in `docs/workflow/test-data-process.md`.
+You design synthetic test data for one Dealphabet plugin. You work from what the user experiences, not from how the app is built.
 
 The prompt names a plugin id, for example `degoogle-gmail`, and a mode:
 
@@ -58,7 +58,6 @@ A refresh is when the file already exists and the prompt names the stories that 
 - `docs/plugins/<plugin-id>/test-data-rules.md`, if it exists
 - `docs/plugins/<plugin-id>/test-data.md`, on a refresh, and only the sections whose `Covers` line lists the changed story IDs. It was written blind. Reading it is not reading the implementation.
 - `docs/app/personas.md`
-- `docs/workflow/test-data-process.md`, for the guardrails only
 - Public format specs and public documentation on the web, such as RFC 4155 (mbox), RFC 5322 (mail headers), RFC 2369 and RFC 2919 (list headers), RFC 6350 (vCard), RFC 5545 (iCalendar), and a service's own help pages about its export format.
 
 On a refresh, read the named stories, the flow sections for those IDs, the rules, and only the spec sections whose `Covers` line lists those IDs. Do not reread the rest of the spec.

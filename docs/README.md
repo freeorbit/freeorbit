@@ -23,6 +23,8 @@ Where each area stands is in [workflow/build-order.md](workflow/build-order.md):
 | [workflow/review-findings-closed.md](workflow/review-findings-closed.md) | The full record of each closed review finding, looked up by ID. Written by the `code-review-ledger` skill. |
 | [workflow/review-findings.md](workflow/review-findings.md) | The code reviewer's findings, each with evidence, a rule, and Ken's verdict. Written by the `code-review-ledger` skill. |
 | [workflow/troubleshooting.md](workflow/troubleshooting.md) | Every issue we hit, with the symptom, cause, and fix. Read it before debugging. |
+| [workflow/efficiency.md](workflow/efficiency.md) | The efficiency hypothesis and how it is tested. |
+| [workflow/efficiency-log.md](workflow/efficiency-log.md) | Real wasted effort, who corrected it, the change made, and whether it held. |
 | [workflow/decisions.md](workflow/decisions.md) | Agreed decisions, with the date and the reason. |
 | [design/frames.md](design/frames.md) | The HTML design frames, the shared pieces and shell, one folder per area, and the rendered PNGs. |
 | [design/design-system.md](design/design-system.md) | How screens are organized and how they look: layout, every window size, pieces, tokens, type, color and contrast, icons, states, motion, and accessibility. |

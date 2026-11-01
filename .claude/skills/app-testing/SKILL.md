@@ -19,7 +19,7 @@ All commands run from the repo root. Commands that start the app, read it, or st
 
 ## 1. Checks
 
-Run these after any code change, in this order. Fix failures before going further.
+While working, run only what covers the change, such as `cargo test -p <crate>`. Run all of these, in this order, before handing back. Fix failures before going further.
 
 ```bash
 cargo fmt --check                                      # cargo fmt fixes it
@@ -62,12 +62,8 @@ Put a label with spaces in quotes: `'click "I added it"'`. A step waits until th
 | Command | What it does |
 | --- | --- |
 | `start [--fresh] [--scenario <name>] [--size 800x560] [--virtual] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--size` opens the window at that size, to check the narrow layout (APP-25). `--fresh` wipes the throwaway data first. `--scenario` (with `--fresh`) seeds that data with a synthetic journey state from `tools/testdata`. `--virtual` uses a hidden Xvfb display instead. `--real` uses the user's real data folder: only when asked. |
-| `text` | URL and all visible text. |
 | `run <step> <step> ...` | Several steps in one call. See above. |
-| `go "#/settings"` | Navigates, then prints the page. |
-| `click "label"` | Clicks the button, link, or field whose text matches, then prints the page. |
-| `type "label" "value"` | Fills an input, textarea, or select so React sees it, then prints the page. |
-| `eval "js"` | Evaluates an expression in the page and prints the value. |
+| `go`, `click`, `type`, `text`, `eval` | One `run` step as its own command. `go`, `click`, and `type` then print the page. |
 | `console` | Console messages so far, with level and source line. |
 | `screenshot [file.png]` | The window at 1280 by 800. Read it with the Read tool. |
 | `mem` | Memory used by the page process. |
@@ -78,26 +74,26 @@ Put a label with spaces in quotes: `'click "I added it"'`. A step waits until th
 
 To test the IMAP copy, start GreenMail first: `cargo run -p dealphabet-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Put `expect This app will connect to 127.0.0.1` before you press "Allow and connect", so no test password goes to a real server:
 
-GreenMail also serves SMTP, on the port `greenmail start` prints as `smtp`. The Tell your contacts tab sends to the provider's own SMTP server, so to send into GreenMail, open the confirmation with the button and then start the send with `eval "window.__TAURI_INTERNALS__.invoke('gmail_tell_send',{server:'127.0.0.1',port:<smtp>})"`.
-
 ```bash
 node $S run 'go #/plugins/degoogle-gmail/move' 'type Server 127.0.0.1:44681' \
   'type "App password" dlph-app-password-1' 'expect This app will connect to 127.0.0.1' 'click "Allow and connect"'
 ```
 
+GreenMail also serves SMTP, on the port `greenmail start` prints as `smtp`. The Tell your contacts tab sends to the provider's own SMTP server, so to send into GreenMail, open the confirmation with the button and then start the send with `eval "window.__TAURI_INTERNALS__.invoke('gmail_tell_send',{server:'127.0.0.1',port:<smtp>})"`.
+
 To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p dealphabet-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `design-test-data` skill. To load a different test archive into a scenario's data folder before `start`, as if the user chose it on Prepare, run `cargo run -p dealphabet-testdata -- archive degoogle-gmail <file> --data <folder> [--read]`. Never test with real personal data.
 
 The app runs with `MemoryMax=1500M` and stops itself after 15 minutes. Vite stays up between runs until `stop`. If the user's own `pnpm dev` already serves port 1420, the script uses that Vite and leaves it running.
 
-The window uses the desktop GPU. Leave `WEBKIT_DISABLE_DMABUF_RENDERER` unset. Set it only when the window fails to open on a machine with no GPU.
+The window uses the desktop GPU. Leave `WEBKIT_DISABLE_DMABUF_RENDERER` unset, because it forces software painting. Set it only when the window fails to open on a machine with no GPU.
 
 `CARGO_TARGET_DIR` may point at a sandbox cache. Unset it for this build. A debug launch rewrites `packages/plugin-client/src/bindings.ts` from the binary in `target/debug/`, so an older binary there drops new commands from the page.
+
+To test a model download, run `DEALPHABET_TEST_MODEL=1 node $S start --fresh`. The app then lists a 1.2 MB test model instead of the full ones. Do not download a full model unless the task is about that model.
 
 ## 3. Compare with the design
 
 Follow the `design-frames` skill. Render the frame with `python3 tools/design/render.py <frame>`, screenshot the same state of the app, and read both images. Report differences in layout, text, and color. Frames and the app share the ui-kit tokens and the same font, Noto Sans, so a difference is real. Frame names are in `docs/app/design/screens.md` and each plugin's `design/screens.md`.
-
-To test a model download, run `DEALPHABET_TEST_MODEL=1 node $S start --fresh`. The app then lists a 1.2 MB test model instead of the full ones. Do not download a full model unless the task is about that model.
 
 ## 4. When something is wrong
 
@@ -109,7 +105,7 @@ Work through this before guessing:
 4. Blank page with no error: `node $S console`, then `node $S eval "document.getElementById('root').innerHTML"`.
 5. A command returned an error: the UI shows the backend's message. Check the command in `apps/desktop/src-tauri/src/commands/` and the core call behind it.
 
-Known issues and their fixes are in `docs/workflow/troubleshooting.md`. Read it when a symptom looks familiar. When a new issue takes real debugging, add an entry there in the same change that fixes it.
+Known issues and their fixes are in `docs/workflow/troubleshooting.md`. Search it when a symptom looks familiar. When a new issue takes real debugging, add an entry there in the same change that fixes it.
 
 ## Do not
 
@@ -117,5 +113,3 @@ Known issues and their fixes are in `docs/workflow/troubleshooting.md`. Read it 
 - Do not drive the app through a browser (Chrome or the built-in browser tools). A normal browser has no Tauri backend, so the app only shows its "could not read its data folder" message.
 - Do not use the user's real data folder (`--real`, or `db` on it) unless the user asks.
 - Do not leave units running at the end of a turn. Run `node $S stop`.
-- Do not use `--virtual` by default. The user wants to see the window.
-- Do not set `WEBKIT_DISABLE_DMABUF_RENDERER`. That forces software painting. The desktop GPU is already in use.

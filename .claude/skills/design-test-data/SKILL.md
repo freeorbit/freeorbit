@@ -89,7 +89,7 @@ The generator is the `dealphabet-testdata` crate in `tools/testdata/`.
 
 Plugin tests open those fixture files. They do not assemble their own mail. A very small parser string may stay inline, as `docs/app/project-structure.md` says. Data for a later chunk waits for that chunk.
 
-When the spec or the archive format changes, follow "When the spec or the format changes" in `docs/workflow/test-data-process.md`. Set the spec's `Updated:` line if the spec changed. Then update this crate, set that plugin's spec date, generator date, and spec fingerprint, regenerate the fixtures, and point the tests at the new output. The stamp test fails until the dates and the fingerprint match.
+When the spec or the archive format changes, follow "When the spec or the format changes" in `docs/workflow/test-data-process.md`.
 
 ## 5. Use it
 

@@ -151,7 +151,7 @@ Keep the summary row and the detail table in step on every change. When a findin
 
 ## 6. Ask Ken
 
-Ask once, with the structured question tool, in batches of about 5. One question per new or changed finding: the ID, severity, title, and evidence in a line. The options are Accept, Defer, and Reject, plus Accept risk for a `SEC-` or `DEP-` finding. Recommend one and say why. Ken can add a note with "Other".
+Ask once, with the structured question tool, in batches of about 5, or the tool's limit if that is fewer. One question per new or changed finding: the ID, severity, title, and evidence in a line. The options are Accept, Defer, and Reject, plus Accept risk for a `SEC-` or `DEP-` finding. Recommend one and say why. Ken can add a note with "Other".
 
 Write each answer into the finding's Status cell (in both tables) and its Decision row as `<note>, <date>`. Move a rejected, accepted-risk, or superseded finding under Closed. A deferred one stays under Open.
 

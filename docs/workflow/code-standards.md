@@ -27,6 +27,7 @@ The reviewer may propose a new rule or a change to one, as an `STD-` finding in 
 - **CS-CMT.** Each function or component has a one-line comment that says what it is for. Tests and their helpers, plain getters, and one-line trait methods are exempt (changed 2026-10-31). Code that is hard to follow gets a longer comment on why. Comments do not retell the code line by line.
 - **CS-BOIL.** A simple feature does not need many files, wrappers, or registrations. A pattern that makes every new command or screen touch several layers for nothing is flagged.
 - **CS-ADD.** Adding a feature or a plugin touches few files. When a finding is about this, it lists the files a new feature had to touch.
+- **CS-TEST.** A test proves an acceptance line, a bug fix, or a limit (added 2026-11-01). A test that repeats what another test already proves is flagged. Keep the one closest to the behavior.
 
 ## Security
 

@@ -58,6 +58,8 @@ Story edits during Steps 1 and 2 only make stories stale. They do not start the 
 
 Before the commit proposal, run the `code-review-ledger` skill in diff mode. Ken picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
 
+If the chunk wasted real effort, add a row to [efficiency-log.md](efficiency-log.md). No waste, no row.
+
 ## Check stories against frames
 
 Stories and frames drift apart as both grow. Each chunk checks them in both directions, at its start and again while the screen is built and compared to its frame:

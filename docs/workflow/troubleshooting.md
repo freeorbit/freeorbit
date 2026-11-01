@@ -165,15 +165,6 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Fix.** Redirects are in each route's `beforeLoad` in `apps/desktop/src/router.tsx`, never in a component. The guard reads the app state through `getState`, a ref that is updated as soon as a command returns.
 - **Avoid it.** The agent runs the app under `MemoryMax=1500M` through the `app-testing` skill. To cap your own run: `systemd-run --user --scope -p MemoryMax=1500M ./target/debug/dealphabet-desktop`, with Vite already running.
 
-### No window opens in the VM
-
-2026-10-27. Outdated on 2026-10-28.
-
-- **Symptom.** `pnpm dev` prints `MESA-EGL: warning: failed to get driver name for fd -1` and `ZINK: vkCreateInstance failed`, and no window appears.
-- **Cause.** The VM had no 3D acceleration: `glxinfo -B` reported `llvmpipe`. WebKitGTK's DMA-BUF renderer needs a GPU.
-- **Fix.** This VM now has a passed-through Quadro K620, and the window opens without the workaround. The page process opens `/dev/dri/renderD129` and the NVIDIA driver. WebGL 2 draws on that GPU. WebKit still reports the renderer as "Apple GPU"; that string is inside libwebkit and is not the device in use.
-- **If it comes back.** On a machine with no GPU, `WEBKIT_DISABLE_DMABUF_RENDERER=1` still makes the window open by painting through shared memory.
-
 ### No inspector on right-click
 
 2026-10-27. Workaround.
@@ -286,66 +277,6 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** `cargo build` wrote the binary under the sandbox cache because `CARGO_TARGET_DIR` was set. The test script starts `target/debug/dealphabet-desktop`. That older binary was still there, and a debug launch rewrites the bindings from itself.
 - **Fix.** `env -u CARGO_TARGET_DIR cargo build -p dealphabet-desktop`, then start the app again.
 
-### The Lunacy export says connection refused while Lunacy is open
-
-2026-10-28. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
-
-- **Symptom.** `export_reviews.py` fails with `Failed to get layers in area: Connection refused (localhost:31415)`, while the Lunacy MCP tools in the chat still answer.
-- **Cause.** The agent's sandbox blocks the script from reaching Lunacy on localhost. It reads the same as Lunacy being closed.
-- **Fix.** Run the export with the `full_network` permission.
-- **Seen again 2026-10-29.** With `full_network`, the script reached Lunacy but failed after about 100 seconds with `RuntimeError: no image data for gm-accounts.png`. The same call outside the sandbox (`all` permission) returned the PNG in seconds. Run the export with `all`.
-- **Seen again 2026-10-29, with `all`.** A full export ran for about 110 seconds, then stopped with `RuntimeError: no image data for gm-finish.png`. The frames before it were written. The document was also saved again during the next run, so `review_status.py` showed drift on frames written before that save. Running the full export once more finished in seconds and left every frame in sync. If it stops partway, run it again with no names, then check `review_status.py`.
-
-### A review copy says in sync but shows unsaved changes
-
-2026-10-28. Open. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
-
-- **Symptom.** `review_status.py` reports `in sync`, but the "design saved" time is older than the frame change, and the PNG shows the new drawing.
-- **Cause.** The export reads the open canvas. The stamp hashes `Dealphabet.free` on disk. If the document was not saved after drawing, the copies are newer than the file the stamp vouches for.
-- **Fix.** Save in Lunacy, then export again. The script does not check for an unsaved canvas.
-- **Also.** The hash covers the whole file, so any save marks every frame as drift, not only the changed one. Exporting all frames brings them back in sync. Unchanged frames can come back a few pixels different (2 to 5 pixels in a 1280 by 800 PNG). Restore those PNGs with `git checkout` so the diff shows only real changes. Their stamps still match, because the stamp hashes the design file, not the PNG.
-
-### A Lunacy update batch applies only its first item
-
-2026-10-28. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
-
-- **Symptom.** `update_layers` with many layers says `Updated 20 layers successfully`, but only the first change shows. The rest of the batch is unchanged.
-- **Cause.** Seen when the first item renames a frame, and when an item sets a fill to `00000000`. The call still reports success.
-- **Fix.** Rename a frame in its own call. Clear a fill with `"fills":[]`. Screenshot after each batch.
-
-### Reordering a nested frame moves it to the section
-
-2026-10-28. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
-
-- **Symptom.** After `update_layers` on a nested header row with its full `layers` list, the row showed on the canvas over `gm-accounts-no-guide`, outside the detail pane.
-- **Cause.** The update reparented the nested frame to the section root. `create_layers` with a parent also adds new children first, in reverse order, so a new item lands at the start of an auto-layout row.
-- **Fix.** To reorder, delete the row and create it again inside its parent with its children in order. A frame created alone in a parent becomes its first child. After any reorder, list the section with `get_layers_in_area` and check that nothing new sits at its root.
-
-### Lunacy ignores size, hidden, and auto-layout on an existing frame
-
-2026-10-29. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
-
-- **Symptom.** `update_layers` reports `Updated 5 layers successfully` for `"hidden":true`, a new `size`, or a new `autoLayout` on frames that already exist. The screenshot shows them unchanged. Text and `pos` changes in the same kind of call do apply.
-- **Cause.** The update does not apply those frame properties. It still reports success.
-- **Fix.** Delete the frame and create it again with the size and auto-layout it needs, including `fixWidth`. To place new pieces inside a frame with no auto-layout, give each one a `pos`. Screenshot after each batch.
-
-### Lunacy delete fails with no reason, and undo is blocked
-
-2026-10-29. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
-
-- **Symptom.** `delete_layers` returned only `An error occurred invoking 'delete_layers'.` The layer stayed. Calling `undo` to back out a bad edit was rejected by auto-review, because the undo has no target and could revert more than the agent's own edit. Once, `update_layers` returned `net_http_request_timedout, 100`, but the edit had applied.
-- **Cause.** The delete was called with `ids`. Its argument is `layerIds`. The tool does not say which argument is wrong. The other Lunacy tools take `ids`.
-- **Fix.** Call `delete_layers` with `layerIds`. Fix a bad edit forward with `update_layers`, `delete_layers`, and `create_layers`, not `undo`. After a timeout, screenshot before retrying, since the edit may have landed.
-- **Also.** A frame copied with `duplicate_layers` kept returning its old screenshot after new layers were created in it. A screenshot of the pane inside it showed the new layers. A new frame child sized `[0,0]` to hug its content stays at zero and hides what is inside it. Give every new frame its real size.
-
-### A new menu or overlay is drawn under the panel it should cover
-
-2026-10-29. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
-
-- **Symptom.** `create_layers` reported `Created 1 layers successfully` for a category menu in `gm-accounts-reorder`, but the screenshot did not show it. Reading the frame showed the menu as its first child, under the detail panel.
-- **Cause.** A layer created in a parent becomes its first child, and the first child is drawn at the bottom. This is the same rule as "Reordering a nested frame moves it to the section", seen as stacking rather than order.
-- **Fix.** Create the overlay, then delete the layer it should cover and create that layer again from its own JSON with the same IDs. The redrawn layer goes under the overlay. Screenshot after.
-
 ### The Cursor browser and the OS crash
 
 2026-10-27. Avoid.
@@ -353,13 +284,6 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** The VM crashed while the agent drove the Cursor browser against the dev server.
 - **Cause.** Probably the same memory runaway. The browser cannot reach the Tauri backend anyway.
 - **Fix.** Test through the `app-testing` skill, never the Cursor browser.
-
-### Lunacy's command line hangs
-
-2026-10-27. Workaround. Outdated 2026-10-29: Lunacy is no longer used. Frames are HTML, see [frames.md](../design/frames.md).
-
-- **Symptom.** `lunacy --help` never returns.
-- **Fix.** Do not run it. The MCP server is `/usr/bin/lunacy -mcp`, speaking one JSON object per line. A `Content-Length` header is rejected. The `lunacy-export` skill already does this. If a frame is needed and Lunacy is closed, the `lunacy` skill uses the review copies only when `export.json` shows they still match the saved design. Otherwise it asks to open Lunacy with MCP enabled. Do not unzip the `.free` file.
 
 ### An app test says text is missing from the assistant panel
 

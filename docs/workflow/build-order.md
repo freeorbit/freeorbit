@@ -1,6 +1,6 @@
 # Build order
 
-The order every area's stories are built in, chunk by chunk. An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/degoogle-gmail/user-stories.md). How to run the checks is in [development.md](development.md).
+The order every area's stories are built in, chunk by chunk. An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/degoogle-gmail/user-stories.md). How to run the checks is in [development.md](development.md). To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file.
 
 ## How a build order is made
 

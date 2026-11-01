@@ -30,7 +30,7 @@ If a sensible default exists and changing it later is cheap, take it, say what y
 
 ## How to ask
 
-- Ask at the fork, before the dependent work. Ask in batches of about 5–6 questions; if more remain, ask the next batch after Ken answers.
+- Ask at the fork, before the dependent work. Ask in batches of about 5–6 questions, or the question tool's limit if that is fewer; if more remain, ask the next batch after Ken answers.
 - Recommend one option and say why.
 - Use the structured question tool when it is available. Otherwise ask in the message.
 - Stop only the work that depends on the answer. Unrelated work can continue.
@@ -41,6 +41,15 @@ If a sensible default exists and changing it later is cheap, take it, say what y
 
 The workflow docs are in [docs/workflow](docs/workflow). Every doc is indexed in [docs/README.md](docs/README.md).
 
+## Efficiency
+
+Efficiency that leads to our outcome is how we work, in every chat and every task, without being asked. It is a hypothesis under test, in [efficiency.md](docs/workflow/efficiency.md).
+
+- **Outcome first.** The goal is the outcome for the least total waste, not the fewest tokens or steps. It never overrides a rule here, such as test data, security, or review.
+- **Weigh the whole.** Consider ways of working, test cases, code, process, design, user stories, and thinking together. A saving in one area that costs more in another is not a saving.
+- **Correct each other.** When a request or plan looks wasteful, tell Ken, with the cost and a cheaper way to the same outcome. Then do what he decides. When Ken corrects you, fix the cause, not just the instance.
+- **Correct yourself.** Measure before you optimize, test the riskiest assumption small before building on it, and stop when the evidence turns, whatever has already been spent.
+
 ## Rules
 
 - **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for the app and for each plugin. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea under "Open questions" in [build-order.md](docs/workflow/build-order.md#open-questions).
@@ -49,7 +58,7 @@ The workflow docs are in [docs/workflow](docs/workflow). Every doc is indexed in
 - **Code** follows [code-standards.md](docs/workflow/code-standards.md).
 - **Design.** Frames and UI code follow [design-system.md](docs/design/design-system.md). Draw and render frames with the `design-frames` skill.
 - **Commits** follow the `commit` skill. Pushes and pull requests need their own yes.
-- **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/workflow/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Read the log before debugging a symptom that looks familiar.
+- **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/workflow/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Search the log before debugging a symptom that looks familiar.
 - **Docs.** One topic per file. [writing-docs.md](docs/workflow/writing-docs.md) has the formats. After adding a doc, add its row to `docs/README.md`. When a step starts or finishes, update the area's Steps line in `build-order.md`.
 - **Agent configuration.** Claude Code and OpenCode share the instructions, skills, and agent prompts in this repo. Follow [ai-tools.md](docs/workflow/ai-tools.md) when changing them or switching tools mid-task.
 
@@ -65,4 +74,5 @@ The workflow docs are in [docs/workflow](docs/workflow). Every doc is indexed in
 | Plugin architecture | `docs/plugins/<plugin-id>/architecture.md` |
 | Raw research | a new file under `docs/research/` |
 | An issue we hit, with its cause and fix | `docs/workflow/troubleshooting.md` |
+| Real wasted effort, and the change it led to | `docs/workflow/efficiency-log.md` |
 | Synthetic test data for a plugin | `docs/plugins/<plugin-id>/test-data.md`, its rules in `test-data-rules.md`, process in `docs/workflow/test-data-process.md` |

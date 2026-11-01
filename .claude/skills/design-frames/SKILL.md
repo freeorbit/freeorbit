@@ -61,7 +61,7 @@ python3 tools/design/render.py degoogle-gmail     # one area
 python3 tools/design/render.py gm-accounts gm-move
 ```
 
-Each frame renders at 1280 by 800 and at 800 by 560 (APP-25). Then run the checker, which opens every frame at both sizes and lists what runs past the window or is cut off:
+Render only the frames you changed, unless a shared file changed. Each frame renders at 1280 by 800 and at 800 by 560 (APP-25). Then run the checker on the same frames, which opens every frame at both sizes and lists what runs past the window or is cut off:
 
 ```bash
 node tools/design/check.mjs                       # every frame
