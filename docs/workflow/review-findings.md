@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: be1c00e on 2026-10-31, diff, plus uncommitted changes.
+Last reviewed: a1a622a on 2026-11-02, diff.
 Deep reviewed: be1c00e on 2026-10-31.
-Deferred: 2 times, last at db7a95d on 2026-11-01.
+Deferred: none.
 
 ## Light runs
 
@@ -10,8 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
-
-None.
+| `be1c00e..a1a622a` | 2026-11-02 | diff |
 
 Rubric: [code-standards.md](code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -30,11 +29,14 @@ Three groups, by what is left to do:
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
+| [MOD-020](#mod-020) | Info | deferred | The https scheme check is repeated in one file | `guide_proposal.rs:164` |
 
 ### Fixed, waiting for review
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-001](#name-001) | Low | fixed | A test-data function is named for a spec row | `scenarios.rs:287` |
+| [CMT-005](#cmt-005) | Low | fixed | New assistant functions have no one-line comment | `tools.rs:28` |
 | [SEC-002](#sec-002) | Medium | fixed | Archive entries, lines, and messages are read into memory with no size cap | `contacts.rs` |
 | [SEC-009](#sec-009) | Medium | fixed | A .tgz member's long name or PAX block has no size cap | `tar_records.rs` |
 | [SEC-015](#sec-015) | Low | fixed | One vCard can hold unlimited addresses, and the duplicate check is quadratic | `contacts.rs` |
@@ -47,20 +49,21 @@ Three groups, by what is left to do:
 | [SEC-012](#sec-012) | Low | fixed | Chat sends to the saved address without checking it again | `chat.rs:146` |
 | [SEC-013](#sec-013) | Low | fixed | Conversations travel in plain http on the local network | `assistant.rs:88` |
 | [SEC-014](#sec-014) | Low | fixed | Three assistant commands do not check the plugin is installed and on | `chat.rs:236` |
-| [MOD-012](#mod-012) | Medium | fixed | Small UI pieces are copied, or kept inside one page | `Shell.tsx:166` |
-| [MOD-015](#mod-015) | Low | fixed | jobs.rs keeps its own copy of opening a plugin's database | `jobs.rs:377` |
-| [MOD-016](#mod-016) | Low | fixed | Pieces of the job list are kept in feature modules | `models.rs:23` |
-| [ARCH-007](#arch-007) | Low | fixed | Starting the watch again still decides in the shell | `finish.rs:64` |
-| [CMT-003](#cmt-003) | Low | fixed | Comments that no longer hold, and a field no screen reads | `settings.rs:50` |
 | [CMT-004](#cmt-004) | Low | fixed | Working functions in the assistant files have no one-line comment | `chat.rs:126` |
-| [MOD-017](#mod-017) | Low | fixed | The Gmail UI has a second size format | `format.ts:12` |
 | [MOD-018](#mod-018) | Low | fixed | Core's integration tests repeat the sample plugin and the stand-in server | `tests/stand_ins/mod.rs` |
-| [MOD-019](#mod-019) | Low | fixed | The test-data plugin folder is past the CS-FOLDER line | `degoogle_gmail/` |
 
 ### Closed
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-018](review-findings-closed.md#sec-018) | Low | accepted-risk | A tool server's JSON reply has no size limit | `tool_server.rs:126` |
+| [ARCH-007](review-findings-closed.md#arch-007) | Low | verified | Starting the watch again still decides in the shell | `finish.rs:64` |
+| [MOD-015](review-findings-closed.md#mod-015) | Low | verified | jobs.rs keeps its own copy of opening a plugin's database | `jobs.rs:377` |
+| [MOD-016](review-findings-closed.md#mod-016) | Low | verified | Pieces of the job list are kept in feature modules | `models.rs:23` |
+| [CMT-003](review-findings-closed.md#cmt-003) | Low | verified | Comments that no longer hold, and a field no screen reads | `settings.rs:50` |
+| [MOD-012](review-findings-closed.md#mod-012) | Medium | verified | Small UI pieces are copied, or kept inside one page | `Shell.tsx:166` |
+| [MOD-017](review-findings-closed.md#mod-017) | Low | verified | The Gmail UI has a second size format | `format.ts:12` |
+| [MOD-019](review-findings-closed.md#mod-019) | Low | verified | The test-data plugin folder is past the CS-FOLDER line | `degoogle_gmail/` |
 | [MOD-013](review-findings-closed.md#mod-013) | Low | verified | Mixed folders are past the CS-FOLDER line | `crates/core/src` |
 | [SEC-004](review-findings-closed.md#sec-004) | High | verified | A crafted backup can put a program in the runner folder, and the next launch starts it | `backup.rs:213` |
 | [ARCH-005](review-findings-closed.md#arch-005) | Medium | verified | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
@@ -116,7 +119,57 @@ Three groups, by what is left to do:
 | Suggestion | Open these dialogs from Rust when SEC-003's later step is done. |
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
+### MOD-020
+
+**The https scheme check is repeated in one file**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Found | 2026-11-02 at a1a622a |
+| Evidence | `services/guide_proposal.rs:164` (`is_https`) and `:266` (`saved_section`) make the same check. `guide.rs` `web_address` is a different rule, since it accepts http. `saved_section` has no direct test. |
+| Why it matters | What the panel lists as left out and what `saved_section` keeps could drift apart. |
+| Suggestion | Share the check inside `guide_proposal.rs`, and test `saved_section` directly. |
+| Decision | Deferred, until that code is next touched, 2026-11-02. |
+
 ## Fixed, waiting for review
+
+### NAME-001
+
+**A test-data function is named for a spec row**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-NAME |
+| Note | 2026-11-02: renamed to `shares_by_status`. The name suggested in the finding did not fit, since the shares are by status. |
+| Found | 2026-11-02 at a1a622a |
+| Evidence | `tools/testdata/src/degoogle_gmail/scenarios.rs:287` is `fn d10_shares`, and the test at `:613` repeats it. The data value `profile: "d17"` and the generated `Takeout-d17.zip` carry the same label. |
+| Why it matters | The name says nothing to a reader without the test-data spec. |
+| Suggestion | Name it for what it holds, such as `share_by_size_band`. |
+| Decision | Accepted, for the function name only, 2026-11-02. |
+
+### CMT-005
+
+**New assistant functions have no one-line comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-11-02: each of the ten functions now has its line. |
+| Found | 2026-11-02 at a1a622a |
+| Evidence | No comment above `crates/core/src/ai/tools.rs:28` (`require_tool`) and `:39` (`read_topic`), `plugins/degoogle-gmail/backend/src/assistant.rs:21` (`topic`), `:49` (`provider_prompts`), `:59` (`provider_context`), `:89` (`sender_context`), or `services/guide_proposal.rs:101` (`ask_with`), `:163` (`is_https`), `:214` (`read_with`), `:281` (`save_with`). |
+| Why it matters | `require_tool` and `ask_with` carry checks, and a reader has to infer that from the body. |
+| Suggestion | Add one line to each. |
+| Decision | Accepted, 2026-11-02. |
 
 ### SEC-002
 
@@ -325,93 +378,6 @@ Three groups, by what is left to do:
 | Decision | Accepted, fix now, in chunk 20c, 2026-10-31. |
 | Fixed | 2026-10-31, in the commit that finishes chunk 20c. The process code is in `runner.rs`. A start holds its own lock, and a counter of stops ends it. `stop` waits for that, so no process outlives the app. |
 
-### MOD-012
-
-**Small UI pieces are copied, or kept inside one page**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-10-31: `UpdatesGroup.tsx:6` still takes its dialog styles from `DataDialogs.module.css`. |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `Shell.tsx:166` matches `format.ts:24`. `Overview.tsx:286-290` repeats `Finish.tsx:160-163`. `ChecklistControls.tsx:56` repeats `Select.tsx:38-46`. `const PLUGIN` is in 9 files. `TAKEOUT_PAGE` is in two. `UpdatesGroup.tsx:6-7` takes a date helper and a stylesheet from DataDialogs. |
-| Why it matters | The same text and rules drift apart, and a second plugin cannot reuse what sits in Gmail pages. |
-| Suggestion | `percent` in plugin-client, a close-on-outside hook in ui-kit, one constants file, and a neutral date helper. |
-| Decision | Accepted, with MOD-010, 2026-10-31. Accepted again, fix now, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that shares the UI pieces. `percent` and `longDate` (was `backupDate`) are in packages/plugin-client/src/format.ts, with `errorText`, and Shell uses `percent`. `useCloseOnOutside` is in ui-kit, used by Select and by ChecklistControls, which keeps its own Escape. `PLUGIN` and `TAKEOUT_PAGE` are in plugins/degoogle-gmail/ui/src/constants.ts. `watchState` is one function in the plugin's format.ts, for Overview and Finish. Left: UpdatesGroup still imports DataDialogs.module.css for its dialog text. Checked in the app: Select and the filter menu close on an outside click, and the menu on Escape. |
-| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `UpdatesGroup` and `DataDialogs` share `DialogText.module.css`. |
-
-### MOD-015
-
-**jobs.rs keeps its own copy of opening a plugin's database**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `jobs.rs:377-387` and `lifecycle.rs:131-144` hold the same steps. |
-| Why it matters | A change needs two edits. |
-| Suggestion | One function over the `plugin_dbs` map. |
-| Decision | Accepted, fix now, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `storage::shared_plugin_db` is the one function over `plugin_dbs`. |
-
-### MOD-016
-
-**Pieces of the job list are kept in feature modules**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `APP_JOBS` is in `ai/models.rs`, and `Shell.tsx` repeats it. `pause_all_jobs` is in `data_folder/location.rs`, and updates call it. `Manifest::validate` accepts the id `app`. |
-| Why it matters | A plugin with the id `app` would have jobs that never run. |
-| Suggestion | Move both, and refuse `app` as a plugin id. |
-| Decision | Accepted, fix now, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `APP_JOBS` is in `jobs.rs`, `pause_all_jobs` is in `lib.rs`, and the manifest refuses the id `app` as `RESERVED_ID`. |
-
-### ARCH-007
-
-**Starting the watch again still decides in the shell**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | project-structure.md, apps/desktop |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `commands/gmail/finish.rs:64-67` decides on `!stopped`, ticks, and applies. |
-| Why it matters | It is a journey rule the plugin's tests cannot reach. |
-| Suggestion | Have `watch_set_stopped` return `CoreStep`s. |
-| Decision | Accepted, fix now, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `watch_set_stopped` takes the jobs and returns `CoreStep`s. |
-
-### CMT-003
-
-**Comments that no longer hold, and a field no screen reads**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `settings.rs:42` and `:50` mention the sidebar note, and `assistant_ready` is read only by tests. `provider/setup.rs:5` says advanced mode. `jobs.rs:400` and `ticks.rs:25-29` no longer match. |
-| Why it matters | The comments send a reader to code that is gone. |
-| Suggestion | Correct the lines, and drop `assistant_ready`. |
-| Decision | Accepted, fix now, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that finishes chunk 20c. The comments are corrected and `assistant_ready` is gone. |
-
 ### CMT-004
 
 **Working functions in the assistant files have no one-line comment**
@@ -446,36 +412,3 @@ Three groups, by what is left to do:
 | Decision | Accepted, with MOD-017 and MOD-019, 2026-10-31. |
 | Fixed | 2026-10-31, in f2925a1 and the commit that moves `data_folder.rs` onto the shared module. `crates/core/tests/stand_ins/mod.rs` holds the sample plugin, the server loop, the file server, `sha`, and `runner_archive`. The name is `stand_ins`, not `common`, because CS-NAME rules out `common`. `plugin_ticks.rs` keeps its `Ticker`, which does a different job. |
 
-### MOD-019
-
-**The test-data plugin folder is past the CS-FOLDER line**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FOLDER |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `tools/testdata/src/degoogle_gmail` has 17 code files, and `d17.rs` is named for a spec row. |
-| Why it matters | A listing does not separate what writes data from what tests the plugin. |
-| Suggestion | Group the test modules, and rename `d17.rs`, as a commit of its own. |
-| Decision | Accepted, with MOD-017 and MOD-018, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that groups the Gmail test modules. The six test modules moved to `plugin_tests/`, and `d17.rs` is now `scan_mailbox.rs`. The folder holds 10 code files and `mod.rs`. |
-
-### MOD-017
-
-**The Gmail UI has a second size format**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `plugins/degoogle-gmail/ui/src/format.ts:12-17` divides by 1024, and core counts in thousands. |
-| Why it matters | The same size reads 5.15 GB in one place and 4.8 GB in another. |
-| Suggestion | One rule, from a shared helper or the backend. |
-| Decision | Accepted, in a session of their own with MOD-018 and MOD-019, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that shares the size format and core's test stand-ins. `formatBytes` lives in `plugin-client`, counts in thousands with the same steps as core's `format_bytes`, and the Gmail copy is gone. It says "0 B" where core returns nothing, because Gmail shows a size for an empty mailbox. |

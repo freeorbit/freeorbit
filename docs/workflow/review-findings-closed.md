@@ -4,6 +4,150 @@ The full record of each closed finding, newest first. Statuses verified, rejecte
 
 Nothing reads this file in full. A review looks up one ID here, from the Closed table in [review-findings.md](review-findings.md).
 
+### SEC-018
+
+**A tool server's JSON reply has no size limit**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-PARSE |
+| Note | 2026-11-02: rmcp reads a JSON reply itself and has no hook for a limit, so the fix needs a client of our own. The comment at `:31` now says what is and is not bounded. |
+| Found | 2026-11-02 at a1a622a |
+| Evidence | `crates/core/src/ai/tool_server.rs:165-170` joins every content block, and `:126-132` cuts to `MAX_RESULT_CHARS` only after. An SSE reply is one event, held to 4 MB by `MAX_EVENT_BYTES`. A reply sent as `application/json` has no cap: rmcp 3.8.0 reads it with `response.bytes()` and no length check, and the client at `:72-77` sets no body limit. Only the 60 s `CALL_LIMIT` and 10 s `LIST_LIMIT` bound it. The comment at `:31` holds only for SSE. |
+| Why it matters | A misbehaving server the user connected can make the app hold a reply of any size until the time limit. Reach is small, since the server is on the user's network or https. |
+| Suggestion | Add a limit at the transport, such as a capped client or a size check before parsing. Joining as you go would remove only the second copy. |
+| Decision | Accepted risk: the server is one the user connected, and the fix would need a client of our own, 2026-11-02. |
+
+### ARCH-007
+
+**Starting the watch again still decides in the shell**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | project-structure.md, apps/desktop |
+| Note | 2026-11-02: verified by the light review at a1a622a. `finish.rs:61-63` passes `stopped` straight to `watch_set_stopped`, so the shell no longer decides. |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `commands/gmail/finish.rs:64-67` decides on `!stopped`, ticks, and applies. |
+| Why it matters | It is a journey rule the plugin's tests cannot reach. |
+| Suggestion | Have `watch_set_stopped` return `CoreStep`s. |
+| Decision | Accepted, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `watch_set_stopped` takes the jobs and returns `CoreStep`s. |
+
+### MOD-015
+
+**jobs.rs keeps its own copy of opening a plugin's database**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-02: verified by the light review at a1a622a. `jobs.rs:380-387` only calls `storage::shared_plugin_db`. |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `jobs.rs:377-387` and `lifecycle.rs:131-144` hold the same steps. |
+| Why it matters | A change needs two edits. |
+| Suggestion | One function over the `plugin_dbs` map. |
+| Decision | Accepted, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `storage::shared_plugin_db` is the one function over `plugin_dbs`. |
+
+### MOD-016
+
+**Pieces of the job list are kept in feature modules**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-02: verified by the light review at a1a622a. `APP_JOBS` is defined once in Rust, at `jobs.rs:304`. The one copy left is the TypeScript constant at `Shell.tsx:14`, which cannot be shared without a binding. |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `APP_JOBS` is in `ai/models.rs`, and `Shell.tsx` repeats it. `pause_all_jobs` is in `data_folder/location.rs`, and updates call it. `Manifest::validate` accepts the id `app`. |
+| Why it matters | A plugin with the id `app` would have jobs that never run. |
+| Suggestion | Move both, and refuse `app` as a plugin id. |
+| Decision | Accepted, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `APP_JOBS` is in `jobs.rs`, `pause_all_jobs` is in `lib.rs`, and the manifest refuses the id `app` as `RESERVED_ID`. |
+
+### CMT-003
+
+**Comments that no longer hold, and a field no screen reads**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-02: verified by the light review at a1a622a. `settings.rs` and `provider/setup.rs` no longer carry the old wording. |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `settings.rs:42` and `:50` mention the sidebar note, and `assistant_ready` is read only by tests. `provider/setup.rs:5` says advanced mode. `jobs.rs:400` and `ticks.rs:25-29` no longer match. |
+| Why it matters | The comments send a reader to code that is gone. |
+| Suggestion | Correct the lines, and drop `assistant_ready`. |
+| Decision | Accepted, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. The comments are corrected and `assistant_ready` is gone. |
+
+### MOD-012
+
+**Small UI pieces are copied, or kept inside one page**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-10-31: `UpdatesGroup.tsx:6` still takes its dialog styles from `DataDialogs.module.css`. 2026-11-02: verified by the light review at a1a622a. `UpdatesGroup.tsx:6` imports `DialogText.module.css`. |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `Shell.tsx:166` matches `format.ts:24`. `Overview.tsx:286-290` repeats `Finish.tsx:160-163`. `ChecklistControls.tsx:56` repeats `Select.tsx:38-46`. `const PLUGIN` is in 9 files. `TAKEOUT_PAGE` is in two. `UpdatesGroup.tsx:6-7` takes a date helper and a stylesheet from DataDialogs. |
+| Why it matters | The same text and rules drift apart, and a second plugin cannot reuse what sits in Gmail pages. |
+| Suggestion | `percent` in plugin-client, a close-on-outside hook in ui-kit, one constants file, and a neutral date helper. |
+| Decision | Accepted, with MOD-010, 2026-10-31. Accepted again, fix now, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that shares the UI pieces. `percent` and `longDate` (was `backupDate`) are in packages/plugin-client/src/format.ts, with `errorText`, and Shell uses `percent`. `useCloseOnOutside` is in ui-kit, used by Select and by ChecklistControls, which keeps its own Escape. `PLUGIN` and `TAKEOUT_PAGE` are in plugins/degoogle-gmail/ui/src/constants.ts. `watchState` is one function in the plugin's format.ts, for Overview and Finish. Left: UpdatesGroup still imports DataDialogs.module.css for its dialog text. Checked in the app: Select and the filter menu close on an outside click, and the menu on Escape. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `UpdatesGroup` and `DataDialogs` share `DialogText.module.css`. |
+
+### MOD-017
+
+**The Gmail UI has a second size format**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-02: verified by the light review at a1a622a. `format.ts` has no division by 1024 and uses the shared `formatBytes`. |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `plugins/degoogle-gmail/ui/src/format.ts:12-17` divides by 1024, and core counts in thousands. |
+| Why it matters | The same size reads 5.15 GB in one place and 4.8 GB in another. |
+| Suggestion | One rule, from a shared helper or the backend. |
+| Decision | Accepted, in a session of their own with MOD-018 and MOD-019, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that shares the size format and core's test stand-ins. `formatBytes` lives in `plugin-client`, counts in thousands with the same steps as core's `format_bytes`, and the Gmail copy is gone. It says "0 B" where core returns nothing, because Gmail shows a size for an empty mailbox. |
+
+### MOD-019
+
+**The test-data plugin folder is past the CS-FOLDER line**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FOLDER |
+| Note | 2026-11-02: verified by the light review at a1a622a. The folder has 12 code files plus `plugin_tests/`, and `d17.rs` is now `scan_mailbox.rs`. |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `tools/testdata/src/degoogle_gmail` has 17 code files, and `d17.rs` is named for a spec row. |
+| Why it matters | A listing does not separate what writes data from what tests the plugin. |
+| Suggestion | Group the test modules, and rename `d17.rs`, as a commit of its own. |
+| Decision | Accepted, with MOD-017 and MOD-018, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that groups the Gmail test modules. The six test modules moved to `plugin_tests/`, and `d17.rs` is now `scan_mailbox.rs`. The folder holds 10 code files and `mod.rs`. |
+
 ### MOD-013
 
 **Mixed folders are past the CS-FOLDER line**

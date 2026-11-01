@@ -98,6 +98,7 @@ pub fn ask(
     ask_with(ctx, tool_id, organization, catalog::shipped())
 }
 
+/// `ask` with the catalog passed in, so tests can use their own.
 pub fn ask_with(
     ctx: &PluginContext,
     tool_id: &str,
@@ -160,6 +161,7 @@ fn address_host(address: &str) -> Option<String> {
     url.host_str().map(str::to_owned)
 }
 
+/// True for an address a proposal may link to.
 fn is_https(address: &str) -> bool {
     url::Url::parse(address).is_ok_and(|url| url.scheme() == "https")
 }
@@ -211,6 +213,7 @@ pub fn read(
     read_with(ctx, organization, reply, catalog::shipped())
 }
 
+/// `read` with the catalog passed in, so tests can use their own.
 pub fn read_with(
     ctx: &PluginContext,
     organization: &str,
@@ -278,6 +281,7 @@ pub fn save(ctx: &PluginContext, organization: &str, reply: &str) -> Result<(), 
     save_with(ctx, organization, reply, catalog::shipped())
 }
 
+/// `save` with the catalog passed in, so tests can use their own.
 pub fn save_with(
     ctx: &PluginContext,
     organization: &str,

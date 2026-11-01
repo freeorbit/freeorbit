@@ -25,6 +25,7 @@ impl Core {
             .collect())
     }
 
+    /// Refuse a tool this plugin's helper does not have on.
     pub(crate) fn require_tool(&self, plugin_id: &str, tool_id: &str) -> Result<(), CoreError> {
         if self
             .assistant_tools(plugin_id)?
@@ -36,6 +37,7 @@ impl Core {
         Err(CoreError::Refused("This helper cannot do that.".into()))
     }
 
+    /// Ask the plugin what a tool's topic holds.
     pub(crate) fn read_topic(
         &self,
         plugin_id: &str,

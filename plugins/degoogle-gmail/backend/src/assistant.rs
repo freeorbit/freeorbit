@@ -18,6 +18,7 @@ pub const DRAFT_TOOL: &str = "draft-notification";
 
 const DRAFT_INSTRUCTIONS: &str = "Write a short, friendly note telling someone that the writer moved to a new email address. Keep both addresses exactly as given. Reply with only the text of the note, with no subject line and no comment about it. Add no name and no facts that were not given.";
 
+/// What the panel shows and sends for a tool, when the tool has a topic.
 pub fn topic(
     ctx: &PluginContext,
     tool_id: &str,
@@ -46,6 +47,7 @@ pub fn providers_topic_with(
     })
 }
 
+/// The suggested questions for the provider list.
 fn provider_prompts(choice: &ProviderChoice) -> Vec<String> {
     let mut prompts = Vec::new();
     if let [first, second, ..] = choice.providers.as_slice() {
@@ -56,6 +58,7 @@ fn provider_prompts(choice: &ProviderChoice) -> Vec<String> {
     prompts
 }
 
+/// The provider rows, as text for the model.
 fn provider_context(choice: &ProviderChoice) -> String {
     let mut lines = vec![format!("Provider list, snapshot of {}.", choice.snapshot)];
     for row in &choice.providers {
@@ -86,6 +89,7 @@ fn sender_topic(
     }))
 }
 
+/// One sender's row, as text for the model.
 fn sender_context(row: &FoundService) -> String {
     let status = match row.status {
         ServiceStatus::Todo => "To do",

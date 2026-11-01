@@ -284,7 +284,7 @@ pub(crate) fn scan_complete(core: &Core) -> Result<(), CoreError> {
 }
 
 /// D10 shares, in order: to do, done, skipped, delete account, unsubscribe.
-fn d10_shares(rows: usize) -> [usize; 5] {
+fn shares_by_status(rows: usize) -> [usize; 5] {
     let percent = [45, 25, 10, 10, 10];
     let exact: Vec<f64> = percent
         .iter()
@@ -322,7 +322,7 @@ fn gmail_checklist_mixed(core: &Core) -> Result<(), CoreError> {
         .map(|row| row.organization.clone())
         .collect();
     organizations.sort();
-    let shares = d10_shares(organizations.len());
+    let shares = shares_by_status(organizations.len());
     let statuses = [
         gmail::ServiceStatus::Todo,
         gmail::ServiceStatus::Done,
@@ -610,10 +610,10 @@ mod tests {
     }
 
     #[test]
-    fn d10_shares_cover_every_row() {
-        assert_eq!(d10_shares(40), [18, 10, 4, 4, 4]);
-        assert_eq!(d10_shares(20), [9, 5, 2, 2, 2]);
-        assert_eq!(d10_shares(0), [0, 0, 0, 0, 0]);
+    fn shares_by_status_cover_every_row() {
+        assert_eq!(shares_by_status(40), [18, 10, 4, 4, 4]);
+        assert_eq!(shares_by_status(20), [9, 5, 2, 2, 2]);
+        assert_eq!(shares_by_status(0), [0, 0, 0, 0, 0]);
     }
 
     #[test]
@@ -627,7 +627,7 @@ mod tests {
         assert_eq!(added.len(), 1);
         assert_eq!(added[0].name, "Lumen Ferry");
         assert_eq!(added[0].status, gmail::ServiceStatus::Skipped);
-        let shares = d10_shares(status.services.len() - 1);
+        let shares = shares_by_status(status.services.len() - 1);
         let count = |kind: gmail::ServiceStatus| {
             status
                 .services
