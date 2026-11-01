@@ -205,7 +205,8 @@ Acceptance:
 - I can switch back to local, or turn AI off, without losing plugin progress.
 - I set the service's https address, the model, and my API key. Any service with an OpenAI-compatible API works.
 - The key is kept in the system keychain and is never shown again. I can remove it.
-- A cloud model is set up alongside local models, not instead of them. Connecting one changes no model in use and sends nothing I asked.
+- A cloud model is set up alongside local models, not instead of them. Connecting one changes no model in use. It sends one fixed test message and nothing I asked.
+- If the service refuses, I see what it said, without my key.
 - A connected cloud model is in the Settings model list and the panel's list. Where it runs follows the model in use.
 - The confirmation comes the first time I choose a model at each address, so a new address asks again.
 

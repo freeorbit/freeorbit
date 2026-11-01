@@ -3,17 +3,20 @@
 //! keychain. Nothing goes to an address until the user has confirmed that
 //! address, which core checks as well as the screen.
 
+use std::io::Read;
 use std::time::Duration;
 
-use reqwest::blocking::Client;
+use reqwest::blocking::{Client, Response};
+use reqwest::header::{CONTENT_TYPE, USER_AGENT};
 use reqwest::redirect::Policy;
-use reqwest::StatusCode;
+use reqwest::{StatusCode, Url};
 use serde::Serialize;
+use serde_json::{json, Value};
 use specta::Type;
 
 use crate::ai::assistant::{address_host, check_address, is_this_computer, ModelChoice};
 use crate::ai::chat::Target;
-use crate::net::tls_config;
+use crate::net::{random_key, tls_config};
 use crate::secrets::service_name;
 use crate::{settings, Core, CoreError};
 use dealphabet_plugin_api::RESERVED_ID;
@@ -21,7 +24,15 @@ use dealphabet_plugin_api::RESERVED_ID;
 /// Marks a model id as the cloud model, so it never meets an Ollama name.
 const CLOUD_PREFIX: &str = "cloud:";
 const KEY_NAME: &str = "cloud_api_key";
-const CHECK_LIMIT: Duration = Duration::from_secs(10);
+const CHECK_LIMIT: Duration = Duration::from_secs(30);
+/// How a client names itself. Some services require it.
+pub(crate) const APP_NAME: &str = concat!("Dealphabet/", env!("CARGO_PKG_VERSION"));
+/// A random id for one conversation. Some services route by it, and others ignore it.
+pub(crate) const SESSION_HEADER: &str = "x-opencode-session";
+/// All Connect and Check again send. It is never anything the user asked.
+const TEST_MESSAGE: &str = "Reply with the word OK.";
+const MAX_ERROR_BYTES: u64 = 16 * 1024;
+const MAX_ERROR_CHARS: usize = 200;
 const LOCKED: &str = "The system keychain could not be reached.";
 
 /// The Cloud service group in Settings. It never holds the key.
@@ -52,9 +63,49 @@ fn confirmed_key(address: &str) -> String {
     format!("cloud_confirmed:{address}")
 }
 
-/// See that the service answers and takes the key. A service may have no model
-/// list, so only a refused key or no answer at all stops the connection.
-fn check_service(address: &str, key: &str) -> Result<(), CoreError> {
+/// Whether a piece of an address names an API version, such as `v1beta`.
+fn is_version(part: &str) -> bool {
+    part.strip_prefix('v')
+        .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
+}
+
+/// Where chat goes. An address that already names a version is used as given,
+/// since some services keep theirs in a different place.
+pub(crate) fn chat_url(address: &str) -> String {
+    let base = address.trim_end_matches('/');
+    let versioned = Url::parse(base).is_ok_and(|url| {
+        url.path_segments()
+            .is_some_and(|mut parts| parts.any(is_version))
+    });
+    match versioned {
+        true => format!("{base}/chat/completions"),
+        false => format!("{base}/v1/chat/completions"),
+    }
+}
+
+/// What a service said when it refused something, short, without the key.
+pub(crate) fn service_problem(reply: Response, key: &str) -> String {
+    let status = reply.status().as_u16();
+    let mut body = Vec::new();
+    let _ = reply.take(MAX_ERROR_BYTES).read_to_end(&mut body);
+    let parsed: Value = serde_json::from_slice(&body).unwrap_or_default();
+    let said = parsed["error"]["message"]
+        .as_str()
+        .or(parsed["message"].as_str())
+        .or(parsed["error"].as_str())
+        .map(str::to_owned)
+        .unwrap_or_else(|| format!("status {status}."));
+    let said: String = said
+        .replace(key, "…")
+        .chars()
+        .take(MAX_ERROR_CHARS)
+        .collect();
+    format!("The cloud service said: {said}")
+}
+
+/// Send one fixed message, so a wrong model or a missing requirement shows now
+/// and not at the user's first question.
+fn check_service(address: &str, model: &str, key: &str) -> Result<(), CoreError> {
     let silent = || CoreError::Refused("That service did not answer.".into());
     let client = Client::builder()
         .tls_backend_preconfigured(tls_config().map_err(|_| silent())?)
@@ -62,17 +113,22 @@ fn check_service(address: &str, key: &str) -> Result<(), CoreError> {
         .redirect(Policy::none())
         .build()
         .map_err(|_| silent())?;
-    let url = format!("{}/v1/models", address.trim_end_matches('/'));
+    let body = json!({ "model": model, "messages": [{ "role": "user", "content": TEST_MESSAGE }] });
     let reply = client
-        .get(url)
+        .post(chat_url(address))
+        .header(USER_AGENT, APP_NAME)
+        .header(SESSION_HEADER, random_key().map_err(|_| silent())?)
+        .header(CONTENT_TYPE, "application/json")
         .bearer_auth(key)
+        .body(body.to_string())
         .send()
         .map_err(|_| silent())?;
     match reply.status() {
         StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => {
             Err(CoreError::Refused("That service refused the key.".into()))
         }
-        _ => Ok(()),
+        status if status.is_success() => Ok(()),
+        _ => Err(CoreError::Refused(service_problem(reply, key))),
     }
 }
 
@@ -120,7 +176,7 @@ impl Core {
         if model.is_empty() || key.is_empty() {
             return Err(CoreError::Refused("Enter the model and the key.".into()));
         }
-        check_service(address, key)?;
+        check_service(address, model, key)?;
         let old = self.cloud_service()?;
         if old.address.as_deref() != Some(address) || old.model.as_deref() != Some(model) {
             if let Some(old) = &old.model {
@@ -142,7 +198,8 @@ impl Core {
         let service = self.cloud_service()?;
         let again = || CoreError::Refused("Connect a cloud service first.".into());
         let address = service.address.as_deref().ok_or_else(again)?;
-        check_service(address, &self.cloud_key()?.ok_or_else(again)?)?;
+        let model = service.model.as_deref().ok_or_else(again)?;
+        check_service(address, model, &self.cloud_key()?.ok_or_else(again)?)?;
         Ok(service)
     }
 
@@ -231,5 +288,31 @@ impl Core {
             .then(|| self.cloud_service())
             .transpose()?
             .and_then(|s| s.address))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_address_that_names_a_version_is_used_as_given() {
+        let url = |base| chat_url(base);
+        assert_eq!(
+            url("https://api.example.com"),
+            "https://api.example.com/v1/chat/completions"
+        );
+        assert_eq!(
+            url("https://a.example/go/openai"),
+            "https://a.example/go/openai/v1/chat/completions"
+        );
+        assert_eq!(
+            url("https://api.example.com/v1/"),
+            "https://api.example.com/v1/chat/completions"
+        );
+        assert_eq!(
+            url("https://a.example/v1beta/openai/"),
+            "https://a.example/v1beta/openai/chat/completions"
+        );
     }
 }

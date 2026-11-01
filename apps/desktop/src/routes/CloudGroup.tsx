@@ -72,7 +72,7 @@ export function CloudGroup({ isDefault, onChange }: { isDefault: boolean; onChan
 
   return (
     <GroupBox title="Cloud service" icon="provider" tag={tag}>
-      <FormRow label="Service address" note="An https address for a service with an OpenAI-compatible API.">
+      <FormRow label="Service address" note="An https address for a service with an OpenAI-compatible API. A ChatGPT or Claude subscription is not an API key.">
         <input
           className={styles.address}
           aria-label="Service address"
@@ -93,7 +93,7 @@ export function CloudGroup({ isDefault, onChange }: { isDefault: boolean; onChan
       </FormRow>
       <FormRow
         label="API key"
-        note="Kept in your system keychain, and never shown again. Connecting sends nothing you asked, and your local models stay as they are."
+        note="Kept in your system keychain, and never shown again. Connecting sends one short test message, nothing you asked, and your local models stay as they are."
       >
         <div className={styles.buttons}>
           <input

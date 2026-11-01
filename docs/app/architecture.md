@@ -173,7 +173,7 @@ When the user turns AI on and keeps the local default:
 - A download has its own thread, so it does not hold up plugin jobs on the shared runner. It shows in the job list as an app job.
 - No runner ships in the installer.
 
-A cloud model is a second opt-in with its own confirmation for each address (APP-14). It is any service with an OpenAI-compatible API, set up beside the local models in `crates/core/src/ai/cloud.rs`. Its API key goes in the keychain. Core refuses a cloud model the user has not confirmed. A chat moved to a cloud model, or to another address, sends none of its earlier lines.
+A cloud model is a second opt-in with its own confirmation for each address (APP-14). It is any service with an OpenAI-compatible API, set up beside the local models in `crates/core/src/ai/cloud.rs`. Its API key goes in the keychain. The app has no vendor list: every service gets the same request, with the app's name and a random id for each conversation, and an address that names an API version is used as given. Connect sends one fixed test message, and a refused call shows the service's own words. Core refuses a cloud model the user has not confirmed. A chat moved to a cloud model, or to another address, sends none of its earlier lines.
 
 A plugin's AI tools are declared in its manifest and built through the plugin API. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
 

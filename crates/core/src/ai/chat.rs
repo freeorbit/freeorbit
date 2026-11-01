@@ -11,13 +11,15 @@ use std::time::Duration;
 
 use dealphabet_plugin_api::{AssistantProposal, AssistantTopic};
 use reqwest::blocking::Client;
-use reqwest::header::CONTENT_TYPE;
+use reqwest::header::{CONTENT_TYPE, USER_AGENT};
+use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use specta::Type;
 
+use crate::ai::cloud::{chat_url, service_problem, APP_NAME, SESSION_HEADER};
 use crate::ai::runner::Runner;
-use crate::net::tls_config;
+use crate::net::{random_key, tls_config};
 use crate::{Core, CoreError};
 
 /// How long one reply may run. A slow computer can take minutes.
@@ -101,6 +103,8 @@ pub(crate) struct Held {
     pub(crate) proposal_reply: Option<String>,
     /// The cloud address the last question went to. None for a local model.
     sent_to: Option<String>,
+    /// The random id a service sees for this conversation.
+    session: Option<String>,
 }
 
 /// Every plugin's conversation. Each belongs to its plugin (APP-16).
@@ -230,6 +234,17 @@ impl Ask {
         (text, problem)
     }
 
+    /// The conversation's id, made the first time it is needed.
+    fn session(&self) -> String {
+        self.chats
+            .with(&self.plugin_id, |held| {
+                held.session
+                    .get_or_insert_with(|| random_key().unwrap_or_default())
+                    .clone()
+            })
+            .unwrap_or_default()
+    }
+
     /// Reach the model, ask, and read the reply.
     fn stream(&self, sink: &mut dyn FnMut(&str)) -> Result<(), String> {
         let (base, model, key) = match &self.target {
@@ -260,20 +275,39 @@ impl Ask {
             .timeout(REPLY_LIMIT)
             .build()
             .map_err(|_| SILENT.to_owned())?;
-        let url = format!("{}/v1/chat/completions", base.trim_end_matches('/'));
-        let mut body = json!({ "model": model, "messages": self.messages, "stream": true });
-        if self.json_reply {
-            body["response_format"] = json!({ "type": "json_object" });
+        let cloud = matches!(self.target, Target::Cloud { .. });
+        let url = match cloud {
+            true => chat_url(&base),
+            false => format!("{}/v1/chat/completions", base.trim_end_matches('/')),
+        };
+        let session = cloud.then(|| self.session());
+        let send = |json_mode: bool| {
+            let mut body = json!({ "model": model, "messages": self.messages, "stream": true });
+            if json_mode {
+                body["response_format"] = json!({ "type": "json_object" });
+            }
+            let mut request = client.post(&url).header(CONTENT_TYPE, "application/json");
+            if let Some(key) = &key {
+                request = request.bearer_auth(key);
+            }
+            if let Some(session) = &session {
+                request = request
+                    .header(USER_AGENT, APP_NAME)
+                    .header(SESSION_HEADER, session);
+            }
+            request.body(body.to_string()).send()
+        };
+        let mut reply = send(self.json_reply).map_err(|_| silent.to_owned())?;
+        // Some services refuse JSON mode. The instructions still ask for JSON.
+        if cloud && self.json_reply && reply.status() == StatusCode::BAD_REQUEST {
+            reply = send(false).map_err(|_| silent.to_owned())?;
         }
-        let mut request = client.post(url).header(CONTENT_TYPE, "application/json");
-        if let Some(key) = key {
-            request = request.bearer_auth(key);
+        if !reply.status().is_success() {
+            return Err(match cloud {
+                true => service_problem(reply, key.as_deref().unwrap_or_default()),
+                false => SILENT.to_owned(),
+            });
         }
-        let reply = request
-            .body(body.to_string())
-            .send()
-            .and_then(|reply| reply.error_for_status())
-            .map_err(|_| silent.to_owned())?;
         self.runner.touch();
         read_stream(BufReader::new(reply), sink)?;
         self.runner.touch();
@@ -378,6 +412,7 @@ impl Core {
             }
             if moved && lines > 0 {
                 held.chat.fresh_from = Some(lines);
+                held.session = None;
             } else if !moved && held.chat.fresh_from == Some(lines) {
                 held.chat.fresh_from = None;
             }
@@ -448,5 +483,53 @@ impl Core {
             .name("dealphabet-chat".into())
             .spawn(move || ask.run())?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+
+    use super::*;
+
+    #[test]
+    fn a_refused_json_mode_is_asked_again_without_it() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = format!("http://{}", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let mut asked = Vec::new();
+            for reply in ["400 Bad Request", "200 OK"] {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut request = String::new();
+                let mut piece = [0u8; 4096];
+                while !request.ends_with('}') {
+                    let read = stream.read(&mut piece).unwrap();
+                    request.push_str(&String::from_utf8_lossy(&piece[..read]));
+                }
+                let body = "data: {\"choices\":[{\"delta\":{\"content\":\"{}\"}}]}\n\n";
+                let head = format!("HTTP/1.1 {reply}\r\nContent-Length: {}\r\n\r\n", body.len());
+                stream.write_all(head.as_bytes()).unwrap();
+                stream.write_all(body.as_bytes()).unwrap();
+                asked.push(request.contains("response_format"));
+            }
+            asked
+        });
+
+        let ask = Ask {
+            plugin_id: "sample".to_owned(),
+            target: Target::Cloud {
+                address,
+                model: "big-model".to_owned(),
+                key: "test-key".to_owned(),
+            },
+            messages: Vec::new(),
+            json_reply: true,
+            chats: Arc::default(),
+            runner: Arc::default(),
+        };
+
+        assert_eq!(ask.whole_reply(), ("{}".to_owned(), None));
+        assert_eq!(server.join().unwrap(), [true, false]);
     }
 }

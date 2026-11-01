@@ -6,6 +6,16 @@ Add an entry in the same change that fixes an issue that took real debugging: a 
 
 Each entry has a short title, the date, and a status (Fixed, Workaround, Open, Harmless, or Avoid). Then the symptom as the user or the agent saw it, with the exact error text, the cause, and the fix or workaround. Put it under the matching group, or start a new group. Do not renumber or delete old entries. Mark an outdated one instead.
 
+## Assistant
+
+### OpenCode Go connects, then every chat fails
+
+2026-11-02. Fixed.
+
+- **Symptom.** Settings said "The service answered", and each question showed "The cloud service did not answer."
+- **Cause.** Go answers `400 MissingSessionID` without an `x-opencode-session` header. Connect then only asked for a model list and passed on anything but a refused key, and the app hid the service's words.
+- **Fix.** Every cloud request sends the app's name and a random id for each conversation. Connect sends one fixed test message, and a refusal shows what the service said.
+
 ## Agent tools
 
 ### A headless `opencode run` hangs with no output

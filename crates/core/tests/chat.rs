@@ -510,7 +510,9 @@ fn connecting_a_cloud_service_changes_no_model_and_sends_no_question() {
         core.plugin_model("sample").unwrap().as_deref(),
         Some("model-a:1b")
     );
-    assert!(seen.lock().unwrap().is_empty());
+    let seen = seen.lock().unwrap();
+    assert_eq!(seen.len(), 1, "only the fixed test message");
+    assert!(seen[0].contains("Reply with the word OK."));
 }
 
 #[test]
@@ -553,9 +555,9 @@ fn one_plugin_can_stay_local_while_another_uses_the_cloud() {
     let (local_seen, cloud_seen) = (local_seen.lock().unwrap(), cloud_seen.lock().unwrap());
     assert!(local_seen[0].contains("For the local model"));
     assert!(!local_seen[0].contains(CLOUD_KEY));
-    assert!(cloud_seen[0].contains("For the cloud model"));
-    assert!(cloud_seen[0].contains("\"model\":\"big-model\""));
-    assert!(cloud_seen[0]
+    assert!(cloud_seen[1].contains("For the cloud model"));
+    assert!(cloud_seen[1].contains("\"model\":\"big-model\""));
+    assert!(cloud_seen[1]
         .to_lowercase()
         .contains(&format!("bearer {}", CLOUD_KEY.to_lowercase())));
     let panel = core.assistant_panel("other").unwrap();
@@ -579,8 +581,8 @@ fn a_chat_moved_to_the_cloud_starts_fresh() {
 
     assert_eq!(state.lines.len(), 4, "earlier lines stay on screen");
     let requests = seen.lock().unwrap();
-    assert!(requests[0].contains("A new question"));
-    assert!(!requests[0].contains(CANARY));
+    assert!(requests[1].contains("A new question"));
+    assert!(!requests[1].contains(CANARY));
 
     drop(requests);
     core.send_chat("sample", "A follow-up").unwrap();
@@ -599,6 +601,58 @@ fn a_key_is_never_sent_over_http_on_the_network() {
 
     let refused = core.connect_cloud("http://192.168.1.20:8080", "big-model", CLOUD_KEY);
     assert!(matches!(refused, Err(CoreError::Refused(text)) if text.contains("https")));
+}
+
+#[test]
+fn a_cloud_chat_names_the_app_and_keeps_one_session() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, _) = model_server("200 OK", &["Local"]);
+    let (cloud, seen) = model_server("200 OK", &["Cloud"]);
+    let core = with_cloud(dir.path(), &local, &cloud);
+    core.confirm_cloud().unwrap();
+    core.set_plugin_model("sample", CLOUD_MODEL).unwrap();
+
+    core.send_chat("sample", "One").unwrap();
+    settled(&core, "sample");
+    core.send_chat("sample", "Two").unwrap();
+    settled(&core, "sample");
+
+    let seen = seen.lock().unwrap();
+    let session = |text: &str| {
+        let line = text
+            .lines()
+            .find(|line| line.to_lowercase().starts_with("x-opencode-session"));
+        line.unwrap().to_owned()
+    };
+    assert_eq!(session(&seen[1]), session(&seen[2]));
+    assert!(seen[1].to_lowercase().contains("user-agent: dealphabet/"));
+}
+
+/// A service that refuses every message, in its own words.
+fn refusing_service(words: &'static str) -> String {
+    serve_connections(move |mut stream| {
+        let mut request = [0u8; 8192];
+        let _ = stream.read(&mut request);
+        send_reply(&mut stream, "400 Bad Request", words);
+    })
+}
+
+#[test]
+fn connect_shows_what_the_service_said_without_the_key() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, _) = model_server("200 OK", &["Local"]);
+    let core = ready(dir.path(), &local);
+    let cloud =
+        refusing_service(r#"{"error":{"message":"No model big-model for DLPH-CANARY-KEY-1"}}"#);
+
+    let refused = core.connect_cloud(&cloud, "big-model", CLOUD_KEY);
+
+    let Err(CoreError::Refused(text)) = refused else {
+        panic!("expected a refusal");
+    };
+    assert!(text.contains("No model big-model"));
+    assert!(!text.contains(CLOUD_KEY));
+    assert!(!core.cloud_service().unwrap().connected);
 }
 
 #[test]
