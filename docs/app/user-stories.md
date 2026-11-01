@@ -203,6 +203,11 @@ Acceptance:
 - Choosing cloud requires an explicit second confirmation. It is not preselected.
 - The confirmation says that prompt contents leave the machine.
 - I can switch back to local, or turn AI off, without losing plugin progress.
+- I set the service's https address, the model, and my API key. Any service with an OpenAI-compatible API works.
+- The key is kept in the system keychain and is never shown again. I can remove it.
+- A cloud model is set up alongside local models, not instead of them. Connecting one changes no model in use and sends nothing I asked.
+- A connected cloud model is in the Settings model list and the panel's list. Where it runs follows the model in use.
+- The confirmation comes the first time I choose a model at each address, so a new address asks again.
 
 ### APP-15. Close the assistant panel
 
@@ -263,6 +268,7 @@ Acceptance:
 - A change applies to the plugin I am in. Other plugins keep theirs. A plugin with no choice of its own uses the default from Settings (APP-17).
 - Choosing a cloud model for the first time asks for the confirmation in APP-14.
 - Changing the model does not change plugin data or end the conversation.
+- Moving to a cloud model, or to one at another address, starts fresh. Earlier messages stay on screen but are not sent, and the panel says so.
 
 ### APP-32. Connect a tool of my own
 

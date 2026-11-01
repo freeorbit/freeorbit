@@ -21,7 +21,10 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | `app-settings-tool` | APP-32 | Chunk 20e. Advanced with a tool server connected: its address, Check again, Remove, the tool to use, and the text to send. Other groups are left out, so the group shows. |
 | `app-settings-tool-empty` | APP-32 | Chunk 20e. Advanced with nothing connected, and Connect. |
 | `app-settings-ai-none` | APP-12, APP-13, APP-17 | Assistant on, and no model found. Says Ollama is not answering at the address, with Check again. The Download row picks a size, and says the memory it needs and where the files come from. |
-| `app-confirm-cloud` | APP-14 | Dialog over settings. A cloud model sends text off this computer. Stay on this computer is the main action. |
+| `app-settings-ai-cloud-setup` | APP-14 | The local assistant as it was, and a Cloud service group with the address, model, API key, and Connect. Other groups are left out, so the two show. |
+| `app-settings-ai-cloud` | APP-14 | Connected beside local. The local model is still in use, and the key is in the keychain, with Remove. |
+| `app-settings-ai-cloud-default` | APP-14, APP-17 | The cloud model chosen as the default. Where it runs says In the cloud, and says what goes there. |
+| `app-confirm-cloud` | APP-14 | Dialog over settings or the panel, the first time a model at an address is chosen. What is asked, and what a button adds, leaves this computer for that address. Stay on this computer is the main action. |
 | `app-backup` | APP-21 | Dialog over settings. A passphrase entered twice, what the backup holds and leaves out, and that a lost passphrase cannot be recovered. Cancel, or Choose where to save. |
 | `app-restore` | APP-21 | Dialog over settings, also opened from first run. The picked file, its passphrase, and what it replaces. Cancel, or Restore. On a fresh install the replace warning is left out. |
 | `app-restore-done` | APP-21 | Dialog after the restart. The journey is back, and which accounts to reconnect. |

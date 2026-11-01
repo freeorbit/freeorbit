@@ -49,6 +49,16 @@ export const commands = {
 	setDefaultModel: (model: string) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_default_model", { model })),
 	/**  Downloaded models, and those Ollama has (APP-13, APP-17). */
 	findModels: () => typedError<FoundModels, CommandError>(__TAURI_INVOKE("find_models")),
+	/**  The cloud service, without its key. */
+	cloudService: () => typedError<CloudService_Serialize, CommandError>(__TAURI_INVOKE("cloud_service")),
+	/**  Check a cloud service and save it (APP-14). It is reached over the network. */
+	connectCloud: (address: string, model: string, key: string) => typedError<CloudService_Serialize, CommandError>(__TAURI_INVOKE("connect_cloud", { address, model, key })),
+	/**  Ask the saved cloud service again. It is reached over the network. */
+	checkCloud: () => typedError<CloudService_Serialize, CommandError>(__TAURI_INVOKE("check_cloud")),
+	/**  The user agreed to send to the saved cloud address. */
+	confirmCloud: () => typedError<CloudService_Serialize, CommandError>(__TAURI_INVOKE("confirm_cloud")),
+	/**  Remove the cloud key from the keychain. */
+	removeCloudKey: () => typedError<CloudService_Serialize, CommandError>(__TAURI_INVOKE("remove_cloud_key")),
 	/**  What the panel draws for a plugin. It may ask Ollama for its models. */
 	assistantPanel: (pluginId: string) => typedError<AssistantPanel_Serialize, CommandError>(__TAURI_INVOKE("assistant_panel", { pluginId })),
 	/**  A plugin's conversation so far, with a reply as far as it has come. */
@@ -319,6 +329,8 @@ export type AssistantPanel_Deserialize = {
 	/**  The model this plugin uses, or None when none is chosen. */
 	model?: string | null,
 	onThisComputer: boolean,
+	/**  True when the model in use is at the cloud service. */
+	cloud: boolean,
 	/**  The server what the user asks goes to, when it is another computer. */
 	server?: string | null,
 	/**  False when that server is reached over plain http. */
@@ -333,6 +345,8 @@ export type AssistantPanel_Serialize = {
 	/**  The model this plugin uses, or None when none is chosen. */
 	model: string | null,
 	onThisComputer: boolean,
+	/**  True when the model in use is at the cloud service. */
+	cloud: boolean,
 	/**  The server what the user asks goes to, when it is another computer. */
 	server: string | null,
 	/**  False when that server is reached over plain http. */
@@ -370,6 +384,8 @@ export type AssistantSettings_Deserialize = {
 	address: string,
 	/**  False when what the user asks goes to another computer. */
 	onThisComputer: boolean,
+	/**  The cloud service the default model is on, if it is. */
+	cloudHost?: string | null,
 	defaultModel?: string | null,
 };
 
@@ -379,6 +395,8 @@ export type AssistantSettings_Serialize = {
 	address: string,
 	/**  False when what the user asks goes to another computer. */
 	onThisComputer: boolean,
+	/**  The cloud service the default model is on, if it is. */
+	cloudHost: string | null,
 	defaultModel: string | null,
 };
 
@@ -419,6 +437,11 @@ export type ChatState_Deserialize = {
 	/**  What the panel is about, set by a control in the plugin. */
 	topic?: AssistantTopic | null,
 	proposal?: ProposalState_Deserialize | null,
+	/**
+	 *  How many lines stayed behind when the chat moved to a cloud model. They
+	 *  stay on screen and are not sent.
+	 */
+	freshFrom?: number | null,
 };
 
 /**  A plugin's conversation, as the panel shows it. */
@@ -429,6 +452,11 @@ export type ChatState_Serialize = {
 	/**  What the panel is about, set by a control in the plugin. */
 	topic: AssistantTopic | null,
 	proposal: ProposalState_Serialize | null,
+	/**
+	 *  How many lines stayed behind when the chat moved to a cloud model. They
+	 *  stay on screen and are not sent.
+	 */
+	freshFrom: number | null,
 };
 
 export type CheckResult = 
@@ -466,6 +494,31 @@ export type Choice = {
 	/**  Messages in the folder, or events in the calendar. */
 	count: number,
 	included: boolean,
+};
+
+/**  The Cloud service group in Settings. It never holds the key. */
+export type CloudService = CloudService_Serialize | CloudService_Deserialize;
+
+/**  The Cloud service group in Settings. It never holds the key. */
+export type CloudService_Deserialize = {
+	address?: string | null,
+	host?: string | null,
+	model?: string | null,
+	/**  True when a key is saved, so the model is on the lists. */
+	connected: boolean,
+	/**  True when the user has agreed to send to this address. */
+	confirmed: boolean,
+};
+
+/**  The Cloud service group in Settings. It never holds the key. */
+export type CloudService_Serialize = {
+	address: string | null,
+	host: string | null,
+	model: string | null,
+	/**  True when a key is saved, so the model is on the lists. */
+	connected: boolean,
+	/**  True when the user has agreed to send to this address. */
+	confirmed: boolean,
 };
 
 export type CommandError = {
@@ -982,6 +1035,8 @@ export type ModelChoice = {
 	label: string,
 	/**  Downloaded by the app, so it can be removed. */
 	downloaded: boolean,
+	/**  At the cloud service, so what is asked leaves this computer. */
+	cloud: boolean,
 };
 
 /**  One line of the Download row. */

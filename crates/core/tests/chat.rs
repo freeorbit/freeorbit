@@ -485,3 +485,179 @@ fn removing_a_model_clears_a_plugins_choice_of_it() {
     );
     assert_eq!(core.plugin_model("sample").unwrap(), None);
 }
+
+const CLOUD_KEY: &str = "DLPH-CANARY-KEY-1";
+const CLOUD_MODEL: &str = "cloud:big-model";
+
+/// A Core with a local model, and a cloud service connected beside it.
+fn with_cloud(dir: &Path, local: &str, cloud: &str) -> Core {
+    let core = ready(dir, local);
+    core.connect_cloud(cloud, "big-model", CLOUD_KEY).unwrap();
+    core
+}
+
+#[test]
+fn connecting_a_cloud_service_changes_no_model_and_sends_no_question() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, _) = model_server("200 OK", &["Local"]);
+    let (cloud, seen) = model_server("200 OK", &["Cloud"]);
+    let core = with_cloud(dir.path(), &local, &cloud);
+
+    let found = core.find_models().unwrap();
+    assert!(found.choices.iter().any(|c| c.id == CLOUD_MODEL && c.cloud));
+    assert!(found.choices.iter().any(|c| c.id == "model-a:1b"));
+    assert_eq!(
+        core.plugin_model("sample").unwrap().as_deref(),
+        Some("model-a:1b")
+    );
+    assert!(seen.lock().unwrap().is_empty());
+}
+
+#[test]
+fn a_cloud_model_needs_the_confirmation_for_its_address() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, _) = model_server("200 OK", &["Local"]);
+    let (cloud, _) = model_server("200 OK", &["Cloud"]);
+    let (other, _) = model_server("200 OK", &["Other"]);
+    let core = with_cloud(dir.path(), &local, &cloud);
+
+    assert!(core.set_default_model(CLOUD_MODEL).is_err());
+    assert!(core.set_plugin_model("sample", CLOUD_MODEL).is_err());
+    core.confirm_cloud().unwrap();
+    core.set_plugin_model("sample", CLOUD_MODEL).unwrap();
+
+    core.connect_cloud(&other, "big-model", CLOUD_KEY).unwrap();
+    assert!(!core.cloud_service().unwrap().confirmed);
+    assert_eq!(
+        core.plugin_model("sample").unwrap().as_deref(),
+        Some("model-a:1b"),
+        "a model at the old address stops being chosen",
+    );
+    assert!(core.set_plugin_model("sample", CLOUD_MODEL).is_err());
+}
+
+#[test]
+fn one_plugin_can_stay_local_while_another_uses_the_cloud() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, local_seen) = model_server("200 OK", &["Local"]);
+    let (cloud, cloud_seen) = model_server("200 OK", &["Cloud"]);
+    let core = with_cloud(dir.path(), &local, &cloud);
+    core.confirm_cloud().unwrap();
+    core.set_plugin_model("other", CLOUD_MODEL).unwrap();
+
+    core.send_chat("sample", "For the local model").unwrap();
+    core.send_chat("other", "For the cloud model").unwrap();
+    settled(&core, "sample");
+    settled(&core, "other");
+
+    let (local_seen, cloud_seen) = (local_seen.lock().unwrap(), cloud_seen.lock().unwrap());
+    assert!(local_seen[0].contains("For the local model"));
+    assert!(!local_seen[0].contains(CLOUD_KEY));
+    assert!(cloud_seen[0].contains("For the cloud model"));
+    assert!(cloud_seen[0].contains("\"model\":\"big-model\""));
+    assert!(cloud_seen[0]
+        .to_lowercase()
+        .contains(&format!("bearer {}", CLOUD_KEY.to_lowercase())));
+    let panel = core.assistant_panel("other").unwrap();
+    assert!(panel.cloud && !panel.on_this_computer);
+}
+
+#[test]
+fn a_chat_moved_to_the_cloud_starts_fresh() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, _) = model_server("200 OK", &["Local"]);
+    let (cloud, seen) = model_server("200 OK", &["Cloud"]);
+    let core = with_cloud(dir.path(), &local, &cloud);
+    core.send_chat("sample", CANARY).unwrap();
+    settled(&core, "sample");
+
+    core.confirm_cloud().unwrap();
+    core.set_plugin_model("sample", CLOUD_MODEL).unwrap();
+    assert_eq!(core.chat_state("sample").unwrap().fresh_from, Some(2));
+    core.send_chat("sample", "A new question").unwrap();
+    let state = settled(&core, "sample");
+
+    assert_eq!(state.lines.len(), 4, "earlier lines stay on screen");
+    let requests = seen.lock().unwrap();
+    assert!(requests[0].contains("A new question"));
+    assert!(!requests[0].contains(CANARY));
+
+    drop(requests);
+    core.send_chat("sample", "A follow-up").unwrap();
+    settled(&core, "sample");
+    assert!(
+        seen.lock().unwrap()[1].contains("A new question"),
+        "the same address keeps its own chat"
+    );
+}
+
+#[test]
+fn a_key_is_never_sent_over_http_on_the_network() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, _) = model_server("200 OK", &["Local"]);
+    let core = ready(dir.path(), &local);
+
+    let refused = core.connect_cloud("http://192.168.1.20:8080", "big-model", CLOUD_KEY);
+    assert!(matches!(refused, Err(CoreError::Refused(text)) if text.contains("https")));
+}
+
+#[test]
+fn a_refused_key_is_not_saved() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, _) = model_server("200 OK", &["Local"]);
+    let (cloud, _) = model_server("401 Unauthorized", &[]);
+    let core = ready(dir.path(), &local);
+
+    assert!(core.connect_cloud(&cloud, "big-model", CLOUD_KEY).is_err());
+    assert!(!core.cloud_service().unwrap().connected);
+}
+
+#[test]
+fn the_key_is_kept_out_of_the_data_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, _) = model_server("200 OK", &["Local"]);
+    let (cloud, _) = model_server("200 OK", &["Cloud"]);
+    let core = with_cloud(dir.path(), &local, &cloud);
+    drop(core);
+
+    for entry in walkdir(dir.path()) {
+        let bytes = fs::read(&entry).unwrap();
+        assert!(
+            !String::from_utf8_lossy(&bytes).contains(CLOUD_KEY),
+            "{entry:?}"
+        );
+    }
+}
+
+/// Every file under a folder.
+fn walkdir(dir: &Path) -> Vec<std::path::PathBuf> {
+    fs::read_dir(dir)
+        .unwrap()
+        .flatten()
+        .flat_map(|entry| match entry.path().is_dir() {
+            true => walkdir(&entry.path()),
+            false => vec![entry.path()],
+        })
+        .collect()
+}
+
+#[test]
+fn removing_the_key_goes_back_to_a_local_model() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, _) = model_server("200 OK", &["Local"]);
+    let (cloud, _) = model_server("200 OK", &["Cloud"]);
+    let core = with_cloud(dir.path(), &local, &cloud);
+    core.confirm_cloud().unwrap();
+    core.set_default_model(CLOUD_MODEL).unwrap();
+    core.set_plugin_model("other", CLOUD_MODEL).unwrap();
+
+    let service = core.remove_cloud_key().unwrap();
+
+    assert!(!service.connected);
+    assert_eq!(service.model.as_deref(), Some("big-model"));
+    assert_eq!(
+        core.plugin_model("other").unwrap().as_deref(),
+        Some("model-a:1b")
+    );
+    assert!(core.find_models().unwrap().choices.iter().all(|c| !c.cloud));
+}

@@ -4,6 +4,76 @@ The full record of each closed finding, newest first. Statuses verified, rejecte
 
 Nothing reads this file in full. A review looks up one ID here, from the Closed table in [review-findings.md](review-findings.md).
 
+### NAME-001
+
+**A test-data function is named for a spec row**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-NAME |
+| Note | 2026-11-02: renamed to `shares_by_status`. The name suggested in the finding did not fit, since the shares are by status. 2026-11-02: verified by the light review of chunk 20f. `scenarios.rs` uses `shares_by_status`. |
+| Found | 2026-11-02 at a1a622a |
+| Evidence | `tools/testdata/src/degoogle_gmail/scenarios.rs:287` is `fn d10_shares`, and the test at `:613` repeats it. The data value `profile: "d17"` and the generated `Takeout-d17.zip` carry the same label. |
+| Why it matters | The name says nothing to a reader without the test-data spec. |
+| Suggestion | Name it for what it holds, such as `share_by_size_band`. |
+| Decision | Accepted, for the function name only, 2026-11-02. |
+
+### CMT-005
+
+**New assistant functions have no one-line comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-11-02: each of the ten functions now has its line. 2026-11-02: verified by the light review of chunk 20f. Each of the ten functions has its line. |
+| Found | 2026-11-02 at a1a622a |
+| Evidence | No comment above `crates/core/src/ai/tools.rs:28` (`require_tool`) and `:39` (`read_topic`), `plugins/degoogle-gmail/backend/src/assistant.rs:21` (`topic`), `:49` (`provider_prompts`), `:59` (`provider_context`), `:89` (`sender_context`), or `services/guide_proposal.rs:101` (`ask_with`), `:163` (`is_https`), `:214` (`read_with`), `:281` (`save_with`). |
+| Why it matters | `require_tool` and `ask_with` carry checks, and a reader has to infer that from the body. |
+| Suggestion | Add one line to each. |
+| Decision | Accepted, 2026-11-02. |
+
+### SEC-008
+
+**A chat reply has no total size limit**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-PARSE |
+| Note | 2026-11-02: verified by the light review of chunk 20f. `read_stream` bounds a reply with `MAX_REPLY_BYTES` and `MAX_REPLY_LINE`. |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `crates/core/src/ai/chat.rs:167` caps each line, and `append` grows the reply with no total. `REPLY_LIMIT`, 10 minutes, is the only other bound. `chat_state` clones the whole conversation, and the panel polls every 200 ms. |
+| Why it matters | A faulty or hostile server at the Ollama address can stream gigabytes and crash the app. |
+| Suggestion | Keep a running total, and end the reply with the "stopped early" line past it. |
+| Decision | Accepted, fix now, in chunk 20c, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. A reply past 256 KB stops with the "stopped early" line and keeps what came. |
+
+### SEC-013
+
+**Conversations travel in plain http on the local network**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-NET |
+| Note | 2026-11-02: verified by the light review of chunk 20f. `check_address` refuses http outside private hosts, and an Ollama address carries no secret. |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `check_address` allows http for private hosts. Before 20c that carried a model list, and now it carries the conversation. The panel names the server, not that the link is unencrypted. |
+| Why it matters | Someone on the same network can read text that may quote mail. Ollama has no TLS of its own. |
+| Suggestion | Record the exception, and say "not encrypted" in the panel for an http address. |
+| Decision | Accepted, fix now. Plain http on the user's own network is an allowed exception, and the panel says the link is not encrypted, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. The panel says "and is not encrypted" for an http server. The exception is in decisions.md. |
+
 ### SEC-018
 
 **A tool server's JSON reply has no size limit**

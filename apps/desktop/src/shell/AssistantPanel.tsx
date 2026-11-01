@@ -12,10 +12,11 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button, ErrorLine, Icon, Pill, Reply, Select } from "@dealphabet/ui-kit";
 
+import { useCloudConfirm } from "./CloudConfirm.tsx";
 import { ProposalCard } from "./ProposalCard.tsx";
 import styles from "./AssistantPanel.module.css";
 
-const NO_CHAT: ChatState = { lines: [], replying: false, problem: null, topic: null, proposal: null };
+const NO_CHAT: ChatState = { lines: [], replying: false, problem: null, topic: null, proposal: null, freshFrom: null };
 
 /** The fixed card for a plugin's suggested model. No model's words reach it. */
 function TipCard({
@@ -75,6 +76,11 @@ function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatState })
             <div>{line.text ? <Reply text={line.text} /> : <p className={styles.waiting}>Thinking…</p>}</div>
           )}
           {index + 1 === proposal?.afterLines && card}
+          {index + 1 === chat.freshFrom && (
+            <p className={styles.fresh}>
+              You moved to a cloud model. It starts from here. The messages above are not sent to it.
+            </p>
+          )}
         </Fragment>
       ))}
       {chat.topic?.note && chat.lines.length > 0 && <p className={styles.faint}>{chat.topic.note}</p>}
@@ -95,6 +101,7 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
   const [showInstructions, setShowInstructions] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const { busy, error, setError, run } = useAction();
+  const { choose, dialog } = useCloudConfirm(setError);
 
   const load = useCallback(async () => {
     if (!pluginId) return;
@@ -199,10 +206,14 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
                 placeholder="Pick a model"
                 value={panel.model ?? ""}
                 options={panel.choices.map((choice) => ({ value: choice.id, label: choice.label }))}
-                onChange={(model) => void run(() => unwrap(commands.setPluginModel(id, model)).then(load))}
+                onChange={(model) =>
+                  choose(panel.choices.find((choice) => choice.id === model)?.cloud ?? false, () =>
+                    void run(() => unwrap(commands.setPluginModel(id, model)).then(load)),
+                  )
+                }
               />
             </div>
-            <Pill>{panel.onThisComputer ? "This computer" : "Another computer"}</Pill>
+            <Pill>{panel.cloud ? "Cloud" : panel.onThisComputer ? "This computer" : "Another computer"}</Pill>
           </div>
           {panel.instructions && (
             <button type="button" className={styles.quiet} onClick={() => setShowInstructions(!showInstructions)}>
@@ -259,7 +270,9 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
             </Button>
           </form>
           <p className={styles.faint}>
-            {panel.onThisComputer
+            {panel.cloud
+              ? `Runs at ${panel.server}. What you ask goes there.`
+              : panel.onThisComputer
               ? chat.proposal?.tool
                 ? "Runs on this computer. The service name goes to your tool."
                 : "Runs on this computer. Nothing is sent anywhere."
@@ -268,6 +281,7 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
         </>
       )}
       <ErrorLine text={error} />
+      {dialog}
     </aside>
   );
 }

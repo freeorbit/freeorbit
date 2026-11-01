@@ -1,8 +1,9 @@
 //! The assistant: its setting, the link to Ollama, the vetted model list,
-//! downloads, the model runner, and chat.
+//! downloads, the model runner, a cloud model, and chat.
 
 pub mod assistant;
 pub mod chat;
+pub mod cloud;
 mod fetch;
 pub mod models;
 pub mod panel;

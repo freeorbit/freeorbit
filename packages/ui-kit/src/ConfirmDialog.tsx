@@ -6,7 +6,8 @@ import styles from "./ConfirmDialog.module.css";
 /**
  * A confirmation over the screen, with the consequence in the body.
  * Cancel is the quiet action. Confirm is the filled danger action, or the
- * accent action with `tone="primary"` when nothing is deleted.
+ * accent action with `tone="primary"` when nothing is deleted. Escape and a
+ * click outside call `onDismiss`, or Cancel when it is not given.
  */
 export function ConfirmDialog({
   title,
@@ -17,6 +18,7 @@ export function ConfirmDialog({
   tone = "danger",
   onConfirm,
   onCancel,
+  onDismiss = onCancel,
 }: {
   title: string;
   children: ReactNode;
@@ -27,20 +29,21 @@ export function ConfirmDialog({
   tone?: "danger" | "primary";
   onConfirm: () => void;
   onCancel: () => void;
+  onDismiss?: () => void;
 }) {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape" && !busy) onCancel();
+      if (event.key === "Escape" && !busy) onDismiss();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [busy, onCancel]);
+  }, [busy, onDismiss]);
 
   return (
     <div
       className={styles.overlay}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !busy) onCancel();
+        if (event.target === event.currentTarget && !busy) onDismiss();
       }}
     >
       <div

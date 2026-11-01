@@ -7,6 +7,7 @@ use specta::Type;
 
 use crate::ai::assistant::{address_host, check_address, is_encrypted, ModelChoice};
 use crate::ai::chat::Target;
+use crate::ai::cloud::is_cloud;
 use crate::ai::models::{ModelHome, ModelOption};
 use crate::{settings, Core, CoreError};
 
@@ -36,6 +37,8 @@ pub struct AssistantPanel {
     /// The model this plugin uses, or None when none is chosen.
     pub model: Option<String>,
     pub on_this_computer: bool,
+    /// True when the model in use is at the cloud service.
+    pub cloud: bool,
     /// The server what the user asks goes to, when it is another computer.
     pub server: Option<String>,
     /// False when that server is reached over plain http.
@@ -56,6 +59,7 @@ impl Core {
     /// Change the model for this plugin only (APP-31).
     pub fn set_plugin_model(&self, plugin_id: &str, model: &str) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;
+        self.require_confirmed(model)?;
         settings::set(&*self.app_db()?, &model_key(plugin_id), model)
     }
 
@@ -79,6 +83,9 @@ impl Core {
         let Some(model) = self.plugin_model(plugin_id)? else {
             return Ok(None);
         };
+        if is_cloud(&model) {
+            return self.cloud_target(&model).map(Some);
+        }
         Ok(Some(match self.model_home(&model)? {
             ModelHome::Downloaded { server, file } => Target::Downloaded {
                 model_id: model,
@@ -128,7 +135,11 @@ impl Core {
         let plugin = self.plugin(plugin_id)?;
         let found = self.find_models()?;
         let model = self.plugin_model(plugin_id)?;
-        let address = self.assistant_settings()?.address;
+        let cloud = model.as_deref().is_some_and(is_cloud);
+        let address = match cloud {
+            true => self.cloud_service()?.address.unwrap_or_default(),
+            false => self.assistant_settings()?.address,
+        };
         let on_this_computer = self.runs_here(model.as_deref(), &address)?;
         Ok(AssistantPanel {
             plugin_name: plugin.manifest().name.clone(),
@@ -136,6 +147,7 @@ impl Core {
             choices: found.choices,
             model,
             on_this_computer,
+            cloud,
             server: (!on_this_computer)
                 .then(|| address_host(&address))
                 .flatten(),

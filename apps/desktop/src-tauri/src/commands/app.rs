@@ -1,6 +1,7 @@
 //! The app's own commands: privacy, settings, plugins, the journey place,
 //! jobs, and help.
 
+use dealphabet_core::ai::cloud::CloudService;
 use dealphabet_core::ai::models::ModelStatus;
 use dealphabet_core::{
     Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels, JourneyPlace,
@@ -78,6 +79,61 @@ pub fn set_ollama_address(
 #[specta::specta]
 pub fn set_default_model(core: State<'_, Core>, model: String) -> Result<AppState, CommandError> {
     Ok(core.set_default_model(&model)?)
+}
+
+/// The cloud service, without its key.
+#[tauri::command]
+#[specta::specta]
+pub fn cloud_service(core: State<'_, Core>) -> Result<CloudService, CommandError> {
+    Ok(core.cloud_service()?)
+}
+
+/// Check a cloud service and save it (APP-14). It is reached over the network.
+#[tauri::command]
+#[specta::specta]
+pub async fn connect_cloud(
+    app: AppHandle,
+    address: String,
+    model: String,
+    key: String,
+) -> Result<CloudService, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Core>()
+            .connect_cloud(&address, &model, &key)
+            .map_err(CommandError::from)
+    })
+    .await?
+}
+
+/// Ask the saved cloud service again. It is reached over the network.
+#[tauri::command]
+#[specta::specta]
+pub async fn check_cloud(app: AppHandle) -> Result<CloudService, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Core>()
+            .check_cloud()
+            .map_err(CommandError::from)
+    })
+    .await?
+}
+
+/// The user agreed to send to the saved cloud address.
+#[tauri::command]
+#[specta::specta]
+pub fn confirm_cloud(core: State<'_, Core>) -> Result<CloudService, CommandError> {
+    Ok(core.confirm_cloud()?)
+}
+
+/// Remove the cloud key from the keychain.
+#[tauri::command]
+#[specta::specta]
+pub async fn remove_cloud_key(app: AppHandle) -> Result<CloudService, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Core>()
+            .remove_cloud_key()
+            .map_err(CommandError::from)
+    })
+    .await?
 }
 
 /// Downloaded models, and those Ollama has (APP-13, APP-17).

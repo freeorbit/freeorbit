@@ -1,0 +1,235 @@
+//! A cloud model (APP-14): any service with an OpenAI-compatible API. It is set
+//! up beside the local models and changes none of them. Its key is only in the
+//! keychain. Nothing goes to an address until the user has confirmed that
+//! address, which core checks as well as the screen.
+
+use std::time::Duration;
+
+use reqwest::blocking::Client;
+use reqwest::redirect::Policy;
+use reqwest::StatusCode;
+use serde::Serialize;
+use specta::Type;
+
+use crate::ai::assistant::{address_host, check_address, is_this_computer, ModelChoice};
+use crate::ai::chat::Target;
+use crate::net::tls_config;
+use crate::secrets::service_name;
+use crate::{settings, Core, CoreError};
+use dealphabet_plugin_api::RESERVED_ID;
+
+/// Marks a model id as the cloud model, so it never meets an Ollama name.
+const CLOUD_PREFIX: &str = "cloud:";
+const KEY_NAME: &str = "cloud_api_key";
+const CHECK_LIMIT: Duration = Duration::from_secs(10);
+const LOCKED: &str = "The system keychain could not be reached.";
+
+/// The Cloud service group in Settings. It never holds the key.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct CloudService {
+    pub address: Option<String>,
+    pub host: Option<String>,
+    pub model: Option<String>,
+    /// True when a key is saved, so the model is on the lists.
+    pub connected: bool,
+    /// True when the user has agreed to send to this address.
+    pub confirmed: bool,
+}
+
+/// Whether a model id is the cloud model.
+pub(crate) fn is_cloud(model: &str) -> bool {
+    model.starts_with(CLOUD_PREFIX)
+}
+
+/// The id a cloud model has in the Model list.
+fn cloud_id(model: &str) -> String {
+    format!("{CLOUD_PREFIX}{model}")
+}
+
+/// The setting that says the user confirmed this address.
+fn confirmed_key(address: &str) -> String {
+    format!("cloud_confirmed:{address}")
+}
+
+/// See that the service answers and takes the key. A service may have no model
+/// list, so only a refused key or no answer at all stops the connection.
+fn check_service(address: &str, key: &str) -> Result<(), CoreError> {
+    let silent = || CoreError::Refused("That service did not answer.".into());
+    let client = Client::builder()
+        .tls_backend_preconfigured(tls_config().map_err(|_| silent())?)
+        .timeout(CHECK_LIMIT)
+        .redirect(Policy::none())
+        .build()
+        .map_err(|_| silent())?;
+    let url = format!("{}/v1/models", address.trim_end_matches('/'));
+    let reply = client
+        .get(url)
+        .bearer_auth(key)
+        .send()
+        .map_err(|_| silent())?;
+    match reply.status() {
+        StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => {
+            Err(CoreError::Refused("That service refused the key.".into()))
+        }
+        _ => Ok(()),
+    }
+}
+
+impl Core {
+    fn cloud_key(&self) -> Result<Option<String>, CoreError> {
+        self.secrets
+            .get(&service_name(RESERVED_ID), KEY_NAME)
+            .map_err(|_| CoreError::Refused(LOCKED.into()))
+    }
+
+    /// The saved service, without its key.
+    pub fn cloud_service(&self) -> Result<CloudService, CoreError> {
+        let db = self.app_db()?;
+        let address = settings::get(&db, settings::CLOUD_ADDRESS)?;
+        let model = settings::get(&db, settings::CLOUD_MODEL)?;
+        let confirmed = match &address {
+            Some(address) => settings::get_flag(&db, &confirmed_key(address))?,
+            None => false,
+        };
+        drop(db);
+        Ok(CloudService {
+            host: address.as_deref().and_then(address_host),
+            connected: address.is_some() && self.cloud_key()?.is_some(),
+            address,
+            model,
+            confirmed,
+        })
+    }
+
+    /// Check a service and save it. No model in use changes, and nothing the
+    /// user asked is sent. A model at the old address stops being chosen.
+    pub fn connect_cloud(
+        &self,
+        address: &str,
+        model: &str,
+        key: &str,
+    ) -> Result<CloudService, CoreError> {
+        let url = check_address(address)?;
+        let local = url.host_str().is_some_and(is_this_computer);
+        if url.scheme() != "https" && !local {
+            return Err(CoreError::Refused("A cloud service must use https.".into()));
+        }
+        let address = url.as_str().trim_end_matches('/');
+        let (model, key) = (model.trim(), key.trim());
+        if model.is_empty() || key.is_empty() {
+            return Err(CoreError::Refused("Enter the model and the key.".into()));
+        }
+        check_service(address, key)?;
+        let old = self.cloud_service()?;
+        if old.address.as_deref() != Some(address) || old.model.as_deref() != Some(model) {
+            if let Some(old) = &old.model {
+                self.forget_cloud_model(&cloud_id(old))?;
+            }
+        }
+        self.secrets
+            .set(&service_name(RESERVED_ID), KEY_NAME, key)
+            .map_err(|_| CoreError::Refused(LOCKED.into()))?;
+        let db = self.app_db()?;
+        settings::set(&db, settings::CLOUD_ADDRESS, address)?;
+        settings::set(&db, settings::CLOUD_MODEL, model)?;
+        drop(db);
+        self.cloud_service()
+    }
+
+    /// Ask the saved service again, with the saved key.
+    pub fn check_cloud(&self) -> Result<CloudService, CoreError> {
+        let service = self.cloud_service()?;
+        let again = || CoreError::Refused("Connect a cloud service first.".into());
+        let address = service.address.as_deref().ok_or_else(again)?;
+        check_service(address, &self.cloud_key()?.ok_or_else(again)?)?;
+        Ok(service)
+    }
+
+    /// The user agreed to send to the saved address.
+    pub fn confirm_cloud(&self) -> Result<CloudService, CoreError> {
+        let service = self.cloud_service()?;
+        let Some(address) = &service.address else {
+            return Err(CoreError::Refused("Connect a cloud service first.".into()));
+        };
+        settings::set_flag(&*self.app_db()?, &confirmed_key(address), true)?;
+        self.cloud_service()
+    }
+
+    /// Remove the key. The address and model stay, so reconnecting needs only a
+    /// new key. A default on the cloud goes back to the first local model.
+    pub fn remove_cloud_key(&self) -> Result<CloudService, CoreError> {
+        self.secrets
+            .delete(&service_name(RESERVED_ID), KEY_NAME)
+            .map_err(|_| CoreError::Refused(LOCKED.into()))?;
+        if let Some(model) = self.cloud_service()?.model {
+            let id = cloud_id(&model);
+            let was_default = settings::get(&*self.app_db()?, settings::DEFAULT_MODEL)?
+                .is_some_and(|default| default == id);
+            self.forget_cloud_model(&id)?;
+            if was_default {
+                if let Some(first) = self.find_models()?.choices.first() {
+                    settings::set(&*self.app_db()?, settings::DEFAULT_MODEL, &first.id)?;
+                }
+            }
+        }
+        self.cloud_service()
+    }
+
+    /// Stop every use of a cloud model that has gone.
+    fn forget_cloud_model(&self, id: &str) -> Result<(), CoreError> {
+        self.clear_plugin_models(id)?;
+        let db = self.app_db()?;
+        if settings::get(&db, settings::DEFAULT_MODEL)?.as_deref() == Some(id) {
+            settings::clear(&db, settings::DEFAULT_MODEL)?;
+        }
+        Ok(())
+    }
+
+    /// Refuse a cloud model the user has not confirmed (APP-14).
+    pub(crate) fn require_confirmed(&self, model: &str) -> Result<(), CoreError> {
+        if is_cloud(model) && !self.cloud_service()?.confirmed {
+            return Err(CoreError::Refused(
+                "Confirm the cloud model before using it.".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    /// The cloud model's line in the Model list, once it is connected.
+    pub(crate) fn cloud_choice(&self) -> Result<Option<ModelChoice>, CoreError> {
+        let service = self.cloud_service()?;
+        Ok(service
+            .model
+            .filter(|_| service.connected)
+            .map(|model| ModelChoice {
+                id: cloud_id(&model),
+                label: format!("{model} (cloud)"),
+                downloaded: false,
+                cloud: true,
+            }))
+    }
+
+    /// Where a question to the cloud model goes.
+    pub(crate) fn cloud_target(&self, id: &str) -> Result<Target, CoreError> {
+        self.require_confirmed(id)?;
+        let service = self.cloud_service()?;
+        let again = || CoreError::Refused("Connect the cloud service again in Settings.".into());
+        let address = service.address.ok_or_else(again)?;
+        let key = self.cloud_key()?.ok_or_else(again)?;
+        Ok(Target::Cloud {
+            address,
+            model: id.trim_start_matches(CLOUD_PREFIX).to_owned(),
+            key,
+        })
+    }
+
+    /// The address a plugin's questions go to, when its model is in the cloud.
+    pub(crate) fn cloud_address(&self, plugin_id: &str) -> Result<Option<String>, CoreError> {
+        let cloud = self.plugin_model(plugin_id)?.is_some_and(|m| is_cloud(&m));
+        Ok(cloud
+            .then(|| self.cloud_service())
+            .transpose()?
+            .and_then(|s| s.address))
+    }
+}

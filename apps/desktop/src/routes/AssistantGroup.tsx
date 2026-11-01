@@ -14,6 +14,8 @@ import {
 import { Button, ErrorLine, FormRow, GroupBox, Icon, Pill, Select, Switch } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
+import { useCloudConfirm } from "../shell/CloudConfirm.tsx";
+import { CloudGroup } from "./CloudGroup.tsx";
 import styles from "./Settings.module.css";
 
 const NOTHING_FOUND: FoundModels = { ollamaAnswering: false, choices: [] };
@@ -21,13 +23,14 @@ const NOTHING_FOUND: FoundModels = { ollamaAnswering: false, choices: [] };
 /** What the Model row says under the list. */
 function modelNote(found: FoundModels, settings: AssistantSettings, freed: string | null, looking: boolean): string {
   if (looking) return "Looking for models…";
+  if (settings.cloudHost) return "Every plugin uses this one unless you pick another. Your local models stay in this list.";
   if (freed) {
     return `Downloaded, and answering on this computer. Every plugin uses this one unless you pick another. Remove frees ${freed}.`;
   }
-  const served = found.choices.filter((choice) => !choice.downloaded).length;
+  const served = found.choices.filter((choice) => !choice.downloaded && !choice.cloud).length;
   if (!found.ollamaAnswering) {
     return found.choices.length > 0
-      ? "Ollama is not answering, so only downloaded models are listed."
+      ? "Ollama is not answering, so its models are not listed."
       : "Ollama is not answering at the address below. Start it, then check again.";
   }
   if (served === 0) return "Ollama is answering, and has no models yet. Pull one, then check again.";
@@ -49,6 +52,7 @@ export function AssistantGroup() {
   const [address, setAddress] = useState("");
   const [looking, setLooking] = useState(false);
   const { error, setError, run } = useAction();
+  const { choose, dialog } = useCloudConfirm(setError);
 
   const look = useCallback(async () => {
     setLooking(true);
@@ -123,6 +127,7 @@ export function AssistantGroup() {
   const freed = downloaded ? (status.options.find((item) => item.id === chosen)?.sizeLabel ?? null) : null;
 
   return (
+    <>
     <GroupBox title="Assistant" icon="assistant">
       <FormRow
         label="Assistant"
@@ -147,12 +152,16 @@ export function AssistantGroup() {
         note={
           !settings.on
             ? "A cloud model is a separate choice."
-            : here
-              ? "Nothing leaves this computer."
-              : "What you ask goes to the address below."
+            : settings.cloudHost
+              ? `What you ask, and anything a button adds to it, goes to ${settings.cloudHost}.`
+              : here
+                ? "Nothing leaves this computer."
+                : "What you ask goes to the address below."
         }
       >
-        <span className={styles.plainValue}>{here ? "On this computer" : "Another computer"}</span>
+        <span className={styles.plainValue}>
+          {settings.cloudHost ? "In the cloud" : here ? "On this computer" : "Another computer"}
+        </span>
       </FormRow>
       {settings.on && running && download ? (
         <FormRow
@@ -184,7 +193,11 @@ export function AssistantGroup() {
                   placeholder="Pick a model"
                   value={chosen}
                   options={found.choices.map((choice) => ({ value: choice.id, label: choice.label }))}
-                  onChange={(model) => void change(() => unwrap(commands.setDefaultModel(model)))}
+                  onChange={(model) =>
+                    choose(found.choices.find((choice) => choice.id === model)?.cloud ?? false, () =>
+                      void change(() => unwrap(commands.setDefaultModel(model))),
+                    )
+                  }
                 />
               ) : (
                 <span>None found</span>
@@ -228,7 +241,7 @@ export function AssistantGroup() {
         <FormRow
           label="Ollama address"
           note={
-            here
+            here || settings.cloudHost
               ? "Change this if Ollama runs on another computer."
               : "This is another computer. The app sends it what you ask, only while the assistant is on."
           }
@@ -251,5 +264,8 @@ export function AssistantGroup() {
       )}
       <ErrorLine text={error} />
     </GroupBox>
+    {settings.on && <CloudGroup isDefault={settings.cloudHost !== null} onChange={() => void load()} />}
+    {dialog}
+    </>
   );
 }

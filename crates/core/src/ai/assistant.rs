@@ -11,6 +11,7 @@ use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+use crate::ai::cloud::is_cloud;
 use crate::ai::models::ModelHome;
 use crate::net::tls_config;
 use crate::{settings, Core, CoreError};
@@ -29,6 +30,8 @@ pub struct AssistantSettings {
     pub address: String,
     /// False when what the user asks goes to another computer.
     pub on_this_computer: bool,
+    /// The cloud service the default model is on, if it is.
+    pub cloud_host: Option<String>,
     pub default_model: Option<String>,
 }
 
@@ -68,7 +71,7 @@ fn is_private_host(host: &str) -> bool {
 }
 
 /// Whether a host is this computer itself.
-fn is_this_computer(host: &str) -> bool {
+pub(crate) fn is_this_computer(host: &str) -> bool {
     let host = host.trim_start_matches('[').trim_end_matches(']');
     host == "localhost" || host.parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback())
 }
@@ -103,6 +106,8 @@ pub struct ModelChoice {
     pub label: String,
     /// Downloaded by the app, so it can be removed.
     pub downloaded: bool,
+    /// At the cloud service, so what is asked leaves this computer.
+    pub cloud: bool,
 }
 
 /// What the Model row shows.
@@ -150,6 +155,9 @@ impl Core {
     /// Whether a model runs on this computer. A downloaded one does, wherever
     /// Ollama is.
     pub(crate) fn runs_here(&self, model: Option<&str>, address: &str) -> Result<bool, CoreError> {
+        if model.is_some_and(is_cloud) {
+            return Ok(false);
+        }
         let local = match model {
             Some(model) => !matches!(self.model_home(model)?, ModelHome::Ollama),
             None => false,
@@ -166,10 +174,15 @@ impl Core {
         let on = settings::get_flag(&db, settings::ASSISTANT_ON)?;
         drop(db);
         let on_this_computer = self.runs_here(default_model.as_deref(), &address)?;
+        let cloud_host = match default_model.as_deref().is_some_and(is_cloud) {
+            true => self.cloud_service()?.host,
+            false => None,
+        };
         Ok(AssistantSettings {
             on,
             address,
             on_this_computer,
+            cloud_host,
             default_model,
         })
     }
@@ -196,6 +209,7 @@ impl Core {
 
     /// Store the default model. Changing it leaves plugin data alone (APP-17).
     pub fn set_default_model(&self, model: &str) -> Result<settings::AppState, CoreError> {
+        self.require_confirmed(model)?;
         let db = self.app_db()?;
         settings::set(&db, settings::DEFAULT_MODEL, model)?;
         settings::app_state(&db)
@@ -212,6 +226,7 @@ impl Core {
                 id,
                 label,
                 downloaded: true,
+                cloud: false,
             })
             .collect();
         let served = settings
@@ -223,7 +238,11 @@ impl Core {
             id: name.clone(),
             label: name,
             downloaded: false,
+            cloud: false,
         }));
+        if settings.on {
+            choices.extend(self.cloud_choice()?);
+        }
         Ok(FoundModels {
             ollama_answering,
             choices,

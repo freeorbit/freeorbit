@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: a1a622a on 2026-11-02, diff.
+Last reviewed: 4708a71 on 2026-11-02, diff, plus uncommitted changes.
 Deep reviewed: be1c00e on 2026-10-31.
 Deferred: none.
 
@@ -11,6 +11,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 | Range | Date | Mode |
 | --- | --- | --- |
 | `be1c00e..a1a622a` | 2026-11-02 | diff |
+| `a1a622a..4708a71` and uncommitted | 2026-11-02 | diff |
 
 Rubric: [code-standards.md](code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -35,19 +36,17 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [NAME-001](#name-001) | Low | fixed | A test-data function is named for a spec row | `scenarios.rs:287` |
-| [CMT-005](#cmt-005) | Low | fixed | New assistant functions have no one-line comment | `tools.rs:28` |
+| [CMT-006](#cmt-006) | Info | fixed | Two cloud helpers have no one-line comment | `cloud.rs:45` |
+| [SEC-019](#sec-019) | Medium | fixed | A cloud key could go over plain http on a private network | `cloud.rs:111` |
 | [SEC-002](#sec-002) | Medium | fixed | Archive entries, lines, and messages are read into memory with no size cap | `contacts.rs` |
 | [SEC-009](#sec-009) | Medium | fixed | A .tgz member's long name or PAX block has no size cap | `tar_records.rs` |
 | [SEC-015](#sec-015) | Low | fixed | One vCard can hold unlimited addresses, and the duplicate check is quadratic | `contacts.rs` |
 | [SEC-016](#sec-016) | Low | fixed | IMAP limits trust the server's stated size, or apply after the data is in memory | `pass.rs` |
 | [SEC-017](#sec-017) | Low | fixed | A Date header's zone can put a quote into the APPEND command | `mbox.rs` |
-| [SEC-008](#sec-008) | Medium | fixed | A chat reply has no total size limit | `chat.rs:167` |
 | [SEC-010](#sec-010) | Medium | fixed | The panel can say "Nothing is sent anywhere" while the question goes to Ollama | `panel.rs:80` |
 | [MOD-014](#mod-014) | Medium | fixed | The runner's process code sits in the download file, and a starting model holds a lock | `runner.rs:46` |
 | [SEC-011](#sec-011) | Low | fixed | The runner takes requests from anything that can reach its loopback port | `fetch.rs:219` |
 | [SEC-012](#sec-012) | Low | fixed | Chat sends to the saved address without checking it again | `chat.rs:146` |
-| [SEC-013](#sec-013) | Low | fixed | Conversations travel in plain http on the local network | `assistant.rs:88` |
 | [SEC-014](#sec-014) | Low | fixed | Three assistant commands do not check the plugin is installed and on | `chat.rs:236` |
 | [CMT-004](#cmt-004) | Low | fixed | Working functions in the assistant files have no one-line comment | `chat.rs:126` |
 | [MOD-018](#mod-018) | Low | fixed | Core's integration tests repeat the sample plugin and the stand-in server | `tests/stand_ins/mod.rs` |
@@ -56,6 +55,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-001](review-findings-closed.md#name-001) | Low | verified | A test-data function is named for a spec row | `scenarios.rs:287` |
+| [CMT-005](review-findings-closed.md#cmt-005) | Low | verified | New assistant functions have no one-line comment | `tools.rs:28` |
+| [SEC-008](review-findings-closed.md#sec-008) | Medium | verified | A chat reply has no total size limit | `chat.rs:167` |
+| [SEC-013](review-findings-closed.md#sec-013) | Low | verified | Conversations travel in plain http on the local network | `assistant.rs:88` |
 | [SEC-018](review-findings-closed.md#sec-018) | Low | accepted-risk | A tool server's JSON reply has no size limit | `tool_server.rs:126` |
 | [ARCH-007](review-findings-closed.md#arch-007) | Low | verified | Starting the watch again still decides in the shell | `finish.rs:64` |
 | [MOD-015](review-findings-closed.md#mod-015) | Low | verified | jobs.rs keeps its own copy of opening a plugin's database | `jobs.rs:377` |
@@ -137,39 +140,39 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### NAME-001
+### CMT-006
 
-**A test-data function is named for a spec row**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-NAME |
-| Note | 2026-11-02: renamed to `shares_by_status`. The name suggested in the finding did not fit, since the shares are by status. |
-| Found | 2026-11-02 at a1a622a |
-| Evidence | `tools/testdata/src/degoogle_gmail/scenarios.rs:287` is `fn d10_shares`, and the test at `:613` repeats it. The data value `profile: "d17"` and the generated `Takeout-d17.zip` carry the same label. |
-| Why it matters | The name says nothing to a reader without the test-data spec. |
-| Suggestion | Name it for what it holds, such as `share_by_size_band`. |
-| Decision | Accepted, for the function name only, 2026-11-02. |
-
-### CMT-005
-
-**New assistant functions have no one-line comment**
+**Two cloud helpers have no one-line comment**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Low |
+| Severity | Info |
 | Confidence | High |
 | Rule | CS-CMT |
-| Note | 2026-11-02: each of the ten functions now has its line. |
-| Found | 2026-11-02 at a1a622a |
-| Evidence | No comment above `crates/core/src/ai/tools.rs:28` (`require_tool`) and `:39` (`read_topic`), `plugins/degoogle-gmail/backend/src/assistant.rs:21` (`topic`), `:49` (`provider_prompts`), `:59` (`provider_context`), `:89` (`sender_context`), or `services/guide_proposal.rs:101` (`ask_with`), `:163` (`is_https`), `:214` (`read_with`), `:281` (`save_with`). |
-| Why it matters | `require_tool` and `ask_with` carry checks, and a reader has to infer that from the body. |
-| Suggestion | Add one line to each. |
-| Decision | Accepted, 2026-11-02. |
+| Note | 2026-11-02: both now have their line. |
+| Found | 2026-11-02 at 4708a71 |
+| Evidence | `cloud_id` and `confirmed_key` had no `///` line. |
+| Why it matters | CS-CMT asks for one on each function. |
+| Suggestion | Add a line to each. |
+| Decision | Accepted, fixed in the same chunk, 2026-11-02. |
+
+### SEC-019
+
+**A cloud key could go over plain http on a private network**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-NET |
+| Note | 2026-11-02: `connect_cloud` refuses anything else, tested by `a_key_is_never_sent_over_http_on_the_network`. |
+| Found | 2026-11-02 at 4708a71 |
+| Evidence | `connect_cloud` took the address through `check_address`, which allows http for any private-looking host. The key went out with `bearer_auth` at `cloud.rs:66` and `chat.rs:269`. Settings said https, but nothing enforced it. |
+| Why it matters | A real key would cross the network in clear text, and it went against the 2026-11-02 decision. |
+| Suggestion | Accept https only, plus http on this computer. |
+| Decision | Accepted as Medium, fixed in the same chunk, 2026-11-02. |
 
 ### SEC-002
 
@@ -259,23 +262,6 @@ Three groups, by what is left to do:
 | Decision | Accepted, in the parsing session, 2026-10-31. |
 | Fixed | 2026-10-31, in the parsing session's commit. `zone_ok` now needs a sign and four digits, so a quote cannot reach the APPEND command. Test: `a_date_zone_must_be_a_sign_and_four_digits`. |
 
-### SEC-008
-
-**A chat reply has no total size limit**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-PARSE |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `crates/core/src/ai/chat.rs:167` caps each line, and `append` grows the reply with no total. `REPLY_LIMIT`, 10 minutes, is the only other bound. `chat_state` clones the whole conversation, and the panel polls every 200 ms. |
-| Why it matters | A faulty or hostile server at the Ollama address can stream gigabytes and crash the app. |
-| Suggestion | Keep a running total, and end the reply with the "stopped early" line past it. |
-| Decision | Accepted, fix now, in chunk 20c, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that finishes chunk 20c. A reply past 256 KB stops with the "stopped early" line and keeps what came. |
-
 ### SEC-010
 
 **The panel can say "Nothing is sent anywhere" while the question goes to Ollama**
@@ -326,23 +312,6 @@ Three groups, by what is left to do:
 | Suggestion | Call `check_address` when the URL is built. |
 | Decision | Accepted, fix now, in chunk 20c, 2026-10-31. |
 | Fixed | 2026-10-31, in the commit that finishes chunk 20c. `chat_target` runs `check_address`, so a restored address is refused before anything is sent. |
-
-### SEC-013
-
-**Conversations travel in plain http on the local network**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | SEC-NET |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `check_address` allows http for private hosts. Before 20c that carried a model list, and now it carries the conversation. The panel names the server, not that the link is unencrypted. |
-| Why it matters | Someone on the same network can read text that may quote mail. Ollama has no TLS of its own. |
-| Suggestion | Record the exception, and say "not encrypted" in the panel for an http address. |
-| Decision | Accepted, fix now. Plain http on the user's own network is an allowed exception, and the panel says the link is not encrypted, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that finishes chunk 20c. The panel says "and is not encrypted" for an http server. The exception is in decisions.md. |
 
 ### SEC-014
 
