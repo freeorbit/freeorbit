@@ -171,6 +171,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Not tied to a chunk yet
 
+- **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The final names and branding come from [the vision](../app/vision.md), after research. Ken will ask for the research when it is time.
 - **The catalog tool.** `tools/catalog`, the maintainer tool that drafts a service file, was decided on 2026-10-29 and is not built. No chunk holds it.
 - **Open source and community plugins.** What "mature enough to open source" means, and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions.md](decisions.md).
 - **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.

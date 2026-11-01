@@ -14,6 +14,7 @@ Agreed decisions, grouped by topic, each group in date order. A new row goes at 
 | 2026-10-27 | Linux and Windows first. macOS later. | Those are the two desktops we can build and test first. |
 | 2026-10-27 | The project stays in a private repo until it is mature enough to open source. | Early docs and design will change quickly. Open source is the destination, not the starting state. |
 | 2026-10-27 | No telemetry and no crash reports, opt-in or otherwise. | It matches the privacy promise on the first screen. There is nothing to explain, and nothing to leak. |
+| 2026-11-02 | The app is a plugin ecosystem for putting people in control of their digital life, data, and information, not only for leaving Gmail. Every plugin is tailored to that aim. AI stays optional, and the user's choice stays central. Dealphabet and the plugin names are working names. | Ken broadened the vision. Gmail is the first plugin, and the later names and branding should come from this aim. |
 
 ## Design
 
