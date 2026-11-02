@@ -49,7 +49,7 @@ Before anything in a chunk is built:
 
 1. Check the stories against the frames, below.
 2. Run `cargo run -p dealphabet-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta.
-3. Put any story added or changed since the last chunk start into the [build order](build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row.
+3. Put any story added or changed since the last chunk start into the [build order](build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
 4. If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told.
 5. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
 
@@ -58,6 +58,8 @@ Story edits during Steps 1 and 2 only make stories stale. They do not start the 
 ## Chunk end
 
 Before the commit proposal, run the `code-review-ledger` skill in diff mode. Ken picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
+
+Then move the chunk's row in [build-order.md](build-order.md#chunks): to Waiting if something about the chunk is left to check, or to [chunks-done.md](chunks-done.md) if not.
 
 If the chunk wasted real effort, add a row to [efficiency-log.md](efficiency-log.md). No waste, no row.
 

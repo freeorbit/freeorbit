@@ -6,7 +6,7 @@ Stories and flows are Step 1. The design frames are Step 2, HTML files in [desig
 
 ## Status
 
-Where each area stands is in [workflow/build-order.md](workflow/build-order.md): its Steps line under [Areas](workflow/build-order.md#areas), and the status of each chunk under [Chunks](workflow/build-order.md#chunks).
+Where each area stands is in [workflow/build-order.md](workflow/build-order.md): its Steps line under [Areas](workflow/build-order.md#areas), and each unfinished chunk under [Chunks](workflow/build-order.md#chunks).
 
 ## Workflow
 
@@ -14,7 +14,8 @@ Where each area stands is in [workflow/build-order.md](workflow/build-order.md):
 | --- | --- |
 | [workflow/four-steps.md](workflow/four-steps.md) | The four steps, for the app and for each plugin, chunk start and end, and the check of stories against frames. |
 | [workflow/writing-docs.md](workflow/writing-docs.md) | Story format, flow format, IDs, and a new plugin's folder. |
-| [workflow/build-order.md](workflow/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's step status, reasons, and map, and the chunks with what each leaves for the next and its status. Also every open question, for the app and each plugin, and the resolved ones. |
+| [workflow/build-order.md](workflow/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's step status, reasons, and map, and the chunks not finished yet, by where they stand. Also every open question, for the app and each plugin, and the resolved ones. |
+| [workflow/chunks-done.md](workflow/chunks-done.md) | Every finished chunk, with what it delivered. |
 | [workflow/development.md](workflow/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
 | [workflow/ai-tools.md](workflow/ai-tools.md) | Shared Claude Code and OpenCode instructions, skills, generated agents, command adapters, and local handoffs. |
 | [workflow/test-data-process.md](workflow/test-data-process.md) | How the app and plugins are built and tested with synthetic data only. The tool in `tools/testdata` is the only writer. A stamp says when the spec and the generator were last updated, and a test fails when they drift. |

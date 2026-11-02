@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Facts about the docs that nobody checks by hand: links that lead nowhere,
-// a doc missing from the index, story IDs no story file defines, and frames
-// missing from their screen list. It reads the docs' shape and knows no feature.
+// a doc missing from the index, story IDs no story file defines, frames missing
+// from their screen list, and a chunk whose status does not match its place.
+// It reads the docs' shape and knows no feature.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -13,6 +14,9 @@ const INDEX = "docs/README.md";
 // Research and past findings quote what was true then.
 const HISTORY = /^docs\/(research\/|workflow\/review-findings|workflow\/decisions|workflow\/efficiency-log)/;
 const STORY_FILES = /^docs\/(app|plugins\/[^/]+)\/user-stories\.md$/;
+const BUILD_ORDER = "docs/workflow/build-order.md";
+const CHUNKS_DONE = "docs/workflow/chunks-done.md";
+const CHUNK_GROUPS = ["In progress", "Waiting", "Not started"];
 
 /** Every link target in Markdown text, leaving out code. */
 export function links(text) {
@@ -39,6 +43,32 @@ export function anchors(text) {
 /** Story IDs a text names, such as GM-29. Ranges and test IDs do not count. */
 export function storyIds(text) {
   return new Set([...text.matchAll(/\b(GM|APP)-(\d{2})\b/g)].map((match) => `${match[1]}-${match[2]}`));
+}
+
+/** Each chunk row in a text: its name, the heading above it, and its status. */
+export function chunkRows(text) {
+  const rows = [];
+  let group = "";
+  let column = -1;
+  for (const line of text.split("\n")) {
+    group = line.match(/^#{2,3}\s+(.+)$/)?.[1] ?? group;
+    const cells = line.split("|").map((cell) => cell.trim());
+    if (!line.startsWith("|")) column = -1;
+    else if (cells[1] === "Chunk") column = cells.indexOf("Status");
+    else if (column > 0 && !/^-+$/.test(cells[1])) rows.push({ chunk: cells[1], group, status: cells[column] });
+  }
+  return rows;
+}
+
+/** Chunk rows whose status is not the word their place calls for. */
+function checkChunks(files) {
+  const open = chunkRows(files(BUILD_ORDER))
+    .filter((row) => !CHUNK_GROUPS.includes(row.status) || row.status !== row.group)
+    .map((row) => `${BUILD_ORDER}: ${row.chunk} says ${row.status} under ${row.group}`);
+  const done = chunkRows(files(CHUNKS_DONE))
+    .filter((row) => row.status !== "Done")
+    .map((row) => `${CHUNKS_DONE}: ${row.chunk} says ${row.status}`);
+  return [...open, ...done];
 }
 
 /** The problems in one doc's links. */
@@ -117,6 +147,7 @@ function main() {
     ...checkIndex(docs, files),
     ...checkStories(docs, files),
     ...checkFrames(tracked, files),
+    ...checkChunks(files),
   ];
   for (const problem of problems) console.log(problem);
   console.log(problems.length === 0 ? "Docs are in step." : `${problems.length} to look at.`);

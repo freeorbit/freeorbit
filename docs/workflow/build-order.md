@@ -1,6 +1,6 @@
 # Build order
 
-The order every area's stories are built in, chunk by chunk. An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/degoogle-gmail/user-stories.md). How to run the checks is in [development.md](development.md). To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file.
+The order every area's stories are built in, chunk by chunk. An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/degoogle-gmail/user-stories.md). How to run the checks is in [development.md](development.md). To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file. Finished chunks are in [chunks-done.md](chunks-done.md).
 
 ## How a build order is made
 
@@ -16,14 +16,14 @@ The order every area's stories are built in, chunk by chunk. An area is the app 
 
 1. At the end of the area's Step 3, list its stories and what each needs: app pieces, libraries, the network, and other stories. An app piece that does not exist yet is an app story, and gets an app chunk.
 2. Group whole stories into chunks, and order them by the rules above.
-3. Add the rows to [Chunks](#chunks) with the next free numbers and the area. Numbers name a chunk and are not always the build sequence: chunk 21 was built before 19. A row that goes ahead of a not-started chunk says so.
+3. Add the rows to [Chunks](#chunks) with the area and the next free numbers, counting those in [chunks-done.md](chunks-done.md). Numbers name a chunk and are not always the build sequence: chunk 21 was built before 19. A row that goes ahead of a not-started chunk says so.
 4. In the area's section under [Areas](#areas), add a short "Why this order" and a map. An app chunk the area needs is a node in its map.
 5. Ask Ken once about the order, along with any app chunks it adds.
 6. At each [chunk start](four-steps.md#chunk-start), put a new or changed story into a chunk or a new row, and ask in the same set of questions.
 
 ## Areas
 
-Each area has a section here from its Step 1. Its Steps line says where Steps 1 to 3 stand, with the date and a link. Update it when a step starts or finishes. Step 4 is the [Chunks](#chunks) table.
+Each area has a section here from its Step 1. Its Steps line says where Steps 1 to 3 stand, with the date and a link. Update it when a step starts or finishes. Step 4 is [Chunks](#chunks), and then [chunks-done.md](chunks-done.md).
 
 ### App
 
@@ -76,47 +76,32 @@ flowchart TD
   c20c --> c20d[20d Gmail questions and drafts]
   c20c --> c20e[20e Guide proposals]
   c20c --> c20f[20f App: cloud models]
+  c12 --> c22[22 Catalog tool]
 ```
 
 ## Chunks
 
-One row per chunk, with what it builds and where it stands. A done chunk says what it delivered. The detail is in [decisions.md](decisions.md) and the frames.
+What is left to build or check, by where it stands. A finished chunk moves to [chunks-done.md](chunks-done.md), with what it delivered. The detail is in [decisions.md](decisions.md) and the frames.
 
-| Chunk | Stories | Area | What it builds | Likely new libraries | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1. Skeleton | none | App | Workspaces, plugin API, core storage and permissions, empty Gmail plugin, generated bindings. | None | Done 2026-10-27 |
-| 2. Shell and first run | APP-01, APP-02 | App | Core settings store and an app-state command. ui-kit: Button, Pill, PageHeader, InfoRow, Shell sidebar with the Activity box and the "Assistant off" note. Launch routing: first run, or the catalog. | None | Done 2026-10-28 |
-| 3. Catalog and install | APP-03, APP-04 | App | ui-kit: list-detail split, selectable list row. The "what it will use" lines built from any manifest. Install records which optional AI tools were declined. Installed plugins appear in the sidebar. | None | Done 2026-10-28 |
-| 4. Turn off, uninstall, delete data | APP-06, APP-07, APP-08 | App | ui-kit: confirm dialog with the consequence on it. Core: delete a plugin's folder and its keychain entries, which means core keeps a list of the keys a plugin set. | None | Done 2026-10-28 |
-| 5. Journey state and plugin overview | APP-09, APP-10, APP-11 | App | Core: where each journey is (plugin, part, item), saved as the user moves. The resume offer at launch. ui-kit: overview block with status pill and "Suggested next". The Gmail overview with four blocks, all not started. | None | Done 2026-10-28 |
-| 6. Settings basics | APP-18 (show the folder only), APP-19, APP-22 | App | The settings page layout. Advanced mode as an app-state flag that plugin UIs read (removed in chunk 21). "Read again" for the privacy promise. Appearance: Light or Dark, and one built-in accent, applied by swapping the shared color tokens so the shell and plugin UI follow. | None | Done 2026-10-28 |
-| Test data process | none | App, Gmail | [test-data-process.md](test-data-process.md), `tools/testdata` with the first scenarios. The Gmail rules are reviewed. The Gmail spec awaits review. On 2026-10-29 the tool became the only writer, and each spec carries a date and a fingerprint the generator must match. | None | Done 2026-10-28 |
-| 7. Choose a provider | GM-03, GM-04 | Gmail | The Prepare part page with its step list, the provider list as data with its snapshot date, and the saved pick. | None | Built 2026-10-28. Awaits review. |
-| 8. Takeout archive and jobs | GM-01 and GM-02, reworded for Takeout, with GM-25 merged in | Gmail | Core job runner with checkpoints, pause on quit, and resume. Activity box and block progress fed by jobs. Header-only reading of the mbox. Synthetic Takeout generator (mbox with labels, vCard, iCal, folder layout, zip and tgz) with size profiles, the first fixtures, and the shape-check script. | Archive reading (zip, tgz) and mail header parsing | Built 2026-10-28 |
-| 9. Scan | GM-13, APP-23 | Gmail | Accounts part page with the scan tab. The step help strip from APP-23, with hidden steps kept across restarts, added to the pages built so far. A second job type on the runner. One row per organization from headers. | None | Built 2026-10-29 |
-| 10. Categories and order | GM-14, GM-15 | Gmail | Service files in `data/services/`. A catalog hit names the service and sets its category. On a miss, one clear kind suggests one, or the row stays Unsorted. A suggested order the user can change, with reorder mode and the category menu, kept in SQLite across plugin updates. | None | Built 2026-10-29 |
-| 11. Checklist status | GM-17, GM-18, GM-27, GM-32 | Gmail | Status rows, counts, and filters, in bordered groups that collapse. A row can be marked with no guide. Add a service by name and remove it. Export to Markdown or CSV. | The dialog plugin is already in the app from chunk 8. This chunk adds the save permission. | Done 2026-10-29 |
-| 12. Service guide | GM-16, GM-31, APP-24 | Gmail | Guide sections with paragraphs or steps, link buttons that open in the browser, and the scan facts. The user's own sections or note, with its editor, "Use our guide", and "Our guide was updated". The export gains the user's guides. | `tauri-plugin-opener`, for http and https links only | Built 2026-10-29 |
-| 12b. Guide sources | APP-24, GM-16, GM-27, GM-29, GM-31 | App, Gmail | A guide's sources and checked date in the service file, the ui-kit list with its tip, sources on a proposal, kept only if the tool returned them, and sources kept with a saved guide, removable in the editor. Comes before the catalog tool. | None | Built 2026-11-02. The proposal panel is covered by tests and not yet seen in the running app. |
-| 13. New mailbox setup | GM-06, GM-24 | Gmail | The setup step on Prepare: the provider's signup page, the address check, and the kept address with Change. | None | Built 2026-10-29 |
-| 14. Guided move and the check | GM-07, GM-08, GM-09, GM-10 | Gmail | Move part page for providers the plugin cannot write to (Proton, Tuta): the mail, vCard, and iCal files saved where the user picks, with skip and exclude, as save jobs with pause and resume. Save targets in core. The check with a typed count. | None | Built 2026-10-30 |
-| 14b. IMAP copy | GM-07, GM-10 | Gmail | The IMAP copy job per folder, with pause, resume, and a retry that adds only what is missing. The new mailbox password in the keychain and the user-entered host approval. The check reads the new side. GreenMail in Podman for tests. | IMAP client, TLS, and a fake mail server for tests | Built 2026-10-30 |
-| 15. Forwarding and filters | GM-11, GM-12 | Gmail | Forwarding records each step the user says they did in Gmail and the copy choice. Filters are read from the archive, labels from the mail, and each row is marked recreate or ignore. | None | Built 2026-10-30 |
-| 15b. Every window size | APP-25 | App | The window shrinks to 800 by 560, with one breakpoint at 1100 wide in the ui-kit tokens and `frame.css`. New ui-kit pieces `PartLayout` and `BlockGrid`. Every frame renders at both sizes, and `tools/design/check.mjs` finds anything past the window. | None | Built 2026-10-30 |
-| 16. Notify contacts | GM-19, GM-20 | Gmail | Recipient picker, editable template, and send confirmation. One message each over SMTP, with per-person results and a retry of the failed. Proton and Tuta get copy buttons and "I sent it". | SMTP client | Built 2026-10-30 |
-| 17. Monitor and retire | GM-21, GM-22, GM-23 | Gmail | Finish part page. The watch reads forwarded mail's headers over the Move copy's sign-in, or a newer Takeout where that mailbox cannot be read. An accepted proposal is a To do row. The backup is marked or skipped, Retire waits for it, and either choice finishes the journey. | None beyond chunk 14 | Built 2026-10-30 |
-| 17b. Breeze restyle | None (a restyle, no story changes) | App | The look in the [design system](../design/design-system.md): classic KDE Breeze, Lucide icons, Noto Sans bundled, one layer of cards. Blue on neutral greys replaced the planned sage. The ui-kit gained `Icon`, `Status`, `GroupBox`, and `FormRow`. No backend change. | `lucide-react`, `@fontsource/noto-sans` | Built 2026-10-30. Reviewed 2026-10-31. |
-| 18. Advanced doors | GM-26 | Gmail | Gmail over IMAP with an app password, read-only, using chunk 14b's client, as the mail source for the size, the scan, and the copy. An archive then adds only contacts, calendars, and filters. A shared `ConnectForm`. A provider that imports a mail file still needs a Takeout. | None beyond chunk 14 | Built 2026-10-30 |
-| 19. Backup, restore, storage move | APP-18 (move), APP-21 | App | Encrypted backup archive and restore with migrations, from Settings and the first-run screen. Moving the data folder with jobs paused, and the pointer file that finds it. Split from updates on 2026-10-30. | `age` | Built 2026-10-30. Reviewed 2026-10-31. |
-| 19b. Updates | APP-05, APP-20 | App | Signed updates from Settings, tested against a local signed feed. A plugin with a new permission line stays off until accepted. | `tauri-plugin-updater` | Built 2026-10-30. Reviewed 2026-10-31. |
-| 19c. Release workflow | APP-27 | App | One step that builds, signs, and publishes a release with its feed. | None | Not started. Waits on the release host. |
-| 20. AI setting and local runner | APP-12, APP-17 | App | The assistant setting, the default model, and connecting to an Ollama already on this computer. | `reqwest` | Built 2026-10-30. Reviewed 2026-10-31. |
-| 20b. Model download | APP-13 | App | The app's vetted model list, downloading a llama.cpp server and a model with size, progress, resume, and cancel, seeing the runner answer, and removing a model. | `sha2` | Built 2026-10-31. Reviewed 2026-10-31. |
-| 20c. Panel and plugin helper | APP-15, APP-16, APP-29, APP-30, APP-31 | App | The assistant button and shared panel, plugin instructions, chat with Ollama or a downloaded model, the runner's idle stop, in-memory conversations, the recommendation card, and the model picker. | None | Built 2026-10-31 |
-| 20d. Gmail questions and drafts | GM-05, GM-28, GM-30 | Gmail | A plugin's tools as controls that add fixed data to a question, with the panel's topic and suggested prompts. Comparing the providers on screen, explaining a row, and a note draft in the message box with Back to the template. | None | Built 2026-11-01 |
-| 20e. Guide proposals | APP-32, GM-29 | App, Gmail | Connecting the user's own tool server in Advanced. Formatted replies in the panel. A proposal of sections from the service name and its domains, stored only when the user saves it as their guide. The proposal does not mark the row done. | `rmcp` and a public suffix list crate, accepted 2026-11-01 | Built 2026-11-01 |
-| 20f. Cloud models | APP-14 | App | The cloud opt-in, its confirmation, and API keys in the keychain. | None | Built 2026-11-02. Ken confirmed chat through OpenCode Go. |
-| 21. Appearance customization | APP-26, APP-19 | App | A color scheme, density, font and text size, and corners, applied at once, with Reset to defaults. Each is a set of token values. Built before 19 and 20. It also removes the app-wide advanced toggle: Settings keeps an empty Advanced section, and Gmail shows its advanced options with the Advanced tag. | None | Built 2026-10-30 |
+Status is one of the words below, and `pnpm doc:check` holds a row to its group. A chunk is In progress from its chunk start. It is Waiting when it is built and something about the chunk itself is left to check, named in Detail. It is Done when nothing is. A check that waits on real providers stays under [Open questions](#open-questions), and does not hold a chunk at Waiting.
+
+### In progress
+
+None.
+
+### Waiting
+
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7. Choose a provider | GM-03, GM-04 | Gmail | The Prepare part page with its step list, the provider list as data with its snapshot date, and the saved pick. | None | Waiting | Built 2026-10-28. Awaits review. |
+| 12b. Guide sources | APP-24, GM-16, GM-27, GM-29, GM-31 | App, Gmail | A guide's sources and checked date in the service file, the ui-kit list with its tip, sources on a proposal, kept only if the tool returned them, and sources kept with a saved guide, removable in the editor. Comes before the catalog tool. | None | Waiting | Built 2026-11-02. The proposal panel is covered by tests and not yet seen in the running app. |
+
+### Not started
+
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19c. Release workflow | APP-27 | App | One step that builds, signs, and publishes a release with its feed. | None | Not started | Waits on the release host. |
+| 22. Catalog tool | none | Gmail | `tools/catalog`, as planned in [catalog-tool.md](../plugins/degoogle-gmail/catalog-tool.md): reads a Takeout or a mail file, finds missing and outdated guides, and writes service files from a model's structured reply, with a TUI. | `ratatui` and `crossterm`, in that crate only | Not started | The small real test passed on 2026-11-02. |
 
 ## Open questions
 
@@ -175,7 +160,6 @@ The one place for every question the app and its plugins have not settled: desig
 - **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The final names and branding come from [the vision](../app/vision.md), after research. Ken will ask for the research when it is time.
 - **Older GM-31 fixtures.** `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` are in the test-data spec and not built. No chunk holds them.
 - **Security tools.** A secret scan, such as `gitleaks`, and fuzzing the mbox and archive parsers, such as `cargo-fuzz`. Each is a new tool, so Ken decides, after the first full pass on the new rubric.
-- **The catalog tool.** `tools/catalog` is planned in [catalog-tool.md](../plugins/degoogle-gmail/catalog-tool.md) and not built. Its small real test passed on 2026-11-02. No chunk holds it yet.
 - **Open source and community plugins.** What "mature enough to open source" means, and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions.md](decisions.md).
 - **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.
 - **Sending a found link for review.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
