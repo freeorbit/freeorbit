@@ -9,21 +9,17 @@ import {
   unwrap,
   useAction,
   usePolled,
-  type ItemStatus,
   type MoveItem,
   type MoveView,
 } from "@dealphabet/plugin-client";
-import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
+import { Button, ErrorLine, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { CopyMail } from "./Copy.tsx";
-import { FiltersAndLabels, ForwardMail, forwardNote, reviewNote } from "./Followup.tsx";
+import { FiltersAndLabels, ForwardMail } from "./Followup.tsx";
 import { MoveCheck } from "./MoveCheck.tsx";
-import { Choices, MoveItemStep, NAMES, NeedsArchive } from "./MoveItemStep.tsx";
-import { copyNote, itemNote } from "./moveNotes.ts";
+import { CalendarStep, ContactsStep, MailStep } from "./MoveItems.tsx";
+import { moveSteps, type StepId } from "./moveSteps.ts";
 import styles from "./MoveSteps.module.css";
-
-type StepId = MoveItem | "check" | "forward" | "filters";
 
 // gm-move-guided, gm-move-contacts, gm-move-calendar, gm-move-check (GM-07 to
 // GM-10). The plugin saves files from the archive, and the user imports them
@@ -100,59 +96,8 @@ export function Move() {
     );
   }
 
-  const includedCalendars = state.calendars.filter((c) => c.included).length;
   const copy = state.copy ?? null;
-  const copyDiff = copy?.folders.find(
-    (f) => f.included && f.state === "copied" && f.counted != null && f.counted !== f.count && !f.accepted,
-  );
-  const firstDiff = state.check.find(
-    (row) => row.result === "differs" && !row.accepted && !(copy && row.item === "mail"),
-  );
-
-  // With mail from Gmail over IMAP and no archive, a saved-file item has
-  // nothing to save from (GM-26). Skipped stays skipped.
-  const needsArchive = (item: ItemStatus) => state.mailFromGmail && !state.archive && item.state !== "skipped";
-  const fromArchive = (item: ItemStatus, size: string) =>
-    needsArchive(item) ? { note: "Needs a Takeout archive.", state: "none" as const } : itemNote(item, site, size);
-
-  const steps: { id: StepId; title: string; note: string; state?: StatusState; icon: IconName }[] = [
-    {
-      id: "mail",
-      title: "Mail",
-      icon: "mail",
-      ...(copy
-        ? copyNote(copy, state.mailFromGmail)
-        : fromArchive(state.mail, `${state.messagesInFile.toLocaleString()} messages`)),
-    },
-    {
-      id: "contacts",
-      title: "Contacts",
-      icon: "contacts",
-      ...fromArchive(state.contactsItem, counted(state.contacts, "contact", "contacts")),
-    },
-    {
-      id: "calendar",
-      title: "Calendar",
-      icon: "calendar",
-      ...fromArchive(state.calendar, counted(state.calendars.length, "calendar", "calendars")),
-    },
-    {
-      id: "check",
-      title: "Check the copy",
-      icon: "checkCopy",
-      ...(state.checkDone
-        ? { note: "Done", state: "done" as const }
-        : copyDiff
-          ? { note: `${copyDiff.name} differs. Waiting on you.`, state: "waiting" as const }
-          : firstDiff
-          ? { note: `${NAMES[firstDiff.item]} differs. Waiting on you.`, state: "waiting" as const }
-          : state.check.some((row) => row.result === "waiting" && !(copy && row.item === "mail"))
-            ? { note: "Waiting on you", state: "waiting" as const }
-            : { note: "Ready after an import.", state: "none" as const }),
-    },
-    { id: "forward", title: "Forward new mail", icon: "forward", ...forwardNote(state.forward) },
-    { id: "filters", title: "Filters and labels", icon: "filters", ...reviewNote(state.review) },
-  ];
+  const item = { state, provider, site, busy, run };
 
   return (
     <div>
@@ -161,120 +106,10 @@ export function Move() {
           ? `Copy mail, contacts and calendar to ${address}, check the copy, then forward new mail. Gmail is not changed.`
           : `Bring mail, contacts and calendar into ${address} with ${site}'s own import, check the counts, then forward new mail. Gmail is not changed.`,
       )}
-      <PartLayout steps={steps} open={step} onOpen={setStep}>
-          {step === "mail" && copy && (
-            <CopyMail copy={copy} provider={provider} address={address} busy={busy} run={run} />
-          )}
-          {step === "mail" && !copy && needsArchive(state.mail) && (
-            <NeedsArchive item="mail" site={site} busy={busy} onSkip={() => undefined} />
-          )}
-          {step === "mail" && !copy && !needsArchive(state.mail) && (
-            <MoveItemStep
-              item="mail"
-              status={state.mail}
-              savedTo={view.mailTo ?? null}
-              site={site}
-              busy={busy}
-              help={`This app cannot write to a ${site} mailbox. It saves your mail as one file, and ${site}'s own import reads it. Nothing in Gmail changes. Untick a folder to leave it out.`}
-              helpTitle={`About bringing mail to ${site}`}
-              choices={
-                <Choices
-                  label="Folders in the archive"
-                  head={["Folder", "Messages", "In the file"]}
-                  rows={state.folders}
-                  unit=""
-                  busy={busy}
-                  onToggle={(row) => void run(() => unwrap(commands.gmailMoveChoose("folder", row.name, !row.included)))}
-                  footnote="A message with more than one folder stays in the file if any of them is ticked."
-                />
-              }
-              saveLine={`Save your mail as one file. ${state.messagesInFile.toLocaleString()} messages.`}
-              saveLabel="Save the mail file"
-              canSave={state.messagesInFile > 0}
-              openLine={`Open ${site}'s import, and choose to import from a file. Pick the file you saved.`}
-              openLabel={`Open ${site}'s import page`}
-              openUrl={provider.mailImport}
-              doneLine={`Come back when ${site} says the import finished.`}
-              doneLabel="I imported it"
-              onSave={() => void saveItem("mail")}
-              onMark={(next) => void run(() => unwrap(commands.gmailMoveMark("mail", next)))}
-              onResume={() => void run(async () => (await unwrap(commands.resumeJobs(PLUGIN)), unwrap(commands.gmailMoveState())))}
-            />
-          )}
-          {step === "contacts" && needsArchive(state.contactsItem) && (
-            <NeedsArchive
-              item="contacts"
-              site={site}
-              busy={busy}
-              onSkip={() => void run(() => unwrap(commands.gmailMoveMark("contacts", "skipped")))}
-            />
-          )}
-          {step === "contacts" && !needsArchive(state.contactsItem) && (
-            <MoveItemStep
-              item="contacts"
-              status={state.contactsItem}
-              savedTo={view.contactsTo ?? null}
-              site={site}
-              busy={busy}
-              helpTitle={`About bringing contacts to ${site}`}
-              help={`Your contacts are saved as one vCard file, and you import it in ${site}'s contacts. Skip this if you do not want them moved. You can still go on.`}
-              lead={`${counted(state.contacts, "contact", "contacts")} in the archive.`}
-              canSkip
-              saveLine="Save your contacts as one file."
-              saveLabel="Save the contacts file"
-              canSave={state.contacts > 0}
-              openLine={`Open ${site}'s contacts, and import the file you saved.`}
-              openLabel={`Open ${site}'s contacts`}
-              openUrl={provider.contactsImport}
-              doneLine={`Come back when the contacts show in ${site}.`}
-              doneLabel="I imported them"
-              footnote={`If an import fails, save the file again and import it again. Contacts already in ${site} stay.`}
-              onSave={() => void saveItem("contacts")}
-              onMark={(next) => void run(() => unwrap(commands.gmailMoveMark("contacts", next)))}
-            />
-          )}
-          {step === "calendar" && needsArchive(state.calendar) && (
-            <NeedsArchive
-              item="calendar"
-              site={site}
-              busy={busy}
-              onSkip={() => void run(() => unwrap(commands.gmailMoveMark("calendar", "skipped")))}
-            />
-          )}
-          {step === "calendar" && !needsArchive(state.calendar) && (
-            <MoveItemStep
-              item="calendar"
-              status={state.calendar}
-              savedTo={view.calendarTo ?? null}
-              site={site}
-              busy={busy}
-              helpTitle={`About bringing calendars to ${site}`}
-              help={`Each calendar is saved as its own iCal file, and you import them in ${site}'s calendar. Gmail's calendars are not changed. Untick a calendar to leave it out, or skip calendars.`}
-              canSkip
-              choices={
-                <Choices
-                  label="Calendars in the archive"
-                  head={["Calendar", "Events", "In the files"]}
-                  rows={state.calendars}
-                  unit=" events"
-                  busy={busy}
-                  onToggle={(row) =>
-                    void run(() => unwrap(commands.gmailMoveChoose("calendar", row.name, !row.included)))
-                  }
-                />
-              }
-              saveLine={`Save ${counted(includedCalendars, "calendar", "calendars")} as iCal files.`}
-              saveLabel="Save the calendar files"
-              canSave={includedCalendars > 0}
-              openLine={`Open ${site}'s calendar, and import each file into a calendar there.`}
-              openLabel={`Open ${site}'s calendar`}
-              openUrl={provider.calendarImport}
-              doneLine={`Come back when the events show in ${site}.`}
-              doneLabel="I imported them"
-              onSave={() => void saveItem("calendar")}
-              onMark={(next) => void run(() => unwrap(commands.gmailMoveMark("calendar", next)))}
-            />
-          )}
+      <PartLayout steps={moveSteps(state, site)} open={step} onOpen={setStep}>
+          {step === "mail" && <MailStep {...item} address={address} savedTo={view.mailTo ?? null} onSave={() => void saveItem("mail")} />}
+          {step === "contacts" && <ContactsStep {...item} savedTo={view.contactsTo ?? null} onSave={() => void saveItem("contacts")} />}
+          {step === "calendar" && <CalendarStep {...item} savedTo={view.calendarTo ?? null} onSave={() => void saveItem("calendar")} />}
           {step === "check" && (
             <MoveCheck
               rows={copy ? state.check.filter((row) => row.item !== "mail") : state.check}

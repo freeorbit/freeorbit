@@ -11,7 +11,7 @@ import {
   type Review,
   type ReviewRow,
 } from "@dealphabet/plugin-client";
-import { Button, counted, Icon, Pill, type StatusState } from "@dealphabet/ui-kit";
+import { Button, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./MoveSteps.module.css";
@@ -20,29 +20,6 @@ const GMAIL_FORWARDING = "https://mail.google.com/mail/u/0/#settings/fwdandpop";
 const GMAIL_FILTERS = "https://mail.google.com/mail/u/0/#settings/filters";
 
 type Run = (action: () => Promise<MoveView>) => Promise<void>;
-
-/** The Forward step's note in the step list. */
-export function forwardNote(forward: Forward): { note: string; state?: StatusState } {
-  if (forward.turnedOn) {
-    return {
-      note: forward.keepCopy ? "On in Gmail. You kept a copy." : "On in Gmail. Gmail's copy is deleted.",
-      state: "done",
-    };
-  }
-  if (forward.added) return { note: "Waiting on you", state: "waiting" };
-  return { note: "Not started. Can start now.", state: "none" };
-}
-
-/** The Filters step's note in the step list. */
-export function reviewNote(review: Review): { note: string; state?: StatusState } {
-  const rows = [...review.filters, ...review.labels];
-  const marked = rows.filter((row) => row.mark).length;
-  if (marked === 0) {
-    const filters = review.filterFile ? `${counted(review.filters.length, "filter", "filters")}, ` : "";
-    return { note: `Not started. ${filters}${counted(review.labels.length, "label", "labels")}.`, state: "none" };
-  }
-  return { note: `${marked} of ${rows.length} marked`, state: "progress" };
-}
 
 // gm-move-forward, gm-move-forward-on (GM-11). The user does each step in
 // Gmail. This app only records what they say they did.

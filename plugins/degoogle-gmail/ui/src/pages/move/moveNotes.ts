@@ -1,6 +1,9 @@
-import type { CopyFolder, CopyView, ItemStatus } from "@dealphabet/plugin-client";
+import type { CopyFolder, CopyView, Forward, ItemStatus, MoveItem, Review } from "@dealphabet/plugin-client";
 import { percent } from "@dealphabet/plugin-client/format";
+import { counted } from "@dealphabet/ui-kit/format";
 import type { StatusState } from "@dealphabet/ui-kit";
+
+export const NAMES: Record<MoveItem, string> = { mail: "Mail", contacts: "Contacts", calendar: "Calendar" };
 
 /** The Mail step's note when this app copies over IMAP (GM-26 names Gmail). */
 export function copyNote(copy: CopyView, fromGmail: boolean): { note: string; state?: StatusState } {
@@ -75,4 +78,27 @@ export function copyResult(folder: CopyFolder, site: string) {
   if (diff === 0) return "Same.";
   const text = `${Math.abs(diff).toLocaleString()} ${diff < 0 ? "fewer" : "more"} at ${site}.`;
   return folder.accepted ? `${text} Accepted.` : text;
+}
+
+/** The Forward step's note in the step list. */
+export function forwardNote(forward: Forward): { note: string; state?: StatusState } {
+  if (forward.turnedOn) {
+    return {
+      note: forward.keepCopy ? "On in Gmail. You kept a copy." : "On in Gmail. Gmail's copy is deleted.",
+      state: "done",
+    };
+  }
+  if (forward.added) return { note: "Waiting on you", state: "waiting" };
+  return { note: "Not started. Can start now.", state: "none" };
+}
+
+/** The Filters step's note in the step list. */
+export function reviewNote(review: Review): { note: string; state?: StatusState } {
+  const rows = [...review.filters, ...review.labels];
+  const marked = rows.filter((row) => row.mark).length;
+  if (marked === 0) {
+    const filters = review.filterFile ? `${counted(review.filters.length, "filter", "filters")}, ` : "";
+    return { note: `Not started. ${filters}${counted(review.labels.length, "label", "labels")}.`, state: "none" };
+  }
+  return { note: `${marked} of ${rows.length} marked`, state: "progress" };
 }

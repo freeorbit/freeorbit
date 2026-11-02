@@ -14,9 +14,8 @@ import { Button, counted, Icon, Pill, type StatusState } from "@dealphabet/ui-ki
 import { PLUGIN } from "../../plugin.ts";
 
 import { StepHelp } from "../../StepHelp.tsx";
+import { NAMES } from "./moveNotes.ts";
 import styles from "./MoveSteps.module.css";
-
-export const NAMES: Record<MoveItem, string> = { mail: "Mail", contacts: "Contacts", calendar: "Calendar" };
 
 const PILL: Record<ItemState, string> = {
   "not-started": "Not started",

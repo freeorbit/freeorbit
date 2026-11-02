@@ -5,8 +5,8 @@ import { Button, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { CopyCheckRows } from "./Copy.tsx";
-import { copyResult } from "./moveNotes.ts";
-import { NAMES, savedCount } from "./MoveItemStep.tsx";
+import { copyResult, NAMES } from "./moveNotes.ts";
+import { savedCount } from "./MoveItemStep.tsx";
 import styles from "./MoveSteps.module.css";
 
 /** The check step: counts in the archive or the saved file beside the new provider's, and each difference to settle. */
