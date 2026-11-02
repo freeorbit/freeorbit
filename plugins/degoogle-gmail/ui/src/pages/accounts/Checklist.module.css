@@ -168,6 +168,18 @@
   border-radius: 0;
 }
 
+/* The first and last rows follow the group's corners, so a selected row's
+   outline is not cut off. One less than the group, for its border. */
+.rows > :first-child {
+  border-top-left-radius: calc(var(--radius) - 1px);
+  border-top-right-radius: calc(var(--radius) - 1px);
+}
+
+.rows > :last-child {
+  border-bottom-left-radius: calc(var(--radius) - 1px);
+  border-bottom-right-radius: calc(var(--radius) - 1px);
+}
+
 .rows > * + * {
   border-top: 1px solid var(--color-border);
 }

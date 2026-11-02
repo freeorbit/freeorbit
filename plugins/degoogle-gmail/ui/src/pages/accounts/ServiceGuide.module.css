@@ -18,8 +18,9 @@
   font-weight: 600;
 }
 
+/* Keeps room to stay on one line, so the chips and button wrap first. */
 .facts {
-  flex: 1;
+  flex: 1 1 22ch;
   min-width: 0;
 }
 

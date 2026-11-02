@@ -64,6 +64,11 @@
   font-size: var(--font-size-small);
 }
 
+/* The page may have nothing to say here yet. */
+.aside:empty {
+  display: none;
+}
+
 .detail {
   --legend-bg: var(--color-surface);
   flex: 1;

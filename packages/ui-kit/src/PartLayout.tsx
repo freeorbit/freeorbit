@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { Icon, type IconName } from "./Icon.tsx";
 import { Status, type StatusState } from "./Status.tsx";
@@ -32,12 +32,19 @@ export function PartLayout<Id extends string>({
   aside?: ReactNode;
   children: ReactNode;
 }) {
+  // In the scrolling row, the open step may start out of view.
+  const openStep = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    openStep.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [open]);
+
   return (
     <div className={styles.layout}>
       <div className={styles.steps}>
         {steps.map((item) => (
           <button
             key={item.id}
+            ref={open === item.id ? openStep : undefined}
             type="button"
             aria-current={open === item.id ? "step" : undefined}
             className={open === item.id ? `${styles.step} ${styles.stepOpen}` : styles.step}
