@@ -54,11 +54,7 @@ If diff mode has no code files and no lockfile changed, run only the every-run s
 
 Run the scanners yourself. The agent has no shell and no network for this. Write the output to `.cache/review-scan/`. It is gitignored and inside the repo, because the agent in OpenCode cannot read outside it. Start from an empty folder so an old result is not read as new. A non-zero exit means "found something", not "failed". Read the stderr file before treating a run as failed.
 
-If any scanner is missing, stop and give Ken the install command. Do not install it:
-
-```bash
-sudo pacman -S cargo-audit cargo-deny osv-scanner cargo-machete gitleaks cargo-fuzz
-```
+If any scanner is missing, `pnpm check:tools` names it. Stop and give the install command from `docs/workflow/tools.md`. Do not install it.
 
 Every run, about 15 seconds in all:
 

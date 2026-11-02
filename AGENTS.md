@@ -18,10 +18,10 @@ Look first. Ask before writing the plan or the code that depends on the answer w
 
 ## Missing packages
 
-This machine is Arch Linux. Ken installs system packages himself. Do not install them. That includes sudo, pacman, yay, npm -g, pip outside a project, cargo install, and a download-and-unpack into `/usr` or the home directory. Checking whether a tool exists (`which`, `--version`) is fine. A temporary install under `/tmp` is not a substitute for asking.
+The person at this computer installs system packages themself. Do not install them. That includes sudo, a system package manager, npm -g, pip outside a project, cargo install, and a download-and-unpack into a system folder or the home directory. Checking whether a tool exists (`which`, `--version`, `pnpm check:tools`) is fine. A temporary install under `/tmp` is not a substitute for asking. What the project uses, and how to install it on each system, is in [tools.md](docs/workflow/tools.md). Ken's computer runs Arch Linux.
 
-- Required. The task cannot be done without a program that is not installed (a CLI, a library, a browser, a font, a language runtime). Stop. Name what is missing and why, and give the exact install command. Prefer `sudo pacman -S <pkg>`. If it is not in the official repos, say so and give the AUR or `npm install -g` command. Wait until Ken says it is installed, then continue.
-- Easier, not required. The job can be done without it, but a particular missing dependency would make the job clearly easier. Ask if Ken can install it. Name the package, why it helps, and the install command, and recommend installing it when the gain is real. If Ken says no, continue without it. If Ken says yes, wait until it is installed. Do not install it either way.
+- Required. The task cannot be done without a program that is not installed (a CLI, a library, a browser, a font, a language runtime). Stop. Name what is missing and why, and give the exact install command for this system. On Arch, prefer `sudo pacman -S <pkg>`. If it is not in the official repos, say so and give the AUR or `npm install -g` command. Wait until they say it is installed, then continue.
+- Easier, not required. The job can be done without it, but a particular missing dependency would make the job clearly easier. Ask if it can be installed. Name the package, why it helps, and the install command, and recommend installing it when the gain is real. If the answer is no, continue without it. If yes, wait until it is installed. Do not install it either way. A tool the project keeps gets a row in [tools.md](docs/workflow/tools.md).
 
 ## When not to ask
 

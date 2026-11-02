@@ -92,7 +92,7 @@ impl Greenmail {
     /// Start the shared container for an app-testing run.
     pub fn start_shared() -> Result<Self, String> {
         if !podman_available() {
-            return Err("Podman is not installed. Install it with: sudo pacman -S podman".into());
+            return Err("Podman is not installed. See docs/workflow/tools.md.".into());
         }
         let _ = Command::new("podman")
             .args(["rm", "-f", SHARED_NAME])

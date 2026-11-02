@@ -278,7 +278,7 @@ const commands = {
         throw new Error("no DISPLAY or WAYLAND_DISPLAY in the environment; open a desktop session, or start with --virtual");
       }
     } else {
-      if (!existsSync("/usr/bin/Xvfb")) throw new Error("Xvfb is not installed; install: sudo pacman -S xorg-server-xvfb");
+      if (!existsSync("/usr/bin/Xvfb")) throw new Error("Xvfb is not installed; see docs/workflow/tools.md");
       if (!unitActive(UNITS.xvfb)) {
         runUnit(UNITS.xvfb, ["/usr/bin/Xvfb", DISPLAY, "-screen", "0", "1280x800x24", "-nolisten", "tcp"]);
         await sleep(500);

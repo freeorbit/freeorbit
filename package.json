@@ -13,7 +13,8 @@
     "ai:check": "node --test tools/ai/adapters.test.mjs && node tools/ai/adapters.mjs check",
     "check": "node tools/check/check.mjs",
     "doc:check": "node tools/docs/doc-check.mjs",
+    "check:tools": "node tools/check/doctor.mjs",
     "fuzz": "cd fuzz && RUSTC_BOOTSTRAP=1 cargo fuzz run --fuzz-dir .",
-    "tools:test": "node --test tools/check/check.test.mjs tools/docs/doc-check.test.mjs && python3 -I .claude/skills/code-review-ledger/scripts/ledger_test.py"
+    "tools:test": "node --test tools/check/check.test.mjs tools/check/doctor.test.mjs tools/docs/doc-check.test.mjs && python3 -I .claude/skills/code-review-ledger/scripts/ledger_test.py"
   }
 }

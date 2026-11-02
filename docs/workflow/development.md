@@ -4,12 +4,7 @@ How to run and check the app. The repo layout is in [app/project-structure.md](.
 
 ## Prerequisites
 
-On Arch Linux:
-
-- Rust (stable, 1.99 or later) and Node 24.
-- pnpm: `sudo pacman -S pnpm`.
-- The Tauri system libraries: `sudo pacman -S webkit2gtk-4.1 gtk3 libappindicator-gtk3 librsvg openssl libsoup3`.
-- Optional: Xvfb, only if the agent should run tests on a hidden display (`--virtual`): `sudo pacman -S xorg-server-xvfb`.
+[tools.md](tools.md) lists what the project needs, with the install lines for each system. `pnpm check:tools` says what is missing on this computer.
 
 The Tauri CLI is a dev dependency of `apps/desktop`. Nothing is installed globally.
 

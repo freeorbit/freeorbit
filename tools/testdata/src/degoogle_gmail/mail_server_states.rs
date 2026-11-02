@@ -57,7 +57,7 @@ fn other(message: impl ToString) -> CoreError {
 fn server() -> Result<Greenmail, CoreError> {
     Greenmail::start()
         .map_err(other)?
-        .ok_or_else(|| other("This state needs Podman: sudo pacman -S podman"))
+        .ok_or_else(|| other("This state needs Podman. See docs/workflow/tools.md."))
 }
 
 /// The tiny archive read, Fastmail picked, and signed in at `port`.
