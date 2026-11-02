@@ -125,6 +125,7 @@ impl Core {
         Ok(value.as_deref() == Some("on"))
     }
 
+    /// Allow or stop the update check.
     pub fn set_update_check(&self, allowed: bool) -> Result<(), CoreError> {
         settings::set(
             &*self.app_db()?,
@@ -139,6 +140,7 @@ impl Core {
         Ok(value.and_then(|text| text.parse().ok()))
     }
 
+    /// Record that the check ran.
     pub fn note_update_check(&self) -> Result<(), CoreError> {
         settings::set(
             &*self.app_db()?,

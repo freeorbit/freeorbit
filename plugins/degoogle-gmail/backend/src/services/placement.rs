@@ -45,6 +45,7 @@ pub struct CategoryOption {
     pub label: String,
 }
 
+/// Every category, in the order the list shows them.
 pub fn category_options() -> Vec<CategoryOption> {
     Category::SUGGESTED
         .into_iter()
@@ -88,6 +89,7 @@ pub fn labels_in_order(tokens: &BTreeSet<String>) -> Vec<String> {
         .collect()
 }
 
+/// The kinds behind their labels.
 pub fn tokens_from_labels(labels: &[String]) -> BTreeSet<String> {
     labels
         .iter()
@@ -162,6 +164,7 @@ pub fn place(
     classify(&row, catalog)
 }
 
+/// Each row's name, category, and place, and which order the list is in.
 pub fn decorate(
     ctx: &PluginContext,
     rows: &[BareRow],
@@ -236,6 +239,7 @@ fn layout(
     out
 }
 
+/// Move a service to a category (GM-14).
 pub fn set_category(
     ctx: &PluginContext,
     organization: &str,
@@ -258,6 +262,7 @@ pub fn set_category(
     })
 }
 
+/// Move a service up or down in its group (GM-15).
 pub fn move_service(
     ctx: &PluginContext,
     organization: &str,
@@ -284,6 +289,7 @@ pub fn move_service(
     write_service_ranks(ctx, &group)
 }
 
+/// Move a category up or down (GM-15).
 pub fn move_category(
     ctx: &PluginContext,
     category_id: &str,
@@ -329,6 +335,7 @@ pub fn move_category(
     })
 }
 
+/// Go back to the suggested order (GM-15).
 pub fn reset_order(ctx: &PluginContext) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         conn.execute_batch(
@@ -482,6 +489,7 @@ fn read_found(ctx: &PluginContext) -> Result<Vec<BareRow>, PluginError> {
     })
 }
 
+/// A stored comma list as a set.
 pub fn split_list(value: &str) -> BTreeSet<String> {
     let mut set = BTreeSet::new();
     if !value.is_empty() {

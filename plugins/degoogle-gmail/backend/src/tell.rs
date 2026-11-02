@@ -19,6 +19,9 @@ use specta::Type;
 
 use crate::provider::providers::{self, MailCopy};
 
+/// SMTP with implicit TLS, which every listed provider takes.
+const SMTP_PORT: u16 = 465;
+
 pub const JOB_KIND: &str = "tell-send";
 pub const JOB_TITLE: &str = "Telling your contacts";
 /// The journey part the send job belongs to.
@@ -60,6 +63,8 @@ impl Person {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Tell {
+    /// The port the confirmation sends to.
+    pub port: u16,
     /// Why the last send stopped before it reached anyone, if it did.
     pub problem: Option<String>,
     pub people: Vec<Person>,
@@ -158,6 +163,7 @@ fn load_saved(
     })
 }
 
+/// The Tell tab: the people, the message, and how sending stands.
 pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginError> {
     let setup = crate::provider::setup::setup(ctx)?;
     let new_address = setup
@@ -168,8 +174,9 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         .and_then(|s| providers::get_in(providers::catalog(), &s.provider_id));
     let sends = provider.is_some_and(|p| p.mail_copy == MailCopy::Imap);
     let signed_in = crate::moving::copy::credentials(ctx)?.is_some();
-    let server = ctx
-        .host(HOST_ID)?
+    let approved = ctx.host(HOST_ID)?;
+    let port = approved.as_ref().map_or(SMTP_PORT, |h| h.port);
+    let server = approved
         .map(|h| h.host)
         .or_else(|| provider.and_then(|p| p.smtp_host.clone()));
     let saved = ctx.with_db(load_saved)?;
@@ -215,6 +222,7 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         .filter(|j| j.state == JobState::Failed)
         .map(|j| j.message.clone());
     Ok(Tell {
+        port,
         problem,
         site_name: provider.map(|p| p.site_name.clone()),
         compose_url: provider.map(|p| p.mail_import.clone()),
@@ -241,8 +249,7 @@ fn parse_outcome(state: &str) -> Outcome {
     }
 }
 
-/// Pick or unpick people by address. An empty list with `all` picks every
-/// contact who has an address, or none.
+/// Pick or unpick people by address.
 pub fn pick(ctx: &PluginContext, emails: &[String], picked: bool) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         conn.execute("DELETE FROM tell_done", [])?;
@@ -261,6 +268,7 @@ pub fn pick(ctx: &PluginContext, emails: &[String], picked: bool) -> Result<(), 
     })
 }
 
+/// Pick or unpick everyone with an address.
 pub fn pick_all(ctx: &PluginContext, picked: bool) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         conn.execute("DELETE FROM tell_pick", [])?;
@@ -289,6 +297,7 @@ pub fn pick_all(ctx: &PluginContext, picked: bool) -> Result<(), PluginError> {
     })
 }
 
+/// Save the subject and body the user wrote.
 pub fn set_message(ctx: &PluginContext, subject: &str, body: &str) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         conn.execute(

@@ -1,4 +1,4 @@
-//! A plugin's assistant tools (APP-16), against a stand-in model server.
+//! A plugin's assistant actions (APP-16), against a stand-in model server.
 #![cfg(unix)]
 
 use std::io::Read;

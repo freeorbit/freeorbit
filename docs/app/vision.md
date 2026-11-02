@@ -37,7 +37,7 @@ The same shape shows up for other Google services, for other vendors, and for ot
 - **Local first.** What a plugin saves, and any model, stay on the machine unless the user explicitly sends something (something a plugin sends, or a cloud model prompt).
 - **Smallest honest step.** Show the size of the job up front, then one phase at a time. Do not pretend a hundred account updates will be one click.
 - **Recoverable.** Pause, quit, reboot, resume. A failed step does not lose that plugin's progress.
-- **Permission is visible.** A plugin declares what it needs (hosts, accounts, storage, optional AI tools). The user approves that at install time.
+- **Permission is visible.** A plugin declares what it needs (hosts, accounts, storage, optional AI actions). The user approves that at install time.
 
 ## Name
 

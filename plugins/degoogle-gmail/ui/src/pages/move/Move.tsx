@@ -27,7 +27,7 @@ type StepId = MoveItem | "check" | "forward" | "filters";
 
 // gm-move-guided, gm-move-contacts, gm-move-calendar, gm-move-check (GM-07 to
 // GM-10). The plugin saves files from the archive, and the user imports them
-// with the provider's own import. The IMAP copy is chunk 14b.
+// with the provider's own import, or the IMAP copy does the mail.
 export function Move() {
   const [view, setView] = useState<MoveView | null>(null);
   const [step, setStep] = useState<StepId>("mail");

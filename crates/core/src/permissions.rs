@@ -10,6 +10,7 @@ pub struct PluginFlags {
     pub enabled: bool,
 }
 
+/// Refuse a plugin that is off, not installed, or did not declare this.
 pub fn check(
     manifest: Option<&Manifest>,
     plugin_id: &str,

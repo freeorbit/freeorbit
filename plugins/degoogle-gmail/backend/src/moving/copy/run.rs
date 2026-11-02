@@ -128,7 +128,7 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
         }
         Ok(true)
     };
-    let paused = if ctx.with_db(crate::gmail_imap::is_source)? {
+    let paused = if ctx.with_db(crate::gmail_imap::mail_is_from_gmail)? {
         let (n, paused) = crate::gmail_imap::each_message(ctx, start, pause, &mut |message| {
             copy_one(Incoming {
                 bytes: &message.bytes,

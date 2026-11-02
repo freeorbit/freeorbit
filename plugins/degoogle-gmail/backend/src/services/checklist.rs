@@ -24,6 +24,7 @@ pub enum ServiceStatus {
 }
 
 impl ServiceStatus {
+    /// The status with this id.
     pub fn parse(value: &str) -> Option<Self> {
         match value {
             "todo" => Some(Self::Todo),
@@ -46,6 +47,7 @@ impl ServiceStatus {
     }
 }
 
+/// Every status the user has set, by row.
 pub fn statuses(ctx: &PluginContext) -> Result<BTreeMap<String, ServiceStatus>, PluginError> {
     ctx.with_db(|conn| {
         let mut stmt = conn.prepare("SELECT organization, status FROM service_status")?;

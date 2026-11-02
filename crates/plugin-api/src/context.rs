@@ -74,6 +74,7 @@ impl PluginContext {
         &self.plugin_id
     }
 
+    /// Run `f` with this plugin's database, holding its lock.
     pub fn with_db<T>(
         &self,
         f: impl FnOnce(&Connection) -> Result<T, PluginError>,

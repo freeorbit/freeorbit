@@ -52,7 +52,7 @@
   justify-content: center;
   width: 20px;
   height: 20px;
-  border-radius: 10px;
+  border-radius: 50%;
   background: var(--color-surface-raised);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
@@ -159,7 +159,7 @@
   justify-content: center;
   width: 16px;
   height: 16px;
-  border-radius: 8px;
+  border-radius: 50%;
   background: var(--color-text-secondary);
   color: var(--color-bg);
   font-size: var(--font-size-small);

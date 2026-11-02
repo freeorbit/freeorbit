@@ -29,7 +29,7 @@ export function onOpenAssistant(handler: () => void): () => void {
 }
 
 /**
- * The assistant tools a plugin can offer now. Empty with the assistant off, so
+ * The assistant actions a plugin can offer now. Empty with the assistant off, so
  * a page with none shows no assistant control.
  */
 export function useAssistantActions(pluginId: string): string[] {

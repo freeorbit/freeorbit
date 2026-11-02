@@ -91,6 +91,7 @@ pub struct Core {
 }
 
 impl Core {
+    /// Open the data folder: apply a staged restore, run migrations, and start the job thread.
     pub fn open(
         data_dir: &Path,
         plugins: Vec<Arc<dyn Plugin>>,
@@ -210,6 +211,7 @@ impl Core {
         })
     }
 
+    /// Every built-in plugin, with whether it is installed and on.
     pub fn plugins(&self) -> Result<Vec<PluginSummary>, CoreError> {
         self.plugins
             .iter()
@@ -423,6 +425,7 @@ impl Core {
         Ok(())
     }
 
+    /// Refuse a capability this plugin did not declare, or that is off.
     pub fn check(&self, plugin_id: &str, capability: &Capability) -> Result<(), CoreError> {
         let manifest = self
             .plugins
@@ -477,6 +480,7 @@ impl Core {
             .ok_or_else(|| PermissionError::UnknownPlugin(plugin_id.to_owned()).into())
     }
 
+    /// The optional AI actions the user declined at install.
     pub(crate) fn declined_ai_actions(
         &self,
         manifest: &Manifest,

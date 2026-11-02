@@ -32,7 +32,7 @@ project-dealphabet/
     plugin-client/        Generated command types and calls, and what every page repeats
   plugins/
     degoogle-gmail/
-      manifest.toml       Hosts, accounts, storage, optional AI tools, story prefix
+      manifest.toml       Hosts, accounts, storage, optional AI actions, story prefix
       backend/            Rust crate, grouped by job (see below)
       ui/                 React package, with pages grouped by journey part
       data/               Provider list, and one catalog file per service
@@ -79,7 +79,7 @@ The contract between core and a plugin.
 - The plugin trait a plugin backend implements, with its periodic turn and the instructions for its helper.
 - The steps a plugin returns for core to carry out.
 - The manifest types.
-- The context a plugin receives: its storage, its secrets, the servers the user approved, the files the user picked, its save targets, and job progress. It gets no file path. A built-in plugin opens its own IMAP or SMTP connection to the server the context gives it. Registering AI tools arrives with chunk 20d.
+- The context a plugin receives: its storage, its secrets, the servers the user approved, the files the user picked, its save targets, and job progress. It gets no file path. A built-in plugin opens its own IMAP or SMTP connection to the server the context gives it. Registering AI actions arrives with chunk 20d.
 
 - The size cap on tar records, in `tar_records.rs`. Core's backup and a plugin's archive reader both need it, and this is the one crate they share.
 

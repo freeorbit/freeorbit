@@ -9,6 +9,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
 }
 
+/** The app's button, in its plain, primary, or danger look. */
 export function Button({
   variant = "quiet",
   className,

@@ -67,6 +67,7 @@ export function itemNote(status: ItemStatus, site: string, size: string): { note
   }
 }
 
+/** How a folder's count compares, in words. */
 export function copyResult(folder: CopyFolder, site: string) {
   if (folder.state !== "copied") return "Not copied yet.";
   if (folder.counted === null || folder.counted === undefined) return "Count again to check.";

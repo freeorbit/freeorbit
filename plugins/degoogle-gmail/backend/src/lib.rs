@@ -48,7 +48,7 @@ pub use finish::watch::{
     check_steps as watch_check_steps, decide as watch_decide, run as run_watch_job,
     run_takeout as run_watch_takeout_job, set_stopped as watch_set_stopped,
     should_check as watch_should_check, takeout_steps as watch_takeout_steps, tick as watch_tick,
-    Proposal, Watch, WatchMode, WatchProblem, FILE_KEY as WATCH_FILE_KEY,
+    Watch, WatchMode, WatchProblem, WatchSender, FILE_KEY as WATCH_FILE_KEY,
 };
 pub use finish::{retire, set_backup, view as finish_view, BackupState, Finish, RetireChoice};
 pub use gmail_imap::{
@@ -254,6 +254,7 @@ impl Plugin for DegoogleGmail {
     }
 }
 
+/// Whether the Gmail journey has started.
 pub fn journey_status(ctx: &PluginContext) -> Result<JourneyStatus, PluginError> {
     ctx.with_db(|conn| {
         let status: Option<String> = conn

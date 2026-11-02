@@ -4,6 +4,7 @@ import { findPlugin } from "../plugins.ts";
 
 const route = getRouteApi("/shell/plugins/$pluginId");
 
+/** The route that shows a plugin's own overview page. */
 export function PluginOverview() {
   const { pluginId } = route.useParams();
   const plugin = findPlugin(pluginId);

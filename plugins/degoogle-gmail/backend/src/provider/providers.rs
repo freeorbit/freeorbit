@@ -70,6 +70,7 @@ pub struct Catalog {
     pub providers: Vec<Provider>,
 }
 
+/// The provider list that ships with the plugin.
 pub fn catalog() -> &'static Catalog {
     static CATALOG: OnceLock<Catalog> = OnceLock::new();
     CATALOG
@@ -93,6 +94,7 @@ pub fn get_in<'a>(catalog: &'a Catalog, id: &str) -> Option<&'a Provider> {
 }
 
 impl Catalog {
+    /// One provider by id.
     pub fn get(&self, id: &str) -> Result<&Provider, PluginError> {
         self.providers
             .iter()

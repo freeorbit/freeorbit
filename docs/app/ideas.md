@@ -16,7 +16,7 @@ A plugin declares what it needs, and the user approves it at install:
 - Network hosts it will contact.
 - Accounts it wants to connect (Gmail, the new mailbox).
 - Storage it will keep on disk (the checklist, progress, cached headers).
-- Optional AI tools it can offer. These are inert when AI is off. The plugin still installs and still runs.
+- Optional AI actions it can offer. These are inert when AI is off. The plugin still installs and still runs.
 
 Built-in plugins are developed with the app. Community plugins come later. Trust, signing, and review for those are open questions, not a design we are committing to now.
 

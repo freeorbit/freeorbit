@@ -6,6 +6,7 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 
 /** Commands */
 export const commands = {
+	/**  The app's version and data folder, for Settings. */
 	appInfo: () => __TAURI_INVOKE<AppInfo>("app_info"),
 	appState: () => typedError<AppState, CommandError>(__TAURI_INVOKE("app_state")),
 	acceptPrivacy: () => typedError<AppState, CommandError>(__TAURI_INVOKE("accept_privacy")),
@@ -113,7 +114,7 @@ export const commands = {
 	listPlugins: () => typedError<PluginSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_plugins")),
 	/**
 	 *  Approve a plugin's manifest (APP-04). `declinedLines` are catalog line ids.
-	 *  A required line cancels the install. Declined optional AI tools are kept.
+	 *  A required line cancels the install. Declined optional AI actions are kept.
 	 */
 	installPlugin: (pluginId: string, declinedLines: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("install_plugin", { pluginId, declinedLines })),
 	/**  Turn a plugin off or on (APP-06). Its data stays either way. */
@@ -1370,8 +1371,6 @@ export type PrepareStatus_Serialize = {
 	extrasProblem: string | null,
 };
 
-export type Proposal = Proposal_Serialize | Proposal_Deserialize;
-
 /**
  *  A link in a proposal, split so the panel can show the whole address with
  *  the host picked out. It does not open from the panel.
@@ -1440,24 +1439,6 @@ export type ProposalState_Serialize = {
 	view: AssistantProposal_Serialize | null,
 	/**  The reply came, and could not be read as a proposal. */
 	unreadable: boolean,
-};
-
-export type Proposal_Deserialize = {
-	organization: string,
-	name: string,
-	count: number,
-	earliest?: string | null,
-	kinds: string[],
-	address?: string | null,
-};
-
-export type Proposal_Serialize = {
-	organization: string,
-	name: string,
-	count: number,
-	earliest: string | null,
-	kinds: string[],
-	address: string | null,
 };
 
 /**  The list in snapshot order, and the provider picked, if any. */
@@ -1661,6 +1642,8 @@ export type TakeoutSummary = {
 export type Tell = Tell_Serialize | Tell_Deserialize;
 
 export type Tell_Deserialize = {
+	/**  The port the confirmation sends to. */
+	port: number,
 	/**  Why the last send stopped before it reached anyone, if it did. */
 	problem?: string | null,
 	people: Person_Deserialize[],
@@ -1696,6 +1679,8 @@ export type Tell_Deserialize = {
 };
 
 export type Tell_Serialize = {
+	/**  The port the confirmation sends to. */
+	port: number,
 	/**  Why the last send stopped before it reached anyone, if it did. */
 	problem: string | null,
 	people: Person_Serialize[],
@@ -1811,6 +1796,26 @@ export type WatchProblem =
 /**  The provider has IMAP, but the move never connected to it. */
 "not-connected" | "refused" | "unreachable";
 
+export type WatchSender = WatchSender_Serialize | WatchSender_Deserialize;
+
+export type WatchSender_Deserialize = {
+	organization: string,
+	name: string,
+	count: number,
+	earliest?: string | null,
+	kinds: string[],
+	address?: string | null,
+};
+
+export type WatchSender_Serialize = {
+	organization: string,
+	name: string,
+	count: number,
+	earliest: string | null,
+	kinds: string[],
+	address: string | null,
+};
+
 export type Watch_Deserialize = {
 	mode: WatchMode,
 	problem?: WatchProblem | null,
@@ -1826,8 +1831,8 @@ export type Watch_Deserialize = {
 	/**  The newer Takeout last read, and the day it was read. */
 	archive?: string | null,
 	archiveRead?: string | null,
-	pending: Proposal_Deserialize[],
-	dismissed: Proposal_Deserialize[],
+	pending: WatchSender_Deserialize[],
+	dismissed: WatchSender_Deserialize[],
 };
 
 export type Watch_Serialize = {
@@ -1845,8 +1850,8 @@ export type Watch_Serialize = {
 	/**  The newer Takeout last read, and the day it was read. */
 	archive: string | null,
 	archiveRead: string | null,
-	pending: Proposal_Serialize[],
-	dismissed: Proposal_Serialize[],
+	pending: WatchSender_Serialize[],
+	dismissed: WatchSender_Serialize[],
 };
 
 /* Tauri Specta runtime */

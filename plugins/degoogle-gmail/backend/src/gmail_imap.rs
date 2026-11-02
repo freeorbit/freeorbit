@@ -51,7 +51,7 @@ pub struct GmailImap {
 
 /// One message as the copy needs it: the bytes, the Gmail labels in
 /// Takeout's form, the IMAP flags, and the date the server kept.
-pub(crate) struct SourceMessage {
+pub(crate) struct GmailMessage {
     pub(crate) bytes: Vec<u8>,
     pub(crate) labels: String,
     pub(crate) flags: String,
@@ -60,7 +60,7 @@ pub(crate) struct SourceMessage {
 }
 
 /// Gmail over IMAP is the mail source while an account is kept.
-pub fn is_source(conn: &Connection) -> Result<bool, PluginError> {
+pub fn mail_is_from_gmail(conn: &Connection) -> Result<bool, PluginError> {
     Ok(conn
         .query_row("SELECT 1 FROM gmail_imap_account WHERE id = 1", [], |_| {
             Ok(())
@@ -69,6 +69,7 @@ pub fn is_source(conn: &Connection) -> Result<bool, PluginError> {
         .is_some())
 }
 
+/// The Gmail sign-in as Prepare shows it.
 pub fn view(ctx: &PluginContext) -> Result<GmailImap, PluginError> {
     let server = ctx.host(HOST_ID)?.map(|s| s.host);
     let (user, folders) = ctx.with_db(|conn| {
@@ -144,7 +145,7 @@ pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn
         Err(ImapError::Refused) => return Ok(SignIn::refused(REFUSED.into())),
         Err(err) => return Ok(SignIn::refused(err.to_string())),
     };
-    let was_source = ctx.with_db(is_source)?;
+    let was_source = ctx.with_db(mail_is_from_gmail)?;
     if !was_source {
         crate::takeout::clear_all(ctx)?;
     }
@@ -188,11 +189,12 @@ pub(crate) fn connected(ctx: &PluginContext) -> Result<bool, PluginError> {
 
 /// Stop using Gmail as the mail source, for an archive brought in after a
 /// disconnect. The caller forgets the mail read from Gmail.
-pub(crate) fn forget_source(conn: &Connection) -> Result<(), PluginError> {
+pub(crate) fn forget_gmail_as_mail(conn: &Connection) -> Result<(), PluginError> {
     conn.execute_batch("DELETE FROM gmail_imap_account; DELETE FROM gmail_imap_folder;")?;
     Ok(())
 }
 
+/// The kept sign-in for Gmail.
 pub(crate) fn account(ctx: &PluginContext) -> Result<Account, PluginError> {
     let user = ctx.with_db(load_user)?;
     imap::kept_account(

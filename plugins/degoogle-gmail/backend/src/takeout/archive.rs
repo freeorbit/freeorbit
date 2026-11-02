@@ -410,6 +410,7 @@ fn empty_paused(resume: &Resume) -> Snapshot {
     }
 }
 
+/// List a `.zip` part.
 pub(crate) fn list_zip(file: &mut File) -> Result<Vec<Listed>, String> {
     let mut archive = ZipArchive::new(file).map_err(|_| INCOMPLETE.to_owned())?;
     let mut out = Vec::new();
@@ -468,6 +469,7 @@ pub fn calendar_name(path: &str) -> String {
         .to_owned()
 }
 
+/// What an archive path holds, by where Takeout puts it.
 pub(crate) fn classify(path: &str) -> Option<Class> {
     let lower_file = path.rsplit('/').next().unwrap_or(path).to_ascii_lowercase();
     let parts: Vec<&str> = path.split('/').collect();
@@ -489,6 +491,7 @@ pub(crate) fn classify(path: &str) -> Option<Class> {
     }
 }
 
+/// Refuse a path that would leave the archive.
 pub(crate) fn check_path(name: &str) -> Result<String, String> {
     let name = name.replace('\\', "/");
     if name.starts_with('/') || name.split('/').any(|part| part == "..") || name.contains('\0') {

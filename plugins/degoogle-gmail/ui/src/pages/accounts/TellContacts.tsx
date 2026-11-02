@@ -20,9 +20,6 @@ import { StepHelp } from "../../StepHelp.tsx";
 import { stillToTell } from "./tellStatus.ts";
 import styles from "./TellContacts.module.css";
 
-/** SMTP with implicit TLS. A loopback test server is plain SMTP on 3025. */
-const SMTP_PORT = 465;
-
 /** Says what a draft uses and where it goes, as the panel does for a question (GM-30). */
 function draftLine(onThisComputer: boolean, server: string | null, encrypted: boolean): string {
   if (onThisComputer) return "A draft uses only your two addresses and this message, and runs on this computer.";
@@ -169,7 +166,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
     if (!tell?.server) return;
     setConfirming(false);
     setShowResults(true);
-    void run(() => unwrap(commands.gmailTellSend(tell.server!, SMTP_PORT)));
+    void run(() => unwrap(commands.gmailTellSend(tell.server!, tell.port)));
   }
 
   return (

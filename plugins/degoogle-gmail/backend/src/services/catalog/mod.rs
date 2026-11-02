@@ -43,6 +43,7 @@ pub fn shipped() -> &'static Catalog {
 }
 
 impl Catalog {
+    /// Build a catalog and its lookups. A repeated domain or address is a mistake.
     pub fn from_services(services: Vec<Service>) -> Self {
         let mut index = Index::default();
         for (at, service) in services.iter().enumerate() {
@@ -66,6 +67,7 @@ impl Catalog {
         Self { services, index }
     }
 
+    /// This catalog with another's services added.
     pub fn merge(&self, extra: &Catalog) -> Catalog {
         let mut services = self.services.clone();
         services.extend(extra.services.clone());

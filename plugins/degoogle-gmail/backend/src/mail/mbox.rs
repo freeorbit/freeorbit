@@ -251,6 +251,7 @@ fn starts_with_from(line: &[u8]) -> bool {
     line.starts_with(b"From ")
 }
 
+/// Join a header's folded lines into name and value pairs.
 pub(crate) fn unfold(lines: &[String]) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     for line in lines {
@@ -379,6 +380,7 @@ fn token_after(value: &str, key: &str) -> Option<String> {
     }
 }
 
+/// The word for what line endings a file used.
 pub fn line_endings(lf: bool, crlf: bool) -> &'static str {
     match (lf, crlf) {
         (true, true) => "mixed",

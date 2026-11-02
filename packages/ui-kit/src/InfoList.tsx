@@ -22,6 +22,7 @@ export function InfoList({
   );
 }
 
+/** One label and value in an info list. */
 export function InfoRow({
   title,
   detail,

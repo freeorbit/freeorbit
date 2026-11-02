@@ -150,6 +150,7 @@ pub fn is_loopback(host: &str) -> bool {
             .is_ok_and(|ip| ip.is_loopback())
 }
 
+/// A small runtime for one job's IMAP calls.
 pub fn runtime() -> Result<tokio::runtime::Runtime, ImapError> {
     tokio::runtime::Builder::new_current_thread()
         .enable_io()
@@ -213,6 +214,7 @@ pub struct Folder {
     pub special: Option<&'static str>,
 }
 
+/// The server's folders and its delimiter.
 pub async fn folders(imap: &mut Imap) -> Result<(Vec<Folder>, String), ImapError> {
     let mut out = Vec::new();
     let mut delimiter = "/".to_owned();
@@ -274,6 +276,7 @@ pub fn destination(gmail: &str, existing: &[Folder], delimiter: &str) -> (String
     (name, found)
 }
 
+/// Make a folder. One that exists already is fine.
 pub async fn create(imap: &mut Imap, name: &str) -> Result<(), ImapError> {
     match imap.create(name).await {
         Ok(()) => Ok(()),
@@ -350,6 +353,7 @@ pub async fn count(imap: &mut Imap, folder: &str) -> Result<u64, ImapError> {
     Ok(u64::from(imap.status(folder, "(MESSAGES)").await?.exists))
 }
 
+/// Add one message to a folder, with its flags and date.
 pub async fn append(
     imap: &mut Imap,
     folder: &str,

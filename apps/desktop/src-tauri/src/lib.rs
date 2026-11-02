@@ -17,6 +17,7 @@ const BINDINGS: &str = "../../../packages/plugin-client/src/bindings.ts";
 /// How long the shell waits between asking core which plugins are due.
 const TICK_CHECK: std::time::Duration = std::time::Duration::from_secs(60);
 
+/// Every command and constant the UI can reach, for the bindings.
 pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     let builder = tauri_specta::Builder::<tauri::Wry>::new()
         .constant(
@@ -146,6 +147,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     ])
 }
 
+/// Write the TypeScript bindings the UI is typed against.
 pub fn export_bindings(builder: &tauri_specta::Builder<tauri::Wry>) {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(BINDINGS);
     builder
@@ -157,6 +159,7 @@ pub fn export_bindings(builder: &tauri_specta::Builder<tauri::Wry>) {
         .expect("export TypeScript bindings");
 }
 
+/// Start the app: core, the window, the ticks, and the quit handling.
 pub fn run() {
     let builder = specta_builder();
 

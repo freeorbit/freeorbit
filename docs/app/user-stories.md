@@ -44,8 +44,8 @@ As an everyday user, I want to see what a plugin needs before it installs, so th
 
 Acceptance:
 
-- The prompt lists network hosts, accounts, storage, and optional AI tools as separate lines.
-- Optional AI tools are labeled optional. Installing with those declined still installs the plugin.
+- The prompt lists network hosts, accounts, storage, and optional AI actions as separate lines.
+- Optional AI actions are labeled optional. Installing with those declined still installs the plugin.
 - Declining a required line cancels the install. The app tells me which line was required.
 - The step finishes with AI off.
 

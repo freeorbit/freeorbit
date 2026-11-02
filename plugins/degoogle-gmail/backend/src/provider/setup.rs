@@ -48,6 +48,7 @@ pub fn setup(ctx: &PluginContext) -> Result<Option<Setup>, PluginError> {
     setup_with(ctx, providers::catalog())
 }
 
+/// The picked provider's setup, against this catalog.
 pub fn setup_with(ctx: &PluginContext, catalog: &Catalog) -> Result<Option<Setup>, PluginError> {
     let (picked, saved) = ctx.with_db(|conn| {
         let picked = conn
@@ -95,6 +96,7 @@ pub fn use_address(ctx: &PluginContext, input: &str) -> Result<UseAddress, Plugi
     use_address_with(ctx, input, providers::catalog())
 }
 
+/// Keep the new address, against this catalog.
 pub fn use_address_with(
     ctx: &PluginContext,
     input: &str,

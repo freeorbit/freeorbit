@@ -72,6 +72,7 @@ pub struct Look {
     pub corners: Corners,
 }
 
+/// The saved appearance, or the defaults.
 pub fn read(conn: &Connection) -> Result<Look, CoreError> {
     Ok(Look {
         scheme: Scheme::read(conn)?,
@@ -82,6 +83,7 @@ pub fn read(conn: &Connection) -> Result<Look, CoreError> {
     })
 }
 
+/// Save the appearance.
 pub fn write(conn: &Connection, look: &Look) -> Result<(), CoreError> {
     set(conn, Scheme::KEY, look.scheme.name())?;
     set(conn, Density::KEY, look.density.name())?;

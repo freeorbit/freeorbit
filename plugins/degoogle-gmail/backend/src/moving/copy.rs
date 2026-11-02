@@ -287,6 +287,7 @@ pub fn count(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
     Ok(None)
 }
 
+/// Accept a folder whose count differs, so the check can finish.
 pub fn accept(ctx: &PluginContext, folder: &str) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         conn.execute(
@@ -322,6 +323,7 @@ pub(crate) fn credentials(ctx: &PluginContext) -> Result<Option<(String, String)
     Ok(user.zip(password))
 }
 
+/// The kept sign-in for the new mailbox.
 pub(crate) fn account(ctx: &PluginContext) -> Result<Account, PluginError> {
     let user = ctx.with_db(load_user)?;
     imap::kept_account(

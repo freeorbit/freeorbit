@@ -59,11 +59,11 @@ A plugin does not reach into core. When a rule decides what core should do, the 
 - Network hosts the plugin may contact. For Gmail this is the IMAP and SMTP hosts the user enters, plus the hosts of the services in its catalog that the user opens in the browser.
 - Accounts it asks to connect, each marked read-only or read-write.
 - Storage it keeps: what is in its SQLite file, in plain words.
-- Optional AI tools. These are inert while AI is off.
+- Optional AI actions. These are inert while AI is off.
 
 ### Lifecycle
 
-- **Install** (APP-04). A built-in plugin is already in the binary. Installing means the user approved its manifest, and core creates its data folder. Optional AI tools the user declined are recorded, and the plugin still installs. Declining a required line does not install.
+- **Install** (APP-04). A built-in plugin is already in the binary. Installing means the user approved its manifest, and core creates its data folder. Optional AI actions the user declined are recorded, and the plugin still installs. Declining a required line does not install.
 - **Turn off and on** (APP-06). Off means the plugin's commands refuse and its jobs stop at the next checkpoint. Data stays. The sidebar lists a plugin only while it is on.
 - **Uninstall** (APP-07). The plugin is hidden and its keychain entries are removed. Core keeps a list of the keys a plugin set, because the keychain is not asked to list them. Data is kept unless the user also chose to delete it. A later install opens the same folder.
 - **Delete data** (APP-08). Core deletes the plugin's data folder and its keychain entries. This works while the plugin is installed, and after an uninstall that kept the folder. Nothing outside this computer is touched.
@@ -153,7 +153,7 @@ APP-20.
 - The address is on a domain the project owns, under `/app/`. The signature is what protects the content, so the host behind the domain can change with no app release. `/plugins/` and `/catalog/` stay free for later channels.
 - Each channel has its own signing key. The app key signs only the app.
 - After an update, core compares the lines the user approved with the lines the plugin's manifest now asks for. A plugin with a new line stays off, with its data kept, until the user accepts (APP-05). The check does not depend on where the plugin came from.
-- The check counts accounts and hosts, since they reach outside this computer. A storage line or an optional AI tool does not hold a plugin back. Wider access on an account counts as a new line.
+- The check counts accounts and hosts, since they reach outside this computer. A storage line or an optional AI action does not hold a plugin back. Wider access on an account counts as a new line.
 - Two later channels are not built. Community plugins (APP-28) need their own signed index, because the Tauri updater only replaces the whole app. A signed content pack for guides and provider lists stays a later option, under the 2026-10-28 decision that they ship with the plugin for now.
 
 ## No telemetry
@@ -175,7 +175,7 @@ When the user turns AI on and keeps the local default:
 
 A cloud model is a second opt-in with its own confirmation for each address (APP-14). It is any service with an OpenAI-compatible API, set up beside the local models in `crates/core/src/ai/cloud.rs`. Its API key goes in the keychain. The app has no vendor list: every service gets the same request, with the app's name and a random id for each conversation, and an address that names an API version is used as given. Connect sends one fixed test message, and a refused call shows the service's own words. Core refuses a cloud model the user has not confirmed. A chat moved to a cloud model, or to another address, sends none of its earlier lines.
 
-A plugin's AI tools are declared in its manifest and built through the plugin API. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
+A plugin's AI actions are declared in its manifest and built through the plugin API. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
 
 The runner, the model downloads, and the panel are all in the app. A plugin ships none of them. The panel, plugin instructions, model switching, recommendations, and conversations are built. A plugin's tools arrived with chunk 20d, and the user's own tool comes with 20e.
 

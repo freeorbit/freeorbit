@@ -6,6 +6,7 @@ use rusqlite::{params, Connection};
 
 use crate::error::CoreError;
 
+/// The help strips this plugin's user has hidden.
 pub fn hidden(db: &Connection, plugin_id: &str) -> Result<Vec<String>, CoreError> {
     let mut stmt =
         db.prepare("SELECT step_id FROM hidden_help WHERE plugin_id = ?1 ORDER BY step_id")?;
@@ -15,6 +16,7 @@ pub fn hidden(db: &Connection, plugin_id: &str) -> Result<Vec<String>, CoreError
     Ok(rows)
 }
 
+/// Hide or show one help strip, kept across restarts.
 pub fn set_hidden(
     db: &Connection,
     plugin_id: &str,
@@ -36,6 +38,7 @@ pub fn set_hidden(
     Ok(())
 }
 
+/// Forget a plugin's hidden help strips.
 pub fn clear_plugin(db: &Connection, plugin_id: &str) -> Result<(), CoreError> {
     db.execute(
         "DELETE FROM hidden_help WHERE plugin_id = ?1",

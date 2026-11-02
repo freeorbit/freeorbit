@@ -21,6 +21,7 @@ const GMAIL_FILTERS = "https://mail.google.com/mail/u/0/#settings/filters";
 
 type Run = (action: () => Promise<MoveView>) => Promise<void>;
 
+/** The Forward step's note in the step list. */
 export function forwardNote(forward: Forward): { note: string; state?: StatusState } {
   if (forward.turnedOn) {
     return {
@@ -32,6 +33,7 @@ export function forwardNote(forward: Forward): { note: string; state?: StatusSta
   return { note: "Not started. Can start now.", state: "none" };
 }
 
+/** The Filters step's note in the step list. */
 export function reviewNote(review: Review): { note: string; state?: StatusState } {
   const rows = [...review.filters, ...review.labels];
   const marked = rows.filter((row) => row.mark).length;

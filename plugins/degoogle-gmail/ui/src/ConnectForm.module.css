@@ -64,7 +64,7 @@
   width: 16px;
   height: 16px;
   margin-top: 1px;
-  border-radius: 8px;
+  border-radius: 50%;
   background: var(--color-text-secondary);
   color: var(--color-bg);
   font-size: var(--font-size-small);

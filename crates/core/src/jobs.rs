@@ -42,6 +42,7 @@ impl Gate {
         self.wake.notify_one();
     }
 
+    /// Ask a running job to stop at its next check.
     pub fn pause(&self, job_id: &str) {
         if let Ok(mut inner) = self.lock.lock() {
             inner.paused.insert(job_id.to_owned());
@@ -49,12 +50,14 @@ impl Gate {
         self.wake.notify_one();
     }
 
+    /// Let a job run again.
     pub fn clear_pause(&self, job_id: &str) {
         if let Ok(mut inner) = self.lock.lock() {
             inner.paused.remove(job_id);
         }
     }
 
+    /// Drop a plugin's pause requests.
     pub fn clear_plugin(&self, plugin_id: &str) {
         let prefix = format!("{plugin_id}:");
         if let Ok(mut inner) = self.lock.lock() {
@@ -75,6 +78,7 @@ impl Gate {
         }
     }
 
+    /// True while one of this plugin's jobs is running on the thread.
     pub fn busy_plugin(&self, plugin_id: &str) -> bool {
         self.lock
             .lock()
@@ -120,6 +124,7 @@ pub struct JobEnv {
     pub gate: Arc<Gate>,
 }
 
+/// Start the thread that runs jobs, one at a time.
 pub fn spawn(env: JobEnv) -> JoinHandle<()> {
     std::thread::Builder::new()
         .name("dealphabet-jobs".into())
@@ -222,6 +227,7 @@ pub fn pause_interrupted(db: &Connection) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// Every job, for the shell's status bar and the pages.
 pub fn list(db: &Connection) -> Result<Vec<JobSnapshot>, CoreError> {
     let mut stmt = db.prepare(
         "SELECT id, plugin_id, kind, title, part, state, done, total, message FROM job ORDER BY id",
@@ -244,6 +250,7 @@ pub fn list(db: &Connection) -> Result<Vec<JobSnapshot>, CoreError> {
     Ok(rows)
 }
 
+/// Put a job on the list as running, from no progress.
 pub fn start(
     db: &Connection,
     plugin_id: &str,
@@ -262,6 +269,7 @@ pub fn start(
     Ok(snapshot(db, &id)?.expect("the job was just written"))
 }
 
+/// Set this plugin's paused jobs running.
 pub fn resume_plugin(db: &Connection, plugin_id: &str) -> Result<(), CoreError> {
     db.execute(
         "UPDATE job SET state = 'running' WHERE plugin_id = ?1 AND state = 'paused'",
@@ -270,6 +278,7 @@ pub fn resume_plugin(db: &Connection, plugin_id: &str) -> Result<(), CoreError> 
     Ok(())
 }
 
+/// Set this plugin's running jobs paused.
 pub fn pause_plugin(db: &Connection, plugin_id: &str) -> Result<(), CoreError> {
     db.execute(
         "UPDATE job SET state = 'paused' WHERE plugin_id = ?1 AND state = 'running'",
@@ -283,6 +292,7 @@ pub fn delete_plugin(db: &Connection, plugin_id: &str) -> Result<(), CoreError> 
     Ok(())
 }
 
+/// Drop one job from the list.
 pub fn delete_job(db: &Connection, plugin_id: &str, kind: &str) -> Result<(), CoreError> {
     db.execute(
         "DELETE FROM job WHERE id = ?1",

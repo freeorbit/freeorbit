@@ -8,7 +8,7 @@ use dealphabet_plugin_api::{PluginContext, PluginError};
 use futures::StreamExt;
 use tokio::runtime::Runtime;
 
-use super::{account, key_of, label_of, SourceMessage};
+use super::{account, key_of, label_of, GmailMessage};
 use crate::imap::{self, Account, Folder, Imap, ImapError};
 use crate::mail::limits::{MAX_HEADER_BLOCK, MAX_MESSAGE};
 use crate::mail::mbox;
@@ -99,7 +99,7 @@ pub(crate) fn each_message(
     ctx: &PluginContext,
     skip: u64,
     pause: &mut dyn FnMut() -> bool,
-    visit: &mut dyn FnMut(&SourceMessage) -> Result<bool, PluginError>,
+    visit: &mut dyn FnMut(&GmailMessage) -> Result<bool, PluginError>,
 ) -> Result<(u64, bool), PluginError> {
     let account = account(ctx)?;
     let labels = load_labels(ctx)?;
@@ -125,7 +125,7 @@ pub(crate) fn each_message(
                     .map_err(|err| PluginError::Other(err.to_string()))?
             };
             let too_big = body.is_none();
-            visit(&SourceMessage {
+            visit(&GmailMessage {
                 bytes: body.unwrap_or_default(),
                 labels: labels
                     .get(key)

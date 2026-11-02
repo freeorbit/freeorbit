@@ -20,6 +20,7 @@ pub enum ExportFormat {
 }
 
 impl ExportFormat {
+    /// The format with this id.
     pub fn parse(value: &str) -> Option<Self> {
         match value {
             "markdown" => Some(Self::Markdown),
@@ -49,6 +50,7 @@ pub fn write_checklist(ctx: &PluginContext, format_id: &str) -> Result<(), Plugi
     Ok(())
 }
 
+/// The whole checklist as Markdown or CSV (GM-27).
 pub fn export_checklist(ctx: &PluginContext, format_id: &str) -> Result<String, PluginError> {
     let format = ExportFormat::parse(format_id)
         .ok_or_else(|| PluginError::Other(format!("no export format `{format_id}`")))?;

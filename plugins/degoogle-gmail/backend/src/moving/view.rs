@@ -17,6 +17,7 @@ type StoredItem = (String, u64, Option<String>);
 /// Left out of the mail file until the user ticks them.
 const OFF_BY_DEFAULT: &[&str] = &["Spam", "Trash"];
 
+/// The whole Move part: what is in the archive, each item, the check, and the provider.
 pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, PluginError> {
     let summary = crate::takeout::summary(ctx)?;
     let provider = crate::provider::setup::setup(ctx)?;
@@ -122,7 +123,7 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
     let check_done = check_done(copy.as_ref(), &mail, &contacts_item, &calendar, &check);
     let (mail_from_gmail, extras) = ctx.with_db(|conn| {
         Ok((
-            crate::gmail_imap::is_source(conn)?,
+            crate::gmail_imap::mail_is_from_gmail(conn)?,
             crate::takeout::archive_extras_read(conn)?,
         ))
     })?;

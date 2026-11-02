@@ -103,6 +103,7 @@ pub fn plugin_db_path(data_dir: &Path, plugin_id: &str) -> PathBuf {
     plugin_dir(data_dir, plugin_id).join("plugin.sqlite")
 }
 
+/// Open the app's database, running its migrations.
 pub fn open_app_db(data_dir: &Path) -> Result<Connection, CoreError> {
     fs::create_dir_all(data_dir)?;
     keep_private(data_dir);
@@ -163,6 +164,7 @@ pub fn dir_size(path: &Path) -> Result<u64, CoreError> {
     Ok(total)
 }
 
+/// Delete a plugin's data folder. It is fine if there is none.
 pub fn remove_plugin_dir(data_dir: &Path, plugin_id: &str) -> Result<(), CoreError> {
     let dir = plugin_dir(data_dir, plugin_id);
     if dir.exists() {
@@ -188,6 +190,7 @@ pub fn shared_plugin_db(
     Ok(db)
 }
 
+/// Open a plugin's database, running its migrations.
 pub fn open_plugin_db(
     data_dir: &Path,
     plugin_id: &str,

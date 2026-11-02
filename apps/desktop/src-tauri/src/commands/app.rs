@@ -21,6 +21,7 @@ pub struct AppInfo {
     pub data_dir: String,
 }
 
+/// The app's version and data folder, for Settings.
 #[tauri::command]
 #[specta::specta]
 pub fn app_info(core: State<'_, Core>) -> AppInfo {
@@ -210,7 +211,7 @@ pub fn list_plugins(core: State<'_, Core>) -> Result<Vec<PluginSummary>, Command
 }
 
 /// Approve a plugin's manifest (APP-04). `declinedLines` are catalog line ids.
-/// A required line cancels the install. Declined optional AI tools are kept.
+/// A required line cancels the install. Declined optional AI actions are kept.
 #[tauri::command]
 #[specta::specta]
 pub fn install_plugin(

@@ -43,7 +43,7 @@ const CLOUD_SILENT: &str =
 pub(crate) struct Chats(Mutex<HashMap<String, Held>>);
 
 impl Chats {
-    /// Run `work` on this plugin's held state.
+    /// Run `f` on this plugin's held state.
     pub(crate) fn with<T>(
         &self,
         plugin_id: &str,

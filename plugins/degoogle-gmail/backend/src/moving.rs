@@ -50,6 +50,7 @@ impl MoveItem {
         }
     }
 
+    /// The job that saves this item.
     pub fn job(self) -> &'static str {
         match self {
             MoveItem::Mail => MAIL_JOB,
@@ -58,6 +59,7 @@ impl MoveItem {
         }
     }
 
+    /// The job's title on screen.
     pub fn job_title(self) -> &'static str {
         match self {
             MoveItem::Mail => "Saving the mail file",
@@ -66,6 +68,7 @@ impl MoveItem {
         }
     }
 
+    /// The save target key for this item.
     pub fn target(self) -> &'static str {
         match self {
             MoveItem::Mail => MAIL_TARGET,

@@ -87,12 +87,14 @@ pub enum Capability {
 }
 
 impl Manifest {
+    /// Read and check a manifest.
     pub fn from_toml(source: &str) -> Result<Self, ManifestError> {
         let manifest: Manifest = toml::from_str(source)?;
         manifest.validate()?;
         Ok(manifest)
     }
 
+    /// True when the manifest lists this capability.
     pub fn declares(&self, capability: &Capability) -> bool {
         match capability {
             Capability::Storage => true,

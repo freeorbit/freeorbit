@@ -18,7 +18,13 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
     return (
       <pre
         role="alert"
-        style={{ margin: 24, whiteSpace: "pre-wrap", color: "var(--color-danger)", font: "13px monospace" }}
+        style={{
+          margin: "var(--space-6)",
+          whiteSpace: "pre-wrap",
+          color: "var(--color-danger)",
+          fontFamily: "monospace",
+          fontSize: "var(--font-size-small)",
+        }}
       >
         {`Something went wrong.\n\n${error.stack ?? error.message}`}
       </pre>

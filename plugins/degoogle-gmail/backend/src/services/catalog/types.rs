@@ -36,6 +36,7 @@ impl Category {
         Category::Unsorted,
     ];
 
+    /// The category with this id.
     pub fn parse(value: &str) -> Option<Self> {
         Self::SUGGESTED
             .into_iter()

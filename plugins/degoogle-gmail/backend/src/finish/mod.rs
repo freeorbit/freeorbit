@@ -46,6 +46,7 @@ pub struct Finish {
     pub delete_page: String,
 }
 
+/// The Finish page: the backup, the watch, and retiring.
 pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Finish, PluginError> {
     let watch = watch::view(ctx, jobs)?;
     let (rows, _) = crate::services::scan::load_visible(ctx)?;

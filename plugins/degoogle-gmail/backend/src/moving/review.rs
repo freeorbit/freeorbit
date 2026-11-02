@@ -61,6 +61,7 @@ pub enum ForwardStep {
     Off,
 }
 
+/// The filters and labels to recreate, with what the user has marked (GM-12).
 pub fn review(ctx: &PluginContext, labels: &[(String, u64)]) -> Result<Review, PluginError> {
     let (present, filters, marks) = ctx.with_db(|conn| {
         let present: Option<bool> = conn
@@ -169,6 +170,7 @@ pub fn set_mark(
     })
 }
 
+/// The forwarding step: what was recorded so far (GM-11).
 pub fn forward(ctx: &PluginContext) -> Result<Forward, PluginError> {
     ctx.with_db(|conn| {
         Ok(conn

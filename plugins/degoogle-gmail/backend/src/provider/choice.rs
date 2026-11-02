@@ -36,6 +36,7 @@ pub fn provider_choice(ctx: &PluginContext) -> Result<ProviderChoice, PluginErro
     provider_choice_with(ctx, providers::catalog())
 }
 
+/// The provider list and the pick, against this catalog.
 pub fn provider_choice_with(
     ctx: &PluginContext,
     catalog: &Catalog,
@@ -72,6 +73,7 @@ pub fn provider_choice_with(
     })
 }
 
+/// Record the provider the user picked (GM-04).
 pub fn pick_provider(
     ctx: &PluginContext,
     provider_id: &str,
@@ -79,6 +81,7 @@ pub fn pick_provider(
     pick_provider_with(ctx, provider_id, providers::catalog())
 }
 
+/// `pick_provider` with the catalog passed in.
 pub fn pick_provider_with(
     ctx: &PluginContext,
     provider_id: &str,

@@ -47,7 +47,7 @@ pub enum WatchProblem {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-pub struct Proposal {
+pub struct WatchSender {
     pub organization: String,
     pub name: String,
     #[specta(type = specta_typescript::Number)]
@@ -75,10 +75,11 @@ pub struct Watch {
     /// The newer Takeout last read, and the day it was read.
     pub archive: Option<String>,
     pub archive_read: Option<String>,
-    pub pending: Vec<Proposal>,
-    pub dismissed: Vec<Proposal>,
+    pub pending: Vec<WatchSender>,
+    pub dismissed: Vec<WatchSender>,
 }
 
+/// The watch as Finish shows it, with what is waiting for the user.
 pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginError> {
     let setup = crate::provider::setup::setup(ctx)?;
     let provider = setup
@@ -108,8 +109,12 @@ pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginEr
             (job.kind == JOB_KIND || job.kind == TAKEOUT_JOB_KIND) && job.state == JobState::Failed
         })
         .map(|job| job.message.clone());
-    let (pending, dismissed) =
-        ctx.with_db(|conn| Ok((proposals(conn, "pending")?, proposals(conn, "dismissed")?)))?;
+    let (pending, dismissed) = ctx.with_db(|conn| {
+        Ok((
+            watch_senders(conn, "pending")?,
+            watch_senders(conn, "dismissed")?,
+        ))
+    })?;
     Ok(Watch {
         failed,
         mode,
@@ -171,7 +176,7 @@ pub fn tick(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Vec<CoreStep>, 
     }
 }
 
-/// Accept or dismiss one proposal. An accepted one becomes a To do row.
+/// Accept or dismiss one sender. An accepted one becomes a To do row.
 pub fn decide(ctx: &PluginContext, organization: &str, accept: bool) -> Result<(), PluginError> {
     let state = if accept { "accepted" } else { "dismissed" };
     let changed = ctx.with_db(|conn| {
@@ -343,8 +348,8 @@ fn was_forwarded(headers: &[(String, String)], old: Option<&str>) -> bool {
         })
 }
 
-/// Add a proposal for each shown organization the checklist does not have.
-/// A known proposal keeps its state and gets the new counts.
+/// Add a sender for each shown organization the checklist does not have.
+/// A known sender keeps its state and gets the new counts.
 fn propose(ctx: &PluginContext, orgs: BTreeMap<String, Org>) -> Result<(), PluginError> {
     let known = scan::scanned_keys(ctx)?;
     let added: BTreeSet<String> = crate::services::checklist::added(ctx)?
@@ -392,13 +397,13 @@ fn owner(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
     })
 }
 
-fn proposals(conn: &Connection, state: &str) -> Result<Vec<Proposal>, PluginError> {
+fn watch_senders(conn: &Connection, state: &str) -> Result<Vec<WatchSender>, PluginError> {
     let mut stmt = conn.prepare(
         "SELECT organization, name, count, earliest, kinds, addresses
          FROM watch_proposal WHERE state = ?1 ORDER BY earliest, name",
     )?;
     let rows = stmt.query_map([state], |row| {
-        Ok(Proposal {
+        Ok(WatchSender {
             organization: row.get(0)?,
             name: row.get(1)?,
             count: row.get::<_, i64>(2)? as u64,

@@ -12,10 +12,11 @@ export interface PermissionLine {
   title: string;
   detail?: string;
   trailing: string;
-  /** Optional AI tools can be declined and the plugin still installs. */
+  /** Optional AI actions can be declined and the plugin still installs. */
   optional: boolean;
 }
 
+/** Every line of a manifest, in the order the prompt shows them. */
 export function permissionLines(manifest: Manifest_Serialize): PermissionLine[] {
   return [
     ...manifest.accounts.map(accountLine),

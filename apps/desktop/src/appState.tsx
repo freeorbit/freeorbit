@@ -87,7 +87,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   if (error) return <p role="alert">Dealphabet could not read its data folder: {error}</p>;
   if (!loaded) {
-    return <p style={{ margin: 24, color: "var(--color-text-muted)" }}>Opening Dealphabet…</p>;
+    return <p style={{ margin: "var(--space-6)", color: "var(--color-text-muted)" }}>Opening Dealphabet…</p>;
   }
 
   // tokens.css swaps values for each of these (APP-22, APP-26).
@@ -107,6 +107,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** The app-wide state, from the provider above this component. */
 export function useAppState(): AppStateValue {
   const value = useContext(Context);
   if (!value) throw new Error("useAppState is used outside AppStateProvider");

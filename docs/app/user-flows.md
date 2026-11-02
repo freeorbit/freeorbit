@@ -31,13 +31,13 @@ flowchart TD
   perms --> decide{Accept required lines?}
   decide -->|no| stay[Stay in catalog]
   decide -->|yes| install[Install plugin]
-  install --> aiLine{Optional AI tools declined?}
+  install --> aiLine{Optional AI actions declined?}
   aiLine -->|yes| installed[Plugin installed, AI unused]
   aiLine -->|"accepted, AI still off"| installed
   installed --> start[Start journey]
 ```
 
-Declining optional AI tools still installs. The AI setting for the app stays off until the user opens settings.
+Declining optional AI actions still installs. The AI setting for the app stays off until the user opens settings.
 
 ## Turn off, uninstall, or delete data
 

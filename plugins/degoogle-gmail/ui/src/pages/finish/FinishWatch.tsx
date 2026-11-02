@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { openWebAddress, type Finish, type Proposal } from "@dealphabet/plugin-client";
+import { openWebAddress, type Finish, type WatchSender } from "@dealphabet/plugin-client";
 import { Button, counted, ErrorLine, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { TAKEOUT_PAGE } from "../../plugin.ts";
@@ -9,7 +9,7 @@ import { dayLabel } from "../../format.ts";
 import styles from "./Finish.module.css";
 
 // gm-finish-watch and gm-finish-watch-takeout (GM-21). Nothing is added to
-// Accounts until the user accepts a proposal.
+// Accounts until the user accepts a sender.
 export function FinishWatch({
   finish,
   busy,
@@ -83,8 +83,8 @@ export function FinishWatch({
       </p>
       {watch.pending.length > 0 && (
         <div className={styles.rows}>
-          {watch.pending.map((proposal) => (
-            <ProposalRow key={proposal.organization} proposal={proposal} busy={busy} onDecide={onDecide} />
+          {watch.pending.map((sender) => (
+            <SenderRow key={sender.organization} sender={sender} busy={busy} onDecide={onDecide} />
           ))}
         </div>
       )}
@@ -99,8 +99,8 @@ export function FinishWatch({
       </p>
       {showDismissed && watch.dismissed.length > 0 && (
         <div className={styles.list}>
-          {watch.dismissed.map((proposal) => (
-            <span key={proposal.organization}>{proposal.name}</span>
+          {watch.dismissed.map((sender) => (
+            <span key={sender.organization}>{sender.name}</span>
           ))}
         </div>
       )}
@@ -122,33 +122,33 @@ export function FinishWatch({
 }
 
 // One proposed service with its sender, count, first date, and kinds.
-function ProposalRow({
-  proposal,
+function SenderRow({
+  sender,
   busy,
   onDecide,
 }: {
-  proposal: Proposal;
+  sender: WatchSender;
   busy: boolean;
   onDecide: (organization: string, accept: boolean) => void;
 }) {
   const parts = [
-    proposal.address,
-    proposal.count === 1
-      ? `1 message${proposal.earliest ? ` on ${dayLabel(proposal.earliest)}` : ""}`
-      : `${counted(proposal.count, "message", "messages")}${proposal.earliest ? `, first on ${dayLabel(proposal.earliest)}` : ""}`,
-    proposal.kinds.map((kind) => kind.charAt(0).toUpperCase() + kind.slice(1)).join(", "),
+    sender.address,
+    sender.count === 1
+      ? `1 message${sender.earliest ? ` on ${dayLabel(sender.earliest)}` : ""}`
+      : `${counted(sender.count, "message", "messages")}${sender.earliest ? `, first on ${dayLabel(sender.earliest)}` : ""}`,
+    sender.kinds.map((kind) => kind.charAt(0).toUpperCase() + kind.slice(1)).join(", "),
   ].filter(Boolean);
   return (
     <div className={styles.row}>
       <span>
-        <span className={styles.name}>{proposal.name}</span>
+        <span className={styles.name}>{sender.name}</span>
         <span className={styles.meta}>{parts.join(" · ")}</span>
       </span>
       <span className={styles.acts}>
-        <Button className={styles.small} disabled={busy} onClick={() => onDecide(proposal.organization, false)}>
+        <Button className={styles.small} disabled={busy} onClick={() => onDecide(sender.organization, false)}>
           Dismiss
         </Button>
-        <Button variant="primary" className={styles.small} disabled={busy} onClick={() => onDecide(proposal.organization, true)}>
+        <Button variant="primary" className={styles.small} disabled={busy} onClick={() => onDecide(sender.organization, true)}>
           Add to Accounts
         </Button>
       </span>

@@ -106,6 +106,7 @@ pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
     })
 }
 
+/// The scan tab: its phase, its progress, and the rows so far.
 pub fn status(ctx: &PluginContext, job: Option<&JobSnapshot>) -> Result<ScanStatus, PluginError> {
     let summary = takeout::summary(ctx)?;
     let (services, order) = load_visible(ctx)?;
@@ -175,7 +176,7 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
             absorb(&mut orgs.borrow_mut(), headers);
         }
     };
-    let (end, paused) = if ctx.with_db(crate::gmail_imap::is_source)? {
+    let (end, paused) = if ctx.with_db(crate::gmail_imap::mail_is_from_gmail)? {
         crate::gmail_imap::each_header(ctx, skip, pause, &mut progress, &mut visit)?
     } else {
         let (mut files, kind) = archive::open(ctx, FILE_KEY, archive::CHOOSE_ARCHIVE)?;

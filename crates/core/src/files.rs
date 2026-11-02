@@ -256,6 +256,7 @@ pub fn note_file(
     Ok(described)
 }
 
+/// Drop one picked file. The file on disk stays.
 pub fn forget_file(db: &rusqlite::Connection, plugin_id: &str, key: &str) -> Result<(), CoreError> {
     db.execute(
         "DELETE FROM approved_file WHERE plugin_id = ?1 AND key = ?2",
@@ -264,6 +265,7 @@ pub fn forget_file(db: &rusqlite::Connection, plugin_id: &str, key: &str) -> Res
     Ok(())
 }
 
+/// Drop everything a plugin picked or was approved for.
 pub fn forget_plugin(db: &rusqlite::Connection, plugin_id: &str) -> Result<(), CoreError> {
     db.execute(
         "DELETE FROM approved_file WHERE plugin_id = ?1",

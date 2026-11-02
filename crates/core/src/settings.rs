@@ -67,6 +67,7 @@ pub(crate) fn now_seconds() -> u64 {
         .map_or(0, |time| time.as_secs())
 }
 
+/// One saved setting.
 pub fn get(conn: &Connection, key: &str) -> Result<Option<String>, CoreError> {
     Ok(conn
         .query_row(
@@ -83,6 +84,7 @@ pub fn clear(conn: &Connection, key: &str) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// Save one setting.
 pub fn set(conn: &Connection, key: &str, value: &str) -> Result<(), CoreError> {
     conn.execute(
         "INSERT INTO settings (key, value) VALUES (?1, ?2)
@@ -100,6 +102,7 @@ pub fn set_flag(conn: &Connection, key: &str, on: bool) -> Result<(), CoreError>
     set(conn, key, if on { "true" } else { "false" })
 }
 
+/// The stored word for an appearance.
 pub fn appearance_name(appearance: Appearance) -> &'static str {
     match appearance {
         Appearance::Light => "light",
@@ -107,6 +110,7 @@ pub fn appearance_name(appearance: Appearance) -> &'static str {
     }
 }
 
+/// The stored word for an accent.
 pub fn accent_name(accent: Accent) -> &'static str {
     match accent {
         Accent::Sage => "sage",
@@ -132,6 +136,7 @@ fn accent(conn: &Connection) -> Result<Accent, CoreError> {
     })
 }
 
+/// What the shell needs at launch.
 pub fn app_state(conn: &Connection) -> Result<AppState, CoreError> {
     Ok(AppState {
         privacy_accepted: get_flag(conn, PRIVACY_ACCEPTED)?,

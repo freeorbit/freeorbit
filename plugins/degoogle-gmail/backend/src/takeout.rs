@@ -81,12 +81,12 @@ pub struct PrepareStatus {
 /// archive added is forgotten: contacts, calendars, and filters. Else
 /// everything is, as `clear_all` says, and the archive is the mail source.
 pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
-    if ctx.with_db(crate::gmail_imap::is_source)? {
+    if ctx.with_db(crate::gmail_imap::mail_is_from_gmail)? {
         if crate::gmail_imap::connected(ctx)? {
             return ctx.with_db(clear_extras);
         }
         // Gmail was disconnected, so the archive becomes the mail source.
-        ctx.with_db(crate::gmail_imap::forget_source)?;
+        ctx.with_db(crate::gmail_imap::forget_gmail_as_mail)?;
     }
     clear_all(ctx)
 }
@@ -162,7 +162,7 @@ pub fn status(
     let summary = summary(ctx)?;
     let (mail_from_gmail, extras_read) = ctx.with_db(|conn| {
         Ok((
-            crate::gmail_imap::is_source(conn)?,
+            crate::gmail_imap::mail_is_from_gmail(conn)?,
             archive_extras_read(conn)?,
         ))
     })?;
@@ -228,7 +228,7 @@ pub fn inspect(ctx: &PluginContext) -> Result<archive::Snapshot, PluginError> {
 /// With Gmail over IMAP as the mail source, the archive adds only its
 /// contacts, calendars, and filters, and the mail summary stays Gmail's.
 pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
-    let beside_imap = ctx.with_db(crate::gmail_imap::is_source)?;
+    let beside_imap = ctx.with_db(crate::gmail_imap::mail_is_from_gmail)?;
     let finished = if beside_imap {
         ctx.with_db(archive_extras_read)?
     } else {
