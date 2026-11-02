@@ -25,3 +25,10 @@ pub enum PluginError {
     #[error("{0}")]
     Other(String),
 }
+
+/// A sentence for the user, from code that has no other kind of failure.
+impl From<String> for PluginError {
+    fn from(text: String) -> Self {
+        PluginError::Other(text)
+    }
+}

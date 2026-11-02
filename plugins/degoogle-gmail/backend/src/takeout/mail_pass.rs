@@ -5,9 +5,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::Read;
 
+use dealphabet_plugin_api::PluginError;
+
 use crate::mail::limits::{keep, tally};
 use crate::mail::mbox::{HeaderScan, MboxScan, MessageHeaders, Pull};
-use crate::takeout::archive::{each_entry, Class, Resume, CHUNK, INCOMPLETE};
+use crate::takeout::archive::{each_entry, ArchiveKind, Class, Resume, CHUNK, INCOMPLETE};
 
 /// The running totals of a header-only read of every mailbox.
 pub(crate) struct MailScan {
@@ -101,12 +103,12 @@ impl MailScan {
 /// Bodies are not kept.
 pub fn scan_mail(
     files: &mut [File],
-    kind: &str,
+    kind: ArchiveKind,
     skip: u64,
     pause: &mut dyn FnMut() -> bool,
     progress: &mut dyn FnMut(u64),
     visit: &mut dyn FnMut(&MessageHeaders),
-) -> Result<(u64, bool), String> {
+) -> Result<(u64, bool), PluginError> {
     if pause() {
         return Ok((skip, true));
     }
@@ -115,7 +117,7 @@ pub fn scan_mail(
         skip_left: skip,
     };
     let paused = each_entry(files, kind, Class::Mail, &mut |_, entry| {
-        pass.read(entry, pause, progress, visit)
+        Ok(pass.read(entry, pause, progress, visit)?)
     })?;
     Ok((pass.seen, paused))
 }

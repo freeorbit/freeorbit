@@ -290,11 +290,8 @@ pub fn run_takeout(
     ctx: &PluginContext,
     pause: &mut dyn FnMut() -> bool,
 ) -> Result<JobRun, PluginError> {
-    let info = ctx
-        .file(FILE_KEY)?
-        .ok_or_else(|| PluginError::Other("Choose the newer Takeout first.".into()))?;
-    let mut files = ctx.open_file(FILE_KEY)?;
-    let kind = crate::takeout::archive::kind_of(&info.name).map_err(PluginError::Other)?;
+    let (mut files, kind) =
+        crate::takeout::archive::open(ctx, FILE_KEY, "Choose the newer Takeout first.")?;
     let after = scan::newest_scanned(ctx)?;
     let mut orgs = BTreeMap::new();
     let (_, paused) = crate::takeout::mail_pass::scan_mail(
@@ -314,8 +311,7 @@ pub fn run_takeout(
                 organizations::absorb(&mut orgs, headers);
             }
         },
-    )
-    .map_err(PluginError::Other)?;
+    )?;
     if paused {
         return Ok(JobRun::Paused);
     }

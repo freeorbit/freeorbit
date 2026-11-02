@@ -214,18 +214,14 @@ fn phase_of(job: Option<&JobSnapshot>, read: bool, noted: bool) -> ReadPhase {
 
 /// Read the picked archive for the shape check, saving nothing.
 pub fn inspect(ctx: &PluginContext) -> Result<archive::Snapshot, PluginError> {
-    let info = ctx
-        .file(FILE_KEY)?
-        .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
-    let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
-    let mut files = ctx.open_file(FILE_KEY)?;
-    let fresh = Resume {
-        messages: 0,
-        domains: BTreeSet::new(),
-        folder_sets: BTreeMap::new(),
-    };
-    archive::read_files(&mut files, kind, &fresh, &mut || false, &mut |_, _| {})
-        .map_err(PluginError::Other)
+    let (mut files, kind) = archive::open(ctx, FILE_KEY, archive::CHOOSE_ARCHIVE)?;
+    archive::read_files(
+        &mut files,
+        kind,
+        &Resume::fresh(),
+        &mut || false,
+        &mut |_, _| {},
+    )
 }
 
 /// Read the picked archive. A pause keeps the messages already counted.
@@ -242,26 +238,14 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
         return Ok(JobRun::Finished);
     }
     let resume = if beside_imap {
-        Resume {
-            messages: 0,
-            domains: BTreeSet::new(),
-            folder_sets: BTreeMap::new(),
-        }
+        Resume::fresh()
     } else {
         load_resume(ctx)?
     };
-    let info = ctx
-        .file(FILE_KEY)?
-        .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
-    let mut files = ctx.open_file(FILE_KEY)?;
-    if files.is_empty() {
-        return Err(PluginError::Other("Choose a Takeout archive first.".into()));
-    }
-    let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
+    let (mut files, kind) = archive::open(ctx, FILE_KEY, archive::CHOOSE_ARCHIVE)?;
     let snap = archive::read_files(&mut files, kind, &resume, pause, &mut |done, total| {
         ctx.report(done, total, "Reading the archive");
-    })
-    .map_err(PluginError::Other)?;
+    })?;
     if snap.paused {
         if !beside_imap {
             save_progress(ctx, snap.messages, &snap.domains)?;

@@ -11,6 +11,7 @@ use super::view::state;
 use super::{MoveItem, CALENDAR_TARGET, CHECKPOINT_EVERY, CONTACTS_TARGET, MAIL_TARGET};
 use crate::mail::limits;
 use crate::mail::mbox::messages::{self, CopyMark};
+use crate::takeout::archive::CHOOSE_ARCHIVE;
 use crate::takeout::archive::{self, Class};
 
 /// Run one save job.
@@ -21,11 +22,7 @@ pub fn run(
 ) -> Result<JobRun, PluginError> {
     let item =
         MoveItem::from_job(kind).ok_or_else(|| PluginError::Other(format!("no job `{kind}`")))?;
-    let info = ctx
-        .file(crate::takeout::FILE_KEY)?
-        .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
-    let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
-    let mut files = ctx.open_file(crate::takeout::FILE_KEY)?;
+    let (mut files, kind) = archive::open(ctx, crate::takeout::FILE_KEY, CHOOSE_ARCHIVE)?;
     match item {
         MoveItem::Mail => save_mail(ctx, &mut files, kind, pause),
         MoveItem::Contacts => save_contacts(ctx, &mut files, kind),
@@ -53,7 +50,7 @@ fn finish(ctx: &PluginContext, item: MoveItem, saved: u64) -> Result<JobRun, Plu
 fn save_mail(
     ctx: &PluginContext,
     files: &mut [std::fs::File],
-    kind: &str,
+    kind: archive::ArchiveKind,
     pause: &mut dyn FnMut() -> bool,
 ) -> Result<JobRun, PluginError> {
     let state = state(ctx, &[])?;
@@ -117,8 +114,7 @@ fn save_mail(
         )
         .map_err(|err| err.to_string())?;
         Ok(paused)
-    })
-    .map_err(PluginError::Other)?;
+    })?;
     out.flush()?;
     save(mark)?;
     if paused {
@@ -133,14 +129,13 @@ fn save_mail(
 fn save_contacts(
     ctx: &PluginContext,
     files: &mut [std::fs::File],
-    kind: &str,
+    kind: archive::ArchiveKind,
 ) -> Result<JobRun, PluginError> {
     let mut has_all = false;
     archive::each_entry(files, kind, Class::Contacts, &mut |path, _| {
         has_all = is_all_contacts(path);
         Ok(has_all)
-    })
-    .map_err(PluginError::Other)?;
+    })?;
     let mut out = BufWriter::new(ctx.create_file(CONTACTS_TARGET, false)?);
     let mut cards = 0u64;
     archive::each_entry(files, kind, Class::Contacts, &mut |path, entry| {
@@ -156,8 +151,7 @@ fn save_contacts(
             out.write_all(b"\n").map_err(|err| err.to_string())?;
         }
         Ok(false)
-    })
-    .map_err(PluginError::Other)?;
+    })?;
     out.flush()?;
     finish(ctx, MoveItem::Contacts, cards)
 }
@@ -172,7 +166,7 @@ fn is_all_contacts(path: &str) -> bool {
 fn save_calendars(
     ctx: &PluginContext,
     files: &mut [std::fs::File],
-    kind: &str,
+    kind: archive::ArchiveKind,
 ) -> Result<JobRun, PluginError> {
     let state = state(ctx, &[])?;
     let off: BTreeSet<String> = state
@@ -183,7 +177,7 @@ fn save_calendars(
         .collect();
     let mut events = 0u64;
     let mut written: BTreeSet<String> = BTreeSet::new();
-    let result = archive::each_entry(files, kind, Class::Calendars, &mut |path, entry| {
+    archive::each_entry(files, kind, Class::Calendars, &mut |path, entry| {
         let name = archive::calendar_name(path);
         if off.contains(&name) {
             return Ok(false);
@@ -204,8 +198,7 @@ fn save_calendars(
         written.insert(file_name);
         events += count_lines(&bytes, "BEGIN:VEVENT");
         Ok(false)
-    });
-    result.map_err(PluginError::Other)?;
+    })?;
     finish(ctx, MoveItem::Calendar, events)
 }
 

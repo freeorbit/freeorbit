@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 
-use dealphabet_plugin_api::cap_tar_records;
+use dealphabet_plugin_api::{cap_tar_records, PluginContext, PluginError};
 use flate2::read::GzDecoder;
 use tar::Archive;
 use zip::ZipArchive;
@@ -68,6 +68,9 @@ pub struct Snapshot {
     pub owner: Option<String>,
 }
 
+/// What is said when no archive has been picked.
+pub const CHOOSE_ARCHIVE: &str = "Choose a Takeout archive first.";
+
 /// How far an earlier attempt got. Mail messages already counted are skipped.
 /// Contacts and calendars are counted again from the start; they are small.
 #[derive(Debug, Clone)]
@@ -77,25 +80,63 @@ pub struct Resume {
     pub folder_sets: BTreeMap<String, u64>,
 }
 
-pub fn kind_of(name: &str) -> Result<&'static str, String> {
+impl Resume {
+    /// Nothing read yet.
+    pub fn fresh() -> Self {
+        Self {
+            messages: 0,
+            domains: BTreeSet::new(),
+            folder_sets: BTreeMap::new(),
+        }
+    }
+}
+
+/// How an archive is packed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArchiveKind {
+    Zip,
+    Tgz,
+}
+
+/// How a file is packed, from its name.
+pub fn kind_of(name: &str) -> Result<ArchiveKind, PluginError> {
     let lower = name.to_ascii_lowercase();
     if lower.ends_with(".zip") {
-        Ok("zip")
+        Ok(ArchiveKind::Zip)
     } else if lower.ends_with(".tgz") || lower.ends_with(".tar.gz") {
-        Ok("tgz")
+        Ok(ArchiveKind::Tgz)
     } else {
-        Err("Choose a Takeout .zip or .tgz file.".into())
+        Err(PluginError::Other(
+            "Choose a Takeout .zip or .tgz file.".into(),
+        ))
     }
+}
+
+/// Open the archive picked under `key`, every part in order. `missing` is the
+/// line to show when there is none.
+pub fn open(
+    ctx: &PluginContext,
+    key: &str,
+    missing: &str,
+) -> Result<(Vec<File>, ArchiveKind), PluginError> {
+    let not_there = || PluginError::Other(missing.to_owned());
+    let info = ctx.file(key)?.ok_or_else(not_there)?;
+    let kind = kind_of(&info.name)?;
+    let files = ctx.open_file(key)?;
+    if files.is_empty() {
+        return Err(not_there());
+    }
+    Ok((files, kind))
 }
 
 /// Read every part of an archive, opened in order.
 pub fn read_files(
     files: &mut [File],
-    kind: &str,
+    kind: ArchiveKind,
     resume: &Resume,
     pause: &mut dyn FnMut() -> bool,
     progress: &mut dyn FnMut(u64, u64),
-) -> Result<Snapshot, String> {
+) -> Result<Snapshot, PluginError> {
     if pause() {
         return Ok(empty_paused(resume));
     }
@@ -104,50 +145,32 @@ pub fn read_files(
 
 fn read_listed(
     files: &mut [File],
-    kind: &str,
+    kind: ArchiveKind,
     resume: &Resume,
     pause: &mut dyn FnMut() -> bool,
     progress: &mut dyn FnMut(u64, u64),
-) -> Result<Snapshot, String> {
+) -> Result<Snapshot, PluginError> {
+    let plans = list_all(files, kind)?;
     let mut paths = Vec::new();
-    let mut plans: Vec<Vec<Listed>> = Vec::new();
-    let mut saw_takeout = false;
     let mut bytes_total = 0u64;
     let mut mailbox_bytes = 0u64;
     let mut mail_files = 0u64;
     let mut contact_files = 0u64;
     let mut calendar_files = 0u64;
-    for file in files.iter_mut() {
-        file.seek(SeekFrom::Start(0))
-            .map_err(|_| INCOMPLETE.to_owned())?;
-        let part = match kind {
-            "zip" => list_zip(file)?,
-            _ => list_tgz(file)?,
-        };
-        for item in &part {
-            if item.path.split('/').any(|p| p == "Takeout") {
-                saw_takeout = true;
-            }
-            paths.push(item.path.clone());
-            if let Some(class) = item.class {
-                bytes_total += item.size;
-                match class {
-                    Class::Mail => {
-                        mailbox_bytes += item.size;
-                        mail_files += 1;
-                    }
-                    Class::Contacts => contact_files += 1,
-                    Class::Calendars => calendar_files += 1,
-                    Class::Filters => {}
+    for item in plans.iter().flatten() {
+        paths.push(item.path.clone());
+        if let Some(class) = item.class {
+            bytes_total += item.size;
+            match class {
+                Class::Mail => {
+                    mailbox_bytes += item.size;
+                    mail_files += 1;
                 }
+                Class::Contacts => contact_files += 1,
+                Class::Calendars => calendar_files += 1,
+                Class::Filters => {}
             }
         }
-        plans.push(part);
-        file.seek(SeekFrom::Start(0))
-            .map_err(|_| INCOMPLETE.to_owned())?;
-    }
-    if !saw_takeout {
-        return Err(NOT_TAKEOUT.to_owned());
     }
     progress(0, bytes_total);
 
@@ -159,92 +182,30 @@ fn read_listed(
     let mut contact_cards = ContactFiles::new(MAX_CONTACTS_KEPT);
     let mut mail = MailScan::new(resume);
     let mut bytes_done = 0u64;
-    let mut paused = false;
-
-    for (file, plan) in files.iter_mut().zip(plans.iter()) {
-        if paused {
-            break;
-        }
-        file.seek(SeekFrom::Start(0))
-            .map_err(|_| INCOMPLETE.to_owned())?;
-        match kind {
-            "zip" => {
-                let mut archive = ZipArchive::new(file).map_err(|_| INCOMPLETE.to_owned())?;
-                for item in plan {
-                    if paused {
-                        break;
-                    }
-                    let Some(class) = item.class else { continue };
-                    let mut entry = archive
-                        .by_index(item.index)
-                        .map_err(|_| INCOMPLETE.to_owned())?;
-                    match class {
-                        Class::Contacts => {
-                            contacts += read_contacts(&mut entry, &item.path, &mut contact_cards)?;
-                            bytes_done += item.size;
-                        }
-                        Class::Calendars => {
-                            if let Some(events) = calendar_events(&mut entry)? {
-                                calendars += 1;
-                                calendar_list.push((calendar_name(&item.path), events));
-                            }
-                            bytes_done += item.size;
-                        }
-                        Class::Mail => {
-                            paused = mail.read(&mut entry, pause)?;
-                            if !paused {
-                                bytes_done += item.size;
-                            }
-                            progress(bytes_done.min(bytes_total), bytes_total);
-                        }
-                        Class::Filters => {
-                            read_filters(&mut entry, &mut filters, &mut filter_bytes)?;
-                            bytes_done += item.size;
-                        }
-                    }
+    let paused = walk(files, kind, &plans, &mut |path, class, size, mut entry| {
+        match class {
+            Class::Contacts => {
+                contacts += read_contacts(&mut entry, path, &mut contact_cards)?;
+            }
+            Class::Calendars => {
+                if let Some(events) = calendar_events(&mut entry)? {
+                    calendars += 1;
+                    calendar_list.push((calendar_name(path), events));
                 }
             }
-            _ => {
-                let (reader, cap) = cap_tar_records(GzDecoder::new(file));
-                let mut archive = Archive::new(reader);
-                let entries = archive.entries().map_err(|_| INCOMPLETE.to_owned())?;
-                for entry in entries {
-                    if paused {
-                        break;
-                    }
-                    let mut entry = tgz_member(entry, &cap)?;
-                    let path = tgz_path(&entry)?;
-                    let Some(class) = classify(&path) else {
-                        continue;
-                    };
-                    let size = entry.size();
-                    match class {
-                        Class::Contacts => {
-                            contacts += read_contacts(&mut entry, &path, &mut contact_cards)?;
-                            bytes_done += size;
-                        }
-                        Class::Calendars => {
-                            if let Some(events) = calendar_events(&mut entry)? {
-                                calendars += 1;
-                                calendar_list.push((calendar_name(&path), events));
-                            }
-                            bytes_done += size;
-                        }
-                        Class::Mail => {
-                            paused = mail.read(&mut entry, pause)?;
-                            if !paused {
-                                bytes_done += size;
-                            }
-                        }
-                        Class::Filters => {
-                            read_filters(&mut entry, &mut filters, &mut filter_bytes)?;
-                            bytes_done += size;
-                        }
-                    }
+            Class::Mail => {
+                if mail.read(&mut entry, pause)? {
+                    return Ok(true);
                 }
             }
+            Class::Filters => {
+                read_filters(&mut entry, &mut filters, &mut filter_bytes)?;
+            }
         }
-    }
+        bytes_done += size;
+        progress(bytes_done.min(bytes_total), bytes_total);
+        Ok(false)
+    })?;
 
     let mut missing = Vec::new();
     if mail_files == 0 {
@@ -330,61 +291,96 @@ fn read_filters<R: Read>(
 /// returns true to stop early, and so does this.
 pub fn each_entry(
     files: &mut [File],
-    kind: &str,
+    kind: ArchiveKind,
     class: Class,
-    visit: &mut dyn FnMut(&str, &mut dyn Read) -> Result<bool, String>,
-) -> Result<bool, String> {
-    let mut plans: Vec<Vec<Listed>> = Vec::new();
+    visit: &mut dyn FnMut(&str, &mut dyn Read) -> Result<bool, PluginError>,
+) -> Result<bool, PluginError> {
+    let plans = list_all(files, kind)?;
+    walk(files, kind, &plans, &mut |path, found, _, entry| {
+        if found == class {
+            visit(path, entry)
+        } else {
+            Ok(false)
+        }
+    })
+}
+
+/// List every part. An archive with no Takeout folder is refused here.
+fn list_all(files: &mut [File], kind: ArchiveKind) -> Result<Vec<Vec<Listed>>, PluginError> {
+    let mut plans = Vec::new();
     for file in files.iter_mut() {
         file.seek(SeekFrom::Start(0))
             .map_err(|_| INCOMPLETE.to_owned())?;
         plans.push(match kind {
-            "zip" => list_zip(file)?,
-            _ => list_tgz(file)?,
+            ArchiveKind::Zip => list_zip(file)?,
+            ArchiveKind::Tgz => list_tgz(file)?,
         });
-        file.seek(SeekFrom::Start(0))
-            .map_err(|_| INCOMPLETE.to_owned())?;
     }
-    if !plans
+    let takeout = plans
         .iter()
         .flatten()
-        .any(|item| item.path.split('/').any(|p| p == "Takeout"))
-    {
-        return Err(NOT_TAKEOUT.to_owned());
+        .any(|item| item.path.split('/').any(|p| p == "Takeout"));
+    if takeout {
+        Ok(plans)
+    } else {
+        Err(PluginError::Other(NOT_TAKEOUT.to_owned()))
     }
-    for (file, plan) in files.iter_mut().zip(plans.iter()) {
+}
+
+/// What `walk` calls for each classified entry: its path, class, size, and
+/// bytes. It returns true to stop.
+type Visit<'a> = dyn FnMut(&str, Class, u64, &mut dyn Read) -> Result<bool, PluginError> + 'a;
+
+/// Go through every classified entry of every part, in archive order.
+fn walk(
+    files: &mut [File],
+    kind: ArchiveKind,
+    plans: &[Vec<Listed>],
+    visit: &mut Visit<'_>,
+) -> Result<bool, PluginError> {
+    for (file, plan) in files.iter_mut().zip(plans) {
         file.seek(SeekFrom::Start(0))
             .map_err(|_| INCOMPLETE.to_owned())?;
-        match kind {
-            "zip" => {
-                let mut archive = ZipArchive::new(file).map_err(|_| INCOMPLETE.to_owned())?;
-                for item in plan {
-                    if item.class != Some(class) {
-                        continue;
-                    }
-                    let mut entry = archive
-                        .by_index(item.index)
-                        .map_err(|_| INCOMPLETE.to_owned())?;
-                    if visit(&item.path, &mut entry)? {
-                        return Ok(true);
-                    }
-                }
-            }
-            _ => {
-                let (reader, cap) = cap_tar_records(GzDecoder::new(file));
-                let mut archive = Archive::new(reader);
-                let entries = archive.entries().map_err(|_| INCOMPLETE.to_owned())?;
-                for entry in entries {
-                    let mut entry = tgz_member(entry, &cap)?;
-                    let path = tgz_path(&entry)?;
-                    if classify(&path) != Some(class) {
-                        continue;
-                    }
-                    if visit(&path, &mut entry)? {
-                        return Ok(true);
-                    }
-                }
-            }
+        let stopped = match kind {
+            ArchiveKind::Zip => walk_zip(file, plan, visit)?,
+            ArchiveKind::Tgz => walk_tgz(file, visit)?,
+        };
+        if stopped {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// One `.zip` part, in the order it was listed.
+fn walk_zip(file: &mut File, plan: &[Listed], visit: &mut Visit<'_>) -> Result<bool, PluginError> {
+    let mut archive = ZipArchive::new(file).map_err(|_| INCOMPLETE.to_owned())?;
+    for item in plan {
+        let Some(class) = item.class else { continue };
+        let mut entry = archive
+            .by_index(item.index)
+            .map_err(|_| INCOMPLETE.to_owned())?;
+        if visit(&item.path, class, item.size, &mut entry)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// One `.tgz` part. A tar stream has no index, so it is read in order.
+fn walk_tgz(file: &mut File, visit: &mut Visit<'_>) -> Result<bool, PluginError> {
+    let (reader, cap) = cap_tar_records(GzDecoder::new(file));
+    let mut archive = Archive::new(reader);
+    let entries = archive.entries().map_err(|_| INCOMPLETE.to_owned())?;
+    for entry in entries {
+        let mut entry = tgz_member(entry, &cap)?;
+        let path = tgz_path(&entry)?;
+        let Some(class) = classify(&path) else {
+            continue;
+        };
+        let size = entry.size();
+        if visit(&path, class, size, &mut entry)? {
+            return Ok(true);
         }
     }
     Ok(false)
@@ -505,15 +501,15 @@ pub(crate) fn check_path(name: &str) -> Result<String, String> {
 mod tests {
     use super::*;
 
-    fn read_fixture(name: &str) -> Result<Snapshot, String> {
-        read_kind(name, "zip")
+    fn read_fixture(name: &str) -> Result<Snapshot, PluginError> {
+        read_kind(name, ArchiveKind::Zip)
     }
 
-    fn read_tgz(name: &str) -> Result<Snapshot, String> {
-        read_kind(name, "tgz")
+    fn read_tgz(name: &str) -> Result<Snapshot, PluginError> {
+        read_kind(name, ArchiveKind::Tgz)
     }
 
-    fn read_kind(name: &str, kind: &str) -> Result<Snapshot, String> {
+    fn read_kind(name: &str, kind: ArchiveKind) -> Result<Snapshot, PluginError> {
         let mut opened = File::open(crate::fixture(name)).unwrap();
         let resume = Resume {
             messages: 0,
@@ -532,13 +528,13 @@ mod tests {
     #[test]
     fn unrelated_files_are_not_a_takeout() {
         let err = read_fixture("takeout-not-takeout.zip").unwrap_err();
-        assert_eq!(err, NOT_TAKEOUT);
+        assert_eq!(err.to_string(), NOT_TAKEOUT);
     }
 
     #[test]
     fn a_path_that_leaves_the_archive_is_refused() {
         let err = read_fixture("takeout-path-traversal.zip").unwrap_err();
-        assert_eq!(err, ESCAPES);
+        assert_eq!(err.to_string(), ESCAPES);
     }
 
     #[test]
@@ -551,13 +547,13 @@ mod tests {
     #[test]
     fn a_cut_off_zip_fails_without_a_summary() {
         let err = read_fixture("takeout-truncated.zip").unwrap_err();
-        assert_eq!(err, INCOMPLETE);
+        assert_eq!(err.to_string(), INCOMPLETE);
     }
 
     #[test]
     fn a_long_name_past_the_cap_is_refused_and_one_inside_it_is_read() {
         let refused = read_tgz("takeout-long-name.tgz");
-        assert_eq!(refused.err().as_deref(), Some(INCOMPLETE));
+        assert_eq!(refused.unwrap_err().to_string(), INCOMPLETE);
         let snap = read_tgz("takeout-deep-path.tgz").unwrap();
         assert_eq!(snap.messages, 1);
     }

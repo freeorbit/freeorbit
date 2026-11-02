@@ -178,14 +178,7 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     let (end, paused) = if ctx.with_db(crate::gmail_imap::is_source)? {
         crate::gmail_imap::each_header(ctx, skip, pause, &mut progress, &mut visit)?
     } else {
-        let info = ctx
-            .file(FILE_KEY)?
-            .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
-        let mut files = ctx.open_file(FILE_KEY)?;
-        if files.is_empty() {
-            return Err(PluginError::Other("Choose a Takeout archive first.".into()));
-        }
-        let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
+        let (mut files, kind) = archive::open(ctx, FILE_KEY, archive::CHOOSE_ARCHIVE)?;
         crate::takeout::mail_pass::scan_mail(
             &mut files,
             kind,
@@ -193,8 +186,7 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
             pause,
             &mut progress,
             &mut |headers| visit(headers),
-        )
-        .map_err(PluginError::Other)?
+        )?
     };
     if let Some(err) = failed.into_inner() {
         return Err(err);

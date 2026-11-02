@@ -175,11 +175,8 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
         seen = n.saturating_sub(start);
         paused
     } else {
-        let info = ctx
-            .file(crate::takeout::FILE_KEY)?
-            .ok_or_else(|| PluginError::Other("Choose a Takeout archive first.".into()))?;
-        let kind = archive::kind_of(&info.name).map_err(PluginError::Other)?;
-        let mut files = ctx.open_file(crate::takeout::FILE_KEY)?;
+        let (mut files, kind) =
+            archive::open(ctx, crate::takeout::FILE_KEY, archive::CHOOSE_ARCHIVE)?;
         let mut skip = start;
         archive::each_entry(&mut files, kind, Class::Mail, &mut |_, entry| {
             mbox::messages::each_message(entry, &mut skip, &mut seen, pause, &mut |message| {
@@ -192,9 +189,8 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
                 })
                 .map_err(std::io::Error::other)
             })
-            .map_err(|err| err.to_string())
-        })
-        .map_err(PluginError::Other)?
+            .map_err(|err| PluginError::Other(err.to_string()))
+        })?
     };
     let paused = paused || stop.is_some();
     save(&work, start + seen)?;
