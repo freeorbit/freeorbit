@@ -76,34 +76,7 @@ export function PluginDetail({
           </Button>
         </div>
       )}
-      <div className={styles.uses}>
-        <SectionLabel>What it will use</SectionLabel>
-        <InfoList variant="joined" label="What it will use">
-          {permissionLines(plugin.manifest).map((line) => (
-            <InfoRow
-              key={line.id}
-              title={line.title}
-              detail={line.detail}
-              trailing={
-                <span className={styles.lineMeta}>
-                  {!plugin.installed && (
-                    <Button
-                      className={styles.decline}
-                      aria-pressed={declined.has(line.id)}
-                      aria-label={`${declined.has(line.id) ? "Include" : "Decline"} ${line.title}`}
-                      onClick={() => onToggleLine(line.id)}
-                    >
-                      {declined.has(line.id) ? "Include" : "Decline"}
-                    </Button>
-                  )}
-                  <span className={styles.tag}>{line.trailing}</span>
-                  {lineDeclined(plugin, line, declined) && <span className={styles.declinedTag}>Declined</span>}
-                </span>
-              }
-            />
-          ))}
-        </InfoList>
-      </div>
+      <WhatItUses plugin={plugin} declined={declined} onToggleLine={onToggleLine} />
       {plugin.installed ? (
         <div className={styles.bar}>
           <Button onClick={() => onEnabled(false)} disabled={busy}>
@@ -136,6 +109,48 @@ export function PluginDetail({
         </div>
       )}
     </>
+  );
+}
+
+/** What the plugin will use, a line each, with Decline on what can be left out before install. */
+function WhatItUses({
+  plugin,
+  declined,
+  onToggleLine,
+}: {
+  plugin: PluginSummary;
+  declined: Set<string>;
+  onToggleLine: (id: string) => void;
+}) {
+  return (
+    <div className={styles.uses}>
+      <SectionLabel>What it will use</SectionLabel>
+      <InfoList variant="joined" label="What it will use">
+        {permissionLines(plugin.manifest).map((line) => (
+          <InfoRow
+            key={line.id}
+            title={line.title}
+            detail={line.detail}
+            trailing={
+              <span className={styles.lineMeta}>
+                {!plugin.installed && (
+                  <Button
+                    className={styles.decline}
+                    aria-pressed={declined.has(line.id)}
+                    aria-label={`${declined.has(line.id) ? "Include" : "Decline"} ${line.title}`}
+                    onClick={() => onToggleLine(line.id)}
+                  >
+                    {declined.has(line.id) ? "Include" : "Decline"}
+                  </Button>
+                )}
+                <span className={styles.tag}>{line.trailing}</span>
+                {lineDeclined(plugin, line, declined) && <span className={styles.declinedTag}>Declined</span>}
+              </span>
+            }
+          />
+        ))}
+      </InfoList>
+    </div>
   );
 }
 
