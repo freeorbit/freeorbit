@@ -10,8 +10,8 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button, ErrorLine, Icon } from "@dealphabet/ui-kit";
 
-import { PLUGIN } from "../../plugin.ts";
-import { StepHelp } from "../../StepHelp.tsx";
+import { PLUGIN } from "../../../plugin.ts";
+import { StepHelp } from "../../../StepHelp.tsx";
 import { searchPeople, tellHelp, tellPeople } from "./tellParts.ts";
 import { ConfirmSend, Results } from "./TellResults.tsx";
 import { useTell } from "./useTell.ts";

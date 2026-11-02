@@ -2,7 +2,7 @@ import type { Finish, FoundService, ItemStatus, ScanStatus, Tell } from "@dealph
 import { percent } from "@dealphabet/plugin-client/format";
 import type { StatusState } from "@dealphabet/ui-kit";
 
-import { stillToTell, tellStatus } from "./accounts/tellStatus.ts";
+import { stillToTell, tellStatus } from "./accounts/tell/tellStatus.ts";
 
 export const NOT_STARTED = "Not started";
 

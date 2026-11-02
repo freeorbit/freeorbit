@@ -11,7 +11,7 @@ import {
   type Tell,
 } from "@dealphabet/plugin-client";
 
-import { PLUGIN } from "../../plugin.ts";
+import { PLUGIN } from "../../../plugin.ts";
 import { draftLine } from "./tellParts.ts";
 
 /** The Tell tab's state and what can be done to it. Nothing here sends without `send`. */

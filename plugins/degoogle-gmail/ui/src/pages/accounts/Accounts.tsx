@@ -18,8 +18,8 @@ import { checklistLabel } from "../../format.ts";
 import { StepHelp } from "../../StepHelp.tsx";
 import { Checklist } from "./Checklist.tsx";
 import { ScanTab } from "./ScanTab.tsx";
-import { TellContacts } from "./TellContacts.tsx";
-import { tellStatus } from "./tellStatus.ts";
+import { TellContacts } from "./tell/TellContacts.tsx";
+import { tellStatus } from "./tell/tellStatus.ts";
 import styles from "./Accounts.module.css";
 
 type Tab = "checklist" | "scan" | "contacts";

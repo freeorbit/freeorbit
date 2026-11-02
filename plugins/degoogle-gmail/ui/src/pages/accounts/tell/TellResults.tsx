@@ -1,7 +1,7 @@
 import type { Tell } from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Pill } from "@dealphabet/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
+import { StepHelp } from "../../../StepHelp.tsx";
 import { stillToTell } from "./tellStatus.ts";
 import styles from "./TellContacts.module.css";
 
