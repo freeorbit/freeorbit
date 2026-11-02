@@ -471,4 +471,15 @@ mod tests {
         assert_eq!(ask.whole_reply(), ("{}".to_owned(), None));
         assert_eq!(server.join().unwrap(), [true, false]);
     }
+
+    #[test]
+    fn outside_text_past_the_limit_is_cut_and_stays_marked() {
+        let long = "a".repeat(MAX_DATA_CHARS + 1);
+        let data = marked_data(&long);
+        assert!(data.starts_with(DATA_NOTE));
+        assert_eq!(
+            data.chars().count(),
+            DATA_NOTE.chars().count() + 2 + MAX_DATA_CHARS
+        );
+    }
 }

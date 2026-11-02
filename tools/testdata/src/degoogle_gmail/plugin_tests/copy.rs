@@ -178,6 +178,25 @@ fn a_dropped_connection_fails_the_folders_and_a_retry_finishes_without_duplicate
 }
 
 #[test]
+fn a_copy_that_loses_its_archive_leaves_no_folder_copying() {
+    let Some((server, user)) = greenmail() else {
+        return;
+    };
+    let (_dir, core) = ready(server.port, &user);
+    let ctx = core.context(GMAIL).unwrap();
+    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
+    start(&core);
+    std::fs::remove_file(core.data_dir().join("Takeout.zip")).unwrap();
+    assert!(gmail::run_copy_job(&ctx, &mut || false).is_err());
+    let folders = copy(&core).folders;
+    assert!(folders.iter().all(|f| f.state != FolderState::Copying));
+    assert!(folders
+        .iter()
+        .filter(|f| f.state == FolderState::Failed)
+        .all(|f| !f.message.is_empty()));
+}
+
+#[test]
 fn a_paused_copy_resumes_where_it_stopped() {
     let Some((server, user)) = greenmail() else {
         return;

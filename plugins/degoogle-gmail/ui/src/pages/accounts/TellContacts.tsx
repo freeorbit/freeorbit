@@ -27,17 +27,6 @@ function draftLine(onThisComputer: boolean, server: string | null, encrypted: bo
   return `A draft sends only your two addresses and this message to ${server}${encrypted ? "" : ", not encrypted"}.`;
 }
 
-/** The tab label's status, such as "12 picked" or "10 of 12 sent". */
-export function tellStatus(tell: Tell | null): string {
-  if (!tell) return "";
-  const picked = tell.people.filter((p) => p.picked);
-  const sent = picked.filter((p) => p.outcome === "sent" || p.outcome === "told").length;
-  if (tell.nobody) return "Done";
-  if (picked.length === 0) return "Not started";
-  if (sent > 0) return `${sent} of ${picked.length} sent`;
-  return `${picked.length} picked`;
-}
-
 // gm-accounts-tell, gm-accounts-tell-confirm, gm-accounts-tell-sent,
 // gm-accounts-tell-guided (GM-19, GM-20). Nothing is sent before the user
 // confirms, and nothing goes anywhere but their own new mailbox.

@@ -511,15 +511,10 @@ mod tests {
 
     fn read_kind(name: &str, kind: ArchiveKind) -> Result<Snapshot, PluginError> {
         let mut opened = File::open(crate::fixture(name)).unwrap();
-        let resume = Resume {
-            messages: 0,
-            domains: BTreeSet::new(),
-            folder_sets: BTreeMap::new(),
-        };
         read_files(
             std::slice::from_mut(&mut opened),
             kind,
-            &resume,
+            &Resume::fresh(),
             &mut || false,
             &mut |_, _| {},
         )
@@ -535,6 +530,22 @@ mod tests {
     fn a_path_that_leaves_the_archive_is_refused() {
         let err = read_fixture("takeout-path-traversal.zip").unwrap_err();
         assert_eq!(err.to_string(), ESCAPES);
+    }
+
+    #[test]
+    fn a_tgz_read_reports_its_progress() {
+        let mut files = vec![File::open(crate::fixture("takeout-deep-path.tgz")).unwrap()];
+        let mut last = (0, 0);
+        read_files(
+            &mut files,
+            ArchiveKind::Tgz,
+            &Resume::fresh(),
+            &mut || false,
+            &mut |done, total| last = (done, total),
+        )
+        .unwrap();
+        assert!(last.1 > 0);
+        assert_eq!(last.0, last.1);
     }
 
     #[test]

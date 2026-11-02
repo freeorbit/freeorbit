@@ -1,7 +1,6 @@
 export * from "./bindings";
 export type { PluginCatalogCopy, PluginPart, PluginUi } from "./ui";
 export {
-  isWebAddress,
   openWebAddress,
   pickFile,
   pickFolder,
@@ -16,7 +15,7 @@ export {
   openAssistantPanel,
   useAssistantActions,
 } from "./assistant";
-export { errorText, formatBytes, longDate, percent } from "./format";
+export { errorText, formatBytes, isWebAddress, longDate, percent } from "./format";
 export { usePolled, type PollHandlers } from "./polling";
 
 import type { CommandError } from "./bindings";

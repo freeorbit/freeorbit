@@ -1,3 +1,4 @@
+import { isWebAddress } from "./format";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
@@ -32,11 +33,6 @@ export async function pickSaveTarget(options: {
   return typeof picked === "string" ? picked : null;
 }
 
-/** The backend's rule: http or https, a host, and no whitespace anywhere. */
-export function isWebAddress(address: string): boolean {
-  const match = /^https?:\/\/([^/?#]*)/i.exec(address);
-  return !!match && match[1] !== "" && !/\s/.test(address);
-}
 
 /** Tests set `window.__dealphabetLinkStub` to an array, and links are recorded there instead of opened (the link-stub rule). */
 type LinkStubWindow = { __dealphabetLinkStub?: string[] };

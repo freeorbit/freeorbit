@@ -184,6 +184,22 @@ fn a_refused_sign_in_offers_a_newer_takeout() {
 }
 
 #[test]
+fn a_pause_stops_the_watch_between_batches() {
+    let Some((_dir, core, smtp, user)) = watching() else {
+        return;
+    };
+    deliver(smtp, &user, &stragglers::mix()[0], 0);
+    let ctx = core.context(GMAIL).unwrap();
+    let mut asked = 0;
+    let run = gmail::run_watch_job(&ctx, &mut || {
+        asked += 1;
+        asked > 1
+    })
+    .unwrap();
+    assert_eq!(run, dealphabet_plugin_api::JobRun::Paused);
+}
+
+#[test]
 fn a_mailbox_with_no_listener_offers_a_newer_takeout() {
     let Some((_dir, core, _smtp, _user)) = watching() else {
         return;

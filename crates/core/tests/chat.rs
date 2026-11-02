@@ -624,6 +624,16 @@ fn a_move_back_to_a_cloud_service_keeps_local_lines_from_it() {
 }
 
 #[test]
+fn a_question_past_the_limit_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, seen) = model_server("200 OK", &["Local"]);
+    let core = ready(dir.path(), &address);
+    let long = "a".repeat(8_001);
+    assert!(core.send_chat("sample", &long).is_err());
+    assert!(seen.lock().unwrap().is_empty());
+}
+
+#[test]
 fn a_restored_address_never_gets_the_key() {
     let dir = tempfile::tempdir().unwrap();
     let files = tempfile::tempdir().unwrap();

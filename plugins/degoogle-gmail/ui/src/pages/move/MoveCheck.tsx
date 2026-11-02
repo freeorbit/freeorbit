@@ -4,7 +4,8 @@ import type { CheckRow, CopyView, MoveItem } from "@dealphabet/plugin-client";
 import { Button, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
-import { CopyCheckRows, copyResult } from "./Copy.tsx";
+import { CopyCheckRows } from "./Copy.tsx";
+import { copyResult } from "./moveNotes.ts";
 import { NAMES, savedCount } from "./MoveItemStep.tsx";
 import styles from "./MoveSteps.module.css";
 

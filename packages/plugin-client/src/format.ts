@@ -28,3 +28,9 @@ export function longDate(seconds: number): string {
     year: "numeric",
   });
 }
+
+/** The backend's rule: http or https, a host, and no whitespace anywhere. */
+export function isWebAddress(address: string): boolean {
+  const match = /^https?:\/\/([^/?#]*)/i.exec(address);
+  return !!match && match[1] !== "" && !/\s/.test(address);
+}

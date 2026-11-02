@@ -12,6 +12,7 @@ import { Button, Pill } from "@dealphabet/ui-kit";
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../ConnectForm.tsx";
 import { StepHelp } from "../../StepHelp.tsx";
+import { copyResult } from "./moveNotes.ts";
 import styles from "./MoveSteps.module.css";
 
 // gm-move-connect, gm-move-connect-refused, gm-move-imap-ready, gm-move
@@ -324,11 +325,3 @@ export function CopyCheckRows({ copy, site }: { copy: CopyView; site: string }) 
   );
 }
 
-export function copyResult(folder: CopyFolder, site: string) {
-  if (folder.state !== "copied") return "Not copied yet.";
-  if (folder.counted === null || folder.counted === undefined) return "Count again to check.";
-  const diff = folder.counted - folder.count;
-  if (diff === 0) return "Same.";
-  const text = `${Math.abs(diff).toLocaleString()} ${diff < 0 ? "fewer" : "more"} at ${site}.`;
-  return folder.accepted ? `${text} Accepted.` : text;
-}

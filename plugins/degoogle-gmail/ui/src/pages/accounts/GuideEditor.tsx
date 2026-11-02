@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import {
   commands,
-  isWebAddress,
   unwrap,
   useAction,
   type GuideSection,
@@ -12,6 +11,7 @@ import {
 } from "@dealphabet/plugin-client";
 import { Button, ErrorLine, guideHolds, Icon } from "@dealphabet/ui-kit";
 
+import { webAddress } from "./webAddress.ts";
 import styles from "./GuideEditor.module.css";
 
 export type EditMode = "sections" | "note";
@@ -34,15 +34,6 @@ interface DraftSection {
 
 let nextKey = 0;
 const key = () => ++nextKey;
-
-/** The same rule as the backend: a bare address gets `https://`, any other scheme is refused. */
-export function webAddress(typed: string): string | null {
-  const value = typed.trim();
-  if (isWebAddress(value)) return value;
-  if (/^[a-z][a-z0-9+-]*:/i.test(value)) return null;
-  const address = `https://${value}`;
-  return isWebAddress(address) ? address : null;
-}
 
 /** True when neither field of a link button was filled in. */
 function blankLink(link: DraftLink): boolean {

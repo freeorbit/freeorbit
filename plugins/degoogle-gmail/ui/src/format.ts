@@ -1,14 +1,14 @@
-import {
-  formatBytes,
-  percent,
-  type Finish,
-  type FoundService,
-  type JobSnapshot,
-  type PrepareStatus,
-  type ReadPhase,
-  type TakeoutSummary,
+import { formatBytes, percent } from "@dealphabet/plugin-client/format";
+import type {
+  Finish,
+  FoundService,
+  JobSnapshot,
+  PrepareStatus,
+  ReadPhase,
+  TakeoutSummary,
 } from "@dealphabet/plugin-client";
-import { counted, type StatusState } from "@dealphabet/ui-kit";
+import type { StatusState } from "@dealphabet/ui-kit";
+import { counted } from "@dealphabet/ui-kit/format";
 
 /** A file's size, and how many parts it came in. */
 export function fileSizeLabel(bytes: number, parts: number): string {

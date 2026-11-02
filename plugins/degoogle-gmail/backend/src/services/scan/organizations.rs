@@ -243,3 +243,32 @@ fn has_word(subject: &str, word: &str) -> bool {
         .split(|c: char| !c.is_ascii_alphanumeric() && c != '-')
         .any(|token| token.eq_ignore_ascii_case(word))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn from(host: &str) -> Vec<(String, String)> {
+        vec![("from".to_owned(), format!("Sender <news@{host}>"))]
+    }
+
+    #[test]
+    fn a_stranger_cannot_add_rows_past_the_limit() {
+        let mut orgs = BTreeMap::new();
+        for n in 0..=MAX_DISTINCT {
+            absorb(&mut orgs, &from(&format!("sender{n}.test")));
+        }
+        assert_eq!(orgs.len(), MAX_DISTINCT);
+    }
+
+    #[test]
+    fn a_long_list_name_is_cut() {
+        let mut orgs = BTreeMap::new();
+        let mut headers = from("lists.test");
+        let name = "a".repeat(MAX_NAME + 1);
+        headers.push(("list-id".to_owned(), format!("{name} <news.lists.test>")));
+        absorb(&mut orgs, &headers);
+        let org = orgs.values().next().unwrap();
+        assert_eq!(org.name.chars().count(), MAX_NAME);
+    }
+}
