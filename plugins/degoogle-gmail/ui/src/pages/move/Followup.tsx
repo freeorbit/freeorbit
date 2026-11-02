@@ -128,54 +128,7 @@ export function ForwardMail({
                 <div className={styles.row}>
                   <OpenGmail label="Open Gmail's forwarding settings" url={GMAIL_FORWARDING} />
                 </div>
-                <div className={styles.approve}>
-                  <div className={styles.strong}>Which did you pick in Gmail?</div>
-                  <p className={styles.quiet}>
-                    This app does not change Gmail. It only remembers what you set there, so the next steps know.
-                  </p>
-                  <div className={styles.options} role="radiogroup" aria-label="What Gmail does with its copy">
-                    {[
-                      { value: true, title: "I kept a copy in Gmail", hint: "Gmail's option \"keep Gmail's copy in the Inbox\"." },
-                      {
-                        value: false,
-                        title: "I chose not to keep a copy",
-                        hint: "Gmail's option \"delete Gmail's copy\". It goes to Gmail's Trash.",
-                      },
-                    ].map((option) => {
-                      const picked = forward.turnedOn ? forward.keepCopy === option.value : keep === option.value;
-                      return (
-                        <label key={String(option.value)} className={picked ? `${styles.option} ${styles.optionOn}` : styles.option}>
-                          <input
-                            type="radio"
-                            name="keep-copy"
-                            checked={picked}
-                            disabled={busy}
-                            onChange={() => {
-                              setKeep(option.value);
-                              if (forward.turnedOn) step(option.value ? "on-keeping-copy" : "on-not-keeping");
-                            }}
-                          />
-                          <span>
-                            <span className={styles.strong}>{option.title}</span>
-                            <br />
-                            <span className={styles.hint}>{option.hint}</span>
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                  {!forward.turnedOn && (
-                    <div className={styles.row}>
-                      <Button
-                        variant="primary"
-                        disabled={busy}
-                        onClick={() => step(keep ? "on-keeping-copy" : "on-not-keeping")}
-                      >
-                        Forwarding is on in Gmail
-                      </Button>
-                    </div>
-                  )}
-                </div>
+                <KeepCopy forward={forward} keep={keep} busy={busy} onKeep={setKeep} onStep={step} />
                 {forward.turnedOn && (
                   <p className={styles.done}>
                     You said forwarding is on in Gmail,{" "}
@@ -191,6 +144,72 @@ export function ForwardMail({
         <div className={styles.after}>
           <div className={styles.afterLabel}>While forwarding is on</div>
           <p>New Gmail reaches {address}, and Finish uses it to spot services you missed.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Step 3's question: what the user chose in Gmail for its copy. The app only remembers it. */
+function KeepCopy({
+  forward,
+  keep,
+  busy,
+  onKeep,
+  onStep,
+}: {
+  forward: Forward;
+  keep: boolean;
+  busy: boolean;
+  onKeep: (keep: boolean) => void;
+  onStep: (next: ForwardStep) => void;
+}) {
+  return (
+    <div className={styles.approve}>
+      <div className={styles.strong}>Which did you pick in Gmail?</div>
+      <p className={styles.quiet}>
+        This app does not change Gmail. It only remembers what you set there, so the next steps know.
+      </p>
+      <div className={styles.options} role="radiogroup" aria-label="What Gmail does with its copy">
+        {[
+          { value: true, title: "I kept a copy in Gmail", hint: "Gmail's option \"keep Gmail's copy in the Inbox\"." },
+          {
+            value: false,
+            title: "I chose not to keep a copy",
+            hint: "Gmail's option \"delete Gmail's copy\". It goes to Gmail's Trash.",
+          },
+        ].map((option) => {
+          const picked = forward.turnedOn ? forward.keepCopy === option.value : keep === option.value;
+          return (
+            <label key={String(option.value)} className={picked ? `${styles.option} ${styles.optionOn}` : styles.option}>
+              <input
+                type="radio"
+                name="keep-copy"
+                checked={picked}
+                disabled={busy}
+                onChange={() => {
+                  onKeep(option.value);
+                  if (forward.turnedOn) onStep(option.value ? "on-keeping-copy" : "on-not-keeping");
+                }}
+              />
+              <span>
+                <span className={styles.strong}>{option.title}</span>
+                <br />
+                <span className={styles.hint}>{option.hint}</span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      {!forward.turnedOn && (
+        <div className={styles.row}>
+          <Button
+            variant="primary"
+            disabled={busy}
+            onClick={() => onStep(keep ? "on-keeping-copy" : "on-not-keeping")}
+          >
+            Forwarding is on in Gmail
+          </Button>
         </div>
       )}
     </div>
