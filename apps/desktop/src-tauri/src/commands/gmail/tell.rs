@@ -1,7 +1,7 @@
 //! Tell your contacts the new address (GM-19, GM-20).
 
 use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{Tell, TELL_HOST_ID, TELL_JOB_KIND, TELL_JOB_PART, TELL_JOB_TITLE};
+use dealphabet_degoogle_gmail::{Tell, TELL_HOST_ID};
 use tauri::State;
 
 use super::{jobs, CommandError, GMAIL};
@@ -77,8 +77,7 @@ pub fn gmail_tell_send(
     port: u16,
 ) -> Result<Tell, CommandError> {
     core.approve_host(GMAIL, TELL_HOST_ID, &server, port)?;
-    core.delete_job(GMAIL, TELL_JOB_KIND)?;
-    core.start_job(GMAIL, TELL_JOB_KIND, TELL_JOB_TITLE, TELL_JOB_PART)?;
+    core.apply(GMAIL, &dealphabet_degoogle_gmail::tell_send_steps())?;
     gmail_tell(&core)
 }
 

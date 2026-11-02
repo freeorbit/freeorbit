@@ -48,6 +48,12 @@ pub trait Plugin: Send + Sync {
         &[]
     }
 
+    /// Run a `CoreStep::Plugin` the plugin asked for. The default has none.
+    fn run_step(&self, ctx: &PluginContext, step: &str) -> Result<(), PluginError> {
+        let _ = ctx;
+        Err(PluginError::Other(format!("no step `{step}`")))
+    }
+
     /// Run one job to the end, or until `pause` returns true.
     /// The default is a plugin with no jobs.
     fn run_job(

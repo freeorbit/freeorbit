@@ -102,7 +102,10 @@ pub use services::scan::{
     clear as clear_scan, read as read_scan, status as scan_status, FoundService, ScanPhase,
     ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,
 };
-pub use shell::{archive_jobs, copy_folders, move_view, ticked_folders, MoveView};
+pub use shell::{
+    copy_folders, copy_start_steps, drop_archive_steps, forget_archive_steps, move_save_steps,
+    move_view, read_archive_steps, start_scan_steps, tell_send_steps, MoveView,
+};
 pub use takeout::archive::Snapshot as TakeoutSnapshot;
 pub use takeout::{
     clear as clear_takeout, inspect as inspect_takeout, read as read_takeout,
@@ -195,6 +198,10 @@ impl Plugin for DegoogleGmail {
         tool_text: Option<&str>,
     ) -> Result<(), PluginError> {
         services::guide_proposal::save(ctx, subject, reply, tool_text)
+    }
+
+    fn run_step(&self, ctx: &PluginContext, step: &str) -> Result<(), PluginError> {
+        shell::run_step(ctx, step)
     }
 
     fn migrations(&self) -> &'static [Migration] {

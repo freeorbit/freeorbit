@@ -6,7 +6,7 @@ use std::path::Path;
 use dealphabet_core::Core;
 use dealphabet_degoogle_gmail::{
     JourneyStatus, PrepareStatus, ProviderChoice, Setup, UseAddress, FILE_KEY, GMAIL_IMAP_HOST_ID,
-    GMAIL_IMAP_JOB_KIND, JOB_KIND, JOB_PART, JOB_TITLE,
+    GMAIL_IMAP_JOB_KIND, JOB_KIND,
 };
 use serde::Serialize;
 use specta::Type;
@@ -55,13 +55,6 @@ pub fn gmail_prepare_status(core: State<'_, Core>) -> Result<PrepareStatus, Comm
     gmail_status(&core)
 }
 
-fn drop_archive_jobs(core: &Core) -> Result<(), CommandError> {
-    for kind in dealphabet_degoogle_gmail::archive_jobs() {
-        core.delete_job(GMAIL, kind)?;
-    }
-    Ok(())
-}
-
 /// Remember an archive the user picked. This does not read it (GM-01).
 #[tauri::command]
 #[specta::specta]
@@ -69,10 +62,8 @@ pub fn gmail_note_archive(
     core: State<'_, Core>,
     path: String,
 ) -> Result<PrepareStatus, CommandError> {
-    drop_archive_jobs(&core)?;
+    core.apply(GMAIL, &dealphabet_degoogle_gmail::drop_archive_steps())?;
     core.note_file(GMAIL, FILE_KEY, Path::new(&path))?;
-    let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
     gmail_status(&core)
 }
 
@@ -80,10 +71,7 @@ pub fn gmail_note_archive(
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_read_archive(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
-    drop_archive_jobs(&core)?;
-    let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
-    core.start_job(GMAIL, JOB_KIND, JOB_TITLE, JOB_PART)?;
+    core.apply(GMAIL, &dealphabet_degoogle_gmail::read_archive_steps())?;
     gmail_status(&core)
 }
 
@@ -91,10 +79,7 @@ pub fn gmail_read_archive(core: State<'_, Core>) -> Result<PrepareStatus, Comman
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_forget_archive(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
-    drop_archive_jobs(&core)?;
-    let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::clear_takeout(&ctx)?;
-    core.forget_file(GMAIL, FILE_KEY)?;
+    core.apply(GMAIL, &dealphabet_degoogle_gmail::forget_archive_steps())?;
     gmail_status(&core)
 }
 

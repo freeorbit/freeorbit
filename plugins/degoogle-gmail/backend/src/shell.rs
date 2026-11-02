@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use dealphabet_plugin_api::{JobSnapshot, PluginContext, PluginError};
+use dealphabet_plugin_api::{CoreStep, JobSnapshot, PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
@@ -16,6 +16,114 @@ pub fn archive_jobs() -> Vec<&'static str> {
     kinds.extend(MoveItem::ALL.map(MoveItem::job));
     kinds.push(crate::moving::copy::JOB_KIND);
     kinds
+}
+
+const CLEAR_TAKEOUT: &str = "clear-takeout";
+const CLEAR_SCAN: &str = "clear-scan";
+const BEGIN_COPY: &str = "begin-copy";
+const BEGIN_SAVE: &str = "begin-save:";
+
+fn delete_job(kind: &str) -> CoreStep {
+    CoreStep::DeleteJob {
+        kind: kind.to_owned(),
+    }
+}
+
+fn start_job(kind: &str, title: &str, part: &str) -> CoreStep {
+    CoreStep::StartJob {
+        kind: kind.to_owned(),
+        title: title.to_owned(),
+        part: part.to_owned(),
+    }
+}
+
+fn plugin_step(step: String) -> CoreStep {
+    CoreStep::Plugin { step }
+}
+
+/// Stop what reads the archive, then forget what was read from it.
+pub fn drop_archive_steps() -> Vec<CoreStep> {
+    let mut steps: Vec<CoreStep> = archive_jobs().into_iter().map(delete_job).collect();
+    steps.push(plugin_step(CLEAR_TAKEOUT.to_owned()));
+    steps
+}
+
+/// Read the picked archive from the start (GM-01, GM-02).
+pub fn read_archive_steps() -> Vec<CoreStep> {
+    let mut steps = drop_archive_steps();
+    steps.push(start_job(
+        crate::takeout::JOB_KIND,
+        crate::takeout::JOB_TITLE,
+        crate::takeout::JOB_PART,
+    ));
+    steps
+}
+
+/// Forget the archive and all that was read from it (GM-01, GM-02).
+pub fn forget_archive_steps() -> Vec<CoreStep> {
+    let mut steps = drop_archive_steps();
+    steps.push(CoreStep::ForgetFile {
+        key: crate::takeout::FILE_KEY.to_owned(),
+    });
+    steps
+}
+
+/// Scan the mail again from the start (GM-13).
+pub fn start_scan_steps() -> Vec<CoreStep> {
+    use crate::services::scan::{JOB_KIND, JOB_PART, JOB_TITLE};
+    vec![
+        delete_job(JOB_KIND),
+        plugin_step(CLEAR_SCAN.to_owned()),
+        start_job(JOB_KIND, JOB_TITLE, JOB_PART),
+    ]
+}
+
+/// Save one item to its picked target (GM-07 to GM-10).
+pub fn move_save_steps(item: MoveItem) -> Vec<CoreStep> {
+    vec![
+        delete_job(item.job()),
+        plugin_step(format!("{BEGIN_SAVE}{}", item.id())),
+        start_job(item.job(), item.job_title(), crate::moving::JOB_PART),
+    ]
+}
+
+/// Start the copy, or retry the folders that are not copied yet (GM-07).
+pub fn copy_start_steps() -> Vec<CoreStep> {
+    use crate::moving::copy::{JOB_KIND, JOB_TITLE};
+    vec![
+        delete_job(JOB_KIND),
+        plugin_step(BEGIN_COPY.to_owned()),
+        start_job(JOB_KIND, JOB_TITLE, crate::moving::JOB_PART),
+    ]
+}
+
+/// Send to each person (GM-20).
+pub fn tell_send_steps() -> Vec<CoreStep> {
+    use crate::tell::{JOB_KIND, JOB_PART, JOB_TITLE};
+    vec![
+        delete_job(JOB_KIND),
+        start_job(JOB_KIND, JOB_TITLE, JOB_PART),
+    ]
+}
+
+/// One `CoreStep::Plugin` from the lists above.
+pub fn run_step(ctx: &PluginContext, step: &str) -> Result<(), PluginError> {
+    if let Some(item) = step.strip_prefix(BEGIN_SAVE) {
+        let item = MoveItem::ALL
+            .into_iter()
+            .find(|candidate| candidate.id() == item)
+            .ok_or_else(|| PluginError::Other(format!("no item `{item}`")))?;
+        return crate::moving::begin_save(ctx, item);
+    }
+    match step {
+        CLEAR_TAKEOUT => crate::takeout::clear(ctx),
+        CLEAR_SCAN => crate::services::scan::clear(ctx),
+        BEGIN_COPY => {
+            let included = ticked_folders(&crate::moving::view::state(ctx, &[])?);
+            crate::moving::copy::begin(ctx, &included)
+        }
+        _ => Err(PluginError::Other(format!("no step `{step}`"))),
+    }
 }
 
 /// The move page, with where each file was saved. The plugin never sees

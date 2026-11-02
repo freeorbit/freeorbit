@@ -4,9 +4,7 @@
 use std::path::Path;
 
 use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{
-    OwnGuide, ScanStatus, ServiceGuide, EXPORT_TARGET, SCAN_JOB_KIND, SCAN_JOB_PART, SCAN_JOB_TITLE,
-};
+use dealphabet_degoogle_gmail::{OwnGuide, ScanStatus, ServiceGuide, EXPORT_TARGET, SCAN_JOB_KIND};
 use serde::Serialize;
 use specta::Type;
 use tauri::State;
@@ -30,10 +28,7 @@ pub fn gmail_scan_status(core: State<'_, Core>) -> Result<ScanStatus, CommandErr
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_start_scan(core: State<'_, Core>) -> Result<ScanStatus, CommandError> {
-    core.delete_job(GMAIL, SCAN_JOB_KIND)?;
-    let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::clear_scan(&ctx)?;
-    core.start_job(GMAIL, SCAN_JOB_KIND, SCAN_JOB_TITLE, SCAN_JOB_PART)?;
+    core.apply(GMAIL, &dealphabet_degoogle_gmail::start_scan_steps())?;
     gmail_scan(&core)
 }
 

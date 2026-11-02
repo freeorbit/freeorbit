@@ -16,6 +16,10 @@ impl Core {
                 CoreStep::StartJob { kind, title, part } => {
                     self.start_job(plugin_id, kind, title, part)?;
                 }
+                CoreStep::Plugin { step } => {
+                    let ctx = self.context(plugin_id)?;
+                    self.plugin(plugin_id)?.run_step(&ctx, step)?;
+                }
                 CoreStep::ForgetFile { key } => self.forget_file(plugin_id, key)?,
             }
         }

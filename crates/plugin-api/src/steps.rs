@@ -11,6 +11,8 @@ pub enum CoreStep {
         title: String,
         part: String,
     },
+    /// Run a piece of the plugin's own work at this point in the order.
+    Plugin { step: String },
     /// Forget a file the user picked. The file on disk is left as it is.
     ForgetFile { key: String },
 }

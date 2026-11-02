@@ -356,3 +356,20 @@ fn forwarding_records_each_step_and_off_starts_again() {
     let off = state(&core).forward;
     assert!(!off.added && !off.turned_on && off.keep_copy);
 }
+
+#[test]
+fn saving_an_item_is_one_list_of_steps_in_the_plugin() {
+    let steps = gmail::move_save_steps(gmail::MoveItem::Mail);
+    assert!(matches!(
+        steps[0],
+        dealphabet_plugin_api::CoreStep::DeleteJob { .. }
+    ));
+    assert!(matches!(
+        steps[1],
+        dealphabet_plugin_api::CoreStep::Plugin { .. }
+    ));
+    assert!(matches!(
+        steps[2],
+        dealphabet_plugin_api::CoreStep::StartJob { .. }
+    ));
+}

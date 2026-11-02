@@ -119,21 +119,7 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
     .into_iter()
     .map(|(item, status)| check_row(item, status, checks.get(item.id())))
     .collect();
-    // Done when mail is imported and its count settled, and contacts and
-    // calendars are each settled the same way or skipped. Mail cannot be
-    // skipped (GM-07).
-    let settled = |row: &CheckRow| {
-        row.result == CheckResult::Same || (row.result == CheckResult::Differs && row.accepted)
-    };
-    let imported = |status: &ItemStatus| status.state == ItemState::Imported;
-    let mail_settled = match &copy {
-        Some(copy) => copy.checked,
-        None => imported(&mail) && settled(&check[0]),
-    };
-    let check_done = mail_settled
-        && [(&contacts_item, &check[1]), (&calendar, &check[2])]
-            .iter()
-            .all(|(status, row)| row.skipped || (imported(status) && settled(row)));
+    let check_done = check_done(copy.as_ref(), &mail, &contacts_item, &calendar, &check);
     let (mail_from_gmail, extras) = ctx.with_db(|conn| {
         Ok((
             crate::gmail_imap::is_source(conn)?,
@@ -163,6 +149,30 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
         forward: crate::moving::review::forward(ctx)?,
         review,
     })
+}
+
+/// Done when mail is imported and its count settled, and contacts and
+/// calendars are each settled the same way or skipped. Mail cannot be skipped
+/// (GM-07).
+fn check_done(
+    copy: Option<&crate::moving::copy::CopyView>,
+    mail: &ItemStatus,
+    contacts: &ItemStatus,
+    calendar: &ItemStatus,
+    check: &[CheckRow],
+) -> bool {
+    let settled = |row: &CheckRow| {
+        row.result == CheckResult::Same || (row.result == CheckResult::Differs && row.accepted)
+    };
+    let imported = |status: &ItemStatus| status.state == ItemState::Imported;
+    let mail_settled = match copy {
+        Some(copy) => copy.checked,
+        None => imported(mail) && settled(&check[0]),
+    };
+    mail_settled
+        && [(contacts, &check[1]), (calendar, &check[2])]
+            .iter()
+            .all(|(status, row)| row.skipped || (imported(status) && settled(row)))
 }
 
 /// Mail's status when this app copies it: from the copy job and the folders.

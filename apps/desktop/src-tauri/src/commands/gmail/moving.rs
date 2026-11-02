@@ -4,9 +4,7 @@
 use std::path::Path;
 
 use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{
-    ItemState, MoveItem, MoveView, COPY_HOST_ID, COPY_JOB_KIND, COPY_JOB_TITLE, MOVE_JOB_PART,
-};
+use dealphabet_degoogle_gmail::{ItemState, MoveItem, MoveView, COPY_HOST_ID, COPY_JOB_KIND};
 use serde::Serialize;
 use specta::Type;
 use tauri::State;
@@ -52,16 +50,13 @@ pub fn gmail_move_save(
     item: MoveItem,
     path: String,
 ) -> Result<MoveView, CommandError> {
-    core.delete_job(GMAIL, item.job())?;
     core.note_save_target(
         GMAIL,
         item.target(),
         Path::new(&path),
         item.saves_to_folder(),
     )?;
-    let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::move_begin_save(&ctx, item)?;
-    core.start_job(GMAIL, item.job(), item.job_title(), MOVE_JOB_PART)?;
+    core.apply(GMAIL, &dealphabet_degoogle_gmail::move_save_steps(item))?;
     gmail_move(&core)
 }
 
@@ -147,11 +142,7 @@ pub fn gmail_copy_disconnect(core: State<'_, Core>) -> Result<MoveView, CommandE
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_copy_start(core: State<'_, Core>) -> Result<MoveView, CommandError> {
-    core.delete_job(GMAIL, COPY_JOB_KIND)?;
-    let ctx = core.context(GMAIL)?;
-    let included = dealphabet_degoogle_gmail::ticked_folders(&gmail_move(&core)?.state);
-    dealphabet_degoogle_gmail::copy_begin(&ctx, &included)?;
-    core.start_job(GMAIL, COPY_JOB_KIND, COPY_JOB_TITLE, MOVE_JOB_PART)?;
+    core.apply(GMAIL, &dealphabet_degoogle_gmail::copy_start_steps())?;
     gmail_move(&core)
 }
 

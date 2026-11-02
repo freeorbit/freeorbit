@@ -97,6 +97,67 @@ pub fn template(old: Option<&str>, new: Option<&str>) -> String {
     )
 }
 
+/// What the Tell tab has saved, read in one go.
+struct SavedTell {
+    contacts: Vec<(String, String)>,
+    picks: BTreeSet<String>,
+    message: Option<(String, String, bool)>,
+    results: BTreeMap<String, (String, String)>,
+    owner: Option<String>,
+    nobody: bool,
+}
+
+fn load_saved(
+    conn: &dealphabet_plugin_api::rusqlite::Connection,
+) -> Result<SavedTell, PluginError> {
+    let mut stmt = conn.prepare("SELECT name, emails FROM contact ORDER BY n")?;
+    let contacts = stmt
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut stmt = conn.prepare("SELECT email FROM tell_pick")?;
+    let picks = stmt
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<BTreeSet<_>, _>>()?;
+    let message: Option<(String, String, bool)> = conn
+        .query_row(
+            "SELECT subject, body, drafted FROM tell_message WHERE id = 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .optional()?;
+    let mut stmt = conn.prepare("SELECT email, state, message FROM tell_result")?;
+    let results = stmt
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                (row.get::<_, String>(1)?, row.get::<_, String>(2)?),
+            ))
+        })?
+        .collect::<Result<BTreeMap<_, _>, _>>()?;
+    let owner: Option<String> = conn
+        .query_row(
+            "SELECT address FROM takeout_owner WHERE id = 1",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let nobody: Option<bool> = conn
+        .query_row("SELECT nobody FROM tell_done WHERE id = 1", [], |row| {
+            row.get(0)
+        })
+        .optional()?;
+    Ok(SavedTell {
+        contacts,
+        picks,
+        message,
+        results,
+        owner,
+        nobody: nobody.unwrap_or(false),
+    })
+}
+
 pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginError> {
     let setup = crate::provider::setup::setup(ctx)?;
     let new_address = setup
@@ -111,54 +172,15 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         .host(HOST_ID)?
         .map(|h| h.host)
         .or_else(|| provider.and_then(|p| p.smtp_host.clone()));
-    let (contacts, picks, message, results, owner, nobody) = ctx.with_db(|conn| {
-        let mut stmt = conn.prepare("SELECT name, emails FROM contact ORDER BY n")?;
-        let contacts = stmt
-            .query_map([], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
-        let mut stmt = conn.prepare("SELECT email FROM tell_pick")?;
-        let picks = stmt
-            .query_map([], |row| row.get::<_, String>(0))?
-            .collect::<Result<BTreeSet<_>, _>>()?;
-        let message: Option<(String, String, bool)> = conn
-            .query_row(
-                "SELECT subject, body, drafted FROM tell_message WHERE id = 1",
-                [],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-            )
-            .optional()?;
-        let mut stmt = conn.prepare("SELECT email, state, message FROM tell_result")?;
-        let results = stmt
-            .query_map([], |row| {
-                Ok((
-                    row.get::<_, String>(0)?,
-                    (row.get::<_, String>(1)?, row.get::<_, String>(2)?),
-                ))
-            })?
-            .collect::<Result<BTreeMap<_, _>, _>>()?;
-        let owner: Option<String> = conn
-            .query_row(
-                "SELECT address FROM takeout_owner WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?;
-        let nobody: Option<bool> = conn
-            .query_row("SELECT nobody FROM tell_done WHERE id = 1", [], |row| {
-                row.get(0)
-            })
-            .optional()?;
-        Ok((
-            contacts,
-            picks,
-            message,
-            results,
-            owner,
-            nobody.unwrap_or(false),
-        ))
-    })?;
+    let saved = ctx.with_db(load_saved)?;
+    let SavedTell {
+        contacts,
+        picks,
+        message,
+        results,
+        owner,
+        nobody,
+    } = saved;
     let people: Vec<Person> = contacts
         .into_iter()
         .map(|(name, emails)| {

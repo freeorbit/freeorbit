@@ -41,47 +41,13 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
     let total = crate::takeout::summary(ctx)?
         .map(|s| s.messages)
         .unwrap_or(0);
-    let (rows, start) = ctx.with_db(|conn| {
-        let start: Option<i64> = conn
-            .query_row("SELECT seen FROM imap_progress WHERE id = 1", [], |row| {
-                row.get(0)
-            })
-            .optional()?;
-        Ok((load_folders(conn)?, start.unwrap_or(0) as u64))
-    })?;
-    let mut work: BTreeMap<String, Work> = rows
-        .iter()
-        .filter(|(_, row)| matches!(row.state, FolderState::Pending | FolderState::Copying))
-        .map(|(name, row)| {
-            (
-                name.clone(),
-                Work {
-                    destination: row.destination.clone(),
-                    new_folder: row.new_folder,
-                    copied: row.copied,
-                    turned_away: row.turned_away,
-                    present: BTreeSet::new(),
-                    failed: None,
-                },
-            )
-        })
-        .collect();
+    let (mut work, start) = load_work(ctx)?;
     if work.is_empty() {
         return Ok(JobRun::Finished);
     }
 
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
-    let session = rt.block_on(async {
-        let mut session = imap::sign_in(&account).await?;
-        for item in work.values_mut() {
-            if item.new_folder {
-                imap::create(&mut session, &item.destination).await?;
-                item.new_folder = false;
-            }
-            item.present = imap::message_ids(&mut session, &item.destination).await?;
-        }
-        Ok::<_, ImapError>(session)
-    });
+    let session = rt.block_on(prepare_folders(&account, &mut work));
     let mut session = match session {
         Ok(session) => session,
         Err(err) => {
@@ -203,8 +169,60 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
     if paused {
         return Ok(JobRun::Paused);
     }
+    finish_folders(ctx, &work)?;
+    Ok(JobRun::Finished)
+}
+
+/// The folders still to copy, and how far the mail source has been read.
+fn load_work(ctx: &PluginContext) -> Result<(BTreeMap<String, Work>, u64), PluginError> {
+    let (rows, start) = ctx.with_db(|conn| {
+        let start: Option<i64> = conn
+            .query_row("SELECT seen FROM imap_progress WHERE id = 1", [], |row| {
+                row.get(0)
+            })
+            .optional()?;
+        Ok((load_folders(conn)?, start.unwrap_or(0) as u64))
+    })?;
+    let work = rows
+        .iter()
+        .filter(|(_, row)| matches!(row.state, FolderState::Pending | FolderState::Copying))
+        .map(|(name, row)| {
+            (
+                name.clone(),
+                Work {
+                    destination: row.destination.clone(),
+                    new_folder: row.new_folder,
+                    copied: row.copied,
+                    turned_away: row.turned_away,
+                    present: BTreeSet::new(),
+                    failed: None,
+                },
+            )
+        })
+        .collect();
+    Ok((work, start))
+}
+
+/// Sign in, make each new folder, and read what each folder already holds.
+async fn prepare_folders(
+    account: &imap::Account,
+    work: &mut BTreeMap<String, Work>,
+) -> Result<imap::Imap, ImapError> {
+    let mut session = imap::sign_in(account).await?;
+    for item in work.values_mut() {
+        if item.new_folder {
+            imap::create(&mut session, &item.destination).await?;
+            item.new_folder = false;
+        }
+        item.present = imap::message_ids(&mut session, &item.destination).await?;
+    }
+    Ok(session)
+}
+
+/// Mark every folder copied, with what the server turned away.
+fn finish_folders(ctx: &PluginContext, work: &BTreeMap<String, Work>) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
-        for (name, item) in &work {
+        for (name, item) in work {
             let message = if item.turned_away > 0 {
                 format!("{} turned away by the server.", item.turned_away)
             } else {
@@ -217,8 +235,7 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
         }
         conn.execute("DELETE FROM imap_progress", [])?;
         Ok(())
-    })?;
-    Ok(JobRun::Finished)
+    })
 }
 
 /// One message on its way into the new mailbox, from the archive or from Gmail.
