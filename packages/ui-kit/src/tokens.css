@@ -4,7 +4,6 @@
  * :root is Dark with Blue, which is what the frames use: classic KDE Breeze,
  * with neutral Breeze Dark greys that suit every accent.
  * Light, and the other accents, are other values of the same names.
- * The Sage, Violet, and Amber values are a draft.
  */
 :root {
   color-scheme: dark;

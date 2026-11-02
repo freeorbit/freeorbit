@@ -93,7 +93,7 @@ Settings holds these groups: Privacy, Storage and backup, Updates, Appearance, A
 
 There is no app-wide advanced mode (removed 2026-10-30, APP-19). Settings has an Advanced section for the app's own advanced settings, empty for now. A plugin shows its own advanced options where they belong, marked with the Advanced tag, and decides itself whether any of them is hidden.
 
-Appearance is two more rows in that table: `appearance` (`light` or `dark`, dark until changed) and `accent` (`sage`, `blue`, `violet`, or `amber`, blue until changed). The shell sets those on the document, and `packages/ui-kit/src/tokens.css` swaps the shared color variables. Plugin pages use those variables, so they follow. The Sage, Violet, and Amber values are a draft in that file. APP-26 adds the look: scheme, density, font, text size, and corners.
+Appearance is two more rows in that table: `appearance` (`light` or `dark`, dark until changed) and `accent` (`sage`, `blue`, `violet`, or `amber`, blue until changed). The shell sets those on the document, and `packages/ui-kit/src/tokens.css` swaps the shared color variables. Plugin pages use those variables, so they follow. APP-26 adds the look: scheme, density, font, text size, and corners.
 
 Read again opens the same privacy screen as first launch. Continuing from there returns to Settings. The promise stays accepted, so the rest of the app does not go back to first run.
 

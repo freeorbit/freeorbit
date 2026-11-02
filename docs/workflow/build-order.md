@@ -106,11 +106,6 @@ None.
 
 The one place for every question the app and its plugins have not settled: design, product, test data, and things to check. Do not treat one as a decision. When Ken answers, the answer goes in [decisions.md](decisions.md), and the item moves to Resolved below with the date. A question that blocks a chunk sits under that chunk. A question for an area with no chunks yet sits under "Not tied to a chunk yet", named for that area, until its Step 3.
 
-### Chunk 6: settings and appearance
-
-- **Accent values.** Chunk 17b settled Blue as the default and the Light values on Breeze greys (2026-10-30). The Sage, Violet, and Amber values are still a draft in `packages/ui-kit/src/tokens.css`, for correction.
-- **Match this computer.** Left out on 2026-10-28. Settings offers Light and Dark only. It can come back as a third option on the same switch.
-
 ### Chunk 7: choose a provider
 
 - **Provider copy.** The privacy and encryption lines in `plugins/degoogle-gmail/data/providers.toml` are draft copy. The free tiers and custom domains were rechecked on 2026-10-28, those two lines were not.
@@ -215,3 +210,5 @@ Settled. Kept so the reason behind a chunk is not lost. The decision itself is i
 - **Chunk 7.** Ken moved it to Done on 2026-11-02. `gm-prepare` still differs from the app: its help strip sits under the title, where the app follows the decision and puts it first, its rows have borders, and its button sits in a fixed footer.
 - **The Gmail test-data spec.** Ken accepted it on 2026-11-02. Its Gaps section keeps what the stories do not say yet.
 - **Security tools.** Ken added `gitleaks` and `cargo-fuzz` on 2026-11-02. The work is chunk 23.
+- **Accent values.** Ken accepted the Sage, Violet, and Amber values on 2026-11-03.
+- **Match this computer.** Ken decided on 2026-11-03 not to add it. Settings offers Light and Dark only.
