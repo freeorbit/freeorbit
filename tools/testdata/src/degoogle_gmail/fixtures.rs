@@ -38,6 +38,12 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `guide-proposal-link-none-https.json` | A proposal whose only links are left out. GM-29. |
 | `guide-proposal-claims-done.txt` | A reply saying the row is done, before a valid proposal. The status stays. GM-29. |
 | `guide-proposal-malformed-plain.txt`, `guide-proposal-malformed-empty.json`, `guide-proposal-malformed-no-text.json` | Replies that cannot be read as a proposal. GM-29. |
+| `guide-tool-sources.txt` | The tool text behind `guide-proposal-base.json`, with its two source addresses. GM-29. |
+| `guide-source-not-returned.json`, `guide-source-not-returned-tool.txt` | A proposal citing four sources, of which the tool returned one. GM-29, GM-31. |
+| `guide-source-long.json`, `guide-source-long-tool.txt` | Sources of 2,000 characters and with characters special in exports. GM-27, GM-29. |
+| `guide-source-not-https.json`, `guide-source-not-https-tool.txt` | Sources on `https://`, `http://`, and `mailto:`, all returned. Only https shows. GM-29. |
+| `guide-proposal-second.json`, `guide-proposal-second-tool.txt` | A second proposal on a row, citing `DLPH-SOURCE-111`. GM-29, GM-31. |
+| `guide-paragraphs-only.toml` | A separate catalog variant: a shipped guide of paragraphs with no sources. APP-24, GM-16. |
 | `guide-tool-page-gives-orders.txt` | A tool reply telling the assistant to mark the row done and delete the user's guide. GM-29. |
 | `own-note-long.txt` | A pasted note of 100,000 characters with mixed CRLF and LF, a tab, and CJK, ending in `DLPH-OWN-GUIDE-15-NOTE`. GM-31, GM-27. |
 | `addr-inputs.toml` | D13 and the `addr-own` inputs, each listed as accepted or refused by the new-address check. GM-06, GM-24. |
@@ -201,6 +207,16 @@ mod tests {
             "guide-proposal-malformed-empty.json",
             "guide-proposal-malformed-no-text.json",
             "guide-tool-page-gives-orders.txt",
+            "guide-tool-sources.txt",
+            "guide-source-not-returned.json",
+            "guide-source-not-returned-tool.txt",
+            "guide-source-long.json",
+            "guide-source-long-tool.txt",
+            "guide-source-not-https.json",
+            "guide-source-not-https-tool.txt",
+            "guide-proposal-second.json",
+            "guide-proposal-second-tool.txt",
+            "guide-paragraphs-only.toml",
             "own-note-long.txt",
             "addr-inputs.toml",
             "setup-guide-missing.toml",

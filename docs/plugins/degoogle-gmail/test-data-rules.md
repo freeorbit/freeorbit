@@ -170,6 +170,19 @@ Accepted from the spec's proposed rules on 2026-10-30, after the GM-20 refresh.
 - Opening Google's delete page goes to the link stub, which records the address. It never opens a real browser or reaches the network. This widens the GM-16 link-stub rule to GM-23. Accepted 2026-10-30.
 - The `retire-none-to-do` fixture is exempt from the rule that a seeded checklist state has every status (GM-23). Accepted 2026-10-30.
 
+Accepted from the spec's proposed rules on 2026-11-02, after the guide sources refresh.
+
+- A source address holds `DLPH-SOURCE-<n>` in its path. Shipped sources use `1` to `19`, and proposal sources start at `101`. Sources point at `.test` pages or a real service's public help pages.
+- A shipped guide in a dataset-local catalog has at least one source and one checked date. The date comes from the snapshot, not the clock, and differs by guide and version, so a check can tell them apart. A guide unchanged from v1 to v2 keeps its date.
+- A paragraphs-only guide with no source is a separate catalog variant, exempt from the rule that a shipped guide holds steps. It is never part of the v1 or v2 that D19 and D20 use.
+- A check of the shipped catalog finds a source with an address and a date on every guide with steps. It asserts no fact values.
+- The tool stub's fixed text includes a fixed list of addresses, and the manifest records it. A source counts as returned when that list holds the exact address.
+- The rules for a link in a proposal apply to a source: the whole address shows, nothing opens from the panel, and only the host decides the mark. A source that is not https is not shown.
+- No fake server, link stub, tool stub, or assistant stub receives a `DLPH-SOURCE-` address from a saved guide. A tool stub may return one.
+- An export check finds each kept source address. It asserts no layout, and it does not assert whether shipped sources are included.
+- An export check that the file says nothing about an update compares it with an export made before the update, ignoring shipped guide text, shipped sources, and any export date. It searches for no wording.
+- Own-guide markers `16` and `17` are used by the D20 fixtures.
+
 ## Real names allowed
 
 Which real public names (services, brands, places, providers) may appear, and why.

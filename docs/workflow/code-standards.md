@@ -28,6 +28,8 @@ The reviewer may propose a new rule or a change to one, as an `STD-` finding in 
 - **CS-BOIL.** A simple feature does not need many files, wrappers, or registrations. A pattern that makes every new command or screen touch several layers for nothing is flagged.
 - **CS-ADD.** Adding a feature or a plugin touches few files. When a finding is about this, it lists the files a new feature had to touch.
 - **CS-TEST.** A test proves an acceptance line, a bug fix, or a limit (added 2026-11-01). A test that repeats what another test already proves is flagged. Keep the one closest to the behavior.
+- **CS-TYPES.** A guideline, not a hard rule (added 2026-11-02). Group types and constants by feature, not by kind. One used in one file stays at the top of that file. One used by two or more files in a feature, or more than about 8 definitions crowding the logic, goes in `types.rs` or `types.ts` in that feature's folder. One used across features goes in the crate that owns the idea. Constants are named by purpose, such as `limits.rs`, never `constants`, `enums`, or `interfaces`. An existing file moves when it is next changed.
+- **CS-LIST.** Data that grows is found automatically, not listed by hand, and a lookup over it does not scan everything (added 2026-11-02). A list fixed by a spec, such as a test dataset, may stay by hand.
 
 ## Security
 
@@ -35,6 +37,7 @@ The reviewer may propose a new rule or a change to one, as an `STD-` finding in 
 - **SEC-PATH.** A path built from input (an archive entry, a file name, a setting) cannot leave the folder it is meant for. Archive entries are checked for `..`, absolute paths, and links.
 - **SEC-PARSE.** Parsing untrusted input (mbox, zip, vCard, iCalendar, headers, server replies) has a limit on size, depth, and count, and does not panic on bad input.
 - **SEC-NET.** Network calls use TLS and verify certificates, and only reach the hosts the plugin's manifest lists.
+- **SEC-PROMPT.** Text that comes from outside the app and reaches a model is sent as marked data, never as the user's words, and has a length limit (added 2026-11-02).
 - **SEC-SECRET.** Credentials live only in the OS keychain. They are not written to SQLite, logs, backups, exports, or error text. No secret is committed to the repo.
 - **SEC-CMD.** Every Tauri command checks its plugin's approved manifest before it acts. Tauri capabilities and the CSP in `tauri.conf.json` allow no more than the app uses.
 - **SEC-DATA.** No real personal data in the repo, in tests, or in fixtures. Test data follows [test-data-process.md](test-data-process.md).

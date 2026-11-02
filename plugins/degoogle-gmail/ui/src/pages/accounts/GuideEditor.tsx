@@ -6,6 +6,7 @@ import {
   unwrap,
   useAction,
   type GuideSection,
+  type GuideSource,
   type OwnGuide,
   type ServiceGuide as Loaded,
 } from "@dealphabet/plugin-client";
@@ -43,14 +44,17 @@ export function webAddress(typed: string): string | null {
   return isWebAddress(address) ? address : null;
 }
 
+/** True when neither field of a link button was filled in. */
 function blankLink(link: DraftLink): boolean {
   return link.label.trim() === "" && link.address.trim() === "";
 }
 
+/** True when a link button has an address that is not a web address. */
 function badAddress(link: DraftLink): boolean {
   return !blankLink(link) && webAddress(link.address) === null;
 }
 
+/** A guide section as the editor holds it. */
 function draft(section: GuideSection, open: boolean): DraftSection {
   return {
     key: key(),
@@ -63,20 +67,24 @@ function draft(section: GuideSection, open: boolean): DraftSection {
   };
 }
 
+/** A new blank section, open. */
 function emptySection(): DraftSection {
   return { key: key(), heading: "", form: "paragraph", text: "", steps: [], links: [], open: true };
 }
 
+/** What the editor opens on: theirs, then ours, then one blank section. */
 function startSections(loaded: Loaded): DraftSection[] {
   const from = loaded.own?.kind === "sections" ? loaded.own.sections : loaded.shipped;
   if (from.length === 0) return [emptySection()];
   return from.map((section, index) => draft(section, index === 0));
 }
 
-function toGuide(mode: EditMode, sections: DraftSection[], note: string): OwnGuide {
+/** The editor's state as the guide to save. */
+function toGuide(mode: EditMode, sections: DraftSection[], sources: GuideSource[], note: string): OwnGuide {
   if (mode === "note") return { kind: "note", note };
   return {
     kind: "sections",
+    sources,
     sections: sections.map((section) => ({
       heading: section.heading,
       body: section.form === "steps" ? { form: "steps", steps: section.steps } : { form: "paragraph", text: section.text },
@@ -87,6 +95,7 @@ function toGuide(mode: EditMode, sections: DraftSection[], note: string): OwnGui
   };
 }
 
+/** How many lines a text box needs. */
 function rows(text: string): number {
   return Math.max(1, text.split("\n").length);
 }
@@ -105,6 +114,7 @@ export function GuideEditor({
 }) {
   const [mode, setMode] = useState<EditMode>(start);
   const [sections, setSections] = useState<DraftSection[]>(() => startSections(loaded));
+  const [sources, setSources] = useState<GuideSource[]>(loaded.own?.kind === "sections" ? (loaded.own.sources ?? []) : []);
   const [note, setNote] = useState(loaded.own?.kind === "note" ? loaded.own.note : "");
   const [tried, setTried] = useState(false);
   const { busy, error, run } = useAction();
@@ -156,7 +166,7 @@ export function GuideEditor({
       );
       return;
     }
-    await run(async () => onSaved(await unwrap(commands.gmailSaveGuide(loaded.organization, toGuide(mode, sections, note)))));
+    await run(async () => onSaved(await unwrap(commands.gmailSaveGuide(loaded.organization, toGuide(mode, sections, sources, note)))));
   }
 
   return (
@@ -207,7 +217,7 @@ export function GuideEditor({
               ))}
             </div>
           )}
-          <span>
+          <span className={styles.addRow}>
             <button
               type="button"
               className={styles.add}
@@ -215,6 +225,24 @@ export function GuideEditor({
             >
               + Add a section
             </button>
+            {sources.length > 0 && (
+              <span className={styles.sources}>
+                <span>Sources for the first version</span>
+                {sources.map((source) => (
+                  <span key={source.address} className={styles.source} title={source.address}>
+                    {source.label}
+                    <button
+                      type="button"
+                      className={styles.removeSource}
+                      aria-label={`Remove ${source.label}`}
+                      onClick={() => setSources((before) => before.filter((kept) => kept !== source))}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </span>
+            )}
           </span>
         </>
       )}
@@ -238,6 +266,7 @@ export function GuideEditor({
   );
 }
 
+/** One section's fields in the editor. */
 function SectionEditor({
   section,
   first,

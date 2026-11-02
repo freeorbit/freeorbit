@@ -4,6 +4,11 @@ id = "harbor-weekly"
 name = "Harbor Weekly"
 category = "newsletters"
 domains = ["harbor-weekly.test"]
+checked = "2026-10-16"
+
+[[source]]
+label = "Unsubscribe help"
+address = "https://help.harbor-weekly.test/DLPH-SOURCE-6/unsubscribe"
 
 [[section]]
 heading = "Unsubscribe"

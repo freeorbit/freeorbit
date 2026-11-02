@@ -57,6 +57,14 @@ export function ProposalCard({ pluginId, proposal }: { pluginId: string; proposa
         : { form: "paragraph" as const, text: section.text ?? "" },
     links: section.links.map((link) => ({ label: link.label, address: link.before + link.host + link.after })),
   }));
+  const hasSources = view.sources.length > 0;
+  if (hasSources) {
+    sections.push({
+      heading: "Sources",
+      body: { form: "paragraph", text: "" },
+      links: view.sources.map((link) => ({ label: link.label, address: link.before + link.host + link.after })),
+    });
+  }
   const hasLinks = sections.some((section) => section.links.length > 0);
 
   return (
@@ -65,7 +73,8 @@ export function ProposalCard({ pluginId, proposal }: { pluginId: string; proposa
       <Guide
         sections={sections}
         renderLink={(sectionIndex, linkIndex) => {
-          const link = view.sections[sectionIndex]?.links[linkIndex];
+          const links = view.sections[sectionIndex]?.links ?? view.sources;
+          const link = links[linkIndex];
           if (!link) return null;
           return (
             <div className={styles.link}>

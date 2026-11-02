@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { commands, errorText, pickFile, unwrap, useAction, usePolled, type Finish as FinishState, type RetireChoice } from "@dealphabet/plugin-client";
 import { counted, ErrorLine, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
 
-import { PLUGIN } from "../../constants.ts";
+import { PLUGIN } from "../../plugin.ts";
 import { dayLabel, watchState } from "../../format.ts";
 import { FinishBackup } from "./FinishBackup.tsx";
 import { FinishRetire } from "./FinishRetire.tsx";

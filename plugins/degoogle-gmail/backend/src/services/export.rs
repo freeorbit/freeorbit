@@ -131,9 +131,15 @@ fn markdown(lines: &[Line]) -> String {
                     out.push_str(&markdown_lines(note));
                     out.push('\n');
                 }
-                OwnGuide::Sections { sections } => {
+                OwnGuide::Sections { sections, sources } => {
                     for section in sections {
                         markdown_section(&mut out, section);
+                    }
+                    if !sources.is_empty() {
+                        out.push_str("\n#### Sources for the first version\n\n");
+                    }
+                    for source in sources {
+                        markdown_link(&mut out, &source.label, &source.address);
                     }
                 }
             }
@@ -163,13 +169,17 @@ fn markdown_section(out: &mut String, section: &GuideSection) {
     if !section.links.is_empty() {
         out.push('\n');
         for link in &section.links {
-            out.push_str(&format!(
-                "- [{}](<{}>)\n",
-                markdown_text(&link.label),
-                link.address.replace('<', "%3C").replace('>', "%3E"),
-            ));
+            markdown_link(out, &link.label, &link.address);
         }
     }
+}
+
+fn markdown_link(out: &mut String, label: &str, address: &str) {
+    out.push_str(&format!(
+        "- [{}](<{}>)\n",
+        markdown_text(label),
+        address.replace('<', "%3C").replace('>', "%3E"),
+    ));
 }
 
 fn markdown_cell(value: &str) -> String {
@@ -238,7 +248,7 @@ fn csv(lines: &[Line]) -> String {
 fn plain_text(own: &OwnGuide) -> String {
     match own {
         OwnGuide::Note { note } => note.clone(),
-        OwnGuide::Sections { sections } => sections
+        OwnGuide::Sections { sections, sources } => sections
             .iter()
             .map(|section| {
                 let mut lines = Vec::new();
@@ -259,6 +269,15 @@ fn plain_text(own: &OwnGuide) -> String {
                 }
                 lines.join("\n")
             })
+            .chain((!sources.is_empty()).then(|| {
+                let lines = sources
+                    .iter()
+                    .map(|source| format!("{}: {}", source.label, source.address));
+                std::iter::once("Sources for the first version".to_owned())
+                    .chain(lines)
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            }))
             .collect::<Vec<_>>()
             .join("\n\n"),
     }
@@ -406,6 +425,7 @@ mod tests {
                     links: vec![],
                 },
             ],
+            sources: Vec::new(),
         };
         crate::services::guide::save_guide(&ctx, "first-harbor-bank.test", sections).unwrap();
         crate::services::guide::save_guide(

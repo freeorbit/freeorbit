@@ -31,7 +31,7 @@ Screen lists:
 
 ## Review PNGs
 
-The `design-frames` skill renders each frame to two PNGs: 1280 by 800 in `review/<area>/`, and 800 by 560 in `review/<area>/narrow/`. Ken reviews the wide one. `node tools/design/check.mjs` opens every frame at both sizes and lists anything that runs past the window or is cut off inside its box. A PNG is never edited by hand. The HTML and both PNGs are committed together.
+The `design-frames` skill renders each frame to a 1280 by 800 PNG in `review/<area>/`, which Ken reviews. `node tools/design/check.mjs` opens every frame at both 1280 by 800 and 800 by 560 and lists anything that runs past the window or is cut off inside its box. No narrow PNG is kept. A layout change to the narrow window is checked in the app, with a screenshot at 800 by 560. A PNG is never edited by hand. The HTML and its PNG are committed together.
 
 - [docs/design/review/app](review/app)
 - [docs/design/review/degoogle-gmail](review/degoogle-gmail)

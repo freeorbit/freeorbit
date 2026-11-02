@@ -18,7 +18,15 @@ const BINDINGS: &str = "../../../packages/plugin-client/src/bindings.ts";
 const TICK_CHECK: std::time::Duration = std::time::Duration::from_secs(60);
 
 pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
-    tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
+    let builder = tauri_specta::Builder::<tauri::Wry>::new()
+        .constant(
+            "PROVIDERS_ACTION",
+            dealphabet_degoogle_gmail::PROVIDERS_ACTION,
+        )
+        .constant("SENDER_ACTION", dealphabet_degoogle_gmail::SENDER_ACTION)
+        .constant("DRAFT_ACTION", dealphabet_degoogle_gmail::DRAFT_ACTION)
+        .constant("GUIDE_ACTION", dealphabet_degoogle_gmail::GUIDE_ACTION);
+    builder.commands(tauri_specta::collect_commands![
         commands::app::app_info,
         commands::app::app_state,
         commands::app::accept_privacy,
@@ -48,7 +56,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::assistant::chat_state,
         commands::assistant::send_chat,
         commands::assistant::set_plugin_model,
-        commands::assistant::assistant_tools,
+        commands::assistant::assistant_actions,
         commands::assistant::ask_assistant_about,
         commands::assistant::clear_assistant_topic,
         commands::assistant::start_assistant_draft,

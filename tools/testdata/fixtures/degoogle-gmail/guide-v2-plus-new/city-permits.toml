@@ -5,6 +5,12 @@ name = "City permits"
 category = "government"
 domains = ["city-permits.gov.test"]
 
+checked = "2026-10-15"
+
+[[source]]
+label = "Change your email"
+address = "https://help.city-permits.gov.test/DLPH-SOURCE-3/change-email"
+
 [[section]]
 heading = "Before you start"
 text = "Have your permit number ready. DLPH-OUR-GUIDE-v2-4"

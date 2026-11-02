@@ -12,7 +12,7 @@ Who the user is, what they are trying to finish, and the path they take. Written
 
 Screens and interaction for the stories from Step 1. Each screen is an HTML frame in [docs/design/frames](../design/frames), rendered to a PNG that Ken reviews. See [frames.md](../design/frames.md). Design follows the stories. It does not invent a new journey.
 
-Every screen works at every window size from 800 by 560 up (APP-25). Each frame renders at 1280 by 800 and at 800 by 560, and both are checked before the frame is handed over. The rules are in [design-system.md](../design/design-system.md#every-size-of-window-app-25).
+Every screen works at every window size from 800 by 560 up (APP-25). Each frame renders at 1280 by 800, and the checker opens it at both sizes before the frame is handed over. The rules are in [design-system.md](../design/design-system.md#every-size-of-window-app-25).
 
 ### Step 3. Architecture
 
@@ -50,7 +50,8 @@ Before anything in a chunk is built:
 1. Check the stories against the frames, below.
 2. Run `cargo run -p dealphabet-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta.
 3. Put any story added or changed since the last chunk start into the [build order](build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row.
-4. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
+4. If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told.
+5. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
 
 Story edits during Steps 1 and 2 only make stories stale. They do not start the test-data designer.
 

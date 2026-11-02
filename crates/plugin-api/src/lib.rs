@@ -27,7 +27,7 @@ pub use hosts::{ApprovedHost, ApprovedHosts};
 pub use jobs::{Checkpoint, JobId, JobProgress, JobRun, JobSnapshot, JobState, SilentProgress};
 pub use manifest::RESERVED_ID;
 pub use manifest::{
-    AccountAccess, AccountRequest, AiTool, Capability, HostRequest, Manifest, RecommendedModel,
+    AccountAccess, AccountRequest, AiAction, Capability, HostRequest, Manifest, RecommendedModel,
 };
 pub use rusqlite;
 pub use secrets::{SecretError, SecretStore};
@@ -66,50 +66,52 @@ pub trait Plugin: Send + Sync {
         None
     }
 
-    /// The topic for one of this plugin's tools, about `subject` where the tool
-    /// takes one. None when the tool has no topic, or the subject has gone.
+    /// The topic for one of this plugin's actions, about `subject` where the action
+    /// takes one. None when the action has no topic, or the subject has gone.
     fn assistant_topic(
         &self,
         ctx: &PluginContext,
-        tool_id: &str,
+        action_id: &str,
         subject: &str,
     ) -> Result<Option<AssistantTopic>, PluginError> {
-        let _ = (ctx, tool_id, subject);
+        let _ = (ctx, action_id, subject);
         Ok(None)
     }
 
-    /// The text one of this plugin's tools asks the model to write. None when
-    /// the tool writes nothing, or cannot yet.
+    /// The text one of this plugin's actions asks the model to write. None when
+    /// the action writes nothing, or cannot yet.
     fn assistant_draft(
         &self,
         ctx: &PluginContext,
-        tool_id: &str,
+        action_id: &str,
     ) -> Result<Option<AssistantDraft>, PluginError> {
-        let _ = (ctx, tool_id);
+        let _ = (ctx, action_id);
         Ok(None)
     }
 
-    /// The proposal one of this plugin's tools asks for. None when the tool
+    /// The proposal one of this plugin's actions asks for. None when the action
     /// makes none, or the subject has gone.
     fn assistant_proposal_ask(
         &self,
         ctx: &PluginContext,
-        tool_id: &str,
+        action_id: &str,
         subject: &str,
     ) -> Result<Option<ProposalAsk>, PluginError> {
-        let _ = (ctx, tool_id, subject);
+        let _ = (ctx, action_id, subject);
         Ok(None)
     }
 
-    /// Read a model's reply into a proposal. None when it cannot be read as one.
+    /// Read a model's reply into a proposal. None when it cannot be read as
+    /// one. `tool_text` is what the user's tool returned, if one ran.
     fn assistant_read_proposal(
         &self,
         ctx: &PluginContext,
-        tool_id: &str,
+        action_id: &str,
         subject: &str,
         reply: &str,
+        tool_text: Option<&str>,
     ) -> Result<Option<AssistantProposal>, PluginError> {
-        let _ = (ctx, tool_id, subject, reply);
+        let _ = (ctx, action_id, subject, reply, tool_text);
         Ok(None)
     }
 
@@ -117,11 +119,12 @@ pub trait Plugin: Send + Sync {
     fn assistant_save_proposal(
         &self,
         ctx: &PluginContext,
-        tool_id: &str,
+        action_id: &str,
         subject: &str,
         reply: &str,
+        tool_text: Option<&str>,
     ) -> Result<(), PluginError> {
-        let _ = (ctx, tool_id, subject, reply);
+        let _ = (ctx, action_id, subject, reply, tool_text);
         Err(PluginError::Other("This helper cannot do that.".into()))
     }
 

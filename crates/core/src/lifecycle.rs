@@ -14,10 +14,10 @@ impl Core {
     ///
     /// `declined_lines` uses ids from the catalog: `account:<id>`, `host:<id>`,
     /// `storage:<index>`, and `ai:<id>`. A required line cancels the install
-    /// and names that line. Declined optional AI tools are stored, and the
+    /// and names that line. Declined optional AI actions are stored, and the
     /// plugin still installs. The assistant stays off.
     pub fn install(&self, plugin_id: &str, declined_lines: &[&str]) -> Result<(), CoreError> {
-        let (version, declined_tools) = {
+        let (version, declined_actions) = {
             let plugin = self.plugin(plugin_id)?;
             approve(plugin.manifest(), declined_lines)?
         };
@@ -34,10 +34,10 @@ impl Core {
                 "DELETE FROM declined_ai_tool WHERE plugin_id = ?1",
                 params![plugin_id],
             )?;
-            for tool_id in &declined_tools {
+            for action_id in &declined_actions {
                 tx.execute(
                     "INSERT INTO declined_ai_tool (plugin_id, tool_id) VALUES (?1, ?2)",
-                    params![plugin_id, tool_id],
+                    params![plugin_id, action_id],
                 )?;
             }
             updates::record_lines(&tx, self.plugin(plugin_id)?.manifest())?;
@@ -173,21 +173,21 @@ impl Core {
     }
 }
 
-/// Split declined catalog lines into a refusal, or the AI tool ids to store.
+/// Split declined catalog lines into a refusal, or the AI action ids to store.
 fn approve(
     manifest: &Manifest,
     declined_lines: &[&str],
 ) -> Result<(String, Vec<String>), CoreError> {
     let mut seen = HashSet::new();
     let mut required = Vec::new();
-    let mut declined_tools = Vec::new();
+    let mut declined_actions = Vec::new();
     for line_id in declined_lines {
         if !seen.insert(*line_id) {
             continue;
         }
         match classify(manifest, line_id) {
             Some(Line::Required(label)) => required.push(label),
-            Some(Line::AiTool(id)) => declined_tools.push(id),
+            Some(Line::AiAction(id)) => declined_actions.push(id),
             None => return Err(CoreError::UnknownLine((*line_id).to_owned())),
         }
     }
@@ -200,26 +200,26 @@ fn approve(
         return Err(CoreError::RequiredLine(message));
     }
     let ordered = manifest
-        .ai_tools
+        .ai_actions
         .iter()
-        .filter(|tool| declined_tools.iter().any(|id| id == &tool.id))
-        .map(|tool| tool.id.clone())
+        .filter(|action| declined_actions.iter().any(|id| id == &action.id))
+        .map(|action| action.id.clone())
         .collect();
     Ok((manifest.version.clone(), ordered))
 }
 
 enum Line {
     Required(String),
-    AiTool(String),
+    AiAction(String),
 }
 
 fn classify(manifest: &Manifest, line_id: &str) -> Option<Line> {
     if let Some(id) = line_id.strip_prefix("ai:") {
         return manifest
-            .ai_tools
+            .ai_actions
             .iter()
-            .find(|tool| tool.id == id)
-            .map(|tool| Line::AiTool(tool.id.clone()));
+            .find(|action| action.id == id)
+            .map(|action| Line::AiAction(action.id.clone()));
     }
     if let Some(id) = line_id.strip_prefix("account:") {
         return manifest

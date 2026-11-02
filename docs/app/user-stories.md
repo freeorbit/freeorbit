@@ -144,6 +144,7 @@ Acceptance:
 - A plugin can supply a guide as ordered sections. The app draws it. The plugin writes the sections. This is separate from the step help strip (APP-23).
 - Each section has a heading and text. The text is a paragraph, or a list of steps shown with numbers. The guide may add one or more link buttons on that section, or none. Each button's label and address come from the guide. I can collapse a section. A collapsed section still shows how many steps and links it holds. Collapse is forgotten when I leave the guide.
 - A link button opens its address in my web browser. The guide stays where it was.
+- A guide can list its sources under the last section, with the date they were checked. A source shows as a named link. Holding the pointer on it, or moving to it with the keyboard, shows its whole address. It opens in my web browser, and the guide stays where it was. A guide with no sources shows no list.
 - When a plugin supplies one pasted note instead of sections, the app draws that note in the same place. The plugin decides which of the two is shown.
 - The guide is on screen with AI off. It is not the assistant.
 - The shipped guide text ships with the plugin and changes when the plugin updates (APP-05).

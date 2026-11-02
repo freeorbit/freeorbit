@@ -1,6 +1,6 @@
 import { Fragment, useState, type ReactNode } from "react";
 
-import { counted } from "./format.ts";
+import { counted, shortDate } from "./format.ts";
 import { Icon } from "./Icon.tsx";
 import styles from "./Guide.module.css";
 
@@ -25,6 +25,8 @@ export interface GuideProps {
   renderLink?: (sectionIndex: number, linkIndex: number) => ReactNode;
   /** Sits on the first Steps header, such as "Check for newer steps". */
   stepsAction?: ReactNode;
+  /** Sits under the last section, such as `GuideSources`. */
+  footer?: ReactNode;
 }
 
 /** What a section still says it holds: "2 steps · 1 link". `steps` is null for a paragraph. */
@@ -40,7 +42,7 @@ export function guideHolds(steps: number | null, links: number): string {
  * a paragraph or numbered steps, and link buttons. Every section starts open.
  * Key it by the service so a collapse is forgotten when the user leaves.
  */
-export function Guide({ sections, onOpenLink, renderLink, stepsAction }: GuideProps) {
+export function Guide({ sections, onOpenLink, renderLink, stepsAction, footer }: GuideProps) {
   const [collapsed, setCollapsed] = useState<Set<number>>(() => new Set());
 
   function toggle(index: number) {
@@ -115,6 +117,41 @@ export function Guide({ sections, onOpenLink, renderLink, stepsAction }: GuidePr
           </section>
         );
       })}
+      {footer}
+    </div>
+  );
+}
+
+export interface GuideSourcesProps {
+  sources: GuideLinkItem[];
+  title?: string;
+  /** `YYYY-MM-DD`, shown as "Checked 2 Nov 2026". */
+  checked?: string | null;
+  /** A source was pressed. The guide stays where it was. */
+  onOpen: (address: string) => void;
+}
+
+/**
+ * The pages a guide came from (APP-24), as named links under its last section.
+ * The whole address shows on hover and on keyboard focus. With no sources it
+ * draws nothing.
+ */
+export function GuideSources({ sources, title = "Sources", checked, onOpen }: GuideSourcesProps) {
+  if (sources.length === 0) return null;
+  return (
+    <div className={styles.sources}>
+      <span className={styles.sourcesTitle}>{title}</span>
+      {sources.map((source) => (
+        <span key={source.address} className={styles.source}>
+          <button type="button" className={styles.sourceLink} onClick={() => onOpen(source.address)}>
+            {source.label}
+          </button>
+          <span role="tooltip" className={styles.sourceTip}>
+            {source.address}
+          </span>
+        </span>
+      ))}
+      {checked && <span className={styles.checked}>Checked {shortDate(checked)}</span>}
     </div>
   );
 }

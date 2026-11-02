@@ -6,14 +6,13 @@ use std::io::Read;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::time::Duration;
 
-use reqwest::redirect::Policy;
 use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::ai::cloud::is_cloud;
 use crate::ai::models::ModelHome;
-use crate::net::tls_config;
+use crate::net::no_redirect_client;
 use crate::{settings, Core, CoreError};
 
 pub const DEFAULT_OLLAMA_ADDRESS: &str = "http://127.0.0.1:11434";
@@ -122,12 +121,7 @@ pub struct FoundModels {
 /// Redirects are refused, so a reply cannot move the request to another host.
 fn list_models(address: &str) -> Option<Vec<String>> {
     let url = check_address(address).ok()?.join("api/tags").ok()?;
-    let client = reqwest::blocking::Client::builder()
-        .tls_backend_preconfigured(tls_config().ok()?)
-        .timeout(LOOKUP_TIMEOUT)
-        .redirect(Policy::none())
-        .build()
-        .ok()?;
+    let client = no_redirect_client(LOOKUP_TIMEOUT, None)?;
     let reply = client.get(url).send().ok()?.error_for_status().ok()?;
     let mut body = Vec::new();
     reply

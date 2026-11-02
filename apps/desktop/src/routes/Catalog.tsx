@@ -210,7 +210,7 @@ export function Catalog() {
                           declined.has(line.id) ||
                           (selected.installed &&
                             line.optional &&
-                            selected.declined_ai_tools.includes(line.id.slice("ai:".length)));
+                            selected.declined_ai_actions.includes(line.id.slice("ai:".length)));
                         return (
                           <InfoRow
                             key={line.id}

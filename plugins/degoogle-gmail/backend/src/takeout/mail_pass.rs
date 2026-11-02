@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::Read;
 
+use crate::mail::limits::{keep, tally};
 use crate::mail::mbox::{HeaderScan, MboxScan, MessageHeaders, Pull};
 use crate::takeout::archive::{each_entry, Class, Resume, CHUNK, INCOMPLETE};
 
@@ -57,7 +58,6 @@ impl MailScan {
                 .pull(CHUNK, &mut || false)
                 .map_err(|_| INCOMPLETE.to_owned())?;
             self.messages = base + scan.scan.messages;
-            self.merge(&scan.scan);
             if step != Pull::Chunk {
                 break false;
             }
@@ -65,23 +65,32 @@ impl MailScan {
         self.skip_left = scan.remaining_skip();
         self.messages = base + scan.scan.messages;
         for (key, count) in &scan.scan.folder_sets {
-            *self.folder_sets.entry(key.clone()).or_default() += count;
+            tally(&mut self.folder_sets, key, *count);
         }
         for (key, count) in &scan.scan.delivered_to {
-            *self.delivered_to.entry(key.clone()).or_default() += count;
+            tally(&mut self.delivered_to, key, *count);
         }
         for (key, count) in &scan.scan.to {
-            *self.to.entry(key.clone()).or_default() += count;
+            tally(&mut self.to, key, *count);
         }
+        self.merge(scan.scan);
         Ok(paused)
     }
 
-    /// Add one mailbox's names, charsets, and endings.
-    fn merge(&mut self, scan: &HeaderScan) {
-        self.domains.extend(scan.domains.iter().cloned());
-        self.header_names.extend(scan.header_names.iter().cloned());
-        self.charsets.extend(scan.charsets.iter().cloned());
-        self.encodings.extend(scan.encodings.iter().cloned());
+    /// Add one finished mailbox's names, charsets, and endings.
+    fn merge(&mut self, scan: HeaderScan) {
+        scan.domains
+            .into_iter()
+            .for_each(|v| keep(&mut self.domains, v));
+        scan.header_names
+            .into_iter()
+            .for_each(|v| keep(&mut self.header_names, v));
+        scan.charsets
+            .into_iter()
+            .for_each(|v| keep(&mut self.charsets, v));
+        scan.encodings
+            .into_iter()
+            .for_each(|v| keep(&mut self.encodings, v));
         self.lf = self.lf || scan.lf;
         self.crlf = self.crlf || scan.crlf;
     }

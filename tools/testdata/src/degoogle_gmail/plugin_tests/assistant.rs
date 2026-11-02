@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{self as gmail, DRAFT_TOOL, PROVIDERS_TOOL, SENDER_TOOL};
+use dealphabet_degoogle_gmail::{self as gmail, DRAFT_ACTION, PROVIDERS_ACTION, SENDER_ACTION};
 use dealphabet_plugin_api::{AssistantTopic, JobRun};
 
 use crate::degoogle_gmail::{providers, takeout};
@@ -108,7 +108,7 @@ fn first_row(core: &Core) -> gmail::FoundService {
 
 fn sender_topic(core: &Core, row: &gmail::FoundService) -> AssistantTopic {
     let ctx = core.context(GMAIL).unwrap();
-    gmail::assistant_topic(&ctx, SENDER_TOOL, &row.organization)
+    gmail::assistant_topic(&ctx, SENDER_ACTION, &row.organization)
         .unwrap()
         .unwrap()
 }
@@ -174,7 +174,7 @@ fn an_answer_naming_another_category_changes_nothing() {
 
     core.ask_about(
         GMAIL,
-        SENDER_TOOL,
+        SENDER_ACTION,
         &row.organization,
         Some("Explain why it was flagged"),
     )
@@ -199,7 +199,7 @@ fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
     let template = gmail::tell_state(&ctx, &[]).unwrap();
     assert!(!template.drafted);
 
-    core.start_draft(GMAIL, DRAFT_TOOL).unwrap();
+    core.start_draft(GMAIL, DRAFT_ACTION).unwrap();
     wait_for(|| !core.draft_state(GMAIL).unwrap().running);
     let text = core.draft_state(GMAIL).unwrap().text.unwrap();
 
@@ -241,8 +241,8 @@ fn every_tool_this_chunk_starts_is_in_the_manifest() {
     let (_dir, core) = ready();
     let (address, _) = stub("Hi");
     assistant_on(&core, &address);
-    let tools = core.assistant_tools(GMAIL).unwrap();
-    for tool in [PROVIDERS_TOOL, SENDER_TOOL, DRAFT_TOOL] {
+    let tools = core.assistant_actions(GMAIL).unwrap();
+    for tool in [PROVIDERS_ACTION, SENDER_ACTION, DRAFT_ACTION] {
         assert!(tools.iter().any(|id| id == tool), "{tool}");
     }
 }

@@ -77,6 +77,11 @@ pub fn all() -> Vec<Scenario> {
             build: super::proposals::guide_assistant_ready,
         },
         Scenario {
+            name: "gmail-guide-saved-with-sources",
+            about: "Three rows hold a saved proposal and its two sources, and the assistant is off.",
+            build: super::proposals::guide_saved_with_sources,
+        },
+        Scenario {
             name: "gmail-setup-paused",
             about: "The tiny archive is read and Proton Mail is picked. No new address yet, so Prepare opens on setup. The app runs against the shipped providers, so Kestrel Mail and its guide marker do not show.",
             build: gmail_setup_paused,

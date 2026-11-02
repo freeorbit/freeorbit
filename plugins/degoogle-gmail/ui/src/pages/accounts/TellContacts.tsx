@@ -2,18 +2,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   commands,
+  DRAFT_ACTION,
   errorText,
   openWebAddress,
-  unwrap,
-  useAction,
-  useAssistantTools,
-  usePolled,
   type Person as TellPerson,
   type Tell,
+  unwrap,
+  useAction,
+  useAssistantActions,
+  usePolled,
 } from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Icon, Pill } from "@dealphabet/ui-kit";
 
-import { DRAFT_TOOL, PLUGIN } from "../../constants.ts";
+import { PLUGIN } from "../../plugin.ts";
 import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./TellContacts.module.css";
 
@@ -49,7 +50,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   const [subject, setSubject] = useState<string | null>(null);
   const [body, setBody] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
-  const canDraft = useAssistantTools(PLUGIN).includes(DRAFT_TOOL);
+  const canDraft = useAssistantActions(PLUGIN).includes(DRAFT_ACTION);
   const [drafting, setDrafting] = useState(false);
   const [whereDraftGoes, setWhereDraftGoes] = useState("");
   const taking = useRef(false);
@@ -145,7 +146,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
     void act(async () => {
       update(await unwrap(commands.gmailTellMessage(subjectNow, bodyNow)));
       setBody(null);
-      await unwrap(commands.startAssistantDraft(PLUGIN, DRAFT_TOOL));
+      await unwrap(commands.startAssistantDraft(PLUGIN, DRAFT_ACTION));
       setDrafting(true);
     });
 

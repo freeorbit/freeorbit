@@ -5,7 +5,7 @@ import { commands, unwrap, useAction } from "@dealphabet/plugin-client";
 import { Button, ErrorLine, InfoList, InfoRow, PageHeader, Pill } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
-import { RestoreDialog } from "./DataDialogs.tsx";
+import { RestoreDialog } from "./settings/DataDialogs.tsx";
 import styles from "./FirstRun.module.css";
 
 // app-privacy. APP-01: the promise is a statement, not an account. APP-02: the

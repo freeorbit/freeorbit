@@ -1,0 +1,310 @@
+//! The service catalog that ships in `data/services/`, one TOML file per
+//! service (GM-14). A hit on a domain or a service address names the service
+//! and sets its category. Its guide sections are what the open service shows
+//! (GM-16).
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::OnceLock;
+
+mod file;
+mod types;
+
+pub use file::{is_web_address, parse_files};
+pub use types::{Category, GuideBody, GuideLink, GuideSection, GuideSource, Service};
+
+// `FILES`, one entry per file in `data/services/`, from `build.rs`.
+include!(concat!(env!("OUT_DIR"), "/service_files.rs"));
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Catalog {
+    services: Vec<Service>,
+    index: Index,
+}
+
+/// Where each key sits in `services`, so a lookup does not scan them all.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct Index {
+    ids: BTreeMap<String, usize>,
+    names: BTreeMap<String, usize>,
+    domains: BTreeMap<String, usize>,
+    addresses: BTreeMap<String, usize>,
+    /// Each parent of a catalog domain, and the services under it.
+    under: BTreeMap<String, Vec<usize>>,
+}
+
+/// A host, then each parent of it: `a.b.test`, `b.test`, `test`.
+fn with_parents(host: &str) -> impl Iterator<Item = &str> {
+    std::iter::successors(Some(host), |rest| rest.split_once('.').map(|(_, up)| up))
+}
+
+pub fn shipped() -> &'static Catalog {
+    static CATALOG: OnceLock<Catalog> = OnceLock::new();
+    CATALOG.get_or_init(|| parse_files(FILES))
+}
+
+impl Catalog {
+    pub fn from_services(services: Vec<Service>) -> Self {
+        let mut index = Index::default();
+        for (at, service) in services.iter().enumerate() {
+            index.ids.entry(service.id.clone()).or_insert(at);
+            let name = service.name.to_lowercase();
+            index.names.entry(name).or_insert(at);
+            for domain in &service.domains {
+                if index.domains.insert(domain.clone(), at).is_some() {
+                    panic!("catalog domain `{domain}` is listed twice");
+                }
+                for parent in with_parents(domain).skip(1) {
+                    index.under.entry(parent.to_owned()).or_default().push(at);
+                }
+            }
+            for address in &service.addresses {
+                if index.addresses.insert(address.clone(), at).is_some() {
+                    panic!("catalog address `{address}` is listed twice");
+                }
+            }
+        }
+        Self { services, index }
+    }
+
+    pub fn merge(&self, extra: &Catalog) -> Catalog {
+        let mut services = self.services.clone();
+        services.extend(extra.services.clone());
+        Self::from_services(services)
+    }
+
+    pub fn get(&self, id: &str) -> Option<&Service> {
+        self.index.ids.get(id).map(|at| &self.services[*at])
+    }
+
+    pub fn services(&self) -> &[Service] {
+        &self.services
+    }
+
+    /// The service a name the user typed matches, ignoring case and blanks
+    /// at either end (GM-32).
+    pub fn named(&self, name: &str) -> Option<&Service> {
+        let wanted = name.trim().to_lowercase();
+        self.index.names.get(&wanted).map(|at| &self.services[*at])
+    }
+
+    /// The services that could score for this organization.
+    fn candidates(
+        &self,
+        organization: &str,
+        domains: &BTreeSet<String>,
+        addresses: &BTreeSet<String>,
+    ) -> BTreeSet<usize> {
+        let index = &self.index;
+        let hosts = domains.iter().map(String::as_str).chain([organization]);
+        let near = hosts.flat_map(with_parents);
+        let mut found: BTreeSet<usize> = near
+            .filter_map(|host| index.domains.get(host).copied())
+            .collect();
+        found.extend(index.under.get(organization).into_iter().flatten());
+        let seen = addresses
+            .iter()
+            .filter_map(|address| index.addresses.get(address));
+        found.extend(seen);
+        found
+    }
+
+    /// The service this organization hits, if any. A longer, closer domain
+    /// beats a shorter one. An exact address beats a domain that only shares
+    /// the organization suffix.
+    pub fn hit(
+        &self,
+        organization: &str,
+        domains: &BTreeSet<String>,
+        addresses: &BTreeSet<String>,
+    ) -> Option<&Service> {
+        let candidates = self.candidates(organization, domains, addresses);
+        best_of(
+            candidates.into_iter().map(|at| &self.services[at]),
+            organization,
+            domains,
+            addresses,
+        )
+    }
+}
+
+/// The highest score among these services. An equal score goes to the lower id.
+fn best_of<'a>(
+    services: impl Iterator<Item = &'a Service>,
+    organization: &str,
+    domains: &BTreeSet<String>,
+    addresses: &BTreeSet<String>,
+) -> Option<&'a Service> {
+    let mut best: Option<(i64, &Service)> = None;
+    for service in services {
+        let Some(score) = score(service, organization, domains, addresses) else {
+            continue;
+        };
+        let replace = match best {
+            None => true,
+            Some((old, previous)) => score > old || (score == old && service.id < previous.id),
+        };
+        if replace {
+            best = Some((score, service));
+        }
+    }
+    best.map(|(_, service)| service)
+}
+
+fn score(
+    service: &Service,
+    organization: &str,
+    domains: &BTreeSet<String>,
+    addresses: &BTreeSet<String>,
+) -> Option<i64> {
+    let mut best = None;
+    for domain in &service.domains {
+        let mut domain_score = None;
+        if organization == domain {
+            domain_score = Some(3_000 + domain.len() as i64);
+        }
+        for seen in domains {
+            let seen_score = if seen == domain {
+                2_000 + domain.len() as i64
+            } else if seen.ends_with(&format!(".{domain}")) {
+                1_000 + domain.len() as i64
+            } else {
+                0
+            };
+            if seen_score > 0 {
+                domain_score = Some(domain_score.map_or(seen_score, |old| old.max(seen_score)));
+            }
+        }
+        if domain.ends_with(&format!(".{organization}")) {
+            let suffix = 500 + domain.len() as i64;
+            domain_score = Some(domain_score.map_or(suffix, |old| old.max(suffix)));
+        }
+        if let Some(domain_score) = domain_score {
+            best = Some(best.map_or(domain_score, |old: i64| old.max(domain_score)));
+        }
+    }
+    for address in &service.addresses {
+        if addresses.iter().any(|seen| seen == address) {
+            let address_score = 400 + address.len() as i64;
+            best = Some(best.map_or(address_score, |old: i64| old.max(address_score)));
+        }
+    }
+    best
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_shipped_guide_with_steps_names_a_source_and_a_date() {
+        for service in &shipped().services {
+            let steps = service
+                .sections
+                .iter()
+                .any(|section| matches!(section.body, GuideBody::Steps { .. }));
+            if steps {
+                assert!(!service.sources.is_empty(), "{} has no source", service.id);
+                assert!(service.checked.is_some(), "{} has no date", service.id);
+            }
+        }
+    }
+
+    #[test]
+    fn netflix_ships_the_enumerated_guide() {
+        let netflix = shipped().get("netflix").unwrap();
+        assert_eq!(netflix.category, Category::Subscriptions);
+        assert_eq!(netflix.sections.len(), 1);
+        assert_eq!(netflix.sections[0].heading, "Membership");
+        assert_eq!(
+            netflix.sections[0].body,
+            GuideBody::Paragraph {
+                text: "Open the membership page.".into()
+            }
+        );
+        assert_eq!(netflix.sections[0].links.len(), 1);
+        assert_eq!(netflix.sections[0].links[0].label, "Membership");
+        assert_eq!(
+            netflix.sections[0].links[0].address,
+            "https://help.netflix.com"
+        );
+    }
+
+    #[test]
+    fn each_category_except_unsorted_has_a_shipped_service() {
+        for category in Category::SUGGESTED {
+            if category == Category::Unsorted {
+                continue;
+            }
+            assert!(
+                shipped()
+                    .services()
+                    .iter()
+                    .any(|service| service.category == category),
+                "{category:?}"
+            );
+        }
+    }
+
+    fn set(items: &[&str]) -> BTreeSet<String> {
+        items.iter().map(|item| (*item).to_owned()).collect()
+    }
+
+    const SERVICE: &str = "name = \"A\"\ncategory = \"work\"\n";
+
+    fn test_catalog() -> Catalog {
+        let file = |id: &str, rest: &str| format!("id = \"{id}\"\n{SERVICE}{rest}\n");
+        parse_files(&[
+            ("short.toml", &file("short", "domains = [\"lumen.test\"]")),
+            (
+                "long.toml",
+                &file("long", "domains = [\"mail.lumen.test\"]"),
+            ),
+            ("deep.toml", &file("deep", "domains = [\"a.b.dock.test\"]")),
+            (
+                "mixed.toml",
+                &file(
+                    "mixed",
+                    "domains = [\"ferry.test\"]\naddresses = [\"no-reply@shared.test\"]",
+                ),
+            ),
+        ])
+    }
+
+    #[test]
+    fn the_index_finds_what_a_scan_of_every_service_finds() {
+        let catalog = test_catalog();
+        let cases = [
+            ("lumen.test", set(&["lumen.test"]), set(&[])),
+            ("lumen.test", set(&["mail.lumen.test"]), set(&[])),
+            ("lumen.test", set(&["x.mail.lumen.test"]), set(&[])),
+            ("mail.lumen.test", set(&[]), set(&[])),
+            ("dock.test", set(&[]), set(&[])),
+            ("b.dock.test", set(&["c.dock.test"]), set(&[])),
+            ("a.b.dock.test", set(&[]), set(&[])),
+            ("other.test", set(&["news.ferry.test"]), set(&[])),
+            (
+                "shared.test",
+                set(&["shared.test"]),
+                set(&["no-reply@shared.test"]),
+            ),
+            ("shared.test", set(&[]), set(&["other@shared.test"])),
+            ("test", set(&[]), set(&[])),
+            ("nothing.test", set(&["nothing.test"]), set(&[])),
+        ];
+        for (organization, domains, addresses) in &cases {
+            let scanned = best_of(catalog.services().iter(), organization, domains, addresses);
+            let id = |service: Option<&Service>| service.map(|found| found.id.clone());
+            assert_eq!(
+                id(catalog.hit(organization, domains, addresses)),
+                id(scanned),
+                "{organization} {domains:?} {addresses:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_first_of_two_same_names_is_the_one_found() {
+        let catalog = test_catalog();
+        assert_eq!(catalog.named(" a ").unwrap().id, "short");
+    }
+}

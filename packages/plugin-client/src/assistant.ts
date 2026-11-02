@@ -32,11 +32,11 @@ export function onOpenAssistant(handler: () => void): () => void {
  * The assistant tools a plugin can offer now. Empty with the assistant off, so
  * a page with none shows no assistant control.
  */
-export function useAssistantTools(pluginId: string): string[] {
+export function useAssistantActions(pluginId: string): string[] {
   const [tools, setTools] = useState<string[]>([]);
   useEffect(() => {
     let gone = false;
-    void commands.assistantTools(pluginId).then((result) => {
+    void commands.assistantActions(pluginId).then((result) => {
       if (!gone && result.status === "ok") setTools(result.data);
     });
     return () => {

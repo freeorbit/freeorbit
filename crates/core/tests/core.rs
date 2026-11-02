@@ -20,7 +20,7 @@ fn sample() -> Arc<dyn Plugin> {
             story_prefix = "SM"
             summary = "A sample plugin."
 
-            [[ai_tools]]
+            [[ai_actions]]
             id = "explain"
             label = "Explain the sample"
 
@@ -256,13 +256,13 @@ fn declining_an_optional_ai_tool_still_installs_and_leaves_ai_off() {
 
     let plugins = core.plugins().unwrap();
     assert!(plugins[0].installed);
-    assert_eq!(plugins[0].declined_ai_tools, vec!["explain".to_string()]);
+    assert_eq!(plugins[0].declined_ai_actions, vec!["explain".to_string()]);
     assert!(!core.app_state().unwrap().assistant_on);
     assert!(storage::plugin_db_path(dir.path(), "sample").exists());
 
     drop(core);
     let again = open(dir.path()).plugins().unwrap();
-    assert_eq!(again[0].declined_ai_tools, vec!["explain".to_string()]);
+    assert_eq!(again[0].declined_ai_actions, vec!["explain".to_string()]);
 }
 
 #[test]
@@ -277,7 +277,7 @@ fn declining_a_required_line_does_not_install() {
 
     let plugins = core.plugins().unwrap();
     assert!(!plugins[0].installed);
-    assert!(plugins[0].declined_ai_tools.is_empty());
+    assert!(plugins[0].declined_ai_actions.is_empty());
     assert!(!storage::plugin_db_path(dir.path(), "sample").exists());
 }
 

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { commands, unwrap } from "@dealphabet/plugin-client";
 import { HelpStrip } from "@dealphabet/ui-kit";
 
-import { PLUGIN } from "./constants.ts";
+import { PLUGIN } from "./plugin.ts";
 
 /** The app remembers Hide per step. The plugin supplies the sentence. */
 export function StepHelp({ stepId, title, children }: { stepId: string; title?: string; children: string }) {

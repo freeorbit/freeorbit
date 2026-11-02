@@ -11,21 +11,25 @@ use dealphabet_plugin_api::{
 use psl::Psl;
 use serde::Deserialize;
 
-use crate::services::catalog::{self, Catalog, GuideBody, GuideLink, GuideSection};
-use crate::services::guide::{save_guide_with, service_guide_with, OwnGuide};
+use crate::services::catalog::{self, Catalog, GuideBody, GuideLink, GuideSection, GuideSource};
+use crate::services::guide::{label_or_address, save_guide_with, service_guide_with, OwnGuide};
 use crate::services::scan::{self, FoundService};
 
-pub const GUIDE_TOOL: &str = "guide-proposal";
+pub const GUIDE_ACTION: &str = "guide-proposal";
 
-const INSTRUCTIONS: &str = r#"Write the steps to change the email address on the account at one service. Say only what you know or what the data shows. Reply with one JSON object and nothing else, in this shape: {"sections":[{"heading":"Where to change it","text":"One short paragraph.","steps":["One step."],"links":[{"label":"Short name","address":"https://example.test/page"}]}]}. A section has text or steps, and links only if you were given the address. Write two to four sections."#;
+const INSTRUCTIONS: &str = r#"Write the steps to change the email address on the account at one service. Say only what you know or what the data shows. Reply with one JSON object and nothing else, in this shape: {"sections":[{"heading":"Where to change it","text":"One short paragraph.","steps":["One step."],"links":[{"label":"Short name","address":"https://example.test/page"}]}],"sources":[{"label":"Page title","address":"https://example.test/page"}]}. A section has text or steps, and links only if you were given the address. Write two to four sections. List in sources only the pages you were given that support the steps."#;
 
 /// Limits on a model's reply, far past a real guide (SEC-PARSE).
 const MAX_SECTIONS: usize = 20;
 const MAX_ITEMS: usize = 50;
+/// Longest service name sent to a model or a tool.
+const MAX_PROMPT_NAME: usize = 120;
 
 #[derive(Deserialize)]
 struct ReplyFile {
     sections: Vec<ReplySection>,
+    #[serde(default)]
+    sources: Vec<ReplyLink>,
 }
 
 #[derive(Deserialize)]
@@ -59,12 +63,19 @@ pub(crate) fn guide_row(
         .find(|row| row.organization == organization))
 }
 
+/// A service's name for a prompt. It can come from a stranger's mail, so it
+/// has a limit (SEC-PROMPT).
+fn cut_name(name: &str) -> String {
+    name.chars().take(MAX_PROMPT_NAME).collect()
+}
+
 /// The name and the seen domains, which is all the assistant is told.
 fn row_facts(row: &FoundService) -> String {
+    let name = cut_name(&row.name);
     if row.domains.is_empty() {
-        format!("Service: {}", row.name)
+        format!("Service: {name}")
     } else {
-        format!("Service: {}\nDomains: {}", row.name, row.domains.join(", "))
+        format!("Service: {name}\nDomains: {}", row.domains.join(", "))
     }
 }
 
@@ -92,20 +103,20 @@ fn shows_guide(
 /// What Find or Check asks for.
 pub fn ask(
     ctx: &PluginContext,
-    tool_id: &str,
+    action_id: &str,
     organization: &str,
 ) -> Result<Option<ProposalAsk>, PluginError> {
-    ask_with(ctx, tool_id, organization, catalog::shipped())
+    ask_with(ctx, action_id, organization, catalog::shipped())
 }
 
 /// `ask` with the catalog passed in, so tests can use their own.
 pub fn ask_with(
     ctx: &PluginContext,
-    tool_id: &str,
+    action_id: &str,
     organization: &str,
     catalog: &Catalog,
 ) -> Result<Option<ProposalAsk>, PluginError> {
-    if tool_id != GUIDE_TOOL {
+    if action_id != GUIDE_ACTION {
         return Ok(None);
     }
     let Some(row) = guide_row(ctx, organization)? else {
@@ -118,19 +129,23 @@ pub fn ask_with(
     };
     Ok(Some(ProposalAsk {
         asked: asked.to_owned(),
-        service: row.name.clone(),
+        service: cut_name(&row.name),
         instructions: INSTRUCTIONS.to_owned(),
         request: row_facts(&row),
     }))
 }
 
 /// The JSON object in a reply. A model may wrap it in words or a code fence.
-fn parse_reply(reply: &str) -> Option<Vec<ReplySection>> {
+fn parse_reply(reply: &str) -> Option<ReplyFile> {
     let start = reply.find('{')?;
     let end = reply.rfind('}')?;
     let file: ReplyFile = serde_json::from_str(reply.get(start..=end)?).ok()?;
-    let mut sections = file.sections;
+    let ReplyFile {
+        mut sections,
+        mut sources,
+    } = file;
     sections.truncate(MAX_SECTIONS);
+    sources.truncate(MAX_ITEMS);
     for section in &mut sections {
         section.steps.truncate(MAX_ITEMS);
         section.links.truncate(MAX_ITEMS);
@@ -142,7 +157,36 @@ fn parse_reply(reply: &str) -> Option<Vec<ReplySection>> {
     sections.retain(|section| {
         section.text.is_some() || !section.steps.is_empty() || !section.links.is_empty()
     });
-    (!sections.is_empty()).then_some(sections)
+    (!sections.is_empty()).then_some(ReplyFile { sections, sources })
+}
+
+/// The tool's addresses, in one form, so a citation can be checked against
+/// them. Words around an address stop at anything an address cannot hold.
+fn tool_addresses(text: &str) -> BTreeSet<String> {
+    let text = text.replace("\\/", "/");
+    text.split(|c: char| c.is_whitespace() || "\"'<>()[]{}`|\\".contains(c))
+        .filter_map(|word| word.find("https://").map(|at| &word[at..]))
+        .filter_map(|word| same_page(word.trim_end_matches(['.', ',', ';', ':', '!', '?'])))
+        .collect()
+}
+
+/// An https address in the form two mentions of one page share.
+fn same_page(address: &str) -> Option<String> {
+    let mut url = https_url(address)?;
+    url.set_fragment(None);
+    Some(url.as_str().trim_end_matches('/').to_owned())
+}
+
+/// A proposal's sources: only pages the tool returned (GM-29). With no tool,
+/// a model has nothing to cite, so an address from it would only look checked.
+fn kept_sources(sources: Vec<ReplyLink>, tool_text: Option<&str>) -> Vec<ReplyLink> {
+    let returned = tool_text.map(tool_addresses).unwrap_or_default();
+    sources
+        .into_iter()
+        .filter(|source| {
+            same_page(source.address.trim()).is_some_and(|page| returned.contains(&page))
+        })
+        .collect()
 }
 
 /// A host's registrable domain, in lower case. An IP address is its own.
@@ -161,9 +205,11 @@ fn address_host(address: &str) -> Option<String> {
     url.host_str().map(str::to_owned)
 }
 
-/// True for an address a proposal may link to.
-fn is_https(address: &str) -> bool {
-    url::Url::parse(address).is_ok_and(|url| url.scheme() == "https")
+/// An address a proposal may link to.
+fn https_url(address: &str) -> Option<url::Url> {
+    url::Url::parse(address)
+        .ok()
+        .filter(|url| url.scheme() == "https")
 }
 
 /// Split an address as written around its host, for the panel to pick out.
@@ -191,16 +237,12 @@ fn proposal_link(link: &ReplyLink, sites: &BTreeSet<String>) -> ProposalLink {
     let (before, host, after) = split_address(address);
     let on_site = address_host(address).is_some_and(|host| sites.contains(&site(&host)));
     ProposalLink {
-        label: if link.label.trim().is_empty() {
-            address.to_owned()
-        } else {
-            link.label.trim().to_owned()
-        },
+        label: label_or_address(&link.label, address),
         before,
         host,
         after,
         marked: !sites.is_empty() && !on_site,
-        left_out: !is_https(address),
+        left_out: https_url(address).is_none(),
     }
 }
 
@@ -209,22 +251,18 @@ pub fn read(
     ctx: &PluginContext,
     organization: &str,
     reply: &str,
+    tool_text: Option<&str>,
 ) -> Result<Option<AssistantProposal>, PluginError> {
-    read_with(ctx, organization, reply, catalog::shipped())
-}
-
-/// `read` with the catalog passed in, so tests can use their own.
-pub fn read_with(
-    ctx: &PluginContext,
-    organization: &str,
-    reply: &str,
-    catalog: &Catalog,
-) -> Result<Option<AssistantProposal>, PluginError> {
-    let (Some(row), Some(sections)) = (guide_row(ctx, organization)?, parse_reply(reply)) else {
+    let (Some(row), Some(file)) = (guide_row(ctx, organization)?, parse_reply(reply)) else {
         return Ok(None);
     };
     let sites: BTreeSet<String> = row.domains.iter().map(|domain| site(domain)).collect();
-    let sections = sections
+    let sources = kept_sources(file.sources, tool_text)
+        .iter()
+        .map(|source| proposal_link(source, &sites))
+        .collect();
+    let sections = file
+        .sections
         .iter()
         .map(|section| ProposalSection {
             heading: section.heading.clone(),
@@ -237,12 +275,13 @@ pub fn read_with(
                 .collect(),
         })
         .collect();
-    let replaces_own = service_guide_with(ctx, organization, catalog)?
+    let replaces_own = service_guide_with(ctx, organization, catalog::shipped())?
         .own
         .is_some();
     Ok(Some(AssistantProposal {
         subject: row.name,
         sections,
+        sources,
         replaces_own,
     }))
 }
@@ -265,8 +304,8 @@ fn saved_section(section: ReplySection) -> GuideSection {
             .links
             .into_iter()
             .filter_map(|link| {
-                let url = url::Url::parse(link.address.trim()).ok()?;
-                (url.scheme() == "https").then(|| GuideLink {
+                let url = https_url(link.address.trim())?;
+                Some(GuideLink {
                     label: link.label,
                     address: url.to_string(),
                 })
@@ -277,21 +316,24 @@ fn saved_section(section: ReplySection) -> GuideSection {
 
 /// Store the reply as the user's guide (GM-31). The status does not change,
 /// and our guide stays as shipped.
-pub fn save(ctx: &PluginContext, organization: &str, reply: &str) -> Result<(), PluginError> {
-    save_with(ctx, organization, reply, catalog::shipped())
-}
-
-/// `save` with the catalog passed in, so tests can use their own.
-pub fn save_with(
+pub fn save(
     ctx: &PluginContext,
     organization: &str,
     reply: &str,
-    catalog: &Catalog,
+    tool_text: Option<&str>,
 ) -> Result<(), PluginError> {
-    let sections = parse_reply(reply)
+    let file = parse_reply(reply)
         .ok_or_else(|| PluginError::Other("There is no proposal to save.".to_owned()))?;
-    let sections = sections.into_iter().map(saved_section).collect();
-    save_guide_with(ctx, organization, OwnGuide::Sections { sections }, catalog)?;
+    let sources = kept_sources(file.sources, tool_text)
+        .into_iter()
+        .map(|source| GuideSource {
+            label: label_or_address(&source.label, &source.address),
+            address: source.address.trim().to_owned(),
+        })
+        .collect();
+    let sections = file.sections.into_iter().map(saved_section).collect();
+    let guide = OwnGuide::Sections { sections, sources };
+    save_guide_with(ctx, organization, guide, catalog::shipped())?;
     Ok(())
 }
 
@@ -378,6 +420,36 @@ mod tests {
         assert!(parse_reply(r#"{"sections":[]}"#).is_none());
         assert!(parse_reply(r#"{"sections":[{"heading":"Empty"}]}"#).is_none());
         let fenced = "```json\n{\"sections\":[{\"heading\":\"A\",\"text\":\"B\"}]}\n```";
-        assert_eq!(parse_reply(fenced).unwrap().len(), 1);
+        assert_eq!(parse_reply(fenced).unwrap().sections.len(), 1);
+    }
+
+    #[test]
+    fn a_long_name_is_cut_before_a_prompt() {
+        let name = "a".repeat(MAX_PROMPT_NAME + 1);
+        assert_eq!(cut_name(&name).chars().count(), MAX_PROMPT_NAME);
+    }
+
+    fn kept(address: &str, tool_text: Option<&str>) -> bool {
+        !kept_sources(vec![link(address)], tool_text).is_empty()
+    }
+
+    #[test]
+    fn a_source_needs_the_tool_to_have_returned_it() {
+        let text = r#"{"url":"https://help.a.test/email/","other":"see https://b.test/x."}"#;
+        assert!(kept("https://help.a.test/email", Some(text)));
+        assert!(kept("https://help.a.test/email#top", Some(text)));
+        assert!(kept("https://b.test/x", Some(text)));
+        assert!(kept(
+            "https://b.test/x",
+            Some(r#"{"url":"https:\/\/b.test\/x"}"#)
+        ));
+        assert!(!kept("https://help.a.test/email/more", Some(text)));
+        assert!(!kept("https://help.a.test/", Some(text)));
+        assert!(!kept("http://b.test/x", Some("http://b.test/x")));
+    }
+
+    #[test]
+    fn with_no_tool_a_proposal_has_no_sources() {
+        assert!(!kept("https://help.a.test/email", None));
     }
 }

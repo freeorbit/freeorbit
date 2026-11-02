@@ -68,6 +68,7 @@ pub fn first_harbor_own(second: &str) -> OwnGuide {
             ),
             steps("My steps", &["Sign in.", "Open Contact.", second]),
         ],
+        sources: Vec::new(),
     }
 }
 
@@ -78,6 +79,7 @@ pub fn greenleaf_own() -> OwnGuide {
             "Contact details, then Save. DLPH-OWN-GUIDE-12-S1",
             vec![],
         )],
+        sources: Vec::new(),
     }
 }
 
@@ -113,6 +115,7 @@ pub fn before_update(core: &Core) -> Result<(), CoreError> {
         &permits,
         OwnGuide::Sections {
             sections: vec![paragraph("Mine", "DLPH-OWN-GUIDE-14-S1", vec![])],
+            sources: Vec::new(),
         },
         &v1,
     )?;
@@ -132,6 +135,11 @@ id = \"harbor-weekly\"
 name = \"Harbor Weekly\"
 category = \"newsletters\"
 domains = [\"harbor-weekly.test\"]
+checked = \"2026-10-16\"
+
+[[source]]
+label = \"Unsubscribe help\"
+address = \"https://help.harbor-weekly.test/DLPH-SOURCE-6/unsubscribe\"
 
 [[section]]
 heading = \"Unsubscribe\"
@@ -208,6 +216,14 @@ pub fn write_fixtures(dir: &Path) -> Result<(), String> {
              [[section.link]]\nlabel = \"Plain DLPH-LINK-9\"\naddress = \"http://help.lumen-dock.test/profile\"\n\n\
              [[section.link]]\nlabel = \"Mail DLPH-LINK-10\"\naddress = \"mailto:help@lumen-dock.test\"\n\n\
              [[section.link]]\nlabel = \"Script DLPH-LINK-11\"\naddress = \"javascript:alert(1)\"\n",
+        )
+        .as_bytes(),
+    )?;
+    write(
+        &dir.join("guide-paragraphs-only.toml"),
+        one_service(
+            "Fixture guide-paragraphs-only. A variant, never in v1 or v2.",
+            "heading = \"Profile\"\ntext = \"Open the profile page.\"\n",
         )
         .as_bytes(),
     )?;
@@ -372,6 +388,126 @@ mod tests {
             guide(&core, GREENLEAF, &v2).own,
             Some(OwnGuide::Note { note })
         );
+    }
+
+    fn v1() -> gmail::Catalog {
+        local::with_shipped(&local::catalog())
+    }
+
+    fn v2() -> gmail::Catalog {
+        local::with_shipped(&local::catalog_v2())
+    }
+
+    #[test]
+    fn each_guide_lists_its_sources_and_date() {
+        let (_dir, core) = before();
+        let city = city_permits(&core).unwrap();
+        let shown = guide(&core, &city, &v1());
+        assert_eq!(shown.shipped_sources.len(), 1);
+        assert_eq!(shown.checked.as_deref(), Some("2026-09-22"));
+        assert!(text(&shown.shipped_sources).contains("DLPH-SOURCE-3/"));
+
+        let after = guide(&core, &city, &v2());
+        assert_eq!(after.checked.as_deref(), Some("2026-10-15"));
+    }
+
+    #[test]
+    fn a_new_source_is_not_a_guide_update() {
+        let (_dir, core) = before();
+        let moved = gmail::parse_service_files(&[(
+            "first-harbor-bank.toml",
+            &include_str!("local_catalog/first-harbor-bank.toml")
+                .replace("DLPH-SOURCE-1/", "DLPH-SOURCE-7/")
+                .replace("2026-09-21", "2026-11-01"),
+        )]);
+        let shown = guide(&core, FIRST_HARBOR, &local::with_shipped(&moved));
+        assert!(text(&shown.shipped_sources).contains("DLPH-SOURCE-7/"));
+        assert!(!shown.ours_updated, "sources are outside the fingerprint");
+    }
+
+    #[test]
+    fn a_guide_written_by_hand_has_no_sources() {
+        let (_dir, core) = before();
+        let own = guide(&core, FIRST_HARBOR, &v1()).own.unwrap();
+        assert!(!text(&own).contains("DLPH-SOURCE-"));
+    }
+
+    #[test]
+    fn a_paragraphs_only_guide_needs_no_source() {
+        let file = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("fixtures/degoogle-gmail/guide-paragraphs-only.toml"),
+        )
+        .unwrap();
+        gmail::parse_service_files(&[("lumen-dock.toml", &file)]);
+    }
+
+    fn saved_sources(core: &Core) -> Vec<gmail::GuideSource> {
+        match guide(core, FIRST_HARBOR, &v1()).own {
+            Some(OwnGuide::Sections { sources, .. }) => sources,
+            other => panic!("not sections: {other:?}"),
+        }
+    }
+
+    fn saved_state() -> (tempfile::TempDir, Core) {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::open(dir.path()).unwrap();
+        crate::scenarios::fresh(&core).unwrap();
+        core.install(GMAIL, &[]).unwrap();
+        crate::degoogle_gmail::proposals::guide_saved_with_sources(&core).unwrap();
+        (dir, core)
+    }
+
+    fn resave(core: &Core, sources: Vec<gmail::GuideSource>) {
+        let Some(OwnGuide::Sections { sections, .. }) = guide(core, FIRST_HARBOR, &v1()).own else {
+            panic!("no sections");
+        };
+        let guide = OwnGuide::Sections { sections, sources };
+        gmail::save_guide_with(&core.context(GMAIL).unwrap(), FIRST_HARBOR, guide, &v1()).unwrap();
+    }
+
+    #[test]
+    fn saved_sources_stay_until_the_user_removes_them() {
+        let (_dir, core) = saved_state();
+        let both = saved_sources(&core);
+        assert_eq!(both.len(), 2);
+        resave(&core, both.clone());
+        assert_eq!(saved_sources(&core), both);
+        resave(&core, both[..1].to_vec());
+        assert_eq!(saved_sources(&core), both[..1]);
+        resave(&core, Vec::new());
+        assert!(saved_sources(&core).is_empty());
+    }
+
+    #[test]
+    fn use_our_guide_brings_back_our_sources() {
+        let (_dir, core) = saved_state();
+        let ctx = core.context(GMAIL).unwrap();
+        let back = gmail::clear_guide_with(&ctx, FIRST_HARBOR, &v1()).unwrap();
+        assert!(back.own.is_none());
+        assert!(text(&back.shipped_sources).contains("DLPH-SOURCE-1/"));
+    }
+
+    #[test]
+    fn blanking_every_section_works_like_clear() {
+        let (_dir, core) = saved_state();
+        let blank = OwnGuide::Sections {
+            sections: vec![paragraph("", "", vec![])],
+            sources: saved_sources(&core),
+        };
+        let ctx = core.context(GMAIL).unwrap();
+        let saved = gmail::save_guide_with(&ctx, FIRST_HARBOR, blank, &v1()).unwrap();
+        assert!(saved.own.is_none());
+        assert!(!text(&saved).contains("DLPH-SOURCE-101"));
+    }
+
+    #[test]
+    fn saved_sources_survive_an_update_and_view_shows_ours() {
+        let (_dir, core) = saved_state();
+        let after = guide(&core, FIRST_HARBOR, &v2());
+        assert!(after.ours_updated);
+        assert!(text(&after.own).contains("DLPH-SOURCE-101"));
+        assert!(text(&after.shipped_sources).contains("DLPH-SOURCE-5/"));
     }
 
     #[test]

@@ -57,6 +57,7 @@ Where each area stands is in [workflow/build-order.md](workflow/build-order.md):
 | [plugins/degoogle-gmail/user-stories.md](plugins/degoogle-gmail/user-stories.md) | `GM-` stories, grouped by phase. |
 | [plugins/degoogle-gmail/user-flows.md](plugins/degoogle-gmail/user-flows.md) | Mermaid flows per phase. |
 | [plugins/degoogle-gmail/architecture.md](plugins/degoogle-gmail/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
+| [plugins/degoogle-gmail/catalog-tool.md](plugins/degoogle-gmail/catalog-tool.md) | The plan for `tools/catalog`: drafting service guides, and sending only the missing and outdated ones. |
 | [plugins/degoogle-gmail/test-data-rules.md](plugins/degoogle-gmail/test-data-rules.md) | Step 3: the Gmail-specific rules for synthetic data: placeholders, allowed real names, formats, and what never appears. |
 | [plugins/degoogle-gmail/test-data.md](plugins/degoogle-gmail/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |
 | [plugins/degoogle-gmail/test-data-coverage.toml](plugins/degoogle-gmail/test-data-coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |

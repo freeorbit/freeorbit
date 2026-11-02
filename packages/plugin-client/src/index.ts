@@ -14,7 +14,7 @@ export {
   onAssistantSaved,
   onOpenAssistant,
   openAssistantPanel,
-  useAssistantTools,
+  useAssistantActions,
 } from "./assistant";
 export { errorText, formatBytes, longDate, percent } from "./format";
 export { usePolled, type PollHandlers } from "./polling";

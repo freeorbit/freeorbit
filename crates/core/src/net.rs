@@ -2,6 +2,9 @@
 
 use std::fmt::Write;
 use std::sync::Arc;
+use std::time::Duration;
+
+use reqwest::redirect::Policy;
 
 /// TLS with the same provider and roots the mail clients use, and certificates checked.
 pub(crate) fn tls_config() -> Result<rustls::ClientConfig, rustls::Error> {
@@ -11,6 +14,32 @@ pub(crate) fn tls_config() -> Result<rustls::ClientConfig, rustls::Error> {
         .with_safe_default_protocol_versions()?
         .with_root_certificates(roots)
         .with_no_client_auth())
+}
+
+/// A client with checked TLS that refuses redirects, so a reply cannot move a
+/// request off the host that was checked. None when one cannot be built.
+pub(crate) fn no_redirect_client(
+    timeout: Duration,
+    connect: Option<Duration>,
+) -> Option<reqwest::blocking::Client> {
+    let mut builder = reqwest::blocking::Client::builder()
+        .tls_backend_preconfigured(tls_config().ok()?)
+        .redirect(Policy::none())
+        .timeout(timeout);
+    if let Some(connect) = connect {
+        builder = builder.connect_timeout(connect);
+    }
+    builder.build().ok()
+}
+
+/// The async form of `no_redirect_client`, with only a connect limit.
+pub(crate) fn no_redirect_async_client(connect: Duration) -> Option<reqwest::Client> {
+    reqwest::Client::builder()
+        .tls_backend_preconfigured(tls_config().ok()?)
+        .redirect(Policy::none())
+        .connect_timeout(connect)
+        .build()
+        .ok()
 }
 
 /// A long random key, as hex.

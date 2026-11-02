@@ -13,7 +13,7 @@ import {
 } from "@dealphabet/plugin-client";
 import { ErrorLine, PartHeader, Pill } from "@dealphabet/ui-kit";
 
-import { PLUGIN } from "../../constants.ts";
+import { PLUGIN } from "../../plugin.ts";
 import { checklistLabel } from "../../format.ts";
 import { StepHelp } from "../../StepHelp.tsx";
 import { Checklist } from "./Checklist.tsx";

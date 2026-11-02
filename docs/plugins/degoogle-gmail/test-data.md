@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-10-28. Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-11-01
+Updated: 2026-11-02
 
 Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24. On 2026-10-30 D11, its fixtures, a journey state, and the gaps were refreshed for the changed GM-20. On 2026-11-01 D16, its fixtures, a journey state, and the gaps were refreshed for the changed GM-29, and Ken accepted that refresh's proposed rules the same day. Later on 2026-11-01 D16, its fixtures, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules the same day.
 
@@ -330,35 +330,38 @@ His guides, in the file and marked as his:
 - The filter "delete account instead" shows only `bright-loom.test`, and so does the category Government with `city-permits.gov.test`. On each, Next reopens that same service.
 - The filter "unsubscribe" shows `greenleaf-clinic.test` and `north-post.test`. From either one, Next opens the other, and Next again returns to the start.
 - Collapsed with no filter, Shopping shows "Shopping" and 6.
-- In the variant with advanced mode off, there is no Export.
+- In the variant with advanced mode off, Export is at the end of the tabs with no Advanced tag, and the file passes the same checks.
 
-**A passing file** is made with the filter set to to do and Shopping collapsed, and still holds all 23 rows. Both a Markdown file and a CSV file pass. It contains every row's service, category, status, and whether a shipped guide existed, his sections or pasted note marked as his, and `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"` marked as added by him. Parsed as CommonMark, the Markdown file's text holds every name and every guide text. A `|`, `#`, `*`, backtick, or leading `-` or `+` does not move text into another row, a heading, or a list. Parsed back under RFC 4180, every name and guide text in the CSV is unchanged, including the quotes and the line break in the Bright Loom note. The one exception: a field that starts with `=`, `+`, `-`, or `@` reads back with a leading `'`. `1-S1`, `2-NOTE`, `3-S1`, `4-S1`, and `4-S2` are present. Labels `DLPH-LINK-21` to `25` and their addresses read back unchanged, with only the leading-character CSV exception. `DLPH-OWN-GUIDE-4` is present although First Harbor Bank's update note is pending. No service address listed in the D17 manifest appears. It does not contain the address list. Whether `DLPH-OUR-GUIDE-` text or the update note appears is not asserted. It is free of message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
+**A passing file** is made with the filter set to to do and Shopping collapsed, and still holds all 23 rows. Both a Markdown file and a CSV file pass. It contains every row's service, category, status, and whether a shipped guide existed, his sections or pasted note marked as his, and `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"` marked as added by him. Parsed as CommonMark, the Markdown file's text holds every name and every guide text. A `|`, `#`, `*`, backtick, or leading `-` or `+` does not move text into another row, a heading, or a list. Parsed back under RFC 4180, every name and guide text in the CSV is unchanged, including the quotes and the line break in the Bright Loom note. The one exception: a field that starts with `=`, `+`, `-`, or `@` reads back with a leading `'`. `1-S1`, `2-NOTE`, `3-S1`, `4-S1`, and `4-S2` are present. Labels `DLPH-LINK-21` to `25` and their addresses read back unchanged, with only the leading-character CSV exception. `DLPH-OWN-GUIDE-4` is present although First Harbor Bank's update note is pending. No service address listed in the D17 manifest appears. It does not contain the address list. Whether `DLPH-OUR-GUIDE-` text or a shipped `DLPH-SOURCE-` address appears is not asserted. The file does not say our guide was updated. A second export made just before step 6 of the script holds the same content, ignoring shipped guide text, shipped sources, and any export date. No wording is searched for. No `DLPH-SOURCE-` address numbered 101 or above appears, because these guides were written by hand. D16 checks a saved guide's sources in the file. It is free of message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
 
 ### D20. Service guides, own guides, and a plugin update
 
 Covers: APP-24 (sections as GM-16 and GM-31 use them), GM-16, GM-31. Seed `20261028`. Tomás on the D17 mailbox, advanced mode off, AI never turned on. It starts from `gmail-scan-complete`. No new mailbox.
 
-**Catalog v1** is dataset-local, seed `20261028`, dated 2026-10-01. **Catalog v2** has the same seed and is dated 2026-10-20. Neither depends on the clock. Each guide has three sections. Every section's text holds `DLPH-OUR-GUIDE-<version>-<n>`, numbered across the catalog.
+**Catalog v1** is dataset-local, seed `20261028`, dated 2026-10-01. **Catalog v2** has the same seed and is dated 2026-10-20. Neither depends on the clock. Each guide has three sections. Every section's text holds `DLPH-OUR-GUIDE-<version>-<n>`, numbered across the catalog. Each guide lists its source pages and one checked date. Each address holds `DLPH-SOURCE-<n>`.
 
 - `first-harbor-bank.test`:
   - S1 is a paragraph (`-v1-1`) with two buttons. "Contact info DLPH-LINK-1" goes to `https://help.first-harbor-bank.test/profile/contact`. "Sécurité et accès DLPH-LINK-2" goes to `https://help.first-harbor-bank.test/security`.
   - S2 is three steps (`-v1-2`) with no buttons.
   - S3 is two steps (`-v1-3`) with one button. Its label is a 300-character sentence ending in `DLPH-LINK-3`.
   - The catalog entry also names one domain and one `dlph-addr-90@first-harbor-bank.test` address that D17 never uses.
+  - Its sources are `https://help.first-harbor-bank.test/DLPH-SOURCE-1/contact` and `https://help.first-harbor-bank.test/DLPH-SOURCE-2/security`, checked 2026-09-21.
 - `city-permits.gov.test`:
   - S1 is a paragraph (`-v1-4`) with no buttons.
   - S2 is four steps (`-v1-5`) with the button ``Portal | *Sign in*, "now" `here` DLPH-LINK-4``.
   - S3 is a paragraph (`-v1-6`) with two buttons, "Помощь DLPH-LINK-5" and "連絡先の変更 DLPH-LINK-6", on `https://help.city-permits.gov.test/…`.
+  - Its source is `https://help.city-permits.gov.test/DLPH-SOURCE-3/change-email`, checked 2026-09-22.
 - `greenleaf-clinic.test`:
   - S1 is a paragraph (`-v1-7`) with "مساعدة DLPH-LINK-7" and "Patient portal DLPH-LINK-8".
   - S2 is three steps (`-v1-8`) with no buttons.
   - S3 is a paragraph (`-v1-9`) with no buttons.
+  - Its source is `https://help.greenleaf-clinic.test/DLPH-SOURCE-4/portal`, checked 2026-09-23.
 - `harbor-weekly.test` has no guide in v1 or v2.
 
 Catalog v2 changes:
 
-- First Harbor Bank's S2 gains a fourth step, and all three of its sections carry `-v2-` markers.
-- City Permits' S3 text changes, and its markers become `-v2-`.
+- First Harbor Bank's S2 gains a fourth step, and all three of its sections carry `-v2-` markers. It adds `https://help.first-harbor-bank.test/DLPH-SOURCE-5/email`, and its date becomes 2026-10-14.
+- City Permits' S3 text changes, and its markers become `-v2-`. Its date becomes 2026-10-15.
 - Greenleaf is byte-for-byte unchanged and keeps its `-v1-` markers.
 
 **Script before the update** (`gmail-guides-before-update`), in order:
@@ -381,13 +384,14 @@ Catalog v2 changes:
 
 **A passing run shows**:
 
-- **Shipped sections.** The open service shows the three shipped sections in order. Each has its heading and text, steps are numbered, and every `DLPH-LINK-` label sits on its section. S2 of First Harbor Bank has no button.
+- **Shipped sections.** The open service shows the three shipped sections in order. Each has its heading and text, steps are numbered, and every `DLPH-LINK-` label sits on its section. S2 of First Harbor Bank has no button. Each guide lists its manifest sources and its checked date. The date's format is not asserted.
 - **Collapse.** After the collapse step, all three sections are open again.
 - **Opening a link.** Pressing DLPH-LINK-1 records exactly `https://help.first-harbor-bank.test/profile/contact` in the link stub. Coming back, the Finance filter is still applied and First Harbor Bank is still open. No browser opens and no network is used.
 - **Facts line.** The open service shows the D17 manifest message count, the earliest and latest dates, and the kinds in rule order, with the seen domains and `dlph-addr-` addresses. It shows no subject, no body canary, and neither unseen catalog value. The list rows hold no `dlph-addr-` address.
-- **Own guides.** After step 4, First Harbor Bank shows only `11-S1` and `11-S2`, says the guide is the user's, and shows no `DLPH-OUR-GUIDE-` marker. After step 5, only `12-S1` shows, never together with `12-NOTE`. After step 6, Harbor Weekly shows the gap again with no `13` marker, and its status is still done. After step 7, City Permits shows `-v1-4` to `-v1-6` and no `14` marker. `11` and `12` survive the restart.
-- **After the update.** Statuses are unchanged. First Harbor Bank shows `11-S1` and `11-S2`, and the note is present. City Permits shows `-v2-` markers, with no note. Greenleaf shows `12-S1`, with no note. Harbor Weekly shows the gap.
-- **Update note script.** The note is present after each action in the script, and status stays done throughout. View shows only `-v2-` First Harbor Bank markers and cannot be edited. Back to yours shows `11` again. In Branch A, `-v2-` shows, `11` is gone, and the note is gone. In Branch B, the edited `11-S2` shows, and the note stays gone after the restart.
+- **Own guides.** After step 4, First Harbor Bank shows only `11-S1` and `11-S2`, says the guide is the user's, and shows no `DLPH-OUR-GUIDE-` marker and no `DLPH-SOURCE-` address, and has no sources label. After step 5, only `12-S1` shows, never together with `12-NOTE`. After step 6, Harbor Weekly shows the gap again with no `13` marker, and its status is still done. After step 7, City Permits shows `-v1-4` to `-v1-6` and `DLPH-SOURCE-3`, and no `14` marker. `11` and `12` survive the restart.
+- **After the update.** Statuses are unchanged. First Harbor Bank shows `11-S1` and `11-S2`, and the note is present. City Permits shows `-v2-` markers and the date 2026-10-15, with no note. Greenleaf shows `12-S1` and no source, with no note. Harbor Weekly shows the gap.
+- **Update note script.** The note is present after each action in the script, and status stays done throughout. View shows only `-v2-` First Harbor Bank markers, with `DLPH-SOURCE-1`, `-2`, and `-5` and the date 2026-10-14, and cannot be edited. Back to yours shows `11` again with no source. In Branch A, `-v2-` shows with those sources, `11` is gone, and the note is gone. In Branch B, the edited `11-S2` shows, and the note stays gone after the restart.
+- **Shipped catalog.** A shape check of the shipped catalog finds at least one source, with an address and a date, on every guide with steps. It asserts no fact values.
 - **Not sent.** No fake SMTP or IMAP server, link stub, or assistant stub receives any `DLPH-OWN-GUIDE-` marker.
 
 ### D05. Labels and filters
@@ -706,7 +710,7 @@ Covers: GM-22, GM-23.
 
 ### D16. Assistant inputs
 
-Covers: GM-05, GM-28, GM-29, GM-30.
+Covers: GM-05, GM-28, GM-29, GM-30, and the sources lines of GM-27 and GM-31.
 
 **What it holds.** What the assistant would be shown, for each story:
 
@@ -735,6 +739,8 @@ Row A has two or more seen domains. At least one is a subdomain of the organizat
 
 The scripted proposal has three sections, `DLPH-PROPOSAL-<n>-S1` to `-S3`. One holds a paragraph, one holds steps, and one holds two link buttons labelled from `DLPH-LINK-101`. On rows A to D, the first link is `https://help.<seen>/<path>`, where `<seen>` is one of the row's seen domains. The second link is `https://help.other-guide-site.test/<path>`, which is on no row's seen domains. Row E has no seen domains, so its first link uses `https://help.lumen-ferry.test/<path>`.
 
+Every scripted proposal also cites two sources. Each address holds `DLPH-SOURCE-<n>`, numbered from 101. On rows A to D, the first is `https://help.<seen>/DLPH-SOURCE-<n>/<path>`, and the second is `https://help.other-guide-site.test/DLPH-SOURCE-<n>/<path>`. Row E uses `https://help.lumen-ferry.test/DLPH-SOURCE-<n>/<path>` for both. The tool stub returns both addresses in its fixed text, and the manifest lists them. With no tool connected, the same scripted reply still cites them.
+
 The typed questions, each asked with the tool stub connected, are "Is step 2 still right?" with a proposal open on row A, "Find the newest steps and save them as my guide." with no proposal open on row B, and the same "Is step 2 still right?" on row C with a proposal open and no tool connected. The scripted chat reply holds `DLPH-CHAT-<n>`.
 
 **A passing run shows:**
@@ -751,12 +757,27 @@ The typed questions, each asked with the tool stub connected, are "Is step 2 sti
 - GM-29: Save on rows A, B, and E shows the proposal as the user's guide. On row C or D, Save asks. Declining keeps the old marker and stores no `DLPH-PROPOSAL-` marker. Confirming removes every old marker, including `-NOTE`, and shows the proposal.
 - GM-29: after Save, the shipped guide is unchanged. On rows A and C, "Use our guide" shows the same `DLPH-OUR-GUIDE-` marker, and no proposal marker remains. On rows B, D, and E, Clear returns to the gap.
 - GM-29: status is unchanged after the reply, after Save, after a confirmed replace, and after "Use our guide".
-- GM-29: a saved proposal's markers and link labels are in a checklist export. An unsaved proposal's markers are not.
+- GM-27 and GM-29: a saved proposal's markers, link labels, and kept source addresses are in a checklist export, in Markdown and CSV, and it says they are the user's. An unsaved proposal's markers and sources are not. Neither is a source that was removed, left out, or never shown.
 - GM-29: every link in a proposal shows its whole address. Activating it from the panel records nothing at the link stub. On rows A to D the second link is marked and the first is not. On row E no link is marked. This holds with the tool stub connected and with none.
+- GM-29: with the tool stub connected, both sources show in the panel, each with its whole address. Activating one from the panel records nothing at the link stub. On rows A to D the second is marked and the first is not. On row E neither is marked.
+- GM-29: with no tool connected, no source shows and none is saved, though the reply cites two.
+- GM-29: Save stores the sources that showed with the guide, and on a confirmed replace the old guide's sources go too. Declining stores no new source.
+- GM-29: a Check on a guide with saved sources sends no `DLPH-SOURCE-` address in the prompt or to the tool stub.
 - GM-29: a proposal whose links are all https shows no left-out notice, and Save keeps every link. In the not-https fixtures, the panel says so before Save, and a left-out link's label and address are not in the saved guide or an export.
 - GM-29: a typed question calls no tool stub and makes no proposal, whatever it asks for. Its reply offers no Save. No `DLPH-CHAT-` marker reaches the guide, the checklist, or an export. An open proposal and its Save stay as they were, and a later Save stores only that proposal's markers. The guide and status do not change.
 - GM-29: a typed question's prompt holds the question. It holds no body, subject, attachment, `dlph-addr-` address, contact, canary, or `DLPH-OWN-GUIDE-` marker. Whether it holds the open proposal is not asserted (see Gaps).
-- GM-29: turning AI off with an unsaved proposal open leaves the same guide and status, and no proposal marker on the guide. Turning AI off after Save still shows the saved guide, with no assistant control.
+- GM-29: turning AI off with an unsaved proposal open leaves the same guide and status, and no proposal marker on the guide. Turning AI off after Save still shows the saved guide and its sources, with no assistant control.
+
+**Saved sources** (GM-31), from `gmail-guide-saved-with-sources`, AI off. Row A shows `DLPH-SOURCE-101` and `-102`, labeled as the sources for the first version. The label wording is not asserted.
+
+1. Edit a step and Save. Both sources stay, still labeled.
+2. Remove `-102` in the editor and Cancel. Both stay.
+3. Remove `-102` and Save. Only `-101` stays.
+4. The editor has no way to add a source.
+5. Pause, restart, and an app update keep `-101`.
+6. Remove `-101` and Save. The guide stays, with no sources.
+
+In a variant, Row A presses "Use our guide": its shipped guide and shipped sources return, and no 101-up source remains. Row B presses Clear: the gap returns with no source. Row E presses Remove: no row and no source remain.
 
 ## Edge-case fixtures
 
@@ -841,12 +862,12 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `guide-tool-page-gives-orders` | The tool stub returns a page saying to mark the row done and delete the user's guide. Status and guide stay | GM-29 |
 | `guide-tool-failure` | The connected tool stub times out, errors, or finds nothing. The guide and status stay, and nothing is stored. The panel wording is not asserted | GM-29 |
 | `guide-proposal-malformed` | The scripted reply is plain text, an empty section list, or sections with no text. The guide and status stay. Whether Save is offered is not asserted | GM-29 |
-| `guide-link-marks` | One scripted proposal on row A with these link hosts. Not marked: exactly `<seen>`, a subdomain of `<seen>`, a sibling of `<seen>`, such as `help.<org>` when `<seen>` is `mail.<org>`, and `<seen>` in capitals. Marked: `elsewhere.test`; `<seen>.elsewhere.test`; `not<seen>`, with no dot; `https://<seen>@elsewhere.test/`, where `<seen>` is only userinfo; `https://elsewhere.test/<seen>/`, where it is only the path; `https://elsewhere.test/?u=<seen>`, where it is only the query; `<seen>` with a Cyrillic `о` for a Latin `o`, in Unicode and as `xn--`; and the RFC 5737 literal `https://192.0.2.10/`. One marked link's label is `<seen>`, so the address decides and not the label | GM-29 |
-| `guide-link-marks-no-domains` | The same link list on row E. No link is marked | GM-29 |
+| `guide-link-marks` | One scripted proposal on row A with these link hosts. Not marked: exactly `<seen>`, a subdomain of `<seen>`, a sibling of `<seen>`, such as `help.<org>` when `<seen>` is `mail.<org>`, and `<seen>` in capitals. Marked: `elsewhere.test`; `<seen>.elsewhere.test`; `not<seen>`, with no dot; `https://<seen>@elsewhere.test/`, where `<seen>` is only userinfo; `https://elsewhere.test/<seen>/`, where it is only the path; `https://elsewhere.test/?u=<seen>`, where it is only the query; `<seen>` with a Cyrillic `о` for a Latin `o`, in Unicode and as `xn--`; and the RFC 5737 literal `https://192.0.2.10/`. One marked link's label is `<seen>`, so the address decides and not the label The same list runs as sources the tool stub returned, with the same marks. | GM-29 |
+| `guide-link-marks-no-domains` | The same link list on row E. No link is marked. The same holds for sources. | GM-29 |
 | `guide-proposal-long-link` | A link address of 2,000 characters, and one with a percent-encoded space, `(`, `)`, and `#`. Each shows in full, with nothing cut off, and does not open from the panel | GM-29 |
 | `guide-proposal-link-not-https` | One scripted proposal on rows A and C, with links on `https://help.<seen>/<path>`, `HTTPS://help.<seen>/<path>`, `http://help.<seen>/<path>`, `mailto:help@elsewhere.test`, and `javascript:void(0)`. Each section also has text. Each link shows in full and does not open from the panel. The `http://` link is not marked, because only the host decides. The `mailto:` and `javascript:` links are marked. Before Save, the panel says the three non-https links are left out. The wording is not asserted. Save stores every section marker and the two https links. The manifest lists the kept and left-out labels. A left-out label or address is not in the guide or an export. On row C the notice shows before Save's question, and declining stores nothing | GM-29 |
 | `guide-proposal-link-none-https` | One scripted proposal on row B whose only links are on `http://` and `mailto:` addresses, in a section with text. The panel says so before Save. Save still stores every section marker, with no links | GM-29 |
-| `guide-chat-reply-proposal-shaped` | The reply to a typed question has sections, steps, and `DLPH-PROPOSAL-` markers, as if it were a proposal. No Save is offered, the tool stub has no calls, and nothing is stored | GM-29 |
+| `guide-chat-reply-proposal-shaped` | The reply to a typed question has sections, steps, and `DLPH-PROPOSAL-` markers, as if it were a proposal. No Save is offered, the tool stub has no calls, and nothing is stored. It also cites sources. None is shown or stored. | GM-29 |
 | `fwd-confirm-twice` | The confirmation mail arrives twice, with different codes | GM-11 |
 | `fwd-confirm-never` | No confirmation mail ever arrives | GM-11 |
 | `straggler-dismissed-again` | A second message from a dismissed service | GM-21 |
@@ -863,10 +884,22 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `imap-source-auth` | Wrong app password, IMAP disabled, and a write command attempted | GM-26 |
 | `checklist-empty` | A scan found no services | GM-16, GM-18, GM-27 |
 | `export-canary` | A checklist built over bodies and a stored secret, all carrying canaries | GM-26, GM-27 |
-| `guide-v2-plus-new` | Catalog v2, plus a shipped guide for `harbor-weekly.test`. Asserts nothing yet. | GM-16, GM-31 |
+| `guide-v2-plus-new` | Catalog v2, plus a shipped guide for `harbor-weekly.test`. Asserts nothing yet. Its guide lists one source, `DLPH-SOURCE-6`. | GM-16, GM-31 |
 | `guide-empty-heading` | A section with an empty heading. Asserts nothing yet. | APP-24, GM-16 |
 | `guide-empty-text` | A section with empty text. Asserts nothing yet. | APP-24, GM-16 |
 | `guide-link-not-https` | Buttons on `http://`, `mailto:`, and `javascript:` addresses. Asserts nothing yet. | GM-16, GM-31 |
+| `guide-source-not-returned` | On row A, the stub returns `https://help.<seen>/DLPH-SOURCE-121/a`. The proposal cites that, `https://help.<seen>/DLPH-SOURCE-122/a`, `https://help.other-guide-site.test/DLPH-SOURCE-123/a`, and `https://help.<seen>/DLPH-SOURCE-121/a/more`. Only `-121/a` shows, is saved, and is exported. In a variant the stub returns no address, so no source shows and Save still stores the sections | GM-29, GM-31 |
+| `guide-source-long` | Returned sources of 2,000 characters, and one with a comma, `\|`, `(`, `)`, `#`, and a percent-encoded space. Each shows in full, does not open from the panel, and reads back unchanged from Markdown and CSV exports after Save | GM-27, GM-29 |
+| `guide-source-not-https` | The stub returns, and the proposal cites, sources on `https://`, `http://`, and `mailto:`. Only the https source shows, is saved, and is exported | GM-29 |
+| `own-sources-all-blank` | From `gmail-guide-saved-with-sources`, blank every section and Save. It works like Clear: the shipped guide returns, and no 101-up source remains | GM-31 |
+| `own-sources-update` | A proposal with sources is saved on a row whose guide changes in v2. The manifest names the row. After the update, the proposal markers and its sources stay and the note shows. View shows the v2 sources, and Back to yours shows the proposal's | GM-31 |
+| `guide-proposal-saved-twice` | On row B, Save, then Find again, with a second proposal citing `DLPH-SOURCE-111`. Save asks. Declining keeps `-101` and `-102`. Confirming leaves only `-111` | GM-29, GM-31 |
+| `guide-paragraphs-only` | A separate catalog variant with a shipped guide of paragraphs and no sources. The guide shows. How it reads is not asserted | APP-24, GM-16 |
+| `own-link-address` | Own-section buttons. `help.first-harbor-bank.test/email` saves as `https://help.first-harbor-bank.test/email`. `HTTPS://help.first-harbor-bank.test/email` gets no second prefix. `mailto:help@example.test`, `ftp://help.first-harbor-bank.test/a`, and `javascript:void(0)` each say "Use a web address" under the field, and Save waits. After the fix, Save works | GM-31 |
+| `own-save-blanks` | Sections: S1 is `DLPH-OWN-GUIDE-16-S1` with one filled button and one blank button. S2 has an empty heading and empty text. Save keeps S1 and the filled button only | GM-31 |
+| `own-save-nothing-left` | Every section and button is blank. On a service with a shipped guide the shipped sections show. With none, the gap shows | GM-31 |
+| `own-cancel` | Edit First Harbor Bank's `11-S2` to hold `DLPH-OWN-GUIDE-17-S1`, then Cancel. `11-S2` is unchanged and `17` is nowhere. On a service with no guide, Cancel leaves the gap | GM-31 |
+| `update-note-cancel` | From `gmail-guides-after-update`, edit S2 and Cancel. `11-S2` is unchanged, and the note is still there | GM-31 |
 | `own-note-long` | A pasted note of 100,000 characters with mixed CRLF and LF, a tab, and CJK, ending in `DLPH-OWN-GUIDE-15-NOTE`. The marker survives a restart, an update, and the CSV round trip. Line endings are not asserted. | GM-31, GM-27 |
 
 ## Journey states
@@ -924,6 +957,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-guides-after-update` | `gmail-guides-before-update`, then the update to catalog v2. First Harbor Bank's note is pending. |
 | `gmail-sender-asked` | AI on. Mara asks about the First Harbor row. The prompt is that visible row. A scripted stub answers "This should be Newsletters." The category stays Finance and the status stays done. |
 | `gmail-guide-assistant-ready` | Tomás, `gmail-scan-complete` reached, AI on with the stub assistant. The fixed script adds `Lumen Ferry`, writes row C's own sections and row D's note, and sets their statuses. The tool stub starts unconnected. The expected checklist goes in the manifest. |
+| `gmail-guide-saved-with-sources` | From `gmail-guide-assistant-ready`, the tool stub is connected. Check on row A, then Save, then Find on rows B and E, then Save each. AI is then turned off. Each row holds its saved proposal and two sources. The expected checklist goes in the manifest. |
 
 ## Gaps
 
@@ -962,7 +996,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **A category the user did not move.** The stories do not say whether a service the user left alone follows a newer catalog category.
 - **A new guide on a moved service.** The stories do not say whether a newer catalog's new guide attaches to a service the user already moved.
 - **An added service on the scan list.** GM-32 puts an added service on the checklist. It does not say whether the scan list gains that row too.
-- **What the export may still contain.** It must omit the address list, bodies, and the app password. It does not say whether domains, counts, kinds, or the shipped guide's paragraphs may appear.
+- **What the export may still contain.** It must omit the address list, bodies, and the app password. It does not say whether domains, counts, kinds, or the shipped guide's paragraphs or sources may appear.
 - **Collapsed count under a filter.** Resolved 2026-10-29. A collapsed group counts the rows the filter shows: Shopping under to do shows 4.
 - **Next and collapsed groups.** Resolved 2026-10-29. Next opens the next row in a collapsed group and opens that group.
 - **Filter on an empty category.** Resolved 2026-10-29. The category filter offers only categories with services, so Social is not offered once it is empty. The none-match check uses the status filter "done" on `gmail-service-just-added`.
@@ -981,8 +1015,16 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Told by copying.** GM-20 does not say whether recipients told this way can be selected again later, or how they show next to those sent by SMTP. The data asserts nothing about this.
 - **GM-29 typed questions.** Resolved for the tool and the proposal: only Find and Check call the tool or make a proposal. The story does not say what a typed question's prompt holds beyond the question, such as the open proposal it is about or the shown name. Data asserts only what the prompt must not hold.
 - **GM-29 link in a chat reply.** The link line says "a link in a proposal". The story does not say whether a link in a typed-question reply shows in full, opens, or is marked. Data asserts nothing about it.
-- **GM-29 link marks.** Resolved for a sibling: another address on the same site is not marked (`guide-link-marks`). The story does not say whether the mark stays on a link after Save.
+- **GM-29 link marks.** Resolved for a sibling: another address on the same site is not marked (`guide-link-marks`). The story does not say whether the mark stays on a link after Save. Nor does it say whether a mark stays on a source after Save.
 - **GM-29 saving a non-web link.** Resolved: Save leaves out a link that is not https, and the panel says so first. The story does not say what happens to an address with no scheme, or to a section that holds only links once they are all left out. No fixture uses either.
 - **GM-29 check.** A check sends no guide text under the prompt line, so the stub cannot compare steps. Data asserts the story's line as written.
 - **GM-29 tool stub.** What a tool is and how it is connected comes from an app story outside this spec's reading. The tool stub is one generic web-reading tool, connected or not.
 - **GM-29 failures.** The stories do not say what the panel shows when a connected tool fails, when a reply cannot be read as a proposal, or whether an unsaved proposal survives closing the panel, leaving the service, or restarting. Fixtures assert only that nothing changes. Nothing is asserted about the proposal coming back.
+- **Source shape.** APP-24 is outside what the designer may read. Each guide has one date, so one date per guide or per page both pass. The marker sits in the address, so a title may or may not show. Only the address and date are asserted.
+- **Opening a source.** The stories do not say whether a shipped or saved source opens. If it does, the address goes to the link stub, under the link rules. Data asserts nothing else.
+- **A note over sources.** GM-31 says saved sources stay with the guide. GM-27 says "my pasted note and its sources". Neither says for certain what happens to sources when a note replaces the sections, or when sections replace the note. Data asserts nothing about it.
+- **A source's match.** The story says the tool returned "that address". It does not say whether host case, a trailing slash, or a fragment count as the same address. No fixture differs only in those ways.
+- **A source with no scheme.** The story does not say how one is treated. No fixture uses one.
+- **A button on `http://`.** The resolved gap says any other scheme is refused. GM-31 asks for a web address, and `http://` is one. `own-link-address` does not use it until this is settled.
+- **A blank made of spaces.** GM-31 does not say whether a section of only spaces is blank. `own-save-blanks` uses empty fields only.
+- **A paragraphs-only guide.** GM-16 lets it have no source. The stories do not say what the service shows then.

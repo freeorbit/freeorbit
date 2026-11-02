@@ -64,9 +64,9 @@ pub struct PluginSummary {
     pub manifest: Manifest,
     pub installed: bool,
     pub enabled: bool,
-    /// Optional AI tool ids the user declined at install. Empty when every
-    /// optional tool was accepted. AI stays off either way (APP-04).
-    pub declined_ai_tools: Vec<String>,
+    /// Optional AI action ids the user declined at install. Empty when every
+    /// optional action was accepted. AI stays off either way (APP-04).
+    pub declined_ai_actions: Vec<String>,
     /// Size of the plugin folder, such as "12 KB". Empty when the folder is gone (APP-08).
     pub stored_label: String,
     /// Lines an update added that the user has not accepted. The plugin stays
@@ -216,8 +216,8 @@ impl Core {
             .map(|plugin| {
                 let manifest = plugin.manifest().clone();
                 let flags = self.flags(&manifest.id)?;
-                let declined_ai_tools = if flags.installed {
-                    self.declined_ai_tools(&manifest)?
+                let declined_ai_actions = if flags.installed {
+                    self.declined_ai_actions(&manifest)?
                 } else {
                     Vec::new()
                 };
@@ -230,7 +230,7 @@ impl Core {
                     manifest,
                     installed: flags.installed,
                     enabled: flags.enabled,
-                    declined_ai_tools,
+                    declined_ai_actions,
                     stored_label,
                     new_lines,
                 })
@@ -477,17 +477,20 @@ impl Core {
             .ok_or_else(|| PermissionError::UnknownPlugin(plugin_id.to_owned()).into())
     }
 
-    pub(crate) fn declined_ai_tools(&self, manifest: &Manifest) -> Result<Vec<String>, CoreError> {
+    pub(crate) fn declined_ai_actions(
+        &self,
+        manifest: &Manifest,
+    ) -> Result<Vec<String>, CoreError> {
         let db = self.app_db()?;
         let mut stmt = db.prepare("SELECT tool_id FROM declined_ai_tool WHERE plugin_id = ?1")?;
         let stored: HashSet<String> = stmt
             .query_map(params![manifest.id], |row| row.get(0))?
             .collect::<Result<_, _>>()?;
         Ok(manifest
-            .ai_tools
+            .ai_actions
             .iter()
-            .filter(|tool| stored.contains(&tool.id))
-            .map(|tool| tool.id.clone())
+            .filter(|action| stored.contains(&action.id))
+            .map(|action| action.id.clone())
             .collect())
     }
 

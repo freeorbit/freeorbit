@@ -144,11 +144,11 @@ async function withPage(fn) {
 
 const PAGE_TEXT = `JSON.stringify({ url: location.href, text: document.body.innerText })`;
 
-// Finds a button, link, or field by its visible text, its aria-label, its
+// Finds a button, link, list option, or field by its visible text, its aria-label, its
 // <label>, or its placeholder. A field's typed value does not count.
 const FIND = (label) => `(() => {
   const want = ${JSON.stringify(label)}.toLowerCase();
-  const nodes = [...document.querySelectorAll('button, a, [role=button], input, textarea, select, label')];
+  const nodes = [...document.querySelectorAll('button, a, [role=button], [role=option], input, textarea, select, label')];
   const names = (n) => {
     const field = ['INPUT', 'TEXTAREA', 'SELECT'].includes(n.tagName);
     return [

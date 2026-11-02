@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
-use dealphabet_core::ai::chat::ProposalState;
+use dealphabet_core::ai::types::ProposalState;
 use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{self as gmail, ServiceStatus, GUIDE_TOOL};
+use dealphabet_degoogle_gmail::{self as gmail, ServiceStatus, GUIDE_ACTION};
 use serde_json::Value;
 
 use super::assistant::{stub, wait_for};
@@ -55,7 +55,7 @@ fn setup(reply: String, answer: Option<Answer>) -> Setup {
 }
 
 fn ask(core: &Core, organization: &str) -> ProposalState {
-    core.start_proposal(GMAIL, GUIDE_TOOL, organization)
+    core.start_proposal(GMAIL, GUIDE_ACTION, organization)
         .unwrap();
     wait_for(|| !core.chat_state(GMAIL).unwrap().replying);
     core.chat_state(GMAIL).unwrap().proposal.unwrap_or_default()
@@ -325,7 +325,7 @@ fn check_or_find_follows_what_is_on_screen() {
     let ctx = setup.core.context(GMAIL).unwrap();
     let v1 = local::with_shipped(&local::catalog());
     let asked = |row: &str| {
-        gmail::guide_proposal_ask_with(&ctx, GUIDE_TOOL, row, &v1)
+        gmail::guide_proposal_ask_with(&ctx, GUIDE_ACTION, row, &v1)
             .unwrap()
             .unwrap()
             .asked
@@ -346,4 +346,137 @@ fn a_tool_server_needs_a_tool_that_takes_one_text() {
     assert!(setup.core.set_tool_choice("web_search", "no mark").is_err());
     setup.core.remove_tool_server().unwrap();
     assert_eq!(setup.core.tool_server().unwrap().address, None);
+}
+
+fn tool(name: &str) -> Option<Answer> {
+    Some(Answer::Text(fixture(name).leak()))
+}
+
+fn shown(proposal: ProposalState) -> Vec<String> {
+    proposal
+        .view
+        .unwrap()
+        .sources
+        .into_iter()
+        .map(|source| source.before + &source.host + &source.after)
+        .collect()
+}
+
+#[test]
+fn sources_show_only_when_the_tool_returned_them() {
+    let setup = setup(base(), tool("guide-tool-sources.txt"));
+    let view = ask(&setup.core, FIRST_HARBOR).view.unwrap();
+    assert_eq!(view.sources.len(), 2);
+    assert!(!view.sources[0].marked);
+    assert!(view.sources[1].marked);
+
+    setup.core.save_proposal(GMAIL, false).unwrap();
+    let saved = own_text(&setup.core, FIRST_HARBOR);
+    assert!(saved.contains("DLPH-SOURCE-101") && saved.contains("DLPH-SOURCE-102"));
+    let ctx = setup.core.context(GMAIL).unwrap();
+    for format in ["markdown", "csv"] {
+        let file = gmail::export_checklist(&ctx, format).unwrap();
+        assert!(file.contains("DLPH-SOURCE-101"), "{format}");
+    }
+}
+
+#[test]
+fn with_no_tool_no_source_shows_or_saves() {
+    let setup = setup(base(), None);
+    assert!(shown(ask(&setup.core, HARBOR_WEEKLY)).is_empty());
+    setup.core.save_proposal(GMAIL, false).unwrap();
+    let saved = own_text(&setup.core, HARBOR_WEEKLY);
+    assert!(saved.contains("DLPH-PROPOSAL-1-S1"));
+    assert!(!saved.contains("DLPH-SOURCE-"));
+}
+
+#[test]
+fn a_cited_page_the_tool_did_not_return_is_left_out() {
+    let setup = setup(
+        fixture("guide-source-not-returned.json"),
+        tool("guide-source-not-returned-tool.txt"),
+    );
+    let sources = shown(ask(&setup.core, HARBOR_WEEKLY));
+    assert_eq!(sources.len(), 1);
+    assert!(sources[0].ends_with("DLPH-SOURCE-121/a"));
+
+    setup.core.save_proposal(GMAIL, false).unwrap();
+    let saved = own_text(&setup.core, HARBOR_WEEKLY);
+    assert!(saved.contains("DLPH-SOURCE-121/a"));
+    assert!(!saved.contains("/a/more"));
+    assert!(!saved.contains("DLPH-SOURCE-122") && !saved.contains("DLPH-SOURCE-123"));
+}
+
+#[test]
+fn only_an_https_source_shows() {
+    let setup = setup(
+        fixture("guide-source-not-https.json"),
+        tool("guide-source-not-https-tool.txt"),
+    );
+    let sources = shown(ask(&setup.core, HARBOR_WEEKLY));
+    assert_eq!(sources.len(), 1);
+    assert!(sources[0].contains("DLPH-SOURCE-126"));
+}
+
+#[test]
+fn a_long_source_reads_back_from_the_export() {
+    let setup = setup(
+        fixture("guide-source-long.json"),
+        tool("guide-source-long-tool.txt"),
+    );
+    let sources = shown(ask(&setup.core, HARBOR_WEEKLY));
+    assert_eq!(sources.len(), 2);
+    setup.core.save_proposal(GMAIL, false).unwrap();
+    let ctx = setup.core.context(GMAIL).unwrap();
+    for format in ["markdown", "csv"] {
+        let file = gmail::export_checklist(&ctx, format).unwrap();
+        for source in &sources {
+            assert!(file.contains(source.as_str()), "{format}");
+        }
+    }
+}
+
+fn saved_with_source(core: &Core, organization: &str) {
+    let ctx = core.context(GMAIL).unwrap();
+    let guide = gmail::OwnGuide::Sections {
+        sections: vec![gmail::GuideSection {
+            heading: "Mine".into(),
+            body: gmail::GuideBody::Paragraph {
+                text: "Open it.".into(),
+            },
+            links: Vec::new(),
+        }],
+        sources: vec![gmail::GuideSource {
+            label: "Source 101".into(),
+            address: "https://help.first-harbor-bank.test/DLPH-SOURCE-101/a".into(),
+        }],
+    };
+    gmail::save_guide(&ctx, organization, guide).unwrap();
+}
+
+#[test]
+fn a_confirmed_replace_takes_the_old_sources_with_it() {
+    let setup = setup(
+        fixture("guide-proposal-second.json"),
+        tool("guide-proposal-second-tool.txt"),
+    );
+    saved_with_source(&setup.core, HARBOR_WEEKLY);
+    ask(&setup.core, HARBOR_WEEKLY);
+
+    assert!(setup.core.save_proposal(GMAIL, false).is_err());
+    assert!(own_text(&setup.core, HARBOR_WEEKLY).contains("DLPH-SOURCE-101"));
+
+    setup.core.save_proposal(GMAIL, true).unwrap();
+    let after = own_text(&setup.core, HARBOR_WEEKLY);
+    assert!(after.contains("DLPH-SOURCE-111"));
+    assert!(!after.contains("DLPH-SOURCE-101"));
+}
+
+#[test]
+fn a_check_sends_no_saved_source() {
+    let setup = setup(base(), tool("guide-tool-page-gives-orders.txt"));
+    saved_with_source(&setup.core, FIRST_HARBOR);
+    ask(&setup.core, FIRST_HARBOR);
+    let sent = format!("{:?}{:?}", setup.model, setup.tool);
+    assert!(!sent.contains("DLPH-SOURCE-"));
 }

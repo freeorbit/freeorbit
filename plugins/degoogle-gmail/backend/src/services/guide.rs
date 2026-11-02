@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::services::catalog::{
-    is_web_address, Catalog, GuideBody, GuideLink, GuideSection, Service,
+    is_web_address, Catalog, GuideBody, GuideLink, GuideSection, GuideSource, Service,
 };
 use crate::services::scan::FoundService;
 
@@ -19,8 +19,15 @@ use crate::services::scan::FoundService;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(tag = "kind", rename_all = "kebab-case")]
 pub enum OwnGuide {
-    Sections { sections: Vec<GuideSection> },
-    Note { note: String },
+    Sections {
+        sections: Vec<GuideSection>,
+        /// From a saved proposal. A guide written by hand has none.
+        #[serde(default)]
+        sources: Vec<GuideSource>,
+    },
+    Note {
+        note: String,
+    },
 }
 
 /// Which guide a checklist row shows. The row line says "No guide yet" or
@@ -39,6 +46,9 @@ pub struct ServiceGuide {
     pub organization: String,
     /// Our sections. Empty when we have no guide.
     pub shipped: Vec<GuideSection>,
+    pub shipped_sources: Vec<GuideSource>,
+    /// `YYYY-MM-DD`, when our guide was last checked against its sources.
+    pub checked: Option<String>,
     pub own: Option<OwnGuide>,
     /// Our sections changed since the user saved theirs.
     pub ours_updated: bool,
@@ -54,16 +64,19 @@ pub(crate) fn shipped_for<'a>(row: &FoundService, catalog: &'a Catalog) -> Optio
     catalog.hit(&row.organization, &domains, &addresses)
 }
 
+/// What the open service shows, against the shipped catalog.
 pub fn service_guide(ctx: &PluginContext, organization: &str) -> Result<ServiceGuide, PluginError> {
     service_guide_with(ctx, organization, crate::services::catalog::shipped())
 }
 
+/// `service_guide` with the catalog passed in, as after a plugin update.
 pub fn service_guide_with(
     ctx: &PluginContext,
     organization: &str,
     catalog: &Catalog,
 ) -> Result<ServiceGuide, PluginError> {
-    let shipped = shipped_sections(ctx, organization, catalog)?;
+    let service = shipped_service(ctx, organization, catalog)?;
+    let shipped = service.map(|s| s.sections.clone()).unwrap_or_default();
     let stored = load(ctx, organization)?;
     let ours_updated = !shipped.is_empty()
         && stored
@@ -72,6 +85,8 @@ pub fn service_guide_with(
     Ok(ServiceGuide {
         organization: organization.to_owned(),
         shipped,
+        shipped_sources: service.map(|s| s.sources.clone()).unwrap_or_default(),
+        checked: service.and_then(|s| s.checked.clone()),
         own: stored.map(|(guide, _)| guide),
         ours_updated,
     })
@@ -92,6 +107,7 @@ pub fn save_guide(
     )
 }
 
+/// `save_guide` with the catalog passed in.
 pub fn save_guide_with(
     ctx: &PluginContext,
     organization: &str,
@@ -121,6 +137,7 @@ pub fn clear_guide(ctx: &PluginContext, organization: &str) -> Result<ServiceGui
     clear_guide_with(ctx, organization, crate::services::catalog::shipped())
 }
 
+/// `clear_guide` with the catalog passed in.
 pub fn clear_guide_with(
     ctx: &PluginContext,
     organization: &str,
@@ -173,6 +190,14 @@ pub(crate) fn own_guides(ctx: &PluginContext) -> Result<BTreeMap<String, OwnGuid
     Ok(map)
 }
 
+/// What a link is called: its label, or its address when the label is blank.
+pub(crate) fn label_or_address(label: &str, address: &str) -> String {
+    match label.trim() {
+        "" => address.trim().to_owned(),
+        label => label.to_owned(),
+    }
+}
+
 /// A web address for a link button. One typed with no scheme gets
 /// `https://`. Any other scheme is refused (GM-31).
 pub fn web_address(value: &str) -> Option<String> {
@@ -198,21 +223,29 @@ fn has_scheme(value: &str) -> bool {
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '+' || c == '-')
 }
 
+/// Drop what is blank from a guide. None when nothing is left.
 fn tidy(guide: OwnGuide) -> Result<Option<OwnGuide>, PluginError> {
     match guide {
         OwnGuide::Note { note } => Ok((!note.trim().is_empty()).then_some(OwnGuide::Note { note })),
-        OwnGuide::Sections { sections } => {
+        OwnGuide::Sections { sections, sources } => {
             let mut kept = Vec::new();
             for section in sections {
                 if let Some(section) = tidy_section(section)? {
                     kept.push(section);
                 }
             }
-            Ok((!kept.is_empty()).then_some(OwnGuide::Sections { sections: kept }))
+            Ok((!kept.is_empty()).then_some(OwnGuide::Sections {
+                sections: kept,
+                sources: sources
+                    .into_iter()
+                    .filter(|source| is_web_address(&source.address))
+                    .collect(),
+            }))
         }
     }
 }
 
+/// Trim a section and drop its blank buttons. A bad button address is refused.
 fn tidy_section(section: GuideSection) -> Result<Option<GuideSection>, PluginError> {
     let heading = section.heading.trim().to_owned();
     let body = match section.body {
@@ -237,11 +270,7 @@ fn tidy_section(section: GuideSection) -> Result<Option<GuideSection>, PluginErr
         let address = web_address(typed).ok_or_else(|| {
             PluginError::Other(format!("Use a web address for the button `{label}`."))
         })?;
-        let label = if label.is_empty() {
-            address.clone()
-        } else {
-            label.to_owned()
-        };
+        let label = label_or_address(label, &address);
         links.push(GuideLink { label, address });
     }
     let empty_body = match &body {
@@ -258,21 +287,31 @@ fn tidy_section(section: GuideSection) -> Result<Option<GuideSection>, PluginErr
     }))
 }
 
+/// Our sections for a row, or none when we have no guide.
 fn shipped_sections(
     ctx: &PluginContext,
     organization: &str,
     catalog: &Catalog,
 ) -> Result<Vec<GuideSection>, PluginError> {
+    let service = shipped_service(ctx, organization, catalog)?;
+    Ok(service.map(|s| s.sections.clone()).unwrap_or_default())
+}
+
+/// The shipped service behind a row on the list.
+fn shipped_service<'a>(
+    ctx: &PluginContext,
+    organization: &str,
+    catalog: &'a Catalog,
+) -> Result<Option<&'a Service>, PluginError> {
     let (rows, _) = crate::services::scan::load_visible(ctx)?;
     let row = rows
         .iter()
         .find(|row| row.organization == organization)
         .ok_or_else(|| PluginError::Other(format!("no service `{organization}` on the list")))?;
-    Ok(shipped_for(row, catalog)
-        .map(|service| service.sections.clone())
-        .unwrap_or_default())
+    Ok(shipped_for(row, catalog))
 }
 
+/// The stored guide, with the fingerprint of our sections when it was saved.
 fn load(
     ctx: &PluginContext,
     organization: &str,
@@ -290,6 +329,7 @@ fn load(
         .transpose()
 }
 
+/// Read a stored guide.
 fn parse(json: &str) -> Result<OwnGuide, PluginError> {
     serde_json::from_str(json).map_err(|err| PluginError::Other(format!("own guide: {err}")))
 }
@@ -383,6 +423,7 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
                             .into(),
                 }],
             }],
+            sources: Vec::new(),
         }
     }
 
@@ -470,6 +511,7 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
                     links: vec![],
                 },
             ],
+            sources: Vec::new(),
         };
         let saved = save_guide_with(&ctx, ORG, guide, &v1()).unwrap();
         assert_eq!(
@@ -485,6 +527,7 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
                         address: "https://first-harbor-bank.test/profile".into(),
                     }],
                 }],
+                sources: Vec::new(),
             })
         );
 
@@ -494,6 +537,7 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
                 body: GuideBody::Steps { steps: vec![] },
                 links: vec![],
             }],
+            sources: Vec::new(),
         };
         assert!(save_guide_with(&ctx, ORG, nothing, &v1())
             .unwrap()
@@ -528,6 +572,7 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
                         address: address.into(),
                     }],
                 }],
+                sources: Vec::new(),
             };
             let err = save_guide_with(&ctx, ORG, guide, &v1()).unwrap_err();
             assert!(err.to_string().contains("Use a web address"), "{address}");
@@ -604,6 +649,18 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
         assert_eq!(guide(ORG), GuideState::Yours);
         clear_guide(&ctx, ORG).unwrap();
         assert_eq!(guide(ORG), GuideState::None);
+    }
+
+    #[test]
+    fn a_guide_saved_before_sources_still_reads() {
+        let old = r#"{"kind":"sections","sections":[]}"#;
+        assert_eq!(
+            parse(old).unwrap(),
+            OwnGuide::Sections {
+                sections: Vec::new(),
+                sources: Vec::new()
+            }
+        );
     }
 
     #[test]

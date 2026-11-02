@@ -2,7 +2,7 @@ import type { FoundService, ScanStatus } from "@dealphabet/plugin-client";
 import { percent } from "@dealphabet/plugin-client";
 import { Button, ErrorLine, Pill } from "@dealphabet/ui-kit";
 
-import { PLUGIN } from "../../constants.ts";
+import { PLUGIN } from "../../plugin.ts";
 import { subtitle } from "../../format.ts";
 import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./ScanTab.module.css";

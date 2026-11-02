@@ -3,8 +3,7 @@ name: design-frames
 description: >-
   Draw, change, render, and read Dealphabet design frames. A frame is one
   HTML file under docs/design/frames/<area>/, rendered by headless Chromium
-  to a 1280 by 800 PNG under docs/design/review/<area>/ and an 800 by 560 PNG
-  under docs/design/review/<area>/narrow/. Use when drawing or
+  to a 1280 by 800 PNG under docs/design/review/<area>/. Use when drawing or
   redrawing a screen (Step 2), implementing or comparing a screen that has a
   frame, refreshing review PNGs, or adding a plugin's frames.
 ---
@@ -61,14 +60,14 @@ python3 tools/design/render.py degoogle-gmail     # one area
 python3 tools/design/render.py gm-accounts gm-move
 ```
 
-Render only the frames you changed, unless a shared file changed. Each frame renders at 1280 by 800 and at 800 by 560 (APP-25). Then run the checker on the same frames, which opens every frame at both sizes and lists what runs past the window or is cut off:
+Render only the frames you changed, unless a shared file changed. Each frame renders at 1280 by 800. Then run the checker on the same frames, which opens every frame at 1280 by 800 and at 800 by 560 (APP-25) and lists what runs past the window or is cut off:
 
 ```bash
 node tools/design/check.mjs                       # every frame
 node tools/design/check.mjs gm-accounts           # named frames or an area
 ```
 
-A frame renders in under a second, inside the sandbox. Then read the wide PNG, and the narrow one for any screen whose layout changed. The image reader caches by path, so copy the PNG to a new name first, such as `cp docs/design/review/app/app-catalog.png .cache/view/app-catalog-2.png`, and read the copy. Look for clipped or overflowing text, missing pieces, and a layout that does not match the story. Fix and render again. Two or three passes should be enough. Ken then reviews the PNG.
+A frame renders in under a second, inside the sandbox. Then read the PNG. No narrow PNG is kept. When a change affects the narrow layout, take an app screenshot at 800 by 560 with the `app-testing` skill and read it. The image reader caches by path, so copy the PNG to a new name first, such as `cp docs/design/review/app/app-catalog.png .cache/view/app-catalog-2.png`, and read the copy. Look for clipped or overflowing text, missing pieces, and a layout that does not match the story. Fix and render again. Two or three passes should be enough. Ken then reviews the PNG.
 
 Render again after changing a frame or `frame.css`, and commit the HTML and PNG together. A PNG that is older than its HTML is out of date. Render it rather than trusting it.
 

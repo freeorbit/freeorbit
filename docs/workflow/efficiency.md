@@ -31,3 +31,7 @@ The evidence is in [efficiency-log.md](efficiency-log.md), with its rules for ad
 ## Check
 
 Every 5 chunks, or when Ken asks, read the log against the signals. Mark what held, drop what did not help, and update the hypothesis or the rule. Keep the check short, because it is held to the same standard.
+
+| Date | Result |
+| --- | --- |
+| 2026-11-02 | Early, at Ken's request, 1 chunk in. 5 of 8 changes held in whole or part, 1 failed, and the rest are untested. The failure is the first repeat: a small real test before building, missed again in chunk 20f, at the cost of a 272-line follow-up. Ken's questions and the model's review each caught a real flaw before commit. The hypothesis stands, with too little data to say more. |

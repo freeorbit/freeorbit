@@ -6,6 +6,20 @@ category = "finance"
 domains = ["first-harbor-bank.test", "first-harbor-online.test"]
 addresses = ["dlph-addr-90@first-harbor-bank.test"]
 
+checked = "2026-10-14"
+
+[[source]]
+label = "Contact help"
+address = "https://help.first-harbor-bank.test/DLPH-SOURCE-1/contact"
+
+[[source]]
+label = "Security help"
+address = "https://help.first-harbor-bank.test/DLPH-SOURCE-2/security"
+
+[[source]]
+label = "Email help"
+address = "https://help.first-harbor-bank.test/DLPH-SOURCE-5/email"
+
 [[section]]
 heading = "Where to change it"
 text = "Open Profile, then Contact info. DLPH-OUR-GUIDE-v2-1"

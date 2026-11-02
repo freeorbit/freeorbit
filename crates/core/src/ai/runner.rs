@@ -54,6 +54,7 @@ pub(crate) struct RunnerLink {
     pub(crate) key: String,
 }
 
+/// Start the model server on a free port, with a random key.
 fn start_server(
     server: &Path,
     model: &Path,

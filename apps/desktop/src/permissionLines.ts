@@ -1,6 +1,6 @@
 import type {
   AccountRequest,
-  AiTool,
+  AiAction,
   HostRequest_Serialize,
   Manifest_Serialize,
 } from "@dealphabet/plugin-client";
@@ -21,7 +21,7 @@ export function permissionLines(manifest: Manifest_Serialize): PermissionLine[] 
     ...manifest.accounts.map(accountLine),
     ...manifest.hosts.map(hostLine),
     ...manifest.storage.map(storageLine),
-    ...manifest.ai_tools.map(aiLine),
+    ...manifest.ai_actions.map(aiLine),
   ];
 }
 
@@ -65,7 +65,7 @@ function storageLine(text: string, index: number): PermissionLine {
   };
 }
 
-function aiLine(tool: AiTool): PermissionLine {
+function aiLine(tool: AiAction): PermissionLine {
   return {
     id: `ai:${tool.id}`,
     title: tool.label,

@@ -5,21 +5,18 @@
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader};
-use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use dealphabet_plugin_api::{AssistantProposal, AssistantTopic};
-use reqwest::blocking::Client;
 use reqwest::header::{CONTENT_TYPE, USER_AGENT};
 use reqwest::StatusCode;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{json, Value};
-use specta::Type;
 
 use crate::ai::cloud::{chat_url, service_problem, APP_NAME, SESSION_HEADER};
 use crate::ai::runner::Runner;
-use crate::net::{random_key, tls_config};
+use crate::ai::types::{ChatLine, ChatState, DraftState, Held, Speaker, Target};
+use crate::net::{no_redirect_client, random_key};
 use crate::{Core, CoreError};
 
 /// How long one reply may run. A slow computer can take minutes.
@@ -39,79 +36,12 @@ const SILENT: &str = "The model did not answer. Check that it is running, then t
 const CLOUD_SILENT: &str =
     "The cloud service did not answer. Check it in Settings, then try again.";
 
-/// One line of a conversation.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-#[serde(rename_all = "lowercase")]
-pub enum Speaker {
-    You,
-    Assistant,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-pub struct ChatLine {
-    pub speaker: Speaker,
-    pub text: String,
-}
-
-/// A plugin's conversation, as the panel shows it.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct ChatState {
-    pub lines: Vec<ChatLine>,
-    pub replying: bool,
-    pub problem: Option<String>,
-    /// What the panel is about, set by a control in the plugin.
-    pub topic: Option<AssistantTopic>,
-    pub proposal: Option<ProposalState>,
-    /// How many lines stayed behind when the chat moved to a cloud model. They
-    /// stay on screen and are not sent.
-    pub fresh_from: Option<u32>,
-}
-
-/// A proposal in the panel. It is held with the conversation, and ends with
-/// the topic it belongs to.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct ProposalState {
-    pub running: bool,
-    /// How many lines of the conversation come before it.
-    pub after_lines: u32,
-    /// The user's tool, when one was called for this.
-    pub tool: Option<String>,
-    pub view: Option<AssistantProposal>,
-    /// The reply came, and could not be read as a proposal.
-    pub unreadable: bool,
-}
-
-/// A piece of text being written, apart from the conversation.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Type)]
-pub struct DraftState {
-    pub running: bool,
-    /// The whole text, once it has finished. A reply cut short leaves none.
-    pub text: Option<String>,
-    pub problem: Option<String>,
-}
-
-/// One plugin's assistant state, held in memory only.
-#[derive(Default)]
-pub(crate) struct Held {
-    pub(crate) chat: ChatState,
-    /// The tool and subject behind the topic, to read it afresh for each question.
-    pub(crate) topic_source: Option<(String, String)>,
-    pub(crate) draft: DraftState,
-    /// The reply behind a proposal. Only this is saved, never what a page sends.
-    pub(crate) proposal_reply: Option<String>,
-    /// The cloud address the last question went to. None for a local model.
-    sent_to: Option<String>,
-    /// The random id a service sees for this conversation.
-    session: Option<String>,
-}
-
 /// Every plugin's conversation. Each belongs to its plugin (APP-16).
 #[derive(Default)]
 pub(crate) struct Chats(Mutex<HashMap<String, Held>>);
 
 impl Chats {
+    /// Run `work` on this plugin's held state.
     pub(crate) fn with<T>(
         &self,
         plugin_id: &str,
@@ -162,9 +92,9 @@ impl Chats {
             let reply = reply.trim();
             if let Some(problem) = problem.or_else(|| reply.is_empty().then(|| SILENT.to_owned())) {
                 held.chat.problem = Some(problem);
-                held.chat.proposal = None;
+                held.end_proposal();
             } else {
-                held.proposal_reply = Some(reply.to_owned());
+                held.proposal.reply = Some(reply.to_owned());
             }
         });
     }
@@ -182,24 +112,6 @@ impl Chats {
     }
 }
 
-/// Where a question goes.
-pub(crate) enum Target {
-    /// An Ollama server, and the name of a model on it.
-    Ollama { address: String, model: String },
-    /// A downloaded model, which the app runs itself.
-    Downloaded {
-        model_id: String,
-        server: PathBuf,
-        file: PathBuf,
-    },
-    /// A cloud service, with the key from the keychain.
-    Cloud {
-        address: String,
-        model: String,
-        key: String,
-    },
-}
-
 /// One question on its way.
 pub(crate) struct Ask {
     pub(crate) plugin_id: String,
@@ -212,6 +124,18 @@ pub(crate) struct Ask {
 }
 
 impl Ask {
+    /// Run this request on its own thread.
+    pub(crate) fn start(
+        self,
+        name: &str,
+        work: impl FnOnce(Ask) + Send + 'static,
+    ) -> Result<(), CoreError> {
+        std::thread::Builder::new()
+            .name(name.into())
+            .spawn(move || work(self))?;
+        Ok(())
+    }
+
     /// Get a reply, adding its words to the conversation as they arrive.
     fn run(self) {
         let problem = self
@@ -267,14 +191,8 @@ impl Ask {
             Target::Cloud { .. } => CLOUD_SILENT,
             _ => SILENT,
         };
-        let tls = tls_config().map_err(|_| SILENT.to_owned())?;
-        let client = Client::builder()
-            .tls_backend_preconfigured(tls)
-            .redirect(reqwest::redirect::Policy::none())
-            .connect_timeout(Duration::from_secs(10))
-            .timeout(REPLY_LIMIT)
-            .build()
-            .map_err(|_| SILENT.to_owned())?;
+        let client = no_redirect_client(REPLY_LIMIT, Some(Duration::from_secs(10)))
+            .ok_or_else(|| SILENT.to_owned())?;
         let cloud = matches!(self.target, Target::Cloud { .. });
         let url = match cloud {
             true => chat_url(&base),
@@ -411,10 +329,13 @@ impl Core {
                 return;
             }
             if moved && lines > 0 {
+                if held.chat.fresh_from != Some(lines) {
+                    held.earlier_fresh = held.chat.fresh_from;
+                }
                 held.chat.fresh_from = Some(lines);
                 held.session = None;
             } else if !moved && held.chat.fresh_from == Some(lines) {
-                held.chat.fresh_from = None;
+                held.chat.fresh_from = held.earlier_fresh.take();
             }
         })
     }
@@ -471,18 +392,27 @@ impl Core {
         let Some(lines) = lines else {
             return Err(CoreError::Refused("Wait for this reply to finish.".into()));
         };
-        let ask = Ask {
+        let messages = messages(instructions, context.as_deref(), &lines);
+        self.ask(plugin_id, target, messages, false)
+            .start("dealphabet-chat", Ask::run)
+    }
+
+    /// One request to a model, ready to start.
+    pub(crate) fn ask(
+        &self,
+        plugin_id: &str,
+        target: Target,
+        messages: Vec<Value>,
+        json_reply: bool,
+    ) -> Ask {
+        Ask {
             plugin_id: plugin_id.to_owned(),
             target,
-            messages: messages(instructions, context.as_deref(), &lines),
-            json_reply: false,
+            messages,
+            json_reply,
             chats: self.chats.clone(),
             runner: self.runner.clone(),
-        };
-        std::thread::Builder::new()
-            .name("dealphabet-chat".into())
-            .spawn(move || ask.run())?;
-        Ok(())
+        }
     }
 }
 

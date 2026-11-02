@@ -3,7 +3,7 @@
 //!
 //! The check compares a plugin's manifest with what was approved, so it does
 //! not depend on where the plugin came from. Accounts and hosts count, since
-//! they reach outside this computer. A storage line or an optional AI tool is
+//! they reach outside this computer. A storage line or an optional AI action is
 //! not a reason to hold a plugin back.
 
 use dealphabet_plugin_api::{AccountAccess, Manifest};

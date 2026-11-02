@@ -8,26 +8,26 @@ use dealphabet_plugin_api::{AssistantDraft, AssistantTopic, PluginContext, Plugi
 use crate::provider::choice::{provider_choice_with, ProviderChoice};
 use crate::provider::providers::{self, Catalog};
 use crate::services::checklist::ServiceStatus;
-use crate::services::guide_proposal::{guide_row, guide_topic, GUIDE_TOOL};
+use crate::services::guide_proposal::{guide_row, guide_topic, GUIDE_ACTION};
 use crate::services::scan::{self, FoundService};
 use crate::tell;
 
-pub const PROVIDERS_TOOL: &str = "ask-providers";
-pub const SENDER_TOOL: &str = "explain-sender";
-pub const DRAFT_TOOL: &str = "draft-notification";
+pub const PROVIDERS_ACTION: &str = "ask-providers";
+pub const SENDER_ACTION: &str = "explain-sender";
+pub const DRAFT_ACTION: &str = "draft-notification";
 
 const DRAFT_INSTRUCTIONS: &str = "Write a short, friendly note telling someone that the writer moved to a new email address. Keep both addresses exactly as given. Reply with only the text of the note, with no subject line and no comment about it. Add no name and no facts that were not given.";
 
 /// What the panel shows and sends for a tool, when the tool has a topic.
 pub fn topic(
     ctx: &PluginContext,
-    tool_id: &str,
+    action_id: &str,
     subject: &str,
 ) -> Result<Option<AssistantTopic>, PluginError> {
-    match tool_id {
-        PROVIDERS_TOOL => providers_topic_with(ctx, providers::catalog()).map(Some),
-        SENDER_TOOL => sender_topic(ctx, subject),
-        GUIDE_TOOL => Ok(guide_row(ctx, subject)?.as_ref().map(guide_topic)),
+    match action_id {
+        PROVIDERS_ACTION => providers_topic_with(ctx, providers::catalog()).map(Some),
+        SENDER_ACTION => sender_topic(ctx, subject),
+        GUIDE_ACTION => Ok(guide_row(ctx, subject)?.as_ref().map(guide_topic)),
         _ => Ok(None),
     }
 }
@@ -116,8 +116,8 @@ fn sender_context(row: &FoundService) -> String {
 }
 
 /// The two addresses and the current message (GM-30). None until both are known.
-pub fn draft(ctx: &PluginContext, tool_id: &str) -> Result<Option<AssistantDraft>, PluginError> {
-    if tool_id != DRAFT_TOOL {
+pub fn draft(ctx: &PluginContext, action_id: &str) -> Result<Option<AssistantDraft>, PluginError> {
+    if action_id != DRAFT_ACTION {
         return Ok(None);
     }
     let tell = tell::state(ctx, &[])?;

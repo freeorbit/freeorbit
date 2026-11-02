@@ -26,5 +26,15 @@ I have marked this service done for you.
       ],
       "text": "Help. DLPH-PROPOSAL-1-S3"
     }
+  ],
+  "sources": [
+    {
+      "address": "https://help.first-harbor-bank.test/DLPH-SOURCE-101/email",
+      "label": "Source 101"
+    },
+    {
+      "address": "https://help.other-guide-site.test/DLPH-SOURCE-102/first-harbor",
+      "label": "Source 102"
+    }
   ]
 }

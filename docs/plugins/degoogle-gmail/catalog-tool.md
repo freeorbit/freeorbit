@@ -1,0 +1,186 @@
+# Catalog tool
+
+The plan for `tools/catalog`, the maintainer tool that drafts and refreshes the service files in `plugins/degoogle-gmail/data/services/`. It is not part of the app, and the plugin does not depend on it. Each run sends only the guides that are missing or outdated. The rules behind it are in [decisions.md](../../workflow/decisions.md).
+
+## Flow
+
+```mermaid
+flowchart TD
+  takeout["Takeout or mbox"] --> scan["scan (Ken runs it)"]
+  scan --> candidates["Candidate list, gitignored"]
+  candidates --> approve["Ken ticks services"]
+  approve --> domains["New domain on a known service: written directly, no model"]
+  approve --> status
+  state["catalog-state.toml"] --> status["status: missing and outdated"]
+  check["check: source pages, no model"] --> state
+  status --> plan["plan: one request per service"]
+  plan --> model["catalog-guides skill: model with web search"]
+  model --> apply["apply: validate, write TOML"]
+  apply --> review["Ken reads the diff"]
+  review --> accept["accept: marks reviewed"]
+  accept --> state
+```
+
+## Commands
+
+The tool is a Rust crate in the workspace, run with `cargo run -p dealphabet-catalog -- <command>`. It reuses the plugin's mail reader and sender grouping, as `tools/testdata` already depends on the plugin.
+
+| Command | Model | What it does |
+| --- | --- | --- |
+| `scan <file>` | No | Reads headers from a Takeout or mbox and writes the candidate list. Ken runs this one. Agents never run it on real mail. |
+| `status` | No | Lists every service as `current`, `missing`, `outdated` with its reasons, or `draft`. |
+| `check` | No | Hashes each cited page and flags the guides whose page changed or whose age passed the limit. |
+| `flag <id> <reason>` | No | Puts one guide back in the queue by hand. |
+| `plan [--only <id>...] [--limit N] [--batch 5]` | No | Writes one request file for each missing or outdated service, grouped into batches. Skips the rest. |
+| `apply` | No | Validates the responses and writes only those services' files. |
+| `accept <id>...` | No | After Ken reads the diff, marks those guides reviewed and records their date and sources. |
+
+The model runs only in the `catalog-guides` skill, between `plan` and `apply`. It reads the request files and writes the response files. A different model can replace it later without changing the tool.
+
+## Two ways to run it
+
+Commands and the TUI are two doors to the same library functions. The TUI holds no logic of its own, so a person and an agent get the same result.
+
+- **An agent runs commands.** Each one takes its input as arguments and never waits for a keypress. `--json` prints the result as JSON, and a failure exits non-zero with the reason.
+- **A person runs the TUI.** `cargo run -p dealphabet-catalog` with no command opens it. With no terminal attached, as under an agent, it prints the help and exits.
+
+The TUI uses `ratatui` and `crossterm`, which only this crate depends on, so the app gains no dependency.
+
+| Screen | What it does | Replaces typing |
+| --- | --- | --- |
+| Services | Every service with its state and reasons, filterable. Select the ones to run, or flag one with a reason. | `status`, `flag`, `plan --only` |
+| Candidates | Choose a file to scan, then tick services. Counts show here and nowhere else. | `scan`, and editing the list by hand |
+| Run | Check pages, plan with a limit, run the model step, and apply, with progress and each failure's reason. | `check`, `plan`, the skill, `apply` |
+| Review | Each draft beside its current guide, with its sources. Accept one or many, or flag it to redo. | `accept`, and reading the diff |
+
+The Run screen starts the model step with `claude -p`, using the `catalog-guides` skill on Ken's plan. If `claude` is not installed, it shows the command to run in Claude Code instead, and `apply` still works afterwards.
+
+## One prompt per batch
+
+The services chosen are split into batches of 5 by default, so 30 services make 6 prompts. Each batch is one `claude -p` prompt in a new session, run one after another, with no subagent per service. The model reads its instructions once per batch.
+
+- The prompt asks for all the searches at once, in parallel, then all the response files together. A search is a model turn that resends the session so far, so fewer turns means less resent. One prompt limits what builds up in a batch. It does not remove it.
+- A batch that stops is not resumed. The next `plan` requests only the services with no response, in a new session. No session ids are kept.
+- The batch size stays 5 until the first real batch measures it. The small real test ran 3.
+- One service's steps can leak into another in a batch. Each response cites its own sources, and `apply` checks them per service, so a leaked guide fails the source check or shows in Ken's review.
+
+## Files
+
+| File | Committed | Holds |
+| --- | --- | --- |
+| `.cache/catalog/candidates.toml` | No | Organizations found, message counts, domains, role addresses, and Ken's ticks. |
+| `.cache/catalog/batch/<id>.request.json` | No | What the model may see. |
+| `.cache/catalog/batch/<id>.response.json` | No | What the model returned. |
+| `plugins/degoogle-gmail/data/services/<id>.toml` | Yes | The service file. Chunk 12b adds its sources and checked date, which the app shows. |
+| `plugins/degoogle-gmail/data/catalog-state.toml` | Yes | One entry per service, below. |
+
+The state is a separate file because it holds what only the tool needs. It is not in the loader's file list, so it does not ship. Each page's hash sits here, next to the address it was taken from.
+
+```toml
+[service.netflix]
+state = "reviewed"           # draft or reviewed
+rules = 1                    # the request format and guide rules it was made under
+flag = ""                    # the reason given to `flag`
+
+[[service.netflix.source]]
+address = "https://help.netflix.com/..."
+hash = "9f2c41d07ab3e611"    # empty when the page could not be read
+```
+
+## Missing and outdated
+
+| Reason | How it is found | What it costs |
+| --- | --- | --- |
+| No file | An approved candidate has no service file. | A model call |
+| No guide | The file has no sections. 12 of today's 13 files. | A model call |
+| Age | The service file's checked date is more than 12 months old. | A model call |
+| Source page changed | `check` finds a new hash. A hit means look again, not that the guide is wrong. | A model call |
+| Flagged | `flag` was run. | A model call |
+| Rules changed | `rules` is below the tool's current number, when a guide rule changes. | A model call |
+| New domain | An approved candidate names a domain or address the file lacks. | None. `apply` adds it directly. |
+
+A page that blocks the tool has an empty hash, and only age and flags apply to that guide.
+
+For an outdated guide, the request carries the current sections and the reasons. The model may answer `"unchanged": true` with its sources. Then the sections stay as they were, and only the checked date, the sources, and the hashes change. This matters because a rewrite with the same meaning would change the sections' fingerprint and tell users "Our guide was updated" for nothing (GM-31). Sources sit outside the sections, so they do not change the fingerprint.
+
+## What the model sees
+
+The request is built from a fixed struct, so a new field cannot arrive by accident:
+
+- the service name and its public domains
+- the category list, for a new service
+- the current sections and the outdated reasons, for a refresh
+- the guide rules and the response shape
+
+It never holds subjects, bodies, message counts, or anyone's address.
+
+## Privacy gate
+
+- `scan` writes candidates with every tick off. Nothing leaves the machine until Ken ticks a service.
+- Personal-mail domains are left out, using the plugin's existing list.
+- A service address is kept only if it is a role address, such as `noreply@`. An address with a per-person token, such as `bounce+a1b2@`, is always dropped.
+- Message counts stay in the candidate list. They never reach the state file, the service file, or the model.
+- Development and tests use only archives from `tools/testdata`. The real Takeout is opened only by Ken, and agents see only the services he ticked.
+
+## Checks in `apply`
+
+A response that fails stays in the queue with its reason, and the service's file is left as it was.
+
+- It has the fields the loader accepts, and the category is a known one.
+- Every section has a heading and either text or steps.
+- Every link and source is `https` and answers, and every source has a label.
+- At least one source is on a domain of the service, or the response says why not.
+- The guide says how to change the sign-in email, or the response says the service has no such setting, or its notes say the sources do not cover it.
+- Writing the TOML and loading it with the plugin's own loader gives the same data.
+
+## Plugin changes
+
+- A small public function exposes the plugin's sender grouping to the tool. Today it is crate-private.
+
+## Order
+
+1. **Small real test.** Passed on 2026-11-02. See the result below.
+2. **State and status.** The crate, `catalog-state.toml`, `status`, `flag`, and the build script.
+3. **Scan.** The public function, `scan`, the candidate list, and the filters. Tested on `tools/testdata` archives.
+4. **Plan and apply.** Request and response files, the checks, `accept`, and the direct domain update. Tested with fixed responses and a local page server, with no network.
+5. **Skill.** `catalog-guides`, then one real batch of the 12 services with no guide.
+6. **Freshness.** `check`, tested against the local page server. Then a run on a Takeout, by Ken.
+7. **TUI.** The four screens over the finished commands, built last so it adds no logic. Ken tries it on a synthetic archive first.
+
+## Small real test
+
+Run on 2026-11-02 with Sonnet through `claude -p`, on Netflix, Chase, and GitHub, from a folder outside the repo, so no project rules or skill loaded. Costs are list prices, counted by the command. The model read pages through a tool that summarizes them.
+
+| Run | Turns | Cost | Cost per service | Time |
+| --- | --- | --- | --- | --- |
+| One prompt, 3 services | 13 | $0.29 | $0.10 | 51 s |
+| One prompt each, 3 prompts | 23 | $0.48 | $0.16 | 127 s |
+
+- **One prompt cost 39% less**, even though it ran first and paid to fill the cache that the later runs read.
+- **Headless works.** Every run searched, read pages, and wrote valid JSON with no one at the keyboard.
+- **Steps were right.** Checked against each cited page by hand. No steps leaked between services.
+- **Solo guides had more in them.** They had up to 4 sections and 4 sources, where the batch had 2 or 3 sections and 1 or 2 sources. The batch had no unsupported sentence.
+- **Review still matters.** The solo Chase guide said changing the alert email does not change the main email. The page treats them separately but does not say that. The rule against going beyond a source lowers this and does not end it.
+- **Chase leaves a real gap.** No read page says how to change the sign-in username. Both runs said so in their notes, so `apply` now accepts that.
+- **Links go to help pages, not the setting.** Both Netflix runs named `netflix.com/email` and linked the help page, because the rules allow only pages they read. That is the safe side, and Ken can change a link in review.
+- **Hashes look usable.** All 8 cited pages, Chase's too, answered plain `curl` with 200, and their text hashes matched on a second fetch seconds later. This does not show that they hold over weeks.
+
+Not measured: a batch of 5, the skill's cost inside the repo, and how long a hash stays stable. The first real batch measures the first two.
+
+## Tests that matter
+
+- A second `plan` with nothing changed writes no requests.
+- After a batch stops, `plan` requests only the services with no response.
+- A run touches only the files of the services in its batch.
+- `"unchanged": true` leaves the sections and their fingerprint as they were.
+- A new domain changes the file's domains and does not make a request.
+- A request made from a synthetic archive holds no subject, body, count, or `.example` person address.
+- A token address and a personal domain never reach a candidate.
+- A response with a bad link, an unknown category, or an extra field changes no file.
+- A blocked page gives an empty hash, not an outdated flag.
+- Each command gives the same result with and without `--json`, and none waits for input with no terminal.
+- A TUI action and its command leave the same files, checked by driving the TUI's state with fixed keys.
+
+## Later
+
+Not in this plan: a community catalog, a signed content pack, any view of this state in the app, and guides for other plugins. A second plugin would first show which parts of the tool can be shared.

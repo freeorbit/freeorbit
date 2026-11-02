@@ -10,17 +10,20 @@ import {
 } from "@dealphabet/plugin-client";
 import { counted, type StatusState } from "@dealphabet/ui-kit";
 
+/** A file's size, and how many parts it came in. */
 export function fileSizeLabel(bytes: number, parts: number): string {
   const size = formatBytes(bytes);
   if (parts > 1) return `${parts} parts, ${size}`;
   return size;
 }
 
+/** A job's progress line. */
 export function jobMeta(job: JobSnapshot): string {
   if (job.state === "paused") return "Paused";
   return percent(job.done, job.total);
 }
 
+/** What the read step says for this phase. */
 export function bringNote(phase: ReadPhase | undefined): string {
   switch (phase) {
     case "noted":
@@ -38,6 +41,7 @@ export function bringNote(phase: ReadPhase | undefined): string {
   }
 }
 
+/** What the size step says about the archive and the new mailbox. */
 export function sizeNote(
   summary: TakeoutSummary | null | undefined,
   phase: ReadPhase | undefined,
@@ -50,6 +54,7 @@ export function sizeNote(
   return "Not yet";
 }
 
+/** The Prepare overview's line about the archive. */
 export function archiveLine(status: PrepareStatus): string {
   const name = status.fileName ?? "Takeout archive";
   const size = fileSizeLabel(status.fileBytes, status.fileParts);
@@ -62,12 +67,14 @@ const MISSING: Record<string, string> = {
   calendars: "No calendars were in this archive.",
 };
 
+/** The words for one part missing from the archive. */
 export function missingLine(key: string): string {
   return MISSING[key] ?? `${key} was not in this archive.`;
 }
 
 // Lines about a found service, for the scan list, the checklist, and the open service.
 
+/** A row's first and last year, or the one year. */
 function years(row: FoundService): string {
   const start = row.earliest?.slice(0, 4);
   const end = row.latest?.slice(0, 4);
@@ -87,11 +94,13 @@ export function subtitle(row: FoundService): string {
 
 const WROTE = "you wrote to them";
 
+/** A list in words: "a, b and c". */
 function joinAnd(words: string[]): string {
   if (words.length <= 1) return words.join("");
   return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 }
 
+/** The text with its first letter in capitals. */
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

@@ -65,7 +65,7 @@ impl Plugin for Sample {
     fn assistant_topic(
         &self,
         _ctx: &PluginContext,
-        tool_id: &str,
+        action_id: &str,
         subject: &str,
     ) -> Result<Option<AssistantTopic>, PluginError> {
         Ok((self.tools && subject != "gone").then(|| AssistantTopic {
@@ -73,17 +73,17 @@ impl Plugin for Sample {
             placeholder: "Ask".to_owned(),
             note: "Nothing changes.".to_owned(),
             prompts: vec!["A prompt".to_owned()],
-            context: format!("{tool_id} data about {subject}"),
+            context: format!("{action_id} data about {subject}"),
         }))
     }
 
     fn assistant_draft(
         &self,
         _ctx: &PluginContext,
-        tool_id: &str,
+        action_id: &str,
     ) -> Result<Option<AssistantDraft>, PluginError> {
         Ok(self.tools.then(|| AssistantDraft {
-            instructions: format!("{tool_id} instructions"),
+            instructions: format!("{action_id} instructions"),
             request: "Write it".to_owned(),
         }))
     }

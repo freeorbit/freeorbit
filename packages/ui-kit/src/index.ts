@@ -9,12 +9,14 @@ export { counted, grouped } from "./format.ts";
 export {
   Guide,
   GuideNote,
+  GuideSources,
   guideHolds,
   type GuideBodyItem,
   type GuideLinkItem,
   type GuideNoteProps,
   type GuideProps,
   type GuideSectionItem,
+  type GuideSourcesProps,
 } from "./Guide.tsx";
 export { InfoList, InfoRow } from "./InfoList.tsx";
 export { BlockGrid } from "./BlockGrid.tsx";

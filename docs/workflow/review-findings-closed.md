@@ -4,6 +4,247 @@ The full record of each closed finding, newest first. Statuses verified, rejecte
 
 Nothing reads this file in full. A review looks up one ID here, from the Closed table in [review-findings.md](review-findings.md).
 
+### STD-003
+
+**Add a rule that text from mail reaching a model is marked as data**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | None fits, a proposed SEC- rule |
+| Note | Added SEC-PROMPT to code-standards.md. `row_facts` goes under `DATA_NOTE`, and the name is cut at 120 characters. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `chat.rs:36` says topic data "can come from a stranger's mail", and `:393-395` puts `DATA_NOTE` before it. `guide_proposal.rs:125` sets `request: row_facts(&row)`, and `proposal.rs:101` sends it as a plain `user` message. `row.name` comes from a List-Id phrase (`organizations.rs:167-171`) with no length limit. The same name goes into the user's tool query (`tool_server.rs:138`). |
+| Why it matters | A sender can put instructions in text the model treats as the user's request, and steer the tool's query. Output reaches only the proposal card, https-only links, and the user's Save. A link on the sender's own domain is not marked. |
+| Suggestion | Add "SEC-PROMPT. Text that comes from outside the app and reaches a model is sent as marked data, never as the user's words." Send `row_facts` under `DATA_NOTE` and cap the name's length. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### CMT-006
+
+**Two cloud helpers have no one-line comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-11-02: both now have their line. |
+| Found | 2026-11-02 at 4708a71 |
+| Evidence | `cloud_id` and `confirmed_key` had no `///` line. |
+| Why it matters | CS-CMT asks for one on each function. |
+| Suggestion | Add a line to each. |
+| Decision | Accepted, fixed in the same chunk, 2026-11-02. |
+
+### SEC-019
+
+**A cloud key could go over plain http on a private network**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-NET |
+| Note | 2026-11-02: `connect_cloud` refuses anything else, tested by `a_key_is_never_sent_over_http_on_the_network`. |
+| Found | 2026-11-02 at 4708a71 |
+| Evidence | `connect_cloud` took the address through `check_address`, which allows http for any private-looking host. The key went out with `bearer_auth` at `cloud.rs:66` and `chat.rs:269`. Settings said https, but nothing enforced it. |
+| Why it matters | A real key would cross the network in clear text, and it went against the 2026-11-02 decision. |
+| Suggestion | Accept https only, plus http on this computer. |
+| Decision | Accepted as Medium, fixed in the same chunk, 2026-11-02. |
+
+### SEC-002
+
+**Archive entries, lines, and messages are read into memory with no size cap**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-PARSE |
+| Note | 2026-10-31: two gaps remain. `mbox.rs:299` and `:315` still use `read_until`, and `:329` builds a whole message in memory, on the path `moving/save.rs:107` uses. `moving/save.rs:136-142` keeps every contacts entry in `parts`, capped each but not in total. 2026-10-31: the save path holds one entry at a time, but the read pass still keeps every parsed contact, with no total across entries (`takeout/archive.rs`, `contact_cards`). |
+| Found | 2026-10-30 at 76fa728 |
+| Evidence | Whole-entry reads: archive.rs:323-326 (vCard), archive.rs:363-366 (filter XML), moving.rs:680-684 (contacts, all held at once), moving.rs:734-737 (calendars). Unbounded lines and blocks: mbox.rs:207-208 (`read_until`), mbox.rs:163-172 (a message with no blank line puts its body in the header lines), mbox.rs:381-408 (one whole message for the IMAP copy), archive.rs:712-713 (calendar lines). No `.take(` on any reader. |
+| Why it matters | Deflate can expand about 1000 to 1, so a small crafted entry or a one-line mbox can force gigabytes of allocation and crash the app during the Takeout read. |
+| Suggestion | `Read::take(MAX)` per kind of entry, returning the existing "could not be read" error. Cap line and header-block length in the mbox reader, and skip and count an oversized message in the copy. |
+| Decision | Accepted, 2026-10-30. Accepted again, for a session of its own, 2026-10-31. Accepted again, in the parsing session, 2026-10-31. |
+| Fixed | 2026-10-30, in 11c38ea. New backend/src/limits.rs: vCard and calendar entries are capped at 128 MiB and filter XML at 16 MiB through `read_entry` (archive.rs, moving/save.rs), returning the "could not be read" error. mbox and calendar lines are cut at 64 KiB and still counted in full, and a header block keeps at most 256 KiB. `each_message` visits a message over 64 MiB with `too_big` and no bytes, and copy.rs counts it as turned away. Tests: `a_long_line_is_cut_and_keeps_its_ending`, `an_entry_past_its_cap_is_refused`, `long_lines_are_cut_but_counted_in_full`, `a_message_too_big_to_hold_is_visited_without_bytes`. Not covered: `copy_messages` (the move's mail file) still holds one whole message and reads unbounded lines, because cutting would change the copied bytes. |
+| Fixed again | 2026-10-31, on `claude/sec-002-streaming-905a30`. The mail file now streams, so a message of any size, the 64 MiB ones the IMAP copy skips included, is copied whole and byte for byte. `copy_messages` reads at most `MAX_LINE` at a time, holds at most `MAX_HEADER_BLOCK` plus one piece of a message to read its labels, then writes the rest as it reads. A label past that block is not seen, so such a message counts as Archived. Contacts: one pass finds any "All Contacts" file, a second writes each chosen entry and drops it, so one entry of at most 128 MiB is held. An entry over that cap still gives the "could not be read" error, and now leaves a part-written contacts file, which the next save replaces. Tests: `a_one_line_message_past_the_cap_is_copied_in_pieces`, `a_large_message_left_out_writes_nothing`, `a_skipped_large_message_is_neither_counted_nor_written`, `from_inside_a_long_line_does_not_start_a_message`, `headers_with_no_end_stop_being_held_at_the_block_cap`, `only_the_all_contacts_file_counts_as_it`, and in tools/testdata `a_message_with_very_long_lines_is_saved_byte_for_byte` and `group_files_are_saved_only_when_there_is_no_all_contacts_file`. Not covered: the saved mail file has no size cap, so a crafted archive can fill the disk it is saved to. |
+| Fixed third time | 2026-10-31, in the parsing session's commit. Contacts kept from all of an archive's vCard files stop at 256 MiB, counted once parsed in `ContactFiles`, and past that the read gives the "could not be read" error. `contacts::parse` joins folded lines as they pass and no longer holds a `String` per line, which could cost far more than the 128 MiB file. The same gap on filters is closed: one archive's filter files share the 16 MiB cap. Tests: `contacts_past_the_archive_total_are_refused`, `filter_text_past_its_total_is_refused`. Not covered: the saved mail file still has no size cap, as noted in the row above. |
+
+### SEC-009
+
+**A .tgz member's long name or PAX block has no size cap**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | SEC-PARSE |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | tar 0.4.46 reads GNU long-name and PAX blocks with `read_all`, bounded only by the block's own header. `takeout/archive.rs` and `data_folder/backup.rs` iterate `entries()`, so a block is read before any check runs. `entry.size()` counts only the final member. |
+| Why it matters | Long names compress very well, so a small crafted archive can force gigabytes of allocation. The user picks the file, which makes this less likely. |
+| Suggestion | Use `entries().raw(true)` with a cap, in a small shared reader. |
+| Decision | Accepted, in the parsing session, 2026-10-31. |
+| Fixed | 2026-10-31, in the parsing session's commit. New `crates/plugin-api/src/tar_records.rs` sits between the decompressor and `tar`: past the end of a member, a read may go only 1 MiB further before the next member, or it fails. The readers in `takeout/tgz.rs`, `takeout/archive.rs`, and `data_folder/backup.rs` use it. This differs from the suggestion: `raw(true)` drops PAX sizes, which a member past 8 GiB may need, and the long paths `unpack_in` uses. The cap takes its position from what `tar` reports, so a PAX size cannot hide a record inside a body. A GNU sparse member is refused, because its size is not its bytes. `tgz.rs` is split out of `archive.rs` to keep it under CS-SIZE. Paths listed from one `.tgz` stop at 256 MiB in all, since a capped name times 500,000 entries would still be large. Tests: six in `tar_records.rs`, `a_long_name_past_the_cap_is_refused_and_one_inside_it_is_read`, `listed_paths_past_their_total_are_refused`, `a_backup_with_a_tar_record_past_the_cap_is_refused`, and the fixtures `takeout-long-name.tgz`, `takeout-deep-path.tgz`. Not covered: `ai/fetch.rs` still calls `entries()` plain on the runner archive, which the finding did not name. |
+
+### SEC-015
+
+**One vCard can hold unlimited addresses, and the duplicate check is quadratic**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-PARSE |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `takeout/contacts.rs:66` runs a linear check for each EMAIL line, with no count limit, and `parse` has no pause check. |
+| Why it matters | One crafted card can hold the job thread for hours. |
+| Suggestion | Cap addresses per card. |
+| Decision | Accepted, in the parsing session, 2026-10-31. |
+| Fixed | 2026-10-31, in the parsing session's commit. A card keeps its first 100 addresses and drops the rest, so the duplicate check stays small and `parse` is linear in the file. Test: `a_card_keeps_at_most_its_cap_of_addresses`. |
+
+### SEC-016
+
+**IMAP limits trust the server's stated size, or apply after the data is in memory**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-PARSE |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `gmail_imap/pass.rs:117` tests `RFC822.SIZE` from the server, `:204` treats a missing size as 0, and `fetch_body` keeps whatever arrives. Header limits run after parsing. |
+| Why it matters | A hostile or broken server at a user-entered host can force large allocations. |
+| Suggestion | Drop a body larger than `MAX_MESSAGE`, treat a missing size as too big, and reword the comment. |
+| Decision | Accepted, in the parsing session, 2026-10-31. |
+| Fixed | 2026-10-31, in the parsing session's commit. A missing `RFC822.SIZE` counts as too big, a body past `MAX_MESSAGE` is dropped whatever was stated, and the `MAX_MESSAGE` comment says what it bounds. `fetch_heads` drops a header past `MAX_HEADER_BLOCK`, and a Message-ID past 998 bytes is not kept. Tests: `a_missing_or_large_stated_size_is_not_fetched`, `a_body_past_the_limit_is_dropped_whatever_was_stated`, `a_message_id_past_the_limit_is_not_kept`. Not covered: these run on bytes async-imap already holds, and its 512 MiB buffer cap is what bounds one response. The tests check the two rules and do not run against a hostile server. |
+
+### SEC-017
+
+**A Date header's zone can put a quote into the APPEND command**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-PARSE |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `zone_ok` tests length and sign only, and `imap.rs:336` wraps the date in quotes with no escaping. A split on whitespace means no space or line break can arrive. |
+| Why it matters | The impact is limited to a malformed command for that message. |
+| Suggestion | Check the zone's digits. |
+| Decision | Accepted, in the parsing session, 2026-10-31. |
+| Fixed | 2026-10-31, in the parsing session's commit. `zone_ok` now needs a sign and four digits, so a quote cannot reach the APPEND command. Test: `a_date_zone_must_be_a_sign_and_four_digits`. |
+
+### SEC-010
+
+**The panel can say "Nothing is sent anywhere" while the question goes to Ollama**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-NET |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `panel.rs:80-90` falls through to `Target::Ollama` when `downloaded_paths` finds no runner. `runs_here` looks only at `ready_models`, so it says local. A new pinned runner build leaves the old folder empty, so this is reachable after an app update. |
+| Why it matters | With Ollama on another computer, the user's words leave the machine under a screen that says they do not. |
+| Suggestion | A ready model with no runner refuses. Never fall through to Ollama for a listed id, and use one function for both answers. |
+| Decision | Accepted, fix now, in chunk 20c, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `model_home` is the one answer for chat and the panel. A listed model with no runner refuses, and nothing goes to Ollama. |
+
+### MOD-014
+
+**The runner's process code sits in the download file, and a starting model holds a lock**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `ai/fetch.rs` holds the process code, and `runner.rs:46` builds a throwaway `DownloadControl`. `Runner::address` holds its mutex through the start, up to ten minutes, and `stop`, `touch`, and `stop_if_idle` take the same mutex. |
+| Why it matters | A model that is starting cannot be stopped, so quit, restart, Remove, and the shell's one timer can each wait up to ten minutes. |
+| Suggestion | Move the process code to `runner.rs` with its own stop flag, and start outside the lock. |
+| Decision | Accepted, fix now, in chunk 20c, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. The process code is in `runner.rs`. A start holds its own lock, and a counter of stops ends it. `stop` waits for that, so no process outlives the app. |
+
+### SEC-011
+
+**The runner takes requests from anything that can reach its loopback port**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-NET |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `fetch.rs:219-221` passes no `--api-key`, and the port is found by binding and dropping a listener. |
+| Why it matters | Another local user, or a web page able to reach the port, can use the model and may see prompts. |
+| Suggestion | Pass a random per-start `--api-key`, and send it from `Ask::stream`. |
+| Decision | Accepted, fix now, in chunk 20c, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. Each start gets a random key, passed in `LLAMA_API_KEY` so it is not in the process list. The pinned build b12017 answered 401 without it. |
+
+### SEC-012
+
+**Chat sends to the saved address without checking it again**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-NET |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `list_models` runs `check_address`, and chat uses the stored string directly. A restore replaces `app.sqlite`, so an address can arrive without `set_ollama_address`. |
+| Why it matters | A crafted backup can set a plain http public address that chat would use. |
+| Suggestion | Call `check_address` when the URL is built. |
+| Decision | Accepted, fix now, in chunk 20c, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `chat_target` runs `check_address`, so a restored address is refused before anything is sent. |
+
+### SEC-014
+
+**Three assistant commands do not check the plugin is installed and on**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-CMD |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | `chat_state`, `set_plugin_model`, and `dismiss_model_tip` call `self.plugin` only, where `send_chat` and `assistant_panel` call `require_on`. |
+| Why it matters | A plugin that is off can have its conversation read and its settings written. The impact is small today. |
+| Suggestion | Use `require_on` in all three. |
+| Decision | Accepted, fix now, in chunk 20c, 2026-10-31. |
+| Fixed | 2026-10-31, in the commit that finishes chunk 20c. `chat_state`, `set_plugin_model`, and `dismiss_model_tip` use `require_on`. |
+
+### MOD-018
+
+**Core's integration tests repeat the sample plugin and the stand-in server**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-10-31 at be1c00e |
+| Evidence | Sample plugins at `core.rs:11`, `data_folder.rs:16`, `plugin_update.rs:10`, and `chat.rs:21`, and stand-ins at `assistant.rs:17`, `chat.rs:68`, and `model_download.rs:63`. |
+| Why it matters | Chunk 20d adds more chat tests. |
+| Suggestion | A `crates/core/tests/common/mod.rs`. |
+| Decision | Accepted, with MOD-017 and MOD-019, 2026-10-31. |
+| Fixed | 2026-10-31, in f2925a1 and the commit that moves `data_folder.rs` onto the shared module. `crates/core/tests/stand_ins/mod.rs` holds the sample plugin, the server loop, the file server, `sha`, and `runner_archive`. The name is `stand_ins`, not `common`, because CS-NAME rules out `common`. `plugin_ticks.rs` keeps its `Ticker`, which does a different job. |
+
 ### NAME-001
 
 **A test-data function is named for a spec row**

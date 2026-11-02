@@ -2,7 +2,6 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-large);
-  overflow: hidden;
 }
 
 .section + .section {
@@ -162,4 +161,59 @@
 
 .noteText {
   white-space: pre-wrap;
+}
+
+/* A guide's sources (APP-24), under its last section. */
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) 14px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.sourcesTitle {
+  font-weight: 600;
+}
+
+.source {
+  position: relative;
+}
+
+.sourceLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sourceTip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: min(320px, 60vw);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.source:hover .sourceTip,
+.sourceLink:focus-visible + .sourceTip {
+  display: block;
+}
+
+.checked {
+  margin-left: auto;
+  color: var(--color-text-faint);
 }

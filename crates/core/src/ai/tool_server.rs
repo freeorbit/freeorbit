@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 use specta::Type;
 
 use crate::ai::assistant::check_address;
-use crate::net::tls_config;
+use crate::net::no_redirect_async_client;
 use crate::{settings, Core, CoreError};
 
 pub const DEFAULT_TOOL_TEXT: &str = "How to change the email address on {service}";
@@ -69,13 +69,7 @@ fn on_runtime<T>(work: impl Future<Output = Result<T, String>>) -> Result<T, Str
 /// Connect and say hello. Redirects are refused, so a reply cannot move the
 /// request to another host.
 async fn connect(address: &str) -> Result<Session, String> {
-    let tls = tls_config().map_err(|_| NOT_ANSWERING.to_owned())?;
-    let client = reqwest::Client::builder()
-        .tls_backend_preconfigured(tls)
-        .redirect(reqwest::redirect::Policy::none())
-        .connect_timeout(LIST_LIMIT)
-        .build()
-        .map_err(|_| NOT_ANSWERING.to_owned())?;
+    let client = no_redirect_async_client(LIST_LIMIT).ok_or_else(|| NOT_ANSWERING.to_owned())?;
     let config =
         StreamableHttpClientTransportConfig::with_uri(address).max_sse_event_size(MAX_EVENT_BYTES);
     let transport = StreamableHttpClientTransport::with_client(client, config);
@@ -144,6 +138,7 @@ impl ToolCall {
         })
     }
 
+    /// Call the picked tool with the query, and return its text.
     async fn call(&self, session: &Session, query: &str) -> Result<String, String> {
         let gone = "Your tool is no longer on that server. Pick one in Settings.".to_owned();
         let tools = list(session).await?;
@@ -204,7 +199,7 @@ impl Core {
         drop(db);
         let listed = address
             .as_deref()
-            .filter(|_| on)
+            .filter(|address| on && check_address(address).is_ok())
             .and_then(|address| usable_tools(address).ok());
         let answering = listed.is_some();
         let (tools, found) = listed.unwrap_or_default();
@@ -267,6 +262,9 @@ impl Core {
         let tool = settings::get(&db, settings::TOOL_NAME)?;
         let text = settings::get(&db, settings::TOOL_TEXT)?
             .unwrap_or_else(|| DEFAULT_TOOL_TEXT.to_owned());
+        if let Some(address) = &address {
+            check_address(address)?;
+        }
         Ok(address.zip(tool).map(|(address, tool)| ToolCall {
             address,
             tool,

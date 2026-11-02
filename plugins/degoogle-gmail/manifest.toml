@@ -36,19 +36,19 @@ id = "new-mailbox-smtp"
 reason = "Send the message telling your contacts you moved, after you confirm."
 user_entered = true
 
-[[ai_tools]]
+[[ai_actions]]
 id = "ask-providers"
 label = "Answer questions about the providers on screen"
 
-[[ai_tools]]
+[[ai_actions]]
 id = "explain-sender"
 label = "Explain why a sender was flagged"
 
-[[ai_tools]]
+[[ai_actions]]
 id = "guide-proposal"
 label = "Find or check the steps to change your email on a service"
 
-[[ai_tools]]
+[[ai_actions]]
 id = "draft-notification"
 label = "Draft the message to your contacts"
 

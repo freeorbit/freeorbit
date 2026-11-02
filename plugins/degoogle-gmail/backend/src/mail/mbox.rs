@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufReader, Read};
 
 use crate::mail::headers::{first_address, sender_domain};
-use crate::mail::limits::{read_line_capped, MAX_HEADER_BLOCK, MAX_LINE};
+use crate::mail::limits::{keep, read_line_capped, tally, MAX_HEADER_BLOCK, MAX_LINE};
 
 pub(crate) mod messages;
 
@@ -127,11 +127,11 @@ impl<R: Read> MboxScan<R> {
             .find(|(name, _)| name == "x-gmail-labels")
             .map(|(_, value)| value.as_str())
             .unwrap_or("");
-        *self
-            .scan
-            .folder_sets
-            .entry(folder_key(&folders_of(labels)))
-            .or_default() += 1;
+        tally(
+            &mut self.scan.folder_sets,
+            &folder_key(&folders_of(labels)),
+            1,
+        );
         for (name, value) in headers {
             if name == "delivered-to" || name == "to" {
                 if let Some(address) = first_address(value) {
@@ -140,17 +140,17 @@ impl<R: Read> MboxScan<R> {
                     } else {
                         &mut self.scan.delivered_to
                     };
-                    *counts.entry(address).or_default() += 1;
+                    tally(counts, &address, 1);
                 }
             }
-            self.scan.header_names.insert(name.clone());
+            keep(&mut self.scan.header_names, name.clone());
             if name == "from" {
                 if let Some(domain) = sender_domain(value) {
-                    self.scan.domains.insert(domain);
+                    keep(&mut self.scan.domains, domain);
                 }
             } else if name == "content-type" {
                 if let Some(charset) = token_after(value, "charset") {
-                    self.scan.charsets.insert(charset);
+                    keep(&mut self.scan.charsets, charset);
                 }
             } else if name == "content-transfer-encoding" {
                 let encoding = value
@@ -160,7 +160,7 @@ impl<R: Read> MboxScan<R> {
                     .trim()
                     .to_ascii_lowercase();
                 if !encoding.is_empty() {
-                    self.scan.encodings.insert(encoding);
+                    keep(&mut self.scan.encodings, encoding);
                 }
             }
         }

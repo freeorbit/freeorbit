@@ -8,8 +8,8 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dealphabet_core::ai::chat::{ChatState, Speaker};
 use dealphabet_core::ai::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
+use dealphabet_core::ai::types::{ChatState, Speaker};
 use dealphabet_core::{settings, storage, Core, CoreError, MemorySecrets};
 use dealphabet_plugin_api::Plugin;
 
@@ -591,6 +591,72 @@ fn a_chat_moved_to_the_cloud_starts_fresh() {
         seen.lock().unwrap()[1].contains("A new question"),
         "the same address keeps its own chat"
     );
+}
+
+#[test]
+fn a_move_back_to_a_cloud_service_keeps_local_lines_from_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let (local, _) = model_server("200 OK", &["Local"]);
+    let (first, seen) = model_server("200 OK", &["First"]);
+    let (second, _) = model_server("200 OK", &["Second"]);
+    let core = with_cloud(dir.path(), &local, &first);
+    core.send_chat("sample", CANARY).unwrap();
+    settled(&core, "sample");
+    core.confirm_cloud().unwrap();
+    core.set_plugin_model("sample", CLOUD_MODEL).unwrap();
+    core.send_chat("sample", "To the first service").unwrap();
+    settled(&core, "sample");
+
+    core.connect_cloud(&second, "other-model", CLOUD_KEY)
+        .unwrap();
+    core.confirm_cloud().unwrap();
+    core.set_plugin_model("sample", "cloud:other-model")
+        .unwrap();
+    core.chat_state("sample").unwrap();
+    core.connect_cloud(&first, "big-model", CLOUD_KEY).unwrap();
+    core.chat_state("sample").unwrap();
+    core.set_plugin_model("sample", CLOUD_MODEL).unwrap();
+    core.send_chat("sample", "Back to the first").unwrap();
+    settled(&core, "sample");
+
+    let requests = seen.lock().unwrap();
+    assert!(!requests.last().unwrap().contains(CANARY));
+}
+
+#[test]
+fn a_restored_address_never_gets_the_key() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let (first, seen) = model_server("200 OK", &["First"]);
+    let (second, _) = model_server("200 OK", &["Second"]);
+    let open = || Core::open(dir.path(), vec![plugin("sample", None)], secrets.clone()).unwrap();
+    let core = open();
+    core.set_assistant_on(true).unwrap();
+    core.install("sample", &[]).unwrap();
+    core.connect_cloud(&first, "big-model", CLOUD_KEY).unwrap();
+    core.confirm_cloud().unwrap();
+    core.set_plugin_model("sample", CLOUD_MODEL).unwrap();
+    core.back_up("a long test passphrase", &backup).unwrap();
+    core.connect_cloud(&second, "big-model", CLOUD_KEY).unwrap();
+    let asked = seen.lock().unwrap().len();
+
+    core.stage_restore(&backup, "a long test passphrase")
+        .unwrap();
+    drop(core);
+    dealphabet_core::data_folder::location::locate(dir.path()).unwrap();
+    let core = open();
+
+    let service = core.cloud_service().unwrap();
+    assert_eq!(
+        service.address.as_deref(),
+        Some(first.trim_end_matches('/'))
+    );
+    assert!(!service.connected, "the key was saved for another address");
+    assert!(core.send_chat("sample", CANARY).is_err());
+    assert!(core.check_cloud().is_err());
+    assert_eq!(seen.lock().unwrap().len(), asked, "nothing reached it");
 }
 
 #[test]

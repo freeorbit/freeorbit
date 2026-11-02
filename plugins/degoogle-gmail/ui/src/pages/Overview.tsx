@@ -17,7 +17,7 @@ import {
 } from "@dealphabet/plugin-client";
 import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader, type StatusState } from "@dealphabet/ui-kit";
 
-import { PLUGIN } from "../constants.ts";
+import { PLUGIN } from "../plugin.ts";
 import { bringNote, jobMeta, sizeNote, watchState } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
 import styles from "./Overview.module.css";

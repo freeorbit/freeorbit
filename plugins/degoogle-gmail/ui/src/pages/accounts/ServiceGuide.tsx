@@ -3,18 +3,20 @@ import { useEffect, useState } from "react";
 import {
   commands,
   errorText,
+  GUIDE_ACTION,
   onAssistantSaved,
   openAssistantPanel,
   openWebAddress,
-  unwrap,
-  useAction,
-  useAssistantTools,
+  SENDER_ACTION,
   type FoundService,
   type ServiceGuide as Loaded,
+  unwrap,
+  useAction,
+  useAssistantActions,
 } from "@dealphabet/plugin-client";
-import { Button, ErrorLine, Guide, GuideNote } from "@dealphabet/ui-kit";
+import { Button, ErrorLine, Guide, GuideNote, GuideSources } from "@dealphabet/ui-kit";
 
-import { GUIDE_TOOL, PLUGIN, SENDER_TOOL } from "../../constants.ts";
+import { PLUGIN } from "../../plugin.ts";
 import type { EditMode } from "./GuideEditor.tsx";
 
 import styles from "./ServiceGuide.module.css";
@@ -30,7 +32,7 @@ function openLink(address: string) {
 export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
   const [all, setAll] = useState(false);
   const { busy, error, run } = useAction();
-  const canExplain = useAssistantTools(PLUGIN).includes(SENDER_TOOL) && !row.added;
+  const canExplain = useAssistantActions(PLUGIN).includes(SENDER_ACTION) && !row.added;
   // The panel's topic ends when the user leaves this row (GM-28).
   useEffect(() => {
     if (!canExplain) return;
@@ -39,7 +41,7 @@ export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
 
   const explain = () =>
     void run(async () => {
-      await unwrap(commands.askAssistantAbout(PLUGIN, SENDER_TOOL, row.organization, EXPLAIN_LABEL));
+      await unwrap(commands.askAssistantAbout(PLUGIN, SENDER_ACTION, row.organization, EXPLAIN_LABEL));
       openAssistantPanel();
     });
 
@@ -193,7 +195,7 @@ export function GuideActions({ state, onEdit }: { state: GuideState; onEdit?: (m
 
 /** Find or Check, with the panel's topic ended when the user leaves the row (GM-29). */
 function useProposalAsk(organization: string) {
-  const canAsk = useAssistantTools(PLUGIN).includes(GUIDE_TOOL);
+  const canAsk = useAssistantActions(PLUGIN).includes(GUIDE_ACTION);
   const { busy, error, run } = useAction();
   useEffect(() => {
     if (!canAsk) return;
@@ -202,7 +204,7 @@ function useProposalAsk(organization: string) {
 
   const start = () =>
     void run(async () => {
-      await unwrap(commands.startAssistantProposal(PLUGIN, GUIDE_TOOL, organization));
+      await unwrap(commands.startAssistantProposal(PLUGIN, GUIDE_ACTION, organization));
       openAssistantPanel();
     });
   const button = (label: string) =>
@@ -261,7 +263,13 @@ export function GuideView({
           </>
         ) : (
           <>
-            <Guide key={organization} sections={own.sections} onOpenLink={openLink} stepsAction={ask.check} />
+            <Guide
+              key={organization}
+              sections={own.sections}
+              onOpenLink={openLink}
+              stepsAction={ask.check}
+              footer={<GuideSources title="Sources for the first version" sources={own.sources ?? []} onOpen={openLink} />}
+            />
             <p className={styles.mine}>
               {ours
                 ? "This guide is yours. It stays on this computer. Use our guide brings ours back."
@@ -270,7 +278,13 @@ export function GuideView({
           </>
         )
       ) : ours ? (
-        <Guide key={`${organization}:ours`} sections={loaded.shipped} onOpenLink={openLink} stepsAction={ask.check} />
+        <Guide
+          key={`${organization}:ours`}
+          sections={loaded.shipped}
+          onOpenLink={openLink}
+          stepsAction={ask.check}
+          footer={<GuideSources sources={loaded.shippedSources} checked={loaded.checked} onOpen={openLink} />}
+        />
       ) : (
         <div className={styles.none}>
           <strong>No guide yet</strong>

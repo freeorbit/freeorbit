@@ -1,0 +1,38 @@
+{
+  "sections": [
+    {
+      "heading": "Where to change it",
+      "text": "Profile. DLPH-PROPOSAL-6-S1"
+    },
+    {
+      "heading": "Steps",
+      "steps": [
+        "Sign in.",
+        "Change it. DLPH-PROPOSAL-6-S2"
+      ]
+    },
+    {
+      "heading": "Pages",
+      "links": [],
+      "text": "Help. DLPH-PROPOSAL-6-S3"
+    }
+  ],
+  "sources": [
+    {
+      "address": "https://help.first-harbor-bank.test/DLPH-SOURCE-121/a",
+      "label": "Page"
+    },
+    {
+      "address": "https://help.first-harbor-bank.test/DLPH-SOURCE-122/a",
+      "label": "Page"
+    },
+    {
+      "address": "https://help.other-guide-site.test/DLPH-SOURCE-123/a",
+      "label": "Page"
+    },
+    {
+      "address": "https://help.first-harbor-bank.test/DLPH-SOURCE-121/a/more",
+      "label": "Page"
+    }
+  ]
+}

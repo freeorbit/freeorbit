@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 
-import { PLUGIN, PROVIDERS_TOOL } from "../../constants.ts";
+import { PLUGIN } from "../../plugin.ts";
 import {
   commands,
   errorText,
   formatBytes,
   openAssistantPanel,
   pickFile,
-  unwrap,
-  useAction,
-  useAssistantTools,
-  usePolled,
+  PROVIDERS_ACTION,
   type PrepareStatus,
   type ProviderChoice,
   type ProviderRow,
   type Setup as SetupState,
+  unwrap,
+  useAction,
+  useAssistantActions,
+  usePolled,
 } from "@dealphabet/plugin-client";
 import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
 
@@ -315,7 +316,7 @@ function Providers({
   onSelect: (id: string) => void;
   onUse: () => void;
 }) {
-  const canAsk = useAssistantTools(PLUGIN).includes(PROVIDERS_TOOL);
+  const canAsk = useAssistantActions(PLUGIN).includes(PROVIDERS_ACTION);
   const { error: askError, run: runAsk } = useAction();
   // The panel's topic ends when the user leaves this step (GM-05).
   useEffect(() => {
@@ -325,7 +326,7 @@ function Providers({
 
   const ask = () =>
     void runAsk(async () => {
-      await unwrap(commands.askAssistantAbout(PLUGIN, PROVIDERS_TOOL, "", null));
+      await unwrap(commands.askAssistantAbout(PLUGIN, PROVIDERS_ACTION, "", null));
       openAssistantPanel();
     });
 

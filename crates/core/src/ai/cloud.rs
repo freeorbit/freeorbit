@@ -1,22 +1,22 @@
 //! A cloud model (APP-14): any service with an OpenAI-compatible API. It is set
 //! up beside the local models and changes none of them. Its key is only in the
-//! keychain. Nothing goes to an address until the user has confirmed that
-//! address, which core checks as well as the screen.
+//! keychain, tied to the address it was saved for, so an address from a
+//! restored backup never gets it. Nothing goes to an address until the user has
+//! confirmed that address, which core checks as well as the screen.
 
 use std::io::Read;
 use std::time::Duration;
 
-use reqwest::blocking::{Client, Response};
+use reqwest::blocking::Response;
 use reqwest::header::{CONTENT_TYPE, USER_AGENT};
-use reqwest::redirect::Policy;
 use reqwest::{StatusCode, Url};
 use serde::Serialize;
 use serde_json::{json, Value};
 use specta::Type;
 
 use crate::ai::assistant::{address_host, check_address, is_this_computer, ModelChoice};
-use crate::ai::chat::Target;
-use crate::net::{random_key, tls_config};
+use crate::ai::types::Target;
+use crate::net::{no_redirect_client, random_key};
 use crate::secrets::service_name;
 use crate::{settings, Core, CoreError};
 use dealphabet_plugin_api::RESERVED_ID;
@@ -107,12 +107,7 @@ pub(crate) fn service_problem(reply: Response, key: &str) -> String {
 /// and not at the user's first question.
 fn check_service(address: &str, model: &str, key: &str) -> Result<(), CoreError> {
     let silent = || CoreError::Refused("That service did not answer.".into());
-    let client = Client::builder()
-        .tls_backend_preconfigured(tls_config().map_err(|_| silent())?)
-        .timeout(CHECK_LIMIT)
-        .redirect(Policy::none())
-        .build()
-        .map_err(|_| silent())?;
+    let client = no_redirect_client(CHECK_LIMIT, None).ok_or_else(silent)?;
     let body = json!({ "model": model, "messages": [{ "role": "user", "content": TEST_MESSAGE }] });
     let reply = client
         .post(chat_url(address))
@@ -132,11 +127,27 @@ fn check_service(address: &str, model: &str, key: &str) -> Result<(), CoreError>
     }
 }
 
+/// Check an address is one a key may go to: https, or http on this computer.
+fn checked_cloud_address(address: &str) -> Result<Url, CoreError> {
+    let url = check_address(address)?;
+    let local = url.host_str().is_some_and(is_this_computer);
+    if url.scheme() != "https" && !local {
+        return Err(CoreError::Refused("A cloud service must use https.".into()));
+    }
+    Ok(url)
+}
+
 impl Core {
-    fn cloud_key(&self) -> Result<Option<String>, CoreError> {
-        self.secrets
+    /// The saved key, if it was saved for this address.
+    fn cloud_key(&self, address: &str) -> Result<Option<String>, CoreError> {
+        let saved = self
+            .secrets
             .get(&service_name(RESERVED_ID), KEY_NAME)
-            .map_err(|_| CoreError::Refused(LOCKED.into()))
+            .map_err(|_| CoreError::Refused(LOCKED.into()))?;
+        Ok(saved.and_then(|saved| {
+            let (for_address, key) = saved.split_once('\n')?;
+            (for_address == address).then(|| key.to_owned())
+        }))
     }
 
     /// The saved service, without its key.
@@ -149,9 +160,13 @@ impl Core {
             None => false,
         };
         drop(db);
+        let connected = match &address {
+            Some(address) => self.cloud_key(address)?.is_some(),
+            None => false,
+        };
         Ok(CloudService {
             host: address.as_deref().and_then(address_host),
-            connected: address.is_some() && self.cloud_key()?.is_some(),
+            connected,
             address,
             model,
             confirmed,
@@ -166,11 +181,7 @@ impl Core {
         model: &str,
         key: &str,
     ) -> Result<CloudService, CoreError> {
-        let url = check_address(address)?;
-        let local = url.host_str().is_some_and(is_this_computer);
-        if url.scheme() != "https" && !local {
-            return Err(CoreError::Refused("A cloud service must use https.".into()));
-        }
+        let url = checked_cloud_address(address)?;
         let address = url.as_str().trim_end_matches('/');
         let (model, key) = (model.trim(), key.trim());
         if model.is_empty() || key.is_empty() {
@@ -184,7 +195,11 @@ impl Core {
             }
         }
         self.secrets
-            .set(&service_name(RESERVED_ID), KEY_NAME, key)
+            .set(
+                &service_name(RESERVED_ID),
+                KEY_NAME,
+                &format!("{address}\n{key}"),
+            )
             .map_err(|_| CoreError::Refused(LOCKED.into()))?;
         let db = self.app_db()?;
         settings::set(&db, settings::CLOUD_ADDRESS, address)?;
@@ -199,7 +214,8 @@ impl Core {
         let again = || CoreError::Refused("Connect a cloud service first.".into());
         let address = service.address.as_deref().ok_or_else(again)?;
         let model = service.model.as_deref().ok_or_else(again)?;
-        check_service(address, model, &self.cloud_key()?.ok_or_else(again)?)?;
+        checked_cloud_address(address)?;
+        check_service(address, model, &self.cloud_key(address)?.ok_or_else(again)?)?;
         Ok(service)
     }
 
@@ -273,7 +289,8 @@ impl Core {
         let service = self.cloud_service()?;
         let again = || CoreError::Refused("Connect the cloud service again in Settings.".into());
         let address = service.address.ok_or_else(again)?;
-        let key = self.cloud_key()?.ok_or_else(again)?;
+        checked_cloud_address(&address)?;
+        let key = self.cloud_key(&address)?.ok_or_else(again)?;
         Ok(Target::Cloud {
             address,
             model: id.trim_start_matches(CLOUD_PREFIX).to_owned(),

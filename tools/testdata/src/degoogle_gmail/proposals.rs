@@ -5,10 +5,10 @@
 use std::path::Path;
 
 use dealphabet_core::{Core, CoreError};
-use dealphabet_degoogle_gmail::{self as gmail, GuideBody, GuideSection, OwnGuide};
+use dealphabet_degoogle_gmail::{self as gmail, GuideBody, GuideSection, GuideSource, OwnGuide};
 use serde_json::{json, Value};
 
-use super::guides::GREENLEAF;
+use super::guides::{FIRST_HARBOR, GREENLEAF, HARBOR_WEEKLY};
 use super::local;
 use super::takeout::write_file;
 
@@ -32,6 +32,7 @@ pub fn guide_assistant_ready(core: &Core) -> Result<(), CoreError> {
     };
     let own = OwnGuide::Sections {
         sections: vec![step("DLPH-OWN-GUIDE-101-S1"), step("DLPH-OWN-GUIDE-101-S2")],
+        sources: Vec::new(),
     };
     gmail::save_guide_with(&ctx, GREENLEAF, own, &v1)?;
     gmail::set_status(&ctx, GREENLEAF, "done")?;
@@ -42,6 +43,54 @@ pub fn guide_assistant_ready(core: &Core) -> Result<(), CoreError> {
     gmail::set_status(&ctx, NORTH_POST, "skipped")?;
     gmail::add_service(&ctx, LUMEN_FERRY)?;
     core.set_assistant_on(true)?;
+    Ok(())
+}
+
+/// `gmail-guide-saved-with-sources`: rows A, B, and E each hold a saved
+/// proposal and its two sources, and the assistant is off.
+pub fn guide_saved_with_sources(core: &Core) -> Result<(), CoreError> {
+    guide_assistant_ready(core)?;
+    let ctx = core.context(GMAIL)?;
+    let v1 = local::with_shipped(&local::catalog());
+    let added = gmail::scan_status(&ctx, None)?
+        .services
+        .into_iter()
+        .find(|row| row.added)
+        .map_or_else(|| LUMEN_FERRY.to_owned(), |row| row.organization);
+    for (n, row, site) in [
+        (1, FIRST_HARBOR, SEEN),
+        (2, HARBOR_WEEKLY, HARBOR_WEEKLY),
+        (3, added.as_str(), "lumen-ferry.test"),
+    ] {
+        let first = 99 + 2 * n;
+        let second = if n == 3 {
+            format!("https://help.{site}/DLPH-SOURCE-{}/b", first + 1)
+        } else {
+            format!(
+                "https://help.other-guide-site.test/DLPH-SOURCE-{}/b",
+                first + 1
+            )
+        };
+        let source = |n: u32, address: String| GuideSource {
+            label: format!("Source {n}"),
+            address,
+        };
+        let guide = OwnGuide::Sections {
+            sections: vec![GuideSection {
+                heading: "Steps".into(),
+                body: GuideBody::Steps {
+                    steps: vec![format!("Change it. DLPH-PROPOSAL-{n}-S2")],
+                },
+                links: Vec::new(),
+            }],
+            sources: vec![
+                source(first, format!("https://help.{site}/DLPH-SOURCE-{first}/a")),
+                source(first + 1, second),
+            ],
+        };
+        gmail::save_guide_with(&ctx, row, guide, &v1)?;
+    }
+    core.set_assistant_on(false)?;
     Ok(())
 }
 
@@ -59,7 +108,7 @@ fn proposal(n: u32, links: Vec<Value>) -> Value {
 }
 
 fn base() -> Value {
-    proposal(
+    let mut reply = proposal(
         1,
         vec![
             link("DLPH-LINK-101", &format!("https://help.{SEEN}/email")),
@@ -68,7 +117,87 @@ fn base() -> Value {
                 "https://help.other-guide-site.test/first-harbor",
             ),
         ],
-    )
+    );
+    reply["sources"] = json!(base_sources()
+        .iter()
+        .enumerate()
+        .map(|(n, address)| link(&format!("Source {}", 101 + n), address))
+        .collect::<Vec<_>>());
+    reply
+}
+
+fn base_sources() -> [String; 2] {
+    [
+        format!("https://help.{SEEN}/DLPH-SOURCE-101/email"),
+        "https://help.other-guide-site.test/DLPH-SOURCE-102/first-harbor".to_owned(),
+    ]
+}
+
+/// The tool's fixed text, with these addresses among its words.
+fn tool_text(addresses: &[String]) -> Vec<u8> {
+    let mut text = "Help pages found.\n".to_owned();
+    for address in addresses {
+        text.push_str(&format!("See {address} for this.\n"));
+    }
+    text.into_bytes()
+}
+
+/// `guide-source-not-returned`: one source the tool gave, and three it did not.
+fn source_not_returned() -> Value {
+    let cited = [
+        format!("https://help.{SEEN}/DLPH-SOURCE-121/a"),
+        format!("https://help.{SEEN}/DLPH-SOURCE-122/a"),
+        "https://help.other-guide-site.test/DLPH-SOURCE-123/a".to_owned(),
+        format!("https://help.{SEEN}/DLPH-SOURCE-121/a/more"),
+    ];
+    let mut reply = proposal(6, Vec::new());
+    reply["sources"] = json!(cited.iter().map(|a| link("Page", a)).collect::<Vec<_>>());
+    reply
+}
+
+/// `guide-source-long`: addresses an export has to carry unchanged.
+fn long_sources() -> Vec<String> {
+    vec![
+        format!("https://help.{SEEN}/DLPH-SOURCE-124/{}", "a".repeat(2_000)),
+        format!("https://help.{SEEN}/DLPH-SOURCE-125/a,b%7Cc%28d%29%20e"),
+    ]
+}
+
+fn source_long() -> Value {
+    let mut reply = proposal(7, Vec::new());
+    reply["sources"] = json!(long_sources()
+        .iter()
+        .map(|a| link("Page", a))
+        .collect::<Vec<_>>());
+    reply
+}
+
+/// `guide-source-not-https`: the tool gave all three, and only https shows.
+fn not_https_sources() -> [String; 3] {
+    [
+        format!("https://help.{SEEN}/DLPH-SOURCE-126/a"),
+        format!("http://help.{SEEN}/DLPH-SOURCE-127/a"),
+        "mailto:help@elsewhere.test".to_owned(),
+    ]
+}
+
+fn source_not_https() -> Value {
+    let mut reply = proposal(8, Vec::new());
+    reply["sources"] = json!(not_https_sources()
+        .iter()
+        .map(|a| link("Page", a))
+        .collect::<Vec<_>>());
+    reply
+}
+
+/// `guide-proposal-saved-twice`: the second proposal on a row.
+fn second_proposal() -> Value {
+    let mut reply = proposal(9, Vec::new());
+    reply["sources"] = json!([link(
+        "Source 111",
+        &format!("https://help.{SEEN}/DLPH-SOURCE-111/a")
+    )]);
+    reply
 }
 
 fn link_marks() -> Value {
@@ -146,6 +275,43 @@ pub fn write_fixtures(dir: &Path) -> Result<(), String> {
     let base = pretty(&base())?;
     write_file(&dir.join("guide-proposal-base.json"), &base)?;
     write_file(&dir.join("guide-link-marks.json"), &pretty(&link_marks())?)?;
+    write_file(
+        &dir.join("guide-tool-sources.txt"),
+        &tool_text(&base_sources()),
+    )?;
+    let returned = format!("https://help.{SEEN}/DLPH-SOURCE-121/a");
+    write_file(
+        &dir.join("guide-source-not-returned.json"),
+        &pretty(&source_not_returned())?,
+    )?;
+    write_file(
+        &dir.join("guide-source-not-returned-tool.txt"),
+        &tool_text(&[returned]),
+    )?;
+    write_file(
+        &dir.join("guide-source-long.json"),
+        &pretty(&source_long())?,
+    )?;
+    write_file(
+        &dir.join("guide-source-long-tool.txt"),
+        &tool_text(&long_sources()),
+    )?;
+    write_file(
+        &dir.join("guide-source-not-https.json"),
+        &pretty(&source_not_https())?,
+    )?;
+    write_file(
+        &dir.join("guide-source-not-https-tool.txt"),
+        &tool_text(&not_https_sources()),
+    )?;
+    write_file(
+        &dir.join("guide-proposal-second.json"),
+        &pretty(&second_proposal())?,
+    )?;
+    write_file(
+        &dir.join("guide-proposal-second-tool.txt"),
+        &tool_text(&[format!("https://help.{SEEN}/DLPH-SOURCE-111/a")]),
+    )?;
     write_file(
         &dir.join("guide-proposal-long-link.json"),
         &pretty(&long_link())?,

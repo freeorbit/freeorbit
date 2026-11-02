@@ -2,7 +2,7 @@ import type { PluginUi } from "@dealphabet/plugin-client";
 import { Icon } from "@dealphabet/ui-kit";
 import { createElement } from "react";
 
-import { PLUGIN } from "./constants.ts";
+import { PLUGIN } from "./plugin.ts";
 import { Accounts } from "./pages/accounts/Accounts.tsx";
 import { Finish } from "./pages/finish/Finish.tsx";
 import { Overview } from "./pages/Overview.tsx";

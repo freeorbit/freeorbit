@@ -68,19 +68,19 @@ export const commands = {
 	/**  Change the model for this plugin only (APP-31). */
 	setPluginModel: (pluginId: string, model: string) => typedError<null, CommandError>(__TAURI_INVOKE("set_plugin_model", { pluginId, model })),
 	/**  The tools this plugin can offer now. Empty with the assistant off. */
-	assistantTools: (pluginId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("assistant_tools", { pluginId })),
+	assistantActions: (pluginId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("assistant_actions", { pluginId })),
 	/**  A control asked about something: set the topic, and send its question. */
-	askAssistantAbout: (pluginId: string, toolId: string, subject: string, question: string | null) => typedError<null, CommandError>(__TAURI_INVOKE("ask_assistant_about", { pluginId, toolId, subject, question })),
+	askAssistantAbout: (pluginId: string, actionId: string, subject: string, question: string | null) => typedError<null, CommandError>(__TAURI_INVOKE("ask_assistant_about", { pluginId, actionId, subject, question })),
 	/**  The user left what the topic was about. */
 	clearAssistantTopic: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("clear_assistant_topic", { pluginId })),
 	/**  Ask the model to write a tool's text. It arrives in `assistant_draft`. */
-	startAssistantDraft: (pluginId: string, toolId: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_assistant_draft", { pluginId, toolId })),
+	startAssistantDraft: (pluginId: string, actionId: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_assistant_draft", { pluginId, actionId })),
 	/**  How the plugin's draft stands. */
 	assistantDraft: (pluginId: string) => typedError<DraftState_Serialize, CommandError>(__TAURI_INVOKE("assistant_draft", { pluginId })),
 	/**  Forget a finished draft, once the page has it. */
 	clearAssistantDraft: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("clear_assistant_draft", { pluginId })),
 	/**  A control asked for a proposal. It arrives in `chat_state`. */
-	startAssistantProposal: (pluginId: string, toolId: string, subject: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_assistant_proposal", { pluginId, toolId, subject })),
+	startAssistantProposal: (pluginId: string, actionId: string, subject: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_assistant_proposal", { pluginId, actionId, subject })),
 	/**
 	 *  Store the proposal in the panel. `replace` is the user's yes to replacing
 	 *  what they wrote.
@@ -276,10 +276,19 @@ export const commands = {
 	 */
 	gmailServiceGuide: (organization: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("gmail_service_guide", { organization })),
 	/**  Save the user's own guide. With nothing in it, it works like Clear (GM-31). */
-	gmailSaveGuide: (organization: string, guide: OwnGuide) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("gmail_save_guide", { organization, guide })),
+	gmailSaveGuide: (organization: string, guide: OwnGuide_Deserialize) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("gmail_save_guide", { organization, guide })),
 	/**  Clear, or "Use our guide": remove the user's own guide (GM-31). */
 	gmailClearGuide: (organization: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("gmail_clear_guide", { organization })),
 };
+
+/* Constants */
+export const DRAFT_ACTION = "draft-notification" as const;
+
+export const GUIDE_ACTION = "guide-proposal" as const;
+
+export const PROVIDERS_ACTION = "ask-providers" as const;
+
+export const SENDER_ACTION = "explain-sender" as const;
 
 /* Types */
 /**  A built-in accent (APP-22). Blue until the user changes it (decision 2026-10-30). */
@@ -293,7 +302,7 @@ export type AccountRequest = {
 	access: AccountAccess,
 };
 
-export type AiTool = {
+export type AiAction = {
 	id: string,
 	label: string,
 };
@@ -362,6 +371,8 @@ export type AssistantProposal_Deserialize = {
 	/**  The service's name, as the panel's fixed lines use it. */
 	subject: string,
 	sections: ProposalSection_Deserialize[],
+	/**  Only pages the connected tool returned. */
+	sources: ProposalLink[],
 	/**  Save would replace something the user wrote, so it asks first. */
 	replacesOwn: boolean,
 };
@@ -371,6 +382,8 @@ export type AssistantProposal_Serialize = {
 	/**  The service's name, as the panel's fixed lines use it. */
 	subject: string,
 	sections: ProposalSection_Serialize[],
+	/**  Only pages the connected tool returned. */
+	sources: ProposalLink[],
 	/**  Save would replace something the user wrote, so it asks first. */
 	replacesOwn: boolean,
 };
@@ -877,6 +890,15 @@ export type GuideSection = {
 };
 
 /**
+ *  A page a guide came from. It sits outside the sections, so a new source
+ *  does not read as "Our guide was updated" (GM-31).
+ */
+export type GuideSource = {
+	label: string,
+	address: string,
+};
+
+/**
  *  Which guide a checklist row shows. The row line says "No guide yet" or
  *  "Your own guide".
  */
@@ -1005,7 +1027,7 @@ export type Manifest_Deserialize = {
 	/**  What the plugin keeps in its SQLite file, in plain words. */
 	storage?: string[],
 	/**  Inert while AI is off. */
-	ai_tools?: AiTool[],
+	ai_actions?: AiAction[],
 	/**  A model from the app's own list to suggest. It cannot name anything else. */
 	recommended_model?: RecommendedModel | null,
 };
@@ -1022,7 +1044,7 @@ export type Manifest_Serialize = {
 	/**  What the plugin keeps in its SQLite file, in plain words. */
 	storage: string[],
 	/**  Inert while AI is off. */
-	ai_tools: AiTool[],
+	ai_actions: AiAction[],
 	/**  A model from the app's own list to suggest. It cannot name anything else. */
 	recommended_model: RecommendedModel | null,
 };
@@ -1214,7 +1236,17 @@ export type Outcome = "sent" | "failed" |
 "told";
 
 /**  What the user wrote: sections, or one pasted note. Never both (GM-31). */
-export type OwnGuide = { kind: "sections"; sections: GuideSection[] } | { kind: "note"; note: string };
+export type OwnGuide = OwnGuide_Serialize | OwnGuide_Deserialize;
+
+/**  What the user wrote: sections, or one pasted note. Never both (GM-31). */
+export type OwnGuide_Deserialize = { kind: "sections"; sections: GuideSection[]; 
+/**  From a saved proposal. A guide written by hand has none. */
+sources?: GuideSource[] } | { kind: "note"; note: string };
+
+/**  What the user wrote: sections, or one pasted note. Never both (GM-31). */
+export type OwnGuide_Serialize = { kind: "sections"; sections: GuideSection[]; 
+/**  From a saved proposal. A guide written by hand has none. */
+sources: GuideSource[] } | { kind: "note"; note: string };
 
 export type Person = Person_Serialize | Person_Deserialize;
 
@@ -1253,10 +1285,10 @@ export type PluginSummary_Deserialize = {
 	installed: boolean,
 	enabled: boolean,
 	/**
-	 *  Optional AI tool ids the user declined at install. Empty when every
-	 *  optional tool was accepted. AI stays off either way (APP-04).
+	 *  Optional AI action ids the user declined at install. Empty when every
+	 *  optional action was accepted. AI stays off either way (APP-04).
 	 */
-	declined_ai_tools: string[],
+	declined_ai_actions: string[],
 	/**  Size of the plugin folder, such as "12 KB". Empty when the folder is gone (APP-08). */
 	stored_label: string,
 	/**
@@ -1272,10 +1304,10 @@ export type PluginSummary_Serialize = {
 	installed: boolean,
 	enabled: boolean,
 	/**
-	 *  Optional AI tool ids the user declined at install. Empty when every
-	 *  optional tool was accepted. AI stays off either way (APP-04).
+	 *  Optional AI action ids the user declined at install. Empty when every
+	 *  optional action was accepted. AI stays off either way (APP-04).
 	 */
-	declined_ai_tools: string[],
+	declined_ai_actions: string[],
 	/**  Size of the plugin folder, such as "12 KB". Empty when the folder is gone (APP-08). */
 	stored_label: string,
 	/**
@@ -1553,7 +1585,10 @@ export type ServiceGuide_Deserialize = {
 	organization: string,
 	/**  Our sections. Empty when we have no guide. */
 	shipped: GuideSection[],
-	own?: OwnGuide | null,
+	shippedSources: GuideSource[],
+	/**  `YYYY-MM-DD`, when our guide was last checked against its sources. */
+	checked?: string | null,
+	own?: OwnGuide_Deserialize | null,
 	/**  Our sections changed since the user saved theirs. */
 	oursUpdated: boolean,
 };
@@ -1562,7 +1597,10 @@ export type ServiceGuide_Serialize = {
 	organization: string,
 	/**  Our sections. Empty when we have no guide. */
 	shipped: GuideSection[],
-	own: OwnGuide | null,
+	shippedSources: GuideSource[],
+	/**  `YYYY-MM-DD`, when our guide was last checked against its sources. */
+	checked: string | null,
+	own: OwnGuide_Serialize | null,
 	/**  Our sections changed since the user saved theirs. */
 	oursUpdated: boolean,
 };

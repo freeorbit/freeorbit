@@ -26,7 +26,7 @@ pub struct Manifest {
     pub storage: Vec<String>,
     /// Inert while AI is off.
     #[serde(default)]
-    pub ai_tools: Vec<AiTool>,
+    pub ai_actions: Vec<AiAction>,
     /// A model from the app's own list to suggest. It cannot name anything else.
     #[serde(default)]
     pub recommended_model: Option<RecommendedModel>,
@@ -71,7 +71,7 @@ pub struct HostRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
-pub struct AiTool {
+pub struct AiAction {
     pub id: String,
     pub label: String,
 }
@@ -83,7 +83,7 @@ pub enum Capability {
     Storage,
     Account(String),
     Host(String),
-    AiTool(String),
+    AiAction(String),
 }
 
 impl Manifest {
@@ -98,7 +98,7 @@ impl Manifest {
             Capability::Storage => true,
             Capability::Account(id) => self.accounts.iter().any(|a| &a.id == id),
             Capability::Host(id) => self.hosts.iter().any(|h| &h.id == id),
-            Capability::AiTool(id) => self.ai_tools.iter().any(|t| &t.id == id),
+            Capability::AiAction(id) => self.ai_actions.iter().any(|t| &t.id == id),
         }
     }
 
@@ -125,7 +125,11 @@ impl Manifest {
             .iter()
             .map(|a| format!("account {}", a.id))
             .chain(self.hosts.iter().map(|h| format!("host {}", h.id)))
-            .chain(self.ai_tools.iter().map(|t| format!("AI tool {}", t.id)));
+            .chain(
+                self.ai_actions
+                    .iter()
+                    .map(|t| format!("AI action {}", t.id)),
+            );
         for id in ids {
             if !seen.insert(id.clone()) {
                 return Err(ManifestError::Duplicate(id));

@@ -1,6 +1,6 @@
-//! What a plugin gives the assistant for one of its tools. A tool is started
+//! What a plugin gives the assistant for one of its actions. An action is started
 //! by a control the user pressed, and adds exactly what its story allows. The
-//! model calls nothing, and no reply can start a tool.
+//! model calls nothing, and no reply can start an action.
 
 use serde::Serialize;
 use specta::Type;
@@ -72,6 +72,8 @@ pub struct AssistantProposal {
     /// The service's name, as the panel's fixed lines use it.
     pub subject: String,
     pub sections: Vec<ProposalSection>,
+    /// Only pages the connected tool returned.
+    pub sources: Vec<ProposalLink>,
     /// Save would replace something the user wrote, so it asks first.
     pub replaces_own: bool,
 }

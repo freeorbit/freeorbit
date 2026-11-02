@@ -14,7 +14,7 @@ import { FirstRun } from "./routes/FirstRun.tsx";
 import { PluginOverview } from "./routes/PluginOverview.tsx";
 import { PluginPart } from "./routes/PluginPart.tsx";
 import { Resume } from "./routes/Resume.tsx";
-import { Settings } from "./routes/Settings.tsx";
+import { Settings } from "./routes/settings/Settings.tsx";
 import { Shell } from "./shell/Shell.tsx";
 import { resumeDismissed } from "./resumeOffer.ts";
 

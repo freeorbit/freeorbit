@@ -40,8 +40,8 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 pub use assistant::{
-    draft as assistant_draft, providers_topic_with, topic as assistant_topic, DRAFT_TOOL,
-    PROVIDERS_TOOL, SENDER_TOOL,
+    draft as assistant_draft, providers_topic_with, topic as assistant_topic, DRAFT_ACTION,
+    PROVIDERS_ACTION, SENDER_ACTION,
 };
 pub use finish::watch::{
     check_steps as watch_check_steps, decide as watch_decide, run as run_watch_job,
@@ -82,7 +82,7 @@ pub use provider::setup::{
 };
 pub use services::catalog::{
     is_web_address, parse_files as parse_service_files, shipped as shipped_catalog, Catalog,
-    Category, GuideBody, GuideLink, GuideSection,
+    Category, GuideBody, GuideLink, GuideSection, GuideSource,
 };
 pub use services::checklist::{
     add_service, remove_service, set_status, AddedService, ServiceStatus,
@@ -92,7 +92,7 @@ pub use services::guide::{
     clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
     web_address, GuideState, OwnGuide, ServiceGuide,
 };
-pub use services::guide_proposal::{ask_with as guide_proposal_ask_with, GUIDE_TOOL};
+pub use services::guide_proposal::{ask_with as guide_proposal_ask_with, GUIDE_ACTION};
 pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
     ListOrder,
@@ -382,27 +382,27 @@ impl Plugin for DegoogleGmail {
     fn assistant_topic(
         &self,
         ctx: &PluginContext,
-        tool_id: &str,
+        action_id: &str,
         subject: &str,
     ) -> Result<Option<AssistantTopic>, PluginError> {
-        assistant::topic(ctx, tool_id, subject)
+        assistant::topic(ctx, action_id, subject)
     }
 
     fn assistant_draft(
         &self,
         ctx: &PluginContext,
-        tool_id: &str,
+        action_id: &str,
     ) -> Result<Option<AssistantDraft>, PluginError> {
-        assistant::draft(ctx, tool_id)
+        assistant::draft(ctx, action_id)
     }
 
     fn assistant_proposal_ask(
         &self,
         ctx: &PluginContext,
-        tool_id: &str,
+        action_id: &str,
         subject: &str,
     ) -> Result<Option<ProposalAsk>, PluginError> {
-        services::guide_proposal::ask(ctx, tool_id, subject)
+        services::guide_proposal::ask(ctx, action_id, subject)
     }
 
     fn assistant_read_proposal(
@@ -411,8 +411,9 @@ impl Plugin for DegoogleGmail {
         _tool_id: &str,
         subject: &str,
         reply: &str,
+        tool_text: Option<&str>,
     ) -> Result<Option<AssistantProposal>, PluginError> {
-        services::guide_proposal::read(ctx, subject, reply)
+        services::guide_proposal::read(ctx, subject, reply, tool_text)
     }
 
     fn assistant_save_proposal(
@@ -421,8 +422,9 @@ impl Plugin for DegoogleGmail {
         _tool_id: &str,
         subject: &str,
         reply: &str,
+        tool_text: Option<&str>,
     ) -> Result<(), PluginError> {
-        services::guide_proposal::save(ctx, subject, reply)
+        services::guide_proposal::save(ctx, subject, reply, tool_text)
     }
 
     fn migrations(&self) -> &'static [Migration] {

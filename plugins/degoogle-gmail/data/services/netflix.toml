@@ -4,6 +4,11 @@ id = "netflix"
 name = "Netflix"
 category = "subscriptions"
 domains = ["netflix.com"]
+checked = "2026-11-02"
+
+[[source]]
+label = "Netflix Help Center"
+address = "https://help.netflix.com"
 
 [[section]]
 heading = "Membership"

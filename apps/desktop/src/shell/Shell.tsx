@@ -6,7 +6,7 @@ import { ErrorLine, Icon } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { findPlugin } from "../plugins.ts";
-import { RestoredNote } from "../routes/DataDialogs.tsx";
+import { RestoredNote } from "../routes/settings/DataDialogs.tsx";
 import { AssistantPanel } from "./AssistantPanel.tsx";
 import styles from "./Shell.module.css";
 
@@ -166,6 +166,7 @@ function StatusBar() {
   );
 }
 
+/** A running job in the status bar, as a link to its page. */
 function JobLink({ job }: { job: JobSnapshot }) {
   // A job that belongs to the app, such as a model download, is shown in Settings.
   if (job.pluginId === APP_JOBS) {
