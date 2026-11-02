@@ -26,12 +26,28 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-031](#mod-031) | Medium | accepted | Page components hold their state, rules, and every branch in one body | `Checklist.tsx:23` |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [ARCH-008](#arch-008) | Medium | deferred | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 
 ### Fixed, waiting for review
+
+### MOD-031
+
+**Page components hold their state, rules, and every branch in one body**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed in c31b7c2 to 6f5a7fa, a commit per screen, with pure functions out first and tests beside them. Nothing changed on screen: the text and control names of 29 screen states and 97 states through dialogs, reorder mode, each Move step, and the panel match a capture from before the split. What stayed long: `SectionEditor` 186, with no state of its own, only fields bound to one section. `Catalog` 171, `Prepare` 165, `Checklist` 157, and `AssistantPanel` 140 hold their state and small named actions, and pass the rest down, so about a third is the prop list. `ForwardMail` 125, three steps in order. `useTell` 122, one owner for what the tab keeps across a visit to the results. `Move` 114, `AddressStep` 104, `TellContacts` 104, and `PluginDetail` 101 run straight through. `Accounts` 191 and `GuideEditor` 163 were not part of this finding. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Checklist.tsx:23` 311 lines, `TellContacts.tsx:44` 307, `Catalog.tsx:43` 289, `Move.tsx:31` 280, `AssistantGroup.tsx:46` 225, `Prepare.tsx:44` 205, `Overview.tsx:80` 199, `AssistantPanel.tsx:102` 188, `SectionEditor` 186, `Setup.tsx:11` 180, `Followup.tsx:47` 172. |
+| Why it matters | Each screen change means reading 200 to 300 lines, and logic in a component cannot be tested alone. |
+| Suggestion | Split into named pieces and hooks, with pure functions out first. |
+| Decision | Accept, fix last and on its own, since it is the riskiest, 2026-11-02. |
 
 ### ERR-001
 
@@ -485,22 +501,6 @@ Three groups, by what is left to do:
 | [STD-002](review-findings-closed.md#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Open
-
-### MOD-031
-
-**Page components hold their state, rules, and every branch in one body**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Found | 2026-11-02 at 4c38bdf |
-| Evidence | `Checklist.tsx:23` 311 lines, `TellContacts.tsx:44` 307, `Catalog.tsx:43` 289, `Move.tsx:31` 280, `AssistantGroup.tsx:46` 225, `Prepare.tsx:44` 205, `Overview.tsx:80` 199, `AssistantPanel.tsx:102` 188, `SectionEditor` 186, `Setup.tsx:11` 180, `Followup.tsx:47` 172. |
-| Why it matters | Each screen change means reading 200 to 300 lines, and logic in a component cannot be tested alone. |
-| Suggestion | Split into named pieces and hooks, with pure functions out first. |
-| Decision | Accept, fix last and on its own, since it is the riskiest, 2026-11-02. |
 
 ### DEP-010
 
