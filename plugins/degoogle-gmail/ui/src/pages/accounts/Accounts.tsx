@@ -67,7 +67,7 @@ export function Accounts() {
     });
   }
 
-  usePolled(() => unwrap(commands.gmailScanStatus()), 1000, {
+  usePolled(() => unwrap(commands.gmailScanStatus()), (last) => (last?.phase === "running" ? 1000 : 5000), {
     onData: (next) => {
       setStatus(next);
       setError(null);

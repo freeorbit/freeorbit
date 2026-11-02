@@ -3,6 +3,8 @@ import { useState } from "react";
 import {
   commands,
   errorText,
+  openPart,
+  partHref,
   percent,
   unwrap,
   usePolled,
@@ -22,17 +24,13 @@ import { bringNote, jobMeta, sizeNote, watchState } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
 import styles from "./Overview.module.css";
 
-function openPart(part: string) {
-  window.location.hash = `/plugins/${PLUGIN}/${part}`;
-}
-
 function partLink(part: string, label: string) {
   return (
     <a
-      href={`#/plugins/${PLUGIN}/${part}`}
+      href={partHref(PLUGIN, part)}
       onClick={(event) => {
         event.preventDefault();
-        openPart(part);
+        openPart(PLUGIN, part);
       }}
     >
       {label}
@@ -175,7 +173,7 @@ export function Overview() {
             },
           ]}
           action={
-            <Button variant="primary" onClick={() => openPart("prepare")}>
+            <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
               {started || picked ? "Open Prepare" : "Start Prepare"}
             </Button>
           }
@@ -211,7 +209,7 @@ export function Overview() {
                   { label: "Filters and labels", status: NOT_STARTED, state: "none" },
                 ]
           }
-          action={<Button onClick={() => openPart("move")}>{moveStarted ? "Open Move" : "Open"}</Button>}
+          action={<Button onClick={() => openPart(PLUGIN, "move")}>{moveStarted ? "Open Move" : "Open"}</Button>}
           note={
             setup?.address ? (
               moveState?.provider?.mailCopy === "imap" ? (
@@ -235,7 +233,7 @@ export function Overview() {
             { label: "Change the email on each service", status: NOT_STARTED, state: "none" },
             { label: "Tell your contacts", status: NOT_STARTED, state: "none" },
           ]}
-          action={<Button onClick={() => openPart("accounts")}>Open</Button>}
+          action={<Button onClick={() => openPart(PLUGIN, "accounts")}>Open</Button>}
           note={
             phase === "ready" ? (
               "Scan the archive for services."
@@ -263,7 +261,7 @@ export function Overview() {
               state: finished ? "done" : finish?.backup === "not-started" ? "none" : "waiting",
             },
           ]}
-          action={<Button onClick={() => openPart("finish")}>{finished ? "Open Finish" : "Open"}</Button>}
+          action={<Button onClick={() => openPart(PLUGIN, "finish")}>{finished ? "Open Finish" : "Open"}</Button>}
           note={
             moveState?.checkDone || finished ? (
               "Watching keeps going while the app is open."

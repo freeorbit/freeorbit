@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 
-import { commands, errorText, pickFile, unwrap, useAction, usePolled, type Finish as FinishState, type RetireChoice } from "@dealphabet/plugin-client";
+import {
+  commands,
+  errorText,
+  openPart,
+  pickFile,
+  unwrap,
+  useAction,
+  usePolled,
+  type Finish as FinishState,
+  type RetireChoice,
+} from "@dealphabet/plugin-client";
 import { counted, ErrorLine, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -120,9 +130,7 @@ export function Finish() {
               busy={busy}
               onRetire={(choice: RetireChoice) => run(() => unwrap(commands.gmailRetire(choice)))}
               onOpenBackup={() => open("backup")}
-              onOpenAccounts={() => {
-                window.location.hash = `#/plugins/${PLUGIN}/accounts`;
-              }}
+              onOpenAccounts={() => openPart(PLUGIN, "accounts")}
             />
           )}
           <ErrorLine text={error} className={styles.error} />

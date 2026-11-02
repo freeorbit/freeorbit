@@ -50,6 +50,13 @@ pub struct Person {
     pub message: String,
 }
 
+impl Person {
+    /// Picked, and not yet sent or told.
+    fn still_to_tell(&self) -> bool {
+        self.picked && !matches!(self.outcome, Some(Outcome::Sent | Outcome::Told))
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Tell {
@@ -74,10 +81,6 @@ pub struct Tell {
     pub site_name: Option<String>,
     pub compose_url: Option<String>,
     pub sending: bool,
-    #[specta(type = specta_typescript::Number)]
-    pub done: u64,
-    #[specta(type = specta_typescript::Number)]
-    pub total: u64,
     /// The user chose to finish without telling anyone.
     pub nobody: bool,
     /// The archive has contacts, but was read before they were kept, so it
@@ -203,9 +206,7 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         can_send: sends && signed_in,
         needs_sign_in: sends && !signed_in,
         server,
-        sending: job.is_some_and(|j| matches!(j.state, JobState::Running | JobState::Queued)),
-        done: job.map(|j| j.done).unwrap_or(0),
-        total: job.map(|j| j.total).unwrap_or(0),
+        sending: job.is_some_and(|j| matches!(j.state, JobState::Running)),
         nobody,
     })
 }
@@ -322,11 +323,7 @@ pub fn mark_told(ctx: &PluginContext) -> Result<u64, PluginError> {
     let picked: Vec<&Person> = tell
         .people
         .iter()
-        .filter(|p| {
-            p.picked
-                && p.email.is_some()
-                && !matches!(p.outcome, Some(Outcome::Sent | Outcome::Told))
-        })
+        .filter(|p| p.email.is_some() && p.still_to_tell())
         .collect();
     ctx.with_db(|conn| {
         for person in &picked {
@@ -351,7 +348,7 @@ pub fn mark_told(ctx: &PluginContext) -> Result<u64, PluginError> {
 pub fn to_send(tell: &Tell) -> Vec<(String, String)> {
     tell.people
         .iter()
-        .filter(|p| p.picked && !matches!(p.outcome, Some(Outcome::Sent | Outcome::Told)))
+        .filter(|p| p.still_to_tell())
         .filter_map(|p| p.email.clone().map(|e| (p.name.clone(), e)))
         .collect()
 }

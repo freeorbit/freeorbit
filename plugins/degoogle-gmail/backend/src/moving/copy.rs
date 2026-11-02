@@ -57,9 +57,22 @@ pub struct CopyFolder {
     pub accepted: bool,
 }
 
+/// Where the copy stands. Every screen reads this, so none works it out again.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum CopyPhase {
+    NotStarted,
+    Ready,
+    Running,
+    Paused,
+    Failed,
+    Done,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct CopyView {
+    pub phase: CopyPhase,
     pub server: Option<String>,
     pub user: Option<String>,
     pub connected: bool,
@@ -89,7 +102,7 @@ pub fn view(
     let connected =
         user.is_some() && server.is_some() && ctx.server_secret(HOST_ID, PASSWORD_KEY)?.is_some();
     let job = jobs.iter().find(|job| job.kind == JOB_KIND);
-    let running = job.is_some_and(|j| matches!(j.state, JobState::Running | JobState::Queued));
+    let running = job.is_some_and(|j| matches!(j.state, JobState::Running));
     let paused = job.is_some_and(|j| j.state == JobState::Paused);
     let folders: Vec<CopyFolder> = folders
         .iter()
@@ -123,7 +136,22 @@ pub fn view(
             f.state == FolderState::Copied
                 && (f.counted == Some(f.count) || (f.counted.is_some() && f.accepted))
         });
+    let ticked = || folders.iter().filter(|f| f.included);
+    let phase = if running {
+        CopyPhase::Running
+    } else if paused {
+        CopyPhase::Paused
+    } else if ticked().any(|f| f.state == FolderState::Failed) {
+        CopyPhase::Failed
+    } else if ticked().next().is_some() && ticked().all(|f| f.state == FolderState::Copied) {
+        CopyPhase::Done
+    } else if connected {
+        CopyPhase::Ready
+    } else {
+        CopyPhase::NotStarted
+    };
     Ok(CopyView {
+        phase,
         server: server.map(|s| s.host),
         user,
         connected,

@@ -204,7 +204,7 @@ pub fn status(
 fn phase_of(job: Option<&JobSnapshot>, read: bool, noted: bool) -> ReadPhase {
     match job.map(|job| job.state) {
         _ if read => ReadPhase::Ready,
-        Some(JobState::Running | JobState::Queued) => ReadPhase::Running,
+        Some(JobState::Running) => ReadPhase::Running,
         Some(JobState::Paused) => ReadPhase::Paused,
         Some(JobState::Failed) => ReadPhase::Failed,
         _ if noted => ReadPhase::Noted,

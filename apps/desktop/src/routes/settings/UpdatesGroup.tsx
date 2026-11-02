@@ -98,7 +98,7 @@ function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: ()
 
   useEffect(() => {
     void unwrap(commands.listJobs()).then((jobs) =>
-      setRunning(jobs.filter((job) => job.state === "running" || job.state === "queued").map((job) => job.title)),
+      setRunning(jobs.filter((job) => job.state === "running").map((job) => job.title)),
     );
   }, []);
 

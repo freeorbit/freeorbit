@@ -600,9 +600,13 @@ export type CopyFolder_Serialize = {
 	accepted: boolean,
 };
 
+/**  Where the copy stands. Every screen reads this, so none works it out again. */
+export type CopyPhase = "not-started" | "ready" | "running" | "paused" | "failed" | "done";
+
 export type CopyView = CopyView_Serialize | CopyView_Deserialize;
 
 export type CopyView_Deserialize = {
+	phase: CopyPhase,
 	server?: string | null,
 	user?: string | null,
 	connected: boolean,
@@ -618,6 +622,7 @@ export type CopyView_Deserialize = {
 };
 
 export type CopyView_Serialize = {
+	phase: CopyPhase,
 	server: string | null,
 	user: string | null,
 	connected: boolean,
@@ -981,7 +986,7 @@ export type JobSnapshot = {
 	message: string,
 };
 
-export type JobState = "queued" | "running" | "paused" | "failed" | "done";
+export type JobState = "running" | "paused" | "failed" | "done";
 
 /**
  *  Where a journey was left (APP-09, APP-10, APP-11). An empty part is the
@@ -1681,8 +1686,6 @@ export type Tell_Deserialize = {
 	siteName?: string | null,
 	composeUrl?: string | null,
 	sending: boolean,
-	done: number,
-	total: number,
 	/**  The user chose to finish without telling anyone. */
 	nobody: boolean,
 	/**
@@ -1718,8 +1721,6 @@ export type Tell_Serialize = {
 	siteName: string | null,
 	composeUrl: string | null,
 	sending: boolean,
-	done: number,
-	total: number,
 	/**  The user chose to finish without telling anyone. */
 	nobody: boolean,
 	/**

@@ -266,7 +266,10 @@ mod tests {
         let mut orgs = BTreeMap::new();
         let mut headers = from("lists.test");
         let name = "a".repeat(MAX_NAME + 1);
-        headers.push(("list-id".to_owned(), format!("{name} <news.lists.test>")));
+        headers.push((
+            "list-id".to_owned(),
+            format!("\"{name}\" <news.lists.test>"),
+        ));
         absorb(&mut orgs, &headers);
         let org = orgs.values().next().unwrap();
         assert_eq!(org.name.chars().count(), MAX_NAME);

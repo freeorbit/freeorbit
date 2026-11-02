@@ -24,7 +24,7 @@ pub use context::PluginContext;
 pub use error::{ManifestError, PluginError};
 pub use files::{ApprovedFile, ApprovedFiles};
 pub use hosts::{ApprovedHost, ApprovedHosts};
-pub use jobs::{Checkpoint, JobId, JobProgress, JobRun, JobSnapshot, JobState, SilentProgress};
+pub use jobs::{JobProgress, JobRun, JobSnapshot, JobState, SilentProgress};
 pub use manifest::RESERVED_ID;
 pub use manifest::{
     AccountAccess, AccountRequest, AiAction, Capability, HostRequest, Manifest, RecommendedModel,

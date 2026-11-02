@@ -214,25 +214,20 @@ fn layout(
             .or_default()
             .push(organization.clone());
     }
+    let names: BTreeMap<&str, &str> = classified
+        .iter()
+        .map(|(organization, class)| (organization.as_str(), class.name.as_str()))
+        .collect();
     let mut out = BTreeMap::new();
     for (category, mut orgs) in grouped {
         let group_position = category_ranks
             .get(category.id())
             .copied()
             .unwrap_or(i64::from(category.position())) as u32;
-        orgs.sort_by(|a, b| {
-            let rank = |org: &String| service_ranks.get(org).copied().unwrap_or(i64::MAX);
-            let name = |org: &String| {
-                classified
-                    .iter()
-                    .find(|(id, _)| id == org)
-                    .map(|(_, class)| class.name.as_str())
-                    .unwrap_or("")
-            };
-            rank(a)
-                .cmp(&rank(b))
-                .then_with(|| name(a).cmp(name(b)))
-                .then_with(|| a.cmp(b))
+        orgs.sort_by_cached_key(|org| {
+            let rank = service_ranks.get(org).copied().unwrap_or(i64::MAX);
+            let name = names.get(org.as_str()).copied().unwrap_or("");
+            (rank, name.to_owned(), org.clone())
         });
         for (position, organization) in orgs.into_iter().enumerate() {
             out.insert(organization, (group_position, position as u32));
@@ -277,23 +272,14 @@ pub fn move_service(
         .position(|row| row.organization == organization)
         .unwrap();
     let category = decorations[index].category;
-    let mut group: Vec<String> = rows
+    let mut places: Vec<(u32, String)> = rows
         .iter()
         .zip(&decorations)
         .filter(|(_, decoration)| decoration.category == category)
         .map(|(row, decoration)| (decoration.position, row.organization.clone()))
-        .collect::<Vec<_>>()
-        .into_iter()
-        .map(|(_, organization)| organization)
         .collect();
-    group.sort_by_key(|org| {
-        decorations
-            .iter()
-            .zip(&rows)
-            .find(|(_, row)| row.organization == *org)
-            .map(|(decoration, _)| decoration.position)
-            .unwrap_or(0)
-    });
+    places.sort();
+    let mut group: Vec<String> = places.into_iter().map(|(_, org)| org).collect();
     swap(&mut group, organization, delta);
     write_service_ranks(ctx, &group)
 }

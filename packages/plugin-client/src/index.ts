@@ -16,6 +16,7 @@ export {
   useAssistantActions,
 } from "./assistant";
 export { errorText, formatBytes, isWebAddress, longDate, percent } from "./format";
+export { openPart, partHref } from "./parts";
 export { usePolled, type PollHandlers } from "./polling";
 
 import type { CommandError } from "./bindings";

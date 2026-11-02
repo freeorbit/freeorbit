@@ -12,7 +12,7 @@ import { Button, Pill } from "@dealphabet/ui-kit";
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../ConnectForm.tsx";
 import { StepHelp } from "../../StepHelp.tsx";
-import { copyResult } from "./moveNotes.ts";
+import { copyPill, copyResult } from "./moveNotes.ts";
 import styles from "./MoveSteps.module.css";
 
 // gm-move-connect, gm-move-connect-refused, gm-move-imap-ready, gm-move
@@ -36,37 +36,13 @@ export function CopyMail({
   const help = copy.connected
     ? `Mail is copied into ${address} and nothing in Gmail changes. You can leave this page while it copies. A message with more than one folder is copied into each ticked folder, as Gmail shows it.`
     : `This app signs in to your ${site} mailbox and copies your mail into it. ${site} may want an app password for this, which you make in ${site}'s settings. The password is kept in this computer's keychain. Nothing in Gmail changes.`;
-  const pill = copy.running
-    ? "Copying"
-    : copy.paused
-      ? "Paused"
-      : ticked.some((f) => f.state === "failed")
-        ? "1 folder failed"
-        : ticked.length > 0 && ticked.every((f) => f.state === "copied")
-          ? "Done"
-          : copy.connected
-            ? "Ready"
-            : "Not started";
+  const pill = copyPill(copy);
 
   return (
     <div className={styles.pane}>
       <div className={styles.head}>
         <h2 className={styles.title}>Mail</h2>
-        <Pill
-          tone={
-            pill === "Done"
-              ? "done"
-              : pill === "Copying"
-                ? "progress"
-                : pill === "Ready" || pill === "Paused"
-                  ? "waiting"
-                  : pill === "Not started"
-                    ? "none"
-                    : "failed"
-          }
-        >
-          {pill === "1 folder failed" ? failedLabel(ticked) : pill}
-        </Pill>
+        <Pill tone={pill.tone}>{pill.label}</Pill>
         {copy.connected && !copy.running && (
           <span className={styles.connected}>
             Connected as {copy.user} ·{" "}
@@ -100,11 +76,6 @@ export function CopyMail({
       )}
     </div>
   );
-}
-
-function failedLabel(ticked: CopyFolder[]) {
-  const n = ticked.filter((f) => f.state === "failed").length;
-  return n === 1 ? "1 folder failed" : `${n} folders failed`;
 }
 
 // gm-move-connect, gm-move-connect-refused: sign in to the new mailbox.

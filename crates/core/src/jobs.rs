@@ -317,7 +317,6 @@ fn set_state(env: &JobEnv, id: &str, state: JobState) -> Result<(), CoreError> {
         JobState::Done => "done",
         JobState::Running => "running",
         JobState::Failed => "failed",
-        JobState::Queued => "queued",
     };
     db.execute(
         "UPDATE job SET state = ?2 WHERE id = ?1",
@@ -379,7 +378,6 @@ fn open_plugin_db(env: &JobEnv, plugin: &dyn Plugin) -> Result<Arc<Mutex<Connect
 
 fn parse_state(value: &str) -> JobState {
     match value {
-        "queued" => JobState::Queued,
         "running" => JobState::Running,
         "paused" => JobState::Paused,
         "failed" => JobState::Failed,

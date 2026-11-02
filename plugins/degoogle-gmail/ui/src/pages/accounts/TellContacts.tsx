@@ -4,18 +4,20 @@ import {
   commands,
   DRAFT_ACTION,
   errorText,
+  openPart,
   openWebAddress,
-  type Person as TellPerson,
-  type Tell,
   unwrap,
   useAction,
   useAssistantActions,
   usePolled,
+  type Person as TellPerson,
+  type Tell,
 } from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { StepHelp } from "../../StepHelp.tsx";
+import { stillToTell } from "./tellStatus.ts";
 import styles from "./TellContacts.module.css";
 
 /** SMTP with implicit TLS. A loopback test server is plain SMTP on 3025. */
@@ -110,7 +112,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
           This archive was read before contacts were kept for this step. Reading it again on Prepare lists them here.
         </p>
         <div className={styles.row}>
-          <Button onClick={() => (window.location.hash = `#/plugins/${PLUGIN}/prepare`)}>Go to Prepare</Button>
+          <Button onClick={() => openPart(PLUGIN, "prepare")}>Go to Prepare</Button>
         </div>
       </div>
     );
@@ -120,7 +122,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   const from = tell.newAddress ?? "your new address";
   const withEmail = tell.people.filter((p) => p.email);
   const picked = withEmail.filter((p) => p.picked);
-  const pending = picked.filter((p) => p.outcome !== "sent" && p.outcome !== "told");
+  const pending = picked.filter(stillToTell);
   const noEmail = tell.people.length - withEmail.length;
   const subjectNow = subject ?? tell.subject;
   const bodyNow = body ?? tell.body;
@@ -182,7 +184,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
             This app sends from {from} with the sign-in you set on Move. Connect there, then come back.
           </p>
           <div className={styles.row}>
-            <Button onClick={() => (window.location.hash = `#/plugins/${PLUGIN}/move`)}>Go to Move</Button>
+            <Button onClick={() => openPart(PLUGIN, "move")}>Go to Move</Button>
           </div>
         </div>
       )}
@@ -368,7 +370,7 @@ function ConfirmSend({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const names = tell.people.filter((p) => p.picked && p.outcome !== "sent" && p.outcome !== "told").map((p) => p.name);
+  const names = tell.people.filter(stillToTell).map((p) => p.name);
   const people = count === 1 ? "1 person" : `${count} people`;
   return (
     <ConfirmDialog
@@ -414,7 +416,7 @@ function Results({
   onCancel: () => void;
 }) {
   const picked = tell.people.filter((p) => p.picked && p.email);
-  const sent = picked.filter((p) => p.outcome === "sent" || p.outcome === "told");
+  const sent = picked.filter((p) => !stillToTell(p));
   const failed = picked.filter((p) => p.outcome === "failed");
   const rows = [...failed, ...sent];
   return (

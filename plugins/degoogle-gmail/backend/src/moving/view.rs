@@ -167,20 +167,16 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
 
 /// Mail's status when this app copies it: from the copy job and the folders.
 fn copy_status(copy: &crate::moving::copy::CopyView, site: &str) -> ItemStatus {
-    use crate::moving::copy::FolderState;
+    use crate::moving::copy::{CopyPhase, FolderState};
     let ticked: Vec<_> = copy.folders.iter().filter(|f| f.included).collect();
     let copied: u64 = ticked.iter().map(|f| f.copied).sum();
     let failed = ticked.iter().find(|f| f.state == FolderState::Failed);
-    let state = if copy.running {
-        ItemState::Saving
-    } else if copy.paused {
-        ItemState::Paused
-    } else if failed.is_some() {
-        ItemState::Failed
-    } else if !ticked.is_empty() && ticked.iter().all(|f| f.state == FolderState::Copied) {
-        ItemState::Imported
-    } else {
-        ItemState::NotStarted
+    let state = match copy.phase {
+        CopyPhase::Running => ItemState::Saving,
+        CopyPhase::Paused => ItemState::Paused,
+        CopyPhase::Failed => ItemState::Failed,
+        CopyPhase::Done => ItemState::Imported,
+        CopyPhase::Ready | CopyPhase::NotStarted => ItemState::NotStarted,
     };
     ItemStatus {
         state,
@@ -226,7 +222,7 @@ fn item_status(
     };
     if let Some(job) = job {
         let state = match job.state {
-            JobState::Running | JobState::Queued => Some(ItemState::Saving),
+            JobState::Running => Some(ItemState::Saving),
             JobState::Paused => Some(ItemState::Paused),
             JobState::Failed => Some(ItemState::Failed),
             _ => None,

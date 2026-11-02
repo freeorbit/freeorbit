@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   commands,
   errorText,
+  openPart,
   pickFolder,
   pickSaveTarget,
   unwrap,
@@ -19,7 +20,7 @@ import { CopyMail } from "./Copy.tsx";
 import { FiltersAndLabels, ForwardMail, forwardNote, reviewNote } from "./Followup.tsx";
 import { MoveCheck } from "./MoveCheck.tsx";
 import { Choices, MoveItemStep, NAMES, NeedsArchive } from "./MoveItemStep.tsx";
-import { copyNote, fromGmail, itemNote } from "./moveNotes.ts";
+import { copyNote, itemNote } from "./moveNotes.ts";
 import styles from "./MoveSteps.module.css";
 
 type StepId = MoveItem | "check" | "forward" | "filters";
@@ -92,7 +93,7 @@ export function Move() {
     return (
       <div>
         {header(need)}
-        <Button variant="primary" onClick={() => (window.location.hash = `#/plugins/${PLUGIN}/prepare`)}>
+        <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
           Go to Prepare
         </Button>
       </div>
@@ -120,7 +121,7 @@ export function Move() {
       title: "Mail",
       icon: "mail",
       ...(copy
-        ? fromGmail(copyNote(copy), state.mailFromGmail)
+        ? copyNote(copy, state.mailFromGmail)
         : fromArchive(state.mail, `${state.messagesInFile.toLocaleString()} messages`)),
     },
     {
@@ -176,11 +177,6 @@ export function Move() {
               busy={busy}
               help={`This app cannot write to a ${site} mailbox. It saves your mail as one file, and ${site}'s own import reads it. Nothing in Gmail changes. Untick a folder to leave it out.`}
               helpTitle={`About bringing mail to ${site}`}
-              note={
-                provider.mailCopy === "imap"
-                  ? `This app will copy mail to ${site} itself in a later version. Until then, save the file and use ${site}'s import if it has one.`
-                  : null
-              }
               choices={
                 <Choices
                   label="Folders in the archive"

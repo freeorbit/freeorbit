@@ -314,9 +314,11 @@ pub(crate) fn newest_scanned(ctx: &PluginContext) -> Result<Option<String>, Plug
         .max())
 }
 
-pub(crate) fn load_visible(
-    ctx: &PluginContext,
-) -> Result<(Vec<FoundService>, crate::services::placement::ListOrder), PluginError> {
+/// The rows on the checklist, and the names the user added.
+type VisibleOrgs = (BTreeMap<String, Org>, BTreeMap<String, String>);
+
+/// The rows on the checklist, unsorted, and the ones the user added by name.
+fn visible_orgs(ctx: &PluginContext) -> Result<VisibleOrgs, PluginError> {
     let mut map = load_all(ctx)?;
     map.retain(|_, org| is_visible(org));
     for (organization, org) in crate::finish::watch::accepted(ctx)? {
@@ -338,6 +340,36 @@ pub(crate) fn load_visible(
             },
         );
     }
+    Ok((map, added))
+}
+
+/// One row's facts for finding its shipped guide, with no sorting.
+pub(crate) struct VisibleRow {
+    pub(crate) name: String,
+    pub(crate) added: bool,
+    pub(crate) domains: BTreeSet<String>,
+    pub(crate) addresses: BTreeSet<String>,
+}
+
+/// One checklist row, without working out the whole list's order.
+pub(crate) fn visible_row(
+    ctx: &PluginContext,
+    organization: &str,
+) -> Result<Option<VisibleRow>, PluginError> {
+    let (mut map, added) = visible_orgs(ctx)?;
+    Ok(map.remove(organization).map(|org| VisibleRow {
+        name: org.name,
+        added: added.contains_key(organization),
+        domains: org.domains,
+        addresses: org.addresses,
+    }))
+}
+
+/// Every checklist row, placed and sorted.
+pub(crate) fn load_visible(
+    ctx: &PluginContext,
+) -> Result<(Vec<FoundService>, crate::services::placement::ListOrder), PluginError> {
+    let (map, added) = visible_orgs(ctx)?;
     let marked = crate::services::checklist::statuses(ctx)?;
     let bare: Vec<crate::services::placement::BareRow> = map
         .iter()

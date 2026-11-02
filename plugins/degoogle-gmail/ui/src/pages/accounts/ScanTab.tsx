@@ -1,5 +1,8 @@
 import type { FoundService, ScanStatus } from "@dealphabet/plugin-client";
-import { percent } from "@dealphabet/plugin-client";
+import {
+  openPart,
+  percent,
+} from "@dealphabet/plugin-client";
 import { Button, ErrorLine, Pill } from "@dealphabet/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -9,10 +12,6 @@ import styles from "./ScanTab.module.css";
 
 const SCAN_HELP =
   "Reads who wrote, who you wrote to, and the subject. Mail you deleted cannot be found. You can add a service by name. It does not send mail or change Gmail.";
-
-function openPrepare() {
-  window.location.hash = `/plugins/${PLUGIN}/prepare`;
-}
 
 /** The Scan tab on Accounts: start, pause, or resume the header scan, and the services found so far. */
 export function ScanTab({
@@ -40,7 +39,7 @@ export function ScanTab({
       {phase === "need-archive" && (
         <div className={styles.panel}>
           <p>The scan reads a Takeout archive you have already brought in.</p>
-          <Button variant="primary" onClick={openPrepare}>
+          <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
             Bring in a Takeout
           </Button>
         </div>

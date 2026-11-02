@@ -1,7 +1,17 @@
 import type { ReactNode } from "react";
 
-import { openWebAddress, percent, type Choice, type ItemState, type ItemStatus, type MoveItem } from "@dealphabet/plugin-client";
+import {
+  openPart,
+  openWebAddress,
+  percent,
+  type Choice,
+  type ItemState,
+  type ItemStatus,
+  type MoveItem,
+} from "@dealphabet/plugin-client";
 import { Button, counted, Icon, Pill, type StatusState } from "@dealphabet/ui-kit";
+
+import { PLUGIN } from "../../plugin.ts";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./MoveSteps.module.css";
@@ -274,7 +284,7 @@ export function NeedsArchive({
         To move your {what}, bring in a Takeout archive with {NAMES[item]} ticked. Your mail still comes from IMAP.
       </p>
       <div className={styles.row}>
-        <Button variant="primary" onClick={() => (window.location.hash = "#/plugins/degoogle-gmail/prepare")}>
+        <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
           Bring in a Takeout on Prepare
         </Button>
         {item !== "mail" && (

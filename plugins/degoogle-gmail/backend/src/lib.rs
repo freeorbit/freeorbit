@@ -9,6 +9,7 @@ mod mail {
     pub(crate) mod limits;
     pub(crate) mod mbox;
 }
+mod migrations;
 mod moving;
 mod provider {
     pub(crate) mod choice;
@@ -119,237 +120,6 @@ pub use tell::{
 
 const MANIFEST: &str = include_str!("../../manifest.toml");
 
-const MIGRATIONS: &[Migration] = &[
-    "CREATE TABLE journey (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        status TEXT NOT NULL
-    );",
-    "CREATE TABLE provider_choice (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        privacy TEXT NOT NULL,
-        price TEXT NOT NULL,
-        domain TEXT NOT NULL,
-        encryption TEXT NOT NULL,
-        storage TEXT NOT NULL,
-        provider_id TEXT
-    );",
-    "CREATE TABLE provider_pick (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        provider_id TEXT NOT NULL
-    );
-    INSERT INTO provider_pick (id, provider_id)
-        SELECT 1, provider_id FROM provider_choice WHERE provider_id IS NOT NULL;
-    DROP TABLE provider_choice;",
-    "CREATE TABLE takeout_progress (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        messages INTEGER NOT NULL
-    );
-    CREATE TABLE takeout_domain (
-        domain TEXT PRIMARY KEY
-    );
-    CREATE TABLE takeout_summary (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        messages INTEGER NOT NULL,
-        mailbox_bytes INTEGER NOT NULL,
-        contacts INTEGER NOT NULL,
-        calendars INTEGER NOT NULL,
-        service_estimate INTEGER NOT NULL,
-        missing TEXT NOT NULL
-    );",
-    "CREATE TABLE scan_progress (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        messages INTEGER NOT NULL,
-        finished INTEGER NOT NULL
-    );
-    CREATE TABLE found_service (
-        organization TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        name_rank INTEGER NOT NULL,
-        count INTEGER NOT NULL,
-        earliest TEXT,
-        latest TEXT,
-        kinds TEXT NOT NULL
-    );",
-    "ALTER TABLE found_service ADD COLUMN domains TEXT NOT NULL DEFAULT '';
-    ALTER TABLE found_service ADD COLUMN addresses TEXT NOT NULL DEFAULT '';
-    CREATE TABLE service_placement (
-        organization TEXT PRIMARY KEY,
-        category TEXT NOT NULL
-    );
-    CREATE TABLE category_rank (
-        category TEXT PRIMARY KEY,
-        position INTEGER NOT NULL
-    );
-    CREATE TABLE service_rank (
-        organization TEXT PRIMARY KEY,
-        position INTEGER NOT NULL
-    );",
-    "CREATE TABLE service_status (
-        organization TEXT PRIMARY KEY,
-        status TEXT NOT NULL
-    );",
-    "CREATE TABLE added_service (
-        organization TEXT PRIMARY KEY,
-        name TEXT NOT NULL
-    );",
-    "CREATE TABLE own_guide (
-        organization TEXT PRIMARY KEY,
-        guide TEXT NOT NULL,
-        ours_fingerprint TEXT NOT NULL
-    );",
-    "CREATE TABLE new_address (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        address TEXT NOT NULL,
-        provider_id TEXT NOT NULL
-    );",
-    "CREATE TABLE takeout_folder_set (
-        folders TEXT PRIMARY KEY,
-        messages INTEGER NOT NULL
-    );
-    CREATE TABLE takeout_calendar (
-        name TEXT PRIMARY KEY,
-        events INTEGER NOT NULL
-    );
-    CREATE TABLE move_choice (
-        kind TEXT NOT NULL,
-        name TEXT NOT NULL,
-        included INTEGER NOT NULL,
-        PRIMARY KEY (kind, name)
-    );
-    CREATE TABLE move_item (
-        item TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
-        saved INTEGER NOT NULL
-    );
-    CREATE TABLE move_mail_progress (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        seen INTEGER NOT NULL,
-        written INTEGER NOT NULL,
-        bytes INTEGER NOT NULL
-    );
-    CREATE TABLE move_check (
-        item TEXT PRIMARY KEY,
-        typed INTEGER,
-        accepted INTEGER NOT NULL
-    );",
-    "ALTER TABLE move_item ADD COLUMN provider_id TEXT;",
-    "CREATE TABLE imap_account (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        user TEXT NOT NULL
-    );
-    CREATE TABLE imap_folder (
-        gmail TEXT PRIMARY KEY,
-        dest TEXT NOT NULL,
-        new_folder INTEGER NOT NULL,
-        state TEXT NOT NULL,
-        copied INTEGER NOT NULL,
-        turned_away INTEGER NOT NULL,
-        message TEXT NOT NULL,
-        counted INTEGER,
-        accepted INTEGER NOT NULL
-    );
-    CREATE TABLE imap_progress (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        seen INTEGER NOT NULL
-    );",
-    "CREATE TABLE takeout_filter_file (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        present INTEGER NOT NULL
-    );
-    CREATE TABLE takeout_filter (
-        n INTEGER PRIMARY KEY,
-        criteria TEXT NOT NULL,
-        action TEXT NOT NULL,
-        forwards INTEGER NOT NULL
-    );
-    CREATE TABLE review_mark (
-        kind TEXT NOT NULL,
-        key TEXT NOT NULL,
-        mark TEXT NOT NULL,
-        PRIMARY KEY (kind, key)
-    );
-    CREATE TABLE forward_state (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        added INTEGER NOT NULL,
-        confirmed INTEGER NOT NULL,
-        turned_on INTEGER NOT NULL,
-        keep_copy INTEGER NOT NULL
-    );",
-    "CREATE TABLE takeout_owner (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        address TEXT NOT NULL
-    );
-    CREATE TABLE contact (
-        n INTEGER PRIMARY KEY,
-        name TEXT NOT NULL,
-        emails TEXT NOT NULL
-    );
-    CREATE TABLE tell_pick (
-        email TEXT PRIMARY KEY
-    );
-    CREATE TABLE tell_message (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        subject TEXT NOT NULL,
-        body TEXT NOT NULL
-    );
-    CREATE TABLE tell_result (
-        email TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        state TEXT NOT NULL,
-        message TEXT NOT NULL
-    );
-    CREATE TABLE tell_done (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        nobody INTEGER NOT NULL
-    );",
-    "CREATE TABLE watch_proposal (
-        organization TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        count INTEGER NOT NULL,
-        earliest TEXT,
-        latest TEXT,
-        kinds TEXT NOT NULL,
-        domains TEXT NOT NULL,
-        addresses TEXT NOT NULL,
-        state TEXT NOT NULL
-    );
-    CREATE TABLE watch_state (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        stopped INTEGER NOT NULL,
-        checked TEXT,
-        forwarded INTEGER NOT NULL,
-        problem TEXT,
-        archive_read TEXT
-    );
-    CREATE TABLE finish_backup (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        state TEXT NOT NULL,
-        day TEXT NOT NULL
-    );
-    CREATE TABLE finish_retire (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        choice TEXT NOT NULL,
-        day TEXT NOT NULL
-    );",
-    "CREATE TABLE gmail_imap_account (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        user TEXT NOT NULL
-    );
-    CREATE TABLE gmail_imap_folder (
-        n INTEGER PRIMARY KEY,
-        name TEXT NOT NULL,
-        count INTEGER NOT NULL
-    );
-    CREATE TABLE gmail_imap_message (
-        id TEXT PRIMARY KEY,
-        labels TEXT NOT NULL
-    );
-    CREATE TABLE archive_extras (
-        id INTEGER PRIMARY KEY CHECK (id = 1)
-    );",
-    "ALTER TABLE tell_message ADD COLUMN drafted INTEGER NOT NULL DEFAULT 0;",
-];
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "kebab-case")]
 pub enum JourneyStatus {
@@ -428,7 +198,7 @@ impl Plugin for DegoogleGmail {
     }
 
     fn migrations(&self) -> &'static [Migration] {
-        MIGRATIONS
+        migrations::MIGRATIONS
     }
 
     fn run_job(
@@ -624,14 +394,17 @@ mod tests {
         use dealphabet_plugin_api::rusqlite::Connection;
 
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(MIGRATIONS[0]).unwrap();
-        conn.execute_batch(MIGRATIONS[1]).unwrap();
+        conn.execute_batch(crate::migrations::MIGRATIONS[0])
+            .unwrap();
+        conn.execute_batch(crate::migrations::MIGRATIONS[1])
+            .unwrap();
         conn.execute(
             "INSERT INTO provider_choice VALUES (1, 'strong', 'skip', 'skip', 'skip', 'skip', 'tuta')",
             [],
         )
         .unwrap();
-        conn.execute_batch(MIGRATIONS[2]).unwrap();
+        conn.execute_batch(crate::migrations::MIGRATIONS[2])
+            .unwrap();
         let picked: String = conn
             .query_row(
                 "SELECT provider_id FROM provider_pick WHERE id = 1",
@@ -688,7 +461,10 @@ mod released_migrations {
 
     #[test]
     fn released_migrations_are_unchanged_and_in_order() {
-        let now: Vec<String> = super::MIGRATIONS.iter().map(|m| fingerprint(m)).collect();
+        let now: Vec<String> = crate::migrations::MIGRATIONS
+            .iter()
+            .map(|m| fingerprint(m))
+            .collect();
         assert!(
             now.len() >= RELEASED.len(),
             "a released migration was removed"

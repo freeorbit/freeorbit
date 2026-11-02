@@ -100,8 +100,7 @@ pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginEr
         WatchMode::Mailbox
     };
     let checking = jobs.iter().any(|job| {
-        (job.kind == JOB_KIND || job.kind == TAKEOUT_JOB_KIND)
-            && matches!(job.state, JobState::Running | JobState::Queued)
+        (job.kind == JOB_KIND || job.kind == TAKEOUT_JOB_KIND) && job.state == JobState::Running
     });
     let failed = jobs
         .iter()
@@ -146,11 +145,11 @@ fn restart(kind: &str, title: &str) -> Vec<CoreStep> {
     ]
 }
 
-/// Check the mailbox now, unless a check is already queued or running.
+/// Check the mailbox now, unless a check is already running.
 pub fn check_steps(jobs: &[JobSnapshot]) -> Vec<CoreStep> {
-    let waiting = jobs.iter().any(|job| {
-        job.kind == JOB_KIND && matches!(job.state, JobState::Running | JobState::Queued)
-    });
+    let waiting = jobs
+        .iter()
+        .any(|job| job.kind == JOB_KIND && job.state == JobState::Running);
     if waiting {
         return Vec::new();
     }
@@ -510,10 +509,8 @@ mod tests {
     }
 
     #[test]
-    fn a_check_waits_for_one_already_queued_or_running() {
-        for state in [JobState::Queued, JobState::Running] {
-            assert_eq!(check_steps(&[job(JOB_KIND, state)]), Vec::new());
-        }
+    fn a_check_waits_for_one_already_running() {
+        assert_eq!(check_steps(&[job(JOB_KIND, JobState::Running)]), Vec::new());
     }
 
     #[test]

@@ -303,12 +303,13 @@ fn shipped_service<'a>(
     organization: &str,
     catalog: &'a Catalog,
 ) -> Result<Option<&'a Service>, PluginError> {
-    let (rows, _) = crate::services::scan::load_visible(ctx)?;
-    let row = rows
-        .iter()
-        .find(|row| row.organization == organization)
+    let row = crate::services::scan::visible_row(ctx, organization)?
         .ok_or_else(|| PluginError::Other(format!("no service `{organization}` on the list")))?;
-    Ok(shipped_for(row, catalog))
+    Ok(if row.added {
+        catalog.named(&row.name)
+    } else {
+        catalog.hit(organization, &row.domains, &row.addresses)
+    })
 }
 
 /// The stored guide, with the fingerprint of our sections when it was saved.
