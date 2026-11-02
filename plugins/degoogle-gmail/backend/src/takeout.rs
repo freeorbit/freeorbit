@@ -73,6 +73,8 @@ pub struct PrepareStatus {
     /// Beside Gmail over IMAP: the archive read for contacts, calendars, and
     /// filters. `None` when no archive is picked.
     pub extras: Option<ReadPhase>,
+    /// Why reading the archive stopped, beside mail from Gmail.
+    pub extras_problem: Option<String>,
 }
 
 /// Forget the archive. While Gmail over IMAP is connected, only what the
@@ -172,6 +174,9 @@ pub fn status(
             phase_of(archive_job, false, true)
         }
     });
+    let extras_problem = archive_job
+        .filter(|job| mail_from_gmail && job.state == JobState::Failed)
+        .map(|job| job.message.clone());
     let job = if mail_from_gmail { gmail_job } else { job };
     let (done, total, message) = match job {
         Some(job) => (job.done, job.total, job.message.clone()),
@@ -190,6 +195,7 @@ pub fn status(
         mail_from_gmail,
         gmail: crate::gmail_imap::view(ctx)?,
         extras,
+        extras_problem,
     })
 }
 

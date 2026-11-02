@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { commands, percent, unwrap, type PrepareStatus } from "@dealphabet/plugin-client";
-import { Button, GroupBox, grouped, Pill } from "@dealphabet/ui-kit";
+import { Button, ErrorLine, GroupBox, grouped, Pill } from "@dealphabet/ui-kit";
 
 import { ConnectForm } from "../../ConnectForm.tsx";
 import { StepHelp } from "../../StepHelp.tsx";
@@ -243,6 +243,7 @@ function Extras({
         </p>
       )}
       {extras === "ready" && <p className={styles.quiet}>Contacts and calendars are read. The mail still comes from Gmail.</p>}
+      <ErrorLine text={extras === "failed" ? status.extrasProblem : null} />
       <div className={styles.row}>
         {(extras === "noted" || extras === "failed" || extras === "paused") && (
           <Button variant="primary" onClick={onRead} disabled={busy}>

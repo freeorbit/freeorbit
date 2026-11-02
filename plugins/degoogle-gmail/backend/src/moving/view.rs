@@ -170,11 +170,12 @@ fn copy_status(copy: &crate::moving::copy::CopyView, site: &str) -> ItemStatus {
     use crate::moving::copy::FolderState;
     let ticked: Vec<_> = copy.folders.iter().filter(|f| f.included).collect();
     let copied: u64 = ticked.iter().map(|f| f.copied).sum();
+    let failed = ticked.iter().find(|f| f.state == FolderState::Failed);
     let state = if copy.running {
         ItemState::Saving
     } else if copy.paused {
         ItemState::Paused
-    } else if ticked.iter().any(|f| f.state == FolderState::Failed) {
+    } else if failed.is_some() {
         ItemState::Failed
     } else if !ticked.is_empty() && ticked.iter().all(|f| f.state == FolderState::Copied) {
         ItemState::Imported
@@ -186,7 +187,7 @@ fn copy_status(copy: &crate::moving::copy::CopyView, site: &str) -> ItemStatus {
         saved: copied,
         done: copy.done,
         total: copy.total,
-        message: String::new(),
+        message: failed.map(|f| f.message.clone()).unwrap_or_default(),
         imported_into: (state == ItemState::Imported).then(|| site.to_owned()),
     }
 }

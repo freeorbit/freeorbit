@@ -14,11 +14,11 @@ pub enum ManifestError {
 
 #[derive(Debug, thiserror::Error)]
 pub enum PluginError {
-    #[error("storage error: {0}")]
+    #[error("The app could not read its saved data. Restart it and try again.")]
     Storage(#[from] rusqlite::Error),
-    #[error("storage is in use by a crashed call")]
+    #[error("The app could not reach its saved data. Restart it and try again.")]
     StorageLock,
-    #[error("could not read the file: {0}")]
+    #[error("The app could not read or write that file. Check it is still there, then try again.")]
     Io(#[from] std::io::Error),
     #[error(transparent)]
     Secret(#[from] SecretError),

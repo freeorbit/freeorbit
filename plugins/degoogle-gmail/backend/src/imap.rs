@@ -87,6 +87,10 @@ const HEADER_BATCH: u32 = 500;
 /// What is done with one message's unfolded headers.
 type HeaderVisit<'a> = dyn FnMut(&[(String, String)]) + 'a;
 
+/// What a user reads when a mail server cannot be reached.
+pub const CONNECTION_LOST: &str =
+    "The connection dropped. Check the server name and your internet, then try again.";
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ImapError {
     /// The server turned down the sign-in.
@@ -102,10 +106,14 @@ pub enum ImapError {
 impl fmt::Display for ImapError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ImapError::Refused => f.write_str("The server did not accept that password."),
-            ImapError::Unreachable(why) => write!(f, "The connection dropped: {why}"),
+            ImapError::Refused => {
+                f.write_str("The server no longer accepts the password. Connect again.")
+            }
+            ImapError::Unreachable(_) => f.write_str(CONNECTION_LOST),
             ImapError::No(why) => write!(f, "The server said no: {why}"),
-            ImapError::Full(why) => write!(f, "The new mailbox is full: {why}"),
+            ImapError::Full(_) => {
+                f.write_str("The new mailbox is full. Free some space, then try again.")
+            }
         }
     }
 }

@@ -2,13 +2,13 @@ use dealphabet_plugin_api::{Capability, PluginError};
 
 #[derive(Debug, thiserror::Error)]
 pub enum CoreError {
-    #[error("cannot use the data folder: {0}")]
+    #[error("The app could not use its data folder. Check the disk has room, then try again.")]
     Io(#[from] std::io::Error),
-    #[error("storage error: {0}")]
+    #[error("The app could not read its saved data. Restart it and try again.")]
     Storage(#[from] rusqlite::Error),
-    #[error("storage migration failed: {0}")]
+    #[error("The app could not update its saved data. Restore a backup, or install the version you had.")]
     Migration(#[from] rusqlite_migration::Error),
-    #[error("storage is in use by a crashed call")]
+    #[error("The app could not reach its saved data. Restart it and try again.")]
     StorageLock,
     #[error("two plugins use the id `{0}`")]
     DuplicatePlugin(String),

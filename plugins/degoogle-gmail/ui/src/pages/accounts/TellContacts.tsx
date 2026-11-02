@@ -430,6 +430,7 @@ function Results({
   const rows = [...failed, ...sent];
   return (
     <div>
+      <ErrorLine text={tell.problem} className={styles.error} />
       <StepHelp stepId="accounts.tell-sent" title="About telling your contacts">
         Messages that were sent stay sent. Retry sends only to the people it failed for.
       </StepHelp>

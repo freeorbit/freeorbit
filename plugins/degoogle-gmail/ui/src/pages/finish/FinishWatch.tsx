@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish, type Proposal } from "@dealphabet/plugin-client";
-import { Button, counted, Icon, Pill } from "@dealphabet/ui-kit";
+import { Button, counted, ErrorLine, Icon, Pill } from "@dealphabet/ui-kit";
 
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import { StepHelp } from "../../StepHelp.tsx";
@@ -76,6 +76,7 @@ export function FinishWatch({
         </ol>
       )}
 
+      <ErrorLine text={watch.failed} />
       <p className={styles.label}>
         <span>New services</span>
         <span>{watch.pending.length === 0 ? "Nothing to review" : `${watch.pending.length} to review`}</span>

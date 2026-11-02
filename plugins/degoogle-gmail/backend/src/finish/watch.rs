@@ -62,6 +62,8 @@ pub struct Proposal {
 pub struct Watch {
     pub mode: WatchMode,
     pub problem: Option<WatchProblem>,
+    /// Why the last check or read stopped, in words.
+    pub failed: Option<String>,
     pub provider_name: Option<String>,
     pub new_address: Option<String>,
     pub stopped: bool,
@@ -101,9 +103,16 @@ pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginEr
         (job.kind == JOB_KIND || job.kind == TAKEOUT_JOB_KIND)
             && matches!(job.state, JobState::Running | JobState::Queued)
     });
+    let failed = jobs
+        .iter()
+        .find(|job| {
+            (job.kind == JOB_KIND || job.kind == TAKEOUT_JOB_KIND) && job.state == JobState::Failed
+        })
+        .map(|job| job.message.clone());
     let (pending, dismissed) =
         ctx.with_db(|conn| Ok((proposals(conn, "pending")?, proposals(conn, "dismissed")?)))?;
     Ok(Watch {
+        failed,
         mode,
         problem,
         provider_name: setup.as_ref().map(|s| s.provider_name.clone()),

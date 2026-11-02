@@ -53,6 +53,8 @@ pub struct Person {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Tell {
+    /// Why the last send stopped before it reached anyone, if it did.
+    pub problem: Option<String>,
     pub people: Vec<Person>,
     pub subject: String,
     pub body: String,
@@ -184,7 +186,11 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         .map(|s| s.contacts)
         .unwrap_or(0);
     let needs_reread = archive_contacts > 0 && people.is_empty();
+    let problem = job
+        .filter(|j| j.state == JobState::Failed)
+        .map(|j| j.message.clone());
     Ok(Tell {
+        problem,
         site_name: provider.map(|p| p.site_name.clone()),
         compose_url: provider.map(|p| p.mail_import.clone()),
         needs_reread,
@@ -450,7 +456,7 @@ fn describe(err: &lettre::transport::smtp::Error) -> String {
     } else if err.is_transient() {
         "The server asked to try again later.".to_owned()
     } else {
-        "The connection dropped.".to_owned()
+        crate::imap::CONNECTION_LOST.to_owned()
     }
 }
 

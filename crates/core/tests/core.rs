@@ -622,11 +622,8 @@ fn a_panicking_job_fails_alone_and_the_next_job_still_runs() {
         .into_iter()
         .find(|job| job.kind == "boom")
         .unwrap();
-    assert!(
-        failed.message.contains("a bad header"),
-        "{}",
-        failed.message
-    );
+    assert!(failed.message.contains("internal error"));
+    assert!(!failed.message.contains("a bad header"), "panic text stays out");
     core.start_job("sample", "fine", "Fine", "part").unwrap();
     assert_eq!(settled(&core, "fine"), JobState::Done);
 }

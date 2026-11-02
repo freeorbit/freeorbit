@@ -17,6 +17,26 @@ const CHECKPOINT_EVERY: u64 = 32;
 /// mailbox marks the folders still copying as failed, and the rest stay as
 /// they are.
 pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
+    let outcome = copy_pass(ctx, pause);
+    if let Err(err) = &outcome {
+        unstick_folders(ctx, &err.to_string())?;
+    }
+    outcome
+}
+
+/// A folder never stays on Copying once the job has ended (CS-ERR).
+fn unstick_folders(ctx: &PluginContext, message: &str) -> Result<(), PluginError> {
+    ctx.with_db(|conn| {
+        conn.execute(
+            "UPDATE imap_folder SET state = 'failed', message = ?1 WHERE state = 'copying'",
+            params![message],
+        )?;
+        Ok(())
+    })
+}
+
+/// One pass over the mail source.
+fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
     let account = account(ctx)?;
     let total = crate::takeout::summary(ctx)?
         .map(|s| s.messages)
@@ -228,14 +248,7 @@ fn fail_all(
     work: &mut BTreeMap<String, Work>,
     err: &ImapError,
 ) -> Result<(), PluginError> {
-    let message = match err {
-        ImapError::Unreachable(_) => "The connection dropped.".to_owned(),
-        ImapError::Full(_) => "The new mailbox is full.".to_owned(),
-        ImapError::Refused => {
-            "The server no longer accepts the password. Connect again.".to_owned()
-        }
-        ImapError::No(why) => format!("The server said no: {why}"),
-    };
+    let message = err.to_string();
     ctx.with_db(|conn| {
         for (name, item) in work.iter_mut() {
             item.failed = Some(message.clone());

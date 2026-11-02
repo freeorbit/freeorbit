@@ -158,7 +158,7 @@ fn a_dropped_connection_fails_the_folders_and_a_retry_finishes_without_duplicate
     assert!(!failures.is_empty());
     assert!(failures
         .iter()
-        .all(|f| f.message == "The connection dropped."));
+        .all(|f| f.message.starts_with("The connection dropped.")));
     assert_eq!(state(&core).mail.state, gmail::ItemState::Failed);
 
     proxy.stop_dropping();

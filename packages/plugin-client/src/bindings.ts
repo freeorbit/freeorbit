@@ -1338,6 +1338,8 @@ export type PrepareStatus_Deserialize = {
 	 *  filters. `None` when no archive is picked.
 	 */
 	extras?: ReadPhase | null,
+	/**  Why reading the archive stopped, beside mail from Gmail. */
+	extrasProblem?: string | null,
 };
 
 export type PrepareStatus_Serialize = {
@@ -1359,6 +1361,8 @@ export type PrepareStatus_Serialize = {
 	 *  filters. `None` when no archive is picked.
 	 */
 	extras: ReadPhase | null,
+	/**  Why reading the archive stopped, beside mail from Gmail. */
+	extrasProblem: string | null,
 };
 
 export type Proposal = Proposal_Serialize | Proposal_Deserialize;
@@ -1652,6 +1656,8 @@ export type TakeoutSummary = {
 export type Tell = Tell_Serialize | Tell_Deserialize;
 
 export type Tell_Deserialize = {
+	/**  Why the last send stopped before it reached anyone, if it did. */
+	problem?: string | null,
 	people: Person_Deserialize[],
 	subject: string,
 	body: string,
@@ -1687,6 +1693,8 @@ export type Tell_Deserialize = {
 };
 
 export type Tell_Serialize = {
+	/**  Why the last send stopped before it reached anyone, if it did. */
+	problem: string | null,
 	people: Person_Serialize[],
 	subject: string,
 	body: string,
@@ -1805,6 +1813,8 @@ export type WatchProblem =
 export type Watch_Deserialize = {
 	mode: WatchMode,
 	problem?: WatchProblem | null,
+	/**  Why the last check or read stopped, in words. */
+	failed?: string | null,
 	providerName?: string | null,
 	newAddress?: string | null,
 	stopped: boolean,
@@ -1822,6 +1832,8 @@ export type Watch_Deserialize = {
 export type Watch_Serialize = {
 	mode: WatchMode,
 	problem: WatchProblem | null,
+	/**  Why the last check or read stopped, in words. */
+	failed: string | null,
 	providerName: string | null,
 	newAddress: string | null,
 	stopped: boolean,
