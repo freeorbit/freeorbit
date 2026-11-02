@@ -269,6 +269,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** `proc macro panicked ... failed to open icon .../icons/32x32.png`.
 - **Fix.** `pnpm --filter @dealphabet/desktop tauri icon src-tauri/icons/icon.svg` makes the icon set from the SVG. The mobile and Windows Store icons it also makes are deleted.
 
+### The target folder grows to 39 GB in a week
+
+2026-11-03. Workaround.
+
+- **Symptom.** `target/` held 39 GB of the 81 GB used, with `target/debug/deps` at 33 GB. It held 157 linked test and app binaries, with most test crates built about 6 times. The `disk-check` skill found 0 stale files to remove.
+- **Cause.** A dependency change gives dependent binaries a new filename and leaves the old ones behind. `cargo test -p <crate>` and `cargo test --workspace` also turn on different dependency features, so each test binary exists twice. The stale copies are newer than the week `disk-check` waits for. This comes from replaying cargo's unit graph at the 21 dependency-changing commits, because `cargo clean` had already removed the files.
+- **Fix.** `debug = "line-tables-only"` in `[profile.dev]` cut the `dealphabet-core` test binary from 145 MB to 44 MB. Backtraces keep file and line numbers, but a debugger cannot show local variables. To debug with one, build with `CARGO_PROFILE_DEV_DEBUG=true`. The copies still build up, so run `cargo clean` when `target/` is large. It needs a full rebuild and no download. `CARGO_RESOLVER_FEATURE_UNIFICATION=workspace` did not remove the `-p` split.
+
 ## Agent environment
 
 ### A worktree session cannot sync with main after main changes `.claude/`
