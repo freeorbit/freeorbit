@@ -1,0 +1,136 @@
+import type { Tell } from "@dealphabet/plugin-client";
+import { Button, ConfirmDialog, ErrorLine, Pill } from "@dealphabet/ui-kit";
+
+import { StepHelp } from "../../StepHelp.tsx";
+import { stillToTell } from "./tellStatus.ts";
+import styles from "./TellContacts.module.css";
+
+/** Asks before anything is sent, with who gets it and the one server it goes through. */
+export function ConfirmSend({
+  tell,
+  count,
+  subject,
+  busy,
+  onConfirm,
+  onCancel,
+}: {
+  tell: Tell;
+  count: number;
+  subject: string;
+  busy: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const names = tell.people.filter(stillToTell).map((p) => p.name);
+  const people = count === 1 ? "1 person" : `${count} people`;
+  return (
+    <ConfirmDialog
+      title={`Send to ${people}?`}
+      confirmLabel={count === 1 ? "Send 1 message" : `Send ${count} messages`}
+      cancelLabel="Back to the message"
+      tone="primary"
+      busy={busy}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    >
+      <p>
+        Each person gets their own message from {tell.newAddress}, with the subject "{subject}". A message cannot be taken
+        back once it is sent.
+      </p>
+      <p className={styles.namesBox}>
+        {names.slice(0, 4).join(", ")}
+        {names.length > 4 ? `, and ${names.length - 4} more.` : "."}
+      </p>
+      <p className={styles.hint}>
+        This app connects to {tell.server} to send, signed in for {tell.newAddress}. It connects to no other server for
+        this.
+      </p>
+    </ConfirmDialog>
+  );
+}
+
+/** Who was sent to and who failed, with a retry for those it failed for. */
+export function Results({
+  tell,
+  busy,
+  confirming,
+  onRetry,
+  onBack,
+  onConfirm,
+  onCancel,
+}: {
+  tell: Tell;
+  busy: boolean;
+  confirming: boolean;
+  onRetry: () => void;
+  onBack: () => void;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const picked = tell.people.filter((p) => p.picked && p.email);
+  const sent = picked.filter((p) => !stillToTell(p));
+  const failed = picked.filter((p) => p.outcome === "failed");
+  const rows = [...failed, ...sent];
+  return (
+    <div>
+      <ErrorLine text={tell.problem} className={styles.error} />
+      <StepHelp stepId="accounts.tell-sent" title="About telling your contacts">
+        Messages that were sent stay sent. Retry sends only to the people it failed for.
+      </StepHelp>
+      <section className={styles.results}>
+        <div className={styles.listHead}>
+          <span className={styles.resultsTitle}>
+            {sent.length} of {picked.length} sent
+          </span>
+          {failed.length > 0 && <Pill tone="failed">{failed.length} failed</Pill>}
+          <span className={styles.push}>
+            {failed.length > 0 && (
+              <Button variant="primary" disabled={busy} onClick={onRetry}>
+                Retry the {failed.length}
+              </Button>
+            )}
+          </span>
+        </div>
+        <p className={styles.hint}>Sent from {tell.newAddress}, one message each.</p>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Person</th>
+                <th>Address</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((p) => (
+                <tr key={p.email}>
+                  <td className={styles.strong}>{p.name}</td>
+                  <td>{p.email}</td>
+                  <td>
+                    {p.outcome === "failed" ? (
+                      <span className={styles.refused}>
+                        <span className={styles.mark} aria-hidden="true">
+                          !
+                        </span>
+                        Failed. {p.message}
+                      </span>
+                    ) : (
+                      <span className={styles.done}>{p.outcome === "told" ? "Told" : "Sent"}</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className={styles.row}>
+          <Button onClick={onBack}>Tell more people</Button>
+          <span className={styles.hint}>People already told show as sent.</span>
+        </div>
+      </section>
+      {confirming && (
+        <ConfirmSend tell={tell} count={failed.length} subject={tell.subject} busy={busy} onConfirm={onConfirm} onCancel={onCancel} />
+      )}
+    </div>
+  );
+}
