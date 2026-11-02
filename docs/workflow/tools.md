@@ -18,6 +18,7 @@ Need is `required` for building and checking the app, `review` for the code revi
 | `chromium` | Draws frames to PNG, and checks them for overflow. | required | all | No frame renders. The app itself does not use it. |
 | `podman` | Runs GreenMail, the fake mail server for tests. | optional | all | Tests that need mail say so and pass, and the mail-server scenarios cannot be built. |
 | `sqlite3` | `app.mjs db`, and where `sweep.mjs` opens each scenario. | optional | all | Those two stop. |
+| `magick` | ImageMagick: the screen review's contact sheets and crops. | optional | all | Read the pictures one at a time. |
 | `gh` | Pull requests and GitHub from the command line. | optional | all | Use the website. |
 | `opencode` | The second agent tool, in [ai-tools.md](ai-tools.md). | optional | all | Use Claude Code. |
 | `systemd-run` | Starts the app for agent testing, under a memory cap. | optional | linux | `app.mjs` cannot start the app. See [Linux only](#linux-only). |
@@ -52,7 +53,7 @@ cargo install --locked cargo-audit cargo-deny cargo-machete cargo-fuzz
 These work on Linux and have not been tried elsewhere. The app itself is meant to run on Windows too, and [the build order](build-order.md#open-questions) says what is untested there.
 
 - **Agent app testing.** `.claude/skills/app-testing/scripts/app.mjs` uses `systemd-run` for its memory cap, and `/tmp`. Without systemd, an agent can run every check but cannot drive the app.
-- **The screenshot sweep.** `.claude/skills/app-testing/scripts/sweep.mjs` drives the app through `app.mjs`, so it needs the same.
+- **The screen review.** `.claude/skills/screen-review/scripts/sweep.mjs` drives the app through `app.mjs`, so it needs the same.
 - **`chromium` by name.** `tools/design/render.py` and `tools/design/check.mjs` call `chromium`, so it has to be on the path under that name.
 - **The disk check.** `.claude/skills/disk-check/scripts/check.sh` uses GNU `df`.
 - **`pnpm fuzz`.** It sets `RUSTC_BOOTSTRAP` in the shell's Unix form.

@@ -95,20 +95,9 @@ The window uses the desktop GPU. Leave `WEBKIT_DISABLE_DMABUF_RENDERER` unset, b
 
 To test a model download, run `DEALPHABET_TEST_MODEL=1 node $S start --fresh`. The app then lists a 1.2 MB test model instead of the full ones. Do not download a full model unless the task is about that model.
 
-## 3. Look at every screen
+## 3. Look at many screens
 
-When a change touches shared styles, when Ken reports a small visual issue, or when you are unsure a screen looks right, sweep instead of clicking through. It is not part of the checks. Name only the screens a change touches. The whole sweep takes about 5 minutes, so run it only for a change to shared styles or `ui-kit`.
-
-```bash
-node .claude/skills/app-testing/scripts/sweep.mjs                     # every scenario, in both looks
-node .claude/skills/app-testing/scripts/sweep.mjs gmail-setup-paused app-settings  # named screens, the usual way
-node .claude/skills/app-testing/scripts/sweep.mjs --pass stress       # one look
-node .claude/skills/app-testing/scripts/sweep.mjs --accept            # the latest pictures become the accepted ones
-```
-
-Each scenario opens where its journey was left, and Settings and the Catalog are added. The `default` look is what a new user sees. The `stress` look is Light, Round corners, Compact, Large text, and narrow, because many small faults show only there. Pictures are in `.cache/sweep/latest/`, and the run lists only those that differ from the accepted ones, so read just those. Crop and enlarge to judge corners and borders. Scenarios keep no passwords, so a screen behind a sign-in shows as signed out.
-
-Accepted pictures stay on this computer. Accept after you have looked at the changes.
+To look over screens rather than test a flow, use the `screen-review` skill.
 
 ## 4. Compare with the design
 

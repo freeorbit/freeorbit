@@ -1,23 +1,32 @@
 #!/usr/bin/env node
-// Screenshots of every scenario, for looking at the UI, not for testing it.
-// It opens each scenario where its journey was left, in the default look and
-// in a stress look, and lists only the pictures that changed since the last
-// accepted run. Run from anywhere. See ../SKILL.md.
+// Screenshots for looking at the UI, not for testing it. It opens each named
+// screen where its journey was left, in the default look and a stress look,
+// and lists only the pictures that changed since the last accepted run. Run
+// from anywhere. See ../SKILL.md.
 //
-//   node sweep.mjs [--pass default|stress] [scenario ...]
+//   node sweep.mjs [--pass default|stress] [screen ...]
+//   node sweep.mjs --sheets     the changed pictures, six to a sheet
+//   node sweep.mjs --places     record where each scenario opens
 //   node sweep.mjs --accept     the latest pictures become the accepted ones
 
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../../../..");
-const APP = join(HERE, "app.mjs");
-const LATEST = join(REPO, ".cache/sweep/latest");
-const ACCEPTED = join(REPO, ".cache/sweep/accepted");
+const APP = join(HERE, "../../app-testing/scripts/app.mjs");
+const SWEEP = join(REPO, ".cache/sweep");
+const LATEST = join(SWEEP, "latest");
+const ACCEPTED = join(SWEEP, "accepted");
+const SHEETS = join(SWEEP, "sheets");
+/** Where each scenario opens, and the commit last accepted, for scope.mjs. */
+export const PLACES = join(SWEEP, "places.json");
+export const ACCEPTED_AT = join(SWEEP, "accepted-at");
+const CHANGED = join(SWEEP, "changed.json");
+const ON_A_SHEET = 6;
 const APP_DB = "/tmp/dealphabet-agent/data/app.dealphabet.desktop/app.sqlite";
 
 /** The looks to sweep. Stress puts the choices most likely to break together. */
@@ -30,7 +39,7 @@ export const PASSES = {
 };
 
 /** Screens no scenario's journey opens on, with the scenario to see them from. */
-const APP_SCREENS = [
+export const APP_SCREENS = [
   { name: "app-catalog", scenario: "gmail-fresh", route: "#/catalog" },
   { name: "app-settings", scenario: "gmail-fresh", route: "#/settings" },
 ];
@@ -76,8 +85,8 @@ function scenarios() {
     .map((line) => line.split("\t")[2]);
 }
 
-function place() {
-  const res = spawnSync("sqlite3", [APP_DB, "SELECT plugin_id || '|' || part FROM journey_place LIMIT 1"], {
+function place(db = APP_DB) {
+  const res = spawnSync("sqlite3", [db, "SELECT plugin_id || '|' || part FROM journey_place LIMIT 1"], {
     encoding: "utf8",
   });
   return res.stdout ?? "";
@@ -89,7 +98,9 @@ function shoot(shot, pass) {
   if (pass.size) start.push("--size", pass.size);
   const started = app(...start);
   if (!started.ok) return started.out.trim().split("\n").pop();
-  const steps = [`go ${shot.route ?? routeFor(place())}`];
+  const left = place();
+  shot.places[shot.name] = shot.route ?? left.trim();
+  const steps = [`go ${shot.route ?? routeFor(left)}`];
   if (pass.look) {
     steps.push(`eval Object.assign(document.documentElement.dataset,${JSON.stringify(pass.look)}) && 1`);
   }
@@ -106,6 +117,8 @@ function sweep(args) {
   const every = [...all, ...APP_SCREENS];
   const shots = named.length > 0 ? every.filter((s) => named.includes(s.name)) : every;
   const failed = [];
+  const places = existsSync(PLACES) ? JSON.parse(readFileSync(PLACES, "utf8")) : {};
+  const toRead = [];
   for (const passName of passNames) {
     const folder = join(LATEST, passName);
     mkdirSync(folder, { recursive: true });
@@ -113,7 +126,7 @@ function sweep(args) {
     for (const shot of shots) {
       const path = join(folder, `${shot.name}.png`);
       rmSync(path, { force: true });
-      const problem = shoot({ ...shot, path }, PASSES[passName]);
+      const problem = shoot({ ...shot, path, places }, PASSES[passName]);
       if (problem || !existsSync(path)) {
         failed.push(`${passName}/${shot.name}: ${problem}`);
         continue;
@@ -123,21 +136,64 @@ function sweep(args) {
     }
     const { added, changed, same, repeats } = compare(pictures);
     console.log(`${passName}: ${pictures.length} pictures, ${same} unchanged, ${repeats} repeat another`);
-    for (const name of [...changed, ...added]) console.log(`  ${join(folder, `${name}.png`)}`);
+    for (const name of [...changed, ...added]) {
+      toRead.push(join(folder, `${name}.png`));
+      console.log(`  ${join(folder, `${name}.png`)}`);
+    }
   }
+  writeFileSync(PLACES, JSON.stringify(places, null, 1));
+  writeFileSync(CHANGED, JSON.stringify(toRead));
   for (const line of failed) console.log(`FAILED ${line}`);
   app("stop");
   process.exit(failed.length === 0 ? 0 : 1);
 }
 
+/** Record where each scenario opens, with no app and no picture. */
+function learnPlaces() {
+  const places = Object.fromEntries(APP_SCREENS.map((screen) => [screen.name, screen.route]));
+  const data = join(SWEEP, "places-data");
+  for (const name of scenarios()) {
+    rmSync(data, { recursive: true, force: true });
+    const built = spawnSync("cargo", ["run", "--quiet", "-p", "dealphabet-testdata", "--", "scenario", name, "--data", data], {
+      cwd: REPO,
+      encoding: "utf8",
+    });
+    if (built.status === 0) places[name] = place(join(data, "app.sqlite")).trim();
+    else console.log(`could not build ${name}`);
+  }
+  rmSync(data, { recursive: true, force: true });
+  writeFileSync(PLACES, JSON.stringify(places, null, 1));
+  console.log(`Recorded where ${Object.keys(places).length} screens open.`);
+}
+
+/** The changed pictures on contact sheets, so a first look costs less. */
+function sheets() {
+  const pictures = JSON.parse(readFileSync(CHANGED, "utf8"));
+  rmSync(SHEETS, { recursive: true, force: true });
+  mkdirSync(SHEETS, { recursive: true });
+  for (let at = 0; at < pictures.length; at += ON_A_SHEET) {
+    const out = join(SHEETS, `sheet-${at / ON_A_SHEET}.png`);
+    const labelled = pictures
+      .slice(at, at + ON_A_SHEET)
+      .flatMap((path) => ["-label", path.split("/").slice(-2).join("/").replace(".png", ""), path]);
+    const layout = ["-tile", "3x2", "-geometry", "660x+4+4", out];
+    execFileSync("magick", ["montage", "-pointsize", "18", "-background", "#333", "-fill", "white", ...labelled, ...layout]);
+    console.log(out);
+  }
+}
+
+function accept() {
+  mkdirSync(ACCEPTED, { recursive: true });
+  cpSync(LATEST, ACCEPTED, { recursive: true });
+  writeFileSync(ACCEPTED_AT, execFileSync("git", ["rev-parse", "HEAD"], { cwd: REPO, encoding: "utf8" }));
+  console.log(`Accepted the pictures in ${LATEST}.`);
+}
+
 function main() {
   const args = process.argv.slice(2);
-  if (args.includes("--accept")) {
-    mkdirSync(ACCEPTED, { recursive: true });
-    cpSync(LATEST, ACCEPTED, { recursive: true });
-    console.log(`Accepted the pictures in ${LATEST}.`);
-    return;
-  }
+  if (args.includes("--accept")) return accept();
+  if (args.includes("--sheets")) return sheets();
+  if (args.includes("--places")) return learnPlaces();
   sweep(args);
 }
 
