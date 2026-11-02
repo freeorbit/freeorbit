@@ -114,14 +114,14 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Chunk 7: choose a provider
 
-- **Review.** Chunk 7 was first built as a questionnaire. GM-03, GM-04, and GM-05 were revised on 2026-10-28 to a list of offerings and an explicit pick, and the page was rebuilt to match. The stories, flows, and the frames `gm-prepare` and `gm-prepare-ai` await review.
-- **Test-data gaps.** The Gmail [test-data.md](../plugins/degoogle-gmail/test-data.md) was refreshed for the revised stories. Its proposed rules were accepted, except a `.test` new address on a synthetic provider. Its new gaps await review.
+- **Review.** Ken confirms this, and chunk 7 then moves to Done. Chunk 7 was first built as a questionnaire, and GM-03, GM-04, and GM-05 were revised on 2026-10-28 to a list of offerings and an explicit pick. The Prepare frames were accepted on 2026-10-28 and the stories on 2026-10-29, and on 2026-11-02 the screen's text matched the frame. `gm-prepare` still differs from the app in three ways: its help strip sits under the title, where the app follows the decision and puts it first, its rows have borders, and its button sits in a fixed footer.
+- **Test-data gaps.** The Gmail [test-data.md](../plugins/degoogle-gmail/test-data.md) is still a draft awaiting Ken's review. Its proposed rules were accepted, except a `.test` new address on a synthetic provider. On 2026-11-02 the gaps already decided were marked Resolved there, and the rest await review.
 - **Provider copy.** The privacy and encryption lines in `plugins/degoogle-gmail/data/providers.toml` are draft copy. The free tiers and custom domains were rechecked on 2026-10-28, those two lines were not.
 
 ### Chunk 13: new mailbox setup
 
 - **International domains.** A domain with accented or non-Latin letters is refused for now. Accepting it needs the `idna` crate, a new dependency.
-- **Synthetic provider snapshots.** D12 Base is built in `tools/testdata` and used through the plugin's `*_with` calls. The app always shows the shipped list. Grows, Many, and Single wait for a GM-03 chunk. `setup-guide-missing` asserts only that the parser refuses it, until a story decides what the step shows.
+- **Synthetic provider snapshots.** D12 Base is built in `tools/testdata` and used through the plugin's `*_with` calls. The app always shows the shipped list. `setup-guide-missing` asserts only that the parser refuses it, until a story decides what the step shows. The other D12 snapshots are under "Unbuilt test data" below.
 - **Signup notes.** The per-provider line under "create the account" in `data/providers.toml` was written from memory on 2026-10-29. Check each against the provider's signup page.
 - **Mailfence signup page.** The Mailfence site blocked the check on 2026-10-29, so its setup button opens the home page. Confirm the signup address and set `signup` in `data/providers.toml`.
 
@@ -129,7 +129,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 - **Proton and Tuta import steps.** The frames name Proton's import page, contacts, and calendar in general terms. The exact pages, and whether each takes an mbox, a vCard, and an iCal file, are checked against Proton's and Tuta's help before the step text and links ship. The step buttons open each provider's app (`mail_import`, `contacts_import`, `calendar_import` in `data/providers.toml`), not a checked import page.
 - **IMAP servers and limits.** `imap_host` and `app_password_page` in `data/providers.toml` were written from memory on 2026-10-30. Check each against the provider's help, which plans allow IMAP, and each plan's IMAP and SMTP limits.
-- **Folder list for the test data.** D05's folder rule was decided on 2026-10-30. The generator's mail has only Inbox and four user labels, so Spam, Trash, and the flags are not exercised yet. The next refresh that touches GM-07 can bring D05 in line.
+- **Folder list for the test data.** The rule was decided on 2026-10-30, and D05 states it. Spam is exercised by the Gmail mailbox and the mail reader's tests. The Takeout generator's mail still has only Inbox and four user labels, so a move from a Takeout does not exercise Spam, Trash, or the flags. The next refresh that touches GM-07 can bring it in line.
 
 ### Chunk 19: backup, restore, storage move
 
@@ -147,24 +147,20 @@ The one place for every question the app and its plugins have not settled: desig
 - **Your own model file.** The runner is answered (an Ollama already on the computer, or a downloaded llama.cpp server). Bringing your own model file depends on which formats the runner is set up for.
 - **What the assistant may see** beyond 20d. Chunk 20d shows only what a pressed control adds (decided 2026-11-01). Checklist-wide questions and message contents stay undecided.
 - **Real models.** Chunk 20d ran against a stub model. How well a real model compares, explains, and keeps both addresses in a draft is not tested.
-- **Real models and tools for proposals.** Chunk 20e ran against a stub model and a stub tool server. Whether a real model returns the JSON a proposal needs, and whether Ollama and the llama.cpp runner both take `response_format`, is not tested. Nor is a real tool server, such as Playwright over MCP.
+- **Real models and tools for proposals.** Chunk 20e ran against a stub model and a stub tool server. Whether a real model returns the JSON a proposal needs, and whether Ollama and the llama.cpp runner both take `response_format`, is not tested. Nor is a real tool server, such as Playwright over MCP. Cloud services retry without JSON mode after a 400. Ollama and the llama.cpp runner do not, so a refusal there shows only a generic failure.
 - **A model per task.** Using local for one control and cloud for another, on its own, is not designed (2026-11-02). A plugin uses one model until the user changes it. It waits for a real need.
 - **20e assumptions, for correction.** No sign-in token for the tool server. When the tool fails, the panel says so and no model is asked. A reply that cannot be read as a proposal shows an error line and no Save. A proposal stays through closing the panel and ends when the user leaves the row, like its topic.
-
-### Chunk 21: appearance customization
-
-- **Frames.** APP-26 is written (2026-10-30) and has no frame yet. Its Settings frames are drawn at the start of chunk 21.
 
 ### Not tied to a chunk yet
 
 - **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The final names and branding come from [the vision](../app/vision.md), after research. Ken will ask for the research when it is time.
-- **Older GM-31 fixtures.** `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` are in the test-data spec and not built. No chunk holds them.
-- **Security tools.** A secret scan, such as `gitleaks`, and fuzzing the mbox and archive parsers, such as `cargo-fuzz`. Each is a new tool, so Ken decides, after the first full pass on the new rubric.
+- **Unbuilt test data.** On 2026-11-02, 115 of the 172 fixtures and scenarios the Gmail spec names were not in the generator or its fixtures. That is a match by name, so some cases may be tested under other names. They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The D12 Grows, Many, and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
+- **Security tools.** A secret scan, such as `gitleaks`, and fuzzing the mbox and archive parsers, such as `cargo-fuzz`. Each is a new tool, so Ken decides. The first full pass on the new rubric is done, so this is ready to decide.
 - **Open source and community plugins.** What "mature enough to open source" means, and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions.md](decisions.md).
 - **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.
 - **Sending a found link for review.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
 - **Theme import**, when it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out.
-- **The estimate in GM-02.** It is a quick pass over the headers before the full scan, counting what GM-13 would. How wrong it may be waits until real archives measure it.
+- **The estimate in GM-02.** It counts sender domains before the full scan, so it is not what GM-13 finds: 27 against 22 on the enumerated mailbox (2026-11-02). How wrong it may be waits until real archives measure it.
 
 ### Testing with real providers (deferred)
 
@@ -219,3 +215,4 @@ Settled. Kept so the reason behind a chunk is not lost. The decision itself is i
 - **Chunk 13.** Ken chose to draw the setup frames before building, and to save the guide and the address only ([decisions](decisions.md)). The password, the user-entered host approval, the fake mail server, and the keychain rule wait until chunk 14. `gm-prepare-setup`, `gm-prepare-setup-refused`, and `gm-prepare-own-domain` were redrawn, and Ken accepted them on 2026-10-29.
 - **Chunk 14.** The chunk-start check found that `gm-move` showed an IMAP copy to Proton, which the architecture guides to Proton's own import, and that the folder choice, the guided import, contacts, calendar, and the check had no frame. Ken split the chunk on 2026-10-29: 14 is the guided path and the check, with no new libraries, and 14b is the IMAP copy. The frames were drawn first, and accepted on 2026-10-30. For a provider the plugin cannot read, the user types the new-side count ([decisions](decisions.md)).
 - **Ollama and tools.** Checked 2026-11-01 at the 20e start: Ollama's [tool calling docs](https://docs.ollama.com/capabilities/tool-calling) show the client running the tool. So the app is the caller.
+- **Chunk 21 frames.** `app-settings` and `app-settings-custom` show APP-26, and on 2026-11-02 the app offered every choice they show.

@@ -4,7 +4,7 @@ Written blind from the overview, stories, flows, and [test-data-rules.md](test-d
 
 Updated: 2026-11-02
 
-Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24. On 2026-10-30 D11, its fixtures, a journey state, and the gaps were refreshed for the changed GM-20. On 2026-11-01 D16, its fixtures, a journey state, and the gaps were refreshed for the changed GM-29, and Ken accepted that refresh's proposed rules the same day. Later on 2026-11-01 D16, its fixtures, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules the same day.
+Status: draft, awaiting Ken's review. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24. On 2026-10-30 D11, its fixtures, a journey state, and the gaps were refreshed for the changed GM-20. On 2026-11-01 D16, its fixtures, a journey state, and the gaps were refreshed for the changed GM-29, and Ken accepted that refresh's proposed rules the same day. Later on 2026-11-01 D16, its fixtures, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules the same day. On 2026-11-02 the folder list, the address gap, and Compare two were brought in line with what had been decided.
 
 The main input is a Google Takeout archive the user downloads. It holds mail as mbox with Gmail labels, contacts as vCard, and calendars as iCal. The power-user variant reads the same mailbox through read-only IMAP with an app password. Some stories still say "connect Gmail". In this spec, "connect" means "load a Takeout archive", or "connect by IMAP" for the variant. Each dataset says which door it uses.
 
@@ -412,7 +412,7 @@ Filters come in the Atom XML shape Gmail exports, pending the shape check of whe
 
 **A passing run shows:**
 
-- The GM-07 folder list makes a clear choice about which system labels are folders. The manifest holds the expected list once that is decided (see Gaps).
+- The GM-07 folder list follows the rule decided on 2026-10-30: a folder is a Gmail label other than Important, Starred, Unread, Opened, All Mail, and the Category labels. A message with no folder label is Archived. Spam and Trash start unticked. The manifest holds the expected list.
 - GM-12 lists every filter and label, and nothing is recreated.
 - The "recreate myself" and "ignore" marks survive pause and restart.
 
@@ -640,7 +640,6 @@ Refused:
 
 - the old address `mara.lindqvist@gmail.test`;
 - an address with no `@`;
-- an address with leading or trailing spaces, unless they are trimmed (see Gaps);
 - a 65-character local part;
 - `user@localhost`.
 
@@ -966,12 +965,12 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Assess and Discover without a live connection.** Resolved 2026-10-28. They run from the archive. D04 is scanned from the archive.
 - **Forwarding with Takeout only.** GM-11 needs a change in Gmail settings, which the plugin cannot read from an archive. The data only covers what arrives at the new address (D09). It cannot cover checking that forwarding is on at Google.
 - **Where Monitor's mail comes from.** Resolved 2026-10-28. GM-21 watches the new mailbox for mail the snapshot missed. Where that mailbox cannot be read, a newer Takeout can be brought in. D09 is forwarded mail at the new mailbox.
-- **Which labels count as folders.** GM-07 does not say. It is unclear whether All mail, Important, Unread, the Category labels, Spam, and Trash are offered, or whether they are copied by default.
+- **Which labels count as folders.** Resolved 2026-10-30. See D05.
 - **How counts work with labels.** GM-10 does not say whether a message with three labels counts once or three times on each side. It also does not say how exact duplicates count.
 - **Service estimate tolerance.** GM-02 says the service count is an estimate. Nothing sets how close it must be to the manifest.
 - **Filters in Takeout.** It is unclear whether Takeout includes filters at all, or whether the user exports them separately. GM-12 data waits on the shape check.
 - **Contacts without an email.** It is unclear whether GM-19 hides them or shows them as unreachable.
-- **Address rules.** GM-06 says "looks usable" without rules. It does not cover trimming, IDN domains, plus-addresses, or re-entering the old address. Nor does it say whether the check looks up DNS or MX, which would need a fake resolver, or whether it strips a pasted display name or `mailto:`. GM-24 now accepts an address on any domain, with advanced mode on or off, so D13 accepts both. It still does not say whether an accepted address survives a later re-pick.
+- **Address rules.** Resolved 2026-10-29. Spaces around the address are dropped. A pasted name, `mailto:`, or a space inside is refused. Accented and non-Latin letters are refused, and an `xn--` domain is accepted. Nothing is looked up on the network. A re-pick keeps the address and says which provider it was entered under. The Unclear lines and `addr-own-unclear` are sorted into accepted and refused from this when that fixture is built.
 - **Setup guide content.** GM-06 says the guide matches the pick. It does not say what the step shows when the snapshot has no guide for the picked provider (`setup-guide-missing`). It also does not say whether a typed address that has not been accepted yet survives a pause.
 - **A second archive.** Resolved for Monitor on 2026-10-30. GM-21 reads a newer Takeout only for new senders. It does not replace the Prepare archive or clear the move. Still open for a fresh start.
 - **Older or foreign archive at Monitor.** GM-21 does not say what happens when the archive brought in is older than the Prepare archive, or comes from a different Gmail address. Data asserts only that nothing from Prepare changes.
@@ -983,7 +982,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **The privacy fact.** GM-03 does not say what it holds: the country, ads, logging, or something else. D12 treats it as free text.
 - **Broken snapshots.** GM-03 does not say how a missing fact, a duplicate row, an empty snapshot, or a stale date is shown. The fixtures exist, and most have no expected result yet.
 - **A picked provider that leaves.** GM-04 covers an added provider, not a picked one that a later snapshot removes or renames.
-- **Compare two.** GM-05 does not say which two providers the suggestion uses, or what it does when only one is on screen. Nor does it say whether "on screen" means the whole list or the rows in view, or what happens when AI is on and the model runner fails.
+- **Compare two.** Resolved 2026-11-01. The suggestion compares the first two rows of the whole list, and is left out with one row. What happens when AI is on and the model runner fails is still open.
 - **Category label alone.** Resolved 2026-10-29. A Gmail category label does not by itself create a row, add a kind, or set a category. `scan-category-only` expects no row.
 - **Kind on a repeated sender.** When the only reason for a row is a second message, or list headers, GM-13 does not name a kind to display. D17 expects the row, with no subject kind.
 - **Cc.** GM-13 does not say whether Cc counts as "who I wrote to". `scan-cc-only` has no expected row yet.
