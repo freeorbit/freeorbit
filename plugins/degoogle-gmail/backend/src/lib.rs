@@ -2,6 +2,8 @@
 
 mod assistant;
 mod finish;
+#[doc(hidden)]
+pub mod fuzz;
 mod gmail_imap;
 mod imap;
 mod mail {

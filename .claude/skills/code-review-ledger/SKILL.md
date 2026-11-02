@@ -57,7 +57,7 @@ Run the scanners yourself. The agent has no shell and no network for this. Write
 If any scanner is missing, stop and give Ken the install command. Do not install it:
 
 ```bash
-sudo pacman -S cargo-audit cargo-deny osv-scanner cargo-machete
+sudo pacman -S cargo-audit cargo-deny osv-scanner cargo-machete gitleaks cargo-fuzz
 ```
 
 Every run, about 15 seconds in all:
@@ -69,6 +69,7 @@ cargo audit --json > $SCAN/cargo-audit.json 2> $SCAN/cargo-audit.err
 cargo deny check advisories > $SCAN/deny-advisories.txt 2>&1
 osv-scanner scan source -L Cargo.lock -L pnpm-lock.yaml --format json > $SCAN/osv.json 2> $SCAN/osv.err
 pnpm audit --json > $SCAN/pnpm-audit.json 2> $SCAN/pnpm-audit.err
+gitleaks detect --source . --redact --no-banner --report-format json --report-path $SCAN/gitleaks.json > $SCAN/gitleaks.err 2>&1
 ```
 
 New advisories are published against versions already in the lockfile, so these run even when nothing changed.
@@ -80,6 +81,13 @@ cargo metadata --format-version 1 --locked | python3 -I .claude/skills/code-revi
 pnpm outdated -r --format json > $SCAN/pnpm-outdated.json 2> $SCAN/pnpm-outdated.err
 cargo machete > $SCAN/machete.txt 2>&1
 cargo deny check bans licenses sources > $SCAN/deny-policy.txt 2>&1
+```
+
+Full mode only, about 2 minutes, with no model. A crash leaves its input under `fuzz/artifacts/` and a non-zero exit:
+
+```bash
+pnpm --silent fuzz mbox -- -max_total_time=60 > $SCAN/fuzz-mbox.txt 2>&1
+pnpm --silent fuzz archive -- -max_total_time=60 > $SCAN/fuzz-archive.txt 2>&1
 ```
 
 `cargo deny check bans licenses sources` needs a `deny.toml` at the root. If there is none, draft a minimal one (the licenses the lockfile already uses, crates.io as the only source, `allow-wildcard-paths` for our own path dependencies), test it with `cargo deny --config <draft> check bans licenses sources`, show it to Ken, and skip that check until he agrees. Note that `--config` goes before `check`.

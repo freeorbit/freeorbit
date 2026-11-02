@@ -40,6 +40,7 @@ project-dealphabet/
     testdata/             Rust crate: seeded synthetic data, fixtures, and app-state scenarios
     design/               Renders the design frames, checks them, and writes the icon sheet
     ai/                   Generates and checks OpenCode agent adapters
+  fuzz/                   Fuzz targets for the readers that take outside files, in a workspace of their own
 ```
 
 ## Each level
@@ -123,6 +124,10 @@ Scripts for the design frames: `render.py` writes the review PNGs, `check.mjs` f
 ### `tools/check` and `tools/docs`
 
 `pnpm check` runs every check with one line each, and `pnpm doc:check` checks the docs' links, index, story IDs, and frames. Neither knows any feature.
+
+### `fuzz`
+
+`pnpm fuzz <target> -- -max_total_time=60` runs one target, `mbox` or `archive`. The plugin's `fuzz` module is its way in. The crate keeps its own lockfile, so the app never builds it. It runs on the system's stable Rust through `RUSTC_BOOTSTRAP`. The review runs both targets in full mode.
 
 ### `tools/catalog` (not built)
 

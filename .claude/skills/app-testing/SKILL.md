@@ -26,6 +26,12 @@ pnpm check          # every check, with one line each; output is in .cache/check
 pnpm check --fast   # all but the Rust tests
 ```
 
+The mail-server journey states take about a minute, so they are left out of both. Run them after changing the copy, the send, or Gmail over IMAP:
+
+```bash
+cargo test -p dealphabet-testdata mail_server_states -- --ignored
+```
+
 A Rust command change shows up in the TypeScript only after `cargo test --workspace` has rewritten `bindings.ts`. Commit that file with the change.
 
 ## 2. Run and look

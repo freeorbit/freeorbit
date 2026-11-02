@@ -1,0 +1,31 @@
+# Fuzz targets for the readers that take outside files. Its own workspace, so
+# the app's build and lockfile never see it. Run: pnpm fuzz <target> -- -max_total_time=60
+
+[package]
+name = "dealphabet-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+dealphabet-degoogle-gmail = { path = "../plugins/degoogle-gmail/backend" }
+
+[[bin]]
+name = "mbox"
+path = "fuzz_targets/mbox.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "archive"
+path = "fuzz_targets/archive.rs"
+test = false
+doc = false
+bench = false

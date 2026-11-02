@@ -1,0 +1,232 @@
+//! Journey points that a mail server has to leave behind. Each starts its own
+//! GreenMail, which stops when the state is built. The results stay, but
+//! scenarios keep passwords in memory, so the app shows these as signed out,
+//! and going on from one needs a new sign-in against a running server.
+
+use std::collections::BTreeSet;
+
+use dealphabet_core::{Core, CoreError};
+use dealphabet_degoogle_gmail as gmail;
+use dealphabet_plugin_api::PluginError;
+
+use super::gmail_mailbox;
+use super::journey_states::{small_with_provider, tick_people};
+use super::scenarios::{gmail_prepare_started, note_archive};
+use super::takeout::Profile;
+use super::GMAIL_USER;
+use crate::greenmail::{DropProxy, Greenmail, PASSWORD, USER};
+use crate::scenarios::Scenario;
+
+const GMAIL: &str = "degoogle-gmail";
+/// Bytes through the proxy before it drops the connection, just after the
+/// sign-in, or partway through a message.
+const DROP_COPY_AFTER: u64 = 300;
+/// The folder the connection drops on. The others copy first.
+const FAILING_FOLDER: &str = "Travel";
+const DROP_SEND_AFTER: u64 = 400;
+
+pub fn all() -> Vec<Scenario> {
+    vec![
+        Scenario {
+            name: "gmail-provider-repick-after-copy",
+            about: "Inbox and Receipts were copied to Fastmail, Travel was not, and the user is back on Prepare to pick again. Needs Podman to build.",
+            build: repick_after_copy,
+        },
+        Scenario {
+            name: "gmail-move-folder-failed",
+            about: "The other folders are copied, and the connection dropped on Travel, so it is marked failed. Needs Podman to build.",
+            build: move_folder_failed,
+        },
+        Scenario {
+            name: "gmail-notify-partial-fail",
+            about: "12 people with the message edited: 8 were sent, and the connection dropped for the rest. Needs Podman to build.",
+            build: notify_partial_fail,
+        },
+        Scenario {
+            name: "gmail-advanced-imap",
+            about: "Gmail was read over IMAP with an app password, and the summary is shown. Needs Podman to build.",
+            build: advanced_imap,
+        },
+    ]
+}
+
+fn other(message: impl ToString) -> CoreError {
+    PluginError::Other(message.to_string()).into()
+}
+
+fn server() -> Result<Greenmail, CoreError> {
+    Greenmail::start()
+        .map_err(other)?
+        .ok_or_else(|| other("This state needs Podman: sudo pacman -S podman"))
+}
+
+/// The tiny archive read, Fastmail picked, and signed in at `port`.
+fn copy_ready(core: &Core, port: u16) -> Result<(), CoreError> {
+    note_archive(core, Profile::Tiny)?;
+    let ctx = core.context(GMAIL)?;
+    gmail::read_takeout(&ctx, &mut || false)?;
+    gmail::pick_provider(&ctx, "fastmail")?;
+    gmail::use_address(&ctx, USER)?;
+    core.approve_host(GMAIL, gmail::COPY_HOST_ID, "127.0.0.1", port)?;
+    let names: Vec<String> = folders(core)?.into_iter().map(|f| f.name).collect();
+    if let Some(refused) = gmail::copy_connect(&ctx, USER, PASSWORD, &names)? {
+        return Err(other(refused));
+    }
+    core.set_journey_place(GMAIL, "move", "")?;
+    Ok(())
+}
+
+fn folders(core: &Core) -> Result<Vec<gmail::CopyFolder>, CoreError> {
+    let state = gmail::move_state(&core.context(GMAIL)?, &core.jobs()?)?;
+    Ok(state.copy.map(|copy| copy.folders).unwrap_or_default())
+}
+
+fn begin(core: &Core, included: BTreeSet<String>) -> Result<(), CoreError> {
+    gmail::copy_begin(&core.context(GMAIL)?, &included)?;
+    Ok(())
+}
+
+fn every_folder(core: &Core) -> Result<BTreeSet<String>, CoreError> {
+    let state = gmail::move_state(&core.context(GMAIL)?, &core.jobs()?)?;
+    Ok(state
+        .folders
+        .into_iter()
+        .filter(|folder| folder.included)
+        .map(|folder| folder.name)
+        .collect())
+}
+
+fn repick_after_copy(core: &Core) -> Result<(), CoreError> {
+    let mail = server()?;
+    copy_ready(core, mail.port)?;
+    begin(core, ["Inbox", "Receipts"].map(str::to_owned).into())?;
+    gmail::run_copy_job(&core.context(GMAIL)?, &mut || false)?;
+    core.set_journey_place(GMAIL, "prepare", "")?;
+    Ok(())
+}
+
+fn move_folder_failed(core: &Core) -> Result<(), CoreError> {
+    let mail = server()?;
+    let proxy = DropProxy::start(mail.port, DROP_COPY_AFTER).map_err(other)?;
+    proxy.stop_dropping();
+    copy_ready(core, proxy.port)?;
+    let mut included = every_folder(core)?;
+    included.remove(FAILING_FOLDER);
+    begin(core, included)?;
+    let ctx = core.context(GMAIL)?;
+    gmail::run_copy_job(&ctx, &mut || false)?;
+    proxy.start_dropping();
+    begin(core, [FAILING_FOLDER.to_owned()].into())?;
+    gmail::run_copy_job(&ctx, &mut || false)?;
+    Ok(())
+}
+
+fn notify_partial_fail(core: &Core) -> Result<(), CoreError> {
+    let mail = server()?;
+    small_with_provider(core, "fastmail", USER)?;
+    let ctx = core.context(GMAIL)?;
+    core.approve_host(GMAIL, gmail::COPY_HOST_ID, "127.0.0.1", mail.port)?;
+    if let Some(refused) = gmail::copy_connect(&ctx, USER, PASSWORD, &[])? {
+        return Err(other(refused));
+    }
+    gmail::tell_set_message(
+        &ctx,
+        "My new address",
+        "I have moved. Please use my new address from now on.",
+    )?;
+    tick_people(core, 0, 8)?;
+    core.approve_host(GMAIL, gmail::TELL_HOST_ID, "127.0.0.1", mail.smtp_port)?;
+    gmail::run_tell_job(&ctx, &mut || false)?;
+    tick_people(core, 8, 4)?;
+    let proxy = DropProxy::start(mail.smtp_port, DROP_SEND_AFTER).map_err(other)?;
+    core.approve_host(GMAIL, gmail::TELL_HOST_ID, "127.0.0.1", proxy.port)?;
+    gmail::run_tell_job(&ctx, &mut || false)?;
+    core.set_journey_place(GMAIL, "accounts", "contacts")?;
+    Ok(())
+}
+
+fn advanced_imap(core: &Core) -> Result<(), CoreError> {
+    let mail = server()?;
+    gmail_mailbox::seed(mail.port, GMAIL_USER).map_err(other)?;
+    gmail_prepare_started(core)?;
+    let ctx = core.context(GMAIL)?;
+    gmail::pick_provider(&ctx, "fastmail")?;
+    gmail::use_address(&ctx, USER)?;
+    core.approve_host(GMAIL, gmail::GMAIL_IMAP_HOST_ID, "127.0.0.1", mail.port)?;
+    let signed_in = gmail::gmail_imap_connect(&ctx, GMAIL_USER, PASSWORD)?;
+    if let Some(problem) = signed_in.problem {
+        return Err(other(problem));
+    }
+    gmail::gmail_imap_read(&ctx, &mut || false)?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gmail::{FolderState, TellOutcome};
+
+    fn build(name: &str) -> (tempfile::TempDir, Core) {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::open(dir.path()).unwrap();
+        let scenario = all().into_iter().find(|s| s.name == name).unwrap();
+        (scenario.build)(&core).unwrap_or_else(|err| panic!("{name}: {err}"));
+        (dir, core)
+    }
+
+    fn states(core: &Core) -> Vec<(String, FolderState)> {
+        folders(core)
+            .unwrap()
+            .into_iter()
+            .map(|folder| (folder.name, folder.state))
+            .collect()
+    }
+
+    /// About a minute, one GreenMail per state, so it is left out of a normal
+    /// run. Run it after changing the copy, the send, or Gmail over IMAP:
+    /// `cargo test -p dealphabet-testdata mail_server_states -- --ignored`
+    #[test]
+    #[ignore = "about a minute of GreenMail"]
+    fn the_mail_server_states_hold_what_they_say() {
+        if !crate::greenmail::podman_available() {
+            eprintln!("skipped: Podman is not installed, so there is no GreenMail");
+            return;
+        }
+        let (_dir, core) = build("gmail-provider-repick-after-copy");
+        let held = states(&core);
+        let state = |name: &str| held.iter().find(|(n, _)| n == name).map(|(_, s)| *s);
+        assert_eq!(state("Inbox"), Some(FolderState::Copied));
+        assert_eq!(state("Receipts"), Some(FolderState::Copied));
+        assert_ne!(state("Travel"), Some(FolderState::Copied));
+
+        let (_dir, core) = build("gmail-move-folder-failed");
+        let held = states(&core);
+        assert!(
+            held.iter().any(|(_, s)| *s == FolderState::Failed),
+            "{held:?}"
+        );
+        assert!(
+            held.iter().any(|(_, s)| *s == FolderState::Copied),
+            "{held:?}"
+        );
+
+        let (_dir, core) = build("gmail-notify-partial-fail");
+        let tell = gmail::tell_state(&core.context(GMAIL).unwrap(), &[]).unwrap();
+        let count = |outcome| {
+            tell.people
+                .iter()
+                .filter(|p| p.outcome == Some(outcome))
+                .count()
+        };
+        assert_eq!(count(TellOutcome::Sent), 8);
+        assert!(count(TellOutcome::Failed) > 0);
+
+        let (_dir, core) = build("gmail-advanced-imap");
+        let ctx = core.context(GMAIL).unwrap();
+        assert!(
+            gmail::prepare_status(&ctx, None, None)
+                .unwrap()
+                .mail_from_gmail
+        );
+    }
+}

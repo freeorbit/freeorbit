@@ -138,6 +138,32 @@ encryption = "Not end-to-end"
 storage = "1 GB"
 "#;
 
+const QUILLFEATHER: &str = r#"
+[[provider]]
+id = "quillfeather"
+name = "Quillfeather Mail"
+chosen_for = "A new arrival"
+privacy = "Invented company. No ads."
+price = "Free plan"
+domain = "Paid plans"
+encryption = "Not end-to-end"
+storage = "2 GB"
+site_name = "Quillfeather"
+signup = "https://quillfeather.test/signup"
+example = "name@quillfeather.test"
+signup_note = "Quillfeather asks you to confirm a recovery address. DLPH-SETUP-GUIDE-7."
+mail_copy = "import"
+mail_import = "https://quillfeather.test/import"
+contacts_import = "https://quillfeather.test/contacts"
+calendar_import = "https://quillfeather.test/calendar"
+"#;
+
+/// D12 Grows: Base with one more provider and a later date.
+pub fn grows() -> ProviderCatalog {
+    let text = format!("{}{QUILLFEATHER}", BASE.replace("2026-09-15", "2026-10-20"));
+    parse_providers(&text).expect("the D12 Grows snapshot parses")
+}
+
 pub fn base() -> ProviderCatalog {
     parse_providers(BASE).expect("the D12 Base snapshot parses")
 }

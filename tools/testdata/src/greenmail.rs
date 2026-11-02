@@ -230,6 +230,10 @@ impl DropProxy {
     pub fn stop_dropping(&self) {
         self.dropping.store(false, Ordering::SeqCst);
     }
+
+    pub fn start_dropping(&self) {
+        self.dropping.store(true, Ordering::SeqCst);
+    }
 }
 
 fn pipe(mut from: TcpStream, mut to: TcpStream, sent: Option<Arc<AtomicU64>>, limit: Option<u64>) {

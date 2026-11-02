@@ -10,7 +10,7 @@ use crate::DEFAULT_SEED;
 const GMAIL: &str = "degoogle-gmail";
 
 pub fn all() -> Vec<Scenario> {
-    vec![
+    let mut list = vec![
         Scenario {
             name: "gmail-fresh",
             about: "De-Google Gmail installed with every line approved. Journey not started.",
@@ -141,7 +141,10 @@ pub fn all() -> Vec<Scenario> {
             about: "D20 on catalog v1: First Harbor Bank and Greenleaf have their own guides, Harbor Weekly's note was cleared, and City permits went back to ours. The app runs against the shipped catalog, so the .test guides themselves do not show.",
             build: super::guides::before_update,
         },
-    ]
+    ];
+    list.extend(super::journey_states::all());
+    list.extend(super::mail_server_states::all());
+    list
 }
 
 pub fn fresh(core: &Core) -> Result<(), CoreError> {
@@ -153,14 +156,14 @@ fn gmail_fresh(core: &Core) -> Result<(), CoreError> {
     core.install(GMAIL, &[])
 }
 
-fn gmail_prepare_started(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_prepare_started(core: &Core) -> Result<(), CoreError> {
     gmail_fresh(core)?;
     gmail::start_journey(&core.context(GMAIL)?)?;
     core.set_journey_place(GMAIL, "prepare", "")?;
     Ok(())
 }
 
-fn gmail_provider_chosen(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_provider_chosen(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     gmail::pick_provider(&core.context(GMAIL)?, "proton")?;
     Ok(())
@@ -233,7 +236,7 @@ fn gmail_imap_ready(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn note_archive(core: &Core, profile: Profile) -> Result<std::path::PathBuf, CoreError> {
+pub(crate) fn note_archive(core: &Core, profile: Profile) -> Result<std::path::PathBuf, CoreError> {
     gmail_prepare_started(core)?;
     let path = core
         .data_dir()
@@ -262,7 +265,7 @@ fn open_scan(core: &Core, profile: Profile) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn gmail_scan_not_started(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_scan_not_started(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let path = core.data_dir().join("Takeout-d17.zip");
     let built = super::scan_mailbox::build();
@@ -315,7 +318,7 @@ fn shares_by_status(rows: usize) -> [usize; 5] {
     [counts[0], counts[1], counts[2], counts[3], counts[4]]
 }
 
-fn gmail_checklist_mixed(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_checklist_mixed(core: &Core) -> Result<(), CoreError> {
     note_archive(core, Profile::Small)?;
     let ctx = core.context(GMAIL)?;
     gmail::read_takeout(&ctx, &mut || false)?;
@@ -412,7 +415,7 @@ fn gmail_monitor_unreadable(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn gmail_monitor_newer_takeout(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_monitor_newer_takeout(core: &Core) -> Result<(), CoreError> {
     gmail_monitor_unreadable(core)?;
     let path = core.data_dir().join("Takeout-newer.zip");
     let built = super::stragglers::newer_takeout(Profile::Small, DEFAULT_SEED);
@@ -429,7 +432,7 @@ fn gmail_monitor_stopped(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn gmail_service_just_added(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_service_just_added(core: &Core) -> Result<(), CoreError> {
     scan_complete(core)?;
     gmail::add_service(&core.context(GMAIL)?, "Lumen Ferry")?;
     Ok(())

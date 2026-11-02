@@ -357,6 +357,21 @@ impl Core {
         Ok(snap)
     }
 
+    /// Record a job as paused without running it, for a saved test state. The
+    /// plugin's own checkpoint says how far it got.
+    pub fn add_paused_job(
+        &self,
+        plugin_id: &str,
+        kind: &str,
+        title: &str,
+        part: &str,
+    ) -> Result<(), CoreError> {
+        self.require_on(plugin_id)?;
+        let db = self.app_db()?;
+        jobs::start(&db, plugin_id, kind, title, part)?;
+        jobs::pause_plugin(&db, plugin_id)
+    }
+
     /// Continue paused jobs for one plugin (APP-11).
     pub fn resume_jobs(&self, plugin_id: &str) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;

@@ -46,7 +46,7 @@ flowchart TD
 
 ### De-Google Gmail
 
-Steps: stories accepted 2026-10-29. [Frames](../design/frames/degoogle-gmail) accepted 2026-10-30. [Architecture](../plugins/degoogle-gmail/architecture.md) done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) awaits review. The chunk 20d frames were accepted 2026-11-01. The chunk 20e frames were accepted 2026-11-01.
+Steps: stories accepted 2026-10-29. [Frames](../design/frames/degoogle-gmail) accepted 2026-10-30. [Architecture](../plugins/degoogle-gmail/architecture.md) done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) was accepted 2026-11-02. The chunk 20d frames were accepted 2026-11-01. The chunk 20e frames were accepted 2026-11-01.
 
 Why this order: the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
 
@@ -93,7 +93,6 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 7. Choose a provider | GM-03, GM-04 | Gmail | The Prepare part page with its step list, the provider list as data with its snapshot date, and the saved pick. | None | Waiting | Built 2026-10-28. Awaits review. |
 | 12b. Guide sources | APP-24, GM-16, GM-27, GM-29, GM-31 | App, Gmail | A guide's sources and checked date in the service file, the ui-kit list with its tip, sources on a proposal, kept only if the tool returned them, and sources kept with a saved guide, removable in the editor. Comes before the catalog tool. | None | Waiting | Built 2026-11-02. The proposal panel is covered by tests and not yet seen in the running app. |
 
 ### Not started
@@ -114,8 +113,6 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Chunk 7: choose a provider
 
-- **Review.** Ken confirms this, and chunk 7 then moves to Done. Chunk 7 was first built as a questionnaire, and GM-03, GM-04, and GM-05 were revised on 2026-10-28 to a list of offerings and an explicit pick. The Prepare frames were accepted on 2026-10-28 and the stories on 2026-10-29, and on 2026-11-02 the screen's text matched the frame. `gm-prepare` still differs from the app in three ways: its help strip sits under the title, where the app follows the decision and puts it first, its rows have borders, and its button sits in a fixed footer.
-- **Test-data gaps.** The Gmail [test-data.md](../plugins/degoogle-gmail/test-data.md) is still a draft awaiting Ken's review. Its proposed rules were accepted, except a `.test` new address on a synthetic provider. On 2026-11-02 the gaps already decided were marked Resolved there, and the rest await review.
 - **Provider copy.** The privacy and encryption lines in `plugins/degoogle-gmail/data/providers.toml` are draft copy. The free tiers and custom domains were rechecked on 2026-10-28, those two lines were not.
 
 ### Chunk 13: new mailbox setup
@@ -154,8 +151,7 @@ The one place for every question the app and its plugins have not settled: desig
 ### Not tied to a chunk yet
 
 - **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The final names and branding come from [the vision](../app/vision.md), after research. Ken will ask for the research when it is time.
-- **Unbuilt test data.** On 2026-11-02, 115 of the 172 fixtures and scenarios the Gmail spec names were not in the generator or its fixtures. That is a match by name, so some cases may be tested under other names. They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The D12 Grows, Many, and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
-- **Security tools.** A secret scan, such as `gitleaks`, and fuzzing the mbox and archive parsers, such as `cargo-fuzz`. Each is a new tool, so Ken decides. The first full pass on the new rubric is done, so this is ready to decide.
+- **Unbuilt test data.** On 2026-11-03, 87 edge-case fixtures the Gmail spec names were not in the generator or its fixtures. Every profile and journey state is built. That is a match by name, so some cases may be tested under other names. They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The D12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
 - **Open source and community plugins.** What "mature enough to open source" means, and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions.md](decisions.md).
 - **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.
 - **Sending a found link for review.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
@@ -216,3 +212,6 @@ Settled. Kept so the reason behind a chunk is not lost. The decision itself is i
 - **Chunk 14.** The chunk-start check found that `gm-move` showed an IMAP copy to Proton, which the architecture guides to Proton's own import, and that the folder choice, the guided import, contacts, calendar, and the check had no frame. Ken split the chunk on 2026-10-29: 14 is the guided path and the check, with no new libraries, and 14b is the IMAP copy. The frames were drawn first, and accepted on 2026-10-30. For a provider the plugin cannot read, the user types the new-side count ([decisions](decisions.md)).
 - **Ollama and tools.** Checked 2026-11-01 at the 20e start: Ollama's [tool calling docs](https://docs.ollama.com/capabilities/tool-calling) show the client running the tool. So the app is the caller.
 - **Chunk 21 frames.** `app-settings` and `app-settings-custom` show APP-26, and on 2026-11-02 the app offered every choice they show.
+- **Chunk 7.** Ken moved it to Done on 2026-11-02. `gm-prepare` still differs from the app: its help strip sits under the title, where the app follows the decision and puts it first, its rows have borders, and its button sits in a fixed footer.
+- **The Gmail test-data spec.** Ken accepted it on 2026-11-02. Its Gaps section keeps what the stories do not say yet.
+- **Security tools.** Ken added `gitleaks` and `cargo-fuzz` on 2026-11-02. The work is chunk 23.

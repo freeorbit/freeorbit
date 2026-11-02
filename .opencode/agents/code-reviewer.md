@@ -85,7 +85,7 @@ In diff scope with no diff file, read the changed files and what they call or ar
 ## Security mode
 
 1. Read `docs/app/threat-model.md`. It says what is protected, from whom, and at which boundaries.
-2. Read every file in the scanner output folder. Each advisory at a version in a lockfile is a `DEP-` finding. Use the advisory's ID, its severity, the dependency path, and the first fixed version. One finding per advisory, not one per crate that pulls it in. An outdated package with no advisory is Info, and only in full scope.
+2. Read every file in the scanner output folder. Each advisory at a version in a lockfile is a `DEP-` finding. Use the advisory's ID, its severity, the dependency path, and the first fixed version. One finding per advisory, not one per crate that pulls it in. An outdated package with no advisory is Info, and only in full scope. A `gitleaks` record is a `SEC-` finding against SEC-STORE, and a `fuzz-` file that ends in a crash is a `SEC-` finding against SEC-INJECT.
 3. Walk each boundary in the threat model that the code in scope touches, and check that what must hold there does. Follow a value across files: from where it enters to where it is used. Check the `SEC-` rules as you go, and the capabilities file and CSP when they are in scope.
 4. A code finding is a `SEC-` finding. A real risk at no listed boundary, or under no rule, is an `STD-` finding that names what the threat model or rubric should add. Do not stretch a rule to fit.
 5. A gap the threat model lists under "Known gaps" is not a finding, unless you have evidence it has grown. Say so under "Still present".

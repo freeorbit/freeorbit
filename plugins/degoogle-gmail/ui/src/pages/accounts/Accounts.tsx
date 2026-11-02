@@ -158,11 +158,19 @@ export function Accounts() {
   }
 
   async function pause() {
-    await run(() => unwrap(commands.pauseJobs(PLUGIN)));
+    await changeJobs(() => unwrap(commands.pauseJobs(PLUGIN)));
   }
 
   async function resume() {
-    await run(() => unwrap(commands.resumeJobs(PLUGIN)));
+    await changeJobs(() => unwrap(commands.resumeJobs(PLUGIN)));
+  }
+
+  // The status is polled slowly while nothing runs, so read it again at once.
+  function changeJobs(action: () => Promise<unknown>) {
+    return run(async () => {
+      await action();
+      setStatus(await unwrap(commands.gmailScanStatus()));
+    });
   }
 
   async function refresh() {

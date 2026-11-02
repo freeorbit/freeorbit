@@ -83,7 +83,7 @@ pub fn greenleaf_own() -> OwnGuide {
     }
 }
 
-fn note(text: &str) -> OwnGuide {
+pub(crate) fn note(text: &str) -> OwnGuide {
     OwnGuide::Note { note: text.into() }
 }
 
