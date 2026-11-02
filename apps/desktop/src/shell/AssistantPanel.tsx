@@ -13,6 +13,7 @@ import {
 import { Button, ErrorLine, Icon, Pill, Reply, Select } from "@dealphabet/ui-kit";
 
 import { useCloudConfirm } from "./CloudConfirm.tsx";
+import { modelPlace, whereItGoes } from "./panelNotes.ts";
 import { ProposalCard } from "./ProposalCard.tsx";
 import styles from "./AssistantPanel.module.css";
 
@@ -53,11 +54,6 @@ function TipCard({
       </div>
     </div>
   );
-}
-
-/** The panel's words for a tool in use, so where text goes is never left out. */
-function toolLine(chat: ChatState): string {
-  return chat.proposal?.tool ? " The service name goes to your tool." : "";
 }
 
 /** The conversation, keeping the latest words in view as they arrive. */
@@ -204,87 +200,152 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
         </>
       ) : (
         <>
-          <div className={styles.row}>
-            <div className={styles.grow}>
-              <Select
-                label="Model"
-                placeholder="Pick a model"
-                value={panel.model ?? ""}
-                options={panel.choices.map((choice) => ({ value: choice.id, label: choice.label }))}
-                onChange={(model) =>
-                  choose(panel.choices.find((choice) => choice.id === model)?.cloud ?? false, () =>
-                    void run(() => unwrap(commands.setPluginModel(id, model)).then(load)),
-                  )
-                }
-              />
-            </div>
-            <Pill>{panel.cloud ? "Cloud" : panel.onThisComputer ? "This computer" : "Another computer"}</Pill>
-          </div>
-          {panel.instructions && (
-            <button type="button" className={styles.quiet} onClick={() => setShowInstructions(!showInstructions)}>
-              {showInstructions ? "Hide what this helper is told" : "What this helper is told"}
-            </button>
-          )}
-          {showInstructions && (
-            <div className={styles.instructions}>
-              <p>{panel.instructions}</p>
-              <p className={styles.faint}>Written by {panel.pluginName}. You can read this here, and not change it.</p>
-              {chat.topic && (
-                <>
-                  <p className={styles.topicContext}>{chat.topic.context}</p>
-                  <p className={styles.faint}>Added from the screen by the button you pressed.</p>
-                </>
-              )}
-            </div>
-          )}
+          <ModelBar
+            panel={panel}
+            onPick={(model) =>
+              choose(panel.choices.find((choice) => choice.id === model)?.cloud ?? false, () =>
+                void run(() => unwrap(commands.setPluginModel(id, model)).then(load)),
+              )
+            }
+          />
+          <Instructions
+            panel={panel}
+            topic={chat.topic}
+            shown={showInstructions}
+            onToggle={() => setShowInstructions(!showInstructions)}
+          />
           {tip}
           {chat.topic && <div className={styles.topic}>About: {chat.topic.label}</div>}
           <Conversation pluginId={id} chat={chat} />
           {chat.topic && chat.topic.prompts.length > 0 && (
-            <div className={styles.prompts}>
-              <div className={styles.topic}>Suggested</div>
-              {chat.topic.prompts.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  className={styles.prompt}
-                  disabled={busy || chat.replying}
-                  onClick={() => send(prompt)}
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
+            <Prompts prompts={chat.topic.prompts} disabled={busy || chat.replying} onSend={send} />
           )}
-          <form
-            className={styles.ask}
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (question.trim() && !chat.replying) send(question);
-            }}
-          >
-            <input
-              className={styles.input}
-              aria-label="Ask the assistant"
-              placeholder={chat.topic?.placeholder ?? "Ask about this move"}
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-            />
-            <Button type="submit" disabled={busy || chat.replying || !question.trim()}>
-              Ask
-            </Button>
-          </form>
-          <p className={styles.faint}>
-            {panel.cloud
-              ? `Runs at ${panel.server}. What you ask goes there.${toolLine(chat)}`
-              : panel.onThisComputer
-              ? `Runs on this computer.${toolLine(chat) || " Nothing is sent anywhere."}`
-              : `What you ask goes to ${panel.server}${panel.encrypted ? "" : " and is not encrypted"}.${toolLine(chat)}`}
-          </p>
+          <AskForm
+            question={question}
+            placeholder={chat.topic?.placeholder ?? "Ask about this move"}
+            canAsk={!chat.replying}
+            busy={busy}
+            onQuestion={setQuestion}
+            onSend={send}
+          />
+          <p className={styles.faint}>{whereItGoes(panel, chat)}</p>
         </>
       )}
       <ErrorLine text={error} />
       {dialog}
     </aside>
+  );
+}
+
+/** The list of models for this plugin, and where the chosen one runs (APP-31). */
+function ModelBar({ panel, onPick }: { panel: PanelState; onPick: (model: string) => void }) {
+  return (
+    <div className={styles.row}>
+      <div className={styles.grow}>
+        <Select
+          label="Model"
+          placeholder="Pick a model"
+          value={panel.model ?? ""}
+          options={panel.choices.map((choice) => ({ value: choice.id, label: choice.label }))}
+          onChange={onPick}
+        />
+      </div>
+      <Pill>{modelPlace(panel)}</Pill>
+    </div>
+  );
+}
+
+/** What the helper is told, shown read only, with what a pressed button added. */
+function Instructions({
+  panel,
+  topic,
+  shown,
+  onToggle,
+}: {
+  panel: PanelState;
+  topic: ChatState["topic"];
+  shown: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <>
+      {panel.instructions && (
+        <button type="button" className={styles.quiet} onClick={onToggle}>
+          {shown ? "Hide what this helper is told" : "What this helper is told"}
+        </button>
+      )}
+      {shown && (
+        <div className={styles.instructions}>
+          <p>{panel.instructions}</p>
+          <p className={styles.faint}>Written by {panel.pluginName}. You can read this here, and not change it.</p>
+          {topic && (
+            <>
+              <p className={styles.topicContext}>{topic.context}</p>
+              <p className={styles.faint}>Added from the screen by the button you pressed.</p>
+            </>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The suggested questions for the topic. Pressing one sends it. */
+function Prompts({
+  prompts,
+  disabled,
+  onSend,
+}: {
+  prompts: string[];
+  disabled: boolean;
+  onSend: (text: string) => void;
+}) {
+  return (
+    <div className={styles.prompts}>
+      <div className={styles.topic}>Suggested</div>
+      {prompts.map((prompt) => (
+        <button key={prompt} type="button" className={styles.prompt} disabled={disabled} onClick={() => onSend(prompt)}>
+          {prompt}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The question box. A question waits until the model has finished the last reply. */
+function AskForm({
+  question,
+  placeholder,
+  canAsk,
+  busy,
+  onQuestion,
+  onSend,
+}: {
+  question: string;
+  placeholder: string;
+  canAsk: boolean;
+  busy: boolean;
+  onQuestion: (question: string) => void;
+  onSend: (text: string) => void;
+}) {
+  return (
+    <form
+      className={styles.ask}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (question.trim() && canAsk) onSend(question);
+      }}
+    >
+      <input
+        className={styles.input}
+        aria-label="Ask the assistant"
+        placeholder={placeholder}
+        value={question}
+        onChange={(event) => onQuestion(event.target.value)}
+      />
+      <Button type="submit" disabled={busy || !canAsk || !question.trim()}>
+        Ask
+      </Button>
+    </form>
   );
 }
