@@ -32,8 +32,8 @@ The tool is a Rust crate in the workspace, run with `cargo run -p dealphabet-cat
 | `check` | No | Hashes each cited page and flags the guides whose page changed or whose age passed the limit. |
 | `flag <id> <reason>` | No | Puts one guide back in the queue by hand. |
 | `plan [--only <id>...] [--limit N] [--batch 5]` | No | Writes one request file for each missing or outdated service, grouped into batches. Skips the rest. |
-| `apply` | No | Validates the responses and writes only those services' files. |
-| `accept <id>...` | No | After Ken reads the diff, marks those guides reviewed and records their date and sources. |
+| `apply` | No | Validates the responses and writes each as a draft, outside `data/services/`, so a draft cannot ship. |
+| `accept <id>...` | No | After Ken reads a draft, moves it into `data/services/`, marks it reviewed, and records its date and sources. |
 
 The model runs only in the `catalog-guides` skill, between `plan` and `apply`. It reads the request files and writes the response files. A different model can replace it later without changing the tool.
 
@@ -71,6 +71,8 @@ The services chosen are split into batches of 5 by default, so 30 services make 
 | `.cache/catalog/candidates.toml` | No | Organizations found, message counts, domains, role addresses, and Ken's ticks. |
 | `.cache/catalog/batch/<id>.request.json` | No | What the model may see. |
 | `.cache/catalog/batch/<id>.response.json` | No | What the model returned. |
+| `.cache/catalog/drafts/<id>.toml` | No | A guide that passed `apply`, waiting for Ken. Only `accept` moves it into the plugin. |
+| `.cache/catalog/drafts/<id>.sources.json` | No | The draft's page hashes and the model's notes, until `accept` records them. |
 | `plugins/degoogle-gmail/data/services/<id>.toml` | Yes | The service file. Chunk 12b adds its sources and checked date, which the app shows. |
 | `plugins/degoogle-gmail/data/catalog-state.toml` | Yes | One entry per service, below. |
 
@@ -85,6 +87,7 @@ flag = ""                    # the reason given to `flag`
 [[service.netflix.source]]
 address = "https://help.netflix.com/..."
 hash = "9f2c41d07ab3e611"    # empty when the page could not be read
+changed = true               # only when `check` saw a new hash, until a new guide replaces the entry
 ```
 
 ## Missing and outdated
@@ -99,7 +102,7 @@ hash = "9f2c41d07ab3e611"    # empty when the page could not be read
 | Rules changed | `rules` is below the tool's current number, when a guide rule changes. | A model call |
 | New domain | An approved candidate names a domain or address the file lacks. | None. `apply` adds it directly. |
 
-A page that blocks the tool has an empty hash, and only age and flags apply to that guide.
+A page that has never been read has an empty hash, and only age and flags apply to that guide. A page that blocks the tool later keeps its last hash, so a change while it was blocked still shows.
 
 For an outdated guide, the request carries the current sections and the reasons. The model may answer `"unchanged": true` with its sources. Then the sections stay as they were, and only the checked date, the sources, and the hashes change. This matters because a rewrite with the same meaning would change the sections' fingerprint and tell users "Our guide was updated" for nothing (GM-31). Sources sit outside the sections, so they do not change the fingerprint.
 
@@ -140,11 +143,11 @@ A response that fails stays in the queue with its reason, and the service's file
 ## Order
 
 1. **Small real test.** Passed on 2026-11-02. See the result below.
-2. **State and status.** The crate, `catalog-state.toml`, `status`, `flag`, and the build script.
-3. **Scan.** The public function, `scan`, the candidate list, and the filters. Tested on `tools/testdata` archives.
-4. **Plan and apply.** Request and response files, the checks, `accept`, and the direct domain update. Tested with fixed responses and a local page server, with no network.
-5. **Skill.** `catalog-guides`, then one real batch of the 12 services with no guide.
-6. **Freshness.** `check`, tested against the local page server. Then a run on a Takeout, by Ken.
+2. **State and status.** Built 2026-11-03.
+3. **Scan.** Built 2026-11-03.
+4. **Plan and apply.** Built 2026-11-03.
+5. **Skill.** `catalog-guides` and the first real batch, 2026-11-03.
+6. **Freshness.** `check` is built and tested on a local page server. A run on a Takeout waits for Ken.
 7. **TUI.** The four screens over the finished commands, built last so it adds no logic. Ken tries it on a synthetic archive first.
 
 ## Small real test
@@ -165,7 +168,20 @@ Run on 2026-11-02 with Sonnet through `claude -p`, on Netflix, Chase, and GitHub
 - **Links go to help pages, not the setting.** Both Netflix runs named `netflix.com/email` and linked the help page, because the rules allow only pages they read. That is the safe side, and Ken can change a link in review.
 - **Hashes look usable.** All 8 cited pages, Chase's too, answered plain `curl` with 200, and their text hashes matched on a second fetch seconds later. This does not show that they hold over weeks.
 
-Not measured: a batch of 5, the skill's cost inside the repo, and how long a hash stays stable. The first real batch measures the first two.
+Not measured here: how long a hash stays stable.
+
+## First real batch
+
+Run on 2026-11-03 with Sonnet through `claude -p`, using the `catalog-guides` skill inside the repo, on Amazon, Chase, Etsy, Facebook, and GitHub.
+
+| Services | Turns | Cost | Time | Drafts |
+| --- | --- | --- | --- | --- |
+| 5 | 25 | $0.39 | 59 s | 4 |
+
+- **It held to the rules.** Amazon's help page answered 503 twice, so the model wrote no guide and said so. `plan` asks for it again.
+- **All 4 responses passed `apply`** on real https pages, and no plugin file changed.
+- **Each guide cites one page.** That is less than the 1 or 2 in the small test, and no draft states that it changes the sign-in email, as the pages say contact or primary email. Chase, Facebook, and GitHub say `not-in-sources`.
+- **The batch size stays 5.** At about $0.08 per service it costs less than the small test's batch.
 
 ## Tests that matter
 

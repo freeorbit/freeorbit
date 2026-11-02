@@ -38,6 +38,9 @@ const PERSONAL: &[&str] = &[
     "ymail.com",
 ];
 
+/// Personal mail under a country domain, such as `yahoo.co.uk`.
+const PERSONAL_BRANDS: &[&str] = &["gmx", "hotmail", "live", "outlook", "yahoo", "ymail"];
+
 /// A bulk sender is not the row when the headers name the organization.
 const PLATFORM: &[&str] = &[
     "mailchimp.com",
@@ -204,15 +207,33 @@ fn seen_mailboxes(headers: &[(String, String)]) -> Vec<(String, String)> {
 }
 
 fn org_key(host: &str) -> Option<String> {
-    let labels: Vec<&str> = host.split('.').filter(|label| !label.is_empty()).collect();
-    if labels.len() < 2 {
+    if host.split('.').filter(|label| !label.is_empty()).count() < 2 {
         return None;
     }
-    let key = format!("{}.{}", labels[labels.len() - 2], labels[labels.len() - 1]);
-    if is_listed(&key, PERSONAL) || is_listed(&key, PLATFORM) {
+    // A registrable domain, so two services under `.co.uk` stay two rows.
+    let key = crate::services::guide_proposal::site(host);
+    let brand = key.split('.').next().unwrap_or_default();
+    if is_listed(&key, PERSONAL) || is_listed(&key, PLATFORM) || PERSONAL_BRANDS.contains(&brand) {
         None
     } else {
         Some(key)
+    }
+}
+
+#[cfg(test)]
+mod org_key_tests {
+    use super::org_key;
+
+    #[test]
+    fn two_services_under_a_country_domain_stay_two_rows() {
+        assert_eq!(org_key("mail.shop.co.uk").as_deref(), Some("shop.co.uk"));
+        assert_eq!(org_key("bank.co.uk").as_deref(), Some("bank.co.uk"));
+    }
+
+    #[test]
+    fn personal_mail_under_a_country_domain_is_no_row() {
+        assert_eq!(org_key("yahoo.co.uk"), None);
+        assert_eq!(org_key("mail.hotmail.fr"), None);
     }
 }
 

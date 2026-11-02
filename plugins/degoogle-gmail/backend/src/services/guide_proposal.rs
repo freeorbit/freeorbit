@@ -222,7 +222,7 @@ fn kept_sources(sources: Vec<ReplyLink>, read: &[String]) -> Vec<ReplyLink> {
 }
 
 /// A host's registrable domain, in lower case. An IP address is its own.
-fn site(host: &str) -> String {
+pub(crate) fn site(host: &str) -> String {
     let host = host.trim_end_matches('.').to_lowercase();
     psl::List
         .domain(host.as_bytes())

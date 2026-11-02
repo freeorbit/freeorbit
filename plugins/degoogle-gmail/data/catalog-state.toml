@@ -1,0 +1,68 @@
+[service.amazon]
+state = "reviewed"
+rules = 1
+flag = ""
+
+[service.chase]
+state = "draft"
+rules = 1
+flag = ""
+
+[service.etsy]
+state = "draft"
+rules = 1
+flag = ""
+
+[service.facebook]
+state = "draft"
+rules = 1
+flag = ""
+
+[service.github]
+state = "draft"
+rules = 1
+flag = ""
+
+[service.irs]
+state = "reviewed"
+rules = 1
+flag = ""
+
+[service.kaiser]
+state = "reviewed"
+rules = 1
+flag = ""
+
+[service.linkedin]
+state = "reviewed"
+rules = 1
+flag = ""
+
+[service.netflix]
+state = "reviewed"
+rules = 1
+flag = ""
+
+[[service.netflix.source]]
+address = "https://help.netflix.com"
+hash = ""
+
+[service.nytimes]
+state = "reviewed"
+rules = 1
+flag = ""
+
+[service.paypal]
+state = "reviewed"
+rules = 1
+flag = ""
+
+[service.spotify]
+state = "reviewed"
+rules = 1
+flag = ""
+
+[service.wise]
+state = "reviewed"
+rules = 1
+flag = ""

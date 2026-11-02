@@ -129,9 +129,9 @@ Scripts for the design frames: `render.py` writes the review PNGs, `check.mjs` f
 
 `pnpm fuzz <target> -- -max_total_time=60` runs one target, `mbox` or `archive`. The plugin's `fuzz` module is its way in. The crate keeps its own lockfile, so the app never builds it. It runs on the system's stable Rust through `RUSTC_BOOTSTRAP`. The review runs both targets in full mode.
 
-### `tools/catalog` (not built)
+### `tools/catalog`
 
-A planned maintainer tool that drafts one service file for the De-Google Gmail catalog. The app would not ship it, and the plugin would not depend on it. It would ask a model for the service's fields as JSON, check them, and write that service's TOML under `plugins/degoogle-gmail/data/services/`, and a person would review the file before it ships. The decision is in [decisions.md](../workflow/decisions.md), and the folder does not exist yet.
+The maintainer tool that drafts and refreshes the De-Google Gmail service files, sending only the missing and outdated ones. The app does not ship it, and the plugin does not depend on it. Its plan is in [catalog-tool.md](../plugins/degoogle-gmail/catalog-tool.md). Drafts stay under `.cache/catalog/` until `accept` moves them into the plugin.
 
 ## Dependency rules
 

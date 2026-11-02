@@ -16,6 +16,7 @@ use crate::takeout::archive;
 use crate::takeout::{self, FILE_KEY};
 
 pub(crate) mod organizations;
+pub(crate) mod senders;
 use organizations::absorb;
 
 /// How often a running scan saves. A save rewrites every row, so it goes by

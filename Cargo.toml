@@ -5,6 +5,7 @@ members = [
   "crates/core",
   "crates/plugin-api",
   "plugins/degoogle-gmail/backend",
+  "tools/catalog",
   "tools/testdata",
 ]
 

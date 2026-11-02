@@ -87,7 +87,9 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### In progress
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 22. Catalog tool | none | Gmail | `tools/catalog`, as planned in [catalog-tool.md](../plugins/degoogle-gmail/catalog-tool.md): reads a Takeout or a mail file, finds missing and outdated guides, and writes service files from a model's structured reply, with a TUI. | `ratatui` and `crossterm`, in that crate only | In progress | Started 2026-11-03: commands first, with the TUI after one real batch of 5. |
 
 ### Waiting
 
@@ -100,7 +102,6 @@ None.
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
 | 19c. Release workflow | APP-27 | App | One step that builds, signs, and publishes a release with its feed. | None | Not started | Waits on the release host. |
-| 22. Catalog tool | none | Gmail | `tools/catalog`, as planned in [catalog-tool.md](../plugins/degoogle-gmail/catalog-tool.md): reads a Takeout or a mail file, finds missing and outdated guides, and writes service files from a model's structured reply, with a TUI. | `ratatui` and `crossterm`, in that crate only | Not started | The small real test passed on 2026-11-02. |
 
 ## Open questions
 

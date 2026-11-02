@@ -100,6 +100,7 @@ pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
     ListOrder,
 };
+pub use services::scan::senders::{group_senders, SenderGroup};
 pub use services::scan::{
     clear as clear_scan, read as read_scan, status as scan_status, FoundService, ScanPhase,
     ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,

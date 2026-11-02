@@ -418,6 +418,33 @@ pub fn add_long_line_message(built: &mut Built, line: usize, open_headers: bool)
     message
 }
 
+/// Add three Inbox messages from one service: a role address, a role address
+/// with a per-person tag, and a bounce address with a per-person token.
+pub fn add_token_senders(built: &mut Built) {
+    let mut messages = String::new();
+    for (n, local) in ["noreply", "noreply+a1b2", "bounce+a1b2"]
+        .iter()
+        .enumerate()
+    {
+        messages.push_str(&format!(
+            "From {local}@mail.bright-loom.test Mon Oct 28 00:00:00 2026\n\
+             X-Gmail-Labels: All Mail,Inbox\n\
+             From: Bright Loom <{local}@mail.bright-loom.test>\n\
+             To: {ACCOUNT}\n\
+             Subject: DLPH-CANARY-SUBJECT-{n}\n\
+             \n\
+             DLPH-CANARY-BODY-TOKEN-{n}\n\
+             \n"
+        ));
+    }
+    let (_, mbox) = built
+        .files
+        .iter_mut()
+        .find(|(name, _)| name == MBOX)
+        .expect("build always writes an mbox");
+    mbox.extend_from_slice(messages.as_bytes());
+}
+
 fn calendar(index: u64, events: u64) -> Vec<u8> {
     let mut out = String::from("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Dealphabet testdata//EN\n");
     for n in 0..events {
