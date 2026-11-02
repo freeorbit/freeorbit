@@ -4,3 +4,16 @@ id = "nytimes"
 name = "The New York Times"
 category = "newsletters"
 domains = ["nytimes.com"]
+checked = "2026-11-02"
+
+[[source]]
+label = "NYT Help Center: Change Your Email Address"
+address = "https://thenewyorktimeshelpcenter.helpjuice.com/115003007668-Manage-Account/115015287707-Change-Your-Email-Address"
+
+[[section]]
+heading = "Change your email"
+steps = ["Go to the Account page at nytimes.com/account and find the Your profile section.", "Select Update next to your current email address.", "Enter the new address in the New email field.", "Enter your current password to confirm the change.", "Select Save."]
+
+[[section]]
+heading = "Good to know"
+text = "The help page warns of long support wait times and suggests managing your account online. It does not say whether you must use the new address to sign in afterward or whether the new address must be verified."

@@ -4,29 +4,53 @@ rules = 1
 flag = ""
 
 [service.chase]
-state = "draft"
+state = "reviewed"
 rules = 1
 flag = ""
+
+[[service.chase.source]]
+address = "https://www.chase.com/personal/mobile-online-banking/login-alerts"
+hash = "51a6572c4e284752"
 
 [service.etsy]
-state = "draft"
+state = "reviewed"
 rules = 1
 flag = ""
+
+[[service.etsy.source]]
+address = "https://help.etsy.com/hc/en-us/articles/115015650808-How-to-Change-the-Email-Address-on-Your-Etsy-Account"
+hash = "94dc08b46fb075c2"
 
 [service.facebook]
-state = "draft"
+state = "reviewed"
 rules = 1
 flag = ""
 
+[[service.facebook.source]]
+address = "https://www.facebook.com/help/162801153783275"
+hash = "ff835a4aa113f95b"
+
 [service.github]
-state = "draft"
+state = "reviewed"
 rules = 1
 flag = ""
+
+[[service.github.source]]
+address = "https://docs.github.com/en/account-and-profile/how-tos/email-preferences/changing-your-primary-email-address"
+hash = "8173013662a19b65"
 
 [service.irs]
 state = "reviewed"
 rules = 1
 flag = ""
+
+[[service.irs.source]]
+address = "https://www.irs.gov/payments/online-account-for-individuals-frequently-asked-questions"
+hash = "abc8a5f2de5347c7"
+
+[[service.irs.source]]
+address = "https://www.irs.gov/help/app"
+hash = "65e76577312957d3"
 
 [service.kaiser]
 state = "reviewed"
@@ -45,17 +69,29 @@ flag = ""
 
 [[service.netflix.source]]
 address = "https://help.netflix.com"
-hash = ""
+hash = "a858c0a1bad78527"
 
 [service.nytimes]
 state = "reviewed"
 rules = 1
 flag = ""
 
+[[service.nytimes.source]]
+address = "https://thenewyorktimeshelpcenter.helpjuice.com/115003007668-Manage-Account/115015287707-Change-Your-Email-Address"
+hash = "ac024c2765b4269e"
+
 [service.paypal]
 state = "reviewed"
 rules = 1
 flag = ""
+
+[[service.paypal.source]]
+address = "https://www.paypal.com/us/cshelp/article/how-do-i-add-remove-or-update-an-email-address-on-my-paypal-account-help135"
+hash = ""
+
+[[service.paypal.source]]
+address = "https://www.paypal.com/us/cshelp/article/can-i-log-in-to-my-paypal-account-if-i-have-a-new-email-address-help152"
+hash = ""
 
 [service.spotify]
 state = "reviewed"
@@ -66,3 +102,7 @@ flag = ""
 state = "reviewed"
 rules = 1
 flag = ""
+
+[[service.wise.source]]
+address = "https://wise.com/help/articles/2554102/how-do-i-change-my-email-address"
+hash = "8a53c382aa0242df"

@@ -5,3 +5,28 @@ name = "PayPal"
 category = "finance"
 domains = ["paypal.com"]
 addresses = ["service@paypal.com"]
+checked = "2026-11-02"
+
+[[source]]
+label = "Add, Update, or Remove Email on PayPal"
+address = "https://www.paypal.com/us/cshelp/article/how-do-i-add-remove-or-update-an-email-address-on-my-paypal-account-help135"
+
+[[source]]
+label = "Can I log in if I have a new email address?"
+address = "https://www.paypal.com/us/cshelp/article/can-i-log-in-to-my-paypal-account-if-i-have-a-new-email-address-help152"
+
+[[section]]
+heading = "Change your email on desktop"
+steps = ["Log in with your old email address and open Settings.", "In the Emails section, click +Add, enter the new address, and click Confirm.", "Open the confirmation email PayPal sends and confirm the new address.", "If the old address is your primary email, set the new one as primary first.", "Click the three dots next to the old address and select Delete."]
+
+[[section.link]]
+label = "Add, Update, or Remove Email on PayPal"
+address = "https://www.paypal.com/us/cshelp/article/how-do-i-add-remove-or-update-an-email-address-on-my-paypal-account-help135"
+
+[[section]]
+heading = "Add an email in the PayPal app"
+steps = ["Log in and open the menu.", "Under Profile Support, select Your Profile.", "Tap Contact info, then See All in the Emails section.", "Select Add a New Email, enter the address, and save.", "Open the verification link PayPal emails you."]
+
+[[section]]
+heading = "Good to know"
+text = "You can't edit or delete your primary email address. To remove it, first set a different address as primary. Confirm the new address before you try to receive money with it. You need to log in with your old email address before adding the new one."

@@ -44,6 +44,7 @@ The reviewer may propose a new rule or a change to one, as an `STD-` finding in 
 - **SEC-PARSE.** Parsing untrusted input (mbox, zip, vCard, iCalendar, headers, server replies) has a limit on size, depth, and count, and does not panic on bad input.
 - **SEC-NET.** Network calls use TLS and verify certificates, and only reach a host the plugin's manifest lists or the user entered. Plain http is only for this computer or, where a decision allows it, the private network. A redirect cannot move a request to another host.
 - **SEC-PROMPT.** Text that comes from outside the app and reaches a model is sent as marked data, never as the user's words, and has a length limit (added 2026-11-02).
+- **SEC-MODEL.** A model that reads outside text holds no file or shell tool, whether it runs in the app or in a tool of ours. What it returns is written by our code, for names our code chose (added 2026-11-03).
 - **SEC-SECRET.** Credentials live only in the OS keychain. They are not written to SQLite, logs, backups, exports, or error text. Personal data, such as mail text, addresses, and service names, is not written to logs or error text either. No secret is committed to the repo.
 - **SEC-CMD.** Every Tauri command checks its plugin's approved manifest before it acts. Tauri capabilities and the CSP in `tauri.conf.json` allow no more than the app uses.
 - **SEC-TRUST.** A file or setting from a backup or an import is untrusted, even one the app wrote (added 2026-11-02). It decides nothing about where a secret goes or what runs, and it passes the same checks as new input.

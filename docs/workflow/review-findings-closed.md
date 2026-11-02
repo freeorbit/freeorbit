@@ -4,6 +4,141 @@ The full record of each closed finding, newest first. Statuses verified, rejecte
 
 Nothing reads this file in full. A review looks up one ID here, from the Closed table in [review-findings.md](review-findings.md).
 
+### STD-006
+
+**The catalog model step can read and write any file while it reads web pages**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | New rule for a model tool scope |
+| Note | SEC-MODEL added to the rubric and the threat model. The model step now holds web tools only, in an empty folder, confirmed by a denied read and write test. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | model.rs passes bare Read, Write, and WebFetch with no path limit, no denied tools, and no working directory. .claude/settings.local.json has no deny rules. SKILL.md asks the model to stay in the batch folder, as an instruction only. Read also reaches .cache/catalog/candidates.toml, the personal service list. The threat model has no boundary for this step. |
+| Why it matters | A hostile page could steer the model to read a secret and send it out through a fetch, or write a source file or a build.rs that the next cargo run executes, with no prompt in -p mode. Corrected by verify: .claude and .git are protected paths. |
+| Suggestion | Scope the tools to the batch folder, run in a folder holding only that, and add a rule and a threat-model boundary for a model that holds tools. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### UI-002
+
+**Inline styles with fixed values**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium: a boundary may keep them so it works if the CSS fails |
+| Rule | CS-UI |
+| Note | Fixed with tokens and a class. Reviewed 2026-11-03 at 14fa2e9, deep: still there. appState.tsx:90 and ErrorBoundary.tsx:21 keep inline styles. Fixed 2026-11-03, after the deep review at 14fa2e9. Reviewed 2026-11-03 at c2975d1, light: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `appState.tsx:90`, `ErrorBoundary.tsx:21`, `Icon.tsx:115`. |
+| Why it matters | 13px is a banned size. |
+| Suggestion | Use a class, or say why the boundary needs it. |
+| Decision | Accept, fix now, 2026-11-03. |
+### SEC-040
+
+**The panel says nothing is sent while a search on Allow is on its way**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-CLAIM |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Reviewed 2026-11-03 at c2975d1, light: now fixed. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | panelNotes.ts:5 adds the tool line only when tools has a name, and :11 otherwise says nothing is sent. note_tool runs only after a call succeeds (proposal.rs:123, :137). |
+| Why it matters | For up to 60 seconds the panel states something untrue. |
+| Suggestion | Set a tool-in-use field from the plan before the call, and build the line from it. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### SEC-039
+
+**A line on Allow moves to another server tool when its pick is not listed**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-CLAIM |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Reviewed 2026-11-03 at c2975d1, light: now fixed. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | tool_uses.rs:114-120 falls through to the only fitting tool on any server, and listed holds only servers answering now. planned keeps ask false. remove_tool_server keeps allow. |
+| Why it matters | Allow carries to a tool and host the user never allowed for that plugin. |
+| Suggestion | Treat an automatic pick as Ask unless it equals the saved choice. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### SEC-038
+
+**Uninstall keeps Allow, while a reinstall says it asks each time**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-CLAIM |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Reviewed 2026-11-03 at c2975d1, light: now fixed. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | uninstall with delete_data (lifecycle.rs:96-100) omits the delete that delete_data has at :126-129. install writes only declined lines (:47-51). permissionLines.ts:75 says it asks each time. |
+| Why it matters | The user approves a line whose wording is false. |
+| Suggestion | Move the delete into clear_plugin_work, and reset lines at install. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### SEC-037
+
+**A restored backup brings Allow, so a service name goes to a restored server with no question**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-TRUST |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Reviewed 2026-11-03 at c2975d1, light: now fixed. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | backup.rs:255-266 clears a non-local Ollama address and leaves tool_server and plugin_tool_use. tool_uses.rs:175-188 plans a restored allow row with ask false. The Known gap at docs/app/threat-model.md:64 covers the address only. |
+| Why it matters | A crafted backup can send each Find to a server the user never entered, with no prompt. |
+| Suggestion | On restore, reset permissions to ask, and clear tool servers off this computer as the Ollama address is. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### SEC-036
+
+**answer_tool_ask checks neither the plugin nor the assistant setting**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-CMD |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Reviewed 2026-11-03 at c2975d1, light: now fixed. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | proposal.rs:223-251 and commands/assistant.rs:210-217 have no require_on and no assistant setting check. set_enabled, uninstall, and set_assistant_on leave parked in place. |
+| Why it matters | A parked step can still call the tool and a model for a plugin that is off, or with the assistant off. |
+| Suggestion | Check require_on and the assistant setting first, and drop the parked proposal when either turns off. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### SEC-035
+
+**A proposal waiting on Ask each time keeps the model it started with**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-CLAIM |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Reviewed 2026-11-03 at c2975d1, light: now fixed. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | proposal.rs:95-99 parks the Ask, which holds a fixed target (chat.rs:120). proposal.rs:250 restarts it. set_plugin_model (ai/panel.rs:60-64) does not touch held.proposal.parked. The select at apps/desktop/src/shell/AssistantPanel.tsx:207 stays active while the card waits. |
+| Why it matters | After picking a local model the panel says it runs on this computer, and Send still goes to the cloud service, against APP-31. |
+| Suggestion | In answer_tool_ask, rebuild the target with chat_target before restarting, or end the parked proposal when the model changes. |
+| Decision | Accept, fix now, 2026-11-03. |
+
 ### STD-005
 
 **The advisory scans leave out fuzz/Cargo.lock, which resolves a different zip from the app**

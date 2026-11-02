@@ -4,3 +4,20 @@ id = "github"
 name = "GitHub"
 category = "work"
 domains = ["github.com"]
+checked = "2026-11-02"
+
+[[source]]
+label = "Changing your primary email address"
+address = "https://docs.github.com/en/account-and-profile/how-tos/email-preferences/changing-your-primary-email-address"
+
+[[section]]
+heading = "Change your primary email"
+steps = ["Click your profile picture in the upper-right corner of any GitHub page, then click Settings.", "In the sidebar's Access section, click Emails.", "Enter the new address under Add email address and click Add.", "Under Primary email address, choose the new address from the drop-down menu and click Save.", "To remove the old address, click the trash icon next to it.", "Verify the new primary address."]
+
+[[section.link]]
+label = "Changing your primary email address"
+address = "https://docs.github.com/en/account-and-profile/how-tos/email-preferences/changing-your-primary-email-address"
+
+[[section]]
+heading = "Good to know"
+text = "The new address must be added before it can be set as primary. Removing the old address is a separate step. Without a verified email address, you won't be able to use all of GitHub's features."

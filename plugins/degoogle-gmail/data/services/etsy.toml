@@ -4,3 +4,16 @@ id = "etsy"
 name = "Etsy"
 category = "shopping"
 domains = ["etsy.com"]
+checked = "2026-11-02"
+
+[[source]]
+label = "How to Change the Email Address on Your Etsy Account"
+address = "https://help.etsy.com/hc/en-us/articles/115015650808-How-to-Change-the-Email-Address-on-Your-Etsy-Account"
+
+[[section]]
+heading = "Change your email"
+steps = ["On Etsy.com, open your account menu and select Account settings.", "Scroll to the Email section and enter the new address in the change-email form.", "Click the button to change the email.", "Enter the security code sent to the email address currently on file.", "Submit the code."]
+
+[[section]]
+heading = "Good to know"
+text = """The security code goes to your current email, so you need access to it. If you cannot get into it, contact Etsy support with the "I still need help" option. You must wait 24 hours after a change before you can change the email again. An email address can be linked to only one Etsy account, and closing an account does not release its address, so to use an address that is on another account, change that account's email first. Sellers who receive payments to their own PayPal account must update the PayPal email separately in Payments settings."""

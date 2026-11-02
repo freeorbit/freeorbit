@@ -87,9 +87,7 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### In progress
 
-| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
-| --- | --- | --- | --- | --- | --- | --- |
-| 22. Catalog tool | none | Gmail | `tools/catalog`, as planned in [catalog-tool.md](../plugins/degoogle-gmail/catalog-tool.md): reads a Takeout or a mail file, finds missing and outdated guides, and writes service files from a model's structured reply, with a TUI. | `ratatui` and `crossterm`, in that crate only | In progress | Started 2026-11-03: commands first, with the TUI after one real batch of 5. |
+None.
 
 ### Waiting
 
@@ -170,6 +168,7 @@ Ken decided on 2026-10-30 to finish the remaining Gmail stories first and come b
 
 Also with real data:
 
+- **The catalog tool on a real Takeout.** Run `scan` on a real export (chunk 22) and tick services. Only Ken runs this, and the scan and grouping are so far tested on generated archives.
 - **Takeout shape check.** Run the shape check on a real export (chunk 8). It confirms the folder layout, the label names, and that Spam, Trash, and the Category labels follow the folder rules.
 - **A large mailbox.** Save the mail file and copy over IMAP from a multi-gigabyte archive, with a pause, a restart, and a resume.
 - **Faults GreenMail cannot make.** A full mailbox, and a message the provider turns away, to see the real server's wording.

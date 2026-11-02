@@ -4,3 +4,32 @@ id = "irs"
 name = "IRS"
 category = "government"
 domains = ["irs.gov"]
+checked = "2026-11-02"
+
+[[source]]
+label = "Online account for individuals FAQ"
+address = "https://www.irs.gov/payments/online-account-for-individuals-frequently-asked-questions"
+
+[[source]]
+label = "IRS app"
+address = "https://www.irs.gov/help/app"
+
+[[section]]
+heading = "Change your email"
+steps = ["Sign in to your IRS online account.", "Go to the Profile page.", "Update your email address."]
+
+[[section.link]]
+label = "Online account for individuals FAQ"
+address = "https://www.irs.gov/payments/online-account-for-individuals-frequently-asked-questions"
+
+[[section]]
+heading = "Using the IRS app"
+steps = ["Sign in to your Individual account with ID.me. You are redirected back to the app after identity verification.", "Open the Profile section.", "Update your email address."]
+
+[[section.link]]
+label = "IRS app"
+address = "https://www.irs.gov/help/app"
+
+[[section]]
+heading = "Good to know"
+text = "The Profile page is also where you opt in or out of paper notice preferences. A mailing address change is separate: the FAQ says to submit Form 8822 by mail."

@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 14fa2e9 on 2026-11-03, diff.
+Last reviewed: c2975d1 on 2026-11-03, diff, plus uncommitted changes.
 Deep reviewed: 14fa2e9 on 2026-11-03.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `14fa2e9..c2975d1` and uncommitted | 2026-11-03 | diff |
 
 Rubric: [code-standards.md](code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +28,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
+| [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/degoogle-gmail/ui/src/pages/prepare/Prepare.tsx:44 |
+| [MOD-041](#mod-041) | Low | deferred | copy_pass is 136 lines | plugins/degoogle-gmail/backend/src/moving/copy/run.rs:41 |
 | [ARCH-008](#arch-008) | Medium | deferred | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
@@ -34,7 +39,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [UI-002](#ui-002) | Low | fixed | Inline styles with fixed values | `appState.tsx:90` |
+| [ERR-006](#err-006) | Low | fixed | The catalog screens hide a read failure, and every spawn error says not installed | tools/catalog/src/tui/app.rs:124 |
+| [CMT-011](#cmt-011) | Low | fixed | public_https says it keeps the tool off this computer, and it does not | tools/catalog/src/checks.rs:146 |
 | [UI-001](#ui-001) | Low | fixed | Raw shadows and radii in stylesheets | `Select.module.css:61` |
 | [NAME-003](#name-003) | Low | fixed | Three words in the list have a second meaning in code | `watch.rs:50` |
 | [NAME-002](#name-002) | Low | fixed | "Tool" means two different things in the assistant code | `proposal.rs:51` |
@@ -53,17 +59,19 @@ Three groups, by what is left to do:
 | [MOD-038](#mod-038) | Low | fixed | A shown proposal rebuilds the whole checklist on every poll, and Move polls each second with nothing running | crates/core/src/ai/chat.rs:355 |
 | [MOD-037](#mod-037) | Medium | fixed | On the checklist is defined three times, and a service accepted from the watch cannot be moved | plugins/degoogle-gmail/backend/src/services/placement.rs:446 |
 | [ERR-004](#err-004) | Medium | fixed | One failed mailbox check stops the watch for good | plugins/degoogle-gmail/backend/src/finish/watch.rs:282 |
-| [SEC-040](#sec-040) | Low | fixed | The panel says nothing is sent while a search on Allow is on its way | apps/desktop/src/shell/panelNotes.ts:5 |
-| [SEC-039](#sec-039) | Low | fixed | A line on Allow moves to another server tool when its pick is not listed | crates/core/src/ai/tool_uses.rs:114 |
-| [SEC-038](#sec-038) | Low | fixed | Uninstall keeps Allow, while a reinstall says it asks each time | crates/core/src/lifecycle.rs:96 |
-| [SEC-037](#sec-037) | Low | fixed | A restored backup brings Allow, so a service name goes to a restored server with no question | crates/core/src/data_folder/backup.rs:255 |
-| [SEC-036](#sec-036) | Low | fixed | answer_tool_ask checks neither the plugin nor the assistant setting | crates/core/src/ai/proposal.rs:223 |
-| [SEC-035](#sec-035) | Medium | fixed | A proposal waiting on Ask each time keeps the model it started with | crates/core/src/ai/proposal.rs:99 |
 
 ### Closed
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [STD-006](review-findings-closed.md#std-006) | Medium | verified | The catalog model step can read and write any file while it reads web pages | tools/catalog/src/tui/model.rs:7 |
+| [UI-002](review-findings-closed.md#ui-002) | Low | verified | Inline styles with fixed values | `appState.tsx:90` |
+| [SEC-040](review-findings-closed.md#sec-040) | Low | verified | The panel says nothing is sent while a search on Allow is on its way | apps/desktop/src/shell/panelNotes.ts:5 |
+| [SEC-039](review-findings-closed.md#sec-039) | Low | verified | A line on Allow moves to another server tool when its pick is not listed | crates/core/src/ai/tool_uses.rs:114 |
+| [SEC-038](review-findings-closed.md#sec-038) | Low | verified | Uninstall keeps Allow, while a reinstall says it asks each time | crates/core/src/lifecycle.rs:96 |
+| [SEC-037](review-findings-closed.md#sec-037) | Low | verified | A restored backup brings Allow, so a service name goes to a restored server with no question | crates/core/src/data_folder/backup.rs:255 |
+| [SEC-036](review-findings-closed.md#sec-036) | Low | verified | answer_tool_ask checks neither the plugin nor the assistant setting | crates/core/src/ai/proposal.rs:223 |
+| [SEC-035](review-findings-closed.md#sec-035) | Medium | verified | A proposal waiting on Ask each time keeps the model it started with | crates/core/src/ai/proposal.rs:99 |
 | [STD-005](review-findings-closed.md#std-005) | Low | verified | The advisory scans leave out fuzz/Cargo.lock, which resolves a different zip from the app | .claude/skills/code-review-ledger/SKILL.md:66 |
 | [CMT-009](review-findings-closed.md#cmt-009) | Low | verified | Comments that no longer hold | `tell.rs:215` |
 | [CMT-008](review-findings-closed.md#cmt-008) | Low | verified | Public functions with no one-line comment | `structure.txt` |
@@ -168,6 +176,54 @@ Three groups, by what is left to do:
 
 ## Open
 
+### MOD-043
+
+**tools/catalog/src has 20 files of three kinds**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | 20 direct code files. check.rs next to checks.rs is a real trap for a reader. |
+| Why it matters | A reader cannot tell a command from shared plumbing. |
+| Suggestion | Group the commands in a commands folder. |
+| Decision | Defer, 2026-11-03: do when those files next change. |
+
+### MOD-042
+
+**Prepare and Move are over the line**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | Prepare.tsx:44-208 is 165 lines, and Move.tsx:29-141 is 113. |
+| Why it matters | Prepare holds loading, polling, five handlers, and the render. |
+| Suggestion | Split Prepare by its sections, and move status logic into a pure helper. |
+| Decision | Defer, 2026-11-03: do when those files next change. |
+
+### MOD-041
+
+**copy_pass is 136 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | run.rs:41-176 holds setup, a save closure, a 50-line copy_one closure, two source arms, and the finish. The ? at :142, :147, :161, and :164 skips a best-effort sign out. |
+| Why it matters | A reader has to hold every closure capture at once. |
+| Suggestion | Move copy_one into a small struct with a method for a message and one for a checkpoint. |
+| Decision | Defer, 2026-11-03: do when those files next change. |
+
 ### ARCH-008
 
 **The shell and core carry the Gmail plugin's guide wording**
@@ -219,22 +275,40 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### UI-002
+### ERR-006
 
-**Inline styles with fixed values**
+**The catalog screens hide a read failure, and every spawn error says not installed**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | Medium: a boundary may keep them so it works if the CSS fails |
-| Rule | CS-UI |
-| Note | Fixed with tokens and a class. Reviewed 2026-11-03 at 14fa2e9, deep: still there. appState.tsx:90 and ErrorBoundary.tsx:21 keep inline styles. Fixed 2026-11-03, after the deep review at 14fa2e9. |
-| Found | 2026-11-02 at 4c38bdf |
-| Evidence | `appState.tsx:90`, `ErrorBoundary.tsx:21`, `Icon.tsx:115`. |
-| Why it matters | 13px is a banned size. |
-| Suggestion | Use a class, or say why the boundary needs it. |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed 2026-11-03. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | app.rs:124 shows an unreadable draft as a blank pane, and :132 hides read errors other than a missing file. model.rs:45 reports every spawn error as not installed. |
+| Why it matters | The screen names the wrong state. accept reads the draft itself, so nothing bad ships. |
+| Suggestion | Log the read error, and match NotFound for the not-installed sentence. |
 | Decision | Accept, fix now, 2026-11-03. |
+
+### CMT-011
+
+**public_https says it keeps the tool off this computer, and it does not**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-CMT |
+| Note | Fixed 2026-11-03. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | The comment at checks.rs:146-147 overclaims: a name resolving to 127.0.0.1 passes, and pages.rs does no IP check. Certificates are checked against public roots, and redirects stay on one host, so an ordinary local service fails the handshake. |
+| Why it matters | The comment promises more than the check gives. |
+| Suggestion | Reword the comment to what it checks. |
+| Decision | Accept, fix now, 2026-11-03. |
+
 ### UI-001
 
 **Raw shadows and radii in stylesheets**
@@ -542,107 +616,5 @@ Three groups, by what is left to do:
 | Evidence | save_check is the only writer of watch_state.problem (watch.rs:282, :287). view (:96-102) turns a stored problem into Takeout mode, should_check (:136-139) goes false, and run returns at :248-250 before it signs in, so nothing clears it. FinishWatch.tsx:45 hides Check now. |
 | Why it matters | One start with no network ends mailbox watching permanently. |
 | Suggestion | Keep trying while the problem is unreachable, clear refused when the sign-in changes, and keep Check now. Test that a later good check clears it. |
-| Decision | Accept, fix now, 2026-11-03. |
-
-### SEC-040
-
-**The panel says nothing is sent while a search on Allow is on its way**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | SEC-CLAIM |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. |
-| Found | 2026-11-03 at 14fa2e9 |
-| Evidence | panelNotes.ts:5 adds the tool line only when tools has a name, and :11 otherwise says nothing is sent. note_tool runs only after a call succeeds (proposal.rs:123, :137). |
-| Why it matters | For up to 60 seconds the panel states something untrue. |
-| Suggestion | Set a tool-in-use field from the plan before the call, and build the line from it. |
-| Decision | Accept, fix now, 2026-11-03. |
-
-### SEC-039
-
-**A line on Allow moves to another server tool when its pick is not listed**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | SEC-CLAIM |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. |
-| Found | 2026-11-03 at 14fa2e9 |
-| Evidence | tool_uses.rs:114-120 falls through to the only fitting tool on any server, and listed holds only servers answering now. planned keeps ask false. remove_tool_server keeps allow. |
-| Why it matters | Allow carries to a tool and host the user never allowed for that plugin. |
-| Suggestion | Treat an automatic pick as Ask unless it equals the saved choice. |
-| Decision | Accept, fix now, 2026-11-03. |
-
-### SEC-038
-
-**Uninstall keeps Allow, while a reinstall says it asks each time**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | SEC-CLAIM |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. |
-| Found | 2026-11-03 at 14fa2e9 |
-| Evidence | uninstall with delete_data (lifecycle.rs:96-100) omits the delete that delete_data has at :126-129. install writes only declined lines (:47-51). permissionLines.ts:75 says it asks each time. |
-| Why it matters | The user approves a line whose wording is false. |
-| Suggestion | Move the delete into clear_plugin_work, and reset lines at install. |
-| Decision | Accept, fix now, 2026-11-03. |
-
-### SEC-037
-
-**A restored backup brings Allow, so a service name goes to a restored server with no question**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | SEC-TRUST |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. |
-| Found | 2026-11-03 at 14fa2e9 |
-| Evidence | backup.rs:255-266 clears a non-local Ollama address and leaves tool_server and plugin_tool_use. tool_uses.rs:175-188 plans a restored allow row with ask false. The Known gap at docs/app/threat-model.md:64 covers the address only. |
-| Why it matters | A crafted backup can send each Find to a server the user never entered, with no prompt. |
-| Suggestion | On restore, reset permissions to ask, and clear tool servers off this computer as the Ollama address is. |
-| Decision | Accept, fix now, 2026-11-03. |
-
-### SEC-036
-
-**answer_tool_ask checks neither the plugin nor the assistant setting**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | SEC-CMD |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. |
-| Found | 2026-11-03 at 14fa2e9 |
-| Evidence | proposal.rs:223-251 and commands/assistant.rs:210-217 have no require_on and no assistant setting check. set_enabled, uninstall, and set_assistant_on leave parked in place. |
-| Why it matters | A parked step can still call the tool and a model for a plugin that is off, or with the assistant off. |
-| Suggestion | Check require_on and the assistant setting first, and drop the parked proposal when either turns off. |
-| Decision | Accept, fix now, 2026-11-03. |
-
-### SEC-035
-
-**A proposal waiting on Ask each time keeps the model it started with**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | SEC-CLAIM |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. |
-| Found | 2026-11-03 at 14fa2e9 |
-| Evidence | proposal.rs:95-99 parks the Ask, which holds a fixed target (chat.rs:120). proposal.rs:250 restarts it. set_plugin_model (ai/panel.rs:60-64) does not touch held.proposal.parked. The select at apps/desktop/src/shell/AssistantPanel.tsx:207 stays active while the card waits. |
-| Why it matters | After picking a local model the panel says it runs on this computer, and Send still goes to the cloud service, against APP-31. |
-| Suggestion | In answer_tool_ask, rebuild the target with chat_target before restarting, or end the parked proposal when the model changes. |
 | Decision | Accept, fix now, 2026-11-03. |
 

@@ -144,7 +144,8 @@ fn check_link(link: &WireLink) -> Result<Url> {
 }
 
 /// An `https` address on a named host, with no user part to hide the real
-/// host behind, so a model cannot point the tool at this computer.
+/// host behind. This reads only the text: a name can still resolve to this
+/// computer, where the check of the certificate is what stops it.
 fn public_https(address: &str) -> Option<Url> {
     let url = Url::parse(address).ok()?;
     let named = url.domain().is_some_and(|host| host != "localhost");

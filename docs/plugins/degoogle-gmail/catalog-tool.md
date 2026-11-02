@@ -14,7 +14,7 @@ flowchart TD
   state["catalog-state.toml"] --> status["status: missing and outdated"]
   check["check: source pages, no model"] --> state
   status --> plan["plan: one request per service"]
-  plan --> model["catalog-guides skill: model with web search"]
+  plan --> model["model: web tools only"]
   model --> apply["apply: validate, write TOML"]
   apply --> review["Ken reads the diff"]
   review --> accept["accept: marks reviewed"]
@@ -32,10 +32,11 @@ The tool is a Rust crate in the workspace, run with `cargo run -p dealphabet-cat
 | `check` | No | Hashes each cited page and flags the guides whose page changed or whose age passed the limit. |
 | `flag <id> <reason>` | No | Puts one guide back in the queue by hand. |
 | `plan [--only <id>...] [--limit N] [--batch 5]` | No | Writes one request file for each missing or outdated service, grouped into batches. Skips the rest. |
+| `model [--only <id>...] [--limit N] [--batch 5]` | Yes | Plans, then runs each batch through `claude -p`, and writes what comes back. |
 | `apply` | No | Validates the responses and writes each as a draft, outside `data/services/`, so a draft cannot ship. |
 | `accept <id>...` | No | After Ken reads a draft, moves it into `data/services/`, marks it reviewed, and records its date and sources. |
 
-The model runs only in the `catalog-guides` skill, between `plan` and `apply`. It reads the request files and writes the response files. A different model can replace it later without changing the tool.
+The model runs only in `model`, between `plan` and `apply`, using the words in the `catalog-guides` skill. It reads open web pages, so it holds web search and web fetch and nothing else: no file tool, no shell, no settings, and an empty folder (SEC-MODEL). The requests go in the prompt and the replies come back as text, and the tool writes a response for each id in the batch. A different model can replace it later without changing the tool.
 
 ## Two ways to run it
 
@@ -48,12 +49,12 @@ The TUI uses `ratatui` and `crossterm`, which only this crate depends on, so the
 
 | Screen | What it does | Replaces typing |
 | --- | --- | --- |
-| Services | Every service with its state and reasons, filterable. Select the ones to run, or flag one with a reason. | `status`, `flag`, `plan --only` |
-| Candidates | Choose a file to scan, then tick services. Counts show here and nowhere else. | `scan`, and editing the list by hand |
+| Services | Every service with its reasons, grouped by state. Select the ones to run, or flag one with a reason. | `status`, `flag`, `plan --only` |
+| Candidates | Browse to a file to scan, then tick services. Counts show here and nowhere else. | `scan`, and editing the list by hand |
 | Run | Check pages, plan with a limit, run the model step, and apply, with progress and each failure's reason. | `check`, `plan`, the skill, `apply` |
 | Review | Each draft beside its current guide, with its sources. Accept one or many, or flag it to redo. | `accept`, and reading the diff |
 
-The Run screen starts the model step with `claude -p`, using the `catalog-guides` skill on Ken's plan. If `claude` is not installed, it shows the command to run in Claude Code instead, and `apply` still works afterwards.
+The Run screen starts the same model step. If `claude` is not installed, it says so. A session that holds file tools must not do this step by hand.
 
 ## One prompt per batch
 
@@ -146,9 +147,9 @@ A response that fails stays in the queue with its reason, and the service's file
 2. **State and status.** Built 2026-11-03.
 3. **Scan.** Built 2026-11-03.
 4. **Plan and apply.** Built 2026-11-03.
-5. **Skill.** `catalog-guides` and the first real batch, 2026-11-03.
+5. **Skill.** `catalog-guides` and the first real batch, 2026-11-03. The review then took file tools away from the model.
 6. **Freshness.** `check` is built and tested on a local page server. A run on a Takeout waits for Ken.
-7. **TUI.** The four screens over the finished commands, built last so it adds no logic. Ken tries it on a synthetic archive first.
+7. **TUI.** Built 2026-11-03, over the finished commands, with no logic of its own. Its tabs are numbered in the order of a run, and a line says what to do next. Number keys jump to a tab, page keys and Home and End move through whatever holds the keys, `/` filters a list, `l` opens the whole log, and `?` lists the keys. Every list and page of text has a scroll bar, and the mouse wheel moves what it is over. Review shows a draft as a person reads it, with the model's notes. Enter or the arrow keys move into a guide, and the box with the heavy line holds the keys. A service that failed says why on its row, and `x` drops its response so the next plan asks again. Accept all asks first.
 
 ## Small real test
 
@@ -182,6 +183,8 @@ Run on 2026-11-03 with Sonnet through `claude -p`, using the `catalog-guides` sk
 - **All 4 responses passed `apply`** on real https pages, and no plugin file changed.
 - **Each guide cites one page.** That is less than the 1 or 2 in the small test, and no draft states that it changes the sign-in email, as the pages say contact or primary email. Chase, Facebook, and GitHub say `not-in-sources`.
 - **The batch size stays 5.** At about $0.08 per service it costs less than the small test's batch.
+
+A second run, on Amazon, The New York Times, and PayPal with web tools only, took 67 s. Many help sites refuse a tool, so the instructions now try up to 4 pages for a service before leaving it out, and the log shows why it was left out. PayPal and the Times gave drafts. Amazon's pages answered 503 both days, so it stays missing.
 
 ## Tests that matter
 

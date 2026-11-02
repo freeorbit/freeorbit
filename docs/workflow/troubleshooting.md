@@ -16,6 +16,16 @@ Each entry has a short title, the date, and a status (Fixed, Workaround, Open, H
 - **Cause.** Go answers `400 MissingSessionID` without an `x-opencode-session` header. Connect then only asked for a model list and passed on anything but a refused key, and the app hid the service's words.
 - **Fix.** Every cloud request sends the app's name and a random id for each conversation. Connect sends one fixed test message, and a refusal shows what the service said.
 
+## Catalog tool
+
+### A good guide stops at apply with an odd category error
+
+2026-11-03. Fixed.
+
+- **Symptom.** IRS never reached Review. Apply said "`` is not a known category." and the response stayed in `.cache/catalog/batch`.
+- **Cause.** A known service's request has no category list, and the model answered `"category": ""` where the shape asks to leave it out.
+- **Fix.** An empty category counts as left out. A response that fails stays on disk, so the next apply reads it at no model cost, or `x` on Choose services drops it so the next plan asks again.
+
 ## Agent tools
 
 ### A headless `opencode run` hangs with no output

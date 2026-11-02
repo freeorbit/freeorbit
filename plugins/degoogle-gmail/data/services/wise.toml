@@ -4,3 +4,24 @@ id = "wise"
 name = "Wise"
 category = "finance"
 domains = ["wise.com"]
+checked = "2026-11-02"
+
+[[source]]
+label = "How do I change my email address?"
+address = "https://wise.com/help/articles/2554102/how-do-i-change-my-email-address"
+
+[[section]]
+heading = "Change your email when logged in"
+steps = ["Tap your profile name or picture in the top corner, on the web or in the app.", "Go to Personal details, then select Email address.", "Select Change email address.", "Add the new email address.", "Approve the 2-step verification.", "Confirm the new address from your old inbox.", "Once it is verified, log in with the new email."]
+
+[[section]]
+heading = "Change your email when logged out and you can't access your registered email"
+steps = ["Open the change-email page.", "Enter the phone number linked to the account.", "Confirm the 2-step verification SMS.", "Enter the new email and confirm it from the email sent to that inbox.", "Set a new password.", "Upload a selfie with ID.", "Wait for a confirmation or rejection email. If it is rejected, the image was likely poor quality, so re-upload the selfie."]
+
+[[section.link]]
+label = "Change your email"
+address = "https://wise.com/login/change-email"
+
+[[section]]
+heading = "Good to know"
+text = "Changing your email disconnects your account from Facebook, Google, or Apple, so you then log in with the new email and password. Business accounts follow the same process, except when several business accounts with different membership numbers share one phone number. In that case self-service won't work and you must contact Wise. If you have no access to your email or phone, contact Wise. If the confirmation email doesn't arrive, check spam or junk. Links expire, so restart the process if needed. Review of the selfie usually takes about 10 minutes."

@@ -71,7 +71,9 @@ pub struct Response {
 impl Response {
     /// Parse a response file. The reason names what is wrong.
     pub fn parse(text: &str) -> Result<Self, serde_json::Error> {
-        serde_json::from_str(text)
+        let mut response: Self = serde_json::from_str(text)?;
+        response.category = response.category.filter(|name| !name.trim().is_empty());
+        Ok(response)
     }
 }
 
@@ -152,6 +154,13 @@ mod tests {
         let response = Response::parse(&shape).unwrap();
         assert_eq!(response.sections.len(), 2);
         assert_eq!(response.sign_in_email, SignInEmail::Covered);
+    }
+
+    #[test]
+    fn an_empty_category_counts_as_left_out() {
+        let shape = RESPONSE_SHAPE.replace("covered, no-setting, or not-in-sources", "covered");
+        let empty = shape.replace("one of categories, for a new service only", "");
+        assert_eq!(Response::parse(&empty).unwrap().category, None);
     }
 
     #[test]

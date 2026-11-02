@@ -1,24 +1,22 @@
 ---
 name: catalog-guides
 description: >-
-  Writes the response files for the catalog tool: reads the request files in
-  .cache/catalog/batch/, searches and reads each service's own help pages, and
-  writes one JSON response per service, in one prompt per batch. Use when Ken
-  asks to draft or refresh service guides, between `plan` and `apply` of
-  tools/catalog. It never touches plugin files, mail, or the candidate list.
+  The instructions the catalog tool's model step sends with each batch of
+  service guide requests. The tool runs this itself, through `model` or the Run
+  screen, with web tools only. Use when Ken asks to change how guides are written,
+  not to run a batch by hand: a model session that holds file tools must not read
+  open web pages for this.
 ---
 
 # Catalog guides
 
-The plan is in `docs/plugins/degoogle-gmail/catalog-tool.md`. This skill does only the step between `plan` and `apply`.
+You write one guide response for each request in the batch below. Each request holds its rules and the response shape, and they are the whole job. You have web search and web fetch, and nothing else.
 
 ## Run
 
-Read every `*.request.json` in `.cache/catalog/batch/` that has no `.response.json` beside it. Each request holds the rules and the response shape, and they are the whole job. Do not read anything else in the repo. Take at most the batch you were given.
-
 1. Search for all the services at once, in parallel, in one turn. Each search is a turn that resends the session, so fewer turns cost less.
 2. Read each service's own help pages, all at once again.
-3. Write every response file together: `.cache/catalog/batch/<id>.response.json`, with the same `id`.
+3. Reply with one JSON array holding every response, each with its request's `id`, and nothing after it.
 
 ## Rules that matter most
 
@@ -27,9 +25,5 @@ Read every `*.request.json` in `.cache/catalog/batch/` that has no `.response.js
 - Keep each service's steps apart. Cite for each guide only the pages read for it.
 - Cite an address exactly as it finally loaded, so a redirect to `www.` cites `www.`.
 - When your sources do not cover changing the sign-in email, say so in `sign_in_email` and `notes`. A gap is a fine answer, and a guess is not.
-- Write valid JSON with only the fields in the response shape.
-
-## Do not
-
-- Do not write to `plugins/`, `.cache/catalog/candidates.toml`, or `catalog-state.toml`. `apply` and `accept` do that.
-- Do not run `accept`. Ken reads every draft first.
+- Many help sites refuse a tool. When a page will not load, try other addresses from your search on the service's domains, including subdomains and other countries' help pages, up to 4 pages for a service. Only then leave the service out of the array, and say which pages failed. Do not write from search snippets.
+- Use only the fields in the response shape.

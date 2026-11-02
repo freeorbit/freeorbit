@@ -40,6 +40,7 @@ Each row is a boundary. What crosses it is untrusted until the named check passe
 | App text to a protocol | IMAP and SMTP commands, CSV, Markdown, process arguments, SQL | Text from outside cannot change the structure it is put into. | SEC-INJECT |
 | Outside text to a model | Sender names, mail text, tool pages | Sent as marked data, with a limit. | SEC-PROMPT |
 | Model to app | A reply | Treated as untrusted text. It starts nothing, and is saved only by the user. | SEC-PROMPT, SEC-INJECT |
+| Web page to the catalog tool's model | What a page tells the model | The model holds web tools only, in an empty folder, with no settings. The tool writes replies, for the ids in the batch, and a draft ships only after review. | SEC-MODEL, SEC-PROMPT |
 | Webview to core | Tauri commands | Each command checks the plugin and its manifest. The CSP and capabilities allow only what is used. | SEC-CMD |
 | App to disk | Data folder, temp files, exports, logs | Readable only by the user. Credentials are never there, and personal data is not in logs. Delete really deletes. | SEC-STORE, SEC-SECRET |
 | Internet to program | App updates, the runner, models | Only signed or pinned bytes run. | SEC-SUPPLY |

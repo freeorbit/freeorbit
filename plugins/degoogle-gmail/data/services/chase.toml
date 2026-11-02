@@ -4,3 +4,16 @@ id = "chase"
 name = "Chase"
 category = "finance"
 domains = ["chase.com"]
+checked = "2026-11-02"
+
+[[source]]
+label = "Account Alerts"
+address = "https://www.chase.com/personal/mobile-online-banking/login-alerts"
+
+[[section]]
+heading = "Change the email for all Chase communications"
+steps = ["Sign in to your Chase account.", 'Choose "Profile & settings".', 'Choose "Email".', "Change or delete your email address there."]
+
+[[section]]
+heading = "Change only the email that receives alerts"
+steps = ["Sign in to your Chase account.", 'Choose "Profile & settings".', 'Choose "Alerts".', 'Choose "Alerts delivery".', 'Find your email address and choose "Edit" next to it.']

@@ -11,6 +11,7 @@ use crate::check::check;
 use crate::dates::today;
 use crate::error::{CatalogError, Result};
 use crate::flag::flag;
+use crate::model_step::{run_plan, ClaudeCode};
 use crate::pages::HttpPages;
 use crate::plan::{plan, PlanOptions};
 use crate::repo::Repo;
@@ -31,6 +32,8 @@ Commands:
   flag <id> <reason>       Put one guide back in the queue by hand
   plan [--only <id>...] [--limit N] [--batch N]
                            Write one request per missing or outdated service
+  model [--only <id>...] [--limit N] [--batch N]
+                           Plan, then ask the model, with web tools only
   apply                    Check the responses and write each as a draft
   accept <id>...           Move reviewed drafts into data/services/
 
@@ -107,6 +110,12 @@ fn dispatch(repo: &Repo, command: &str, rest: &[&str], json: bool) -> Exit {
         },
         "plan" => finish(
             plan_options(rest).and_then(|options| plan(repo, &options, &day)),
+            json,
+        ),
+        "model" => finish(
+            plan_options(rest)
+                .and_then(|options| plan(repo, &options, &day))
+                .and_then(|planned| run_plan(repo, &planned, &ClaudeCode)),
             json,
         ),
         "apply" => {
