@@ -1,7 +1,7 @@
 # Review findings
 
-Last reviewed: fa95b45 on 2026-11-02, full, security mode only.
-Deep reviewed: fa95b45 on 2026-11-02.
+Last reviewed: 4c38bdf on 2026-11-02, full, plus uncommitted changes.
+Deep reviewed: 4c38bdf on 2026-11-02.
 Deferred: none.
 
 ## Light runs
@@ -26,255 +26,52 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ARCH-004](#arch-004) | Low | accepted | Journey rules are back in the shell's Gmail commands and start-up | `prepare.rs:157` |
+| [NAME-002](#name-002) | Low | accepted | "Tool" means two different things in the assistant code | `proposal.rs:51` |
+| [ERR-001](#err-001) | Medium | accepted | A failed copy, send, or archive job shows no reason, and a failed copy can stick | `copy/run.rs:72` |
+| [ERR-002](#err-002) | Medium | accepted | Library and storage text reaches the user as it is | `commands/mod.rs:30` |
+| [MOD-028](#mod-028) | Medium | accepted | The archive walk is written three times, and the tgz copy lost its progress | `archive.rs:120` |
+| [MOD-029](#mod-029) | Medium | accepted | Checklist order scans the list inside a sort, and runs every second | `placement.rs:223` |
+| [MOD-030](#mod-030) | Medium | accepted | The same status is worked out in several places, some from display text | `Copy.tsx:56` |
+| [MOD-031](#mod-031) | Medium | accepted | Page components hold their state, rules, and every branch in one body | `Checklist.tsx:23` |
+| [TEST-001](#test-001) | Medium | accepted | Limits and fixes with no test | `chat.rs:28` |
+| [TEST-002](#test-002) | Medium | accepted | UI logic has no test, and the test command covers only the ui-kit | `package.json:12` |
+| [STD-004](#std-004) | Medium | accepted | The Overview shows fixed statuses, and a rule against that | `Overview.tsx:116` |
+| [MOD-032](#mod-032) | Low | accepted | Three backend functions hold several jobs | `copy/run.rs:19` |
+| [MOD-033](#mod-033) | Low | accepted | Unused types, a state nothing writes, and an unused dependency | `jobs.rs:8` |
+| [MOD-034](#mod-034) | Low | accepted | Opening the picked archive is written six times | `takeout.rs:211` |
+| [MOD-035](#mod-035) | Low | accepted | Moving between parts is written by hand in seven places, in two forms | `Overview.tsx:26` |
+| [ERR-003](#err-003) | Low | accepted | Public archive functions return a bare String | `archive.rs:80` |
+| [CMT-008](#cmt-008) | Low | accepted | Public functions with no one-line comment | `structure.txt` |
+| [CMT-009](#cmt-009) | Low | accepted | Comments that no longer hold | `tell.rs:215` |
+| [NAME-003](#name-003) | Low | accepted | Three words in the list have a second meaning in code | `watch.rs:50` |
+| [UI-001](#ui-001) | Low | accepted | Raw shadows and radii in stylesheets | `Select.module.css:61` |
+| [UI-002](#ui-002) | Low | accepted | Inline styles with fixed values | `appState.tsx:90` |
+| [MOD-036](#mod-036) | Low | accepted | The plugin's most-changed file is mostly migrations and re-exports | `lib.rs:122` |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [ARCH-008](#arch-008) | Medium | deferred | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 
 ### Fixed, waiting for review
 
-### SEC-021
-
-**A Takeout read keeps every distinct header value, and re-copies the sets every 32 messages**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | Medium |
-| Rule | SEC-PARSE |
-| Note | Fixed by merging once per mailbox, and `MAX_DISTINCT` in `limits.rs`. Fixed 2026-11-02 before the commit of chunk 12b. 2026-11-02: the re-copy is gone and counts are capped, but no byte limit applies, and each value can reach the 256 KB header block (`mail_pass.rs:81-95`, `limits.rs:36-40`). Fixed: a value past `MAX_SUMMARY_VALUE` is not kept, so a summary has a byte limit. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `mbox.rs:124-167`: `record` adds to `folder_sets`, `delivered_to`, `to`, `header_names`, `domains`, `charsets`, and `encodings` with no count limit, and `limits.rs` has no constant for them. `mail_pass.rs:60` calls `merge` after every 32 messages, and `:80-84` clones each whole cumulative set. |
-| Why it matters | Memory grows with distinct values in the decompressed mail, and time is quadratic. A crafted archive of about a million messages with unique senders means billions of string clones on the read job. One fixture with a million distinct senders would settle the severity. |
-| Suggestion | Merge once at the end of a mailbox, or add only what is new. Add a limit in `limits.rs` for distinct values kept. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-023
-
-**A restored backup decides where the keychain's mail passwords go, and the watch sends one with no click**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | High |
-| Rule | SEC-TRUST |
-| Note | Fixed with `set_server_secret` and `server_secret`. The SMTP host is set by the send confirmation, and restored jobs are gone, so that path needs a fresh confirm. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `imap.rs:71-73`: `kept_account` takes the host from `ctx.host()` and the password from `ctx.secret()`, and nothing links them. The host is the `approved_host` row in `app.sqlite` (`files.rs:95-108`). The password is saved bare (`copy.rs:165`, `gmail_imap.rs:151`). `apply_pending_restore` leaves those rows (`backup.rs:237-243`). `lib.rs:207-213` ticks at launch, and `watch.rs:158-164` and `:238-241` sign in with no user action. `tell.rs:360-364` and `gmail_imap.rs:196-205` pair their passwords the same way. |
-| Why it matters | A backup naming another IMAP host sends the new mailbox password there at the next launch, and TLS does not help. It also happens with no attacker: connect A, back up, reconnect to B, restore. |
-| Suggestion | Store `host:port` inside each keychain entry and refuse a mismatch in `kept_account` and `tell::run`. Add a test that restores a changed host. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-024
-
-**A paused job in a backup runs on Resume, with restored paths and recipients, and skips the send confirmation**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | Medium: a test that restores a paused `tell-send` row and calls `resume_jobs` would settle it |
-| Rule | SEC-TRUST |
-| Note | Fixed: a restore deletes job and `save_target` rows. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `jobs.rs:274-280` sets every paused row running. `Resume.tsx:27` calls it from the launch offer. `tell.rs:354-365` sends the restored message to the restored `tell_pick` list, and the confirmation is only on `gmail_tell_send`. `save.rs:86` and `:144` write to the restored `save_target` path, truncating it (`files.rs:71-76`). |
-| Why it matters | One Resume press can mail a crafted message from the new mailbox, against "Nothing is sent until you confirm", or overwrite any file the user can write. |
-| Suggestion | On restore, delete job and `save_target` rows, or mark them so each needs its own start. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-026
-
-**The service scan has no limit on rows, and rewrites all of them every 32 messages**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | Medium: a fixture with a million distinct sender domains would settle it |
-| Rule | SEC-PARSE |
-| Note | Fixed with `MAX_DISTINCT`, `MAX_NAME`, and a save every 5 seconds. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `organizations.rs:70-89`: `orgs`, `org.domains`, and `org.addresses` have no cap. `scan.rs:160-161` calls `save` every 32 messages, and `:231-266` deletes and reinserts every row inside `with_db`. |
-| Why it matters | A crafted Takeout gets the unbounded memory and quadratic work SEC-021 removed from the read pass. While a save runs, every command on the plugin database waits. |
-| Suggestion | Apply `MAX_DISTINCT` to organizations and each row's sets, and write only changed rows or save on a fixed time. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-027
-
-**The mailbox watch holds every INBOX header block in memory, unattended**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | Medium: measuring a mailbox of about 10,000 messages with 256 KB headers would settle it |
-| Rule | SEC-PARSE |
-| Note | Fixed: `each_header` fetches 500 at a time, keeps nothing, and checks pause. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `imap.rs:287-299`: `headers` fetches `1:*`, and `out` keeps every block up to 256 KB, with no count or total. `watch.rs:240-246` runs this in one `block_on` with no pause, every 15 minutes. |
-| Why it matters | A stranger can send large-header mail, and a server can list any number of messages. Either can fill memory on a timer, and Pause cannot stop it. |
-| Suggestion | Fetch in batches like `walk`, keep only what `absorb` needs, and check pause between batches. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-028
-
-**Service names go into the Markdown table unescaped**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | SEC-INJECT |
-| Note | Fixed: table cells use `markdown_text`. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `export.rs:185-190`: `markdown_cell` handles only `\`, `\|`, and line breaks. `:112` uses it for the service name, and `:127` uses the fuller `markdown_text`. The name can be a stranger's `List-Id` phrase (`organizations.rs:168-171`). |
-| Why it matters | A name such as `![x](https://evil.example/p.png)` becomes a remote image or a live link when the export is rendered. |
-| Suggestion | Run `markdown_text` first, then escape the pipes. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-029
-
-**The sender topic sends a stranger's name to the model with no length limit**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | SEC-PROMPT |
-| Note | Fixed: `marked_data` cuts outside text at 8,000 characters in core, with `cut_name` and a limit on domains. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `assistant.rs:107-109`: `sender_context` uses `row.name` whole. `cut_name` is only in `guide_proposal.rs`. `guide_proposal.rs:78` joins all of `row.domains`. `chat.rs:294-311` caps conversation lines, and the topic context has no cap. |
-| Why it matters | A stranger's text can push the instructions out of a small model's context, and adds cost at a cloud service with each question. |
-| Suggestion | Cut a topic's context once in core, and use `cut_name` in `sender_context`. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-030
-
-**A draft sends mail-derived text and earlier model output as the user's own words**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium: settled by whether `takeout_owner` counts as outside text |
-| Rule | SEC-PROMPT |
-| Note | Fixed: a draft goes through `marked_data`, with a fixed user line. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `actions.rs:133-136` sends `draft.request` as `user` with no `DATA_NOTE`. `assistant.rs:127-133` builds it from `takeout_owner` and `tell.body`, which can hold an earlier draft. Neither has a limit. |
-| Why it matters | A crafted Takeout or an earlier reply reaches the model as an instruction, and the result goes into a message the user may send. |
-| Suggestion | Send the request as data under `DATA_NOTE`, with a fixed user line. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-031
-
-**A restored Ollama address gets questions and topic data with no new consent**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium: settled by whether this joins Known gaps |
-| Rule | SEC-NET |
-| Note | Fixed: a restore clears an Ollama address off this computer. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `assistant.rs:165` and `panel.rs:101-104` use the restored address after `check_address`. `ASSISTANT_ON` and `DEFAULT_MODEL` restore with it. An https address passes. The panel names the server. |
-| Why it matters | A user can send checklist rows and questions to a server they never entered. A cloud address needs a key and a confirmation, and this needs neither. |
-| Suggestion | Clear `ollama_address` on restore unless it is on this computer, or ask once as `CloudConfirm` does. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-032
-
-**Saved mail files use default permissions, and a failed save leaves its part**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium: checking a real install's umask would settle it |
-| Rule | SEC-STORE |
-| Note | Fixed: new files are 0600 and the data folder 0700 on Unix. A partial mail file stays, because a retry resumes it. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `files.rs:71-76` and `:90` create files with no mode. No non-test code sets permissions. `save.rs:86-128` has no cleanup when a job fails. |
-| Why it matters | A whole mailbox in an mbox can be readable by other accounts, and a partial copy can outlive its job. |
-| Suggestion | Open these with mode 0600 on Unix, and remove the part on failure when nothing can resume it. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-033
-
-**HTTP clients follow a system proxy, including for this computer**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium: a run with `HTTP_PROXY` pointed at a listener would settle it |
-| Rule | SEC-CLAIM |
-| Note | Fixed: `.no_proxy()` for this computer. Not tested with a real proxy. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `net.rs:25-28`, `:37-41`, and `runner.rs:88` never call `.no_proxy()`, and reqwest uses proxy settings from the environment by default. |
-| Why it matters | If loopback is not exempt, chat to `127.0.0.1`, with the runner key, goes in plain text to the proxy while the panel says nothing is sent anywhere. |
-| Suggestion | Call `.no_proxy()` for loopback targets, or on all these clients. |
-| Decision | Accept, keep the proxy for cloud services, 2026-11-02. |
-
-### SEC-034
-
-**The panel leaves the tool out when the model is not local**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium: checking the panel with a tool and a remote model would settle it |
-| Rule | SEC-CLAIM |
-| Note | Fixed: all three panel lines name the tool, and Settings says when a tool is not encrypted. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `AssistantPanel.tsx:272-279`: only the local branch names the tool, though `proposal.rs:17` calls it in all cases. `check_address` allows a tool over plain http on the private network, and no screen says it is not encrypted. |
-| Why it matters | A service name goes to a third server without being mentioned, and possibly in clear text on the network. |
-| Suggestion | Add the tool to all three lines, and show the not-encrypted wording in `ToolServerRows`. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### NAME-002
-
-**"Tool" means two different things in the assistant code**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-NAME |
-| Note | Fixed: a plugin's kind is an action, and `ai/tools.rs` is `ai/actions.rs`. The table `declined_ai_tool` keeps its name, since a released migration may not change. Fixed 2026-11-02 before the commit of chunk 12b. 2026-11-02: code is renamed, but `lib.rs:411` and `:422` keep `_tool_id` for an action, and comments at `assistant.rs:1` and `proposal.rs:44` still say tool. Fixed the remaining names and comments. Fixed 2026-11-02 after fa95b45. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | In `proposal.rs`, `tool_id` and `require_tool` (`:51`) mean a plugin's assistant tool. `ToolCall`, `tool_call` (`:62`), `tool_text`, and `ProposalState.tool` mean the user's server tool. `assistant_read_proposal` takes both `tool_id` and `tool_text` (`plugin-api/src/lib.rs:109-112`). |
-| Why it matters | A reader works out from context which one a name means, in code that decides what is sent where. |
-| Suggestion | Keep "tool" for the user's server and name the plugin's kind "action" or "helper tool", or the reverse. |
-| Decision | Accept, the plugin's kind becomes action, 2026-11-02. |
-
-| ID | Severity | Status | Title | Where |
-| --- | --- | --- | --- | --- |
-| [SEC-021](#sec-021) | Medium | fixed | A Takeout read keeps every distinct header value, and re-copies the sets every 32 messages | `mail_pass.rs:81` |
-| [SEC-023](#sec-023) | High | fixed | A restored backup decides where the keychain's mail passwords go, and the watch sends one with no click | `imap.rs:71` |
-| [SEC-024](#sec-024) | Medium | fixed | A paused job in a backup runs on Resume, with restored paths and recipients, and skips the send confirmation | `jobs.rs:274` |
-| [SEC-026](#sec-026) | Medium | fixed | The service scan has no limit on rows, and rewrites all of them every 32 messages | `scan.rs:160` |
-| [SEC-027](#sec-027) | Medium | fixed | The mailbox watch holds every INBOX header block in memory, unattended | `imap.rs:287` |
-| [SEC-028](#sec-028) | Medium | fixed | Service names go into the Markdown table unescaped | `export.rs:185` |
-| [SEC-029](#sec-029) | Medium | fixed | The sender topic sends a stranger's name to the model with no length limit | `assistant.rs:107` |
-| [SEC-030](#sec-030) | Low | fixed | A draft sends mail-derived text and earlier model output as the user's own words | `actions.rs:133` |
-| [SEC-031](#sec-031) | Low | fixed | A restored Ollama address gets questions and topic data with no new consent | `panel.rs:101` |
-| [SEC-032](#sec-032) | Low | fixed | Saved mail files use default permissions, and a failed save leaves its part | `files.rs:71` |
-| [SEC-033](#sec-033) | Low | fixed | HTTP clients follow a system proxy, including for this computer | `net.rs:25` |
-| [SEC-034](#sec-034) | Low | fixed | The panel leaves the tool out when the model is not local | `AssistantPanel.tsx:272` |
-| [NAME-002](#name-002) | Low | fixed | "Tool" means two different things in the assistant code | `proposal.rs:51` |
-| [CMT-004](#cmt-004) | Low | fixed | Working functions in the assistant files have no one-line comment | `Shell.tsx:169` |
-| [CMT-007](#cmt-007) | Low | fixed | Working functions in files in this change have no one-line comment | `guide.rs:67` |
-
 ### Closed
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-021](review-findings-closed.md#sec-021) | Medium | verified | A Takeout read keeps every distinct header value, and re-copies the sets every 32 messages | `mail_pass.rs:81` |
+| [SEC-023](review-findings-closed.md#sec-023) | High | verified | A restored backup decides where the keychain's mail passwords go, and the watch sends one with no click | `imap.rs:71` |
+| [SEC-024](review-findings-closed.md#sec-024) | Medium | verified | A paused job in a backup runs on Resume, with restored paths and recipients, and skips the send confirmation | `jobs.rs:274` |
+| [SEC-026](review-findings-closed.md#sec-026) | Medium | verified | The service scan has no limit on rows, and rewrites all of them every 32 messages | `scan.rs:160` |
+| [SEC-027](review-findings-closed.md#sec-027) | Medium | verified | The mailbox watch holds every INBOX header block in memory, unattended | `imap.rs:287` |
+| [SEC-028](review-findings-closed.md#sec-028) | Medium | verified | Service names go into the Markdown table unescaped | `export.rs:185` |
+| [SEC-029](review-findings-closed.md#sec-029) | Medium | verified | The sender topic sends a stranger's name to the model with no length limit | `assistant.rs:107` |
+| [SEC-030](review-findings-closed.md#sec-030) | Low | verified | A draft sends mail-derived text and earlier model output as the user's own words | `actions.rs:133` |
+| [SEC-031](review-findings-closed.md#sec-031) | Low | verified | A restored Ollama address gets questions and topic data with no new consent | `panel.rs:101` |
+| [SEC-032](review-findings-closed.md#sec-032) | Low | verified | Saved mail files use default permissions, and a failed save leaves its part | `files.rs:71` |
+| [SEC-033](review-findings-closed.md#sec-033) | Low | verified | HTTP clients follow a system proxy, including for this computer | `net.rs:25` |
+| [SEC-034](review-findings-closed.md#sec-034) | Low | verified | The panel leaves the tool out when the model is not local | `AssistantPanel.tsx:272` |
+| [CMT-004](review-findings-closed.md#cmt-004) | Low | verified | Working functions in the assistant files have no one-line comment | `Shell.tsx:169` |
+| [CMT-007](review-findings-closed.md#cmt-007) | Low | verified | Working functions in files in this change have no one-line comment | `guide.rs:67` |
 | [SEC-025](review-findings-closed.md#sec-025) | Low | accepted-risk | The runner program is never checked after its first unpack, and a chosen data folder brings its own | `models.rs:386` |
 | [SEC-020](review-findings-closed.md#sec-020) | High | verified | A restored backup decides where the keychain's cloud key goes | `cloud.rs:271` |
 | [SEC-022](review-findings-closed.md#sec-022) | Low | verified | The mark that keeps local messages from a cloud service can be cleared on a move back | `chat.rs:412` |
@@ -316,7 +113,6 @@ Three groups, by what is left to do:
 | [SEC-004](review-findings-closed.md#sec-004) | High | verified | A crafted backup can put a program in the runner folder, and the next launch starts it | `backup.rs:213` |
 | [ARCH-005](review-findings-closed.md#arch-005) | Medium | verified | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
 | [ARCH-006](review-findings-closed.md#arch-006) | Medium | verified | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
-| [ARCH-004](review-findings-closed.md#arch-004) | Medium | verified | Journey rules are back in the shell's Gmail commands and start-up | `prepare.rs:157` |
 | [MOD-008](review-findings-closed.md#mod-008) | Medium | verified | mbox.rs and copy.rs are above 600 lines without their tests | `mail/mbox.rs`, `moving/copy.rs` |
 | [MOD-009](review-findings-closed.md#mod-009) | Medium | verified | The two mail sources repeat their passes and their stored summary | `takeout/mail_pass.rs` |
 | [MOD-005](review-findings-closed.md#mod-005) | Medium | verified | Four Rust files are above 600 lines without their tests | `services/scan.rs`, `moving.rs` |
@@ -350,6 +146,363 @@ Three groups, by what is left to do:
 | [STD-002](review-findings-closed.md#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Open
+
+### ARCH-004
+
+**Journey rules are back in the shell's Gmail commands and start-up**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | project-structure.md, apps/desktop |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `commands/gmail/prepare.rs:157-170` decides a new Gmail source drops archive jobs and forgets the file. `commands/gmail/finish.rs:22-31` holds a queueing rule. `src-tauri/src/lib.rs:161-170` holds the watch's 15-minute timer. `commands/mod.rs:3` says the rules live in core or the plugin. |
+| Why it matters | The plugin's tests cannot reach these rules, and a second plugin would add its own timer to the shell. |
+| Suggestion | Have the plugin return what the shell should do, and give the plugin API a periodic hook. That may need a plugin-api change. |
+| Decision | Accept, fix now, 2026-11-02. |
+| Note | Fixed 2026-10-31, in the commit that sets this status. The plugin returns `CoreStep`s, and `Core::apply` carries them out: `gmail_imap_connect` returns them with its problem line, and `finish/watch.rs` holds the queueing rule and the 15 minutes. `Plugin::tick_every` and `Plugin::tick` are the periodic hook, `Core::tick` runs whichever plugin is on and due, and the shell's one timer names no plugin. Ken chose this shape on 2026-10-31. Plain delete-then-start pairs in the commands stay. Verified 2026-10-31 by the review at be1c00e. 2026-11-02: reopened and lowered to Low by verify. `prepare.rs:72-75`, `:83-86`, `:94-97`, `accounts.rs:33-36`, `moving.rs:55-64`, `:150-154`, and `tell.rs:79-81` order drops, clears, and starts in the shell, while `prepare.rs:161` and `finish.rs` take `CoreStep`s from the plugin. |
+
+### NAME-002
+
+**"Tool" means two different things in the assistant code**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-NAME |
+| Note | Fixed: a plugin's kind is an action, and `ai/tools.rs` is `ai/actions.rs`. The table `declined_ai_tool` keeps its name, since a released migration may not change. Fixed 2026-11-02 before the commit of chunk 12b. 2026-11-02: code is renamed, but `lib.rs:411` and `:422` keep `_tool_id` for an action, and comments at `assistant.rs:1` and `proposal.rs:44` still say tool. Fixed the remaining names and comments. Fixed 2026-11-02 after fa95b45. 2026-11-02: the old word remains at `permissionLines.ts:15`, `:68`, `commands/app.rs:213`, `project-structure.md:35`, `:82`, and `architecture.md:62`, `:66`, `:178`. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | In `proposal.rs`, `tool_id` and `require_tool` (`:51`) mean a plugin's assistant tool. `ToolCall`, `tool_call` (`:62`), `tool_text`, and `ProposalState.tool` mean the user's server tool. `assistant_read_proposal` takes both `tool_id` and `tool_text` (`plugin-api/src/lib.rs:109-112`). |
+| Why it matters | A reader works out from context which one a name means, in code that decides what is sent where. |
+| Suggestion | Keep "tool" for the user's server and name the plugin's kind "action" or "helper tool", or the reverse. |
+| Decision | Accept, the plugin's kind becomes action, 2026-11-02. |
+
+| ID | Severity | Status | Title | Where |
+| --- | --- | --- | --- | --- |
+
+### ERR-001
+
+**A failed copy, send, or archive job shows no reason, and a failed copy can stick**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Shell.tsx:140` shows only running and paused jobs. In `copy/run.rs`, after `set_states(..Copying)` at `:72`, `?` exits at `:145`, `:154`, `:161`, `:177`, and `:180` skip `fail_all`. `view.rs:168-192` sets an empty message. `tell.rs:182-202`, `watch.rs:100-103`, and `takeout.rs:175` drop the job's message. |
+| Why it matters | A removed drive leaves folders on Copying with no reason. Picking a non-Takeout file on Finish looks as if nothing happened. |
+| Suggestion | Add the failed job's message to `CopyView`, `Tell`, `Watch`, and the extras status. Turn any copy error into `fail_all`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### ERR-002
+
+**Library and storage text reaches the user as it is**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `commands/mod.rs:30-35` turns any `Display` into the message. `plugin-api/src/error.rs:17-22`, `core/src/error.rs:5-12`, and `imap.rs:106` give library text. `run.rs:231-238` has plain sentences on the copy path only. `tell.rs:370`, `:377-380`, and `jobs.rs:190` pass raw text. |
+| Why it matters | A mistyped server shows a resolver error with nothing to do next. |
+| Suggestion | One mapping from `ImapError` to a sentence on all paths. A plain sentence in `CommandError` for storage and IO errors. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-028
+
+**The archive walk is written three times, and the tgz copy lost its progress**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `takeout/archive.rs:120-148` and `:337-347` are one listing pass. `:171-206`, `:207-245`, and `:355-389` are one class match. `progress(` is only at `:152` and `:198`, so tgz at `:233-238` never reports. `kind` is a string. |
+| Why it matters | A .tgz read stays at 0% until it ends, and a new class means editing both branches. |
+| Suggestion | One `walk(files, kind, visit)`, with `kind` an enum. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-029
+
+**Checklist order scans the list inside a sort, and runs every second**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | Medium: a timing at 2,000 rows would settle it |
+| Rule | CS-LIST |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `placement.rs:223-228` and `:289-293` run `.find` inside a sort. `Accounts.tsx:69` and `Overview.tsx:90` poll every second, `Overview.tsx:65` writes each time, and `guide.rs:306-310` loads the whole list to find one row. |
+| Why it matters | Work grows faster than the data, on a timer, while nothing has changed. |
+| Suggestion | A name map before the sort, a direct lookup in `shipped_service`, and fast polling only while a job runs. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-030
+
+**The same status is worked out in several places, some from display text**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | Copy state: `view.rs:173-183`, `Copy.tsx:38-48`, `Move.tsx:324-334`. `Copy.tsx:56-67` branches on a pill's text, and `Move.tsx:315` tests `note.startsWith("Ready.")`. "Still to tell" is at `TellContacts.tsx:34`, `:134`, `:382`, `:428`, and `tell.rs:322`, `:348`. |
+| Why it matters | A new state or a change of words needs every copy changed by hand. |
+| Suggestion | Return the phase and pending count from the backend, and map a phase to words in one function. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-031
+
+**Page components hold their state, rules, and every branch in one body**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Checklist.tsx:23` 311 lines, `TellContacts.tsx:44` 307, `Catalog.tsx:43` 289, `Move.tsx:31` 280, `AssistantGroup.tsx:46` 225, `Prepare.tsx:44` 205, `Overview.tsx:80` 199, `AssistantPanel.tsx:102` 188, `SectionEditor` 186, `Setup.tsx:11` 180, `Followup.tsx:47` 172. |
+| Why it matters | Each screen change means reading 200 to 300 lines, and logic in a component cannot be tested alone. |
+| Suggestion | Split into named pieces and hooks, with pure functions out first. |
+| Decision | Accept, fix last and on its own, since it is the riskiest, 2026-11-02. |
+
+### TEST-001
+
+**Limits and fixes with no test**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-TEST |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `MAX_QUESTION_CHARS`, `MAX_DATA_CHARS`, `MAX_NAME` and `MAX_DISTINCT` in `organizations.rs`, `.no_proxy()`, `HEADER_BATCH` and pause, and the tgz progress. |
+| Why it matters | A limit nobody tests can go quietly, and these guard against crafted input. |
+| Suggestion | One small test per limit, at limit + 1, and a loopback test with `HTTP_PROXY` set. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### TEST-002
+
+**UI logic has no test, and the test command covers only the ui-kit**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-TEST |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `replyBlocks.test.ts` is the only UI test file. Untested: `permissionLines.ts`, `tellStatus`, `copyResult`, `copyNote`, `fromGmail`, `itemNote`, `splitServer`, `dayLabel`, `kindsLine`, `webAddress`, `formatBytes`, `percent`. |
+| Why it matters | `webAddress` claims the same rule as the backend with nothing to hold it there. |
+| Suggestion | Widen the test command and start with the pure functions. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### STD-004
+
+**The Overview shows fixed statuses, and a rule against that**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | Medium: a frame could intend this |
+| Rule | Proposed |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Overview.tsx:116` counts only Prepare and Finish, `:135` prints "of 4 parts done", `:230` fixes Accounts at Not started, and `:203` shows "After an import" for an IMAP copy. |
+| Why it matters | At the end of the journey the Overview says 2 of 4 parts done and Accounts not started. |
+| Suggestion | Add "A status on a screen comes from the state it names, and a placeholder has a comment and a chunk." Compute the Accounts and Move parts. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-032
+
+**Three backend functions hold several jobs**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `moving/copy/run.rs:19` 187 lines, `moving/view.rs:20` 146, `tell.rs:95` 110. |
+| Why it matters | `run` mixes control flow with the failure handling in ERR-001. |
+| Suggestion | A `CopyPass` with `prepare`, `copy_one`, and `finish`, `check_done()`, and `load_tell(conn)`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-033
+
+**Unused types, a state nothing writes, and an unused dependency**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Checkpoint` and `JobId` in `plugin-api/src/jobs.rs`. `JobState::Queued` is never written. `Move.tsx:180-184` cannot happen. `Tell.done` and `Tell.total` are unread. `serde_json` in `src-tauri/Cargo.toml:20`. |
+| Why it matters | Each `Queued` arm suggests a state that does not exist. |
+| Suggestion | Remove them. Add `JobState::is_active()` if a check stays. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-034
+
+**Opening the picked archive is written six times**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `save.rs:25-28`, `copy/run.rs:158-162`, `watch.rs:284-288`, `takeout.rs:211-215`, `:247-254`, `scan.rs:181-188`. Only two check for an empty list. |
+| Why it matters | The checks already differ between copies. |
+| Suggestion | `archive::open(ctx, key)`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-035
+
+**Moving between parts is written by hand in seven places, in two forms**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `TellContacts.tsx:124`, `:196`, `Move.tsx:96`, `Finish.tsx:124`, `Overview.tsx:26`, `ScanTab.tsx:14`, `MoveItemStep.tsx:277`. |
+| Why it matters | Any plugin UI will need it. |
+| Suggestion | `openPart(pluginId, part)` in `plugin-client`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### ERR-003
+
+**Public archive functions return a bare String**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `archive.rs:80`, `:92-98`, `:331-336`, `:417`, `:496`, `tgz.rs:14`, `filters.rs:22`, `providers.rs:81`, `setup.rs:138`. |
+| Why it matters | Callers wrap each with `.map_err(PluginError::Other)`. |
+| Suggestion | Return `PluginError`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### CMT-008
+
+**Public functions with no one-line comment**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium: the scan counts plain getters |
+| Rule | CS-CMT |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | 109 in `structure.txt`, such as `jobs.rs:123`, `core/lib.rs:94`, `view.rs:20`, `tell.rs:95`. |
+| Why it matters | `state` and `view` do much more than their names say. |
+| Suggestion | Add the line, file by file. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### CMT-009
+
+**Comments that no longer hold**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `tell.rs:215-216`, `Move.tsx:29-30`, `chat.rs:46`, `project-structure.md:82`. Verify lowered `TellContacts.tsx:21`, which describes the test server, but the SMTP port is decided in the UI while `tell.rs:375` branches on it. |
+| Why it matters | A wrong comment misleads the next reader. |
+| Suggestion | Correct the lines, and move the port into `Tell`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### NAME-003
+
+**Three words in the list have a second meaning in code**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-NAME |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `watch.rs:50` `Proposal`, `gmail_imap.rs:54`, `:63`, `:191` source, `commands::app::cloud_service` and `cloud.rs:87`. |
+| Why it matters | `FinishWatch.tsx:3` imports a `Proposal` that is not the word list's proposal. |
+| Suggestion | `WatchSender` and `mail_origin`, and `cloud_model`, or an exception in the list. |
+| Decision | Accept, with "cloud service" allowed as a fixed phrase, 2026-11-02. |
+
+### UI-001
+
+**Raw shadows and radii in stylesheets**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-UI |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Select.module.css:61`, `ChecklistControls.module.css:131`, and raw radii in `GuideEditor`, `TellContacts`, `ServiceGuide`, `MoveSteps`, `Guide`, and others. `design-system.md:60` says no raw radius or shadow. |
+| Why it matters | Those corners ignore the user's Corners choice. |
+| Suggestion | Add `--shadow-menu`, and use the radius tokens. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### UI-002
+
+**Inline styles with fixed values**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium: a boundary may keep them so it works if the CSS fails |
+| Rule | CS-UI |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `appState.tsx:90`, `ErrorBoundary.tsx:21`, `Icon.tsx:115`. |
+| Why it matters | 13px is a banned size. |
+| Suggestion | Use a class, or say why the boundary needs it. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-036
+
+**The plugin's most-changed file is mostly migrations and re-exports**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-TYPES |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `backend/src/lib.rs:122-351` is `MIGRATIONS`, 230 of 509 lines. |
+| Why it matters | The `Plugin` impl is hard to find. |
+| Suggestion | Move the constant to `migrations.rs`. |
+| Decision | Accept, fix now, 2026-11-02. |
 
 ### DEP-010
 
@@ -400,39 +553,4 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
-
-### CMT-004
-
-**Working functions in the assistant files have no one-line comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-CMT |
-| Note | 2026-11-02: most functions now have their line. `Shell.tsx:169` (`JobLink`) and `chat.rs:118` (`Chats::with`) have none. Fixed. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-10-31 at be1c00e |
-| Evidence | `chat.rs:75`, `:126`, `assistant.rs:153`, and functions in `fetch.rs`, `models.rs`, and `Shell.tsx`. |
-| Why it matters | STD-002 narrowed the rule to this kind of function. |
-| Suggestion | Add the line to each. |
-| Decision | Accepted, fix now, 2026-10-31. |
-| Fixed | 2026-10-31, in the commit that finishes chunk 20c. The working functions have their one-line comment. |
-
-### CMT-007
-
-**Working functions in files in this change have no one-line comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `guide.rs:67,71,108,137,214,235,280,289,302,319`, `guide_proposal.rs:321`, `ui/src/format.ts:13,19,24,41,53,65,71,90,95`, `GuideEditor.tsx:47,51,55,67,71,77,92`, `runner.rs:57`, `tool_server.rs:147`, `cloud.rs:136`. |
-| Why it matters | `tidy_section` drops blank rows and refuses bad addresses, and `start_server` starts a process. A reader has to infer both from the body. |
-| Suggestion | Add one line to each as the file is next changed. |
-| Decision | Accept, fix now, 2026-11-02. |
 

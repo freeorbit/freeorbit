@@ -84,6 +84,13 @@ cargo deny check bans licenses sources > $SCAN/deny-policy.txt 2>&1
 
 `cargo deny check bans licenses sources` needs a `deny.toml` at the root. If there is none, draft a minimal one (the licenses the lockfile already uses, crates.io as the only source, `allow-wildcard-paths` for our own path dependencies), test it with `cargo deny --config <draft> check bans licenses sources`, show it to Ken, and skip that check until he agrees. Note that `--config` goes before `check`.
 
+Every run with code in scope, in under a second, with no new dependency. Pass the step 1 list in diff mode, and leave it out in full mode. `cargo machete` always runs here, because structure mode owns unused dependencies:
+
+```bash
+python3 -I .claude/skills/code-review-ledger/structure-scan.py $SCAN [<file holding the step 1 list>]
+cargo machete > $SCAN/machete.txt 2>&1
+```
+
 A light diff run, when there are code changes, also writes the changes the agent starts from. A deep run does not, so it reads whole files. The pathspecs are the step 1 leave-outs, plus the lockfiles, which the scanners cover:
 
 ```bash
@@ -113,6 +120,7 @@ Ledger: docs/workflow/review-findings.md
 Mode: structure
 Scope: full | <file list>
 Diff: .cache/review-scan/changes.diff
+Scanner output: .cache/review-scan, files: structure.txt, machete.txt
 Ledger: docs/workflow/review-findings.md
 ```
 

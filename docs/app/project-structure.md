@@ -149,3 +149,19 @@ flowchart TD
 - `plugin-client` is the only UI package with Tauri dependencies. `ui-kit` depends on nothing of ours, and takes React as a peer dependency.
 - `core` never names a plugin. Two files list which plugins are built in: `apps/desktop/src-tauri/src/lib.rs` for the backends and `apps/desktop/src/plugins.ts` for the UIs. `tools/testdata/src/lib.rs` repeats the backend list for test data.
 - The UI reaches files and the network only through plugin commands.
+
+## Words
+
+Each word has one meaning in code, docs, and screens (CS-NAME).
+
+| Word | Means | Not |
+| --- | --- | --- |
+| Plugin | A journey the app hosts, such as De-Google Gmail | A tool, or a tool server |
+| Action | What a plugin offers the assistant, started by a control the user pressed | A tool |
+| Tool | What the user's own tool server offers, called once for a button | An action |
+| Topic | What the panel is about, set by an action | A conversation |
+| Proposal | A structured reply the user may save | A guide, until saved |
+| Guide | Steps for one service: ours ships with the plugin, and theirs is the user's own | A help strip |
+| Source | A page a guide came from | A link button |
+| Service | One organization on the checklist | "Cloud service", a fixed phrase for a model at an address |
+| Job | Long work with progress that can pause | A task, or a chunk |
