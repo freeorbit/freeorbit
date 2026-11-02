@@ -1,24 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 
-import { commands, unwrap, useAction } from "@dealphabet/plugin-client";
-import {
-  Button,
-  ConfirmDialog,
-  ErrorLine,
-  InfoList,
-  InfoRow,
-  ListDetail,
-  PageHeader,
-  Pill,
-  SectionLabel,
-  SelectableRow,
-} from "@dealphabet/ui-kit";
+import { commands, unwrap, useAction, type JourneyPlace, type PluginSummary_Serialize as PluginSummary } from "@dealphabet/plugin-client";
+import { ErrorLine, ListDetail, PageHeader, Pill, SectionLabel, SelectableRow } from "@dealphabet/ui-kit";
 
 import { useAppState } from "../appState.tsx";
-import { permissionLines } from "../permissionLines.ts";
-import { findPlugin } from "../plugins.ts";
 import { catalogCopy } from "../catalogCopy.ts";
+import { DeleteDialog, UninstallDialog } from "./CatalogDialogs.tsx";
+import { pluginNote } from "./catalogParts.ts";
+import { PluginDetail } from "./PluginDetail.tsx";
 import styles from "./Catalog.module.css";
 
 // Shown on the frame, not plugins. They cannot be selected or installed.
@@ -52,7 +42,6 @@ export function Catalog() {
   const selected = plugins.find((plugin) => plugin.manifest.id === selectedId) ?? plugins[0];
   const installed = plugins.filter((plugin) => plugin.installed);
   const available = plugins.filter((plugin) => !plugin.installed);
-  const lines = selected ? permissionLines(selected.manifest) : [];
   const copy = selected ? catalogCopy(selected.manifest.id) : null;
 
   function select(id: string) {
@@ -168,310 +157,49 @@ export function Catalog() {
           selected && (
             <>
               <h2 className={styles.name}>{selected.manifest.name}</h2>
-              {selected.installed && !selected.enabled ? (
-                <TurnedOff
-                  version={selected.manifest.version}
-                  storedLabel={selected.stored_label}
-                  turnedOff={copy?.turnedOff ?? ""}
-                  whileOff={copy?.whileOff ?? ""}
-                  deleteHint={copy?.deleteHint ?? ""}
-                  busy={busy}
-                  newLines={selected.new_lines}
-                  name={selected.manifest.name}
-                  onAccept={acceptLines}
-                  onTurnOn={() => setEnabled(true)}
-                  onDelete={() => openDialog("delete")}
-                  onUninstall={() => openDialog("uninstall")}
-                />
-              ) : (
-                <>
-                  <p className={styles.about}>{selected.manifest.summary}</p>
-                  <div className={styles.facts}>
-                    <Pill>Built in</Pill>
-                    <Pill>Version {selected.manifest.version}</Pill>
-                    <Pill tone="accent">Works without AI</Pill>
-                  </div>
-                  {selected.installed && (
-                    <div className={styles.move}>
-                      <div className={styles.moveText}>
-                        <div className={styles.moveTitle}>Your move</div>
-                        <p className={styles.moveDetail}>{moveDetail(place, selected.manifest.id)}</p>
-                      </div>
-                      <Button variant="primary" onClick={openMove} disabled={busy}>
-                        Open
-                      </Button>
-                    </div>
-                  )}
-                  <div className={styles.uses}>
-                    <SectionLabel>What it will use</SectionLabel>
-                    <InfoList variant="joined" label="What it will use">
-                      {lines.map((line) => {
-                        const isDeclined =
-                          declined.has(line.id) ||
-                          (selected.installed &&
-                            line.optional &&
-                            selected.declined_ai_actions.includes(line.id.slice("ai:".length)));
-                        return (
-                          <InfoRow
-                            key={line.id}
-                            title={line.title}
-                            detail={line.detail}
-                            trailing={
-                              <span className={styles.lineMeta}>
-                                {!selected.installed && (
-                                  <Button
-                                    className={styles.decline}
-                                    aria-pressed={declined.has(line.id)}
-                                    aria-label={`${declined.has(line.id) ? "Include" : "Decline"} ${line.title}`}
-                                    onClick={() => toggle(line.id)}
-                                  >
-                                    {declined.has(line.id) ? "Include" : "Decline"}
-                                  </Button>
-                                )}
-                                <span className={styles.tag}>{line.trailing}</span>
-                                {isDeclined && <span className={styles.declinedTag}>Declined</span>}
-                              </span>
-                            }
-                          />
-                        );
-                      })}
-                    </InfoList>
-                  </div>
-                  {selected.installed ? (
-                    <div className={styles.bar}>
-                      <Button onClick={() => setEnabled(false)} disabled={busy}>
-                        Turn off
-                      </Button>
-                      <span className={styles.hint}>Hides it and keeps your data.</span>
-                      <div className={styles.barActions}>
-                        <Button variant="danger" onClick={() => openDialog("uninstall")} disabled={busy}>
-                          Uninstall
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className={styles.actions}>
-                      <Button variant="primary" onClick={install} disabled={busy}>
-                        Install
-                      </Button>
-                      <Button onClick={notNow} disabled={busy}>
-                        Not now
-                      </Button>
-                      <span className={styles.hint}>Installing does not turn the assistant on.</span>
-                      {selected.stored_label !== "" && (
-                        <>
-                          <span className={styles.hint}>Data from last time is still on this computer.</span>
-                          <Button variant="danger" onClick={() => openDialog("delete")} disabled={busy}>
-                            Delete data
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
+              <PluginDetail
+                plugin={selected}
+                copy={copy}
+                place={place}
+                declined={declined}
+                busy={busy}
+                onToggleLine={toggle}
+                onOpen={openMove}
+                onInstall={install}
+                onNotNow={notNow}
+                onEnabled={setEnabled}
+                onAccept={acceptLines}
+                onDelete={() => openDialog("delete")}
+                onUninstall={() => openDialog("uninstall")}
+              />
               {!dialog && <ErrorLine text={error} className={styles.error} />}
             </>
           )
         }
       />
       {selected && dialog === "uninstall" && (
-        <ConfirmDialog
-          title={`Uninstall ${selected.manifest.name}?`}
-          confirmLabel="Uninstall"
+        <UninstallDialog
+          name={selected.manifest.name}
+          copy={copy}
+          deleteToo={deleteToo}
           busy={busy}
+          error={error}
+          onDeleteToo={setDeleteToo}
           onConfirm={uninstall}
           onCancel={() => setDialog(null)}
-        >
-          <p className={styles.dialogLead}>{copy?.uninstallLead}</p>
-          <div className={styles.options} role="radiogroup" aria-label="What happens to saved data">
-            <Choice
-              checked={!deleteToo}
-              title="Keep my data"
-              detail={copy?.keepData ?? ""}
-              onSelect={() => setDeleteToo(false)}
-            />
-            <Choice
-              checked={deleteToo}
-              title="Delete my data too"
-              detail={copy?.deleteData ?? ""}
-              onSelect={() => setDeleteToo(true)}
-            />
-          </div>
-          <ErrorLine text={error} className={styles.error} />
-        </ConfirmDialog>
+        />
       )}
       {selected && dialog === "delete" && (
-        <ConfirmDialog
-          title={`Delete ${selected.manifest.name} data?`}
-          confirmLabel="Delete data"
+        <DeleteDialog
+          name={selected.manifest.name}
+          copy={copy}
           busy={busy}
+          error={error}
           onConfirm={deleteData}
           onCancel={() => setDialog(null)}
-        >
-          <p className={styles.dialogLead}>
-            This cannot be undone. If you want to come back to this move later, back it up first in Settings.
-          </p>
-          <p className={styles.removedLabel}>Deleted from this computer</p>
-          <ul className={styles.consequence}>
-            {(copy?.deleted ?? []).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <p className={styles.keptLabel}>Not deleted</p>
-          <ul className={styles.consequence}>
-            {(copy?.kept ?? []).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <ErrorLine text={error} className={styles.error} />
-        </ConfirmDialog>
+        />
       )}
     </div>
-  );
-}
-
-function moveDetail(place: ReturnType<typeof useAppState>["place"], pluginId: string): string {
-  if (!place || place.pluginId !== pluginId) return "Not started.";
-  if (place.part === "") return "Left off on the overview.";
-  const part = findPlugin(pluginId)?.parts.find((item) => item.id === place.part);
-  const where = part?.label ?? place.part;
-  return place.item ? `Left off on ${where}, at ${place.item}.` : `Left off on ${where}.`;
-}
-
-function TurnedOff({
-  version,
-  storedLabel,
-  turnedOff,
-  whileOff,
-  deleteHint,
-  busy,
-  newLines,
-  name,
-  onAccept,
-  onTurnOn,
-  onDelete,
-  onUninstall,
-}: {
-  version: string;
-  storedLabel: string;
-  turnedOff: string;
-  whileOff: string;
-  deleteHint: string;
-  busy: boolean;
-  newLines: string[];
-  name: string;
-  onAccept: () => void;
-  onTurnOn: () => void;
-  onDelete: () => void;
-  onUninstall: () => void;
-}) {
-  const asking = newLines.length > 0;
-  return (
-    <>
-      <div className={styles.facts}>
-        <Pill>{asking ? "Off until you accept" : "Turned off"}</Pill>
-        <Pill>Version {version}</Pill>
-      </div>
-      {asking ? (
-        <NewLines name={name} lines={newLines} busy={busy} onAccept={onAccept} />
-      ) : (
-        <div className={styles.kept}>
-          <div>
-            <div className={styles.keptTitle}>Your data is kept</div>
-            <p className={styles.keptDetail}>{turnedOff}</p>
-          </div>
-          <Button variant="primary" onClick={onTurnOn} disabled={busy}>
-            Turn on
-          </Button>
-        </div>
-      )}
-      <div className={styles.uses}>
-        <SectionLabel>While it is off</SectionLabel>
-        <InfoList variant="joined" label="While it is off">
-          <InfoRow title={whileOff} trailing="No" />
-          <InfoRow title="Shows in the sidebar" trailing="No" />
-          <InfoRow
-            title="Saved on this computer"
-            trailing={<span className={styles.tag}>{storedLabel === "" ? "None" : `${storedLabel}, kept`}</span>}
-          />
-        </InfoList>
-      </div>
-      <div className={styles.bar}>
-        <span className={styles.hint}>{deleteHint}</span>
-        <div className={styles.barActions}>
-          <Button variant="danger" onClick={onDelete} disabled={busy}>
-            Delete data
-          </Button>
-          <Button variant="danger" onClick={onUninstall} disabled={busy}>
-            Uninstall
-          </Button>
-        </div>
-      </div>
-    </>
-  );
-}
-
-// APP-05: Keep it off changes nothing, so it only says so.
-function NewLines({
-  name,
-  lines,
-  busy,
-  onAccept,
-}: {
-  name: string;
-  lines: string[];
-  busy: boolean;
-  onAccept: () => void;
-}) {
-  const [keptOff, setKeptOff] = useState(false);
-  return (
-    <div className={styles.newLines}>
-      <div className={styles.keptTitle}>This version asks for one more thing</div>
-      <p className={styles.keptDetail}>
-        The app updated, and {name} stays off until you decide. Your data is kept either way.
-      </p>
-      <p className={styles.keptLabel}>New</p>
-      <ul className={styles.consequence}>
-        {lines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      <div className={styles.newLinesActions}>
-        <Button variant="primary" onClick={onAccept} disabled={busy}>
-          Accept and turn on
-        </Button>
-        {keptOff ? (
-          <span className={styles.hint}>It stays off. You can accept here at any time.</span>
-        ) : (
-          <Button onClick={() => setKeptOff(true)} disabled={busy}>
-            Keep it off
-          </Button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Choice({
-  checked,
-  title,
-  detail,
-  onSelect,
-}: {
-  checked: boolean;
-  title: string;
-  detail: string;
-  onSelect: () => void;
-}) {
-  return (
-    <label className={checked ? `${styles.choice} ${styles.choiceOn}` : styles.choice}>
-      <input type="radio" checked={checked} onChange={onSelect} />
-      <span>
-        <span className={styles.choiceTitle}>{title}</span>
-        <span className={styles.choiceDetail}>{detail}</span>
-      </span>
-    </label>
   );
 }
 
@@ -483,44 +211,33 @@ function PluginGroup({
   onSelect,
 }: {
   label: string;
-  plugins: ReturnType<typeof useAppState>["plugins"];
+  plugins: PluginSummary[];
   selectedId: string | undefined;
-  place: ReturnType<typeof useAppState>["place"];
+  place: JourneyPlace | null;
   onSelect: (id: string) => void;
 }) {
   return (
     <div className={styles.group}>
       <SectionLabel>{label}</SectionLabel>
       <div role="listbox" aria-label={label} className={styles.choices}>
-        {plugins.map((plugin) => {
-          const off = plugin.installed && !plugin.enabled;
-          return (
-            <SelectableRow
-              key={plugin.manifest.id}
-              title={plugin.manifest.name}
-              detail={
-                plugin.new_lines.length > 0
-                  ? "Needs your OK. Your data is kept."
-                  : off
-                    ? "Turned off. Your data is kept."
-                    : place?.pluginId === plugin.manifest.id
-                      ? "Your move is in progress."
-                      : plugin.manifest.summary
-              }
-              selected={plugin.manifest.id === selectedId}
-              onSelect={() => onSelect(plugin.manifest.id)}
-              trailing={
-                plugin.new_lines.length > 0 ? (
-                  <Pill tone="accent">Your OK</Pill>
-                ) : (
-                  <Pill tone={plugin.installed && plugin.enabled ? "accent" : "neutral"}>
-                    {plugin.installed ? (plugin.enabled ? "Installed" : "Off") : "Not installed"}
-                  </Pill>
-                )
-              }
-            />
-          );
-        })}
+        {plugins.map((plugin) => (
+          <SelectableRow
+            key={plugin.manifest.id}
+            title={plugin.manifest.name}
+            detail={pluginNote(plugin, place)}
+            selected={plugin.manifest.id === selectedId}
+            onSelect={() => onSelect(plugin.manifest.id)}
+            trailing={
+              plugin.new_lines.length > 0 ? (
+                <Pill tone="accent">Your OK</Pill>
+              ) : (
+                <Pill tone={plugin.installed && plugin.enabled ? "accent" : "neutral"}>
+                  {plugin.installed ? (plugin.enabled ? "Installed" : "Off") : "Not installed"}
+                </Pill>
+              )
+            }
+          />
+        ))}
       </div>
     </div>
   );
