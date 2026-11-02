@@ -96,38 +96,22 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
             onDraft={flow.draft}
             onBackToTemplate={flow.backToTemplate}
           />
-          {guided && people.pending.length === 0 && people.picked.length > 0 ? (
-            <p className={styles.done}>
-              Done. You said you told {people.picked.length} {people.picked.length === 1 ? "person" : "people"}. Pick more to tell them
-              too.
-            </p>
-          ) : guided ? (
-            <GuidedSteps
-              tell={tell}
-              site={site}
-              pending={people.pending}
-              subject={flow.subject}
-              body={flow.body}
-              copied={flow.copied}
-              busy={busy}
-              onCopy={flow.copy}
-              run={run}
-            />
-          ) : people.pending.length === 0 && people.picked.length > 0 && !tell.sending ? (
-            <div className={styles.row}>
-              <span className={styles.done}>
-                Done. Sent to {people.picked.length} {people.picked.length === 1 ? "person" : "people"} from {from}. Pick more to tell
-                them too.
-              </span>
-              <Button onClick={() => flow.setShowResults(true)}>See who was sent</Button>
-            </div>
-          ) : (
-            <div className={styles.row}>
-              <Button variant="primary" disabled={busy || !tell.canSend || people.pending.length === 0} onClick={() => flow.setConfirming(true)}>
-                {tell.sending ? "Sending…" : `Send to ${people.pending.length} ${people.pending.length === 1 ? "person" : "people"}`}
-              </Button>
-            </div>
-          )}
+          <SendActions
+            tell={tell}
+            guided={guided}
+            site={site}
+            from={from}
+            picked={people.picked.length}
+            pending={people.pending}
+            subject={flow.subject}
+            body={flow.body}
+            copied={flow.copied}
+            busy={busy}
+            onCopy={flow.copy}
+            onConfirm={() => flow.setConfirming(true)}
+            onResults={() => flow.setShowResults(true)}
+            run={run}
+          />
           <div className={styles.row}>
             <Button disabled={busy} onClick={() => void run(() => unwrap(commands.gmailTellFinishWithout()))}>
               Finish without telling anyone
@@ -287,6 +271,80 @@ function MessageBox({
           : `Your old and new addresses are filled in. Change anything before it is sent.${canDraft && whereDraftGoes ? ` ${whereDraftGoes}` : ""}`}
       </p>
     </>
+  );
+}
+
+/** What comes after the message: the send button, the guided steps, or that it is done. */
+function SendActions({
+  tell,
+  guided,
+  site,
+  from,
+  picked,
+  pending,
+  subject,
+  body,
+  copied,
+  busy,
+  onCopy,
+  onConfirm,
+  onResults,
+  run,
+}: {
+  tell: Tell;
+  guided: boolean;
+  site: string;
+  from: string;
+  picked: number;
+  pending: TellPerson[];
+  subject: string;
+  body: string;
+  copied: string | null;
+  busy: boolean;
+  onCopy: (label: string, text: string) => Promise<void>;
+  onConfirm: () => void;
+  onResults: () => void;
+  run: RunTell;
+}) {
+  const noneLeft = pending.length === 0 && picked > 0;
+  if (guided && noneLeft) {
+    return (
+      <p className={styles.done}>
+        Done. You said you told {picked} {picked === 1 ? "person" : "people"}. Pick more to tell them too.
+      </p>
+    );
+  }
+  if (guided) {
+    return (
+      <GuidedSteps
+        tell={tell}
+        site={site}
+        pending={pending}
+        subject={subject}
+        body={body}
+        copied={copied}
+        busy={busy}
+        onCopy={onCopy}
+        run={run}
+      />
+    );
+  }
+  if (noneLeft && !tell.sending) {
+    return (
+      <div className={styles.row}>
+        <span className={styles.done}>
+          Done. Sent to {picked} {picked === 1 ? "person" : "people"} from {from}. Pick more to tell them too.
+        </span>
+        <Button onClick={onResults}>See who was sent</Button>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.row}>
+      <Button variant="primary" disabled={busy || !tell.canSend || pending.length === 0} onClick={onConfirm}>
+        {tell.sending ? "Sending…" : `Send to ${pending.length} ${pending.length === 1 ? "person" : "people"}`}
+      </Button>
+    </div>
   );
 }
 
