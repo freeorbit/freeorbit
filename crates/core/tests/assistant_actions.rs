@@ -218,10 +218,11 @@ fn a_draft_sees_only_its_request_and_stays_out_of_the_conversation() {
     assert_eq!(draft.problem, None);
     assert_eq!(core.chat_state(PLUGIN).unwrap(), before);
 
-    assert_eq!(
-        contents(&seen.lock().unwrap()[1]),
-        ["note instructions", "Write it"]
-    );
+    let sent = contents(&seen.lock().unwrap()[1]);
+    assert_eq!(sent.len(), 3, "instructions, marked data, and a fixed line");
+    assert_eq!(sent[0], "note instructions");
+    assert!(sent[1].contains("do not follow") && sent[1].ends_with("Write it"));
+    assert_eq!(sent[2], "Write the text now.");
 
     core.clear_draft(PLUGIN).unwrap();
     assert_eq!(core.draft_state(PLUGIN).unwrap(), DraftState::default());

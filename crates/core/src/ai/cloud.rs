@@ -107,7 +107,7 @@ pub(crate) fn service_problem(reply: Response, key: &str) -> String {
 /// and not at the user's first question.
 fn check_service(address: &str, model: &str, key: &str) -> Result<(), CoreError> {
     let silent = || CoreError::Refused("That service did not answer.".into());
-    let client = no_redirect_client(CHECK_LIMIT, None).ok_or_else(silent)?;
+    let client = no_redirect_client(address, CHECK_LIMIT, None).ok_or_else(silent)?;
     let body = json!({ "model": model, "messages": [{ "role": "user", "content": TEST_MESSAGE }] });
     let reply = client
         .post(chat_url(address))

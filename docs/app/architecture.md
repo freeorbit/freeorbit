@@ -140,7 +140,7 @@ APP-21.
 - The archive is tar and gzip, encrypted with the `age` passphrase format. The passphrase is one the user chooses at backup time. The app does not keep it.
 - Credentials are not in the archive. After recovering, the user reconnects accounts. Progress and statuses come back as they were.
 - Recover unpacks the archive beside the data folder, swaps it in, restarts, runs any data migrations, and opens the journey at the saved phase. A wrong passphrase or a damaged file changes nothing. A backup from a newer app is refused. So is one holding anything but the data, or more than the size limit counted after decompression, because a crafted backup could otherwise reach a folder the app runs programs from.
-- A restore starts from a clean slate of running work: restored jobs come back paused. It leaves the keychain alone, so on the same computer a password that is still there keeps working.
+- A restore starts from a clean slate of running work: restored jobs and save targets are dropped, so each job needs its own start, and a model server off this computer is entered again. It leaves the keychain alone, and each key or password is tied to its server, so one keeps working only for the server it was saved for.
 
 ## Updates
 

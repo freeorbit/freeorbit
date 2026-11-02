@@ -1,7 +1,7 @@
 # Review findings
 
-Last reviewed: b4dc2ec on 2026-11-02, diff, plus uncommitted changes.
-Deep reviewed: b4dc2ec on 2026-11-02, plus uncommitted changes.
+Last reviewed: fa95b45 on 2026-11-02, full, security mode only.
+Deep reviewed: fa95b45 on 2026-11-02.
 Deferred: none.
 
 ## Light runs
@@ -26,24 +26,247 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [ARCH-008](#arch-008) | Medium | deferred | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 
 ### Fixed, waiting for review
 
+### SEC-021
+
+**A Takeout read keeps every distinct header value, and re-copies the sets every 32 messages**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | SEC-PARSE |
+| Note | Fixed by merging once per mailbox, and `MAX_DISTINCT` in `limits.rs`. Fixed 2026-11-02 before the commit of chunk 12b. 2026-11-02: the re-copy is gone and counts are capped, but no byte limit applies, and each value can reach the 256 KB header block (`mail_pass.rs:81-95`, `limits.rs:36-40`). Fixed: a value past `MAX_SUMMARY_VALUE` is not kept, so a summary has a byte limit. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `mbox.rs:124-167`: `record` adds to `folder_sets`, `delivered_to`, `to`, `header_names`, `domains`, `charsets`, and `encodings` with no count limit, and `limits.rs` has no constant for them. `mail_pass.rs:60` calls `merge` after every 32 messages, and `:80-84` clones each whole cumulative set. |
+| Why it matters | Memory grows with distinct values in the decompressed mail, and time is quadratic. A crafted archive of about a million messages with unique senders means billions of string clones on the read job. One fixture with a million distinct senders would settle the severity. |
+| Suggestion | Merge once at the end of a mailbox, or add only what is new. Add a limit in `limits.rs` for distinct values kept. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-023
+
+**A restored backup decides where the keychain's mail passwords go, and the watch sends one with no click**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | High |
+| Rule | SEC-TRUST |
+| Note | Fixed with `set_server_secret` and `server_secret`. The SMTP host is set by the send confirmation, and restored jobs are gone, so that path needs a fresh confirm. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `imap.rs:71-73`: `kept_account` takes the host from `ctx.host()` and the password from `ctx.secret()`, and nothing links them. The host is the `approved_host` row in `app.sqlite` (`files.rs:95-108`). The password is saved bare (`copy.rs:165`, `gmail_imap.rs:151`). `apply_pending_restore` leaves those rows (`backup.rs:237-243`). `lib.rs:207-213` ticks at launch, and `watch.rs:158-164` and `:238-241` sign in with no user action. `tell.rs:360-364` and `gmail_imap.rs:196-205` pair their passwords the same way. |
+| Why it matters | A backup naming another IMAP host sends the new mailbox password there at the next launch, and TLS does not help. It also happens with no attacker: connect A, back up, reconnect to B, restore. |
+| Suggestion | Store `host:port` inside each keychain entry and refuse a mismatch in `kept_account` and `tell::run`. Add a test that restores a changed host. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-024
+
+**A paused job in a backup runs on Resume, with restored paths and recipients, and skips the send confirmation**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium: a test that restores a paused `tell-send` row and calls `resume_jobs` would settle it |
+| Rule | SEC-TRUST |
+| Note | Fixed: a restore deletes job and `save_target` rows. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `jobs.rs:274-280` sets every paused row running. `Resume.tsx:27` calls it from the launch offer. `tell.rs:354-365` sends the restored message to the restored `tell_pick` list, and the confirmation is only on `gmail_tell_send`. `save.rs:86` and `:144` write to the restored `save_target` path, truncating it (`files.rs:71-76`). |
+| Why it matters | One Resume press can mail a crafted message from the new mailbox, against "Nothing is sent until you confirm", or overwrite any file the user can write. |
+| Suggestion | On restore, delete job and `save_target` rows, or mark them so each needs its own start. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-026
+
+**The service scan has no limit on rows, and rewrites all of them every 32 messages**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium: a fixture with a million distinct sender domains would settle it |
+| Rule | SEC-PARSE |
+| Note | Fixed with `MAX_DISTINCT`, `MAX_NAME`, and a save every 5 seconds. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `organizations.rs:70-89`: `orgs`, `org.domains`, and `org.addresses` have no cap. `scan.rs:160-161` calls `save` every 32 messages, and `:231-266` deletes and reinserts every row inside `with_db`. |
+| Why it matters | A crafted Takeout gets the unbounded memory and quadratic work SEC-021 removed from the read pass. While a save runs, every command on the plugin database waits. |
+| Suggestion | Apply `MAX_DISTINCT` to organizations and each row's sets, and write only changed rows or save on a fixed time. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-027
+
+**The mailbox watch holds every INBOX header block in memory, unattended**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium: measuring a mailbox of about 10,000 messages with 256 KB headers would settle it |
+| Rule | SEC-PARSE |
+| Note | Fixed: `each_header` fetches 500 at a time, keeps nothing, and checks pause. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `imap.rs:287-299`: `headers` fetches `1:*`, and `out` keeps every block up to 256 KB, with no count or total. `watch.rs:240-246` runs this in one `block_on` with no pause, every 15 minutes. |
+| Why it matters | A stranger can send large-header mail, and a server can list any number of messages. Either can fill memory on a timer, and Pause cannot stop it. |
+| Suggestion | Fetch in batches like `walk`, keep only what `absorb` needs, and check pause between batches. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-028
+
+**Service names go into the Markdown table unescaped**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-INJECT |
+| Note | Fixed: table cells use `markdown_text`. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `export.rs:185-190`: `markdown_cell` handles only `\`, `\|`, and line breaks. `:112` uses it for the service name, and `:127` uses the fuller `markdown_text`. The name can be a stranger's `List-Id` phrase (`organizations.rs:168-171`). |
+| Why it matters | A name such as `![x](https://evil.example/p.png)` becomes a remote image or a live link when the export is rendered. |
+| Suggestion | Run `markdown_text` first, then escape the pipes. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-029
+
+**The sender topic sends a stranger's name to the model with no length limit**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-PROMPT |
+| Note | Fixed: `marked_data` cuts outside text at 8,000 characters in core, with `cut_name` and a limit on domains. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `assistant.rs:107-109`: `sender_context` uses `row.name` whole. `cut_name` is only in `guide_proposal.rs`. `guide_proposal.rs:78` joins all of `row.domains`. `chat.rs:294-311` caps conversation lines, and the topic context has no cap. |
+| Why it matters | A stranger's text can push the instructions out of a small model's context, and adds cost at a cloud service with each question. |
+| Suggestion | Cut a topic's context once in core, and use `cut_name` in `sender_context`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-030
+
+**A draft sends mail-derived text and earlier model output as the user's own words**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium: settled by whether `takeout_owner` counts as outside text |
+| Rule | SEC-PROMPT |
+| Note | Fixed: a draft goes through `marked_data`, with a fixed user line. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `actions.rs:133-136` sends `draft.request` as `user` with no `DATA_NOTE`. `assistant.rs:127-133` builds it from `takeout_owner` and `tell.body`, which can hold an earlier draft. Neither has a limit. |
+| Why it matters | A crafted Takeout or an earlier reply reaches the model as an instruction, and the result goes into a message the user may send. |
+| Suggestion | Send the request as data under `DATA_NOTE`, with a fixed user line. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-031
+
+**A restored Ollama address gets questions and topic data with no new consent**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium: settled by whether this joins Known gaps |
+| Rule | SEC-NET |
+| Note | Fixed: a restore clears an Ollama address off this computer. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `assistant.rs:165` and `panel.rs:101-104` use the restored address after `check_address`. `ASSISTANT_ON` and `DEFAULT_MODEL` restore with it. An https address passes. The panel names the server. |
+| Why it matters | A user can send checklist rows and questions to a server they never entered. A cloud address needs a key and a confirmation, and this needs neither. |
+| Suggestion | Clear `ollama_address` on restore unless it is on this computer, or ask once as `CloudConfirm` does. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-032
+
+**Saved mail files use default permissions, and a failed save leaves its part**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium: checking a real install's umask would settle it |
+| Rule | SEC-STORE |
+| Note | Fixed: new files are 0600 and the data folder 0700 on Unix. A partial mail file stays, because a retry resumes it. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `files.rs:71-76` and `:90` create files with no mode. No non-test code sets permissions. `save.rs:86-128` has no cleanup when a job fails. |
+| Why it matters | A whole mailbox in an mbox can be readable by other accounts, and a partial copy can outlive its job. |
+| Suggestion | Open these with mode 0600 on Unix, and remove the part on failure when nothing can resume it. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-033
+
+**HTTP clients follow a system proxy, including for this computer**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium: a run with `HTTP_PROXY` pointed at a listener would settle it |
+| Rule | SEC-CLAIM |
+| Note | Fixed: `.no_proxy()` for this computer. Not tested with a real proxy. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `net.rs:25-28`, `:37-41`, and `runner.rs:88` never call `.no_proxy()`, and reqwest uses proxy settings from the environment by default. |
+| Why it matters | If loopback is not exempt, chat to `127.0.0.1`, with the runner key, goes in plain text to the proxy while the panel says nothing is sent anywhere. |
+| Suggestion | Call `.no_proxy()` for loopback targets, or on all these clients. |
+| Decision | Accept, keep the proxy for cloud services, 2026-11-02. |
+
+### SEC-034
+
+**The panel leaves the tool out when the model is not local**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium: checking the panel with a tool and a remote model would settle it |
+| Rule | SEC-CLAIM |
+| Note | Fixed: all three panel lines name the tool, and Settings says when a tool is not encrypted. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `AssistantPanel.tsx:272-279`: only the local branch names the tool, though `proposal.rs:17` calls it in all cases. `check_address` allows a tool over plain http on the private network, and no screen says it is not encrypted. |
+| Why it matters | A service name goes to a third server without being mentioned, and possibly in clear text on the network. |
+| Suggestion | Add the tool to all three lines, and show the not-encrypted wording in `ToolServerRows`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### NAME-002
+
+**"Tool" means two different things in the assistant code**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-NAME |
+| Note | Fixed: a plugin's kind is an action, and `ai/tools.rs` is `ai/actions.rs`. The table `declined_ai_tool` keeps its name, since a released migration may not change. Fixed 2026-11-02 before the commit of chunk 12b. 2026-11-02: code is renamed, but `lib.rs:411` and `:422` keep `_tool_id` for an action, and comments at `assistant.rs:1` and `proposal.rs:44` still say tool. Fixed the remaining names and comments. Fixed 2026-11-02 after fa95b45. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | In `proposal.rs`, `tool_id` and `require_tool` (`:51`) mean a plugin's assistant tool. `ToolCall`, `tool_call` (`:62`), `tool_text`, and `ProposalState.tool` mean the user's server tool. `assistant_read_proposal` takes both `tool_id` and `tool_text` (`plugin-api/src/lib.rs:109-112`). |
+| Why it matters | A reader works out from context which one a name means, in code that decides what is sent where. |
+| Suggestion | Keep "tool" for the user's server and name the plugin's kind "action" or "helper tool", or the reverse. |
+| Decision | Accept, the plugin's kind becomes action, 2026-11-02. |
+
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [SEC-020](#sec-020) | High | fixed | A restored backup decides where the keychain's cloud key goes | `cloud.rs:271` |
 | [SEC-021](#sec-021) | Medium | fixed | A Takeout read keeps every distinct header value, and re-copies the sets every 32 messages | `mail_pass.rs:81` |
-| [SEC-022](#sec-022) | Low | fixed | The mark that keeps local messages from a cloud service can be cleared on a move back | `chat.rs:412` |
-| [MOD-020](#mod-020) | Info | fixed | The https scheme check is repeated in one file | `guide_proposal.rs:168` |
-| [MOD-021](#mod-021) | Low | fixed | chat.rs keeps the assistant's shared types above its logic | `chat.rs:25` |
-| [MOD-022](#mod-022) | Low | fixed | The Gmail UI has a file named constants.ts, holding a third hand copy of the tool ids | `constants.ts` |
-| [MOD-023](#mod-023) | Low | fixed | The no-redirect HTTP client is written by hand at each call | `chat.rs:274` |
-| [MOD-024](#mod-024) | Low | fixed | A proposal's state is three fields reset in three places, and starting a question is written three times | `proposal.rs:70` |
-| [MOD-025](#mod-025) | Info | fixed | read_with and save_with are test seams with no test | `guide_proposal.rs:253` |
-| [MOD-026](#mod-026) | Low | fixed | "A blank label becomes the address" is written three times | `guide_proposal.rs:321` |
-| [MOD-027](#mod-027) | Low | fixed | apps/desktop/src/routes is past the CS-FOLDER line, with a Settings group in it | `routes/` |
+| [SEC-023](#sec-023) | High | fixed | A restored backup decides where the keychain's mail passwords go, and the watch sends one with no click | `imap.rs:71` |
+| [SEC-024](#sec-024) | Medium | fixed | A paused job in a backup runs on Resume, with restored paths and recipients, and skips the send confirmation | `jobs.rs:274` |
+| [SEC-026](#sec-026) | Medium | fixed | The service scan has no limit on rows, and rewrites all of them every 32 messages | `scan.rs:160` |
+| [SEC-027](#sec-027) | Medium | fixed | The mailbox watch holds every INBOX header block in memory, unattended | `imap.rs:287` |
+| [SEC-028](#sec-028) | Medium | fixed | Service names go into the Markdown table unescaped | `export.rs:185` |
+| [SEC-029](#sec-029) | Medium | fixed | The sender topic sends a stranger's name to the model with no length limit | `assistant.rs:107` |
+| [SEC-030](#sec-030) | Low | fixed | A draft sends mail-derived text and earlier model output as the user's own words | `actions.rs:133` |
+| [SEC-031](#sec-031) | Low | fixed | A restored Ollama address gets questions and topic data with no new consent | `panel.rs:101` |
+| [SEC-032](#sec-032) | Low | fixed | Saved mail files use default permissions, and a failed save leaves its part | `files.rs:71` |
+| [SEC-033](#sec-033) | Low | fixed | HTTP clients follow a system proxy, including for this computer | `net.rs:25` |
+| [SEC-034](#sec-034) | Low | fixed | The panel leaves the tool out when the model is not local | `AssistantPanel.tsx:272` |
 | [NAME-002](#name-002) | Low | fixed | "Tool" means two different things in the assistant code | `proposal.rs:51` |
 | [CMT-004](#cmt-004) | Low | fixed | Working functions in the assistant files have no one-line comment | `Shell.tsx:169` |
 | [CMT-007](#cmt-007) | Low | fixed | Working functions in files in this change have no one-line comment | `guide.rs:67` |
@@ -52,6 +275,17 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-025](review-findings-closed.md#sec-025) | Low | accepted-risk | The runner program is never checked after its first unpack, and a chosen data folder brings its own | `models.rs:386` |
+| [SEC-020](review-findings-closed.md#sec-020) | High | verified | A restored backup decides where the keychain's cloud key goes | `cloud.rs:271` |
+| [SEC-022](review-findings-closed.md#sec-022) | Low | verified | The mark that keeps local messages from a cloud service can be cleared on a move back | `chat.rs:412` |
+| [MOD-020](review-findings-closed.md#mod-020) | Info | verified | The https scheme check is repeated in one file | `guide_proposal.rs:168` |
+| [MOD-021](review-findings-closed.md#mod-021) | Low | verified | chat.rs keeps the assistant's shared types above its logic | `chat.rs:25` |
+| [MOD-022](review-findings-closed.md#mod-022) | Low | verified | The Gmail UI has a file named constants.ts, holding a third hand copy of the tool ids | `constants.ts` |
+| [MOD-023](review-findings-closed.md#mod-023) | Low | verified | The no-redirect HTTP client is written by hand at each call | `chat.rs:274` |
+| [MOD-024](review-findings-closed.md#mod-024) | Low | verified | A proposal's state is three fields reset in three places, and starting a question is written three times | `proposal.rs:70` |
+| [MOD-025](review-findings-closed.md#mod-025) | Info | verified | read_with and save_with are test seams with no test | `guide_proposal.rs:253` |
+| [MOD-026](review-findings-closed.md#mod-026) | Low | verified | "A blank label becomes the address" is written three times | `guide_proposal.rs:321` |
+| [MOD-027](review-findings-closed.md#mod-027) | Low | verified | apps/desktop/src/routes is past the CS-FOLDER line, with a Settings group in it | `routes/` |
 | [STD-003](review-findings-closed.md#std-003) | Low | verified | Add a rule that text from mail reaching a model is marked as data | `guide_proposal.rs:125` |
 | [CMT-006](review-findings-closed.md#cmt-006) | Info | verified | Two cloud helpers have no one-line comment | `cloud.rs:45` |
 | [SEC-019](review-findings-closed.md#sec-019) | Medium | verified | A cloud key could go over plain http on a private network | `cloud.rs:111` |
@@ -117,6 +351,22 @@ Three groups, by what is left to do:
 
 ## Open
 
+### DEP-010
+
+**More packages behind their newest release, beyond DEP-007's list**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-DEP |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `direct-outdated.txt`: quick-xml 0.41.0 to 0.42.0, zip 9.1.3 to 9.2.2, psl 2.1.245 to 2.1.246, sha2 0.10.9 to 0.11.1. `pnpm-outdated.json`: @tauri-apps/plugin-dialog and lucide-react. None has an advisory. |
+| Why it matters | No fix asked for. quick-xml and zip parse untrusted archives, and both had advisories before. |
+| Suggestion | None required. Take them at the next dependency pass. |
+| Decision | Defer to the next dependency pass, 2026-11-02. |
+
 ### ARCH-008
 
 **The shell and core carry the Gmail plugin's guide wording**
@@ -150,210 +400,6 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
-
-### SEC-020
-
-**A restored backup decides where the keychain's cloud key goes**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | High |
-| Rule | SEC-NET |
-| Note | Takes over the rest of SEC-019. Fixed by tying the key to its address inside the keychain entry, so a restored address never gets it and a same-address restore keeps working. `cloud_target` and `check_cloud` check the scheme, and `tool_call` and `tool_server` run `check_address`. A restored tool address is not cleared: it passes those checks, and it gets only the service names of the restored data. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `cloud.rs:271-282` reads the address from `app.sqlite` and the key from the keychain, with no `check_address` or https check. `check_cloud` (`:197-204`) is the same. Consent is `cloud_confirmed:<address>`, also in `app.sqlite`. A restore replaces that file, and nothing in `data_folder` touches `cloud_` settings. There is one key entry, `cloud_api_key`. `tool_server.rs:264-275` uses a saved `TOOL_ADDRESS` with no check. |
-| Why it matters | A backup that sets the address, its consent flag, and the default model sends the saved key and the user's questions there on the next question, with no confirmation, even over plain http. It also happens without an attacker: connect A, back up, reconnect to B, restore. B's key goes to A. SEC-012 fixed this class for Ollama only, and the cloud branch at `panel.rs:86-88` returns before that check. |
-| Suggestion | Clear `cloud_address`, `cloud_model`, `cloud_confirmed:*`, and any `cloud:` model choice on restore, or bind the key to its address in the keychain entry. Run the `connect_cloud` scheme check in `cloud_target` and `check_cloud`, and `check_address` in `tool_call`. Add a test that restores a changed address. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-021
-
-**A Takeout read keeps every distinct header value, and re-copies the sets every 32 messages**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | Medium |
-| Rule | SEC-PARSE |
-| Note | Fixed by merging once per mailbox, and `MAX_DISTINCT` in `limits.rs`. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `mbox.rs:124-167`: `record` adds to `folder_sets`, `delivered_to`, `to`, `header_names`, `domains`, `charsets`, and `encodings` with no count limit, and `limits.rs` has no constant for them. `mail_pass.rs:60` calls `merge` after every 32 messages, and `:80-84` clones each whole cumulative set. |
-| Why it matters | Memory grows with distinct values in the decompressed mail, and time is quadratic. A crafted archive of about a million messages with unique senders means billions of string clones on the read job. One fixture with a million distinct senders would settle the severity. |
-| Suggestion | Merge once at the end of a mailbox, or add only what is new. Add a limit in `limits.rs` for distinct values kept. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### SEC-022
-
-**The mark that keeps local messages from a cloud service can be cleared on a move back**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | SEC-NET |
-| Note | Fixed with `earlier_fresh`, which a move back puts back. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `chat.rs:408-423`: `mark_fresh_start` overwrites `fresh_from` when the chat moves, then sets it to `None` when `!moved && fresh_from == Some(lines)`, and the earlier mark is not restored. Two local lines, then cloud A with one question, then reconnect to B and pick it, then reconnect to A and pick it. The two local lines go to A. |
-| Why it matters | Lines never sent to a cloud service go to one, against "The messages above are not sent to it" (`AssistantPanel.tsx:81`). It needs two reconnects with no question in between. |
-| Suggestion | Keep the line count of the last send per address, or clear the mark only when no earlier mark was replaced. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### MOD-020
-
-**The https scheme check is repeated in one file**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | 2026-11-02: a third copy now, at `guide_proposal.rs:168` (`same_page`), `:200` (`is_https`), and `:311-312` (`saved_section`), so its "until that code is next touched" condition is met. Fixed with `https_url`. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at a1a622a |
-| Evidence | `services/guide_proposal.rs:164` (`is_https`) and `:266` (`saved_section`) make the same check. `guide.rs` `web_address` is a different rule, since it accepts http. `saved_section` has no direct test. |
-| Why it matters | What the panel lists as left out and what `saved_section` keeps could drift apart. |
-| Suggestion | Share the check inside `guide_proposal.rs`, and test `saved_section` directly. |
-| Decision | Accept, fix with MOD-026, 2026-11-02. |
-
-### MOD-021
-
-**chat.rs keeps the assistant's shared types above its logic**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-TYPES |
-| Note | Fixed with `ai/types.rs`. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `chat.rs:25-215` holds 8 constants and 9 of 12 type definitions before the first logic. `Speaker`, `ChatLine`, `ProposalState`, `DraftState`, `Ask`, and `DATA_NOTE` are used in `proposal.rs:8` and `tools.rs:8`, and `Target` in `cloud.rs:18`. |
-| Why it matters | Types used by two or more files go in the feature's `types.rs`, and an existing file moves when next changed. A reader passes 190 lines to reach the streaming logic. |
-| Suggestion | Move the state types to `crates/core/src/ai/types.rs`. Leave the private `Delta*` types and reply limits. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### MOD-022
-
-**The Gmail UI has a file named constants.ts, holding a third hand copy of the tool ids**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-TYPES |
-| Note | Fixed: ids come from the bindings, and the file is `plugin.ts`. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `plugins/degoogle-gmail/ui/src/constants.ts` holds the plugin id, four tool ids, and `TAKEOUT_PAGE`. The ids are also typed in `manifest.toml:40-52`, `backend/src/assistant.rs:15-17`, and `guide_proposal.rs:18`. `plugin_tests/assistant.rs:245` covers the Rust side only. |
-| Why it matters | A renamed tool makes `useAssistantTools(PLUGIN).includes(...)` quietly false, and the button vanishes with no error. |
-| Suggestion | Rename by purpose, such as `assistantTools.ts`. Exporting the ids through the bindings would remove the UI copy. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### MOD-023
-
-**The no-redirect HTTP client is written by hand at each call**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed with `no_redirect_client` and `no_redirect_async_client` in `net.rs`. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `chat.rs:274-280`, `cloud.rs:110-115`, and `assistant.rs:125-130` each build a blocking client with `Policy::none()`. `tool_server.rs:73-78` does so for the async client. |
-| Why it matters | Refusing redirects keeps a request on its checked host, and each new caller has to remember it. |
-| Suggestion | Add one builder in `net.rs` that takes the limits. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### MOD-024
-
-**A proposal's state is three fields reset in three places, and starting a question is written three times**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed with `HeldProposal`, `Held::end_proposal`, `Core::ask`, and `Ask::start`. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | The reset of `chat.proposal`, `proposal_reply`, and `tool_text` is at `proposal.rs:70-72`, `:176-178`, and `tools.rs:82-84`. `ask_about` at `tools.rs:66-69` changes `topic_source` without it. The `Ask` block plus spawn is at `chat.rs:477-487`, `proposal.rs:96-110`, and `tools.rs:135-148`. |
-| Why it matters | A new field on a proposal must be reset at each site, and a missed site goes unnoticed. No live fault was found from `ask_about`. |
-| Suggestion | Hold them in one `Option<HeldProposal>`. Add one helper that builds and starts an `Ask`. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### MOD-025
-
-**read_with and save_with are test seams with no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-BOIL |
-| Note | Fixed: each pair is one function. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `guide_proposal.rs:253` and `:340` each say "with the catalog passed in, so tests can use their own". Only their one-line wrappers call them (`:249`, `:336`). |
-| Why it matters | Each is a wrapper pair for nothing, and the comment does not hold today. Verify lowered this to Info: the cost is small. |
-| Suggestion | Fold each pair into one function, or export them and use them in tests. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### MOD-026
-
-**"A blank label becomes the address" is written three times**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed with `label_or_address`. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `guide_proposal.rs:229-233` (`proposal_link`), `:321-326` (`saved_label`), and `guide.rs:259-263` (`tidy_section`). |
-| Why it matters | What the panel shows and what Save stores come from separate code, against the promise at `ProposalCard.tsx:29`. |
-| Suggestion | Share one small function, with MOD-020's fix. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### MOD-027
-
-**apps/desktop/src/routes is past the CS-FOLDER line, with a Settings group in it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FOLDER |
-| Note | Fixed: `routes/settings/`. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `routes/` has 12 code files. Six belong to Settings: `Settings`, `AssistantGroup`, `CloudGroup`, `ToolServerRows`, `UpdatesGroup`, and `DataDialogs`. `Shell.tsx:9` imports `RestoredNote` from `routes/DataDialogs.tsx`. |
-| Why it matters | The rule applies when a change adds a file past the line, and six files share one job. |
-| Suggestion | Move the Settings pieces to `routes/settings/` as a commit of its own. |
-| Decision | Accept, fix now, 2026-11-02. |
-
-### NAME-002
-
-**"Tool" means two different things in the assistant code**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-NAME |
-| Note | Fixed: a plugin's kind is an action, and `ai/tools.rs` is `ai/actions.rs`. The table `declined_ai_tool` keeps its name, since a released migration may not change. Fixed 2026-11-02 before the commit of chunk 12b. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | In `proposal.rs`, `tool_id` and `require_tool` (`:51`) mean a plugin's assistant tool. `ToolCall`, `tool_call` (`:62`), `tool_text`, and `ProposalState.tool` mean the user's server tool. `assistant_read_proposal` takes both `tool_id` and `tool_text` (`plugin-api/src/lib.rs:109-112`). |
-| Why it matters | A reader works out from context which one a name means, in code that decides what is sent where. |
-| Suggestion | Keep "tool" for the user's server and name the plugin's kind "action" or "helper tool", or the reverse. |
-| Decision | Accept, the plugin's kind becomes action, 2026-11-02. |
 
 ### CMT-004
 

@@ -90,6 +90,32 @@ impl PluginContext {
         Ok(self.secrets.set(&self.service(), key, value)?)
     }
 
+    /// A secret saved for an approved server. It comes back only while that
+    /// server is still the approved one, so a restored backup that names
+    /// another server never gets it (SEC-TRUST).
+    pub fn server_secret(&self, host_id: &str, key: &str) -> Result<Option<String>, PluginError> {
+        let (Some(server), Some(saved)) = (self.host(host_id)?, self.secret(key)?) else {
+            return Ok(None);
+        };
+        Ok(saved
+            .split_once('\n')
+            .filter(|(for_server, _)| *for_server == server_tag(&server))
+            .map(|(_, secret)| secret.to_owned()))
+    }
+
+    /// Save a secret for the server approved under `host_id`.
+    pub fn set_server_secret(
+        &self,
+        host_id: &str,
+        key: &str,
+        value: &str,
+    ) -> Result<(), PluginError> {
+        let server = self
+            .host(host_id)?
+            .ok_or_else(|| PluginError::Other("That server is not approved.".into()))?;
+        self.set_secret(key, &format!("{}\n{value}", server_tag(&server)))
+    }
+
     pub fn delete_secret(&self, key: &str) -> Result<(), PluginError> {
         Ok(self.secrets.delete(&self.service(), key)?)
     }
@@ -97,4 +123,9 @@ impl PluginContext {
     fn service(&self) -> String {
         format!("dealphabet.{}", self.plugin_id)
     }
+}
+
+/// How a saved secret names its server.
+fn server_tag(server: &ApprovedHost) -> String {
+    format!("{}:{}", server.host, server.port)
 }

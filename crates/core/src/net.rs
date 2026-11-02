@@ -6,6 +6,8 @@ use std::time::Duration;
 
 use reqwest::redirect::Policy;
 
+use crate::ai::assistant::is_this_computer;
+
 /// TLS with the same provider and roots the mail clients use, and certificates checked.
 pub(crate) fn tls_config() -> Result<rustls::ClientConfig, rustls::Error> {
     let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
@@ -19,6 +21,7 @@ pub(crate) fn tls_config() -> Result<rustls::ClientConfig, rustls::Error> {
 /// A client with checked TLS that refuses redirects, so a reply cannot move a
 /// request off the host that was checked. None when one cannot be built.
 pub(crate) fn no_redirect_client(
+    address: &str,
     timeout: Duration,
     connect: Option<Duration>,
 ) -> Option<reqwest::blocking::Client> {
@@ -29,17 +32,32 @@ pub(crate) fn no_redirect_client(
     if let Some(connect) = connect {
         builder = builder.connect_timeout(connect);
     }
+    if on_this_computer(address) {
+        builder = builder.no_proxy();
+    }
     builder.build().ok()
 }
 
 /// The async form of `no_redirect_client`, with only a connect limit.
-pub(crate) fn no_redirect_async_client(connect: Duration) -> Option<reqwest::Client> {
-    reqwest::Client::builder()
+pub(crate) fn no_redirect_async_client(
+    address: &str,
+    connect: Duration,
+) -> Option<reqwest::Client> {
+    let mut builder = reqwest::Client::builder()
         .tls_backend_preconfigured(tls_config().ok()?)
         .redirect(Policy::none())
-        .connect_timeout(connect)
-        .build()
+        .connect_timeout(connect);
+    if on_this_computer(address) {
+        builder = builder.no_proxy();
+    }
+    builder.build().ok()
+}
+
+/// True for an address on this computer, which no proxy should ever see.
+fn on_this_computer(address: &str) -> bool {
+    reqwest::Url::parse(address)
         .ok()
+        .is_some_and(|url| url.host_str().is_some_and(is_this_computer))
 }
 
 /// A long random key, as hex.

@@ -55,6 +55,11 @@ function TipCard({
   );
 }
 
+/** The panel's words for a tool in use, so where text goes is never left out. */
+function toolLine(chat: ChatState): string {
+  return chat.proposal?.tool ? " The service name goes to your tool." : "";
+}
+
 /** The conversation, keeping the latest words in view as they arrive. */
 function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatState }) {
   const end = useRef<HTMLDivElement>(null);
@@ -271,12 +276,10 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
           </form>
           <p className={styles.faint}>
             {panel.cloud
-              ? `Runs at ${panel.server}. What you ask goes there.`
+              ? `Runs at ${panel.server}. What you ask goes there.${toolLine(chat)}`
               : panel.onThisComputer
-              ? chat.proposal?.tool
-                ? "Runs on this computer. The service name goes to your tool."
-                : "Runs on this computer. Nothing is sent anywhere."
-              : `What you ask goes to ${panel.server}${panel.encrypted ? "" : " and is not encrypted"}.`}
+              ? `Runs on this computer.${toolLine(chat) || " Nothing is sent anywhere."}`
+              : `What you ask goes to ${panel.server}${panel.encrypted ? "" : " and is not encrypted"}.${toolLine(chat)}`}
           </p>
         </>
       )}

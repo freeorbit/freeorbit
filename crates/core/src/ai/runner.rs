@@ -87,6 +87,7 @@ fn answers(server: &mut RunningServer, stop: &dyn Fn() -> bool) -> bool {
     };
     let client = Client::builder()
         .tls_backend_preconfigured(tls)
+        .no_proxy()
         .timeout(Duration::from_secs(5))
         .build();
     let Ok(client) = client else {

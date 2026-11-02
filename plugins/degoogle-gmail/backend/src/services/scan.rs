@@ -5,6 +5,7 @@
 //! so a newer catalog applies without a rescan, and a user's move is kept.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::time::{Duration, Instant};
 
 use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
 use dealphabet_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
@@ -16,6 +17,10 @@ use crate::takeout::{self, FILE_KEY};
 
 pub(crate) mod organizations;
 use organizations::absorb;
+
+/// How often a running scan saves. A save rewrites every row, so it goes by
+/// the clock and not by the message.
+const SAVE_EVERY: Duration = Duration::from_secs(5);
 
 pub const JOB_KIND: &str = "service-scan";
 pub const JOB_TITLE: &str = "Scanning mail";
@@ -153,11 +158,13 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     let skip = progress_messages(ctx)?;
     let orgs = std::cell::RefCell::new(load_all(ctx)?);
     let seen = std::cell::Cell::new(skip);
+    let saved_at = std::cell::Cell::new(Instant::now());
     let failed: std::cell::RefCell<Option<PluginError>> = std::cell::RefCell::new(None);
     let mut progress = |n: u64| {
         seen.set(n);
         ctx.report(n, total, "Scanning mail");
-        if failed.borrow().is_none() && n.is_multiple_of(32) {
+        if failed.borrow().is_none() && saved_at.get().elapsed() >= SAVE_EVERY {
+            saved_at.set(Instant::now());
             if let Err(err) = save(ctx, n, false, &orgs.borrow()) {
                 *failed.borrow_mut() = Some(err);
             }

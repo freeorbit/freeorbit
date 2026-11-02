@@ -77,7 +77,10 @@ export function ToolServerRows() {
           </>
         }
       >
-        <span>{server.address}</span>
+        <span>
+          {server.address}
+          {!server.encrypted && " (not encrypted)"}
+        </span>
         <Button disabled={busy} onClick={check}>
           Check again
         </Button>

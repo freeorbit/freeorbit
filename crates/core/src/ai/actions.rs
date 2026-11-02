@@ -5,6 +5,7 @@
 use dealphabet_plugin_api::AssistantTopic;
 use serde_json::json;
 
+use crate::ai::chat::marked_data;
 use crate::ai::types::DraftState;
 use crate::{Core, CoreError};
 
@@ -132,7 +133,8 @@ impl Core {
         }
         let messages = vec![
             json!({ "role": "system", "content": draft.instructions }),
-            json!({ "role": "user", "content": draft.request }),
+            json!({ "role": "system", "content": marked_data(&draft.request) }),
+            json!({ "role": "user", "content": "Write the text now." }),
         ];
         self.ask(plugin_id, target, messages, false)
             .start("dealphabet-draft", |ask| ask.run_draft())

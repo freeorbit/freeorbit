@@ -237,15 +237,30 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     }
     let account = crate::moving::copy::account(ctx)?;
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
+    let old = owner(ctx)?;
+    let mut orgs = BTreeMap::new();
+    let mut forwarded = 0;
     let read = rt.block_on(async {
         let mut session = imap::sign_in(&account).await?;
-        let blocks =
-            imap::headers(&mut session, "INBOX", crate::mail::limits::MAX_HEADER_BLOCK).await;
+        let walked = imap::each_header(
+            &mut session,
+            "INBOX",
+            crate::mail::limits::MAX_HEADER_BLOCK,
+            pause,
+            &mut |headers| {
+                if was_forwarded(headers, old.as_deref()) {
+                    forwarded += 1;
+                    organizations::absorb(&mut orgs, headers);
+                }
+            },
+        )
+        .await;
         imap::sign_out(session).await;
-        blocks
+        walked
     });
-    let blocks = match read {
-        Ok(blocks) => blocks,
+    match read {
+        Ok(true) => return Ok(JobRun::Paused),
+        Ok(false) => {}
         Err(err) => {
             let problem = match err {
                 ImapError::Refused => WatchProblem::Refused,
@@ -254,13 +269,6 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
             ctx.with_db(|conn| save_check(conn, Some(problem), None))?;
             return Ok(JobRun::Finished);
         }
-    };
-    let old = owner(ctx)?;
-    let mut orgs = BTreeMap::new();
-    let mut forwarded = 0;
-    for headers in blocks.iter().filter(|h| was_forwarded(h, old.as_deref())) {
-        forwarded += 1;
-        organizations::absorb(&mut orgs, headers);
     }
     propose(ctx, orgs)?;
     ctx.with_db(|conn| save_check(conn, None, Some(forwarded)))?;

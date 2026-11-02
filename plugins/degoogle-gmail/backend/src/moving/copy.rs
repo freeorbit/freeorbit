@@ -86,7 +86,8 @@ pub fn view(
 ) -> Result<CopyView, PluginError> {
     let server = ctx.host(HOST_ID)?;
     let (user, rows) = ctx.with_db(|conn| Ok((load_user(conn)?, load_folders(conn)?)))?;
-    let connected = user.is_some() && server.is_some() && ctx.secret(PASSWORD_KEY)?.is_some();
+    let connected =
+        user.is_some() && server.is_some() && ctx.server_secret(HOST_ID, PASSWORD_KEY)?.is_some();
     let job = jobs.iter().find(|job| job.kind == JOB_KIND);
     let running = job.is_some_and(|j| matches!(j.state, JobState::Running | JobState::Queued));
     let paused = job.is_some_and(|j| j.state == JobState::Paused);
@@ -162,7 +163,7 @@ pub fn connect(
             )),
             Err(err) => return Ok(Some(err.to_string())),
         };
-    ctx.set_secret(PASSWORD_KEY, password)?;
+    ctx.set_server_secret(HOST_ID, PASSWORD_KEY, password)?;
     ctx.with_db(|conn| {
         conn.execute(
             "INSERT INTO imap_account (id, user) VALUES (1, ?1)
@@ -289,7 +290,7 @@ struct Row {
 /// The sign-in for the new mailbox, for sending as well as copying.
 pub(crate) fn credentials(ctx: &PluginContext) -> Result<Option<(String, String)>, PluginError> {
     let user = ctx.with_db(load_user)?;
-    let password = ctx.secret(PASSWORD_KEY)?;
+    let password = ctx.server_secret(HOST_ID, PASSWORD_KEY)?;
     Ok(user.zip(password))
 }
 

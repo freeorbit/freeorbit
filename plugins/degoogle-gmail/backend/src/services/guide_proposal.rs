@@ -24,6 +24,8 @@ const MAX_SECTIONS: usize = 20;
 const MAX_ITEMS: usize = 50;
 /// Longest service name sent to a model or a tool.
 const MAX_PROMPT_NAME: usize = 120;
+/// Most seen domains sent to a model.
+const MAX_PROMPT_DOMAINS: usize = 20;
 
 #[derive(Deserialize)]
 struct ReplyFile {
@@ -65,7 +67,7 @@ pub(crate) fn guide_row(
 
 /// A service's name for a prompt. It can come from a stranger's mail, so it
 /// has a limit (SEC-PROMPT).
-fn cut_name(name: &str) -> String {
+pub(crate) fn cut_name(name: &str) -> String {
     name.chars().take(MAX_PROMPT_NAME).collect()
 }
 
@@ -75,7 +77,13 @@ fn row_facts(row: &FoundService) -> String {
     if row.domains.is_empty() {
         format!("Service: {name}")
     } else {
-        format!("Service: {name}\nDomains: {}", row.domains.join(", "))
+        let domains: Vec<&str> = row
+            .domains
+            .iter()
+            .take(MAX_PROMPT_DOMAINS)
+            .map(String::as_str)
+            .collect();
+        format!("Service: {name}\nDomains: {}", domains.join(", "))
     }
 }
 

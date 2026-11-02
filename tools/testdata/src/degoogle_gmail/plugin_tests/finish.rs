@@ -175,7 +175,8 @@ fn a_refused_sign_in_offers_a_newer_takeout() {
         return;
     };
     let ctx = core.context(GMAIL).unwrap();
-    ctx.set_secret("new-mailbox-password", "not-it").unwrap();
+    ctx.set_server_secret("new-mailbox-imap", "new-mailbox-password", "not-it")
+        .unwrap();
     check(&core);
     let watch = finish(&core).watch;
     assert_eq!(watch.problem, Some(gmail::WatchProblem::Refused));
@@ -193,6 +194,15 @@ fn a_mailbox_with_no_listener_offers_a_newer_takeout() {
         .unwrap()
         .port();
     core.approve_host(GMAIL, gmail::COPY_HOST_ID, "127.0.0.1", closed)
+        .unwrap();
+    let ctx = core.context(GMAIL).unwrap();
+    assert_eq!(
+        ctx.server_secret(gmail::COPY_HOST_ID, "new-mailbox-password")
+            .unwrap(),
+        None,
+        "a password stays with the server it was saved for"
+    );
+    ctx.set_server_secret(gmail::COPY_HOST_ID, "new-mailbox-password", PASSWORD)
         .unwrap();
     check(&core);
     assert_eq!(

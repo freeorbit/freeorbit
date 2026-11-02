@@ -1,0 +1,66 @@
+# Threat model
+
+What Dealphabet protects, who could attack it, and where. A security review starts here. The rules that follow from it are the `SEC-` rules in [code-standards.md](../workflow/code-standards.md).
+
+## What we protect
+
+| Asset | Where it is | The worst outcome |
+| --- | --- | --- |
+| Mail, contacts, and calendars | The Takeout the user picks, the plugin's folder, and IMAP | Read by anyone but the user, or lost |
+| Credentials | The OS keychain | An app password or a cloud key reaches someone else |
+| The list of services someone uses | The plugin's SQLite file and exports | It shows who they bank with, or where they get care |
+| Conversations with the assistant | Memory only | They reach a service the user did not choose |
+| Backups | A file the user keeps | Readable without the passphrase, or a route into the app when restored |
+| The release signing key | Outside the repo | A signed update runs anyone's code on every install |
+
+## Who could attack it
+
+| Who | What they control | What they want |
+| --- | --- | --- |
+| A stranger who sends mail | Headers and text in the user's mailbox | Crash or stall the app, steer the assistant, or trick the user with a link |
+| Someone who gets a file opened | A crafted Takeout or backup | Run code, write outside the data folder, or redirect a credential |
+| A server the app talks to | IMAP, SMTP, Ollama, a cloud service, or a tool server, and the pages a tool returns | Fill memory, inject commands, or read what is sent |
+| Someone on the network | Plain traffic, or a false certificate | Read or change what is sent |
+| Another account on the computer | Files its permissions can read | Read the data folder |
+| A dependency or a download | Code that runs in a build or in the app | Run as the user |
+| A model | Its reply | Nothing on its own, but its words can carry any of the above |
+
+Later, a community plugin joins this table. It would hold code running beside the user's data, so APP-28 has to answer it before that story is built.
+
+## Where trust changes
+
+Each row is a boundary. What crosses it is untrusted until the named check passes.
+
+| Boundary | What crosses | What must hold | Rules |
+| --- | --- | --- | --- |
+| Archive to parser | Takeout, mbox, vCard, iCal, filters, tar and zip records | Limits on size, count, and depth. Bad input does not panic. No path leaves its folder. | SEC-PARSE, SEC-PATH |
+| Backup to data folder | Every file and setting in a backup | A restored file is data. A setting from a backup decides nothing about where a secret goes, or what runs. | SEC-TRUST, SEC-PATH |
+| Server to app | Replies from mail servers, model servers, and tools | The same limits as a file. A reply cannot move a request to another host. | SEC-PARSE, SEC-NET |
+| App to server | Mail, questions, service names, and keys | Only to a host the user chose or the manifest lists, over TLS, or on this computer. | SEC-NET, SEC-CLAIM |
+| App text to a protocol | IMAP and SMTP commands, CSV, Markdown, process arguments, SQL | Text from outside cannot change the structure it is put into. | SEC-INJECT |
+| Outside text to a model | Sender names, mail text, tool pages | Sent as marked data, with a limit. | SEC-PROMPT |
+| Model to app | A reply | Treated as untrusted text. It starts nothing, and is saved only by the user. | SEC-PROMPT, SEC-INJECT |
+| Webview to core | Tauri commands | Each command checks the plugin and its manifest. The CSP and capabilities allow only what is used. | SEC-CMD |
+| App to disk | Data folder, temp files, exports, logs | Readable only by the user. Credentials are never there, and personal data is not in logs. Delete really deletes. | SEC-STORE, SEC-SECRET |
+| Internet to program | App updates, the runner, models | Only signed or pinned bytes run. | SEC-SUPPLY |
+| Screen to user | What the app says about where data goes | The words match what the code does. | SEC-CLAIM |
+
+## Out of scope
+
+- Malware already running as the user. It can read what the user can.
+- Someone using the user's unlocked computer.
+- A weakness in the OS keychain, the OS, or the webview itself.
+- What Google or a new provider does with mail once it is theirs.
+
+## Known gaps
+
+Each is open until a review or a chunk closes it.
+
+- Files already in a data folder keep the permissions they had. New files are private, and the folder itself is closed to other accounts on Unix.
+- A partial mail file stays after a failed save, because the next try resumes it.
+- Plugins are compiled in, and nothing keeps one from another beyond the context core gives it. This is enough until community plugins exist.
+- The updater's public key is empty until the release host exists (chunk 19c).
+- Parsers are tested on chosen fixtures only, with no fuzzing.
+- A tool address from a restored backup is kept. It passes the address check, and it gets only the service names in the restored data.
+- SEC-025, accepted risk: the runner is checked once, at unpack. A data folder from an attacker could bring its own, but such a folder already controls everything else the app reads.
+- SEC-007: backup and data-folder commands take raw paths from the webview. Deferred.

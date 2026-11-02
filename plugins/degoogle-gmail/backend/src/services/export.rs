@@ -182,11 +182,19 @@ fn markdown_link(out: &mut String, label: &str, address: &str) {
     ));
 }
 
+/// A table cell: the same escaping as other text, with no bare pipe.
 fn markdown_cell(value: &str) -> String {
-    value
-        .replace('\\', "\\\\")
-        .replace('|', "\\|")
-        .replace(['\r', '\n'], " ")
+    let text = markdown_text(value);
+    let mut cell = String::with_capacity(text.len());
+    let mut escaped = false;
+    for c in text.chars() {
+        if c == '|' && !escaped {
+            cell.push('\\');
+        }
+        escaped = c == '\\' && !escaped;
+        cell.push(c);
+    }
+    cell
 }
 
 /// One line escaped so CommonMark reads it back as written: emphasis, code,
@@ -357,7 +365,7 @@ mod tests {
 
         let md = export_checklist(&ctx, "markdown").unwrap();
         assert!(md.contains("| Netflix | Subscriptions | To do | Yes | No | No |"));
-        assert!(md.contains("| =Harbor, \"Co\" \\| Ltd | Finance | Done | No | No | No |"));
+        assert!(md.contains("| \\=Harbor, \"Co\" \\| Ltd | Finance | Done | No | No | No |"));
         assert!(md.contains("| Lumen Ferry | Unsorted | To do | No | No | Yes |"));
         assert!(md.contains("| spotify | Unsorted | To do | No | No | Yes |"));
 

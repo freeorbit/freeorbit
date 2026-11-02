@@ -105,7 +105,20 @@ pub fn plugin_db_path(data_dir: &Path, plugin_id: &str) -> PathBuf {
 
 pub fn open_app_db(data_dir: &Path) -> Result<Connection, CoreError> {
     fs::create_dir_all(data_dir)?;
+    keep_private(data_dir);
     open_with(&app_db_path(data_dir), APP_MIGRATIONS)
+}
+
+/// Keep the data folder from other accounts on this computer (SEC-STORE). A
+/// disk with no such permissions refuses, and the folder still works.
+fn keep_private(data_dir: &Path) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(data_dir, fs::Permissions::from_mode(0o700));
+    }
+    #[cfg(not(unix))]
+    let _ = data_dir;
 }
 
 /// A short size, or an empty string when there is nothing stored. Sizes count

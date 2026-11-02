@@ -15,7 +15,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use specta::Type;
 
-use crate::ai::assistant::check_address;
+use crate::ai::assistant::{address_host, check_address, is_encrypted, is_this_computer};
 use crate::net::no_redirect_async_client;
 use crate::{settings, Core, CoreError};
 
@@ -45,6 +45,8 @@ pub struct ToolServer {
     pub found: u32,
     pub tool: Option<String>,
     pub text: String,
+    /// False for plain http off this computer.
+    pub encrypted: bool,
 }
 
 /// One call to make, with what the user set.
@@ -69,7 +71,8 @@ fn on_runtime<T>(work: impl Future<Output = Result<T, String>>) -> Result<T, Str
 /// Connect and say hello. Redirects are refused, so a reply cannot move the
 /// request to another host.
 async fn connect(address: &str) -> Result<Session, String> {
-    let client = no_redirect_async_client(LIST_LIMIT).ok_or_else(|| NOT_ANSWERING.to_owned())?;
+    let client =
+        no_redirect_async_client(address, LIST_LIMIT).ok_or_else(|| NOT_ANSWERING.to_owned())?;
     let config =
         StreamableHttpClientTransportConfig::with_uri(address).max_sse_event_size(MAX_EVENT_BYTES);
     let transport = StreamableHttpClientTransport::with_client(client, config);
@@ -204,6 +207,10 @@ impl Core {
         let answering = listed.is_some();
         let (tools, found) = listed.unwrap_or_default();
         Ok(ToolServer {
+            encrypted: address.as_deref().is_none_or(|address| {
+                is_encrypted(address)
+                    || address_host(address).is_some_and(|host| is_this_computer(&host))
+            }),
             address,
             answering,
             tools,

@@ -608,3 +608,43 @@ fn a_stale_move_marker_never_deletes_the_live_folder() {
     assert_eq!(ready(dir.path()), dir.path());
     assert_eq!(note_count(dir.path()), 1);
 }
+
+#[test]
+fn a_restore_starts_nothing_and_forgets_a_model_server_elsewhere() {
+    let old = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(old.path(), &secrets);
+    let job = core.start_job("sample", "copy", "Copying", "move").unwrap();
+    core.pause_plugin_jobs("sample").unwrap();
+    core.set_ollama_address("https://models.example.test")
+        .unwrap();
+    core.back_up(PASSPHRASE, &backup).unwrap();
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    drop(core);
+
+    assert_eq!(ready(old.path()), old.path());
+    let core = open(old.path(), &secrets);
+    assert!(core
+        .jobs()
+        .unwrap()
+        .iter()
+        .all(|snapshot| snapshot.id != job.id));
+    assert_ne!(
+        core.assistant_settings().unwrap().address,
+        "https://models.example.test"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn the_data_folder_is_for_this_account_alone() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().join("data");
+    let secrets = Arc::new(MemorySecrets::default());
+    let _core = open(&folder, &secrets);
+    let mode = fs::metadata(&folder).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o700);
+}

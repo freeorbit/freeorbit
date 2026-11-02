@@ -121,7 +121,7 @@ pub struct FoundModels {
 /// Redirects are refused, so a reply cannot move the request to another host.
 fn list_models(address: &str) -> Option<Vec<String>> {
     let url = check_address(address).ok()?.join("api/tags").ok()?;
-    let client = no_redirect_client(LOOKUP_TIMEOUT, None)?;
+    let client = no_redirect_client(address, LOOKUP_TIMEOUT, None)?;
     let reply = client.get(url).send().ok()?.error_for_status().ok()?;
     let mut body = Vec::new();
     reply

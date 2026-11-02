@@ -1737,6 +1737,8 @@ export type ToolServer_Deserialize = {
 	found: number,
 	tool?: string | null,
 	text: string,
+	/**  False for plain http off this computer. */
+	encrypted: boolean,
 };
 
 /**  The Tool server rows in Settings. */
@@ -1749,6 +1751,8 @@ export type ToolServer_Serialize = {
 	found: number,
 	tool: string | null,
 	text: string,
+	/**  False for plain http off this computer. */
+	encrypted: boolean,
 };
 
 export type UpdateState = UpdateState_Serialize | UpdateState_Deserialize;

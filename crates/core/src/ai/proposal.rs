@@ -5,7 +5,7 @@
 
 use serde_json::json;
 
-use crate::ai::chat::{Ask, DATA_NOTE};
+use crate::ai::chat::{marked_data, Ask};
 use crate::ai::tool_server::ToolCall;
 use crate::ai::types::{ChatLine, Held, ProposalState, Speaker};
 use crate::{Core, CoreError};
@@ -16,7 +16,7 @@ fn run_proposal(mut ask: Ask, call: Option<ToolCall>, service: String) {
     if let Some(call) = call {
         match call.run(&service) {
             Ok(text) => {
-                let data = format!("{DATA_NOTE}\n\n{text}");
+                let data = marked_data(&text);
                 let plugin_id = ask.plugin_id.clone();
                 let kept = ask
                     .chats
@@ -41,7 +41,7 @@ fn run_proposal(mut ask: Ask, call: Option<ToolCall>, service: String) {
 }
 
 impl Core {
-    /// Start a tool's proposal about `subject`. With no model, the panel opens
+    /// Start an action's proposal about `subject`. With no model, the panel opens
     /// on the topic and says what to do, as `ask_about` does.
     pub fn start_proposal(
         &self,
@@ -94,7 +94,7 @@ impl Core {
         };
         let messages = vec![
             json!({ "role": "system", "content": ask.instructions }),
-            json!({ "role": "system", "content": format!("{DATA_NOTE}\n\n{}", ask.request) }),
+            json!({ "role": "system", "content": marked_data(&ask.request) }),
             json!({ "role": "user", "content": ask.asked }),
         ];
         let service = ask.service;

@@ -68,13 +68,12 @@ impl ApprovedFiles for FileStore {
         if folder {
             return Err(PluginError::Other("That save target is a folder.".into()));
         }
-        let file = std::fs::OpenOptions::new()
+        Ok(private_file()
             .create(true)
             .write(true)
             .append(append)
             .truncate(!append)
-            .open(path)?;
-        Ok(file)
+            .open(path)?)
     }
 
     fn create_in(&self, plugin_id: &str, key: &str, name: &str) -> Result<File, PluginError> {
@@ -87,8 +86,21 @@ impl ApprovedFiles for FileStore {
                 "`{name}` is not a plain file name."
             )));
         }
-        Ok(File::create(path.join(name))?)
+        Ok(private_file()
+            .create(true)
+            .write(true)
+            .truncate(true)
+            .open(path.join(name))?)
     }
+}
+
+/// How a file with the user's data is opened: a new one is theirs alone
+/// (SEC-STORE).
+fn private_file() -> std::fs::OpenOptions {
+    let mut options = std::fs::OpenOptions::new();
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options
 }
 
 impl ApprovedHosts for FileStore {

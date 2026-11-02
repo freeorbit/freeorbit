@@ -9,10 +9,14 @@ use crate::mail::headers::{
     decode_subject, domains_in, header, headers_named, list_host, list_phrase, mailboxes,
     parse_date,
 };
+use crate::mail::limits::{keep, MAX_DISTINCT};
 
 /// Hosts that are a person's mailbox, not an organization.
 /// `example.com`, `example.org`, and `example.net` are the accepted rule.
 /// The rest are freemail hosts, so one person's address is not a service.
+/// Longest name kept for a row. It comes from a stranger's header.
+const MAX_NAME: usize = 200;
+
 const PERSONAL: &[&str] = &[
     "example.com",
     "example.org",
@@ -67,6 +71,9 @@ pub(crate) fn absorb(orgs: &mut BTreeMap<String, Org>, headers: &[(String, Strin
     add_kinds(&mut kinds, headers, wrote);
     let seen = seen_mailboxes(headers);
     for key in keys {
+        if orgs.len() >= MAX_DISTINCT && !orgs.contains_key(&key) {
+            continue;
+        }
         let org = orgs.entry(key.clone()).or_insert_with(|| Org {
             name: domain_name(&key),
             name_rank: 0,
@@ -83,14 +90,14 @@ pub(crate) fn absorb(orgs: &mut BTreeMap<String, Org>, headers: &[(String, Strin
             if org_key(host).as_deref() != Some(key.as_str()) {
                 continue;
             }
-            org.domains.insert(host.clone());
+            keep(&mut org.domains, host.clone());
             if !address.is_empty() {
-                org.addresses.insert(address.clone());
+                keep(&mut org.addresses, address.clone());
             }
         }
         if let Some(name) = name.clone() {
             if rank > org.name_rank {
-                org.name = name;
+                org.name = name.chars().take(MAX_NAME).collect();
                 org.name_rank = rank;
             }
         }

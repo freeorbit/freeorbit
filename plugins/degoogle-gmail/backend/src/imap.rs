@@ -70,7 +70,9 @@ pub fn kept_account(
     let not_connected = || PluginError::Other(missing.to_owned());
     let server = ctx.host(host_id)?.ok_or_else(not_connected)?;
     let user = user.ok_or_else(not_connected)?;
-    let password = ctx.secret(password_key)?.ok_or_else(not_connected)?;
+    let password = ctx
+        .server_secret(host_id, password_key)?
+        .ok_or_else(not_connected)?;
     Ok(Account {
         host: server.host,
         port: server.port,
@@ -78,6 +80,12 @@ pub fn kept_account(
         password,
     })
 }
+
+/// How many messages' headers are fetched at once. Pause is checked between.
+const HEADER_BATCH: u32 = 500;
+
+/// What is done with one message's unfolded headers.
+type HeaderVisit<'a> = dyn FnMut(&[(String, String)]) + 'a;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ImapError {
@@ -274,30 +282,38 @@ pub async fn create(imap: &mut Imap, name: &str) -> Result<(), ImapError> {
 /// The header block of every message in a folder, read-only: EXAMINE and
 /// PEEK leave flags and mail as they are. A block over `limit` bytes is
 /// skipped, so one huge header cannot fill memory.
-pub async fn headers(
+pub async fn each_header(
     imap: &mut Imap,
     folder: &str,
     limit: usize,
-) -> Result<Vec<Vec<(String, String)>>, ImapError> {
+    pause: &mut dyn FnMut() -> bool,
+    visit: &mut HeaderVisit<'_>,
+) -> Result<bool, ImapError> {
     let mailbox = imap.examine(folder).await?;
-    let mut out = Vec::new();
-    if mailbox.exists == 0 {
-        return Ok(out);
-    }
-    let mut fetch = imap.fetch("1:*", "BODY.PEEK[HEADER]").await?;
-    while let Some(item) = fetch.next().await {
-        let item = item?;
-        let Some(header) = item.header() else {
-            continue;
-        };
-        if header.len() > limit {
-            continue;
+    let mut start = 1;
+    while start <= mailbox.exists {
+        if pause() {
+            return Ok(true);
         }
-        let text = String::from_utf8_lossy(header);
-        let lines: Vec<String> = text.lines().map(str::to_owned).collect();
-        out.push(crate::mail::mbox::unfold(&lines));
+        let end = mailbox.exists.min(start + HEADER_BATCH - 1);
+        let set = format!("{start}:{end}");
+        let mut fetch = imap.fetch(&set, "BODY.PEEK[HEADER]").await?;
+        while let Some(item) = fetch.next().await {
+            let item = item?;
+            let Some(header) = item.header() else {
+                continue;
+            };
+            if header.len() > limit {
+                continue;
+            }
+            let text = String::from_utf8_lossy(header);
+            let lines: Vec<String> = text.lines().map(str::to_owned).collect();
+            visit(&crate::mail::mbox::unfold(&lines));
+        }
+        drop(fetch);
+        start = end + 1;
     }
-    Ok(out)
+    Ok(false)
 }
 
 /// The Message-IDs already in a folder, so a retry or resume adds only what

@@ -36,8 +36,13 @@ The reviewer may propose a new rule or a change to one, as an `STD-` finding in 
 - **SEC-DEP.** No dependency with a known advisory (RustSec, GHSA, OSV) at the version in a lockfile. A yanked or unmaintained crate is reported too.
 - **SEC-PATH.** A path built from input (an archive entry, a file name, a setting) cannot leave the folder it is meant for. Archive entries are checked for `..`, absolute paths, and links.
 - **SEC-PARSE.** Parsing untrusted input (mbox, zip, vCard, iCalendar, headers, server replies) has a limit on size, depth, and count, and does not panic on bad input.
-- **SEC-NET.** Network calls use TLS and verify certificates, and only reach the hosts the plugin's manifest lists.
+- **SEC-NET.** Network calls use TLS and verify certificates, and only reach a host the plugin's manifest lists or the user entered. Plain http is only for this computer or, where a decision allows it, the private network. A redirect cannot move a request to another host.
 - **SEC-PROMPT.** Text that comes from outside the app and reaches a model is sent as marked data, never as the user's words, and has a length limit (added 2026-11-02).
-- **SEC-SECRET.** Credentials live only in the OS keychain. They are not written to SQLite, logs, backups, exports, or error text. No secret is committed to the repo.
+- **SEC-SECRET.** Credentials live only in the OS keychain. They are not written to SQLite, logs, backups, exports, or error text. Personal data, such as mail text, addresses, and service names, is not written to logs or error text either. No secret is committed to the repo.
 - **SEC-CMD.** Every Tauri command checks its plugin's approved manifest before it acts. Tauri capabilities and the CSP in `tauri.conf.json` allow no more than the app uses.
+- **SEC-TRUST.** A file or setting from a backup or an import is untrusted, even one the app wrote (added 2026-11-02). It decides nothing about where a secret goes or what runs, and it passes the same checks as new input.
+- **SEC-INJECT.** Text from outside the app cannot change the structure it is put into: IMAP and SMTP commands, CSV, Markdown, process arguments, or SQL (added 2026-11-02). It is escaped, refused, or passed as a parameter. Model output counts as text from outside.
+- **SEC-CLAIM.** What a screen says about where data goes matches what the code does, in every state it can reach (added 2026-11-02).
+- **SEC-STORE.** The data folder, temp files, and staged files can be read only by the user (added 2026-11-02). A partial or staged copy of a user's data is removed when its job ends. Delete leaves nothing behind that the story says is gone.
+- **SEC-SUPPLY.** Only signed or pinned bytes run (added 2026-11-02). A download is checked against its hash or signature before use, and an update's key is never in the repo. A build script does no network access.
 - **SEC-DATA.** No real personal data in the repo, in tests, or in fixtures. Test data follows [test-data-process.md](test-data-process.md).

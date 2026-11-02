@@ -1,4 +1,4 @@
-//! Gmail's assistant tools (GM-05, GM-28, GM-30). The guide proposal (GM-29)
+//! Gmail's assistant actions (GM-05, GM-28, GM-30). The guide proposal (GM-29)
 //! is in `guide_proposal`. Each adds only the fields
 //! its story allows, and none can change the list, the pick, the category, or
 //! a status. What a tool reads never includes mail, subjects, or contacts.
@@ -8,7 +8,7 @@ use dealphabet_plugin_api::{AssistantDraft, AssistantTopic, PluginContext, Plugi
 use crate::provider::choice::{provider_choice_with, ProviderChoice};
 use crate::provider::providers::{self, Catalog};
 use crate::services::checklist::ServiceStatus;
-use crate::services::guide_proposal::{guide_row, guide_topic, GUIDE_ACTION};
+use crate::services::guide_proposal::{cut_name, guide_row, guide_topic, GUIDE_ACTION};
 use crate::services::scan::{self, FoundService};
 use crate::tell;
 
@@ -105,7 +105,7 @@ fn sender_context(row: &FoundService) -> String {
     };
     format!(
         "One row of the checklist. It is on the list because of mail headers.\nOrganization: {}\nCategory: {}\nStatus: {}\nMessages: {}\nEarliest: {}\nLatest: {}\nKinds found: {}",
-        row.name,
+        cut_name(&row.name),
         row.category,
         status,
         row.count,

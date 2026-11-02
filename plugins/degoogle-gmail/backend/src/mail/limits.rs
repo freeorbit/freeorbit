@@ -35,9 +35,12 @@ pub const MAX_ARCHIVE_PATHS: usize = 256 * 1024 * 1024;
 /// Each costs memory however small the message that named it.
 pub const MAX_DISTINCT: usize = 100_000;
 
+/// Longest value kept in a summary, so a full one has a limit in bytes too.
+pub const MAX_SUMMARY_VALUE: usize = 1024;
+
 /// Add a value to a summary, until it is full.
 pub fn keep(set: &mut BTreeSet<String>, value: String) {
-    if set.len() < MAX_DISTINCT {
+    if set.len() < MAX_DISTINCT && value.len() <= MAX_SUMMARY_VALUE {
         set.insert(value);
     }
 }
@@ -46,7 +49,7 @@ pub fn keep(set: &mut BTreeSet<String>, value: String) {
 pub fn tally(counts: &mut BTreeMap<String, u64>, key: &str, by: u64) {
     if let Some(count) = counts.get_mut(key) {
         *count += by;
-    } else if counts.len() < MAX_DISTINCT {
+    } else if counts.len() < MAX_DISTINCT && key.len() <= MAX_SUMMARY_VALUE {
         counts.insert(key.to_owned(), by);
     }
 }
@@ -123,6 +126,14 @@ mod tests {
         assert_eq!(counts.len(), MAX_DISTINCT);
         tally(&mut counts, "0", 2);
         assert_eq!(counts["0"], 3, "a key already there still counts");
+
+        let long = "a".repeat(MAX_SUMMARY_VALUE + 1);
+        let mut set = BTreeSet::new();
+        keep(&mut set, long.clone());
+        assert!(set.is_empty(), "a value past the limit is not kept");
+        let mut counts = BTreeMap::new();
+        tally(&mut counts, &long, 1);
+        assert!(counts.is_empty());
     }
 
     #[test]

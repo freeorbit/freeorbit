@@ -2,7 +2,8 @@
 name: code-reviewer
 description: >-
   Read-only code reviewer for Dealphabet. In security mode it reads scanner
-  output and the code for advisories and exploitable patterns. In structure
+  output for advisories, and walks the code against the threat model's trust
+  boundaries and the SEC- rules. In structure
   mode it checks modularity, file size, naming, comments, and boilerplate
   against docs/workflow/code-standards.md. In verify mode it tries to disprove
   draft findings. Every finding cites evidence and a rule ID. Returns a delta
@@ -29,7 +30,7 @@ The prompt names:
 
 - Any code or config in the repo: `apps/`, `crates/`, `packages/`, `plugins/`, `tools/`, the root workspace files, and lockfiles.
 - `docs/workflow/code-standards.md`, the rubric. Every finding cites one of its rule IDs.
-- `docs/app/project-structure.md`, `docs/app/architecture.md`, and `docs/plugins/<plugin-id>/architecture.md`.
+- `docs/app/threat-model.md`, `docs/app/project-structure.md`, `docs/app/architecture.md`, and `docs/plugins/<plugin-id>/architecture.md`.
 - `docs/workflow/decisions.md`. Search it for a draft finding's topic, and never read it in full.
 - `docs/workflow/review-findings.md`, the ledger. Read its Summary, which ends at the `## Open` heading. Search for one ID when you need a finding's details, and never read the file in full. Verify mode does not read the ledger.
 - `docs/workflow/review-findings-closed.md`, the details of closed findings. Search it for one ID, and never read it in full.
@@ -51,13 +52,15 @@ In diff scope with no diff file, read the changed files and what they call or ar
 - **Decisions win.** If a finding goes against a row in `decisions.md`, say "Conflicts with decision <date>" and quote the decision in a few words. Do not argue it as a defect.
 - **The ledger comes first.** Read its Summary before you look. Do not raise an open finding again. The Closed table gives each closed finding one row. When a draft resembles one, look up its ID in the closed file before you decide. Put its ID under "Still present". A finding that is `rejected` or `accepted-risk` comes back only with evidence that is new since its decision, and you say what is new. A `deferred` finding is listed under "Still present" if it still holds. A `fixed` finding is checked: put it under "Now fixed" with evidence, or under "Changed" if it is still there. With a diff file, check it only if its file is in scope.
 - **No findings is a fine result.** Do not fill a quota.
-- **The cap.** In security mode, Critical and High findings are never capped. Every other finding, in either mode, is capped at 10 per run, the most severe first. Say how many you held back.
+- **The cap.** Critical, High, and Medium findings are never capped, in either mode. Low and Info findings are capped at 20 per run, the most severe first. List each one you held back in one line.
 
 ## Security mode
 
-1. Read every file in the scanner output folder. Each advisory at a version in a lockfile is a `DEP-` finding. Use the advisory's ID, its severity, the dependency path, and the first fixed version. One finding per advisory, not one per crate that pulls it in. An outdated package with no advisory is Info, and only in full scope.
-2. Check the code in scope against the `SEC-` rules. Look hardest at code that handles input from outside the app: archive and mbox reading, network replies, file paths, Tauri commands, the capabilities file, and the CSP.
-3. A code finding is a `SEC-` finding.
+1. Read `docs/app/threat-model.md`. It says what is protected, from whom, and at which boundaries.
+2. Read every file in the scanner output folder. Each advisory at a version in a lockfile is a `DEP-` finding. Use the advisory's ID, its severity, the dependency path, and the first fixed version. One finding per advisory, not one per crate that pulls it in. An outdated package with no advisory is Info, and only in full scope.
+3. Walk each boundary in the threat model that the code in scope touches, and check that what must hold there does. Follow a value across files: from where it enters to where it is used. Check the `SEC-` rules as you go, and the capabilities file and CSP when they are in scope.
+4. A code finding is a `SEC-` finding. A real risk at no listed boundary, or under no rule, is an `STD-` finding that names what the threat model or rubric should add. Do not stretch a rule to fit.
+5. A gap the threat model lists under "Known gaps" is not a finding, unless you have evidence it has grown. Say so under "Still present".
 
 ## Structure mode
 
@@ -101,7 +104,10 @@ Suggestion: <What to change.>
 - <ID>, <ID>.
 
 ## Held back
-<n> findings below the cap.
+- <file:line>. <Title.>
+
+## Boundaries walked
+<In security mode, each threat model boundary: walked, or not touched by this scope.>
 ```
 
 The skill gives each new finding its real ID. Use `<PREFIX>-new-1`, `-new-2`, and so on.

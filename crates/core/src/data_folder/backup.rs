@@ -15,9 +15,11 @@ use dealphabet_plugin_api::cap_tar_records;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use flate2::Compression;
+use reqwest::Url;
 use rusqlite::{params, Connection, OpenFlags};
 use tar::{Archive, EntryType};
 
+use crate::ai::assistant::is_this_computer;
 use crate::data_folder::copy::{
     copy_backed_up, is_backed_up_entry, schema_version, PENDING_RESTORE, REPLACED, STAGING,
 };
@@ -236,6 +238,7 @@ pub(crate) fn apply_pending_restore(data_dir: &Path) -> Result<(), CoreError> {
     }
     let conn = storage::open_app_db(data_dir)?;
     keep_secret_list(&conn, &replaced)?;
+    distrust_restored_settings(&conn)?;
     if let Some(made) = made {
         settings::set(&conn, settings::RESTORED_FROM, made.trim())?;
         settings::set(&conn, settings::LAST_BACKUP, made.trim())?;
@@ -243,6 +246,22 @@ pub(crate) fn apply_pending_restore(data_dir: &Path) -> Result<(), CoreError> {
     drop(conn);
     fs::remove_dir_all(&replaced).or_else(ignore_missing)?;
     fs::remove_dir_all(&pending)?;
+    Ok(())
+}
+
+/// What a backup may not decide (SEC-TRUST): no job runs and no file is written
+/// until the user starts it again, and a model server off this computer has
+/// to be entered again.
+fn distrust_restored_settings(conn: &Connection) -> Result<(), CoreError> {
+    conn.execute_batch("DELETE FROM job; DELETE FROM save_target;")?;
+    let address = settings::get(conn, settings::OLLAMA_ADDRESS)?;
+    let local = address
+        .as_deref()
+        .and_then(|address| Url::parse(address).ok())
+        .is_some_and(|url| url.host_str().is_some_and(is_this_computer));
+    if address.is_some() && !local {
+        settings::clear(conn, settings::OLLAMA_ADDRESS)?;
+    }
     Ok(())
 }
 

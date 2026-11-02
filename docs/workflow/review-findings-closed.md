@@ -4,6 +4,193 @@ The full record of each closed finding, newest first. Statuses verified, rejecte
 
 Nothing reads this file in full. A review looks up one ID here, from the Closed table in [review-findings.md](review-findings.md).
 
+### SEC-025
+
+**The runner program is never checked after its first unpack, and a chosen data folder brings its own**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Low |
+| Confidence | Medium: settled by whether a user-picked data folder is inside the trust line |
+| Rule | SEC-SUPPLY |
+| Note | Verify lowered this from Medium: `MODELS` is not in a backup (`copy.rs:27-34`), so it needs a whole folder from an attacker. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `models.rs:386-389`: `model_home` takes whatever `find_server` finds. `runner.rs:67-73` runs it. `fetch.rs` checks only the archive's hash, once. `location.rs:57-64` accepts any folder with an `app.sqlite`. |
+| Why it matters | A crafted folder picked on the missing-folder screen, or a moved data folder on a disk someone else can write, runs unpinned code at the first question. |
+| Suggestion | Check the program and its libraries against pinned hashes before each start. |
+| Decision | Accept risk, 2026-11-02. It needs a whole folder from an attacker. |
+
+### SEC-020
+
+**A restored backup decides where the keychain's cloud key goes**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | High |
+| Confidence | High |
+| Rule | SEC-NET |
+| Note | Takes over the rest of SEC-019. Fixed by tying the key to its address inside the keychain entry, so a restored address never gets it and a same-address restore keeps working. `cloud_target` and `check_cloud` check the scheme, and `tool_call` and `tool_server` run `check_address`. A restored tool address is not cleared: it passes those checks, and it gets only the service names of the restored data. Fixed 2026-11-02 before the commit of chunk 12b. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `cloud.rs:271-282` reads the address from `app.sqlite` and the key from the keychain, with no `check_address` or https check. `check_cloud` (`:197-204`) is the same. Consent is `cloud_confirmed:<address>`, also in `app.sqlite`. A restore replaces that file, and nothing in `data_folder` touches `cloud_` settings. There is one key entry, `cloud_api_key`. `tool_server.rs:264-275` uses a saved `TOOL_ADDRESS` with no check. |
+| Why it matters | A backup that sets the address, its consent flag, and the default model sends the saved key and the user's questions there on the next question, with no confirmation, even over plain http. It also happens without an attacker: connect A, back up, reconnect to B, restore. B's key goes to A. SEC-012 fixed this class for Ollama only, and the cloud branch at `panel.rs:86-88` returns before that check. |
+| Suggestion | Clear `cloud_address`, `cloud_model`, `cloud_confirmed:*`, and any `cloud:` model choice on restore, or bind the key to its address in the keychain entry. Run the `connect_cloud` scheme check in `cloud_target` and `check_cloud`, and `check_address` in `tool_call`. Add a test that restores a changed address. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### SEC-022
+
+**The mark that keeps local messages from a cloud service can be cleared on a move back**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-NET |
+| Note | Fixed with `earlier_fresh`, which a move back puts back. Fixed 2026-11-02 before the commit of chunk 12b. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `chat.rs:408-423`: `mark_fresh_start` overwrites `fresh_from` when the chat moves, then sets it to `None` when `!moved && fresh_from == Some(lines)`, and the earlier mark is not restored. Two local lines, then cloud A with one question, then reconnect to B and pick it, then reconnect to A and pick it. The two local lines go to A. |
+| Why it matters | Lines never sent to a cloud service go to one, against "The messages above are not sent to it" (`AssistantPanel.tsx:81`). It needs two reconnects with no question in between. |
+| Suggestion | Keep the line count of the last send per address, or clear the mark only when no earlier mark was replaced. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-020
+
+**The https scheme check is repeated in one file**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | 2026-11-02: a third copy now, at `guide_proposal.rs:168` (`same_page`), `:200` (`is_https`), and `:311-312` (`saved_section`), so its "until that code is next touched" condition is met. Fixed with `https_url`. Fixed 2026-11-02 before the commit of chunk 12b. |
+| Found | 2026-11-02 at a1a622a |
+| Evidence | `services/guide_proposal.rs:164` (`is_https`) and `:266` (`saved_section`) make the same check. `guide.rs` `web_address` is a different rule, since it accepts http. `saved_section` has no direct test. |
+| Why it matters | What the panel lists as left out and what `saved_section` keeps could drift apart. |
+| Suggestion | Share the check inside `guide_proposal.rs`, and test `saved_section` directly. |
+| Decision | Accept, fix with MOD-026, 2026-11-02. |
+
+### MOD-021
+
+**chat.rs keeps the assistant's shared types above its logic**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TYPES |
+| Note | Fixed with `ai/types.rs`. Fixed 2026-11-02 before the commit of chunk 12b. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `chat.rs:25-215` holds 8 constants and 9 of 12 type definitions before the first logic. `Speaker`, `ChatLine`, `ProposalState`, `DraftState`, `Ask`, and `DATA_NOTE` are used in `proposal.rs:8` and `tools.rs:8`, and `Target` in `cloud.rs:18`. |
+| Why it matters | Types used by two or more files go in the feature's `types.rs`, and an existing file moves when next changed. A reader passes 190 lines to reach the streaming logic. |
+| Suggestion | Move the state types to `crates/core/src/ai/types.rs`. Leave the private `Delta*` types and reply limits. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-022
+
+**The Gmail UI has a file named constants.ts, holding a third hand copy of the tool ids**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TYPES |
+| Note | Fixed: ids come from the bindings, and the file is `plugin.ts`. Fixed 2026-11-02 before the commit of chunk 12b. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `plugins/degoogle-gmail/ui/src/constants.ts` holds the plugin id, four tool ids, and `TAKEOUT_PAGE`. The ids are also typed in `manifest.toml:40-52`, `backend/src/assistant.rs:15-17`, and `guide_proposal.rs:18`. `plugin_tests/assistant.rs:245` covers the Rust side only. |
+| Why it matters | A renamed tool makes `useAssistantTools(PLUGIN).includes(...)` quietly false, and the button vanishes with no error. |
+| Suggestion | Rename by purpose, such as `assistantTools.ts`. Exporting the ids through the bindings would remove the UI copy. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-023
+
+**The no-redirect HTTP client is written by hand at each call**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed with `no_redirect_client` and `no_redirect_async_client` in `net.rs`. Fixed 2026-11-02 before the commit of chunk 12b. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `chat.rs:274-280`, `cloud.rs:110-115`, and `assistant.rs:125-130` each build a blocking client with `Policy::none()`. `tool_server.rs:73-78` does so for the async client. |
+| Why it matters | Refusing redirects keeps a request on its checked host, and each new caller has to remember it. |
+| Suggestion | Add one builder in `net.rs` that takes the limits. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-024
+
+**A proposal's state is three fields reset in three places, and starting a question is written three times**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed with `HeldProposal`, `Held::end_proposal`, `Core::ask`, and `Ask::start`. Fixed 2026-11-02 before the commit of chunk 12b. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | The reset of `chat.proposal`, `proposal_reply`, and `tool_text` is at `proposal.rs:70-72`, `:176-178`, and `tools.rs:82-84`. `ask_about` at `tools.rs:66-69` changes `topic_source` without it. The `Ask` block plus spawn is at `chat.rs:477-487`, `proposal.rs:96-110`, and `tools.rs:135-148`. |
+| Why it matters | A new field on a proposal must be reset at each site, and a missed site goes unnoticed. No live fault was found from `ask_about`. |
+| Suggestion | Hold them in one `Option<HeldProposal>`. Add one helper that builds and starts an `Ask`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-025
+
+**read_with and save_with are test seams with no test**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-BOIL |
+| Note | Fixed: each pair is one function. Fixed 2026-11-02 before the commit of chunk 12b. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `guide_proposal.rs:253` and `:340` each say "with the catalog passed in, so tests can use their own". Only their one-line wrappers call them (`:249`, `:336`). |
+| Why it matters | Each is a wrapper pair for nothing, and the comment does not hold today. Verify lowered this to Info: the cost is small. |
+| Suggestion | Fold each pair into one function, or export them and use them in tests. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-026
+
+**"A blank label becomes the address" is written three times**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed with `label_or_address`. Fixed 2026-11-02 before the commit of chunk 12b. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `guide_proposal.rs:229-233` (`proposal_link`), `:321-326` (`saved_label`), and `guide.rs:259-263` (`tidy_section`). |
+| Why it matters | What the panel shows and what Save stores come from separate code, against the promise at `ProposalCard.tsx:29`. |
+| Suggestion | Share one small function, with MOD-020's fix. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-027
+
+**apps/desktop/src/routes is past the CS-FOLDER line, with a Settings group in it**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Note | Fixed: `routes/settings/`. Fixed 2026-11-02 before the commit of chunk 12b. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `routes/` has 12 code files. Six belong to Settings: `Settings`, `AssistantGroup`, `CloudGroup`, `ToolServerRows`, `UpdatesGroup`, and `DataDialogs`. `Shell.tsx:9` imports `RestoredNote` from `routes/DataDialogs.tsx`. |
+| Why it matters | The rule applies when a change adds a file past the line, and six files share one job. |
+| Suggestion | Move the Settings pieces to `routes/settings/` as a commit of its own. |
+| Decision | Accept, fix now, 2026-11-02. |
+
 ### STD-003
 
 **Add a rule that text from mail reaching a model is marked as data**

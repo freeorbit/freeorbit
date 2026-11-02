@@ -84,7 +84,7 @@ pub fn view(ctx: &PluginContext) -> Result<GmailImap, PluginError> {
             .collect::<Result<Vec<_>, _>>()?;
         Ok((user, folders))
     })?;
-    let connected = user.is_some() && ctx.secret(PASSWORD_KEY)?.is_some();
+    let connected = user.is_some() && ctx.server_secret(HOST_ID, PASSWORD_KEY)?.is_some();
     Ok(GmailImap {
         server,
         user,
@@ -148,7 +148,7 @@ pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn
     if !was_source {
         crate::takeout::clear_all(ctx)?;
     }
-    ctx.set_secret(PASSWORD_KEY, password)?;
+    ctx.set_server_secret(HOST_ID, PASSWORD_KEY, password)?;
     ctx.with_db(|conn| {
         conn.execute(
             "INSERT INTO gmail_imap_account (id, user) VALUES (1, ?1)
@@ -183,7 +183,7 @@ pub fn disconnect(ctx: &PluginContext) -> Result<(), PluginError> {
 
 /// The app password is kept, so the account can be read.
 pub(crate) fn connected(ctx: &PluginContext) -> Result<bool, PluginError> {
-    Ok(ctx.secret(PASSWORD_KEY)?.is_some())
+    Ok(ctx.server_secret(HOST_ID, PASSWORD_KEY)?.is_some())
 }
 
 /// Stop using Gmail as the mail source, for an archive brought in after a

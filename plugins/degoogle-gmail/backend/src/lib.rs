@@ -408,7 +408,7 @@ impl Plugin for DegoogleGmail {
     fn assistant_read_proposal(
         &self,
         ctx: &PluginContext,
-        _tool_id: &str,
+        _action_id: &str,
         subject: &str,
         reply: &str,
         tool_text: Option<&str>,
@@ -419,7 +419,7 @@ impl Plugin for DegoogleGmail {
     fn assistant_save_proposal(
         &self,
         ctx: &PluginContext,
-        _tool_id: &str,
+        _action_id: &str,
         subject: &str,
         reply: &str,
         tool_text: Option<&str>,
