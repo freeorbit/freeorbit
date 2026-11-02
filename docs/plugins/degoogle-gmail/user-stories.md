@@ -421,11 +421,11 @@ Acceptance:
 
 - With AI off, GM-16 is the guide: the shipped sections, or an honest gap when we have none. My own guide (GM-31) is shown where I wrote one.
 - With AI on, I can ask in the side panel. If no guide is on screen, I can ask it to find one. If a guide is on screen, I can ask it to check for newer steps. The reply is a structured proposal in the panel. It does not replace the guide on screen.
-- Finding or checking steps needs a tool I connected myself (APP-32). With none connected, the panel says so, and the answer can only come from what the model already knows, marked as possibly out of date.
-- Only the Find and Check buttons call the tool or make a proposal. A question I type about a proposal is ordinary chat.
+- Finding or checking steps can use two tools, Search the web and Read a web page, on a server I connected (APP-32), as I allowed for this plugin (APP-33). The search sends the service name and words of ours. Up to 3 https addresses from its results are then read. With neither allowed, or none connected, the panel says so, and the answer can only come from what the model already knows, marked as possibly out of date.
+- Only the Find and Check buttons call a tool or make a proposal. A question I type about a proposal is ordinary chat.
 - A link in a proposal shows its whole address, and it does not open from the panel. The app marks an address whose site is not one from my mail, when the service has any. Another address on the same site is not marked.
 - Save leaves out a link that is not https, and the panel says so before I save.
-- A proposal lists its sources, each with its whole address, and they do not open from the panel. The app marks one as it marks a link. A source shows only if it is https and the connected tool returned that address. With no tool, a proposal has no sources.
+- A proposal lists its sources, each with its whole address, and they do not open from the panel. The app marks one as it marks a link. A source shows only if it is https and a connected tool returned that address. With no tool, a proposal has no sources.
 - The prompt is the service name and its domains. It does not include mail, subjects, bodies, or addresses.
 - Save stores the proposal and its sources as my guide (GM-31). If I already wrote one, Save asks, then replaces it. The shipped guide is unchanged. "Use our guide" still returns to the shipped sections.
 - The proposal does not mark the row done.

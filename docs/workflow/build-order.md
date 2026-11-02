@@ -27,7 +27,7 @@ Each area has a section here from its Step 1. Its Steps line says where Steps 1 
 
 ### App
 
-Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30, APP-29 to APP-32 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29, the chunk 19, 19b, and 20 frames 2026-10-30, and the chunk 20b frames 2026-10-31. [Architecture](../app/architecture.md) done 2026-10-27.
+Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30, APP-29 to APP-32 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29, the chunk 19, 19b, and 20 frames 2026-10-30, and the chunk 20b frames 2026-10-31. [Architecture](../app/architecture.md) done 2026-10-27. APP-32 and APP-33, and the chunk 25 frames, accepted 2026-11-03.
 
 Why this order: the shell, the catalog, and the plugin lifecycle come first because every plugin stands on them. Appearance came with the settings page in chunk 6, not in a later chunk that redraws every screen, since plugin screens use the shared color tokens. Chunks 15b and 17b apply to every screen built so far, so they depend on no one chunk. Chunks 20 to 20f come after a plugin's journey is complete, and are on that plugin's map. They run in order of outside dependencies: what is on this computer, then downloads, then the panel, then the cloud.
 
@@ -46,7 +46,7 @@ flowchart TD
 
 ### De-Google Gmail
 
-Steps: stories accepted 2026-10-29. [Frames](../design/frames/degoogle-gmail) accepted 2026-10-30. [Architecture](../plugins/degoogle-gmail/architecture.md) done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) was accepted 2026-11-02. The chunk 20d frames were accepted 2026-11-01. The chunk 20e frames were accepted 2026-11-01.
+Steps: stories accepted 2026-10-29. [Frames](../design/frames/degoogle-gmail) accepted 2026-10-30. [Architecture](../plugins/degoogle-gmail/architecture.md) done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) was accepted 2026-11-02. The chunk 20d frames were accepted 2026-11-01. The chunk 20e frames were accepted 2026-11-01. GM-29 and `gm-ai-tool-ask` accepted 2026-11-03.
 
 Why this order: the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
 
@@ -101,6 +101,7 @@ None.
 | --- | --- | --- | --- | --- | --- | --- |
 | 19c. Release workflow | APP-27 | App | One step that builds, signs, and publishes a release with its feed. | None | Not started | Waits on the release host. |
 | 22. Catalog tool | none | Gmail | `tools/catalog`, as planned in [catalog-tool.md](../plugins/degoogle-gmail/catalog-tool.md): reads a Takeout or a mail file, finds missing and outdated guides, and writes service files from a model's structured reply, with a TUI. | `ratatui` and `crossterm`, in that crate only | Not started | The small real test passed on 2026-11-02. |
+| 25. Tools per plugin | APP-32, APP-33, GM-29 | App, Gmail | Several tool servers in Settings. A plugin declares what it can use, the app matches each line to a tool, and each plugin has Ask each time, Allow, or Off. Find and Check become fixed steps: one search, then up to 3 pages. The model still calls nothing. | None | Not started | Stories and frames accepted 2026-11-03. It needs a real server with a search and a fetch tool first. |
 
 ## Open questions
 
@@ -139,7 +140,8 @@ The one place for every question the app and its plugins have not settled: desig
 - **Your own model file.** The runner is answered (an Ollama already on the computer, or a downloaded llama.cpp server). Bringing your own model file depends on which formats the runner is set up for.
 - **What the assistant may see** beyond 20d. Chunk 20d shows only what a pressed control adds (decided 2026-11-01). Checklist-wide questions and message contents stay undecided.
 - **Real models.** Chunk 20d ran against a stub model. How well a real model compares, explains, and keeps both addresses in a draft is not tested.
-- **Real models and tools for proposals.** Chunk 20e ran against a stub model and a stub tool server. Whether a real model returns the JSON a proposal needs, and whether Ollama and the llama.cpp runner both take `response_format`, is not tested. Nor is a real tool server, such as Playwright over MCP. Cloud services retry without JSON mode after a 400. Ollama and the llama.cpp runner do not, so a refusal there shows only a generic failure.
+- **Real models and tools for proposals.** Run once on 2026-11-02 with Playwright MCP v0.0.83 and `llama3.2` on Ollama 0.40.11. The app connected, listed 25 tools, called `browser_navigate`, and Ollama took `response_format` and returned a proposal in about 8 seconds. Two faults remain. `browser_navigate` returns a pointer to a file, not the page, so the model saw no page text and invented its steps and links, while the panel still said it used the tool. No Playwright tool both opens a page and returns its text in one call. Find and Check need either a search-style tool that takes one string, or a second call. The llama.cpp runner is not tested, and it and Ollama have no retry without JSON mode. A cloud service does, after a 400.
+- **Check a real search and fetch server.** Before building chunk 25, one run to confirm such a server returns real page text, since Playwright did not. If none does, the design changes.
 - **A model per task.** Using local for one control and cloud for another, on its own, is not designed (2026-11-02). A plugin uses one model until the user changes it. It waits for a real need.
 - **20e assumptions, for correction.** No sign-in token for the tool server. When the tool fails, the panel says so and no model is asked. A reply that cannot be read as a proposal shows an error line and no Save. A proposal stays through closing the panel and ends when the user leaves the row, like its topic.
 
@@ -212,3 +214,4 @@ Settled. Kept so the reason behind a chunk is not lost. The decision itself is i
 - **Security tools.** Ken added `gitleaks` and `cargo-fuzz` on 2026-11-02. The work is chunk 23.
 - **Accent values.** Ken accepted the Sage, Violet, and Amber values on 2026-11-03.
 - **Match this computer.** Ken decided on 2026-11-03 not to add it. Settings offers Light and Dark only.
+- **Tools per plugin (chunk 25).** Ken accepted the stories, the frames, and the defaults on 2026-11-03: see [decisions.md](decisions.md).

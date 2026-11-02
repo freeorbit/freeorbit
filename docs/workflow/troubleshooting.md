@@ -40,6 +40,12 @@ Fix: `Select` in `packages/ui-kit`, drawn with the tokens. Do not use a plain `<
 
 ## Assistant
 
+### Playwright MCP gives the assistant nothing to read, or fails on the second call
+
+- **Symptom.** Find a guide says it used the tool, but the steps and links are invented. A second Find says "Your tool could not do that."
+- **Cause.** `browser_navigate` in v0.0.83 returns about 320 characters: the code it ran and a pointer to a snapshot file inside the container. The app makes one call, so it never reads the page. The second failure is the browser profile, still held by the first session.
+- **Fix.** Start the server with `--isolated` for the second failure. The first is open, under "Real models and tools for proposals" in [build-order.md](build-order.md#open-questions).
+
 ### A model that fits the computer can still fail on its graphics card
 
 2026-10-31. Fixed.

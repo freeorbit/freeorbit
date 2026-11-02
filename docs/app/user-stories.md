@@ -274,16 +274,33 @@ Acceptance:
 
 ### APP-32. Connect a tool of my own
 
-As a power user, I want to connect a tool server I run myself, so that the assistant can reach the web with the setup I chose.
+As a power user, I want to connect tool servers I run myself, so that the assistant can reach the web with the setup I chose.
 
 Acceptance:
 
-- The setting is in Settings, under Advanced. Nothing is connected until I add one. The app does not install, start, or set up the tool.
-- I give the server's address, pick one of its tools, and write the text to send. The app calls that tool once for each button press that needs it. A model cannot call it or choose what it reads.
-- A plugin's assistant can use it only for what that plugin asks for, and the prompt holds no more than the plugin's story allows.
-- A reply that used the tool says so.
-- What the tool returns is only text for the assistant. It cannot change plugin data, start a download, or save anything.
-- With no tool connected, the assistant says what needs a tool, and everything else works.
+- The setting is in Settings, under Advanced. Nothing is connected until I add one. The app does not install, start, or set up a server.
+- I can connect more than one server. Each shows its address, whether it answers, and how many tools it has. A server on another computer says that what is sent goes there.
+- I give only the address. I do not pick a tool or write what is sent here.
+- A model cannot call a tool or choose what it reads. A plugin's fixed steps make every call.
+- A reply that used a tool says which, and says when the tool gave back nothing to read.
+- What a tool returns is only text for the assistant. It cannot change plugin data, start a download, or save anything.
+- With no server connected, the assistant says what needs a tool, and everything else works.
+
+### APP-33. Decide what a plugin may use
+
+As a power user, I want to choose which tools each plugin may use, so that a plugin reaches only what I allowed.
+
+Acceptance:
+
+- A plugin says what it can use in plain words, such as "Search the web" or "Read a web page", with what each one sends and how many times. It does not name a tool or a server.
+- These lines are optional. I see them before installing (APP-04), and a line an update adds starts as Ask each time, and does not turn the plugin off.
+- On the plugin's page in the Catalog, each line has a choice: Ask each time, Allow, or Off. Ask each time is selected until I change it.
+- Each plugin has its own choices. Changing one does not change another.
+- The app finds a tool on my servers that fits each line, and shows which. When more than one fits, or it is not sure, I pick. When none fits, the line says so.
+- With Ask each time, I see exactly what will be sent and to which server before anything is sent, and I can say no.
+- With Off, or with nothing that fits, the buttons that need it say so, and the plugin still works.
+- A plugin's fixed steps stay within what its line says. A page a tool read cannot add a call.
+- The step finishes with AI off.
 
 ## Settings
 

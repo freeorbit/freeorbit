@@ -27,9 +27,14 @@
     <section class="block">
       <div class="hstack tight"><h2 class="h3"><span class="i md i-wrench"></span>Advanced</h2></div>
       <div class="form">
-        <div class="form-row"><span class="form-label">Tool server:</span><div><div class="hstack tight"><span class="field" style="min-width: 260px">http://127.0.0.1:8931/mcp</span><span class="btn small">Check again</span><span class="btn small">Remove</span></div><div class="form-note"><span class="status s-done">Connected. 12 tools found.</span> You run this server. The app does not install or start it.</div></div></div>
-        <div class="form-row"><span class="form-label">Tool to use:</span><div><div class="hstack tight"><span class="select">web_search</span></div><div class="form-note">Called once each time you press a button that needs it, such as Find a guide.</div></div></div>
-        <div class="form-row"><span class="form-label">Text to send:</span><div><div class="hstack tight"><span class="field" style="min-width: 320px">How to change the email address on {service}</span></div><div class="form-note">{service} becomes the service name. What comes back is only text for the assistant.</div></div></div>
+        <div class="form-row"><span class="form-label">Tool servers:</span><div>
+          <div class="hstack tight"><span class="field" style="min-width: 260px">http://127.0.0.1:8931/mcp</span><span class="btn small">Check again</span><span class="btn small">Remove</span></div>
+          <div class="form-note"><span class="status s-done">Connected. 12 tools found.</span></div>
+          <div class="hstack tight mt-3"><span class="field" style="min-width: 260px">http://192.168.1.20:8080/mcp</span><span class="btn small">Check again</span><span class="btn small">Remove</span></div>
+          <div class="form-note"><span class="status s-done">Connected. 2 tools found.</span> This is another computer. What a plugin sends goes there, and it is not encrypted.</div>
+          <div class="hstack tight mt-3"><span class="field faint" style="min-width: 260px">http://127.0.0.1:8932/mcp</span><span class="btn small">Connect</span></div>
+          <div class="form-note">You run these servers. The app does not install or start them. What each plugin may use is on its page in the Catalog.</div>
+        </div></div>
       </div>
     </section>
   </div>

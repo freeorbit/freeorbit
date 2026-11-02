@@ -18,8 +18,9 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | `app-settings-ai-local` | APP-13, APP-17 | The downloaded model in the Model list, answering on this computer, with Remove. |
 | `app-settings-ai-ollama` | APP-12, APP-17 | Assistant on, with Ollama found on this computer. The Model list shows its models, and the choice is the default for every plugin. Check again, and the Ollama address marked Advanced. |
 | `app-settings-ai-remote` | APP-17 | Ollama at another address. Where it runs says Another computer, and says what goes there. |
-| `app-settings-tool` | APP-32 | Chunk 20e. Advanced with a tool server connected: its address, Check again, Remove, the tool to use, and the text to send. Other groups are left out, so the group shows. |
-| `app-settings-tool-empty` | APP-32 | Chunk 20e. Advanced with nothing connected, and Connect. |
+| `app-settings-tool` | APP-32 | Chunk 25. Advanced with two tool servers connected, one on another computer, and a field to add another. Each has its address, how many tools it has, Check again, and Remove. Other groups are left out, so the group shows. |
+| `app-settings-tool-empty` | APP-32 | Advanced with nothing connected, and Connect. |
+| `app-catalog-tools` | APP-33 | Chunk 25. An installed plugin, with "Tools it can use": each line says what it sends and which tool it uses, with Ask each time, Allow, or Off. |
 | `app-settings-ai-none` | APP-12, APP-13, APP-17 | Assistant on, and no model found. Says Ollama is not answering at the address, with Check again. The Download row picks a size, and says the memory it needs and where the files come from. |
 | `app-settings-ai-cloud-setup` | APP-14 | The local assistant as it was, and a Cloud service group with the address, model, API key, and Connect. Other groups are left out, so the two show. |
 | `app-settings-ai-cloud` | APP-14 | Connected beside local. The local model is still in use, and the key is in the keychain, with Remove. |
