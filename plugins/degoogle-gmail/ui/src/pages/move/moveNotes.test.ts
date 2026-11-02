@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { CopyFolder, CopyView, ItemStatus } from "@dealphabet/plugin-client";
+import type { CopyFolder, CopyView, ItemStatus, MoveState } from "@dealphabet/plugin-client";
 
-import { copyNote, copyPill, copyResult, itemNote } from "./moveNotes.ts";
+import { copyNote, copyPill, copyResult, itemNote, moveRunning } from "./moveNotes.ts";
 
 const folder = (fields: Partial<CopyFolder>) =>
   ({ included: true, state: "pending", copied: 0, count: 0, counted: null, accepted: false, ...fields }) as CopyFolder;
@@ -42,4 +42,13 @@ test("a saved item's note follows its state", () => {
   assert.equal(itemNote(item("saving"), "Fastmail", "2 MB").note, "Saving, 25%");
   assert.equal(itemNote(item("imported"), "Fastmail", "2 MB").note, "Done. Imported in Fastmail.");
   assert.equal(itemNote(item("notStarted"), "Fastmail", "2 MB").note, "Not started. 2 MB.");
+});
+
+test("the page polls fast only while something runs", () => {
+  const state = (mail: string, contactsItem: string, calendar: string) =>
+    ({ mail: { state: mail }, contactsItem: { state: contactsItem }, calendar: { state: calendar } }) as unknown as MoveState;
+  assert.equal(moveRunning(undefined), false);
+  assert.equal(moveRunning(state("paused", "saved", "failed")), false);
+  assert.equal(moveRunning(state("saving", "saved", "not-started")), true);
+  assert.equal(moveRunning(state("imported", "not-started", "saving")), true);
 });

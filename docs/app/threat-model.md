@@ -60,7 +60,6 @@ Each is open until a review or a chunk closes it.
 - A partial mail file stays after a failed save, because the next try resumes it.
 - Plugins are compiled in, and nothing keeps one from another beyond the context core gives it. This is enough until community plugins exist.
 - The updater's public key is empty until the release host exists (chunk 19c).
-- Parsers are tested on chosen fixtures only, with no fuzzing.
-- A tool address from a restored backup is kept. It passes the address check, and it gets only the service names in the restored data.
+- The mbox and archive readers are fuzzed on full reviews only. The contact and calendar parsers inside an archive get whatever a fuzzed archive reaches.
 - SEC-025, accepted risk: the runner is checked once, at unpack. A data folder from an attacker could bring its own, but such a folder already controls everything else the app reads.
 - SEC-007: backup and data-folder commands take raw paths from the webview. Deferred.

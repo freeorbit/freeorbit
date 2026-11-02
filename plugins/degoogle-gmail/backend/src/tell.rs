@@ -30,6 +30,11 @@ pub const HOST_ID: &str = "new-mailbox-smtp";
 
 pub const SUBJECT: &str = "My new email address";
 
+/// What a user reads when TLS cannot be set up for the approved server.
+const NO_TLS: &str = "This app could not set up a secure connection to the mail server. Try again.";
+/// What a user reads when a message cannot be put together for one person.
+const NOT_BUILT: &str = "This message could not be put together. Check the subject and try again.";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "kebab-case")]
 pub enum Outcome {
@@ -68,6 +73,9 @@ pub struct Tell {
     /// Why the last send stopped before it reached anyone, if it did.
     pub problem: Option<String>,
     pub people: Vec<Person>,
+    /// Everyone picked who is not yet sent or told.
+    #[specta(type = specta_typescript::Number)]
+    pub pending: u64,
     pub subject: String,
     pub body: String,
     /// The body came from the assistant, so it can go back to the template.
@@ -221,9 +229,11 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
     let problem = job
         .filter(|j| j.state == JobState::Failed)
         .map(|j| j.message.clone());
+    let pending = people.iter().filter(|p| p.still_to_tell()).count() as u64;
     Ok(Tell {
         port,
         problem,
+        pending,
         site_name: provider.map(|p| p.site_name.clone()),
         compose_url: provider.map(|p| p.mail_import.clone()),
         needs_reread,
@@ -402,23 +412,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
         .parse()
         .map_err(|_| PluginError::Other("The new address is not usable.".into()))?;
     let rt = crate::imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
-    let transport = {
-        let credentials = Credentials::new(user, password);
-        let builder = if crate::imap::is_loopback(&server.host) {
-            AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(&server.host)
-        } else if server.port == 465 {
-            AsyncSmtpTransport::<Tokio1Executor>::relay(&server.host)
-                .map_err(|err| PluginError::Other(err.to_string()))?
-        } else {
-            AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&server.host)
-                .map_err(|err| PluginError::Other(err.to_string()))?
-        };
-        builder
-            .port(server.port)
-            .credentials(credentials)
-            .timeout(Some(std::time::Duration::from_secs(30)))
-            .build()
-    };
+    let transport = smtp_transport(&server.host, server.port, Credentials::new(user, password))?;
     let mut done = 0u64;
     let mut stop: Option<String> = None;
     for (name, email) in recipients {
@@ -449,6 +443,27 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     Ok(JobRun::Finished)
 }
 
+/// The connection to the approved server: TLS, or plain only on this computer.
+fn smtp_transport(
+    host: &str,
+    port: u16,
+    credentials: Credentials,
+) -> Result<AsyncSmtpTransport<Tokio1Executor>, PluginError> {
+    let no_tls = |_| PluginError::Other(NO_TLS.to_owned());
+    let builder = if crate::imap::is_loopback(host) {
+        AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(host)
+    } else if port == SMTP_PORT {
+        AsyncSmtpTransport::<Tokio1Executor>::relay(host).map_err(no_tls)?
+    } else {
+        AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(host).map_err(no_tls)?
+    };
+    Ok(builder
+        .port(port)
+        .credentials(credentials)
+        .timeout(Some(std::time::Duration::from_secs(30)))
+        .build())
+}
+
 fn build(
     from: &Mailbox,
     name: &str,
@@ -469,7 +484,7 @@ fn build(
         .subject(subject)
         .header(ContentType::TEXT_PLAIN)
         .body(body.to_owned())
-        .map_err(|err| err.to_string())
+        .map_err(|_| NOT_BUILT.to_owned())
 }
 
 fn describe(err: &lettre::transport::smtp::Error) -> String {

@@ -288,10 +288,6 @@ pub fn start_journey(ctx: &PluginContext) -> Result<JourneyStatus, PluginError> 
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-
-    use dealphabet_core::{Core, MemorySecrets};
-
     use super::*;
 
     #[test]
@@ -303,30 +299,11 @@ mod tests {
 
     #[test]
     fn a_new_journey_is_not_started() {
-        let dir = tempfile::tempdir().unwrap();
-        let core = Core::open(
-            dir.path(),
-            vec![Arc::new(DegoogleGmail::new())],
-            Arc::new(MemorySecrets::default()),
-        )
-        .unwrap();
-        core.install("degoogle-gmail", &[]).unwrap();
+        let (_dir, core) = installed();
         let ctx = core.context("degoogle-gmail").unwrap();
         assert_eq!(journey_status(&ctx).unwrap(), JourneyStatus::NotStarted);
         assert_eq!(start_journey(&ctx).unwrap(), JourneyStatus::InProgress);
         assert_eq!(start_journey(&ctx).unwrap(), JourneyStatus::InProgress);
-    }
-
-    fn installed() -> (tempfile::TempDir, Core) {
-        let dir = tempfile::tempdir().unwrap();
-        let core = Core::open(
-            dir.path(),
-            vec![Arc::new(DegoogleGmail::new())],
-            Arc::new(MemorySecrets::default()),
-        )
-        .unwrap();
-        core.install("degoogle-gmail", &[]).unwrap();
-        (dir, core)
     }
 
     #[test]
@@ -424,6 +401,24 @@ mod tests {
             .unwrap();
         assert_eq!(picked, "tuta");
     }
+}
+
+/// A core with this plugin installed, in a folder that goes with the handle.
+#[cfg(test)]
+pub(crate) fn installed() -> (tempfile::TempDir, dealphabet_core::Core) {
+    use std::sync::Arc;
+
+    use dealphabet_core::{Core, MemorySecrets};
+
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(
+        dir.path(),
+        vec![Arc::new(DegoogleGmail::new())],
+        Arc::new(MemorySecrets::default()),
+    )
+    .unwrap();
+    core.install("degoogle-gmail", &[]).unwrap();
+    (dir, core)
 }
 
 /// A fixture file the test-data tool wrote.

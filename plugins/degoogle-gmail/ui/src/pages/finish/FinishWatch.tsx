@@ -42,14 +42,15 @@ export function FinishWatch({
           : `${unreadable(watch.problem, watch.providerName ?? null, where)} A newer Takeout shows senders since your first one. It is only read for new senders. Your archive in Prepare and your move stay as they are. Nothing is added to Accounts until you accept it.`}
       </StepHelp>
 
-      {mailbox ? (
+      {mailbox && (
         <div className={styles.inset}>
           <span>{checkedLine(finish)}</span>
           <button type="button" className={styles.link} disabled={busy || watch.checking || watch.stopped} onClick={onCheck}>
             {watch.checking ? "Checking…" : "Check now"}
           </button>
         </div>
-      ) : (
+      )}
+      {(!mailbox || watch.problem === "unreachable") && (
         <ol className={styles.steps}>
           <li className={styles.step}>
             <span className={styles.badge} aria-hidden="true">1</span>

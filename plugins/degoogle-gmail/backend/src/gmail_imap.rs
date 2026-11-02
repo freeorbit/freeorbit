@@ -1,5 +1,5 @@
 //! Gmail over IMAP with an app password (GM-26), the Advanced way in. While it
-//! is connected it is the mail source: the read builds the same summary and
+//! is connected it is where mail comes from: the read builds the same summary and
 //! folder sets a Takeout archive does, and the scan and the copy read mail
 //! from it. Every folder is opened with EXAMINE and fetched with PEEK, so
 //! nothing in Gmail changes. A Takeout brought in while it is connected adds
@@ -59,7 +59,7 @@ pub(crate) struct GmailMessage {
     pub(crate) too_big: bool,
 }
 
-/// Gmail over IMAP is the mail source while an account is kept.
+/// Mail comes from Gmail over IMAP while an account is kept.
 pub fn mail_is_from_gmail(conn: &Connection) -> Result<bool, PluginError> {
     Ok(conn
         .query_row("SELECT 1 FROM gmail_imap_account WHERE id = 1", [], |_| {
@@ -113,9 +113,9 @@ impl SignIn {
 
 /// After a sign-in the folders are read again. An archive that was the mail
 /// source stops and is forgotten, since Gmail is now.
-fn after_sign_in(was_source: bool) -> Vec<CoreStep> {
+fn after_sign_in(was_origin: bool) -> Vec<CoreStep> {
     let mut steps = Vec::new();
-    if !was_source {
+    if !was_origin {
         let archive_jobs = crate::shell::archive_jobs().into_iter();
         steps.extend(archive_jobs.map(|kind| CoreStep::DeleteJob { kind: kind.into() }));
         steps.push(CoreStep::ForgetFile {
@@ -135,7 +135,7 @@ fn after_sign_in(was_source: bool) -> Vec<CoreStep> {
 
 /// Sign in with the app password the user typed and count the folders. On
 /// success the password is kept in the keychain, an earlier archive's mail
-/// is forgotten, and Gmail becomes the mail source. A refusal is returned as
+/// is forgotten, and Gmail becomes where mail comes from. A refusal is returned as
 /// the line to show, and the password is not kept.
 pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn, PluginError> {
     let account = imap::typed_account(ctx, HOST_ID, user, password)?;
@@ -145,8 +145,8 @@ pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn
         Err(ImapError::Refused) => return Ok(SignIn::refused(REFUSED.into())),
         Err(err) => return Ok(SignIn::refused(err.to_string())),
     };
-    let was_source = ctx.with_db(mail_is_from_gmail)?;
-    if !was_source {
+    let was_origin = ctx.with_db(mail_is_from_gmail)?;
+    if !was_origin {
         crate::takeout::clear_all(ctx)?;
     }
     ctx.set_server_secret(HOST_ID, PASSWORD_KEY, password)?;
@@ -160,7 +160,7 @@ pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn
     })?;
     Ok(SignIn {
         problem: None,
-        steps: after_sign_in(was_source),
+        steps: after_sign_in(was_origin),
     })
 }
 
@@ -176,7 +176,7 @@ pub fn recount(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
     }
 }
 
-/// Forget the app password. Gmail stays the mail source, and what was read,
+/// Forget the app password. Gmail stays where mail comes from, and what was read,
 /// scanned, or copied from it stays, until an archive is brought in instead.
 pub fn disconnect(ctx: &PluginContext) -> Result<(), PluginError> {
     ctx.delete_secret(PASSWORD_KEY)
@@ -187,7 +187,7 @@ pub(crate) fn connected(ctx: &PluginContext) -> Result<bool, PluginError> {
     Ok(ctx.server_secret(HOST_ID, PASSWORD_KEY)?.is_some())
 }
 
-/// Stop using Gmail as the mail source, for an archive brought in after a
+/// Stop taking mail from Gmail, for an archive brought in after a
 /// disconnect. The caller forgets the mail read from Gmail.
 pub(crate) fn forget_gmail_as_mail(conn: &Connection) -> Result<(), PluginError> {
     conn.execute_batch("DELETE FROM gmail_imap_account; DELETE FROM gmail_imap_folder;")?;

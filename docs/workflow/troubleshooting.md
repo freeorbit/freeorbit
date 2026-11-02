@@ -218,6 +218,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** Inter is not installed, and the app does not ship font files. Shipping Inter (OFL license) is a choice to make when the ui-kit is reviewed.
 - **Since 2026-10-29.** The HTML frames use the same font list as the app, so both render in the system font and a comparison no longer shows this difference. Installing `inter-font` would switch both.
 
+## Testing
+
+### GreenMail fails with "host port was already assigned"
+
+- **Symptom.** A GreenMail test fails once in a while with that line, and passes on rerun.
+- **Cause.** Each free port is let go as soon as it is found, so the IMAP and SMTP asks can return the same port.
+- **Fix.** `Greenmail::run` asks again until the two differ.
+
 ## Building
 
 ### A shared target folder can give clippy another worktree's crate

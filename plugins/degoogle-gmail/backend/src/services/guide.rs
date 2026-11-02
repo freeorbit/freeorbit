@@ -15,6 +15,9 @@ use crate::services::catalog::{
 };
 use crate::services::scan::FoundService;
 
+/// What a user reads when their saved guide no longer parses.
+const UNREADABLE_GUIDE: &str = "Your saved guide could not be read. Clear it, then write it again.";
+
 /// What the user wrote: sections, or one pasted note. Never both (GM-31).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(tag = "kind", rename_all = "kebab-case")]
@@ -304,7 +307,7 @@ fn shipped_service<'a>(
     catalog: &'a Catalog,
 ) -> Result<Option<&'a Service>, PluginError> {
     let row = crate::services::scan::visible_row(ctx, organization)?
-        .ok_or_else(|| PluginError::Other(format!("no service `{organization}` on the list")))?;
+        .ok_or_else(|| PluginError::Other(crate::services::scan::NOT_LISTED.to_owned()))?;
     Ok(if row.added {
         catalog.named(&row.name)
     } else {
@@ -332,7 +335,7 @@ fn load(
 
 /// Read a stored guide.
 fn parse(json: &str) -> Result<OwnGuide, PluginError> {
-    serde_json::from_str(json).map_err(|err| PluginError::Other(format!("own guide: {err}")))
+    serde_json::from_str(json).map_err(|_| PluginError::Other(UNREADABLE_GUIDE.to_owned()))
 }
 
 /// FNV-1a over the sections as JSON. The hash is fixed, so a stored value
@@ -349,9 +352,7 @@ fn fingerprint(sections: &[GuideSection]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-
-    use dealphabet_core::{Core, MemorySecrets};
+    use dealphabet_core::Core;
 
     use super::*;
 
@@ -375,14 +376,7 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
 "#;
 
     fn installed() -> (tempfile::TempDir, Core) {
-        let dir = tempfile::tempdir().unwrap();
-        let core = Core::open(
-            dir.path(),
-            vec![Arc::new(crate::DegoogleGmail::new())],
-            Arc::new(MemorySecrets::default()),
-        )
-        .unwrap();
-        core.install("degoogle-gmail", &[]).unwrap();
+        let (dir, core) = crate::installed();
         let ctx = core.context("degoogle-gmail").unwrap();
         ctx.with_db(|conn| {
             conn.execute(

@@ -68,21 +68,7 @@ export function MoveItemStep(props: {
   const hasFile = state === "saved" || state === "imported";
   const saving = state === "saving";
   if (state === "skipped") {
-    return (
-      <div className={styles.pane}>
-        <div className={styles.head}>
-          <h2 className={styles.title}>{NAMES[props.item]}</h2>
-          <Pill tone="skipped">Skipped</Pill>
-        </div>
-        <p className={styles.intro}>
-          You skipped {props.item === "calendar" ? "calendars" : NAMES[props.item].toLowerCase()}. The journey goes on
-          without them, and Gmail keeps its copy.
-        </p>
-        <Button onClick={() => props.onMark("not-started")} disabled={props.busy}>
-          Move them after all
-        </Button>
-      </div>
-    );
+    return <SkippedItem item={props.item} busy={props.busy} onMoveAnyway={() => props.onMark("not-started")} />;
   }
   return (
     <div className={styles.pane}>
@@ -102,92 +88,108 @@ export function MoveItemStep(props: {
       {props.lead && <p className={styles.lead}>{props.lead}</p>}
       {props.choices}
       <ol className={styles.steps}>
-        <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">
-            1
-          </span>
-          <div className={styles.body}>
-            <p className={styles.line}>{props.saveLine}</p>
-            {saving && (
-              <p className={styles.quiet} role="status">
-                {status.total > 0 ? `Saving… ${percent(status.done, status.total)}` : "Saving…"}
-              </p>
+        <NumberedStep number={1} line={props.saveLine}>
+          {saving && (
+            <p className={styles.quiet} role="status">
+              {status.total > 0 ? `Saving… ${percent(status.done, status.total)}` : "Saving…"}
+            </p>
+          )}
+          {state === "paused" && <p className={styles.quiet}>Saving paused. Resume carries on where it stopped.</p>}
+          {state === "failed" && (
+            <p className={styles.refusedLine} role="alert">
+              <span className={styles.mark} aria-hidden="true">
+                !
+              </span>
+              {status.message || "The file could not be saved."} Save it again to retry.
+            </p>
+          )}
+          {hasFile && (
+            <p className={styles.done}>
+              Saved {props.savedTo ? where(props.savedTo, props.item) : "the file"}.{" "}
+              {savedCount(props.item, status.saved)}.
+            </p>
+          )}
+          <div className={styles.row}>
+            {state === "paused" && props.onResume ? (
+              <Button variant="primary" onClick={props.onResume} disabled={props.busy}>
+                Resume
+              </Button>
+            ) : (
+              <Button
+                variant={hasFile ? "quiet" : "primary"}
+                onClick={props.onSave}
+                disabled={props.busy || saving || !props.canSave}
+              >
+                {hasFile ? "Save again" : props.saveLabel}
+              </Button>
             )}
-            {state === "paused" && <p className={styles.quiet}>Saving paused. Resume carries on where it stopped.</p>}
-            {state === "failed" && (
-              <p className={styles.refusedLine} role="alert">
-                <span className={styles.mark} aria-hidden="true">
-                  !
-                </span>
-                {status.message || "The file could not be saved."} Save it again to retry.
-              </p>
+          </div>
+        </NumberedStep>
+        <NumberedStep number={2} line={props.openLine}>
+          <button
+            type="button"
+            className={styles.link}
+            title={props.openUrl}
+            onClick={() => void openWebAddress(props.openUrl)}
+          >
+            {props.openLabel}
+            <Icon name="external" />
+          </button>
+        </NumberedStep>
+        <NumberedStep number={3} line={props.doneLine}>
+          <div className={styles.row}>
+            {state === "imported" ? (
+              <span className={styles.done}>
+                Done. You said the import into {props.status.importedInto ?? props.site} finished.
+              </span>
+            ) : (
+              <Button
+                variant={state === "saved" ? "primary" : "quiet"}
+                onClick={() => props.onMark("imported")}
+                disabled={props.busy || state !== "saved"}
+              >
+                {props.doneLabel}
+              </Button>
             )}
-            {hasFile && (
-              <p className={styles.done}>
-                Saved {props.savedTo ? where(props.savedTo, props.item) : "the file"}.{" "}
-                {savedCount(props.item, status.saved)}.
-              </p>
-            )}
-            <div className={styles.row}>
-              {state === "paused" && props.onResume ? (
-                <Button variant="primary" onClick={props.onResume} disabled={props.busy}>
-                  Resume
-                </Button>
-              ) : (
-                <Button
-                  variant={hasFile ? "quiet" : "primary"}
-                  onClick={props.onSave}
-                  disabled={props.busy || saving || !props.canSave}
-                >
-                  {hasFile ? "Save again" : props.saveLabel}
-                </Button>
-              )}
-            </div>
           </div>
-        </li>
-        <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">
-            2
-          </span>
-          <div className={styles.body}>
-            <p className={styles.line}>{props.openLine}</p>
-            <button
-              type="button"
-              className={styles.link}
-              title={props.openUrl}
-              onClick={() => void openWebAddress(props.openUrl)}
-            >
-              {props.openLabel}
-              <Icon name="external" />
-            </button>
-          </div>
-        </li>
-        <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">
-            3
-          </span>
-          <div className={styles.body}>
-            <p className={styles.line}>{props.doneLine}</p>
-            <div className={styles.row}>
-              {state === "imported" ? (
-                <span className={styles.done}>
-                  Done. You said the import into {props.status.importedInto ?? props.site} finished.
-                </span>
-              ) : (
-                <Button
-                  variant={state === "saved" ? "primary" : "quiet"}
-                  onClick={() => props.onMark("imported")}
-                  disabled={props.busy || state !== "saved"}
-                >
-                  {props.doneLabel}
-                </Button>
-              )}
-            </div>
-          </div>
-        </li>
+        </NumberedStep>
       </ol>
       {props.footnote && <p className={styles.footnote}>{props.footnote}</p>}
     </div>
+  );
+}
+
+/** An item the user skipped, with the way back. */
+function SkippedItem({ item, busy, onMoveAnyway }: { item: MoveItem; busy: boolean; onMoveAnyway: () => void }) {
+  return (
+    <div className={styles.pane}>
+      <div className={styles.head}>
+        <h2 className={styles.title}>{NAMES[item]}</h2>
+        <Pill tone="skipped">Skipped</Pill>
+      </div>
+      <p className={styles.intro}>
+        You skipped {item === "calendar" ? "calendars" : NAMES[item].toLowerCase()}. The journey goes on without them,
+        and Gmail keeps its copy.
+      </p>
+      <Button onClick={onMoveAnyway} disabled={busy}>
+        Move them after all
+      </Button>
+    </div>
+  );
+}
+
+/** One numbered step: its badge, its line, and what the step holds. */
+function NumberedStep({ number, line, children }: { number: number; line: string; children: ReactNode }) {
+  return (
+    <li className={styles.step}>
+      <span className={styles.badge} aria-hidden="true">
+        {number}
+      </span>
+      <div className={styles.body}>
+        <p className={styles.line}>{line}</p>
+        {children}
+      </div>
+    </li>
   );
 }
 

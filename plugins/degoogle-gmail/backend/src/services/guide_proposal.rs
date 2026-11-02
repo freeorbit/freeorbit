@@ -1,5 +1,6 @@
-//! Asking for a guide (GM-29). The prompt is the service name and its domains,
-//! and nothing else. The reply is a proposal in the panel, and is stored only
+//! Asking for a guide (GM-29). This side gives the service name and its
+//! domains. Core adds what a search found and the pages a tool read, when the
+//! user allows those. The reply is a proposal in the panel, and is stored only
 //! when the user saves it as their guide. It never marks the row done.
 
 use std::collections::BTreeSet;
@@ -13,7 +14,8 @@ use serde::Deserialize;
 
 use crate::services::catalog::{self, Catalog, GuideBody, GuideLink, GuideSection, GuideSource};
 use crate::services::guide::{label_or_address, save_guide_with, service_guide_with, OwnGuide};
-use crate::services::scan::{self, FoundService};
+use crate::services::placement::{classify, BareRow};
+use crate::services::scan;
 
 pub const GUIDE_ACTION: &str = "guide-proposal";
 
@@ -58,15 +60,32 @@ struct ReplyLink {
     address: String,
 }
 
-/// The row a request is about. None when it has gone.
+/// What a request says about a row: the name the list shows, and its domains.
+pub(crate) struct GuideRow {
+    name: String,
+    domains: BTreeSet<String>,
+}
+
+/// The row a request is about, without working out the whole list. None when
+/// it has gone. A shown proposal reads this on every poll.
 pub(crate) fn guide_row(
     ctx: &PluginContext,
     organization: &str,
-) -> Result<Option<FoundService>, PluginError> {
-    let services = scan::status(ctx, None)?.services;
-    Ok(services
-        .into_iter()
-        .find(|row| row.organization == organization))
+) -> Result<Option<GuideRow>, PluginError> {
+    let Some(row) = scan::visible_row(ctx, organization)? else {
+        return Ok(None);
+    };
+    let bare = BareRow {
+        organization: organization.to_owned(),
+        name: row.name,
+        kinds: BTreeSet::new(),
+        domains: row.domains,
+        addresses: row.addresses,
+    };
+    Ok(Some(GuideRow {
+        name: classify(&bare, catalog::shipped()).name,
+        domains: bare.domains,
+    }))
 }
 
 /// A service's name for a prompt. It can come from a stranger's mail, so it
@@ -75,8 +94,8 @@ pub(crate) fn cut_name(name: &str) -> String {
     name.chars().take(MAX_PROMPT_NAME).collect()
 }
 
-/// The name and the seen domains, which is all the assistant is told.
-fn row_facts(row: &FoundService) -> String {
+/// The name and the seen domains, which is all this side tells the assistant.
+fn row_facts(row: &GuideRow) -> String {
     let name = cut_name(&row.name);
     if row.domains.is_empty() {
         format!("Service: {name}")
@@ -92,7 +111,7 @@ fn row_facts(row: &FoundService) -> String {
 }
 
 /// The panel's topic for a guide proposal.
-pub(crate) fn guide_topic(row: &FoundService) -> AssistantTopic {
+pub(crate) fn guide_topic(row: &GuideRow) -> AssistantTopic {
     AssistantTopic {
         label: format!("{}, a proposal", row.name),
         placeholder: "Ask about this proposal".to_owned(),
@@ -148,7 +167,6 @@ pub fn ask_with(
     }))
 }
 
-/// The JSON object in a reply. A model may wrap it in words or a code fence.
 /// A step no one could follow: punctuation alone, or the reply's own code
 /// showing through (GM-29).
 fn broken_step(step: &str) -> bool {
@@ -158,6 +176,7 @@ fn broken_step(step: &str) -> bool {
             .any(|code| step.contains(code))
 }
 
+/// The JSON object in a reply. A model may wrap it in words or a code fence.
 fn parse_reply(reply: &str) -> Option<ReplyFile> {
     let start = reply.find('{')?;
     let end = reply.rfind('}')?;
@@ -440,6 +459,58 @@ mod tests {
     fn a_long_name_is_cut_before_a_prompt() {
         let name = "a".repeat(MAX_PROMPT_NAME + 1);
         assert_eq!(cut_name(&name).chars().count(), MAX_PROMPT_NAME);
+    }
+
+    #[test]
+    fn a_reply_past_the_limits_is_cut_to_them() {
+        let many = |item: &str, n: usize| vec![item; n].join(",");
+        let section = format!(
+            r#"{{"text":"A","steps":[{}],"links":[{}]}}"#,
+            many(r#""Open settings""#, MAX_ITEMS + 1),
+            many(r#"{"address":"https://a.test/"}"#, MAX_ITEMS + 1),
+        );
+        let reply = format!(
+            r#"{{"sections":[{}],"sources":[{}]}}"#,
+            many(&section, MAX_SECTIONS + 1),
+            many(r#"{"address":"https://a.test/"}"#, MAX_ITEMS + 1),
+        );
+        let file = parse_reply(&reply).unwrap();
+        assert_eq!(file.sections.len(), MAX_SECTIONS);
+        assert_eq!(file.sources.len(), MAX_ITEMS);
+        assert_eq!(file.sections[0].steps.len(), MAX_ITEMS);
+        assert_eq!(file.sections[0].links.len(), MAX_ITEMS);
+    }
+
+    #[test]
+    fn a_prompt_names_at_most_the_limit_of_domains() {
+        let row = GuideRow {
+            name: "Bright Loom".to_owned(),
+            domains: (0..=MAX_PROMPT_DOMAINS)
+                .map(|n| format!("d{n:03}.test"))
+                .collect(),
+        };
+        let facts = row_facts(&row);
+        assert_eq!(facts.matches(".test").count(), MAX_PROMPT_DOMAINS);
+    }
+
+    #[test]
+    fn the_row_has_the_name_the_list_shows_and_a_hidden_one_is_gone() {
+        let (_dir, core) = crate::installed();
+        let ctx = core.context("degoogle-gmail").unwrap();
+        ctx.with_db(|conn| {
+            conn.execute_batch(
+                "INSERT INTO found_service
+                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
+                 VALUES ('github.com', 'Github', 0, 2, NULL, NULL, 'verify', 'github.com', ''),
+                        ('once.test', 'Once', 0, 1, NULL, NULL, '', 'once.test', '')",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+        let row = guide_row(&ctx, "github.com").unwrap().unwrap();
+        assert_eq!(row.name, "GitHub");
+        assert!(row.domains.contains("github.com"));
+        assert!(guide_row(&ctx, "once.test").unwrap().is_none());
     }
 
     fn kept(address: &str, read: &[&str]) -> bool {

@@ -110,7 +110,9 @@ impl fmt::Display for ImapError {
                 f.write_str("The server no longer accepts the password. Connect again.")
             }
             ImapError::Unreachable(_) => f.write_str(CONNECTION_LOST),
-            ImapError::No(why) => write!(f, "The server said no: {why}"),
+            ImapError::No(_) => {
+                f.write_str("The mail server would not do that. Try again, or check the mailbox on its website.")
+            }
             ImapError::Full(_) => {
                 f.write_str("The new mailbox is full. Free some space, then try again.")
             }

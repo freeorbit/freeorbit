@@ -60,6 +60,17 @@ impl Chats {
         }
     }
 
+    /// Drop every proposal waiting for the user's yes.
+    pub(crate) fn end_proposals(&self) {
+        if let Ok(mut all) = self.0.lock() {
+            for held in all.values_mut() {
+                if held.proposal.parked.is_some() {
+                    held.end_proposal();
+                }
+            }
+        }
+    }
+
     /// Add words to the reply being written.
     fn append(&self, plugin_id: &str, text: &str) {
         let _ = self.with(plugin_id, |held| {
@@ -115,7 +126,7 @@ impl Chats {
 }
 
 /// One question on its way.
-pub(crate) struct Ask {
+pub(crate) struct ModelRequest {
     pub(crate) plugin_id: String,
     pub(crate) target: Target,
     pub(crate) messages: Vec<Value>,
@@ -125,12 +136,12 @@ pub(crate) struct Ask {
     pub(crate) runner: Arc<Runner>,
 }
 
-impl Ask {
+impl ModelRequest {
     /// Run this request on its own thread.
     pub(crate) fn start(
         self,
         name: &str,
-        work: impl FnOnce(Ask) + Send + 'static,
+        work: impl FnOnce(ModelRequest) + Send + 'static,
     ) -> Result<(), CoreError> {
         std::thread::Builder::new()
             .name(name.into())
@@ -403,7 +414,7 @@ impl Core {
         };
         let messages = messages(instructions, context.as_deref(), &lines);
         self.ask(plugin_id, target, messages, false)
-            .start("dealphabet-chat", Ask::run)
+            .start("dealphabet-chat", ModelRequest::run)
     }
 
     /// One request to a model, ready to start.
@@ -413,8 +424,8 @@ impl Core {
         target: Target,
         messages: Vec<Value>,
         json_reply: bool,
-    ) -> Ask {
-        Ask {
+    ) -> ModelRequest {
+        ModelRequest {
             plugin_id: plugin_id.to_owned(),
             target,
             messages,
@@ -455,7 +466,7 @@ mod tests {
             asked
         });
 
-        let ask = Ask {
+        let ask = ModelRequest {
             plugin_id: "sample".to_owned(),
             target: Target::Cloud {
                 address,

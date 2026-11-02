@@ -610,6 +610,48 @@ fn a_stale_move_marker_never_deletes_the_live_folder() {
 }
 
 #[test]
+fn a_restore_asks_again_and_forgets_a_tool_server_elsewhere() {
+    let old = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(old.path(), &secrets);
+    drop(core);
+    let db = rusqlite::Connection::open(old.path().join("app.sqlite")).unwrap();
+    db.execute_batch(
+        "INSERT INTO tool_server (address) VALUES ('https://tools.example.test/mcp'),
+             ('http://127.0.0.1:8931/mcp');
+         INSERT INTO plugin_tool_use (plugin_id, use_id, permission, server, tool)
+             VALUES ('sample', 'search', 'allow', 'https://tools.example.test/mcp', 'web');",
+    )
+    .unwrap();
+    drop(db);
+    let core = open(old.path(), &secrets);
+    core.back_up(PASSPHRASE, &backup).unwrap();
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    drop(core);
+    assert_eq!(ready(old.path()), old.path());
+    drop(open(old.path(), &secrets));
+    let db = rusqlite::Connection::open(old.path().join("app.sqlite")).unwrap();
+    let left: Vec<String> = db
+        .prepare("SELECT address FROM tool_server")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(left, ["http://127.0.0.1:8931/mcp"]);
+    let (permission, server): (String, Option<String>) = db
+        .query_row(
+            "SELECT permission, server FROM plugin_tool_use",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!((permission.as_str(), server), ("ask", None));
+}
+
+#[test]
 fn a_restore_starts_nothing_and_forgets_a_model_server_elsewhere() {
     let old = tempfile::tempdir().unwrap();
     let files = tempfile::tempdir().unwrap();

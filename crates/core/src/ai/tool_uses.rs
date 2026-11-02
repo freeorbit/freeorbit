@@ -57,6 +57,20 @@ pub struct ToolUseState {
     pub chosen: Option<ToolChoice>,
     /// What the user can pick from.
     pub options: Vec<ToolChoice>,
+    pub reach: ToolReach,
+}
+
+/// Why a line's tools are what they are, so a line says what really holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ToolReach {
+    /// At least one server answered.
+    Listed,
+    /// No server was asked, as the assistant is off.
+    AssistantOff,
+    NoServers,
+    /// Servers are saved, and none answered.
+    NotAnswering,
 }
 
 /// Why a proposal called no tool, or read no page.
@@ -67,6 +81,8 @@ pub enum ToolGap {
     #[default]
     None,
     NotConnected,
+    /// Servers are saved, and none answered.
+    NotAnswering,
     NotAllowed,
     /// Reading is allowed, and searching is not, so there is nothing to read.
     NeedsSearch,
@@ -172,8 +188,9 @@ pub(crate) fn save_use(
 }
 
 /// The first line of this kind, as a step, when it may run.
-fn planned(uses: &[(ToolUse, ToolUseState)], kind: ToolKind) -> Option<PlannedTool> {
-    let (line, state) = uses.iter().find(|(line, _)| line.kind == kind)?;
+/// A tool the user did not pick for this line asks first, even on Allow.
+fn planned(uses: &[UseRow], kind: ToolKind) -> Option<PlannedTool> {
+    let (line, state, saved) = uses.iter().find(|(line, ..)| line.kind == kind)?;
     if state.permission == ToolPermission::Off {
         return None;
     }
@@ -184,18 +201,30 @@ fn planned(uses: &[(ToolUse, ToolUseState)], kind: ToolKind) -> Option<PlannedTo
             tool: chosen.tool.clone(),
         },
         label: line.label.clone(),
-        ask: state.permission == ToolPermission::Ask,
+        ask: state.permission == ToolPermission::Ask || saved.as_ref() != Some(chosen),
     })
 }
 
+/// A line, what it shows, and the pick the user saved.
+type UseRow = (ToolUse, ToolUseState, Option<ToolChoice>);
+
 impl Core {
-    fn uses_with_state(&self, plugin_id: &str) -> Result<Vec<(ToolUse, ToolUseState)>, CoreError> {
+    fn uses_with_state(&self, plugin_id: &str) -> Result<Vec<UseRow>, CoreError> {
         let lines = self.plugin(plugin_id)?.manifest().tool_uses.clone();
         if lines.is_empty() {
             return Ok(Vec::new());
         }
-        let listed: Vec<ToolChoice> = self
-            .tool_servers()?
+        let servers = self.tool_servers()?;
+        let reach = if !self.assistant_settings()?.on {
+            ToolReach::AssistantOff
+        } else if servers.is_empty() {
+            ToolReach::NoServers
+        } else if servers.iter().any(|server| server.answering) {
+            ToolReach::Listed
+        } else {
+            ToolReach::NotAnswering
+        };
+        let listed: Vec<ToolChoice> = servers
             .into_iter()
             .flat_map(|server| {
                 let address = server.address;
@@ -210,7 +239,7 @@ impl Core {
             .into_iter()
             .map(|line| {
                 let (permission, saved) = saved_use(&db, plugin_id, &line.id)?;
-                let (chosen, options) = resolve(line.kind, saved, &listed);
+                let (chosen, options) = resolve(line.kind, saved.clone(), &listed);
                 let state = ToolUseState {
                     id: line.id.clone(),
                     label: line.label.clone(),
@@ -218,8 +247,9 @@ impl Core {
                     permission,
                     chosen,
                     options,
+                    reach,
                 };
-                Ok((line, state))
+                Ok((line, state, saved))
             })
             .collect()
     }
@@ -229,11 +259,12 @@ impl Core {
         Ok(self
             .uses_with_state(plugin_id)?
             .into_iter()
-            .map(|(_, state)| state)
+            .map(|(_, state, _)| state)
             .collect())
     }
 
-    /// Change one line. Each plugin has its own.
+    /// Change one line. Each plugin has its own. With no choice given, it
+    /// keeps the saved pick, or takes the tool the line uses now.
     pub fn set_tool_use(
         &self,
         plugin_id: &str,
@@ -241,21 +272,19 @@ impl Core {
         permission: ToolPermission,
         choice: Option<ToolChoice>,
     ) -> Result<Vec<ToolUseState>, CoreError> {
-        let known = self
-            .plugin(plugin_id)?
-            .manifest()
-            .tool_uses
-            .iter()
-            .any(|line| line.id == use_id);
-        if !known {
+        let uses = self.uses_with_state(plugin_id)?;
+        let Some((_, state, saved)) = uses.iter().find(|(line, ..)| line.id == use_id) else {
             return Err(CoreError::Refused("This plugin has no such line.".into()));
-        }
+        };
+        let kept = choice
+            .or_else(|| saved.clone())
+            .or_else(|| state.chosen.clone());
         save_use(
             &*self.app_db()?,
             plugin_id,
             use_id,
             permission,
-            choice.as_ref(),
+            kept.as_ref(),
         )?;
         self.tool_uses(plugin_id)
     }
@@ -269,6 +298,11 @@ impl Core {
             ToolGap::None
         } else if self.saved_tool_servers()?.is_empty() {
             ToolGap::NotConnected
+        } else if uses
+            .iter()
+            .any(|(_, state, _)| state.reach == ToolReach::NotAnswering)
+        {
+            ToolGap::NotAnswering
         } else if read.is_some() {
             ToolGap::NeedsSearch
         } else {

@@ -250,19 +250,36 @@ pub(crate) fn apply_pending_restore(data_dir: &Path) -> Result<(), CoreError> {
 }
 
 /// What a backup may not decide (SEC-TRUST): no job runs and no file is written
-/// until the user starts it again, and a model server off this computer has
-/// to be entered again.
+/// until the user starts it again, a server off this computer has to be entered
+/// again, and every tool line asks first.
 fn distrust_restored_settings(conn: &Connection) -> Result<(), CoreError> {
     conn.execute_batch("DELETE FROM job; DELETE FROM save_target;")?;
     let address = settings::get(conn, settings::OLLAMA_ADDRESS)?;
-    let local = address
+    if address
         .as_deref()
-        .and_then(|address| Url::parse(address).ok())
-        .is_some_and(|url| url.host_str().is_some_and(is_this_computer));
-    if address.is_some() && !local {
+        .is_some_and(|address| !on_this_computer(address))
+    {
         settings::clear(conn, settings::OLLAMA_ADDRESS)?;
     }
+    conn.execute("UPDATE plugin_tool_use SET permission = 'ask'", [])?;
+    let saved: Vec<String> = conn
+        .prepare("SELECT address FROM tool_server")?
+        .query_map([], |row| row.get(0))?
+        .collect::<Result<_, _>>()?;
+    for address in saved.iter().filter(|address| !on_this_computer(address)) {
+        conn.execute("DELETE FROM tool_server WHERE address = ?1", [address])?;
+        conn.execute(
+            "UPDATE plugin_tool_use SET server = NULL, tool = NULL WHERE server = ?1",
+            [address],
+        )?;
+    }
     Ok(())
+}
+
+fn on_this_computer(address: &str) -> bool {
+    Url::parse(address)
+        .ok()
+        .is_some_and(|url| url.host_str().is_some_and(is_this_computer))
 }
 
 fn ignore_missing(error: io::Error) -> io::Result<()> {

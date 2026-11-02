@@ -43,7 +43,7 @@ export function CopyMail({
       <div className={styles.head}>
         <h2 className={styles.title}>Mail</h2>
         <Pill tone={pill.tone}>{pill.label}</Pill>
-        {copy.connected && !copy.running && (
+        {copy.connected && copy.phase !== "running" && (
           <span className={styles.connected}>
             Connected as {copy.user} ·{" "}
             <button
@@ -56,7 +56,7 @@ export function CopyMail({
             </button>
           </span>
         )}
-        {copy.running && (
+        {copy.phase === "running" && (
           <span className={styles.headAction}>
             <Button onClick={() => void run(async () => (await unwrap(commands.pauseJobs(PLUGIN)), unwrap(commands.gmailMoveState())))}>
               Pause
@@ -195,14 +195,14 @@ function Progress({
   return (
     <>
       <p className={styles.lead}>
-        {copy.running ? "Copying" : "Copied"} {ticked.length} {ticked.length === 1 ? "folder" : "folders"} to {address}.
+        {copy.phase === "running" ? "Copying" : "Copied"} {ticked.length} {ticked.length === 1 ? "folder" : "folders"} to {address}.
       </p>
       <div className={styles.progressBox}>
         <div className={styles.progressHead}>
           <span className={styles.strong}>
             {copied.toLocaleString()} of {copy.copies.toLocaleString()} copies
           </span>
-          {copy.running && <span className={styles.done}>{percent(copy.done, total)}</span>}
+          {copy.phase === "running" && <span className={styles.done}>{percent(copy.done, total)}</span>}
         </div>
         <div className={styles.track}>
           <span style={{ width: `${Math.min(100, copy.copies ? (copied / copy.copies) * 100 : 0)}%` }} />
@@ -222,13 +222,13 @@ function Progress({
             <span className={folder.state === "copied" ? styles.same : undefined}>{status(folder)}</span>
             <span>
               {folder.state === "failed" && (
-                <Button disabled={busy || copy.running} onClick={() => void run(() => unwrap(commands.gmailCopyStart()))}>
+                <Button disabled={busy || copy.phase === "running"} onClick={() => void run(() => unwrap(commands.gmailCopyStart()))}>
                   Retry
                 </Button>
               )}
               {!folder.included && folder.state !== "copied" && (
                 <Button
-                  disabled={busy || copy.running}
+                  disabled={busy || copy.phase === "running"}
                   onClick={() => void run(() => unwrap(commands.gmailMoveChoose("folder", folder.name, true)))}
                 >
                   Include
@@ -238,7 +238,7 @@ function Progress({
           </div>
         ))}
       </div>
-      {copy.paused && (
+      {copy.phase === "paused" && (
         <div className={styles.row}>
           <Button
             variant="primary"
@@ -251,7 +251,7 @@ function Progress({
           </Button>
         </div>
       )}
-      {!copy.running && !copy.paused && !failed && ticked.some((f) => f.state === "pending") && (
+      {copy.phase !== "running" && copy.phase !== "paused" && !failed && ticked.some((f) => f.state === "pending") && (
         <div className={styles.row}>
           <Button variant="primary" disabled={busy} onClick={() => void run(() => unwrap(commands.gmailCopyStart()))}>
             Copy the rest

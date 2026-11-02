@@ -12,6 +12,7 @@ import {
 import { ErrorLine, InfoList, InfoRow, SectionLabel, Select } from "@dealphabet/ui-kit";
 
 import styles from "./Catalog.module.css";
+import { usesNote } from "./toolLines.ts";
 
 const CHOICES: { value: ToolPermission; label: string }[] = [
   { value: "ask", label: "Ask each time" },
@@ -19,22 +20,7 @@ const CHOICES: { value: ToolPermission; label: string }[] = [
   { value: "off", label: "Off" },
 ];
 
-/** A server's host, as a line can say it in few words. */
-function hostOf(server: string): string {
-  try {
-    return new URL(server).hostname;
-  } catch {
-    return server;
-  }
-}
-
 const keyOf = (choice: ToolChoice) => `${choice.server}\n${choice.tool}`;
-
-/** What the line uses now, in words. */
-export function usesNote(line: ToolUseState): string {
-  if (line.chosen) return `Uses ${line.chosen.tool} on ${hostOf(line.chosen.server)}.`;
-  return line.options.length > 0 ? "Pick the tool to use." : "No tool on your servers fits.";
-}
 
 // app-catalog-tools (APP-33). Each plugin has its own choice for each line.
 export function ToolUses({ pluginId }: { pluginId: string }) {
@@ -48,7 +34,8 @@ export function ToolUses({ pluginId }: { pluginId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pluginId]);
 
-  if (!lines || lines.length === 0) return <ErrorLine text={error} />;
+  if (!lines) return error ? <ErrorLine text={error} /> : <p className={styles.hint}>Checking your tool servers…</p>;
+  if (lines.length === 0) return null;
 
   const change = (line: ToolUseState, permission: ToolPermission, choice: ToolChoice | null) =>
     void run(async () => {
@@ -90,7 +77,7 @@ export function ToolUses({ pluginId }: { pluginId: string }) {
                   disabled={busy}
                   value={line.permission}
                   options={CHOICES}
-                  onChange={(next) => change(line, next as ToolPermission, line.chosen ?? null)}
+                  onChange={(next) => change(line, next as ToolPermission, null)}
                 />
               </span>
             }

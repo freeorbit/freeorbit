@@ -39,7 +39,7 @@ The reviewer may propose a new rule or a change to one, as an `STD-` finding in 
 
 ## Security
 
-- **SEC-DEP.** No dependency with a known advisory (RustSec, GHSA, OSV) at the version in a lockfile. A yanked or unmaintained crate is reported too.
+- **SEC-DEP.** No dependency with a known advisory (RustSec, GHSA, OSV) at the version in a lockfile. A yanked or unmaintained crate is reported too. Every committed lockfile is scanned, and `fuzz/Cargo.lock` keeps the parser versions the app ships (added 2026-11-03).
 - **SEC-PATH.** A path built from input (an archive entry, a file name, a setting) cannot leave the folder it is meant for. Archive entries are checked for `..`, absolute paths, and links.
 - **SEC-PARSE.** Parsing untrusted input (mbox, zip, vCard, iCalendar, headers, server replies) has a limit on size, depth, and count, and does not panic on bad input.
 - **SEC-NET.** Network calls use TLS and verify certificates, and only reach a host the plugin's manifest lists or the user entered. Plain http is only for this computer or, where a decision allows it, the private network. A redirect cannot move a request to another host.

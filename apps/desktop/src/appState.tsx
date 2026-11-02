@@ -17,6 +17,8 @@ import {
   type PluginSummary_Serialize as PluginSummary,
 } from "@dealphabet/plugin-client";
 
+import styles from "./appState.module.css";
+
 interface Loaded {
   state: AppState;
   plugins: PluginSummary[];
@@ -86,9 +88,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const getPlace = useCallback(() => placeRef.current, []);
 
   if (error) return <p role="alert">Dealphabet could not read its data folder: {error}</p>;
-  if (!loaded) {
-    return <p style={{ margin: "var(--space-6)", color: "var(--color-text-muted)" }}>Opening Dealphabet…</p>;
-  }
+  if (!loaded) return <p className={styles.opening}>Opening Dealphabet…</p>;
 
   // tokens.css swaps values for each of these (APP-22, APP-26).
   const root = document.documentElement.dataset;

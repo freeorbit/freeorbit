@@ -1,0 +1,4 @@
+.opening {
+  margin: var(--space-6);
+  color: var(--color-text-muted);
+}

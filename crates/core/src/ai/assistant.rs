@@ -185,7 +185,12 @@ impl Core {
     pub fn set_assistant_on(&self, on: bool) -> Result<settings::AppState, CoreError> {
         let db = self.app_db()?;
         settings::set_flag(&db, settings::ASSISTANT_ON, on)?;
-        settings::app_state(&db)
+        let state = settings::app_state(&db)?;
+        drop(db);
+        if !on {
+            self.chats.end_proposals();
+        }
+        Ok(state)
     }
 
     /// Store where Ollama is (APP-17). The model picked at the old address may

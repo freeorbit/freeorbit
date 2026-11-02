@@ -1,4 +1,4 @@
-//! The copy job: one pass over the mail source, from the archive or from
+//! The copy job: one pass over where mail comes from, from the archive or from
 //! Gmail, that puts each message into each ticked folder it is in.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -24,18 +24,20 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     outcome
 }
 
-/// A folder never stays on Copying once the job has ended (CS-ERR).
+/// A folder never stays on Pending or Copying once the job has failed, so
+/// each one shows why (CS-ERR).
 fn unstick_folders(ctx: &PluginContext, message: &str) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         conn.execute(
-            "UPDATE imap_folder SET state = 'failed', message = ?1 WHERE state = 'copying'",
+            "UPDATE imap_folder SET state = 'failed', message = ?1
+             WHERE state IN ('pending', 'copying')",
             params![message],
         )?;
         Ok(())
     })
 }
 
-/// One pass over the mail source.
+/// One pass over where mail comes from.
 fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
     let account = account(ctx)?;
     let total = crate::takeout::summary(ctx)?
@@ -155,7 +157,7 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
                 })
                 .map_err(std::io::Error::other)
             })
-            .map_err(|err| PluginError::Other(err.to_string()))
+            .map_err(read_failed)
         })?
     };
     let paused = paused || stop.is_some();
@@ -173,7 +175,14 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
     Ok(JobRun::Finished)
 }
 
-/// The folders still to copy, and how far the mail source has been read.
+/// A failed pass over the archive as a sentence. A failure of the copy itself
+/// comes back whole, and anything else is the archive's own read.
+fn read_failed(err: std::io::Error) -> PluginError {
+    err.downcast::<PluginError>()
+        .unwrap_or_else(|_| PluginError::Other(archive::INCOMPLETE.to_owned()))
+}
+
+/// The folders still to copy, and how far the mail has been read.
 fn load_work(ctx: &PluginContext) -> Result<(BTreeMap<String, Work>, u64), PluginError> {
     let (rows, start) = ctx.with_db(|conn| {
         let start: Option<i64> = conn
@@ -313,6 +322,36 @@ fn header_end(bytes: &[u8]) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_copy_that_cannot_start_says_why_on_each_folder_left() {
+        let (_dir, core) = crate::installed();
+        let ctx = core.context("degoogle-gmail").unwrap();
+        ctx.with_db(|conn| {
+            conn.execute_batch(
+                "INSERT INTO imap_folder
+                    (gmail, dest, new_folder, state, copied, turned_away, message, counted, accepted)
+                 VALUES ('Inbox', 'INBOX', 0, 'pending', 0, 0, '', NULL, 0),
+                        ('Sent', 'Sent', 0, 'copied', 4, 0, '', NULL, 0)",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+        let err = run(&ctx, &mut || false).unwrap_err().to_string();
+        let rows = ctx.with_db(load_folders).unwrap();
+        assert_eq!(rows["Inbox"].state, FolderState::Failed);
+        assert_eq!(rows["Inbox"].message, err);
+        assert_eq!(rows["Sent"].state, FolderState::Copied);
+        assert!(rows["Sent"].message.is_empty());
+    }
+
+    #[test]
+    fn a_broken_archive_reads_as_one_sentence() {
+        let raw = std::io::Error::other("invalid gzip header at byte 12");
+        assert_eq!(read_failed(raw).to_string(), archive::INCOMPLETE);
+        let own = std::io::Error::other(PluginError::StorageLock);
+        assert!(matches!(read_failed(own), PluginError::StorageLock));
+    }
 
     #[test]
     fn the_header_ends_at_the_first_blank_line() {

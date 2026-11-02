@@ -310,24 +310,11 @@ fn csv_cell(value: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-
-    use dealphabet_core::{Core, MemorySecrets};
+    use dealphabet_core::Core;
     use dealphabet_plugin_api::rusqlite::params;
 
     use super::*;
-
-    fn installed() -> (tempfile::TempDir, Core) {
-        let dir = tempfile::tempdir().unwrap();
-        let core = Core::open(
-            dir.path(),
-            vec![Arc::new(crate::DegoogleGmail::new())],
-            Arc::new(MemorySecrets::default()),
-        )
-        .unwrap();
-        core.install("degoogle-gmail", &[]).unwrap();
-        (dir, core)
-    }
+    use crate::installed;
 
     fn seed(core: &Core, organization: &str, name: &str, kinds: &str, addresses: &str) {
         let ctx = core.context("degoogle-gmail").unwrap();

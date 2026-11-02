@@ -184,6 +184,27 @@ fn a_refused_sign_in_offers_a_newer_takeout() {
 }
 
 #[test]
+fn a_new_sign_in_clears_a_refusal_and_the_watch_goes_on() {
+    let Some((_dir, core, _smtp, user)) = watching() else {
+        return;
+    };
+    let ctx = core.context(GMAIL).unwrap();
+    ctx.set_server_secret("new-mailbox-imap", "new-mailbox-password", "not-it")
+        .unwrap();
+    check(&core);
+    assert!(
+        !gmail::watch_should_check(&ctx).unwrap(),
+        "a refused password is not tried again by itself"
+    );
+    assert_eq!(
+        gmail::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap(),
+        None
+    );
+    assert_eq!(finish(&core).watch.problem, None);
+    assert!(gmail::watch_should_check(&ctx).unwrap());
+}
+
+#[test]
 fn a_pause_stops_the_watch_between_batches() {
     let Some((_dir, core, smtp, user)) = watching() else {
         return;
@@ -200,10 +221,11 @@ fn a_pause_stops_the_watch_between_batches() {
 }
 
 #[test]
-fn a_mailbox_with_no_listener_offers_a_newer_takeout() {
+fn a_mailbox_with_no_listener_keeps_trying_and_a_good_check_clears_it() {
     let Some((_dir, core, _smtp, _user)) = watching() else {
         return;
     };
+    let port = greenmail::shared().unwrap().port;
     let closed = std::net::TcpListener::bind("127.0.0.1:0")
         .unwrap()
         .local_addr()
@@ -221,10 +243,20 @@ fn a_mailbox_with_no_listener_offers_a_newer_takeout() {
     ctx.set_server_secret(gmail::COPY_HOST_ID, "new-mailbox-password", PASSWORD)
         .unwrap();
     check(&core);
-    assert_eq!(
-        finish(&core).watch.problem,
-        Some(gmail::WatchProblem::Unreachable)
-    );
+    let watch = finish(&core).watch;
+    assert_eq!(watch.problem, Some(gmail::WatchProblem::Unreachable));
+    assert_eq!(watch.mode, gmail::WatchMode::Mailbox, "Check now stays");
+    assert!(watch.failed.is_some());
+    assert!(gmail::watch_should_check(&ctx).unwrap());
+
+    core.approve_host(GMAIL, gmail::COPY_HOST_ID, "127.0.0.1", port)
+        .unwrap();
+    ctx.set_server_secret(gmail::COPY_HOST_ID, "new-mailbox-password", PASSWORD)
+        .unwrap();
+    check(&core);
+    let watch = finish(&core).watch;
+    assert_eq!(watch.problem, None);
+    assert_eq!(watch.failed, None);
 }
 
 /// Proton cannot be read, so the step offers a newer Takeout (GM-21).

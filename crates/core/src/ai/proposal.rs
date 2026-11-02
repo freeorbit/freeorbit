@@ -6,7 +6,7 @@
 
 use serde_json::json;
 
-use crate::ai::chat::{marked_data, Ask};
+use crate::ai::chat::{marked_data, ModelRequest};
 use crate::ai::tool_uses::{https_addresses, PlannedTool, ToolGap, ToolPlan};
 use crate::ai::types::{ChatLine, Held, ProposalState, Speaker, ToolAsk};
 use crate::{Core, CoreError};
@@ -68,7 +68,7 @@ fn cut(text: &str, limit: usize) -> String {
 }
 
 /// Note a tool that ran. A proposal the user left is gone, and that is fine.
-fn note_tool(ask: &Ask, tool: &str, read: Option<&str>) {
+fn note_tool(ask: &ModelRequest, tool: &str, read: Option<&str>) {
     let _ = ask.chats.with(&ask.plugin_id, |held| {
         if let Some(address) = read {
             held.proposal.read.push(address.to_owned());
@@ -83,7 +83,7 @@ fn note_tool(ask: &Ask, tool: &str, read: Option<&str>) {
 }
 
 /// Stop until the user answers. The conversation stays usable meanwhile.
-fn park(ask: Ask, steps: Steps, step: &PlannedTool) {
+fn park(ask: ModelRequest, steps: Steps, step: &PlannedTool) {
     let question = ToolAsk {
         label: step.label.clone(),
         tool: step.call.tool.clone(),
@@ -104,7 +104,7 @@ fn park(ask: Ask, steps: Steps, step: &PlannedTool) {
 /// Run the steps, and leave the reply for the panel. A search that fails ends
 /// it there, so a model never answers in its place. A page that fails is passed
 /// over, and still counts towards the limit.
-fn run_proposal(mut ask: Ask, mut steps: Steps) {
+fn run_proposal(mut ask: ModelRequest, mut steps: Steps) {
     while steps.stage != Stage::Model {
         let Some(step) = steps.tool() else {
             steps.next_stage();
@@ -114,6 +114,11 @@ fn run_proposal(mut ask: Ask, mut steps: Steps) {
             park(ask, steps, &step);
             return;
         }
+        let _ = ask.chats.with(&ask.plugin_id, |held| {
+            if let Some(proposal) = held.chat.proposal.as_mut() {
+                proposal.tool_in_use = true;
+            }
+        });
         if steps.stage == Stage::Search {
             match step.call.run(&steps.query) {
                 Ok(text) => {
@@ -221,6 +226,15 @@ impl Core {
     /// The user's answer to a step on Ask each time. With no, a search is not
     /// sent and the model answers from what it knows. A read is left out.
     pub fn answer_tool_ask(&self, plugin_id: &str, send: bool) -> Result<(), CoreError> {
+        let action = self.chats.with(plugin_id, |held| {
+            held.topic_source.as_ref().map(|(id, _)| id.clone())
+        })?;
+        let allowed = action.map_or(Ok(()), |id| self.require_action(plugin_id, &id));
+        if let Err(refused) = allowed {
+            self.chats.with(plugin_id, Held::end_proposal)?;
+            return Err(refused);
+        }
+        let target = self.chat_target(plugin_id)?;
         let parked = self.chats.with(plugin_id, |held| {
             if held.chat.replying {
                 return None;
@@ -235,11 +249,17 @@ impl Core {
             }
             Some(parked)
         })?;
-        let Some((ask, mut steps)) = parked else {
+        let Some((mut ask, mut steps)) = parked else {
             return Err(CoreError::Refused(
                 "Nothing is waiting for an answer.".into(),
             ));
         };
+        // The user may have changed the model while this waited.
+        let Some(target) = target else {
+            self.chats.finish_proposal(plugin_id, String::new(), None);
+            return Ok(());
+        };
+        ask.target = target;
         if send {
             steps.approved = true;
         } else {

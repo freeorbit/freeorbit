@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
+use dealphabet_plugin_api::rusqlite::params;
 use dealphabet_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -169,61 +169,24 @@ pub fn remove_service(ctx: &PluginContext, organization: &str) -> Result<(), Plu
     })
 }
 
-/// A checklist row is one the scan would show (two messages, or any kind),
-/// one the user added, or a watch proposal the user accepted (GM-21).
+/// Refuse a row that is not on the checklist.
 pub(crate) fn require_visible(ctx: &PluginContext, organization: &str) -> Result<(), PluginError> {
-    let visible = ctx.with_db(|conn| {
-        let row: Option<(i64, String)> = conn
-            .query_row(
-                "SELECT count, kinds FROM found_service WHERE organization = ?1",
-                [organization],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
-        let added: Option<String> = conn
-            .query_row(
-                "SELECT organization FROM added_service WHERE organization = ?1",
-                [organization],
-                |row| row.get(0),
-            )
-            .optional()?;
-        let accepted: Option<String> = conn
-            .query_row(
-                "SELECT organization FROM watch_proposal WHERE organization = ?1 AND state = 'accepted'",
-                [organization],
-                |row| row.get(0),
-            )
-            .optional()?;
-        Ok(added.is_some()
-            || accepted.is_some()
-            || matches!(row, Some((count, kinds)) if count >= 2 || !kinds.is_empty()))
-    })?;
-    if visible {
+    let (rows, _) = crate::services::scan::visible_orgs(ctx)?;
+    if rows.contains_key(organization) {
         Ok(())
     } else {
-        Err(PluginError::Other(format!("no service `{organization}`")))
+        Err(PluginError::Other(
+            crate::services::scan::NOT_LISTED.to_owned(),
+        ))
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-
-    use dealphabet_core::{Core, MemorySecrets};
+    use dealphabet_core::Core;
 
     use super::*;
-
-    fn installed() -> (tempfile::TempDir, Core) {
-        let dir = tempfile::tempdir().unwrap();
-        let core = Core::open(
-            dir.path(),
-            vec![Arc::new(crate::DegoogleGmail::new())],
-            Arc::new(MemorySecrets::default()),
-        )
-        .unwrap();
-        core.install("degoogle-gmail", &[]).unwrap();
-        (dir, core)
-    }
+    use crate::installed;
 
     fn seed(core: &Core, organization: &str, kinds: &str, count: i64) {
         let ctx = core.context("degoogle-gmail").unwrap();

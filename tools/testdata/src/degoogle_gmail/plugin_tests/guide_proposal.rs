@@ -475,6 +475,67 @@ fn saying_no_sends_nothing_and_the_model_still_answers() {
 }
 
 #[test]
+fn a_waiting_step_ends_when_the_assistant_goes_off() {
+    let setup = setup(base(), Some(Answer::Text("A page.")));
+    permit(&setup.core, ToolPermission::Ask, ToolPermission::Ask);
+    asking(&setup, FIRST_HARBOR);
+    setup.core.set_assistant_on(false).unwrap();
+    assert!(setup.core.answer_tool_ask(GMAIL, true).is_err());
+    assert!(setup.tool.as_ref().unwrap().lock().unwrap().is_empty());
+}
+
+#[test]
+fn a_waiting_step_goes_to_the_model_picked_since() {
+    let setup = setup(base(), Some(Answer::Text("A page.")));
+    permit(&setup.core, ToolPermission::Ask, ToolPermission::Ask);
+    asking(&setup, FIRST_HARBOR);
+    let (address, second) = stub(Box::leak(base().into_boxed_str()));
+    setup.core.set_ollama_address(&address).unwrap();
+    setup.core.set_default_model("stub:1b").unwrap();
+    answer(&setup, true);
+    wait_for(|| !setup.core.chat_state(GMAIL).unwrap().replying);
+    assert!(setup.model.lock().unwrap().is_empty());
+    assert!(!second.lock().unwrap().is_empty());
+}
+
+#[test]
+fn allow_holds_only_for_the_tool_the_user_saw() {
+    let setup = setup(base(), Some(Answer::Text("A page.")));
+    let saved = setup.core.tool_uses(GMAIL).unwrap()[0]
+        .chosen
+        .clone()
+        .unwrap();
+    setup.core.remove_tool_server(&saved.server).unwrap();
+    let (address, seen) = tool_stub(Answer::Text("A page."));
+    setup.core.connect_tool_server(&address).unwrap();
+    let asked = asking(&setup, FIRST_HARBOR);
+    assert_eq!(asked.server, address);
+    assert!(seen.lock().unwrap().is_empty());
+}
+
+#[test]
+fn a_new_permission_keeps_the_pick_while_its_server_is_down() {
+    let setup = setup(base(), Some(Answer::Text("A page.")));
+    let saved = setup.core.tool_uses(GMAIL).unwrap()[0].chosen.clone();
+    setup.core.set_assistant_on(false).unwrap();
+    setup
+        .core
+        .set_tool_use(GMAIL, "search-web", ToolPermission::Ask, None)
+        .unwrap();
+    setup.core.set_assistant_on(true).unwrap();
+    assert_eq!(setup.core.tool_uses(GMAIL).unwrap()[0].chosen, saved);
+}
+
+#[test]
+fn an_uninstall_takes_the_lines_with_it_and_a_reinstall_asks() {
+    let setup = setup(base(), Some(Answer::Text("A page.")));
+    setup.core.uninstall(GMAIL, true).unwrap();
+    setup.core.install(GMAIL, &[]).unwrap();
+    let line = setup.core.tool_uses(GMAIL).unwrap().remove(0);
+    assert_eq!(line.permission, ToolPermission::Ask);
+}
+
+#[test]
 fn broken_steps_offer_no_save() {
     let setup = setup(fixture("guide-proposal-broken-steps.json"), None);
     let proposal = ask(&setup.core, HARBOR_WEEKLY);

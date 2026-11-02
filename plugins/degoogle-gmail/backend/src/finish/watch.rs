@@ -24,6 +24,9 @@ pub const TAKEOUT_JOB_TITLE: &str = "Looking for new senders";
 pub const FILE_KEY: &str = "takeout-watch";
 /// How often the app checks the mailbox while it is open.
 pub const CHECK_EVERY: Duration = Duration::from_secs(15 * 60);
+/// Shown after a check that found no server. The next check clears it.
+const NOT_REACHED: &str =
+    "This app could not reach your new mailbox. It keeps trying, or use Check now.";
 
 /// Where the watch reads from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -41,7 +44,9 @@ pub enum WatchProblem {
     NoImap,
     /// The provider has IMAP, but the move never connected to it.
     NotConnected,
+    /// The server turned down the sign-in. Connecting again clears it.
     Refused,
+    /// The last check found no server. Checks go on, so this can clear itself.
     Unreachable,
 }
 
@@ -95,10 +100,9 @@ pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginEr
     } else {
         stored.problem
     };
-    let mode = if problem.is_some() {
-        WatchMode::Takeout
-    } else {
-        WatchMode::Mailbox
+    let mode = match problem {
+        None | Some(WatchProblem::Unreachable) => WatchMode::Mailbox,
+        Some(_) => WatchMode::Takeout,
     };
     let checking = jobs.iter().any(|job| {
         (job.kind == JOB_KIND || job.kind == TAKEOUT_JOB_KIND) && job.state == JobState::Running
@@ -108,7 +112,11 @@ pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginEr
         .find(|job| {
             (job.kind == JOB_KIND || job.kind == TAKEOUT_JOB_KIND) && job.state == JobState::Failed
         })
-        .map(|job| job.message.clone());
+        .map(|job| job.message.clone())
+        .or_else(|| {
+            let waiting = problem == Some(WatchProblem::Unreachable) && !stored.stopped;
+            waiting.then(|| NOT_REACHED.to_owned())
+        });
     let (pending, dismissed) = ctx.with_db(|conn| {
         Ok((
             watch_senders(conn, "pending")?,
@@ -193,7 +201,7 @@ pub fn decide(ctx: &PluginContext, organization: &str, accept: bool) -> Result<(
     Ok(())
 }
 
-/// Stop or start watching. Waiting proposals stay either way. Starting again
+/// Stop or start watching. Waiting senders stay either way. Starting again
 /// takes a turn at once, so a check that is due does not wait for the timer.
 pub fn set_stopped(
     ctx: &PluginContext,
@@ -214,7 +222,7 @@ pub fn set_stopped(
     tick(ctx, jobs)
 }
 
-/// Accepted proposals, for the checklist (GM-21 uses the GM-17 statuses).
+/// Accepted senders, for the checklist (GM-21 uses the GM-17 statuses).
 pub(crate) fn accepted(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
     ctx.with_db(|conn| {
         let mut stmt = conn.prepare(
@@ -471,6 +479,12 @@ fn ensure_state(conn: &Connection) -> Result<(), PluginError> {
         "INSERT INTO watch_state (id, stopped, forwarded) VALUES (1, 0, 0) ON CONFLICT(id) DO NOTHING",
         [],
     )?;
+    Ok(())
+}
+
+/// Forget why the last check failed, because the sign-in changed.
+pub(crate) fn clear_problem(conn: &Connection) -> Result<(), PluginError> {
+    conn.execute("UPDATE watch_state SET problem = NULL", [])?;
     Ok(())
 }
 

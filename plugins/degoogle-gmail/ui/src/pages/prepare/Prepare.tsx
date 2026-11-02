@@ -71,7 +71,8 @@ export function Prepare() {
     };
   }, []);
 
-  usePolled(() => unwrap(commands.gmailPrepareStatus()), 1000, {
+  const reading = (last: PrepareStatus | null) => last?.phase === "running" || last?.extras === "running";
+  usePolled(() => unwrap(commands.gmailPrepareStatus()), (last) => (reading(last) ? 1000 : 5000), {
     onData: setStatus,
     onError: (err) => setError(errorText(err)),
   });

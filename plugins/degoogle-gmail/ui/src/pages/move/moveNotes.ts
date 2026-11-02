@@ -1,9 +1,14 @@
-import type { CopyFolder, CopyView, Forward, ItemStatus, MoveItem, Review } from "@dealphabet/plugin-client";
+import type { CopyFolder, CopyView, Forward, ItemStatus, MoveItem, MoveState, Review } from "@dealphabet/plugin-client";
 import { percent } from "@dealphabet/plugin-client/format";
 import { counted } from "@dealphabet/ui-kit/format";
 import type { StatusState } from "@dealphabet/ui-kit";
 
 export const NAMES: Record<MoveItem, string> = { mail: "Mail", contacts: "Contacts", calendar: "Calendar" };
+
+/** Whether a save or the copy is running. The copy shows as mail saving. */
+export function moveRunning(state: MoveState | undefined): boolean {
+  return !!state && [state.mail, state.contactsItem, state.calendar].some((item) => item.state === "saving");
+}
 
 /** The Mail step's note when this app copies over IMAP (GM-26 names Gmail). */
 export function copyNote(copy: CopyView, fromGmail: boolean): { note: string; state?: StatusState } {

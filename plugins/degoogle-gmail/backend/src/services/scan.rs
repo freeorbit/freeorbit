@@ -25,6 +25,9 @@ const SAVE_EVERY: Duration = Duration::from_secs(5);
 pub const JOB_KIND: &str = "service-scan";
 pub const JOB_TITLE: &str = "Scanning mail";
 pub const JOB_PART: &str = "accounts";
+/// What a user reads when a row they acted on has left the checklist.
+pub(crate) const NOT_LISTED: &str =
+    "This service is no longer on your checklist. Go back to the list.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "kebab-case")]
@@ -94,6 +97,19 @@ pub(crate) struct Org {
     pub(crate) addresses: BTreeSet<String>,
 }
 
+impl Org {
+    /// This organization as a row to place.
+    pub(crate) fn bare(&self, organization: &str) -> crate::services::placement::BareRow {
+        crate::services::placement::BareRow {
+            organization: organization.to_owned(),
+            name: self.name.clone(),
+            kinds: self.kinds.clone(),
+            domains: self.domains.clone(),
+            addresses: self.addresses.clone(),
+        }
+    }
+}
+
 /// Drops the scan. A category the user set, and any reorder, stay so the
 /// next scan of the same organizations keeps them.
 pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
@@ -148,7 +164,7 @@ pub fn status(ctx: &PluginContext, job: Option<&JobSnapshot>) -> Result<ScanStat
 }
 
 /// Scan the mailbox that was already read, from the Takeout archive or from
-/// Gmail over IMAP, whichever is the mail source. A pause keeps the rows so far.
+/// Gmail over IMAP, whichever is where mail comes from. A pause keeps the rows so far.
 pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
     if finished(ctx)? {
         return Ok(JobRun::Finished);
@@ -316,10 +332,12 @@ pub(crate) fn newest_scanned(ctx: &PluginContext) -> Result<Option<String>, Plug
 }
 
 /// The rows on the checklist, and the names the user added.
-type VisibleOrgs = (BTreeMap<String, Org>, BTreeMap<String, String>);
+pub(crate) type VisibleOrgs = (BTreeMap<String, Org>, BTreeMap<String, String>);
 
-/// The rows on the checklist, unsorted, and the ones the user added by name.
-fn visible_orgs(ctx: &PluginContext) -> Result<VisibleOrgs, PluginError> {
+/// The one definition of what is on the checklist: rows the scan shows,
+/// watched senders the user accepted (GM-21), and services added by name
+/// (GM-32). Unsorted, with the added ones also listed by name.
+pub(crate) fn visible_orgs(ctx: &PluginContext) -> Result<VisibleOrgs, PluginError> {
     let mut map = load_all(ctx)?;
     map.retain(|_, org| is_visible(org));
     for (organization, org) in crate::finish::watch::accepted(ctx)? {
@@ -374,13 +392,7 @@ pub(crate) fn load_visible(
     let marked = crate::services::checklist::statuses(ctx)?;
     let bare: Vec<crate::services::placement::BareRow> = map
         .iter()
-        .map(|(organization, org)| crate::services::placement::BareRow {
-            organization: organization.clone(),
-            name: org.name.clone(),
-            kinds: org.kinds.clone(),
-            domains: org.domains.clone(),
-            addresses: org.addresses.clone(),
-        })
+        .map(|(organization, org)| org.bare(organization))
         .collect();
     let (decorations, order) = crate::services::placement::decorate(ctx, &bare)?;
     let mut rows: Vec<FoundService> = decorations

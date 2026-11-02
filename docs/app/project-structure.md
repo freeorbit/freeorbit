@@ -80,7 +80,7 @@ The contract between core and a plugin.
 - The plugin trait a plugin backend implements, with its periodic turn and the instructions for its helper.
 - The steps a plugin returns for core to carry out.
 - The manifest types.
-- The context a plugin receives: its storage, its secrets, the servers the user approved, the files the user picked, its save targets, and job progress. It gets no file path. A built-in plugin opens its own IMAP or SMTP connection to the server the context gives it. Registering AI actions arrives with chunk 20d.
+- The context a plugin receives: its storage, its secrets, the servers the user approved, the files the user picked, its save targets, and job progress. It gets no file path. A built-in plugin opens its own IMAP or SMTP connection to the server the context gives it.
 
 - The size cap on tar records, in `tar_records.rs`. Core's backup and a plugin's archive reader both need it, and this is the one crate they share.
 
@@ -169,6 +169,7 @@ Each word has one meaning in code, docs, and screens (CS-NAME).
 | Action | What a plugin offers the assistant, started by a control the user pressed | A tool |
 | Tool | What the user's own tool server offers, called in a plugin's fixed steps | An action |
 | Topic | What the panel is about, set by an action | A conversation |
+| Model request | One question on its way to a model | An ask, which is a plugin's `ProposalAsk` or a tool question to the user |
 | Proposal | A structured reply the user may save | A guide, until saved |
 | Guide | Steps for one service: ours ships with the plugin, and theirs is the user's own | A help strip |
 | Source | A page a guide came from | A link button |

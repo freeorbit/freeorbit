@@ -19,16 +19,24 @@ import {
 import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader } from "@dealphabet/ui-kit";
 
 import { PLUGIN } from "../plugin.ts";
-import { bringNote, jobMeta, sizeNote, watchState } from "../format.ts";
+import { jobMeta, watchState } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
 import {
+  accountsNote,
   accountsPart,
+  bringStep,
+  checkStep,
   finishWatchNote,
   itemState,
+  mailStep,
   moveNote,
+  movePart,
   NOT_STARTED,
+  overallStatus,
+  PARTS,
   scanNote,
   scanState,
+  sizeStep,
   type AccountsPart,
 } from "./overviewParts.ts";
 import styles from "./Overview.module.css";
@@ -108,9 +116,9 @@ export function Overview() {
   const active = jobs.find((job) => job.state === "running" || job.state === "paused");
   const prepareDone = phase === "ready" && Boolean(setup?.address);
   const finished = finish?.retired != null;
-  const accounts = accountsPart(scan?.services ?? [], scan?.phase === "done", tell);
+  const accounts = accountsPart(scan?.services ?? [], scan?.phase, tell);
   const partsDone = [prepareDone, moveState?.checkDone, accounts.done, finished].filter(Boolean).length;
-  const overall = started || picked ? "In progress" : NOT_STARTED;
+  const overall = overallStatus(partsDone, Boolean(started || picked) || accounts.state !== "none");
 
   return (
     <div>
@@ -127,10 +135,10 @@ export function Overview() {
         <div>
           <div className={styles.summaryLabel}>Overall</div>
           <div className={styles.summaryValue}>
-            {overall}. {partsDone} of 4 parts done.
+            {overall}. {partsDone} of {PARTS} parts done.
           </div>
           <div className={styles.track}>
-            <span style={{ width: `${partsDone * 25}%` }} />
+            <span style={{ width: `${(partsDone / PARTS) * 100}%` }} />
           </div>
         </div>
         <div className={styles.running}>
@@ -143,7 +151,7 @@ export function Overview() {
       <BlockGrid>
         <PrepareBlock status={status} picked={picked?.name} setup={setup} done={prepareDone} />
         <MoveBlock moveState={moveState} setup={setup} site={site} suggested={prepareDone && !moveState?.checkDone} />
-        <AccountsBlock accounts={accounts} scan={scan} archiveRead={phase === "ready"} />
+        <AccountsBlock accounts={accounts} scan={scan} fromGmail={Boolean(status?.mailFromGmail)} />
         <FinishBlock finish={finish} finished={finished} moveChecked={Boolean(moveState?.checkDone)} />
       </BlockGrid>
       <ErrorLine text={error} className={styles.error} />
@@ -174,19 +182,8 @@ function PrepareBlock({
       suggested={!done}
       summary="Bring in your mail, see the size of the job, pick a provider, and set up the new account."
       steps={[
-        {
-          label: "Bring in your mail",
-          status: bringNote(phase) === "Not yet" ? NOT_STARTED : bringNote(phase),
-          state: phase === "ready" ? "done" : started ? "progress" : "none",
-        },
-        {
-          label: "See the size of the job",
-          status:
-            sizeNote(status?.summary, phase) === "Not yet"
-              ? NOT_STARTED
-              : sizeNote(status?.summary, phase, status?.mailFromGmail),
-          state: phase === "ready" ? "done" : "none",
-        },
+        { label: "Bring in your mail", ...bringStep(phase) },
+        { label: "See the size of the job", ...sizeStep(status) },
         { label: "Choose a provider", status: picked || NOT_STARTED, state: picked ? "done" : "none" },
         {
           label: "Set up the new account",
@@ -216,17 +213,14 @@ function MoveBlock({
   site: string;
   suggested: boolean;
 }) {
-  const started = Boolean(
-    moveState &&
-      [moveState.mail, moveState.contactsItem, moveState.calendar].some((item) => item.state !== "not-started"),
-  );
+  const part = movePart(moveState, site);
   return (
     <OverviewBlock
       suggested={suggested}
       title="Move"
       icon="move"
-      status={started ? "In progress" : NOT_STARTED}
-      state={started ? "progress" : "none"}
+      status={part.status}
+      state={part.state}
       summary={
         moveState?.provider?.mailCopy === "import"
           ? `Bring mail, contacts and calendar into ${setup?.address?.address ?? "the new address"} with ${site}'s own import, then check the counts.`
@@ -235,18 +229,10 @@ function MoveBlock({
       steps={
         moveState
           ? [
-              { label: "Mail", status: moveNote(moveState.mail, site), state: itemState(moveState.mail) },
+              { label: "Mail", ...mailStep(moveState, site) },
               { label: "Contacts", status: moveNote(moveState.contactsItem, site), state: itemState(moveState.contactsItem) },
               { label: "Calendar", status: moveNote(moveState.calendar, site), state: itemState(moveState.calendar) },
-              {
-                label: "Check the copy",
-                status: moveState.checkDone
-                  ? "Done"
-                  : moveState.provider?.mailCopy === "imap"
-                    ? "After the copy"
-                    : "After an import",
-                state: moveState.checkDone ? "done" : "none",
-              },
+              { label: "Check the copy", ...checkStep(moveState) },
             ]
           : [
               { label: "Mail, contacts and calendar", status: NOT_STARTED, state: "none" },
@@ -255,7 +241,7 @@ function MoveBlock({
               { label: "Filters and labels", status: NOT_STARTED, state: "none" },
             ]
       }
-      action={<Button onClick={() => openPart(PLUGIN, "move")}>{started ? "Open Move" : "Open"}</Button>}
+      action={<Button onClick={() => openPart(PLUGIN, "move")}>{part.state === "none" ? "Open" : "Open Move"}</Button>}
       note={
         setup?.address ? (
           moveState?.provider?.mailCopy === "imap" ? (
@@ -275,12 +261,13 @@ function MoveBlock({
 function AccountsBlock({
   accounts,
   scan,
-  archiveRead,
+  fromGmail,
 }: {
   accounts: AccountsPart;
   scan: ScanStatus | null;
-  archiveRead: boolean;
+  fromGmail: boolean;
 }) {
+  const note = accountsNote(scan, fromGmail);
   return (
     <OverviewBlock
       title="Accounts"
@@ -295,10 +282,12 @@ function AccountsBlock({
       ]}
       action={<Button onClick={() => openPart(PLUGIN, "accounts")}>Open</Button>}
       note={
-        archiveRead ? (
-          "Scan the archive for services."
+        note.needsMail ? (
+          <>
+            {note.text} {partLink("prepare", "Bring it in from Prepare")}
+          </>
         ) : (
-          <>Needs a Takeout archive. {partLink("prepare", "Bring it in from Prepare")}</>
+          note.text
         )
       }
     />

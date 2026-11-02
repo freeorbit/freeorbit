@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use crate::ai::chat::Ask;
+use crate::ai::chat::ModelRequest;
 use crate::ai::proposal::Steps;
 use crate::ai::tool_uses::ToolGap;
 use dealphabet_plugin_api::{AssistantProposal, AssistantTopic};
@@ -48,6 +48,8 @@ pub struct ProposalState {
     pub after_lines: u32,
     /// The user's tools called for this, in order.
     pub tools: Vec<String>,
+    /// A tool has been sent something, even if it has not answered yet.
+    pub tool_in_use: bool,
     /// How many pages a tool read for it.
     pub pages_read: u32,
     /// Why no tool was called, if none was.
@@ -83,7 +85,7 @@ pub struct DraftState {
 #[derive(Default)]
 pub(crate) struct Held {
     pub(crate) chat: ChatState,
-    /// The tool and subject behind the topic, to read it afresh for each question.
+    /// The action and subject behind the topic, to read it afresh for each question.
     pub(crate) topic_source: Option<(String, String)>,
     pub(crate) draft: DraftState,
     /// The mark a move replaced, put back if the chat moves back.
@@ -103,7 +105,7 @@ pub(crate) struct HeldProposal {
     /// The pages a tool read, so the plugin can keep only those as sources.
     pub(crate) read: Vec<String>,
     /// Steps waiting for the user's yes.
-    pub(crate) parked: Option<(Ask, Steps)>,
+    pub(crate) parked: Option<(ModelRequest, Steps)>,
 }
 
 impl Held {

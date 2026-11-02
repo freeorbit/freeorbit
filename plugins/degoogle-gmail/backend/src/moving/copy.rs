@@ -80,8 +80,6 @@ pub struct CopyView {
     /// Copies the ticked folders add up to. A message in two folders counts twice.
     #[specta(type = specta_typescript::Number)]
     pub copies: u64,
-    pub running: bool,
-    pub paused: bool,
     #[specta(type = specta_typescript::Number)]
     pub done: u64,
     #[specta(type = specta_typescript::Number)]
@@ -157,8 +155,6 @@ pub fn view(
         connected,
         folders,
         copies,
-        running,
-        paused,
         done: job.map(|j| j.done).unwrap_or(0),
         total: job.map(|j| j.total).unwrap_or(0),
         checked,
@@ -200,6 +196,7 @@ pub fn connect(
         )?;
         conn.execute("DELETE FROM imap_folder", [])?;
         conn.execute("DELETE FROM imap_progress", [])?;
+        crate::finish::watch::clear_problem(conn)?;
         for name in folders {
             let (dest, exists) = imap::destination(name, &existing, &delimiter);
             conn.execute(

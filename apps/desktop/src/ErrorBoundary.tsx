@@ -15,6 +15,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
   render() {
     const { error } = this.state;
     if (!error) return this.props.children;
+    // Inline on purpose: this has to show even when a stylesheet is what failed.
     return (
       <pre
         role="alert"

@@ -44,6 +44,10 @@ impl Core {
                     params![plugin_id, action_id],
                 )?;
             }
+            tx.execute(
+                "DELETE FROM plugin_tool_use WHERE plugin_id = ?1",
+                params![plugin_id],
+            )?;
             for line_id in declined_lines {
                 if let Some(use_id) = line_id.strip_prefix(TOOL_LINE) {
                     save_use(&tx, plugin_id, use_id, ToolPermission::Off, None)?;
@@ -123,10 +127,6 @@ impl Core {
         storage::remove_plugin_dir(&self.data_dir, plugin_id)?;
         self.clear_journey_place(plugin_id)?;
         self.clear_plugin_work(plugin_id)?;
-        self.app_db()?.execute(
-            "DELETE FROM plugin_tool_use WHERE plugin_id = ?1",
-            params![plugin_id],
-        )?;
         Ok(())
     }
 
@@ -137,6 +137,10 @@ impl Core {
         jobs::delete_plugin(&db, plugin_id)?;
         help::clear_plugin(&db, plugin_id)?;
         self.chats.clear(plugin_id);
+        db.execute(
+            "DELETE FROM plugin_tool_use WHERE plugin_id = ?1",
+            params![plugin_id],
+        )?;
         Ok(())
     }
 

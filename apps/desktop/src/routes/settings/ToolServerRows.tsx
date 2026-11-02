@@ -20,7 +20,13 @@ export function ToolServerRows() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!servers) return <ErrorLine text={error} />;
+  if (!servers) {
+    return (
+      <FormRow label="Tool servers" note={error ? undefined : "Checking your tool servers…"}>
+        <ErrorLine text={error} />
+      </FormRow>
+    );
+  }
 
   const connect = () =>
     void run(async () => {

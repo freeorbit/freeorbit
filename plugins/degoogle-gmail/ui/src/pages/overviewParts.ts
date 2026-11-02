@@ -1,10 +1,91 @@
-import type { Finish, FoundService, ItemStatus, ScanStatus, Tell } from "@dealphabet/plugin-client";
+import type {
+  Finish,
+  FoundService,
+  ItemStatus,
+  MoveView,
+  PrepareStatus,
+  ReadPhase,
+  ScanPhase,
+  ScanStatus,
+  Tell,
+} from "@dealphabet/plugin-client";
 import { percent } from "@dealphabet/plugin-client/format";
 import type { StatusState } from "@dealphabet/ui-kit";
 
+import { bringNote, sizeNote } from "../format.ts";
 import { stillToTell, tellStatus } from "./accounts/tell/tellStatus.ts";
+import { copyNote } from "./move/moveNotes.ts";
+import { checkNote, checkWaitsFor, moveSteps } from "./move/moveSteps.ts";
 
 export const NOT_STARTED = "Not started";
+
+/** The parts of the journey, one block each. */
+export const PARTS = 4;
+
+/** One line on a block: its words, and the state behind them. */
+export interface PartStep {
+  status: string;
+  state: StatusState;
+}
+
+/** The summary's word for the whole journey. */
+export function overallStatus(partsDone: number, begun: boolean): string {
+  if (partsDone === PARTS) return "Done";
+  return begun || partsDone > 0 ? "In progress" : NOT_STARTED;
+}
+
+/** The Prepare block's read step. */
+export function bringStep(phase: ReadPhase | undefined): PartStep {
+  switch (phase) {
+    case undefined:
+    case "none":
+      return { status: NOT_STARTED, state: "none" };
+    case "ready":
+      return { status: bringNote(phase), state: "done" };
+    case "failed":
+      return { status: bringNote(phase), state: "failed" };
+    case "paused":
+      return { status: bringNote(phase), state: "waiting" };
+    default:
+      return { status: bringNote(phase), state: "progress" };
+  }
+}
+
+/** The Prepare block's size step, which has words once a read has begun. */
+export function sizeStep(status: PrepareStatus | null): PartStep {
+  const phase = status?.phase;
+  const reading = phase === "running" || phase === "paused";
+  return {
+    status: status?.summary || reading ? sizeNote(status?.summary, phase, status?.mailFromGmail) : NOT_STARTED,
+    state: phase === "ready" ? "done" : "none",
+  };
+}
+
+type MoveState = MoveView["state"];
+
+/** The Move block's own status, from every step on the Move page (CS-STATUS). */
+export function movePart(state: MoveState | null, site: string): PartStep {
+  if (state?.checkDone) return { status: "Done", state: "done" };
+  const states = state ? moveSteps(state, site).map((step) => step.state ?? "none") : [];
+  if (states.includes("waiting") || states.includes("failed")) return { status: "Waiting on you", state: "waiting" };
+  if (states.some((step) => step !== "none")) return { status: "In progress", state: "progress" };
+  return { status: NOT_STARTED, state: "none" };
+}
+
+/** The Move block's mail line. With the IMAP copy nothing is saved to a file, so it speaks of the copy. */
+export function mailStep(state: MoveState, site: string): PartStep {
+  if (!state.copy) return { status: moveNote(state.mail, site), state: itemState(state.mail) };
+  const { note, state: copied = "none" } = copyNote(state.copy, false);
+  return { status: note, state: copied };
+}
+
+/** The Move block's check line. */
+export function checkStep(state: MoveState): PartStep {
+  const { note, state: check = "none" } = checkNote(state);
+  return check === "none"
+    ? { status: `After ${checkWaitsFor(state.copy ?? null)}`, state: check }
+    : { status: note, state: check };
+}
 
 /** The Accounts block, worked out from the list and the people told (CS-STATUS). */
 export interface AccountsPart {
@@ -25,23 +106,43 @@ function everyoneTold(tell: Tell | null): boolean {
   return picked.length > 0 && !picked.some(stillToTell);
 }
 
-/** The Accounts block from the scan's rows and the Tell tab. */
-export function accountsPart(rows: FoundService[], scanned: boolean, tell: Tell | null): AccountsPart {
+/** Whether anyone is picked, or the user said there is nobody. */
+function tellBegun(tell: Tell | null): boolean {
+  return Boolean(tell && (tell.nobody || tell.people.some((person) => person.picked)));
+}
+
+/** The Accounts status from the scan's rows and phase and the Tell tab, on the Overview and on the Accounts page. */
+export function accountsPart(rows: FoundService[], phase: ScanPhase | undefined, tell: Tell | null): AccountsPart {
   const handled = rows.filter((row) => row.status !== "todo").length;
   const servicesDone = rows.length > 0 && handled === rows.length;
   const told = everyoneTold(tell);
-  const label = tellStatus(tell) || "Not started";
-  const started = handled > 0 || label !== "Not started";
+  const telling = tellBegun(tell);
+  const scanBegun = phase !== undefined && phase !== "need-archive" && phase !== "idle";
+  const started = scanBegun || handled > 0 || telling;
   const done = servicesDone && told;
   return {
-    status: done ? "Done" : started ? "In progress" : "Not started",
+    status: done ? "Done" : started ? "In progress" : NOT_STARTED,
     state: done ? "done" : started ? "progress" : "none",
-    services: scanned && rows.length > 0 ? `${handled} of ${rows.length}` : "After the scan",
+    services: phase === "done" && rows.length > 0 ? `${handled} of ${rows.length}` : "After the scan",
     servicesState: servicesDone ? "done" : handled > 0 ? "progress" : "none",
-    tell: label,
-    tellState: told ? "done" : label === "Not started" ? "none" : "progress",
+    tell: telling ? tellStatus(tell) : NOT_STARTED,
+    tellState: told ? "done" : telling ? "progress" : "none",
     done,
   };
+}
+
+/** The Accounts block's note. `needsMail` is set when the words go before a link to Prepare. */
+export function accountsNote(scan: ScanStatus | null, fromGmail: boolean): { text: string; needsMail: boolean } {
+  if (!scan || scan.phase === "need-archive") {
+    return { text: fromGmail ? "Needs your mail." : "Needs a Takeout archive.", needsMail: true };
+  }
+  if (scan.phase === "idle") {
+    return { text: fromGmail ? "Scan your mail for services." : "Scan the archive for services.", needsMail: false };
+  }
+  if (scan.phase !== "done") return { text: "The scan reads headers only.", needsMail: false };
+  const next = scan.services.find((row) => row.status === "todo");
+  if (!next) return { text: "Every service is handled.", needsMail: false };
+  return { text: `Next on the list: ${next.name}, ${next.category}.`, needsMail: false };
 }
 
 /** The scan step's note. */

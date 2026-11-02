@@ -4,22 +4,22 @@ import {
   commands,
   errorText,
   percent,
-  pickSaveTarget,
   unwrap,
-  useAction,
   usePolled,
-  type GmailServiceAdded,
   type ScanStatus,
+  type Tell,
 } from "@dealphabet/plugin-client";
 import { ErrorLine, PartHeader, Pill } from "@dealphabet/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { checklistLabel } from "../../format.ts";
 import { StepHelp } from "../../StepHelp.tsx";
+import { accountsPart } from "../overviewParts.ts";
 import { Checklist } from "./Checklist.tsx";
 import { ScanTab } from "./ScanTab.tsx";
 import { TellContacts } from "./tell/TellContacts.tsx";
 import { tellStatus } from "./tell/tellStatus.ts";
+import { useChecklistActions } from "./useChecklistActions.ts";
 import styles from "./Accounts.module.css";
 
 type Tab = "checklist" | "scan" | "contacts";
@@ -33,12 +33,19 @@ function defaultTab(status: ScanStatus): Tab {
   return status.phase === "done" && status.services.length > 0 ? "checklist" : "scan";
 }
 
-// gm-accounts. Three tabs: the scan, the checklist, and telling contacts (GM-13 to GM-20, GM-27, GM-31, GM-32).
-export function Accounts() {
+/** Everything the page shows that it does not change itself, read in one poll. */
+async function loadAccounts() {
+  const [scan, tell, prepare] = await Promise.all([
+    unwrap(commands.gmailScanStatus()),
+    unwrap(commands.gmailTellState()),
+    unwrap(commands.gmailPrepareStatus()),
+  ]);
+  return { scan, tell, fromGmail: prepare.mailFromGmail };
+}
+
+/** The open tab: the one saved for this part, or the one the scan suggests. Null until that is known. */
+function useSavedTab() {
   const [tab, setTabState] = useState<Tab | null>(null);
-  const [tellSummary, setTellSummary] = useState("");
-  const [status, setStatus] = useState<ScanStatus | null>(null);
-  const { busy, error, setError, run } = useAction();
 
   useEffect(() => {
     let gone = false;
@@ -67,9 +74,23 @@ export function Accounts() {
     });
   }
 
-  usePolled(() => unwrap(commands.gmailScanStatus()), (last) => (last?.phase === "running" ? 1000 : 5000), {
+  return [tab, setTab] as const;
+}
+
+// gm-accounts. Three tabs: the scan, the checklist, and telling contacts (GM-13 to GM-20, GM-27, GM-31, GM-32).
+export function Accounts() {
+  const [tab, setTab] = useSavedTab();
+  const [status, setStatus] = useState<ScanStatus | null>(null);
+  const [tell, setTell] = useState<Tell | null>(null);
+  const [fromGmail, setFromGmail] = useState(false);
+  const actions = useChecklistActions(setStatus);
+  const { busy, error, setError } = actions;
+
+  usePolled(loadAccounts, (last) => (last?.scan.phase === "running" ? 1000 : 5000), {
     onData: (next) => {
-      setStatus(next);
+      setStatus(next.scan);
+      setTell(next.tell);
+      setFromGmail(next.fromGmail);
       setError(null);
     },
     onError: (err) => setError(errorText(err)),
@@ -77,8 +98,8 @@ export function Accounts() {
 
   const phase = status?.phase ?? "need-archive";
   const services = status?.services ?? [];
-
-  const started = phase !== "need-archive" && phase !== "idle";
+  const part = accountsPart(services, status?.phase, tell);
+  const tellSummary = tellStatus(tell);
 
   return (
     <div className={styles.page}>
@@ -86,7 +107,7 @@ export function Accounts() {
         plugin="De-Google Gmail"
         pluginHref={`#/plugins/${PLUGIN}`}
         title="Accounts"
-        pill={<Pill tone={started ? "progress" : "none"}>{started ? "In progress" : "Not started"}</Pill>}
+        pill={<Pill tone={part.state}>{part.status}</Pill>}
       />
       <div className={styles.tabs} role="tablist">
         <button type="button" role="tab" aria-selected={tab === "checklist"} onClick={() => setTab("checklist")}>
@@ -99,7 +120,7 @@ export function Accounts() {
           Tell your contacts{tellSummary ? <span className={styles.tabStatus}> {tellSummary}</span> : null}
         </button>
         {services.length > 0 && (
-          <button type="button" className={styles.export} onClick={() => void exportChecklist()} disabled={busy}>
+          <button type="button" className={styles.export} onClick={() => void actions.exportChecklist()} disabled={busy}>
             Export
           </button>
         )}
@@ -108,10 +129,11 @@ export function Accounts() {
       {tab === "scan" && (
         <ScanTab
           status={status}
+          fromGmail={fromGmail}
           busy={busy}
-          onStart={() => void start()}
-          onPause={() => void pause()}
-          onResume={() => void resume()}
+          onStart={() => void actions.start()}
+          onPause={() => void actions.pause()}
+          onResume={() => void actions.resume()}
           onOpenChecklist={() => setTab("checklist")}
         />
       )}
@@ -129,108 +151,22 @@ export function Accounts() {
               order={status?.order ?? "suggested"}
               categories={status?.categories ?? []}
               busy={busy}
-              onCategory={(organization, categoryId) => void setCategory(organization, categoryId)}
-              onStatus={(organization, statusId) => void setServiceStatus(organization, statusId)}
-              onMove={(organization, direction) => void moveService(organization, direction)}
-              onMoveGroup={(categoryId, direction) => void moveGroup(categoryId, direction)}
-              onReset={() => void resetOrder()}
-              onAdd={addService}
-              onRemove={removeService}
-              onGuideChanged={() => void refresh()}
+              onCategory={(organization, categoryId) => void actions.setCategory(organization, categoryId)}
+              onStatus={(organization, statusId) => void actions.setServiceStatus(organization, statusId)}
+              onMove={(organization, direction) => void actions.moveService(organization, direction)}
+              onMoveGroup={(categoryId, direction) => void actions.moveGroup(categoryId, direction)}
+              onReset={() => void actions.resetOrder()}
+              onAdd={actions.addService}
+              onRemove={actions.removeService}
+              onGuideChanged={() => void actions.refresh()}
             />
           )}
         </section>
       )}
 
-      {tab === "contacts" && <TellContacts onChange={(tell) => setTellSummary(tellStatus(tell))} />}
+      {tab === "contacts" && <TellContacts onChange={setTell} />}
 
       <ErrorLine text={error} />
     </div>
   );
-
-  // One change at a time. The reply is the new scan status.
-  function apply(action: () => Promise<ScanStatus>) {
-    return run(async () => setStatus(await action()));
-  }
-
-  async function start() {
-    await apply(() => unwrap(commands.gmailStartScan()));
-  }
-
-  async function pause() {
-    await changeJobs(() => unwrap(commands.pauseJobs(PLUGIN)));
-  }
-
-  async function resume() {
-    await changeJobs(() => unwrap(commands.resumeJobs(PLUGIN)));
-  }
-
-  // The status is polled slowly while nothing runs, so read it again at once.
-  function changeJobs(action: () => Promise<unknown>) {
-    return run(async () => {
-      await action();
-      setStatus(await unwrap(commands.gmailScanStatus()));
-    });
-  }
-
-  async function refresh() {
-    try {
-      setStatus(await unwrap(commands.gmailScanStatus()));
-    } catch (err) {
-      setError(errorText(err));
-    }
-  }
-
-  async function setServiceStatus(organization: string, statusId: string) {
-    await apply(() => unwrap(commands.gmailSetServiceStatus(organization, statusId)));
-  }
-
-  async function setCategory(organization: string, categoryId: string) {
-    await apply(() => unwrap(commands.gmailSetServiceCategory(organization, categoryId)));
-  }
-
-  async function moveService(organization: string, direction: "earlier" | "later") {
-    await apply(() => unwrap(commands.gmailMoveService(organization, direction)));
-  }
-
-  async function moveGroup(categoryId: string, direction: "earlier" | "later") {
-    await apply(() => unwrap(commands.gmailMoveCategory(categoryId, direction)));
-  }
-
-  async function addService(name: string): Promise<GmailServiceAdded | null> {
-    let added: GmailServiceAdded | null = null;
-    await run(async () => {
-      const result = await unwrap(commands.gmailAddService(name));
-      setStatus(result.scan);
-      added = result;
-    });
-    return added;
-  }
-
-  function removeService(organization: string): Promise<boolean> {
-    return apply(() => unwrap(commands.gmailRemoveService(organization)));
-  }
-
-  async function exportChecklist() {
-    setError(null);
-    try {
-      const path = await pickSaveTarget({
-        title: "Export the checklist",
-        defaultPath: "gmail-checklist.md",
-        filters: [
-          { name: "Markdown", extensions: ["md"] },
-          { name: "CSV", extensions: ["csv"] },
-        ],
-      });
-      if (!path) return;
-      const format = path.toLowerCase().endsWith(".csv") ? "csv" : "markdown";
-      await run(() => unwrap(commands.gmailExportChecklist(format, path)));
-    } catch (err) {
-      setError(errorText(err));
-    }
-  }
-
-  async function resetOrder() {
-    await apply(() => unwrap(commands.gmailResetServiceOrder()));
-  }
 }

@@ -389,7 +389,9 @@ fn require_in(rows: &[BareRow], organization: &str) -> Result<(), PluginError> {
     if rows.iter().any(|row| row.organization == organization) {
         Ok(())
     } else {
-        Err(PluginError::Other(format!("no service `{organization}`")))
+        Err(PluginError::Other(
+            crate::services::scan::NOT_LISTED.to_owned(),
+        ))
     }
 }
 
@@ -443,50 +445,13 @@ fn ranks(ctx: &PluginContext) -> Result<StoredRanks, PluginError> {
     })
 }
 
+/// The checklist's rows, unsorted.
 fn read_bare(ctx: &PluginContext) -> Result<Vec<BareRow>, PluginError> {
-    let mut rows = read_found(ctx)?;
-    rows.extend(
-        crate::services::checklist::added(ctx)?
-            .into_iter()
-            .map(|(organization, name)| BareRow {
-                organization,
-                name,
-                kinds: BTreeSet::new(),
-                domains: BTreeSet::new(),
-                addresses: BTreeSet::new(),
-            }),
-    );
-    Ok(rows)
-}
-
-fn read_found(ctx: &PluginContext) -> Result<Vec<BareRow>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut stmt = conn.prepare(
-            "SELECT organization, name, count, kinds, domains, addresses FROM found_service",
-        )?;
-        let rows = stmt.query_map([], |row| {
-            let kinds = split_list(&row.get::<_, String>(3)?);
-            let count = row.get::<_, i64>(2)? as u64;
-            Ok((
-                count,
-                BareRow {
-                    organization: row.get(0)?,
-                    name: row.get(1)?,
-                    kinds,
-                    domains: split_list(&row.get::<_, String>(4)?),
-                    addresses: split_list(&row.get::<_, String>(5)?),
-                },
-            ))
-        })?;
-        let mut out = Vec::new();
-        for row in rows {
-            let (count, bare) = row?;
-            if count >= 2 || !bare.kinds.is_empty() {
-                out.push(bare);
-            }
-        }
-        Ok(out)
-    })
+    let (map, _) = crate::services::scan::visible_orgs(ctx)?;
+    Ok(map
+        .iter()
+        .map(|(organization, org)| org.bare(organization))
+        .collect())
 }
 
 /// A stored comma list as a set.
@@ -505,6 +470,7 @@ pub fn join_list(values: &BTreeSet<String>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::installed;
     use crate::services::catalog::Category;
 
     #[test]
@@ -536,20 +502,18 @@ mod tests {
         assert_eq!(suggest(&BTreeSet::new()), None);
     }
 
-    fn installed() -> (tempfile::TempDir, dealphabet_core::Core) {
-        use std::sync::Arc;
-
-        use dealphabet_core::{Core, MemorySecrets};
-
-        let dir = tempfile::tempdir().unwrap();
-        let core = Core::open(
-            dir.path(),
-            vec![Arc::new(crate::DegoogleGmail::new())],
-            Arc::new(MemorySecrets::default()),
-        )
+    fn accept(core: &dealphabet_core::Core, organization: &str, kinds: &str) {
+        let ctx = core.context("degoogle-gmail").unwrap();
+        ctx.with_db(|conn| {
+            conn.execute(
+                "INSERT INTO watch_proposal
+                    (organization, name, count, earliest, latest, kinds, domains, addresses, state)
+                 VALUES (?1, ?1, 1, NULL, NULL, ?2, '', '', 'accepted')",
+                [organization, kinds],
+            )?;
+            Ok(())
+        })
         .unwrap();
-        core.install("degoogle-gmail", &[]).unwrap();
-        (dir, core)
     }
 
     fn seed(core: &dealphabet_core::Core, organization: &str, name: &str, kinds: &str) {
@@ -564,6 +528,36 @@ mod tests {
             Ok(())
         })
         .unwrap();
+    }
+
+    #[test]
+    fn a_service_accepted_from_the_watch_can_be_moved() {
+        let (_dir, core) = crate::installed();
+        let ctx = core.context("degoogle-gmail").unwrap();
+        seed(&core, "lane-and-co.test", "Lane", "shipping");
+        accept(&core, "oak-and-ore.test", "order");
+        move_service(&ctx, "oak-and-ore.test", "earlier").unwrap();
+        move_category(&ctx, "shopping", "earlier").unwrap();
+        set_category(&ctx, "oak-and-ore.test", "health").unwrap();
+        let status = crate::scan_status(&ctx, None).unwrap();
+        let oak = status
+            .services
+            .iter()
+            .find(|row| row.organization == "oak-and-ore.test")
+            .unwrap();
+        assert_eq!(oak.category_id, "health");
+    }
+
+    #[test]
+    fn a_row_that_has_left_the_list_says_so_in_a_sentence() {
+        let (_dir, core) = crate::installed();
+        let ctx = core.context("degoogle-gmail").unwrap();
+        for err in [
+            set_category(&ctx, "gone.test", "health").unwrap_err(),
+            move_service(&ctx, "gone.test", "earlier").unwrap_err(),
+        ] {
+            assert_eq!(err.to_string(), crate::services::scan::NOT_LISTED);
+        }
     }
 
     #[test]

@@ -18,6 +18,7 @@ import { PLUGIN } from "../../plugin.ts";
 import { FiltersAndLabels, ForwardMail } from "./Followup.tsx";
 import { MoveCheck } from "./MoveCheck.tsx";
 import { CalendarStep, ContactsStep, MailStep } from "./MoveItems.tsx";
+import { moveRunning } from "./moveNotes.ts";
 import { moveSteps, type StepId } from "./moveSteps.ts";
 import styles from "./MoveSteps.module.css";
 
@@ -32,7 +33,7 @@ export function Move() {
   useEffect(() => {
     void unwrap(commands.gmailStartJourney()).catch(() => undefined);
   }, []);
-  usePolled(() => unwrap(commands.gmailMoveState()), 1000, {
+  usePolled(() => unwrap(commands.gmailMoveState()), (last) => (moveRunning(last?.state) ? 1000 : 5000), {
     onData: setView,
     onError: (err) => setError(errorText(err)),
   });

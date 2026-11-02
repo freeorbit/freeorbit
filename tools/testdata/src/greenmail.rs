@@ -20,7 +20,7 @@ pub const PASSWORD: &str = "dlph-app-password-1";
 pub const SHARED_NAME: &str = "dealphabet-greenmail";
 /// Mailbox users the test container has besides `USER`, one per test, so tests
 /// sharing one container do not see each other's mail.
-const TEST_USERS: usize = 24;
+const TEST_USERS: usize = 32;
 /// A test container stops itself after this long, even if the run is killed.
 const TEST_TIMEOUT_SECS: &str = "900";
 
@@ -113,7 +113,11 @@ impl Greenmail {
     }
 
     fn run(name: &str, port: u16, keep: bool) -> Result<Self, String> {
-        let smtp_port = free_port()?;
+        // Each free port is let go at once, so two asks can return the same one.
+        let mut smtp_port = free_port()?;
+        while smtp_port == port {
+            smtp_port = free_port()?;
+        }
         let plugin_users = crate::test_data_plugins()
             .into_iter()
             .filter_map(|plugin| plugin.mail_server_seed)

@@ -68,13 +68,13 @@ export const commands = {
 	sendChat: (pluginId: string, text: string) => typedError<null, CommandError>(__TAURI_INVOKE("send_chat", { pluginId, text })),
 	/**  Change the model for this plugin only (APP-31). */
 	setPluginModel: (pluginId: string, model: string) => typedError<null, CommandError>(__TAURI_INVOKE("set_plugin_model", { pluginId, model })),
-	/**  The tools this plugin can offer now. Empty with the assistant off. */
+	/**  The actions this plugin can offer now. Empty with the assistant off. */
 	assistantActions: (pluginId: string) => typedError<string[], CommandError>(__TAURI_INVOKE("assistant_actions", { pluginId })),
 	/**  A control asked about something: set the topic, and send its question. */
 	askAssistantAbout: (pluginId: string, actionId: string, subject: string, question: string | null) => typedError<null, CommandError>(__TAURI_INVOKE("ask_assistant_about", { pluginId, actionId, subject, question })),
 	/**  The user left what the topic was about. */
 	clearAssistantTopic: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("clear_assistant_topic", { pluginId })),
-	/**  Ask the model to write a tool's text. It arrives in `assistant_draft`. */
+	/**  Ask the model to write an action's text. It arrives in `assistant_draft`. */
 	startAssistantDraft: (pluginId: string, actionId: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_assistant_draft", { pluginId, actionId })),
 	/**  How the plugin's draft stands. */
 	assistantDraft: (pluginId: string) => typedError<DraftState_Serialize, CommandError>(__TAURI_INVOKE("assistant_draft", { pluginId })),
@@ -215,7 +215,7 @@ export const commands = {
 	gmailWatchTakeout: (path: string) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_takeout", { path })),
 	/**  Add a proposed service to Accounts, or dismiss it (GM-21). */
 	gmailWatchDecide: (organization: string, accept: boolean) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_decide", { organization, accept })),
-	/**  Stop or start watching. Waiting proposals stay (GM-21). */
+	/**  Stop or start watching. Waiting senders stay (GM-21). */
 	gmailWatchStop: (stopped: boolean) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_stop", { stopped })),
 	/**  Mark the final backup done, skip it, or undo either (GM-22). */
 	gmailFinishBackup: (state: BackupState) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_finish_backup", { state })),
@@ -618,8 +618,6 @@ export type CopyView_Deserialize = {
 	folders: CopyFolder_Deserialize[],
 	/**  Copies the ticked folders add up to. A message in two folders counts twice. */
 	copies: number,
-	running: boolean,
-	paused: boolean,
 	done: number,
 	total: number,
 	/**  Every ticked folder is copied and its count is the same or accepted. */
@@ -634,8 +632,6 @@ export type CopyView_Serialize = {
 	folders: CopyFolder_Serialize[],
 	/**  Copies the ticked folders add up to. A message in two folders counts twice. */
 	copies: number,
-	running: boolean,
-	paused: boolean,
 	done: number,
 	total: number,
 	/**  Every ticked folder is copied and its count is the same or accepted. */
@@ -1429,6 +1425,8 @@ export type ProposalState_Deserialize = {
 	afterLines: number,
 	/**  The user's tools called for this, in order. */
 	tools: string[],
+	/**  A tool has been sent something, even if it has not answered yet. */
+	toolInUse: boolean,
 	/**  How many pages a tool read for it. */
 	pagesRead: number,
 	/**  Why no tool was called, if none was. */
@@ -1450,6 +1448,8 @@ export type ProposalState_Serialize = {
 	afterLines: number,
 	/**  The user's tools called for this, in order. */
 	tools: string[],
+	/**  A tool has been sent something, even if it has not answered yet. */
+	toolInUse: boolean,
 	/**  How many pages a tool read for it. */
 	pagesRead: number,
 	/**  Why no tool was called, if none was. */
@@ -1667,6 +1667,8 @@ export type Tell_Deserialize = {
 	/**  Why the last send stopped before it reached anyone, if it did. */
 	problem?: string | null,
 	people: Person_Deserialize[],
+	/**  Everyone picked who is not yet sent or told. */
+	pending: number,
 	subject: string,
 	body: string,
 	/**  The body came from the assistant, so it can go back to the template. */
@@ -1704,6 +1706,8 @@ export type Tell_Serialize = {
 	/**  Why the last send stopped before it reached anyone, if it did. */
 	problem: string | null,
 	people: Person_Serialize[],
+	/**  Everyone picked who is not yet sent or told. */
+	pending: number,
 	subject: string,
 	body: string,
 	/**  The body came from the assistant, so it can go back to the template. */
@@ -1756,13 +1760,24 @@ export type ToolChoice = {
 /**  Why a proposal called no tool, or read no page. */
 export type ToolGap = 
 /**  Nothing stood in the way. */
-"none" | "notConnected" | "notAllowed" | 
+"none" | "notConnected" | 
+/**  Servers are saved, and none answered. */
+"notAnswering" | "notAllowed" | 
 /**  Reading is allowed, and searching is not, so there is nothing to read. */
 "needsSearch";
 
 export type ToolKind = "search" | "read-page";
 
 export type ToolPermission = "ask" | "allow" | "off";
+
+/**  Why a line's tools are what they are, so a line says what really holds. */
+export type ToolReach = 
+/**  At least one server answered. */
+"listed" | 
+/**  No server was asked, as the assistant is off. */
+"assistantOff" | "noServers" | 
+/**  Servers are saved, and none answered. */
+"notAnswering";
 
 /**  The Tool server rows in Settings. */
 export type ToolServer = {
@@ -1799,6 +1814,7 @@ export type ToolUseState_Deserialize = {
 	chosen?: ToolChoice | null,
 	/**  What the user can pick from. */
 	options: ToolChoice[],
+	reach: ToolReach,
 };
 
 /**  One line of "Tools it can use". */
@@ -1811,6 +1827,7 @@ export type ToolUseState_Serialize = {
 	chosen: ToolChoice | null,
 	/**  What the user can pick from. */
 	options: ToolChoice[],
+	reach: ToolReach,
 };
 
 export type UpdateState = UpdateState_Serialize | UpdateState_Deserialize;
@@ -1858,7 +1875,11 @@ export type WatchProblem =
 /**  The provider has no IMAP this app can use (Proton, Tuta). */
 "no-imap" | 
 /**  The provider has IMAP, but the move never connected to it. */
-"not-connected" | "refused" | "unreachable";
+"not-connected" | 
+/**  The server turned down the sign-in. Connecting again clears it. */
+"refused" | 
+/**  The last check found no server. Checks go on, so this can clear itself. */
+"unreachable";
 
 export type WatchSender = WatchSender_Serialize | WatchSender_Deserialize;
 

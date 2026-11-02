@@ -16,6 +16,7 @@ const SCAN_HELP =
 /** The Scan tab on Accounts: start, pause, or resume the header scan, and the services found so far. */
 export function ScanTab({
   status,
+  fromGmail,
   busy,
   onStart,
   onPause,
@@ -23,6 +24,8 @@ export function ScanTab({
   onOpenChecklist,
 }: {
   status: ScanStatus | null;
+  /** Mail came from Gmail over IMAP, so there is no Takeout to name (GM-26). */
+  fromGmail: boolean;
   busy: boolean;
   onStart: () => void;
   onPause: () => void;
@@ -38,9 +41,13 @@ export function ScanTab({
       </StepHelp>
       {phase === "need-archive" && (
         <div className={styles.panel}>
-          <p>The scan reads a Takeout archive you have already brought in.</p>
+          <p>
+            {fromGmail
+              ? "The scan reads your mail once Prepare has read it."
+              : "The scan reads a Takeout archive you have already brought in."}
+          </p>
           <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
-            Bring in a Takeout
+            {fromGmail ? "Go to Prepare" : "Bring in a Takeout"}
           </Button>
         </div>
       )}
@@ -57,7 +64,13 @@ export function ScanTab({
           <div className={styles.progressHead}>
             <div>
               <div className={styles.progressTitle}>
-                {phase === "paused" ? "Scan paused" : phase === "failed" ? "Scan stopped" : "Scanning your Takeout"}
+                {phase === "paused"
+                  ? "Scan paused"
+                  : phase === "failed"
+                    ? "Scan stopped"
+                    : fromGmail
+                      ? "Scanning your mail"
+                      : "Scanning your Takeout"}
               </div>
               <div className={styles.progressMeta}>
                 {status.total > 0

@@ -55,7 +55,7 @@ pub fn gmail_watch_decide(
     finish_view(&core)
 }
 
-/// Stop or start watching. Waiting proposals stay (GM-21).
+/// Stop or start watching. Waiting senders stay (GM-21).
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_watch_stop(core: State<'_, Core>, stopped: bool) -> Result<Finish, CommandError> {

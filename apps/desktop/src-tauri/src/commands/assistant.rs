@@ -44,7 +44,7 @@ pub fn send_chat(
     Ok(())
 }
 
-/// The tools this plugin can offer now. Empty with the assistant off.
+/// The actions this plugin can offer now. Empty with the assistant off.
 #[tauri::command]
 #[specta::specta]
 pub fn assistant_actions(
@@ -76,7 +76,7 @@ pub fn clear_assistant_topic(core: State<'_, Core>, plugin_id: String) -> Result
     Ok(())
 }
 
-/// Ask the model to write a tool's text. It arrives in `assistant_draft`.
+/// Ask the model to write an action's text. It arrives in `assistant_draft`.
 #[tauri::command]
 #[specta::specta]
 pub fn start_assistant_draft(

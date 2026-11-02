@@ -4,6 +4,261 @@ The full record of each closed finding, newest first. Statuses verified, rejecte
 
 Nothing reads this file in full. A review looks up one ID here, from the Closed table in [review-findings.md](review-findings.md).
 
+### STD-005
+
+**The advisory scans leave out fuzz/Cargo.lock, which resolves a different zip from the app**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-DEP addition |
+| Note | Rule added to SEC-DEP on 2026-11-03, the scan covers fuzz/Cargo.lock, and zip is aligned at 9.1.3. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | SKILL.md passes only Cargo.lock and pnpm-lock.yaml. fuzz/Cargo.lock has zip 9.2.2, and Cargo.lock has zip 9.1.3. |
+| Why it matters | Fuzz code has no advisory check, and a clean fuzz run covers a zip the app does not ship. |
+| Suggestion | Scan every committed lockfile, and keep the zip versions aligned. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### CMT-009
+
+**Comments that no longer hold**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed, and the SMTP port moved into `Tell`. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `tell.rs:215-216`, `Move.tsx:29-30`, `chat.rs:46`, `project-structure.md:82`. Verify lowered `TellContacts.tsx:21`, which describes the test server, but the SMTP port is decided in the UI while `tell.rs:375` branches on it. |
+| Why it matters | A wrong comment misleads the next reader. |
+| Suggestion | Correct the lines, and move the port into `Tell`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### CMT-008
+
+**Public functions with no one-line comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium: the scan counts plain getters |
+| Rule | CS-CMT |
+| Note | Fixed: the scan lists 11 left, all plain getters or constructors. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | 109 in `structure.txt`, such as `jobs.rs:123`, `core/lib.rs:94`, `view.rs:20`, `tell.rs:95`. |
+| Why it matters | `state` and `view` do much more than their names say. |
+| Suggestion | Add the line, file by file. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-032
+
+**Three backend functions hold several jobs**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed in 7e9511f. `copy_pass` (135 lines) and `moving::view::state` (132) stay long, since they run straight through one job. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `moving/copy/run.rs:19` 187 lines, `moving/view.rs:20` 146, `tell.rs:95` 110. |
+| Why it matters | `run` mixes control flow with the failure handling in ERR-001. |
+| Suggestion | A `CopyPass` with `prepare`, `copy_one`, and `finish`, `check_done()`, and `load_tell(conn)`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### ARCH-004
+
+**Journey rules are back in the shell's Gmail commands and start-up**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | project-structure.md, apps/desktop |
+| Found | 2026-10-31 at f7e848e |
+| Evidence | `commands/gmail/prepare.rs:157-170` decides a new Gmail source drops archive jobs and forgets the file. `commands/gmail/finish.rs:22-31` holds a queueing rule. `src-tauri/src/lib.rs:161-170` holds the watch's 15-minute timer. `commands/mod.rs:3` says the rules live in core or the plugin. |
+| Why it matters | The plugin's tests cannot reach these rules, and a second plugin would add its own timer to the shell. |
+| Suggestion | Have the plugin return what the shell should do, and give the plugin API a periodic hook. That may need a plugin-api change. |
+| Decision | Accept, fix now, 2026-11-02. |
+| Note | Fixed 2026-10-31, in the commit that sets this status. The plugin returns `CoreStep`s, and `Core::apply` carries them out: `gmail_imap_connect` returns them with its problem line, and `finish/watch.rs` holds the queueing rule and the 15 minutes. `Plugin::tick_every` and `Plugin::tick` are the periodic hook, `Core::tick` runs whichever plugin is on and due, and the shell's one timer names no plugin. Ken chose this shape on 2026-10-31. Plain delete-then-start pairs in the commands stay. Verified 2026-10-31 by the review at be1c00e. 2026-11-02: reopened and lowered to Low by verify. `prepare.rs:72-75`, `:83-86`, `:94-97`, `accounts.rs:33-36`, `moving.rs:55-64`, `:150-154`, and `tell.rs:79-81` order drops, clears, and starts in the shell, while `prepare.rs:161` and `finish.rs` take `CoreStep`s from the plugin. Fixed in 7e9511f, with `CoreStep::Plugin`. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+
+### MOD-036
+
+**The plugin's most-changed file is mostly migrations and re-exports**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-TYPES |
+| Note | Fixed in 386110e. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `backend/src/lib.rs:122-351` is `MIGRATIONS`, 230 of 509 lines. |
+| Why it matters | The `Plugin` impl is hard to find. |
+| Suggestion | Move the constant to `migrations.rs`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-035
+
+**Moving between parts is written by hand in seven places, in two forms**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 386110e. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `TellContacts.tsx:124`, `:196`, `Move.tsx:96`, `Finish.tsx:124`, `Overview.tsx:26`, `ScanTab.tsx:14`, `MoveItemStep.tsx:277`. |
+| Why it matters | Any plugin UI will need it. |
+| Suggestion | `openPart(pluginId, part)` in `plugin-client`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-033
+
+**Unused types, a state nothing writes, and an unused dependency**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | Fixed in 386110e. `serde_json` was a false report, since `tauri::generate_context!` uses it, so it is listed as ignored. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Checkpoint` and `JobId` in `plugin-api/src/jobs.rs`. `JobState::Queued` is never written. `Move.tsx:180-184` cannot happen. `Tell.done` and `Tell.total` are unread. `serde_json` in `src-tauri/Cargo.toml:20`. |
+| Why it matters | Each `Queued` arm suggests a state that does not exist. |
+| Suggestion | Remove them. Add `JobState::is_active()` if a check stays. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-029
+
+**Checklist order scans the list inside a sort, and runs every second**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | Medium: a timing at 2,000 rows would settle it |
+| Rule | CS-LIST |
+| Note | Fixed in 386110e. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `placement.rs:223-228` and `:289-293` run `.find` inside a sort. `Accounts.tsx:69` and `Overview.tsx:90` poll every second, `Overview.tsx:65` writes each time, and `guide.rs:306-310` loads the whole list to find one row. |
+| Why it matters | Work grows faster than the data, on a timer, while nothing has changed. |
+| Suggestion | A name map before the sort, a direct lookup in `shipped_service`, and fast polling only while a job runs. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### TEST-002
+
+**UI logic has no test, and the test command covers only the ui-kit**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in 2872fc4, with pure logic moved out of components. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `replyBlocks.test.ts` is the only UI test file. Untested: `permissionLines.ts`, `tellStatus`, `copyResult`, `copyNote`, `fromGmail`, `itemNote`, `splitServer`, `dayLabel`, `kindsLine`, `webAddress`, `formatBytes`, `percent`. |
+| Why it matters | `webAddress` claims the same rule as the backend with nothing to hold it there. |
+| Suggestion | Widen the test command and start with the pure functions. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### TEST-001
+
+**Limits and fixes with no test**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in 2872fc4. The proxy test fails without the fix. Pause is tested, and the batch size is not. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `MAX_QUESTION_CHARS`, `MAX_DATA_CHARS`, `MAX_NAME` and `MAX_DISTINCT` in `organizations.rs`, `.no_proxy()`, `HEADER_BATCH` and pause, and the tgz progress. |
+| Why it matters | A limit nobody tests can go quietly, and these guard against crafted input. |
+| Suggestion | One small test per limit, at limit + 1, and a loopback test with `HTTP_PROXY` set. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### ERR-003
+
+**Public archive functions return a bare String**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in 19239db for the archive. `filters::parse`, `providers::parse`, and `check_address` keep a bare String, since that text is the sentence shown under a field or a shipped-file check. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `archive.rs:80`, `:92-98`, `:331-336`, `:417`, `:496`, `tgz.rs:14`, `filters.rs:22`, `providers.rs:81`, `setup.rs:138`. |
+| Why it matters | Callers wrap each with `.map_err(PluginError::Other)`. |
+| Suggestion | Return `PluginError`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-034
+
+**Opening the picked archive is written six times**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 19239db. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `save.rs:25-28`, `copy/run.rs:158-162`, `watch.rs:284-288`, `takeout.rs:211-215`, `:247-254`, `scan.rs:181-188`. Only two check for an empty list. |
+| Why it matters | The checks already differ between copies. |
+| Suggestion | `archive::open(ctx, key)`. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-028
+
+**The archive walk is written three times, and the tgz copy lost its progress**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 19239db. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `takeout/archive.rs:120-148` and `:337-347` are one listing pass. `:171-206`, `:207-245`, and `:355-389` are one class match. `progress(` is only at `:152` and `:198`, so tgz at `:233-238` never reports. `kind` is a string. |
+| Why it matters | A .tgz read stays at 0% until it ends, and a new class means editing both branches. |
+| Suggestion | One `walk(files, kind, visit)`, with `kind` an enum. |
+| Decision | Accept, fix now, 2026-11-02. |
+
+### MOD-031
+
+**Page components hold their state, rules, and every branch in one body**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed in c31b7c2 to 6f5a7fa, a commit per screen, with pure functions out first and tests beside them. Nothing changed on screen: the text and control names of 29 screen states and 97 states through dialogs, reorder mode, each Move step, and the panel match a capture from before the split. What stayed long: `SectionEditor` 186, with no state of its own, only fields bound to one section. `Catalog` 171, `Prepare` 165, `Checklist` 157, and `AssistantPanel` 140 hold their state and small named actions, and pass the rest down, so about a third is the prop list. `ForwardMail` 125, three steps in order. `useTell` 122, one owner for what the tab keeps across a visit to the results. `Move` 114, `AddressStep` 104, `TellContacts` 104, and `PluginDetail` 101 run straight through. `Accounts` 191 and `GuideEditor` 163 were not part of this finding. Reviewed 2026-11-03 at 14fa2e9, deep: now fixed. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Checklist.tsx:23` 311 lines, `TellContacts.tsx:44` 307, `Catalog.tsx:43` 289, `Move.tsx:31` 280, `AssistantGroup.tsx:46` 225, `Prepare.tsx:44` 205, `Overview.tsx:80` 199, `AssistantPanel.tsx:102` 188, `SectionEditor` 186, `Setup.tsx:11` 180, `Followup.tsx:47` 172. |
+| Why it matters | Each screen change means reading 200 to 300 lines, and logic in a component cannot be tested alone. |
+| Suggestion | Split into named pieces and hooks, with pure functions out first. |
+| Decision | Accept, fix last and on its own, since it is the riskiest, 2026-11-02. |
+
 ### SEC-021
 
 **A Takeout read keeps every distinct header value, and re-copies the sets every 32 messages**

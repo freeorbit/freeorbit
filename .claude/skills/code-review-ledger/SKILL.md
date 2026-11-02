@@ -63,7 +63,7 @@ SCAN=.cache/review-scan
 rm -rf $SCAN && mkdir -p $SCAN
 cargo audit --json > $SCAN/cargo-audit.json 2> $SCAN/cargo-audit.err
 cargo deny check advisories > $SCAN/deny-advisories.txt 2>&1
-osv-scanner scan source -L Cargo.lock -L pnpm-lock.yaml --format json > $SCAN/osv.json 2> $SCAN/osv.err
+osv-scanner scan source -L Cargo.lock -L pnpm-lock.yaml -L fuzz/Cargo.lock --format json > $SCAN/osv.json 2> $SCAN/osv.err
 pnpm audit --json > $SCAN/pnpm-audit.json 2> $SCAN/pnpm-audit.err
 gitleaks detect --source . --redact --no-banner --report-format json --report-path $SCAN/gitleaks.json > $SCAN/gitleaks.err 2>&1
 ```
