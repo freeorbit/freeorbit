@@ -4,6 +4,7 @@ import type { JourneyPlace, PluginCatalogCopy, PluginSummary_Serialize as Plugin
 import { Button, InfoList, InfoRow, Pill, SectionLabel } from "@dealphabet/ui-kit";
 
 import { permissionLines } from "../permissionLines.ts";
+import { ToolUses } from "./ToolUses.tsx";
 import { findPlugin } from "../plugins.ts";
 import { lineDeclined, moveDetail } from "./catalogParts.ts";
 import styles from "./Catalog.module.css";
@@ -77,6 +78,7 @@ export function PluginDetail({
         </div>
       )}
       <WhatItUses plugin={plugin} declined={declined} onToggleLine={onToggleLine} />
+      {plugin.installed && <ToolUses pluginId={plugin.manifest.id} />}
       {plugin.installed ? (
         <div className={styles.bar}>
           <Button onClick={() => onEnabled(false)} disabled={busy}>
@@ -122,11 +124,15 @@ function WhatItUses({
   declined: Set<string>;
   onToggleLine: (id: string) => void;
 }) {
+  // Once installed, tool lines have their own section and choices.
+  const uses = permissionLines(plugin.manifest).filter(
+    (line) => !plugin.installed || !line.id.startsWith("tool:"),
+  );
   return (
     <div className={styles.uses}>
       <SectionLabel>What it will use</SectionLabel>
       <InfoList variant="joined" label="What it will use">
-        {permissionLines(plugin.manifest).map((line) => (
+        {uses.map((line) => (
           <InfoRow
             key={line.id}
             title={line.title}

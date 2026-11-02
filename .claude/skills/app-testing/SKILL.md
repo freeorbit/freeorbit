@@ -97,11 +97,11 @@ To test a model download, run `DEALPHABET_TEST_MODEL=1 node $S start --fresh`. T
 
 ## 3. Look at every screen
 
-When a change touches many screens, when Ken reports a small visual issue, or when you are unsure a screen looks right, sweep instead of clicking through. It takes about 5 minutes for all of it, and it is not part of the checks.
+When a change touches shared styles, when Ken reports a small visual issue, or when you are unsure a screen looks right, sweep instead of clicking through. It is not part of the checks. Name only the screens a change touches. The whole sweep takes about 5 minutes, so run it only for a change to shared styles or `ui-kit`.
 
 ```bash
 node .claude/skills/app-testing/scripts/sweep.mjs                     # every scenario, in both looks
-node .claude/skills/app-testing/scripts/sweep.mjs gmail-setup-paused  # named scenarios
+node .claude/skills/app-testing/scripts/sweep.mjs gmail-setup-paused app-settings  # named screens, the usual way
 node .claude/skills/app-testing/scripts/sweep.mjs --pass stress       # one look
 node .claude/skills/app-testing/scripts/sweep.mjs --accept            # the latest pictures become the accepted ones
 ```

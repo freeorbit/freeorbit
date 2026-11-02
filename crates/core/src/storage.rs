@@ -84,6 +84,18 @@ const APP_MIGRATIONS: &[Migration] = &[
         PRIMARY KEY (plugin_id, line)
     );
     ALTER TABLE plugin_state ADD COLUMN lines_recorded INTEGER NOT NULL DEFAULT 0;",
+    "CREATE TABLE tool_server (address TEXT PRIMARY KEY);
+    INSERT OR IGNORE INTO tool_server (address)
+        SELECT value FROM settings WHERE key = 'tool_address';
+    DELETE FROM settings WHERE key IN ('tool_address', 'tool_name', 'tool_text');
+    CREATE TABLE plugin_tool_use (
+        plugin_id TEXT NOT NULL,
+        use_id TEXT NOT NULL,
+        permission TEXT NOT NULL,
+        server TEXT,
+        tool TEXT,
+        PRIMARY KEY (plugin_id, use_id)
+    );",
 ];
 
 /// How many migrations this app knows, to spot data from a newer one.
@@ -226,6 +238,7 @@ mod released_migrations {
         "bcc7867e330bba40",
         "aa11a43854badd31",
         "0eb130e828a6b26b",
+        "341b584356166144",
     ];
 
     fn fingerprint(text: &str) -> String {

@@ -28,6 +28,7 @@ pub use jobs::{JobProgress, JobRun, JobSnapshot, JobState, SilentProgress};
 pub use manifest::RESERVED_ID;
 pub use manifest::{
     AccountAccess, AccountRequest, AiAction, Capability, HostRequest, Manifest, RecommendedModel,
+    ToolKind, ToolUse,
 };
 pub use rusqlite;
 pub use secrets::{SecretError, SecretStore};
@@ -108,16 +109,16 @@ pub trait Plugin: Send + Sync {
     }
 
     /// Read a model's reply into a proposal. None when it cannot be read as
-    /// one. `tool_text` is what the user's tool returned, if one ran.
+    /// one. `read` is the pages a tool read for it.
     fn assistant_read_proposal(
         &self,
         ctx: &PluginContext,
         action_id: &str,
         subject: &str,
         reply: &str,
-        tool_text: Option<&str>,
+        read: &[String],
     ) -> Result<Option<AssistantProposal>, PluginError> {
-        let _ = (ctx, action_id, subject, reply, tool_text);
+        let _ = (ctx, action_id, subject, reply, read);
         Ok(None)
     }
 
@@ -128,9 +129,9 @@ pub trait Plugin: Send + Sync {
         action_id: &str,
         subject: &str,
         reply: &str,
-        tool_text: Option<&str>,
+        read: &[String],
     ) -> Result<(), PluginError> {
-        let _ = (ctx, action_id, subject, reply, tool_text);
+        let _ = (ctx, action_id, subject, reply, read);
         Err(PluginError::Other("This helper cannot do that.".into()))
     }
 

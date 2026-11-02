@@ -93,6 +93,7 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
+| 25. Tools per plugin | APP-32, APP-33, GM-29 | App, Gmail | Several tool servers in Settings. A plugin declares what it can use, the app matches each line to a tool, and each plugin has Ask each time, Allow, or Off. Find and Check become fixed steps: one search, then up to 3 pages. The model still calls nothing. | None | Waiting | Built 2026-11-03. Waits on the code review, and a ready-made search server is not chosen. |
 | 12b. Guide sources | APP-24, GM-16, GM-27, GM-29, GM-31 | App, Gmail | A guide's sources and checked date in the service file, the ui-kit list with its tip, sources on a proposal, kept only if the tool returned them, and sources kept with a saved guide, removable in the editor. Comes before the catalog tool. | None | Waiting | Built 2026-11-02. The proposal panel is covered by tests and not yet seen in the running app. |
 
 ### Not started
@@ -101,7 +102,6 @@ None.
 | --- | --- | --- | --- | --- | --- | --- |
 | 19c. Release workflow | APP-27 | App | One step that builds, signs, and publishes a release with its feed. | None | Not started | Waits on the release host. |
 | 22. Catalog tool | none | Gmail | `tools/catalog`, as planned in [catalog-tool.md](../plugins/degoogle-gmail/catalog-tool.md): reads a Takeout or a mail file, finds missing and outdated guides, and writes service files from a model's structured reply, with a TUI. | `ratatui` and `crossterm`, in that crate only | Not started | The small real test passed on 2026-11-02. |
-| 25. Tools per plugin | APP-32, APP-33, GM-29 | App, Gmail | Several tool servers in Settings. A plugin declares what it can use, the app matches each line to a tool, and each plugin has Ask each time, Allow, or Off. Find and Check become fixed steps: one search, then up to 3 pages. The model still calls nothing. | None | Not started | Stories and frames accepted 2026-11-03. It needs a real server with a search and a fetch tool first. |
 
 ## Open questions
 
@@ -141,7 +141,8 @@ The one place for every question the app and its plugins have not settled: desig
 - **What the assistant may see** beyond 20d. Chunk 20d shows only what a pressed control adds (decided 2026-11-01). Checklist-wide questions and message contents stay undecided.
 - **Real models.** Chunk 20d ran against a stub model. How well a real model compares, explains, and keeps both addresses in a draft is not tested.
 - **Real models and tools for proposals.** Run once on 2026-11-02 with Playwright MCP v0.0.83 and `llama3.2` on Ollama 0.40.11. The app connected, listed 25 tools, called `browser_navigate`, and Ollama took `response_format` and returned a proposal in about 8 seconds. Two faults remain. `browser_navigate` returns a pointer to a file, not the page, so the model saw no page text and invented its steps and links, while the panel still said it used the tool. No Playwright tool both opens a page and returns its text in one call. Find and Check need either a search-style tool that takes one string, or a second call. The llama.cpp runner is not tested, and it and Ollama have no retry without JSON mode. A cloud service does, after a 400.
-- **Check a real search and fetch server.** Before building chunk 25, one run to confirm such a server returns real page text, since Playwright did not. If none does, the design changes.
+- **Real page text for proposals.** Tested on 2026-11-03 with a throwaway server of our own that searches DuckDuckGo and reads the top 3 pages, as chunk 25's steps would, with `llama3.2` on Ollama. With real page text, PayPal's guide matched PayPal's help page, its source passed the rules, and no link was marked. Spotify's steps were plausible, with no source. Amazon's came back as broken steps with stray JSON, and Save was still offered. LinkedIn had no answer after 22 seconds. So the design holds, and the quality depends on the model and the pages. Chunk 25 refuses a reply with broken steps.
+- **A ready-made search server.** Our test server is not something to ship or recommend. `searxng-mcp-server` looks closest among those found, and it is a small third-party project that nobody here has reviewed. Pick one before chunk 25's docs tell a user what to run.
 - **A model per task.** Using local for one control and cloud for another, on its own, is not designed (2026-11-02). A plugin uses one model until the user changes it. It waits for a real need.
 - **20e assumptions, for correction.** No sign-in token for the tool server. When the tool fails, the panel says so and no model is asked. A reply that cannot be read as a proposal shows an error line and no Save. A proposal stays through closing the panel and ends when the user leaves the row, like its topic.
 

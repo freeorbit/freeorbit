@@ -1,114 +1,82 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, unwrap, useAction, type ToolServer } from "@dealphabet/plugin-client";
-import { Button, counted, ErrorLine, FormRow, Select, Status } from "@dealphabet/ui-kit";
+import { Button, counted, ErrorLine, FormRow, Status } from "@dealphabet/ui-kit";
 
 import styles from "./Settings.module.css";
 
 // app-settings-tool and app-settings-tool-empty (APP-32). The user runs the
-// server. The app connects to it and calls one tool, and never sets it up.
+// servers and gives only their addresses. What each plugin may use of them is
+// on its page in the Catalog (APP-33).
 export function ToolServerRows() {
-  const [server, setServer] = useState<ToolServer | null>(null);
+  const [servers, setServers] = useState<ToolServer[] | null>(null);
   const [address, setAddress] = useState("");
-  const [text, setText] = useState("");
   const { busy, error, setError, run } = useAction();
 
-  const show = (next: ToolServer) => {
-    setServer(next);
-    setAddress(next.address ?? "");
-    setText(next.text);
-  };
-
-  const load = () => unwrap(commands.toolServer()).then(show);
+  const load = () => unwrap(commands.toolServers()).then(setServers);
 
   useEffect(() => {
     load().catch((err: unknown) => setError(errorText(err)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!server) return <ErrorLine text={error} />;
+  if (!servers) return <ErrorLine text={error} />;
 
-  const connect = () => void run(async () => show(await unwrap(commands.connectToolServer(address))));
-  const check = () => void run(load);
-  const remove = () =>
+  const connect = () =>
     void run(async () => {
-      await unwrap(commands.removeToolServer());
+      setServers(await unwrap(commands.connectToolServer(address)));
+      setAddress("");
+    });
+  const check = () => void run(load);
+  const remove = (gone: string) =>
+    void run(async () => {
+      await unwrap(commands.removeToolServer(gone));
       await load();
     });
-  const choose = (tool: string, sent: string) =>
-    void run(async () => show(await unwrap(commands.setToolChoice(tool, sent))));
 
-  if (!server.address) {
-    return (
-      <>
-        <FormRow
-          label="Tool server"
-          note="Nothing is connected. Add the address of a server you run, so the assistant can reach the web. The app does not install or start it."
-        >
-          <input
-            className={styles.address}
-            aria-label="Tool server address"
-            placeholder="http://127.0.0.1:8931/mcp"
-            value={address}
-            onChange={(event) => setAddress(event.target.value)}
-          />
-          <Button disabled={busy || !address.trim()} onClick={connect}>
-            Connect
-          </Button>
-        </FormRow>
-        <ErrorLine text={error} />
-      </>
-    );
-  }
+  const note =
+    servers.length === 0
+      ? "Nothing is connected. Add the address of a server you run, so the assistant can reach the web. The app does not install or start it."
+      : "You run these servers. The app does not install or start them. What each plugin may use is on its page in the Catalog.";
 
-  const tool = server.tool ?? "";
   return (
     <>
-      <FormRow
-        label="Tool server"
-        note={
-          <>
-            {server.answering ? (
-              <Status state="done">Connected. {counted(server.found, "tool", "tools")} found.</Status>
-            ) : (
-              <Status state="failed">Not answering.</Status>
-            )}{" "}
-            You run this server. The app does not install or start it.
-          </>
-        }
-      >
-        <span>
-          {server.address}
-          {!server.encrypted && " (not encrypted)"}
-        </span>
-        <Button disabled={busy} onClick={check}>
-          Check again
-        </Button>
-        <Button disabled={busy} onClick={remove}>
-          Remove
-        </Button>
-      </FormRow>
-      <FormRow label="Tool to use" note="Called once each time you press a button that needs it, such as Find a guide.">
-        <Select
-          label="Tool to use"
-          value={tool}
-          options={(server.tools.includes(tool) || !tool ? server.tools : [tool, ...server.tools]).map((name) => ({
-            value: name,
-            label: name,
-          }))}
-          onChange={(next) => choose(next, text)}
-        />
-      </FormRow>
-      <FormRow label="Text to send" note="{service} becomes the service name. What comes back is only text for the assistant.">
-        <input
-          className={styles.address}
-          aria-label="Text to send"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onBlur={() => {
-            if (text.trim() !== server.text) choose(tool, text);
-          }}
-        />
+      <FormRow label="Tool servers" note={note}>
+        <div className={styles.servers}>
+          {servers.map((server) => (
+            <div key={server.address}>
+              <div className={styles.buttons}>
+                <span className={styles.address}>{server.address}</span>
+                <Button disabled={busy} onClick={check}>
+                  Check again
+                </Button>
+                <Button disabled={busy} onClick={() => remove(server.address)}>
+                  Remove
+                </Button>
+              </div>
+              <div className={styles.serverNote}>
+                {server.answering ? (
+                  <Status state="done">Connected. {counted(server.found, "tool", "tools")} found.</Status>
+                ) : (
+                  <Status state="waiting">Not answering.</Status>
+                )}
+                {!server.encrypted && " This is another computer. What a plugin sends goes there, and it is not encrypted."}
+              </div>
+            </div>
+          ))}
+          <div className={styles.buttons}>
+            <input
+              className={styles.address}
+              aria-label="Tool server address"
+              placeholder="http://127.0.0.1:8931/mcp"
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+            />
+            <Button disabled={busy || !address.trim()} onClick={connect}>
+              Connect
+            </Button>
+          </div>
+        </div>
       </FormRow>
       <ErrorLine text={error} />
     </>

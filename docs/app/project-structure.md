@@ -167,7 +167,7 @@ Each word has one meaning in code, docs, and screens (CS-NAME).
 | --- | --- | --- |
 | Plugin | A journey the app hosts, such as De-Google Gmail | A tool, or a tool server |
 | Action | What a plugin offers the assistant, started by a control the user pressed | A tool |
-| Tool | What the user's own tool server offers, called once for a button | An action |
+| Tool | What the user's own tool server offers, called in a plugin's fixed steps | An action |
 | Topic | What the panel is about, set by an action | A conversation |
 | Proposal | A structured reply the user may save | A guide, until saved |
 | Guide | Steps for one service: ours ships with the plugin, and theirs is the user's own | A help strip |

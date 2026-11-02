@@ -27,6 +27,9 @@ pub struct Manifest {
     /// Inert while AI is off.
     #[serde(default)]
     pub ai_actions: Vec<AiAction>,
+    /// What it can use of the user's tool servers, in plain words (APP-33).
+    #[serde(default)]
+    pub tool_uses: Vec<ToolUse>,
     /// A model from the app's own list to suggest. It cannot name anything else.
     #[serde(default)]
     pub recommended_model: Option<RecommendedModel>,
@@ -74,6 +77,25 @@ pub struct HostRequest {
 pub struct AiAction {
     pub id: String,
     pub label: String,
+}
+
+/// Something a plugin can use of a tool server, without naming a tool (APP-33).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct ToolUse {
+    pub id: String,
+    pub kind: ToolKind,
+    /// The line's name, such as "Search the web".
+    pub label: String,
+    /// What it sends and how often, in plain words.
+    pub sends: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum ToolKind {
+    Search,
+    ReadPage,
 }
 
 /// Something a plugin call needs. Core checks it against the approved manifest.
@@ -131,7 +153,8 @@ impl Manifest {
                 self.ai_actions
                     .iter()
                     .map(|t| format!("AI action {}", t.id)),
-            );
+            )
+            .chain(self.tool_uses.iter().map(|t| format!("tool use {}", t.id)));
         for id in ids {
             if !seen.insert(id.clone()) {
                 return Err(ManifestError::Duplicate(id));

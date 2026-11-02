@@ -34,8 +34,10 @@ pub struct AssistantDraft {
 pub struct ProposalAsk {
     /// What the user pressed, as the panel shows it.
     pub asked: String,
-    /// The only thing that goes to the user's tool.
-    pub service: String,
+    /// What goes to a search tool, and nothing else from the plugin does.
+    pub search: String,
+    /// How many of the results a read tool may open.
+    pub read_limit: u32,
     pub instructions: String,
     pub request: String,
 }

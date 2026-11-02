@@ -11,4 +11,5 @@ pub mod panel;
 pub mod proposal;
 pub(crate) mod runner;
 pub mod tool_server;
+pub mod tool_uses;
 pub mod types;

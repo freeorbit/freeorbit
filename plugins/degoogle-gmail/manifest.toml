@@ -52,6 +52,18 @@ label = "Find or check the steps to change your email on a service"
 id = "draft-notification"
 label = "Draft the message to your contacts"
 
+[[tool_uses]]
+id = "search-web"
+kind = "search"
+label = "Search the web"
+sends = "Sends a service name, for Find and Check."
+
+[[tool_uses]]
+id = "read-page"
+kind = "read-page"
+label = "Read a web page"
+sends = "Sends up to 3 addresses from that search."
+
 [recommended_model]
 id = "gemma-4-e4b"
 reason = "It suits this plugin's guides and drafts."

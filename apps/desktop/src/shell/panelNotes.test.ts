@@ -7,7 +7,7 @@ import { modelPlace, whereItGoes } from "./panelNotes.ts";
 
 const panel = (over: object) =>
   ({ cloud: false, onThisComputer: false, server: "ai.example", encrypted: true, ...over }) as unknown as AssistantPanel;
-const chat = (tool: string | null) => ({ proposal: tool ? { tool } : null }) as unknown as ChatState;
+const chat = (tool: string | null) => ({ proposal: tool ? { tools: [tool] } : null }) as unknown as ChatState;
 
 test("on this computer, nothing is sent, unless a tool is in use", () => {
   const here = panel({ onThisComputer: true });

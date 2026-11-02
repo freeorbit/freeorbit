@@ -297,7 +297,7 @@ Acceptance:
 - On the plugin's page in the Catalog, each line has a choice: Ask each time, Allow, or Off. Ask each time is selected until I change it.
 - Each plugin has its own choices. Changing one does not change another.
 - The app finds a tool on my servers that fits each line, and shows which. When more than one fits, or it is not sure, I pick. When none fits, the line says so.
-- With Ask each time, I see exactly what will be sent and to which server before anything is sent, and I can say no.
+- With Ask each time, I see exactly what will be sent and to which server before anything is sent, and I can say no. A later step that depends on an earlier one asks when its text is known.
 - With Off, or with nothing that fits, the buttons that need it say so, and the plugin still works.
 - A plugin's fixed steps stay within what its line says. A page a tool read cannot add a call.
 - The step finishes with AI off.

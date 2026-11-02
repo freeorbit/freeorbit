@@ -1,40 +1,148 @@
-//! A structured proposal from a pressed button (GM-29, APP-32). The app calls
-//! the user's tool once, if one is connected, and a model writes a reply with
-//! what came back as data. The plugin reads the reply, and stores it only when
-//! the user presses Save.
+//! A structured proposal from a pressed button (GM-29, APP-33). The plugin's
+//! fixed steps run here: one search, then up to its limit of the https results,
+//! and a model writes a reply with what came back as data. A page cannot add a
+//! step. The plugin reads the reply, and stores it only when the user presses
+//! Save.
 
 use serde_json::json;
 
 use crate::ai::chat::{marked_data, Ask};
-use crate::ai::tool_server::ToolCall;
-use crate::ai::types::{ChatLine, Held, ProposalState, Speaker};
+use crate::ai::tool_uses::{https_addresses, PlannedTool, ToolGap, ToolPlan};
+use crate::ai::types::{ChatLine, Held, ProposalState, Speaker, ToolAsk};
 use crate::{Core, CoreError};
 
-/// Call the tool, ask the model, and leave the reply for the panel. A tool
-/// that fails ends it there, so a model never answers in its place.
-fn run_proposal(mut ask: Ask, call: Option<ToolCall>, service: String) {
-    if let Some(call) = call {
-        match call.run(&service) {
-            Ok(text) => {
-                let data = marked_data(&text);
-                let plugin_id = ask.plugin_id.clone();
-                let kept = ask
-                    .chats
-                    .with(&plugin_id, |held| held.proposal.tool_text = Some(text));
-                if let Err(err) = kept {
-                    ask.chats
-                        .finish_proposal(&plugin_id, String::new(), Some(err.to_string()));
-                    return;
-                }
-                ask.messages
-                    .insert(2, json!({ "role": "system", "content": data }));
-            }
-            Err(problem) => {
-                ask.chats
-                    .finish_proposal(&ask.plugin_id, String::new(), Some(problem));
-                return;
+/// Most of the search kept for the model, and of each page, so three pages
+/// still fit with the instructions in a small model's context.
+const MAX_SEARCH_CHARS: usize = 2_000;
+const MAX_PAGE_CHARS: usize = 3_000;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Stage {
+    Search,
+    Read,
+    Model,
+}
+
+/// Where a proposal's fixed steps have got to.
+pub(crate) struct Steps {
+    plan: ToolPlan,
+    query: String,
+    read_limit: usize,
+    stage: Stage,
+    /// The user said yes to the step this has reached.
+    approved: bool,
+    addresses: Vec<String>,
+    /// What came back, for the model.
+    data: Vec<String>,
+}
+
+impl Steps {
+    fn next_stage(&mut self) {
+        self.approved = false;
+        self.stage = match self.stage {
+            Stage::Search => Stage::Read,
+            Stage::Read | Stage::Model => Stage::Model,
+        };
+    }
+
+    /// The tool for this stage, when it has something to do.
+    fn tool(&self) -> Option<PlannedTool> {
+        match self.stage {
+            Stage::Search => self.plan.search.clone(),
+            Stage::Read if !self.addresses.is_empty() => self.plan.read.clone(),
+            Stage::Read | Stage::Model => None,
+        }
+    }
+
+    /// What this stage would send, one line each.
+    fn sending(&self) -> Vec<String> {
+        match self.stage {
+            Stage::Search => vec![self.query.clone()],
+            Stage::Read | Stage::Model => self.addresses.clone(),
+        }
+    }
+}
+
+fn cut(text: &str, limit: usize) -> String {
+    text.chars().take(limit).collect()
+}
+
+/// Note a tool that ran. A proposal the user left is gone, and that is fine.
+fn note_tool(ask: &Ask, tool: &str, read: Option<&str>) {
+    let _ = ask.chats.with(&ask.plugin_id, |held| {
+        if let Some(address) = read {
+            held.proposal.read.push(address.to_owned());
+        }
+        if let Some(proposal) = held.chat.proposal.as_mut() {
+            proposal.pages_read += u32::from(read.is_some());
+            if !proposal.tools.iter().any(|used| used == tool) {
+                proposal.tools.push(tool.to_owned());
             }
         }
+    });
+}
+
+/// Stop until the user answers. The conversation stays usable meanwhile.
+fn park(ask: Ask, steps: Steps, step: &PlannedTool) {
+    let question = ToolAsk {
+        label: step.label.clone(),
+        tool: step.call.tool.clone(),
+        server: step.call.address.clone(),
+        sending: steps.sending(),
+    };
+    let chats = ask.chats.clone();
+    let plugin_id = ask.plugin_id.clone();
+    let _ = chats.with(&plugin_id, |held| {
+        held.chat.replying = false;
+        if let Some(proposal) = held.chat.proposal.as_mut() {
+            proposal.asking = Some(question);
+            held.proposal.parked = Some((ask, steps));
+        }
+    });
+}
+
+/// Run the steps, and leave the reply for the panel. A search that fails ends
+/// it there, so a model never answers in its place. A page that fails is passed
+/// over, and still counts towards the limit.
+fn run_proposal(mut ask: Ask, mut steps: Steps) {
+    while steps.stage != Stage::Model {
+        let Some(step) = steps.tool() else {
+            steps.next_stage();
+            continue;
+        };
+        if step.ask && !steps.approved {
+            park(ask, steps, &step);
+            return;
+        }
+        if steps.stage == Stage::Search {
+            match step.call.run(&steps.query) {
+                Ok(text) => {
+                    steps.addresses = https_addresses(&text);
+                    steps.addresses.truncate(steps.read_limit);
+                    steps.data.push(cut(&text, MAX_SEARCH_CHARS));
+                    note_tool(&ask, &step.call.tool, None);
+                }
+                Err(problem) => {
+                    let id = ask.plugin_id.clone();
+                    ask.chats.finish_proposal(&id, String::new(), Some(problem));
+                    return;
+                }
+            }
+        } else {
+            for address in std::mem::take(&mut steps.addresses) {
+                if let Ok(text) = step.call.run(&address) {
+                    steps
+                        .data
+                        .push(format!("Page: {address}\n{}", cut(&text, MAX_PAGE_CHARS)));
+                    note_tool(&ask, &step.call.tool, Some(&address));
+                }
+            }
+        }
+        steps.next_stage();
+    }
+    for text in steps.data.iter().rev() {
+        ask.messages
+            .insert(2, json!({ "role": "system", "content": marked_data(text) }));
     }
     let (reply, problem) = ask.whole_reply();
     ask.chats.finish_proposal(&ask.plugin_id, reply, problem);
@@ -60,10 +168,10 @@ impl Core {
             .assistant_proposal_ask(&ctx, action_id, subject)?
             .ok_or_else(refused)?;
         let target = self.chat_target(plugin_id)?;
-        let call = self.tool_call()?;
-        let tool = call.as_ref().map(|call| call.tool.clone());
+        let plan = self.tool_plan(plugin_id)?;
+        let gap = plan.gap;
         let started = self.chats.with(plugin_id, |held| {
-            if held.chat.replying {
+            if held.chat.replying || held.proposal.parked.is_some() {
                 return false;
             }
             held.chat.topic = Some(topic);
@@ -81,7 +189,7 @@ impl Core {
             held.chat.proposal = Some(ProposalState {
                 running: true,
                 after_lines: held.chat.lines.len() as u32,
-                tool,
+                gap,
                 ..ProposalState::default()
             });
             true
@@ -97,11 +205,49 @@ impl Core {
             json!({ "role": "system", "content": marked_data(&ask.request) }),
             json!({ "role": "user", "content": ask.asked }),
         ];
-        let service = ask.service;
+        let steps = Steps {
+            plan,
+            query: ask.search,
+            read_limit: ask.read_limit as usize,
+            stage: Stage::Search,
+            approved: false,
+            addresses: Vec::new(),
+            data: Vec::new(),
+        };
         self.ask(plugin_id, target, messages, true)
-            .start("dealphabet-proposal", move |work| {
-                run_proposal(work, call, service)
-            })
+            .start("dealphabet-proposal", move |work| run_proposal(work, steps))
+    }
+
+    /// The user's answer to a step on Ask each time. With no, a search is not
+    /// sent and the model answers from what it knows. A read is left out.
+    pub fn answer_tool_ask(&self, plugin_id: &str, send: bool) -> Result<(), CoreError> {
+        let parked = self.chats.with(plugin_id, |held| {
+            if held.chat.replying {
+                return None;
+            }
+            let parked = held.proposal.parked.take()?;
+            held.chat.replying = true;
+            if let Some(proposal) = held.chat.proposal.as_mut() {
+                proposal.asking = None;
+                if !send && parked.1.stage == Stage::Search {
+                    proposal.gap = ToolGap::NotAllowed;
+                }
+            }
+            Some(parked)
+        })?;
+        let Some((ask, mut steps)) = parked else {
+            return Err(CoreError::Refused(
+                "Nothing is waiting for an answer.".into(),
+            ));
+        };
+        if send {
+            steps.approved = true;
+        } else {
+            steps.addresses.clear();
+            steps.plan.search = None;
+            steps.next_stage();
+        }
+        ask.start("dealphabet-proposal", move |work| run_proposal(work, steps))
     }
 
     /// Read a finished reply for the panel, through the plugin each time, so a
@@ -109,19 +255,15 @@ impl Core {
     pub(crate) fn read_proposal(&self, plugin_id: &str) -> Result<(), CoreError> {
         let held = self.chats.with(plugin_id, |held| {
             let found = held.proposal.reply.clone().zip(held.topic_source.clone());
-            (found, held.proposal.tool_text.clone())
+            (found, held.proposal.read.clone())
         })?;
-        let (Some((reply, (action_id, subject))), tool_text) = held else {
+        let (Some((reply, (action_id, subject))), read) = held else {
             return Ok(());
         };
         let ctx = self.context(plugin_id)?;
-        let view = self.plugin(plugin_id)?.assistant_read_proposal(
-            &ctx,
-            &action_id,
-            &subject,
-            &reply,
-            tool_text.as_deref(),
-        )?;
+        let view = self
+            .plugin(plugin_id)?
+            .assistant_read_proposal(&ctx, &action_id, &subject, &reply, &read)?;
         self.chats.with(plugin_id, |held| {
             if let Some(proposal) = held.chat.proposal.as_mut() {
                 proposal.unreadable = view.is_none();
@@ -136,18 +278,18 @@ impl Core {
         self.require_on(plugin_id)?;
         let refused = || CoreError::Refused("There is no proposal to save.".into());
         self.read_proposal(plugin_id)?;
-        let (reply, source, view, tool_text) = self.chats.with(plugin_id, |held| {
+        let (reply, source, view, read) = self.chats.with(plugin_id, |held| {
             let view = held.chat.proposal.as_ref().and_then(|p| p.view.clone());
             let reply = held.proposal.reply.clone();
             (
                 reply,
                 held.topic_source.clone(),
                 view,
-                held.proposal.tool_text.clone(),
+                held.proposal.read.clone(),
             )
         })?;
-        let (Some(reply), Some((action_id, subject)), Some(view), tool_text) =
-            (reply, source, view, tool_text)
+        let (Some(reply), Some((action_id, subject)), Some(view), read) =
+            (reply, source, view, read)
         else {
             return Err(refused());
         };
@@ -158,13 +300,8 @@ impl Core {
             ));
         }
         let ctx = self.context(plugin_id)?;
-        self.plugin(plugin_id)?.assistant_save_proposal(
-            &ctx,
-            &action_id,
-            &subject,
-            &reply,
-            tool_text.as_deref(),
-        )?;
+        self.plugin(plugin_id)?
+            .assistant_save_proposal(&ctx, &action_id, &subject, &reply, &read)?;
         self.chats.with(plugin_id, Held::end_proposal)
     }
 }

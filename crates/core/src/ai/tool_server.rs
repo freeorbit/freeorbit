@@ -1,7 +1,7 @@
-//! The user's own tool server (APP-32), reached over MCP. The user sets its
-//! address, one of its tools, and the text to send. The app is the caller, once
-//! for each button press, so a model cannot call a tool or choose what it
-//! reads. The app does not install or start the server.
+//! The user's own tool servers (APP-32), reached over MCP. The user gives only
+//! an address. The app is the caller, in a plugin's fixed steps, so a model
+//! cannot call a tool or choose what it reads. The app does not install or
+//! start a server.
 
 use std::future::Future;
 use std::time::Duration;
@@ -11,17 +11,15 @@ use rmcp::service::RunningService;
 use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
 use rmcp::transport::StreamableHttpClientTransport;
 use rmcp::{RoleClient, ServiceExt};
+use rusqlite::params;
 use serde::Serialize;
 use serde_json::{json, Value};
 use specta::Type;
 
 use crate::ai::assistant::{address_host, check_address, is_encrypted, is_this_computer};
 use crate::net::no_redirect_async_client;
-use crate::{settings, Core, CoreError};
+use crate::{Core, CoreError};
 
-pub const DEFAULT_TOOL_TEXT: &str = "How to change the email address on {service}";
-const SERVICE_MARK: &str = "{service}";
-const MAX_TOOL_TEXT_CHARS: usize = 500;
 /// How long a listing may take. A tool runs for longer.
 const LIST_LIMIT: Duration = Duration::from_secs(10);
 const CALL_LIMIT: Duration = Duration::from_secs(60);
@@ -37,24 +35,21 @@ const NOT_ANSWERING: &str = "Your tool did not answer. Check that it is running,
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ToolServer {
-    pub address: Option<String>,
+    pub address: String,
     /// True when the server answered this check.
     pub answering: bool,
     /// Tools the app can call: each takes one piece of text.
     pub tools: Vec<String>,
     pub found: u32,
-    pub tool: Option<String>,
-    pub text: String,
     /// False for plain http off this computer.
     pub encrypted: bool,
 }
 
-/// One call to make, with what the user set.
+/// One tool on one server, for a plugin's fixed steps to call.
 #[derive(Debug, Clone)]
 pub(crate) struct ToolCall {
     pub(crate) address: String,
     pub(crate) tool: String,
-    text: String,
 }
 
 type Session = RunningService<RoleClient, ()>;
@@ -130,12 +125,11 @@ fn result_text(texts: impl Iterator<Item = String>) -> String {
 }
 
 impl ToolCall {
-    /// Call the tool once with the service's name, and return its text.
-    pub(crate) fn run(&self, service: &str) -> Result<String, String> {
-        let query = self.text.replace(SERVICE_MARK, service);
+    /// Call the tool once with this text, and return what it gave back.
+    pub(crate) fn run(&self, query: &str) -> Result<String, String> {
         on_runtime(async {
             let session = connect(&self.address).await?;
-            let result = self.call(&session, &query).await;
+            let result = self.call(&session, query).await;
             let _ = session.cancel().await;
             result
         })
@@ -191,92 +185,67 @@ fn usable_tools(address: &str) -> Result<(Vec<String>, u32), String> {
 }
 
 impl Core {
-    /// The saved tool server. With the assistant off this asks nothing.
-    pub fn tool_server(&self) -> Result<ToolServer, CoreError> {
-        let on = self.assistant_settings()?.on;
+    pub(crate) fn saved_tool_servers(&self) -> Result<Vec<String>, CoreError> {
         let db = self.app_db()?;
-        let address = settings::get(&db, settings::TOOL_ADDRESS)?;
-        let tool = settings::get(&db, settings::TOOL_NAME)?;
-        let text = settings::get(&db, settings::TOOL_TEXT)?
-            .unwrap_or_else(|| DEFAULT_TOOL_TEXT.to_owned());
-        drop(db);
-        let listed = address
-            .as_deref()
-            .filter(|address| on && check_address(address).is_ok())
-            .and_then(|address| usable_tools(address).ok());
-        let answering = listed.is_some();
-        let (tools, found) = listed.unwrap_or_default();
-        Ok(ToolServer {
-            encrypted: address.as_deref().is_none_or(|address| {
-                is_encrypted(address)
-                    || address_host(address).is_some_and(|host| is_this_computer(&host))
-            }),
-            address,
-            answering,
-            tools,
-            found,
-            tool,
-            text,
-        })
+        let mut stmt = db.prepare("SELECT address FROM tool_server ORDER BY rowid")?;
+        let rows = stmt.query_map([], |row| row.get(0))?;
+        Ok(rows.collect::<Result<_, _>>()?)
     }
 
-    /// Connect to a server the user runs. It is saved only if it answers, with
-    /// the first tool the app can call picked for them.
-    pub fn connect_tool_server(&self, address: &str) -> Result<ToolServer, CoreError> {
+    /// The saved servers and what each offers now. With the assistant off this
+    /// asks nothing.
+    pub fn tool_servers(&self) -> Result<Vec<ToolServer>, CoreError> {
+        let on = self.assistant_settings()?.on;
+        Ok(self
+            .saved_tool_servers()?
+            .into_iter()
+            .map(|address| {
+                let listed = (on && check_address(&address).is_ok())
+                    .then(|| usable_tools(&address).ok())
+                    .flatten();
+                let answering = listed.is_some();
+                let (tools, found) = listed.unwrap_or_default();
+                ToolServer {
+                    encrypted: is_encrypted(&address)
+                        || address_host(&address).is_some_and(|host| is_this_computer(&host)),
+                    address,
+                    answering,
+                    tools,
+                    found,
+                }
+            })
+            .collect())
+    }
+
+    /// Connect to a server the user runs. It is saved only if it answers.
+    pub fn connect_tool_server(&self, address: &str) -> Result<Vec<ToolServer>, CoreError> {
         let url = check_address(address)?;
         let (tools, _) = usable_tools(url.as_str()).map_err(CoreError::Refused)?;
-        let Some(first) = tools.first() else {
+        if tools.is_empty() {
             return Err(CoreError::Refused(
                 "That server has no tool that takes a piece of text.".into(),
             ));
-        };
-        let db = self.app_db()?;
-        settings::set(&db, settings::TOOL_ADDRESS, url.as_str())?;
-        settings::set(&db, settings::TOOL_NAME, first)?;
-        drop(db);
-        self.tool_server()
+        }
+        self.app_db()?.execute(
+            "INSERT OR IGNORE INTO tool_server (address) VALUES (?1)",
+            params![url.as_str()],
+        )?;
+        self.tool_servers()
     }
 
-    /// Pick the tool and the text to send.
-    pub fn set_tool_choice(&self, tool: &str, text: &str) -> Result<ToolServer, CoreError> {
-        let text = text.trim();
-        if !text.contains(SERVICE_MARK) {
-            return Err(CoreError::Refused(
-                "Keep {service} in the text, so the tool knows what to look for.".into(),
-            ));
-        }
-        if text.chars().count() > MAX_TOOL_TEXT_CHARS {
-            return Err(CoreError::Refused("That text is too long.".into()));
-        }
+    /// Forget a server, and any line that picked one of its tools. Nothing on
+    /// the server changes.
+    pub fn remove_tool_server(&self, address: &str) -> Result<(), CoreError> {
         let db = self.app_db()?;
-        settings::set(&db, settings::TOOL_NAME, tool)?;
-        settings::set(&db, settings::TOOL_TEXT, text)?;
-        drop(db);
-        self.tool_server()
-    }
-
-    /// Forget the server. Nothing on it changes.
-    pub fn remove_tool_server(&self) -> Result<(), CoreError> {
-        let db = self.app_db()?;
-        settings::clear(&db, settings::TOOL_ADDRESS)?;
-        settings::clear(&db, settings::TOOL_NAME)
-    }
-
-    /// The call a button makes, when a tool is connected.
-    pub(crate) fn tool_call(&self) -> Result<Option<ToolCall>, CoreError> {
-        let db = self.app_db()?;
-        let address = settings::get(&db, settings::TOOL_ADDRESS)?;
-        let tool = settings::get(&db, settings::TOOL_NAME)?;
-        let text = settings::get(&db, settings::TOOL_TEXT)?
-            .unwrap_or_else(|| DEFAULT_TOOL_TEXT.to_owned());
-        if let Some(address) = &address {
-            check_address(address)?;
-        }
-        Ok(address.zip(tool).map(|(address, tool)| ToolCall {
-            address,
-            tool,
-            text,
-        }))
+        db.execute(
+            "DELETE FROM tool_server WHERE address = ?1",
+            params![address],
+        )?;
+        db.execute(
+            "UPDATE plugin_tool_use SET server = NULL, tool = NULL WHERE server = ?1",
+            params![address],
+        )?;
+        Ok(())
     }
 }
 

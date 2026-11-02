@@ -1,0 +1,347 @@
+//! What each plugin may use of the user's tool servers (APP-33). A plugin says
+//! what it can use in plain words. The app finds a tool that fits, and the
+//! user chooses Ask each time, Allow, or Off for each plugin.
+
+use dealphabet_plugin_api::{ToolKind, ToolUse};
+use rusqlite::{params, Connection, OptionalExtension};
+use serde::{Deserialize, Serialize};
+use specta::Type;
+
+use crate::ai::tool_server::ToolCall;
+use crate::{Core, CoreError};
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ToolPermission {
+    #[default]
+    Ask,
+    Allow,
+    Off,
+}
+
+impl ToolPermission {
+    fn id(self) -> &'static str {
+        match self {
+            Self::Ask => "ask",
+            Self::Allow => "allow",
+            Self::Off => "off",
+        }
+    }
+
+    fn parse(id: &str) -> Self {
+        match id {
+            "allow" => Self::Allow,
+            "off" => Self::Off,
+            _ => Self::Ask,
+        }
+    }
+}
+
+/// One tool on one server.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolChoice {
+    pub server: String,
+    pub tool: String,
+}
+
+/// One line of "Tools it can use".
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolUseState {
+    pub id: String,
+    pub label: String,
+    pub sends: String,
+    pub permission: ToolPermission,
+    /// The tool it uses. None when none fits, or the user has to pick.
+    pub chosen: Option<ToolChoice>,
+    /// What the user can pick from.
+    pub options: Vec<ToolChoice>,
+}
+
+/// Why a proposal called no tool, or read no page.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ToolGap {
+    /// Nothing stood in the way.
+    #[default]
+    None,
+    NotConnected,
+    NotAllowed,
+    /// Reading is allowed, and searching is not, so there is nothing to read.
+    NeedsSearch,
+}
+
+/// A step a proposal may run.
+#[derive(Debug, Clone)]
+pub(crate) struct PlannedTool {
+    pub(crate) call: ToolCall,
+    pub(crate) label: String,
+    /// The user is asked first.
+    pub(crate) ask: bool,
+}
+
+/// What a proposal will call.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct ToolPlan {
+    pub(crate) search: Option<PlannedTool>,
+    pub(crate) read: Option<PlannedTool>,
+    pub(crate) gap: ToolGap,
+}
+
+/// True when a tool's name says it does this kind of work.
+fn fits(kind: ToolKind, tool: &str) -> bool {
+    let name = tool.to_lowercase();
+    let words: &[&str] = match kind {
+        ToolKind::Search => &["search"],
+        ToolKind::ReadPage => &["fetch", "read", "scrape", "extract", "get_page"],
+    };
+    words.iter().any(|word| name.contains(word))
+}
+
+/// The tools a line can use, and the one it uses. A name that fits comes
+/// first. With none, or more than one, the user picks.
+fn resolve(
+    kind: ToolKind,
+    saved: Option<ToolChoice>,
+    listed: &[ToolChoice],
+) -> (Option<ToolChoice>, Vec<ToolChoice>) {
+    let fitting: Vec<ToolChoice> = listed
+        .iter()
+        .filter(|choice| fits(kind, &choice.tool))
+        .cloned()
+        .collect();
+    let chosen =
+        saved
+            .filter(|choice| listed.contains(choice))
+            .or_else(|| match fitting.as_slice() {
+                [only] => Some(only.clone()),
+                _ => None,
+            });
+    let options = if fitting.is_empty() {
+        listed.to_vec()
+    } else {
+        fitting
+    };
+    (chosen, options)
+}
+
+fn saved_use(
+    db: &Connection,
+    plugin_id: &str,
+    use_id: &str,
+) -> Result<(ToolPermission, Option<ToolChoice>), CoreError> {
+    let row: Option<(String, Option<String>, Option<String>)> = db
+        .query_row(
+            "SELECT permission, server, tool FROM plugin_tool_use
+             WHERE plugin_id = ?1 AND use_id = ?2",
+            params![plugin_id, use_id],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .optional()?;
+    let Some((permission, server, tool)) = row else {
+        return Ok((ToolPermission::default(), None));
+    };
+    let choice = server
+        .zip(tool)
+        .map(|(server, tool)| ToolChoice { server, tool });
+    Ok((ToolPermission::parse(&permission), choice))
+}
+
+/// Keep a line's choice. A declined line at install starts Off.
+pub(crate) fn save_use(
+    db: &Connection,
+    plugin_id: &str,
+    use_id: &str,
+    permission: ToolPermission,
+    choice: Option<&ToolChoice>,
+) -> Result<(), CoreError> {
+    db.execute(
+        "INSERT INTO plugin_tool_use (plugin_id, use_id, permission, server, tool)
+         VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT(plugin_id, use_id) DO UPDATE SET permission = ?3, server = ?4, tool = ?5",
+        params![
+            plugin_id,
+            use_id,
+            permission.id(),
+            choice.map(|c| &c.server),
+            choice.map(|c| &c.tool)
+        ],
+    )?;
+    Ok(())
+}
+
+/// The first line of this kind, as a step, when it may run.
+fn planned(uses: &[(ToolUse, ToolUseState)], kind: ToolKind) -> Option<PlannedTool> {
+    let (line, state) = uses.iter().find(|(line, _)| line.kind == kind)?;
+    if state.permission == ToolPermission::Off {
+        return None;
+    }
+    let chosen = state.chosen.as_ref()?;
+    Some(PlannedTool {
+        call: ToolCall {
+            address: chosen.server.clone(),
+            tool: chosen.tool.clone(),
+        },
+        label: line.label.clone(),
+        ask: state.permission == ToolPermission::Ask,
+    })
+}
+
+impl Core {
+    fn uses_with_state(&self, plugin_id: &str) -> Result<Vec<(ToolUse, ToolUseState)>, CoreError> {
+        let lines = self.plugin(plugin_id)?.manifest().tool_uses.clone();
+        if lines.is_empty() {
+            return Ok(Vec::new());
+        }
+        let listed: Vec<ToolChoice> = self
+            .tool_servers()?
+            .into_iter()
+            .flat_map(|server| {
+                let address = server.address;
+                server.tools.into_iter().map(move |tool| ToolChoice {
+                    server: address.clone(),
+                    tool,
+                })
+            })
+            .collect();
+        let db = self.app_db()?;
+        lines
+            .into_iter()
+            .map(|line| {
+                let (permission, saved) = saved_use(&db, plugin_id, &line.id)?;
+                let (chosen, options) = resolve(line.kind, saved, &listed);
+                let state = ToolUseState {
+                    id: line.id.clone(),
+                    label: line.label.clone(),
+                    sends: line.sends.clone(),
+                    permission,
+                    chosen,
+                    options,
+                };
+                Ok((line, state))
+            })
+            .collect()
+    }
+
+    /// A plugin's lines, each with what it uses now (APP-33).
+    pub fn tool_uses(&self, plugin_id: &str) -> Result<Vec<ToolUseState>, CoreError> {
+        Ok(self
+            .uses_with_state(plugin_id)?
+            .into_iter()
+            .map(|(_, state)| state)
+            .collect())
+    }
+
+    /// Change one line. Each plugin has its own.
+    pub fn set_tool_use(
+        &self,
+        plugin_id: &str,
+        use_id: &str,
+        permission: ToolPermission,
+        choice: Option<ToolChoice>,
+    ) -> Result<Vec<ToolUseState>, CoreError> {
+        let known = self
+            .plugin(plugin_id)?
+            .manifest()
+            .tool_uses
+            .iter()
+            .any(|line| line.id == use_id);
+        if !known {
+            return Err(CoreError::Refused("This plugin has no such line.".into()));
+        }
+        save_use(
+            &*self.app_db()?,
+            plugin_id,
+            use_id,
+            permission,
+            choice.as_ref(),
+        )?;
+        self.tool_uses(plugin_id)
+    }
+
+    /// What a proposal for this plugin may call now.
+    pub(crate) fn tool_plan(&self, plugin_id: &str) -> Result<ToolPlan, CoreError> {
+        let uses = self.uses_with_state(plugin_id)?;
+        let search = planned(&uses, ToolKind::Search);
+        let read = planned(&uses, ToolKind::ReadPage);
+        let gap = if search.is_some() {
+            ToolGap::None
+        } else if self.saved_tool_servers()?.is_empty() {
+            ToolGap::NotConnected
+        } else if read.is_some() {
+            ToolGap::NeedsSearch
+        } else {
+            ToolGap::NotAllowed
+        };
+        Ok(ToolPlan { search, read, gap })
+    }
+}
+
+/// The distinct https addresses in a tool's text, in order and as written. A
+/// word stops at anything an address cannot hold.
+pub(crate) fn https_addresses(text: &str) -> Vec<String> {
+    let text = text.replace("\\/", "/");
+    let mut found: Vec<String> = Vec::new();
+    for word in text.split(|c: char| c.is_whitespace() || "\"'<>()[]{}`|\\".contains(c)) {
+        let Some(at) = word.to_ascii_lowercase().find("https://") else {
+            continue;
+        };
+        let address = word[at..].trim_end_matches(['.', ',', ';', ':', '!', '?']);
+        let usable = reqwest::Url::parse(address).is_ok_and(|url| url.host_str().is_some());
+        if usable && !found.iter().any(|seen| seen == address) {
+            found.push(address.to_owned());
+        }
+    }
+    found
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn choice(tool: &str) -> ToolChoice {
+        ToolChoice {
+            server: "http://127.0.0.1:1/mcp".to_owned(),
+            tool: tool.to_owned(),
+        }
+    }
+
+    #[test]
+    fn one_tool_that_fits_is_used_and_two_wait_for_the_user() {
+        let listed = [choice("web_search"), choice("fetch_page"), choice("other")];
+        let (chosen, _) = resolve(ToolKind::Search, None, &listed);
+        assert_eq!(chosen, Some(choice("web_search")));
+        let two = [choice("web_search"), choice("news_search")];
+        let (chosen, options) = resolve(ToolKind::Search, None, &two);
+        assert_eq!(chosen, None);
+        assert_eq!(options.len(), 2);
+    }
+
+    #[test]
+    fn a_pick_stays_while_its_server_offers_it() {
+        let listed = [choice("web_search"), choice("news_search")];
+        let (chosen, _) = resolve(ToolKind::Search, Some(choice("news_search")), &listed);
+        assert_eq!(chosen, Some(choice("news_search")));
+        let (chosen, _) = resolve(ToolKind::Search, Some(choice("gone")), &listed[..1]);
+        assert_eq!(chosen, Some(choice("web_search")));
+    }
+
+    #[test]
+    fn with_no_name_that_fits_every_tool_is_offered_and_none_used() {
+        let listed = [choice("lookup")];
+        let (chosen, options) = resolve(ToolKind::ReadPage, None, &listed);
+        assert_eq!(chosen, None);
+        assert_eq!(options, listed);
+    }
+
+    #[test]
+    fn addresses_are_kept_once_and_as_written() {
+        let text = "see https://a.test/x. and HTTPS://B.test/y, http://c.test mailto:a@b.test \
+                    https://a.test/x {\"url\":\"https:\\/\\/d.test\\/z\"}";
+        assert_eq!(
+            https_addresses(text),
+            ["https://a.test/x", "HTTPS://B.test/y", "https://d.test/z"]
+        );
+    }
+}

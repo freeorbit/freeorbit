@@ -276,6 +276,12 @@ pub fn write_fixtures(dir: &Path) -> Result<(), String> {
     write_file(&dir.join("guide-proposal-base.json"), &base)?;
     write_file(&dir.join("guide-link-marks.json"), &pretty(&link_marks())?)?;
     write_file(
+        &dir.join("guide-proposal-broken-steps.json"),
+        &pretty(&json!({
+            "sections": [{ "heading": "Steps", "steps": ["Open your account", ",", "links':[{"] }],
+        }))?,
+    )?;
+    write_file(
         &dir.join("guide-tool-sources.txt"),
         &tool_text(&base_sources()),
     )?;

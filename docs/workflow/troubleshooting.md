@@ -44,7 +44,7 @@ Fix: `Select` in `packages/ui-kit`, drawn with the tokens. Do not use a plain `<
 
 - **Symptom.** Find a guide says it used the tool, but the steps and links are invented. A second Find says "Your tool could not do that."
 - **Cause.** `browser_navigate` in v0.0.83 returns about 320 characters: the code it ran and a pointer to a snapshot file inside the container. The app makes one call, so it never reads the page. The second failure is the browser profile, still held by the first session.
-- **Fix.** Start the server with `--isolated` for the second failure. The first is open, under "Real models and tools for proposals" in [build-order.md](build-order.md#open-questions).
+- **Fix.** Start the server with `--isolated` for the second failure. The first needs a server whose tool returns text, which chunk 25 assumes. See "Real page text for proposals" in [build-order.md](build-order.md#open-questions).
 
 ### A model that fits the computer can still fail on its graphics card
 

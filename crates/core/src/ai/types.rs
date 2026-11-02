@@ -2,6 +2,9 @@
 
 use std::path::PathBuf;
 
+use crate::ai::chat::Ask;
+use crate::ai::proposal::Steps;
+use crate::ai::tool_uses::ToolGap;
 use dealphabet_plugin_api::{AssistantProposal, AssistantTopic};
 use serde::Serialize;
 use specta::Type;
@@ -43,11 +46,28 @@ pub struct ProposalState {
     pub running: bool,
     /// How many lines of the conversation come before it.
     pub after_lines: u32,
-    /// The user's tool, when one was called for this.
-    pub tool: Option<String>,
+    /// The user's tools called for this, in order.
+    pub tools: Vec<String>,
+    /// How many pages a tool read for it.
+    pub pages_read: u32,
+    /// Why no tool was called, if none was.
+    pub gap: ToolGap,
+    /// A step waiting for the user's yes.
+    pub asking: Option<ToolAsk>,
     pub view: Option<AssistantProposal>,
     /// The reply came, and could not be read as a proposal.
     pub unreadable: bool,
+}
+
+/// A tool step on Ask each time: exactly what would be sent, and to where.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolAsk {
+    /// The plugin's words for the step, such as "Search the web".
+    pub label: String,
+    pub tool: String,
+    pub server: String,
+    pub sending: Vec<String>,
 }
 
 /// A piece of text being written, apart from the conversation.
@@ -80,9 +100,10 @@ pub(crate) struct Held {
 pub(crate) struct HeldProposal {
     /// The reply. Only this is saved, never what a page sends.
     pub(crate) reply: Option<String>,
-    /// What the user's tool returned, so the plugin can keep only the sources
-    /// it really gave.
-    pub(crate) tool_text: Option<String>,
+    /// The pages a tool read, so the plugin can keep only those as sources.
+    pub(crate) read: Vec<String>,
+    /// Steps waiting for the user's yes.
+    pub(crate) parked: Option<(Ask, Steps)>,
 }
 
 impl Held {

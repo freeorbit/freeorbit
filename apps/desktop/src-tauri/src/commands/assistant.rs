@@ -3,6 +3,7 @@
 
 use dealphabet_core::ai::panel::AssistantPanel;
 use dealphabet_core::ai::tool_server::ToolServer;
+use dealphabet_core::ai::tool_uses::{ToolChoice, ToolPermission, ToolUseState};
 use dealphabet_core::ai::types::{ChatState, DraftState};
 use dealphabet_core::Core;
 use tauri::{AppHandle, Manager, State};
@@ -108,14 +109,18 @@ pub fn clear_assistant_draft(core: State<'_, Core>, plugin_id: String) -> Result
 /// A control asked for a proposal. It arrives in `chat_state`.
 #[tauri::command]
 #[specta::specta]
-pub fn start_assistant_proposal(
-    core: State<'_, Core>,
+pub async fn start_assistant_proposal(
+    app: AppHandle,
     plugin_id: String,
     action_id: String,
     subject: String,
 ) -> Result<(), CommandError> {
-    core.start_proposal(&plugin_id, &action_id, &subject)?;
-    Ok(())
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Core>()
+            .start_proposal(&plugin_id, &action_id, &subject)
+            .map_err(CommandError::from)
+    })
+    .await?
 }
 
 /// Store the proposal in the panel. `replace` is the user's yes to replacing
@@ -131,13 +136,13 @@ pub fn save_assistant_proposal(
     Ok(())
 }
 
-/// The saved tool server, and what it offers now (APP-32).
+/// The saved tool servers, and what each offers now (APP-32).
 #[tauri::command]
 #[specta::specta]
-pub async fn tool_server(app: AppHandle) -> Result<ToolServer, CommandError> {
+pub async fn tool_servers(app: AppHandle) -> Result<Vec<ToolServer>, CommandError> {
     tauri::async_runtime::spawn_blocking(move || {
         app.state::<Core>()
-            .tool_server()
+            .tool_servers()
             .map_err(CommandError::from)
     })
     .await?
@@ -149,7 +154,7 @@ pub async fn tool_server(app: AppHandle) -> Result<ToolServer, CommandError> {
 pub async fn connect_tool_server(
     app: AppHandle,
     address: String,
-) -> Result<ToolServer, CommandError> {
+) -> Result<Vec<ToolServer>, CommandError> {
     tauri::async_runtime::spawn_blocking(move || {
         app.state::<Core>()
             .connect_tool_server(&address)
@@ -158,27 +163,56 @@ pub async fn connect_tool_server(
     .await?
 }
 
-/// Pick the tool and the text to send.
+/// Forget one tool server.
 #[tauri::command]
 #[specta::specta]
-pub async fn set_tool_choice(
+pub fn remove_tool_server(core: State<'_, Core>, address: String) -> Result<(), CommandError> {
+    core.remove_tool_server(&address)?;
+    Ok(())
+}
+
+/// What a plugin may use, and what each line uses now (APP-33).
+#[tauri::command]
+#[specta::specta]
+pub async fn plugin_tool_uses(
     app: AppHandle,
-    tool: String,
-    text: String,
-) -> Result<ToolServer, CommandError> {
+    plugin_id: String,
+) -> Result<Vec<ToolUseState>, CommandError> {
     tauri::async_runtime::spawn_blocking(move || {
         app.state::<Core>()
-            .set_tool_choice(&tool, &text)
+            .tool_uses(&plugin_id)
             .map_err(CommandError::from)
     })
     .await?
 }
 
-/// Forget the tool server.
+/// Change one line for this plugin only.
 #[tauri::command]
 #[specta::specta]
-pub fn remove_tool_server(core: State<'_, Core>) -> Result<(), CommandError> {
-    core.remove_tool_server()?;
+pub async fn set_plugin_tool_use(
+    app: AppHandle,
+    plugin_id: String,
+    use_id: String,
+    permission: ToolPermission,
+    choice: Option<ToolChoice>,
+) -> Result<Vec<ToolUseState>, CommandError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Core>()
+            .set_tool_use(&plugin_id, &use_id, permission, choice)
+            .map_err(CommandError::from)
+    })
+    .await?
+}
+
+/// The user's answer to a step on Ask each time.
+#[tauri::command]
+#[specta::specta]
+pub fn answer_tool_ask(
+    core: State<'_, Core>,
+    plugin_id: String,
+    send: bool,
+) -> Result<(), CommandError> {
+    core.answer_tool_ask(&plugin_id, send)?;
     Ok(())
 }
 

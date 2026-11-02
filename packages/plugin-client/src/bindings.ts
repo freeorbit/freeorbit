@@ -87,14 +87,18 @@ export const commands = {
 	 *  what they wrote.
 	 */
 	saveAssistantProposal: (pluginId: string, replace: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("save_assistant_proposal", { pluginId, replace })),
-	/**  The saved tool server, and what it offers now (APP-32). */
-	toolServer: () => typedError<ToolServer_Serialize, CommandError>(__TAURI_INVOKE("tool_server")),
+	/**  The saved tool servers, and what each offers now (APP-32). */
+	toolServers: () => typedError<ToolServer[], CommandError>(__TAURI_INVOKE("tool_servers")),
 	/**  Connect to a server the user runs. Saved only if it answers. */
-	connectToolServer: (address: string) => typedError<ToolServer_Serialize, CommandError>(__TAURI_INVOKE("connect_tool_server", { address })),
-	/**  Pick the tool and the text to send. */
-	setToolChoice: (tool: string, text: string) => typedError<ToolServer_Serialize, CommandError>(__TAURI_INVOKE("set_tool_choice", { tool, text })),
-	/**  Forget the tool server. */
-	removeToolServer: () => typedError<null, CommandError>(__TAURI_INVOKE("remove_tool_server")),
+	connectToolServer: (address: string) => typedError<ToolServer[], CommandError>(__TAURI_INVOKE("connect_tool_server", { address })),
+	/**  Forget one tool server. */
+	removeToolServer: (address: string) => typedError<null, CommandError>(__TAURI_INVOKE("remove_tool_server", { address })),
+	/**  What a plugin may use, and what each line uses now (APP-33). */
+	pluginToolUses: (pluginId: string) => typedError<ToolUseState_Serialize[], CommandError>(__TAURI_INVOKE("plugin_tool_uses", { pluginId })),
+	/**  Change one line for this plugin only. */
+	setPluginToolUse: (pluginId: string, useId: string, permission: ToolPermission, choice: ToolChoice | null) => typedError<ToolUseState_Serialize[], CommandError>(__TAURI_INVOKE("set_plugin_tool_use", { pluginId, useId, permission, choice })),
+	/**  The user's answer to a step on Ask each time. */
+	answerToolAsk: (pluginId: string, send: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("answer_tool_ask", { pluginId, send })),
 	/**  Stop suggesting a model for this plugin (APP-30). */
 	dismissModelTip: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("dismiss_model_tip", { pluginId })),
 	/**  The vetted models, and any download under way (APP-13). */
@@ -1034,6 +1038,8 @@ export type Manifest_Deserialize = {
 	storage?: string[],
 	/**  Inert while AI is off. */
 	ai_actions?: AiAction[],
+	/**  What it can use of the user's tool servers, in plain words (APP-33). */
+	tool_uses?: ToolUse[],
 	/**  A model from the app's own list to suggest. It cannot name anything else. */
 	recommended_model?: RecommendedModel | null,
 };
@@ -1051,6 +1057,8 @@ export type Manifest_Serialize = {
 	storage: string[],
 	/**  Inert while AI is off. */
 	ai_actions: AiAction[],
+	/**  What it can use of the user's tool servers, in plain words (APP-33). */
+	tool_uses: ToolUse[],
 	/**  A model from the app's own list to suggest. It cannot name anything else. */
 	recommended_model: RecommendedModel | null,
 };
@@ -1419,8 +1427,14 @@ export type ProposalState_Deserialize = {
 	running: boolean,
 	/**  How many lines of the conversation come before it. */
 	afterLines: number,
-	/**  The user's tool, when one was called for this. */
-	tool?: string | null,
+	/**  The user's tools called for this, in order. */
+	tools: string[],
+	/**  How many pages a tool read for it. */
+	pagesRead: number,
+	/**  Why no tool was called, if none was. */
+	gap: ToolGap,
+	/**  A step waiting for the user's yes. */
+	asking?: ToolAsk | null,
 	view?: AssistantProposal_Deserialize | null,
 	/**  The reply came, and could not be read as a proposal. */
 	unreadable: boolean,
@@ -1434,8 +1448,14 @@ export type ProposalState_Serialize = {
 	running: boolean,
 	/**  How many lines of the conversation come before it. */
 	afterLines: number,
-	/**  The user's tool, when one was called for this. */
-	tool: string | null,
+	/**  The user's tools called for this, in order. */
+	tools: string[],
+	/**  How many pages a tool read for it. */
+	pagesRead: number,
+	/**  Why no tool was called, if none was. */
+	gap: ToolGap,
+	/**  A step waiting for the user's yes. */
+	asking: ToolAsk | null,
 	view: AssistantProposal_Serialize | null,
 	/**  The reply came, and could not be read as a proposal. */
 	unreadable: boolean,
@@ -1718,35 +1738,79 @@ export type Tell_Serialize = {
 /**  The text size. Normal is the default. */
 export type TextSize = "normal" | "small" | "large";
 
-/**  The Tool server rows in Settings. */
-export type ToolServer = ToolServer_Serialize | ToolServer_Deserialize;
+/**  A tool step on Ask each time: exactly what would be sent, and to where. */
+export type ToolAsk = {
+	/**  The plugin's words for the step, such as "Search the web". */
+	label: string,
+	tool: string,
+	server: string,
+	sending: string[],
+};
+
+/**  One tool on one server. */
+export type ToolChoice = {
+	server: string,
+	tool: string,
+};
+
+/**  Why a proposal called no tool, or read no page. */
+export type ToolGap = 
+/**  Nothing stood in the way. */
+"none" | "notConnected" | "notAllowed" | 
+/**  Reading is allowed, and searching is not, so there is nothing to read. */
+"needsSearch";
+
+export type ToolKind = "search" | "read-page";
+
+export type ToolPermission = "ask" | "allow" | "off";
 
 /**  The Tool server rows in Settings. */
-export type ToolServer_Deserialize = {
-	address?: string | null,
+export type ToolServer = {
+	address: string,
 	/**  True when the server answered this check. */
 	answering: boolean,
 	/**  Tools the app can call: each takes one piece of text. */
 	tools: string[],
 	found: number,
-	tool?: string | null,
-	text: string,
 	/**  False for plain http off this computer. */
 	encrypted: boolean,
 };
 
-/**  The Tool server rows in Settings. */
-export type ToolServer_Serialize = {
-	address: string | null,
-	/**  True when the server answered this check. */
-	answering: boolean,
-	/**  Tools the app can call: each takes one piece of text. */
-	tools: string[],
-	found: number,
-	tool: string | null,
-	text: string,
-	/**  False for plain http off this computer. */
-	encrypted: boolean,
+/**  Something a plugin can use of a tool server, without naming a tool (APP-33). */
+export type ToolUse = {
+	id: string,
+	kind: ToolKind,
+	/**  The line's name, such as "Search the web". */
+	label: string,
+	/**  What it sends and how often, in plain words. */
+	sends: string,
+};
+
+/**  One line of "Tools it can use". */
+export type ToolUseState = ToolUseState_Serialize | ToolUseState_Deserialize;
+
+/**  One line of "Tools it can use". */
+export type ToolUseState_Deserialize = {
+	id: string,
+	label: string,
+	sends: string,
+	permission: ToolPermission,
+	/**  The tool it uses. None when none fits, or the user has to pick. */
+	chosen?: ToolChoice | null,
+	/**  What the user can pick from. */
+	options: ToolChoice[],
+};
+
+/**  One line of "Tools it can use". */
+export type ToolUseState_Serialize = {
+	id: string,
+	label: string,
+	sends: string,
+	permission: ToolPermission,
+	/**  The tool it uses. None when none fits, or the user has to pick. */
+	chosen: ToolChoice | null,
+	/**  What the user can pick from. */
+	options: ToolChoice[],
 };
 
 export type UpdateState = UpdateState_Serialize | UpdateState_Deserialize;

@@ -148,13 +148,13 @@ Accepted from the spec's proposed rules on 2026-11-01, after the GM-29 refresh.
 - Besides the echo stub, GM-29 assistant tests may use scripted stub replies. They are fixed strings, not model output.
 - Proposal text holds `DLPH-PROPOSAL-<n>-S<k>`, so a check can tell an unsaved or saved proposal from text the user typed.
 - Proposal link labels and D16 own-guide markers start at `101`, apart from D19 and D20.
-- The tool stub for GM-29 is local, returns fixed text, and records what it receives. It never reaches the network, and it needs no account.
+- The GM-29 tool stub is one local server stub offering Search the web and Read a web page. Both are fixed text, record what they receive, reach no network, and need no account.
 - A scripted chat reply in a GM-29 test holds `DLPH-CHAT-<n>`, so a check can tell it from proposal text.
 - A proposal link is on a site from the mail when its registrable domain, compared case-insensitively, is that of a seen domain. Anything else is marked.
 - Only the host decides the mark. The label, userinfo, path, and query do not count.
 - A link's scheme is compared case-insensitively, per RFC 3986 section 3.1, so `HTTPS://` counts as https and Save keeps it.
 - When Save leaves out a link, the text of its section stays.
-- The tool stub, like the assistant stub, receives no `DLPH-OWN-GUIDE-` marker, canary, or address.
+- The tool stub, like the assistant stub, receives no `DLPH-OWN-GUIDE-` marker, canary, or mail address. The read stub receives web addresses from the search results.
 - A saved proposal counts as the user's own guide in exports, Clear, "Use our guide", and the update note.
 
 Accepted from the spec's proposed rules on 2026-10-30, after the GM-20 refresh.
@@ -176,7 +176,13 @@ Accepted from the spec's proposed rules on 2026-11-02, after the guide sources r
 - A shipped guide in a dataset-local catalog has at least one source and one checked date. The date comes from the snapshot, not the clock, and differs by guide and version, so a check can tell them apart. A guide unchanged from v1 to v2 keeps its date.
 - A paragraphs-only guide with no source is a separate catalog variant, exempt from the rule that a shipped guide holds steps. It is never part of the v1 or v2 that D19 and D20 use.
 - A check of the shipped catalog finds a source with an address and a date on every guide with steps. It asserts no fact values.
-- The tool stub's fixed text includes a fixed list of addresses, and the manifest records it. A source counts as returned when that list holds the exact address.
+- The search stub's results are a fixed list of addresses, and the manifest records it. A source counts as returned when it was one of those and its page was read.
+- The search check takes out the shown name and compares what remains across rows with the same request. It asserts no wording.
+- The rule against seen domains in the search does not apply to a shown name, because a miss is shown under its organization domain.
+- "Up to 3" means at most 3 different addresses in one request, and a failed read counts as one.
+- A search result's scheme is compared case-insensitively, as for a link, so `HTTPS://` is read.
+- A tool allowed only for another plugin counts as not allowed for this one.
+- A Check run against saved sources uses search results `DLPH-SOURCE-131` and `-132`, apart from the saved `-101` and `-102`.
 - The rules for a link in a proposal apply to a source: the whole address shows, nothing opens from the panel, and only the host decides the mark. A source that is not https is not shown.
 - No fake server, link stub, tool stub, or assistant stub receives a `DLPH-SOURCE-` address from a saved guide. A tool stub may return one.
 - An export check finds each kept source address. It asserts no layout, and it does not assert whether shipped sources are included.

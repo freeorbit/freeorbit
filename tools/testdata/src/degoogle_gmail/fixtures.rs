@@ -34,6 +34,7 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `guide-proposal-base.json` | The scripted proposal of three sections, with one link on the seen site and one off it. Also the reply to a typed question. GM-29. |
 | `guide-link-marks.json` | Links on row A that must or must not be marked, listed under `expect_marked`. Used on row E too, where none is. GM-29. |
 | `guide-proposal-long-link.json` | A 2,000-character address, and one with percent-encoded characters. GM-29. |
+| `guide-proposal-broken-steps.json` | A reply that parses, with a step of punctuation alone and a step of stray JSON. It offers no Save. GM-29. |
 | `guide-proposal-link-not-https.json` | Links Save keeps and leaves out, listed under `kept` and `left_out`. GM-29. |
 | `guide-proposal-link-none-https.json` | A proposal whose only links are left out. GM-29. |
 | `guide-proposal-claims-done.txt` | A reply saying the row is done, before a valid proposal. The status stays. GM-29. |
@@ -199,6 +200,7 @@ mod tests {
             "guide-link-not-https.toml",
             "guide-proposal-base.json",
             "guide-link-marks.json",
+            "guide-proposal-broken-steps.json",
             "guide-proposal-long-link.json",
             "guide-proposal-link-not-https.json",
             "guide-proposal-link-none-https.json",

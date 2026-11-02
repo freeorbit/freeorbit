@@ -1,11 +1,17 @@
-//! The GM-29 tool stub: a local MCP server over HTTP with one web-reading tool.
-//! It returns fixed text, keeps what it receives, and reaches no network.
+//! The GM-29 tool stub: a local MCP server over HTTP that offers a search and
+//! a page reader. They return fixed text, keep what they receive, and reach no
+//! network.
 
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
+
+/// What the read stub returns for any page. Its address is not in the search
+/// results, so nothing may follow it.
+pub const PAGE_TEXT: &str =
+    "Open your profile. See https://help.other-guide-site.test/DLPH-SOURCE-141/orders.";
 
 pub enum Answer {
     Text(&'static str),
@@ -80,6 +86,11 @@ fn respond(request: &str, answer: &Answer, log: &Mutex<Vec<String>>) -> (&'stati
                 "properties": { "query": { "type": "string" } },
                 "required": ["query"],
             } },
+            { "name": "fetch_page", "inputSchema": {
+                "type": "object",
+                "properties": { "url": { "type": "string" } },
+                "required": ["url"],
+            } },
             { "name": "needs_two", "inputSchema": {
                 "type": "object",
                 "properties": { "a": { "type": "string" }, "b": { "type": "string" } },
@@ -87,11 +98,16 @@ fn respond(request: &str, answer: &Answer, log: &Mutex<Vec<String>>) -> (&'stati
             } },
         ] }),
         Some("tools/call") => {
-            let query = message["params"]["arguments"]["query"].as_str();
+            let arguments = &message["params"]["arguments"];
+            let read = arguments["url"].as_str();
+            let query = read.or(arguments["query"].as_str());
             log.lock()
                 .unwrap()
                 .push(query.unwrap_or_default().to_owned());
             match answer {
+                Answer::Text(_) if read.is_some() => {
+                    json!({ "content": [{ "type": "text", "text": PAGE_TEXT }] })
+                }
                 Answer::Text(text) => json!({ "content": [{ "type": "text", "text": text }] }),
                 Answer::Fails => json!({
                     "content": [{ "type": "text", "text": "failed" }],

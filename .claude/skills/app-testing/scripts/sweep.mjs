@@ -103,7 +103,8 @@ function sweep(args) {
   const passNames = at >= 0 ? [args[at + 1]] : Object.keys(PASSES);
   const named = args.filter((arg, index) => !arg.startsWith("--") && (at < 0 || index !== at + 1));
   const all = scenarios().map((name) => ({ name, scenario: name }));
-  const shots = named.length > 0 ? all.filter((s) => named.includes(s.name)) : [...all, ...APP_SCREENS];
+  const every = [...all, ...APP_SCREENS];
+  const shots = named.length > 0 ? every.filter((s) => named.includes(s.name)) : every;
   const failed = [];
   for (const passName of passNames) {
     const folder = join(LATEST, passName);

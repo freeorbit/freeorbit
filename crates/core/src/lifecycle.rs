@@ -7,7 +7,11 @@ use std::sync::{Arc, Mutex};
 use dealphabet_plugin_api::{Manifest, PluginError};
 use rusqlite::{params, Connection};
 
+use crate::ai::tool_uses::{save_use, ToolPermission};
 use crate::{files, help, jobs, service_name, storage, updates, Core, CoreError, PermissionError};
+
+/// A tool line's id in "what it will use" (APP-33).
+const TOOL_LINE: &str = "tool:";
 
 impl Core {
     /// Record that the user approved this plugin's manifest (APP-04).
@@ -39,6 +43,11 @@ impl Core {
                     "INSERT INTO declined_ai_tool (plugin_id, tool_id) VALUES (?1, ?2)",
                     params![plugin_id, action_id],
                 )?;
+            }
+            for line_id in declined_lines {
+                if let Some(use_id) = line_id.strip_prefix(TOOL_LINE) {
+                    save_use(&tx, plugin_id, use_id, ToolPermission::Off, None)?;
+                }
             }
             updates::record_lines(&tx, self.plugin(plugin_id)?.manifest())?;
             tx.commit()?;
@@ -114,6 +123,10 @@ impl Core {
         storage::remove_plugin_dir(&self.data_dir, plugin_id)?;
         self.clear_journey_place(plugin_id)?;
         self.clear_plugin_work(plugin_id)?;
+        self.app_db()?.execute(
+            "DELETE FROM plugin_tool_use WHERE plugin_id = ?1",
+            params![plugin_id],
+        )?;
         Ok(())
     }
 
@@ -188,6 +201,7 @@ fn approve(
         match classify(manifest, line_id) {
             Some(Line::Required(label)) => required.push(label),
             Some(Line::AiAction(id)) => declined_actions.push(id),
+            Some(Line::ToolUse) => {}
             None => return Err(CoreError::UnknownLine((*line_id).to_owned())),
         }
     }
@@ -211,9 +225,17 @@ fn approve(
 enum Line {
     Required(String),
     AiAction(String),
+    ToolUse,
 }
 
 fn classify(manifest: &Manifest, line_id: &str) -> Option<Line> {
+    if let Some(id) = line_id.strip_prefix(TOOL_LINE) {
+        return manifest
+            .tool_uses
+            .iter()
+            .any(|line| line.id == id)
+            .then_some(Line::ToolUse);
+    }
     if let Some(id) = line_id.strip_prefix("ai:") {
         return manifest
             .ai_actions

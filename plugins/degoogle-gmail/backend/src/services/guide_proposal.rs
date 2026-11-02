@@ -22,6 +22,10 @@ const INSTRUCTIONS: &str = r#"Write the steps to change the email address on the
 /// Limits on a model's reply, far past a real guide (SEC-PARSE).
 const MAX_SECTIONS: usize = 20;
 const MAX_ITEMS: usize = 50;
+/// Added to a service's name for the search (GM-29).
+const SEARCH_WORDS: &str = "change account email address";
+/// Search results a tool may read for one proposal (GM-29).
+const READ_LIMIT: u32 = 3;
 /// Longest service name sent to a model or a tool.
 const MAX_PROMPT_NAME: usize = 120;
 /// Most seen domains sent to a model.
@@ -137,13 +141,23 @@ pub fn ask_with(
     };
     Ok(Some(ProposalAsk {
         asked: asked.to_owned(),
-        service: cut_name(&row.name),
+        search: format!("{} {SEARCH_WORDS}", cut_name(&row.name)),
+        read_limit: READ_LIMIT,
         instructions: INSTRUCTIONS.to_owned(),
         request: row_facts(&row),
     }))
 }
 
 /// The JSON object in a reply. A model may wrap it in words or a code fence.
+/// A step no one could follow: punctuation alone, or the reply's own code
+/// showing through (GM-29).
+fn broken_step(step: &str) -> bool {
+    step.chars().filter(|c| c.is_alphabetic()).count() < 2
+        || ["':[", "\":[", "[{", "{\""]
+            .iter()
+            .any(|code| step.contains(code))
+}
+
 fn parse_reply(reply: &str) -> Option<ReplyFile> {
     let start = reply.find('{')?;
     let end = reply.rfind('}')?;
@@ -159,6 +173,9 @@ fn parse_reply(reply: &str) -> Option<ReplyFile> {
         section.links.truncate(MAX_ITEMS);
         section.heading = section.heading.trim().to_owned();
         section.steps.retain(|step| !step.trim().is_empty());
+        if section.steps.iter().any(|step| broken_step(step)) {
+            return None;
+        }
         section.links.retain(|link| !link.address.trim().is_empty());
         section.text = section.text.take().filter(|text| !text.trim().is_empty());
     }
@@ -168,16 +185,6 @@ fn parse_reply(reply: &str) -> Option<ReplyFile> {
     (!sections.is_empty()).then_some(ReplyFile { sections, sources })
 }
 
-/// The tool's addresses, in one form, so a citation can be checked against
-/// them. Words around an address stop at anything an address cannot hold.
-fn tool_addresses(text: &str) -> BTreeSet<String> {
-    let text = text.replace("\\/", "/");
-    text.split(|c: char| c.is_whitespace() || "\"'<>()[]{}`|\\".contains(c))
-        .filter_map(|word| word.find("https://").map(|at| &word[at..]))
-        .filter_map(|word| same_page(word.trim_end_matches(['.', ',', ';', ':', '!', '?'])))
-        .collect()
-}
-
 /// An https address in the form two mentions of one page share.
 fn same_page(address: &str) -> Option<String> {
     let mut url = https_url(address)?;
@@ -185,15 +192,13 @@ fn same_page(address: &str) -> Option<String> {
     Some(url.as_str().trim_end_matches('/').to_owned())
 }
 
-/// A proposal's sources: only pages the tool returned (GM-29). With no tool,
-/// a model has nothing to cite, so an address from it would only look checked.
-fn kept_sources(sources: Vec<ReplyLink>, tool_text: Option<&str>) -> Vec<ReplyLink> {
-    let returned = tool_text.map(tool_addresses).unwrap_or_default();
+/// A proposal's sources: only pages a tool really read (GM-29). With none, a
+/// model has nothing to cite, so an address from it would only look checked.
+fn kept_sources(sources: Vec<ReplyLink>, read: &[String]) -> Vec<ReplyLink> {
+    let pages: BTreeSet<String> = read.iter().filter_map(|page| same_page(page)).collect();
     sources
         .into_iter()
-        .filter(|source| {
-            same_page(source.address.trim()).is_some_and(|page| returned.contains(&page))
-        })
+        .filter(|source| same_page(source.address.trim()).is_some_and(|page| pages.contains(&page)))
         .collect()
 }
 
@@ -259,13 +264,13 @@ pub fn read(
     ctx: &PluginContext,
     organization: &str,
     reply: &str,
-    tool_text: Option<&str>,
+    read: &[String],
 ) -> Result<Option<AssistantProposal>, PluginError> {
     let (Some(row), Some(file)) = (guide_row(ctx, organization)?, parse_reply(reply)) else {
         return Ok(None);
     };
     let sites: BTreeSet<String> = row.domains.iter().map(|domain| site(domain)).collect();
-    let sources = kept_sources(file.sources, tool_text)
+    let sources = kept_sources(file.sources, read)
         .iter()
         .map(|source| proposal_link(source, &sites))
         .collect();
@@ -328,11 +333,11 @@ pub fn save(
     ctx: &PluginContext,
     organization: &str,
     reply: &str,
-    tool_text: Option<&str>,
+    read: &[String],
 ) -> Result<(), PluginError> {
     let file = parse_reply(reply)
         .ok_or_else(|| PluginError::Other("There is no proposal to save.".to_owned()))?;
-    let sources = kept_sources(file.sources, tool_text)
+    let sources = kept_sources(file.sources, read)
         .into_iter()
         .map(|source| GuideSource {
             label: label_or_address(&source.label, &source.address),
@@ -437,27 +442,33 @@ mod tests {
         assert_eq!(cut_name(&name).chars().count(), MAX_PROMPT_NAME);
     }
 
-    fn kept(address: &str, tool_text: Option<&str>) -> bool {
-        !kept_sources(vec![link(address)], tool_text).is_empty()
+    fn kept(address: &str, read: &[&str]) -> bool {
+        let read: Vec<String> = read.iter().map(|page| (*page).to_owned()).collect();
+        !kept_sources(vec![link(address)], &read).is_empty()
     }
 
     #[test]
-    fn a_source_needs_the_tool_to_have_returned_it() {
-        let text = r#"{"url":"https://help.a.test/email/","other":"see https://b.test/x."}"#;
-        assert!(kept("https://help.a.test/email", Some(text)));
-        assert!(kept("https://help.a.test/email#top", Some(text)));
-        assert!(kept("https://b.test/x", Some(text)));
-        assert!(kept(
-            "https://b.test/x",
-            Some(r#"{"url":"https:\/\/b.test\/x"}"#)
-        ));
-        assert!(!kept("https://help.a.test/email/more", Some(text)));
-        assert!(!kept("https://help.a.test/", Some(text)));
-        assert!(!kept("http://b.test/x", Some("http://b.test/x")));
+    fn a_source_needs_its_page_to_have_been_read() {
+        let read = ["https://help.a.test/email/"];
+        assert!(kept("https://help.a.test/email", &read));
+        assert!(kept("https://help.a.test/email#top", &read));
+        assert!(!kept("https://help.a.test/email/more", &read));
+        assert!(!kept("https://help.a.test/", &read));
+        assert!(!kept("http://help.a.test/email", &read));
     }
 
     #[test]
-    fn with_no_tool_a_proposal_has_no_sources() {
-        assert!(!kept("https://help.a.test/email", None));
+    fn with_no_page_read_a_proposal_has_no_sources() {
+        assert!(!kept("https://help.a.test/email", &[]));
+    }
+
+    #[test]
+    fn broken_steps_are_not_a_proposal() {
+        let reply = |step: &str| {
+            format!(r#"{{"sections":[{{"heading":"A","steps":["Open settings",{step}]}}]}}"#)
+        };
+        assert!(parse_reply(&reply(r#""Change it""#)).is_some());
+        assert!(parse_reply(&reply(r#"",""#)).is_none());
+        assert!(parse_reply(&reply(r#""links':[{""#)).is_none());
     }
 }

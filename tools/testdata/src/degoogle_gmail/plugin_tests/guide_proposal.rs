@@ -2,6 +2,7 @@
 
 use std::path::Path;
 
+use dealphabet_core::ai::tool_uses::{ToolGap, ToolPermission};
 use dealphabet_core::ai::types::ProposalState;
 use dealphabet_core::Core;
 use dealphabet_degoogle_gmail::{self as gmail, ServiceStatus, GUIDE_ACTION};
@@ -44,6 +45,7 @@ fn setup(reply: String, answer: Option<Answer>) -> Setup {
     let tool = answer.map(|answer| {
         let (address, seen) = tool_stub(answer);
         core.connect_tool_server(&address).unwrap();
+        permit(&core, ToolPermission::Allow, ToolPermission::Allow);
         seen
     });
     Setup {
@@ -52,6 +54,12 @@ fn setup(reply: String, answer: Option<Answer>) -> Setup {
         model,
         tool,
     }
+}
+
+fn permit(core: &Core, search: ToolPermission, read: ToolPermission) {
+    core.set_tool_use(GMAIL, "search-web", search, None)
+        .unwrap();
+    core.set_tool_use(GMAIL, "read-page", read, None).unwrap();
 }
 
 fn ask(core: &Core, organization: &str) -> ProposalState {
@@ -82,7 +90,7 @@ fn own_text(core: &Core, organization: &str) -> String {
 fn the_prompt_and_the_tool_get_the_name_and_domains_and_nothing_else() {
     let setup = setup(base(), Some(Answer::Text("A page about the steps.")));
     let proposal = ask(&setup.core, FIRST_HARBOR);
-    assert_eq!(proposal.tool.as_deref(), Some("web_search"));
+    assert_eq!(proposal.tools, ["web_search"]);
 
     let sent = setup.tool.as_ref().unwrap().lock().unwrap().clone();
     assert_eq!(sent.len(), 1, "one call for one press");
@@ -107,7 +115,8 @@ fn the_prompt_and_the_tool_get_the_name_and_domains_and_nothing_else() {
 fn with_no_tool_the_model_answers_and_the_panel_knows() {
     let setup = setup(base(), None);
     let proposal = ask(&setup.core, HARBOR_WEEKLY);
-    assert_eq!(proposal.tool, None);
+    assert!(proposal.tools.is_empty());
+    assert_eq!(proposal.gap, ToolGap::NotConnected);
     assert!(proposal.view.is_some());
 }
 
@@ -339,13 +348,138 @@ fn check_or_find_follows_what_is_on_screen() {
 #[test]
 fn a_tool_server_needs_a_tool_that_takes_one_text() {
     let setup = setup(base(), Some(Answer::Text("A page.")));
-    let server = setup.core.tool_server().unwrap();
-    assert!(server.answering);
-    assert_eq!(server.found, 2);
-    assert_eq!(server.tools, ["web_search"]);
-    assert!(setup.core.set_tool_choice("web_search", "no mark").is_err());
-    setup.core.remove_tool_server().unwrap();
-    assert_eq!(setup.core.tool_server().unwrap().address, None);
+    let servers = setup.core.tool_servers().unwrap();
+    assert!(servers[0].answering);
+    assert_eq!(servers[0].found, 3);
+    assert_eq!(servers[0].tools, ["web_search", "fetch_page"]);
+    setup.core.remove_tool_server(&servers[0].address).unwrap();
+    assert!(setup.core.tool_servers().unwrap().is_empty());
+}
+
+#[test]
+fn each_line_finds_its_tool_and_the_user_can_turn_it_off() {
+    let setup = setup(base(), Some(Answer::Text("A page.")));
+    let uses = setup.core.tool_uses(GMAIL).unwrap();
+    let tool = |n: usize| uses[n].chosen.as_ref().unwrap().tool.as_str();
+    assert_eq!((tool(0), tool(1)), ("web_search", "fetch_page"));
+
+    permit(&setup.core, ToolPermission::Off, ToolPermission::Off);
+    let proposal = ask(&setup.core, FIRST_HARBOR);
+    assert_eq!(proposal.gap, ToolGap::NotAllowed);
+    assert!(setup.tool.as_ref().unwrap().lock().unwrap().is_empty());
+    assert!(proposal.view.is_some());
+}
+
+const FIVE_RESULTS: &str = "https://one.test/a https://two.test/b http://three.test/c \
+    HTTPS://four.test/d https://five.test/e https://six.test/f mailto:a@b.test";
+
+#[test]
+fn the_steps_read_at_most_three_https_results_and_no_more() {
+    let setup = setup(base(), Some(Answer::Text(FIVE_RESULTS)));
+    let proposal = ask(&setup.core, FIRST_HARBOR);
+    let sent = setup.tool.as_ref().unwrap().lock().unwrap().clone();
+    assert_eq!(
+        sent[1..],
+        [
+            "https://one.test/a",
+            "https://two.test/b",
+            "HTTPS://four.test/d"
+        ]
+    );
+    assert_eq!(proposal.pages_read, 3);
+    assert_eq!(proposal.tools, ["web_search", "fetch_page"]);
+    assert!(setup
+        .model
+        .lock()
+        .unwrap()
+        .join("\n")
+        .contains("Open your profile"));
+}
+
+#[test]
+fn with_only_search_allowed_no_page_is_read_and_no_source_shows() {
+    let setup = setup(base(), tool("guide-tool-sources.txt"));
+    permit(&setup.core, ToolPermission::Allow, ToolPermission::Off);
+    let proposal = ask(&setup.core, FIRST_HARBOR);
+    assert_eq!(setup.tool.as_ref().unwrap().lock().unwrap().len(), 1);
+    assert_eq!(proposal.pages_read, 0);
+    assert_eq!(proposal.gap, ToolGap::None);
+    assert!(shown(proposal).is_empty());
+}
+
+#[test]
+fn with_only_reading_allowed_the_panel_says_it_needs_the_search() {
+    let setup = setup(base(), tool("guide-tool-sources.txt"));
+    permit(&setup.core, ToolPermission::Off, ToolPermission::Allow);
+    let proposal = ask(&setup.core, FIRST_HARBOR);
+    assert_eq!(proposal.gap, ToolGap::NeedsSearch);
+    assert!(setup.tool.as_ref().unwrap().lock().unwrap().is_empty());
+}
+
+/// Press Find, and wait for its first question.
+fn asking(setup: &Setup, organization: &str) -> dealphabet_core::ai::types::ToolAsk {
+    setup
+        .core
+        .start_proposal(GMAIL, GUIDE_ACTION, organization)
+        .unwrap();
+    wait_for(|| {
+        let chat = setup.core.chat_state(GMAIL).unwrap();
+        chat.proposal.is_some_and(|p| p.asking.is_some())
+    });
+    let chat = setup.core.chat_state(GMAIL).unwrap();
+    chat.proposal.unwrap().asking.unwrap()
+}
+
+fn answer(setup: &Setup, send: bool) {
+    setup.core.answer_tool_ask(GMAIL, send).unwrap();
+}
+
+#[test]
+fn ask_each_time_shows_what_goes_before_each_step() {
+    let setup = setup(base(), Some(Answer::Text(FIVE_RESULTS)));
+    permit(&setup.core, ToolPermission::Ask, ToolPermission::Ask);
+    let search = asking(&setup, FIRST_HARBOR);
+    assert_eq!(search.label, "Search the web");
+    assert!(search.sending[0].contains("First Harbor"));
+    assert!(setup.tool.as_ref().unwrap().lock().unwrap().is_empty());
+
+    answer(&setup, true);
+    wait_for(|| {
+        let chat = setup.core.chat_state(GMAIL).unwrap();
+        chat.proposal
+            .and_then(|p| p.asking)
+            .is_some_and(|ask| ask.label == "Read a web page")
+    });
+    let chat = setup.core.chat_state(GMAIL).unwrap();
+    let read = chat.proposal.unwrap().asking.unwrap();
+    assert_eq!(read.sending.len(), 3);
+    assert_eq!(setup.tool.as_ref().unwrap().lock().unwrap().len(), 1);
+
+    answer(&setup, true);
+    wait_for(|| !setup.core.chat_state(GMAIL).unwrap().replying);
+    let chat = setup.core.chat_state(GMAIL).unwrap();
+    assert_eq!(chat.proposal.unwrap().pages_read, 3);
+}
+
+#[test]
+fn saying_no_sends_nothing_and_the_model_still_answers() {
+    let setup = setup(base(), Some(Answer::Text("A page.")));
+    permit(&setup.core, ToolPermission::Ask, ToolPermission::Ask);
+    asking(&setup, FIRST_HARBOR);
+    answer(&setup, false);
+    wait_for(|| !setup.core.chat_state(GMAIL).unwrap().replying);
+    let proposal = setup.core.chat_state(GMAIL).unwrap().proposal.unwrap();
+    assert_eq!(proposal.gap, ToolGap::NotAllowed);
+    assert!(setup.tool.as_ref().unwrap().lock().unwrap().is_empty());
+    assert!(proposal.view.is_some());
+}
+
+#[test]
+fn broken_steps_offer_no_save() {
+    let setup = setup(fixture("guide-proposal-broken-steps.json"), None);
+    let proposal = ask(&setup.core, HARBOR_WEEKLY);
+    assert!(proposal.view.is_none());
+    assert!(proposal.unreadable);
 }
 
 fn tool(name: &str) -> Option<Answer> {

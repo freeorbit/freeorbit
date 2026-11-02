@@ -1,27 +1,90 @@
 import { useState } from "react";
 
-import { commands, notifyAssistantSaved, unwrap, useAction, type ProposalState } from "@dealphabet/plugin-client";
+import {
+  commands,
+  notifyAssistantSaved,
+  unwrap,
+  useAction,
+  type ProposalState,
+  type ToolAsk,
+  type ToolGap,
+} from "@dealphabet/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Guide, Icon, Status } from "@dealphabet/ui-kit";
 
 import styles from "./ProposalCard.module.css";
 
+/** Why this answer rests only on what the model knows, in fixed words. */
+const GAPS: Record<ToolGap, { title: string; note: string } | null> = {
+  none: null,
+  notConnected: {
+    title: "No tool connected",
+    note: "This comes from what the model already knows, so it may be out of date. You can connect a tool server in Settings, under Advanced.",
+  },
+  notAllowed: {
+    title: "No tool used",
+    note: "This comes from what the model already knows, so it may be out of date. What this plugin may use is on its page in the Catalog.",
+  },
+  needsSearch: {
+    title: "Search is off",
+    note: "Reading a page needs the search first, so this comes from what the model already knows and may be out of date. What this plugin may use is on its page in the Catalog.",
+  },
+};
+
 /** What the app did for this proposal, in fixed words. */
 function ToolLine({ proposal }: { proposal: ProposalState }) {
-  if (proposal.tool) {
+  const gap = GAPS[proposal.gap];
+  if (gap) {
     return (
-      <p className={styles.toolLine}>
-        <Icon name="search" />
-        Used your tool: {proposal.tool}
-      </p>
+      <div>
+        <Status state="waiting">{gap.title}</Status>
+        <p className={styles.note}>{gap.note}</p>
+      </div>
     );
   }
   return (
     <div>
-      <Status state="waiting">No tool connected</Status>
-      <p className={styles.note}>
-        This comes from what the model already knows, so it may be out of date. You can connect a tool in Settings,
-        under Advanced.
+      <p className={styles.toolLine}>
+        <Icon name="search" />
+        Used your tool: {proposal.tools.join(", ")}
       </p>
+      {proposal.pagesRead === 0 && (
+        <p className={styles.note}>
+          No page was read, so this rests on the search results alone and may be out of date.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** gm-ai-tool-ask (APP-33): exactly what would go, before it does. */
+function ToolQuestion({ pluginId, asking }: { pluginId: string; asking: ToolAsk }) {
+  const { busy, error, run } = useAction();
+  const answer = (send: boolean) =>
+    void run(async () => {
+      await unwrap(commands.answerToolAsk(pluginId, send));
+    });
+  return (
+    <div className={styles.question}>
+      <strong>{asking.label}?</strong>
+      <p className={styles.note}>
+        This goes to {asking.tool} on {new URL(asking.server).hostname}, and nothing else from your
+        mail:
+      </p>
+      {asking.sending.map((line) => (
+        <div key={line} className={styles.sending}>
+          {line}
+        </div>
+      ))}
+      <div className={styles.questionButtons}>
+        <Button variant="primary" disabled={busy} onClick={() => answer(true)}>
+          Send
+        </Button>
+        <Button disabled={busy} onClick={() => answer(false)}>
+          Not this time
+        </Button>
+      </div>
+      <p className={styles.note}>You can change this for each plugin in the Catalog.</p>
+      <ErrorLine text={error} />
     </div>
   );
 }
@@ -33,9 +96,8 @@ export function ProposalCard({ pluginId, proposal }: { pluginId: string; proposa
   const [asking, setAsking] = useState(false);
   const { busy, error, run } = useAction();
 
-  if (proposal.running) {
-    return <p className={styles.waiting}>{proposal.tool ? "Asking your tool…" : "Thinking…"}</p>;
-  }
+  if (proposal.asking) return <ToolQuestion pluginId={pluginId} asking={proposal.asking} />;
+  if (proposal.running) return <p className={styles.waiting}>Thinking…</p>;
   if (proposal.unreadable) {
     return <ErrorLine text="This reply could not be read as a guide. Press the button again to retry." />;
   }

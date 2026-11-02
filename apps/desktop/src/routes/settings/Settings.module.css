@@ -156,3 +156,15 @@
 .accentName {
   margin-left: var(--space-1);
 }
+
+.servers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.serverNote {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}

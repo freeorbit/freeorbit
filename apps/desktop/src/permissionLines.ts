@@ -3,16 +3,17 @@ import type {
   AiAction,
   HostRequest_Serialize,
   Manifest_Serialize,
+  ToolUse,
 } from "@dealphabet/plugin-client";
 
 /** One line of "what it will use", built from any plugin manifest (APP-04). */
 export interface PermissionLine {
-  /** `account:<id>`, `host:<id>`, `storage:<index>`, or `ai:<id>`. */
+  /** `account:<id>`, `host:<id>`, `storage:<index>`, `ai:<id>`, or `tool:<id>`. */
   id: string;
   title: string;
   detail?: string;
   trailing: string;
-  /** Optional AI actions can be declined and the plugin still installs. */
+  /** Optional lines can be declined and the plugin still installs. */
   optional: boolean;
 }
 
@@ -23,6 +24,7 @@ export function permissionLines(manifest: Manifest_Serialize): PermissionLine[] 
     ...manifest.hosts.map(hostLine),
     ...manifest.storage.map(storageLine),
     ...manifest.ai_actions.map(aiLine),
+    ...manifest.tool_uses.map(toolLine),
   ];
 }
 
@@ -63,6 +65,16 @@ function storageLine(text: string, index: number): PermissionLine {
     title: text,
     trailing: "Local",
     optional: false,
+  };
+}
+
+function toolLine(use: ToolUse): PermissionLine {
+  return {
+    id: `tool:${use.id}`,
+    title: use.label,
+    detail: `${use.sends} It asks each time, through a tool server you connect.`,
+    trailing: "Optional",
+    optional: true,
   };
 }
 

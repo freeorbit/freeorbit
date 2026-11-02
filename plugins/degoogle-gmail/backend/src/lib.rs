@@ -186,9 +186,9 @@ impl Plugin for DegoogleGmail {
         _action_id: &str,
         subject: &str,
         reply: &str,
-        tool_text: Option<&str>,
+        read: &[String],
     ) -> Result<Option<AssistantProposal>, PluginError> {
-        services::guide_proposal::read(ctx, subject, reply, tool_text)
+        services::guide_proposal::read(ctx, subject, reply, read)
     }
 
     fn assistant_save_proposal(
@@ -197,9 +197,9 @@ impl Plugin for DegoogleGmail {
         _action_id: &str,
         subject: &str,
         reply: &str,
-        tool_text: Option<&str>,
+        read: &[String],
     ) -> Result<(), PluginError> {
-        services::guide_proposal::save(ctx, subject, reply, tool_text)
+        services::guide_proposal::save(ctx, subject, reply, read)
     }
 
     fn run_step(&self, ctx: &PluginContext, step: &str) -> Result<(), PluginError> {
