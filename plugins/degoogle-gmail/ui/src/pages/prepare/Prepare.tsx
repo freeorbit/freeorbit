@@ -17,17 +17,16 @@ import {
   useAssistantActions,
   usePolled,
 } from "@dealphabet/plugin-client";
-import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill, type IconName, type StatusState } from "@dealphabet/ui-kit";
+import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
 import { Bring } from "./BringTakeout.tsx";
+import { prepareSteps, type StepId } from "./prepareSteps.ts";
 import { Setup } from "./Setup.tsx";
 
-import { archiveLine, bringNote, missingLine, sizeNote } from "../../format.ts";
+import { archiveLine, missingLine } from "../../format.ts";
 import styles from "./Prepare.module.css";
-
-type StepId = "connect" | "size" | "choose" | "setup";
 
 const FACTS: { key: keyof Pick<ProviderRow, "privacy" | "price" | "domain" | "encryption" | "storage">; label: string }[] =
   [
@@ -126,32 +125,6 @@ export function Prepare() {
   // Prepare is done when the archive is read, a provider is picked, and the
   // new address is kept. Size of the job has nothing to do once it shows.
   const done = phase === "ready" && Boolean(setup?.address);
-  const fromGmail = Boolean(status?.mailFromGmail);
-
-  // Each note shows where its step stands, as on gm-prepare-setup.
-  const steps: { id: StepId; title: string; note: string; state?: StatusState; icon: IconName }[] = [
-    {
-      id: "connect",
-      title: "Bring in your mail",
-      icon: "takeout",
-      ...bringStep(status),
-    },
-    { id: "size", title: "Size of the job", icon: "size", note: sizeNote(status?.summary, phase, fromGmail) },
-    {
-      id: "choose",
-      title: "Choose a provider",
-      icon: "provider",
-      note: picked ? picked.name : step === "choose" ? "In progress" : "Not started",
-      state: picked ? "done" : step === "choose" ? "progress" : "none",
-    },
-    {
-      id: "setup",
-      title: "Set up the new account",
-      icon: "setup",
-      note: setup?.address ? setup.address.address : picked ? "Waiting on you" : "Needs a provider picked.",
-      state: setup?.address ? "done" : picked ? "waiting" : "none",
-    },
-  ];
 
   return (
     <div>
@@ -163,25 +136,11 @@ export function Prepare() {
         lead="Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step."
       />
       <PartLayout
-        steps={steps}
+        steps={prepareSteps(status, picked?.name, setup, step)}
         open={step}
         onOpen={setStep}
         aside={
-          fromGmail && status ? (
-            <>
-              <p className={styles.archiveLine}>
-                Read-only. {status.gmail.connected ? "Connected to" : "Read from"} {status.gmail.server} as{" "}
-                {status.gmail.user}. Gmail is unchanged.
-              </p>
-            </>
-          ) : status?.fileName && (
-            <>
-              <p className={styles.archiveLine}>{archiveLine(status)}</p>
-              <button type="button" className={styles.forget} onClick={() => void forgetArchive()} disabled={busy}>
-                Forget this archive
-              </button>
-            </>
-          )
+          status && <ArchiveAside status={status} busy={busy} onForget={() => void forgetArchive()} />
         }
       >
           {/* The first step always offers Gmail over IMAP beside the archive, tagged Advanced (GM-26, APP-19). */}
@@ -379,17 +338,23 @@ function Providers({
   );
 }
 
-// The first step's note: the archive's read, or Gmail's connection (GM-26).
-function bringStep(status: PrepareStatus | null): { note: string; state: StatusState } {
-  const phase = status?.phase;
-  if (status?.mailFromGmail) {
-    if (!status.gmail.connected) return { note: "Disconnected. What was read stays.", state: "waiting" };
-    if (phase === "ready") return { note: "Connected with IMAP. Read-only.", state: "done" };
-    if (phase === "failed") return { note: "Could not read Gmail", state: "failed" };
-    return { note: "Reading Gmail…", state: "progress" };
+/** The line beside the steps: which Gmail or which archive this works from. */
+function ArchiveAside({ status, busy, onForget }: { status: PrepareStatus; busy: boolean; onForget: () => void }) {
+  if (status.mailFromGmail) {
+    return (
+      <p className={styles.archiveLine}>
+        Read-only. {status.gmail.connected ? "Connected to" : "Read from"} {status.gmail.server} as{" "}
+        {status.gmail.user}. Gmail is unchanged.
+      </p>
+    );
   }
-  return {
-    note: bringNote(phase),
-    state: phase === "ready" ? "done" : phase && phase !== "none" ? "progress" : "none",
-  };
+  if (!status.fileName) return null;
+  return (
+    <>
+      <p className={styles.archiveLine}>{archiveLine(status)}</p>
+      <button type="button" className={styles.forget} onClick={onForget} disabled={busy}>
+        Forget this archive
+      </button>
+    </>
+  );
 }

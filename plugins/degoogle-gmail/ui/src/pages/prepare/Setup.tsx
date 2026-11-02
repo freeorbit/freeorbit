@@ -17,9 +17,6 @@ export function Setup({
   onChange: (next: SetupState | null) => void;
   onChooseProvider: () => void;
 }) {
-  const [draft, setDraft] = useState("");
-  const [editing, setEditing] = useState(false);
-  const [refused, setRefused] = useState<string | null>(null);
   const { busy, error, run } = useAction();
 
   if (!setup) {
@@ -35,20 +32,6 @@ export function Setup({
   }
 
   const site = setup.siteName;
-  const kept = setup.address;
-  const asking = !kept || editing;
-
-  async function use() {
-    await run(async () => {
-      const result = await unwrap(commands.gmailUseAddress(draft));
-      setRefused(result.refused);
-      onChange(result.setup);
-      if (!result.refused) {
-        setEditing(false);
-        setDraft("");
-      }
-    });
-  }
 
   return (
     <div className={styles.pane}>
@@ -101,78 +84,7 @@ export function Setup({
             3
           </span>
           <div className={styles.body}>
-            {asking ? (
-              <>
-                <p className={styles.line}>Enter the new address.</p>
-                <form
-                  className={styles.useRow}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    if (draft.trim() && !busy && !refused) void use();
-                  }}
-                >
-                  <input
-                    className={refused ? `${styles.field} ${styles.refused}` : styles.field}
-                    type="text"
-                    inputMode="email"
-                    autoComplete="off"
-                    spellCheck={false}
-                    aria-label="New address"
-                    aria-invalid={refused ? true : undefined}
-                    placeholder={setup.example}
-                    value={draft}
-                    onChange={(event) => {
-                      setDraft(event.target.value);
-                      setRefused(null);
-                    }}
-                  />
-                  <Button type="submit" variant="primary" disabled={!draft.trim() || busy || Boolean(refused)}>
-                    Use this address
-                  </Button>
-                  {kept && (
-                    <Button
-                      onClick={() => {
-                        setEditing(false);
-                        setDraft("");
-                        setRefused(null);
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                  )}
-                </form>
-                {refused ? (
-                  <p className={styles.refusedLine} role="alert">
-                    <span className={styles.mark} aria-hidden="true">
-                      !
-                    </span>
-                    {refused}
-                  </p>
-                ) : (
-                  <p className={styles.quiet}>
-                    The address {site} gave you, or one on your own domain.
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                <p className={styles.line}>The new address</p>
-                <div className={styles.useRow}>
-                  <span className={styles.kept}>{kept.address}</span>
-                  <Button
-                    onClick={() => {
-                      setEditing(true);
-                      setDraft(kept.address);
-                    }}
-                  >
-                    Change
-                  </Button>
-                </div>
-                {!kept.sameProvider && (
-                  <p className={styles.quiet}>Entered when {kept.providerName} was picked. It is kept.</p>
-                )}
-              </>
-            )}
+            <AddressStep setup={setup} busy={busy} run={run} onChange={onChange} />
           </div>
         </li>
       </ol>
@@ -187,5 +99,112 @@ export function Setup({
         </p>
       </div>
     </div>
+  );
+}
+
+/** Step 3: the address form, or the kept address with Change. Nothing is kept until "Use this address". */
+function AddressStep({
+  setup,
+  busy,
+  run,
+  onChange,
+}: {
+  setup: SetupState;
+  busy: boolean;
+  run: (action: () => Promise<void>) => Promise<unknown>;
+  onChange: (next: SetupState | null) => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
+  const site = setup.siteName;
+  const kept = setup.address;
+
+  async function use() {
+    await run(async () => {
+      const result = await unwrap(commands.gmailUseAddress(draft));
+      setRefused(result.refused);
+      onChange(result.setup);
+      if (!result.refused) {
+        setEditing(false);
+        setDraft("");
+      }
+    });
+  }
+
+  if (kept && !editing) {
+    return (
+      <>
+        <p className={styles.line}>The new address</p>
+        <div className={styles.useRow}>
+          <span className={styles.kept}>{kept.address}</span>
+          <Button
+            onClick={() => {
+              setEditing(true);
+              setDraft(kept.address);
+            }}
+          >
+            Change
+          </Button>
+        </div>
+        {!kept.sameProvider && (
+          <p className={styles.quiet}>Entered when {kept.providerName} was picked. It is kept.</p>
+        )}
+      </>
+    );
+  }
+  return (
+    <>
+      <p className={styles.line}>Enter the new address.</p>
+      <form
+        className={styles.useRow}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (draft.trim() && !busy && !refused) void use();
+        }}
+      >
+        <input
+          className={refused ? `${styles.field} ${styles.refused}` : styles.field}
+          type="text"
+          inputMode="email"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label="New address"
+          aria-invalid={refused ? true : undefined}
+          placeholder={setup.example}
+          value={draft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setRefused(null);
+          }}
+        />
+        <Button type="submit" variant="primary" disabled={!draft.trim() || busy || Boolean(refused)}>
+          Use this address
+        </Button>
+        {kept && (
+          <Button
+            onClick={() => {
+              setEditing(false);
+              setDraft("");
+              setRefused(null);
+            }}
+          >
+            Cancel
+          </Button>
+        )}
+      </form>
+      {refused ? (
+        <p className={styles.refusedLine} role="alert">
+          <span className={styles.mark} aria-hidden="true">
+            !
+          </span>
+          {refused}
+        </p>
+      ) : (
+        <p className={styles.quiet}>
+          The address {site} gave you, or one on your own domain.
+        </p>
+      )}
+    </>
   );
 }
