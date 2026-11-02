@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   commands,
@@ -16,12 +16,14 @@ import {
   type ProviderChoice,
   type ScanStatus,
   type Setup,
+  type Tell,
 } from "@dealphabet/plugin-client";
 import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader, type StatusState } from "@dealphabet/ui-kit";
 
 import { PLUGIN } from "../plugin.ts";
 import { bringNote, jobMeta, sizeNote, watchState } from "../format.ts";
 import { StepHelp } from "../StepHelp.tsx";
+import { accountsPart } from "./overviewParts.ts";
 import styles from "./Overview.module.css";
 
 function partLink(part: string, label: string) {
@@ -60,7 +62,6 @@ function scanState(scan: ScanStatus | null): StatusState {
 
 /** Everything the overview blocks show, read in one poll. */
 async function loadOverview() {
-  await unwrap(commands.gmailStartJourney());
   const [status, choice, jobs, scan, setup] = await Promise.all([
     unwrap(commands.gmailPrepareStatus()),
     unwrap(commands.gmailProviderChoice()),
@@ -70,7 +71,8 @@ async function loadOverview() {
   ]);
   const move = await unwrap(commands.gmailMoveState());
   const finish = await unwrap(commands.gmailFinish());
-  return { status, choice, jobs, scan, setup, move, finish };
+  const tell = await unwrap(commands.gmailTellState());
+  return { status, choice, jobs, scan, setup, move, finish, tell };
 }
 
 // gm-overview. APP-09 opens here. Prepare is the suggested next part. The
@@ -84,8 +86,19 @@ export function Overview() {
   const [setup, setSetup] = useState<Setup | null>(null);
   const [move, setMove] = useState<MoveView | null>(null);
   const [finish, setFinish] = useState<FinishState | null>(null);
+  const [tell, setTell] = useState<Tell | null>(null);
+  const [journeyOpen, setJourneyOpen] = useState(false);
 
-  usePolled(loadOverview, 1000, {
+  useEffect(() => {
+    void unwrap(commands.gmailStartJourney())
+      .then(() => setJourneyOpen(true))
+      .catch((err) => setError(errorText(err)));
+  }, []);
+
+  const pollEvery = (last: Awaited<ReturnType<typeof loadOverview>> | null) =>
+    last?.jobs.some((job) => job.state === "running") ? 1000 : 5000;
+
+  usePolled(loadOverview, pollEvery, {
     onData: (next) => {
       setError(null);
       setStatus(next.status);
@@ -95,9 +108,10 @@ export function Overview() {
       setSetup(next.setup);
       setMove(next.move);
       setFinish(next.finish);
+      setTell(next.tell);
     },
     onError: (err) => setError(errorText(err)),
-  });
+  }, journeyOpen);
 
   const moveState = setup?.address && move?.state.ready ? move.state : null;
   const site = move?.state.provider?.siteName ?? "Your provider";
@@ -111,7 +125,8 @@ export function Overview() {
   const active = jobs.find((job) => job.state === "running" || job.state === "paused");
   const prepareDone = phase === "ready" && Boolean(setup?.address);
   const finished = finish?.retired != null;
-  const partsDone = (prepareDone ? 1 : 0) + (finished ? 1 : 0);
+  const accounts = accountsPart(scan?.services ?? [], scan?.phase === "done", tell);
+  const partsDone = [prepareDone, moveState?.checkDone, accounts.done, finished].filter(Boolean).length;
   const overall = started || picked ? "In progress" : NOT_STARTED;
   const finishStarted = Boolean(finish && (finish.backup !== "not-started" || finish.watch.pending.length > 0));
 
@@ -198,7 +213,11 @@ export function Overview() {
                   { label: "Calendar", status: moveNote(moveState.calendar, site), state: itemState(moveState.calendar) },
                   {
                     label: "Check the copy",
-                    status: moveState.checkDone ? "Done" : "After an import",
+                    status: moveState.checkDone
+                      ? "Done"
+                      : moveState.provider?.mailCopy === "imap"
+                        ? "After the copy"
+                        : "After an import",
                     state: moveState.checkDone ? "done" : "none",
                   },
                 ]
@@ -225,13 +244,13 @@ export function Overview() {
         <OverviewBlock
           title="Accounts"
           icon="accounts"
-          status={NOT_STARTED}
-          state="none"
+          status={accounts.status}
+          state={accounts.state}
           summary="Find the services tied to your Gmail, change the email on each one, and tell the people you choose."
           steps={[
             { label: "Scan for services", status: scanNote(scan), state: scanState(scan) },
-            { label: "Change the email on each service", status: NOT_STARTED, state: "none" },
-            { label: "Tell your contacts", status: NOT_STARTED, state: "none" },
+            { label: "Change the email on each service", status: accounts.services, state: accounts.servicesState },
+            { label: "Tell your contacts", status: accounts.tell, state: accounts.tellState },
           ]}
           action={<Button onClick={() => openPart(PLUGIN, "accounts")}>Open</Button>}
           note={
