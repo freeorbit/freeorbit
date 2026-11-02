@@ -10,6 +10,9 @@
     "try": "node tools/testdata/try.mjs",
     "ai:sync": "node tools/ai/adapters.mjs sync",
     "ui:test": "node --test \"packages/*/src/**/*.test.ts\" \"plugins/*/ui/src/**/*.test.ts\" \"apps/desktop/src/**/*.test.ts\"",
-    "ai:check": "node --test tools/ai/adapters.test.mjs && node tools/ai/adapters.mjs check"
+    "ai:check": "node --test tools/ai/adapters.test.mjs && node tools/ai/adapters.mjs check",
+    "check": "node tools/check/check.mjs",
+    "doc:check": "node tools/docs/doc-check.mjs",
+    "tools:test": "node --test tools/check/check.test.mjs tools/docs/doc-check.test.mjs && python3 -I .claude/skills/code-review-ledger/scripts/ledger_test.py"
   }
 }

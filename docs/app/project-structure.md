@@ -120,6 +120,10 @@ The app never depends on this crate. It depends on `core` and on the plugin back
 
 Scripts for the design frames: `render.py` writes the review PNGs, `check.mjs` finds anything past the window, and `icons.mjs` writes the icon sheet. The app does not use them.
 
+### `tools/check` and `tools/docs`
+
+`pnpm check` runs every check with one line each, and `pnpm doc:check` checks the docs' links, index, story IDs, and frames. Neither knows any feature.
+
 ### `tools/catalog` (not built)
 
 A planned maintainer tool that drafts one service file for the De-Google Gmail catalog. The app would not ship it, and the plugin would not depend on it. It would ask a model for the service's fields as JSON, check them, and write that service's TOML under `plugins/degoogle-gmail/data/services/`, and a person would review the file before it ships. The decision is in [decisions.md](../workflow/decisions.md), and the folder does not exist yet.

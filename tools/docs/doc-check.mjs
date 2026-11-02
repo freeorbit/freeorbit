@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// Facts about the docs that nobody checks by hand: links that lead nowhere,
+// a doc missing from the index, story IDs no story file defines, and frames
+// missing from their screen list. It reads the docs' shape and knows no feature.
+
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const INDEX = "docs/README.md";
+// Research and past findings quote what was true then.
+const HISTORY = /^docs\/(research\/|workflow\/review-findings|workflow\/decisions|workflow\/efficiency-log)/;
+const STORY_FILES = /^docs\/(app|plugins\/[^/]+)\/user-stories\.md$/;
+
+/** Every link target in Markdown text, leaving out code. */
+export function links(text) {
+  const plain = text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
+  return [...plain.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]);
+}
+
+/** A heading's anchor, as GitHub makes it. */
+export function anchor(heading) {
+  return heading
+    .replace(/[`*]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s/g, "-");
+}
+
+/** The anchors a Markdown file offers. */
+export function anchors(text) {
+  const plain = text.replace(/```[\s\S]*?```/g, "");
+  return new Set([...plain.matchAll(/^#{1,6}\s+(.+)$/gm)].map((match) => anchor(match[1])));
+}
+
+/** Story IDs a text names, such as GM-29. Ranges and test IDs do not count. */
+export function storyIds(text) {
+  return new Set([...text.matchAll(/\b(GM|APP)-(\d{2})\b/g)].map((match) => `${match[1]}-${match[2]}`));
+}
+
+/** The problems in one doc's links. */
+function checkLinks(path, text, files) {
+  const problems = [];
+  for (const target of links(text)) {
+    if (/^[a-z]+:/i.test(target)) continue;
+    const [file, fragment] = target.split("#");
+    const to = file ? relative(ROOT, resolve(ROOT, dirname(path), file)) : path;
+    if (!existsSync(join(ROOT, to))) {
+      problems.push(`${path}: no file ${target}`);
+    } else if (fragment && to.endsWith(".md") && !anchors(files(to)).has(fragment)) {
+      problems.push(`${path}: no heading ${target}`);
+    }
+  }
+  return problems;
+}
+
+/** A doc the index leaves out. */
+function checkIndex(docs, files) {
+  const listed = links(files(INDEX)).map((target) => relative(ROOT, resolve(ROOT, "docs", target.split("#")[0])));
+  const known = new Set(listed);
+  return docs
+    .filter((path) => path !== INDEX && !HISTORY.test(path) && !known.has(path) && !path.includes("/design/frames"))
+    .map((path) => `${INDEX}: no row for ${path}`);
+}
+
+/** Story IDs named anywhere with no story behind them. */
+function checkStories(docs, files) {
+  const defined = new Set();
+  for (const path of docs.filter((doc) => STORY_FILES.test(doc))) {
+    for (const match of files(path).matchAll(/^#{2,4}\s+((?:GM|APP)-\d{2})\b/gm)) defined.add(match[1]);
+  }
+  const problems = [];
+  for (const path of docs.filter((doc) => !HISTORY.test(doc))) {
+    for (const id of storyIds(files(path))) {
+      if (!defined.has(id)) problems.push(`${path}: no story ${id}`);
+    }
+  }
+  return problems;
+}
+
+/** Frames with no row in their area's screen list, and rows with no frame. */
+function checkFrames(tracked, files) {
+  const problems = [];
+  const lists = [
+    ["app", "docs/app/design/screens.md"],
+    ["degoogle-gmail", "docs/plugins/degoogle-gmail/design/screens.md"],
+  ];
+  for (const [area, list] of lists) {
+    const frames = tracked
+      .filter((path) => path.startsWith(`docs/design/frames/${area}/`) && path.endsWith(".html"))
+      .map((path) => path.split("/").pop().replace(".html", ""));
+    const rows = [...files(list).matchAll(/^\| `([a-z0-9-]+)` \|/gm)].map((match) => match[1]);
+    for (const frame of frames) if (!rows.includes(frame)) problems.push(`${list}: no row for ${frame}`);
+    for (const row of rows) if (!frames.includes(row)) problems.push(`${list}: no frame ${row}`);
+  }
+  return problems;
+}
+
+function main() {
+  const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  })
+    .split("\n")
+    .filter(Boolean);
+  const docs = tracked.filter((path) => path.startsWith("docs/") && path.endsWith(".md"));
+  const cache = new Map();
+  const files = (path) => {
+    if (!cache.has(path)) cache.set(path, readFileSync(join(ROOT, path), "utf8"));
+    return cache.get(path);
+  };
+  const problems = [
+    ...docs.filter((path) => !HISTORY.test(path)).flatMap((path) => checkLinks(path, files(path), files)),
+    ...checkIndex(docs, files),
+    ...checkStories(docs, files),
+    ...checkFrames(tracked, files),
+  ];
+  for (const problem of problems) console.log(problem);
+  console.log(problems.length === 0 ? "Docs are in step." : `${problems.length} to look at.`);
+  process.exit(problems.length === 0 ? 0 : 1);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

@@ -76,7 +76,7 @@ New advisories are published against versions already in the lockfile, so these 
 Full mode, or when `Cargo.lock`, `pnpm-lock.yaml`, a `Cargo.toml`, or a `package.json` changed since `Last reviewed`. The outdated check takes about 25 seconds, one crates.io lookup per direct dependency. `cargo outdated` is not used: it reports every dependency up to date here (see troubleshooting.md).
 
 ```bash
-cargo metadata --format-version 1 --locked | python3 -I .claude/skills/code-review-ledger/direct-outdated.py $SCAN
+cargo metadata --format-version 1 --locked | python3 -I .claude/skills/code-review-ledger/scripts/direct-outdated.py $SCAN
 pnpm outdated -r --format json > $SCAN/pnpm-outdated.json 2> $SCAN/pnpm-outdated.err
 cargo machete > $SCAN/machete.txt 2>&1
 cargo deny check bans licenses sources > $SCAN/deny-policy.txt 2>&1
@@ -87,7 +87,7 @@ cargo deny check bans licenses sources > $SCAN/deny-policy.txt 2>&1
 Every run with code in scope, in under a second, with no new dependency. Pass the step 1 list in diff mode, and leave it out in full mode. `cargo machete` always runs here, because structure mode owns unused dependencies:
 
 ```bash
-python3 -I .claude/skills/code-review-ledger/structure-scan.py $SCAN [<file holding the step 1 list>]
+python3 -I .claude/skills/code-review-ledger/scripts/structure-scan.py $SCAN [<file holding the step 1 list>]
 cargo machete > $SCAN/machete.txt 2>&1
 ```
 
@@ -140,7 +140,20 @@ Drop what it drops. Apply its downgrades. Keep a dropped draft's ID and reason f
 
 ## 5. Apply
 
-Edit the ledger. Do not rewrite it. Do not read the closed file in full. Its layout is tables, so Ken can scan it:
+Change the ledger with `ledger.py`, never by hand or with a script of your own. It keeps a finding's rows in step, moves it between groups and files, and refuses a change that leaves the ledger out of step. Do not read the closed file in full.
+
+```bash
+L="python3 -I .claude/skills/code-review-ledger/scripts/ledger.py"
+$L add .cache/review-scan/findings.json      # prints each new ID
+$L set MOD-031 --status fixed --note "Fixed in abc1234."
+$L set SEC-020 --status accepted --decision "Accept, fix now, 2026-11-02."
+$L state --last "abc on 2026-11-02, diff." --deep "abc on 2026-11-02."
+$L state --last "abc on 2026-11-02, diff." --light "| \`a..b\` | 2026-11-02 | diff |"
+$L summary
+$L check
+```
+
+`add` reads a JSON list of objects with `prefix`, `title`, `severity`, `confidence`, `rule`, `where`, `evidence`, `why`, `suggestion`, and optionally `note` and `found`. What it keeps, for reading the ledger:
 
 - **Three groups**, by what is left to do. **Open**: proposed, accepted, deferred. **Fixed, waiting for review**: fixed. **Closed**: verified, rejected, accepted-risk, superseded. An empty group says "None." and is kept.
 - **Summary** has one table per group, one row per finding: `| [ID](#id) | Severity | Status | Title | Where |`. Where is the main file and line, or the advisory ID, as a short code span.

@@ -19,13 +19,11 @@ All commands run from the repo root. Commands that start the app, read it, or st
 
 ## 1. Checks
 
-While working, run only what covers the change, such as `cargo test -p <crate>`. Run all of these, in this order, before handing back. Fix failures before going further.
+While working, run only what covers the change, such as `cargo test -p <crate>`. Run all of it before handing back. Fix failures before going further.
 
 ```bash
-cargo fmt --check                                      # cargo fmt fixes it
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace                                 # also regenerates packages/plugin-client/src/bindings.ts
-pnpm -r build                                          # TypeScript check + Vite build
+pnpm check          # every check, with one line each; output is in .cache/check/
+pnpm check --fast   # all but the Rust tests
 ```
 
 A Rust command change shows up in the TypeScript only after `cargo test --workspace` has rewritten `bindings.ts`. Commit that file with the change.

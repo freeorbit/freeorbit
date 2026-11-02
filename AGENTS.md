@@ -48,6 +48,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 - **Outcome first.** The goal is the outcome for the least total waste, not the fewest tokens or steps. It never overrides a rule here, such as test data, security, or review.
 - **Weigh the whole.** Consider ways of working, test cases, code, process, design, user stories, and thinking together. A saving in one area that costs more in another is not a saving.
 - **Correct each other.** When a request or plan looks wasteful, tell Ken, with the cost and a cheaper way to the same outcome. Then do what he decides. When Ken corrects you, fix the cause, not just the instance.
+- **Script what repeats.** On the third time, make a small script, if it reads the repo's shape and no one feature, needs no new dependency, and reports facts for a person or model to judge. A script others rely on has a test. A script that needs changing with each feature does not belong, and the efficiency check removes one nobody uses.
 - **Correct yourself.** Measure before you optimize, test the riskiest assumption small before building on it, and stop when the evidence turns, whatever has already been spent.
 
 ## Rules

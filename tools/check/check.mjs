@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+// Every check, in order, with one line each. A failure's output is saved under
+// .cache/check/, and its last lines are shown. `pnpm check --fast` leaves out
+// the Rust tests while working.
+
+import { spawnSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const LOGS = join(ROOT, ".cache/check");
+const TAIL_LINES = 30;
+
+const STEPS = [
+  { name: "format", command: "cargo fmt --check" },
+  { name: "lint", command: "cargo clippy --workspace --all-targets -- -D warnings" },
+  { name: "rust tests", command: "cargo test --workspace", slow: true },
+  { name: "build", command: "pnpm -r build" },
+  { name: "ui tests", command: "pnpm ui:test" },
+  { name: "agents", command: "pnpm ai:check" },
+  { name: "docs", command: "pnpm doc:check" },
+  { name: "tools", command: "pnpm tools:test" },
+];
+
+/** The steps to run: all of them, or the quick ones with `--fast`. */
+export function chosen(args) {
+  return args.includes("--fast") ? STEPS.filter((step) => !step.slow) : STEPS;
+}
+
+/** How many tests passed, from Cargo's or Node's output. Null when it names none. */
+export function passed(output) {
+  const cargo = [...output.matchAll(/test result: \w+\. (\d+) passed/g)];
+  if (cargo.length > 0) return cargo.reduce((sum, match) => sum + Number(match[1]), 0);
+  const node = output.match(/^ℹ pass (\d+)/m);
+  return node ? Number(node[1]) : null;
+}
+
+/** One finished step as a line. */
+export function line(name, ok, seconds, count) {
+  const tests = count === null ? "" : `, ${count} passed`;
+  return `${ok ? "ok  " : "FAIL"} ${name} (${seconds}s${tests})`;
+}
+
+function run(step) {
+  const started = Date.now();
+  const result = spawnSync(step.command, { cwd: ROOT, shell: true, encoding: "utf8", maxBuffer: 1 << 30 });
+  const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
+  writeFileSync(join(LOGS, `${step.name.replace(" ", "-")}.log`), output);
+  return { ok: result.status === 0, output, seconds: Math.round((Date.now() - started) / 1000) };
+}
+
+function main() {
+  mkdirSync(LOGS, { recursive: true });
+  const failed = [];
+  for (const step of chosen(process.argv.slice(2))) {
+    const { ok, output, seconds } = run(step);
+    console.log(line(step.name, ok, seconds, passed(output)));
+    if (!ok) {
+      failed.push(step.name);
+      console.log(output.trimEnd().split("\n").slice(-TAIL_LINES).join("\n"));
+    }
+  }
+  console.log(failed.length === 0 ? "All checks passed." : `Failed: ${failed.join(", ")}.`);
+  process.exit(failed.length === 0 ? 0 : 1);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();
