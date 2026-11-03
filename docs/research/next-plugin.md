@@ -64,6 +64,8 @@ Close the accounts the user no longer uses, found from the Gmail checklist or a 
 
 The recommendation is **Data requests** next. It tests the brand and the shell most for the least risk, and it stays a guide. **Photos move** is the safe choice and the one people searching "leave Google" will ask for first, so it is a good third.
 
+On 2026-11-03 Ken chose Data requests first, with Photos move, data broker opt-outs, and passwords kept as later plugins.
+
 ## Sources
 
 - [immich-go, which imports a Google Photos Takeout into Immich](https://github.com/test-simulot3/immich-go)

@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+// Stages a signed release for the draft (APP-35, APP-36). It finds the AppImage
+// and the Windows setup in a folder, checks each signature against the public
+// key, and writes the notes. A final version also gets the updater's
+// latest.json. A pre-release never does, so it can never reach the feed. The
+// feed names each file without an address; publishing to the host adds it.
+
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+import { releaseNotes } from "./notes.mjs";
+import { verifyFile } from "./signature.mjs";
+import { tagVersion } from "./version.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
+
+// The updater platform each installer serves, by how its file name ends.
+const INSTALLERS = [
+  { platform: "linux-x86_64", ending: ".AppImage" },
+  { platform: "windows-x86_64", ending: "-setup.exe" },
+];
+
+/** The one installer for each platform in a list of file names. Throws when one is missing or doubled. */
+export function installers(names) {
+  return INSTALLERS.map(({ platform, ending }) => {
+    const found = names.filter((name) => name.endsWith(ending));
+    if (found.length !== 1) throw new Error(`expected one *${ending}, found ${found.length}`);
+    return { platform, name: found[0] };
+  });
+}
+
+/** The updater's static feed, with each file named but not addressed. */
+export function feed(version, notes, pubDate, signed) {
+  return {
+    version,
+    notes,
+    pub_date: pubDate,
+    platforms: Object.fromEntries(signed.map(({ platform, name, signature }) => [platform, { signature, url: name }])),
+  };
+}
+
+/** Checks, then writes notes.md and, for a final version, latest.json into the folder. */
+export async function stage(dir, tag, publicKey, changelog, now = new Date()) {
+  const version = tagVersion(tag);
+  if (version === null) throw new Error(`tag ${tag} is not vX.Y.Z or vX.Y.Z-rc.N`);
+  const notes = releaseNotes(changelog, version);
+  const signed = [];
+  for (const { platform, name } of installers(readdirSync(dir))) {
+    const signature = readFileSync(join(dir, `${name}.sig`), "utf8").trim();
+    const problem = await verifyFile(join(dir, name), signature, publicKey);
+    if (problem) throw new Error(`the signature of ${name} is bad: ${problem}`);
+    signed.push({ platform, name, signature });
+  }
+  writeFileSync(join(dir, "notes.md"), `${notes}\n`);
+  const preRelease = version.includes("-");
+  if (!preRelease) {
+    const pubDate = now.toISOString().replace(/\.\d{3}Z$/, "Z");
+    writeFileSync(join(dir, "latest.json"), `${JSON.stringify(feed(version, notes, pubDate, signed), null, 2)}\n`);
+  }
+  return { version, preRelease, files: signed.map(({ name }) => name) };
+}
+
+async function main() {
+  const { values } = parseArgs({ options: { dir: { type: "string" }, tag: { type: "string" } } });
+  const publicKey = process.env.UPDATE_PUBLIC_KEY ?? "";
+  if (!values.dir || !values.tag || !publicKey) {
+    console.log("Use: UPDATE_PUBLIC_KEY=<key> feed.mjs --dir <folder> --tag <vX.Y.Z>");
+    process.exit(1);
+  }
+  try {
+    const { version, preRelease, files } = await stage(values.dir, values.tag, publicKey, readFileSync(join(ROOT, "CHANGELOG.md"), "utf8"));
+    console.log(`Staged ${version}: ${files.join(", ")}, signatures good, ${preRelease ? "a pre-release with no feed" : "with latest.json"}.`);
+  } catch (error) {
+    console.log(error.message);
+    process.exit(1);
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

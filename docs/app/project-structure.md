@@ -130,7 +130,7 @@ Scripts for the design frames: `render.py` writes the review PNGs, `check.mjs` f
 
 ### `tools/release`
 
-`version.mjs` sets the version from the workspace `Cargo.toml` in every copy, and checks they agree with each other and with a tag. `feed.mjs` writes the updater's `latest.json` from signed installers. The workflows in `.github/workflows` run both, and neither knows any feature. The steps are in [architecture.md](architecture.md#releases).
+`version.mjs` sets the version from the workspace `Cargo.toml` in every copy, and checks they agree with each other and with a tag. `feed.mjs` stages signed installers for a draft: `signature.mjs` checks each against the public key, `notes.mjs` takes the version's section of the changelog, and a final version gets the updater's `latest.json`. The workflows in `.github/workflows` run both, and neither knows any feature. The steps are in [architecture.md](architecture.md#releases).
 
 ### `fuzz`
 

@@ -30,8 +30,12 @@ Context only. None of these are in scope until the Gmail plugin has its own Step
 - Google Photos
 - Google Calendar and Contacts as their own move, separate from the mailbox
 - YouTube subscriptions and sign-in
-- Chrome saved passwords
 - Android device accounts
+- Data requests: ask companies what they hold, or to delete it, and track the deadlines. The next plugin (2026-11-03).
+- Data broker opt-outs
+- Chrome and Google Password Manager passwords into another manager
+
+The comparison behind that order is in [next-plugin research](../research/next-plugin.md).
 
 ## AI assistant, optional
 

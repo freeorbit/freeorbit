@@ -1142,7 +1142,7 @@ dependencies = [
 
 [[package]]
 name = "dealphabet-catalog"
-version = "0.1.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "crossterm",
  "dealphabet-degoogle-gmail",
@@ -1160,7 +1160,7 @@ dependencies = [
 
 [[package]]
 name = "dealphabet-core"
-version = "0.1.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "age",
  "dealphabet-plugin-api",
@@ -1185,7 +1185,7 @@ dependencies = [
 
 [[package]]
 name = "dealphabet-degoogle-gmail"
-version = "0.1.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "async-imap",
  "dealphabet-core",
@@ -1211,7 +1211,7 @@ dependencies = [
 
 [[package]]
 name = "dealphabet-desktop"
-version = "0.1.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "dealphabet-core",
  "dealphabet-degoogle-gmail",
@@ -1230,7 +1230,7 @@ dependencies = [
 
 [[package]]
 name = "dealphabet-plugin-api"
-version = "0.1.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "rusqlite",
  "serde",
@@ -1243,7 +1243,7 @@ dependencies = [
 
 [[package]]
 name = "dealphabet-testdata"
-version = "0.1.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "dealphabet-core",
  "dealphabet-degoogle-gmail",

@@ -107,12 +107,43 @@ There are two common ways to name a family of products:
 | **One brand, plain plugin names** | "Freehold" with plugins "Email move", "Photos move", "Data requests" | The usual choice for one app with many tools. The app carries the brand, and each plugin says its job in plain words. The everyday user reads what a plugin does from its name. |
 | **A name for every plugin** | "Freehold" with plugins "Courier", "Lantern" | Charming, but each name has to be learned, and the catalog stops explaining itself. |
 
-The recommendation is one brand with plain plugin names, named for what the user gains, and the company name after "for" with a ™ where one is needed. The built-in plugin then reflects the brand through the shared metaphor, icon, and words on its screens, not through a second brand name. Examples, in direction A:
+Ken chose a name for every plugin (see [Shortlist](#shortlist)). The research recommendation had been one brand with plain plugin names, named for what the user gains, and the company name after "for" with a ™ where one is needed. The built-in plugin then reflects the brand through the shared metaphor, icon, and words on its screens, not through a second brand name. Examples, in direction A:
 
 - App: Freehold. Built-in plugin: "Move your email", with "for Gmail™" under the title.
 - On screens: "Your Freehold" for the overview, "what you hold" for what is moved.
 
 The plugin id `degoogle-gmail` should change with the name, since ids are hard to change after a public release.
+
+## Shortlist
+
+On 2026-11-03 Ken chose direction A (owning it), a light coinage, and a name for each plugin. These are coinages in that direction. "Not registered" means `whois` found no `.org` registration that day. "No GitHub account" means the name was free as a GitHub user or org.
+
+| Name | Meaning | `.org` | GitHub | Notes |
+| --- | --- | --- | --- | --- |
+| **Ownstead** | Own plus homestead: a place you build and keep. | Not registered | Taken by an account | One repo uses it. No app found. The strongest story. |
+| **Ownhold** | Own plus freehold or household: what you hold as yours. | Not registered, and `.app` has no DNS | No GitHub account | No repos at all. Short and plain. Says "own" twice in a way. |
+| **Ownfold** | Own plus fold, the old word for a safe pen for a flock. | Not registered | No GitHub account | Gentle, unusual. "Fold" also means giving up, in cards. |
+| **Selfstead** | Self plus homestead. | No DNS, and `.app` has no DNS | Taken by an account | Close to self-hosting, which the power user knows. |
+| **Yourstead** | Your plus homestead. | No DNS, and `.app` has no DNS | No GitHub account | Warm and direct, longer to say. |
+| **Unrent** | Stop renting your digital life. | No DNS | Taken by an account | Strong story, but a "un-" word and sounds like property. |
+
+A `.com` was taken for every one, and that does not matter for an open-source project.
+
+### Plugin names
+
+Each plugin gets its own name. A shared metaphor keeps the names a family, so a new user learns one idea, not a list. A plain line under each name still says the job, for the everyday user and so a company name appears only after "for".
+
+In the homestead metaphor, each plugin is a part of the house:
+
+| Plugin | Name idea | Why | Line under it |
+| --- | --- | --- | --- |
+| Gmail (built-in) | **Porch** | Where your mail arrives. | Move your email, for Gmail™ |
+| Data requests | **Deed** | The paper that proves what is yours. | Ask companies what they hold about you |
+| Photos move | **Loft** | Where the keepsakes are stored. | Move your photos, for Google Photos™ |
+| Data broker opt-outs | **Fence** | It keeps strangers out of your yard. | Remove your details from data brokers |
+| Passwords | **Latch** | It locks the door. | Move your passwords to a manager you choose |
+
+Common words are fine inside the app, since the app name carries the brand. A few are company names elsewhere (Porch and Latch are US companies), so the plugin name is always shown with the app or its line.
 
 ## What a rename touches
 

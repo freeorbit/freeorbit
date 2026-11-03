@@ -1,6 +1,6 @@
 id = "degoogle-gmail"
 name = "De-Google Gmail"
-version = "0.1.0"
+version = "0.1.0-rc.1"
 story_prefix = "GM"
 summary = "Move one Gmail address to a new provider, then update every service tied to it."
 

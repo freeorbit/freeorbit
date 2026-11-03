@@ -89,7 +89,9 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### In progress
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19d. Sign, stage, pre-release | APP-35, APP-36 | App | A sign-and-stage workflow started by hand, the feed file, a draft GitHub release with the changelog notes, and RC tags as pre-releases outside the feed. | None | In progress | Started 2026-11-03. Ken generates the app key and adds it and its password as repo secrets. |
 
 ### Waiting
 
@@ -99,7 +101,6 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19d. Sign, stage, pre-release | APP-35, APP-36 | App | A sign-and-stage workflow started by hand, the feed file, a draft GitHub release with the changelog notes, and RC tags as pre-releases outside the feed. | None | Not started | Ken generates the app key and adds it and its password as repo secrets. |
 | 19e. Publish to the host | APP-27 | App | Copies a staged draft to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the domain and the final app name. |
 
 ## Open questions
@@ -157,7 +158,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Not tied to a chunk yet
 
-- **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The final names and branding come from [the vision](../app/vision.md), after research. Ken will ask for the research when it is time.
+- **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The direction was chosen on 2026-11-03 (a light coinage about owning it, each plugin with its own name), and the shortlist is in [naming.md](../research/naming.md#shortlist). Still to choose: the app name, the plugin names, and the domain.
 - **Unbuilt test data.** On 2026-11-03, 87 edge-case fixtures the Gmail spec names were not in the generator or its fixtures. Every profile and journey state is built. That is a match by name, so some cases may be tested under other names. They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The D12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
 - **Open source and community plugins.** What "mature enough to open source" means, and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions.md](decisions.md).
 - **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.

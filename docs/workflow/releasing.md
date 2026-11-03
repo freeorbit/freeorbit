@@ -1,6 +1,6 @@
 # Releasing
 
-How a version is made, from the version bump to the installers. The design and the reasons are in [architecture.md](../app/architecture.md#releases). Signing and the draft release come with chunk 19d, and publishing to the host with 19e.
+How a version is made, from the version bump to a signed draft release. The design and the reasons are in [architecture.md](../app/architecture.md#releases). Publishing to the host comes with chunk 19e.
 
 ## Branches
 
@@ -30,8 +30,33 @@ How a version is made, from the version bump to the installers. The design and t
    ```
 
 5. The Build workflow checks that the tag and every copy agree, builds the AppImage and the Windows setup, and keeps them as the artifact `installers-v0.2.0` for 30 days.
+6. When Build has passed, start Sign and stage from the Actions tab with the tag, or:
 
-A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. Its changelog section can stay under Unreleased until the final version.
+   ```bash
+   gh workflow run release.yml -f tag=v0.2.0
+   ```
+
+   It signs both installers, checks each signature against the public key, and makes a draft release with the installers, their `.sig` files, `latest.json`, and the changelog section as its notes. A failed run leaves no draft. A tag that already has a release or draft is refused, so delete the old draft to sign again.
+7. Try the draft's installers, then publish (chunk 19e).
+
+A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. Its notes are its own section if there is one, or else Unreleased. Its draft is marked pre-release and has no `latest.json`, so it never reaches the update feed. It is installed by hand from the draft or the published GitHub pre-release.
+
+## The app key
+
+The app key signs every update, and installed copies trust only its public key. It is generated once, on this computer, and never goes in the repo:
+
+```bash
+pnpm tauri signer generate -w ~/.tauri/dealphabet-app.key
+```
+
+| Where | Holds |
+| --- | --- |
+| Repo secret `TAURI_SIGNING_PRIVATE_KEY` | The private key file's text |
+| Repo secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Its password |
+| Repo variable `UPDATE_PUBLIC_KEY` | The `.pub` file's text. Not secret |
+| An offline backup Ken keeps | The key file and its password. Losing either strands every installed copy |
+
+Only the Sign step of Sign and stage reads the secrets.
 
 ## Test build
 
@@ -43,6 +68,7 @@ To try the pipeline without a release, start Build by hand from the Actions tab,
 | --- | --- |
 | `pnpm check` | This computer, before the tag |
 | Version and tag check | Build workflow, and `pnpm check` |
-| AppImage and Windows setup | One `ubuntu-24.04` job. The setup is cross-built with `cargo-xwin` |
+| AppImage and Windows setup | Build: one `ubuntu-24.04` job. The setup is cross-built with `cargo-xwin` |
+| Signing, the signature check, and the draft | Sign and stage, started by hand |
 
 To repeat the CI build on this computer without installing anything, run it in an Ubuntu 24.04 container with the packages from `.github/workflows/build.yml`. The NSIS step fails on Ubuntu 22.04, see [troubleshooting.md](../log/troubleshooting.md).
