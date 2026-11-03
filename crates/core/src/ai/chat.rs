@@ -414,7 +414,7 @@ impl Core {
         };
         let messages = messages(instructions, context.as_deref(), &lines);
         self.ask(plugin_id, target, messages, false)
-            .start("dealphabet-chat", ModelRequest::run)
+            .start("freeorbit-chat", ModelRequest::run)
     }
 
     /// One request to a model, ready to start.

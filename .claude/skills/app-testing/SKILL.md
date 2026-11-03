@@ -1,7 +1,7 @@
 ---
 name: app-testing
 description: >-
-  Runs, tests, and debugs the Dealphabet desktop app (Tauri 2, Rust, React)
+  Runs, tests, and debugs the Freeorbit desktop app (Tauri 2, Rust, React)
   without the user: runs the checks, launches the app on the user's screen
   under a memory cap, reads the window text and console, clicks and types,
   takes screenshots to compare with the rendered design frames, and reads the
@@ -29,7 +29,7 @@ pnpm check --fast   # all but the Rust tests
 The mail-server journey states take about a minute, so they are left out of both. Run them after changing the copy, the send, or Gmail over IMAP:
 
 ```bash
-cargo test -p dealphabet-testdata mail_server_states -- --ignored
+cargo test -p freeorbit-testdata mail_server_states -- --ignored
 ```
 
 A Rust command change shows up in the TypeScript only after `cargo test --workspace` has rewritten `bindings.ts`. Commit that file with the change.
@@ -39,11 +39,11 @@ A Rust command change shows up in the TypeScript only after `cargo test --worksp
 The window opens on the user's screen so they can watch. Prefer that. Use `--virtual` only when the user asks for a hidden run, or when there is no desktop display.
 
 ```bash
-env -u CARGO_TARGET_DIR cargo build -p dealphabet-desktop   # all permission; must land in target/
+env -u CARGO_TARGET_DIR cargo build -p freeorbit-desktop   # all permission; must land in target/
 S=.claude/skills/app-testing/scripts/app.mjs
 node $S start --fresh --scenario gmail-move-ready      # about 1.5 s; prints the first screen
 node $S run 'go #/plugins/degoogle-gmail/move' 'click "Forward new mail"' 'click "I added it"' \
-  'expect Done. You said you added it.' 'fits' 'shot /tmp/dealphabet-agent/forward.png'
+  'expect Done. You said you added it.' 'fits' 'shot /tmp/freeorbit-agent/forward.png'
 node $S stop                                           # always stop when done
 ```
 
@@ -76,7 +76,7 @@ Put a label or script with spaces in quotes: `'click "I added it"'`. A step wait
 | `reset` | Stops the app and deletes the throwaway data folder. |
 | `status` | Which units run, page memory, and the saved state. |
 
-To test the IMAP copy, start GreenMail first: `cargo run -p dealphabet-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Put `expect This app will connect to 127.0.0.1` before you press "Allow and connect", so no test password goes to a real server:
+To test the IMAP copy, start GreenMail first: `cargo run -p freeorbit-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Put `expect This app will connect to 127.0.0.1` before you press "Allow and connect", so no test password goes to a real server:
 
 ```bash
 node $S run 'go #/plugins/degoogle-gmail/move' 'type Server 127.0.0.1:44681' \
@@ -85,7 +85,7 @@ node $S run 'go #/plugins/degoogle-gmail/move' 'type Server 127.0.0.1:44681' \
 
 GreenMail also serves SMTP, on the port `greenmail start` prints as `smtp`. The Tell your contacts tab sends to the provider's own SMTP server, so to send into GreenMail, open the confirmation with the button and then start the send with `eval "window.__TAURI_INTERNALS__.invoke('gmail_tell_send',{server:'127.0.0.1',port:<smtp>})"`.
 
-To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p dealphabet-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `design-test-data` skill. To load a different test archive into a scenario's data folder before `start`, as if the user chose it on Prepare, run `cargo run -p dealphabet-testdata -- archive degoogle-gmail <file> --data <folder> [--read]`. Never test with real personal data.
+To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p freeorbit-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `design-test-data` skill. To load a different test archive into a scenario's data folder before `start`, as if the user chose it on Prepare, run `cargo run -p freeorbit-testdata -- archive degoogle-gmail <file> --data <folder> [--read]`. Never test with real personal data.
 
 The app runs with `MemoryMax=1500M` and stops itself after 15 minutes. Vite stays up between runs until `stop`. If the user's own `pnpm dev` already serves port 1420, the script uses that Vite and leaves it running.
 
@@ -93,7 +93,7 @@ The window uses the desktop GPU. Leave `WEBKIT_DISABLE_DMABUF_RENDERER` unset, b
 
 `CARGO_TARGET_DIR` may point at a sandbox cache. Unset it for this build. A debug launch rewrites `packages/plugin-client/src/bindings.ts` from the binary in `target/debug/`, so an older binary there drops new commands from the page.
 
-To test a model download, run `DEALPHABET_TEST_MODEL=1 node $S start --fresh`. The app then lists a 1.2 MB test model instead of the full ones. Do not download a full model unless the task is about that model.
+To test a model download, run `FREEORBIT_TEST_MODEL=1 node $S start --fresh`. The app then lists a 1.2 MB test model instead of the full ones. Do not download a full model unless the task is about that model.
 
 ## 3. Look at many screens
 
@@ -109,7 +109,7 @@ Work through this before guessing:
 
 1. `node $S status`. If the app unit stopped, read `node $S logs`. A Rust panic or a failed `Core::open` shows there.
 2. `start` says the page did not settle, or a command says the inspector did not answer: run `node $S mem`. Memory near the cap means JavaScript is looping. Look for navigation or state updates during render. Redirects belong in a route's `beforeLoad`.
-3. The page shows "Dealphabet could not start" or "Something went wrong": the stack is on screen. Use `node $S text`.
+3. The page shows "Freeorbit could not start" or "Something went wrong": the stack is on screen. Use `node $S text`.
 4. Blank page with no error: `node $S console`, then `node $S eval "document.getElementById('root').innerHTML"`.
 5. A command returned an error: the UI shows the backend's message. Check the command in `apps/desktop/src-tauri/src/commands/` and the core call behind it.
 
@@ -117,7 +117,7 @@ Known issues and their fixes are in `docs/log/troubleshooting.md`. Search it whe
 
 ## Do not
 
-- Do not run the app without the memory cap: no plain `pnpm dev` or `target/debug/dealphabet-desktop` from the agent. A runaway page once used all the VM's memory and froze the machine.
+- Do not run the app without the memory cap: no plain `pnpm dev` or `target/debug/freeorbit-desktop` from the agent. A runaway page once used all the VM's memory and froze the machine.
 - Do not drive the app through a browser (Chrome or the built-in browser tools). A normal browser has no Tauri backend, so the app only shows its "could not read its data folder" message.
 - Do not use the user's real data folder (`--real`, or `db` on it) unless the user asks.
 - Do not leave units running at the end of a turn. Run `node $S stop`.

@@ -15,13 +15,13 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` runs `tauri dev`. It starts Vite on port 1420 and opens the app window. The app keeps its data in the OS app-data folder, `~/.local/share/app.dealphabet.desktop` on Linux.
+`pnpm dev` runs `tauri dev`. It starts Vite on port 1420 and opens the app window. The app keeps its data in the OS app-data folder, `~/.local/share/org.freeorbit.desktop` on Linux.
 
 A restore or a folder move restarts the app, which ends `tauri dev` and its Vite server. The window then says it could not connect to localhost. Close it and run `pnpm dev` again. The restore or move has already gone through. Installed builds are not affected.
 
-To try updates, a debug build reads `DEALPHABET_UPDATE_ADDRESS` and `DEALPHABET_UPDATE_PUBLIC_KEY` for a local signed feed, with a throwaway key from `pnpm tauri signer generate`. A release build ignores both. An update replaces the file `APPIMAGE` names, so point that at a copy. Never use the real key for this.
+To try updates, a debug build reads `FREEORBIT_UPDATE_ADDRESS` and `FREEORBIT_UPDATE_PUBLIC_KEY` for a local signed feed, with a throwaway key from `pnpm tauri signer generate`. A release build ignores both. An update replaces the file `APPIMAGE` names, so point that at a copy. Never use the real key for this.
 
-To try a model download, set `DEALPHABET_TEST_MODEL=1`. A debug build then lists only a 1.2 MB test model, so a run exercises the real runner, checksum, and start check without fetching gigabytes. It writes nonsense, and that is fine for this. A release build ignores it. Fetch a full model only to check that model itself.
+To try a model download, set `FREEORBIT_TEST_MODEL=1`. A debug build then lists only a 1.2 MB test model, so a run exercises the real runner, checksum, and start check without fetching gigabytes. It writes nonsense, and that is fine for this. A release build ignores it. Fetch a full model only to check that model itself.
 
 ## Checks
 
@@ -37,7 +37,7 @@ pnpm -r build
 `pnpm -r build` type-checks every UI package and builds the shell with Vite. To confirm the whole app compiles without making an installer:
 
 ```sh
-pnpm --filter @dealphabet/desktop tauri build --debug --no-bundle
+pnpm --filter @freeorbit/desktop tauri build --debug --no-bundle
 ```
 
 There is no general JavaScript lint or app test runner yet. Pure logic in the ui-kit has Node tests: run `pnpm ui:test`. The OpenCode agent adapter has its own Node tests: run `pnpm ai:check` after changing `.claude/agents/` or `tools/ai/`. See [ai-tools.md](ai-tools.md).

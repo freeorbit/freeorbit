@@ -2,7 +2,7 @@
 //! action, and the plugin builds what that action may show. Actions are offered only
 //! with the assistant on, and never one the user declined at install.
 
-use dealphabet_plugin_api::AssistantTopic;
+use freeorbit_plugin_api::AssistantTopic;
 use serde_json::json;
 
 use crate::ai::chat::marked_data;
@@ -137,7 +137,7 @@ impl Core {
             json!({ "role": "user", "content": "Write the text now." }),
         ];
         self.ask(plugin_id, target, messages, false)
-            .start("dealphabet-draft", |ask| ask.run_draft())
+            .start("freeorbit-draft", |ask| ask.run_draft())
     }
 
     /// How the plugin's draft stands.

@@ -1,5 +1,5 @@
 {
-  "name": "@dealphabet/degoogle-gmail-ui",
+  "name": "@freeorbit/degoogle-gmail-ui",
   "version": "0.1.0-rc.1",
   "private": true,
   "type": "module",
@@ -13,8 +13,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@dealphabet/plugin-client": "workspace:*",
-    "@dealphabet/ui-kit": "workspace:*"
+    "@freeorbit/plugin-client": "workspace:*",
+    "@freeorbit/ui-kit": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.3.0"

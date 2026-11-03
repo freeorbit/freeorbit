@@ -1,6 +1,6 @@
 //! Every plugin call is checked against the manifest the user approved.
 
-use dealphabet_plugin_api::{Capability, Manifest};
+use freeorbit_plugin_api::{Capability, Manifest};
 
 use crate::error::PermissionError;
 

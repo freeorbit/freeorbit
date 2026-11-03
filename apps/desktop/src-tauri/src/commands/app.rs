@@ -1,13 +1,13 @@
 //! The app's own commands: privacy, settings, plugins, the journey place,
 //! jobs, and help.
 
-use dealphabet_core::ai::cloud::CloudService;
-use dealphabet_core::ai::models::ModelStatus;
-use dealphabet_core::{
+use freeorbit_core::ai::cloud::CloudService;
+use freeorbit_core::ai::models::ModelStatus;
+use freeorbit_core::{
     Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels, JourneyPlace,
     Look, PluginSummary,
 };
-use dealphabet_plugin_api::JobSnapshot;
+use freeorbit_plugin_api::JobSnapshot;
 use serde::Serialize;
 use specta::Type;
 use tauri::{AppHandle, Manager, State};

@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use dealphabet_plugin_api::{
+use freeorbit_plugin_api::{
     AssistantProposal, AssistantTopic, PluginContext, PluginError, ProposalAsk, ProposalLink,
     ProposalSection,
 };

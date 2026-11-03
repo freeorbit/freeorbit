@@ -1,6 +1,6 @@
 ---
 name: handoff-resume
-description: Read the local Dealphabet agent handoff, reconcile it with the current repository, and continue the task. Use only when Ken invokes /handoff-resume or asks to resume a handoff.
+description: Read the local Freeorbit agent handoff, reconcile it with the current repository, and continue the task. Use only when Ken invokes /handoff-resume or asks to resume a handoff.
 disable-model-invocation: true
 ---
 

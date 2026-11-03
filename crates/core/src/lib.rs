@@ -27,7 +27,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use dealphabet_plugin_api::{
+use freeorbit_plugin_api::{
     ApprovedFile, Capability, JobSnapshot, Manifest, Plugin, PluginContext, PluginError,
     SilentProgress,
 };
@@ -284,11 +284,9 @@ impl Core {
             .and_then(|m| m.hosts.iter().find(|h| h.id == host_id))
             .is_some_and(|h| h.user_entered);
         if !entered {
-            return Err(CoreError::Plugin(
-                dealphabet_plugin_api::PluginError::Other(format!(
-                    "`{host_id}` is not a server the user enters"
-                )),
-            ));
+            return Err(CoreError::Plugin(freeorbit_plugin_api::PluginError::Other(
+                format!("`{host_id}` is not a server the user enters"),
+            )));
         }
         let db = self.app_db()?;
         files::approve_host(&db, plugin_id, host_id, host, port)

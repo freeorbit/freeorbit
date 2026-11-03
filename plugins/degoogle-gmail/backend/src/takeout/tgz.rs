@@ -3,8 +3,8 @@
 use std::fs::File;
 use std::io::{self, Read};
 
-use dealphabet_plugin_api::{cap_tar_records, TarCap};
 use flate2::read::GzDecoder;
+use freeorbit_plugin_api::{cap_tar_records, TarCap};
 use tar::{Archive, Entry};
 
 use crate::mail::limits::{MAX_ARCHIVE_ENTRIES, MAX_ARCHIVE_PATHS};

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Manifest_Serialize } from "@dealphabet/plugin-client";
+import type { Manifest_Serialize } from "@freeorbit/plugin-client";
 
 import { permissionLines } from "./permissionLines.ts";
 

@@ -1,7 +1,7 @@
 ---
 name: design-frames
 description: >-
-  Draw, change, render, and read Dealphabet design frames. A frame is one
+  Draw, change, render, and read Freeorbit design frames. A frame is one
   HTML file under docs/design/frames/<area>/, rendered by headless Chromium
   to a 1280 by 800 PNG under docs/design/review/<area>/. Use when drawing or
   redrawing a screen (Step 2), implementing or comparing a screen that has a

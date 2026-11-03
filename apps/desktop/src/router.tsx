@@ -7,7 +7,7 @@ import {
   redirect,
 } from "@tanstack/react-router";
 
-import type { AppState, JourneyPlace } from "@dealphabet/plugin-client";
+import type { AppState, JourneyPlace } from "@freeorbit/plugin-client";
 
 import { Catalog } from "./routes/Catalog.tsx";
 import { FirstRun } from "./routes/FirstRun.tsx";

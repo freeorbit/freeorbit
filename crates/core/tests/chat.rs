@@ -8,10 +8,10 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dealphabet_core::ai::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
-use dealphabet_core::ai::types::{ChatState, Speaker};
-use dealphabet_core::{settings, storage, Core, CoreError, MemorySecrets};
-use dealphabet_plugin_api::Plugin;
+use freeorbit_core::ai::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
+use freeorbit_core::ai::types::{ChatState, Speaker};
+use freeorbit_core::{settings, storage, Core, CoreError, MemorySecrets};
+use freeorbit_plugin_api::Plugin;
 
 mod stand_ins;
 
@@ -655,7 +655,7 @@ fn a_restored_address_never_gets_the_key() {
     core.stage_restore(&backup, "a long test passphrase")
         .unwrap();
     drop(core);
-    dealphabet_core::data_folder::location::locate(dir.path()).unwrap();
+    freeorbit_core::data_folder::location::locate(dir.path()).unwrap();
     let core = open();
 
     let service = core.cloud_service().unwrap();
@@ -701,7 +701,7 @@ fn a_cloud_chat_names_the_app_and_keeps_one_session() {
         line.unwrap().to_owned()
     };
     assert_eq!(session(&seen[1]), session(&seen[2]));
-    assert!(seen[1].to_lowercase().contains("user-agent: dealphabet/"));
+    assert!(seen[1].to_lowercase().contains("user-agent: freeorbit/"));
 }
 
 /// A service that refuses every message, in its own words.

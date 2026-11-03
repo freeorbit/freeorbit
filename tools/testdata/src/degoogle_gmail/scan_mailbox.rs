@@ -488,12 +488,12 @@ fn push(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dealphabet_degoogle_gmail::{read_scan, read_takeout, scan_status, FILE_KEY};
-    use dealphabet_plugin_api::JobRun;
+    use freeorbit_degoogle_gmail::{read_scan, read_takeout, scan_status, FILE_KEY};
+    use freeorbit_plugin_api::JobRun;
 
     use crate::open;
 
-    fn scanned(pause_after: Option<u64>) -> (tempfile::TempDir, dealphabet_core::Core) {
+    fn scanned(pause_after: Option<u64>) -> (tempfile::TempDir, freeorbit_core::Core) {
         let dir = tempfile::tempdir().unwrap();
         let core = open(dir.path()).unwrap();
         core.install("degoogle-gmail", &[]).unwrap();
@@ -523,7 +523,7 @@ mod tests {
         (dir, core)
     }
 
-    fn kinds(core: &dealphabet_core::Core, org: &str) -> Vec<String> {
+    fn kinds(core: &freeorbit_core::Core, org: &str) -> Vec<String> {
         let ctx = core.context("degoogle-gmail").unwrap();
         let status = scan_status(&ctx, None).unwrap();
         let row = status
@@ -588,10 +588,7 @@ mod tests {
         assert_eq!(row("lane-and-co.test").category, "Shopping");
         assert_eq!(row("key-locker.test").category, "Unsorted");
         assert_eq!(row("acme-widgets.test").category, "Unsorted");
-        assert_eq!(
-            status.order,
-            dealphabet_degoogle_gmail::ListOrder::Suggested
-        );
+        assert_eq!(status.order, freeorbit_degoogle_gmail::ListOrder::Suggested);
         assert!(
             row("first-harbor-bank.test").group_position < row("lane-and-co.test").group_position
         );
@@ -702,7 +699,7 @@ mod tests {
         let (_dir, core) = scanned(None);
         let ctx = core.context("degoogle-gmail").unwrap();
         let status = scan_status(&ctx, None).unwrap();
-        let merged = dealphabet_degoogle_gmail::shipped_catalog()
+        let merged = freeorbit_degoogle_gmail::shipped_catalog()
             .merge(&crate::degoogle_gmail::local::catalog());
         let permits = status
             .services
@@ -714,7 +711,7 @@ mod tests {
             .iter()
             .any(|domain| domain == "city-permits.gov.test"));
         for row in &status.services {
-            let placed = dealphabet_degoogle_gmail::place(
+            let placed = freeorbit_degoogle_gmail::place(
                 &row.organization,
                 &row.name,
                 &row.kinds,
@@ -729,7 +726,7 @@ mod tests {
                 row.organization
             );
         }
-        let clinic = dealphabet_degoogle_gmail::place(
+        let clinic = freeorbit_degoogle_gmail::place(
             "greenleaf-clinic.test",
             "Greenleaf Clinic",
             &["newsletter".into()],

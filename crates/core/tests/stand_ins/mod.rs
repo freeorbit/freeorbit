@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use dealphabet_plugin_api::{
+use freeorbit_plugin_api::{
     AssistantDraft, AssistantTopic, JobRun, Manifest, Migration, Plugin, PluginContext, PluginError,
 };
 use sha2::{Digest, Sha256};

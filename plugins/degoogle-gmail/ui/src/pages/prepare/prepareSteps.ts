@@ -1,5 +1,5 @@
-import type { PrepareStatus, Setup } from "@dealphabet/plugin-client";
-import type { IconName, StatusState } from "@dealphabet/ui-kit";
+import type { PrepareStatus, Setup } from "@freeorbit/plugin-client";
+import type { IconName, StatusState } from "@freeorbit/ui-kit";
 
 import { bringNote, sizeNote } from "../../format.ts";
 

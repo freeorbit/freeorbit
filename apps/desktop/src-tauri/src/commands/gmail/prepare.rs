@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{
     JourneyStatus, PrepareStatus, ProviderChoice, Setup, UseAddress, FILE_KEY, GMAIL_IMAP_HOST_ID,
     GMAIL_IMAP_JOB_KIND, JOB_KIND,
 };
@@ -18,7 +18,7 @@ use super::{job, CommandError, GMAIL};
 #[specta::specta]
 pub fn gmail_journey_status(core: State<'_, Core>) -> Result<JourneyStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
-    Ok(dealphabet_degoogle_gmail::journey_status(&ctx)?)
+    Ok(freeorbit_degoogle_gmail::journey_status(&ctx)?)
 }
 
 /// Record the Gmail journey as in progress (APP-09).
@@ -26,7 +26,7 @@ pub fn gmail_journey_status(core: State<'_, Core>) -> Result<JourneyStatus, Comm
 #[specta::specta]
 pub fn gmail_start_journey(core: State<'_, Core>) -> Result<JourneyStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
-    Ok(dealphabet_degoogle_gmail::start_journey(&ctx)?)
+    Ok(freeorbit_degoogle_gmail::start_journey(&ctx)?)
 }
 
 /// The providers in snapshot order, and the pick if there is one (GM-03, GM-04).
@@ -34,14 +34,14 @@ pub fn gmail_start_journey(core: State<'_, Core>) -> Result<JourneyStatus, Comma
 #[specta::specta]
 pub fn gmail_provider_choice(core: State<'_, Core>) -> Result<ProviderChoice, CommandError> {
     let ctx = core.context(GMAIL)?;
-    Ok(dealphabet_degoogle_gmail::provider_choice(&ctx)?)
+    Ok(freeorbit_degoogle_gmail::provider_choice(&ctx)?)
 }
 
 fn gmail_status(core: &Core) -> Result<PrepareStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
     let archive = job(core, JOB_KIND)?;
     let gmail = job(core, GMAIL_IMAP_JOB_KIND)?;
-    Ok(dealphabet_degoogle_gmail::prepare_status(
+    Ok(freeorbit_degoogle_gmail::prepare_status(
         &ctx,
         archive.as_ref(),
         gmail.as_ref(),
@@ -62,7 +62,7 @@ pub fn gmail_note_archive(
     core: State<'_, Core>,
     path: String,
 ) -> Result<PrepareStatus, CommandError> {
-    core.apply(GMAIL, &dealphabet_degoogle_gmail::drop_archive_steps())?;
+    core.apply(GMAIL, &freeorbit_degoogle_gmail::drop_archive_steps())?;
     core.note_file(GMAIL, FILE_KEY, Path::new(&path))?;
     gmail_status(&core)
 }
@@ -71,7 +71,7 @@ pub fn gmail_note_archive(
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_read_archive(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
-    core.apply(GMAIL, &dealphabet_degoogle_gmail::read_archive_steps())?;
+    core.apply(GMAIL, &freeorbit_degoogle_gmail::read_archive_steps())?;
     gmail_status(&core)
 }
 
@@ -79,7 +79,7 @@ pub fn gmail_read_archive(core: State<'_, Core>) -> Result<PrepareStatus, Comman
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_forget_archive(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
-    core.apply(GMAIL, &dealphabet_degoogle_gmail::forget_archive_steps())?;
+    core.apply(GMAIL, &freeorbit_degoogle_gmail::forget_archive_steps())?;
     gmail_status(&core)
 }
 
@@ -91,10 +91,7 @@ pub fn gmail_pick_provider(
     provider_id: String,
 ) -> Result<ProviderChoice, CommandError> {
     let ctx = core.context(GMAIL)?;
-    Ok(dealphabet_degoogle_gmail::pick_provider(
-        &ctx,
-        &provider_id,
-    )?)
+    Ok(freeorbit_degoogle_gmail::pick_provider(&ctx, &provider_id)?)
 }
 
 /// The setup step for the picked provider, and the address if one is kept (GM-06).
@@ -102,7 +99,7 @@ pub fn gmail_pick_provider(
 #[specta::specta]
 pub fn gmail_setup(core: State<'_, Core>) -> Result<Option<Setup>, CommandError> {
     let ctx = core.context(GMAIL)?;
-    Ok(dealphabet_degoogle_gmail::setup(&ctx)?)
+    Ok(freeorbit_degoogle_gmail::setup(&ctx)?)
 }
 
 /// Check the new address and keep it, or say why it was refused (GM-06, GM-24).
@@ -113,7 +110,7 @@ pub fn gmail_use_address(
     address: String,
 ) -> Result<UseAddress, CommandError> {
     let ctx = core.context(GMAIL)?;
-    Ok(dealphabet_degoogle_gmail::use_address(&ctx, &address)?)
+    Ok(freeorbit_degoogle_gmail::use_address(&ctx, &address)?)
 }
 
 /// What a Gmail sign-in or count did: Prepare, and the line to show if
@@ -140,7 +137,7 @@ pub async fn gmail_imap_connect(
     core.approve_host(GMAIL, GMAIL_IMAP_HOST_ID, &server, port)?;
     let ctx = core.context(GMAIL)?;
     let signed_in = tauri::async_runtime::spawn_blocking(move || {
-        dealphabet_degoogle_gmail::gmail_imap_connect(&ctx, &user, &password)
+        freeorbit_degoogle_gmail::gmail_imap_connect(&ctx, &user, &password)
     })
     .await??;
     core.apply(GMAIL, &signed_in.steps)?;
@@ -156,7 +153,7 @@ pub async fn gmail_imap_connect(
 pub async fn gmail_imap_recount(core: State<'_, Core>) -> Result<GmailImapResult, CommandError> {
     let ctx = core.context(GMAIL)?;
     let problem = tauri::async_runtime::spawn_blocking(move || {
-        dealphabet_degoogle_gmail::gmail_imap_recount(&ctx)
+        freeorbit_degoogle_gmail::gmail_imap_recount(&ctx)
     })
     .await??;
     Ok(GmailImapResult {
@@ -171,6 +168,6 @@ pub async fn gmail_imap_recount(core: State<'_, Core>) -> Result<GmailImapResult
 pub fn gmail_imap_disconnect(core: State<'_, Core>) -> Result<PrepareStatus, CommandError> {
     core.delete_job(GMAIL, GMAIL_IMAP_JOB_KIND)?;
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::gmail_imap_disconnect(&ctx)?;
+    freeorbit_degoogle_gmail::gmail_imap_disconnect(&ctx)?;
     gmail_status(&core)
 }

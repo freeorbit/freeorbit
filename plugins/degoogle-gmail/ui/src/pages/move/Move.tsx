@@ -11,8 +11,8 @@ import {
   usePolled,
   type MoveItem,
   type MoveView,
-} from "@dealphabet/plugin-client";
-import { Button, ErrorLine, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { FiltersAndLabels, ForwardMail } from "./Followup.tsx";

@@ -168,18 +168,18 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@dealphabet/degoogle-gmail-ui':
-        specifier: workspace:*
-        version: link:../../plugins/degoogle-gmail/ui
-      '@dealphabet/plugin-client':
-        specifier: workspace:*
-        version: link:../../packages/plugin-client
-      '@dealphabet/ui-kit':
-        specifier: workspace:*
-        version: link:../../packages/ui-kit
       '@fontsource/noto-sans':
         specifier: 5.3.0
         version: 5.3.0
+      '@freeorbit/degoogle-gmail-ui':
+        specifier: workspace:*
+        version: link:../../plugins/degoogle-gmail/ui
+      '@freeorbit/plugin-client':
+        specifier: workspace:*
+        version: link:../../packages/plugin-client
+      '@freeorbit/ui-kit':
+        specifier: workspace:*
+        version: link:../../packages/ui-kit
       '@tanstack/react-router':
         specifier: ^1.170.46
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -249,10 +249,10 @@ importers:
 
   plugins/degoogle-gmail/ui:
     dependencies:
-      '@dealphabet/plugin-client':
+      '@freeorbit/plugin-client':
         specifier: workspace:*
         version: link:../../../packages/plugin-client
-      '@dealphabet/ui-kit':
+      '@freeorbit/ui-kit':
         specifier: workspace:*
         version: link:../../../packages/ui-kit
     devDependencies:

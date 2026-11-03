@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AssistantSettings, FoundModels, ModelStatus } from "@dealphabet/plugin-client";
+import type { AssistantSettings, FoundModels, ModelStatus } from "@freeorbit/plugin-client";
 
 import { modelNote, modelPlan, whereLabel, whereNote } from "./assistantNotes.ts";
 

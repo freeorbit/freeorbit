@@ -4,8 +4,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dealphabet_plugin_api::rusqlite::{params, Connection, OptionalExtension};
-use dealphabet_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -401,7 +401,7 @@ pub(crate) fn write_summary(
 }
 
 fn load_summary(
-    conn: &dealphabet_plugin_api::rusqlite::Connection,
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<Option<TakeoutSummary>, PluginError> {
     let row = conn
         .query_row(
@@ -440,7 +440,7 @@ fn load_summary(
 
 /// Messages per set of folders, kept through a pause and after the read.
 pub(crate) fn load_folder_sets(
-    conn: &dealphabet_plugin_api::rusqlite::Connection,
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<BTreeMap<String, u64>, PluginError> {
     let mut stmt = conn.prepare("SELECT folders, messages FROM takeout_folder_set")?;
     let rows = stmt

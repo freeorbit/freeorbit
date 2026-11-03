@@ -1,4 +1,4 @@
-//! The contract between Dealphabet core and a plugin.
+//! The contract between Freeorbit core and a plugin.
 //!
 //! A built-in plugin implements [`Plugin`] and ships a `manifest.toml`. Core gives
 //! it a [`PluginContext`] scoped to that plugin. A plugin depends on this crate

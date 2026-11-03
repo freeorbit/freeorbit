@@ -5,8 +5,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
-use dealphabet_plugin_api::{PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
+use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -352,7 +352,7 @@ fn fingerprint(sections: &[GuideSection]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use dealphabet_core::Core;
+    use freeorbit_core::Core;
 
     use super::*;
 

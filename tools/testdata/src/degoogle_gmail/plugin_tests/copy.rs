@@ -4,9 +4,9 @@
 
 use std::collections::BTreeSet;
 
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{self as gmail, FolderState};
-use dealphabet_plugin_api::JobRun;
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{self as gmail, FolderState};
+use freeorbit_plugin_api::JobRun;
 
 use crate::greenmail::{self, DropProxy, Greenmail, PASSWORD};
 

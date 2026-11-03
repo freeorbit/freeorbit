@@ -13,8 +13,8 @@ import {
   unwrap,
   useAction,
   useAssistantActions,
-} from "@dealphabet/plugin-client";
-import { Button, ErrorLine, Guide, GuideNote, GuideSources } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, ErrorLine, Guide, GuideNote, GuideSources } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import type { EditMode } from "./GuideEditor.tsx";

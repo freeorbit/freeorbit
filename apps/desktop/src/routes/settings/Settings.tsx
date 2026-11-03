@@ -13,8 +13,8 @@ import {
   type Appearance,
   type DataFolder,
   type Look,
-} from "@dealphabet/plugin-client";
-import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../appState.tsx";
 import { ToolServerRows } from "./ToolServerRows.tsx";
@@ -129,7 +129,7 @@ export function Settings() {
       />
       <div className={styles.form}>
         <GroupBox title="Privacy" icon="privacy">
-          <FormRow label="Privacy promise" note="What Dealphabet does with your data.">
+          <FormRow label="Privacy promise" note="What Freeorbit does with your data.">
             <Button onClick={() => void navigate({ to: "/first-run" })}>Read again</Button>
           </FormRow>
         </GroupBox>

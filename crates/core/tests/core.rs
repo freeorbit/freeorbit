@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use dealphabet_core::{
+use freeorbit_core::{
     storage, Accent, AppState, Appearance, Core, CoreError, Corners, Density, Font, Look,
     MemorySecrets, PermissionError, Scheme, SecretStore, TestFolderSecrets, TextSize,
 };
-use dealphabet_plugin_api::{Capability, JobState, Plugin};
+use freeorbit_plugin_api::{Capability, JobState, Plugin};
 
 mod stand_ins;
 
@@ -152,7 +152,7 @@ fn secrets_are_scoped_per_plugin() {
     );
     assert_eq!(
         secrets
-            .get("dealphabet.sample", "app-password")
+            .get("freeorbit.sample", "app-password")
             .unwrap()
             .as_deref(),
         Some("hunter2")
@@ -345,7 +345,7 @@ fn uninstall_keeps_the_folder_and_removes_the_keychain_entry() {
     assert!(!summary.enabled);
     assert!(!summary.stored_label.is_empty());
     assert_eq!(
-        secrets.get("dealphabet.sample", "app-password").unwrap(),
+        secrets.get("freeorbit.sample", "app-password").unwrap(),
         None
     );
     assert!(core.uninstall("sample", false).is_err());
@@ -375,7 +375,7 @@ fn uninstall_can_delete_the_folder_with_the_plugin() {
     assert!(core.plugins().unwrap()[0].stored_label.is_empty());
     assert!(!storage::plugin_dir(dir.path(), "sample").exists());
     assert_eq!(
-        secrets.get("dealphabet.sample", "app-password").unwrap(),
+        secrets.get("freeorbit.sample", "app-password").unwrap(),
         None
     );
 }
@@ -398,7 +398,7 @@ fn delete_data_removes_the_folder_and_keeps_the_plugin_installed() {
     assert!(!summary.enabled);
     assert!(summary.stored_label.is_empty());
     assert_eq!(
-        secrets.get("dealphabet.sample", "app-password").unwrap(),
+        secrets.get("freeorbit.sample", "app-password").unwrap(),
         None
     );
 
@@ -576,21 +576,21 @@ fn a_test_folder_keeps_its_secrets_apart() {
     let real = Arc::new(MemorySecrets::default());
     let test = TestFolderSecrets::new(
         real.clone(),
-        std::path::Path::new("/tmp/dealphabet-test/data"),
+        std::path::Path::new("/tmp/freeorbit-test/data"),
     );
-    test.set("dealphabet.sample", "pw", "test").unwrap();
-    assert_eq!(real.get("dealphabet.sample", "pw").unwrap(), None);
+    test.set("freeorbit.sample", "pw", "test").unwrap();
+    assert_eq!(real.get("freeorbit.sample", "pw").unwrap(), None);
     assert_eq!(
-        test.get("dealphabet.sample", "pw").unwrap().as_deref(),
+        test.get("freeorbit.sample", "pw").unwrap().as_deref(),
         Some("test")
     );
-    real.set("dealphabet.sample", "pw", "real").unwrap();
+    real.set("freeorbit.sample", "pw", "real").unwrap();
     assert_eq!(
-        test.get("dealphabet.sample", "pw").unwrap().as_deref(),
+        test.get("freeorbit.sample", "pw").unwrap().as_deref(),
         Some("test")
     );
     let other = TestFolderSecrets::new(real.clone(), std::path::Path::new("/tmp/other"));
-    assert_eq!(other.get("dealphabet.sample", "pw").unwrap(), None);
+    assert_eq!(other.get("freeorbit.sample", "pw").unwrap(), None);
 }
 
 /// Wait for a job to leave the running state, up to a few seconds.

@@ -1,6 +1,6 @@
-import type { PrepareStatus } from "@dealphabet/plugin-client";
-import { percent } from "@dealphabet/plugin-client";
-import { Button, ErrorLine } from "@dealphabet/ui-kit";
+import type { PrepareStatus } from "@freeorbit/plugin-client";
+import { percent } from "@freeorbit/plugin-client";
+import { Button, ErrorLine } from "@freeorbit/ui-kit";
 
 import { archiveLine, fileSizeLabel } from "../../format.ts";
 import styles from "./Prepare.module.css";

@@ -1,4 +1,4 @@
-import { isWebAddress } from "@dealphabet/plugin-client/format";
+import { isWebAddress } from "@freeorbit/plugin-client/format";
 
 /** The same rule as the backend: a bare address gets `https://`, any other scheme is refused. */
 export function webAddress(typed: string): string | null {

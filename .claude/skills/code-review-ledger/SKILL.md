@@ -1,7 +1,7 @@
 ---
 name: code-review-ledger
 description: >-
-  Runs Dealphabet's read-only code review and keeps its findings ledger. Runs
+  Runs Freeorbit's read-only code review and keeps its findings ledger. Runs
   the dependency scanners, then the code-reviewer agent in security and
   structure modes, then a verify pass on another model, merges the delta into
   docs/log/review-findings.md, and asks Ken for a verdict on each new or changed

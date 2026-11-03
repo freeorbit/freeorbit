@@ -6,13 +6,13 @@ mod support;
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
-use dealphabet_catalog::apply::apply;
-use dealphabet_catalog::plan::{plan, PlanOptions};
+use freeorbit_catalog::apply::apply;
+use freeorbit_catalog::plan::{plan, PlanOptions};
 use serde_json::Value;
 use support::{good_response, serve_guide_pages, PageServer, TestRepo, LUMEN, TODAY};
 
 fn run(root: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_dealphabet-catalog"))
+    Command::new(env!("CARGO_BIN_EXE_freeorbit-catalog"))
         .args(args)
         .current_dir(root)
         .stdin(Stdio::null())
@@ -161,7 +161,7 @@ fn outside_a_checkout_the_tool_says_so() {
     let folder = tempfile::TempDir::new().unwrap();
     let output = run(folder.path(), &["status"]);
     assert_eq!(output.status.code(), Some(1));
-    assert!(text(&output.stderr).contains("Dealphabet repo"));
+    assert!(text(&output.stderr).contains("Freeorbit repo"));
 }
 
 #[test]

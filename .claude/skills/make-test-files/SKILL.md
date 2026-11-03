@@ -1,7 +1,7 @@
 ---
 name: make-test-files
 description: >-
-  Runs dealphabet-testdata to write one Dealphabet plugin's synthetic size
+  Runs freeorbit-testdata to write one Freeorbit plugin's synthetic size
   profiles and edge fixtures. It changes no design or generator code. Use when
   the user asks to generate or make a plugin's test files, a size profile, or
   fixtures, or invokes /make-test-files.
@@ -20,7 +20,7 @@ Words typed after `/make-test-files` are the script arguments, in that order. Th
 
 | Argument | Omitted | Passed |
 | --- | --- | --- |
-| `plugin` | Required | one plugin id from `cargo run -p dealphabet-testdata -- plugins` |
+| `plugin` | Required | one plugin id from `cargo run -p freeorbit-testdata -- plugins` |
 | `profile` | every profile that plugin declares | `all`, `none`, or one or more comma-separated profile names |
 | `fixtures` | every fixture for that plugin | `all` or `none` |
 | `--profile-out` | `target/testdata/<plugin>/<profile>.zip` | a directory, or a `.zip`/`.tgz` file when one profile is selected |

@@ -4,8 +4,8 @@
 
 use std::collections::BTreeMap;
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
-use dealphabet_plugin_api::{PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
+use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 

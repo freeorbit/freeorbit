@@ -1,4 +1,4 @@
-import type { Person, Tell } from "@dealphabet/plugin-client";
+import type { Person, Tell } from "@freeorbit/plugin-client";
 
 import { stillToTell } from "./tellStatus.ts";
 

@@ -2,10 +2,10 @@
 
 mod support;
 
-use dealphabet_catalog::check::check;
-use dealphabet_catalog::pages::{HttpPages, PageAnswer, Pages};
-use dealphabet_catalog::state::CatalogState;
-use dealphabet_catalog::status::{status, ServiceState};
+use freeorbit_catalog::check::check;
+use freeorbit_catalog::pages::{HttpPages, PageAnswer, Pages};
+use freeorbit_catalog::state::CatalogState;
+use freeorbit_catalog::status::{status, ServiceState};
 use support::{PageServer, Route, TestRepo, TODAY};
 
 fn lumen_hash(test: &TestRepo) -> String {

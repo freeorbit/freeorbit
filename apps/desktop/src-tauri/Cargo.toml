@@ -1,21 +1,21 @@
 [package]
-name = "dealphabet-desktop"
-description = "Dealphabet desktop shell"
+name = "freeorbit-desktop"
+description = "Freeorbit desktop shell"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [lib]
-name = "dealphabet_desktop"
+name = "freeorbit_desktop"
 
 [build-dependencies]
 tauri-build.workspace = true
 
 [dependencies]
-dealphabet-core.workspace = true
-dealphabet-plugin-api.workspace = true
-dealphabet-degoogle-gmail.workspace = true
+freeorbit-core.workspace = true
+freeorbit-plugin-api.workspace = true
+freeorbit-degoogle-gmail.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 specta.workspace = true

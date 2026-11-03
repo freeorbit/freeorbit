@@ -122,7 +122,7 @@ impl PluginContext {
     }
 
     fn service(&self) -> String {
-        format!("dealphabet.{}", self.plugin_id)
+        format!("freeorbit.{}", self.plugin_id)
     }
 }
 

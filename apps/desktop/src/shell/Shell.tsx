@@ -1,8 +1,8 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { commands, errorText, onOpenAssistant, percent, unwrap, usePolled, type JobSnapshot } from "@dealphabet/plugin-client";
-import { ErrorLine, Icon } from "@dealphabet/ui-kit";
+import { commands, errorText, onOpenAssistant, percent, unwrap, usePolled, type JobSnapshot } from "@freeorbit/plugin-client";
+import { ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { findPlugin } from "../plugins.ts";
@@ -202,10 +202,10 @@ function Sidebar() {
   const enabled = installed.filter((plugin) => plugin.enabled);
 
   return (
-    <nav className={styles.sidebar} aria-label="Dealphabet">
+    <nav className={styles.sidebar} aria-label="Freeorbit">
       <div className={styles.brand}>
         <span className={styles.logo} aria-hidden />
-        Dealphabet
+        Freeorbit
       </div>
 
       <div className={styles.sectionName}>Plugins</div>

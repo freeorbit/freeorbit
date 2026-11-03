@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use dealphabet_core::{Core, CoreError};
-use dealphabet_degoogle_gmail::{self as gmail, GuideBody, GuideLink, GuideSection, OwnGuide};
+use freeorbit_core::{Core, CoreError};
+use freeorbit_degoogle_gmail::{self as gmail, GuideBody, GuideLink, GuideSection, OwnGuide};
 
 use super::local;
 
@@ -30,7 +30,7 @@ pub fn city_permits(core: &Core) -> Result<String, CoreError> {
         })
         .map(|row| row.organization.clone())
         .ok_or_else(|| {
-            dealphabet_plugin_api::PluginError::Other("no City permits row".into()).into()
+            freeorbit_plugin_api::PluginError::Other("no City permits row".into()).into()
         })
 }
 

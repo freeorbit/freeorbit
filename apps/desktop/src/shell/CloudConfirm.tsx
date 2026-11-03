@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
-import { commands, errorText, unwrap } from "@dealphabet/plugin-client";
-import { ConfirmDialog } from "@dealphabet/ui-kit";
+import { commands, errorText, unwrap } from "@freeorbit/plugin-client";
+import { ConfirmDialog } from "@freeorbit/ui-kit";
 
 import styles from "./CloudConfirm.module.css";
 

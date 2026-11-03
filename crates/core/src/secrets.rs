@@ -8,17 +8,17 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-pub use dealphabet_plugin_api::{SecretError, SecretStore};
+pub use freeorbit_plugin_api::{SecretError, SecretStore};
 use keyring::v1::{Entry, Error as KeyringError};
 use rusqlite::{params, Connection};
 
-/// The service [`dealphabet_plugin_api::PluginContext`] uses for one plugin.
+/// The service [`freeorbit_plugin_api::PluginContext`] uses for one plugin.
 pub fn service_name(plugin_id: &str) -> String {
-    format!("dealphabet.{plugin_id}")
+    format!("freeorbit.{plugin_id}")
 }
 
 fn plugin_id_from_service(service: &str) -> &str {
-    service.strip_prefix("dealphabet.").unwrap_or(service)
+    service.strip_prefix("freeorbit.").unwrap_or(service)
 }
 
 #[derive(Debug, Default)]
@@ -142,7 +142,7 @@ impl SecretStore for TrackedSecrets {
 }
 
 /// Keeps a test data folder's secrets apart from the real ones. Every service
-/// name `dealphabet.<plugin>` becomes `dealphabet-test-<tag>.<plugin>`, where
+/// name `freeorbit.<plugin>` becomes `freeorbit-test-<tag>.<plugin>`, where
 /// the tag is a hash of the data folder. The app wraps the keychain with this
 /// for any data folder that is not the user's real one.
 pub struct TestFolderSecrets {
@@ -159,12 +159,12 @@ impl TestFolderSecrets {
         }
         Self {
             inner,
-            prefix: format!("dealphabet-test-{:08x}.", hash as u32),
+            prefix: format!("freeorbit-test-{:08x}.", hash as u32),
         }
     }
 
     fn service(&self, service: &str) -> String {
-        match service.strip_prefix("dealphabet.") {
+        match service.strip_prefix("freeorbit.") {
             Some(rest) => format!("{}{rest}", self.prefix),
             None => format!("{}{service}", self.prefix),
         }

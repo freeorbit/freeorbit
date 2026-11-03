@@ -1,7 +1,7 @@
 //! Seeded app states. The shell states live here. Each plugin adds its own
 //! in `src/<plugin>/scenarios.rs`, and this list includes them.
 
-use dealphabet_core::{Core, CoreError};
+use freeorbit_core::{Core, CoreError};
 
 use crate::test_data_plugins;
 

@@ -11,10 +11,10 @@ use std::iter;
 use std::path::Path;
 
 use age::secrecy::SecretString;
-use dealphabet_plugin_api::cap_tar_records;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use flate2::Compression;
+use freeorbit_plugin_api::cap_tar_records;
 use reqwest::Url;
 use rusqlite::{params, Connection, OpenFlags};
 use tar::{Archive, EntryType};
@@ -37,7 +37,7 @@ const MAX_UNPACKED_BYTES: u64 = 8 * 1024 * 1024 * 1024;
 const MAX_ENTRIES: u64 = 200_000;
 
 fn not_a_backup() -> CoreError {
-    CoreError::Refused("This file is not a Dealphabet backup, or it is damaged.".into())
+    CoreError::Refused("This file is not a Freeorbit backup, or it is damaged.".into())
 }
 
 impl Core {
@@ -116,7 +116,7 @@ fn check_version(db: &Path, known: usize) -> Result<(), CoreError> {
     let version = schema_version(&conn).map_err(|_| not_a_backup())?;
     if version > known as i64 {
         return Err(CoreError::Refused(
-            "This backup is from a newer version of Dealphabet. Update the app, then restore."
+            "This backup is from a newer version of Freeorbit. Update the app, then restore."
                 .into(),
         ));
     }

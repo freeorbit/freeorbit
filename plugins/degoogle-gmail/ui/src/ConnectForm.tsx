@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { openWebAddress } from "@dealphabet/plugin-client";
-import { Button, Icon } from "@dealphabet/ui-kit";
+import { openWebAddress } from "@freeorbit/plugin-client";
+import { Button, Icon } from "@freeorbit/ui-kit";
 
 import { splitServer } from "./format.ts";
 import styles from "./ConnectForm.module.css";

@@ -9,8 +9,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
-use dealphabet_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
+use freeorbit_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
 use lettre::message::{header::ContentType, Mailbox};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
@@ -120,9 +120,7 @@ struct SavedTell {
     nobody: bool,
 }
 
-fn load_saved(
-    conn: &dealphabet_plugin_api::rusqlite::Connection,
-) -> Result<SavedTell, PluginError> {
+fn load_saved(conn: &freeorbit_plugin_api::rusqlite::Connection) -> Result<SavedTell, PluginError> {
     let mut stmt = conn.prepare("SELECT name, emails FROM contact ORDER BY n")?;
     let contacts = stmt
         .query_map([], |row| {

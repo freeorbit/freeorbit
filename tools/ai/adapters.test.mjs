@@ -73,7 +73,7 @@ test("rejects tools without an explicit permission mapping", () => {
 });
 
 async function syncFolders(t) {
-  const root = await mkdtemp(path.join(os.tmpdir(), "dealphabet-adapters-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "freeorbit-adapters-"));
   t.after(() => rm(root, { recursive: true }));
   const sourceDir = path.join(root, "source");
   const outputDir = path.join(root, "output");

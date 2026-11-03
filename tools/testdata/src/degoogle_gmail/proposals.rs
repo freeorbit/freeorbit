@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use dealphabet_core::{Core, CoreError};
-use dealphabet_degoogle_gmail::{self as gmail, GuideBody, GuideSection, GuideSource, OwnGuide};
+use freeorbit_core::{Core, CoreError};
+use freeorbit_degoogle_gmail::{self as gmail, GuideBody, GuideSection, GuideSource, OwnGuide};
 use serde_json::{json, Value};
 
 use super::guides::{FIRST_HARBOR, GREENLEAF, HARBOR_WEEKLY};

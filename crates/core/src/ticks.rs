@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use dealphabet_plugin_api::{CoreStep, Plugin};
+use freeorbit_plugin_api::{CoreStep, Plugin};
 
 use crate::{Core, CoreError};
 

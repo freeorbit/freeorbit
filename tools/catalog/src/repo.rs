@@ -6,7 +6,7 @@ use std::fs;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 
-use dealphabet_degoogle_gmail::{parse_service_files, Catalog};
+use freeorbit_degoogle_gmail::{parse_service_files, Catalog};
 
 use crate::error::{CatalogError, Result};
 use crate::scan::{read_candidates, Candidate, CANDIDATES_FILE};
@@ -35,7 +35,7 @@ impl Repo {
             .find(|folder| folder.join(SERVICES).is_dir())
             .map(Self::at)
             .ok_or_else(|| {
-                CatalogError::new("No service folder here. Run this inside the Dealphabet repo.")
+                CatalogError::new("No service folder here. Run this inside the Freeorbit repo.")
             })
     }
 

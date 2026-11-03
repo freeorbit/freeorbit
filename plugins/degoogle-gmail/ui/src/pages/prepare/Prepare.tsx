@@ -16,8 +16,8 @@ import {
   useAction,
   useAssistantActions,
   usePolled,
-} from "@dealphabet/plugin-client";
-import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";

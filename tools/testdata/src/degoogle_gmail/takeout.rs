@@ -8,8 +8,8 @@ use std::fs::File;
 use std::io::{Cursor, Write};
 use std::path::Path;
 
-use dealphabet_degoogle_gmail::{TakeoutSnapshot, FILE_KEY};
 use flate2::Compression;
+use freeorbit_degoogle_gmail::{TakeoutSnapshot, FILE_KEY};
 use tar::Builder;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, DateTime, ZipWriter};
@@ -242,7 +242,7 @@ pub fn inspect_takeout(path: &Path) -> Result<TakeoutSnapshot, String> {
     core.note_file(gmail, FILE_KEY, path)
         .map_err(|err| err.to_string())?;
     let ctx = core.context(gmail).map_err(|err| err.to_string())?;
-    dealphabet_degoogle_gmail::inspect_takeout(&ctx).map_err(|err| err.to_string())
+    freeorbit_degoogle_gmail::inspect_takeout(&ctx).map_err(|err| err.to_string())
 }
 
 /// What `shape-check` prints. Paths, names, counts, header names, encodings,
@@ -446,7 +446,7 @@ pub fn add_token_senders(built: &mut Built) {
 }
 
 fn calendar(index: u64, events: u64) -> Vec<u8> {
-    let mut out = String::from("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Dealphabet testdata//EN\n");
+    let mut out = String::from("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Freeorbit testdata//EN\n");
     for n in 0..events {
         out.push_str(&format!(
             "BEGIN:VEVENT\n\
@@ -539,11 +539,11 @@ pub(super) fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
 mod tests {
     use std::path::PathBuf;
 
-    use dealphabet_core::Core;
-    use dealphabet_degoogle_gmail::{
+    use freeorbit_core::Core;
+    use freeorbit_degoogle_gmail::{
         clear_takeout, read_takeout, takeout_summary, JOB_KIND, JOB_PART, JOB_TITLE,
     };
-    use dealphabet_plugin_api::{JobRun, JobState};
+    use freeorbit_plugin_api::{JobRun, JobState};
 
     use super::*;
     use crate::DEFAULT_SEED;

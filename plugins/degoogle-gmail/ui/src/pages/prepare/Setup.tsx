@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { commands, openWebAddress, unwrap, useAction, type Setup as SetupState } from "@dealphabet/plugin-client";
-import { Button, ErrorLine, Icon, Pill } from "@dealphabet/ui-kit";
+import { commands, openWebAddress, unwrap, useAction, type Setup as SetupState } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, Icon, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./Setup.module.css";

@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use crate::ai::chat::ModelRequest;
 use crate::ai::proposal::Steps;
 use crate::ai::tool_uses::ToolGap;
-use dealphabet_plugin_api::{AssistantProposal, AssistantTopic};
+use freeorbit_plugin_api::{AssistantProposal, AssistantTopic};
 use serde::Serialize;
 use specta::Type;
 

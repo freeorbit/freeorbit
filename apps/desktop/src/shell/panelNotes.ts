@@ -1,4 +1,4 @@
-import type { AssistantPanel, ChatState } from "@dealphabet/plugin-client";
+import type { AssistantPanel, ChatState } from "@freeorbit/plugin-client";
 
 /** The panel's words for a tool in use, so where text goes is never left out. */
 function toolLine(chat: ChatState): string {

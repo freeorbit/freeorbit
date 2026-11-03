@@ -4,9 +4,7 @@
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
-use dealphabet_plugin_api::{
-    ApprovedFile, ApprovedFiles, ApprovedHost, ApprovedHosts, PluginError,
-};
+use freeorbit_plugin_api::{ApprovedFile, ApprovedFiles, ApprovedHost, ApprovedHosts, PluginError};
 use rusqlite::{params, OptionalExtension};
 
 use crate::error::CoreError;

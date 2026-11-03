@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { JourneyPlace, PluginSummary_Serialize as PluginSummary } from "@dealphabet/plugin-client";
+import type { JourneyPlace, PluginSummary_Serialize as PluginSummary } from "@freeorbit/plugin-client";
 
 import type { PermissionLine } from "../permissionLines.ts";
 import { lineDeclined, moveDetail, pluginNote } from "./catalogParts.ts";

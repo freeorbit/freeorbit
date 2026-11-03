@@ -1,4 +1,4 @@
-use dealphabet_plugin_api::{Capability, PluginError};
+use freeorbit_plugin_api::{Capability, PluginError};
 
 #[derive(Debug, thiserror::Error)]
 pub enum CoreError {

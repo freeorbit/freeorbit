@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{ItemState, MoveItem, MoveView, COPY_HOST_ID, COPY_JOB_KIND};
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{ItemState, MoveItem, MoveView, COPY_HOST_ID, COPY_JOB_KIND};
 use serde::Serialize;
 use specta::Type;
 use tauri::State;
@@ -13,7 +13,7 @@ use super::{jobs, CommandError, GMAIL};
 
 fn gmail_move(core: &Core) -> Result<MoveView, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::move_view(&ctx, &jobs(core)?, |key| {
+    freeorbit_degoogle_gmail::move_view(&ctx, &jobs(core)?, |key| {
         Ok(core
             .save_target(GMAIL, key)?
             .map(|path| path.to_string_lossy().into_owned()))
@@ -37,7 +37,7 @@ pub fn gmail_move_choose(
     included: bool,
 ) -> Result<MoveView, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::move_choose(&ctx, &kind, &name, included)?;
+    freeorbit_degoogle_gmail::move_choose(&ctx, &kind, &name, included)?;
     gmail_move(&core)
 }
 
@@ -56,7 +56,7 @@ pub fn gmail_move_save(
         Path::new(&path),
         item.saves_to_folder(),
     )?;
-    core.apply(GMAIL, &dealphabet_degoogle_gmail::move_save_steps(item))?;
+    core.apply(GMAIL, &freeorbit_degoogle_gmail::move_save_steps(item))?;
     gmail_move(&core)
 }
 
@@ -69,7 +69,7 @@ pub fn gmail_move_mark(
     state: ItemState,
 ) -> Result<MoveView, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::move_mark(&ctx, item, state)?;
+    freeorbit_degoogle_gmail::move_mark(&ctx, item, state)?;
     gmail_move(&core)
 }
 
@@ -82,7 +82,7 @@ pub fn gmail_move_count(
     count: Option<u32>,
 ) -> Result<MoveView, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::move_set_count(&ctx, item, count.map(u64::from))?;
+    freeorbit_degoogle_gmail::move_set_count(&ctx, item, count.map(u64::from))?;
     gmail_move(&core)
 }
 
@@ -91,7 +91,7 @@ pub fn gmail_move_count(
 #[specta::specta]
 pub fn gmail_move_accept(core: State<'_, Core>, item: MoveItem) -> Result<MoveView, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::move_accept(&ctx, item)?;
+    freeorbit_degoogle_gmail::move_accept(&ctx, item)?;
     gmail_move(&core)
 }
 
@@ -117,9 +117,9 @@ pub async fn gmail_copy_connect(
 ) -> Result<ConnectResult, CommandError> {
     core.approve_host(GMAIL, COPY_HOST_ID, &server, port)?;
     let ctx = core.context(GMAIL)?;
-    let folders = dealphabet_degoogle_gmail::copy_folders(&gmail_move(&core)?.state);
+    let folders = freeorbit_degoogle_gmail::copy_folders(&gmail_move(&core)?.state);
     let refused = tauri::async_runtime::spawn_blocking(move || {
-        dealphabet_degoogle_gmail::copy_connect(&ctx, &user, &password, &folders)
+        freeorbit_degoogle_gmail::copy_connect(&ctx, &user, &password, &folders)
     })
     .await??;
     Ok(ConnectResult {
@@ -134,7 +134,7 @@ pub async fn gmail_copy_connect(
 pub fn gmail_copy_disconnect(core: State<'_, Core>) -> Result<MoveView, CommandError> {
     core.delete_job(GMAIL, COPY_JOB_KIND)?;
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::copy_disconnect(&ctx)?;
+    freeorbit_degoogle_gmail::copy_disconnect(&ctx)?;
     gmail_move(&core)
 }
 
@@ -142,7 +142,7 @@ pub fn gmail_copy_disconnect(core: State<'_, Core>) -> Result<MoveView, CommandE
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_copy_start(core: State<'_, Core>) -> Result<MoveView, CommandError> {
-    core.apply(GMAIL, &dealphabet_degoogle_gmail::copy_start_steps())?;
+    core.apply(GMAIL, &freeorbit_degoogle_gmail::copy_start_steps())?;
     gmail_move(&core)
 }
 
@@ -160,7 +160,7 @@ pub struct CountResult {
 pub async fn gmail_copy_count(core: State<'_, Core>) -> Result<CountResult, CommandError> {
     let ctx = core.context(GMAIL)?;
     let problem =
-        tauri::async_runtime::spawn_blocking(move || dealphabet_degoogle_gmail::copy_count(&ctx))
+        tauri::async_runtime::spawn_blocking(move || freeorbit_degoogle_gmail::copy_count(&ctx))
             .await??;
     Ok(CountResult {
         view: gmail_move(&core)?,
@@ -173,7 +173,7 @@ pub async fn gmail_copy_count(core: State<'_, Core>) -> Result<CountResult, Comm
 #[specta::specta]
 pub fn gmail_copy_accept(core: State<'_, Core>, folder: String) -> Result<MoveView, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::copy_accept(&ctx, &folder)?;
+    freeorbit_degoogle_gmail::copy_accept(&ctx, &folder)?;
     gmail_move(&core)
 }
 
@@ -183,10 +183,10 @@ pub fn gmail_copy_accept(core: State<'_, Core>, folder: String) -> Result<MoveVi
 #[specta::specta]
 pub fn gmail_forward_step(
     core: State<'_, Core>,
-    step: dealphabet_degoogle_gmail::ForwardStep,
+    step: freeorbit_degoogle_gmail::ForwardStep,
 ) -> Result<MoveView, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::forward_step(&ctx, step)?;
+    freeorbit_degoogle_gmail::forward_step(&ctx, step)?;
     gmail_move(&core)
 }
 
@@ -197,9 +197,9 @@ pub fn gmail_review_mark(
     core: State<'_, Core>,
     kind: String,
     key: String,
-    mark: Option<dealphabet_degoogle_gmail::Mark>,
+    mark: Option<freeorbit_degoogle_gmail::Mark>,
 ) -> Result<MoveView, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::review_mark(&ctx, &kind, &key, mark)?;
+    freeorbit_degoogle_gmail::review_mark(&ctx, &kind, &key, mark)?;
     gmail_move(&core)
 }

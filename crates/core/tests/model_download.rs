@@ -7,9 +7,9 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dealphabet_core::ai::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
-use dealphabet_core::data_folder::location;
-use dealphabet_core::{Core, CoreError, MemorySecrets};
+use freeorbit_core::ai::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
+use freeorbit_core::data_folder::location;
+use freeorbit_core::{Core, CoreError, MemorySecrets};
 
 mod stand_ins;
 

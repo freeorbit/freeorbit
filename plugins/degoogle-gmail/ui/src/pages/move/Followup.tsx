@@ -10,8 +10,8 @@ import {
   type MoveView,
   type Review,
   type ReviewRow,
-} from "@dealphabet/plugin-client";
-import { Button, Icon, Pill } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, Icon, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./MoveSteps.module.css";

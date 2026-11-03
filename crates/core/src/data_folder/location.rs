@@ -57,7 +57,7 @@ fn named_folder(default_dir: &Path) -> Result<Option<PathBuf>, CoreError> {
 pub fn use_folder(default_dir: &Path, folder: &Path) -> Result<(), CoreError> {
     if !storage::app_db_path(folder).is_file() {
         return Err(CoreError::Refused(
-            "That folder has no Dealphabet data in it.".into(),
+            "That folder has no Freeorbit data in it.".into(),
         ));
     }
     point_at(default_dir, folder)

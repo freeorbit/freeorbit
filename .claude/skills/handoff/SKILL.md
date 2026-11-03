@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Write a local handoff so another AI coding tool can continue the current Dealphabet task. Use only when Ken invokes /handoff or asks for a tool switch.
+description: Write a local handoff so another AI coding tool can continue the current Freeorbit task. Use only when Ken invokes /handoff or asks for a tool switch.
 disable-model-invocation: true
 ---
 

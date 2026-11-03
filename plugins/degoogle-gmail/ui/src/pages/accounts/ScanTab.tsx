@@ -1,9 +1,9 @@
-import type { FoundService, ScanStatus } from "@dealphabet/plugin-client";
+import type { FoundService, ScanStatus } from "@freeorbit/plugin-client";
 import {
   openPart,
   percent,
-} from "@dealphabet/plugin-client";
-import { Button, ErrorLine, Pill } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, ErrorLine, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { subtitle } from "../../format.ts";

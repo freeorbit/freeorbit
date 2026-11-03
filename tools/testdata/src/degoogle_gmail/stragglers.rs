@@ -127,7 +127,7 @@ fn message(mail: &Straggler, n: usize) -> String {
         .from
         .rsplit('@')
         .next()
-        .unwrap_or("dealphabet.test")
+        .unwrap_or("freeorbit.test")
         .trim_end_matches('>');
     format!(
         "From: {}\n\

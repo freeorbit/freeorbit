@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 
 import { commands } from "./bindings";
 
-const OPEN_EVENT = "dealphabet:open-assistant";
+const OPEN_EVENT = "freeorbit:open-assistant";
 
-const SAVED_EVENT = "dealphabet:assistant-saved";
+const SAVED_EVENT = "freeorbit:assistant-saved";
 
 /** Tell a plugin's page that the panel saved a proposal. */
 export function notifyAssistantSaved(): void {

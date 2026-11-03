@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { commands, unwrap } from "@dealphabet/plugin-client";
-import { HelpStrip } from "@dealphabet/ui-kit";
+import { commands, unwrap } from "@freeorbit/plugin-client";
+import { HelpStrip } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "./plugin.ts";
 

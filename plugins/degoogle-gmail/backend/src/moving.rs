@@ -6,8 +6,8 @@
 //!
 //! Gmail is never changed. The archive is only read.
 
-use dealphabet_plugin_api::rusqlite::params;
-use dealphabet_plugin_api::{PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::params;
+use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 

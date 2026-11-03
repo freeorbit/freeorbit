@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { commands, percent, unwrap, type PrepareStatus } from "@dealphabet/plugin-client";
-import { Button, ErrorLine, GroupBox, grouped, Pill } from "@dealphabet/ui-kit";
+import { commands, percent, unwrap, type PrepareStatus } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, GroupBox, grouped, Pill } from "@freeorbit/ui-kit";
 
 import { ConnectForm } from "../../ConnectForm.tsx";
 import { StepHelp } from "../../StepHelp.tsx";

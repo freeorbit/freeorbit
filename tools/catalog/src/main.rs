@@ -1,10 +1,10 @@
-//! The command door to the `dealphabet_catalog` library.
+//! The command door to the `freeorbit_catalog` library.
 
 use std::process::ExitCode;
 
-use dealphabet_catalog::cli::{run, Exit};
-use dealphabet_catalog::repo::Repo;
-use dealphabet_catalog::tui;
+use freeorbit_catalog::cli::{run, Exit};
+use freeorbit_catalog::repo::Repo;
+use freeorbit_catalog::tui;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();

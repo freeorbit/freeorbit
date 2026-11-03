@@ -1,4 +1,4 @@
-import type { ToolUseState } from "@dealphabet/plugin-client";
+import type { ToolUseState } from "@freeorbit/plugin-client";
 
 /** A server's host, as a line can say it in few words. */
 export function hostOf(server: string): string {

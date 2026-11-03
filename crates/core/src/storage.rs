@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use dealphabet_plugin_api::Migration;
+use freeorbit_plugin_api::Migration;
 use rusqlite::Connection;
 use rusqlite_migration::{Migrations, M};
 

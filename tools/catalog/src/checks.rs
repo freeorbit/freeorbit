@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use dealphabet_degoogle_gmail::{Category, GuideBody, GuideSection, GuideSource};
+use freeorbit_degoogle_gmail::{Category, GuideBody, GuideSection, GuideSource};
 use reqwest::Url;
 
 use crate::error::{CatalogError, Result};

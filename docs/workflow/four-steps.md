@@ -1,6 +1,6 @@
 # Four steps
 
-Dealphabet is built in four steps. The same four steps apply to the app as a whole and again to each plugin. Finish a step before starting the next one for that area.
+Freeorbit is built in four steps. The same four steps apply to the app as a whole and again to each plugin. Finish a step before starting the next one for that area.
 
 ## The four steps
 
@@ -48,7 +48,7 @@ When a frame, story, or architecture note changes, update the matching doc in th
 Before anything in a chunk is built, run `pnpm doc:facts status` for where things stand. Then:
 
 1. Check the stories against the frames, below.
-2. Run `cargo run -p dealphabet-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta.
+2. Run `cargo run -p freeorbit-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta.
 3. Put any story added or changed since the last chunk start into the [build order](../log/build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
 4. If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told.
 5. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.

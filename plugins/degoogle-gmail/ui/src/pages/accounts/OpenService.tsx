@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import type { CategoryOption, FoundService } from "@dealphabet/plugin-client";
-import { Pill, SectionLabel } from "@dealphabet/ui-kit";
+import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
+import { Pill, SectionLabel } from "@freeorbit/ui-kit";
 
 import { subtitle } from "../../format.ts";
 import { CategoryMenu } from "./ChecklistControls.tsx";

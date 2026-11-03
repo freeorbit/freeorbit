@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 
-use dealphabet_plugin_api::{Manifest, PluginError};
+use freeorbit_plugin_api::{Manifest, PluginError};
 use rusqlite::{params, Connection};
 
 use crate::ai::tool_uses::{save_use, ToolPermission};

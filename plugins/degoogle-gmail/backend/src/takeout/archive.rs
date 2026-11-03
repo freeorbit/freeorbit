@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 
-use dealphabet_plugin_api::{cap_tar_records, PluginContext, PluginError};
 use flate2::read::GzDecoder;
+use freeorbit_plugin_api::{cap_tar_records, PluginContext, PluginError};
 use tar::Archive;
 use zip::ZipArchive;
 

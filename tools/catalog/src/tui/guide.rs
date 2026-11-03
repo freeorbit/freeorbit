@@ -1,6 +1,6 @@
 //! A service file as a person reads it, for the Review screen.
 
-use dealphabet_degoogle_gmail::GuideBody;
+use freeorbit_degoogle_gmail::GuideBody;
 
 use crate::repo::load_catalog;
 

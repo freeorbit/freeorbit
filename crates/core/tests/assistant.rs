@@ -6,7 +6,7 @@ use std::net::TcpListener;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-use dealphabet_core::{Core, CoreError, MemorySecrets};
+use freeorbit_core::{Core, CoreError, MemorySecrets};
 
 mod stand_ins;
 
@@ -34,7 +34,7 @@ fn models_reply() -> String {
     r#"{"models":[{"name":"model-a:1b"},{"name":"model-b:4b"}]}"#.to_owned()
 }
 
-fn refused(result: Result<dealphabet_core::AppState, CoreError>) -> String {
+fn refused(result: Result<freeorbit_core::AppState, CoreError>) -> String {
     match result {
         Err(CoreError::Refused(text)) => text,
         other => panic!("expected a refusal, got {other:?}"),

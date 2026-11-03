@@ -10,7 +10,7 @@ import {
   type AssistantSettings,
   type FoundModels,
   type ModelStatus,
-} from "@dealphabet/plugin-client";
+} from "@freeorbit/plugin-client";
 
 import { useAppState } from "../../appState.tsx";
 import { useCloudConfirm } from "../../shell/CloudConfirm.tsx";

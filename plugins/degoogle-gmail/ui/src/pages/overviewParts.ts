@@ -8,9 +8,9 @@ import type {
   ScanPhase,
   ScanStatus,
   Tell,
-} from "@dealphabet/plugin-client";
-import { percent } from "@dealphabet/plugin-client/format";
-import type { StatusState } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { percent } from "@freeorbit/plugin-client/format";
+import type { StatusState } from "@freeorbit/ui-kit";
 
 import { bringNote, sizeNote } from "../format.ts";
 import { stillToTell, tellStatus } from "./accounts/tell/tellStatus.ts";

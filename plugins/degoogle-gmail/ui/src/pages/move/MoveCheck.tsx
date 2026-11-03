@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
-import type { CheckRow, CopyView, MoveItem } from "@dealphabet/plugin-client";
-import { Button, Pill } from "@dealphabet/ui-kit";
+import type { CheckRow, CopyView, MoveItem } from "@freeorbit/plugin-client";
+import { Button, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { CopyCheckRows } from "./Copy.tsx";

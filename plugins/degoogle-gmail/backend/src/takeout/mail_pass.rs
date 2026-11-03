@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::Read;
 
-use dealphabet_plugin_api::PluginError;
+use freeorbit_plugin_api::PluginError;
 
 use crate::mail::limits::{keep, tally};
 use crate::mail::mbox::{HeaderScan, MboxScan, MessageHeaders, Pull};

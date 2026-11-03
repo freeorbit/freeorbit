@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Dealphabet",
+  "productName": "Freeorbit",
   "version": "0.1.0-rc.1",
-  "identifier": "app.dealphabet.desktop",
+  "identifier": "org.freeorbit.desktop",
   "build": {
     "beforeDevCommand": "pnpm vite",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Dealphabet",
+        "title": "Freeorbit",
         "width": 1280,
         "height": 800,
         "minWidth": 800,

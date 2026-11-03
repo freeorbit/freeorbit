@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-import { Icon, useCloseOnOutside } from "@dealphabet/ui-kit";
-import type { CategoryOption, FoundService } from "@dealphabet/plugin-client";
+import { Icon, useCloseOnOutside } from "@freeorbit/ui-kit";
+import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
 
 import styles from "./ChecklistControls.module.css";
 

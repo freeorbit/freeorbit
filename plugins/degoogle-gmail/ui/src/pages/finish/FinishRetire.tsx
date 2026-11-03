@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { openWebAddress, type Finish, type RetireChoice } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, counted, Icon, Pill } from "@dealphabet/ui-kit";
+import { openWebAddress, type Finish, type RetireChoice } from "@freeorbit/plugin-client";
+import { Button, ConfirmDialog, counted, Icon, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { dayLabel } from "../../format.ts";
@@ -145,7 +145,7 @@ export function FinishRetire({
           <div className={styles.dialogList}>
             <span>Mail copied to {newAddress}</span>
             {finish.backup === "done" && finish.backupOn && <span>Your Takeout backup from {dayLabel(finish.backupOn)}</span>}
-            <span>Your checklist in Dealphabet</span>
+            <span>Your checklist in Freeorbit</span>
           </div>
         </ConfirmDialog>
       )}

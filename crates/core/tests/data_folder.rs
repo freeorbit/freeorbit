@@ -5,9 +5,9 @@ use std::io::Write;
 use std::path::Path;
 use std::sync::Arc;
 
-use dealphabet_core::data_folder::location::{self, Located};
-use dealphabet_core::{storage, Core, CoreError, MemorySecrets, SecretStore};
-use dealphabet_plugin_api::{Plugin, MAX_TAR_RECORDS};
+use freeorbit_core::data_folder::location::{self, Located};
+use freeorbit_core::{storage, Core, CoreError, MemorySecrets, SecretStore};
+use freeorbit_plugin_api::{Plugin, MAX_TAR_RECORDS};
 use rusqlite::Connection;
 
 mod stand_ins;
@@ -394,7 +394,7 @@ fn restoring_keeps_the_list_of_passwords_set_here() {
     core.uninstall("sample", false).unwrap();
     assert_eq!(
         secrets
-            .get(&dealphabet_core::service_name("sample"), "later")
+            .get(&freeorbit_core::service_name("sample"), "later")
             .unwrap(),
         None,
         "a key set after the backup is still cleared",
@@ -435,7 +435,7 @@ fn a_restore_interrupted_mid_swap_finishes_on_the_next_launch() {
 fn a_move_copies_switches_and_deletes_the_old_folder() {
     let home = tempfile::tempdir().unwrap();
     let default_dir = home.path().join("default");
-    let target = home.path().join("disk/Dealphabet");
+    let target = home.path().join("disk/Freeorbit");
     let secrets = Arc::new(MemorySecrets::default());
     let core = seeded(&default_dir, &secrets);
 

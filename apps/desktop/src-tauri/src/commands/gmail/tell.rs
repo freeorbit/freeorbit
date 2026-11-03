@@ -1,14 +1,14 @@
 //! Tell your contacts the new address (GM-19, GM-20).
 
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{Tell, TELL_HOST_ID};
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{Tell, TELL_HOST_ID};
 use tauri::State;
 
 use super::{jobs, CommandError, GMAIL};
 
 fn gmail_tell(core: &Core) -> Result<Tell, CommandError> {
     let ctx = core.context(GMAIL)?;
-    Ok(dealphabet_degoogle_gmail::tell_state(&ctx, &jobs(core)?)?)
+    Ok(freeorbit_degoogle_gmail::tell_state(&ctx, &jobs(core)?)?)
 }
 
 /// The Tell your contacts tab (GM-19, GM-20).
@@ -29,9 +29,9 @@ pub fn gmail_tell_pick(
 ) -> Result<Tell, CommandError> {
     let ctx = core.context(GMAIL)?;
     if all {
-        dealphabet_degoogle_gmail::tell_pick_all(&ctx, picked)?;
+        freeorbit_degoogle_gmail::tell_pick_all(&ctx, picked)?;
     } else {
-        dealphabet_degoogle_gmail::tell_pick(&ctx, &emails, picked)?;
+        freeorbit_degoogle_gmail::tell_pick(&ctx, &emails, picked)?;
     }
     gmail_tell(&core)
 }
@@ -45,7 +45,7 @@ pub fn gmail_tell_message(
     body: String,
 ) -> Result<Tell, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::tell_set_message(&ctx, &subject, &body)?;
+    freeorbit_degoogle_gmail::tell_set_message(&ctx, &subject, &body)?;
     gmail_tell(&core)
 }
 
@@ -54,7 +54,7 @@ pub fn gmail_tell_message(
 #[specta::specta]
 pub fn gmail_tell_use_draft(core: State<'_, Core>, body: String) -> Result<Tell, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::tell_use_draft(&ctx, &body)?;
+    freeorbit_degoogle_gmail::tell_use_draft(&ctx, &body)?;
     gmail_tell(&core)
 }
 
@@ -63,7 +63,7 @@ pub fn gmail_tell_use_draft(core: State<'_, Core>, body: String) -> Result<Tell,
 #[specta::specta]
 pub fn gmail_tell_use_template(core: State<'_, Core>) -> Result<Tell, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::tell_use_template(&ctx)?;
+    freeorbit_degoogle_gmail::tell_use_template(&ctx)?;
     gmail_tell(&core)
 }
 
@@ -77,7 +77,7 @@ pub fn gmail_tell_send(
     port: u16,
 ) -> Result<Tell, CommandError> {
     core.approve_host(GMAIL, TELL_HOST_ID, &server, port)?;
-    core.apply(GMAIL, &dealphabet_degoogle_gmail::tell_send_steps())?;
+    core.apply(GMAIL, &freeorbit_degoogle_gmail::tell_send_steps())?;
     gmail_tell(&core)
 }
 
@@ -86,7 +86,7 @@ pub fn gmail_tell_send(
 #[specta::specta]
 pub fn gmail_tell_told(core: State<'_, Core>) -> Result<Tell, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::tell_mark_told(&ctx)?;
+    freeorbit_degoogle_gmail::tell_mark_told(&ctx)?;
     gmail_tell(&core)
 }
 
@@ -95,6 +95,6 @@ pub fn gmail_tell_told(core: State<'_, Core>) -> Result<Tell, CommandError> {
 #[specta::specta]
 pub fn gmail_tell_finish_without(core: State<'_, Core>) -> Result<Tell, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::tell_finish_without(&ctx)?;
+    freeorbit_degoogle_gmail::tell_finish_without(&ctx)?;
     gmail_tell(&core)
 }

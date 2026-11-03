@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-import { commands, errorText, pickFolder, unwrap } from "@dealphabet/plugin-client";
-import { Button, ErrorLine, Icon, PageHeader } from "@dealphabet/ui-kit";
+import { commands, errorText, pickFolder, unwrap } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, Icon, PageHeader } from "@freeorbit/ui-kit";
 
 import styles from "./FolderMissing.module.css";
 
@@ -35,11 +35,11 @@ function FolderMissing({ path }: { path: string }) {
 
   return (
     <div className={styles.page}>
-      <div className={styles.brand}>Dealphabet</div>
+      <div className={styles.brand}>Freeorbit</div>
       <div className={styles.body}>
         <PageHeader
           title="Your data folder is not there"
-          lead="Dealphabet keeps your data in this folder, and it cannot find it. If it is on a disk that is not plugged in, connect the disk and try again."
+          lead="Freeorbit keeps your data in this folder, and it cannot find it. If it is on a disk that is not plugged in, connect the disk and try again."
         />
         <div className={styles.path}>{path}</div>
         <div className={styles.actions}>

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use dealphabet_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
+use freeorbit_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
 
 use super::{
     CheckResult, CheckRow, Choice, ItemState, ItemStatus, MoveItem, MoveProvider, MoveState,
@@ -299,7 +299,7 @@ fn check_row(
 }
 
 fn load_choices(
-    conn: &dealphabet_plugin_api::rusqlite::Connection,
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<BTreeMap<(String, String), bool>, PluginError> {
     let mut stmt = conn.prepare("SELECT kind, name, included FROM move_choice")?;
     let rows = stmt
@@ -309,7 +309,7 @@ fn load_choices(
 }
 
 fn load_items(
-    conn: &dealphabet_plugin_api::rusqlite::Connection,
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<BTreeMap<String, StoredItem>, PluginError> {
     let mut stmt = conn.prepare("SELECT item, state, saved, provider_id FROM move_item")?;
     let rows = stmt
@@ -324,7 +324,7 @@ fn load_items(
 }
 
 fn load_checks(
-    conn: &dealphabet_plugin_api::rusqlite::Connection,
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<BTreeMap<String, (Option<u64>, bool)>, PluginError> {
     let mut stmt = conn.prepare("SELECT item, typed, accepted FROM move_check")?;
     let rows = stmt

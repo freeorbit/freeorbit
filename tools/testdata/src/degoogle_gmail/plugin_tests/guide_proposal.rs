@@ -2,10 +2,10 @@
 
 use std::path::Path;
 
-use dealphabet_core::ai::tool_uses::{ToolGap, ToolPermission};
-use dealphabet_core::ai::types::ProposalState;
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{self as gmail, ServiceStatus, GUIDE_ACTION};
+use freeorbit_core::ai::tool_uses::{ToolGap, ToolPermission};
+use freeorbit_core::ai::types::ProposalState;
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{self as gmail, ServiceStatus, GUIDE_ACTION};
 use serde_json::Value;
 
 use super::assistant::{stub, wait_for};
@@ -417,7 +417,7 @@ fn with_only_reading_allowed_the_panel_says_it_needs_the_search() {
 }
 
 /// Press Find, and wait for its first question.
-fn asking(setup: &Setup, organization: &str) -> dealphabet_core::ai::types::ToolAsk {
+fn asking(setup: &Setup, organization: &str) -> freeorbit_core::ai::types::ToolAsk {
     setup
         .core
         .start_proposal(GMAIL, GUIDE_ACTION, organization)

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { CategoryOption, FoundService, GmailServiceAdded, ListOrder } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, Icon, ListDetail, SectionLabel, SelectableRow } from "@dealphabet/ui-kit";
+import type { CategoryOption, FoundService, GmailServiceAdded, ListOrder } from "@freeorbit/plugin-client";
+import { Button, ConfirmDialog, Icon, ListDetail, SectionLabel, SelectableRow } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../format.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";

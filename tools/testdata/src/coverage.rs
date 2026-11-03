@@ -125,7 +125,7 @@ pub fn write_covered(plugin: &str, covered: &BTreeMap<StoryId, String>) -> Strin
     let mut out = format!(
         "# The acceptance hash of each story when the test-data spec last covered it.\n\
          # A story whose hash differs is stale until the next chunk start.\n\
-         # Written by `cargo run -p dealphabet-testdata -- covered {plugin} <ids>`.\n\
+         # Written by `cargo run -p freeorbit-testdata -- covered {plugin} <ids>`.\n\
          # Do not edit by hand. See docs/workflow/test-data-process.md.\n\n[stories]\n"
     );
     for (id, hash) in covered {

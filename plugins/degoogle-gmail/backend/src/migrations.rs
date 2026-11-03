@@ -1,7 +1,7 @@
 //! This plugin's tables, in order. A released migration never changes (the
 //! same rule as core's in `storage.rs`); a change is a new one at the end.
 
-use dealphabet_plugin_api::Migration;
+use freeorbit_plugin_api::Migration;
 
 pub(crate) const MIGRATIONS: &[Migration] = &[
     "CREATE TABLE journey (

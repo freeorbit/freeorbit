@@ -1,5 +1,5 @@
-import type { PluginUi } from "@dealphabet/plugin-client";
-import { Icon } from "@dealphabet/ui-kit";
+import type { PluginUi } from "@freeorbit/plugin-client";
+import { Icon } from "@freeorbit/ui-kit";
 import { createElement } from "react";
 
 import { PLUGIN } from "./plugin.ts";
@@ -33,7 +33,7 @@ export const degoogleGmail: PluginUi = {
       "Backup files you saved",
     ],
     uninstallLead:
-      "This removes the plugin from Dealphabet. It does not touch your Gmail or your new provider.",
+      "This removes the plugin from Freeorbit. It does not touch your Gmail or your new provider.",
     keepData: "Your checklist and move progress stay. Install it again later to carry on.",
     deleteData: "Removes the checklist and saved mail headers from this computer. This cannot be undone.",
     turnedOff:

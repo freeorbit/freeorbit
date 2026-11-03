@@ -2,7 +2,7 @@
 // (docs/design/design-system.md, "Type"). The browser loads only the subsets a page uses.
 import "@fontsource/noto-sans/400.css";
 import "@fontsource/noto-sans/600.css";
-import "@dealphabet/ui-kit/tokens.css";
+import "@freeorbit/ui-kit/tokens.css";
 
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";

@@ -7,7 +7,7 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use dealphabet_plugin_api::{JobProgress, JobRun, JobSnapshot, JobState, Plugin, PluginError};
+use freeorbit_plugin_api::{JobProgress, JobRun, JobSnapshot, JobState, Plugin, PluginError};
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::error::CoreError;
@@ -127,7 +127,7 @@ pub struct JobEnv {
 /// Start the thread that runs jobs, one at a time.
 pub fn spawn(env: JobEnv) -> JoinHandle<()> {
     std::thread::Builder::new()
-        .name("dealphabet-jobs".into())
+        .name("freeorbit-jobs".into())
         .spawn(move || run(env))
         .expect("spawn the job thread")
 }
@@ -302,7 +302,7 @@ pub fn delete_job(db: &Connection, plugin_id: &str, kind: &str) -> Result<(), Co
 }
 
 /// The owner of jobs that are the app's, not a plugin's. No plugin can use it.
-pub(crate) const APP_JOBS: &str = dealphabet_plugin_api::RESERVED_ID;
+pub(crate) const APP_JOBS: &str = freeorbit_plugin_api::RESERVED_ID;
 
 pub fn job_id(plugin_id: &str, kind: &str) -> String {
     format!("{plugin_id}:{kind}")
@@ -354,7 +354,7 @@ fn enabled(env: &JobEnv, plugin_id: &str) -> bool {
 fn job_context(
     env: &JobEnv,
     job: &JobSnapshot,
-) -> Result<dealphabet_plugin_api::PluginContext, CoreError> {
+) -> Result<freeorbit_plugin_api::PluginContext, CoreError> {
     let plugin = env
         .plugins
         .iter()
@@ -367,7 +367,7 @@ fn job_context(
         app_db: env.app_db.clone(),
         job_id: job.id.clone(),
     });
-    Ok(dealphabet_plugin_api::PluginContext::new(
+    Ok(freeorbit_plugin_api::PluginContext::new(
         job.plugin_id.clone(),
         db,
         env.secrets.clone(),

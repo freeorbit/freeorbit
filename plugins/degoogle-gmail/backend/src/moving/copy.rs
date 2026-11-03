@@ -9,8 +9,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
-use dealphabet_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
+use freeorbit_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -297,7 +297,7 @@ pub fn accept(ctx: &PluginContext, folder: &str) -> Result<(), PluginError> {
 
 /// Forget the copy's folders and progress. The sign-in stays. Used when the
 /// archive changes, since the folders are the archive's.
-pub fn clear(conn: &dealphabet_plugin_api::rusqlite::Connection) -> Result<(), PluginError> {
+pub fn clear(conn: &freeorbit_plugin_api::rusqlite::Connection) -> Result<(), PluginError> {
     conn.execute_batch("DELETE FROM imap_folder; DELETE FROM imap_progress;")?;
     Ok(())
 }
@@ -343,7 +343,7 @@ fn parse_state(text: &str) -> FolderState {
 }
 
 fn load_user(
-    conn: &dealphabet_plugin_api::rusqlite::Connection,
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<Option<String>, PluginError> {
     Ok(conn
         .query_row("SELECT user FROM imap_account WHERE id = 1", [], |row| {
@@ -353,7 +353,7 @@ fn load_user(
 }
 
 fn load_folders(
-    conn: &dealphabet_plugin_api::rusqlite::Connection,
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<BTreeMap<String, Row>, PluginError> {
     let mut stmt = conn.prepare(
         "SELECT gmail, dest, new_folder, state, copied, turned_away, message, counted, accepted FROM imap_folder",

@@ -23,7 +23,7 @@ Each step runs only if the disk is still short.
 
 | Step | Removes | Cost |
 | --- | --- | --- |
-| 1 | `.cache/view`, `target/testdata`, `target/ai-real`, `target/tmp`, and `/tmp/dealphabet-agent` when the test app is stopped | None |
+| 1 | `.cache/view`, `target/testdata`, `target/ai-real`, `target/tmp`, and `/tmp/freeorbit-agent` when the test app is stopped | None |
 | 2 | `target/*/incremental` | The next build is slower |
 | 3 | Files in `target/debug/deps` untouched for a week | Cargo rebuilds what it still needs |
 

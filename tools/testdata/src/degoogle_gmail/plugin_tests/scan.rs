@@ -1,14 +1,14 @@
 //! Header scans of the size profiles. Tiny is the small end. Typical is the
 //! size the spec uses for Mara's main run.
 
-use dealphabet_degoogle_gmail::{read_scan, read_takeout, scan_status, ScanPhase, FILE_KEY};
-use dealphabet_plugin_api::JobRun;
+use freeorbit_degoogle_gmail::{read_scan, read_takeout, scan_status, ScanPhase, FILE_KEY};
+use freeorbit_plugin_api::JobRun;
 
 use crate::degoogle_gmail::takeout::{self, Profile};
 use crate::open;
 use crate::DEFAULT_SEED;
 
-fn scan(profile: Profile) -> (tempfile::TempDir, dealphabet_core::Core) {
+fn scan(profile: Profile) -> (tempfile::TempDir, freeorbit_core::Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path()).unwrap();
     core.install("degoogle-gmail", &[]).unwrap();

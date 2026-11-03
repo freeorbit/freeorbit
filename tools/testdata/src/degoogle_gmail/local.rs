@@ -1,7 +1,7 @@
 //! Invented `.test` services the enumerated mailbox is scored against.
 //! Real public domains use the catalog that ships with the plugin.
 
-use dealphabet_degoogle_gmail::{parse_service_files, Catalog};
+use freeorbit_degoogle_gmail::{parse_service_files, Catalog};
 
 const FILES: &[(&str, &str)] = &[
     (
@@ -92,5 +92,5 @@ pub fn catalog_v2() -> Catalog {
 /// The shipped catalog with the dataset's services, as the plugin would
 /// see them after an update to that catalog.
 pub fn with_shipped(local: &Catalog) -> Catalog {
-    dealphabet_degoogle_gmail::shipped_catalog().merge(local)
+    freeorbit_degoogle_gmail::shipped_catalog().merge(local)
 }

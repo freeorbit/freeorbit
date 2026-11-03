@@ -1,6 +1,6 @@
 # Landscape: leaving Gmail
 
-Summary of what already exists, and the gap Dealphabet is aimed at. Drawn from the raw chat in [deepseek-degoogle-gmail-migration.md](deepseek-degoogle-gmail-migration.md) (exported 2026-10-27). Treat provider limits and tool behavior as a snapshot. Recheck them before they become product copy.
+Summary of what already exists, and the gap Freeorbit is aimed at. Drawn from the raw chat in [deepseek-degoogle-gmail-migration.md](deepseek-degoogle-gmail-migration.md) (exported 2026-10-27). Treat provider limits and tool behavior as a snapshot. Recheck them before they become product copy.
 
 ## The job people actually have
 
@@ -30,7 +30,7 @@ People can do each piece with a different tool. Nobody offers the whole sequence
 | Paperweight | Open source, local-first inbox inventory. | Aimed at finding accounts to delete, not at changing the email and finishing a move. |
 | find my accounts | User exports the inbox; the scan runs on the file, locally. | Same deletion focus. Privacy-friendly, not a migration guide. |
 
-A common workaround is a scanner plus a spreadsheet or a task app, worked through by hand, sometimes with a password manager as a second list of logins. That is the process Dealphabet is meant to replace with one journey.
+A common workaround is a scanner plus a spreadsheet or a task app, worked through by hand, sometimes with a password manager as a second list of logins. That is the process Freeorbit is meant to replace with one journey.
 
 ## Providers people are pointed at
 
@@ -53,4 +53,4 @@ Also mentioned, without a full comparison: Mailo (French, GDPR), Runbox, Soverin
 - Discovery tools stop at a list. The slow part, changing the address on each service, stays a spreadsheet.
 - Importers lock the move to one provider's own tool.
 
-Dealphabet's first plugin is that missing journey, with the user free to pick the destination. Account changes stay guided rather than automated until that question is decided. See [the plugin's open questions](../log/build-order.md#resolved).
+Freeorbit's first plugin is that missing journey, with the user free to pick the destination. Account changes stay guided rather than automated until that question is decided. See [the plugin's open questions](../log/build-order.md#resolved).

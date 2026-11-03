@@ -4,8 +4,8 @@
 
 use std::collections::BTreeSet;
 
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{self as gmail, BackupState, RetireChoice, ServiceStatus};
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{self as gmail, BackupState, RetireChoice, ServiceStatus};
 
 use crate::degoogle_gmail::stragglers::{self, Straggler};
 use crate::degoogle_gmail::takeout::{self, Profile};
@@ -217,7 +217,7 @@ fn a_pause_stops_the_watch_between_batches() {
         asked > 1
     })
     .unwrap();
-    assert_eq!(run, dealphabet_plugin_api::JobRun::Paused);
+    assert_eq!(run, freeorbit_plugin_api::JobRun::Paused);
 }
 
 #[test]

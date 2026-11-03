@@ -2,7 +2,7 @@
 //! reads. Serde writes the TOML, so no text from a model can change its
 //! structure (SEC-INJECT).
 
-use dealphabet_degoogle_gmail::{Catalog, GuideBody, GuideSection, GuideSource};
+use freeorbit_degoogle_gmail::{Catalog, GuideBody, GuideSection, GuideSource};
 use serde::Serialize;
 
 use crate::error::{CatalogError, Result};
@@ -154,7 +154,7 @@ impl<'a> OutSection<'a> {
 
 #[cfg(test)]
 mod tests {
-    use dealphabet_degoogle_gmail::GuideLink;
+    use freeorbit_degoogle_gmail::GuideLink;
 
     use super::*;
 

@@ -27,7 +27,7 @@ export const commands = {
 	missingDataFolder: () => __TAURI_INVOKE<string | null>("missing_data_folder"),
 	/**  Look for the missing folder again. */
 	retryDataFolder: () => __TAURI_INVOKE<void>("retry_data_folder"),
-	/**  Use a folder the user found, if it holds Dealphabet data (APP-18). */
+	/**  Use a folder the user found, if it holds Freeorbit data (APP-18). */
 	chooseDataFolder: (path: string) => typedError<null, CommandError>(__TAURI_INVOKE("choose_data_folder", { path })),
 	/**  Write an encrypted backup to the file the user picked (APP-21). */
 	backUp: (path: string, passphrase: string) => typedError<null, CommandError>(__TAURI_INVOKE("back_up", { path, passphrase })),

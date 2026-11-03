@@ -1,5 +1,5 @@
-import { commands, unwrap, type AssistantSettings, type FoundModels, type ModelOption } from "@dealphabet/plugin-client";
-import { Button, ErrorLine, FormRow, GroupBox, Icon, Pill, Select, Switch } from "@dealphabet/ui-kit";
+import { commands, unwrap, type AssistantSettings, type FoundModels, type ModelOption } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, FormRow, GroupBox, Icon, Pill, Select, Switch } from "@freeorbit/ui-kit";
 
 import { modelNote, modelPlan, whereLabel, whereNote } from "./assistantNotes.ts";
 import { CloudGroup } from "./CloudGroup.tsx";
@@ -50,7 +50,7 @@ export function AssistantGroup() {
       {settings.on && running && download ? (
         <FormRow
           label="Model"
-          note={`${download.message}. You can keep using Dealphabet, or close it and the download carries on next time.`}
+          note={`${download.message}. You can keep using Freeorbit, or close it and the download carries on next time.`}
         >
           <div className={styles.wide}>
             <div className={styles.buttons}>

@@ -17,7 +17,7 @@ pub const IMAGE: &str = "docker.io/greenmail/standalone:2.1.3";
 pub const USER: &str = "mara.lindqvist@newmail.example.net";
 pub const PASSWORD: &str = "dlph-app-password-1";
 /// The name `greenmail start` gives its container, so `stop` can find it.
-pub const SHARED_NAME: &str = "dealphabet-greenmail";
+pub const SHARED_NAME: &str = "freeorbit-greenmail";
 /// Mailbox users the test container has besides `USER`, one per test, so tests
 /// sharing one container do not see each other's mail.
 const TEST_USERS: usize = 32;
@@ -288,8 +288,8 @@ pub fn deliver(smtp_port: u16, to: &str, raw: &str) -> Result<(), String> {
         .replace('\n', "\r\n")
         .replace("\r\n.", "\r\n..");
     for (command, code) in [
-        ("EHLO dealphabet.test\r\n".to_owned(), "250"),
-        ("MAIL FROM:<sender@dealphabet.test>\r\n".to_owned(), "250"),
+        ("EHLO freeorbit.test\r\n".to_owned(), "250"),
+        ("MAIL FROM:<sender@freeorbit.test>\r\n".to_owned(), "250"),
         (format!("RCPT TO:<{to}>\r\n"), "250"),
         ("DATA\r\n".to_owned(), "354"),
         (format!("{body}\r\n.\r\n"), "250"),

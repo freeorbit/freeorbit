@@ -1,5 +1,5 @@
-import type { PluginCatalogCopy } from "@dealphabet/plugin-client";
-import { ConfirmDialog, ErrorLine } from "@dealphabet/ui-kit";
+import type { PluginCatalogCopy } from "@freeorbit/plugin-client";
+import { ConfirmDialog, ErrorLine } from "@freeorbit/ui-kit";
 
 import styles from "./Catalog.module.css";
 

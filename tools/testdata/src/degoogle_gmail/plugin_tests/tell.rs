@@ -1,9 +1,9 @@
 //! Telling contacts (GM-19, GM-20): the list from the archive, picks, the
 //! message, the Proton path, and sending over SMTP into GreenMail.
 
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{self as gmail, TellOutcome};
-use dealphabet_plugin_api::JobRun;
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{self as gmail, TellOutcome};
+use freeorbit_plugin_api::JobRun;
 
 use crate::greenmail::{self, DropProxy, PASSWORD};
 

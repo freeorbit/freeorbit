@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use dealphabet_core::{Core, MemorySecrets};
+use freeorbit_core::{Core, MemorySecrets};
 
 mod stand_ins;
 

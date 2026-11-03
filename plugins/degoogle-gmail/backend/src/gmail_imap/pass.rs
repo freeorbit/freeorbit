@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dealphabet_plugin_api::{PluginContext, PluginError};
+use freeorbit_plugin_api::{PluginContext, PluginError};
 use futures::StreamExt;
 use tokio::runtime::Runtime;
 

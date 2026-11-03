@@ -6,7 +6,7 @@
 //! they reach outside this computer. A storage line or an optional AI action is
 //! not a reason to hold a plugin back.
 
-use dealphabet_plugin_api::{AccountAccess, Manifest};
+use freeorbit_plugin_api::{AccountAccess, Manifest};
 use rusqlite::{params, Connection};
 
 use crate::{settings, Core, CoreError, PermissionError};

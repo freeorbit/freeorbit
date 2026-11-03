@@ -10,8 +10,8 @@ import {
   usePolled,
   type Finish as FinishState,
   type RetireChoice,
-} from "@dealphabet/plugin-client";
-import { counted, ErrorLine, PartHeader, PartLayout, Pill } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { counted, ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { dayLabel, watchState } from "../../format.ts";

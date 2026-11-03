@@ -136,7 +136,7 @@ fn client(local: bool) -> Result<Client, String> {
     let mut builder = Client::builder()
         .tls_backend_preconfigured(tls)
         .redirect(same_host_only())
-        .user_agent(concat!("dealphabet-catalog/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("freeorbit-catalog/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(CONNECT_LIMIT)
         .timeout(FETCH_LIMIT);
     if local {

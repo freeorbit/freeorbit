@@ -1,6 +1,6 @@
 # Threat model
 
-What Dealphabet protects, who could attack it, and where. A security review starts here. The rules that follow from it are the `SEC-` rules in [code-standards.md](../workflow/code-standards.md).
+What Freeorbit protects, who could attack it, and where. A security review starts here. The rules that follow from it are the `SEC-` rules in [code-standards.md](../workflow/code-standards.md).
 
 ## What we protect
 

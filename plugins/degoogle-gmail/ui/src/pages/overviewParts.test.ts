@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Finish, FoundService, ItemStatus, MoveView, PrepareStatus, ScanStatus, Tell } from "@dealphabet/plugin-client";
+import type { Finish, FoundService, ItemStatus, MoveView, PrepareStatus, ScanStatus, Tell } from "@freeorbit/plugin-client";
 
 import {
   accountsNote,

@@ -220,7 +220,7 @@ impl Core {
             data: Vec::new(),
         };
         self.ask(plugin_id, target, messages, true)
-            .start("dealphabet-proposal", move |work| run_proposal(work, steps))
+            .start("freeorbit-proposal", move |work| run_proposal(work, steps))
     }
 
     /// The user's answer to a step on Ask each time. With no, a search is not
@@ -267,7 +267,7 @@ impl Core {
             steps.plan.search = None;
             steps.next_stage();
         }
-        ask.start("dealphabet-proposal", move |work| run_proposal(work, steps))
+        ask.start("freeorbit-proposal", move |work| run_proposal(work, steps))
     }
 
     /// Read a finished reply for the panel, through the plugin each time, so a

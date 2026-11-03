@@ -6,8 +6,8 @@ pub mod moving;
 pub mod prepare;
 pub mod tell;
 
-use dealphabet_core::Core;
-use dealphabet_plugin_api::JobSnapshot;
+use freeorbit_core::Core;
+use freeorbit_plugin_api::JobSnapshot;
 
 use super::CommandError;
 

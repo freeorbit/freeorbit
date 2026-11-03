@@ -6,8 +6,8 @@
 
 use std::collections::BTreeSet;
 
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{self as gmail, FolderState};
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{self as gmail, FolderState};
 
 use crate::degoogle_gmail::gmail_mailbox;
 use crate::greenmail::{self, Greenmail, PASSWORD};

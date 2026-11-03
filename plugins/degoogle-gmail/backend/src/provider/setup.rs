@@ -6,8 +6,8 @@
 //! user controls. Nothing is saved until "Use this address", so
 //! leaving the step is the pause.
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
-use dealphabet_plugin_api::{PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
+use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 

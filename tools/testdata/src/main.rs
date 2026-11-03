@@ -1,25 +1,25 @@
-//! `cargo run -p dealphabet-testdata -- <command>`. See `docs/workflow/test-data-process.md`.
+//! `cargo run -p freeorbit-testdata -- <command>`. See `docs/workflow/test-data-process.md`.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use dealphabet_core::storage;
-use dealphabet_testdata::{
+use freeorbit_core::storage;
+use freeorbit_testdata::{
     coverage, open, scenarios, test_data_plugin, test_data_plugins, DEFAULT_SEED,
 };
 
 const USAGE: &str = "usage:
-  dealphabet-testdata plugins
-  dealphabet-testdata profiles <plugin> [--tsv]
-  dealphabet-testdata list [--tsv]
-  dealphabet-testdata scenario <name> --data <app data folder>
-  dealphabet-testdata archive <plugin> <file> --data <app data folder> [--read]
-  dealphabet-testdata generate <plugin> <profile> --format zip|tgz --out <file> [--seed N]
-  dealphabet-testdata shape-check <plugin> <archive>
-  dealphabet-testdata fixtures <plugin> --out <folder>
-  dealphabet-testdata stale <plugin> [--chunks 13,14]
-  dealphabet-testdata covered <plugin> <story ids, comma-separated>
-  dealphabet-testdata greenmail start|stop";
+  freeorbit-testdata plugins
+  freeorbit-testdata profiles <plugin> [--tsv]
+  freeorbit-testdata list [--tsv]
+  freeorbit-testdata scenario <name> --data <app data folder>
+  freeorbit-testdata archive <plugin> <file> --data <app data folder> [--read]
+  freeorbit-testdata generate <plugin> <profile> --format zip|tgz --out <file> [--seed N]
+  freeorbit-testdata shape-check <plugin> <archive>
+  freeorbit-testdata fixtures <plugin> --out <folder>
+  freeorbit-testdata stale <plugin> [--chunks 13,14]
+  freeorbit-testdata covered <plugin> <story ids, comma-separated>
+  freeorbit-testdata greenmail start|stop";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -117,23 +117,23 @@ fn run(args: &[String]) -> Result<(), String> {
         }
         Some("greenmail") => match args.get(1).map(String::as_str) {
             Some("start") => {
-                let server = dealphabet_testdata::greenmail::Greenmail::start_shared()?;
+                let server = freeorbit_testdata::greenmail::Greenmail::start_shared()?;
                 println!("GreenMail is running for app-testing.");
                 println!("  server:   127.0.0.1");
                 println!("  port:     {} (IMAP)", server.port);
                 println!("  smtp:     {} (SMTP)", server.smtp_port);
-                println!("  sign in:  {}", dealphabet_testdata::greenmail::USER);
-                println!("  password: {}", dealphabet_testdata::greenmail::PASSWORD);
+                println!("  sign in:  {}", freeorbit_testdata::greenmail::USER);
+                println!("  password: {}", freeorbit_testdata::greenmail::PASSWORD);
                 for seed in test_data_plugins()
                     .into_iter()
                     .filter_map(|plugin| plugin.mail_server_seed)
                 {
                     println!("{}", (seed.fill)(server.port)?);
                 }
-                println!("Stop it with: cargo run -p dealphabet-testdata -- greenmail stop");
+                println!("Stop it with: cargo run -p freeorbit-testdata -- greenmail stop");
                 Ok(())
             }
-            Some("stop") => dealphabet_testdata::greenmail::Greenmail::stop_shared(),
+            Some("stop") => freeorbit_testdata::greenmail::Greenmail::stop_shared(),
             _ => Err(USAGE.to_owned()),
         },
         Some("covered") => {
@@ -145,7 +145,7 @@ fn run(args: &[String]) -> Result<(), String> {
     }
 }
 
-fn plugin(id: &str) -> Result<dealphabet_testdata::TestDataPlugin, String> {
+fn plugin(id: &str) -> Result<freeorbit_testdata::TestDataPlugin, String> {
     test_data_plugin(id).ok_or_else(|| {
         let ids: Vec<_> = test_data_plugins()
             .into_iter()

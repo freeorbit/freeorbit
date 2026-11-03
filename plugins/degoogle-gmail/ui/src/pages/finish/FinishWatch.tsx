@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { openWebAddress, type Finish, type WatchSender } from "@dealphabet/plugin-client";
-import { Button, counted, ErrorLine, Icon, Pill } from "@dealphabet/ui-kit";
+import { openWebAddress, type Finish, type WatchSender } from "@freeorbit/plugin-client";
+import { Button, counted, ErrorLine, Icon, Pill } from "@freeorbit/ui-kit";
 
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import { StepHelp } from "../../StepHelp.tsx";

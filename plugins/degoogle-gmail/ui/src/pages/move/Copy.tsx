@@ -6,8 +6,8 @@ import {
   type CopyView,
   type MoveProvider,
   type MoveView,
-} from "@dealphabet/plugin-client";
-import { Button, Pill } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../ConnectForm.tsx";

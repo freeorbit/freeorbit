@@ -1,6 +1,6 @@
 # Design frames
 
-The Dealphabet design is one HTML file per frame, under [docs/design/frames](frames). Each one renders to a PNG under [docs/design/review](review), which is what Ken reviews and what the app is compared against. The HTML is the source. Do not keep a second copy of a frame anywhere else.
+The Freeorbit design is one HTML file per frame, under [docs/design/frames](frames). Each one renders to a PNG under [docs/design/review](review), which is what Ken reviews and what the app is compared against. The HTML is the source. Do not keep a second copy of a frame anywhere else.
 
 How to draw, render, and compare a frame is in the `design-frames` skill.
 

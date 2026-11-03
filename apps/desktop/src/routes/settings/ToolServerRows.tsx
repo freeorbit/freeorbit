@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { commands, errorText, unwrap, useAction, type ToolServer } from "@dealphabet/plugin-client";
-import { Button, counted, ErrorLine, FormRow, Status } from "@dealphabet/ui-kit";
+import { commands, errorText, unwrap, useAction, type ToolServer } from "@freeorbit/plugin-client";
+import { Button, counted, ErrorLine, FormRow, Status } from "@freeorbit/ui-kit";
 
 import styles from "./Settings.module.css";
 

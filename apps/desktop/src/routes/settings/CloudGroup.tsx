@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { commands, errorText, unwrap, useAction, type CloudService } from "@dealphabet/plugin-client";
-import { Button, ErrorLine, FormRow, GroupBox, Pill, Status } from "@dealphabet/ui-kit";
+import { commands, errorText, unwrap, useAction, type CloudService } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, FormRow, GroupBox, Pill, Status } from "@freeorbit/ui-kit";
 
 import styles from "./Settings.module.css";
 

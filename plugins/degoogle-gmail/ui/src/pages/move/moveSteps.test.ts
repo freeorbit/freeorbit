@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { CheckRow, CopyView, MoveView } from "@dealphabet/plugin-client";
+import type { CheckRow, CopyView, MoveView } from "@freeorbit/plugin-client";
 
 import { checkPill, moveSteps, needsArchive } from "./moveSteps.ts";
 

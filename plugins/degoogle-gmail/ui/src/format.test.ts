@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { FoundService } from "@dealphabet/plugin-client";
+import type { FoundService } from "@freeorbit/plugin-client";
 
 import { dayLabel, rowLine, splitServer } from "./format.ts";
 

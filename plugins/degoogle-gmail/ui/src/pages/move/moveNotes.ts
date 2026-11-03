@@ -1,7 +1,7 @@
-import type { CopyFolder, CopyView, Forward, ItemStatus, MoveItem, MoveState, Review } from "@dealphabet/plugin-client";
-import { percent } from "@dealphabet/plugin-client/format";
-import { counted } from "@dealphabet/ui-kit/format";
-import type { StatusState } from "@dealphabet/ui-kit";
+import type { CopyFolder, CopyView, Forward, ItemStatus, MoveItem, MoveState, Review } from "@freeorbit/plugin-client";
+import { percent } from "@freeorbit/plugin-client/format";
+import { counted } from "@freeorbit/ui-kit/format";
+import type { StatusState } from "@freeorbit/ui-kit";
 
 export const NAMES: Record<MoveItem, string> = { mail: "Mail", contacts: "Contacts", calendar: "Calendar" };
 

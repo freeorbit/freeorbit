@@ -1,8 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { commands, unwrap, useAction } from "@dealphabet/plugin-client";
-import { Button, ErrorLine, InfoList, InfoRow, PageHeader, Pill } from "@dealphabet/ui-kit";
+import { commands, unwrap, useAction } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, InfoList, InfoRow, PageHeader, Pill } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { RestoreDialog } from "./settings/DataDialogs.tsx";
@@ -28,12 +28,12 @@ export function FirstRun() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.brand}>Dealphabet</div>
+      <div className={styles.brand}>Freeorbit</div>
       <div className={styles.body}>
         <PageHeader
           eyebrow="Before you start"
           title="Your data stays on this computer"
-          lead="Dealphabet helps you leave a service, one plugin at a time. Here is what it does with your data. Nothing here asks for an account or a download."
+          lead="Freeorbit helps you leave a service, one plugin at a time. Here is what it does with your data. Nothing here asks for an account or a download."
         />
         <InfoList label="Privacy promise">
           <InfoRow

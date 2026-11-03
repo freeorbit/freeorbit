@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use async_imap::imap_proto::NameAttribute;
 use async_imap::{Client, Session};
-use dealphabet_plugin_api::{PluginContext, PluginError};
+use freeorbit_plugin_api::{PluginContext, PluginError};
 use futures::StreamExt;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::net::TcpStream;

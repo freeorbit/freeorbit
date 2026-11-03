@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Person, Tell } from "@dealphabet/plugin-client";
+import type { Person, Tell } from "@freeorbit/plugin-client";
 
 import { draftLine, searchPeople, tellHelp, tellPeople } from "./tellParts.ts";
 

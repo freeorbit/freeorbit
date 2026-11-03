@@ -9,8 +9,8 @@ import {
   type AssistantPanel as PanelState,
   type ChatState,
   type ModelTip,
-} from "@dealphabet/plugin-client";
-import { Button, ErrorLine, Icon, Pill, Reply, Select } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, ErrorLine, Icon, Pill, Reply, Select } from "@freeorbit/ui-kit";
 
 import { useCloudConfirm } from "./CloudConfirm.tsx";
 import { modelPlace, whereItGoes } from "./panelNotes.ts";

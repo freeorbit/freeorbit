@@ -1,5 +1,5 @@
-import { commands, unwrap, type MoveView } from "@dealphabet/plugin-client";
-import { counted } from "@dealphabet/ui-kit";
+import { commands, unwrap, type MoveView } from "@freeorbit/plugin-client";
+import { counted } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { CopyMail } from "./Copy.tsx";

@@ -4,8 +4,8 @@
 
 pub mod watch;
 
-use dealphabet_plugin_api::rusqlite::{params, Connection, OptionalExtension};
-use dealphabet_plugin_api::{JobSnapshot, PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::{JobSnapshot, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 

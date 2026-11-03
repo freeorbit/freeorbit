@@ -5,8 +5,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dealphabet_core::{Core, MemorySecrets};
-use dealphabet_plugin_api::{
+use freeorbit_core::{Core, MemorySecrets};
+use freeorbit_plugin_api::{
     CoreStep, JobRun, JobSnapshot, Manifest, Plugin, PluginContext, PluginError,
 };
 

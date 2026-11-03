@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use dealphabet_core::{Core, CoreError, MemorySecrets};
+use freeorbit_core::{Core, CoreError, MemorySecrets};
 
 mod stand_ins;
 
@@ -40,7 +40,7 @@ fn open_with(dir: &Path, toml: &str) -> Core {
     Core::open(dir, vec![plugin], Arc::new(MemorySecrets::default())).unwrap()
 }
 
-fn summary(core: &Core) -> dealphabet_core::PluginSummary {
+fn summary(core: &Core) -> freeorbit_core::PluginSummary {
     core.plugins().unwrap().remove(0)
 }
 

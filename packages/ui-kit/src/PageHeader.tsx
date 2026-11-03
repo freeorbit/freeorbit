@@ -13,7 +13,7 @@ export interface PageHeaderProps {
   /** Small line above the title on a page with no shell, such as "Before you start". */
   eyebrow?: ReactNode;
   /**
-   * Where the page sits, after "Dealphabet", such as the plugin then the part.
+   * Where the page sits, after "Freeorbit", such as the plugin then the part.
    * A page in the shell passes it, and the header becomes the toolbar strip.
    */
   path?: PathStep[];
@@ -41,7 +41,7 @@ export function PageHeader({ eyebrow, path, title, status, lead }: PageHeaderPro
       </header>
     );
   }
-  const steps: PathStep[] = [{ label: "Dealphabet" }, ...path];
+  const steps: PathStep[] = [{ label: "Freeorbit" }, ...path];
   return (
     <header className={styles.toolbar}>
       <nav className={styles.path} aria-label="Path">

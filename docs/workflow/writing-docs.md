@@ -1,6 +1,6 @@
 # Doc conventions
 
-How to write Dealphabet docs so later steps can rely on them.
+How to write Freeorbit docs so later steps can rely on them.
 
 ## One topic per file
 

@@ -8,8 +8,8 @@ import {
   usePolled,
   type ScanStatus,
   type Tell,
-} from "@dealphabet/plugin-client";
-import { ErrorLine, PartHeader, Pill } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { ErrorLine, PartHeader, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { checklistLabel } from "../../format.ts";

@@ -2,14 +2,14 @@ mod commands;
 
 use std::sync::Arc;
 
-use dealphabet_core::data_folder::location::{self, Located};
-use dealphabet_core::{Core, KeyringSecrets, SecretStore, TestFolderSecrets};
-use dealphabet_plugin_api::Plugin;
+use freeorbit_core::data_folder::location::{self, Located};
+use freeorbit_core::{Core, KeyringSecrets, SecretStore, TestFolderSecrets};
+use freeorbit_plugin_api::Plugin;
 use tauri::Manager;
 
 /// The only place, with `apps/desktop/src/plugins.ts`, that names plugins.
 fn plugins() -> Vec<Arc<dyn Plugin>> {
-    vec![Arc::new(dealphabet_degoogle_gmail::DegoogleGmail::new())]
+    vec![Arc::new(freeorbit_degoogle_gmail::DegoogleGmail::new())]
 }
 
 const BINDINGS: &str = "../../../packages/plugin-client/src/bindings.ts";
@@ -22,11 +22,11 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     let builder = tauri_specta::Builder::<tauri::Wry>::new()
         .constant(
             "PROVIDERS_ACTION",
-            dealphabet_degoogle_gmail::PROVIDERS_ACTION,
+            freeorbit_degoogle_gmail::PROVIDERS_ACTION,
         )
-        .constant("SENDER_ACTION", dealphabet_degoogle_gmail::SENDER_ACTION)
-        .constant("DRAFT_ACTION", dealphabet_degoogle_gmail::DRAFT_ACTION)
-        .constant("GUIDE_ACTION", dealphabet_degoogle_gmail::GUIDE_ACTION);
+        .constant("SENDER_ACTION", freeorbit_degoogle_gmail::SENDER_ACTION)
+        .constant("DRAFT_ACTION", freeorbit_degoogle_gmail::DRAFT_ACTION)
+        .constant("GUIDE_ACTION", freeorbit_degoogle_gmail::GUIDE_ACTION);
     builder.commands(tauri_specta::collect_commands![
         commands::app::app_info,
         commands::app::app_state,
@@ -195,7 +195,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("build Dealphabet")
+        .expect("build Freeorbit")
         .run(|app, event| {
             // A quit must not leave the model runner holding its memory.
             if let tauri::RunEvent::Exit = event {
@@ -218,11 +218,11 @@ fn tick_while_open(handle: tauri::AppHandle) {
     });
 }
 
-/// In a debug build, `DEALPHABET_WINDOW_SIZE=800x560` opens the window at that
+/// In a debug build, `FREEORBIT_WINDOW_SIZE=800x560` opens the window at that
 /// size, so the app-testing skill can check the narrow layout (APP-25).
 #[cfg(debug_assertions)]
 fn test_window_size(app: &tauri::App) {
-    let Ok(text) = std::env::var("DEALPHABET_WINDOW_SIZE") else {
+    let Ok(text) = std::env::var("FREEORBIT_WINDOW_SIZE") else {
         return;
     };
     let Some((w, h)) = text.split_once('x') else {

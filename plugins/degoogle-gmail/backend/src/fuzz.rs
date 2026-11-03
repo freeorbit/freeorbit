@@ -25,7 +25,7 @@ pub fn archive(data: &[u8]) {
     } else {
         ArchiveKind::Tgz
     };
-    let path = std::env::temp_dir().join(format!("dealphabet-fuzz-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("freeorbit-fuzz-{}", std::process::id()));
     if fs::write(&path, rest).is_err() {
         return;
     }

@@ -8,8 +8,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dealphabet_plugin_api::rusqlite::params;
-use dealphabet_plugin_api::{PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::params;
+use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -502,7 +502,7 @@ mod tests {
         assert_eq!(suggest(&BTreeSet::new()), None);
     }
 
-    fn accept(core: &dealphabet_core::Core, organization: &str, kinds: &str) {
+    fn accept(core: &freeorbit_core::Core, organization: &str, kinds: &str) {
         let ctx = core.context("degoogle-gmail").unwrap();
         ctx.with_db(|conn| {
             conn.execute(
@@ -516,7 +516,7 @@ mod tests {
         .unwrap();
     }
 
-    fn seed(core: &dealphabet_core::Core, organization: &str, name: &str, kinds: &str) {
+    fn seed(core: &freeorbit_core::Core, organization: &str, name: &str, kinds: &str) {
         let ctx = core.context("degoogle-gmail").unwrap();
         ctx.with_db(|conn| {
             conn.execute(

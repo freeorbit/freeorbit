@@ -15,8 +15,8 @@ import {
   type ScanStatus,
   type Setup,
   type Tell,
-} from "@dealphabet/plugin-client";
-import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../plugin.ts";
 import { jobMeta, watchState } from "../format.ts";

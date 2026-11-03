@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{OwnGuide, ScanStatus, ServiceGuide, EXPORT_TARGET, SCAN_JOB_KIND};
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{OwnGuide, ScanStatus, ServiceGuide, EXPORT_TARGET, SCAN_JOB_KIND};
 use serde::Serialize;
 use specta::Type;
 use tauri::State;
@@ -14,7 +14,7 @@ use super::{job, CommandError, GMAIL};
 fn gmail_scan(core: &Core) -> Result<ScanStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
     let job = job(core, SCAN_JOB_KIND)?;
-    Ok(dealphabet_degoogle_gmail::scan_status(&ctx, job.as_ref())?)
+    Ok(freeorbit_degoogle_gmail::scan_status(&ctx, job.as_ref())?)
 }
 
 /// Organizations found so far, and whether the scan is running (GM-13).
@@ -28,7 +28,7 @@ pub fn gmail_scan_status(core: State<'_, Core>) -> Result<ScanStatus, CommandErr
 #[tauri::command]
 #[specta::specta]
 pub fn gmail_start_scan(core: State<'_, Core>) -> Result<ScanStatus, CommandError> {
-    core.apply(GMAIL, &dealphabet_degoogle_gmail::start_scan_steps())?;
+    core.apply(GMAIL, &freeorbit_degoogle_gmail::start_scan_steps())?;
     gmail_scan(&core)
 }
 
@@ -41,7 +41,7 @@ pub fn gmail_set_service_category(
     category_id: String,
 ) -> Result<ScanStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::set_category(&ctx, &organization, &category_id)?;
+    freeorbit_degoogle_gmail::set_category(&ctx, &organization, &category_id)?;
     gmail_scan(&core)
 }
 
@@ -54,7 +54,7 @@ pub fn gmail_move_service(
     direction: String,
 ) -> Result<ScanStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::move_service(&ctx, &organization, &direction)?;
+    freeorbit_degoogle_gmail::move_service(&ctx, &organization, &direction)?;
     gmail_scan(&core)
 }
 
@@ -67,7 +67,7 @@ pub fn gmail_move_category(
     direction: String,
 ) -> Result<ScanStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::move_category(&ctx, &category_id, &direction)?;
+    freeorbit_degoogle_gmail::move_category(&ctx, &category_id, &direction)?;
     gmail_scan(&core)
 }
 
@@ -76,7 +76,7 @@ pub fn gmail_move_category(
 #[specta::specta]
 pub fn gmail_reset_service_order(core: State<'_, Core>) -> Result<ScanStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::reset_order(&ctx)?;
+    freeorbit_degoogle_gmail::reset_order(&ctx)?;
     gmail_scan(&core)
 }
 
@@ -89,7 +89,7 @@ pub fn gmail_set_service_status(
     status: String,
 ) -> Result<ScanStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::set_status(&ctx, &organization, &status)?;
+    freeorbit_degoogle_gmail::set_status(&ctx, &organization, &status)?;
     gmail_scan(&core)
 }
 
@@ -110,7 +110,7 @@ pub fn gmail_add_service(
     name: String,
 ) -> Result<GmailServiceAdded, CommandError> {
     let ctx = core.context(GMAIL)?;
-    let added = dealphabet_degoogle_gmail::add_service(&ctx, &name)?;
+    let added = freeorbit_degoogle_gmail::add_service(&ctx, &name)?;
     Ok(GmailServiceAdded {
         organization: added.organization,
         already_listed: added.already_listed,
@@ -126,7 +126,7 @@ pub fn gmail_remove_service(
     organization: String,
 ) -> Result<ScanStatus, CommandError> {
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::remove_service(&ctx, &organization)?;
+    freeorbit_degoogle_gmail::remove_service(&ctx, &organization)?;
     gmail_scan(&core)
 }
 
@@ -141,7 +141,7 @@ pub fn gmail_export_checklist(
 ) -> Result<(), CommandError> {
     core.note_save_target(GMAIL, EXPORT_TARGET, Path::new(&path), false)?;
     let ctx = core.context(GMAIL)?;
-    dealphabet_degoogle_gmail::write_checklist(&ctx, &format)?;
+    freeorbit_degoogle_gmail::write_checklist(&ctx, &format)?;
     Ok(())
 }
 
@@ -154,7 +154,7 @@ pub fn gmail_service_guide(
     organization: String,
 ) -> Result<ServiceGuide, CommandError> {
     let ctx = core.context(GMAIL)?;
-    Ok(dealphabet_degoogle_gmail::service_guide(
+    Ok(freeorbit_degoogle_gmail::service_guide(
         &ctx,
         &organization,
     )?)
@@ -169,7 +169,7 @@ pub fn gmail_save_guide(
     guide: OwnGuide,
 ) -> Result<ServiceGuide, CommandError> {
     let ctx = core.context(GMAIL)?;
-    Ok(dealphabet_degoogle_gmail::save_guide(
+    Ok(freeorbit_degoogle_gmail::save_guide(
         &ctx,
         &organization,
         guide,
@@ -184,5 +184,5 @@ pub fn gmail_clear_guide(
     organization: String,
 ) -> Result<ServiceGuide, CommandError> {
     let ctx = core.context(GMAIL)?;
-    Ok(dealphabet_degoogle_gmail::clear_guide(&ctx, &organization)?)
+    Ok(freeorbit_degoogle_gmail::clear_guide(&ctx, &organization)?)
 }

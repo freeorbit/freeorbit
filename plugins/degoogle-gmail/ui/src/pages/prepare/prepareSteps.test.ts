@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrepareStatus, Setup } from "@dealphabet/plugin-client";
+import type { PrepareStatus, Setup } from "@freeorbit/plugin-client";
 
 import { prepareSteps, type StepId } from "./prepareSteps.ts";
 

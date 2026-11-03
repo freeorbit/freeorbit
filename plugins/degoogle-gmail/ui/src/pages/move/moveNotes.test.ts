@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { CopyFolder, CopyView, ItemStatus, MoveState } from "@dealphabet/plugin-client";
+import type { CopyFolder, CopyView, ItemStatus, MoveState } from "@freeorbit/plugin-client";
 
 import { copyNote, copyPill, copyResult, itemNote, moveRunning } from "./moveNotes.ts";
 

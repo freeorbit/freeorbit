@@ -1,4 +1,4 @@
-import type { FoundService, ListOrder } from "@dealphabet/plugin-client";
+import type { FoundService, ListOrder } from "@freeorbit/plugin-client";
 
 /** Groups the suggested order puts first. */
 const PRIORITY = new Set(["finance", "government", "health"]);

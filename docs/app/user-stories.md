@@ -449,7 +449,7 @@ As an everyday user, I want to add a plugin someone else wrote, so that I can le
 
 Acceptance:
 
-- A community plugin is marked as not from Dealphabet, wherever it appears, and I see what it asks for before it installs, as in APP-04.
+- A community plugin is marked as not from Freeorbit, wherever it appears, and I see what it asks for before it installs, as in APP-04.
 - It cannot reach another plugin's data, or anything its approved lines do not name.
 - It updates without an app update. A new permission line keeps it off until I accept the line, as in APP-05.
 - If a plugin is revoked as harmful, the app turns it off and tells me why, and my data stays until I delete it.

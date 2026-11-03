@@ -34,8 +34,8 @@ mod tell;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use dealphabet_plugin_api::rusqlite::OptionalExtension;
-use dealphabet_plugin_api::{
+use freeorbit_plugin_api::rusqlite::OptionalExtension;
+use freeorbit_plugin_api::{
     AssistantDraft, AssistantProposal, AssistantTopic, CoreStep, JobRun, JobSnapshot, Manifest,
     Migration, Plugin, PluginContext, PluginError, ProposalAsk,
 };
@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn a_pick_from_the_questionnaire_survives_the_migration() {
-        use dealphabet_plugin_api::rusqlite::Connection;
+        use freeorbit_plugin_api::rusqlite::Connection;
 
         let conn = Connection::open_in_memory().unwrap();
         conn.execute_batch(crate::migrations::MIGRATIONS[0])
@@ -406,10 +406,10 @@ mod tests {
 
 /// A core with this plugin installed, in a folder that goes with the handle.
 #[cfg(test)]
-pub(crate) fn installed() -> (tempfile::TempDir, dealphabet_core::Core) {
+pub(crate) fn installed() -> (tempfile::TempDir, freeorbit_core::Core) {
     use std::sync::Arc;
 
-    use dealphabet_core::{Core, MemorySecrets};
+    use freeorbit_core::{Core, MemorySecrets};
 
     let dir = tempfile::tempdir().unwrap();
     let core = Core::open(

@@ -8,7 +8,7 @@ pub mod data;
 pub mod gmail;
 pub mod update;
 
-use dealphabet_core::Core;
+use freeorbit_core::Core;
 use serde::Serialize;
 use specta::Type;
 use tauri::{AppHandle, Manager};

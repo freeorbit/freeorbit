@@ -9,9 +9,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-use dealphabet_catalog::pages::{HttpPages, PageAnswer, Pages};
-use dealphabet_catalog::repo::Repo;
-use dealphabet_catalog::state::create;
+use freeorbit_catalog::pages::{HttpPages, PageAnswer, Pages};
+use freeorbit_catalog::repo::Repo;
+use freeorbit_catalog::state::create;
 use serde_json::{json, Value};
 use tempfile::TempDir;
 

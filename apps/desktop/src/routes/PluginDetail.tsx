@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import type { JourneyPlace, PluginCatalogCopy, PluginSummary_Serialize as PluginSummary } from "@dealphabet/plugin-client";
-import { Button, InfoList, InfoRow, Pill, SectionLabel } from "@dealphabet/ui-kit";
+import type { JourneyPlace, PluginCatalogCopy, PluginSummary_Serialize as PluginSummary } from "@freeorbit/plugin-client";
+import { Button, InfoList, InfoRow, Pill, SectionLabel } from "@freeorbit/ui-kit";
 
 import { permissionLines } from "../permissionLines.ts";
 import { ToolUses } from "./ToolUses.tsx";

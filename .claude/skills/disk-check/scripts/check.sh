@@ -46,9 +46,9 @@ $dry || mkdir -p .cache/view
 clear_path target/testdata
 clear_path target/ai-real
 clear_path target/tmp
-if ! systemctl --user -q is-active dealphabet-agent-app.service 2>/dev/null; then
-  if [[ -d /tmp/dealphabet-agent ]]; then
-    if $dry; then echo "would remove /tmp/dealphabet-agent"; else rm -rf /tmp/dealphabet-agent; echo "removed /tmp/dealphabet-agent"; fi
+if ! systemctl --user -q is-active freeorbit-agent-app.service 2>/dev/null; then
+  if [[ -d /tmp/freeorbit-agent ]]; then
+    if $dry; then echo "would remove /tmp/freeorbit-agent"; else rm -rf /tmp/freeorbit-agent; echo "removed /tmp/freeorbit-agent"; fi
   fi
 fi
 $dry || ! enough || { report; exit 0; }

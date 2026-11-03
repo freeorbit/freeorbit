@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use dealphabet_degoogle_gmail::{parse_providers, ProviderCatalog};
+use freeorbit_degoogle_gmail::{parse_providers, ProviderCatalog};
 
 pub const BASE: &str = r#"snapshot = "2026-09-15"
 note = "Check prices on the provider's own site."
@@ -175,13 +175,13 @@ pub fn write_fixtures(dir: &Path) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use dealphabet_degoogle_gmail as gmail;
+    use freeorbit_degoogle_gmail as gmail;
 
     use super::*;
 
     const GMAIL: &str = "degoogle-gmail";
 
-    fn core() -> (tempfile::TempDir, dealphabet_core::Core) {
+    fn core() -> (tempfile::TempDir, freeorbit_core::Core) {
         let dir = tempfile::tempdir().unwrap();
         let core = crate::open(dir.path()).unwrap();
         crate::scenarios::fresh(&core).unwrap();

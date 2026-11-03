@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ToolUseState } from "@dealphabet/plugin-client";
+import type { ToolUseState } from "@freeorbit/plugin-client";
 
 import { hostOf, usesNote } from "./toolLines.ts";
 

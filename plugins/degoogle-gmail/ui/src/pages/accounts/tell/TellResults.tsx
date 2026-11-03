@@ -1,5 +1,5 @@
-import type { Tell } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, Pill } from "@dealphabet/ui-kit";
+import type { Tell } from "@freeorbit/plugin-client";
+import { Button, ConfirmDialog, ErrorLine, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../../StepHelp.tsx";
 import { stillToTell } from "./tellStatus.ts";

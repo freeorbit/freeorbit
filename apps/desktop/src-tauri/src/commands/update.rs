@@ -5,7 +5,7 @@
 
 use std::sync::Mutex;
 
-use dealphabet_core::Core;
+use freeorbit_core::Core;
 use serde::Serialize;
 use specta::Type;
 use tauri::{AppHandle, Manager, State, Url};
@@ -44,8 +44,8 @@ pub struct UpdateState {
 fn feed() -> Option<(String, String)> {
     #[cfg(debug_assertions)]
     if let (Ok(address), Ok(key)) = (
-        std::env::var("DEALPHABET_UPDATE_ADDRESS"),
-        std::env::var("DEALPHABET_UPDATE_PUBLIC_KEY"),
+        std::env::var("FREEORBIT_UPDATE_ADDRESS"),
+        std::env::var("FREEORBIT_UPDATE_PUBLIC_KEY"),
     ) {
         return Some((address, key));
     }

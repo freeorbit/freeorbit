@@ -1,11 +1,11 @@
 //! The assistant panel (APP-15, APP-29, APP-30, APP-31). Each command names the
 //! plugin that is open, so one plugin's conversation stays its own.
 
-use dealphabet_core::ai::panel::AssistantPanel;
-use dealphabet_core::ai::tool_server::ToolServer;
-use dealphabet_core::ai::tool_uses::{ToolChoice, ToolPermission, ToolUseState};
-use dealphabet_core::ai::types::{ChatState, DraftState};
-use dealphabet_core::Core;
+use freeorbit_core::ai::panel::AssistantPanel;
+use freeorbit_core::ai::tool_server::ToolServer;
+use freeorbit_core::ai::tool_uses::{ToolChoice, ToolPermission, ToolUseState};
+use freeorbit_core::ai::types::{ChatState, DraftState};
+use freeorbit_core::Core;
 use tauri::{AppHandle, Manager, State};
 
 use super::CommandError;

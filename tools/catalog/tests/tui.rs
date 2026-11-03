@@ -6,13 +6,13 @@ mod support;
 use std::cell::RefCell;
 
 use crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
-use dealphabet_catalog::error::CatalogError;
-use dealphabet_catalog::flag::flag;
-use dealphabet_catalog::model_step::{batch_prompt, ModelStep, INSTRUCTIONS};
-use dealphabet_catalog::plan::{plan, PlanOptions};
-use dealphabet_catalog::scan::{read_candidates, write_candidates, Candidate};
-use dealphabet_catalog::tui::app::{App, Page, Pane, Picker, Screen};
-use dealphabet_catalog::tui::draw_screen;
+use freeorbit_catalog::error::CatalogError;
+use freeorbit_catalog::flag::flag;
+use freeorbit_catalog::model_step::{batch_prompt, ModelStep, INSTRUCTIONS};
+use freeorbit_catalog::plan::{plan, PlanOptions};
+use freeorbit_catalog::scan::{read_candidates, write_candidates, Candidate};
+use freeorbit_catalog::tui::app::{App, Page, Pane, Picker, Screen};
+use freeorbit_catalog::tui::draw_screen;
 use ratatui::backend::TestBackend;
 use ratatui::Terminal;
 use support::{good_response, serve_guide_pages, PageServer, TestRepo};
@@ -84,7 +84,7 @@ fn a_plan_by_keys_takes_the_chosen_services_and_the_model_runs_each_batch() {
         only: vec![id.clone()],
         ..PlanOptions::default()
     };
-    plan(&command.repo, &options, &dealphabet_catalog::dates::today()).unwrap();
+    plan(&command.repo, &options, &freeorbit_catalog::dates::today()).unwrap();
     assert_eq!(keys.files(), command.files());
     assert_eq!(model.prompts.borrow().len(), 1);
     assert!(model.prompts.borrow()[0].contains(&format!("\"{id}\"")));
@@ -162,7 +162,7 @@ fn mouse(app: &mut App, kind: MouseEventKind, column: u16, row: u16) {
 fn on_review<'a>(
     test: &TestRepo,
     server: &PageServer,
-    pages: &'a dyn dealphabet_catalog::pages::Pages,
+    pages: &'a dyn freeorbit_catalog::pages::Pages,
     model: &'a StandIn,
 ) -> App<'a> {
     serve_guide_pages(server, "harbor");

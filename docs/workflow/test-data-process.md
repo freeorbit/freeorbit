@@ -1,6 +1,6 @@
 # Test data
 
-How Dealphabet is developed and tested without anyone's real data. It applies to the app and to every plugin. The Gmail plugin is the first user: it reads a whole mailbox, so a real one must never be the test case.
+How Freeorbit is developed and tested without anyone's real data. It applies to the app and to every plugin. The Gmail plugin is the first user: it reads a whole mailbox, so a real one must never be the test case.
 
 ## The idea
 
@@ -44,8 +44,8 @@ Where a plugin rule is stricter or more specific than a generic one, the plugin 
 
 | Kind | What it is | Where it lives | Committed |
 | --- | --- | --- | --- |
-| Fixture | A small archive the generator writes for a malformed or edge case the spec names, such as a cut-off zip, a path that leaves the archive, or an archive with no mail. | `tools/testdata/fixtures/<plugin-id>/`, rewritten by `cargo run -p dealphabet-testdata -- fixtures <plugin-id> --out <that folder>` | Yes. A generator change rewrites them in the same change. |
-| Generated dataset | A profile or a named mailbox from the spec, such as `tiny` or the enumerated scan mailbox. | Written when a test or scenario builds it. `cargo run -p dealphabet-testdata -- generate <plugin-id> <profile>` writes one to a folder the caller picks. | No. Only the generator is. |
+| Fixture | A small archive the generator writes for a malformed or edge case the spec names, such as a cut-off zip, a path that leaves the archive, or an archive with no mail. | `tools/testdata/fixtures/<plugin-id>/`, rewritten by `cargo run -p freeorbit-testdata -- fixtures <plugin-id> --out <that folder>` | Yes. A generator change rewrites them in the same change. |
+| Generated dataset | A profile or a named mailbox from the spec, such as `tiny` or the enumerated scan mailbox. | Written when a test or scenario builds it. `cargo run -p freeorbit-testdata -- generate <plugin-id> <profile>` writes one to a folder the caller picks. | No. Only the generator is. |
 | Seeded app state (scenario) | A throwaway data folder set to a journey point, such as "Gmail installed, Prepare opened". Built through core and plugin calls, from a generated archive when the point needs one, never raw SQL. | Shell states in `tools/testdata/src/scenarios.rs`. A plugin's states in `tools/testdata/src/<plugin-id>/scenarios.rs`. | The code is |
 | Fake service | A local server that stands in for a real one, such as IMAP and SMTP for the new mailbox. | Chosen in the chunk that first needs it | Its setup is |
 
@@ -55,7 +55,7 @@ Where a plugin rule is stricter or more specific than a generic one, the plugin 
 - **No real data folder.** Agents and tests use the throwaway folder. The app-testing skill already defaults to it. `--real` is only used when Ken asks.
 - **No generated output in git.** Generated datasets go under `target/` or `/tmp`, which are ignored.
 - **No real keychain entries.** Test runs use `MemorySecrets`, or a separate keychain service name. Which one the running app uses in a test run is decided when the first secret is stored (Gmail chunk 14).
-- **Shape check of a real export.** Some formats, such as the Takeout folder layout, are not fully documented. Ken may run `cargo run -p dealphabet-testdata -- shape-check <plugin-id> <archive>` on his own export. It prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It never prints a header value. Ken reads the output before sharing it. It is used to correct the generator's layout, and is never committed as data.
+- **Shape check of a real export.** Some formats, such as the Takeout folder layout, are not fully documented. Ken may run `cargo run -p freeorbit-testdata -- shape-check <plugin-id> <archive>` on his own export. It prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It never prints a header value. Ken reads the output before sharing it. It is used to correct the generator's layout, and is never committed as data.
 
 ## Per plugin
 
@@ -95,11 +95,11 @@ The stamp test and the fixture test are the drift checks. Either one failing is 
 ## Using it
 
 ```sh
-cargo run -p dealphabet-testdata -- list
-cargo run -p dealphabet-testdata -- scenario gmail-fresh --data /tmp/dealphabet-test/app.dealphabet.desktop
-cargo run -p dealphabet-testdata -- generate degoogle-gmail tiny --format zip --out /tmp/takeout-tiny.zip
-cargo run -p dealphabet-testdata -- archive degoogle-gmail /tmp/takeout-tiny.zip --data /tmp/dealphabet-test/app.dealphabet.desktop --read
-cargo run -p dealphabet-testdata -- shape-check degoogle-gmail /tmp/takeout-tiny.zip
+cargo run -p freeorbit-testdata -- list
+cargo run -p freeorbit-testdata -- scenario gmail-fresh --data /tmp/freeorbit-test/org.freeorbit.desktop
+cargo run -p freeorbit-testdata -- generate degoogle-gmail tiny --format zip --out /tmp/takeout-tiny.zip
+cargo run -p freeorbit-testdata -- archive degoogle-gmail /tmp/takeout-tiny.zip --data /tmp/freeorbit-test/org.freeorbit.desktop --read
+cargo run -p freeorbit-testdata -- shape-check degoogle-gmail /tmp/takeout-tiny.zip
 node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh
 ```
 

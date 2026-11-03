@@ -35,7 +35,7 @@
   const shell = document.createElement("aside");
   shell.className = "shell";
   shell.innerHTML = `
-    <div class="shell-brand"><span class="shell-logo"></span>Dealphabet</div>
+    <div class="shell-brand"><span class="shell-logo"></span>Freeorbit</div>
     <div class="label">Plugins</div>
     ${pluginList}
     <div class="shell-gap"></div>

@@ -15,7 +15,7 @@ import {
   type AppState,
   type JourneyPlace,
   type PluginSummary_Serialize as PluginSummary,
-} from "@dealphabet/plugin-client";
+} from "@freeorbit/plugin-client";
 
 import styles from "./appState.module.css";
 
@@ -87,8 +87,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const getPlace = useCallback(() => placeRef.current, []);
 
-  if (error) return <p role="alert">Dealphabet could not read its data folder: {error}</p>;
-  if (!loaded) return <p className={styles.opening}>Opening Dealphabet…</p>;
+  if (error) return <p role="alert">Freeorbit could not read its data folder: {error}</p>;
+  if (!loaded) return <p className={styles.opening}>Opening Freeorbit…</p>;
 
   // tokens.css swaps values for each of these (APP-22, APP-26).
   const root = document.documentElement.dataset;

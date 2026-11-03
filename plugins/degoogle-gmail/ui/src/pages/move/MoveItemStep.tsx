@@ -8,8 +8,8 @@ import {
   type ItemState,
   type ItemStatus,
   type MoveItem,
-} from "@dealphabet/plugin-client";
-import { Button, counted, Icon, Pill, type StatusState } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, counted, Icon, Pill, type StatusState } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 

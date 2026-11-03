@@ -6,9 +6,9 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dealphabet_core::ai::types::DraftState;
-use dealphabet_core::{Core, MemorySecrets};
-use dealphabet_plugin_api::Plugin;
+use freeorbit_core::ai::types::DraftState;
+use freeorbit_core::{Core, MemorySecrets};
+use freeorbit_plugin_api::Plugin;
 use serde_json::Value;
 
 mod stand_ins;

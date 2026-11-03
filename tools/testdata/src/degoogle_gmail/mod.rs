@@ -29,7 +29,7 @@ pub mod takeout;
 
 use std::path::Path;
 
-use dealphabet_core::Core;
+use freeorbit_core::Core;
 
 use crate::{greenmail, MailServerSeed, ProfileInfo, TestDataPlugin};
 
@@ -125,15 +125,15 @@ fn fill_mail_server(port: u16) -> Result<String, String> {
 /// Choose a Takeout archive as on Prepare, and read it with `read_it`.
 fn choose_archive(core: &Core, path: &Path, read_it: bool) -> Result<String, String> {
     let gmail = plugin().id;
-    core.note_file(gmail, dealphabet_degoogle_gmail::FILE_KEY, path)
+    core.note_file(gmail, freeorbit_degoogle_gmail::FILE_KEY, path)
         .map_err(|e| e.to_string())?;
     let ctx = core.context(gmail).map_err(|e| e.to_string())?;
-    dealphabet_degoogle_gmail::clear_takeout(&ctx).map_err(|e| e.to_string())?;
+    freeorbit_degoogle_gmail::clear_takeout(&ctx).map_err(|e| e.to_string())?;
     if !read_it {
         return Ok(format!("chose {}", path.display()));
     }
     Ok(
-        match dealphabet_degoogle_gmail::read_takeout(&ctx, &mut || false) {
+        match freeorbit_degoogle_gmail::read_takeout(&ctx, &mut || false) {
             Ok(_) => format!("read {}", path.display()),
             Err(err) => format!("chose {}, and reading it failed: {err}", path.display()),
         },

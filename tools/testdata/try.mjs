@@ -12,7 +12,7 @@
 // --archive takes a profile (tiny, small, typical, large, huge, empty), a
 // fixture name such as takeout-truncated, or a path. --read reads it too.
 //
-// Each scenario gets its own data folder under ~/.cache/dealphabet-try/, so
+// Each scenario gets its own data folder under ~/.cache/freeorbit-try/, so
 // your real data folder and your real keychain entries are never touched.
 // The app runs as `pnpm dev`, with hot reload, until you close the window.
 // A scenario that needs a mail server gets GreenMail, started before the app
@@ -26,9 +26,9 @@ import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const HOME = join(homedir(), ".cache", "dealphabet-try");
+const HOME = join(homedir(), ".cache", "freeorbit-try");
 // Where the app keeps its data inside XDG_DATA_HOME (its Tauri identifier).
-const APP_DIR = "app.dealphabet.desktop";
+const APP_DIR = "org.freeorbit.desktop";
 // The plugin id `list --tsv` gives a scenario of the app on its own.
 const NO_PLUGIN = "app";
 const profilesDir = (plugin) => join(REPO, "target/testdata", plugin);
@@ -47,7 +47,7 @@ const name = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--archi
 const interactive = process.stdin.isTTY && process.stdout.isTTY;
 
 function testdata(...rest) {
-  return spawnSync("cargo", ["run", "--quiet", "-p", "dealphabet-testdata", "--", ...rest], {
+  return spawnSync("cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--", ...rest], {
     cwd: REPO,
     encoding: "utf8",
   });
@@ -154,15 +154,15 @@ function printCommands(chosen, archive, archiveId, read) {
   console.log(`  pnpm try ${chosen.id} --keep          # reopen it as you left it`);
   console.log("\nWhat that runs, if you want to do it by hand:");
   const steps = [];
-  if (chosen.mail) steps.push("cargo run -p dealphabet-testdata -- greenmail start");
-  steps.push(`cargo run -p dealphabet-testdata -- scenario ${chosen.id} --data ${shown(join(home, APP_DIR))}`);
+  if (chosen.mail) steps.push("cargo run -p freeorbit-testdata -- greenmail start");
+  steps.push(`cargo run -p freeorbit-testdata -- scenario ${chosen.id} --data ${shown(join(home, APP_DIR))}`);
   if (archive) {
     steps.push(
-      `cargo run -p dealphabet-testdata -- archive ${chosen.plugin} ${shown(archive.path)} --data ${shown(join(home, APP_DIR))}${read ? " --read" : ""}`,
+      `cargo run -p freeorbit-testdata -- archive ${chosen.plugin} ${shown(archive.path)} --data ${shown(join(home, APP_DIR))}${read ? " --read" : ""}`,
     );
   }
   steps.push(`XDG_DATA_HOME=${shown(home)} pnpm dev`);
-  if (chosen.mail) steps.push("cargo run -p dealphabet-testdata -- greenmail stop   # after you close the app");
+  if (chosen.mail) steps.push("cargo run -p freeorbit-testdata -- greenmail stop   # after you close the app");
   for (const step of steps) console.log(`  ${step}`);
 }
 

@@ -2,7 +2,7 @@
 //! what it can use in plain words. The app finds a tool that fits, and the
 //! user chooses Ask each time, Allow, or Off for each plugin.
 
-use dealphabet_plugin_api::{ToolKind, ToolUse};
+use freeorbit_plugin_api::{ToolKind, ToolUse};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use specta::Type;

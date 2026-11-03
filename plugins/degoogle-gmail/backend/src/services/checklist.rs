@@ -5,8 +5,8 @@
 
 use std::collections::BTreeMap;
 
-use dealphabet_plugin_api::rusqlite::params;
-use dealphabet_plugin_api::{PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::params;
+use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -183,7 +183,7 @@ pub(crate) fn require_visible(ctx: &PluginContext, organization: &str) -> Result
 
 #[cfg(test)]
 mod tests {
-    use dealphabet_core::Core;
+    use freeorbit_core::Core;
 
     use super::*;
     use crate::installed;

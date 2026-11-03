@@ -3,8 +3,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
-use dealphabet_plugin_api::{JobRun, PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
+use freeorbit_plugin_api::{JobRun, PluginContext, PluginError};
 
 use super::{account, load_folders, FolderState, JOB_TITLE};
 use crate::imap::{self, ImapError};

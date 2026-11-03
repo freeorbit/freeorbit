@@ -1,6 +1,6 @@
 [package]
-name = "dealphabet-core"
-description = "Services every Dealphabet plugin shares"
+name = "freeorbit-core"
+description = "Services every Freeorbit plugin shares"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -16,7 +16,7 @@ rustls.workspace = true
 tar.workspace = true
 webpki-roots.workspace = true
 zip.workspace = true
-dealphabet-plugin-api.workspace = true
+freeorbit-plugin-api.workspace = true
 keyring.workspace = true
 rusqlite.workspace = true
 rusqlite_migration.workspace = true

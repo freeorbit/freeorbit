@@ -1141,122 +1141,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dealphabet-catalog"
-version = "0.1.0-rc.1"
-dependencies = [
- "crossterm",
- "dealphabet-degoogle-gmail",
- "dealphabet-testdata",
- "ratatui",
- "reqwest",
- "rustls",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "toml 1.1.8+spec-1.1.0",
- "webpki-roots",
-]
-
-[[package]]
-name = "dealphabet-core"
-version = "0.1.0-rc.1"
-dependencies = [
- "age",
- "dealphabet-plugin-api",
- "flate2",
- "keyring",
- "reqwest",
- "rmcp",
- "rusqlite",
- "rusqlite_migration",
- "rustls",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "specta",
- "tar",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "webpki-roots",
- "zip",
-]
-
-[[package]]
-name = "dealphabet-degoogle-gmail"
-version = "0.1.0-rc.1"
-dependencies = [
- "async-imap",
- "dealphabet-core",
- "dealphabet-plugin-api",
- "flate2",
- "futures",
- "lettre",
- "psl",
- "quick-xml 0.41.0",
- "serde",
- "serde_json",
- "specta",
- "specta-typescript",
- "tar",
- "tempfile",
- "tokio",
- "tokio-rustls",
- "toml 1.1.8+spec-1.1.0",
- "url",
- "webpki-roots",
- "zip",
-]
-
-[[package]]
-name = "dealphabet-desktop"
-version = "0.1.0-rc.1"
-dependencies = [
- "dealphabet-core",
- "dealphabet-degoogle-gmail",
- "dealphabet-plugin-api",
- "serde",
- "serde_json",
- "specta",
- "specta-typescript",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tauri-plugin-updater",
- "tauri-specta",
-]
-
-[[package]]
-name = "dealphabet-plugin-api"
-version = "0.1.0-rc.1"
-dependencies = [
- "rusqlite",
- "serde",
- "specta",
- "specta-typescript",
- "tar",
- "thiserror 2.0.21",
- "toml 1.1.8+spec-1.1.0",
-]
-
-[[package]]
-name = "dealphabet-testdata"
-version = "0.1.0-rc.1"
-dependencies = [
- "dealphabet-core",
- "dealphabet-degoogle-gmail",
- "dealphabet-plugin-api",
- "flate2",
- "serde_json",
- "tar",
- "tempfile",
- "toml 1.1.8+spec-1.1.0",
- "zip",
-]
-
-[[package]]
 name = "defmt"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1799,6 +1683,122 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
 dependencies = [
  "percent-encoding",
+]
+
+[[package]]
+name = "freeorbit-catalog"
+version = "0.1.0-rc.1"
+dependencies = [
+ "crossterm",
+ "freeorbit-degoogle-gmail",
+ "freeorbit-testdata",
+ "ratatui",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "toml 1.1.8+spec-1.1.0",
+ "webpki-roots",
+]
+
+[[package]]
+name = "freeorbit-core"
+version = "0.1.0-rc.1"
+dependencies = [
+ "age",
+ "flate2",
+ "freeorbit-plugin-api",
+ "keyring",
+ "reqwest",
+ "rmcp",
+ "rusqlite",
+ "rusqlite_migration",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "specta",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "webpki-roots",
+ "zip",
+]
+
+[[package]]
+name = "freeorbit-degoogle-gmail"
+version = "0.1.0-rc.1"
+dependencies = [
+ "async-imap",
+ "flate2",
+ "freeorbit-core",
+ "freeorbit-plugin-api",
+ "futures",
+ "lettre",
+ "psl",
+ "quick-xml 0.41.0",
+ "serde",
+ "serde_json",
+ "specta",
+ "specta-typescript",
+ "tar",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "toml 1.1.8+spec-1.1.0",
+ "url",
+ "webpki-roots",
+ "zip",
+]
+
+[[package]]
+name = "freeorbit-desktop"
+version = "0.1.0-rc.1"
+dependencies = [
+ "freeorbit-core",
+ "freeorbit-degoogle-gmail",
+ "freeorbit-plugin-api",
+ "serde",
+ "serde_json",
+ "specta",
+ "specta-typescript",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tauri-plugin-updater",
+ "tauri-specta",
+]
+
+[[package]]
+name = "freeorbit-plugin-api"
+version = "0.1.0-rc.1"
+dependencies = [
+ "rusqlite",
+ "serde",
+ "specta",
+ "specta-typescript",
+ "tar",
+ "thiserror 2.0.21",
+ "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
+name = "freeorbit-testdata"
+version = "0.1.0-rc.1"
+dependencies = [
+ "flate2",
+ "freeorbit-core",
+ "freeorbit-degoogle-gmail",
+ "freeorbit-plugin-api",
+ "serde_json",
+ "tar",
+ "tempfile",
+ "toml 1.1.8+spec-1.1.0",
+ "zip",
 ]
 
 [[package]]

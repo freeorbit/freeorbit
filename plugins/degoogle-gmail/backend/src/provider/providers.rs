@@ -4,7 +4,7 @@
 
 use std::sync::OnceLock;
 
-use dealphabet_plugin_api::PluginError;
+use freeorbit_plugin_api::PluginError;
 use serde::Deserialize;
 
 const FILE: &str = include_str!("../../../data/providers.toml");

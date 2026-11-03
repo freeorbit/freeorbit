@@ -2,7 +2,7 @@
 
 Small archives for the Takeout reader. They are synthetic. None of them is a real export.
 
-`cargo run -p dealphabet-testdata -- fixtures degoogle-gmail --out <folder>` writes this folder again. The bytes come from that command, so a second run matches.
+`cargo run -p freeorbit-testdata -- fixtures degoogle-gmail --out <folder>` writes this folder again. The bytes come from that command, so a second run matches.
 
 | File | What it is |
 | --- | --- |
@@ -42,4 +42,4 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 
 An archive over 4 GB is not stored here. `takeout-zip64.zip` forces the zip64 record on a small file instead.
 
-`cargo run -p dealphabet-testdata -- shape-check degoogle-gmail <path>` prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It does not print a header value. Read the output before sharing it.
+`cargo run -p freeorbit-testdata -- shape-check degoogle-gmail <path>` prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It does not print a header value. Read the output before sharing it.

@@ -2,7 +2,7 @@
 # the app's build and lockfile never see it. Run: pnpm fuzz <target> -- -max_total_time=60
 
 [package]
-name = "dealphabet-fuzz"
+name = "freeorbit-fuzz"
 version = "0.0.0"
 edition = "2021"
 publish = false
@@ -14,7 +14,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-dealphabet-degoogle-gmail = { path = "../plugins/degoogle-gmail/backend" }
+freeorbit-degoogle-gmail = { path = "../plugins/degoogle-gmail/backend" }
 
 [[bin]]
 name = "mbox"

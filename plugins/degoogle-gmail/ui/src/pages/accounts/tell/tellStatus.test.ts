@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Tell } from "@dealphabet/plugin-client";
+import type { Tell } from "@freeorbit/plugin-client";
 
 import { tellStatus } from "./tellStatus.ts";
 

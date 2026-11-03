@@ -1,5 +1,5 @@
 {
-  "name": "@dealphabet/plugin-client",
+  "name": "@freeorbit/plugin-client",
   "version": "0.1.0-rc.1",
   "private": true,
   "type": "module",

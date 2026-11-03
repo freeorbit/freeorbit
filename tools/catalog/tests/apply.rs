@@ -4,13 +4,13 @@ mod support;
 
 use std::fs;
 
-use dealphabet_catalog::accept::accept;
-use dealphabet_catalog::apply::apply;
-use dealphabet_catalog::flag::flag;
-use dealphabet_catalog::plan::{plan, PlanOptions};
-use dealphabet_catalog::state::{CatalogState, EntryState};
-use dealphabet_catalog::status::{status, ServiceState};
-use dealphabet_degoogle_gmail::parse_service_files;
+use freeorbit_catalog::accept::accept;
+use freeorbit_catalog::apply::apply;
+use freeorbit_catalog::flag::flag;
+use freeorbit_catalog::plan::{plan, PlanOptions};
+use freeorbit_catalog::state::{CatalogState, EntryState};
+use freeorbit_catalog::status::{status, ServiceState};
+use freeorbit_degoogle_gmail::parse_service_files;
 use serde_json::{json, Value};
 use support::{changed, good_response, serve_guide_pages, PageServer, Route, TestRepo, TODAY};
 

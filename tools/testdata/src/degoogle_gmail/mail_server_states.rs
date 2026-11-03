@@ -5,9 +5,9 @@
 
 use std::collections::BTreeSet;
 
-use dealphabet_core::{Core, CoreError};
-use dealphabet_degoogle_gmail as gmail;
-use dealphabet_plugin_api::PluginError;
+use freeorbit_core::{Core, CoreError};
+use freeorbit_degoogle_gmail as gmail;
+use freeorbit_plugin_api::PluginError;
 
 use super::gmail_mailbox;
 use super::journey_states::{small_with_provider, tick_people};
@@ -184,7 +184,7 @@ mod tests {
 
     /// About a minute, one GreenMail per state, so it is left out of a normal
     /// run. Run it after changing the copy, the send, or Gmail over IMAP:
-    /// `cargo test -p dealphabet-testdata mail_server_states -- --ignored`
+    /// `cargo test -p freeorbit-testdata mail_server_states -- --ignored`
     #[test]
     #[ignore = "about a minute of GreenMail"]
     fn the_mail_server_states_hold_what_they_say() {

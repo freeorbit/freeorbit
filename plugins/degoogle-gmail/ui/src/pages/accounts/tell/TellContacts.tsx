@@ -7,8 +7,8 @@ import {
   unwrap,
   type Person as TellPerson,
   type Tell,
-} from "@dealphabet/plugin-client";
-import { Button, ErrorLine, Icon } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../StepHelp.tsx";

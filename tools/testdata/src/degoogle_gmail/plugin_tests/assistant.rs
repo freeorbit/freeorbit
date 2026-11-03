@@ -6,9 +6,9 @@ use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{self as gmail, DRAFT_ACTION, PROVIDERS_ACTION, SENDER_ACTION};
-use dealphabet_plugin_api::{AssistantTopic, JobRun};
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{self as gmail, DRAFT_ACTION, PROVIDERS_ACTION, SENDER_ACTION};
+use freeorbit_plugin_api::{AssistantTopic, JobRun};
 
 use crate::degoogle_gmail::{providers, takeout};
 

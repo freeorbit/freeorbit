@@ -8,8 +8,8 @@ import {
   type ToolChoice,
   type ToolPermission,
   type ToolUseState,
-} from "@dealphabet/plugin-client";
-import { ErrorLine, InfoList, InfoRow, SectionLabel, Select } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { ErrorLine, InfoList, InfoRow, SectionLabel, Select } from "@freeorbit/ui-kit";
 
 import styles from "./Catalog.module.css";
 import { usesNote } from "./toolLines.ts";

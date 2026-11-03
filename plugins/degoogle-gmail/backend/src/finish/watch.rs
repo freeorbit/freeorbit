@@ -6,8 +6,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
-use dealphabet_plugin_api::rusqlite::{params, Connection, OptionalExtension};
-use dealphabet_plugin_api::{CoreStep, JobRun, JobSnapshot, JobState, PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::{CoreStep, JobRun, JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 

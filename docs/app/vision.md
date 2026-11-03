@@ -41,4 +41,4 @@ The same shape shows up for other Google services, for other vendors, and for ot
 
 ## Name
 
-The app is named Freeorbit (2026-11-03). Nobody owns space. The app is a journey out of the pull of the services a digital life sits inside, on a course the user sets. Dealphabet is the working name until the rename. The plugin names and the rest of the branding are still to be decided, based on this vision.
+The app is named Freeorbit (2026-11-03). Nobody owns space. The app is a journey out of the pull of the services a digital life sits inside, on a course the user sets. Freeorbit is the working name until the rename. The plugin names and the rest of the branding are still to be decided, based on this vision.

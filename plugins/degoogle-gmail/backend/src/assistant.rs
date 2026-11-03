@@ -3,7 +3,7 @@
 //! its story allows, and none can change the list, the pick, the category, or
 //! a status. What a tool reads never includes mail, subjects, or contacts.
 
-use dealphabet_plugin_api::{AssistantDraft, AssistantTopic, PluginContext, PluginError};
+use freeorbit_plugin_api::{AssistantDraft, AssistantTopic, PluginContext, PluginError};
 
 use crate::provider::choice::{provider_choice_with, ProviderChoice};
 use crate::provider::providers::{self, Catalog};

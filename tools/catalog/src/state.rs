@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::io::ErrorKind;
 
-use dealphabet_degoogle_gmail::Catalog;
+use freeorbit_degoogle_gmail::Catalog;
 use serde::{Deserialize, Serialize};
 
 use crate::cli::Report;

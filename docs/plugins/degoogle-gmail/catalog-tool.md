@@ -23,7 +23,7 @@ flowchart TD
 
 ## Commands
 
-The tool is a Rust crate in the workspace, run with `cargo run -p dealphabet-catalog -- <command>`. It reuses the plugin's mail reader and sender grouping, as `tools/testdata` already depends on the plugin.
+The tool is a Rust crate in the workspace, run with `cargo run -p freeorbit-catalog -- <command>`. It reuses the plugin's mail reader and sender grouping, as `tools/testdata` already depends on the plugin.
 
 | Command | Model | What it does |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ The model runs only in `model`, between `plan` and `apply`. Its whole system pro
 Commands and the TUI are two doors to the same library functions. The TUI holds no logic of its own, so a person and an agent get the same result.
 
 - **An agent runs commands.** Each one takes its input as arguments and never waits for a keypress. `--json` prints the result as JSON, and a failure exits non-zero with the reason.
-- **A person runs the TUI.** `cargo run -p dealphabet-catalog` with no command opens it. With no terminal attached, as under an agent, it prints the help and exits.
+- **A person runs the TUI.** `cargo run -p freeorbit-catalog` with no command opens it. With no terminal attached, as under an agent, it prints the help and exits.
 
 The TUI uses `ratatui` and `crossterm`, which only this crate depends on, so the app gains no dependency.
 

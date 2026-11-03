@@ -37,7 +37,7 @@ If a sensible default exists and changing it later is cheap, take it, say what y
 - Ken's answer in a later message is the decision. An unstated assumption is not.
 
 
-# Dealphabet
+# Freeorbit
 
 The workflow docs are in [docs/workflow](docs/workflow), and the append-only logs in [docs/log](docs/log). Every doc is indexed in [docs/README.md](docs/README.md).
 

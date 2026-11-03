@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use dealphabet_core::data_folder::location;
-use dealphabet_core::Core;
+use freeorbit_core::data_folder::location;
+use freeorbit_core::Core;
 use tauri::{AppHandle, Manager, State};
 
 use super::{restart, CommandError};
@@ -30,7 +30,7 @@ pub fn retry_data_folder(app: AppHandle) {
     restart(&app);
 }
 
-/// Use a folder the user found, if it holds Dealphabet data (APP-18).
+/// Use a folder the user found, if it holds Freeorbit data (APP-18).
 #[tauri::command]
 #[specta::specta]
 pub fn choose_data_folder(

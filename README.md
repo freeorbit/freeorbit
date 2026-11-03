@@ -1,6 +1,6 @@
-# Dealphabet
+# Freeorbit
 
-Dealphabet (a working name) is a desktop app and plugin ecosystem that puts you in control of your digital life, your data, and your information, one plugin at a time. AI is always optional, and the choices stay yours. The first plugin is De-Google Gmail. It carries one address through the whole move: mail, contacts, and calendar go to a new provider, then each service still tied to Gmail is updated along the way.
+Freeorbit (a working name) is a desktop app and plugin ecosystem that puts you in control of your digital life, your data, and your information, one plugin at a time. AI is always optional, and the choices stay yours. The first plugin is De-Google Gmail. It carries one address through the whole move: mail, contacts, and calendar go to a new provider, then each service still tied to Gmail is updated along the way.
 
 The app is a shell. It supplies the catalog, permissions, progress, storage, and an optional assistant. A plugin brings its own screens and its own logic. Progress survives quitting the app. What a plugin saves, and any model, stay on the machine unless you explicitly send something. Every plugin can be finished with the assistant off and with no model downloaded.
 

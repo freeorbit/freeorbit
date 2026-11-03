@@ -8,8 +8,8 @@ import {
   type ProposalState,
   type ToolAsk,
   type ToolGap,
-} from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, Guide, Icon, Status } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, ConfirmDialog, ErrorLine, Guide, Icon, Status } from "@freeorbit/ui-kit";
 
 import styles from "./ProposalCard.module.css";
 

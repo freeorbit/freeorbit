@@ -1,7 +1,7 @@
 ---
 name: design-test-data
 description: >-
-  Designs synthetic test data for Dealphabet plugins and builds the generator
+  Designs synthetic test data for Freeorbit plugins and builds the generator
   that writes it, so development never uses real personal data. Runs the blind
   test-data-designer agent to draft a plugin's test-data-rules.md and write
   its test-data.md, refreshes the spec at chunk start for stale stories,
@@ -34,9 +34,9 @@ Rules mode runs only for this first draft. Later, a spec refresh returns any new
 A story edit does not start the designer. Each story's Acceptance block is hashed, and `docs/plugins/<plugin-id>/test-data-coverage.toml` keeps the hash the spec last covered. A story whose hash differs, or that has no entry, is stale. Spacing and a final period do not count. Any other wording change does. A flow-only change does not make a story stale.
 
 ```bash
-cargo run -p dealphabet-testdata -- stale degoogle-gmail                 # every stale story
-cargo run -p dealphabet-testdata -- stale degoogle-gmail --chunks 13,14  # only what those chunks build
-cargo run -p dealphabet-testdata -- covered degoogle-gmail GM-06,GM-24   # record them as covered
+cargo run -p freeorbit-testdata -- stale degoogle-gmail                 # every stale story
+cargo run -p freeorbit-testdata -- stale degoogle-gmail --chunks 13,14  # only what those chunks build
+cargo run -p freeorbit-testdata -- covered degoogle-gmail GM-06,GM-24   # record them as covered
 ```
 
 Refresh at these points, and only these:
@@ -81,11 +81,11 @@ Then ask Ken to review. A first draft gets its own review, as for a story file. 
 
 ## 4. Build the data for the current chunk
 
-The generator is the `dealphabet-testdata` crate in `tools/testdata/`.
+The generator is the `freeorbit-testdata` crate in `tools/testdata/`.
 
 - **Scenario** (a journey point to start the app from): add it in `src/<plugin-id>/scenarios.rs` and include that plugin's list from `src/scenarios.rs`. A shell state, with no plugin, goes in `src/scenarios.rs` itself. Hyphens in the plugin id are underscores in the folder name. Build it with core and plugin calls, from a generated archive when the point needs one, never raw SQL. Add a test that opens it.
 - **Generated dataset**: add a module under `src/<plugin-id>/` that writes the format from a `Rng` seed, or the spec's enumerated mailbox. The same seed gives the same bytes. Test that two runs match. The test lives in this crate.
-- **Fixture**: code in this crate writes it. Run `cargo run -p dealphabet-testdata -- fixtures <plugin-id> --out tools/testdata/fixtures/<plugin-id>` and commit the result. One line in that folder's `README.md` says what is wrong with it and which story it covers.
+- **Fixture**: code in this crate writes it. Run `cargo run -p freeorbit-testdata -- fixtures <plugin-id> --out tools/testdata/fixtures/<plugin-id>` and commit the result. One line in that folder's `README.md` says what is wrong with it and which story it covers.
 
 Plugin tests open those fixture files. They do not assemble their own mail. A very small parser string may stay inline, as `docs/app/project-structure.md` says. Data for a later chunk waits for that chunk.
 
@@ -94,7 +94,7 @@ When the spec or the archive format changes, follow "When the spec or the format
 ## 5. Use it
 
 ```bash
-cargo run -p dealphabet-testdata -- list
+cargo run -p freeorbit-testdata -- list
 node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh
 ```
 

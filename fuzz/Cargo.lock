@@ -193,50 +193,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
-name = "dealphabet-degoogle-gmail"
-version = "0.1.0"
-dependencies = [
- "async-imap",
- "dealphabet-plugin-api",
- "flate2",
- "futures",
- "lettre",
- "psl",
- "quick-xml",
- "serde",
- "serde_json",
- "specta",
- "specta-typescript",
- "tar",
- "tokio",
- "tokio-rustls",
- "toml",
- "url",
- "webpki-roots",
- "zip",
-]
-
-[[package]]
-name = "dealphabet-fuzz"
-version = "0.0.0"
-dependencies = [
- "dealphabet-degoogle-gmail",
- "libfuzzer-sys",
-]
-
-[[package]]
-name = "dealphabet-plugin-api"
-version = "0.1.0"
-dependencies = [
- "rusqlite",
- "serde",
- "specta",
- "specta-typescript",
- "thiserror 2.0.21",
- "toml",
-]
-
-[[package]]
 name = "displaydoc"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -363,6 +319,50 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
 dependencies = [
  "percent-encoding",
+]
+
+[[package]]
+name = "freeorbit-degoogle-gmail"
+version = "0.1.0-rc.1"
+dependencies = [
+ "async-imap",
+ "flate2",
+ "freeorbit-plugin-api",
+ "futures",
+ "lettre",
+ "psl",
+ "quick-xml",
+ "serde",
+ "serde_json",
+ "specta",
+ "specta-typescript",
+ "tar",
+ "tokio",
+ "tokio-rustls",
+ "toml",
+ "url",
+ "webpki-roots",
+ "zip",
+]
+
+[[package]]
+name = "freeorbit-fuzz"
+version = "0.0.0"
+dependencies = [
+ "freeorbit-degoogle-gmail",
+ "libfuzzer-sys",
+]
+
+[[package]]
+name = "freeorbit-plugin-api"
+version = "0.1.0-rc.1"
+dependencies = [
+ "rusqlite",
+ "serde",
+ "specta",
+ "specta-typescript",
+ "thiserror 2.0.21",
+ "toml",
 ]
 
 [[package]]

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 
-import { commands, unwrap, useAction, type JourneyPlace, type PluginSummary_Serialize as PluginSummary } from "@dealphabet/plugin-client";
-import { ErrorLine, ListDetail, PageHeader, Pill, SectionLabel, SelectableRow } from "@dealphabet/ui-kit";
+import { commands, unwrap, useAction, type JourneyPlace, type PluginSummary_Serialize as PluginSummary } from "@freeorbit/plugin-client";
+import { ErrorLine, ListDetail, PageHeader, Pill, SectionLabel, SelectableRow } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { catalogCopy } from "../catalogCopy.ts";

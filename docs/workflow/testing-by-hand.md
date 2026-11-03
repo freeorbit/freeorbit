@@ -23,17 +23,17 @@ pnpm try --dry-run                                     # ask the questions, then
 
 After the questions it prints the command that opens the same thing again with no questions (such as `pnpm try gmail-prepare-started --archive small --read`), the `--keep` one that reopens it as you left it, and each step it runs, so you can repeat it or do it by hand.
 
-It builds the scenario in its own folder under `~/.cache/dealphabet-try/<name>/`, loads the archive, then starts the app with `pnpm dev` pointed at that folder. It loads the archive with `cargo run -p dealphabet-testdata -- archive degoogle-gmail <file> --data <folder> [--read]`, which you can also run yourself on a folder a scenario built. Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
+It builds the scenario in its own folder under `~/.cache/freeorbit-try/<name>/`, loads the archive, then starts the app with `pnpm dev` pointed at that folder. It loads the archive with `cargo run -p freeorbit-testdata -- archive degoogle-gmail <file> --data <folder> [--read]`, which you can also run yourself on a folder a scenario built. Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
 
 `--archive` takes a profile name (`tiny`, `small`, `typical`, `large`, `huge`, `empty`), a fixture name (`takeout-truncated`, `takeout-no-mail`, and the others `pnpm try --files` lists), or a path to any archive.
 
-Because that folder is not your real one, the app also keeps its keychain entries apart: test folders use `dealphabet-test-<hash>` names (see [decisions](../log/decisions.md)).
+Because that folder is not your real one, the app also keeps its keychain entries apart: test folders use `freeorbit-test-<hash>` names (see [decisions](../log/decisions.md)).
 
 ## Three kinds of test data
 
 | Kind | What it is | Where it lives |
 | --- | --- | --- |
-| Scenario | A whole app state: plugins installed, an archive read, a provider picked, and so on. It is built by code, not stored as files. | Built into `~/.cache/dealphabet-try/<name>/` by `pnpm try` |
+| Scenario | A whole app state: plugins installed, an archive read, a provider picked, and so on. It is built by code, not stored as files. | Built into `~/.cache/freeorbit-try/<name>/` by `pnpm try` |
 | Profile | A full synthetic Takeout archive, from `tiny` (25 messages) to `huge` (250,000). | `target/testdata/degoogle-gmail/<profile>.zip`, made by `/make-test-files`. Not in git. |
 | Fixture | One small file for one edge case, such as a cut-off zip or a filter file with an error. | `tools/testdata/fixtures/degoogle-gmail/`, in git. Its `README.md` says what each file is. |
 
@@ -64,6 +64,6 @@ The port changes each time, so copy it from that terminal. It needs Podman (`sud
 To run GreenMail on its own, for example to keep it up between several app runs, start and stop it by hand. `start` prints the ports and both sign-ins, and fills the Gmail-shaped mailbox. Starting it again replaces the running one, with fresh mailboxes.
 
 ```bash
-cargo run -p dealphabet-testdata -- greenmail start
-cargo run -p dealphabet-testdata -- greenmail stop
+cargo run -p freeorbit-testdata -- greenmail start
+cargo run -p freeorbit-testdata -- greenmail stop
 ```

@@ -6,7 +6,7 @@ function show(message: string) {
   const pre = document.createElement("pre");
   pre.setAttribute("role", "alert");
   pre.style.cssText = "margin:24px;white-space:pre-wrap;color:#d98a7e;font:13px monospace";
-  pre.textContent = `Dealphabet could not start.\n\n${message}`;
+  pre.textContent = `Freeorbit could not start.\n\n${message}`;
   root.replaceChildren(pre);
 }
 

@@ -134,7 +134,7 @@ pub struct ClaudeCode;
 impl ModelStep for ClaudeCode {
     fn ask(&self, prompt: &str) -> Result<String> {
         let folder = tempfile::Builder::new()
-            .prefix("dealphabet-catalog-")
+            .prefix("freeorbit-catalog-")
             .tempdir()
             .map_err(|_| CatalogError::new("The model's folder could not be made."))?;
         let ran = Command::new("claude")

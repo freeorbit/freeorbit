@@ -4,16 +4,16 @@ mod support;
 
 use std::fs;
 
-use dealphabet_catalog::apply::apply;
-use dealphabet_catalog::check::check;
-use dealphabet_catalog::flag::flag;
-use dealphabet_catalog::plan::{plan, PlanOptions};
-use dealphabet_catalog::request::Request;
-use dealphabet_catalog::scan::{write_candidates, Candidate};
-use dealphabet_catalog::status::{status, ServiceState};
+use freeorbit_catalog::apply::apply;
+use freeorbit_catalog::check::check;
+use freeorbit_catalog::flag::flag;
+use freeorbit_catalog::plan::{plan, PlanOptions};
+use freeorbit_catalog::request::Request;
+use freeorbit_catalog::scan::{write_candidates, Candidate};
+use freeorbit_catalog::status::{status, ServiceState};
 use support::{changed, PageServer, TestRepo, TODAY};
 
-fn plan_all(test: &TestRepo) -> dealphabet_catalog::plan::PlanReport {
+fn plan_all(test: &TestRepo) -> freeorbit_catalog::plan::PlanReport {
     plan(&test.repo, &PlanOptions::default(), TODAY).unwrap()
 }
 

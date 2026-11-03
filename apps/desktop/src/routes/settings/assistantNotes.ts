@@ -1,4 +1,4 @@
-import type { AssistantSettings, FoundModels, ModelStatus } from "@dealphabet/plugin-client";
+import type { AssistantSettings, FoundModels, ModelStatus } from "@freeorbit/plugin-client";
 
 /** What the Model row says under the list. */
 export function modelNote(found: FoundModels, settings: AssistantSettings, freed: string | null, looking: boolean): string {

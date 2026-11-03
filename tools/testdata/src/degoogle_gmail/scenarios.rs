@@ -1,7 +1,7 @@
 //! Journey points for De-Google Gmail. Built through core and plugin calls.
 
-use dealphabet_core::{Core, CoreError};
-use dealphabet_degoogle_gmail as gmail;
+use freeorbit_core::{Core, CoreError};
+use freeorbit_degoogle_gmail as gmail;
 
 use super::takeout::{self, Profile};
 use crate::scenarios::Scenario;
@@ -179,7 +179,7 @@ fn gmail_advanced_own_domain(core: &Core) -> Result<(), CoreError> {
     gmail_setup_paused(core)?;
     let used = gmail::use_address(&core.context(GMAIL)?, "tomas@okafor.example.org")?;
     if let Some(refused) = used.refused {
-        return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
+        return Err(freeorbit_plugin_api::PluginError::Other(refused).into());
     }
     Ok(())
 }
@@ -188,7 +188,7 @@ pub(crate) fn gmail_move_ready(core: &Core) -> Result<(), CoreError> {
     gmail_setup_paused(core)?;
     let used = gmail::use_address(&core.context(GMAIL)?, "you@proton.example.net")?;
     if let Some(refused) = used.refused {
-        return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
+        return Err(freeorbit_plugin_api::PluginError::Other(refused).into());
     }
     core.set_journey_place(GMAIL, "move", "")?;
     Ok(())
@@ -200,7 +200,7 @@ fn gmail_move_imap_ready(core: &Core) -> Result<(), CoreError> {
     gmail::pick_provider(&ctx, "fastmail")?;
     let used = gmail::use_address(&ctx, crate::greenmail::USER)?;
     if let Some(refused) = used.refused {
-        return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
+        return Err(freeorbit_plugin_api::PluginError::Other(refused).into());
     }
     core.set_journey_place(GMAIL, "move", "")?;
     Ok(())
@@ -230,7 +230,7 @@ fn gmail_imap_ready(core: &Core) -> Result<(), CoreError> {
     gmail::pick_provider(&ctx, "fastmail")?;
     let used = gmail::use_address(&ctx, crate::greenmail::USER)?;
     if let Some(refused) = used.refused {
-        return Err(dealphabet_plugin_api::PluginError::Other(refused).into());
+        return Err(freeorbit_plugin_api::PluginError::Other(refused).into());
     }
     core.set_journey_place(GMAIL, "prepare", "")?;
     Ok(())
@@ -361,7 +361,7 @@ pub(crate) fn gmail_checklist_mixed(core: &Core) -> Result<(), CoreError> {
         }
     }
     if moved != 2 {
-        return Err(dealphabet_plugin_api::PluginError::Other(
+        return Err(freeorbit_plugin_api::PluginError::Other(
             "the small scan needs two services that are not already Health".into(),
         )
         .into());

@@ -1,12 +1,12 @@
 {
-  "name": "dealphabet",
+  "name": "freeorbit",
   "private": true,
   "packageManager": "pnpm@12.15.0",
   "scripts": {
-    "dev": "pnpm --filter @dealphabet/desktop tauri dev",
+    "dev": "pnpm --filter @freeorbit/desktop tauri dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "tauri": "pnpm --filter @dealphabet/desktop tauri",
+    "tauri": "pnpm --filter @freeorbit/desktop tauri",
     "try": "node tools/testdata/try.mjs",
     "ai:sync": "node tools/ai/adapters.mjs sync",
     "ui:test": "node --test \"packages/*/src/**/*.test.ts\" \"plugins/*/ui/src/**/*.test.ts\" \"apps/desktop/src/**/*.test.ts\"",

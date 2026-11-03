@@ -1,8 +1,8 @@
 //! The provider list and the pick (GM-03, GM-04). One row holds the pick.
 //! Picking again replaces it and leaves any copied mail where it is.
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
-use dealphabet_plugin_api::{PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
+use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 

@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::path::Path;
 
-use dealphabet_plugin_api::PluginError;
+use freeorbit_plugin_api::PluginError;
 
 use super::organizations::absorb;
 use super::{is_visible, Org};

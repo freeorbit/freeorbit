@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { commands, longDate, pickFile, pickSaveTarget, unwrap, useAction } from "@dealphabet/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, FormRow, Icon } from "@dealphabet/ui-kit";
+import { commands, longDate, pickFile, pickSaveTarget, unwrap, useAction } from "@freeorbit/plugin-client";
+import { Button, ConfirmDialog, ErrorLine, FormRow, Icon } from "@freeorbit/ui-kit";
 
 import styles from "./DataDialogs.module.css";
 import text from "./DialogText.module.css";
 
-const BACKUP_FILTER = [{ name: "Dealphabet backup", extensions: ["age"] }];
+const BACKUP_FILTER = [{ name: "Freeorbit backup", extensions: ["age"] }];
 
 function PassphraseRow({
   label,
@@ -43,7 +43,7 @@ export function BackupDialog({ onDone, onCancel }: { onDone: () => void; onCance
     if (passphrase !== again) return setError("The two passphrases do not match.");
     const path = await pickSaveTarget({
       title: "Save the backup",
-      defaultPath: "dealphabet-backup.age",
+      defaultPath: "freeorbit-backup.age",
       filters: BACKUP_FILTER,
     });
     if (!path) return;

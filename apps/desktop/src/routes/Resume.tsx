@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 
-import { commands, unwrap, useAction } from "@dealphabet/plugin-client";
-import { Button, ErrorLine, PageHeader } from "@dealphabet/ui-kit";
+import { commands, unwrap, useAction } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, PageHeader } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { findPlugin } from "../plugins.ts";

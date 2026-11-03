@@ -16,9 +16,9 @@ license = "UNLICENSED"
 publish = false
 
 [workspace.dependencies]
-dealphabet-core = { path = "crates/core" }
-dealphabet-plugin-api = { path = "crates/plugin-api" }
-dealphabet-degoogle-gmail = { path = "plugins/degoogle-gmail/backend" }
+freeorbit-core = { path = "crates/core" }
+freeorbit-plugin-api = { path = "crates/plugin-api" }
+freeorbit-degoogle-gmail = { path = "plugins/degoogle-gmail/backend" }
 
 tauri = "2.12"
 tauri-build = "2.7"

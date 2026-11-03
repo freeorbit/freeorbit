@@ -1,6 +1,6 @@
-import type { CheckRow, CopyView, ItemStatus, MoveItem, MoveView } from "@dealphabet/plugin-client";
-import { counted } from "@dealphabet/ui-kit/format";
-import type { IconName, StatusState } from "@dealphabet/ui-kit";
+import type { CheckRow, CopyView, ItemStatus, MoveItem, MoveView } from "@freeorbit/plugin-client";
+import { counted } from "@freeorbit/ui-kit/format";
+import type { IconName, StatusState } from "@freeorbit/ui-kit";
 
 import { copyNote, forwardNote, itemNote, NAMES, reviewNote } from "./moveNotes.ts";
 

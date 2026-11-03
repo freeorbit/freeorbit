@@ -4,8 +4,8 @@
 use std::collections::BTreeSet;
 use std::io::{BufWriter, Seek, SeekFrom, Write};
 
-use dealphabet_plugin_api::rusqlite::{params, OptionalExtension};
-use dealphabet_plugin_api::{JobRun, PluginContext, PluginError};
+use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
+use freeorbit_plugin_api::{JobRun, PluginContext, PluginError};
 
 use super::view::state;
 use super::{MoveItem, CALENDAR_TARGET, CHECKPOINT_EVERY, CONTACTS_TARGET, MAIL_TARGET};

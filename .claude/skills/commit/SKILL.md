@@ -1,7 +1,7 @@
 ---
 name: commit
 description: >-
-  Commits Dealphabet changes. When Ken asks to commit and the git identity is
+  Commits Freeorbit changes. When Ken asks to commit and the git identity is
   ordinarylinuxuser <kentparker666@gmail.com>, commits without asking. When the
   agent wants to commit on its own, or the identity differs, proposes the
   commit and waits for Ken's yes. A commit may hold more than one topic. The

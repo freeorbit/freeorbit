@@ -82,10 +82,10 @@ fn shipped_runner() -> Option<CatalogRunner> {
 }
 
 /// A 1.2 MB model llama.cpp keeps for its own tests. A debug build lists only
-/// this when `DEALPHABET_TEST_MODEL` is set, so a real run of the download, the
+/// this when `FREEORBIT_TEST_MODEL` is set, so a real run of the download, the
 /// checksum, and the runner does not fetch gigabytes. A release build ignores it.
 fn test_catalog() -> Option<Vec<CatalogModel>> {
-    if !cfg!(debug_assertions) || std::env::var_os("DEALPHABET_TEST_MODEL").is_none() {
+    if !cfg!(debug_assertions) || std::env::var_os("FREEORBIT_TEST_MODEL").is_none() {
         return None;
     }
     let name = "stories260K-f32.gguf";
@@ -453,7 +453,7 @@ impl Core {
                     .checked_div(job.total)
                     .unwrap_or(0) as u32,
                 message: job.message,
-                failed: job.state == dealphabet_plugin_api::JobState::Failed,
+                failed: job.state == freeorbit_plugin_api::JobState::Failed,
             }
         });
         Ok(ModelStatus {
@@ -494,7 +494,7 @@ impl Core {
             control: self.download.clone(),
         };
         std::thread::Builder::new()
-            .name("dealphabet-download".into())
+            .name("freeorbit-download".into())
             .spawn(move || run.run())?;
         Ok(())
     }
@@ -505,7 +505,7 @@ impl Core {
         let job = jobs::list(&*self.app_db()?)?
             .into_iter()
             .find(|job| job.id == job_id());
-        let paused = job.is_some_and(|job| job.state == dealphabet_plugin_api::JobState::Paused);
+        let paused = job.is_some_and(|job| job.state == freeorbit_plugin_api::JobState::Paused);
         if let (Some(id), true) = (model_id, paused) {
             if self.assistant_settings()?.on {
                 if let Ok(model) = self.catalog_model(&id) {

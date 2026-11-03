@@ -21,7 +21,7 @@ usage() {
   cat <<EOF
 usage: generate.sh <plugin> [profile] [fixtures] [options]
 
-  plugin     A plugin listed by: cargo run -p dealphabet-testdata -- plugins
+  plugin     A plugin listed by: cargo run -p freeorbit-testdata -- plugins
   profile    all, none, or the selected plugin's comma-separated profile names.
              Omitted means all profiles for that plugin.
   fixtures   all or none. Omitted means all fixtures for that plugin.
@@ -105,12 +105,12 @@ for value in "${positional[@]}"; do
     die "too many arguments; pass paths with --profile-out and --fixtures-out"
   fi
 done
-[[ -n "$plugin" ]] || die "choose a plugin; list them with: cargo run -p dealphabet-testdata -- plugins"
+[[ -n "$plugin" ]] || die "choose a plugin; list them with: cargo run -p freeorbit-testdata -- plugins"
 
 chosen_profiles=()
 skip_profiles=0
 skip_fixtures=0
-mapfile -t profiles_for_plugin < <(cargo run -q -p dealphabet-testdata -- profiles "$plugin") ||
+mapfile -t profiles_for_plugin < <(cargo run -q -p freeorbit-testdata -- profiles "$plugin") ||
   die "could not list profiles for plugin '$plugin'"
 
 if [[ -z "$profile" || "$profile" == "all" ]]; then
@@ -144,17 +144,17 @@ if [[ "$skip_profiles" -eq 0 ]]; then
     [[ ${#chosen_profiles[@]} -eq 1 ]] || die "--profile-out file needs exactly one profile"
     [[ "$profile_out" == *."$format" ]] || die "--profile-out extension must match --format $format"
     mkdir -p "$(dirname "$profile_out")"
-    cargo run -p dealphabet-testdata -- generate "$plugin" "${chosen_profiles[0]}" --format "$format" --out "$profile_out" "${seed_args[@]}"
+    cargo run -p freeorbit-testdata -- generate "$plugin" "${chosen_profiles[0]}" --format "$format" --out "$profile_out" "${seed_args[@]}"
   else
     dir="${profile_out:-$DEFAULT_PROFILE_OUT/$plugin}"
     mkdir -p "$dir"
     for name in "${chosen_profiles[@]}"; do
-      cargo run -p dealphabet-testdata -- generate "$plugin" "$name" --format "$format" --out "$dir/$name.$format" "${seed_args[@]}"
+      cargo run -p freeorbit-testdata -- generate "$plugin" "$name" --format "$format" --out "$dir/$name.$format" "${seed_args[@]}"
     done
   fi
 fi
 
 if [[ "$skip_fixtures" -eq 0 ]]; then
   out="${fixtures_out:-$DEFAULT_FIXTURES_ROOT/$plugin}"
-  cargo run -p dealphabet-testdata -- fixtures "$plugin" --out "$out"
+  cargo run -p freeorbit-testdata -- fixtures "$plugin" --out "$out"
 fi

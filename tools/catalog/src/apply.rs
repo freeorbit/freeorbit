@@ -4,7 +4,7 @@
 
 use serde::Serialize;
 
-use dealphabet_degoogle_gmail::Catalog;
+use freeorbit_degoogle_gmail::Catalog;
 
 use crate::checks::{check_response, CheckedResponse, Subject};
 use crate::cli::Report;

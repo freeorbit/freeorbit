@@ -20,9 +20,9 @@ use crate::state::create;
 use crate::status::status;
 
 const HELP: &str = "\
-dealphabet-catalog: drafts and refreshes the De-Google Gmail service files.
+freeorbit-catalog: drafts and refreshes the De-Google Gmail service files.
 
-Usage: dealphabet-catalog <command> [--json]
+Usage: freeorbit-catalog <command> [--json]
 
 Commands:
   scan <file>              Read a Takeout or mbox into the candidate list

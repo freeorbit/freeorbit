@@ -8,8 +8,8 @@ import {
   type GuideSource,
   type OwnGuide,
   type ServiceGuide as Loaded,
-} from "@dealphabet/plugin-client";
-import { Button, ErrorLine, guideHolds, Icon } from "@dealphabet/ui-kit";
+} from "@freeorbit/plugin-client";
+import { Button, ErrorLine, guideHolds, Icon } from "@freeorbit/ui-kit";
 
 import { webAddress } from "./webAddress.ts";
 import styles from "./GuideEditor.module.css";

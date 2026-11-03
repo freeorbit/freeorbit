@@ -1,4 +1,4 @@
-import type { Person, Tell } from "@dealphabet/plugin-client";
+import type { Person, Tell } from "@freeorbit/plugin-client";
 
 /** One person's half of `tell.pending`, for the lists that name who is left. */
 export function stillToTell(person: Person): boolean {

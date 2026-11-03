@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use dealphabet_plugin_api::{CoreStep, JobSnapshot, PluginContext, PluginError};
+use freeorbit_plugin_api::{CoreStep, JobSnapshot, PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 

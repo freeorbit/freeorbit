@@ -27,7 +27,7 @@ export const PLACES = join(SWEEP, "places.json");
 export const ACCEPTED_AT = join(SWEEP, "accepted-at");
 const CHANGED = join(SWEEP, "changed.json");
 const ON_A_SHEET = 6;
-const APP_DB = "/tmp/dealphabet-agent/data/app.dealphabet.desktop/app.sqlite";
+const APP_DB = "/tmp/freeorbit-agent/data/org.freeorbit.desktop/app.sqlite";
 
 /** The looks to sweep. Stress puts the choices most likely to break together. */
 export const PASSES = {
@@ -74,7 +74,7 @@ function hashOf(path) {
 }
 
 function scenarios() {
-  const res = spawnSync("cargo", ["run", "--quiet", "-p", "dealphabet-testdata", "--", "list", "--tsv"], {
+  const res = spawnSync("cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--", "list", "--tsv"], {
     cwd: REPO,
     encoding: "utf8",
   });
@@ -154,7 +154,7 @@ function learnPlaces() {
   const data = join(SWEEP, "places-data");
   for (const name of scenarios()) {
     rmSync(data, { recursive: true, force: true });
-    const built = spawnSync("cargo", ["run", "--quiet", "-p", "dealphabet-testdata", "--", "scenario", name, "--data", data], {
+    const built = spawnSync("cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--", "scenario", name, "--data", data], {
       cwd: REPO,
       encoding: "utf8",
     });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Drives the Dealphabet desktop app for an agent: start it safely, read and
+// Drives the Freeorbit desktop app for an agent: start it safely, read and
 // act on the page through WebKit's remote inspector, then stop it.
 // Run from anywhere; it finds the repo from its own path. See ../SKILL.md.
 
@@ -9,14 +9,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const STATE = "/tmp/dealphabet-agent";
+const STATE = "/tmp/freeorbit-agent";
 const DATA = join(STATE, "data");
-const APP_DATA = (base) => join(base, "app.dealphabet.desktop");
-const BINARY = join(REPO, "target/debug/dealphabet-desktop");
+const APP_DATA = (base) => join(base, "org.freeorbit.desktop");
+const BINARY = join(REPO, "target/debug/freeorbit-desktop");
 const INSPECTOR = "127.0.0.1:9333";
 const DISPLAY = ":99";
 const VITE_URL = "http://localhost:1420/";
-const UNITS = { xvfb: "dealphabet-agent-xvfb", vite: "dealphabet-agent-vite", app: "dealphabet-agent-app" };
+const UNITS = { xvfb: "freeorbit-agent-xvfb", vite: "freeorbit-agent-vite", app: "freeorbit-agent-app" };
 const MEMORY_MAX = "1500M";
 const RUNTIME_MAX_SEC = "900";
 
@@ -241,15 +241,15 @@ const commands = {
     const visible = !virtual;
     const at = args.indexOf("--scenario");
     const scenario = at >= 0 ? args[at + 1] : null;
-    if (at >= 0 && !scenario) throw new Error("usage: start --fresh --scenario <name>; list them with: cargo run -p dealphabet-testdata -- list");
+    if (at >= 0 && !scenario) throw new Error("usage: start --fresh --scenario <name>; list them with: cargo run -p freeorbit-testdata -- list");
     if (scenario && (!fresh || real)) throw new Error("--scenario needs --fresh, and cannot use --real");
-    if (!existsSync(BINARY)) throw new Error(`no app binary at ${BINARY}; run: cargo build -p dealphabet-desktop`);
+    if (!existsSync(BINARY)) throw new Error(`no app binary at ${BINARY}; run: cargo build -p freeorbit-desktop`);
 
     const dataHome = real ? null : DATA;
     if (fresh && dataHome) rmSync(dataHome, { recursive: true, force: true });
     if (dataHome) mkdirSync(dataHome, { recursive: true });
     if (scenario) {
-      const res = sh("cargo", ["run", "--quiet", "-p", "dealphabet-testdata", "--", "scenario", scenario, "--data", APP_DATA(dataHome)], { cwd: REPO });
+      const res = sh("cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--", "scenario", scenario, "--data", APP_DATA(dataHome)], { cwd: REPO });
       if (!res.ok) throw new Error(`scenario ${scenario} failed:\n${res.out.trim()}`);
       console.log(res.out.trim());
     }
@@ -268,10 +268,10 @@ const commands = {
     if (sizeAt >= 0) {
       const size = args[sizeAt + 1];
       if (!/^\d+x\d+$/.test(size ?? "")) throw new Error("usage: start --size 800x560");
-      env.DEALPHABET_WINDOW_SIZE = size;
+      env.FREEORBIT_WINDOW_SIZE = size;
     }
     if (dataHome) env.XDG_DATA_HOME = dataHome;
-    if (process.env.DEALPHABET_TEST_MODEL) env.DEALPHABET_TEST_MODEL = "1";
+    if (process.env.FREEORBIT_TEST_MODEL) env.FREEORBIT_TEST_MODEL = "1";
     if (visible) {
       for (const key of ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR"]) if (process.env[key]) env[key] = process.env[key];
       if (!env.DISPLAY && !env.WAYLAND_DISPLAY) {

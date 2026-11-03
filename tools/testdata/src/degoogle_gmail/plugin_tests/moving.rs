@@ -1,8 +1,8 @@
 //! The guided move (GM-07 to GM-10) run on generated archives: the saved
 //! files, folders left out, a pause and resume, and the check.
 
-use dealphabet_core::Core;
-use dealphabet_degoogle_gmail::{self as gmail, CheckResult, ItemState, MoveItem};
+use freeorbit_core::Core;
+use freeorbit_degoogle_gmail::{self as gmail, CheckResult, ItemState, MoveItem};
 
 const GMAIL: &str = "degoogle-gmail";
 
@@ -44,7 +44,7 @@ fn save(
 /// Run the job once. True when it paused.
 fn resume(core: &Core, item: MoveItem, pause: &mut dyn FnMut() -> bool) -> bool {
     let ctx = core.context(GMAIL).unwrap();
-    gmail::run_move_job(&ctx, item.job(), pause).unwrap() == dealphabet_plugin_api::JobRun::Paused
+    gmail::run_move_job(&ctx, item.job(), pause).unwrap() == freeorbit_plugin_api::JobRun::Paused
 }
 
 fn state(core: &Core) -> gmail::MoveState {
@@ -362,14 +362,14 @@ fn saving_an_item_is_one_list_of_steps_in_the_plugin() {
     let steps = gmail::move_save_steps(gmail::MoveItem::Mail);
     assert!(matches!(
         steps[0],
-        dealphabet_plugin_api::CoreStep::DeleteJob { .. }
+        freeorbit_plugin_api::CoreStep::DeleteJob { .. }
     ));
     assert!(matches!(
         steps[1],
-        dealphabet_plugin_api::CoreStep::Plugin { .. }
+        freeorbit_plugin_api::CoreStep::Plugin { .. }
     ));
     assert!(matches!(
         steps[2],
-        dealphabet_plugin_api::CoreStep::StartJob { .. }
+        freeorbit_plugin_api::CoreStep::StartJob { .. }
     ));
 }

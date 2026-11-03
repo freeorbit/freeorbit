@@ -3,9 +3,9 @@
 //! provider list and catalog, and keeps its conversations in memory, so a
 //! state that rests on either says what the app cannot show.
 
-use dealphabet_core::{Core, CoreError};
-use dealphabet_degoogle_gmail as gmail;
-use dealphabet_plugin_api::PluginError;
+use freeorbit_core::{Core, CoreError};
+use freeorbit_degoogle_gmail as gmail;
+use freeorbit_plugin_api::PluginError;
 
 use super::guides;
 use super::scenarios::{

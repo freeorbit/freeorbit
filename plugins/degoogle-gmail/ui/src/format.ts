@@ -1,4 +1,4 @@
-import { formatBytes, percent } from "@dealphabet/plugin-client/format";
+import { formatBytes, percent } from "@freeorbit/plugin-client/format";
 import type {
   Finish,
   FoundService,
@@ -6,9 +6,9 @@ import type {
   PrepareStatus,
   ReadPhase,
   TakeoutSummary,
-} from "@dealphabet/plugin-client";
-import type { StatusState } from "@dealphabet/ui-kit";
-import { counted } from "@dealphabet/ui-kit/format";
+} from "@freeorbit/plugin-client";
+import type { StatusState } from "@freeorbit/ui-kit";
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** A file's size, and how many parts it came in. */
 export function fileSizeLabel(bytes: number, parts: number): string {

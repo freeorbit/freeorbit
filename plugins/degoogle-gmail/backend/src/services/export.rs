@@ -6,7 +6,7 @@
 
 use std::io::Write;
 
-use dealphabet_plugin_api::{PluginContext, PluginError};
+use freeorbit_plugin_api::{PluginContext, PluginError};
 
 use crate::services::catalog::{GuideBody, GuideSection};
 use crate::services::checklist::ServiceStatus;
@@ -104,7 +104,7 @@ fn yes_no(value: bool) -> &'static str {
 fn markdown(lines: &[Line]) -> String {
     let mut out = String::from(
         "# Gmail checklist\n\n\
-         Exported from Dealphabet.\n\n\
+         Exported from Freeorbit.\n\n\
          | Service | Category | Status | Shipped guide | Your guide | Added by you |\n\
          | --- | --- | --- | --- | --- | --- |\n",
     );
@@ -124,7 +124,7 @@ fn markdown(lines: &[Line]) -> String {
         .filter_map(|line| line.own.as_ref().map(|own| (&line.service, own)))
         .collect();
     if !written.is_empty() {
-        out.push_str("\n## Your guides\n\nYou wrote these in Dealphabet.\n");
+        out.push_str("\n## Your guides\n\nYou wrote these in Freeorbit.\n");
         for (service, own) in written {
             out.push_str(&format!("\n### {}\n", markdown_text(service)));
             match own {
@@ -310,8 +310,8 @@ fn csv_cell(value: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use dealphabet_core::Core;
-    use dealphabet_plugin_api::rusqlite::params;
+    use freeorbit_core::Core;
+    use freeorbit_plugin_api::rusqlite::params;
 
     use super::*;
     use crate::installed;
@@ -438,7 +438,7 @@ mod tests {
         let md = export_checklist(&ctx, "markdown").unwrap();
         assert!(md.contains("| First Harbor | Finance | To do | No | Yes | No |"));
         assert!(md.contains("| Bright Loom | Unsorted | To do | No | Yes | Yes |"));
-        assert!(md.contains("## Your guides\n\nYou wrote these in Dealphabet.\n"));
+        assert!(md.contains("## Your guides\n\nYou wrote these in Freeorbit.\n"));
         assert!(md.contains("\n#### \\-Where I changed it\n"));
         assert!(md.contains("Open \\*Profile\\*, then \\`Contact\\`. DLPH-OWN-GUIDE-4-S1"));
         assert!(md.contains("1. Sign in. DLPH-OWN-GUIDE-4-S2\n2. \\# Save.\n"));

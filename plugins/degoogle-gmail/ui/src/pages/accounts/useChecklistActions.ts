@@ -6,7 +6,7 @@ import {
   useAction,
   type GmailServiceAdded,
   type ScanStatus,
-} from "@dealphabet/plugin-client";
+} from "@freeorbit/plugin-client";
 
 import { PLUGIN } from "../../plugin.ts";
 

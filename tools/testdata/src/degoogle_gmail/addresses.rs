@@ -88,7 +88,7 @@ pub fn write_fixtures(dir: &Path) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use dealphabet_degoogle_gmail::check_address;
+    use freeorbit_degoogle_gmail::check_address;
 
     use super::*;
 

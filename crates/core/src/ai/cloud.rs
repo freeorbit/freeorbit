@@ -19,14 +19,14 @@ use crate::ai::types::Target;
 use crate::net::{no_redirect_client, random_key};
 use crate::secrets::service_name;
 use crate::{settings, Core, CoreError};
-use dealphabet_plugin_api::RESERVED_ID;
+use freeorbit_plugin_api::RESERVED_ID;
 
 /// Marks a model id as the cloud model, so it never meets an Ollama name.
 const CLOUD_PREFIX: &str = "cloud:";
 const KEY_NAME: &str = "cloud_api_key";
 const CHECK_LIMIT: Duration = Duration::from_secs(30);
 /// How a client names itself. Some services require it.
-pub(crate) const APP_NAME: &str = concat!("Dealphabet/", env!("CARGO_PKG_VERSION"));
+pub(crate) const APP_NAME: &str = concat!("Freeorbit/", env!("CARGO_PKG_VERSION"));
 /// A random id for one conversation. Some services route by it, and others ignore it.
 pub(crate) const SESSION_HEADER: &str = "x-opencode-session";
 /// All Connect and Check again send. It is never anything the user asked.

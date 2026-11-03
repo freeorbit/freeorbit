@@ -1,6 +1,6 @@
 # The acceptance hash of each story when the test-data spec last covered it.
 # A story whose hash differs is stale until the next chunk start.
-# Written by `cargo run -p dealphabet-testdata -- covered degoogle-gmail <ids>`.
+# Written by `cargo run -p freeorbit-testdata -- covered degoogle-gmail <ids>`.
 # Do not edit by hand. See docs/workflow/test-data-process.md.
 
 [stories]

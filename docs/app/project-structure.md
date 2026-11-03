@@ -7,7 +7,7 @@ The skeleton was built in Step 4, chunk 1. The JavaScript workspace tool is pnpm
 ## Tree
 
 ```text
-project-dealphabet/
+freeorbit/
   Cargo.toml              Rust workspace: lists every crate
   package.json            Root scripts: dev, build, typecheck, tauri, try, ai:sync, ai:check
   pnpm-workspace.yaml     JS workspace: apps/*, packages/*, plugins/*/ui

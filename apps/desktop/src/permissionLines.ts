@@ -4,7 +4,7 @@ import type {
   HostRequest_Serialize,
   Manifest_Serialize,
   ToolUse,
-} from "@dealphabet/plugin-client";
+} from "@freeorbit/plugin-client";
 
 /** One line of "what it will use", built from any plugin manifest (APP-04). */
 export interface PermissionLine {
