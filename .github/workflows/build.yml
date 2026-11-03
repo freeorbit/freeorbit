@@ -114,14 +114,13 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
         run: |
           set -euo pipefail
-          # Every name xwin unpacked, read through its links, since which case
-          # variant is a link can differ between downloads. DONE and cmake/ are
-          # written on the runner, not downloaded.
-          sum=$(cd .cache/xwin/xwin && find -L crt sdk -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
-          # Temporary, chunk 19h: see what varies between fresh downloads.
-          (cd .cache/xwin/xwin && find -L crt sdk -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > xwin-files.txt
+          # The real files xwin unpacked, each path in lower case. Its links are
+          # case variants of those names, and which variant is the file can
+          # differ between downloads. DONE and cmake/ are written on the
+          # runner, not downloaded.
+          (cd .cache/xwin/xwin && find crt sdk -type f -print0 | xargs -0 sha256sum | awk '{ $2 = tolower($2); print }' | LC_ALL=C sort) > xwin-files.txt
+          sum=$(sha256sum < xwin-files.txt | cut -d' ' -f1)
           echo "files $(wc -l < xwin-files.txt), links $(find .cache/xwin/xwin -type l | wc -l)"
-          cat .cache/xwin/xwin/DONE; echo
           echo "Windows SDK and CRT tree: $sum"
           if [ -z "$XWIN_TREE_SHA256" ]; then
             if [ "$REF_TYPE" = tag ]; then
@@ -135,6 +134,7 @@ jobs:
           fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
           name: xwin-files-${{ github.run_id }}
           path: xwin-files.txt
