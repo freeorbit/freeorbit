@@ -46,6 +46,8 @@ Append-only records that grow every chunk. Never read one whole: grep for an ID,
 | --- | --- |
 | [research/deepseek-degoogle-gmail-migration.md](research/deepseek-degoogle-gmail-migration.md) | Raw chat export from 2026-10-27. Do not append to it. |
 | [research/landscape.md](research/landscape.md) | Existing tools and providers, and the gap they leave. |
+| [research/naming.md](research/naming.md) | How naming works, why "Dealphabet" should change, name directions with collision checks, and how plugins are named. |
+| [research/next-plugin.md](research/next-plugin.md) | Candidate concepts for the second plugin, compared against the vision. |
 
 ## App
 
