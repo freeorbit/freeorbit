@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: df0b4bd on 2026-11-03, diff, plus uncommitted changes.
+Last reviewed: 729717d on 2026-11-04, diff, plus uncommitted changes.
 Deep reviewed: df0b4bd on 2026-11-03.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `a685e8a..729717d` and uncommitted | 2026-11-04 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -28,7 +30,6 @@ Three groups, by what is left to do:
 | --- | --- | --- | --- | --- |
 | [MOD-044](#mod-044) | Low | deferred | The catalog TUI's app.rs is 898 lines and holds four jobs | tools/catalog/src/tui/app.rs:1 |
 | [MOD-046](#mod-046) | Low | deferred | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
-| [SEC-042](#sec-042) | Medium | accepted | The release build runs downloads nobody checks, and then signs the installers | .github/workflows/build.yml:82 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-041](#mod-041) | Low | deferred | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
 | [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
@@ -40,6 +41,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-044](#sec-044) | Low | fixed | The Windows SDK tree hash covers the real files but not where the links point | .github/workflows/build.yml:121 |
+| [SEC-043](#sec-043) | Low | fixed | Nothing checks that the bundler used the pre-checked AppImage tools | .github/workflows/build.yml:94 |
+| [SEC-042](#sec-042) | Medium | fixed | The release build runs downloads nobody checks, and then signs the installers | .github/workflows/build.yml:82 |
 | [MOD-030](#mod-030) | Medium | fixed | The same status is worked out in several places, some from display text | plugins/uplink/ui/src/pages/move/Copy.tsx:292 |
 | [NAME-004](#name-004) | Low | fixed | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [ERR-002](#err-002) | Medium | fixed | Library and storage text reaches the user as it is | plugins/uplink/backend/src/moving/save.rs:115 |
@@ -85,23 +89,6 @@ Three groups, by what is left to do:
 | Why it matters | A change to the look settings means reading the folder and backup state too, while the split already exists for the other groups. |
 | Suggestion | Move Appearance to AppearanceGroup.tsx, with its constants and Segmented, and optionally Storage to StorageGroup.tsx. |
 | Decision | Defer, split when Settings next changes for its own reason, 2026-11-03. |
-
-### SEC-042
-
-**The release build runs downloads nobody checks, and then signs the installers**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | SEC-SUPPLY |
-| Note | Also listed as Unpinned build downloads under the chunk 19c to 19e open questions in build-order.md. |
-| Found | 2026-11-03 |
-| Evidence | build.yml:82-85 says Tauri downloads linuxdeploy and its AppImage plugin from the plugin's continuous release, not pinned, then runs pnpm tauri build --bundles appimage. build.yml:73-74 says the Windows SDK and CRT that cargo-xwin downloads are not pinned by hash, and the cache at :75-78 is keyed only on the cargo-xwin version. release.yml:87-98 signs what that build uploaded with TAURI_SIGNING_PRIVATE_KEY. Only cargo-xwin is pinned (:70). |
-| Why it matters | SEC-SUPPLY asks that a download is checked against its hash or signature before use. A changed upstream file would go into the installer, and our key would sign it, so the signature check in tools/release/feed.mjs:52 cannot tell. Not under Known gaps in the threat model. |
-| Suggestion | Download linuxdeploy and its plugin at fixed releases, check them against SHA-256 values kept in the workflow, and place them where the bundler looks. Check the cached xwin SDK against a recorded hash. Or add both to Known gaps as an accepted risk with its reason. |
-| Decision | Accept, fix in its own chunk before 19e, 2026-11-03. |
 
 ### DEP-010
 
@@ -204,6 +191,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### SEC-044
+
+**The Windows SDK tree hash covers the real files but not where the links point**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Low |
+| Rule | SEC-SUPPLY |
+| Note | Fixed in chunk 19h, 2026-11-04. Tested on sample folders; the first build on main proves it in CI. |
+| Found | 2026-11-04 |
+| Evidence | build.yml:121 hashes find crt sdk -type f, and :123 only counts the links. The cache step comment at :83-84 says the whole tree is checked. Some links point at a parent folder (troubleshooting.md, the Windows SDK tree hash entry). |
+| Why it matters | A changed link in a restored cache could point the linker outside the hashed files. Only this workflow writes that cache. |
+| Suggestion | Fail when any link resolves outside .cache/xwin/xwin, with realpath and a prefix test, since link targets themselves differ between downloads. Or reword the comment to say the real files. |
+| Decision | Accept, fix now in chunk 19h, 2026-11-04. |
+
+### SEC-043
+
+**Nothing checks that the bundler used the pre-checked AppImage tools**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-SUPPLY |
+| Note | Fixed in chunk 19h, 2026-11-04. Tested on sample folders; the first build on main proves it in CI. |
+| Found | 2026-11-04 |
+| Evidence | build.yml:94-104 checks each tool once, before Build the AppImage (:106-107), and places it in $HOME/.cache/tauri. The bundler skips a download only when a file of that exact name is in its tools folder, which follows XDG_CACHE_HOME. After the build nothing checks the folder again or fails when the bundler fetched a file itself. tools/release/build-tools.txt:3-5 says a CLI update may need new rows. |
+| Why it matters | After a CLI update that renames a tool, or a moved cache folder, the bundler would quietly fetch the unchecked file again, including the continuous plugin, and the build would stay green. The CLI is locked at 2.12.4, so this needs a reviewed lockfile change first. |
+| Suggestion | After Build the AppImage, run sha256sum -c on the tools folder again, and fail if it holds a file build-tools.txt does not list. |
+| Decision | Accept, fix now in chunk 19h, 2026-11-04. |
+
+### SEC-042
+
+**The release build runs downloads nobody checks, and then signs the installers**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-SUPPLY |
+| Note | Also listed as Unpinned build downloads under the chunk 19c to 19e open questions in build-order.md. Fixed in chunk 19h on branch chunk-19h (729717d), 2026-11-04. The AppImage tools are checked against recorded hashes and the Windows SDK tree hash held on two fresh downloads and a cache hit. |
+| Found | 2026-11-03 |
+| Evidence | build.yml:82-85 says Tauri downloads linuxdeploy and its AppImage plugin from the plugin's continuous release, not pinned, then runs pnpm tauri build --bundles appimage. build.yml:73-74 says the Windows SDK and CRT that cargo-xwin downloads are not pinned by hash, and the cache at :75-78 is keyed only on the cargo-xwin version. release.yml:87-98 signs what that build uploaded with TAURI_SIGNING_PRIVATE_KEY. Only cargo-xwin is pinned (:70). |
+| Why it matters | SEC-SUPPLY asks that a download is checked against its hash or signature before use. A changed upstream file would go into the installer, and our key would sign it, so the signature check in tools/release/feed.mjs:52 cannot tell. Not under Known gaps in the threat model. |
+| Suggestion | Download linuxdeploy and its plugin at fixed releases, check them against SHA-256 values kept in the workflow, and place them where the bundler looks. Check the cached xwin SDK against a recorded hash. Or add both to Known gaps as an accepted risk with its reason. |
+| Decision | Accept, fix in its own chunk before 19e, 2026-11-03. |
 
 ### MOD-030
 

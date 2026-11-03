@@ -80,8 +80,8 @@ jobs:
 
       # cargo-xwin downloads the Windows SDK and CRT from Microsoft, which
       # accepts Microsoft's licence. xwin checks each package against the hash
-      # in Microsoft's manifest, and the step after the build checks the whole
-      # tree against XWIN_TREE_SHA256.
+      # in Microsoft's manifest, and the step after the build checks the real
+      # files against XWIN_TREE_SHA256 and that no link leaves the folder.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/xwin
@@ -106,6 +106,25 @@ jobs:
       - name: Build the AppImage
         run: pnpm tauri build --bundles appimage -- --locked
 
+      # The bundler used the checked files only if they are still there,
+      # unchanged, and it fetched no other tool beside them (SEC-043).
+      - name: Check the bundler used those tools
+        run: |
+          set -euo pipefail
+          dir="$HOME/.cache/tauri"
+          grep -v '^#' tools/release/build-tools.txt | while read -r name url sum; do
+            [ -n "$name" ] || continue
+            echo "$sum  $dir/$name" | sha256sum -c -
+          done
+          listed=$(grep -v '^#' tools/release/build-tools.txt | awk 'NF { print $1 }')
+          for file in "$dir"/AppRun* "$dir"/*.AppImage; do
+            [ -e "$file" ] || continue
+            if ! grep -qxF "$(basename "$file")" <<< "$listed"; then
+              echo "The bundler fetched $(basename "$file"), which build-tools.txt does not list."
+              exit 1
+            fi
+          done
+
       - name: Build the Windows setup
         run: pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis -- --locked
 
@@ -121,6 +140,15 @@ jobs:
           (cd .cache/xwin/xwin && find crt sdk -type f -print0 | xargs -0 sha256sum | awk '{ $2 = tolower($2); print }' | LC_ALL=C sort) > xwin-files.txt
           sum=$(sha256sum < xwin-files.txt | cut -d' ' -f1)
           echo "files $(wc -l < xwin-files.txt), links $(find .cache/xwin/xwin -type l | wc -l)"
+          # A link could point the linker at a file the hash does not cover,
+          # so every link must stay inside the folder (SEC-044).
+          root=$(realpath .cache/xwin/xwin)
+          outside=$(find .cache/xwin/xwin -type l -print0 | xargs -0 -r realpath -m | grep -v -e "^$root/" -e "^$root\$" || true)
+          if [ -n "$outside" ]; then
+            echo "These links point outside the SDK folder:"
+            echo "$outside" | head -20
+            exit 1
+          fi
           echo "Windows SDK and CRT tree: $sum"
           if [ -z "$XWIN_TREE_SHA256" ]; then
             if [ "$REF_TYPE" = tag ]; then
