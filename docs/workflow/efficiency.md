@@ -26,11 +26,11 @@ Use what the work already leaves behind. Do not add tracking for its own sake.
 
 ## Log
 
-The evidence is in [efficiency-log.md](efficiency-log.md), with its rules for adding a row and for growth.
+The evidence is in [efficiency-log.md](../log/efficiency-log.md), with its rules for adding a row and for growth.
 
 ## Check
 
-Every 5 chunks, or when Ken asks, read the log against the signals. Mark what held, drop what did not help, and update the hypothesis or the rule. Keep the check short, because it is held to the same standard.
+Every 5 chunks, or when Ken asks, read the log against the signals, and run `pnpm doc:facts growth` for what the instructions and docs cost to load. Mark what held, drop what did not help, and update the hypothesis or the rule. Keep the check short, because it is held to the same standard.
 
 | Date | Result |
 | --- | --- |

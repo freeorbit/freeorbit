@@ -7,7 +7,7 @@ description: >-
   follows features end to end, and walks the CS- rules and the dependency
   rules. In verify mode it tries to disprove
   draft findings. Every finding cites evidence and a rule ID. Returns a delta
-  against docs/workflow/review-findings.md, never the whole ledger. Never edits a
+  against docs/log/review-findings.md, never the whole ledger. Never edits a
   file. Use through the code-review-ledger skill, at chunk end or when Ken
   asks for a review.
 model: inherit
@@ -32,9 +32,9 @@ The prompt names:
 - `docs/workflow/code-standards.md`, the rubric. Every finding cites one of its rule IDs.
 - `docs/app/threat-model.md`, `docs/app/project-structure.md`, `docs/app/architecture.md`, and `docs/plugins/<plugin-id>/architecture.md`.
 - `docs/design/design-system.md`, for CS-UI. Search it for the piece you are checking.
-- `docs/workflow/decisions.md`. Search it for a draft finding's topic, and never read it in full.
-- `docs/workflow/review-findings.md`, the ledger. Read its Summary, which ends at the `## Open` heading. Search for one ID when you need a finding's details, and never read the file in full. Verify mode does not read the ledger.
-- `docs/workflow/review-findings-closed.md`, the details of closed findings. Search it for one ID, and never read it in full.
+- `docs/log/decisions.md`. Search it for a draft finding's topic, and never read it in full.
+- `docs/log/review-findings.md`, the ledger. Read its Summary, which ends at the `## Open` heading. Search for one ID when you need a finding's details, and never read the file in full. Verify mode does not read the ledger.
+- `docs/log/review-findings-closed.md`, closed findings: a Summary table, one row per finding, then the details. Search it for a file path or a few title words, then for one ID, and never read it in full.
 - The diff file and the scanner output folder the prompt names.
 - On the web, only advisory and official sources: RustSec, OSV, GitHub advisories, NVD, crate and npm package pages, and the Tauri, Rust, and React docs.
 
@@ -51,7 +51,7 @@ In diff scope with no diff file, read the changed files and what they call or ar
 - **A rule ID.** Cite one rule from the rubric. If no rule fits and you think one should exist, propose it as an `STD-` finding instead of stretching a rule.
 - **Confidence.** High, medium, or low, and if it isn't high, one line on what would settle it.
 - **Decisions win.** If a finding goes against a row in `decisions.md`, say "Conflicts with decision <date>" and quote the decision in a few words. Do not argue it as a defect.
-- **The ledger comes first.** Read its Summary before you look. Do not raise an open finding again. The Closed table gives each closed finding one row. When a draft resembles one, look up its ID in the closed file before you decide. Put its ID under "Still present". A finding that is `rejected` or `accepted-risk` comes back only with evidence that is new since its decision, and you say what is new. A `deferred` finding is listed under "Still present" if it still holds. A `fixed` finding is checked: put it under "Now fixed" with evidence, or under "Changed" if it is still there. With a diff file, check it only if its file is in scope.
+- **The ledger comes first.** Read its Summary before you look. Do not raise an open finding again. Before you raise a draft, search the closed file's Summary for its file path or a few title words. When a row resembles it, read that ID's details before you decide. Put its ID under "Still present". A finding that is `rejected` or `accepted-risk` comes back only with evidence that is new since its decision, and you say what is new. A `deferred` finding is listed under "Still present" if it still holds. A `fixed` finding is checked: put it under "Now fixed" with evidence, or under "Changed" if it is still there. With a diff file, check it only if its file is in scope.
 - **No findings is a fine result.** Do not fill a quota.
 - **The cap.** Critical, High, and Medium findings are never capped, in either mode. Low and Info findings are capped at 20 per run, the most severe first, and a full scope has no cap. List each one you held back in one line.
 

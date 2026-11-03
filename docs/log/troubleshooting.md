@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Issues we ran into, newest group first, so the next person (or agent) does not debug them again. How to run the app is in [development.md](development.md). The agent's test tool is the `app-testing` skill in `.claude/skills/app-testing/`.
+Issues we ran into, newest group first, so the next person (or agent) does not debug them again. How to run the app is in [development.md](../workflow/development.md). The agent's test tool is the `app-testing` skill in `.claude/skills/app-testing/`.
 
 Add an entry in the same change that fixes an issue that took real debugging: a failed build, a crash, a blank screen, a tool that misbehaves, a sandbox or machine quirk. That includes issues fixed by a workaround and issues left open. A typo, or a compile error fixed on the first try, does not need one.
 
@@ -15,6 +15,22 @@ Each entry has a short title, the date, and a status (Fixed, Workaround, Open, H
 - **Symptom.** Settings said "The service answered", and each question showed "The cloud service did not answer."
 - **Cause.** Go answers `400 MissingSessionID` without an `x-opencode-session` header. Connect then only asked for a model list and passed on anything but a refused key, and the app hid the service's words.
 - **Fix.** Every cloud request sends the app's name and a random id for each conversation. Connect sends one fixed test message, and a refusal shows what the service said.
+
+### Playwright MCP gives the assistant nothing to read, or fails on the second call
+
+- **Symptom.** Find a guide says it used the tool, but the steps and links are invented. A second Find says "Your tool could not do that."
+- **Cause.** `browser_navigate` in v0.0.83 returns about 320 characters: the code it ran and a pointer to a snapshot file inside the container. The app makes one call, so it never reads the page. The second failure is the browser profile, still held by the first session.
+- **Fix.** Start the server with `--isolated` for the second failure. The first needs a server whose tool returns text, which chunk 25 assumes. See "Real page text for proposals" in [build-order.md](build-order.md#open-questions).
+
+### A model that fits the computer can still fail on its graphics card
+
+2026-10-31. Fixed.
+
+Symptom: `llama-server -ngl 99` exits with `ggml_vulkan: Device memory allocation of size 1069037712 failed` and `unable to allocate Vulkan0 buffer`, on a machine with enough ordinary memory.
+
+Cause: the graphics card has less memory than the model needs, and `-ngl 99` puts every layer on it.
+
+Fix: the start check in `crates/core/src/ai/fetch.rs` tries the card, then the processor with `-ngl 0`. On the 2 GB card in the test VM, Gemma 4 E4B ran on the processor at about 16 tokens a second, using 5.5 GB.
 
 ## Catalog tool
 
@@ -47,24 +63,6 @@ Symptom: the Model list in Settings opened with a bright blue selection and a sy
 Cause: WebKitGTK draws a `<select>` popup with the system toolkit, so the shared tokens do not reach it.
 
 Fix: `Select` in `packages/ui-kit`, drawn with the tokens. Do not use a plain `<select>`.
-
-## Assistant
-
-### Playwright MCP gives the assistant nothing to read, or fails on the second call
-
-- **Symptom.** Find a guide says it used the tool, but the steps and links are invented. A second Find says "Your tool could not do that."
-- **Cause.** `browser_navigate` in v0.0.83 returns about 320 characters: the code it ran and a pointer to a snapshot file inside the container. The app makes one call, so it never reads the page. The second failure is the browser profile, still held by the first session.
-- **Fix.** Start the server with `--isolated` for the second failure. The first needs a server whose tool returns text, which chunk 25 assumes. See "Real page text for proposals" in [build-order.md](build-order.md#open-questions).
-
-### A model that fits the computer can still fail on its graphics card
-
-2026-10-31. Fixed.
-
-Symptom: `llama-server -ngl 99` exits with `ggml_vulkan: Device memory allocation of size 1069037712 failed` and `unable to allocate Vulkan0 buffer`, on a machine with enough ordinary memory.
-
-Cause: the graphics card has less memory than the model needs, and `-ngl 99` puts every layer on it.
-
-Fix: the start check in `crates/core/src/ai/fetch.rs` tries the card, then the processor with `-ngl 0`. On the 2 GB card in the test VM, Gemma 4 E4B ran on the processor at about 16 tokens a second, using 5.5 GB.
 
 ## Data folder
 

@@ -1,6 +1,6 @@
 # App architecture
 
-Step 3 for the app. It says how the shell is built, how a plugin plugs in, and where data lives. The folder layout is in [project-structure.md](project-structure.md). The Gmail plugin's own architecture is in [its architecture doc](../plugins/degoogle-gmail/architecture.md). The agreed choices are dated rows in [decisions.md](../workflow/decisions.md).
+Step 3 for the app. It says how the shell is built, how a plugin plugs in, and where data lives. The folder layout is in [project-structure.md](project-structure.md). The Gmail plugin's own architecture is in [its architecture doc](../plugins/degoogle-gmail/architecture.md). The agreed choices are dated rows in [decisions.md](../log/decisions.md).
 
 The libraries below were chosen in Step 4, as the chunks that need them started. A library not listed here is still asked about before it is added to the project.
 
@@ -191,7 +191,7 @@ The runner, the model downloads, and the panel are all in the app. A plugin ship
 
 ## Still open
 
-These stay under "Open questions" in the [build order](../workflow/build-order.md#open-questions), with the reason:
+These stay under "Open questions" in the [build order](../log/build-order.md#open-questions), with the reason:
 
 - Which cloud providers get a first-party opt-in.
 - What the assistant may see from a plugin beyond a pressed control's fields.

@@ -1,6 +1,6 @@
 # Ideas
 
-Expanded from the starting notes. These are product ideas for Step 1. Where an idea needs a technical choice, it is listed under "Open questions" in the [build order](../workflow/build-order.md#open-questions) instead of being settled here.
+Expanded from the starting notes. These are product ideas for Step 1. Where an idea needs a technical choice, it is listed under "Open questions" in the [build order](../log/build-order.md#open-questions) instead of being settled here.
 
 ## Plugin model
 

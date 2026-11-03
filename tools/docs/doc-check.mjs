@@ -12,10 +12,10 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const INDEX = "docs/README.md";
 // Research and past findings quote what was true then.
-const HISTORY = /^docs\/(research\/|workflow\/review-findings|workflow\/decisions|workflow\/efficiency-log)/;
+const HISTORY = /^docs\/(research\/|log\/review-findings|log\/decisions|log\/efficiency-log)/;
 const STORY_FILES = /^docs\/(app|plugins\/[^/]+)\/user-stories\.md$/;
-const BUILD_ORDER = "docs/workflow/build-order.md";
-const CHUNKS_DONE = "docs/workflow/chunks-done.md";
+const BUILD_ORDER = "docs/log/build-order.md";
+const CHUNKS_DONE = "docs/log/chunks-done.md";
 const CHUNK_GROUPS = ["In progress", "Waiting", "Not started"];
 
 /** Every link target in Markdown text, leaving out code. */

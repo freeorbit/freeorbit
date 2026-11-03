@@ -6,7 +6,7 @@ The code is written by people and by agents. A rule here serves both: a person c
 
 ## How this file grows
 
-The reviewer may propose a new rule or a change to one, as an `STD-` finding in [the ledger](review-findings.md). Ken accepts, rejects, or defers it like any other finding. An accepted rule is added here with its date. A rejected one stays closed in the ledger, so it is not proposed again. Nobody adds a rule here without a finding Ken accepted.
+The reviewer may propose a new rule or a change to one, as an `STD-` finding in [the ledger](../log/review-findings.md). Ken accepts, rejects, or defers it like any other finding. An accepted rule is added here with its date. A rejected one stays closed in the ledger, so it is not proposed again. Nobody adds a rule here without a finding Ken accepted.
 
 ## Severity
 

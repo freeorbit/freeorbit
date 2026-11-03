@@ -44,7 +44,7 @@ There is no general JavaScript lint or app test runner yet. Pure logic in the ui
 
 ## When something goes wrong
 
-Known issues, with their causes and fixes, are in [troubleshooting.md](troubleshooting.md). This VM's display is the passed-through Quadro K620, so `pnpm dev` uses that GPU. A machine with no GPU still needs `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
+Known issues, with their causes and fixes, are in [troubleshooting.md](../log/troubleshooting.md). This VM's display is the passed-through Quadro K620, so `pnpm dev` uses that GPU. A machine with no GPU still needs `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 
 Low on disk? Run `.claude/skills/disk-check/scripts/check.sh`. It cleans only leftovers, and nothing needs downloading again. A worktree has its own build folder, so set `CARGO_TARGET_DIR` to the main checkout's `target` when working in one. See the `disk-check` skill.
 

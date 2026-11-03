@@ -16,11 +16,11 @@ Every screen works at every window size from 800 by 560 up (APP-25). Each frame 
 
 ### Step 3. Architecture
 
-Where code lives, how a plugin is loaded, how the frontend and backend of a plugin talk, and the tech stack. Open questions from Step 1 get answered here, or get an explicit "still open" with a reason. Step 3 ends by adding the area's chunks to [build-order.md](build-order.md), following its checklist.
+Where code lives, how a plugin is loaded, how the frontend and backend of a plugin talk, and the tech stack. Open questions from Step 1 get answered here, or get an explicit "still open" with a reason. Step 3 ends by adding the area's chunks to [build-order.md](../log/build-order.md), following its checklist.
 
 ### Step 4. Implementation
 
-Build what Step 2 and Step 3 describe, in the order from [build-order.md](build-order.md). Stories are the acceptance check. Each chunk opens with the [chunk-start check](#chunk-start), and checks the stories against the frames again while it builds.
+Build what Step 2 and Step 3 describe, in the order from [build-order.md](../log/build-order.md). Stories are the acceptance check. Each chunk opens with the [chunk-start check](#chunk-start), and checks the stories against the frames again while it builds.
 
 ## Per plugin
 
@@ -28,7 +28,7 @@ Each plugin repeats the four steps on its own:
 
 1. Stories and flows for that plugin's journey.
 2. Design frames for that plugin's UI.
-3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI). Step 3 also adds the plugin's `test-data-rules.md` and `test-data.md`, drafted by the blind data agent from the stories and flows only. See [test-data-process.md](test-data-process.md). It ends by adding the plugin's chunks to [build-order.md](build-order.md).
+3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI). Step 3 also adds the plugin's `test-data-rules.md` and `test-data.md`, drafted by the blind data agent from the stories and flows only. See [test-data-process.md](test-data-process.md). It ends by adding the plugin's chunks to [build-order.md](../log/build-order.md).
 4. Implementation. Each chunk builds the test data its stories need in `tools/testdata`, from that spec, and tests against what the tool writes.
 
 A plugin is not started at Step 3 because the app reached Step 3. The plugin has its own Step 1.
@@ -41,15 +41,15 @@ Step 2 can be reopened after Step 3 or Step 4. A return to Step 2 is followed by
 
 The same loop applies to the app and to each plugin on its own. Revising one plugin does not reopen another plugin's steps.
 
-When a frame, story, or architecture note changes, update the matching doc in the same pass. That is the screen list, [frames.md](../design/frames.md) if the file layout changes, and [decisions.md](decisions.md) only when something is actually agreed.
+When a frame, story, or architecture note changes, update the matching doc in the same pass. That is the screen list, [frames.md](../design/frames.md) if the file layout changes, and [decisions.md](../log/decisions.md) only when something is actually agreed.
 
 ## Chunk start
 
-Before anything in a chunk is built:
+Before anything in a chunk is built, run `pnpm doc:facts status` for where things stand. Then:
 
 1. Check the stories against the frames, below.
 2. Run `cargo run -p dealphabet-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta.
-3. Put any story added or changed since the last chunk start into the [build order](build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
+3. Put any story added or changed since the last chunk start into the [build order](../log/build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
 4. If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told.
 5. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
 
@@ -57,11 +57,11 @@ Story edits during Steps 1 and 2 only make stories stale. They do not start the 
 
 ## Chunk end
 
-Before the commit proposal, run the `screen-review` skill if UI files changed, then the `code-review-ledger` skill in diff mode. Ken picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
+Before the commit proposal, run the `screen-review` skill if UI files changed, then the `code-review-ledger` skill in diff mode. Ken picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
 
-Then move the chunk's row in [build-order.md](build-order.md#chunks): to Waiting if something about the chunk is left to check, or to [chunks-done.md](chunks-done.md) if not.
+Then move the chunk's row in [build-order.md](../log/build-order.md#chunks): to Waiting if something about the chunk is left to check, or to [chunks-done.md](../log/chunks-done.md) if not.
 
-If the chunk wasted real effort, add a row to [efficiency-log.md](efficiency-log.md). No waste, no row.
+If the chunk wasted real effort, add a row to [efficiency-log.md](../log/efficiency-log.md). No waste, no row.
 
 ## Check stories against frames
 
@@ -75,8 +75,8 @@ Stories and frames drift apart as both grow. Each chunk checks them in both dire
 
 When the check finds a drift, stop the part of the chunk that depends on it. Tell Ken what drifted, with the story ID and the frame name, and ask how to close it. Suggest one fix and say why: draw a frame, change the story, or drop the element. Do not settle it by building a guess. Work that does not depend on it can go on.
 
-Log the open drift under "Open questions" in [build-order.md](build-order.md#open-questions) until Ken answers. Once he answers, the fix goes back through Step 1 or Step 2, then the chunk continues.
+Log the open drift under "Open questions" in [build-order.md](../log/build-order.md#open-questions) until Ken answers. Once he answers, the fix goes back through Step 1 or Step 2, then the chunk continues.
 
 ## What to do with an idea that arrives early
 
-If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, write it under "Open questions" in [build-order.md](build-order.md#open-questions). Do not treat it as decided. Agreed decisions go in [decisions.md](decisions.md).
+If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, write it under "Open questions" in [build-order.md](../log/build-order.md#open-questions). Do not treat it as decided. Agreed decisions go in [decisions.md](../log/decisions.md).

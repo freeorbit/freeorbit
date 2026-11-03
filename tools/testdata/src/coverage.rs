@@ -187,7 +187,7 @@ pub fn coverage_path(plugin: &str) -> PathBuf {
 }
 
 pub fn build_order_path() -> PathBuf {
-    repo_root().join("docs/workflow/build-order.md")
+    repo_root().join("docs/log/build-order.md")
 }
 
 #[cfg(test)]

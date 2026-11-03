@@ -9,7 +9,8 @@
     ledger.py check                   list rows and details that disagree
 
 Run from the repo root. A status decides the group, and a finding moves with
-it, its details going to the closed file and back. `--ledger` and `--closed`
+it. A closed finding's row and details live in the closed file, so the ledger
+holds only what is left to do. `--ledger` and `--closed`
 name other files, for the tests. `add` takes a list of objects with prefix,
 title, severity, confidence, rule, where, evidence, why, and suggestion, and
 optionally note. The date is the --date option, or today.
@@ -22,8 +23,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
-LEDGER = "docs/workflow/review-findings.md"
-CLOSED = "docs/workflow/review-findings-closed.md"
+LEDGER = "docs/log/review-findings.md"
+CLOSED = "docs/log/review-findings-closed.md"
 OPEN = {"proposed", "accepted", "deferred"}
 FIXED = {"fixed"}
 CLOSED_STATES = {"verified", "rejected", "accepted-risk", "superseded"}
@@ -89,19 +90,19 @@ def row_of(text, finding):
     return match.group(0) if match else None
 
 
-def add_row(text, group, row):
+def add_row(text, group, row, level="###"):
     """Put a summary row at the top of its group."""
-    start, end = section(text, "###", group)
+    start, end = section(text, level, group)
     body = text[start:end]
     if HEAD in body:
         return text[:start] + body.replace(HEAD, HEAD + row, 1) + text[end:]
     return f"{text[:start]}\n{HEAD}{row}\n{text[end:]}"
 
 
-def drop_row(text, group, row):
+def drop_row(text, group, row, level="###"):
     """Take a summary row out, and say "None." if its table is left empty."""
     text = text.replace(row, "", 1)
-    start, end = section(text, "###", group)
+    start, end = section(text, level, group)
     if HEAD in text[start:end] and "| [" not in text[start:end]:
         text = f"{text[:start]}\nNone.\n\n{text[end:]}"
     return text
@@ -164,7 +165,7 @@ def set_finding(args, ledger, closed):
         sys.exit(f"No finding {finding}.")
     source = ledger if in_ledger else closed
     block = source[place[0] : place[1]]
-    row = row_of(ledger, finding)
+    row = row_of(ledger if in_ledger else closed, finding)
     was = field(block, "Status")
     status = args.status or was
     if args.severity:
@@ -183,18 +184,14 @@ def set_finding(args, ledger, closed):
         new_row = re.sub(r"\| [^|]* \|\n$", lambda _: f"| {args.where} |\n", new_row)
     if in_ledger:
         ledger = ledger[: place[0]] + ledger[place[1] :]
-        ledger = fill_group(ledger, group_of(was)) if group_of(was) != "Closed" else ledger
+        ledger = drop_row(fill_group(ledger, group_of(was)), group_of(was), row)
     else:
-        closed = closed[: place[0]] + closed[place[1] :]
-    ledger = drop_row(ledger, group_of(was), row)
+        closed = fill_group(closed[: place[0]] + closed[place[1] :], "Details")
+        closed = drop_row(closed, "Summary", row, "##")
     target = group_of(status)
     if target == "Closed":
-        new_row = new_row.replace(f"(#{finding.lower()})", f"(review-findings-closed.md#{finding.lower()})")
-        at = re.search(r"^### ", closed, re.M).start()
-        closed = closed[:at] + block + closed[at:]
-    else:
-        new_row = new_row.replace(f"(review-findings-closed.md#{finding.lower()})", f"(#{finding.lower()})")
-        ledger = add_detail(ledger, target, block)
+        return ledger, add_row(add_detail(closed, "Details", block), "Summary", new_row, "##")
+    ledger = add_detail(ledger, target, block)
     return add_row(ledger, target, new_row), closed
 
 
@@ -217,28 +214,39 @@ def state(args, ledger):
     return ledger
 
 
+def summary_of(ledger, closed):
+    """Each group's summary rows, and where its details live."""
+    head = re.search(r"^## Open$", ledger, re.M).start()
+    details = section(closed, "##", "Details")[0]
+    groups = {}
+    for name in ["Open", "Fixed, waiting for review"]:
+        start, end = section(ledger[:head] + "\n## End\n", "###", name)
+        groups[name] = (ledger[start:end], ledger[head:])
+    start, end = section(closed, "##", "Summary")
+    groups["Closed"] = (closed[start:end], closed[details:])
+    return groups
+
+
 def problems(ledger, closed):
     """Rows and details that disagree."""
     found = []
-    summary_end = re.search(r"^## Open$", ledger, re.M).start()
-    summary = ledger[:summary_end]
-    for name in ["Open", "Fixed, waiting for review", "Closed"]:
-        start, end = section(summary + "\n## End\n", "###", name)
-        for finding, link, status in re.findall(r"^\| \[([A-Z]+-\d+)\]\(([^)]*)\) \| \w+ \| ([\w-]+) \|", summary[start:end], re.M):
+    groups = summary_of(ledger, closed)
+    for name, (rows, home) in groups.items():
+        for finding, link, status in re.findall(r"^\| \[([A-Z]+-\d+)\]\(([^)]*)\) \| \w+ \| ([\w-]+) \|", rows, re.M):
             if group_of(status) != name:
                 found.append(f"{finding}: status {status} under {name}")
-            home = closed if name == "Closed" else ledger[summary_end:]
             at = block_at(home, finding)
             if not at:
                 found.append(f"{finding}: no details")
             elif field(home[at[0] : at[1]], "Status") != status:
                 found.append(f"{finding}: row says {status}, details say {field(home[at[0] : at[1]], 'Status')}")
-            if (name == "Closed") != link.startswith("review-findings-closed.md"):
-                found.append(f"{finding}: link points at the wrong file")
-    found += [f"{finding}: details in the summary" for finding in re.findall(r"^### ([A-Z]+-\d+)$", summary, re.M)]
-    ids = re.findall(r"^\| \[([A-Z]+-\d+)\]", summary, re.M)
+            if link != f"#{finding.lower()}":
+                found.append(f"{finding}: link points at the wrong place")
+    summaries = ledger[: re.search(r"^## Open$", ledger, re.M).start()] + closed[: section(closed, "##", "Details")[0]]
+    found += [f"{finding}: details in the summary" for finding in re.findall(r"^### ([A-Z]+-\d+)$", summaries, re.M)]
+    ids = re.findall(r"^\| \[([A-Z]+-\d+)\]", "".join(rows for rows, _ in groups.values()), re.M)
     found += [f"{finding}: two rows" for finding in sorted({i for i in ids if ids.count(i) > 1})]
-    details = re.findall(r"^### ([A-Z]+-\d+)$", ledger[summary_end:] + closed, re.M)
+    details = re.findall(r"^### ([A-Z]+-\d+)$", groups["Open"][1] + groups["Closed"][1], re.M)
     found += [f"{finding}: details with no row" for finding in sorted(set(details) - set(ids))]
     return found
 
@@ -268,9 +276,8 @@ def main():
         print("\n".join(found) or "The ledger is in step.")
         sys.exit(1 if found else 0)
     if args.command == "summary":
-        for name in ["Open", "Fixed, waiting for review", "Closed"]:
-            start, end = section(ledger[: re.search(r"^## Open$", ledger, re.M).start()] + "\n## End\n", "###", name)
-            print(f"{name}: {ledger[start:end].count('| [')}")
+        for name, (rows, _) in summary_of(ledger, closed).items():
+            print(f"{name}: {rows.count('| [')}")
         return
     if args.command == "add":
         ledger, closed = add(args, ledger, closed)

@@ -37,6 +37,18 @@ Acceptance:
 
 Flows live in `user-flows.md` for that area, as mermaid flowcharts. Name nodes in camelCase with no spaces. A flow step maps to one or more story IDs. Mention those IDs in the paragraph under the diagram.
 
+## Logs
+
+The append-only records live in `docs/log/`. They grow every chunk, so nobody reads one whole, and each keeps a shape that grep can find:
+
+- One entry is one table row, one bullet, or one `### ` section, never spread over loose paragraphs.
+- The row or bullet starts with what a search is for: a date, an ID, a chunk number, or a bold short name.
+- A section heading is the ID or the symptom, as someone would search for it.
+- A script that cuts a log matches a heading as a whole line (`^## Open$`), because `## Open` is also inside `### Open`.
+- What is settled moves to its own file, as closed findings and resolved questions do, so the live file stays the size of what is left to do.
+
+`pnpm doc:facts` reports a log that has outgrown its line.
+
 ## Decisions and open questions
 
 Where each note goes is the table in [AGENTS.md](../../AGENTS.md).
@@ -69,4 +81,4 @@ docs/plugins/<plugin-id>/
   design/screens.md
 ```
 
-`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a frames folder with that same id, as in [frames.md](../design/frames.md). Add `architecture.md`, `test-data-rules.md`, and `test-data.md` when the plugin reaches Step 3. How the two test-data files are written is in [test-data-process.md](test-data-process.md). Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, add an index row in [docs/README.md](../README.md) and a section under [Areas in the build order](build-order.md#areas).
+`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a frames folder with that same id, as in [frames.md](../design/frames.md). Add `architecture.md`, `test-data-rules.md`, and `test-data.md` when the plugin reaches Step 3. How the two test-data files are written is in [test-data-process.md](test-data-process.md). Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, add an index row in [docs/README.md](../README.md) and a section under [Areas in the build order](../log/build-order.md#areas).

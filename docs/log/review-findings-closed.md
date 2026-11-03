@@ -2,7 +2,125 @@
 
 The full record of each closed finding, newest first. Statuses verified, rejected, accepted-risk, superseded. Only the `code-review-ledger` skill writes this file.
 
-Nothing reads this file in full. A review looks up one ID here, from the Closed table in [review-findings.md](review-findings.md).
+Nothing reads this file in full. The Summary has one row per closed finding, newest first, with the same columns as [review-findings.md](review-findings.md). Search it for a path or a few title words, then read that ID's details.
+
+## Summary
+
+| ID | Severity | Status | Title | Where |
+| --- | --- | --- | --- | --- |
+| [CMT-011](#cmt-011) | Low | verified | public_https says it keeps the tool off this computer, and it does not | tools/catalog/src/checks.rs:146 |
+| [ERR-006](#err-006) | Low | verified | The catalog screens hide a read failure, and every spawn error says not installed | tools/catalog/src/tui/app.rs:124 |
+| [STD-006](#std-006) | Medium | verified | The catalog model step can read and write any file while it reads web pages | tools/catalog/src/tui/model.rs:7 |
+| [UI-002](#ui-002) | Low | verified | Inline styles with fixed values | `appState.tsx:90` |
+| [SEC-040](#sec-040) | Low | verified | The panel says nothing is sent while a search on Allow is on its way | apps/desktop/src/shell/panelNotes.ts:5 |
+| [SEC-039](#sec-039) | Low | verified | A line on Allow moves to another server tool when its pick is not listed | crates/core/src/ai/tool_uses.rs:114 |
+| [SEC-038](#sec-038) | Low | verified | Uninstall keeps Allow, while a reinstall says it asks each time | crates/core/src/lifecycle.rs:96 |
+| [SEC-037](#sec-037) | Low | verified | A restored backup brings Allow, so a service name goes to a restored server with no question | crates/core/src/data_folder/backup.rs:255 |
+| [SEC-036](#sec-036) | Low | verified | answer_tool_ask checks neither the plugin nor the assistant setting | crates/core/src/ai/proposal.rs:223 |
+| [SEC-035](#sec-035) | Medium | verified | A proposal waiting on Ask each time keeps the model it started with | crates/core/src/ai/proposal.rs:99 |
+| [STD-005](#std-005) | Low | verified | The advisory scans leave out fuzz/Cargo.lock, which resolves a different zip from the app | .claude/skills/code-review-ledger/SKILL.md:66 |
+| [CMT-009](#cmt-009) | Low | verified | Comments that no longer hold | `tell.rs:215` |
+| [CMT-008](#cmt-008) | Low | verified | Public functions with no one-line comment | `structure.txt` |
+| [MOD-032](#mod-032) | Low | verified | Three backend functions hold several jobs | `copy/run.rs:19` |
+| [ARCH-004](#arch-004) | Low | verified | Journey rules are back in the shell's Gmail commands and start-up | `prepare.rs:157` |
+| [MOD-036](#mod-036) | Low | verified | The plugin's most-changed file is mostly migrations and re-exports | `lib.rs:122` |
+| [MOD-035](#mod-035) | Low | verified | Moving between parts is written by hand in seven places, in two forms | `Overview.tsx:26` |
+| [MOD-033](#mod-033) | Low | verified | Unused types, a state nothing writes, and an unused dependency | `jobs.rs:8` |
+| [MOD-029](#mod-029) | Medium | verified | Checklist order scans the list inside a sort, and runs every second | `placement.rs:223` |
+| [TEST-002](#test-002) | Medium | verified | UI logic has no test, and the test command covers only the ui-kit | `package.json:12` |
+| [TEST-001](#test-001) | Medium | verified | Limits and fixes with no test | `chat.rs:28` |
+| [ERR-003](#err-003) | Low | verified | Public archive functions return a bare String | `archive.rs:80` |
+| [MOD-034](#mod-034) | Low | verified | Opening the picked archive is written six times | `takeout.rs:211` |
+| [MOD-028](#mod-028) | Medium | verified | The archive walk is written three times, and the tgz copy lost its progress | `archive.rs:120` |
+| [MOD-031](#mod-031) | Medium | verified | Page components hold their state, rules, and every branch in one body | `Checklist.tsx:23` |
+| [SEC-021](#sec-021) | Medium | verified | A Takeout read keeps every distinct header value, and re-copies the sets every 32 messages | `mail_pass.rs:81` |
+| [SEC-023](#sec-023) | High | verified | A restored backup decides where the keychain's mail passwords go, and the watch sends one with no click | `imap.rs:71` |
+| [SEC-024](#sec-024) | Medium | verified | A paused job in a backup runs on Resume, with restored paths and recipients, and skips the send confirmation | `jobs.rs:274` |
+| [SEC-026](#sec-026) | Medium | verified | The service scan has no limit on rows, and rewrites all of them every 32 messages | `scan.rs:160` |
+| [SEC-027](#sec-027) | Medium | verified | The mailbox watch holds every INBOX header block in memory, unattended | `imap.rs:287` |
+| [SEC-028](#sec-028) | Medium | verified | Service names go into the Markdown table unescaped | `export.rs:185` |
+| [SEC-029](#sec-029) | Medium | verified | The sender topic sends a stranger's name to the model with no length limit | `assistant.rs:107` |
+| [SEC-030](#sec-030) | Low | verified | A draft sends mail-derived text and earlier model output as the user's own words | `actions.rs:133` |
+| [SEC-031](#sec-031) | Low | verified | A restored Ollama address gets questions and topic data with no new consent | `panel.rs:101` |
+| [SEC-032](#sec-032) | Low | verified | Saved mail files use default permissions, and a failed save leaves its part | `files.rs:71` |
+| [SEC-033](#sec-033) | Low | verified | HTTP clients follow a system proxy, including for this computer | `net.rs:25` |
+| [SEC-034](#sec-034) | Low | verified | The panel leaves the tool out when the model is not local | `AssistantPanel.tsx:272` |
+| [CMT-004](#cmt-004) | Low | verified | Working functions in the assistant files have no one-line comment | `Shell.tsx:169` |
+| [CMT-007](#cmt-007) | Low | verified | Working functions in files in this change have no one-line comment | `guide.rs:67` |
+| [SEC-025](#sec-025) | Low | accepted-risk | The runner program is never checked after its first unpack, and a chosen data folder brings its own | `models.rs:386` |
+| [SEC-020](#sec-020) | High | verified | A restored backup decides where the keychain's cloud key goes | `cloud.rs:271` |
+| [SEC-022](#sec-022) | Low | verified | The mark that keeps local messages from a cloud service can be cleared on a move back | `chat.rs:412` |
+| [MOD-020](#mod-020) | Info | verified | The https scheme check is repeated in one file | `guide_proposal.rs:168` |
+| [MOD-021](#mod-021) | Low | verified | chat.rs keeps the assistant's shared types above its logic | `chat.rs:25` |
+| [MOD-022](#mod-022) | Low | verified | The Gmail UI has a file named constants.ts, holding a third hand copy of the tool ids | `constants.ts` |
+| [MOD-023](#mod-023) | Low | verified | The no-redirect HTTP client is written by hand at each call | `chat.rs:274` |
+| [MOD-024](#mod-024) | Low | verified | A proposal's state is three fields reset in three places, and starting a question is written three times | `proposal.rs:70` |
+| [MOD-025](#mod-025) | Info | verified | read_with and save_with are test seams with no test | `guide_proposal.rs:253` |
+| [MOD-026](#mod-026) | Low | verified | "A blank label becomes the address" is written three times | `guide_proposal.rs:321` |
+| [MOD-027](#mod-027) | Low | verified | apps/desktop/src/routes is past the CS-FOLDER line, with a Settings group in it | `routes/` |
+| [STD-003](#std-003) | Low | verified | Add a rule that text from mail reaching a model is marked as data | `guide_proposal.rs:125` |
+| [CMT-006](#cmt-006) | Info | verified | Two cloud helpers have no one-line comment | `cloud.rs:45` |
+| [SEC-019](#sec-019) | Medium | verified | A cloud key could go over plain http on a private network | `cloud.rs:111` |
+| [SEC-002](#sec-002) | Medium | verified | Archive entries, lines, and messages are read into memory with no size cap | `contacts.rs` |
+| [SEC-009](#sec-009) | Medium | verified | A .tgz member's long name or PAX block has no size cap | `tar_records.rs` |
+| [SEC-015](#sec-015) | Low | verified | One vCard can hold unlimited addresses, and the duplicate check is quadratic | `contacts.rs` |
+| [SEC-016](#sec-016) | Low | verified | IMAP limits trust the server's stated size, or apply after the data is in memory | `pass.rs` |
+| [SEC-017](#sec-017) | Low | verified | A Date header's zone can put a quote into the APPEND command | `mbox.rs` |
+| [SEC-010](#sec-010) | Medium | verified | The panel can say "Nothing is sent anywhere" while the question goes to Ollama | `panel.rs:80` |
+| [MOD-014](#mod-014) | Medium | verified | The runner's process code sits in the download file, and a starting model holds a lock | `runner.rs:46` |
+| [SEC-011](#sec-011) | Low | verified | The runner takes requests from anything that can reach its loopback port | `fetch.rs:219` |
+| [SEC-012](#sec-012) | Low | verified | Chat sends to the saved address without checking it again | `chat.rs:146` |
+| [SEC-014](#sec-014) | Low | verified | Three assistant commands do not check the plugin is installed and on | `chat.rs:236` |
+| [MOD-018](#mod-018) | Low | verified | Core's integration tests repeat the sample plugin and the stand-in server | `tests/stand_ins/mod.rs` |
+| [NAME-001](#name-001) | Low | verified | A test-data function is named for a spec row | `scenarios.rs:287` |
+| [CMT-005](#cmt-005) | Low | verified | New assistant functions have no one-line comment | `tools.rs:28` |
+| [SEC-008](#sec-008) | Medium | verified | A chat reply has no total size limit | `chat.rs:167` |
+| [SEC-013](#sec-013) | Low | verified | Conversations travel in plain http on the local network | `assistant.rs:88` |
+| [SEC-018](#sec-018) | Low | accepted-risk | A tool server's JSON reply has no size limit | `tool_server.rs:126` |
+| [ARCH-007](#arch-007) | Low | verified | Starting the watch again still decides in the shell | `finish.rs:64` |
+| [MOD-015](#mod-015) | Low | verified | jobs.rs keeps its own copy of opening a plugin's database | `jobs.rs:377` |
+| [MOD-016](#mod-016) | Low | verified | Pieces of the job list are kept in feature modules | `models.rs:23` |
+| [CMT-003](#cmt-003) | Low | verified | Comments that no longer hold, and a field no screen reads | `settings.rs:50` |
+| [MOD-012](#mod-012) | Medium | verified | Small UI pieces are copied, or kept inside one page | `Shell.tsx:166` |
+| [MOD-017](#mod-017) | Low | verified | The Gmail UI has a second size format | `format.ts:12` |
+| [MOD-019](#mod-019) | Low | verified | The test-data plugin folder is past the CS-FOLDER line | `degoogle_gmail/` |
+| [MOD-013](#mod-013) | Low | verified | Mixed folders are past the CS-FOLDER line | `crates/core/src` |
+| [SEC-004](#sec-004) | High | verified | A crafted backup can put a program in the runner folder, and the next launch starts it | `backup.rs:213` |
+| [ARCH-005](#arch-005) | Medium | verified | The test-data CLI's GreenMail command, scenario list, and `pnpm try` name Gmail | `main.rs:120` |
+| [ARCH-006](#arch-006) | Medium | verified | Plugin tests write their own mailboxes and open no fixture file | `lib.rs:532` |
+| [MOD-008](#mod-008) | Medium | verified | mbox.rs and copy.rs are above 600 lines without their tests | `mail/mbox.rs`, `moving/copy.rs` |
+| [MOD-009](#mod-009) | Medium | verified | The two mail sources repeat their passes and their stored summary | `takeout/mail_pass.rs` |
+| [MOD-005](#mod-005) | Medium | verified | Four Rust files are above 600 lines without their tests | `services/scan.rs`, `moving.rs` |
+| [SEC-005](#sec-005) | Medium | verified | The backup limit counts compressed bytes, so a small backup can unpack without limit | `backup.rs:172` |
+| [SEC-006](#sec-006) | Medium | verified | A .tgz Takeout has no limit on how many entries are listed | `archive.rs:457` |
+| [MOD-011](#mod-011) | Medium | verified | Core copies small pieces, or keeps a shared one in a feature module | `models.rs:235` |
+| [MOD-010](#mod-010) | Medium | verified | The busy and error wrapper is written 30 times across the UI | `Accounts.tsx:155` |
+| [MOD-003](#mod-003) | Medium | verified | The polling loop and error-text code are repeated across the UI | `TellContacts.tsx:53` |
+| [MOD-007](#mod-007) | Medium | verified | Three copies of the web-address rule and of `counted` | `catalog.rs:374` |
+| [CMT-001](#cmt-001) | Low | verified | Comments and one permission line say things that are no longer true | `manifest.toml:26` |
+| [DEP-008](#dep-008) | Low | accepted-risk | crypto-bigint 0.5.5 has a timing advisory, with no fix on the age path | `RUSTSEC-2026-0387` |
+| [DEP-009](#dep-009) | Low | accepted-risk | basic-toml is unmaintained, through age's translation macros | `RUSTSEC-2026-0374` |
+| [CMT-002](#cmt-002) | Info | superseded | Many functions have no one-line comment | `jobs.rs` |
+| [SEC-001](#sec-001) | High | verified | A non-ASCII Date or Subject header panics the scan and stops every job | `scan.rs:802` |
+| [SEC-003](#sec-003) | Low | verified | The checklist export writes to a path from the webview, outside save targets | `commands.rs:799` |
+| [DEP-001](#dep-001) | High | verified | quick-xml 0.38.4 has two advisories, one reachable from a filter file | `Cargo.toml:45` |
+| [DEP-002](#dep-002) | High | verified | zip 2.6.1 has six advisories, none reachable by how the app reads archives | `Cargo.toml:35` |
+| [ARCH-001](#arch-001) | High | verified | The Gmail plugin UI depends on Tauri plugin packages directly | `package.json:18` |
+| [ARCH-002](#arch-002) | Medium | verified | The shell's commands.rs holds Gmail workflow logic | `commands.rs:251` |
+| [ARCH-003](#arch-003) | Medium | verified | The test-data CLI's archive command is Gmail-only | `main.rs:16` |
+| [MOD-001](#mod-001) | Medium | verified | commands.rs is 850 lines, and one plugin command touches four hand-edited files | `commands.rs` |
+| [MOD-002](#mod-002) | Medium | verified | The multi-part archive finder is copied between core and the plugin | `files.rs:292` |
+| [MOD-004](#mod-004) | Medium | verified | Accounts.tsx is 1146 lines and Move.tsx is 761 | `Accounts.tsx`, `Move.tsx` |
+| [MOD-006](#mod-006) | Medium | verified | The part-page breadcrumb and title are copied, and Move borrows Prepare's stylesheet | `Prepare.tsx:195` |
+| [DEP-003](#dep-003) | High | accepted-risk | block-buffer 0.10.4 can corrupt its cursor after a caught panic, with no fix on Tauri 2 | `GHSA-qwgh-2vcv-g2f7` |
+| [DEP-004](#dep-004) | Low | accepted-risk | glib 0.18.5 is marked unsound | `RUSTSEC-2024-0429` |
+| [DEP-005](#dep-005) | Low | accepted-risk | paste and proc-macro-error are unmaintained build-time macros | `RUSTSEC-2024-0436` |
+| [DEP-006](#dep-006) | Low | accepted-risk | zbus_names, zvariant, and zvariant_derive are unmaintained, on the keychain path | `RUSTSEC-2026-0371` |
+| [DEP-007](#dep-007) | Info | accepted-risk | Direct dependencies behind their newest release, with no advisory | `direct-outdated.py` |
+| [STD-001](#std-001) | Info | verified | Look at grouping a folder with more than 10 code files | `docs/workflow/code-standards.md` |
+| [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
+
+## Details
 
 ### CMT-011
 

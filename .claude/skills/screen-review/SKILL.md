@@ -66,7 +66,7 @@ Leave out `--pass` for both looks, and the names for every screen. Pictures go t
 ## 5. Report and accept
 
 - Fix a small fault now, and sweep those screens again.
-- A fault you do not fix goes under "Open questions" in `docs/workflow/build-order.md`. There is no ledger for these.
+- A fault you do not fix goes under "Open questions" in `docs/log/build-order.md`. There is no ledger for these.
 - Tell Ken each screen that changed, with a line on what you saw. Say what you did not read at full size.
 - A scenario holds no passwords, so a screen behind a sign-in shows as signed out. Panel states, such as a question waiting for an answer, are not in any scenario. They need a scripted run with `app-testing`.
 

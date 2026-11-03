@@ -4,7 +4,7 @@ description: >-
   Runs Dealphabet's read-only code review and keeps its findings ledger. Runs
   the dependency scanners, then the code-reviewer agent in security and
   structure modes, then a verify pass on another model, merges the delta into
-  docs/workflow/review-findings.md, and asks Ken for a verdict on each new or changed
+  docs/log/review-findings.md, and asks Ken for a verdict on each new or changed
   finding. Diff mode reviews everything changed since the last reviewed
   commit, including any backlog Ken deferred; full mode reviews everything. At
   chunk end it asks Ken to run now or defer. Use at chunk end before the commit
@@ -14,7 +14,7 @@ description: >-
 
 # Code review ledger
 
-The rubric is `docs/workflow/code-standards.md`. The ledger is `docs/workflow/review-findings.md`, and closed findings keep their details in `docs/workflow/review-findings-closed.md`. The agent is `code-reviewer`. It is read-only. Only this skill writes either file.
+The rubric is `docs/workflow/code-standards.md`. The ledger is `docs/log/review-findings.md`, and closed findings keep their details in `docs/log/review-findings-closed.md`. The agent is `code-reviewer`. It is read-only. Only this skill writes either file.
 
 The ledger's header keeps three lines of state, and a `Light runs` table under them:
 
@@ -117,7 +117,7 @@ Mode: security
 Scope: full | <file list>
 Diff: .cache/review-scan/changes.diff
 Scanner output: .cache/review-scan, files: <file names>
-Ledger: docs/workflow/review-findings.md
+Ledger: docs/log/review-findings.md
 ```
 
 ```text
@@ -125,7 +125,7 @@ Mode: structure
 Scope: full | <file list>
 Diff: .cache/review-scan/changes.diff
 Scanner output: .cache/review-scan, files: structure.txt, machete.txt
-Ledger: docs/workflow/review-findings.md
+Ledger: docs/log/review-findings.md
 ```
 
 Leave out the `Diff` line if no diff file was written.
@@ -160,10 +160,10 @@ $L check
 `add` reads a JSON list of objects with `prefix`, `title`, `severity`, `confidence`, `rule`, `where`, `evidence`, `why`, `suggestion`, and optionally `note` and `found`. What it keeps, for reading the ledger:
 
 - **Three groups**, by what is left to do. **Open**: proposed, accepted, deferred. **Fixed, waiting for review**: fixed. **Closed**: verified, rejected, accepted-risk, superseded. An empty group says "None." and is kept.
-- **Summary** has one table per group, one row per finding: `| [ID](#id) | Severity | Status | Title | Where |`. Where is the main file and line, or the advisory ID, as a short code span.
+- **Summary** has one table per group, one row per finding, Open and Fixed in the ledger and Closed in the closed file: `| [ID](#id) | Severity | Status | Title | Where |`. Where is the main file and line, or the advisory ID, as a short code span.
 - **The detail sections** use the Open and Fixed, waiting for review headings here, and Closed details are in the closed file. Each finding is `### <ID>`, its title in bold, and a two-column `| Field | Value |` table with the rows Status, Severity, Confidence, Rule, Note (only when there is one, such as a conflict with a decision), Found, Evidence, Why it matters, Suggestion, Decision. Escape `|` in a cell as `\|`.
 
-- **The closed file** holds the detail sections of Closed findings, newest first. Their summary rows stay in the ledger and link to it as `[ID](review-findings-closed.md#id)`. A finding moves there in the step that closes it. A closed finding that comes back moves its details to the ledger, under Open, and its row link changes to `#id`.
+- **The closed file** holds the Closed summary table under `## Summary` and the detail sections under `## Details`, both newest first, so the ledger stays the size of what is left to do. A finding's row and details move there in the step that closes it, and back to the ledger, under Open, when it comes back. Every row links `#id`, in its own file.
 
 Keep the summary row and the detail table in step on every change. When a finding moves between groups, move both.
 

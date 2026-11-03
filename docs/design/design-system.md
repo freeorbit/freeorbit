@@ -1,6 +1,6 @@
 # Design system
 
-How every screen is organized and how it looks: layout, pieces, type, color, spacing, icons, depth, states, motion, and accessibility. Frames and UI code follow it. Dated choices and their reasons are in [decisions.md](../workflow/decisions.md). A drawn frame is checked against KDE Dolphin (sidebar, toolbar, lists, status bar) and KDE System Settings (group boxes and settings forms). Those two are only for checking a frame, not for copying.
+How every screen is organized and how it looks: layout, pieces, type, color, spacing, icons, depth, states, motion, and accessibility. Frames and UI code follow it. Dated choices and their reasons are in [decisions.md](../log/decisions.md). A drawn frame is checked against KDE Dolphin (sidebar, toolbar, lists, status bar) and KDE System Settings (group boxes and settings forms). Those two are only for checking a frame, not for copying.
 
 Ken is not a designer. The agent proposes the layout, and Ken judges whether the screen is understandable, not its type, spacing, or color.
 

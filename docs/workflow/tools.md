@@ -50,7 +50,7 @@ cargo install --locked cargo-audit cargo-deny cargo-machete cargo-fuzz
 
 ## Linux only
 
-These work on Linux and have not been tried elsewhere. The app itself is meant to run on Windows too, and [the build order](build-order.md#open-questions) says what is untested there.
+These work on Linux and have not been tried elsewhere. The app itself is meant to run on Windows too, and [the build order](../log/build-order.md#open-questions) says what is untested there.
 
 - **Agent app testing.** `.claude/skills/app-testing/scripts/app.mjs` uses `systemd-run` for its memory cap, and `/tmp`. Without systemd, an agent can run every check but cannot drive the app.
 - **The screen review.** `.claude/skills/screen-review/scripts/sweep.mjs` drives the app through `app.mjs`, so it needs the same.
@@ -68,4 +68,4 @@ Checked on 2026-11-03, on 8 cores and 21 GB, from 63 session logs holding 3,256 
 | `cargo-nextest` | The test run is 50 seconds, and the build is not the cost. It runs each test in its own process, and the tests share one GreenMail per process, so it would start one per test. | Not used. |
 | `jq` | Agents read JSON with `python3`, which is already required. | Not needed. |
 | `rg`, `fd`, `bat`, `eza`, `fzf` | Run 1 or 2 times each. The agent's own search tool does this work. | Not needed here. Keep them for yourself if you like. |
-| `cargo-outdated` | It reports everything up to date here, as [troubleshooting.md](troubleshooting.md) says. `direct-outdated.py` does the job. | Not used. |
+| `cargo-outdated` | It reports everything up to date here, as [troubleshooting.md](../log/troubleshooting.md) says. `direct-outdated.py` does the job. | Not used. |

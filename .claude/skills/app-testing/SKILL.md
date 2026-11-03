@@ -113,7 +113,7 @@ Work through this before guessing:
 4. Blank page with no error: `node $S console`, then `node $S eval "document.getElementById('root').innerHTML"`.
 5. A command returned an error: the UI shows the backend's message. Check the command in `apps/desktop/src-tauri/src/commands/` and the core call behind it.
 
-Known issues and their fixes are in `docs/workflow/troubleshooting.md`. Search it when a symptom looks familiar. When a new issue takes real debugging, add an entry there in the same change that fixes it.
+Known issues and their fixes are in `docs/log/troubleshooting.md`. Search it when a symptom looks familiar. When a new issue takes real debugging, add an entry there in the same change that fixes it.
 
 ## Do not
 

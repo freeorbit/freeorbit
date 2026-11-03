@@ -123,7 +123,7 @@ Scripts for the design frames: `render.py` writes the review PNGs, `check.mjs` f
 
 ### `tools/check` and `tools/docs`
 
-`pnpm check` runs every check with one line each, and `pnpm doc:check` checks the docs' links, index, story IDs, and frames. Neither knows any feature.
+`pnpm check` runs every check with one line each, and `pnpm doc:check` checks the docs' links, index, story IDs, and frames. `pnpm doc:facts` prints where the work stands and how the docs are growing, as facts to judge; `status` or `growth` prints one half. None knows any feature.
 
 ### `fuzz`
 

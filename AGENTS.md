@@ -39,7 +39,7 @@ If a sensible default exists and changing it later is cheap, take it, say what y
 
 # Dealphabet
 
-The workflow docs are in [docs/workflow](docs/workflow). Every doc is indexed in [docs/README.md](docs/README.md).
+The workflow docs are in [docs/workflow](docs/workflow), and the append-only logs in [docs/log](docs/log). Every doc is indexed in [docs/README.md](docs/README.md).
 
 ## Efficiency
 
@@ -53,13 +53,14 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 
 ## Rules
 
-- **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for the app and for each plugin. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea under "Open questions" in [build-order.md](docs/workflow/build-order.md#open-questions).
+- **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for the app and for each plugin. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea under "Open questions" in [build-order.md](docs/log/build-order.md#open-questions).
 - **Chunks.** Run the [chunk-start](docs/workflow/four-steps.md#chunk-start) and [chunk-end](docs/workflow/four-steps.md#chunk-end) steps. Ask Ken once at the start, and do not build the part that depends on an answer. Chunk end runs the `code-review-ledger` skill before the commit proposal.
 - **No real personal data.** Development and tests use only the synthetic data from `tools/testdata`, following [test-data-process.md](docs/workflow/test-data-process.md).
 - **Code** follows [code-standards.md](docs/workflow/code-standards.md).
 - **Design.** Frames and UI code follow [design-system.md](docs/design/design-system.md). Draw and render frames with the `design-frames` skill.
 - **Commits** follow the `commit` skill. Pushes and pull requests need their own yes.
-- **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/workflow/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Search the log before debugging a symptom that looks familiar.
+- **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/log/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Search the log before debugging a symptom that looks familiar.
+- **Search, do not read.** A log in `docs/log/`, or any doc over about 15 KB: grep for the ID, date, or heading, then read only that range. Never read one whole. For where the work stands, run `pnpm doc:facts`.
 - **Docs.** One topic per file. [writing-docs.md](docs/workflow/writing-docs.md) has the formats. After adding a doc, add its row to `docs/README.md`. When a step starts or finishes, update the area's Steps line in `build-order.md`.
 - **Agent configuration.** Claude Code and OpenCode share the instructions, skills, and agent prompts in this repo. Follow [ai-tools.md](docs/workflow/ai-tools.md) when changing them or switching tools mid-task.
 
@@ -67,13 +68,13 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 
 | Kind | File |
 | --- | --- |
-| Agreed decision | `docs/workflow/decisions.md` |
-| Unresolved question | "Open questions" in `docs/workflow/build-order.md`, under the chunk it blocks |
+| Agreed decision | `docs/log/decisions.md` |
+| Unresolved question | "Open questions" in `docs/log/build-order.md`, under the chunk it blocks |
 | App story or flow | `docs/app/user-stories.md`, `docs/app/user-flows.md` |
 | Plugin work | `docs/plugins/<plugin-id>/` |
 | App architecture and repo layout | `docs/app/architecture.md`, `docs/app/project-structure.md` |
 | Plugin architecture | `docs/plugins/<plugin-id>/architecture.md` |
 | Raw research | a new file under `docs/research/` |
-| An issue we hit, with its cause and fix | `docs/workflow/troubleshooting.md` |
-| Real wasted effort, and the change it led to | `docs/workflow/efficiency-log.md` |
+| An issue we hit, with its cause and fix | `docs/log/troubleshooting.md` |
+| Real wasted effort, and the change it led to | `docs/log/efficiency-log.md` |
 | Synthetic test data for a plugin | `docs/plugins/<plugin-id>/test-data.md`, its rules in `test-data-rules.md`, process in `docs/workflow/test-data-process.md` |

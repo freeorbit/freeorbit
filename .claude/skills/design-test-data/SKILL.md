@@ -41,7 +41,7 @@ cargo run -p dealphabet-testdata -- covered degoogle-gmail GM-06,GM-24   # recor
 
 Refresh at these points, and only these:
 
-- **Chunk start.** Run `stale --chunks <this>,<next>`, the chunk numbers from `docs/workflow/build-order.md`. If it lists stories, run one spec refresh for exactly those. Other stale stories wait for a later chunk start.
+- **Chunk start.** Run `stale --chunks <this>,<next>`, the chunk numbers from `docs/log/build-order.md`. If it lists stories, run one spec refresh for exactly those. Other stale stories wait for a later chunk start.
 - **During a chunk**, when a story this chunk builds changes. Refresh before building the part that depends on it.
 - **When Ken asks** ("refresh test data now"). Refresh every story `stale` lists.
 
@@ -77,7 +77,7 @@ Send it back, or fix the line, when any of these is true, in either file:
 - A dataset has no seed or no counts.
 - The spec breaks a rule in `test-data-rules.md`.
 
-Then ask Ken to review. A first draft gets its own review, as for a story file. A refresh is reviewed in the chunk-start question in `docs/workflow/four-steps.md`, with any story and frame drift, so there is one ask per chunk: the spec edits in a line each, and each line in "Proposed rules" to accept or drop. Move the accepted ones into `test-data-rules.md`, and delete them from the spec. A refresh that returned `Need: none` has nothing to review. Update the plugin's Steps line in `docs/workflow/build-order.md`.
+Then ask Ken to review. A first draft gets its own review, as for a story file. A refresh is reviewed in the chunk-start question in `docs/workflow/four-steps.md`, with any story and frame drift, so there is one ask per chunk: the spec edits in a line each, and each line in "Proposed rules" to accept or drop. Move the accepted ones into `test-data-rules.md`, and delete them from the spec. A refresh that returned `Need: none` has nothing to review. Update the plugin's Steps line in `docs/log/build-order.md`.
 
 ## 4. Build the data for the current chunk
 

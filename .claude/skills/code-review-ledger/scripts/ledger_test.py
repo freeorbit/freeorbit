@@ -37,12 +37,6 @@ Deferred: 1 times, last at abc on 2026-01-01.
 
 None.
 
-### Closed
-
-| ID | Severity | Status | Title | Where |
-| --- | --- | --- | --- | --- |
-| [SEC-001](review-findings-closed.md#sec-001) | High | verified | Old | `b.rs:2` |
-
 ## Open
 
 ### MOD-001
@@ -69,6 +63,14 @@ None.
 CLOSED = """# Closed review findings
 
 Intro.
+
+## Summary
+
+| ID | Severity | Status | Title | Where |
+| --- | --- | --- | --- | --- |
+| [SEC-001](#sec-001) | High | verified | Old | `b.rs:2` |
+
+## Details
 
 ### SEC-001
 
@@ -130,8 +132,10 @@ class Ledger(unittest.TestCase):
     def test_closing_moves_the_details_to_the_closed_file(self):
         self.run_tool("set", "MOD-001", "--status", "verified")
         self.assertNotIn("### MOD-001", self.ledger.read_text())
-        self.assertIn("### MOD-001", self.closed.read_text())
-        self.assertIn("review-findings-closed.md#mod-001", self.ledger.read_text())
+        closed = self.closed.read_text()
+        self.assertIn("### MOD-001", closed)
+        self.assertIn("[MOD-001](#mod-001) | Low | verified", closed)
+        self.assertNotIn("MOD-001", self.ledger.read_text())
         self.assert_in_step()
 
     def test_a_closed_finding_can_come_back(self):
@@ -139,8 +143,17 @@ class Ledger(unittest.TestCase):
         text = self.ledger.read_text()
         self.assertIn("### SEC-001", text)
         self.assertIn("[SEC-001](#sec-001) | Low | accepted", text)
-        self.assertNotIn("### SEC-001", self.closed.read_text())
+        self.assertNotIn("SEC-001", self.closed.read_text())
+        self.assertIn("## Details\n\nNone.", self.closed.read_text())
         self.assert_in_step()
+
+    def test_a_closed_finding_can_change_its_closed_status(self):
+        self.run_tool("set", "SEC-001", "--status", "superseded")
+        self.assertIn("[SEC-001](#sec-001) | High | superseded", self.closed.read_text())
+        self.assert_in_step()
+
+    def test_summary_counts_closed_rows_in_the_closed_file(self):
+        self.assertIn("Closed: 1", self.run_tool("summary").stdout)
 
     def test_a_decision_is_written(self):
         self.run_tool("set", "MOD-001", "--status", "accepted", "--decision", "Accept, 2026-02-02.")
@@ -165,7 +178,7 @@ class Ledger(unittest.TestCase):
         self.assertIn("`b..c`", text)
 
     def test_check_finds_details_in_the_summary(self):
-        self.ledger.write_text(LEDGER.replace("### Closed\n", "### MOD-009\n\n### Closed\n", 1))
+        self.ledger.write_text(LEDGER.replace("### Fixed, waiting for review\n", "### MOD-009\n\n### Fixed, waiting for review\n", 1))
         self.assertIn("MOD-009: details in the summary", self.run_tool("check").stdout)
 
     def test_check_finds_a_row_that_disagrees(self):

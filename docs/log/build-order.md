@@ -1,6 +1,6 @@
 # Build order
 
-The order every area's stories are built in, chunk by chunk. An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/degoogle-gmail/user-stories.md). How to run the checks is in [development.md](development.md). To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file. Finished chunks are in [chunks-done.md](chunks-done.md).
+The order every area's stories are built in, chunk by chunk. An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/degoogle-gmail/user-stories.md). How to run the checks is in [development.md](../workflow/development.md). To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file. Finished chunks are in [chunks-done.md](chunks-done.md).
 
 ## How a build order is made
 
@@ -10,7 +10,7 @@ The order every area's stories are built in, chunk by chunk. An area is the app 
 - **Whole stories.** A chunk ships whole stories, and leaves pieces the next chunks reuse.
 - **Opt-in extras last.** Every story works with AI off, so the opt-in and a plugin's AI tools come after its journey is complete.
 - **A new library is asked about at the start of its chunk**, as the rules require. The chunk lists the ones it is likely to need.
-- **Test data with the chunk.** Each chunk adds the synthetic data its stories need, in `tools/testdata`: scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases. Tests and the app use that output. The process is in [test-data-process.md](test-data-process.md). Real personal data is never used.
+- **Test data with the chunk.** Each chunk adds the synthetic data its stories need, in `tools/testdata`: scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases. Tests and the app use that output. The process is in [test-data-process.md](../workflow/test-data-process.md). Real personal data is never used.
 
 ## Making or updating an area's order
 
@@ -19,7 +19,7 @@ The order every area's stories are built in, chunk by chunk. An area is the app 
 3. Add the rows to [Chunks](#chunks) with the area and the next free numbers, counting those in [chunks-done.md](chunks-done.md). Numbers name a chunk and are not always the build sequence: chunk 21 was built before 19. A row that goes ahead of a not-started chunk says so.
 4. In the area's section under [Areas](#areas), add a short "Why this order" and a map. An app chunk the area needs is a node in its map.
 5. Ask Ken once about the order, along with any app chunks it adds.
-6. At each [chunk start](four-steps.md#chunk-start), put a new or changed story into a chunk or a new row, and ask in the same set of questions.
+6. At each [chunk start](../workflow/four-steps.md#chunk-start), put a new or changed story into a chunk or a new row, and ask in the same set of questions.
 
 ## Areas
 
@@ -101,7 +101,7 @@ None.
 
 ## Open questions
 
-The one place for every question the app and its plugins have not settled: design, product, test data, and things to check. Do not treat one as a decision. When Ken answers, the answer goes in [decisions.md](decisions.md), and the item moves to Resolved below with the date. A question that blocks a chunk sits under that chunk. A question for an area with no chunks yet sits under "Not tied to a chunk yet", named for that area, until its Step 3.
+The one place for every question the app and its plugins have not settled: design, product, test data, and things to check. Do not treat one as a decision. When Ken answers, the answer goes in [decisions.md](decisions.md), and the item moves to [questions-resolved.md](questions-resolved.md) with the date. A question that blocks a chunk sits under that chunk. A question for an area with no chunks yet sits under "Not tied to a chunk yet", named for that area, until its Step 3.
 
 ### Chunk 7: choose a provider
 
@@ -178,39 +178,3 @@ Also with real data:
 - **Gmail's wording.** The forwarding steps name Gmail's settings and options (Forwarding and POP/IMAP, "keep Gmail's copy in the Inbox", "delete Gmail's copy", "Disable forwarding") from memory. Check them in Gmail.
 
 Each check that passes, or turns up a fix, is logged here with the date. The rows above replace the scattered "written from memory" lines once they are checked.
-
-## Resolved
-
-Settled. Kept so the reason behind a chunk is not lost. The decision itself is in [decisions.md](decisions.md).
-
-- **Tech stack and data (Step 3).** Answered 2026-10-27 in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
-- **Privacy.** Answered 2026-10-27: no telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.
-- **How the plugin reaches Gmail.** Answered 2026-10-27: a Takeout archive on the everyday path, IMAP with an app password in advanced mode, no Gmail API.
-- **How the plugin writes to the new provider.** Answered 2026-10-27: IMAP where the provider allows it, the provider's importer for Proton, Tuta, and plans without IMAP, and vCard and iCal files for contacts and calendars.
-- **Where the guides come from.** Answered 2026-10-27 and 2026-10-28: a small catalog ships with the plugin and updates with it (APP-05). An unknown service shows an honest gap and can still be marked.
-- **Takeout wording.** Accepted 2026-10-28: GM-01 is bringing in a Takeout archive, GM-25 is merged into it, and GM-02 and GM-21 say the archive is a snapshot.
-- **Appearance storage (chunk 6).** `appearance` and `accent` are rows in the settings table and apply by swapping the variables in `tokens.css`. The Appearance group sits in Settings, with no light duplicate of the other frames.
-- **Changing the email for the user.** The default is no: the user follows the guide and the plugin records the status. Automating it would mean storing credentials or driving a browser on banks and shops, a different product with a different risk. If it is ever in scope, it is opt-in per service.
-- **Monitoring and deleting Gmail.** Monitoring watches the new mailbox at launch and while the app is open, not as a background service, for as long as the user chooses. "Delete the mailbox" guides the user to Google's own page and calls no delete API.
-- **Takeout shape check.** Decided 2026-10-28: a script Ken runs on his own export prints the layout, names, counts, header names, encodings, and line endings, never a header value. Running it is in the real-provider testing above.
-- **A fake new mailbox and the test keychain (chunk 14b).** Answered 2026-10-30: GreenMail in a Podman container, and any data folder other than the real one uses a separate keychain service name. GreenMail cannot fill a quota or turn away one message, so those paths are tested only through their messages.
-- **Own domain with advanced mode off.** Accepted 2026-10-29.
-- **Advanced mode sentence (chunk 6).** Resolved 2026-10-30: the toggle is gone (APP-19), so the settings frames drop it in chunk 21.
-- **Overview grouping.** Answered 2026-10-30: the overview keeps four blocks, Prepare, Move, Accounts, and Finish.
-- **Design questions, 2026-10-30.** The accent is blue on neutral Breeze greys, frames are checked against Dolphin and System Settings, and APP-26 scopes the later appearance choices.
-- **The scan.** Accepted 2026-10-28. GM-13 finds an organization from headers, and GM-32 adds a service by name. The scan was built in chunk 9 on 2026-10-29. Adding a service by name was built in chunk 11 on 2026-10-29. Ken accepted `gm-accounts-scan` on 2026-10-29.
-- **Accounts help.** Accepted 2026-10-28. GM-13, GM-14, GM-15, GM-16, GM-27, GM-28, GM-29, and GM-31 were revised, and the Accounts frames were drawn and accepted. Step help then became an app piece (APP-23) used on every Gmail step. Ken accepted that wording and the redrawn overview, Prepare, Move, and Finish frames the same day.
-- **Categorization and guides.** Ken accepted the Step 1 wording on 2026-10-29. Ken accepted the redrawn Accounts frames the same day. The architecture and the chunk 10, 11, 12, and 20 rows were brought in line with that wording the same day. Ken accepted the test-data refresh's proposed rules the same day. Chunk 10 and chunk 11 were built the same day.
-- **Reorder and change category.** GM-14 and GM-15 let the user move a service and reorder, but no frame showed how. Ken chose a reorder mode from the list toolbar and a category menu from the "Change category" link on 2026-10-29. Ken accepted `gm-accounts-reorder` the same day, and chunk 10 was built to it.
-- **Chunk 11.** Built 2026-10-29. Ken answered GM-32 and GM-27 that day ([decisions](decisions.md)) and accepted the bordered groups, the add link, `gm-accounts-added`, and `gm-confirm-remove-service`. The other Accounts lists were redrawn to match. An added service shows "You added this. There is no mail behind it." where the scan facts go. The facts box and the guide for scanned services are chunk 12.
-- **Chunk 12.** Ken answered the guide drift on 2026-10-29 ([decisions](decisions.md)): steps in a section, a count on a collapsed section, View in place, the kinds on the facts line, the opener, and the storage and export choices. `gm-accounts-edit-guide` was drawn that day, and Ken accepted it the same day. He also chose a line under the user's own sections that says the guide is theirs, and `gm-accounts-own-guide` was redrawn with it.
-- **Chunk 13.** Ken chose to draw the setup frames before building, and to save the guide and the address only ([decisions](decisions.md)). The password, the user-entered host approval, the fake mail server, and the keychain rule wait until chunk 14. `gm-prepare-setup`, `gm-prepare-setup-refused`, and `gm-prepare-own-domain` were redrawn, and Ken accepted them on 2026-10-29.
-- **Chunk 14.** The chunk-start check found that `gm-move` showed an IMAP copy to Proton, which the architecture guides to Proton's own import, and that the folder choice, the guided import, contacts, calendar, and the check had no frame. Ken split the chunk on 2026-10-29: 14 is the guided path and the check, with no new libraries, and 14b is the IMAP copy. The frames were drawn first, and accepted on 2026-10-30. For a provider the plugin cannot read, the user types the new-side count ([decisions](decisions.md)).
-- **Ollama and tools.** Checked 2026-11-01 at the 20e start: Ollama's [tool calling docs](https://docs.ollama.com/capabilities/tool-calling) show the client running the tool. So the app is the caller.
-- **Chunk 21 frames.** `app-settings` and `app-settings-custom` show APP-26, and on 2026-11-02 the app offered every choice they show.
-- **Chunk 7.** Ken moved it to Done on 2026-11-02. `gm-prepare` still differs from the app: its help strip sits under the title, where the app follows the decision and puts it first, its rows have borders, and its button sits in a fixed footer.
-- **The Gmail test-data spec.** Ken accepted it on 2026-11-02. Its Gaps section keeps what the stories do not say yet.
-- **Security tools.** Ken added `gitleaks` and `cargo-fuzz` on 2026-11-02. The work is chunk 23.
-- **Accent values.** Ken accepted the Sage, Violet, and Amber values on 2026-11-03.
-- **Match this computer.** Ken decided on 2026-11-03 not to add it. Settings offers Light and Dark only.
-- **Tools per plugin (chunk 25).** Ken accepted the stories, the frames, and the defaults on 2026-11-03: see [decisions.md](decisions.md).

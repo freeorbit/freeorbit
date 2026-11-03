@@ -1,6 +1,6 @@
 # Catalog tool
 
-The plan for `tools/catalog`, the maintainer tool that drafts and refreshes the service files in `plugins/degoogle-gmail/data/services/`. It is not part of the app, and the plugin does not depend on it. Each run sends only the guides that are missing or outdated. The rules behind it are in [decisions.md](../../workflow/decisions.md).
+The plan for `tools/catalog`, the maintainer tool that drafts and refreshes the service files in `plugins/degoogle-gmail/data/services/`. It is not part of the app, and the plugin does not depend on it. Each run sends only the guides that are missing or outdated. The rules behind it are in [decisions.md](../../log/decisions.md).
 
 ## Flow
 
