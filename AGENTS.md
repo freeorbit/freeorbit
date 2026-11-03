@@ -58,7 +58,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 - **No real personal data.** Development and tests use only the synthetic data from `tools/testdata`, following [test-data-process.md](docs/workflow/test-data-process.md).
 - **Code** follows [code-standards.md](docs/workflow/code-standards.md).
 - **Design.** Frames and UI code follow [design-system.md](docs/design/design-system.md). Draw and render frames with the `design-frames` skill.
-- **Commits** follow the `commit` skill. Pushes and pull requests need their own yes.
+- **Commits** follow the `commit` skill, and pull requests the `pull-request` skill. Pushes and pull requests need their own yes.
 - **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/log/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Search the log before debugging a symptom that looks familiar.
 - **Search before you read.** A log in `docs/log/`: always grep for the ID, date, or heading, then read only that range. Never read one whole. Any other doc: grep when you know what you are looking for. Read it whole when you need how it fits together, as in a review, a design change, or a debug that crosses sections, or when you would otherwise grep it three or more times. Above about 50 KB, read by section. For where the work stands, run `pnpm doc:facts`.
 - **Docs.** One topic per file. [writing-docs.md](docs/workflow/writing-docs.md) has the formats. After adding a doc, add its row to `docs/README.md`. When a step starts or finishes, update the area's Steps line in `build-order.md`.
