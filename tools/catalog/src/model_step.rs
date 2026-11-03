@@ -1,8 +1,9 @@
 //! The model step. The model holds web tools and no file or shell tool, because
 //! it reads open web pages: a page can steer it, and it has nothing to reach.
-//! Each batch is one prompt in a new session, run in an empty folder. The
-//! requests go in the prompt and the replies come back as text, and only this
-//! file writes them, for the ids in the batch.
+//! Each batch is one prompt in a new session, run in an empty folder, with the
+//! instructions as the whole system prompt. The requests go in the prompt and
+//! the replies come back as text, and only this file writes them, for the ids
+//! in the batch.
 
 use std::fs;
 use std::process::Command;
@@ -17,8 +18,9 @@ use crate::plan::PlanReport;
 use crate::repo::{is_service_id, read_limited, write_file, Repo};
 use crate::response::MAX_RESPONSE_BYTES;
 
-/// The skill's words are the instructions, so there is one copy of the rules.
-const INSTRUCTIONS: &str = include_str!("../../../.claude/skills/catalog-guides/SKILL.md");
+/// The model's system prompt, in place of the agent's own, so it knows only
+/// this job.
+pub const INSTRUCTIONS: &str = include_str!("../prompt.md");
 /// All it may use. There is no file tool and no shell.
 const TOOLS: &str = "WebSearch,WebFetch";
 const MODEL: &str = "sonnet";
@@ -33,21 +35,13 @@ pub trait ModelStep {
     fn ask(&self, prompt: &str) -> std::result::Result<String, String>;
 }
 
-/// The prompt for one batch: the instructions and the requests.
+/// The prompt for one batch: its requests. The rules are the system prompt.
 pub fn batch_prompt(repo: &Repo, batch: &[String]) -> Result<String> {
     let mut requests = Vec::new();
     for id in batch {
         requests.push(read_limited(&repo.request_file(id), MAX_RESPONSE_BYTES)?);
     }
-    // The skill's heading block is for the agent tools that list it.
-    let words = INSTRUCTIONS
-        .rsplit_once("---\n")
-        .map_or(INSTRUCTIONS, |(_, body)| body);
-    Ok(format!(
-        "{}\n\n## This batch\n\n[{}]\n",
-        words.trim(),
-        requests.join(",\n")
-    ))
+    Ok(format!("## This batch\n\n[{}]\n", requests.join(",\n")))
 }
 
 /// The JSON array in a reply, which may have words around it.
@@ -136,7 +130,7 @@ pub fn run_plan(repo: &Repo, plan: &PlanReport, step: &dyn ModelStep) -> Result<
 }
 
 /// The model step through the `claude` command, in an empty folder, with no
-/// settings, skills, or servers but what this names.
+/// settings, skills, servers, or saved session, and no system prompt but ours.
 pub struct ClaudeCode;
 
 impl ModelStep for ClaudeCode {
@@ -148,9 +142,11 @@ impl ModelStep for ClaudeCode {
         let ran = Command::new("claude")
             .current_dir(&folder)
             .args(["-p", prompt, "--model", MODEL, "--output-format", "json"])
+            .args(["--system-prompt", INSTRUCTIONS.trim()])
             .args(["--tools", TOOLS, "--allowedTools", TOOLS])
             .args(["--setting-sources", "", "--strict-mcp-config"])
-            .args(["--disable-slash-commands", "--max-budget-usd", BUDGET])
+            .args(["--disable-slash-commands", "--no-session-persistence"])
+            .args(["--max-budget-usd", BUDGET])
             .output();
         let _ = fs::remove_dir(&folder);
         match ran {

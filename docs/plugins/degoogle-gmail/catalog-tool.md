@@ -36,7 +36,7 @@ The tool is a Rust crate in the workspace, run with `cargo run -p dealphabet-cat
 | `apply` | No | Validates the responses and writes each as a draft, outside `data/services/`, so a draft cannot ship. |
 | `accept <id>...` | No | After Ken reads a draft, moves it into `data/services/`, marks it reviewed, and records its date and sources. |
 
-The model runs only in `model`, between `plan` and `apply`, using the words in the `catalog-guides` skill. It reads open web pages, so it holds web search and web fetch and nothing else: no file tool, no shell, no settings, and an empty folder (SEC-MODEL). The requests go in the prompt and the replies come back as text, and the tool writes a response for each id in the batch. A different model can replace it later without changing the tool.
+The model runs only in `model`, between `plan` and `apply`. Its whole system prompt is [prompt.md](../../../tools/catalog/prompt.md), in place of Claude Code's own, so it knows this job and nothing about the project. It reads open web pages, so it holds web search and web fetch and nothing else: no file tool, no shell, no settings, no saved session, and an empty folder (SEC-MODEL). The requests go in the prompt and the replies come back as text, and the tool writes a response for each id in the batch. A different model can replace it later without changing the tool.
 
 ## Two ways to run it
 
@@ -51,7 +51,7 @@ The TUI uses `ratatui` and `crossterm`, which only this crate depends on, so the
 | --- | --- | --- |
 | Services | Every service with its reasons, grouped by state. Select the ones to run, or flag one with a reason. | `status`, `flag`, `plan --only` |
 | Candidates | Browse to a file to scan, then tick services. Counts show here and nowhere else. | `scan`, and editing the list by hand |
-| Run | Check pages, plan with a limit, run the model step, and apply, with progress and each failure's reason. | `check`, `plan`, the skill, `apply` |
+| Run | Check pages, plan with a limit, run the model step, and apply, with progress and each failure's reason. | `check`, `plan`, `model`, `apply` |
 | Review | Each draft beside its current guide, with its sources. Accept one or many, or flag it to redo. | `accept`, and reading the diff |
 
 The Run screen starts the same model step. If `claude` is not installed, it says so. A session that holds file tools must not do this step by hand.
@@ -185,6 +185,23 @@ Run on 2026-11-03 with Sonnet through `claude -p`, using the `catalog-guides` sk
 - **The batch size stays 5.** At about $0.08 per service it costs less than the small test's batch.
 
 A second run, on Amazon, The New York Times, and PayPal with web tools only, took 67 s. Many help sites refuse a tool, so the instructions now try up to 4 pages for a service before leaving it out, and the log shows why it was left out. PayPal and the Times gave drafts. Amazon's pages answered 503 both days, so it stays missing.
+
+## Haiku trial
+
+Run on 2026-11-03 with `prompt.md` as the whole system prompt, on Chase, Etsy, Facebook, GitHub, and PayPal. All five were reviewed guides, flagged in a copy of the repo, so each request held the current sections and could answer `unchanged`. Both models ran the same batch.
+
+| Model | Turns | Cost | Time | Drafts | Unchanged |
+| --- | --- | --- | --- | --- | --- |
+| Haiku | 20 | $0.09 | 77 s | 4 | 2 |
+| Sonnet | 17 | $0.20 | 49 s | 4 | 4 |
+
+- **Both held to the rules.** Each left PayPal out after its pages answered 403, said which pages failed, and passed `apply` for the other 4.
+- **Haiku rewrote two guides that still matched.** For Chase it dropped a "Sign in" step and cited two addresses for the same alerts page. For Etsy it reworded the steps and dropped the PayPal note. Each rewrite is another guide for Ken to read.
+- **Sonnet changed only cited addresses.** It kept all 4 guides, updating Chase's and Etsy's sources to the pages it read.
+- **Haiku cost 55% less but wrote 3 times the output,** 12,062 tokens against 3,714. Sonnet's run also used Haiku, to read pages.
+- **The session saved nothing.** No folder appeared in `~/.claude/projects`.
+
+Not measured: Haiku on a service with no guide yet.
 
 ## Tests that matter
 

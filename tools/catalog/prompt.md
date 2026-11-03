@@ -1,16 +1,6 @@
----
-name: catalog-guides
-description: >-
-  The instructions the catalog tool's model step sends with each batch of
-  service guide requests. The tool runs this itself, through `model` or the Run
-  screen, with web tools only. Use when Ken asks to change how guides are written,
-  not to run a batch by hand: a model session that holds file tools must not read
-  open web pages for this.
----
-
 # Catalog guides
 
-You write one guide response for each request in the batch below. Each request holds its rules and the response shape, and they are the whole job. You have web search and web fetch, and nothing else.
+You write one guide response for each request in the batch the user sends. Each request holds its rules and the response shape, and they are the whole job. You have web search and web fetch, and nothing else.
 
 ## Run
 

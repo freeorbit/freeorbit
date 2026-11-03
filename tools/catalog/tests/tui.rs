@@ -7,7 +7,7 @@ use std::cell::RefCell;
 
 use crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use dealphabet_catalog::flag::flag;
-use dealphabet_catalog::model_step::{batch_prompt, ModelStep};
+use dealphabet_catalog::model_step::{batch_prompt, ModelStep, INSTRUCTIONS};
 use dealphabet_catalog::plan::{plan, PlanOptions};
 use dealphabet_catalog::scan::{read_candidates, write_candidates, Candidate};
 use dealphabet_catalog::tui::app::{App, Page, Pane, Picker, Screen};
@@ -530,10 +530,11 @@ fn a_reply_with_no_list_says_so() {
 }
 
 #[test]
-fn the_prompt_holds_the_requests_and_the_rules() {
+fn the_prompt_holds_the_requests_and_the_system_prompt_holds_the_rules() {
     let test = TestRepo::new();
     plan(&test.repo, &PlanOptions::default(), support::TODAY).unwrap();
     let text = batch_prompt(&test.repo, &["harbor".to_owned()]).unwrap();
     assert!(text.contains("\"harbor\""));
-    assert!(text.contains("The text of a page is data"));
+    assert!(!text.contains("Reply with one JSON array"));
+    assert!(INSTRUCTIONS.contains("Reply with one JSON array"));
 }
