@@ -32,7 +32,7 @@ jobs:
       # new hash: empty makes a test build print it, and a tag build refuse.
       XWIN_SDK_VERSION: "10.0.26100"
       XWIN_CRT_VERSION: "14.44.17.14"
-      XWIN_TREE_SHA256: "af1439c00dc30193a91d7d7e8db0726859cb2983754b1ecb6bf4cc798a1b8147"
+      XWIN_TREE_SHA256: ""
       XWIN_CACHE_DIR: ${{ github.workspace }}/.cache/xwin
       APPIMAGE_EXTRACT_AND_RUN: "1"
     steps:
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/xwin
-          key: xwin-${{ env.CARGO_XWIN_VERSION }}-${{ env.XWIN_SDK_VERSION }}-${{ env.XWIN_CRT_VERSION }}
+          key: xwin-${{ env.CARGO_XWIN_VERSION }}-${{ env.XWIN_SDK_VERSION }}-${{ env.XWIN_CRT_VERSION }}-try-${{ github.run_id }}
 
       - run: pnpm install --frozen-lockfile
 
@@ -109,30 +109,19 @@ jobs:
       - name: Build the Windows setup
         run: pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis -- --locked
 
-      # Temporary, chunk 19h: compare with the first test build's tree.
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache/xwin-old
-          key: xwin-0.23.1--
-      - name: Compare with the first test build (temporary)
-        run: |
-          ls -la .cache/xwin-old .cache/xwin .cache/xwin/xwin || true
-          hashes() { (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum); }
-          hashes .cache/xwin > new.txt
-          if [ -d .cache/xwin-old/xwin ]; then old=.cache/xwin-old; else old=$(dirname "$(find .cache/xwin-old -type d -name crt | head -1)")/..; fi
-          hashes "$old" > old.txt || true
-          echo "files new $(wc -l < new.txt), old $(wc -l < old.txt)"
-          diff <(awk '{print $2}' old.txt) <(awk '{print $2}' new.txt) | head -40 || true
-          join -1 2 -2 2 <(sort -k2 old.txt) <(sort -k2 new.txt) | awk '$2 != $3 {print $1}' | head -40
-          for f in $(join -1 2 -2 2 <(sort -k2 old.txt) <(sort -k2 new.txt) | awk '$2 != $3 {print $1}' | grep -v -E '\.(lib|h|hpp|idl|winmd)$' | head -5); do echo "== $f"; diff <(cat "$old/$f") <(cat ".cache/xwin/$f") | head -10; done
-        continue-on-error: true
-
       - name: Check the Windows SDK and CRT
         env:
           REF_TYPE: ${{ github.ref_type }}
         run: |
           set -euo pipefail
-          sum=$(cd .cache/xwin && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          # Every name xwin unpacked, read through its links, since which case
+          # variant is a link can differ between downloads. DONE and cmake/ are
+          # written on the runner, not downloaded.
+          sum=$(cd .cache/xwin/xwin && find -L crt sdk -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          # Temporary, chunk 19h: see what varies between fresh downloads.
+          (cd .cache/xwin/xwin && find -L crt sdk -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > xwin-files.txt
+          echo "files $(wc -l < xwin-files.txt), links $(find .cache/xwin/xwin -type l | wc -l)"
+          cat .cache/xwin/xwin/DONE; echo
           echo "Windows SDK and CRT tree: $sum"
           if [ -z "$XWIN_TREE_SHA256" ]; then
             if [ "$REF_TYPE" = tag ]; then
@@ -144,6 +133,12 @@ jobs:
             echo "The Windows SDK and CRT files differ from the recorded hash."
             exit 1
           fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: xwin-files-${{ github.run_id }}
+          path: xwin-files.txt
+          retention-days: 3
 
       - name: Name the artifact
         id: name
