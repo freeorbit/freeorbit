@@ -21,7 +21,7 @@
   let pluginList;
   if (plugins === "none") pluginList = `<p class="shell-empty">None installed yet</p>`;
   else if (plugins === "off") pluginList = `<p class="shell-empty">None turned on</p>`;
-  else pluginList = link("gmail", "mail", "De-Google Gmail");
+  else pluginList = link("gmail", "mail", "Uplink");
 
   let status;
   if (jobs.length === 0) {

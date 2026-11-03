@@ -1,0 +1,298 @@
+import {
+  commands,
+  percent,
+  unwrap,
+  type CopyFolder,
+  type CopyView,
+  type MoveProvider,
+  type MoveView,
+} from "@freeorbit/plugin-client";
+import { Button, Pill } from "@freeorbit/ui-kit";
+
+import { PLUGIN } from "../../plugin.ts";
+import { ConnectForm } from "../../ConnectForm.tsx";
+import { StepHelp } from "../../StepHelp.tsx";
+import { copyMatches, copyPill, copyResult } from "./moveNotes.ts";
+import styles from "./MoveSteps.module.css";
+
+// gm-move-connect, gm-move-connect-refused, gm-move-imap-ready, gm-move
+// (GM-07). This app copies mail into the new mailbox over IMAP.
+export function CopyMail({
+  copy,
+  provider,
+  address,
+  busy,
+  run,
+}: {
+  copy: CopyView;
+  provider: MoveProvider;
+  address: string;
+  busy: boolean;
+  run: (action: () => Promise<MoveView>) => Promise<void>;
+}) {
+  const site = provider.siteName;
+  const ticked = copy.folders.filter((f) => f.included);
+  const started = ticked.some((f) => f.state !== "pending");
+  const help = copy.connected
+    ? `Mail is copied into ${address} and nothing in Gmail changes. You can leave this page while it copies. A message with more than one folder is copied into each ticked folder, as Gmail shows it.`
+    : `This app signs in to your ${site} mailbox and copies your mail into it. ${site} may want an app password for this, which you make in ${site}'s settings. The password is kept in this computer's keychain. Nothing in Gmail changes.`;
+  const pill = copyPill(copy);
+
+  return (
+    <div className={styles.pane}>
+      <div className={styles.head}>
+        <h2 className={styles.title}>Mail</h2>
+        <Pill tone={pill.tone}>{pill.label}</Pill>
+        {copy.connected && copy.phase !== "running" && (
+          <span className={styles.connected}>
+            Connected as {copy.user} ·{" "}
+            <button
+              type="button"
+              className={styles.inlineLink}
+              onClick={() => void run(() => unwrap(commands.uplinkCopyDisconnect()))}
+              disabled={busy}
+            >
+              Change
+            </button>
+          </span>
+        )}
+        {copy.phase === "running" && (
+          <span className={styles.headAction}>
+            <Button onClick={() => void run(async () => (await unwrap(commands.pauseJobs(PLUGIN)), unwrap(commands.uplinkMoveState())))}>
+              Pause
+            </Button>
+          </span>
+        )}
+      </div>
+      <StepHelp stepId="move.copy" title={`About copying mail to ${site}`}>
+        {help}
+      </StepHelp>
+      {!copy.connected ? (
+        <Connect provider={provider} address={address} busy={busy} run={run} />
+      ) : !started ? (
+        <Ready copy={copy} site={site} busy={busy} run={run} />
+      ) : (
+        <Progress copy={copy} address={address} busy={busy} run={run} />
+      )}
+    </div>
+  );
+}
+
+// gm-move-connect, gm-move-connect-refused: sign in to the new mailbox.
+function Connect({
+  provider,
+  address,
+  busy,
+  run,
+}: {
+  provider: MoveProvider;
+  address: string;
+  busy: boolean;
+  run: (action: () => Promise<MoveView>) => Promise<void>;
+}) {
+  return (
+    <ConnectForm
+      label="Connect to your new mailbox"
+      server={provider.imapHost ?? ""}
+      user={address}
+      appPasswordPage={provider.appPasswordPage ?? null}
+      site={provider.siteName}
+      why="To copy mail into your new mailbox and read forwarded mail. It connects to no other server for this. You can change the server later, and it asks again."
+      after="Signing in checks the password. Nothing is copied yet."
+      busy={busy}
+      onConnect={async (host, port, user, password) => {
+        let refused: string | null = null;
+        await run(async () => {
+          const result = await unwrap(commands.uplinkCopyConnect(host, port, user, password));
+          refused = result.refused ?? null;
+          return result.view;
+        });
+        return refused;
+      }}
+    />
+  );
+}
+
+function Ready({
+  copy,
+  site,
+  busy,
+  run,
+}: {
+  copy: CopyView;
+  site: string;
+  busy: boolean;
+  run: (action: () => Promise<MoveView>) => Promise<void>;
+}) {
+  const ticked = copy.folders.filter((f) => f.included);
+  return (
+    <>
+      <div className={styles.label}>Folders to copy</div>
+      <div className={styles.choices}>
+        <div className={`${styles.choice} ${styles.choiceHead}`}>
+          <span />
+          <span>Folder</span>
+          <span>Messages</span>
+          <span>Goes to</span>
+        </div>
+        {copy.folders.map((folder) => (
+          <label key={folder.name} className={folder.included ? styles.choice : `${styles.choice} ${styles.off}`}>
+            <input
+              type="checkbox"
+              checked={folder.included}
+              disabled={busy}
+              onChange={() =>
+                void run(() => unwrap(commands.uplinkMoveChoose("folder", folder.name, !folder.included)))
+              }
+            />
+            <span className={styles.choiceName}>{folder.name}</span>
+            <span>{folder.count.toLocaleString()}</span>
+            <span>{folder.included ? destination(folder) : "Left out"}</span>
+          </label>
+        ))}
+      </div>
+      <p className={styles.quiet}>
+        A folder that already exists at {site} gets the mail added. Nothing there is deleted or replaced.
+      </p>
+      <div className={styles.total}>
+        {copy.copies.toLocaleString()} copies into {ticked.length} {ticked.length === 1 ? "folder" : "folders"}.
+        It keeps going if you leave.
+      </div>
+      <div className={styles.row}>
+        <Button
+          variant="primary"
+          disabled={busy || ticked.length === 0}
+          onClick={() => void run(() => unwrap(commands.uplinkCopyStart()))}
+        >
+          Start copying
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function destination(folder: CopyFolder) {
+  if (!folder.destination) return "";
+  const name = folder.destination === "INBOX" ? "Inbox" : folder.destination;
+  return folder.newFolder ? `→ ${name}, new` : `→ ${name}`;
+}
+
+function Progress({
+  copy,
+  address,
+  busy,
+  run,
+}: {
+  copy: CopyView;
+  address: string;
+  busy: boolean;
+  run: (action: () => Promise<MoveView>) => Promise<void>;
+}) {
+  const ticked = copy.folders.filter((f) => f.included);
+  const copied = ticked.reduce((sum, f) => sum + f.copied, 0);
+  const total = copy.total || copy.copies;
+  const failed = ticked.some((f) => f.state === "failed");
+  return (
+    <>
+      <p className={styles.lead}>
+        {copy.phase === "running" ? "Copying" : "Copied"} {ticked.length} {ticked.length === 1 ? "folder" : "folders"} to {address}.
+      </p>
+      <div className={styles.progressBox}>
+        <div className={styles.progressHead}>
+          <span className={styles.strong}>
+            {copied.toLocaleString()} of {copy.copies.toLocaleString()} copies
+          </span>
+          {copy.phase === "running" && <span className={styles.done}>{percent(copy.done, total)}</span>}
+        </div>
+        <div className={styles.track}>
+          <span style={{ width: `${Math.min(100, copy.copies ? (copied / copy.copies) * 100 : 0)}%` }} />
+        </div>
+      </div>
+      <div className={styles.folderRows}>
+        <div className={`${styles.folderRow} ${styles.choiceHead}`}>
+          <span>Folder</span>
+          <span>Messages</span>
+          <span>Status</span>
+          <span />
+        </div>
+        {copy.folders.map((folder) => (
+          <div key={folder.name} className={folder.included ? styles.folderRow : `${styles.folderRow} ${styles.off}`}>
+            <span className={styles.choiceName}>{folder.name}</span>
+            <span>{folder.count.toLocaleString()}</span>
+            <span className={folder.state === "copied" ? styles.same : undefined}>{status(folder)}</span>
+            <span>
+              {folder.state === "failed" && (
+                <Button disabled={busy || copy.phase === "running"} onClick={() => void run(() => unwrap(commands.uplinkCopyStart()))}>
+                  Retry
+                </Button>
+              )}
+              {!folder.included && folder.state !== "copied" && (
+                <Button
+                  disabled={busy || copy.phase === "running"}
+                  onClick={() => void run(() => unwrap(commands.uplinkMoveChoose("folder", folder.name, true)))}
+                >
+                  Include
+                </Button>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+      {copy.phase === "paused" && (
+        <div className={styles.row}>
+          <Button
+            variant="primary"
+            disabled={busy}
+            onClick={() =>
+              void run(async () => (await unwrap(commands.resumeJobs(PLUGIN)), unwrap(commands.uplinkMoveState())))
+            }
+          >
+            Resume
+          </Button>
+        </div>
+      )}
+      {copy.phase !== "running" && copy.phase !== "paused" && !failed && ticked.some((f) => f.state === "pending") && (
+        <div className={styles.row}>
+          <Button variant="primary" disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkCopyStart()))}>
+            Copy the rest
+          </Button>
+        </div>
+      )}
+      <p className={styles.footnote}>Folders that finished stay copied if another one fails.</p>
+    </>
+  );
+}
+
+function status(folder: CopyFolder) {
+  switch (folder.state) {
+    case "copied":
+      return folder.turnedAway > 0 ? `Copied. ${folder.message}` : "Copied";
+    case "copying":
+      return `Copying, ${folder.copied.toLocaleString()} so far`;
+    case "failed":
+      return `Failed. ${folder.message}`;
+    case "left-out":
+      return "Left out. Not copied.";
+    default:
+      return "Waiting";
+  }
+}
+
+/** The check rows for copied folders, counted on the new side (GM-10). */
+export function CopyCheckRows({ copy, site }: { copy: CopyView; site: string }) {
+  return (
+    <>
+      {copy.folders
+        .filter((folder) => folder.included)
+        .map((folder) => (
+          <tr key={folder.name}>
+            <td className={styles.strong}>{folder.name}</td>
+            <td>{folder.count.toLocaleString()}</td>
+            <td>{folder.counted === null || folder.counted === undefined ? "Not counted" : folder.counted.toLocaleString()}</td>
+            <td className={copyMatches(folder) ? styles.same : undefined}>{copyResult(folder, site)}</td>
+          </tr>
+        ))}
+    </>
+  );
+}
+

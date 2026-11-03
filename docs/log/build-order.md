@@ -1,6 +1,6 @@
 # Build order
 
-The order every area's stories are built in, chunk by chunk. An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/degoogle-gmail/user-stories.md). How to run the checks is in [development.md](../workflow/development.md). To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file. Finished chunks are in [chunks-done.md](chunks-done.md).
+The order every area's stories are built in, chunk by chunk. An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/uplink/user-stories.md). How to run the checks is in [development.md](../workflow/development.md). To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file. Finished chunks are in [chunks-done.md](chunks-done.md).
 
 ## How a build order is made
 
@@ -48,7 +48,7 @@ flowchart TD
 
 ### De-Google Gmail
 
-Steps: stories accepted 2026-10-29. [Frames](../design/frames/degoogle-gmail) accepted 2026-10-30. [Architecture](../plugins/degoogle-gmail/architecture.md) done 2026-10-29. The [test-data spec](../plugins/degoogle-gmail/test-data.md) was accepted 2026-11-02. The chunk 20d frames were accepted 2026-11-01. The chunk 20e frames were accepted 2026-11-01. GM-29 and `gm-ai-tool-ask` accepted 2026-11-03.
+Steps: stories accepted 2026-10-29. [Frames](../design/frames/uplink) accepted 2026-10-30. [Architecture](../plugins/uplink/architecture.md) done 2026-10-29. The [test-data spec](../plugins/uplink/test-data.md) was accepted 2026-11-02. The chunk 20d frames were accepted 2026-11-01. The chunk 20e frames were accepted 2026-11-01. GM-29 and `gm-ai-tool-ask` accepted 2026-11-03.
 
 Why this order: the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
 
@@ -99,8 +99,8 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19e. Publish to the host | APP-27 | App | Copies a staged draft to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the domain and chunk 19f. |
-| 19g. Rename the Gmail plugin | None | De-Google Gmail | Gives the built-in plugin its space-theme name, with "for Gmail™" in its line, and a new plugin id, before the first public release. | None | Not started | Waits on the plugin name, chosen and checked by the method in [naming.md](../research/naming.md#how-a-name-is-checked). |
+| 19h. Pin the build downloads | None | App | Fixes SEC-042: the release build fetches linuxdeploy, its AppImage plugin, and the Windows SDK at fixed versions and checks each against a SHA-256 kept in the repo before the installers are signed. | None | Not started | Before 19e. Needs a CI run to prove the build still works. |
+| 19e. Publish to the host | APP-27 | App | Copies a staged draft to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and chunk 19h. |
 
 ## Open questions
 

@@ -15,10 +15,10 @@ mod tests {
 
     fn tracked() -> Vec<Tracked> {
         vec![Tracked {
-            plugin: "degoogle-gmail",
-            spec_updated: crate::degoogle_gmail::SPEC_UPDATED,
-            generator_updated: crate::degoogle_gmail::GENERATOR_UPDATED,
-            spec_fingerprint: crate::degoogle_gmail::SPEC_FINGERPRINT,
+            plugin: freeorbit_uplink::ID,
+            spec_updated: crate::uplink::SPEC_UPDATED,
+            generator_updated: crate::uplink::GENERATOR_UPDATED,
+            spec_fingerprint: crate::uplink::SPEC_FINGERPRINT,
         }]
     }
 

@@ -56,7 +56,7 @@ Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a
 
 ```bash
 python3 tools/design/render.py                    # every frame
-python3 tools/design/render.py degoogle-gmail     # one area
+python3 tools/design/render.py uplink     # one area
 python3 tools/design/render.py gm-accounts gm-move
 ```
 

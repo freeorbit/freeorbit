@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-accounts-tell-ai</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .tell { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
+  .people { display: flex; flex-direction: column; min-height: 0; }
+  .people .rows2 { flex: 1; overflow: hidden; }
+  .rows2 { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: var(--radius); }
+  .rows2 > div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-2); align-items: center; padding: 6px var(--space-3); }
+  .rows2 > div + div { border-top: 1px solid var(--color-border); }
+  .rows2 .off { color: var(--color-text-muted); }
+  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
+  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+  .box-check.no { opacity: 0.35; }
+  .msg { display: flex; flex-direction: column; min-height: 0; }
+  .body-field { flex: 1; min-height: 160px; white-space: pre-line; line-height: 1.5; }
+  .gsteps > .hstack + .hstack { margin-top: var(--space-2); }
+  .gsteps .hstack { align-items: center; }
+  .msg.guided .body-field { flex: none; min-height: 0; }
+  /* Narrow: the list sits above the message. The list keeps a height of its
+     own, and the page scrolls instead of the panel clipping (APP-25). */
+  @media (max-width: 1100px) {
+    .tell { grid-template-columns: 1fr; flex: none; }
+    .people .rows2 { flex: none; max-height: 42vh; overflow-y: auto; }
+    .msg { overflow: visible; }
+    .body-field { flex: none; }
+  }
+</style>
+</head>
+<body data-nav="gmail" data-ai-on>
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
+    <h1 class="title">Accounts</h1>
+    <span class="pill s-progress">In progress</span>
+  </header>
+
+  <nav class="tabs">
+    <span class="tab">Checklist <span class="status">90 of 142</span></span>
+    <span class="tab">Scan <span class="status s-done">Done</span></span>
+    <span class="tab active">Tell your contacts <span class="status">12 picked</span></span>
+  </nav>
+
+  <div class="help">
+    <div class="grow">
+      <div class="help-title">About telling your contacts</div>
+      <p class="help-body">Pick who to tell, and edit the message. This app sends one message to each person from you@fastmail.com, and only after you confirm. You can tell nobody and still finish.</p>
+    </div>
+    <span class="help-hide">Hide</span>
+  </div>
+  <div class="tell mt-1">
+
+    <section class="people">
+      <div class="hstack"><span class="label" style="margin: 0">Who to tell</span><span class="small muted push">12 of 376 picked</span></div>
+      <div class="field placeholder mt-2">Search 380 contacts</div>
+      <div class="hstack mt-2"><span class="small accent-text">Pick all</span><span class="small accent-text">Pick none</span><span class="small muted push">From the contacts in your archive</span></div>
+      <div class="rows2 mt-2">
+      <div><span class="box-check on">✓</span><span><span class="medium">Lena Okafor</span><br><span class="small muted">lena.okafor@example.org</span></span></div>
+      <div><span class="box-check on">✓</span><span><span class="medium">Tomás Ruiz</span><br><span class="small muted">tomas.ruiz@example.net</span></span></div>
+      <div><span class="box-check on">✓</span><span><span class="medium">Priya Nair</span><br><span class="small muted">priya@example.com</span></span></div>
+      <div><span class="box-check"></span><span><span class="medium">Northside Dental</span><br><span class="small muted">front.desk@northside-dental.test</span></span></div>
+      <div><span class="box-check on">✓</span><span><span class="medium">Sam Whitlock</span><br><span class="small muted">sam.w@example.org</span></span></div>
+      <div class="off"><span class="box-check no"></span><span><span class="medium">Grandad</span><br><span class="small muted">No email address</span></span></div>
+      <div><span class="box-check"></span><span><span class="medium">Jo Abara</span><br><span class="small muted">jo.abara@example.net</span></span></div>
+        <div><span></span><span class="small muted">373 more</span></div>
+      </div>
+      <p class="small faint mt-2">4 contacts have no email address and cannot be told.</p>
+    </section>
+    <section class="panel fill msg">
+
+      <div class="label">The message</div>
+      <span class="small secondary">Subject</span>
+      <div class="field mt-1">My new email address</div>
+      <div class="hstack mt-3"><span class="small secondary">Message</span><span class="btn small outline push">Draft with the assistant</span></div>
+      <div class="field body-field mt-1">Hi,
+
+I have moved my email from you@gmail.com to you@fastmail.com. Please use the new address from now on.
+
+Mail to the old address still reaches me for a while.
+
+Thanks,</div>
+      <p class="small faint mt-2">Your old and new addresses are filled in. Change anything before it is sent. A draft uses only your two addresses and this message, and runs on this computer.</p>
+      <div class="hstack mt-3">
+        <span class="btn primary">Send to 12 people</span>
+        <span class="btn">Finish without telling anyone</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

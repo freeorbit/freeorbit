@@ -1,5 +1,5 @@
-//! The maintainer tool behind `plugins/degoogle-gmail/data/services/`. See
-//! `docs/plugins/degoogle-gmail/catalog-tool.md`. Commands and any later screen
+//! The maintainer tool behind `plugins/uplink/data/services/`. See
+//! `docs/plugins/uplink/catalog-tool.md`. Commands and any later screen
 //! are two doors to these functions.
 
 pub mod accept;

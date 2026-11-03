@@ -1690,8 +1690,8 @@ name = "freeorbit-catalog"
 version = "0.1.0-rc.1"
 dependencies = [
  "crossterm",
- "freeorbit-degoogle-gmail",
  "freeorbit-testdata",
+ "freeorbit-uplink",
  "ratatui",
  "reqwest",
  "rustls",
@@ -1729,38 +1729,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "freeorbit-degoogle-gmail"
-version = "0.1.0-rc.1"
-dependencies = [
- "async-imap",
- "flate2",
- "freeorbit-core",
- "freeorbit-plugin-api",
- "futures",
- "lettre",
- "psl",
- "quick-xml 0.41.0",
- "serde",
- "serde_json",
- "specta",
- "specta-typescript",
- "tar",
- "tempfile",
- "tokio",
- "tokio-rustls",
- "toml 1.1.8+spec-1.1.0",
- "url",
- "webpki-roots",
- "zip",
-]
-
-[[package]]
 name = "freeorbit-desktop"
 version = "0.1.0-rc.1"
 dependencies = [
  "freeorbit-core",
- "freeorbit-degoogle-gmail",
  "freeorbit-plugin-api",
+ "freeorbit-uplink",
  "serde",
  "serde_json",
  "specta",
@@ -1792,12 +1766,38 @@ version = "0.1.0-rc.1"
 dependencies = [
  "flate2",
  "freeorbit-core",
- "freeorbit-degoogle-gmail",
  "freeorbit-plugin-api",
+ "freeorbit-uplink",
  "serde_json",
  "tar",
  "tempfile",
  "toml 1.1.8+spec-1.1.0",
+ "zip",
+]
+
+[[package]]
+name = "freeorbit-uplink"
+version = "0.1.0-rc.1"
+dependencies = [
+ "async-imap",
+ "flate2",
+ "freeorbit-core",
+ "freeorbit-plugin-api",
+ "futures",
+ "lettre",
+ "psl",
+ "quick-xml 0.41.0",
+ "serde",
+ "serde_json",
+ "specta",
+ "specta-typescript",
+ "tar",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "toml 1.1.8+spec-1.1.0",
+ "url",
+ "webpki-roots",
  "zip",
 ]
 

@@ -1,0 +1,37 @@
+# The acceptance hash of each story when the test-data spec last covered it.
+# A story whose hash differs is stale until the next chunk start.
+# Written by `cargo run -p freeorbit-testdata -- covered uplink <ids>`.
+# Do not edit by hand. See docs/workflow/test-data-process.md.
+
+[stories]
+GM-01 = "be8fc0480127af5a"
+GM-02 = "2e9b8557204bbf3e"
+GM-03 = "0e3e4f2b5d0961cf"
+GM-04 = "f109f7aa8ac5f6cb"
+GM-05 = "f275d2fdb86793fd"
+GM-06 = "e547b8edbd6eced7"
+GM-07 = "078162e068be145b"
+GM-08 = "3e0912f5b6f752dd"
+GM-09 = "88d8145ce7c20bea"
+GM-10 = "5fbaccf2c3744c7c"
+GM-11 = "a280035ceb755962"
+GM-12 = "2c03ded7c0a9599e"
+GM-13 = "79bb7a3bf990da4e"
+GM-14 = "7383184bc9f909dc"
+GM-15 = "a449ef22e8c72f09"
+GM-16 = "5b2ba9952983fec0"
+GM-17 = "dda4557d20b070e6"
+GM-18 = "16fadf3a2b182a9f"
+GM-19 = "6349428d553d6a85"
+GM-20 = "ca6f4f9f63c7f28d"
+GM-21 = "c2b97368b87e2957"
+GM-22 = "59f8f6e7523dc42a"
+GM-23 = "991cc7a176939be7"
+GM-24 = "5274cc2f7f4614d0"
+GM-26 = "bf87186527649dc3"
+GM-27 = "a8fc63acabb98990"
+GM-28 = "4bf35e966b77fa7f"
+GM-29 = "00731d783b99828c"
+GM-30 = "d153fac13ea52d4b"
+GM-31 = "528114906f292bc9"
+GM-32 = "9eb8b263603dc131"

@@ -5,11 +5,11 @@
 //! The app never depends on this crate. Tests and the CLI do.
 
 pub mod coverage;
-pub mod degoogle_gmail;
 pub mod greenmail;
 pub mod rng;
 pub mod scenarios;
 pub mod stamp;
+pub mod uplink;
 
 use std::path::Path;
 use std::sync::Arc;
@@ -60,7 +60,7 @@ pub struct TestDataPlugin {
 }
 
 pub fn test_data_plugins() -> Vec<TestDataPlugin> {
-    vec![degoogle_gmail::plugin()]
+    vec![uplink::plugin()]
 }
 
 pub fn test_data_plugin(id: &str) -> Option<TestDataPlugin> {
@@ -72,7 +72,7 @@ pub fn test_data_plugin(id: &str) -> Option<TestDataPlugin> {
 /// The built-in plugins, as the shell registers them in
 /// `apps/desktop/src-tauri/src/lib.rs`.
 pub fn plugins() -> Vec<Arc<dyn Plugin>> {
-    vec![Arc::new(freeorbit_degoogle_gmail::DegoogleGmail::new())]
+    vec![Arc::new(freeorbit_uplink::Uplink::new())]
 }
 
 /// Open a data folder with the built-in plugins. Secrets stay in memory, so

@@ -10,7 +10,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@freeorbit/degoogle-gmail-ui": "workspace:*",
+    "@freeorbit/uplink-ui": "workspace:*",
     "@freeorbit/plugin-client": "workspace:*",
     "@freeorbit/ui-kit": "workspace:*",
     "@fontsource/noto-sans": "5.3.0",

@@ -116,7 +116,7 @@ function checkFrames(tracked, files) {
   const problems = [];
   const lists = [
     ["app", "docs/app/design/screens.md"],
-    ["degoogle-gmail", "docs/plugins/degoogle-gmail/design/screens.md"],
+    ["uplink", "docs/plugins/uplink/design/screens.md"],
   ];
   for (const [area, list] of lists) {
     const frames = tracked

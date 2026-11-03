@@ -23,11 +23,11 @@ import { BackupDialog, MoveFolderDialog, RestoreDialog } from "./DataDialogs.tsx
 import styles from "./Settings.module.css";
 import { UpdatesGroup } from "./UpdatesGroup.tsx";
 
-const ACCENTS: { id: Accent; label: string; swatch: string }[] = [
-  { id: "blue", label: "Blue", swatch: "#6cb4e8" },
-  { id: "sage", label: "Sage", swatch: "#8fbfb2" },
-  { id: "violet", label: "Violet", swatch: "#b2a2d6" },
-  { id: "amber", label: "Amber", swatch: "#d6b27e" },
+const ACCENTS: { id: Accent; label: string }[] = [
+  { id: "blue", label: "Blue" },
+  { id: "sage", label: "Sage" },
+  { id: "violet", label: "Violet" },
+  { id: "amber", label: "Amber" },
 ];
 
 /** The APP-26 rows: each choice, its label, and its options in order. */
@@ -191,7 +191,7 @@ export function Settings() {
                   disabled={busy}
                   onClick={() => choose(state.appearance, item.id)}
                 >
-                  <span className={styles.dot} style={{ background: item.swatch }} />
+                  <span className={styles.dot} data-swatch={item.id} />
                 </button>
               ))}
               <span className={styles.accentName}>{accentName}</span>

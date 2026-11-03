@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 
 use freeorbit_catalog::scan::{read_candidates, scan, write_candidates, Candidate};
-use freeorbit_degoogle_gmail::shipped_catalog;
-use freeorbit_testdata::degoogle_gmail::{scan_mailbox, takeout};
+use freeorbit_testdata::uplink::{scan_mailbox, takeout};
+use freeorbit_uplink::shipped_catalog;
 
 /// D17 with the token senders, as a Takeout zip and as a bare mbox.
 fn archives(dir: &Path) -> (PathBuf, PathBuf) {

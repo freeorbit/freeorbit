@@ -18,7 +18,7 @@ pub enum PluginError {
     Storage(#[from] rusqlite::Error),
     #[error("The app could not reach its saved data. Restart it and try again.")]
     StorageLock,
-    #[error("The app could not read or write that file. Check it is still there, then try again.")]
+    #[error("The app could not read or write that file. Check it is still there and the disk has room, then try again.")]
     Io(#[from] std::io::Error),
     #[error(transparent)]
     Secret(#[from] SecretError),

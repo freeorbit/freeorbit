@@ -139,91 +139,91 @@ export const commands = {
 	journeyPlace: () => typedError<JourneyPlace | null, CommandError>(__TAURI_INVOKE("journey_place")),
 	/**  Save where the user is, as they move (APP-09, APP-10). Quitting leaves it. */
 	setJourneyPlace: (pluginId: string, part: string, item: string) => typedError<JourneyPlace, CommandError>(__TAURI_INVOKE("set_journey_place", { pluginId, part, item })),
-	gmailJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("gmail_journey_status")),
+	uplinkJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_journey_status")),
 	/**  Record the Gmail journey as in progress (APP-09). */
-	gmailStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("gmail_start_journey")),
+	uplinkStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_start_journey")),
 	/**  The providers in snapshot order, and the pick if there is one (GM-03, GM-04). */
-	gmailProviderChoice: () => typedError<ProviderChoice_Serialize, CommandError>(__TAURI_INVOKE("gmail_provider_choice")),
+	uplinkProviderChoice: () => typedError<ProviderChoice_Serialize, CommandError>(__TAURI_INVOKE("uplink_provider_choice")),
 	/**  Record the provider the user picked. Nothing is picked until this (GM-04). */
-	gmailPickProvider: (providerId: string) => typedError<ProviderChoice_Serialize, CommandError>(__TAURI_INVOKE("gmail_pick_provider", { providerId })),
+	uplinkPickProvider: (providerId: string) => typedError<ProviderChoice_Serialize, CommandError>(__TAURI_INVOKE("uplink_pick_provider", { providerId })),
 	/**  The setup step for the picked provider, and the address if one is kept (GM-06). */
-	gmailSetup: () => typedError<Setup_Serialize | null, CommandError>(__TAURI_INVOKE("gmail_setup")),
+	uplinkSetup: () => typedError<Setup_Serialize | null, CommandError>(__TAURI_INVOKE("uplink_setup")),
 	/**  Check the new address and keep it, or say why it was refused (GM-06, GM-24). */
-	gmailUseAddress: (address: string) => typedError<UseAddress_Serialize, CommandError>(__TAURI_INVOKE("gmail_use_address", { address })),
+	uplinkUseAddress: (address: string) => typedError<UseAddress_Serialize, CommandError>(__TAURI_INVOKE("uplink_use_address", { address })),
 	/**  The move page (GM-07 to GM-10). */
-	gmailMoveState: () => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_state")),
+	uplinkMoveState: () => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_state")),
 	/**  Tick or untick a folder (`folder`) or a calendar (`calendar`). */
-	gmailMoveChoose: (kind: string, name: string, included: boolean) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_choose", { kind, name, included })),
+	uplinkMoveChoose: (kind: string, name: string, included: boolean) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_choose", { kind, name, included })),
 	/**
 	 *  Save an item where the user picked: a file for mail and contacts, a
 	 *  folder for calendars. The save runs as a job.
 	 */
-	gmailMoveSave: (item: MoveItem, path: string) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_save", { item, path })),
+	uplinkMoveSave: (item: MoveItem, path: string) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_save", { item, path })),
 	/**  "I imported it", "Skip", or undo a skip (`not-started`). */
-	gmailMoveMark: (item: MoveItem, state: ItemState) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_mark", { item, state })),
+	uplinkMoveMark: (item: MoveItem, state: ItemState) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_mark", { item, state })),
 	/**  The count the user typed from the new provider, or none to clear it (GM-10). */
-	gmailMoveCount: (item: MoveItem, count: number | null) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_count", { item, count })),
+	uplinkMoveCount: (item: MoveItem, count: number | null) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_count", { item, count })),
 	/**  Accept a count difference and go on (GM-10). */
-	gmailMoveAccept: (item: MoveItem) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_accept", { item })),
+	uplinkMoveAccept: (item: MoveItem) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_accept", { item })),
 	/**
 	 *  Approve the server the user typed, then sign in to it. The password is
 	 *  kept in the keychain only when the server accepts it.
 	 */
-	gmailCopyConnect: (server: string, port: number, user: string, password: string) => typedError<ConnectResult_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_connect", { server, port, user, password })),
+	uplinkCopyConnect: (server: string, port: number, user: string, password: string) => typedError<ConnectResult_Serialize, CommandError>(__TAURI_INVOKE("uplink_copy_connect", { server, port, user, password })),
 	/**  Forget the sign-in. Mail already copied stays (GM-07). */
-	gmailCopyDisconnect: () => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_disconnect")),
+	uplinkCopyDisconnect: () => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_copy_disconnect")),
 	/**  Start the copy, or retry the folders that are not copied yet (GM-07). */
-	gmailCopyStart: () => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_start")),
+	uplinkCopyStart: () => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_copy_start")),
 	/**  Count each copied folder in the new mailbox (GM-10). */
-	gmailCopyCount: () => typedError<CountResult_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_count")),
+	uplinkCopyCount: () => typedError<CountResult_Serialize, CommandError>(__TAURI_INVOKE("uplink_copy_count")),
 	/**  Accept a folder's count difference and go on (GM-10). */
-	gmailCopyAccept: (folder: string) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_copy_accept", { folder })),
+	uplinkCopyAccept: (folder: string) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_copy_accept", { folder })),
 	/**
 	 *  Record a forwarding step the user did in Gmail (GM-11). This app never
 	 *  changes Gmail.
 	 */
-	gmailForwardStep: (step: ForwardStep) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_forward_step", { step })),
+	uplinkForwardStep: (step: ForwardStep) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_forward_step", { step })),
 	/**  Mark a filter or label "recreate myself" or "ignore", or clear it (GM-12). */
-	gmailReviewMark: (kind: string, key: string, mark: Mark | null) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("gmail_review_mark", { kind, key, mark })),
+	uplinkReviewMark: (kind: string, key: string, mark: Mark | null) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_review_mark", { kind, key, mark })),
 	/**  The Tell your contacts tab (GM-19, GM-20). */
-	gmailTellState: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_state")),
+	uplinkTellState: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_state")),
 	/**  Pick or unpick people by address, or every contact with `all`. */
-	gmailTellPick: (emails: string[], picked: boolean, all: boolean) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_pick", { emails, picked, all })),
+	uplinkTellPick: (emails: string[], picked: boolean, all: boolean) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_pick", { emails, picked, all })),
 	/**  Keep the edited subject and body. */
-	gmailTellMessage: (subject: string, body: string) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_message", { subject, body })),
+	uplinkTellMessage: (subject: string, body: string) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_message", { subject, body })),
 	/**  Put the assistant's draft in the message box (GM-30). */
-	gmailTellUseDraft: (body: string) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_use_draft", { body })),
+	uplinkTellUseDraft: (body: string) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_use_draft", { body })),
 	/**  Discard the draft and return to the template (GM-30). */
-	gmailTellUseTemplate: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_use_template")),
+	uplinkTellUseTemplate: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_use_template")),
 	/**
 	 *  After the user confirms: approve the SMTP server named in the
 	 *  confirmation, then send one message to each person as a job (GM-20).
 	 */
-	gmailTellSend: (server: string, port: number) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_send", { server, port })),
+	uplinkTellSend: (server: string, port: number) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_send", { server, port })),
 	/**  "I sent it": the user sent the message at their provider themselves. */
-	gmailTellTold: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_told")),
+	uplinkTellTold: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_told")),
 	/**  "Finish without telling anyone" (GM-19). */
-	gmailTellFinishWithout: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("gmail_tell_finish_without")),
+	uplinkTellFinishWithout: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_finish_without")),
 	/**  The Finish part page (GM-21, GM-22, GM-23). */
-	gmailFinish: () => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_finish")),
+	uplinkFinish: () => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("uplink_finish")),
 	/**  Check the new mailbox now (GM-21). */
-	gmailWatchCheck: () => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_check")),
+	uplinkWatchCheck: () => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("uplink_watch_check")),
 	/**
 	 *  Read a newer Takeout for new senders only. The Prepare archive and the
 	 *  move stay as they are (GM-21).
 	 */
-	gmailWatchTakeout: (path: string) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_takeout", { path })),
+	uplinkWatchTakeout: (path: string) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("uplink_watch_takeout", { path })),
 	/**  Add a proposed service to Accounts, or dismiss it (GM-21). */
-	gmailWatchDecide: (organization: string, accept: boolean) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_decide", { organization, accept })),
+	uplinkWatchDecide: (organization: string, accept: boolean) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("uplink_watch_decide", { organization, accept })),
 	/**  Stop or start watching. Waiting senders stay (GM-21). */
-	gmailWatchStop: (stopped: boolean) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_watch_stop", { stopped })),
+	uplinkWatchStop: (stopped: boolean) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("uplink_watch_stop", { stopped })),
 	/**  Mark the final backup done, skip it, or undo either (GM-22). */
-	gmailFinishBackup: (state: BackupState) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_finish_backup", { state })),
+	uplinkFinishBackup: (state: BackupState) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("uplink_finish_backup", { state })),
 	/**
 	 *  Keep Gmail dormant, or record that deletion was started on Google's page.
 	 *  Either finishes the journey (GM-23).
 	 */
-	gmailRetire: (choice: RetireChoice) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("gmail_retire", { choice })),
+	uplinkRetire: (choice: RetireChoice) => typedError<Finish_Serialize, CommandError>(__TAURI_INVOKE("uplink_retire", { choice })),
 	/**  Jobs the shell's status bar shows (GM-01, and later long jobs). */
 	listJobs: () => typedError<JobSnapshot[], CommandError>(__TAURI_INVOKE("list_jobs")),
 	/**  Continue paused jobs for one plugin (APP-11). */
@@ -235,55 +235,55 @@ export const commands = {
 	/**  Hide or show one step's explanation. It stays hidden across a restart (APP-23). */
 	setHelpHidden: (pluginId: string, stepId: string, hidden: boolean) => typedError<string[], CommandError>(__TAURI_INVOKE("set_help_hidden", { pluginId, stepId, hidden })),
 	/**  The Takeout file, the read, and the summary (GM-01, GM-02). */
-	gmailPrepareStatus: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_prepare_status")),
+	uplinkPrepareStatus: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_prepare_status")),
 	/**  Remember an archive the user picked. This does not read it (GM-01). */
-	gmailNoteArchive: (path: string) => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_note_archive", { path })),
+	uplinkNoteArchive: (path: string) => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_note_archive", { path })),
 	/**  Read the picked archive from the start (GM-01, GM-02). */
-	gmailReadArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_read_archive")),
+	uplinkReadArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_read_archive")),
 	/**  Forget the archive and the summary. The file on disk is left as it is (GM-01, GM-02). */
-	gmailForgetArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_forget_archive")),
+	uplinkForgetArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_forget_archive")),
 	/**
 	 *  Approve the server the user typed, then sign in to Gmail read-only with
 	 *  the app password. The password is kept in the keychain only when Gmail
 	 *  accepts it (GM-26).
 	 */
-	gmailImapConnect: (server: string, port: number, user: string, password: string) => typedError<GmailImapResult_Serialize, CommandError>(__TAURI_INVOKE("gmail_imap_connect", { server, port, user, password })),
+	uplinkImapConnect: (server: string, port: number, user: string, password: string) => typedError<GmailImapResult_Serialize, CommandError>(__TAURI_INVOKE("uplink_imap_connect", { server, port, user, password })),
 	/**  Count each Gmail folder again, live (GM-26). */
-	gmailImapRecount: () => typedError<GmailImapResult_Serialize, CommandError>(__TAURI_INVOKE("gmail_imap_recount")),
+	uplinkImapRecount: () => typedError<GmailImapResult_Serialize, CommandError>(__TAURI_INVOKE("uplink_imap_recount")),
 	/**  Forget the app password. What was read, scanned, or copied stays (GM-26). */
-	gmailImapDisconnect: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_imap_disconnect")),
+	uplinkImapDisconnect: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_imap_disconnect")),
 	/**  Organizations found so far, and whether the scan is running (GM-13). */
-	gmailScanStatus: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_scan_status")),
+	uplinkScanStatus: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_scan_status")),
 	/**  Scan the Takeout mailbox that was already read. Headers only (GM-13). */
-	gmailStartScan: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_start_scan")),
+	uplinkStartScan: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_start_scan")),
 	/**  Move a service into a category. The move sticks across a plugin update (GM-14). */
-	gmailSetServiceCategory: (organization: string, categoryId: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_set_service_category", { organization, categoryId })),
+	uplinkSetServiceCategory: (organization: string, categoryId: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_set_service_category", { organization, categoryId })),
 	/**  Move a service earlier or later inside its category (GM-15). */
-	gmailMoveService: (organization: string, direction: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_service", { organization, direction })),
+	uplinkMoveService: (organization: string, direction: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_service", { organization, direction })),
 	/**  Move a category earlier or later. This leaves the suggestion (GM-15). */
-	gmailMoveCategory: (categoryId: string, direction: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_move_category", { categoryId, direction })),
+	uplinkMoveCategory: (categoryId: string, direction: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_category", { categoryId, direction })),
 	/**  Put the groups and the rows back on the suggested order (GM-15). */
-	gmailResetServiceOrder: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_reset_service_order")),
+	uplinkResetServiceOrder: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_reset_service_order")),
 	/**  Record what the user did with one service. This does not log in or send mail (GM-17). */
-	gmailSetServiceStatus: (organization: string, status: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_set_service_status", { organization, status })),
+	uplinkSetServiceStatus: (organization: string, status: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_set_service_status", { organization, status })),
 	/**  Add a service the scan missed, by name (GM-32). */
-	gmailAddService: (name: string) => typedError<GmailServiceAdded_Serialize, CommandError>(__TAURI_INVOKE("gmail_add_service", { name })),
+	uplinkAddService: (name: string) => typedError<GmailServiceAdded_Serialize, CommandError>(__TAURI_INVOKE("uplink_add_service", { name })),
 	/**  Remove a service the user added, with its status (GM-32). */
-	gmailRemoveService: (organization: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("gmail_remove_service", { organization })),
+	uplinkRemoveService: (organization: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_remove_service", { organization })),
 	/**
 	 *  Write the whole checklist to a file the user chose (GM-27), through a save
 	 *  target like the move's files. `format` is `markdown` or `csv`.
 	 */
-	gmailExportChecklist: (format: string, path: string) => typedError<null, CommandError>(__TAURI_INVOKE("gmail_export_checklist", { format, path })),
+	uplinkExportChecklist: (format: string, path: string) => typedError<null, CommandError>(__TAURI_INVOKE("uplink_export_checklist", { format, path })),
 	/**
 	 *  The guide on an open service: ours, the user's, and whether ours was
 	 *  updated since they saved theirs (GM-16, GM-31).
 	 */
-	gmailServiceGuide: (organization: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("gmail_service_guide", { organization })),
+	uplinkServiceGuide: (organization: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_service_guide", { organization })),
 	/**  Save the user's own guide. With nothing in it, it works like Clear (GM-31). */
-	gmailSaveGuide: (organization: string, guide: OwnGuide_Deserialize) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("gmail_save_guide", { organization, guide })),
+	uplinkSaveGuide: (organization: string, guide: OwnGuide_Deserialize) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_save_guide", { organization, guide })),
 	/**  Clear, or "Use our guide": remove the user's own guide (GM-31). */
-	gmailClearGuide: (organization: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("gmail_clear_guide", { organization })),
+	uplinkClearGuide: (organization: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_clear_guide", { organization })),
 };
 
 /* Constants */
@@ -294,6 +294,8 @@ export const GUIDE_ACTION = "guide-proposal" as const;
 export const PROVIDERS_ACTION = "ask-providers" as const;
 
 export const SENDER_ACTION = "explain-sender" as const;
+
+export const UPLINK_ID = "uplink" as const;
 
 /* Types */
 /**  A built-in accent (APP-22). Blue until the user changes it (decision 2026-10-30). */

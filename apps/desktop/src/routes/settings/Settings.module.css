@@ -41,7 +41,7 @@
   height: 6px;
   margin-top: var(--space-2);
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-border);
 }
 
@@ -140,6 +140,22 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
+}
+
+.dot[data-swatch="blue"] {
+  background: var(--swatch-blue);
+}
+
+.dot[data-swatch="sage"] {
+  background: var(--swatch-sage);
+}
+
+.dot[data-swatch="violet"] {
+  background: var(--swatch-violet);
+}
+
+.dot[data-swatch="amber"] {
+  background: var(--swatch-amber);
 }
 
 .empty {

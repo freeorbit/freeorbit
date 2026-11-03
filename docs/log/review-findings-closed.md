@@ -8,6 +8,24 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-004](#err-004) | Medium | verified | One failed mailbox check stops the watch for good | plugins/degoogle-gmail/backend/src/finish/watch.rs:282 |
+| [MOD-037](#mod-037) | Medium | verified | On the checklist is defined three times, and a service accepted from the watch cannot be moved | plugins/degoogle-gmail/backend/src/services/placement.rs:446 |
+| [MOD-038](#mod-038) | Low | verified | A shown proposal rebuilds the whole checklist on every poll, and Move polls each second with nothing running | crates/core/src/ai/chat.rs:355 |
+| [ERR-005](#err-005) | Low | verified | Changing a line permission while its server is down erases the pick | crates/core/src/ai/tool_uses.rs:162 |
+| [UI-003](#ui-003) | Low | verified | A tool line says no tool fits when the server was not asked or did not answer | apps/desktop/src/routes/ToolUses.tsx:36 |
+| [UI-004](#ui-004) | Low | verified | The tool lists show nothing while they wait | apps/desktop/src/routes/settings/ToolServerRows.tsx:23 |
+| [CMT-010](#cmt-010) | Low | verified | A comment sits on the wrong function, and three lines no longer hold | plugins/degoogle-gmail/backend/src/services/guide_proposal.rs:151 |
+| [MOD-039](#mod-039) | Low | verified | Long components that MOD-031 did not cover | plugins/degoogle-gmail/ui/src/pages/accounts/Accounts.tsx:37 |
+| [MOD-040](#mod-040) | Low | verified | The test helper installed is copied five times in one crate | plugins/degoogle-gmail/backend/src/lib.rs:320 |
+| [STD-004](#std-004) | Medium | verified | The Overview shows fixed statuses, and a rule against that | `Overview.tsx:116` |
+| [ERR-001](#err-001) | Medium | verified | A failed copy, send, or archive job shows no reason, and a failed copy can stick | `copy/run.rs:72` |
+| [NAME-002](#name-002) | Low | verified | "Tool" means two different things in the assistant code | `proposal.rs:51` |
+| [NAME-003](#name-003) | Low | verified | Three words in the list have a second meaning in code | `watch.rs:50` |
+| [DEP-011](#dep-011) | Low | verified | async-executor 1.14.0 is yanked | Cargo.lock:236 |
+| [SEC-041](#sec-041) | Low | verified | The catalog model step runs in a temp folder with a name anyone can guess | tools/catalog/src/model_step.rs:138 |
+| [CMT-012](#cmt-012) | Low | verified | Five public functions in the catalog TUI have no comment | tools/catalog/src/tui/app.rs:74 |
+| [ERR-007](#err-007) | Low | verified | The catalog model step returns a bare String error | tools/catalog/src/model_step.rs:35 |
+| [TEST-004](#test-004) | Low | verified | page_addresses drops a real page when a picture word is earlier on its line | crates/core/src/ai/tool_uses.rs:336 |
 | [CMT-011](#cmt-011) | Low | verified | public_https says it keeps the tool off this computer, and it does not | tools/catalog/src/checks.rs:146 |
 | [ERR-006](#err-006) | Low | verified | The catalog screens hide a read failure, and every spawn error says not installed | tools/catalog/src/tui/app.rs:124 |
 | [STD-006](#std-006) | Medium | verified | The catalog model step can read and write any file while it reads web pages | tools/catalog/src/tui/model.rs:7 |
@@ -121,6 +139,312 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### ERR-004
+
+**One failed mailbox check stops the watch for good**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | save_check is the only writer of watch_state.problem (watch.rs:282, :287). view (:96-102) turns a stored problem into Takeout mode, should_check (:136-139) goes false, and run returns at :248-250 before it signs in, so nothing clears it. FinishWatch.tsx:45 hides Check now. |
+| Why it matters | One start with no network ends mailbox watching permanently. |
+| Suggestion | Keep trying while the problem is unreachable, clear refused when the sign-in changes, and keep Check now. Test that a later good check clears it. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### MOD-037
+
+**On the checklist is defined three times, and a service accepted from the watch cannot be moved**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | scan.rs:322-345 and checklist.rs:174-200 count scanned, accepted, and added rows. placement.rs:446-460 leaves out accepted rows, and require_service and require_in use it. |
+| Why it matters | Moving an accepted service fails with raw text naming no service. |
+| Suggestion | Have read_bare and require_visible use scan::visible_orgs, and keep the count rule in one place. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### MOD-038
+
+**A shown proposal rebuilds the whole checklist on every poll, and Move polls each second with nothing running**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-LIST |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | chat_state runs read_proposal on every poll (chat.rs:353-355), and guide_row calls scan::status then .find (guide_proposal.rs:66). Move.tsx:35 and Prepare.tsx:74 poll at a fixed 1000ms. Downgraded by verify: no user-visible slowdown shown. |
+| Why it matters | Work is repeated while nothing changes, the pattern MOD-029 stopped elsewhere. |
+| Suggestion | Build guide_row on scan::visible_row, and poll fast only while a job runs. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### ERR-005
+
+**Changing a line permission while its server is down erases the pick**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATE |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | tool_uses.rs:115-116 drops a saved pick that is not listed, ToolUses.tsx:93 sends null, and :162 overwrites server and tool. |
+| Why it matters | A briefly down server plus one change loses the user choice. |
+| Suggestion | Keep the saved pick when only the permission changed. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### UI-003
+
+**A tool line says no tool fits when the server was not asked or did not answer**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATUS |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | tool_server.rs:203-207 gives an empty list with the assistant off and for a server that does not answer. tool_uses.rs:272-275 reports NotAllowed for a server that is down. |
+| Why it matters | The status names the wrong state and sends the user to the wrong place. |
+| Suggestion | Carry not answering and assistant off as their own states. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### UI-004
+
+**The tool lists show nothing while they wait**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-UI |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | ToolServerRows.tsx:23 and ToolUses.tsx:51 render only an empty ErrorLine until the first reply, and tool_server.rs:24 allows 10 seconds per step per server. |
+| Why it matters | With a server down the section stays blank for 20 seconds or more. |
+| Suggestion | Show a short waiting line while the list is null. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### CMT-010
+
+**A comment sits on the wrong function, and three lines no longer hold**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | guide_proposal.rs:151 sits above broken_step. :1-2 and :78 say nothing else goes to the assistant, while proposal.rs:143-146 adds search and page text. docs/app/project-structure.md:83 is out of date. |
+| Why it matters | A wrong line about what a model receives misleads the next reader. |
+| Suggestion | Move the comment and reword the lines. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### MOD-039
+
+**Long components that MOD-031 did not cover**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | Accounts.tsx:37 is 199 lines, MoveItemStep.tsx:41 is 151, MoveCheck.tsx:13 is 134. |
+| Why it matters | Actions hide the page, and each step repeats its markup. |
+| Suggestion | Move Accounts actions into a hook, and split the two move components. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### MOD-040
+
+**The test helper installed is copied five times in one crate**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | fn installed at lib.rs:320, guide.rs:377, placement.rs:539, checklist.rs:216, export.rs:320. |
+| Why it matters | A change to how a test opens core means five edits. |
+| Suggestion | One shared cfg(test) helper beside fixture. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### STD-004
+
+**The Overview shows fixed statuses, and a rule against that**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | Medium: a frame could intend this |
+| Rule | Proposed |
+| Note | Fixed in bdeffe9, and CS-STATUS is added. Reviewed 2026-11-03 at 14fa2e9, deep: still there. Overview.tsx:228-229 and MoveCheck.tsx:44-48 still do not read the state. Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Overview.tsx:116` counts only Prepare and Finish, `:135` prints "of 4 parts done", `:230` fixes Accounts at Not started, and `:203` shows "After an import" for an IMAP copy. |
+| Why it matters | At the end of the journey the Overview says 2 of 4 parts done and Accounts not started. |
+| Suggestion | Add "A status on a screen comes from the state it names, and a placeholder has a comment and a chunk." Compute the Accounts and Move parts. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### ERR-001
+
+**A failed copy, send, or archive job shows no reason, and a failed copy can stick**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in ca4e2b4, with a test. Reviewed 2026-11-03 at 14fa2e9, deep: still there. A failure at moving/copy/run.rs:40-44 leaves folders Pending with no reason. Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Shell.tsx:140` shows only running and paused jobs. In `copy/run.rs`, after `set_states(..Copying)` at `:72`, `?` exits at `:145`, `:154`, `:161`, `:177`, and `:180` skip `fail_all`. `view.rs:168-192` sets an empty message. `tell.rs:182-202`, `watch.rs:100-103`, and `takeout.rs:175` drop the job's message. |
+| Why it matters | A removed drive leaves folders on Copying with no reason. Picking a non-Takeout file on Finish looks as if nothing happened. |
+| Suggestion | Add the failed job's message to `CopyView`, `Tell`, `Watch`, and the extras status. Turn any copy error into `fail_all`. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### NAME-002
+
+**"Tool" means two different things in the assistant code**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-NAME |
+| Note | Fixed: a plugin's kind is an action, and `ai/tools.rs` is `ai/actions.rs`. The table `declined_ai_tool` keeps its name, since a released migration may not change. Fixed 2026-11-02 before the commit of chunk 12b. 2026-11-02: code is renamed, but `lib.rs:411` and `:422` keep `_tool_id` for an action, and comments at `assistant.rs:1` and `proposal.rs:44` still say tool. Fixed the remaining names and comments. Fixed 2026-11-02 after fa95b45. 2026-11-02: the old word remains at `permissionLines.ts:15`, `:68`, `commands/app.rs:213`, `project-structure.md:35`, `:82`, and `architecture.md:62`, `:66`, `:178`. Fixed the remaining words in code and docs. Reviewed 2026-11-03 at 14fa2e9, deep: still there. Old word in commands/assistant.rs:47, :79, ai/types.rs:86. Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | In `proposal.rs`, `tool_id` and `require_tool` (`:51`) mean a plugin's assistant tool. `ToolCall`, `tool_call` (`:62`), `tool_text`, and `ProposalState.tool` mean the user's server tool. `assistant_read_proposal` takes both `tool_id` and `tool_text` (`plugin-api/src/lib.rs:109-112`). |
+| Why it matters | A reader works out from context which one a name means, in code that decides what is sent where. |
+| Suggestion | Keep "tool" for the user's server and name the plugin's kind "action" or "helper tool", or the reverse. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### NAME-003
+
+**Three words in the list have a second meaning in code**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-NAME |
+| Note | Fixed: `WatchSender`, `mail_is_from_gmail`, and "cloud service" as a fixed phrase. Reviewed 2026-11-03 at 14fa2e9, deep: still there. was_source, mail source, and Proposals for watch senders remain. Fixed 2026-11-03, after the deep review at 14fa2e9. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `watch.rs:50` `Proposal`, `gmail_imap.rs:54`, `:63`, `:191` source, `commands::app::cloud_service` and `cloud.rs:87`. |
+| Why it matters | `FinishWatch.tsx:3` imports a `Proposal` that is not the word list's proposal. |
+| Suggestion | `WatchSender` and `mail_origin`, and `cloud_model`, or an exception in the list. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### DEP-011
+
+**async-executor 1.14.0 is yanked**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-DEP |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 |
+| Evidence | `cargo deny check advisories` gives `warning[yanked]` for async-executor 1.14.0, and `Cargo.lock:236-237` pins it. It comes in through zbus 5.19.0, by secret-service 5.2.0, zbus-secret-service-keyring-store 1.0.1, and keyring 4.2.0 to dealphabet-core, and by tauri-plugin-opener 2.7.2 to dealphabet-desktop. It has no RustSec advisory. |
+| Why it matters | A yanked version is one its author withdrew, usually for a defect, and this one sits on the keychain path. |
+| Suggestion | Run `cargo update -p async-executor`, then scan again. If no other version resolves, accept the risk and say why. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### SEC-041
+
+**The catalog model step runs in a temp folder with a name anyone can guess**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-MODEL |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 |
+| Evidence | `model_step.rs:138-141` builds `temp_dir().join(format!("dealphabet-catalog-{}", std::process::id()))` and calls `fs::create_dir_all`, which accepts a folder that already exists, with no owner check and no mode. `:151` calls only `remove_dir`, which does nothing on a folder that holds files. threat-model.md:43 says the model runs in an empty folder. |
+| Why it matters | Another account on the computer can make that folder first and put a `CLAUDE.md` in it. Whether `--setting-sources ""` stops `claude` reading it is not settled. The model holds only web search and web fetch, so the reach is small. |
+| Suggestion | Make the folder with `tempfile::tempdir()`, which gives a unique folder only this account can open, or use `create_dir` and fail when it exists. Check once whether `claude` reads a `CLAUDE.md` there. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### CMT-012
+
+**Five public functions in the catalog TUI have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 |
+| Evidence | No doc comment on `Picker::open` (tui/app.rs:74), `App::new` (tui/app.rs:197, which also runs `refresh`), `screen` (tui/draw.rs:58), `Move::from_key` (tui/scroll.rs:20), or `Scroll::go` (tui/scroll.rs:55). `open` also skips dotfiles, puts folders first, and filters on mail endings. |
+| Why it matters | A reader cannot tell what these do from the name, especially `open` and `go`. |
+| Suggestion | Add a one-line comment to each. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### ERR-007
+
+**The catalog model step returns a bare String error**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 |
+| Evidence | `ModelStep::ask` (`model_step.rs:35`) and `ClaudeCode::ask` (`:137`) are public and return `std::result::Result<String, String>`. `run_batch` wraps the error at `:97` with `.map_err(CatalogError::new)`. |
+| Why it matters | A second error type sits beside `CatalogError` across a public function. |
+| Suggestion | Return the crate's `Result<String>` from `ask`, and drop the `map_err` at `:97`. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### TEST-004
+
+**page_addresses drops a real page when a picture word is earlier on its line**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-TEST |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. Verified in the deep review of 2026-11-03 at df0b4bd, after chunk 19g. |
+| Found | 2026-11-03 |
+| Evidence | `label` gathers every word on the line since the last address (`tool_uses.rs:336`), and `:341` tests `label.contains(name)` for each of `PICTURE_LABELS` (`:317`). In `{"title": "Change profile image", "url": "https://help.x.test/p"}` the help page is dropped. "logout" and "logon" contain "logo". The test at `:415-434` puts its JSON picture field right before the address, so it never has a title. |
+| Why it matters | Find takes its 3 pages from this list, so a dropped help page is one fewer useful read. |
+| Suggestion | Match only the label right before the address, as the decision of 2026-11-03 says, and add a test with a one-line JSON result whose title says image or logout. |
+| Decision | Accept, fix now, 2026-11-03. |
 
 ### CMT-011
 

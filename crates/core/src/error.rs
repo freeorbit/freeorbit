@@ -32,7 +32,7 @@ pub enum PermissionError {
     UnknownPlugin(String),
     #[error("plugin `{0}` is not installed")]
     NotInstalled(String),
-    #[error("plugin `{0}` is turned off")]
+    #[error("This plugin is turned off. Turn it on in the Catalog, then try again.")]
     TurnedOff(String),
     #[error("plugin `{plugin}` did not declare {capability:?}")]
     NotDeclared {

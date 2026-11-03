@@ -1,0 +1,69 @@
+id = "uplink"
+name = "Uplink"
+version = "0.1.0-rc.1"
+story_prefix = "GM"
+summary = "Move your email, for Gmail™. One address goes to a new provider, then every service tied to it is updated."
+
+storage = [
+  "Your journey: the phase you are on and what you chose at each step.",
+  "The checklist of services found in your mail, with the status you set.",
+  "Mail headers and counts used for the scan and the move check. Not message bodies.",
+  "Names and email addresses from your contacts, to pick who to tell. They stay on this computer. Nothing is sent anywhere except the messages you choose to send from your new mailbox, and there is no telemetry.",
+]
+
+[[accounts]]
+id = "gmail"
+label = "Gmail, from a Takeout archive or IMAP with an app password"
+access = "read-only"
+
+[[accounts]]
+id = "new-mailbox"
+label = "Your new mailbox"
+access = "read-write"
+
+[[hosts]]
+id = "gmail-imap"
+reason = "Read Gmail over IMAP with an app password, if you choose that Advanced option. The server is imap.gmail.com unless you change it."
+user_entered = true
+
+[[hosts]]
+id = "new-mailbox-imap"
+reason = "Copy mail into your new mailbox and read forwarded mail."
+user_entered = true
+
+[[hosts]]
+id = "new-mailbox-smtp"
+reason = "Send the message telling your contacts you moved, after you confirm."
+user_entered = true
+
+[[ai_actions]]
+id = "ask-providers"
+label = "Answer questions about the providers on screen"
+
+[[ai_actions]]
+id = "explain-sender"
+label = "Explain why a sender was flagged"
+
+[[ai_actions]]
+id = "guide-proposal"
+label = "Find or check the steps to change your email on a service"
+
+[[ai_actions]]
+id = "draft-notification"
+label = "Draft the message to your contacts"
+
+[[tool_uses]]
+id = "search-web"
+kind = "search"
+label = "Search the web"
+sends = "Sends a service name, for Find and Check."
+
+[[tool_uses]]
+id = "read-page"
+kind = "read-page"
+label = "Read a web page"
+sends = "Sends up to 3 addresses from that search."
+
+[recommended_model]
+id = "gemma-4-e4b"
+reason = "It suits this plugin's guides and drafts."

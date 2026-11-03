@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-prepare-imap</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .connect { display: grid; grid-template-columns: 120px minmax(0, 340px); gap: var(--space-2) var(--space-3); align-items: center; }
+  .connect .form-label { padding: 0; }
+  .approve { margin-top: var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius); padding: var(--space-3); background: var(--color-tint); }
+  .choice + .choice { margin-top: var(--space-4); }
+  .folders { display: flex; flex-direction: column; border: 1px solid var(--color-border-strong); border-radius: var(--radius-large); }
+  .frow { display: grid; grid-template-columns: minmax(120px, 1fr) 110px; align-items: center; min-height: 32px; padding: 2px var(--space-3); }
+  .frow + .frow { border-top: 1px solid var(--color-border); }
+  .frow.head { min-height: 0; padding-block: var(--space-2) var(--space-1); background: var(--color-tint); color: var(--color-text-muted); font-size: var(--font-size-small); letter-spacing: 0.04em; text-transform: uppercase; }
+  .after { margin-top: auto; }
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Prepare</div>
+    <h1 class="title">Prepare</h1>
+    <span class="pill s-progress">In progress</span>
+    <p class="lead">Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 260px 1fr">
+    <div class="vstack" style="gap: 0">
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-archive"></span>Bring in your mail</div><div class="small status s-none">Not started</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-gauge"></span>Size of the job</div><div class="small muted">After your mail is brought in.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-server"></span>Choose a provider</div><div class="small status s-done">Fastmail</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-user-plus"></span>Set up the new account</div><div class="small status s-done">you@fastmail.com</div></div>
+      <div class="panel tight" style="margin-top: auto">
+        <p class="small muted">Nothing brought in yet. Gmail is unchanged.</p>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="hstack"><h2 class="h2 grow">Bring in your mail</h2><span class="pill s-none">Not started</span></div>
+      <div class="help mt-3">
+        <div class="grow">
+          <div class="help-title">About bringing in your mail</div>
+          <p class="help-body">The app reads your mail to measure it, find the services tied to it, and copy it. Either way it is read-only: nothing in Gmail is changed, moved, or deleted.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+      <div class="vstack mt-2" style="gap: 0">
+        <section class="block choice">
+          <div class="hstack tight"><h2 class="h3"><span class="i md i-archive"></span>From a Takeout archive</h2></div>
+          <p class="small secondary">Download your mail, contacts, and calendars from Google Takeout, then pick the file here. A snapshot of the day you export.</p>
+          <div class="hstack mt-3"><span class="btn">Choose the archive</span><span class="btn small out">Open Google Takeout </span></div>
+        </section>
+        <section class="block choice">
+          <div class="hstack tight"><h2 class="h3"><span class="i md i-mail"></span>Or connect to Gmail with IMAP</h2><span class="pill">Advanced</span></div>
+          <p class="small secondary">Reads Gmail live with an app password, which you make in your Google account. Mail only: contacts and calendars still need a Takeout, or can be skipped.</p>
+          <div class="connect mt-3">
+            <span class="form-label small secondary">Sign in as</span><div class="field">you@gmail.com</div>
+            <span class="form-label small secondary">App password</span><div class="field placeholder">Paste the app password</div>
+            <div></div><div class="hstack"><span class="btn small out">Make an app password at Google </span></div>
+          </div>
+          <div class="approve">
+            <div class="row-title">This app will connect to imap.gmail.com, read-only</div>
+            <p class="small secondary mt-1">It opens every folder read-only, so nothing in Gmail can change. The password is kept in this computer's keychain and is not shown again. It connects to no other server for Gmail.</p>
+            <div class="hstack mt-3"><span class="btn primary small">Allow and connect</span><span class="small muted">Signing in checks the password and counts the folders.</span></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

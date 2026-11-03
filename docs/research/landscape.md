@@ -34,7 +34,7 @@ A common workaround is a scanner plus a spreadsheet or a task app, worked throug
 
 ## Providers people are pointed at
 
-"Best" depends on privacy, price, custom domain, and encryption. Figures below were rechecked against each provider's own pages on 2026-10-28. The comparison in the app uses the shorter lines in `plugins/degoogle-gmail/data/providers.toml`.
+"Best" depends on privacy, price, custom domain, and encryption. Figures below were rechecked against each provider's own pages on 2026-10-28. The comparison in the app uses the shorter lines in `plugins/uplink/data/providers.toml`.
 
 | Provider | Often chosen for | Noted traits | Free tier (snapshot) |
 | --- | --- | --- | --- |

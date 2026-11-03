@@ -21,7 +21,7 @@ The process is in `docs/workflow/test-data-process.md`. Read it first.
 If `docs/plugins/<plugin-id>/test-data-rules.md` does not exist, run the `test-data-designer` subagent in rules mode:
 
 ```text
-Plugin id: degoogle-gmail
+Plugin id: uplink
 Mode: rules
 ```
 
@@ -34,9 +34,9 @@ Rules mode runs only for this first draft. Later, a spec refresh returns any new
 A story edit does not start the designer. Each story's Acceptance block is hashed, and `docs/plugins/<plugin-id>/test-data-coverage.toml` keeps the hash the spec last covered. A story whose hash differs, or that has no entry, is stale. Spacing and a final period do not count. Any other wording change does. A flow-only change does not make a story stale.
 
 ```bash
-cargo run -p freeorbit-testdata -- stale degoogle-gmail                 # every stale story
-cargo run -p freeorbit-testdata -- stale degoogle-gmail --chunks 13,14  # only what those chunks build
-cargo run -p freeorbit-testdata -- covered degoogle-gmail GM-06,GM-24   # record them as covered
+cargo run -p freeorbit-testdata -- stale uplink                 # every stale story
+cargo run -p freeorbit-testdata -- stale uplink --chunks 13,14  # only what those chunks build
+cargo run -p freeorbit-testdata -- covered uplink GM-06,GM-24   # record them as covered
 ```
 
 Refresh at these points, and only these:
@@ -52,7 +52,7 @@ After the delta is applied, or after `Need: none`, run `covered` for the same st
 Run the subagent in spec mode. Do not paste code, architecture, rules, or the current spec into its prompt. It reads the rules file itself, and on a refresh it reads the spec sections that cover the named stories. Name only the plugin id, the mode, and, for a refresh, the stale story IDs.
 
 ```text
-Plugin id: degoogle-gmail
+Plugin id: uplink
 Mode: spec
 Changed stories: GM-14, GM-16
 ```

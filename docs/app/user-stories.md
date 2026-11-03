@@ -1,6 +1,6 @@
 # App user stories
 
-Stories for the shell around plugins. The Gmail journey is in [the plugin stories](../plugins/degoogle-gmail/user-stories.md).
+Stories for the shell around plugins. The Gmail journey is in [the plugin stories](../plugins/uplink/user-stories.md).
 
 Acceptance for every story below holds with the AI assistant off and no model downloaded, except the stories in "AI assistant, off by default", which describe the opt-in itself.
 
@@ -35,7 +35,7 @@ As an everyday user, I want to browse built-in plugins, so that I can see what m
 Acceptance:
 
 - Each entry shows a name, a one-line purpose, and whether it is installed.
-- De-Google Gmail is present as a built-in plugin.
+- Uplink is present as a built-in plugin.
 - The step finishes with AI off.
 
 ### APP-04. Review permissions and install

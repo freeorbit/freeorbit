@@ -2,7 +2,7 @@
 // Open the app at a test scenario, by hand. Run it from the repo:
 //
 //   pnpm try                          ask which plugin, which scenario, and which test archive
-//   pnpm try degoogle-gmail           that plugin's scenarios, then ask
+//   pnpm try uplink           that plugin's scenarios, then ask
 //   pnpm try gmail-prepare-started    that scenario, then ask about an archive
 //   pnpm try gmail-prepare-started --archive small --read    no questions
 //   pnpm try gmail-move-ready --keep  reopen last time's copy, as you left it

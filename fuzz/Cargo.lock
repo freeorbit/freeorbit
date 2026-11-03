@@ -322,7 +322,27 @@ dependencies = [
 ]
 
 [[package]]
-name = "freeorbit-degoogle-gmail"
+name = "freeorbit-fuzz"
+version = "0.0.0"
+dependencies = [
+ "freeorbit-uplink",
+ "libfuzzer-sys",
+]
+
+[[package]]
+name = "freeorbit-plugin-api"
+version = "0.1.0-rc.1"
+dependencies = [
+ "rusqlite",
+ "serde",
+ "specta",
+ "specta-typescript",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
+name = "freeorbit-uplink"
 version = "0.1.0-rc.1"
 dependencies = [
  "async-imap",
@@ -343,26 +363,6 @@ dependencies = [
  "url",
  "webpki-roots",
  "zip",
-]
-
-[[package]]
-name = "freeorbit-fuzz"
-version = "0.0.0"
-dependencies = [
- "freeorbit-degoogle-gmail",
- "libfuzzer-sys",
-]
-
-[[package]]
-name = "freeorbit-plugin-api"
-version = "0.1.0-rc.1"
-dependencies = [
- "rusqlite",
- "serde",
- "specta",
- "specta-typescript",
- "thiserror 2.0.21",
- "toml",
 ]
 
 [[package]]

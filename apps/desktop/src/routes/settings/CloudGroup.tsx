@@ -34,7 +34,15 @@ export function CloudGroup({ isDefault, onChange }: { isDefault: boolean; onChan
     });
 
   const tag = <Pill>Advanced</Pill>;
-  if (!service) return null;
+  if (!service) {
+    return (
+      <GroupBox title="Cloud service" icon="provider" tag={tag}>
+        <FormRow label="Service address" note={error ? undefined : "Checking the cloud service…"}>
+          <ErrorLine text={error} />
+        </FormRow>
+      </GroupBox>
+    );
+  }
 
   if (service.connected) {
     return (

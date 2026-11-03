@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-ai-cloud</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 0 24px; font-size: var(--font-size-small); line-height: 1.3; color: var(--color-text-secondary); }
+
+</style>
+</head>
+<body data-nav="gmail" data-ai-on>
+<main class="content with-panel">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Prepare</div>
+    <h1 class="title">Prepare</h1>
+    <span class="pill s-progress">In progress</span>
+    <p class="lead">Bring in your mail, see the size of the job, pick a provider, and set up the new account.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 200px 1fr">
+    <div class="vstack" style="gap: 0">
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-archive"></span>Bring in your mail</div><div class="small status s-done">Done. Read-only.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-gauge"></span>Size of the job</div><div class="small muted">19,102 messages. About 140 services, an estimate. A snapshot.</div></div>
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-server"></span>Choose a provider</div><div class="small status s-progress">In progress</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-user-plus"></span>Set up the new account</div><div class="small status s-none">Needs a provider.</div></div>
+    </div>
+
+    <section class="panel fill">
+      <div class="hstack">
+        <h2 class="h2">Choose a provider</h2>
+        <span class="btn small outline push">Ask about these providers</span>
+      </div>
+
+      <div class="help mt-3 mb-2">
+        <div class="grow">
+          <div class="help-title">About choosing a provider</div>
+          <p class="help-body">Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and mail already copied stays.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+
+      <div class="providers">
+        <div class="provider selected">
+          <div class="hstack tight"><span class="radio on"></span><span class="medium">Proton Mail</span><span class="small muted">Privacy, wider ecosystem</span></div>
+          <div class="facts">
+            <div><div class="label">Privacy</div>Swiss company. No ads.</div>
+            <div><div class="label">Price</div>Free plan. 150 mails a day.</div>
+            <div><div class="label">Own domain</div>Paid plans</div>
+            <div><div class="label">Encryption</div>End-to-end between Proton users</div>
+            <div><div class="label">Storage</div>500 MB, up to 1 GB</div>
+          </div>
+        </div>
+        <div class="provider">
+          <div class="hstack tight"><span class="radio"></span><span class="medium">Tuta</span><span class="small muted">Encrypted free tier</span></div>
+          <div class="facts">
+            <div><div class="label">Privacy</div>German company. No ads.</div>
+            <div><div class="label">Price</div>Free plan</div>
+            <div><div class="label">Own domain</div>Paid plans</div>
+            <div><div class="label">Encryption</div>End-to-end, subjects included</div>
+            <div><div class="label">Storage</div>1 GB</div>
+          </div>
+        </div>
+        <div class="provider">
+          <div class="hstack tight"><span class="radio"></span><span class="medium">Mailfence</span><span class="small muted">OpenPGP</span></div>
+          <div class="facts">
+            <div><div class="label">Privacy</div>Belgian company. No ads.</div>
+            <div><div class="label">Price</div>Free plan. IMAP is paid.</div>
+            <div><div class="label">Own domain</div>Paid plans</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="small faint mt-3">From our provider snapshot, October 2026. Check prices on the provider's own site.</p>
+      <div class="hstack mt-3">
+        <span class="btn primary">Use Proton Mail</span>
+        <span class="small muted">You can change this later.</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<aside class="ai-panel">
+  <div class="hstack tight" style="min-height: 32px">
+    <span class="h3">Assistant</span>
+  </div>
+  <div class="hstack tight mt-2"><span class="select" style="flex: 1">example-large (cloud)</span><span class="pill">Cloud</span></div>
+  <div class="small muted mt-2">What this helper is told</div>
+  <div class="label mt-2">About: the providers on screen</div>
+  <div class="bubble user mt-2">Compare Proton Mail and Tuta</div>
+  <div class="reply mt-3">
+    <p>Both have a free plan and no ads. <strong>Tuta</strong> encrypts more of each mail. <strong>Proton Mail</strong> comes with more apps around it.</p>
+    <p class="small faint">Based on the list on screen. Your pick is not changed.</p>
+  </div>
+
+  <div class="inset small secondary mt-3">You moved to a cloud model. It starts from here. The messages above are not sent to it.</div>
+
+  <div class="ask" style="margin-top: auto">
+    <span class="grow small faint">Ask about these providers</span>
+    <span class="btn small">Ask</span>
+  </div>
+  <p class="small faint mt-3">Runs at api.example.com. What you ask goes there.</p>
+</aside>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

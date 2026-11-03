@@ -4,7 +4,7 @@ Expanded from the starting notes. These are product ideas for Step 1. Where an i
 
 ## Plugin model
 
-Everything the user does inside a migration lives in a plugin. De-Google Gmail is the first plugin, not the whole app.
+Everything the user does inside a migration lives in a plugin. Uplink is the first plugin, not the whole app.
 
 A plugin includes both:
 
@@ -67,4 +67,4 @@ The repo stays private until the project is mature enough to publish. The intent
 
 ## What this idea set is not
 
-It is not a promise that the app will automate logging into banks. It is not a promise that every provider's importer will be wrapped. It is not a mail client. The Gmail plugin's scope and the items explicitly left out are in [the plugin overview](../plugins/degoogle-gmail/overview.md).
+It is not a promise that the app will automate logging into banks. It is not a promise that every provider's importer will be wrapped. It is not a mail client. The Gmail plugin's scope and the items explicitly left out are in [the plugin overview](../plugins/uplink/overview.md).

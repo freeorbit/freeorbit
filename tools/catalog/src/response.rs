@@ -1,7 +1,7 @@
 //! What a model must return for one service, in `<id>.response.json`. Unknown
 //! fields are refused, so a field the tool does not read cannot pass unseen.
 
-use freeorbit_degoogle_gmail::{GuideBody, GuideLink, GuideSection};
+use freeorbit_uplink::{GuideBody, GuideLink, GuideSection};
 use serde::{Deserialize, Serialize};
 
 /// The largest response file read.

@@ -71,7 +71,7 @@ A new command is added to `commands/app.rs`, or for a plugin to its part file in
 
 ## Adding a built-in plugin
 
-1. Create `plugins/<plugin-id>/` with `manifest.toml`, `backend/`, `ui/`, and `data/`, copying `degoogle-gmail`.
+1. Create `plugins/<plugin-id>/` with `manifest.toml`, `backend/`, `ui/`, and `data/`, copying `uplink`.
 2. Add `plugins/<plugin-id>/backend` to the members in the root `Cargo.toml`, and add it as a workspace dependency.
 3. Register the backend in `plugins()` in `apps/desktop/src-tauri/src/lib.rs`.
 4. Register the UI in `apps/desktop/src/plugins.ts`, and add the package to `apps/desktop/package.json`.

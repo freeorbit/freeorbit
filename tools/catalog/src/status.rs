@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use freeorbit_degoogle_gmail::{Catalog, GuideSection};
+use freeorbit_uplink::{Catalog, GuideSection};
 use serde::Serialize;
 
 use crate::cli::Report;

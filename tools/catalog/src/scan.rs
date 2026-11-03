@@ -8,7 +8,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::Path;
 
-use freeorbit_degoogle_gmail::{group_senders, Catalog, SenderGroup};
+use freeorbit_uplink::{group_senders, Catalog, SenderGroup};
 use serde::{Deserialize, Serialize};
 
 use crate::cli::Report;

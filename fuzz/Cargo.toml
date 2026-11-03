@@ -14,7 +14,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-freeorbit-degoogle-gmail = { path = "../plugins/degoogle-gmail/backend" }
+freeorbit-uplink = { path = "../plugins/uplink/backend" }
 
 [[bin]]
 name = "mbox"

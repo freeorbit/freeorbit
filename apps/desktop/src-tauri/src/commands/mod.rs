@@ -5,8 +5,8 @@
 pub mod app;
 pub mod assistant;
 pub mod data;
-pub mod gmail;
 pub mod update;
+pub mod uplink;
 
 use freeorbit_core::Core;
 use serde::Serialize;

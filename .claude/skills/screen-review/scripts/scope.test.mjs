@@ -6,14 +6,14 @@ import { screensFor, suggest, suggestPass } from "./scope.mjs";
 const places = {
   "app-catalog": "#/catalog",
   "app-settings": "#/settings",
-  "gmail-move-ready": "degoogle-gmail|move",
-  "gmail-move-paused": "degoogle-gmail|move",
-  "gmail-scan-complete": "degoogle-gmail|accounts",
+  "gmail-move-ready": "uplink|move",
+  "gmail-move-paused": "uplink|move",
+  "gmail-scan-complete": "uplink|accounts",
 };
-const PAGE = "plugins/degoogle-gmail/ui/src/pages/move/Followup.tsx";
+const PAGE = "plugins/uplink/ui/src/pages/move/Followup.tsx";
 
 test("no UI file means no question", () => {
-  const found = suggest(["crates/core/src/lib.rs", "docs/x.md", "plugins/degoogle-gmail/backend/src/lib.rs"], [], places);
+  const found = suggest(["crates/core/src/lib.rs", "docs/x.md", "plugins/uplink/backend/src/lib.rs"], [], places);
   assert.equal(found.ask, false);
 });
 
@@ -31,7 +31,7 @@ test("an app route reaches its screen, by name", () => {
 });
 
 test("a file a whole plugin shares reaches all of its screens", () => {
-  const reached = screensFor("plugins/degoogle-gmail/ui/src/StepHelp.tsx", places);
+  const reached = screensFor("plugins/uplink/ui/src/StepHelp.tsx", places);
   assert.equal(reached.length, 3);
 });
 
@@ -42,7 +42,7 @@ test("a shared file means every screen, and says which file", () => {
 });
 
 test("with no scenario on a changed page, it says so and suggests nothing", () => {
-  const found = suggest(["plugins/degoogle-gmail/ui/src/pages/finish/Finish.tsx"], [], places);
+  const found = suggest(["plugins/uplink/ui/src/pages/finish/Finish.tsx"], [], places);
   assert.equal(found.ask, false);
   assert.match(found.why, /app-testing/);
 });

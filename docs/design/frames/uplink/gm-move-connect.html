@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-move-connect</title>
+<link rel="stylesheet" href="../shared/frame.css">
+<style>
+  .form { display: grid; grid-template-columns: 140px 340px; gap: var(--space-2) var(--space-3); align-items: center; margin-top: var(--space-3); }
+  .form .label { margin: 0; }
+  .approve { margin-top: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-3); }
+  .dest { color: var(--color-text-muted); }
+
+  .folders { display: flex; flex-direction: column; gap: 4px; }
+  .frow { display: grid; grid-template-columns: 28px 212px 110px 1fr auto; align-items: center; min-height: 32px; border-radius: var(--radius-small); padding: 4px var(--space-3); background: var(--color-bg); font-size: 13px; }
+  .frow.head { min-height: 0; padding-block: var(--space-2) 2px; background: transparent; color: var(--color-text-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
+  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
+  .done-line { color: var(--color-accent); font-size: var(--font-size-small); }
+  .countfield { width: 120px; }
+  .after { margin-top: auto; }
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content compact">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Move</div>
+    <h1 class="title">Move</h1>
+    <span class="pill s-progress">In progress</span>
+    <p class="lead">Copy mail, contacts and calendar to you@fastmail.com, check the copy, then forward new mail. Gmail is not changed.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 260px 1fr">
+    <div class="steps vstack tight" style="gap: 2px">
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-mail"></span>Mail</div><div class="row-detail status s-none">Not started. Connect first.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-contact"></span>Contacts</div><div class="row-detail status s-none">Not started. 412 contacts.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-calendar"></span>Calendar</div><div class="row-detail status s-none">Not started. 3 calendars.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-list-checks"></span>Check the copy</div><div class="row-detail status s-waiting">Ready after a copy.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-forward"></span>Forward new mail</div><div class="row-detail status s-none">Not started. Can start now.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-filter"></span>Filters and labels</div><div class="row-detail status s-none">Not started. 14 filters, 22 labels.</div></div>
+    </div>
+
+    <section class="panel fill" style="padding-top: var(--space-5)">
+      <div class="hstack tight">
+        <h2 class="h2">Mail</h2>
+        <span class="pill s-none">Not started</span>
+        
+      </div>
+      <div class="help mt-3" style="background: var(--color-bg)">
+        <div class="grow">
+          <div class="help-title">About copying mail to Fastmail</div>
+          <p class="help-body">This app signs in to your Fastmail mailbox and copies your mail into it. Fastmail wants an app password for this, which you make in Fastmail's settings. The password is kept in this computer's keychain. Nothing in Gmail changes.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+      <div class="label">Connect to your new mailbox</div>
+      <div class="form">
+        <span class="small secondary">Server</span><div class="field">imap.fastmail.com</div>
+        <span class="small secondary">Sign in as</span><div class="field">you@fastmail.com</div>
+        <span class="small secondary">App password</span><div class="field placeholder">Paste the app password</div>
+      </div>
+      <div class="hstack mt-2" style="margin-left: 152px"><span class="btn small out">Make an app password at Fastmail </span></div>
+
+      <div class="approve">
+        <div class="row-title">This app will connect to imap.fastmail.com</div>
+        <p class="small secondary mt-1">To copy mail into your new mailbox and read forwarded mail. It connects to no other server for this. You can change the server later, and it asks again.</p>
+        <div class="hstack mt-3">
+          <span class="btn primary small">Allow and connect</span>
+          <span class="small muted">Signing in checks the password. Nothing is copied yet.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

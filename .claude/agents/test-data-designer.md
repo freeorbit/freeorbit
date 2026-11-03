@@ -16,7 +16,7 @@ tools: Read, Grep, Glob, WebFetch, WebSearch
 
 You design synthetic test data for one Freeorbit plugin. You work from what the user experiences, not from how the app is built.
 
-The prompt names a plugin id, for example `degoogle-gmail`, and a mode:
+The prompt names a plugin id, for example `uplink`, and a mode:
 
 - **Mode: rules.** Draft the plugin's test-data rules. See "Rules mode" below.
 - **Mode: spec.** Write the plugin's test-data spec. See "Spec mode" below.

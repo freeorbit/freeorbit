@@ -143,7 +143,7 @@ impl TestRepo {
     pub fn empty() -> Self {
         let folder = TempDir::new().unwrap();
         let root = folder.path().to_owned();
-        fs::create_dir_all(root.join("plugins/degoogle-gmail/data/services")).unwrap();
+        fs::create_dir_all(root.join("plugins/uplink/data/services")).unwrap();
         let repo = Repo::at(&root);
         Self {
             _folder: folder,

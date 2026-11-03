@@ -6,7 +6,7 @@ How to try the app yourself on synthetic data, at any point in a journey. Nothin
 
 ```bash
 pnpm try                                               # asks: which plugin, which scenario, then which test archive
-pnpm try degoogle-gmail                                # that plugin's scenarios, then asks
+pnpm try uplink                                # that plugin's scenarios, then asks
 pnpm try gmail-prepare-started                         # that scenario, then asks which archive
 pnpm try gmail-prepare-started --archive small --read  # no questions: load the small archive and read it
 pnpm try gmail-prepare-started --archive takeout-truncated   # a broken archive; press Read in the app
@@ -23,7 +23,7 @@ pnpm try --dry-run                                     # ask the questions, then
 
 After the questions it prints the command that opens the same thing again with no questions (such as `pnpm try gmail-prepare-started --archive small --read`), the `--keep` one that reopens it as you left it, and each step it runs, so you can repeat it or do it by hand.
 
-It builds the scenario in its own folder under `~/.cache/freeorbit-try/<name>/`, loads the archive, then starts the app with `pnpm dev` pointed at that folder. It loads the archive with `cargo run -p freeorbit-testdata -- archive degoogle-gmail <file> --data <folder> [--read]`, which you can also run yourself on a folder a scenario built. Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
+It builds the scenario in its own folder under `~/.cache/freeorbit-try/<name>/`, loads the archive, then starts the app with `pnpm dev` pointed at that folder. It loads the archive with `cargo run -p freeorbit-testdata -- archive uplink <file> --data <folder> [--read]`, which you can also run yourself on a folder a scenario built. Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
 
 `--archive` takes a profile name (`tiny`, `small`, `typical`, `large`, `huge`, `empty`), a fixture name (`takeout-truncated`, `takeout-no-mail`, and the others `pnpm try --files` lists), or a path to any archive.
 
@@ -34,12 +34,12 @@ Because that folder is not your real one, the app also keeps its keychain entrie
 | Kind | What it is | Where it lives |
 | --- | --- | --- |
 | Scenario | A whole app state: plugins installed, an archive read, a provider picked, and so on. It is built by code, not stored as files. | Built into `~/.cache/freeorbit-try/<name>/` by `pnpm try` |
-| Profile | A full synthetic Takeout archive, from `tiny` (25 messages) to `huge` (250,000). | `target/testdata/degoogle-gmail/<profile>.zip`, made by `/make-test-files`. Not in git. |
-| Fixture | One small file for one edge case, such as a cut-off zip or a filter file with an error. | `tools/testdata/fixtures/degoogle-gmail/`, in git. Its `README.md` says what each file is. |
+| Profile | A full synthetic Takeout archive, from `tiny` (25 messages) to `huge` (250,000). | `target/testdata/uplink/<profile>.zip`, made by `/make-test-files`. Not in git. |
+| Fixture | One small file for one edge case, such as a cut-off zip or a filter file with an error. | `tools/testdata/fixtures/uplink/`, in git. Its `README.md` says what each file is. |
 
 You can also choose any of these files yourself in the app, with "Choose a Takeout archive" on Prepare. `pnpm try --files` prints their paths.
 
-The test-data spec, [test-data.md](../plugins/degoogle-gmail/test-data.md), lists more fixtures and journey states than exist yet. Each is built in the chunk whose stories need it.
+The test-data spec, [test-data.md](../plugins/uplink/test-data.md), lists more fixtures and journey states than exist yet. Each is built in the chunk whose stories need it.
 
 ## Mail servers
 

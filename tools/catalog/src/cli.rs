@@ -20,7 +20,7 @@ use crate::state::create;
 use crate::status::status;
 
 const HELP: &str = "\
-freeorbit-catalog: drafts and refreshes the De-Google Gmail service files.
+freeorbit-catalog: drafts and refreshes the Uplink service files.
 
 Usage: freeorbit-catalog <command> [--json]
 

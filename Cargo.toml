@@ -4,7 +4,7 @@ members = [
   "apps/desktop/src-tauri",
   "crates/core",
   "crates/plugin-api",
-  "plugins/degoogle-gmail/backend",
+  "plugins/uplink/backend",
   "tools/catalog",
   "tools/testdata",
 ]
@@ -18,7 +18,7 @@ publish = false
 [workspace.dependencies]
 freeorbit-core = { path = "crates/core" }
 freeorbit-plugin-api = { path = "crates/plugin-api" }
-freeorbit-degoogle-gmail = { path = "plugins/degoogle-gmail/backend" }
+freeorbit-uplink = { path = "plugins/uplink/backend" }
 
 tauri = "2.12"
 tauri-build = "2.7"

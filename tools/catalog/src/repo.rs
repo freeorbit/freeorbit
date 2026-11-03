@@ -6,13 +6,13 @@ use std::fs;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 
-use freeorbit_degoogle_gmail::{parse_service_files, Catalog};
+use freeorbit_uplink::{parse_service_files, Catalog};
 
 use crate::error::{CatalogError, Result};
 use crate::scan::{read_candidates, Candidate, CANDIDATES_FILE};
 
-const SERVICES: &str = "plugins/degoogle-gmail/data/services";
-const STATE: &str = "plugins/degoogle-gmail/data/catalog-state.toml";
+const SERVICES: &str = "plugins/uplink/data/services";
+const STATE: &str = "plugins/uplink/data/catalog-state.toml";
 const BATCH: &str = ".cache/catalog/batch";
 const DRAFTS: &str = ".cache/catalog/drafts";
 

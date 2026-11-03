@@ -1,0 +1,493 @@
+//! Uplink. Stories are `GM-` in `docs/plugins/uplink/`.
+
+mod assistant;
+mod finish;
+#[doc(hidden)]
+pub mod fuzz;
+mod gmail_imap;
+mod imap;
+mod mail {
+    pub(crate) mod headers;
+    pub(crate) mod limits;
+    pub(crate) mod mbox;
+}
+mod migrations;
+mod moving;
+mod provider {
+    pub(crate) mod choice;
+    pub(crate) mod providers;
+    pub(crate) mod setup;
+}
+mod services {
+    pub(crate) mod catalog;
+    pub(crate) mod checklist;
+    pub(crate) mod export;
+    pub(crate) mod guide;
+    pub(crate) mod guide_proposal;
+    pub(crate) mod placement;
+    pub(crate) mod scan;
+}
+mod shell;
+mod takeout;
+mod tell;
+
+use std::sync::OnceLock;
+use std::time::Duration;
+
+use freeorbit_plugin_api::rusqlite::OptionalExtension;
+use freeorbit_plugin_api::{
+    AssistantDraft, AssistantProposal, AssistantTopic, CoreStep, JobRun, JobSnapshot, Manifest,
+    Migration, Plugin, PluginContext, PluginError, ProposalAsk,
+};
+use serde::{Deserialize, Serialize};
+use specta::Type;
+
+pub use assistant::{
+    draft as assistant_draft, providers_topic_with, topic as assistant_topic, DRAFT_ACTION,
+    PROVIDERS_ACTION, SENDER_ACTION,
+};
+pub use finish::watch::{
+    check_steps as watch_check_steps, decide as watch_decide, run as run_watch_job,
+    run_takeout as run_watch_takeout_job, set_stopped as watch_set_stopped,
+    should_check as watch_should_check, takeout_steps as watch_takeout_steps, tick as watch_tick,
+    Watch, WatchMode, WatchProblem, WatchSender, FILE_KEY as WATCH_FILE_KEY,
+};
+pub use finish::{retire, set_backup, view as finish_view, BackupState, Finish, RetireChoice};
+pub use gmail_imap::{
+    connect as gmail_imap_connect, disconnect as gmail_imap_disconnect, read as gmail_imap_read,
+    recount as gmail_imap_recount, view as gmail_imap_view, GmailFolder, GmailImap,
+    SignIn as GmailSignIn, HOST_ID as GMAIL_IMAP_HOST_ID, JOB_KIND as GMAIL_IMAP_JOB_KIND,
+};
+pub use moving::copy::run::run as run_copy_job;
+pub use moving::copy::{
+    accept as copy_accept, begin as copy_begin, connect as copy_connect, count as copy_count,
+    disconnect as copy_disconnect, view as copy_view, CopyFolder, CopyView, FolderState,
+    HOST_ID as COPY_HOST_ID, JOB_KIND as COPY_JOB_KIND, JOB_TITLE as COPY_JOB_TITLE,
+};
+pub use moving::review::{
+    forward_step, set_mark as review_mark, Forward, ForwardStep, Mark, Review, ReviewRow,
+};
+pub use moving::run as run_move_job;
+pub use moving::view::state as move_state;
+pub use moving::{
+    accept as move_accept, begin_save as move_begin_save, choose as move_choose, mark as move_mark,
+    set_count as move_set_count, CheckResult, CheckRow, Choice, ItemState, ItemStatus, MoveItem,
+    MoveProvider, MoveState, JOB_PART as MOVE_JOB_PART,
+};
+pub use provider::choice::{
+    pick_provider, pick_provider_with, provider_choice, provider_choice_with, ProviderChoice,
+    ProviderRow,
+};
+pub use provider::providers::MailCopy;
+pub use provider::providers::{parse as parse_providers, Catalog as ProviderCatalog};
+pub use provider::setup::{
+    check_address, setup, setup_with, use_address, use_address_with, NewAddress, Setup, UseAddress,
+};
+pub use services::catalog::{
+    is_web_address, parse_files as parse_service_files, shipped as shipped_catalog, Catalog,
+    Category, GuideBody, GuideLink, GuideSection, GuideSource,
+};
+pub use services::checklist::{
+    add_service, remove_service, set_status, AddedService, ServiceStatus,
+};
+pub use services::export::{export_checklist, write_checklist, TARGET as EXPORT_TARGET};
+pub use services::guide::{
+    clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
+    web_address, GuideState, OwnGuide, ServiceGuide,
+};
+pub use services::guide_proposal::{ask_with as guide_proposal_ask_with, GUIDE_ACTION};
+pub use services::placement::{
+    move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
+    ListOrder,
+};
+pub use services::scan::senders::{group_senders, SenderGroup};
+pub use services::scan::{
+    clear as clear_scan, read as read_scan, status as scan_status, FoundService, ScanPhase,
+    ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,
+};
+pub use shell::{
+    copy_folders, copy_start_steps, drop_archive_steps, forget_archive_steps, move_save_steps,
+    move_view, read_archive_steps, start_scan_steps, tell_send_steps, MoveView,
+};
+pub use takeout::archive::Snapshot as TakeoutSnapshot;
+pub use takeout::{
+    clear as clear_takeout, inspect as inspect_takeout, read as read_takeout,
+    status as prepare_status, summary as takeout_summary, PrepareStatus, ReadPhase, TakeoutSummary,
+    FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE,
+};
+pub use tell::{
+    finish_without as tell_finish_without, mark_told as tell_mark_told, pick as tell_pick,
+    pick_all as tell_pick_all, run as run_tell_job, set_message as tell_set_message,
+    state as tell_state, to_send as tell_to_send, use_draft as tell_use_draft,
+    use_template as tell_use_template, Outcome as TellOutcome, Person as TellPerson, Tell,
+    HOST_ID as TELL_HOST_ID, JOB_KIND as TELL_JOB_KIND, JOB_PART as TELL_JOB_PART,
+    JOB_TITLE as TELL_JOB_TITLE,
+};
+
+/// This plugin's id, as in its manifest.toml. Everything that names the plugin uses it.
+pub const ID: &str = "uplink";
+
+const MANIFEST: &str = include_str!("../../manifest.toml");
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum JourneyStatus {
+    NotStarted,
+    InProgress,
+    Finished,
+}
+
+#[derive(Debug, Default)]
+pub struct Uplink;
+
+impl Uplink {
+    pub fn new() -> Self {
+        Self
+    }
+}
+
+impl Plugin for Uplink {
+    fn manifest(&self) -> &Manifest {
+        static PARSED: OnceLock<Manifest> = OnceLock::new();
+        PARSED.get_or_init(|| {
+            Manifest::from_toml(MANIFEST).expect("plugins/uplink/manifest.toml is valid")
+        })
+    }
+
+    fn instructions(&self) -> Option<&str> {
+        Some(include_str!("../../data/assistant.md"))
+    }
+
+    fn assistant_topic(
+        &self,
+        ctx: &PluginContext,
+        action_id: &str,
+        subject: &str,
+    ) -> Result<Option<AssistantTopic>, PluginError> {
+        assistant::topic(ctx, action_id, subject)
+    }
+
+    fn assistant_draft(
+        &self,
+        ctx: &PluginContext,
+        action_id: &str,
+    ) -> Result<Option<AssistantDraft>, PluginError> {
+        assistant::draft(ctx, action_id)
+    }
+
+    fn assistant_proposal_ask(
+        &self,
+        ctx: &PluginContext,
+        action_id: &str,
+        subject: &str,
+    ) -> Result<Option<ProposalAsk>, PluginError> {
+        services::guide_proposal::ask(ctx, action_id, subject)
+    }
+
+    fn assistant_read_proposal(
+        &self,
+        ctx: &PluginContext,
+        _action_id: &str,
+        subject: &str,
+        reply: &str,
+        read: &[String],
+    ) -> Result<Option<AssistantProposal>, PluginError> {
+        services::guide_proposal::read(ctx, subject, reply, read)
+    }
+
+    fn assistant_save_proposal(
+        &self,
+        ctx: &PluginContext,
+        _action_id: &str,
+        subject: &str,
+        reply: &str,
+        read: &[String],
+    ) -> Result<(), PluginError> {
+        services::guide_proposal::save(ctx, subject, reply, read)
+    }
+
+    fn run_step(&self, ctx: &PluginContext, step: &str) -> Result<(), PluginError> {
+        shell::run_step(ctx, step)
+    }
+
+    fn migrations(&self) -> &'static [Migration] {
+        migrations::MIGRATIONS
+    }
+
+    fn run_job(
+        &self,
+        ctx: &PluginContext,
+        kind: &str,
+        pause: &mut dyn FnMut() -> bool,
+    ) -> Result<JobRun, PluginError> {
+        if kind == takeout::JOB_KIND {
+            return takeout::read(ctx, pause);
+        }
+        if kind == services::scan::JOB_KIND {
+            return services::scan::read(ctx, pause);
+        }
+        if kind == gmail_imap::JOB_KIND {
+            return gmail_imap::read(ctx, pause);
+        }
+        if kind == tell::JOB_KIND {
+            return tell::run(ctx, pause);
+        }
+        if kind == moving::copy::JOB_KIND {
+            return moving::copy::run::run(ctx, pause);
+        }
+        if kind == finish::watch::JOB_KIND {
+            return finish::watch::run(ctx, pause);
+        }
+        if kind == finish::watch::TAKEOUT_JOB_KIND {
+            return finish::watch::run_takeout(ctx, pause);
+        }
+        if kind.starts_with("move-") {
+            return moving::run(ctx, kind, pause);
+        }
+        Err(PluginError::Other(format!("no job of kind {kind}")))
+    }
+
+    fn tick_every(&self) -> Option<Duration> {
+        Some(finish::watch::CHECK_EVERY)
+    }
+
+    fn tick(
+        &self,
+        ctx: &PluginContext,
+        jobs: &[JobSnapshot],
+    ) -> Result<Vec<CoreStep>, PluginError> {
+        finish::watch::tick(ctx, jobs)
+    }
+}
+
+/// Whether the Gmail journey has started.
+pub fn journey_status(ctx: &PluginContext) -> Result<JourneyStatus, PluginError> {
+    ctx.with_db(|conn| {
+        let status: Option<String> = conn
+            .query_row("SELECT status FROM journey WHERE id = 1", [], |row| {
+                row.get(0)
+            })
+            .optional()?;
+        Ok(match status.as_deref() {
+            Some("in-progress") => JourneyStatus::InProgress,
+            Some("finished") => JourneyStatus::Finished,
+            _ => JourneyStatus::NotStarted,
+        })
+    })
+}
+
+/// Opening the plugin records the journey as in progress (APP-09).
+/// A finished journey stays finished.
+pub fn start_journey(ctx: &PluginContext) -> Result<JourneyStatus, PluginError> {
+    ctx.with_db(|conn| {
+        conn.execute(
+            "INSERT INTO journey (id, status) VALUES (1, 'in-progress')
+             ON CONFLICT(id) DO NOTHING",
+            [],
+        )?;
+        Ok(())
+    })?;
+    journey_status(ctx)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn manifest_is_valid() {
+        let manifest = Uplink::new().manifest().clone();
+        assert_eq!(manifest.id, ID);
+        assert_eq!(manifest.story_prefix, "GM");
+    }
+
+    #[test]
+    fn a_new_journey_is_not_started() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        assert_eq!(journey_status(&ctx).unwrap(), JourneyStatus::NotStarted);
+        assert_eq!(start_journey(&ctx).unwrap(), JourneyStatus::InProgress);
+        assert_eq!(start_journey(&ctx).unwrap(), JourneyStatus::InProgress);
+    }
+
+    #[test]
+    fn a_tick_asks_for_nothing_while_the_mailbox_cannot_be_read() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        assert_eq!(
+            Uplink::new().tick_every(),
+            Some(Duration::from_secs(15 * 60))
+        );
+        assert_eq!(Uplink::new().tick(&ctx, &[]).unwrap(), Vec::new());
+    }
+
+    #[test]
+    fn the_list_is_the_snapshot_in_file_order_with_nothing_picked() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let choice = provider_choice(&ctx).unwrap();
+        assert_eq!(choice.snapshot, "October 2026");
+        assert_eq!(choice.picked_id, None);
+        assert_eq!(
+            choice
+                .providers
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            vec!["proton", "tuta", "mailfence", "zoho", "fastmail"]
+        );
+        for row in &choice.providers {
+            for fact in [
+                &row.privacy,
+                &row.price,
+                &row.domain,
+                &row.encryption,
+                &row.storage,
+            ] {
+                assert!(!fact.is_empty(), "{} is missing a fact", row.id);
+            }
+        }
+    }
+
+    #[test]
+    fn picking_again_replaces_the_pick() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let picked = pick_provider(&ctx, "mailfence").unwrap();
+        assert_eq!(picked.picked_id.as_deref(), Some("mailfence"));
+        let changed = pick_provider(&ctx, "zoho").unwrap();
+        assert_eq!(changed.picked_id.as_deref(), Some("zoho"));
+        assert_eq!(changed.providers.len(), 5);
+    }
+
+    #[test]
+    fn an_unknown_provider_is_refused() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        assert!(pick_provider(&ctx, "no-such").is_err());
+        assert_eq!(provider_choice(&ctx).unwrap().picked_id, None);
+    }
+
+    #[test]
+    fn a_failed_read_leaves_no_summary() {
+        let (_dir, core) = installed();
+        let path = fixture("takeout-not-takeout.zip");
+        core.note_file(ID, takeout::FILE_KEY, &path).unwrap();
+        let ctx = core.context(ID).unwrap();
+        let err = takeout::read(&ctx, &mut || false).unwrap_err();
+        assert!(err.to_string().contains("does not look like"));
+        assert!(takeout::summary(&ctx).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_pick_from_the_questionnaire_survives_the_migration() {
+        use freeorbit_plugin_api::rusqlite::Connection;
+
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(crate::migrations::MIGRATIONS[0])
+            .unwrap();
+        conn.execute_batch(crate::migrations::MIGRATIONS[1])
+            .unwrap();
+        conn.execute(
+            "INSERT INTO provider_choice VALUES (1, 'strong', 'skip', 'skip', 'skip', 'skip', 'tuta')",
+            [],
+        )
+        .unwrap();
+        conn.execute_batch(crate::migrations::MIGRATIONS[2])
+            .unwrap();
+        let picked: String = conn
+            .query_row(
+                "SELECT provider_id FROM provider_pick WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(picked, "tuta");
+    }
+}
+
+/// A core with this plugin installed, in a folder that goes with the handle.
+#[cfg(test)]
+pub(crate) fn installed() -> (tempfile::TempDir, freeorbit_core::Core) {
+    use std::sync::Arc;
+
+    use freeorbit_core::{Core, MemorySecrets};
+
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(
+        dir.path(),
+        vec![Arc::new(Uplink::new())],
+        Arc::new(MemorySecrets::default()),
+    )
+    .unwrap();
+    core.install(ID, &[]).unwrap();
+    (dir, core)
+}
+
+/// A fixture file the test-data tool wrote.
+#[cfg(test)]
+pub(crate) fn fixture(name: &str) -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../tools/testdata/fixtures/uplink")
+        .join(name)
+}
+
+#[cfg(test)]
+mod released_migrations {
+    /// One fingerprint per migration already in someone's database. A
+    /// migration is never edited, removed, or moved once listed here: a new
+    /// one goes at the end of the list, and its fingerprint is added here.
+    const RELEASED: &[&str] = &[
+        "4c440bff398cd5b4",
+        "c26a63679fe572e4",
+        "ae9c11ddc849c8da",
+        "f3d13c49eaf48947",
+        "9e56e169a8dcb2f4",
+        "a27dfa51a6dbf8b9",
+        "1e7b28be27909813",
+        "42011cbd64f5f4be",
+        "f9185306b59a516d",
+        "6fb62927fdf0aa19",
+        "bccec26daa67d8f1",
+        "a870cf7199d61e6a",
+        "4d88e3a6824d198c",
+        "2760f6bb023aa6e6",
+        "91dbdf6cce8c4db6",
+        "cf373bb71e5be671",
+        "fe948456abad6389",
+        "8513b136174b0f25",
+    ];
+
+    fn fingerprint(text: &str) -> String {
+        let mut hash = 0xcbf29ce484222325u64;
+        for byte in text.as_bytes() {
+            hash ^= u64::from(*byte);
+            hash = hash.wrapping_mul(0x100000001b3);
+        }
+        format!("{hash:016x}")
+    }
+
+    #[test]
+    fn released_migrations_are_unchanged_and_in_order() {
+        let now: Vec<String> = crate::migrations::MIGRATIONS
+            .iter()
+            .map(|m| fingerprint(m))
+            .collect();
+        assert!(
+            now.len() >= RELEASED.len(),
+            "a released migration was removed"
+        );
+        for (n, (got, want)) in now.iter().zip(RELEASED).enumerate() {
+            assert_eq!(
+                got, want,
+                "migration {n} changed or moved. Add new ones at the end."
+            );
+        }
+        assert_eq!(
+            now.len(),
+            RELEASED.len(),
+            "a new migration is not fingerprinted yet. Add these to RELEASED: {:?}",
+            &now[RELEASED.len()..]
+        );
+    }
+}

@@ -42,7 +42,7 @@ The window opens on the user's screen so they can watch. Prefer that. Use `--vir
 env -u CARGO_TARGET_DIR cargo build -p freeorbit-desktop   # all permission; must land in target/
 S=.claude/skills/app-testing/scripts/app.mjs
 node $S start --fresh --scenario gmail-move-ready      # about 1.5 s; prints the first screen
-node $S run 'go #/plugins/degoogle-gmail/move' 'click "Forward new mail"' 'click "I added it"' \
+node $S run 'go #/plugins/uplink/move' 'click "Forward new mail"' 'click "I added it"' \
   'expect Done. You said you added it.' 'fits' 'shot /tmp/freeorbit-agent/forward.png'
 node $S stop                                           # always stop when done
 ```
@@ -79,13 +79,13 @@ Put a label or script with spaces in quotes: `'click "I added it"'`. A step wait
 To test the IMAP copy, start GreenMail first: `cargo run -p freeorbit-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Put `expect This app will connect to 127.0.0.1` before you press "Allow and connect", so no test password goes to a real server:
 
 ```bash
-node $S run 'go #/plugins/degoogle-gmail/move' 'type Server 127.0.0.1:44681' \
+node $S run 'go #/plugins/uplink/move' 'type Server 127.0.0.1:44681' \
   'type "App password" dlph-app-password-1' 'expect This app will connect to 127.0.0.1' 'click "Allow and connect"'
 ```
 
-GreenMail also serves SMTP, on the port `greenmail start` prints as `smtp`. The Tell your contacts tab sends to the provider's own SMTP server, so to send into GreenMail, open the confirmation with the button and then start the send with `eval "window.__TAURI_INTERNALS__.invoke('gmail_tell_send',{server:'127.0.0.1',port:<smtp>})"`.
+GreenMail also serves SMTP, on the port `greenmail start` prints as `smtp`. The Tell your contacts tab sends to the provider's own SMTP server, so to send into GreenMail, open the confirmation with the button and then start the send with `eval "window.__TAURI_INTERNALS__.invoke('uplink_tell_send',{server:'127.0.0.1',port:<smtp>})"`.
 
-To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p freeorbit-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `design-test-data` skill. To load a different test archive into a scenario's data folder before `start`, as if the user chose it on Prepare, run `cargo run -p freeorbit-testdata -- archive degoogle-gmail <file> --data <folder> [--read]`. Never test with real personal data.
+To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p freeorbit-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `design-test-data` skill. To load a different test archive into a scenario's data folder before `start`, as if the user chose it on Prepare, run `cargo run -p freeorbit-testdata -- archive uplink <file> --data <folder> [--read]`. Never test with real personal data.
 
 The app runs with `MemoryMax=1500M` and stops itself after 15 minutes. Vite stays up between runs until `stop`. If the user's own `pnpm dev` already serves port 1420, the script uses that Vite and leaves it running.
 

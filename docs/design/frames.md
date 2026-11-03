@@ -10,7 +10,7 @@ How to draw, render, and compare a frame is in the `design-frames` skill.
 | --- | --- |
 | `frames/shared` | `frame.css`, every piece a frame is built from, `shell.js`, which draws the shell, and `icons.css`, the Lucide icons, written by `node tools/design/icons.mjs`. |
 | `frames/app` | Every app-shell frame. |
-| `frames/degoogle-gmail` | Every De-Google Gmail frame. |
+| `frames/uplink` | Every Uplink frame. |
 
 A later plugin gets its own folder, named with its plugin id (`docs/plugins/<plugin-id>/`). It does not share a folder with the app or with another plugin. Its PNGs go in `review/<plugin-id>/`.
 
@@ -27,13 +27,13 @@ Desktop frames are drawn for 1280 by 800, dark, with one muted accent and a sepa
 Screen lists:
 
 - [App screens](../app/design/screens.md)
-- [De-Google Gmail screens](../plugins/degoogle-gmail/design/screens.md)
+- [Uplink screens](../plugins/uplink/design/screens.md)
 
 ## Review PNGs
 
 The `design-frames` skill renders each frame to a 1280 by 800 PNG in `review/<area>/`, which Ken reviews. `node tools/design/check.mjs` opens every frame at both 1280 by 800 and 800 by 560 and lists anything that runs past the window or is cut off inside its box. No narrow PNG is kept. A layout change to the narrow window is checked in the app, with a screenshot at 800 by 560. A PNG is never edited by hand. The HTML and its PNG are committed together.
 
 - [docs/design/review/app](review/app)
-- [docs/design/review/degoogle-gmail](review/degoogle-gmail)
+- [docs/design/review/uplink](review/uplink)
 
 How a frame looks and the icon sizes are in the [design system](design-system.md). A status is `class="pill s-done"` or `class="status s-done"` (also `s-progress`, `s-waiting`, `s-failed`, `s-none`, `s-skipped`). An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.

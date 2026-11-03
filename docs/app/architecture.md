@@ -1,6 +1,6 @@
 # App architecture
 
-Step 3 for the app. It says how the shell is built, how a plugin plugs in, and where data lives. The folder layout is in [project-structure.md](project-structure.md). The Gmail plugin's own architecture is in [its architecture doc](../plugins/degoogle-gmail/architecture.md). The agreed choices are dated rows in [decisions.md](../log/decisions.md).
+Step 3 for the app. It says how the shell is built, how a plugin plugs in, and where data lives. The folder layout is in [project-structure.md](project-structure.md). The Gmail plugin's own architecture is in [its architecture doc](../plugins/uplink/architecture.md). The agreed choices are dated rows in [decisions.md](../log/decisions.md).
 
 The libraries below were chosen in Step 4, as the chunks that need them started. A library not listed here is still asked about before it is added to the project.
 
@@ -33,7 +33,7 @@ flowchart LR
   pluginUi[Plugin UI] --> cmds
   cmds --> core[Core: permissions storage jobs secrets backup]
   core --> api[Plugin API]
-  api --> gmail[degoogle-gmail backend]
+  api --> gmail[uplink backend]
   core --> sqlite[(SQLite per plugin)]
   core --> keyring[OS keychain]
   gmail --> mail[mbox file and IMAP]
@@ -99,7 +99,7 @@ Read again opens the same privacy screen as first launch. Continuing from there 
 
 ## Commands and permissions
 
-Every call from the UI is a Tauri command. Plugin commands are namespaced by plugin id (`gmail_journey_status`). The command types are written once in Rust and generated into `packages/plugin-client/src/bindings.ts` by tauri-specta.
+Every call from the UI is a Tauri command. Plugin commands are namespaced by plugin id (`uplink_journey_status`). The command types are written once in Rust and generated into `packages/plugin-client/src/bindings.ts` by tauri-specta.
 
 Core sits between the command and the plugin. A command gets the plugin's context from `Core::context`, which runs the check first, so a command cannot skip it. Before a call runs, core checks:
 

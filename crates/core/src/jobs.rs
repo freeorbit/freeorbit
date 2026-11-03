@@ -15,6 +15,7 @@ use crate::files::FileStore;
 use crate::permissions::PluginFlags;
 use crate::secrets::SecretStore;
 
+/// Pauses, quitting, and which job runs, shared by core and the job thread.
 pub struct Gate {
     pub quit: AtomicBool,
     lock: Mutex<GateInner>,
@@ -27,6 +28,7 @@ struct GateInner {
 }
 
 impl Gate {
+    /// A gate with nothing paused, no job running, and no quit asked.
     pub fn new() -> Self {
         Self {
             quit: AtomicBool::new(false),
@@ -38,6 +40,7 @@ impl Gate {
         }
     }
 
+    /// Wake the job thread, so it looks again at its jobs and what is paused.
     pub fn wake(&self) {
         self.wake.notify_one();
     }
@@ -114,6 +117,7 @@ impl JobProgress for Report {
     }
 }
 
+/// What a job needs from core: the databases, the plugins, secrets, and files.
 pub struct JobEnv {
     pub app_db: Arc<Mutex<Connection>>,
     pub plugins: Vec<Arc<dyn Plugin>>,

@@ -68,8 +68,8 @@ fn cut(text: &str, limit: usize) -> String {
 }
 
 /// Note a tool that ran. A proposal the user left is gone, and that is fine.
-fn note_tool(ask: &ModelRequest, tool: &str, read: Option<&str>) {
-    let _ = ask.chats.with(&ask.plugin_id, |held| {
+fn note_tool(request: &ModelRequest, tool: &str, read: Option<&str>) {
+    let _ = request.chats.with(&request.plugin_id, |held| {
         if let Some(address) = read {
             held.proposal.read.push(address.to_owned());
         }
@@ -83,20 +83,20 @@ fn note_tool(ask: &ModelRequest, tool: &str, read: Option<&str>) {
 }
 
 /// Stop until the user answers. The conversation stays usable meanwhile.
-fn park(ask: ModelRequest, steps: Steps, step: &PlannedTool) {
+fn park(request: ModelRequest, steps: Steps, step: &PlannedTool) {
     let question = ToolAsk {
         label: step.label.clone(),
         tool: step.call.tool.clone(),
         server: step.call.address.clone(),
         sending: steps.sending(),
     };
-    let chats = ask.chats.clone();
-    let plugin_id = ask.plugin_id.clone();
+    let chats = request.chats.clone();
+    let plugin_id = request.plugin_id.clone();
     let _ = chats.with(&plugin_id, |held| {
         held.chat.replying = false;
         if let Some(proposal) = held.chat.proposal.as_mut() {
             proposal.asking = Some(question);
-            held.proposal.parked = Some((ask, steps));
+            held.proposal.parked = Some((request, steps));
         }
     });
 }
@@ -104,17 +104,17 @@ fn park(ask: ModelRequest, steps: Steps, step: &PlannedTool) {
 /// Run the steps, and leave the reply for the panel. A search that fails ends
 /// it there, so a model never answers in its place. A page that fails is passed
 /// over, and still counts towards the limit.
-fn run_proposal(mut ask: ModelRequest, mut steps: Steps) {
+fn run_proposal(mut request: ModelRequest, mut steps: Steps) {
     while steps.stage != Stage::Model {
         let Some(step) = steps.tool() else {
             steps.next_stage();
             continue;
         };
         if step.ask && !steps.approved {
-            park(ask, steps, &step);
+            park(request, steps, &step);
             return;
         }
-        let _ = ask.chats.with(&ask.plugin_id, |held| {
+        let _ = request.chats.with(&request.plugin_id, |held| {
             if let Some(proposal) = held.chat.proposal.as_mut() {
                 proposal.tool_in_use = true;
             }
@@ -125,11 +125,13 @@ fn run_proposal(mut ask: ModelRequest, mut steps: Steps) {
                     steps.addresses = page_addresses(&text);
                     steps.addresses.truncate(steps.read_limit);
                     steps.data.push(cut(&text, MAX_SEARCH_CHARS));
-                    note_tool(&ask, &step.call.tool, None);
+                    note_tool(&request, &step.call.tool, None);
                 }
                 Err(problem) => {
-                    let id = ask.plugin_id.clone();
-                    ask.chats.finish_proposal(&id, String::new(), Some(problem));
+                    let id = request.plugin_id.clone();
+                    request
+                        .chats
+                        .finish_proposal(&id, String::new(), Some(problem));
                     return;
                 }
             }
@@ -139,18 +141,21 @@ fn run_proposal(mut ask: ModelRequest, mut steps: Steps) {
                     steps
                         .data
                         .push(format!("Page: {address}\n{}", cut(&text, MAX_PAGE_CHARS)));
-                    note_tool(&ask, &step.call.tool, Some(&address));
+                    note_tool(&request, &step.call.tool, Some(&address));
                 }
             }
         }
         steps.next_stage();
     }
     for text in steps.data.iter().rev() {
-        ask.messages
+        request
+            .messages
             .insert(2, json!({ "role": "system", "content": marked_data(text) }));
     }
-    let (reply, problem) = ask.whole_reply();
-    ask.chats.finish_proposal(&ask.plugin_id, reply, problem);
+    let (reply, problem) = request.whole_reply();
+    request
+        .chats
+        .finish_proposal(&request.plugin_id, reply, problem);
 }
 
 impl Core {
@@ -249,7 +254,7 @@ impl Core {
             }
             Some(parked)
         })?;
-        let Some((mut ask, mut steps)) = parked else {
+        let Some((mut request, mut steps)) = parked else {
             return Err(CoreError::Refused(
                 "Nothing is waiting for an answer.".into(),
             ));
@@ -259,7 +264,7 @@ impl Core {
             self.chats.finish_proposal(plugin_id, String::new(), None);
             return Ok(());
         };
-        ask.target = target;
+        request.target = target;
         if send {
             steps.approved = true;
         } else {
@@ -267,7 +272,7 @@ impl Core {
             steps.plan.search = None;
             steps.next_stage();
         }
-        ask.start("freeorbit-proposal", move |work| run_proposal(work, steps))
+        request.start("freeorbit-proposal", move |work| run_proposal(work, steps))
     }
 
     /// Read a finished reply for the panel, through the plugin each time, so a
@@ -323,5 +328,26 @@ impl Core {
         self.plugin(plugin_id)?
             .assistant_save_proposal(&ctx, &action_id, &subject, &reply, &read)?;
         self.chats.with(plugin_id, Held::end_proposal)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{cut, MAX_PAGE_CHARS, MAX_SEARCH_CHARS};
+
+    #[test]
+    fn search_text_past_its_limit_is_cut_to_the_limit() {
+        let long = "é".repeat(MAX_SEARCH_CHARS + 500);
+        assert_eq!(
+            cut(&long, MAX_SEARCH_CHARS).chars().count(),
+            MAX_SEARCH_CHARS
+        );
+    }
+
+    #[test]
+    fn page_text_past_its_limit_is_cut_and_shorter_text_is_kept_whole() {
+        let long = "a".repeat(MAX_PAGE_CHARS + 1);
+        assert_eq!(cut(&long, MAX_PAGE_CHARS).chars().count(), MAX_PAGE_CHARS);
+        assert_eq!(cut("A short page.", MAX_PAGE_CHARS), "A short page.");
     }
 }

@@ -1,8 +1,10 @@
 #[derive(Debug, thiserror::Error)]
 pub enum SecretError {
-    #[error("the system keychain is not available: {0}")]
+    #[error(
+        "The system keychain is not available. Check it is running and unlocked, then try again."
+    )]
     Unavailable(String),
-    #[error("keychain error: {0}")]
+    #[error("The system keychain refused the request. Unlock it, then try again.")]
     Store(String),
 }
 

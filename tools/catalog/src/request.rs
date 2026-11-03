@@ -2,7 +2,7 @@
 //! only from this struct, so a new field cannot arrive by accident: there is
 //! nowhere for a subject, a body, a count, or a person's address to go.
 
-use freeorbit_degoogle_gmail::{Catalog, Category};
+use freeorbit_uplink::{Catalog, Category};
 use serde::{Deserialize, Serialize};
 
 use crate::response::{wire_section, WireSection, RESPONSE_SHAPE};

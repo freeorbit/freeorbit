@@ -4,7 +4,7 @@
 
 use serde::Serialize;
 
-use freeorbit_degoogle_gmail::Catalog;
+use freeorbit_uplink::Catalog;
 
 use crate::checks::{check_response, CheckedResponse, Subject};
 use crate::cli::Report;

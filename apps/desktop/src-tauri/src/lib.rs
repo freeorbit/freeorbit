@@ -7,9 +7,10 @@ use freeorbit_core::{Core, KeyringSecrets, SecretStore, TestFolderSecrets};
 use freeorbit_plugin_api::Plugin;
 use tauri::Manager;
 
-/// The only place, with `apps/desktop/src/plugins.ts`, that names plugins.
+/// The only place, with `apps/desktop/src/plugins.ts`, that lists the
+/// built-in plugins. Each plugin crate exports its own id.
 fn plugins() -> Vec<Arc<dyn Plugin>> {
-    vec![Arc::new(freeorbit_degoogle_gmail::DegoogleGmail::new())]
+    vec![Arc::new(freeorbit_uplink::Uplink::new())]
 }
 
 const BINDINGS: &str = "../../../packages/plugin-client/src/bindings.ts";
@@ -20,13 +21,11 @@ const TICK_CHECK: std::time::Duration = std::time::Duration::from_secs(60);
 /// Every command and constant the UI can reach, for the bindings.
 pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     let builder = tauri_specta::Builder::<tauri::Wry>::new()
-        .constant(
-            "PROVIDERS_ACTION",
-            freeorbit_degoogle_gmail::PROVIDERS_ACTION,
-        )
-        .constant("SENDER_ACTION", freeorbit_degoogle_gmail::SENDER_ACTION)
-        .constant("DRAFT_ACTION", freeorbit_degoogle_gmail::DRAFT_ACTION)
-        .constant("GUIDE_ACTION", freeorbit_degoogle_gmail::GUIDE_ACTION);
+        .constant("PROVIDERS_ACTION", freeorbit_uplink::PROVIDERS_ACTION)
+        .constant("SENDER_ACTION", freeorbit_uplink::SENDER_ACTION)
+        .constant("DRAFT_ACTION", freeorbit_uplink::DRAFT_ACTION)
+        .constant("GUIDE_ACTION", freeorbit_uplink::GUIDE_ACTION)
+        .constant("UPLINK_ID", freeorbit_uplink::ID);
     builder.commands(tauri_specta::collect_commands![
         commands::app::app_info,
         commands::app::app_state,
@@ -87,65 +86,65 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app::delete_plugin_data,
         commands::app::journey_place,
         commands::app::set_journey_place,
-        commands::gmail::prepare::gmail_journey_status,
-        commands::gmail::prepare::gmail_start_journey,
-        commands::gmail::prepare::gmail_provider_choice,
-        commands::gmail::prepare::gmail_pick_provider,
-        commands::gmail::prepare::gmail_setup,
-        commands::gmail::prepare::gmail_use_address,
-        commands::gmail::moving::gmail_move_state,
-        commands::gmail::moving::gmail_move_choose,
-        commands::gmail::moving::gmail_move_save,
-        commands::gmail::moving::gmail_move_mark,
-        commands::gmail::moving::gmail_move_count,
-        commands::gmail::moving::gmail_move_accept,
-        commands::gmail::moving::gmail_copy_connect,
-        commands::gmail::moving::gmail_copy_disconnect,
-        commands::gmail::moving::gmail_copy_start,
-        commands::gmail::moving::gmail_copy_count,
-        commands::gmail::moving::gmail_copy_accept,
-        commands::gmail::moving::gmail_forward_step,
-        commands::gmail::moving::gmail_review_mark,
-        commands::gmail::tell::gmail_tell_state,
-        commands::gmail::tell::gmail_tell_pick,
-        commands::gmail::tell::gmail_tell_message,
-        commands::gmail::tell::gmail_tell_use_draft,
-        commands::gmail::tell::gmail_tell_use_template,
-        commands::gmail::tell::gmail_tell_send,
-        commands::gmail::tell::gmail_tell_told,
-        commands::gmail::tell::gmail_tell_finish_without,
-        commands::gmail::finish::gmail_finish,
-        commands::gmail::finish::gmail_watch_check,
-        commands::gmail::finish::gmail_watch_takeout,
-        commands::gmail::finish::gmail_watch_decide,
-        commands::gmail::finish::gmail_watch_stop,
-        commands::gmail::finish::gmail_finish_backup,
-        commands::gmail::finish::gmail_retire,
+        commands::uplink::prepare::uplink_journey_status,
+        commands::uplink::prepare::uplink_start_journey,
+        commands::uplink::prepare::uplink_provider_choice,
+        commands::uplink::prepare::uplink_pick_provider,
+        commands::uplink::prepare::uplink_setup,
+        commands::uplink::prepare::uplink_use_address,
+        commands::uplink::moving::uplink_move_state,
+        commands::uplink::moving::uplink_move_choose,
+        commands::uplink::moving::uplink_move_save,
+        commands::uplink::moving::uplink_move_mark,
+        commands::uplink::moving::uplink_move_count,
+        commands::uplink::moving::uplink_move_accept,
+        commands::uplink::moving::uplink_copy_connect,
+        commands::uplink::moving::uplink_copy_disconnect,
+        commands::uplink::moving::uplink_copy_start,
+        commands::uplink::moving::uplink_copy_count,
+        commands::uplink::moving::uplink_copy_accept,
+        commands::uplink::moving::uplink_forward_step,
+        commands::uplink::moving::uplink_review_mark,
+        commands::uplink::tell::uplink_tell_state,
+        commands::uplink::tell::uplink_tell_pick,
+        commands::uplink::tell::uplink_tell_message,
+        commands::uplink::tell::uplink_tell_use_draft,
+        commands::uplink::tell::uplink_tell_use_template,
+        commands::uplink::tell::uplink_tell_send,
+        commands::uplink::tell::uplink_tell_told,
+        commands::uplink::tell::uplink_tell_finish_without,
+        commands::uplink::finish::uplink_finish,
+        commands::uplink::finish::uplink_watch_check,
+        commands::uplink::finish::uplink_watch_takeout,
+        commands::uplink::finish::uplink_watch_decide,
+        commands::uplink::finish::uplink_watch_stop,
+        commands::uplink::finish::uplink_finish_backup,
+        commands::uplink::finish::uplink_retire,
         commands::app::list_jobs,
         commands::app::resume_jobs,
         commands::app::pause_jobs,
         commands::app::hidden_help_steps,
         commands::app::set_help_hidden,
-        commands::gmail::prepare::gmail_prepare_status,
-        commands::gmail::prepare::gmail_note_archive,
-        commands::gmail::prepare::gmail_read_archive,
-        commands::gmail::prepare::gmail_forget_archive,
-        commands::gmail::prepare::gmail_imap_connect,
-        commands::gmail::prepare::gmail_imap_recount,
-        commands::gmail::prepare::gmail_imap_disconnect,
-        commands::gmail::accounts::gmail_scan_status,
-        commands::gmail::accounts::gmail_start_scan,
-        commands::gmail::accounts::gmail_set_service_category,
-        commands::gmail::accounts::gmail_move_service,
-        commands::gmail::accounts::gmail_move_category,
-        commands::gmail::accounts::gmail_reset_service_order,
-        commands::gmail::accounts::gmail_set_service_status,
-        commands::gmail::accounts::gmail_add_service,
-        commands::gmail::accounts::gmail_remove_service,
-        commands::gmail::accounts::gmail_export_checklist,
-        commands::gmail::accounts::gmail_service_guide,
-        commands::gmail::accounts::gmail_save_guide,
-        commands::gmail::accounts::gmail_clear_guide,
+        commands::uplink::prepare::uplink_prepare_status,
+        commands::uplink::prepare::uplink_note_archive,
+        commands::uplink::prepare::uplink_read_archive,
+        commands::uplink::prepare::uplink_forget_archive,
+        commands::uplink::prepare::uplink_imap_connect,
+        commands::uplink::prepare::uplink_imap_recount,
+        commands::uplink::prepare::uplink_imap_disconnect,
+        commands::uplink::accounts::uplink_scan_status,
+        commands::uplink::accounts::uplink_start_scan,
+        commands::uplink::accounts::uplink_set_service_category,
+        commands::uplink::accounts::uplink_move_service,
+        commands::uplink::accounts::uplink_move_category,
+        commands::uplink::accounts::uplink_reset_service_order,
+        commands::uplink::accounts::uplink_set_service_status,
+        commands::uplink::accounts::uplink_add_service,
+        commands::uplink::accounts::uplink_remove_service,
+        commands::uplink::accounts::uplink_export_checklist,
+        commands::uplink::accounts::uplink_service_guide,
+        commands::uplink::accounts::uplink_save_guide,
+        commands::uplink::accounts::uplink_clear_guide,
     ])
 }
 

@@ -272,14 +272,14 @@ mod tests {
     #[test]
     fn the_coverage_file_round_trips() {
         let covered = BTreeMap::from([(id("GM-06"), "abc".to_owned())]);
-        let text = write_covered("degoogle-gmail", &covered);
+        let text = write_covered(freeorbit_uplink::ID, &covered);
         assert_eq!(read_covered(&text).unwrap(), covered);
     }
 
     #[test]
     fn the_committed_gmail_coverage_parses_and_names_real_stories() {
-        let stories = std::fs::read_to_string(stories_path("degoogle-gmail")).unwrap();
-        let text = std::fs::read_to_string(coverage_path("degoogle-gmail")).unwrap();
+        let stories = std::fs::read_to_string(stories_path(freeorbit_uplink::ID)).unwrap();
+        let text = std::fs::read_to_string(coverage_path(freeorbit_uplink::ID)).unwrap();
         let all = acceptance(&stories);
         for id in read_covered(&text).unwrap().keys() {
             assert!(

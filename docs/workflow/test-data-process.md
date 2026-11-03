@@ -97,9 +97,9 @@ The stamp test and the fixture test are the drift checks. Either one failing is 
 ```sh
 cargo run -p freeorbit-testdata -- list
 cargo run -p freeorbit-testdata -- scenario gmail-fresh --data /tmp/freeorbit-test/org.freeorbit.desktop
-cargo run -p freeorbit-testdata -- generate degoogle-gmail tiny --format zip --out /tmp/takeout-tiny.zip
-cargo run -p freeorbit-testdata -- archive degoogle-gmail /tmp/takeout-tiny.zip --data /tmp/freeorbit-test/org.freeorbit.desktop --read
-cargo run -p freeorbit-testdata -- shape-check degoogle-gmail /tmp/takeout-tiny.zip
+cargo run -p freeorbit-testdata -- generate uplink tiny --format zip --out /tmp/takeout-tiny.zip
+cargo run -p freeorbit-testdata -- archive uplink /tmp/takeout-tiny.zip --data /tmp/freeorbit-test/org.freeorbit.desktop --read
+cargo run -p freeorbit-testdata -- shape-check uplink /tmp/takeout-tiny.zip
 node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh
 ```
 

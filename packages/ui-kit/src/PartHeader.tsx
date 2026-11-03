@@ -5,7 +5,7 @@ import { PageHeader } from "./PageHeader.tsx";
 export interface PartHeaderProps {
   /** The plugin's name, the path's way back. */
   plugin: string;
-  /** Where the plugin's overview is, such as "#/plugins/degoogle-gmail". */
+  /** Where the plugin's overview is, such as "#/plugins/uplink". */
   pluginHref: string;
   /** The part's name, in the path and as the page title. */
   title: string;

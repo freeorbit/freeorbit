@@ -24,7 +24,7 @@ flowchart LR
 ```
 
 - **Shell.** The left sidebar lists the installed plugins, then Catalog, with Settings at the bottom. Moving between plugins is one click.
-- **Overview.** Each block has a title, its status, and its main action. Overall progress, the Suggested next block, and running jobs sit above the blocks. De-Google Gmail has four blocks: Prepare, Move, Accounts, and Finish.
+- **Overview.** Each block has a title, its status, and its main action. Overall progress, the Suggested next block, and running jobs sit above the blocks. Uplink has four blocks: Prepare, Move, Accounts, and Finish.
 - **Suggested next, not next-only.** One block or action is marked as the suggested next one, and the rest stay on screen. A part that cannot start yet stays visible, says what it needs, and links to that part.
 - **Parts open as full pages**, with the path above the title, their own status and actions, and a way back to the overview. A part's steps are on the left with their status, and the open step is on the right. Accounts uses tabs instead, so its left column can hold the service list.
 - **Not a wizard.** A person can leave a part, come back, and change an earlier choice without finishing a sequence first. Do not lay a screen out as only the next step. Put the other actions that belong there on the screen: status, a list, a choice, a way back.
@@ -166,7 +166,7 @@ A screen is built from these. A dashboard is these pieces on one screen. A new p
 | Shell sidebar | Installed plugins, Catalog, and Settings. | Places panel: 22px icons, the selection as a tinted fill with an accent border, section names in grey and normal case. |
 | Assistant button | Icon only, in the window's top right corner, with a tooltip and a label read aloud. It stays there whether the panel is open or closed. Outlined is closed, and filled with the accent is open. It shows only while the assistant is on. | A panel toggle. |
 | Status bar (the activity indicator) | Running jobs, with a count, progress, and a link to each job's part. "Nothing running" when idle. | Along the bottom of the window, as in Dolphin: the running job, its progress, and how long is left. |
-| Page header | The path (Freeorbit › De-Google Gmail › Move), the title, and one short explanation. | Toolbar strip: the path above, as Dolphin's location bar, the title and its status, one short line beside it, actions on the right, a 1px line below. |
+| Page header | The path (Freeorbit › Uplink › Move), the title, and one short explanation. | Toolbar strip: the path above, as Dolphin's location bar, the title and its status, one short line beside it, actions on the right, a 1px line below. |
 | Settings | One setting per row. | System Settings form layout: one centered column of group boxes. Each setting is a label with a colon on the left, the control beside it, and its note underneath. |
 | Overview block | Title, status, one line of what it holds, main action, and a "Suggested next" or "Needs ..." note when it applies. | Group box with its title, status, and Suggested next set into the frame. |
 | Step help strip (APP-23) | A bold "About ..." line and one or two lines of help. It sits at the top of the open step's pane, or under the page header where there is no pane. Once hidden, "About this step" brings it back. | Inline message in the info tone (blue tint, blue border, info icon), with Hide on the right. |

@@ -3,5 +3,5 @@
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
-    freeorbit_degoogle_gmail::fuzz::archive(data);
+    freeorbit_uplink::fuzz::archive(data);
 });

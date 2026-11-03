@@ -340,3 +340,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** `expect About: the providers on screen` failed with the label plainly on screen, and a reply or a cleared topic looked late.
 - **Cause.** `expect` reads what the page renders, so a CSS uppercase label reads as `ABOUT: ...`. The panel also polls every 1.5 s between replies. Setting `assistant_on` through `invoke` leaves the shell's state stale until a reload, and `eval` does not wait for a promise, so it prints `{}`.
 - **Fix.** Expect the uppercase text, wait past one poll, and reload after setting app state from a test.
+
+### The first start after a package rename shows a missing binding
+
+2026-11-03. Workaround.
+
+- **Symptom.** Right after chunk 19g renamed the plugin's UI package and folder, the first `start` showed `Importing binding name 'commands' is not found.` and no page. `bindings.ts` was intact.
+- **Cause.** Not confirmed. The likely cause is Vite's first load after a renamed workspace package: it re-optimizes while the debug launch rewrites `bindings.ts`.
+- **Fix.** `node $S stop`, then `start` again. The second start loaded every page.

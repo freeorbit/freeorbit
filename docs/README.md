@@ -1,6 +1,6 @@
 # Freeorbit docs
 
-Freeorbit is a desktop app for leaving a service you depend on, one plugin at a time. The first plugin is De-Google Gmail: a single journey from "my life is on this address" to a new provider, with every linked account updated along the way.
+Freeorbit is a desktop app for leaving a service you depend on, one plugin at a time. The first plugin is Uplink: a single journey from "my life is on this address" to a new provider, with every linked account updated along the way.
 
 Stories and flows are Step 1. The design frames are Step 2, HTML files in [design/frames](design/frames) rendered to PNGs in [design/review](design/review). Architecture and the tech stack are Step 3. Implementation is Step 4.
 
@@ -67,15 +67,15 @@ Append-only records that grow every chunk. Never read one whole: grep for an ID,
 
 | Doc | What it holds |
 | --- | --- |
-| [plugins/degoogle-gmail/overview.md](plugins/degoogle-gmail/overview.md) | Purpose, phases, scope, and what is explicitly later. |
-| [plugins/degoogle-gmail/user-stories.md](plugins/degoogle-gmail/user-stories.md) | `GM-` stories, grouped by phase. |
-| [plugins/degoogle-gmail/user-flows.md](plugins/degoogle-gmail/user-flows.md) | Mermaid flows per phase. |
-| [plugins/degoogle-gmail/architecture.md](plugins/degoogle-gmail/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
-| [plugins/degoogle-gmail/catalog-tool.md](plugins/degoogle-gmail/catalog-tool.md) | The plan for `tools/catalog`: drafting service guides, and sending only the missing and outdated ones. |
-| [plugins/degoogle-gmail/test-data-rules.md](plugins/degoogle-gmail/test-data-rules.md) | Step 3: the Gmail-specific rules for synthetic data: placeholders, allowed real names, formats, and what never appears. |
-| [plugins/degoogle-gmail/test-data.md](plugins/degoogle-gmail/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |
-| [plugins/degoogle-gmail/test-data-coverage.toml](plugins/degoogle-gmail/test-data-coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
-| [plugins/degoogle-gmail/design/screens.md](plugins/degoogle-gmail/design/screens.md) | Gmail frames, mapped to `GM-` stories. |
+| [plugins/uplink/overview.md](plugins/uplink/overview.md) | Purpose, phases, scope, and what is explicitly later. |
+| [plugins/uplink/user-stories.md](plugins/uplink/user-stories.md) | `GM-` stories, grouped by phase. |
+| [plugins/uplink/user-flows.md](plugins/uplink/user-flows.md) | Mermaid flows per phase. |
+| [plugins/uplink/architecture.md](plugins/uplink/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
+| [plugins/uplink/catalog-tool.md](plugins/uplink/catalog-tool.md) | The plan for `tools/catalog`: drafting service guides, and sending only the missing and outdated ones. |
+| [plugins/uplink/test-data-rules.md](plugins/uplink/test-data-rules.md) | Step 3: the Gmail-specific rules for synthetic data: placeholders, allowed real names, formats, and what never appears. |
+| [plugins/uplink/test-data.md](plugins/uplink/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |
+| [plugins/uplink/test-data-coverage.toml](plugins/uplink/test-data-coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
+| [plugins/uplink/design/screens.md](plugins/uplink/design/screens.md) | Gmail frames, mapped to `GM-` stories. |
 
 ## Adding something
 

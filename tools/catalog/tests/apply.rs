@@ -10,7 +10,7 @@ use freeorbit_catalog::flag::flag;
 use freeorbit_catalog::plan::{plan, PlanOptions};
 use freeorbit_catalog::state::{CatalogState, EntryState};
 use freeorbit_catalog::status::{status, ServiceState};
-use freeorbit_degoogle_gmail::parse_service_files;
+use freeorbit_uplink::parse_service_files;
 use serde_json::{json, Value};
 use support::{changed, good_response, serve_guide_pages, PageServer, Route, TestRepo, TODAY};
 
@@ -239,10 +239,10 @@ fn a_run_touches_only_the_files_of_its_batch() {
             format!("{drafts}/harbor.toml"),
             format!("{drafts}/quill.sources.json"),
             format!("{drafts}/quill.toml"),
-            "plugins/degoogle-gmail/data/catalog-state.toml".to_owned(),
+            "plugins/uplink/data/catalog-state.toml".to_owned(),
         ]
     );
-    let old = String::from_utf8_lossy(&before["plugins/degoogle-gmail/data/catalog-state.toml"]);
+    let old = String::from_utf8_lossy(&before["plugins/uplink/data/catalog-state.toml"]);
     let new = fs::read_to_string(test.repo.state_file()).unwrap();
     let old: toml::Table = toml::from_str(&old).unwrap();
     let new: toml::Table = toml::from_str(&new).unwrap();

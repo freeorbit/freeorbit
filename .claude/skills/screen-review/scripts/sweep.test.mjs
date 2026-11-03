@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { compare, routeFor } from "./sweep.mjs";
 
 test("a scenario opens where its journey was left", () => {
-  assert.equal(routeFor("degoogle-gmail|move\n"), "#/plugins/degoogle-gmail/move");
+  assert.equal(routeFor("uplink|move\n"), "#/plugins/uplink/move");
   assert.equal(routeFor(""), "#/catalog");
 });
 

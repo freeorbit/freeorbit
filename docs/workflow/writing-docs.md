@@ -11,7 +11,7 @@ Put new material in the file that already owns that topic. The index is [docs/RE
 Stories use stable IDs that are never reused.
 
 - App stories: `APP-01`, `APP-02`, …
-- De-Google Gmail stories: `GM-01`, `GM-02`, …
+- Uplink stories: `GM-01`, `GM-02`, …
 - A future plugin picks its own short prefix and records it in that plugin's `overview.md`.
 
 If a story is dropped, leave the ID in place with a one-line "Removed" note and the date. Do not renumber.
@@ -81,4 +81,4 @@ docs/plugins/<plugin-id>/
   design/screens.md
 ```
 
-`<plugin-id>` is lowercase, hyphenated, and stable (`degoogle-gmail`). Add a frames folder with that same id, as in [frames.md](../design/frames.md). Add `architecture.md`, `test-data-rules.md`, and `test-data.md` when the plugin reaches Step 3. How the two test-data files are written is in [test-data-process.md](test-data-process.md). Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, add an index row in [docs/README.md](../README.md) and a section under [Areas in the build order](../log/build-order.md#areas).
+`<plugin-id>` is lowercase, hyphenated, and stable (`uplink`). Add a frames folder with that same id, as in [frames.md](../design/frames.md). Add `architecture.md`, `test-data-rules.md`, and `test-data.md` when the plugin reaches Step 3. How the two test-data files are written is in [test-data-process.md](test-data-process.md). Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, add an index row in [docs/README.md](../README.md) and a section under [Areas in the build order](../log/build-order.md#areas).
