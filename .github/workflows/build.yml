@@ -107,14 +107,22 @@ jobs:
         run: pnpm tauri build --bundles appimage -- --locked
 
       # The bundler used the checked files only if they are still there,
-      # unchanged, and it fetched no other tool beside them (SEC-043).
+      # unchanged, and it fetched no other tool beside them (SEC-043). It
+      # zeroes the AppImage magic at byte 8 of linuxdeploy on every build, so
+      # each AppImage is compared with that magic put back in a copy.
       - name: Check the bundler used those tools
         run: |
           set -euo pipefail
           dir="$HOME/.cache/tauri"
+          copy=$(mktemp)
           grep -v '^#' tools/release/build-tools.txt | while read -r name url sum; do
             [ -n "$name" ] || continue
-            echo "$sum  $dir/$name" | sha256sum -c -
+            cp "$dir/$name" "$copy"
+            case "$name" in
+              *.AppImage) printf 'AI\002' | dd of="$copy" bs=1 seek=8 count=3 conv=notrunc status=none ;;
+            esac
+            echo "$sum  $copy" | sha256sum -c - >/dev/null || { echo "$name changed after it was checked."; exit 1; }
+            echo "$name: OK"
           done
           listed=$(grep -v '^#' tools/release/build-tools.txt | awk 'NF { print $1 }')
           for file in "$dir"/AppRun* "$dir"/*.AppImage; do
