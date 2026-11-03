@@ -15,6 +15,8 @@ project-dealphabet/
   deny.toml               Licences and sources cargo-deny allows
   rustfmt.toml            Rust formatting
   README.md
+  CHANGELOG.md            Release notes for users, one section per version
+  .github/workflows/      Release build on a tag, and the sign-and-stage run started by hand
   docs/                   Steps 1 to 3: stories, flows, design, architecture
   AGENTS.md               Shared Claude Code and OpenCode rules for this repo
   CLAUDE.md               Imports AGENTS.md for Claude Code
@@ -40,6 +42,7 @@ project-dealphabet/
     testdata/             Rust crate: seeded synthetic data, fixtures, and app-state scenarios
     design/               Renders the design frames, checks them, and writes the icon sheet
     ai/                   Generates and checks OpenCode agent adapters
+    release/              Version bump and check, and the update feed writer
   fuzz/                   Fuzz targets for the readers that take outside files, in a workspace of their own
 ```
 
@@ -124,6 +127,10 @@ Scripts for the design frames: `render.py` writes the review PNGs, `check.mjs` f
 ### `tools/check` and `tools/docs`
 
 `pnpm check` runs every check with one line each, and `pnpm doc:check` checks the docs' links, index, story IDs, and frames. `pnpm doc:facts` prints where the work stands and how the docs are growing, as facts to judge; `status` or `growth` prints one half. None knows any feature.
+
+### `tools/release`
+
+`version.mjs` sets the version from the workspace `Cargo.toml` in every copy, and checks they agree with each other and with a tag. `feed.mjs` writes the updater's `latest.json` from signed installers. The workflows in `.github/workflows` run both, and neither knows any feature. The steps are in [architecture.md](architecture.md#releases).
 
 ### `fuzz`
 

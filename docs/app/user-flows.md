@@ -123,6 +123,26 @@ flowchart TD
   ask -->|keep it off| off[Plugin stays off]
 ```
 
+## Release a version
+
+Covers APP-27, APP-34, APP-35, and APP-36. Only the maintainer takes this path. Pre-releases stop at the draft and are never published to the feed.
+
+```mermaid
+flowchart TD
+  bump[Bump the version and write the changelog] --> check[pnpm check passes locally]
+  check --> tag[Tag vX.Y.Z or vX.Y.Z-rc.N on main]
+  tag --> build[CI builds AppImage and NSIS]
+  build --> agree{Tag and versions agree, build passes?}
+  agree -->|no| nothing[Nothing is staged]
+  agree -->|yes| approve{Maintainer approves signing?}
+  approve -->|no| nothing
+  approve -->|yes| draft[Signed draft release with feed file]
+  draft --> rc{Pre-release?}
+  rc -->|yes| hand[Marked pre-release, installed by hand]
+  rc -->|no| review[Maintainer tries the draft]
+  review --> publish[Publish to the host, feed last]
+```
+
 ## Choose appearance
 
 Covers APP-22.

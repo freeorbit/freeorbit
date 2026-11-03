@@ -236,6 +236,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Building
 
+### The Windows setup fails to build on Ubuntu 22.04
+
+2026-11-03. Avoid: build on Ubuntu 24.04.
+
+- **Symptom.** Cross-building with `pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis` compiled the app, then `makensis` stopped: `!include: could not find: "Win\RestartManager.nsh"` and `Failed to bundle app with makensis`.
+- **Cause.** Tauri's installer script includes `Win\RestartManager.nsh`, which NSIS ships from 3.09. Ubuntu 22.04 has NSIS 3.08, and Tauri's own `nsis-3.zip` is 3.08 too.
+- **Fix.** Use `ubuntu-24.04`, whose `nsis` package is 3.09. `CI=1` also fails, with `invalid value '1' for '--ci'`, so set `CI=true`. The warning `-OUTPUTCHARSET is disabled for non Win32 platforms` is harmless.
+
 ### A shared target folder can give clippy another worktree's crate
 
 2026-10-31. Workaround.

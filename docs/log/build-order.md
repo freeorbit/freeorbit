@@ -27,7 +27,7 @@ Each area has a section here from its Step 1. Its Steps line says where Steps 1 
 
 ### App
 
-Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30, APP-29 to APP-32 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29, the chunk 19, 19b, and 20 frames 2026-10-30, and the chunk 20b frames 2026-10-31. [Architecture](../app/architecture.md) done 2026-10-27. APP-32 and APP-33, and the chunk 25 frames, accepted 2026-11-03.
+Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30, APP-29 to APP-32 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29, the chunk 19, 19b, and 20 frames 2026-10-30, and the chunk 20b frames 2026-10-31. [Architecture](../app/architecture.md) done 2026-10-27. APP-32 and APP-33, and the chunk 25 frames, accepted 2026-11-03. APP-27 split into APP-27 and APP-34 to APP-36, stories accepted 2026-11-03, no frames, [release architecture](../app/architecture.md#releases) done 2026-11-03.
 
 Why this order: the shell, the catalog, and the plugin lifecycle come first because every plugin stands on them. Appearance came with the settings page in chunk 6, not in a later chunk that redraws every screen, since plugin screens use the shared color tokens. Chunks 15b and 17b apply to every screen built so far, so they depend on no one chunk. Chunks 20 to 20f come after a plugin's journey is complete, and are on that plugin's map. They run in order of outside dependencies: what is on this computer, then downloads, then the panel, then the cloud.
 
@@ -40,7 +40,9 @@ flowchart TD
   c5 --> c6[6 Settings basics]
   c4 --> c19[19 Backup, restore, storage move]
   c4 --> c19b[19b Updates]
-  c19b --> c19c[19c Release workflow]
+  c19b --> c19c[19c Versions and build]
+  c19c --> c19d[19d Sign, stage, pre-release]
+  c19d --> c19e[19e Publish to the host]
   c6 --> c21[21 Appearance customization]
 ```
 
@@ -97,7 +99,9 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19c. Release workflow | APP-27 | App | One step that builds, signs, and publishes a release with its feed. | None | Not started | Waits on the release host. |
+| 19c. Versions and build | APP-34 | App | One version source with a bump script and an agreement check, AppImage and NSIS only, a tag-triggered GitHub Actions build of unsigned installers, and the release and branching doc. Split from the release workflow on 2026-11-03. | Swatinem/rust-cache (an Action, pinned), `cargo-xwin` and `nsis` on `ubuntu-24.04` in CI | Not started | Measure one release build's minutes. |
+| 19d. Sign, stage, pre-release | APP-35, APP-36 | App | A sign-and-stage workflow started by hand, the feed file, a draft GitHub release with the changelog notes, and RC tags as pre-releases outside the feed. | None | Not started | Ken generates the app key and adds it and its password as repo secrets. |
+| 19e. Publish to the host | APP-27 | App | Copies a staged draft to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the domain and the final app name. |
 
 ## Open questions
 
@@ -126,8 +130,16 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Chunk 19b: updates
 
-- **Domain and signing key.** The update address is on a domain Ken owns (decided 2026-10-30). Which domain, and what serves the files behind it, is still needed for 19c. Ken generates the app key and keeps it outside the repo. 19c sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`, and turns on `createUpdaterArtifacts` in `tauri.conf.json`. Until then the app says it cannot update itself yet.
 - **A real AppImage.** 19b replaced a stand-in file through the updater, with a signed payload. A real AppImage update and its restart wait for a first release, as does the Windows installer path.
+
+### Chunks 19c to 19e: releases
+
+- **Domain and host (19e).** The update address is on a domain Ken owns (decided 2026-10-30). Ken has a home server and a domain, and may buy a separate domain after the rename. Which domain, and what serves the files, is still needed. 19e sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`. Until then the app says it cannot update itself yet.
+- **The rename before a public release.** The identifier `app.dealphabet.desktop` names the data folder and the updater's target. Changing it after users install would strand their copies, so the first published release should carry the final name. Pre-releases before the rename are installed by hand and may need a fresh install.
+- **Actions minutes.** The repo is private. Measure one release build in 19c before deciding anything else runs in CI.
+- **An older Linux system.** The AppImage needs glibc 2.39. On an older system it fails with a library error before any window opens, so the app cannot explain itself. The README and release notes say it, and a launcher check that shows a plain message could come later.
+- **A Windows run.** The setup is cross-built and never run on Windows by CI. A first install, an update, and the restart need a real Windows run before the first published release.
+- **Branch protection.** When the first collaborator joins, protect `main`: changes through pull requests with a review and a required check run, and release tags limited to maintainers.
 
 ### Chunk 20 to 20f: AI
 

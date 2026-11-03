@@ -17,7 +17,7 @@ The libraries below were chosen in Step 4, as the chunks that need them started.
 | App and plugin data | SQLite through rusqlite, with bundled SQLite and rusqlite_migration |
 | Credentials | The OS keychain through the keyring crate: Secret Service on Linux, Credential Manager on Windows |
 | Command types | tauri-specta, generating TypeScript types and typed calls |
-| Installers | AppImage on Linux. MSI or NSIS on Windows. |
+| Installers | AppImage on Linux. NSIS on Windows, built on Linux. See [Releases](#releases). |
 | Updates | The Tauri updater, with signed releases |
 | Backup encryption | The `age` crate, with its passphrase format |
 | HTTP in core | `reqwest`, with rustls on the `ring` provider |
@@ -147,7 +147,7 @@ APP-21.
 APP-20.
 
 - Releases are signed. The signing key is kept outside the repo.
-- The address and the public key are constants in `apps/desktop/src-tauri/src/commands/update.rs`. Both are empty until the first release (chunk 19c), so a build says it cannot update itself yet.
+- The address and the public key are constants in `apps/desktop/src-tauri/src/commands/update.rs`. Both are empty until the first published release (chunk 19e), so a build says it cannot update itself yet.
 - The app checks for an update only when the user has allowed it. Otherwise the user checks from settings.
 - Before an update installs, running jobs pause at a checkpoint. After the update, they offer to resume.
 - The address is on a domain the project owns, under `/app/`. The signature is what protects the content, so the host behind the domain can change with no app release. `/plugins/` and `/catalog/` stay free for later channels.
@@ -155,6 +155,20 @@ APP-20.
 - After an update, core compares the lines the user approved with the lines the plugin's manifest now asks for. A plugin with a new line stays off, with its data kept, until the user accepts (APP-05). The check does not depend on where the plugin came from.
 - The check counts accounts and hosts, since they reach outside this computer. A storage line or an optional AI action does not hold a plugin back. Wider access on an account counts as a new line.
 - Two later channels are not built. Community plugins (APP-28) need their own signed index, because the Tauri updater only replaces the whole app. A signed content pack for guides and provider lists stays a later option, under the 2026-10-28 decision that they ship with the plugin for now.
+
+## Releases
+
+APP-27, APP-34, APP-35, APP-36. The maintainer's steps go in `docs/workflow/releasing.md`, which chunk 19c writes.
+
+- **Branches.** Trunk-based. `main` stays releasable, and a release is a tag on it. A `release/X.Y` branch is cut from a tag only for a fix that must ship while `main` has moved on. When collaborators join, `main` gets protection and pull requests.
+- **Version.** One SemVer version for the app and its built-in plugins. The workspace `Cargo.toml` is the source. `tools/release/version.mjs` sets it in `apps/desktop/src-tauri/tauri.conf.json` and `apps/desktop/package.json`, and its check fails when a copy, or the tag being built, disagrees. A pre-release is `X.Y.Z-rc.N`.
+- **Notes.** `CHANGELOG.md` at the root, one section per version, written by hand for users. The release takes its text from the section for that version, and fails without one.
+- **Installers.** `bundle.targets` is the AppImage and NSIS only. NSIS installs per user, and is not Authenticode-signed. Both are built on `ubuntu-24.04`, whose NSIS 3.09 has the `Win\RestartManager.nsh` Tauri's installer script includes.
+- **Supported systems.** Linux with glibc 2.39 or newer, which the 24.04 build sets: Ubuntu 24.04, Debian 13, Fedora 40, Linux Mint 22, and later. 64-bit Windows 10 and 11. The README and every release's notes list them. The list changes only with the build runner.
+- **Build.** `.github/workflows/build.yml` runs on a tag `v*`: the version check, then in one `ubuntu-24.04` job `pnpm tauri build` for the AppImage and `pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis` for the Windows setup, kept as workflow artifacts. There is no Windows runner. It holds no key and does not run `pnpm check`, which stays local. Swatinem/rust-cache, pinned to a commit, speeds the build job only.
+- **Sign and stage.** `.github/workflows/release.yml` is started by hand for a tag whose build passed, and pressing Run is the approval. It takes that build's artifacts, signs each installer with `tauri signer sign` using the app key and its password from repo secrets, and runs `tools/release/feed.mjs` to write `latest.json` from the signed files. It then makes a draft GitHub release with every file and the changelog text. An `-rc.N` tag is marked pre-release, and its feed file is left out. The steps run in that order and stop on the first failure, so a draft exists only when every file does, and a failed run deletes a draft it started.
+- **Keys and actions.** The key is a repo secret, read only by the sign job, and never echoed. Every action is pinned to a commit SHA (SEC-SUPPLY). The build job, which runs the cache action, has no secrets. `cargo-xwin` downloads the Windows SDK and CRT from Microsoft during the build, which accepts Microsoft's licence, and that download is not pinned by hash. A private repo cannot require an approver on an environment, so the repo secret is revisited when collaborators get write access, or when the repo goes public.
+- **Publish.** Chunk 19e copies a draft's files to the host under `/app/`, writes `latest.json` last, and publishes the draft. It sets the address and public key in `update.rs`.
 
 ## No telemetry
 

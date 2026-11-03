@@ -396,15 +396,48 @@ Acceptance:
 - Recover on a fresh install restores the journey to the same phase.
 - The step finishes with AI off.
 
-### APP-27. Publish a release
+### APP-34. Build a version
 
-As the maintainer, I want one repeatable way to build, sign, and publish a release, so that every update reaches users the same way and the signing key is never handled by hand on a build.
+As the maintainer, I want pushing a version tag to build the installers, so that every release is built the same way, on clean machines, from a known commit.
 
 Acceptance:
 
-- One step builds the Linux and Windows installers for a version, signs them, and publishes them with the update feed the app reads.
-- The signing key stays outside the repo and out of build logs.
-- A failed build publishes nothing, so the feed never names a file that is not there.
+- A tag `vX.Y.Z` on `main` builds the Linux AppImage and the Windows NSIS setup for that version. Nothing else starts a release build.
+- The version is kept in one place. A version bump updates every copy, and the build stops when a copy or the tag disagrees.
+- The checks stay local with `pnpm check`. The build does not repeat them.
+- Releases are cut from `main`. A `release/X.Y` branch is cut from a tag only when a fix must ship while `main` has moved on.
+
+### APP-35. Sign and stage a release
+
+As the maintainer, I want a finished build signed and kept as a draft release, so that I can look it over before anything reaches users, and the signing key is never handled by hand.
+
+Acceptance:
+
+- The update files are signed with the app key, held as a CI secret that a release job reads only after I approve the run.
+- The key stays outside the repo and out of build logs.
+- The draft holds the installers, their signatures, the update feed file, and the release notes for that version from the changelog.
+- The release notes name the systems the release runs on, so a user on an older system learns it before downloading.
+- A failed build leaves no draft, so a feed file never names a file that is not there.
+
+### APP-36. Try a pre-release
+
+As the maintainer, I want to build a release candidate the same way as a release, so that I and testers can try it before it reaches everyday users.
+
+Acceptance:
+
+- A tag `vX.Y.Z-rc.N` builds and signs like a release, and is marked as a pre-release.
+- A pre-release never goes into the update feed. It is installed by hand.
+- A copy installed from a pre-release updates to the final version once that is published.
+
+### APP-27. Publish a release
+
+As the maintainer, I want to publish a staged release to the update host, so that every update reaches users the same way.
+
+Acceptance:
+
+- One step publishes a staged draft release, its installers, signatures, and the update feed, to the host the app reads.
+- The feed is written last, so it never names a file that is not there. A failed upload leaves the previous feed in place.
+- The app's update address and public key are set for that host. It waits on the domain, and on the final app name.
 
 ## Community plugins
 
