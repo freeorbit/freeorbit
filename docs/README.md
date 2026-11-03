@@ -8,6 +8,17 @@ Stories and flows are Step 1. The design frames are Step 2, HTML files in [desig
 
 Where each area stands is in [log/build-order.md](log/build-order.md): its Steps line under [Areas](log/build-order.md#areas), and each unfinished chunk under [Chunks](log/build-order.md#chunks).
 
+## Words we use
+
+| Word | Meaning |
+| --- | --- |
+| Area | The app, or one plugin. Each area goes through the four steps on its own. |
+| Step | One of the [four steps](workflow/four-steps.md): stories, frames, architecture, implementation. |
+| Story | One thing a user wants, with an ID such as APP-04, GM-17, or DR-05, and acceptance lines that are the test. |
+| Chunk | One small piece of the build in Step 4: a few whole stories, built, tested, reviewed, and committed together. Each has a number and a title, such as "19h. Pin the build downloads". |
+| Journey | One user's path through a plugin, which can be paused for days. |
+| Phase | One stage of a plugin's journey, such as Assess in Uplink or Wait in Downlink. |
+
 ## Workflow
 
 | Doc | What it holds |
@@ -48,6 +59,7 @@ Append-only records that grow every chunk. Never read one whole: grep for an ID,
 | [research/landscape.md](research/landscape.md) | Existing tools and providers, and the gap they leave. |
 | [research/naming.md](research/naming.md) | How naming works, why "Freeorbit" should change, name directions with collision checks, and how plugins are named. |
 | [research/next-plugin.md](research/next-plugin.md) | Candidate concepts for the second plugin, compared against the vision. |
+| [research/data-requests.md](research/data-requests.md) | The rights, deadlines, and existing tools behind the Data requests plugin, and the questions they raise for its Step 1. |
 
 ## App
 
@@ -76,6 +88,9 @@ Append-only records that grow every chunk. Never read one whole: grep for an ID,
 | [plugins/uplink/test-data.md](plugins/uplink/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |
 | [plugins/uplink/test-data-coverage.toml](plugins/uplink/test-data-coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
 | [plugins/uplink/design/screens.md](plugins/uplink/design/screens.md) | Gmail frames, mapped to `GM-` stories. |
+| [plugins/downlink/overview.md](plugins/downlink/overview.md) | Downlink, the data requests plugin: purpose, phases, the overview, what it keeps, scope, and what is later. |
+| [plugins/downlink/user-stories.md](plugins/downlink/user-stories.md) | `DR-` stories, grouped by block. |
+| [plugins/downlink/user-flows.md](plugins/downlink/user-flows.md) | Mermaid flows per block, and the hand-over from Uplink. |
 
 ## Adding something
 

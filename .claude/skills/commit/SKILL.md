@@ -4,9 +4,9 @@ description: >-
   Commits Freeorbit changes. When Ken asks to commit and the git identity is
   ordinarylinuxuser <kentparker666@gmail.com>, commits without asking. When the
   agent wants to commit on its own, or the identity differs, proposes the
-  commit and waits for Ken's yes. A commit may hold more than one topic. The
-  message names each topic, and the description explains each one. In chat,
-  shows only the message. Do not list the files. Use when Ken mentions a
+  commit and waits for Ken's yes. The subject is the area and what changed, in
+  72 characters or fewer. The body gives one short ID-first line per topic. In
+  chat, shows only the message. Do not list the files. Use when Ken mentions a
   commit, committing, or a commit message, and whenever the agent is about to
   commit.
 ---
@@ -30,37 +30,54 @@ Run `git status`, `git diff` (staged and unstaged), and `git log -5 --oneline` f
 
 A topic is one reason. The change and the docs or tests that exist for that reason are part of that topic.
 
-A commit may hold more than one topic. Do not stop, and do not ask Ken to split it. Name every topic in the message, then explain each one in the description, in the same order. Do not leave a topic out of either.
+A commit may hold more than one topic. Do not stop, and do not ask Ken to split it. The subject names the main topic. The body lists every topic, in order of weight. Do not leave a topic out of the body.
 
 ## The message
 
-No type prefix (`feat`, `fix`, `docs`). No list of files.
+A contributor reads the log at a glance, so the subject says what changed, and the body says enough to find the why. The full reasons live in the docs (`decisions.md`, `review-findings.md`, `troubleshooting.md`, the stories), so the body points there by ID instead of repeating them.
 
-One topic: one or two sentences on why.
+**Subject.** `area: what changed`, in 72 characters or fewer, with no full stop.
 
-More than one topic: one or two sentences that name every topic. The description then gives each topic its own one or two sentences on why.
+- The area is the part of the project the commit changes most: `app`, `uplink`, `downlink`, `release`, `design`, `testdata`, or `workflow` (docs process, agent configuration, and the tools behind them). Use another plugin's id when one is added.
+- What changed is plain words, starting with a verb, such as "add", "check", "fix", or "name". No commit type (`feat`, `fix`, `docs`), and no file names.
 
-Good, one topic: `Record the agreed dashboard direction so the frames can be redrawn against it.`
+**Body.** After a blank line, one bullet per topic, wrapped at 72 characters.
+
+- Start a bullet with its ID when it has one: a story (DR-05), a finding (SEC-043), a chunk (chunk 19h), or a question.
+- One line on what changed and why, two at most. Name a file only when the topic is that file, such as a research note.
+- A one-topic commit with nothing to add beyond the subject may have no body.
+
+Good, one topic with a body:
+
+```
+release: check build tools after bundling, close chunk 19h
+
+- SEC-043: rehash the tools after the build; an AppRun or AppImage
+  not in build-tools.txt fails it.
+- SEC-044: every Windows SDK link must resolve inside its folder.
+- Light review found nothing else.
+```
 
 Good, mixed:
 
 ```
-Show the app on the desktop GPU, draw frames as HTML, and install a plugin only after its permissions are reviewed.
+downlink: name the plugin and write its Step 1
 
-The test window opens on the desktop display so a run can be watched. A hidden display is only for when that is asked.
-
-One HTML file per frame can be written in one pass and diffs in git, so frames no longer depend on a drawing tool.
-
-A plugin installs after each required line is accepted, and a declined optional AI tool is recorded without blocking the install.
+- Stories DR-01 to DR-20 and flows, from the data requests research.
+- APP-37 and GM-33: hand services over from Uplink when the user
+  approves, so neither plugin reads the other's data.
+- doc-check knows DR- IDs.
 ```
 
 Bad: `docs: update build-order.md, screens.md, and four-steps.md`
 
-The commit itself always carries the whole message and description.
+Bad: a subject that is the whole reason in two sentences. It is cut off in every list that shows it.
+
+The commit itself always carries the whole subject and body.
 
 ## What to show in chat
 
-Show only the message. Do not show the description, the files, the paths, or a count of them.
+Show only the message: the subject and the body. Do not show the files, the paths, or a count of them.
 
 - **Proposal** (the agent wants to commit): the branch and the message, then ask once and wait. Add the author and email only when they are not the expected identity above.
 - **After committing**: the short hash and the message.

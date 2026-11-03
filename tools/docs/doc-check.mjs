@@ -42,7 +42,7 @@ export function anchors(text) {
 
 /** Story IDs a text names, such as GM-29. Ranges and test IDs do not count. */
 export function storyIds(text) {
-  return new Set([...text.matchAll(/\b(GM|APP)-(\d{2})\b/g)].map((match) => `${match[1]}-${match[2]}`));
+  return new Set([...text.matchAll(/\b(GM|DR|APP)-(\d{2})\b/g)].map((match) => `${match[1]}-${match[2]}`));
 }
 
 /** Each chunk row in a text: its name, the heading above it, and its status. */
@@ -100,7 +100,7 @@ function checkIndex(docs, files) {
 function checkStories(docs, files) {
   const defined = new Set();
   for (const path of docs.filter((doc) => STORY_FILES.test(doc))) {
-    for (const match of files(path).matchAll(/^#{2,4}\s+((?:GM|APP)-\d{2})\b/gm)) defined.add(match[1]);
+    for (const match of files(path).matchAll(/^#{2,4}\s+((?:GM|DR|APP)-\d{2})\b/gm)) defined.add(match[1]);
   }
   const problems = [];
   for (const path of docs.filter((doc) => !HISTORY.test(doc))) {
