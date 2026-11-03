@@ -89,7 +89,9 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### In progress
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19c. Versions and build | APP-34 | App | One version source with a bump script and an agreement check, AppImage and NSIS only, a tag-triggered GitHub Actions build of unsigned installers, and the release and branching doc. Split from the release workflow on 2026-11-03. | Swatinem/rust-cache (an Action, pinned), `cargo-xwin` and `nsis` on `ubuntu-24.04` in CI | In progress | Started 2026-11-03. Measure one release build's minutes. |
 
 ### Waiting
 
@@ -99,7 +101,6 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19c. Versions and build | APP-34 | App | One version source with a bump script and an agreement check, AppImage and NSIS only, a tag-triggered GitHub Actions build of unsigned installers, and the release and branching doc. Split from the release workflow on 2026-11-03. | Swatinem/rust-cache (an Action, pinned), `cargo-xwin` and `nsis` on `ubuntu-24.04` in CI | Not started | Measure one release build's minutes. |
 | 19d. Sign, stage, pre-release | APP-35, APP-36 | App | A sign-and-stage workflow started by hand, the feed file, a draft GitHub release with the changelog notes, and RC tags as pre-releases outside the feed. | None | Not started | Ken generates the app key and adds it and its password as repo secrets. |
 | 19e. Publish to the host | APP-27 | App | Copies a staged draft to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the domain and the final app name. |
 
@@ -136,6 +137,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 - **Domain and host (19e).** The update address is on a domain Ken owns (decided 2026-10-30). Ken has a home server and a domain, and may buy a separate domain after the rename. Which domain, and what serves the files, is still needed. 19e sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`. Until then the app says it cannot update itself yet.
 - **The rename before a public release.** The identifier `app.dealphabet.desktop` names the data folder and the updater's target. Changing it after users install would strand their copies, so the first published release should carry the final name. Pre-releases before the rename are installed by hand and may need a fresh install.
+- **Unpinned build downloads.** The Windows SDK through `cargo-xwin`, and `linuxdeploy-plugin-appimage` from its `continuous` release, are fetched at build time with no hash. Both come from their makers, but SEC-SUPPLY asks for pinned bytes. Pinning them means a cached copy checked by hash.
 - **Actions minutes.** The repo is private. Measure one release build in 19c before deciding anything else runs in CI.
 - **An older Linux system.** The AppImage needs glibc 2.39. On an older system it fails with a library error before any window opens, so the app cannot explain itself. The README and release notes say it, and a launcher check that shows a plain message could come later.
 - **A Windows run.** The setup is cross-built and never run on Windows by CI. A first install, an update, and the restart need a real Windows run before the first published release.
