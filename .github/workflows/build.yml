@@ -25,10 +25,14 @@ jobs:
     env:
       CI: "true"
       CARGO_XWIN_VERSION: "0.23.1"
-      # XWIN_TREE_SHA256 is a hash of the Windows SDK and CRT files, checked on
-      # every build before the installers are uploaded (SEC-042). Empty means
-      # not recorded yet: a test build prints it, and a tag build refuses.
-      XWIN_TREE_SHA256: ""
+      # The Windows SDK and CRT, fixed so a cache hit and a fresh download hold
+      # the same files, the latest in the VS 17.14 manifest on 2026-11-03.
+      # XWIN_TREE_SHA256 is a hash of those files, checked on every build
+      # before the installers are uploaded (SEC-042). A version change needs a
+      # new hash: empty makes a test build print it, and a tag build refuse.
+      XWIN_SDK_VERSION: "10.0.26100"
+      XWIN_CRT_VERSION: "14.44.17.14"
+      XWIN_TREE_SHA256: "af1439c00dc30193a91d7d7e8db0726859cb2983754b1ecb6bf4cc798a1b8147"
       XWIN_CACHE_DIR: ${{ github.workspace }}/.cache/xwin
       APPIMAGE_EXTRACT_AND_RUN: "1"
     steps:
@@ -110,7 +114,6 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
         run: |
           set -euo pipefail
-          find .cache/xwin -maxdepth 4 -type d | sort | head -40
           sum=$(cd .cache/xwin && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
           echo "Windows SDK and CRT tree: $sum"
           if [ -z "$XWIN_TREE_SHA256" ]; then
