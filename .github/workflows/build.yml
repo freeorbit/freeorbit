@@ -32,7 +32,7 @@ jobs:
       # new hash: empty makes a test build print it, and a tag build refuse.
       XWIN_SDK_VERSION: "10.0.26100"
       XWIN_CRT_VERSION: "14.44.17.14"
-      XWIN_TREE_SHA256: ""
+      XWIN_TREE_SHA256: "0b885833f9a993471201115368d0af5a985c6f528423f33d3b37e566a864d00c"
       XWIN_CACHE_DIR: ${{ github.workspace }}/.cache/xwin
       APPIMAGE_EXTRACT_AND_RUN: "1"
     steps:
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/xwin
-          key: xwin-${{ env.CARGO_XWIN_VERSION }}-${{ env.XWIN_SDK_VERSION }}-${{ env.XWIN_CRT_VERSION }}-try-${{ github.run_id }}
+          key: xwin-${{ env.CARGO_XWIN_VERSION }}-${{ env.XWIN_SDK_VERSION }}-${{ env.XWIN_CRT_VERSION }}
 
       - run: pnpm install --frozen-lockfile
 
@@ -133,12 +133,14 @@ jobs:
             exit 1
           fi
 
+      # On a mismatch, the file list shows which files changed.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: failure()
         with:
           name: xwin-files-${{ github.run_id }}
           path: xwin-files.txt
-          retention-days: 3
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Name the artifact
         id: name

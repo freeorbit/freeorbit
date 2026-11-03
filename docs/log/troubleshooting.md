@@ -348,3 +348,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** Right after chunk 19g renamed the plugin's UI package and folder, the first `start` showed `Importing binding name 'commands' is not found.` and no page. `bindings.ts` was intact.
 - **Cause.** Not confirmed. The likely cause is Vite's first load after a renamed workspace package: it re-optimizes while the debug launch rewrites `bindings.ts`.
 - **Fix.** `node $S stop`, then `start` again. The second start loaded every page.
+
+### The Windows SDK tree hash changes between identical downloads
+
+2026-11-04. Fixed.
+
+- **Symptom.** With `XWIN_SDK_VERSION` and `XWIN_CRT_VERSION` fixed, two test builds that each downloaded the SDK gave different tree hashes. The first count of regular files was 23,042, and a later one 6,123. `find -L` then stopped with "File system loop detected" on `sdk/include/10.0.26100`.
+- **Cause.** xwin writes case variants of its file names as links, and which variant is the real file differs between downloads. Some are links to a parent folder, so following them loops. `DONE` and `cmake/` are written on the runner. The first hash read only regular files under every folder.
+- **Fix.** Hash the real files under `xwin/crt` and `xwin/sdk`, each path in lower case, and leave out `DONE` and `cmake/`. Two fresh downloads then gave the same 6,120 files and hash. A failed check uploads the file list as an artifact.
