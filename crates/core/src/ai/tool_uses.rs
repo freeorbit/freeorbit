@@ -312,22 +312,54 @@ impl Core {
     }
 }
 
-/// The distinct https addresses in a tool's text, in order and as written. A
-/// word stops at anything an address cannot hold.
-pub(crate) fn https_addresses(text: &str) -> Vec<String> {
+/// Words before an address, on its line, that say it is a picture, as in
+/// `Thumbnail:` or `Image source:`.
+const PICTURE_LABELS: &[&str] = &["thumbnail", "image", "img", "icon", "logo"];
+/// Endings of a picture or a video, which hold no steps to read.
+const MEDIA_ENDINGS: &[&str] = &[
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg", ".ico", ".bmp", ".mp4", ".webm",
+    ".mov", ".m4v",
+];
+/// Video sites, whose pages hold a player and no steps.
+const VIDEO_HOSTS: &[&str] = &["youtube.com", "youtu.be", "vimeo.com"];
+
+/// The distinct https addresses in a search's text that may be pages to read,
+/// in order and as written. A word stops at anything an address cannot hold. A
+/// picture or a video is passed over, so it does not take a read.
+pub(crate) fn page_addresses(text: &str) -> Vec<String> {
     let text = text.replace("\\/", "/");
     let mut found: Vec<String> = Vec::new();
-    for word in text.split(|c: char| c.is_whitespace() || "\"'<>()[]{}`|\\".contains(c)) {
-        let Some(at) = word.to_ascii_lowercase().find("https://") else {
-            continue;
-        };
-        let address = word[at..].trim_end_matches(['.', ',', ';', ':', '!', '?']);
-        let usable = reqwest::Url::parse(address).is_ok_and(|url| url.host_str().is_some());
-        if usable && !found.iter().any(|seen| seen == address) {
-            found.push(address.to_owned());
+    for line in text.lines() {
+        let mut label = String::new();
+        for word in line.split(|c: char| c.is_whitespace() || "\"'<>()[]{}`|\\".contains(c)) {
+            let Some(at) = word.to_ascii_lowercase().find("https://") else {
+                label.push_str(&word.to_lowercase());
+                label.push(' ');
+                continue;
+            };
+            let address = word[at..].trim_end_matches(['.', ',', ';', ':', '!', '?']);
+            let picture = PICTURE_LABELS.iter().any(|name| label.contains(name));
+            let usable = reqwest::Url::parse(address).is_ok_and(|url| !is_media(&url));
+            if usable && !picture && !found.iter().any(|seen| seen == address) {
+                found.push(address.to_owned());
+            }
+            label.clear();
         }
     }
     found
+}
+
+/// True for an address with no host, or one that holds a picture or a video.
+fn is_media(url: &reqwest::Url) -> bool {
+    let Some(host) = url.host_str() else {
+        return true;
+    };
+    let host = host.to_lowercase();
+    let path = url.path().to_lowercase();
+    MEDIA_ENDINGS.iter().any(|ending| path.ends_with(ending))
+        || VIDEO_HOSTS
+            .iter()
+            .any(|video| host == *video || host.ends_with(&format!(".{video}")))
 }
 
 #[cfg(test)]
@@ -374,8 +406,30 @@ mod tests {
         let text = "see https://a.test/x. and HTTPS://B.test/y, http://c.test mailto:a@b.test \
                     https://a.test/x {\"url\":\"https:\\/\\/d.test\\/z\"}";
         assert_eq!(
-            https_addresses(text),
+            page_addresses(text),
             ["https://a.test/x", "HTTPS://B.test/y", "https://d.test/z"]
+        );
+    }
+
+    #[test]
+    fn pictures_and_videos_are_not_pages_to_read() {
+        // The shape mcp-searxng gives, and a JSON reply with a picture field.
+        let text = "Title: Change your email\n\
+                    URL: https://help.a.test/email\n\
+                    Thumbnail: https://imgs.search.b.test/aHR0cHM6Ly93\n\
+                    Image source: https://f.test/full\n\
+                    URL: https://www.youtube.com/watch?v=x\n\
+                    URL: https://m.youtube.com/watch?v=y\n\
+                    URL: https://c.test/shot.PNG\n\
+                    {\"img_src\": \"https://d.test/p\", \"url\": \"https://e.test/help\"}\n\
+                    URL: https://notyoutube.com/help";
+        assert_eq!(
+            page_addresses(text),
+            [
+                "https://help.a.test/email",
+                "https://e.test/help",
+                "https://notyoutube.com/help"
+            ]
         );
     }
 }

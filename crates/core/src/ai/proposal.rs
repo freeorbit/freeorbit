@@ -7,7 +7,7 @@
 use serde_json::json;
 
 use crate::ai::chat::{marked_data, ModelRequest};
-use crate::ai::tool_uses::{https_addresses, PlannedTool, ToolGap, ToolPlan};
+use crate::ai::tool_uses::{page_addresses, PlannedTool, ToolGap, ToolPlan};
 use crate::ai::types::{ChatLine, Held, ProposalState, Speaker, ToolAsk};
 use crate::{Core, CoreError};
 
@@ -122,7 +122,7 @@ fn run_proposal(mut ask: ModelRequest, mut steps: Steps) {
         if steps.stage == Stage::Search {
             match step.call.run(&steps.query) {
                 Ok(text) => {
-                    steps.addresses = https_addresses(&text);
+                    steps.addresses = page_addresses(&text);
                     steps.addresses.truncate(steps.read_limit);
                     steps.data.push(cut(&text, MAX_SEARCH_CHARS));
                     note_tool(&ask, &step.call.tool, None);
