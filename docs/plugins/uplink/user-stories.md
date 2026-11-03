@@ -398,6 +398,18 @@ Acceptance:
 - Export works with AI off, including if I never turned AI on.
 - The step finishes with AI off.
 
+### GM-33. Send my services to Downlink
+
+As an everyday user, I want to send the services on my checklist to Downlink, so that I can ask them what they hold about me without typing them again.
+
+Acceptance:
+
+- Send to Downlink sits beside Export (GM-27). It is shown only when Downlink is installed and on.
+- It goes through the app's hand-over (APP-37). I see each service with its name and domains, and I can leave any out. Services marked skipped are left out unless I tick them.
+- Nothing else is sent: no mail, status, category, guide, or address.
+- Sending does not change my checklist. I can send again later, and Downlink adds only the new services (DR-05).
+- The step finishes with AI off.
+
 ## Optional AI assistant
 
 These three stories do nothing unless AI is on. The journey from GM-01 through GM-27, and GM-31 and GM-32, does not need them.

@@ -1,0 +1,283 @@
+# Downlink user stories
+
+Stories for the plugin journey in [overview.md](overview.md). App shell behavior (install, pause, resume, settings, step help) is in [the app stories](../../app/user-stories.md).
+
+Every story in the phases finishes with the AI assistant off and with no model downloaded. The last section is the optional assistant. Those stories name the path that already exists without them.
+
+The overview and every step explain themselves in step help (APP-23), which the user can hide one step at a time. Each step story says what its help covers.
+
+The letters, the deadline rules, and the regulators are shipped data, one row per law. They are read against the law text before they ship. See "Downlink: legal reading" in [build-order.md](../../log/build-order.md#not-tied-to-a-chunk-yet).
+
+## Overview
+
+### DR-01. See where my requests stand
+
+As an everyday user, I want one page that shows every request and what each is waiting on, so that I can come back after weeks and know what to do next.
+
+Acceptance:
+
+- The overview shows the four blocks (Prepare, Ask, Wait, Follow up) and how many requests are in each.
+- It lists what is due in the next seven days, and what is late, each with the company, what was asked, and the due date.
+- It counts requests by status (DR-10). A late request counts as late, whatever its status.
+- It suggests one next step: a late request first, then the earliest due, then a request not sent yet, then picking a company. The rest stays visible and I can open any request.
+- Before I have picked a company, it says what the plugin does and opens on Where you live.
+- What it shows is worked out from today's date each time I open it, so a request that went late while the app was closed shows as late.
+- The overview's help says what each block holds, that the plugin never sends anything for me, and that the data stays on this machine.
+- The step finishes with AI off.
+
+## Prepare
+
+### DR-02. Say where I live
+
+As an everyday user, I want to say where I live, so that the plugin uses the right law, deadlines, and regulator.
+
+Acceptance:
+
+- I pick a country from a list. The EU and EEA countries and the UK are covered. They each name the law (GDPR or UK GDPR) and the regulator I complain to.
+- If I pick a country that is not covered, the plugin says plainly that this version covers only the EU, the EEA, and the UK. It does not pretend another law is the same. I can still keep a record of a request by hand, with no due date worked out.
+- I can change where I live later. A request already sent keeps the law and the due date it was sent under, and says so.
+- The step's help says the law that protects me depends on where I live, and that whether it reaches a company outside Europe is for the company to answer, not the plugin.
+- The step finishes with AI off.
+
+### DR-03. Pick companies from the list
+
+As an everyday user, I want to find a company in a list with its privacy contact, so that I do not have to hunt for the right address.
+
+Acceptance:
+
+- I can search the shipped list by name. Each company shows its privacy email, its web form, or its postal address, whichever it has, and the date the entry was checked.
+- I can pick several companies. Each one I pick is added to my list as a request not started.
+- Picking a company already on my list opens it, with a line saying it is already there.
+- A company's entry can say the law may not reach it, when the list knows. I can still add it.
+- A newer list arrives when the plugin updates (APP-05). A request already sent keeps the address it was sent to.
+- The step's help says where the list comes from, that it may be out of date, and that the company's own privacy policy has the last word.
+- The step finishes with AI off.
+
+### DR-04. Add a company the list does not have
+
+As an everyday user, I want to add a company myself, so that any company I deal with can be asked.
+
+Acceptance:
+
+- I give a name, and at least one of an email, a web address for a form, or a postal address. Blank or space-only values add nothing.
+- An email that is not an address, or a form address that is not a web address, says what is wrong under the field, and Save waits.
+- A name that matches a company already on my list, ignoring case and blank characters at either end, opens that company instead.
+- The row says I added it. I can edit its contact or remove it. Remove asks first, and says its requests go with it.
+- The step's help says where a privacy contact is usually found: the privacy policy, often near "data protection" or "your rights".
+- The step finishes with AI off.
+
+### DR-05. Bring in services from Uplink
+
+As an everyday user who moved my email with Uplink, I want the services I found there in my list, so that I do not type them again.
+
+Acceptance:
+
+- This story applies only when Uplink is installed and has a checklist.
+- The hand-over starts in Uplink (GM-33), never in Downlink. Downlink cannot read Uplink's data (APP-37).
+- What arrives is only each service's name and its domains. No mail, status, guide, or address is sent.
+- Each service arrives as a company not started. A service that matches a company in the shipped list, by domain or by name, takes that company's contact. One that matches nothing arrives with no contact, and asks me for one (DR-04) before a letter can be made.
+- A service already on my list is not added twice.
+- Downlink says which services came from Uplink and when. A later hand-over adds only the new ones.
+- The step finishes with AI off.
+
+## Ask
+
+### DR-06. Choose what to ask
+
+As an everyday user, I want to choose what I ask a company for, in plain words, so that I ask for what I actually want.
+
+Acceptance:
+
+- For one company I choose one or more of: a copy of my data (access), deletion of my data (erasure), an end to marketing (objection), and a correction. They go in one letter.
+- Each choice has one line of what it gets me, and one of what it does not. Erasure says the company may keep what another law requires it to keep, and that it may close my account. Correction asks me what is wrong and what it should say.
+- Access is suggested first, because it shows what the company holds before I ask for anything else.
+- I can make a new request to the same company later, as its own request with its own dates.
+- The step's help says what each request means, with the article it rests on.
+- The step finishes with AI off.
+
+### DR-07. Read and edit the letter
+
+As an everyday user, I want the letter written for me and in my hands, so that I can send it as it is or change it.
+
+Acceptance:
+
+- The letter is the shipped template for my law and what I chose, with the company, today's date, and the deadline filled in.
+- It names what the company needs to find me: my name and the address or account I use with them. I fill those in. I can add a customer number or other reference, and the plugin says only to add what the company already has.
+- The details I give are kept for the next letter to the same company, and offered, not filled, for a letter to another one.
+- I can edit the letter freely. A note says the template's wording is what the law asks for, and "Use the template" puts it back.
+- A letter with a blank I was asked to fill says which one, and I can still go on.
+- The step's help says why each detail is asked for, and that the letter does not need a reason for asking.
+- The step finishes with AI off.
+
+### DR-08. Send it myself
+
+As an everyday user, I want to send the letter the way the company accepts, so that it reaches them, and the plugin knows when.
+
+Acceptance:
+
+- I can copy the letter, open it as a draft in my mail app addressed to the company's privacy email, or open the company's web form. Only the ways the company has are shown.
+- For a letter by post, I can copy or save the letter and send it myself.
+- Nothing is sent by the plugin. Opening a draft or a form leaves it to me.
+- I mark the request sent and give the date. Today is the default. The date and the letter as it was then are kept.
+- Marking it sent starts the deadline (DR-09). I can correct the date later, and the due date follows.
+- The step's help says to keep the company's reply or receipt, and that a reference number they give is worth noting (DR-10).
+- The step finishes with AI off.
+
+## Wait
+
+### DR-09. See when the answer is due
+
+As an everyday user, I want to know when each company has to answer, so that I know when to act.
+
+Acceptance:
+
+- Each sent request shows its due date and the days left, worked out by my law's rule. The rule is shown in words, such as "one month from the day they got it".
+- The day the company got the request counts as day one. For email and web forms that is the day I sent it, unless I change it. For post it is the day I enter as the day it arrived, or, if I do not know, a few days after I sent it, marked as a guess.
+- A company that claims more time (DR-10) moves the due date by at most what the law allows, and the request says it was extended and why.
+- A request past its due date with no answer shows as late, on the request and on the overview.
+- The step's help says what the deadline is, when a company may extend it, and what I can do when it passes.
+- The step finishes with AI off.
+
+### DR-10. Record what happened
+
+As an everyday user, I want to note each thing the company did, so that I have the whole story when I need it.
+
+Acceptance:
+
+- The statuses are: not sent, sent, acknowledged, waiting on my ID (DR-11), extended, answered in full, answered in part, refused, and closed (DR-14). Late is shown, never chosen.
+- Each status change keeps its date, today by default, and an optional note. The history is listed in order on the request.
+- Extended asks for the new due date the company gave. A date past what the law allows is kept, and the request says the law allows less.
+- Answered in full or in part shows what a full answer contains for what I asked. For access: a copy of the data, the purposes, who it was shared with, how long it is kept, where it came from, and my rights. I tick what came. Anything not ticked offers a reminder (DR-12).
+- Refused asks for the reason they gave, and offers a complaint (DR-13).
+- I can note a reference number the company gave. Later letters to that company include it.
+- The plugin does not keep the files or the reply. The help says to keep them myself.
+- The step finishes with AI off.
+
+### DR-11. When a company asks for proof of who I am
+
+As an everyday user, I want to know what proof is reasonable and how it changes the deadline, so that I do not hand over more than I need to.
+
+Acceptance:
+
+- I mark the request waiting on my ID, with the date they asked. The deadline pauses, and the request says so.
+- The plugin explains what is usually reasonable: replying from the address I use with them, or logging into my account. It says a company should ask only for what it needs to be sure it is me, and that a passport or ID card is rarely needed for an online account.
+- When I send the proof, I mark it with the date. The deadline starts again from that day, by the law's rule.
+- If I think the request for proof goes too far, the plugin offers a reply that says so, which I send myself.
+- The plugin never asks for, stores, or attaches an ID document.
+- The step's help says what an ID check does to the deadline, and what to do if it seems too much.
+- The step finishes with AI off.
+
+## Follow up
+
+### DR-12. Send a reminder
+
+As an everyday user, I want a reminder letter when a company is late or leaves things out, so that I can push without writing it myself.
+
+Acceptance:
+
+- A reminder is offered on a late request, and on one answered in part.
+- The letter names the first request, the date it was sent, the due date, and, for a part answer, what is missing. I can edit it, and send it myself as in DR-08.
+- I mark it sent, with the date. A reminder does not move the legal due date. The request says the deadline has already passed.
+- The plugin suggests waiting about two weeks after a reminder before a complaint. I can go to a complaint at any time.
+- The step's help says a reminder is not required by law, and why it often works.
+- The step finishes with AI off.
+
+### DR-13. Complain to the regulator
+
+As an everyday user, I want a complaint ready with the dates filled in, so that I can take it further without starting from nothing.
+
+Acceptance:
+
+- A complaint is offered on a late request, a refused one, and one answered in part after a reminder.
+- It is addressed to the regulator for where I live (DR-02), with its complaint page or address from the shipped law data.
+- It holds the company, what I asked, each date from the request's history, and what went wrong. I can edit it.
+- It lists what the regulator usually wants attached: my request, any reply, and the reminder. The plugin does not attach anything. It tells me which of those it has a copy of (the letters as sent) and which I keep myself.
+- I send it myself, through the regulator's page or by mail, and mark it sent, with the date. I can note the regulator's reference and later replies.
+- The step's help says what a regulator can and cannot do, that it may take months, and that it is free.
+- The step finishes with AI off.
+
+### DR-14. Close a request
+
+As an everyday user, I want to close a request when I have what I need or have given up, so that my list shows only what is open.
+
+Acceptance:
+
+- I close a request as done or as given up, with an optional note. A closed request leaves the counts of open requests and the late list.
+- Its history stays, and I can open it from a closed filter.
+- I can reopen a closed request. It goes back to the status it had.
+- The step finishes with AI off.
+
+### DR-15. Check again later
+
+As an everyday user, I want a reminder months after a deletion, so that I can check the data really went.
+
+Acceptance:
+
+- When I close an erasure request as done, I can set a check date, six months on by default, or none.
+- From that date the overview lists the check as due. It does not notify me while the app is closed.
+- The check offers a new access request to the same company, with my details filled in, so I can see what they still hold.
+- I can move or drop the check.
+- The step's help says that a company may keep some data by law, so an answer that still holds some is not always wrong.
+- The step finishes with AI off.
+
+## Records
+
+### DR-16. Export my requests
+
+As a user, I want my requests in a file, so that I have the record outside the app, for a complaint or for myself.
+
+Acceptance:
+
+- I can save every request, or one, to a file I choose: the company, what was asked, each letter as sent, each date and status, and my notes.
+- It is a common format a spreadsheet opens. The plugin does not send it anywhere.
+- The step finishes with AI off.
+
+### DR-17. Remove a company or a request
+
+As an everyday user, I want to remove a company or a request I no longer want on the list, so that the plugin keeps only what I chose.
+
+Acceptance:
+
+- I can remove one request, or a company with all its requests. Remove asks first and says what goes with it.
+- Removing deletes the plugin's copy of the letters, dates, details, and notes for what I removed. A letter I already sent is not unsent, and the help says so.
+- Deleting all of the plugin's data is the app's (APP-08).
+- The step finishes with AI off.
+
+## Optional AI assistant
+
+These stories apply only when AI is already on in app settings (APP-12). With AI off, none of their controls are shown, and nothing is locked. Turning AI off returns me to the same step with my work unchanged.
+
+### DR-18. Ask whether a reply is complete
+
+As an everyday user, I want to ask whether a company's reply answers what I asked, so that I know whether to push.
+
+Acceptance:
+
+- With AI off, DR-10's list of what a full answer contains is the whole check.
+- With AI on, I can paste the reply's text or describe it. The answer names what in DR-10's list seems answered and what seems missing, and says it is a reading, not a ruling.
+- The pasted text is used for that answer and not kept by the plugin.
+- The answer does not tick the list or change the status. I do.
+- The underlying step finishes with AI off.
+
+### DR-19. Ask about my rights
+
+As an everyday user, I want to ask about my rights and the step I am on in my own words, so that I understand before I act.
+
+Acceptance:
+
+- With AI off, the step help is the explanation.
+- With AI on, a few suggested prompts are shown for the step, such as "What happens if they ignore me?" or "Can they charge me?". I can send one or type my own.
+- The answer uses my law and the request on screen. It says it is not legal advice.
+- The underlying step finishes with AI off.
+
+### DR-20. Reword a letter
+
+As an everyday user, I want help rewording a letter, so that it says what I need in my own tone or adds a detail.
+
+Acceptance:
+
+- With AI off, I edit the letter myself (DR-07).
+- With AI on, I can ask for a change in my own words. Before it runs, a warning says that rewording can change what the letter asks for in law, and can drop a line the law needs.
+- The reworded letter is shown beside mine. Nothing changes until I choose Use this. "Use the template" stays one click away.
+- A reworded letter that no longer names what I chose in DR-06, or no longer names the deadline, says so before I send it.
+- The underlying step finishes with AI off.

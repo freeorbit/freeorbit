@@ -1,6 +1,6 @@
 # Build order
 
-The order every area's stories are built in, chunk by chunk. An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/uplink/user-stories.md). How to run the checks is in [development.md](../workflow/development.md). To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file. Finished chunks are in [chunks-done.md](chunks-done.md).
+The order every area's stories are built in, chunk by chunk. A chunk is one small piece of the build: a few whole stories, built, tested, reviewed, and committed together. Other words are in [the docs index](../README.md#words-we-use). An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/uplink/user-stories.md). How to run the checks is in [development.md](../workflow/development.md). To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file. Finished chunks are in [chunks-done.md](chunks-done.md).
 
 ## How a build order is made
 
@@ -27,7 +27,7 @@ Each area has a section here from its Step 1. Its Steps line says where Steps 1 
 
 ### App
 
-Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30, APP-29 to APP-32 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29, the chunk 19, 19b, and 20 frames 2026-10-30, and the chunk 20b frames 2026-10-31. [Architecture](../app/architecture.md) done 2026-10-27. APP-32 and APP-33, and the chunk 25 frames, accepted 2026-11-03. APP-27 split into APP-27 and APP-34 to APP-36, stories accepted 2026-11-03, no frames, [release architecture](../app/architecture.md#releases) done 2026-11-03.
+Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30, APP-29 to APP-32 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29, the chunk 19, 19b, and 20 frames 2026-10-30, and the chunk 20b frames 2026-10-31. [Architecture](../app/architecture.md) done 2026-10-27. APP-32 and APP-33, and the chunk 25 frames, accepted 2026-11-03. APP-27 split into APP-27 and APP-34 to APP-36, stories accepted 2026-11-03, no frames, [release architecture](../app/architecture.md#releases) done 2026-11-03. APP-37 accepted 2026-11-04, no frames.
 
 Why this order: the shell, the catalog, and the plugin lifecycle come first because every plugin stands on them. Appearance came with the settings page in chunk 6, not in a later chunk that redraws every screen, since plugin screens use the shared color tokens. Chunks 15b and 17b apply to every screen built so far, so they depend on no one chunk. Chunks 20 to 20f come after a plugin's journey is complete, and are on that plugin's map. They run in order of outside dependencies: what is on this computer, then downloads, then the panel, then the cloud.
 
@@ -48,7 +48,7 @@ flowchart TD
 
 ### De-Google Gmail
 
-Steps: stories accepted 2026-10-29. [Frames](../design/frames/uplink) accepted 2026-10-30. [Architecture](../plugins/uplink/architecture.md) done 2026-10-29. The [test-data spec](../plugins/uplink/test-data.md) was accepted 2026-11-02. The chunk 20d frames were accepted 2026-11-01. The chunk 20e frames were accepted 2026-11-01. GM-29 and `gm-ai-tool-ask` accepted 2026-11-03.
+Steps: stories accepted 2026-10-29. [Frames](../design/frames/uplink) accepted 2026-10-30. [Architecture](../plugins/uplink/architecture.md) done 2026-10-29. The [test-data spec](../plugins/uplink/test-data.md) was accepted 2026-11-02. The chunk 20d frames were accepted 2026-11-01. The chunk 20e frames were accepted 2026-11-01. GM-29 and `gm-ai-tool-ask` accepted 2026-11-03. GM-33 accepted 2026-11-04, no frame.
 
 Why this order: the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
 
@@ -80,6 +80,11 @@ flowchart TD
   c20c --> c20f[20f App: cloud models]
   c12 --> c22[22 Catalog tool]
 ```
+
+
+### Downlink
+
+Steps: [stories](../plugins/downlink/user-stories.md) and [flows](../plugins/downlink/user-flows.md) accepted 2026-11-04, with APP-37 and GM-33 for the hand-over from Uplink. Step 2, frames, is next. No architecture yet.
 
 ## Chunks
 
@@ -162,6 +167,11 @@ The one place for every question the app and its plugins have not settled: desig
 - **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.
 - **Sending a found link for review.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
 - **Theme import**, when it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out.
+- **Downlink: company data license.** The shipped company list starts from datarequests.org's database ([datenanfragen/data](https://github.com/datenanfragen/data)). Check its license and what attribution it asks for before any row is copied.
+- **Downlink: legal reading.** The request, reminder, and complaint letters, and each law's deadline rule, need a careful reading against the law text and the regulators' guidance before they ship. The research is in [data-requests.md](../research/data-requests.md).
+- **Downlink: the hand-over between plugins.** Uplink sends its services to Downlink only when the user approves (decided 2026-11-03). It needs an app story, and Step 3 decides how core passes the copy.
+- **Downlink: deadlines while the app is closed.** The overview shows what is late when it opens (DR-01), but nothing tells the user while the app is closed. A calendar file per due date, a desktop notification from a background helper, or nothing more. A background helper is an app change, so it is Step 3 for the app.
+- **Downlink: counting the month.** Whether a due date that falls on a weekend or a public holiday moves to the next working day, as the ICO says, and how the EU regulators count it. Part of the legal reading.
 - **The estimate in GM-02.** It counts sender domains before the full scan, so it is not what GM-13 finds: 27 against 22 on the enumerated mailbox (2026-11-02). How wrong it may be waits until real archives measure it.
 
 ### Testing with real providers (deferred)
