@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-044](#sec-044) | Low | superseded | The Windows SDK tree hash covers the real files but not where the links point | .github/workflows/build.yml:121 |
 | [ERR-004](#err-004) | Medium | verified | One failed mailbox check stops the watch for good | plugins/degoogle-gmail/backend/src/finish/watch.rs:282 |
 | [MOD-037](#mod-037) | Medium | verified | On the checklist is defined three times, and a service accepted from the watch cannot be moved | plugins/degoogle-gmail/backend/src/services/placement.rs:446 |
 | [MOD-038](#mod-038) | Low | verified | A shown proposal rebuilds the whole checklist on every poll, and Move polls each second with nothing running | crates/core/src/ai/chat.rs:355 |
@@ -139,6 +140,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### SEC-044
+
+**The Windows SDK tree hash covers the real files but not where the links point**
+
+| Field | Value |
+| --- | --- |
+| Status | superseded |
+| Severity | Low |
+| Confidence | Low |
+| Rule | SEC-SUPPLY |
+| Note | Fixed in chunk 19h, 2026-11-04. Tested on sample folders; the first build on main proves it in CI. 2026-11-04: the tree hash and its link check were dropped, by Ken, as an accepted risk in the threat model. |
+| Found | 2026-11-04 |
+| Evidence | build.yml:121 hashes find crt sdk -type f, and :123 only counts the links. The cache step comment at :83-84 says the whole tree is checked. Some links point at a parent folder (troubleshooting.md, the Windows SDK tree hash entry). |
+| Why it matters | A changed link in a restored cache could point the linker outside the hashed files. Only this workflow writes that cache. |
+| Suggestion | Fail when any link resolves outside .cache/xwin/xwin, with realpath and a prefix test, since link targets themselves differ between downloads. Or reword the comment to say the real files. |
+| Decision | Accept, fix now in chunk 19h, 2026-11-04. |
 
 ### ERR-004
 

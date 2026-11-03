@@ -41,7 +41,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [SEC-044](#sec-044) | Low | fixed | The Windows SDK tree hash covers the real files but not where the links point | .github/workflows/build.yml:121 |
 | [SEC-043](#sec-043) | Low | fixed | Nothing checks that the bundler used the pre-checked AppImage tools | .github/workflows/build.yml:94 |
 | [SEC-042](#sec-042) | Medium | fixed | The release build runs downloads nobody checks, and then signs the installers | .github/workflows/build.yml:82 |
 | [MOD-030](#mod-030) | Medium | fixed | The same status is worked out in several places, some from display text | plugins/uplink/ui/src/pages/move/Copy.tsx:292 |
@@ -191,23 +190,6 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
-
-### SEC-044
-
-**The Windows SDK tree hash covers the real files but not where the links point**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Low |
-| Rule | SEC-SUPPLY |
-| Note | Fixed in chunk 19h, 2026-11-04. Tested on sample folders; the first build on main proves it in CI. |
-| Found | 2026-11-04 |
-| Evidence | build.yml:121 hashes find crt sdk -type f, and :123 only counts the links. The cache step comment at :83-84 says the whole tree is checked. Some links point at a parent folder (troubleshooting.md, the Windows SDK tree hash entry). |
-| Why it matters | A changed link in a restored cache could point the linker outside the hashed files. Only this workflow writes that cache. |
-| Suggestion | Fail when any link resolves outside .cache/xwin/xwin, with realpath and a prefix test, since link targets themselves differ between downloads. Or reword the comment to say the real files. |
-| Decision | Accept, fix now in chunk 19h, 2026-11-04. |
 
 ### SEC-043
 
