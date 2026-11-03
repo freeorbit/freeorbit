@@ -5,7 +5,6 @@
 //! the replies come back as text, and only this file writes them, for the ids
 //! in the batch.
 
-use std::fs;
 use std::process::Command;
 
 use serde::Serialize;
@@ -32,7 +31,7 @@ const MAX_REASON_CHARS: usize = 300;
 /// What answers one batch. Tests use a stand-in.
 pub trait ModelStep {
     /// The reply to a prompt, or a sentence saying why there is none.
-    fn ask(&self, prompt: &str) -> std::result::Result<String, String>;
+    fn ask(&self, prompt: &str) -> Result<String>;
 }
 
 /// The prompt for one batch: its requests. The rules are the system prompt.
@@ -92,9 +91,7 @@ pub fn run_batch(
     step: &dyn ModelStep,
     report: &mut ModelReport,
 ) -> Result<()> {
-    let reply = step
-        .ask(&batch_prompt(repo, batch)?)
-        .map_err(CatalogError::new)?;
+    let reply = step.ask(&batch_prompt(repo, batch)?)?;
     let items = reply_items(&reply)
         .ok_or_else(|| CatalogError::new("The model's reply held no list of responses."))?;
     let reason = reason_in(&reply);
@@ -129,18 +126,19 @@ pub fn run_plan(repo: &Repo, plan: &PlanReport, step: &dyn ModelStep) -> Result<
     Ok(report)
 }
 
-/// The model step through the `claude` command, in an empty folder, with no
-/// settings, skills, servers, or saved session, and no system prompt but ours.
+/// The model step through the `claude` command, in a new empty folder only
+/// this account can open, with no settings, skills, servers, or saved session,
+/// and no system prompt but ours.
 pub struct ClaudeCode;
 
 impl ModelStep for ClaudeCode {
-    fn ask(&self, prompt: &str) -> std::result::Result<String, String> {
-        let folder =
-            std::env::temp_dir().join(format!("dealphabet-catalog-{}", std::process::id()));
-        fs::create_dir_all(&folder)
-            .map_err(|_| "The model's folder could not be made.".to_owned())?;
+    fn ask(&self, prompt: &str) -> Result<String> {
+        let folder = tempfile::Builder::new()
+            .prefix("dealphabet-catalog-")
+            .tempdir()
+            .map_err(|_| CatalogError::new("The model's folder could not be made."))?;
         let ran = Command::new("claude")
-            .current_dir(&folder)
+            .current_dir(folder.path())
             .args(["-p", prompt, "--model", MODEL, "--output-format", "json"])
             .args(["--system-prompt", INSTRUCTIONS.trim()])
             .args(["--tools", TOOLS, "--allowedTools", TOOLS])
@@ -148,27 +146,28 @@ impl ModelStep for ClaudeCode {
             .args(["--disable-slash-commands", "--no-session-persistence"])
             .args(["--max-budget-usd", BUDGET])
             .output();
-        let _ = fs::remove_dir(&folder);
+        let _ = folder.close();
         match ran {
-            Ok(done) if done.status.success() => claude_result(&done.stdout),
-            Ok(done) => Err(format!(
+            Ok(done) if done.status.success() => claude_result(&done.stdout)
+                .ok_or_else(|| CatalogError::new("The model step gave no reply.")),
+            Ok(done) => Err(CatalogError::new(format!(
                 "The model step stopped: {}",
-                claude_result(&done.stdout).unwrap_or_else(|_| {
-                    String::from_utf8_lossy(&done.stderr).trim().to_owned()
-                })
+                claude_result(&done.stdout)
+                    .unwrap_or_else(|| { String::from_utf8_lossy(&done.stderr).trim().to_owned() })
+            ))),
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Err(CatalogError::new(
+                "`claude` is not installed, so the model step cannot run.",
             )),
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
-                Err("`claude` is not installed, so the model step cannot run.".to_owned())
-            }
-            Err(err) => Err(format!("`claude` could not start: {err}.")),
+            Err(err) => Err(CatalogError::new(format!(
+                "`claude` could not start: {err}."
+            ))),
         }
     }
 }
 
-/// The reply inside `claude`'s JSON.
-fn claude_result(stdout: &[u8]) -> std::result::Result<String, String> {
+/// The reply inside `claude`'s JSON, if it holds one.
+fn claude_result(stdout: &[u8]) -> Option<String> {
     serde_json::from_slice::<Value>(stdout)
         .ok()
         .and_then(|value| value.get("result")?.as_str().map(str::to_owned))
-        .ok_or_else(|| "The model step gave no reply.".to_owned())
 }

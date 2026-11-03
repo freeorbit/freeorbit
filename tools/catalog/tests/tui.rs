@@ -6,6 +6,7 @@ mod support;
 use std::cell::RefCell;
 
 use crossterm::event::{KeyCode, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use dealphabet_catalog::error::CatalogError;
 use dealphabet_catalog::flag::flag;
 use dealphabet_catalog::model_step::{batch_prompt, ModelStep, INSTRUCTIONS};
 use dealphabet_catalog::plan::{plan, PlanOptions};
@@ -24,10 +25,10 @@ struct StandIn {
 }
 
 impl ModelStep for StandIn {
-    fn ask(&self, prompt: &str) -> Result<String, String> {
+    fn ask(&self, prompt: &str) -> Result<String, CatalogError> {
         self.prompts.borrow_mut().push(prompt.to_owned());
         if self.fails {
-            return Err("It stopped.".to_owned());
+            return Err(CatalogError::new("It stopped."));
         }
         Ok(self.reply.clone())
     }

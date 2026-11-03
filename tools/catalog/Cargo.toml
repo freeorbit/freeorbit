@@ -15,10 +15,10 @@ sha2.workspace = true
 reqwest.workspace = true
 rustls.workspace = true
 webpki-roots.workspace = true
+tempfile.workspace = true
 
 ratatui = { version = "0.30", default-features = false, features = ["crossterm", "unstable-rendered-line-info"] }
 crossterm = "0.29"
 
 [dev-dependencies]
 dealphabet-testdata = { path = "../testdata" }
-tempfile.workspace = true

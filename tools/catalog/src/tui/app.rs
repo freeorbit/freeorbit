@@ -2,30 +2,33 @@
 //! drive it with fixed keys. Work runs through `work`, so a slow step can show
 //! that it has started.
 
+mod mouse;
+mod picker;
+mod review;
+mod work;
+
 use std::cell::Cell;
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use crossterm::event::{KeyCode, MouseButton, MouseEvent, MouseEventKind};
-use ratatui::layout::{Position, Rect};
+use crossterm::event::KeyCode;
 
-use crate::accept::accept;
-use crate::apply::{apply, Failure};
-use crate::check::check;
+use crate::apply::Failure;
 use crate::cli::Report;
 use crate::dates::today;
-use crate::draft::DraftRecord;
 use crate::error::Result;
 use crate::flag::flag;
-use crate::model_step::{run_batch, ModelReport, ModelStep};
+use crate::model_step::ModelStep;
 use crate::pages::Pages;
-use crate::plan::{plan, PlanOptions};
 use crate::repo::{remove_file, Repo};
 use crate::scan::{read_candidates, scan_file, write_candidates, Candidate};
 use crate::status::{status, ServiceState, StatusRow};
 
-use super::guide::{readable, NO_GUIDE};
 use super::scroll::{Move, Scroll};
+
+pub use self::mouse::Places;
+use self::picker::start_folder;
+pub use self::picker::Picker;
+use self::work::Work;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
@@ -53,84 +56,14 @@ pub const GROUPS: [(ServiceState, &str); 4] = [
 
 /// What a page key moves in a list.
 const PAGE: usize = 10;
-/// Lines of text a notch of the wheel moves.
-const WHEEL: usize = 3;
 /// A rough guide from the first real batches.
 pub const COST_PER_SERVICE: f64 = 0.08;
-
-/// What a file picker can read.
-const MAIL_FILES: [&str; 4] = [".zip", ".tgz", ".tar.gz", ".mbox"];
-
-/// A folder being browsed for a file to scan.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Picker {
-    pub folder: PathBuf,
-    /// Folders first, each ending in `/`, and then the files that can be read.
-    pub entries: Vec<String>,
-    pub cursor: usize,
-}
-
-impl Picker {
-    pub fn open(folder: PathBuf) -> Self {
-        let mut folders = Vec::new();
-        let mut files = Vec::new();
-        for entry in fs::read_dir(&folder).into_iter().flatten().flatten() {
-            let name = entry.file_name().to_string_lossy().into_owned();
-            if name.starts_with('.') {
-                continue;
-            }
-            if entry.path().is_dir() {
-                folders.push(format!("{name}/"));
-            } else if MAIL_FILES
-                .iter()
-                .any(|ending| name.to_lowercase().ends_with(ending))
-            {
-                files.push(name);
-            }
-        }
-        folders.sort();
-        files.sort();
-        folders.append(&mut files);
-        Self {
-            folder,
-            entries: folders,
-            cursor: 0,
-        }
-    }
-
-    fn up(&self) -> Option<Self> {
-        self.folder
-            .parent()
-            .map(|parent| Self::open(parent.to_path_buf()))
-    }
-}
-
-/// Where the picker starts: Downloads if there is one, else the home folder.
-fn start_folder() -> PathBuf {
-    let home = std::env::var_os("HOME").map_or_else(|| PathBuf::from("/"), PathBuf::from);
-    let downloads = home.join("Downloads");
-    if downloads.is_dir() {
-        downloads
-    } else {
-        home
-    }
-}
 
 /// What a line of typing is for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Typing {
     FlagReason(String),
     Filter,
-}
-
-/// Work that waits for the next pass, so the screen can say it has begun.
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum Work {
-    Check,
-    Plan,
-    Model,
-    Apply,
-    Accept(Vec<String>),
 }
 
 /// A page that covers the screen's body until it is closed.
@@ -146,16 +79,6 @@ pub enum Pane {
     Drafts,
     Draft,
     Current,
-}
-
-/// Where the last drawing put things, for the mouse.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct Places {
-    pub tabs: Rect,
-    pub log: Rect,
-    pub drafts: Rect,
-    pub draft: Rect,
-    pub current: Rect,
 }
 
 pub struct App<'a> {
@@ -194,6 +117,8 @@ pub struct App<'a> {
 }
 
 impl<'a> App<'a> {
+    /// The screens on Choose services, with the services and candidates read
+    /// from the repo.
     pub fn new(repo: Repo, pages: &'a dyn Pages, model: &'a dyn ModelStep) -> Self {
         let mut app = Self {
             repo,
@@ -319,52 +244,6 @@ impl<'a> App<'a> {
         }
     }
 
-    /// The services with a draft, for the Review screen.
-    pub fn drafts(&self) -> Vec<&StatusRow> {
-        self.services
-            .iter()
-            .filter(|row| row.state == ServiceState::Draft)
-            .collect()
-    }
-
-    fn draft_id(&self) -> Option<&str> {
-        self.drafts().get(self.cursor).map(|row| row.id.as_str())
-    }
-
-    /// The draft under the cursor, as a person reads it, with the model's notes.
-    pub fn draft_text(&self) -> String {
-        let Some(id) = self.draft_id() else {
-            return "No drafts are waiting.".to_owned();
-        };
-        let Ok(text) = fs::read_to_string(self.repo.draft_file(id)) else {
-            return "This draft could not be read.".to_owned();
-        };
-        let mut out = readable(id, &text);
-        if let Ok(record) = DraftRecord::read(&self.repo, id) {
-            if !record.notes.is_empty() {
-                out.push_str(&format!("\nThe model's notes\n{}\n", record.notes));
-            }
-        }
-        out
-    }
-
-    /// The guide the draft would replace.
-    pub fn current_text(&self) -> String {
-        let Some(id) = self.draft_id() else {
-            return String::new();
-        };
-        match fs::read_to_string(self.repo.service_file(id)) {
-            Ok(text) => readable(id, &text),
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => NO_GUIDE.to_owned(),
-            Err(_) => "This guide could not be read.".to_owned(),
-        }
-    }
-
-    /// True when the draft has a guide to read beside it.
-    pub fn has_guide(&self) -> bool {
-        self.draft_id().is_some() && self.current_text() != NO_GUIDE
-    }
-
     /// What a service's row says beyond its id.
     pub fn service_note(&self, row: &StatusRow) -> String {
         if let Some(failed) = self.failed.iter().find(|failed| failed.id == row.id) {
@@ -411,75 +290,6 @@ impl<'a> App<'a> {
         }
     }
 
-    pub fn has_work(&self) -> bool {
-        self.work.is_some()
-    }
-
-    /// Do what a key asked for, and report it in the log.
-    pub fn work(&mut self) {
-        let Some(work) = self.work.take() else {
-            return;
-        };
-        let day = today();
-        let line = match work {
-            Work::Check => said(check(&self.repo, self.pages, &day)),
-            Work::Plan => self.plan(&day),
-            Work::Model => self.run_model(),
-            Work::Apply => self.apply(&day),
-            Work::Accept(ids) => said(accept(&self.repo, &ids, &day)),
-        };
-        self.say(&line);
-        self.refresh();
-    }
-
-    fn plan(&mut self, day: &str) -> String {
-        let options = PlanOptions {
-            only: self.chosen.clone(),
-            ..PlanOptions::default()
-        };
-        match plan(&self.repo, &options, day) {
-            Ok(report) => {
-                self.batches = report.batches.clone();
-                report.plain()
-            }
-            Err(err) => err.to_string(),
-        }
-    }
-
-    fn apply(&mut self, day: &str) -> String {
-        match apply(&self.repo, self.pages, day) {
-            Ok(report) => {
-                let waiting = &self.waiting;
-                self.failed.retain(|failure| !waiting.contains(&failure.id));
-                self.failed.extend(report.failed.iter().cloned());
-                report.plain()
-            }
-            Err(err) => err.to_string(),
-        }
-    }
-
-    /// One batch a pass, so the screen shows each as it goes.
-    fn run_model(&mut self) -> String {
-        if self.batches.is_empty() {
-            return "No batches wait. Plan first.".to_owned();
-        }
-        let batch = self.batches.remove(0);
-        let mut report = ModelReport::default();
-        if let Err(err) = run_batch(&self.repo, &batch, self.model, &mut report) {
-            self.batches.clear();
-            return format!("{}{err}", report.plain());
-        }
-        self.failed
-            .retain(|failure| !report.answered.contains(&failure.id));
-        self.failed.extend(report.failed.iter().cloned());
-        let mut line = report.plain();
-        if !self.batches.is_empty() {
-            self.work = Some(Work::Model);
-            line.push_str(&format!("\n{} batches left.", self.batches.len()));
-        }
-        line
-    }
-
     /// Answer one key.
     pub fn key(&mut self, key: KeyCode) {
         if self.typing.is_some() {
@@ -519,75 +329,6 @@ impl<'a> App<'a> {
                 Some(step) => self.travel(step),
                 None => self.screen_key(other),
             },
-        }
-    }
-
-    /// Answer the mouse. The wheel moves what it is over.
-    pub fn mouse(&mut self, event: MouseEvent) {
-        if self.typing.is_some() || self.confirm.is_some() {
-            return;
-        }
-        let at = Position::new(event.column, event.row);
-        match event.kind {
-            MouseEventKind::ScrollUp => self.wheel(Move::Up, at),
-            MouseEventKind::ScrollDown => self.wheel(Move::Down, at),
-            MouseEventKind::Down(MouseButton::Left) => self.click(at),
-            _ => {}
-        }
-    }
-
-    fn wheel(&mut self, step: Move, at: Position) {
-        let places = self.places.get();
-        let notch = |scroll: &Scroll| (0..WHEEL).for_each(|_| scroll.go(step));
-        if self.picker.is_some() {
-            self.picker_key(if step == Move::Up {
-                KeyCode::Up
-            } else {
-                KeyCode::Down
-            });
-        } else if self.page.is_some() {
-            notch(&self.page_scroll);
-        } else if places.log.contains(at) {
-            notch(&self.log_scroll);
-        } else if self.screen == Screen::Review && places.draft.contains(at) {
-            notch(&self.draft_scroll);
-        } else if self.screen == Screen::Review && places.current.contains(at) {
-            notch(&self.current_scroll);
-        } else if self.screen == Screen::Review {
-            self.move_cursor(step);
-        } else if self.screen == Screen::Run {
-            notch(&self.run_scroll);
-        } else {
-            self.move_cursor(step);
-        }
-    }
-
-    fn click(&mut self, at: Position) {
-        if self.picker.is_some() || self.page.is_some() {
-            return;
-        }
-        let places = self.places.get();
-        if places.tabs.contains(at) {
-            let mut left = places.tabs.x + 1;
-            for (screen, title) in SCREENS {
-                let right = left + 2 + title.chars().count() as u16;
-                if (left..right).contains(&at.x) {
-                    self.go(screen);
-                }
-                left = right + 1;
-            }
-        } else if places.log.contains(at) {
-            self.open_page(Page::Log);
-        } else if self.screen == Screen::Review {
-            for (place, pane) in [
-                (places.drafts, Pane::Drafts),
-                (places.draft, Pane::Draft),
-                (places.current, Pane::Current),
-            ] {
-                if place.contains(at) {
-                    self.pane = pane;
-                }
-            }
         }
     }
 
@@ -842,43 +583,6 @@ impl<'a> App<'a> {
         };
         self.say(&line);
         self.refresh();
-    }
-
-    fn picker_key(&mut self, key: KeyCode) {
-        let Some(picker) = self.picker.as_mut() else {
-            return;
-        };
-        match key {
-            KeyCode::Esc => self.picker = None,
-            KeyCode::Down | KeyCode::Char('j') => {
-                picker.cursor = (picker.cursor + 1).min(picker.entries.len().saturating_sub(1));
-            }
-            KeyCode::Up | KeyCode::Char('k') => picker.cursor = picker.cursor.saturating_sub(1),
-            KeyCode::PageDown => {
-                picker.cursor = (picker.cursor + PAGE).min(picker.entries.len().saturating_sub(1));
-            }
-            KeyCode::PageUp => picker.cursor = picker.cursor.saturating_sub(PAGE),
-            KeyCode::Home => picker.cursor = 0,
-            KeyCode::End => picker.cursor = picker.entries.len().saturating_sub(1),
-            KeyCode::Backspace | KeyCode::Left => {
-                if let Some(parent) = picker.up() {
-                    *picker = parent;
-                }
-            }
-            KeyCode::Enter | KeyCode::Right => {
-                let Some(name) = picker.entries.get(picker.cursor) else {
-                    return;
-                };
-                let path = picker.folder.join(name.trim_end_matches('/'));
-                if name.ends_with('/') {
-                    *picker = Picker::open(path);
-                } else {
-                    self.picker = None;
-                    self.scan(&path);
-                }
-            }
-            _ => {}
-        }
     }
 
     fn scan(&mut self, path: &Path) {

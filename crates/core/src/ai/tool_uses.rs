@@ -312,8 +312,8 @@ impl Core {
     }
 }
 
-/// Words before an address, on its line, that say it is a picture, as in
-/// `Thumbnail:` or `Image source:`.
+/// Words in an address's label that say it is a picture, as in `Thumbnail:`
+/// or `Image source:`.
 const PICTURE_LABELS: &[&str] = &["thumbnail", "image", "img", "icon", "logo"];
 /// Endings of a picture or a video, which hold no steps to read.
 const MEDIA_ENDINGS: &[&str] = &[
@@ -330,23 +330,41 @@ pub(crate) fn page_addresses(text: &str) -> Vec<String> {
     let text = text.replace("\\/", "/");
     let mut found: Vec<String> = Vec::new();
     for line in text.lines() {
-        let mut label = String::new();
+        let mut before: Vec<&str> = Vec::new();
         for word in line.split(|c: char| c.is_whitespace() || "\"'<>()[]{}`|\\".contains(c)) {
+            if word.is_empty() {
+                continue;
+            }
             let Some(at) = word.to_ascii_lowercase().find("https://") else {
-                label.push_str(&word.to_lowercase());
-                label.push(' ');
+                before.push(word);
                 continue;
             };
             let address = word[at..].trim_end_matches(['.', ',', ';', ':', '!', '?']);
-            let picture = PICTURE_LABELS.iter().any(|name| label.contains(name));
+            let picture = label_of(&before)
+                .split(|c: char| !c.is_ascii_alphanumeric())
+                .any(|part| PICTURE_LABELS.contains(&part));
             let usable = reqwest::Url::parse(address).is_ok_and(|url| !is_media(&url));
             if usable && !picture && !found.iter().any(|seen| seen == address) {
                 found.push(address.to_owned());
             }
-            label.clear();
+            before.clear();
         }
     }
     found
+}
+
+/// The label right before an address, in lower case: the words that end in
+/// the last colon, back to the comma or stop before them, as `Image source:`
+/// or `"img_src":`. Words with no colon after them are text, not a label.
+fn label_of(before: &[&str]) -> String {
+    let Some(colon) = before.iter().rposition(|word| word.ends_with(':')) else {
+        return String::new();
+    };
+    let start = before[..colon]
+        .iter()
+        .rposition(|word| word.ends_with([',', '.', ';', ':']))
+        .map_or(0, |at| at + 1);
+    before[start..=colon].join(" ").to_lowercase()
 }
 
 /// True for an address with no host, or one that holds a picture or a video.
@@ -429,6 +447,21 @@ mod tests {
                 "https://help.a.test/email",
                 "https://e.test/help",
                 "https://notyoutube.com/help"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_picture_word_in_a_title_does_not_hide_its_page() {
+        let text = "{\"title\":\"Change profile image\",\"url\":\"https://a.test/p\"}\n\
+                    Logout help: https://b.test/out\n\
+                    Description: a logo and https://c.test/text";
+        assert_eq!(
+            page_addresses(text),
+            [
+                "https://a.test/p",
+                "https://b.test/out",
+                "https://c.test/text"
             ]
         );
     }

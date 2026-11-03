@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: c2975d1 on 2026-11-03, diff, plus uncommitted changes.
+Last reviewed: 07595ee on 2026-11-03, diff, plus uncommitted changes.
 Deep reviewed: 14fa2e9 on 2026-11-03.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `c2975d1..07595ee` and uncommitted | 2026-11-03 | diff |
 | `14fa2e9..c2975d1` and uncommitted | 2026-11-03 | diff |
 
 Rubric: [code-standards.md](code-standards.md). Process: the `code-review-ledger` skill.
@@ -39,8 +40,12 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [ERR-006](#err-006) | Low | fixed | The catalog screens hide a read failure, and every spawn error says not installed | tools/catalog/src/tui/app.rs:124 |
-| [CMT-011](#cmt-011) | Low | fixed | public_https says it keeps the tool off this computer, and it does not | tools/catalog/src/checks.rs:146 |
+| [TEST-004](#test-004) | Low | fixed | page_addresses drops a real page when a picture word is earlier on its line | crates/core/src/ai/tool_uses.rs:336 |
+| [ERR-007](#err-007) | Low | fixed | The catalog model step returns a bare String error | tools/catalog/src/model_step.rs:35 |
+| [CMT-012](#cmt-012) | Low | fixed | Five public functions in the catalog TUI have no comment | tools/catalog/src/tui/app.rs:74 |
+| [MOD-044](#mod-044) | Medium | fixed | The catalog TUI's app.rs is 898 lines and holds four jobs | tools/catalog/src/tui/app.rs:1 |
+| [SEC-041](#sec-041) | Low | fixed | The catalog model step runs in a temp folder with a name anyone can guess | tools/catalog/src/model_step.rs:138 |
+| [DEP-011](#dep-011) | Low | fixed | async-executor 1.14.0 is yanked | Cargo.lock:236 |
 | [UI-001](#ui-001) | Low | fixed | Raw shadows and radii in stylesheets | `Select.module.css:61` |
 | [NAME-003](#name-003) | Low | fixed | Three words in the list have a second meaning in code | `watch.rs:50` |
 | [NAME-002](#name-002) | Low | fixed | "Tool" means two different things in the assistant code | `proposal.rs:51` |
@@ -64,6 +69,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-011](review-findings-closed.md#cmt-011) | Low | verified | public_https says it keeps the tool off this computer, and it does not | tools/catalog/src/checks.rs:146 |
+| [ERR-006](review-findings-closed.md#err-006) | Low | verified | The catalog screens hide a read failure, and every spawn error says not installed | tools/catalog/src/tui/app.rs:124 |
 | [STD-006](review-findings-closed.md#std-006) | Medium | verified | The catalog model step can read and write any file while it reads web pages | tools/catalog/src/tui/model.rs:7 |
 | [UI-002](review-findings-closed.md#ui-002) | Low | verified | Inline styles with fixed values | `appState.tsx:90` |
 | [SEC-040](review-findings-closed.md#sec-040) | Low | verified | The panel says nothing is sent while a search on Allow is on its way | apps/desktop/src/shell/panelNotes.ts:5 |
@@ -275,9 +282,26 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### ERR-006
+### TEST-004
 
-**The catalog screens hide a read failure, and every spawn error says not installed**
+**page_addresses drops a real page when a picture word is earlier on its line**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-TEST |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. |
+| Found | 2026-11-03 |
+| Evidence | `label` gathers every word on the line since the last address (`tool_uses.rs:336`), and `:341` tests `label.contains(name)` for each of `PICTURE_LABELS` (`:317`). In `{"title": "Change profile image", "url": "https://help.x.test/p"}` the help page is dropped. "logout" and "logon" contain "logo". The test at `:415-434` puts its JSON picture field right before the address, so it never has a title. |
+| Why it matters | Find takes its 3 pages from this list, so a dropped help page is one fewer useful read. |
+| Suggestion | Match only the label right before the address, as the decision of 2026-11-03 says, and add a test with a one-line JSON result whose title says image or logout. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### ERR-007
+
+**The catalog model step returns a bare String error**
 
 | Field | Value |
 | --- | --- |
@@ -285,28 +309,79 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-ERR |
-| Note | Fixed 2026-11-03. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | app.rs:124 shows an unreadable draft as a blank pane, and :132 hides read errors other than a missing file. model.rs:45 reports every spawn error as not installed. |
-| Why it matters | The screen names the wrong state. accept reads the draft itself, so nothing bad ships. |
-| Suggestion | Log the read error, and match NotFound for the not-installed sentence. |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. |
+| Found | 2026-11-03 |
+| Evidence | `ModelStep::ask` (`model_step.rs:35`) and `ClaudeCode::ask` (`:137`) are public and return `std::result::Result<String, String>`. `run_batch` wraps the error at `:97` with `.map_err(CatalogError::new)`. |
+| Why it matters | A second error type sits beside `CatalogError` across a public function. |
+| Suggestion | Return the crate's `Result<String>` from `ask`, and drop the `map_err` at `:97`. |
 | Decision | Accept, fix now, 2026-11-03. |
 
-### CMT-011
+### CMT-012
 
-**public_https says it keeps the tool off this computer, and it does not**
+**Five public functions in the catalog TUI have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. |
+| Found | 2026-11-03 |
+| Evidence | No doc comment on `Picker::open` (tui/app.rs:74), `App::new` (tui/app.rs:197, which also runs `refresh`), `screen` (tui/draw.rs:58), `Move::from_key` (tui/scroll.rs:20), or `Scroll::go` (tui/scroll.rs:55). `open` also skips dotfiles, puts folders first, and filters on mail endings. |
+| Why it matters | A reader cannot tell what these do from the name, especially `open` and `go`. |
+| Suggestion | Add a one-line comment to each. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### MOD-044
+
+**The catalog TUI's app.rs is 898 lines and holds four jobs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-SIZE |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. |
+| Found | 2026-11-03 |
+| Evidence | `tools/catalog/src/tui/app.rs` is 898 lines, over the 600 flag. It holds the file picker (`:61-117`, `picker_key` at `:847-882`), the mouse (`:525-592`), the model and apply steps (`:418-481`), and the screen state with its keys. `tools/catalog/tests/tui.rs` tests it through `App::new`. |
+| Why it matters | A change to the picker, the mouse, or the work steps means reading the whole file. |
+| Suggestion | Move the picker to `picker.rs` and the mouse to `mouse.rs`, each as its own `impl App` block, since `picker_key` changes `App`. Keep the state and keys in `app.rs`. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### SEC-041
+
+**The catalog model step runs in a temp folder with a name anyone can guess**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | CS-CMT |
-| Note | Fixed 2026-11-03. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | The comment at checks.rs:146-147 overclaims: a name resolving to 127.0.0.1 passes, and pages.rs does no IP check. Certificates are checked against public roots, and redirects stay on one host, so an ordinary local service fails the handshake. |
-| Why it matters | The comment promises more than the check gives. |
-| Suggestion | Reword the comment to what it checks. |
+| Rule | SEC-MODEL |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. |
+| Found | 2026-11-03 |
+| Evidence | `model_step.rs:138-141` builds `temp_dir().join(format!("dealphabet-catalog-{}", std::process::id()))` and calls `fs::create_dir_all`, which accepts a folder that already exists, with no owner check and no mode. `:151` calls only `remove_dir`, which does nothing on a folder that holds files. threat-model.md:43 says the model runs in an empty folder. |
+| Why it matters | Another account on the computer can make that folder first and put a `CLAUDE.md` in it. Whether `--setting-sources ""` stops `claude` reading it is not settled. The model holds only web search and web fetch, so the reach is small. |
+| Suggestion | Make the folder with `tempfile::tempdir()`, which gives a unique folder only this account can open, or use `create_dir` and fail when it exists. Check once whether `claude` reads a `CLAUDE.md` there. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### DEP-011
+
+**async-executor 1.14.0 is yanked**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-DEP |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. |
+| Found | 2026-11-03 |
+| Evidence | `cargo deny check advisories` gives `warning[yanked]` for async-executor 1.14.0, and `Cargo.lock:236-237` pins it. It comes in through zbus 5.19.0, by secret-service 5.2.0, zbus-secret-service-keyring-store 1.0.1, and keyring 4.2.0 to dealphabet-core, and by tauri-plugin-opener 2.7.2 to dealphabet-desktop. It has no RustSec advisory. |
+| Why it matters | A yanked version is one its author withdrew, usually for a defect, and this one sits on the keychain path. |
+| Suggestion | Run `cargo update -p async-executor`, then scan again. If no other version resolves, accept the risk and say why. |
 | Decision | Accept, fix now, 2026-11-03. |
 
 ### UI-001

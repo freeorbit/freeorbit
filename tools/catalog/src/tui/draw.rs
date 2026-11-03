@@ -55,6 +55,7 @@ fn keys(app: &App) -> &'static str {
     }
 }
 
+/// Draw the whole screen, and note where each part went for the mouse.
 pub fn screen(frame: &mut Frame, app: &App) {
     let [top, next, body, log, foot] = Layout::vertical([
         Constraint::Length(3),

@@ -17,6 +17,7 @@ pub enum Move {
 }
 
 impl Move {
+    /// The step a key asks for, or none for a key that does not move.
     pub fn from_key(key: KeyCode) -> Option<Self> {
         match key {
             KeyCode::Up | KeyCode::Char('k') => Some(Self::Up),
@@ -52,6 +53,7 @@ impl Scroll {
         self.at.get()
     }
 
+    /// Move by one step, and stop at the top and at the end the drawing set.
     pub fn go(&self, step: Move) {
         let at = self.at.get();
         let to = match step {

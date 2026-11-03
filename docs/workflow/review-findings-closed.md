@@ -4,6 +4,40 @@ The full record of each closed finding, newest first. Statuses verified, rejecte
 
 Nothing reads this file in full. A review looks up one ID here, from the Closed table in [review-findings.md](review-findings.md).
 
+### CMT-011
+
+**public_https says it keeps the tool off this computer, and it does not**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-CMT |
+| Note | Fixed 2026-11-03. Verified 2026-11-03 in the light run on c2975d1..07595ee. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | The comment at checks.rs:146-147 overclaims: a name resolving to 127.0.0.1 passes, and pages.rs does no IP check. Certificates are checked against public roots, and redirects stay on one host, so an ordinary local service fails the handshake. |
+| Why it matters | The comment promises more than the check gives. |
+| Suggestion | Reword the comment to what it checks. |
+| Decision | Accept, fix now, 2026-11-03. |
+
+### ERR-006
+
+**The catalog screens hide a read failure, and every spawn error says not installed**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed 2026-11-03. Verified 2026-11-03 in the light run on c2975d1..07595ee. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | app.rs:124 shows an unreadable draft as a blank pane, and :132 hides read errors other than a missing file. model.rs:45 reports every spawn error as not installed. |
+| Why it matters | The screen names the wrong state. accept reads the draft itself, so nothing bad ships. |
+| Suggestion | Log the read error, and match NotFound for the not-installed sentence. |
+| Decision | Accept, fix now, 2026-11-03. |
+
 ### STD-006
 
 **The catalog model step can read and write any file while it reads web pages**
