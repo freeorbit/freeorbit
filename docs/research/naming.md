@@ -67,7 +67,7 @@ The idea: today you rent your digital life from a landlord. This app helps you o
 | Name | Meaning | For | Against |
 | --- | --- | --- | --- |
 | **Freehold** | Land you own outright, with no landlord. The opposite of leasehold. | A real, calm, grown-up word. Exactly the vision's aim. Little software use: a small personal web server project from years ago. | Common in property and law, so search results are crowded. Every short domain is taken or parked. Less known outside UK and Commonwealth English. |
-| **Ownstead** | Coined: own plus homestead. A place you build and keep for yourself. | Distinctive and searchable. No app or project found under the name. `ownstead.org` had no DNS records, which suggests it may be free. | A made-up word needs one explanation. Could be misheard as "homestead". |
+| **Ownstead** | Coined: own plus homestead. A place you build and keep for yourself. | Distinctive. A later, deeper search found two software products using it (see [Shortlist](#shortlist)). | A made-up word needs one explanation. Could be misheard as "homestead". |
 | **Unrent** | Coined verb: stop renting. | Short, a clear story ("unrent your digital life"). No app found. `unrent.org` had no DNS records. | A "un-" word, so a little of the same "defined by what you leave" problem. Sounds like a property app. |
 
 ### B. Finding the way (trails and markers)
@@ -116,34 +116,57 @@ The plugin id `degoogle-gmail` should change with the name, since ids are hard t
 
 ## Shortlist
 
-On 2026-11-03 Ken chose direction A (owning it), a light coinage, and a name for each plugin. These are coinages in that direction. "Not registered" means `whois` found no `.org` registration that day. "No GitHub account" means the name was free as a GitHub user or org.
+### Owning it, the first round
 
-| Name | Meaning | `.org` | GitHub | Notes |
-| --- | --- | --- | --- | --- |
-| **Ownstead** | Own plus homestead: a place you build and keep. | Not registered | Taken by an account | One repo uses it. No app found. The strongest story. |
-| **Ownhold** | Own plus freehold or household: what you hold as yours. | Not registered, and `.app` has no DNS | No GitHub account | No repos at all. Short and plain. Says "own" twice in a way. |
-| **Ownfold** | Own plus fold, the old word for a safe pen for a flock. | Not registered | No GitHub account | Gentle, unusual. "Fold" also means giving up, in cards. |
-| **Selfstead** | Self plus homestead. | No DNS, and `.app` has no DNS | Taken by an account | Close to self-hosting, which the power user knows. |
-| **Yourstead** | Your plus homestead. | No DNS, and `.app` has no DNS | No GitHub account | Warm and direct, longer to say. |
-| **Unrent** | Stop renting your digital life. | No DNS | Taken by an account | Strong story, but a "un-" word and sounds like property. |
+On 2026-11-03 Ken chose direction A (owning it), a light coinage, and a name for each plugin, then picked Ownstead. Ken's own search then found two software products using it: one at ownstead.com.au that records what a person owns, and one at ownstead.net for property and business records. One extended search per name showed the rest of the round was taken too:
 
-A `.com` was taken for every one, and that does not matter for an open-source project.
+| Name | Already used by |
+| --- | --- |
+| Ownstead | Two software products, above |
+| Ownhold | A data company, coming soon at ownhold.com |
+| Ownfold | A self-hosted file storage app in development, in this app's own space |
+| Yourstead | A home records app |
+| Selfstead | A Dutch shop |
+| Unrent | Not checked again, since the theme changed |
+
+The first check used one standard search, and one search for several names joined with OR. Both miss products a single deep search finds. The method below replaces it.
+
+### How a name is checked
+
+1. One extended web search for the name alone. Never join several names with OR.
+2. DNS for `.com`, `.net`, `.org`, `.app`, and `.io`, and `whois` for any that show nothing.
+3. Whether the name is free as a GitHub user or org.
+4. Ken searches the finalist himself before it is recorded, since the research search is US-only and missed what his found.
+
+### Space, the second round
+
+Ken chose a space theme: nobody owns space, so a digital life there is not anyone's territory, and the app is the journey to get it there. The names below are checked by the method above, on 2026-11-03.
+
+| Name | Meaning | Checks | Result |
+| --- | --- | --- | --- |
+| **Freeorbit** | Out of any giant's pull, on a course you set. | Used only by a game mod, a 1969 band, a research paper, and a boat. `freeorbit.org` not registered. `.com` registered in 1999 with no DNS. GitHub name free. | **Chosen by Ken** |
+| Selforbit | Your data revolves around you. | An artist handle. `selforbit.org` not registered. GitHub name free. | Runner-up |
+| Farorbit | Far from the big planets' pull. | An indie game developer's handle. GitHub name taken. | Not chosen |
+| Outerhold | Holding the outer reaches. | Close to Outhold, a popular game. | Dropped |
+| Ownorbit, Heliopause, Starkeep, Zerograv, Owncourse | | GitHub names taken and most domains in use. | Dropped |
+
+Terra nullius ("land belonging to no one") was left out on purpose. It is the doctrine used to justify the colonization of Australia.
 
 ### Plugin names
 
-Each plugin gets its own name. A shared metaphor keeps the names a family, so a new user learns one idea, not a list. A plain line under each name still says the job, for the everyday user and so a company name appears only after "for".
+Each plugin gets its own name. A shared metaphor keeps the names a family, so a new user learns one idea, not a list. A plain line under each name still says the job, for the everyday user, and so a company name appears only after "for". These are ideas, not checked or chosen.
 
-In the homestead metaphor, each plugin is a part of the house:
+In the space metaphor, each plugin is a part of the voyage:
 
 | Plugin | Name idea | Why | Line under it |
 | --- | --- | --- | --- |
-| Gmail (built-in) | **Porch** | Where your mail arrives. | Move your email, for Gmail™ |
-| Data requests | **Deed** | The paper that proves what is yours. | Ask companies what they hold about you |
-| Photos move | **Loft** | Where the keepsakes are stored. | Move your photos, for Google Photos™ |
-| Data broker opt-outs | **Fence** | It keeps strangers out of your yard. | Remove your details from data brokers |
-| Passwords | **Latch** | It locks the door. | Move your passwords to a manager you choose |
+| Gmail (built-in) | **Liftoff** | Leaving the old world behind. | Move your email, for Gmail™ |
+| Data requests | **Probe** | Sent out to see what is there. | Ask companies what they hold about you |
+| Photos move | **Constellation** | Your pictures, as stars you keep. | Move your photos, for Google Photos™ |
+| Data broker opt-outs | **Cloak** | Out of sight of people-search sites. | Remove your details from data brokers |
+| Passwords | **Airlock** | The sealed door between you and outside. | Move your passwords to a manager you choose |
 
-Common words are fine inside the app, since the app name carries the brand. A few are company names elsewhere (Porch and Latch are US companies), so the plugin name is always shown with the app or its line.
+Common words are fine inside the app, since the app name carries the brand. Avoid ones that are big products elsewhere, such as Starfield (a game) and Eclipse (an IDE).
 
 ## What a rename touches
 
@@ -155,4 +178,9 @@ Common words are fine inside the app, since the app name carries the brand. A fe
 - [Google Workspace Marketplace branding guidelines](https://developers.google.com/workspace/marketplace/terms/branding)
 - [Freehold personal web server on Open Hub](https://openhub.net/p/freehold)
 - [Waymark on AlternativeTo](https://alternativeto.net/software/waymark/about)
-- GitHub repository search and `dig` DNS lookups for each name, run 2026-11-03.
+- [Ownfold, by PraptiYogi](https://praptiyogi.app/)
+- [OwnHold](https://ownhold.com/)
+- [YourStead](https://yourstead.com/)
+- [Free Orbit, the band, on Discogs](https://www.discogs.com/artist/261709-Free-Orbit)
+- [Outhold on Steam](https://store.steampowered.com/app/3767740/Outhold/)
+- GitHub user lookups, `dig`, and `whois` for each name, run 2026-11-03.

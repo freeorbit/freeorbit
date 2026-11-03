@@ -99,7 +99,8 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19e. Publish to the host | APP-27 | App | Copies a staged draft to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the domain and the final app name. |
+| 19e. Publish to the host | APP-27 | App | Copies a staged draft to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the domain and chunk 19f. |
+| 19f. Rename to Freeorbit | None | App | Renames Dealphabet to Freeorbit in the code, the docs, the product name, and the identifier, which names the data folder and the updater target. | None | Not started | Before the first public release. Waits on the new identifier and the GitHub org name. |
 
 ## Open questions
 
@@ -156,7 +157,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Not tied to a chunk yet
 
-- **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The direction was chosen on 2026-11-03 (a light coinage about owning it, each plugin with its own name), and the shortlist is in [naming.md](../research/naming.md#shortlist). Still to choose: the app name, the plugin names, and the domain.
+- **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The app is Freeorbit (2026-11-03), on a space theme, renamed in chunk 19f. Each plugin gets its own name in that theme, and the ideas are in [naming.md](../research/naming.md#plugin-names). Still to choose: the plugin names, the identifier, the GitHub org, and the domain.
 - **Unbuilt test data.** On 2026-11-03, 87 edge-case fixtures the Gmail spec names were not in the generator or its fixtures. Every profile and journey state is built. That is a match by name, so some cases may be tested under other names. They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The D12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
 - **Open source and community plugins.** What "mature enough to open source" means, and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions.md](decisions.md).
 - **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.
