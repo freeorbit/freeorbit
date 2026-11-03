@@ -109,6 +109,24 @@ jobs:
       - name: Build the Windows setup
         run: pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis -- --locked
 
+      # Temporary, chunk 19h: compare with the first test build's tree.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/xwin-old
+          key: xwin-0.23.1--
+      - name: Compare with the first test build (temporary)
+        run: |
+          ls -la .cache/xwin-old .cache/xwin .cache/xwin/xwin || true
+          hashes() { (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum); }
+          hashes .cache/xwin > new.txt
+          if [ -d .cache/xwin-old/xwin ]; then old=.cache/xwin-old; else old=$(dirname "$(find .cache/xwin-old -type d -name crt | head -1)")/..; fi
+          hashes "$old" > old.txt || true
+          echo "files new $(wc -l < new.txt), old $(wc -l < old.txt)"
+          diff <(awk '{print $2}' old.txt) <(awk '{print $2}' new.txt) | head -40 || true
+          join -1 2 -2 2 <(sort -k2 old.txt) <(sort -k2 new.txt) | awk '$2 != $3 {print $1}' | head -40
+          for f in $(join -1 2 -2 2 <(sort -k2 old.txt) <(sort -k2 new.txt) | awk '$2 != $3 {print $1}' | grep -v -E '\.(lib|h|hpp|idl|winmd)$' | head -5); do echo "== $f"; diff <(cat "$old/$f") <(cat ".cache/xwin/$f") | head -10; done
+        continue-on-error: true
+
       - name: Check the Windows SDK and CRT
         env:
           REF_TYPE: ${{ github.ref_type }}
