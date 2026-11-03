@@ -25,6 +25,10 @@ jobs:
     env:
       CI: "true"
       CARGO_XWIN_VERSION: "0.23.1"
+      # XWIN_TREE_SHA256 is a hash of the Windows SDK and CRT files, checked on
+      # every build before the installers are uploaded (SEC-042). Empty means
+      # not recorded yet: a test build prints it, and a tag build refuses.
+      XWIN_TREE_SHA256: ""
       XWIN_CACHE_DIR: ${{ github.workspace }}/.cache/xwin
       APPIMAGE_EXTRACT_AND_RUN: "1"
     steps:
@@ -71,21 +75,54 @@ jobs:
           fi
 
       # cargo-xwin downloads the Windows SDK and CRT from Microsoft, which
-      # accepts Microsoft's licence. The download is not pinned by hash.
+      # accepts Microsoft's licence. xwin checks each package against the hash
+      # in Microsoft's manifest, and the step after the build checks the whole
+      # tree against XWIN_TREE_SHA256.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/xwin
-          key: xwin-${{ env.CARGO_XWIN_VERSION }}
+          key: xwin-${{ env.CARGO_XWIN_VERSION }}-${{ env.XWIN_SDK_VERSION }}-${{ env.XWIN_CRT_VERSION }}
 
       - run: pnpm install --frozen-lockfile
 
-      # Tauri downloads linuxdeploy, and its AppImage plugin from that plugin's
-      # continuous release, which is not pinned.
+      # Tauri's AppImage bundler downloads these tools unless they are already
+      # in its tools folder, so each is fetched and checked here first.
+      - name: Fetch and check the AppImage tools
+        run: |
+          set -euo pipefail
+          dir="$HOME/.cache/tauri"
+          mkdir -p "$dir"
+          grep -v '^#' tools/release/build-tools.txt | while read -r name url sum; do
+            [ -n "$name" ] || continue
+            curl -fsSL --retry 3 -o "$dir/$name" "$url"
+            echo "$sum  $dir/$name" | sha256sum -c -
+            chmod +x "$dir/$name"
+          done
+
       - name: Build the AppImage
         run: pnpm tauri build --bundles appimage -- --locked
 
       - name: Build the Windows setup
         run: pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis -- --locked
+
+      - name: Check the Windows SDK and CRT
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          set -euo pipefail
+          find .cache/xwin -maxdepth 4 -type d | sort | head -40
+          sum=$(cd .cache/xwin && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          echo "Windows SDK and CRT tree: $sum"
+          if [ -z "$XWIN_TREE_SHA256" ]; then
+            if [ "$REF_TYPE" = tag ]; then
+              echo "XWIN_TREE_SHA256 is not recorded, so a release build stops here."
+              exit 1
+            fi
+            echo "::warning::XWIN_TREE_SHA256 is not recorded yet. Record $sum in build.yml."
+          elif [ "$sum" != "$XWIN_TREE_SHA256" ]; then
+            echo "The Windows SDK and CRT files differ from the recorded hash."
+            exit 1
+          fi
 
       - name: Name the artifact
         id: name

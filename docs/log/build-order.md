@@ -89,7 +89,9 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### In progress
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19h. Pin the build downloads | None | App | Fixes SEC-042: the release build fetches linuxdeploy, its AppImage plugin, and the Windows SDK at fixed versions and checks each against a SHA-256 kept in the repo before the installers are signed. | None | In progress | Started 2026-11-03 on branch `chunk-19h`. |
 
 ### Waiting
 
@@ -99,7 +101,6 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19h. Pin the build downloads | None | App | Fixes SEC-042: the release build fetches linuxdeploy, its AppImage plugin, and the Windows SDK at fixed versions and checks each against a SHA-256 kept in the repo before the installers are signed. | None | Not started | Before 19e. Needs a CI run to prove the build still works. |
 | 19e. Publish to the host | APP-27 | App | Copies a staged draft to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and chunk 19h. |
 
 ## Open questions
