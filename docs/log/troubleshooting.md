@@ -273,7 +273,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 2026-10-27. Fixed.
 
 - **Symptom.** `proc macro panicked ... failed to open icon .../icons/32x32.png`.
-- **Fix.** `pnpm --filter @dealphabet/desktop tauri icon src-tauri/icons/icon.svg` makes the icon set from the SVG. The mobile and Windows Store icons it also makes are deleted.
+- **Fix.** `pnpm tauri icon src-tauri/icons/icon.svg`, run in `apps/desktop`, makes the icon set from the SVG. The mobile and Windows Store icons it also makes are deleted.
 
 ### The target folder grows to 39 GB in a week
 
@@ -356,3 +356,21 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** With `XWIN_SDK_VERSION` and `XWIN_CRT_VERSION` fixed, two test builds that each downloaded the SDK gave different tree hashes. The first count of regular files was 23,042, and a later one 6,123. `find -L` then stopped with "File system loop detected" on `sdk/include/10.0.26100`.
 - **Cause.** xwin writes case variants of its file names as links, and which variant is the real file differs between downloads. Some are links to a parent folder, so following them loops. `DONE` and `cmake/` are written on the runner. The first hash read only regular files under every folder.
 - **Fix.** Hash the real files under `xwin/crt` and `xwin/sdk`, each path in lower case, and leave out `DONE` and `cmake/`. Two fresh downloads then gave the same 6,120 files and hash. A failed check uploads the file list as an artifact.
+
+### The Windows setup shows the default NSIS icon
+
+2026-11-04. Fixed, not yet seen in a Windows build.
+
+- **Symptom.** The app had an `icon.ico`, but the setup and uninstaller would use NSIS's own icon.
+- **Cause.** Tauri's NSIS template sets `MUI_ICON` only when `bundle > windows > nsis > installerIcon` is set, and the same for `uninstallerIcon`. It does not fall back to the bundle icon. The template is inside `@tauri-apps/cli`'s native module, and `strings` on it shows the check.
+- **Fix.** Both are set to `icons/icon.ico` in `tauri.conf.json`.
+- **Also.** `tauri icon` reads the SVG with a strict XML parser, which rejects `--` inside a comment.
+
+### The AppImage has no taskbar icon under Wayland
+
+2026-11-04. Fixed on Ken's computer. For others, it needs the AppImage installed.
+
+- **Symptom.** On KDE Plasma 6.8 under Wayland, the running app showed a blank taskbar icon. Under X11 it showed the right one.
+- **Cause.** Under Wayland the window has no icon of its own. KWin looks up the window's app_id, `freeorbit-desktop`, as an installed desktop entry or theme icon. An AppImage that was only run installs neither. The entry inside it is named `Freeorbit.desktop`, so it would not match the app_id even if copied as is. Plasma's panel also kept an earlier miss until icons were reloaded.
+- **Fix.** Install the icons from the AppImage as `~/.local/share/icons/hicolor/<size>/apps/freeorbit-desktop.png`, and the entry as `~/.local/share/applications/freeorbit-desktop.desktop`, named after the app_id. AppImage tools such as Gear Lever install the icons under the `Icon=` name, which is the app_id, so they work too. To clear a cached miss without logging out, run `dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0`.
+- **Check.** `kiconfinder6 freeorbit-desktop` prints the installed icon. A KWin script that prints `resourceClass` and `desktopFileName` shows the app_id the window sent.

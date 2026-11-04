@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 48 48">
+  <!-- Freeorbit app icon at 16 to 24 px: the helmet of the person in icon.svg, close up.
+       Its visor holds deep space and a galaxy, and Earth is below, as in the full icon.
+       Chosen 2026-11-04 as the small-size form of concept N. The sizes are made by
+       tools/design/app-icon.mjs. -->
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcfcfc"/><stop offset="1" stop-color="#dfe3e6"/></linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1e20"/><stop offset=".6" stop-color="#2a2740"/><stop offset="1" stop-color="#3c2a55"/></linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1e20"/><stop offset="1" stop-color="#2f2950"/></linearGradient>
+    <linearGradient id="earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3daee9"/><stop offset=".3" stop-color="#1d99f3"/><stop offset=".7" stop-color="#2980b9"/></linearGradient>
+    <clipPath id="circ"><circle cx="24" cy="24" r="20"/></clipPath>
+  </defs>
+  <circle cx="24" cy="25" r="20" fill="#000" opacity=".1"/>
+  <circle cx="24" cy="24" r="20" fill="url(#deep)"/>
+  <g clip-path="url(#circ)">
+    <circle cx="24" cy="66" r="28" fill="url(#earth)"/>
+  </g>
+  <circle cx="24" cy="23" r="14" fill="#000" opacity=".12"/>
+  <circle cx="24" cy="22" r="14" fill="url(#paper)"/>
+  <ellipse cx="25" cy="21.5" rx="10" ry="8" fill="url(#visor)"/>
+  <circle cx="28.5" cy="18.5" r="2.6" fill="#fdbc4b"/>
+  <path d="M18.4 19 A7.6 6 0 0 1 22.6 15.4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

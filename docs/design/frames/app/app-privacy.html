@@ -5,12 +5,13 @@
 <title>app-privacy</title>
 <link rel="stylesheet" href="../shared/frame.css">
 <style>
-  .brand { position: absolute; top: 32px; left: 40px; font-weight: 600; }
+  .brand { position: absolute; top: 32px; left: 40px; font-weight: 600; display: flex; align-items: center; gap: var(--space-2); }
+  .brand .shell-logo { width: 24px; height: 24px; }
   .promise { width: 600px; margin: 120px auto 0; }
 </style>
 </head>
 <body data-shell="none">
-<div class="brand">Freeorbit</div>
+<div class="brand"><span class="shell-logo"></span>Freeorbit</div>
 <main class="promise">
   <div class="small accent-text mb-2">Before you start</div>
   <h1 class="title">Your data stays on this computer</h1>
