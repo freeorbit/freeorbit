@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: 729717d on 2026-11-04, diff, plus uncommitted changes.
+Last reviewed: b93125e on 2026-11-04, diff, plus uncommitted changes.
 Deep reviewed: df0b4bd on 2026-11-03.
-Deferred: 1 times, last at 07528da on 2026-11-04.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `729717d..b93125e` and uncommitted | 2026-11-04 | diff |
 | `a685e8a..729717d` and uncommitted | 2026-11-04 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -41,8 +42,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [SEC-043](#sec-043) | Low | fixed | Nothing checks that the bundler used the pre-checked AppImage tools | .github/workflows/build.yml:94 |
-| [SEC-042](#sec-042) | Medium | fixed | The release build runs downloads nobody checks, and then signs the installers | .github/workflows/build.yml:82 |
+| [MOD-047](#mod-047) | Low | fixed | The gh release view field list is written twice, and the exported copy is never used | tools/release/publish.mjs:17 |
+| [SEC-045](#sec-045) | Low | fixed | Publish checks that each installer has a .sig but never verifies it | tools/release/publish.mjs:35 |
 | [MOD-030](#mod-030) | Medium | fixed | The same status is worked out in several places, some from display text | plugins/uplink/ui/src/pages/move/Copy.tsx:292 |
 | [NAME-004](#name-004) | Low | fixed | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [ERR-002](#err-002) | Medium | fixed | Library and storage text reaches the user as it is | plugins/uplink/backend/src/moving/save.rs:115 |
@@ -191,9 +192,26 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### SEC-043
+### MOD-047
 
-**Nothing checks that the bundler used the pre-checked AppImage tools**
+**The gh release view field list is written twice, and the exported copy is never used**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | Fixed in chunk 19e, uncommitted: FIELDS removed, and a test pins the fields publish.yml asks for. |
+| Found | 2026-11-04 at b93125e |
+| Evidence | publish.mjs:17 exports FIELDS, which nothing imports. publish.yml:50 writes the same five fields out by hand, and the comment on FIELDS says the workflow uses it. |
+| Why it matters | If problems() needs another field, the constant may change but the workflow not, and the check runs on missing data with no test to catch it. |
+| Suggestion | Delete FIELDS, or pin it to publish.yml with a test. |
+| Decision | Accept, fix now, 2026-11-04. |
+
+### SEC-045
+
+**Publish checks that each installer has a .sig but never verifies it**
 
 | Field | Value |
 | --- | --- |
@@ -201,29 +219,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | SEC-SUPPLY |
-| Note | Fixed in chunk 19h, 2026-11-04. Tested on sample folders; the first build on main proves it in CI. |
-| Found | 2026-11-04 |
-| Evidence | build.yml:94-104 checks each tool once, before Build the AppImage (:106-107), and places it in $HOME/.cache/tauri. The bundler skips a download only when a file of that exact name is in its tools folder, which follows XDG_CACHE_HOME. After the build nothing checks the folder again or fails when the bundler fetched a file itself. tools/release/build-tools.txt:3-5 says a CLI update may need new rows. |
-| Why it matters | After a CLI update that renames a tool, or a moved cache folder, the bundler would quietly fetch the unchecked file again, including the continuous plugin, and the build would stay green. The CLI is locked at 2.12.4, so this needs a reviewed lockfile change first. |
-| Suggestion | After Build the AppImage, run sha256sum -c on the tools folder again, and fail if it holds a file build-tools.txt does not list. |
-| Decision | Accept, fix now in chunk 19h, 2026-11-04. |
-
-### SEC-042
-
-**The release build runs downloads nobody checks, and then signs the installers**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | SEC-SUPPLY |
-| Note | Also listed as Unpinned build downloads under the chunk 19c to 19e open questions in build-order.md. Fixed in chunk 19h on branch chunk-19h (729717d), 2026-11-04. The AppImage tools are checked against recorded hashes and the Windows SDK tree hash held on two fresh downloads and a cache hit. |
-| Found | 2026-11-03 |
-| Evidence | build.yml:82-85 says Tauri downloads linuxdeploy and its AppImage plugin from the plugin's continuous release, not pinned, then runs pnpm tauri build --bundles appimage. build.yml:73-74 says the Windows SDK and CRT that cargo-xwin downloads are not pinned by hash, and the cache at :75-78 is keyed only on the cargo-xwin version. release.yml:87-98 signs what that build uploaded with TAURI_SIGNING_PRIVATE_KEY. Only cargo-xwin is pinned (:70). |
-| Why it matters | SEC-SUPPLY asks that a download is checked against its hash or signature before use. A changed upstream file would go into the installer, and our key would sign it, so the signature check in tools/release/feed.mjs:52 cannot tell. Not under Known gaps in the threat model. |
-| Suggestion | Download linuxdeploy and its plugin at fixed releases, check them against SHA-256 values kept in the workflow, and place them where the bundler looks. Check the cached xwin SDK against a recorded hash. Or add both to Known gaps as an accepted risk with its reason. |
-| Decision | Accept, fix in its own chunk before 19e, 2026-11-03. |
+| Note | Fixed in chunk 19e, uncommitted: Publish downloads the draft's files and verifies each signature and latest.json before publishing. Checked against the real v0.1.0-rc.1 draft. |
+| Found | 2026-11-04 at b93125e |
+| Evidence | problems() checks only asset names, states and sizes. publish.yml goes from gh release view to gh release edit --draft=false. Signatures are verified only at staging (feed.mjs:61). The publish.yml header says it checks the signatures, which overstates it. |
+| Why it matters | A draft changed after staging by someone with write access would be published. The updater would refuse it, but a first-time download would not. |
+| Suggestion | Download the draft's installers and .sig files in Publish and run verifyFile with UPDATE_PUBLIC_KEY before publishing, or record in Known gaps that Publish trusts the draft as staged. |
+| Decision | Accept, fix now, 2026-11-04. |
 
 ### MOD-030
 

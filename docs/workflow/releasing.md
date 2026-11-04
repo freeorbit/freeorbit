@@ -1,6 +1,6 @@
 # Releasing
 
-How a version is made, from the version bump to a signed draft release. The design and the reasons are in [architecture.md](../app/architecture.md#releases). Publishing on GitHub comes with chunk 19e, and the update host with chunk 19j.
+How a version is made, from the version bump to a published GitHub release. The design and the reasons are in [architecture.md](../app/architecture.md#releases). The update host comes with chunk 19j.
 
 ## Branches
 
@@ -40,10 +40,20 @@ How a version is made, from the version bump to a signed draft release. The desi
    gh workflow run release.yml -f tag=v0.2.0
    ```
 
-   It signs both installers, checks each signature against the public key, and makes a draft release with the installers, their `.sig` files, `latest.json`, and the changelog section as its notes. A failed run leaves no draft. A tag that already has a release or draft is refused, so delete the old draft to sign again.
-7. Try the draft's installers, then publish it on GitHub (chunk 19e). Until the update host exists (chunk 19j), no copy updates itself.
+   It signs both installers, checks each signature against the public key, and makes a draft release with the installers, their `.sig` files, `latest.json`, and its notes. A failed run leaves no draft. A tag that already has a release or draft is refused, so delete the old draft to sign again.
 
-A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. Its notes are its own section if there is one, or else Unreleased. Its draft is marked pre-release and has no `latest.json`, so it never reaches the update feed. It is installed by hand from the draft or the published GitHub pre-release.
+   The notes are the changelog section, then the supported systems from `README.md`. While `UPDATE_ADDRESS` in `update.rs` is unset, they also say this version does not update itself.
+7. Try the draft's installers. Then start Publish from the Actions tab with the tag, or:
+
+   ```bash
+   gh workflow run publish.yml -f tag=v0.2.0
+   ```
+
+   It checks that the draft holds both installers, their `.sig` files, `latest.json` for a release and none for a pre-release, and notes that end with the footer from the tag's README and `update.rs`. It downloads the files and checks every signature again.
+
+   Then it publishes the draft. A release becomes GitHub's latest release, and a pre-release never does. Until the update host exists (chunk 19j), no copy updates itself.
+
+A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. Its notes are its own section if there is one, or else Unreleased. Its draft is marked pre-release and has no `latest.json`, so it never reaches the update feed. Publish makes it a GitHub pre-release, installed by hand.
 
 ## The app key
 
@@ -85,5 +95,6 @@ Each download the build relies on is checked against a hash (SEC-042).
 | Version and tag check | Build workflow, and `pnpm check` |
 | AppImage and Windows setup | Build: one `ubuntu-24.04` job. The setup is cross-built with `cargo-xwin` |
 | Signing, the signature check, and the draft | Sign and stage, started by hand |
+| The draft check, and publishing | Publish, started by hand |
 
 To repeat the CI build on this computer without installing anything, run it in an Ubuntu 24.04 container with the packages from `.github/workflows/build.yml`. The NSIS step fails on Ubuntu 22.04, see [troubleshooting.md](../log/troubleshooting.md).

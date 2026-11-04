@@ -208,12 +208,17 @@ APP-27, APP-34, APP-35, APP-36, APP-38. The maintainer's steps are in [releasing
   1. Take that build's artifacts.
   2. Sign each installer with `tauri signer sign`, using the app key and its password from repo secrets.
   3. Run `tools/release/feed.mjs`. It checks every signature against the public key in the repo variable `UPDATE_PUBLIC_KEY`, with Node's own crypto. It writes the notes, and `latest.json` with each file named but not addressed.
+     - The notes are the changelog text and a footer: the supported systems from `README.md`, and, while `UPDATE_ADDRESS` in `update.rs` is unset, that this version does not update itself. `latest.json` carries the changelog text only.
   4. Make a draft GitHub release with every file and the changelog text. An `-rc.N` tag is marked pre-release, and its feed file is left out.
 - **Keys and actions.** Every action is pinned to a commit SHA (SEC-SUPPLY).
   - The key is a repo secret, read only by the sign job, and never echoed. The build job, which runs the cache action, has no secrets.
   - A private repo cannot require an approver on an environment, so the repo secret is revisited when collaborators get write access, or when the repo goes public.
   - Not pinned by hash: `cargo-xwin` downloads the Windows SDK and CRT from Microsoft during the build, which accepts Microsoft's licence. The AppImage step's linuxdeploy plugin comes from its `continuous` release. `linuxdeploy` itself is pinned by Tauri.
-- **Publish.** Chunk 19e publishes a tried draft as a GitHub release or pre-release, after checking it holds every file. The repo is private until Ken makes it public, so only collaborators can download it.
+- **Publish.** `.github/workflows/publish.yml` is started by hand for a tag whose draft Ken has tried. It reads no secret.
+  1. `tools/release/publish.mjs` checks the draft from `gh release view`: one AppImage and one setup, each with its `.sig`, every upload finished, `latest.json` for a release and none for a pre-release, the pre-release mark matching the tag, and notes ending with the footer the tag's own files give.
+  2. It downloads the installers, `.sig` files, and `latest.json`, and checks each signature against `UPDATE_PUBLIC_KEY` again, and that `latest.json` names those same signatures. A draft changed after staging is not published (SEC-045).
+  3. `gh release edit --draft=false` publishes it. A release is marked latest, and a pre-release never is.
+  - The repo is private until Ken makes it public, so only collaborators can download it.
 - **Update host.** Chunk 19j copies a published release's files to the host under `/app/`, writes `latest.json` last, and sets the address and public key in `update.rs`. It waits on the host and on the repo going public.
 
 ## No telemetry

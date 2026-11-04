@@ -1,44 +1,19 @@
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import { feed, installers, stage } from "./feed.mjs";
-import { changelogSection, releaseNotes } from "./notes.mjs";
+import { changelogSection, NO_UPDATES, notesFooter, releaseNotes, supportedSystems, updateAddressSet } from "./notes.mjs";
 import { verifyFile } from "./signature.mjs";
-
-const KEY_ID = Buffer.from("0badc0ffee123456", "hex");
-
-/** A minisign key pair in the base64 text form Tauri writes, made here so no real key is used. */
-function testKey(keyId = KEY_ID) {
-  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
-  const raw = publicKey.export({ format: "der", type: "spki" }).subarray(-32);
-  const pub = `untrusted comment: minisign public key\n${Buffer.concat([Buffer.from("Ed"), keyId, raw]).toString("base64")}\n`;
-  return { privateKey, keyId, pub: Buffer.from(pub).toString("base64") };
-}
-
-/** A prehashed minisign signature of some bytes, as Tauri's `.sig` text. */
-function testSignature({ privateKey, keyId }, bytes, comment = "timestamp:1\tfile:x") {
-  const signature = sign(null, createHash("blake2b512").update(bytes).digest(), privateKey);
-  const global = sign(null, Buffer.concat([signature, Buffer.from(comment)]), privateKey);
-  const text = `untrusted comment: signature\n${Buffer.concat([Buffer.from("ED"), keyId, signature]).toString("base64")}\ntrusted comment: ${comment}\n${global.toString("base64")}\n`;
-  return Buffer.from(text).toString("base64");
-}
-
-/** A folder with an AppImage and a setup, each signed by the key. */
-function signedFolder(key, version = "0.2.0") {
-  const dir = mkdtempSync(join(tmpdir(), "feed-"));
-  for (const name of [`App_${version}_amd64.AppImage`, `App_${version}_x64-setup.exe`]) {
-    const bytes = Buffer.from(`installer ${name}`);
-    writeFileSync(join(dir, name), bytes);
-    writeFileSync(join(dir, `${name}.sig`), testSignature(key, bytes));
-  }
-  return dir;
-}
+import { signedFolder, testKey, testSignature } from "./test-keys.mjs";
 
 const CHANGELOG = "# Changelog\n\n## Unreleased\n\n- Next.\n\n## 0.2.0 (2026-11-10)\n\n- Faster scan.\n\n## 0.1.0 (2026-11-01)\n\n- First.\n";
+const README = "# App\n\n## Supported systems\n\n- Linux.\n- Windows.\n\nA paragraph after the list.\n\n## Develop\n";
+const NO_ADDRESS = "const UPDATE_ADDRESS: Option<&str> = None;\n";
+const SOURCES = { changelog: CHANGELOG, readme: README, updateSource: NO_ADDRESS };
+const FOOTER = `## Supported systems\n\n- Linux.\n- Windows.\n\n## Updates\n\n${NO_UPDATES}`;
 
 test("a good signature passes, and a changed file, another key, or a changed comment fails", async () => {
   const key = testKey();
@@ -83,26 +58,43 @@ test("the feed names each file with no address", () => {
 test("a final version is staged with notes and latest.json", async () => {
   const key = testKey();
   const dir = signedFolder(key);
-  const result = await stage(dir, "v0.2.0", key.pub, CHANGELOG, new Date("2026-11-10T12:00:00.123Z"));
+  const result = await stage(dir, "v0.2.0", key.pub, SOURCES, new Date("2026-11-10T12:00:00.123Z"));
   assert.equal(result.preRelease, false);
   const written = JSON.parse(readFileSync(join(dir, "latest.json"), "utf8"));
   assert.equal(written.pub_date, "2026-11-10T12:00:00Z");
   assert.equal(written.platforms["windows-x86_64"].url, "App_0.2.0_x64-setup.exe");
-  assert.equal(readFileSync(join(dir, "notes.md"), "utf8"), "- Faster scan.\n");
+  assert.equal(written.notes, "- Faster scan.");
+  assert.equal(readFileSync(join(dir, "notes.md"), "utf8"), `- Faster scan.\n\n${FOOTER}\n`);
 });
 
 test("a pre-release is staged with notes and never a feed", async () => {
   const key = testKey();
   const dir = signedFolder(key, "0.3.0-rc.1");
-  const result = await stage(dir, "v0.3.0-rc.1", key.pub, CHANGELOG);
+  const result = await stage(dir, "v0.3.0-rc.1", key.pub, SOURCES);
   assert.equal(result.preRelease, true);
   assert.equal(existsSync(join(dir, "latest.json")), false);
-  assert.equal(readFileSync(join(dir, "notes.md"), "utf8"), "- Next.\n");
+  assert.equal(readFileSync(join(dir, "notes.md"), "utf8"), `- Next.\n\n${FOOTER}\n`);
 });
 
 test("a bad signature stages nothing", async () => {
   const dir = signedFolder(testKey());
-  await assert.rejects(stage(dir, "v0.2.0", testKey(Buffer.from("2222222222222222", "hex")).pub, CHANGELOG), /made with another key/);
+  await assert.rejects(stage(dir, "v0.2.0", testKey(Buffer.from("2222222222222222", "hex")).pub, SOURCES), /made with another key/);
   assert.equal(existsSync(join(dir, "latest.json")), false);
   assert.equal(existsSync(join(dir, "notes.md")), false);
+});
+
+test("the footer lists the README's systems, and says no updates until the address is set", () => {
+  assert.equal(supportedSystems(README), "- Linux.\n- Windows.");
+  assert.throws(() => supportedSystems("# App\n"), /no supported systems/);
+  assert.equal(updateAddressSet(NO_ADDRESS), false);
+  assert.equal(updateAddressSet('const UPDATE_ADDRESS: Option<&str> = Some("https://example.test/app/");'), true);
+  assert.throws(() => updateAddressSet("const OTHER: u8 = 1;"), /no UPDATE_ADDRESS/);
+  assert.equal(notesFooter(README, NO_ADDRESS), FOOTER);
+  assert.equal(notesFooter(README, 'const UPDATE_ADDRESS: Option<&str> = Some("x");'), "## Supported systems\n\n- Linux.\n- Windows.");
+});
+
+test("the repo's own README and update.rs give a footer", async () => {
+  const { readSources } = await import("./feed.mjs");
+  const { readme, updateSource } = readSources();
+  assert.match(notesFooter(readme, updateSource), /glibc 2\.39/);
 });
