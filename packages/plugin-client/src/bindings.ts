@@ -149,6 +149,20 @@ export const commands = {
 	downlinkResidence: () => typedError<Residence_Serialize | null, CommandError>(__TAURI_INVOKE("downlink_residence")),
 	/**  Say where the user lives. A country with states needs one (DR-02). */
 	downlinkSetResidence: (country: string, state: string | null) => typedError<Residence_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_residence", { country, state })),
+	/**  Search the shipped company list. Companies where the user lives come first (DR-03). */
+	downlinkSearchCompanies: (query: string) => typedError<ListSearch_Serialize, CommandError>(__TAURI_INVOKE("downlink_search_companies", { query })),
+	/**  The companies on the user's list (DR-03, DR-04). */
+	downlinkMyCompanies: () => typedError<MyCompany_Serialize[], CommandError>(__TAURI_INVOKE("downlink_my_companies")),
+	/**  Add the picked companies from the shipped list (DR-03). */
+	downlinkPickCompanies: (slugs: string[], today: Date) => typedError<MyCompany_Serialize[], CommandError>(__TAURI_INVOKE("downlink_pick_companies", { slugs, today })),
+	/**  What is wrong with a company the user is typing in, field by field (DR-04). */
+	downlinkCheckOwn: (input: OwnCompany) => typedError<OwnProblems_Serialize, CommandError>(__TAURI_INVOKE("downlink_check_own", { input })),
+	/**  Add a company of the user's own, or edit one they added (DR-04). */
+	downlinkSaveOwn: (id: number | null, input: OwnCompany, today: Date) => typedError<OwnSaved_Serialize, CommandError>(__TAURI_INVOKE("downlink_save_own", { id, input, today })),
+	/**  How many requests go with a company if it is removed (DR-04). */
+	downlinkCompanyRequests: (id: number) => typedError<number, CommandError>(__TAURI_INVOKE("downlink_company_requests", { id })),
+	/**  Remove a company and its requests from this computer (DR-04). */
+	downlinkRemoveCompany: (id: number) => typedError<MyCompany_Serialize[], CommandError>(__TAURI_INVOKE("downlink_remove_company", { id })),
 	uplinkJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_journey_status")),
 	/**  Record the Gmail journey as in progress (APP-09). */
 	uplinkStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_start_journey")),
@@ -581,6 +595,23 @@ export type ConnectResult_Serialize = {
 	refused: string | null,
 };
 
+/**  A way to reach a company's privacy team. At least one is set. */
+export type Contact = Contact_Serialize | Contact_Deserialize;
+
+/**  A way to reach a company's privacy team. At least one is set. */
+export type Contact_Deserialize = {
+	email?: string | null,
+	form?: string | null,
+	postal?: string | null,
+};
+
+/**  A way to reach a company's privacy team. At least one is set. */
+export type Contact_Serialize = {
+	email: string | null,
+	form: string | null,
+	postal: string | null,
+};
+
 export type CopyFolder = CopyFolder_Serialize | CopyFolder_Deserialize;
 
 export type CopyFolder_Deserialize = {
@@ -723,6 +754,9 @@ export type DataFolder_Serialize = {
 	/**  When the last backup was made, as Unix seconds. */
 	lastBackup: number | null,
 };
+
+/**  A day in the Gregorian calendar, written `YYYY-MM-DD`. */
+export type Date = string;
 
 /**  Compact puts more rows on a screen. */
 export type Density = "comfortable" | "compact";
@@ -1081,7 +1115,51 @@ export type LawView = {
 	extensionWords: string,
 };
 
+/**  A search result from the shipped list. */
+export type ListMatch = ListMatch_Serialize | ListMatch_Deserialize;
+
+/**  A search result from the shipped list. */
+export type ListMatch_Deserialize = {
+	slug: string,
+	name: string,
+	contact: Contact_Deserialize,
+	checked: string,
+	/**  The list names no covered country for it, so the law may not reach it. */
+	mayNotReach: boolean,
+	/**  Already on the user's list, by its slug or its name. */
+	onList: boolean,
+};
+
+/**  A search result from the shipped list. */
+export type ListMatch_Serialize = {
+	slug: string,
+	name: string,
+	contact: Contact_Serialize,
+	checked: string,
+	/**  The list names no covered country for it, so the law may not reach it. */
+	mayNotReach: boolean,
+	/**  Already on the user's list, by its slug or its name. */
+	onList: boolean,
+};
+
 export type ListOrder = "suggested" | "yours";
+
+/**  What a search found (DR-03). */
+export type ListSearch = ListSearch_Serialize | ListSearch_Deserialize;
+
+/**  What a search found (DR-03). */
+export type ListSearch_Deserialize = {
+	matches: ListMatch_Deserialize[],
+	/**  How many more matched than are sent. */
+	more: number,
+};
+
+/**  What a search found (DR-03). */
+export type ListSearch_Serialize = {
+	matches: ListMatch_Serialize[],
+	/**  How many more matched than are sent. */
+	more: number,
+};
 
 /**  Every APP-26 choice together. */
 export type Look = {
@@ -1308,6 +1386,29 @@ export type MoveView_Serialize = {
 	calendarTo: string | null,
 };
 
+/**  A company on the user's list. */
+export type MyCompany = MyCompany_Serialize | MyCompany_Deserialize;
+
+/**  A company on the user's list. */
+export type MyCompany_Deserialize = {
+	id: number,
+	name: string,
+	contact: Contact_Deserialize,
+	origin: Origin,
+	/**  When the list entry was checked, for a company from the list. */
+	checked?: string | null,
+};
+
+/**  A company on the user's list. */
+export type MyCompany_Serialize = {
+	id: number,
+	name: string,
+	contact: Contact_Serialize,
+	origin: Origin,
+	/**  When the list entry was checked, for a company from the list. */
+	checked: string | null,
+};
+
 export type NewAddress = {
 	address: string,
 	/**
@@ -1318,12 +1419,23 @@ export type NewAddress = {
 	sameProvider: boolean,
 };
 
+/**  Where a company on the list came from. */
+export type Origin = "list" | "own" | "uplink";
+
 export type Outcome = "sent" | "failed" | 
 /**
  *  The user said they told this person themselves, at a provider this
  *  app cannot send from.
  */
 "told";
+
+/**  What the user typed for a company of their own (DR-04). */
+export type OwnCompany = {
+	name: string,
+	email: string,
+	form: string,
+	postal: string,
+};
 
 /**  What the user wrote: sections, or one pasted note. Never both (GM-31). */
 export type OwnGuide = OwnGuide_Serialize | OwnGuide_Deserialize;
@@ -1337,6 +1449,48 @@ sources?: GuideSource[] } | { kind: "note"; note: string };
 export type OwnGuide_Serialize = { kind: "sections"; sections: GuideSection[]; 
 /**  From a saved proposal. A guide written by hand has none. */
 sources: GuideSource[] } | { kind: "note"; note: string };
+
+/**  What is wrong with an own company, field by field. All None means it can be saved. */
+export type OwnProblems = OwnProblems_Serialize | OwnProblems_Deserialize;
+
+/**  What is wrong with an own company, field by field. All None means it can be saved. */
+export type OwnProblems_Deserialize = {
+	name?: string | null,
+	email?: string | null,
+	form?: string | null,
+	/**  Set when none of the three ways to reach them is given. */
+	contact?: string | null,
+};
+
+/**  What is wrong with an own company, field by field. All None means it can be saved. */
+export type OwnProblems_Serialize = {
+	name: string | null,
+	email: string | null,
+	form: string | null,
+	/**  Set when none of the three ways to reach them is given. */
+	contact: string | null,
+};
+
+/**  What saving an own company did. */
+export type OwnSaved = OwnSaved_Serialize | OwnSaved_Deserialize;
+
+/**  What saving an own company did. */
+export type OwnSaved_Deserialize = 
+/**  It was added, or edited. */
+{ kind: "saved"; company: MyCompany_Deserialize } | 
+/**  A company of that name is already on the list, so it opens instead. */
+{ kind: "existing"; company: MyCompany_Deserialize } | 
+/**  Something needs fixing first. */
+{ kind: "problems"; problems: OwnProblems_Deserialize };
+
+/**  What saving an own company did. */
+export type OwnSaved_Serialize = 
+/**  It was added, or edited. */
+{ kind: "saved"; company: MyCompany_Serialize } | 
+/**  A company of that name is already on the list, so it opens instead. */
+{ kind: "existing"; company: MyCompany_Serialize } | 
+/**  Something needs fixing first. */
+{ kind: "problems"; problems: OwnProblems_Serialize };
 
 export type Person = Person_Serialize | Person_Deserialize;
 

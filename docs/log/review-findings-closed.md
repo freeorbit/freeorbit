@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-046](#sec-046) | Low | verified | Two shipped regulator complaint pages are plain http, and the test allows it | plugins/downlink/data/laws/gdpr.toml:210 |
 | [MOD-045](#mod-045) | Low | verified | The plugin id is a string literal in many places | apps/desktop/src-tauri/src/commands/gmail/mod.rs:14 |
 | [NAME-005](#name-005) | Low | verified | Commands and constants still say gmail for the plugin whose id is uplink | docs/app/architecture.md:102 |
 | [UI-005](#ui-005) | Low | verified | The Cloud service group disappears when its load fails, and shows nothing while it waits | apps/desktop/src/routes/settings/CloudGroup.tsx:37 |
@@ -153,6 +154,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### SEC-046
+
+**Two shipped regulator complaint pages are plain http, and the test allows it**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-NET |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. Verified in the light review of 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `gdpr.toml:210` (Estonia, `http://www.aki.ee/`) and `:280` (Liechtenstein complaint form) are `http://`. `laws.rs` `every_complaint_page_is_a_web_address` accepts `http://`. `capabilities/default.json:12` lets the opener open `http://*`. Nothing opens the page yet. |
+| Why it matters | The complaint chunk will open this page for the user to type in their complaint. Over plain http, someone on the network can read or swap it. |
+| Suggestion | Use the regulators' https addresses where they serve one, and make the test require `https://`. Where none exists, record a decision and say on screen that the page is not encrypted. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
 
 ### MOD-045
 

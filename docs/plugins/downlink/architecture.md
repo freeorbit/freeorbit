@@ -91,6 +91,7 @@ One TOML file per law in `data/laws/`, compiled in by `build.rs`, as Uplink's ca
 - **What it keeps.** Name, slug, email, web form, postal address, web address, the names in `runs`, the countries it is relevant to, and the record's quality. A record relevant to no covered country, and not to `all`, is noted as one the law may not reach (DR-03).
 - **Provenance.** The file names the source commit and the import date. Each entry's check date is that import date. The About text credits datarequests.org.
 - **Review.** A person spot-checks the output before it ships, as with the Uplink catalog.
+- **Running it.** Download the repository at a commit into a folder, then `cargo run -p freeorbit-companies -- --from <folder> --commit <sha> --date <YYYY-MM-DD>`. It leaves out churches and schools (decided 2026-11-05).
 - **Search** (DR-03) is in memory, by name and by `runs`, ignoring case and accents.
 - **Match** (DR-05) is by the registrable domain of the web address against a service's domains, then by name. It uses the `psl` crate Uplink already uses.
 - **Updates.** A newer list arrives with the app (APP-05). A request already sent keeps the contact it was sent to, because the request stores the letter and the address.

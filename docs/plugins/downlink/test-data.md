@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-11-04. Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-11-04
+Updated: 2026-11-05
 
 ## Sources
 
@@ -94,13 +94,27 @@ Holds list v1 and list v2.
 - Real names with their real public domains, but `.invalid` contacts. Netflix (`netflix.com`, `privacy@netflix.invalid`). Spotify (`spotify.com`, form `https://spotify.invalid/privacy/request`). Amazon (`amazon.de`, `amazon.co.uk`, `amazon.com`, postal only). GitHub, Booking.com, Zalando, Deliveroo, and Tesco.
 - Invented companies on `.test`. Bright Kettle (`privacy@brightkettle.test`, form `https://brightkettle.test/privacy/request`). Northwind Parcel (postal only). Lumen Grocer (email only). Fjordline Fitness (form only). Bücherregal (`bücher.test`). Prairie Ledger (`prairieledger.test`), flagged "the law may not reach it".
 - Each entry has a checked date. Dates are spread over 2025-01 to 2026-04, and one entry is 30 months old.
+- Each entry lists the countries it is relevant to, or `all`.
+  - Netflix, Spotify, GitHub, Booking.com, and Bright Kettle are `all`.
+  - Deliveroo is GB, IE, FR, BE, and IT. Tesco is GB and IE. Amazon is DE, GB, and IE.
+  - Zalando and Bücherregal are DE and AT. Northwind Parcel is DE and AT. Lumen Grocer is IE. Fjordline Fitness is NO.
+  - Prairie Ledger has none, which is why it shows the reach warning. List v2 keeps these, and Harbour & Vine is `all`.
 
 List v2 does four things. It changes Bright Kettle's email to `dpo@brightkettle.test`. It removes Lumen Grocer, adds Harbour & Vine (`harbourandvine.test`), and moves every checked date forward.
 
 Before v2 arrives, the user has a request to Bright Kettle marked sent, and Lumen Grocer not started.
 
+The search runs twice, once as `p-uk` (GB) and once as `p-eu` (DE, DE-BY).
+
 A passing run shows these things:
 - Searches for "kettle" and "KeTtLe" find Bright Kettle. Fixture S5's searches each find Bücherregal and nothing else. Each result shows only the contacts the entry has, plus its checked date.
+- A search for "r" as `p-uk` returns seven companies.
+  - Deliveroo and Bright Kettle come first. Northwind Parcel, Lumen Grocer, Fjordline Fitness, Bücherregal, and Prairie Ledger follow.
+  - The same search as `p-eu` returns the same seven. Bright Kettle, Northwind Parcel, and Bücherregal come first. Deliveroo, Lumen Grocer, Fjordline Fitness, and Prairie Ledger follow.
+  - No real company's name in the list contains "r", so a name-only search gives exactly these seven.
+- From `companies-picked`, the empty search lists exactly the four companies on the list, including the by-hand one, and no other list entry. Typing "kettle" and then clearing the search goes back to those four.
+- From `residence-set-no-companies`, the empty search lists no companies and no list entries.
+- The run uses AI off, with no model.
 - Picking three companies adds three requests, not started.
 - Picking Netflix twice opens the existing one, with the "already there" line.
 - Prairie Ledger shows the reach warning and can still be added.
@@ -400,6 +414,7 @@ A passing run shows the following:
 | W1 | DE picked and no state chosen. The plugin does not take the residence as set, so no request can get a due date or a regulator. | DR-02, Gaps |
 | W2 | A shipped DE row with no regulator for one state. The plugin fails plainly for that state only, like S4. | DR-02, DR-13 |
 | S5 | Searches for "bucher", "BÜCHER", and NFD `bu` + U+0308 + `cher`, against the list's NFC `Bücherregal`. Each finds it. | DR-03 |
+| S6 | A list entry with no relevance field at all. It is still found by name. Where it ranks is in Gaps. | DR-03, Gaps |
 | X1 to X10 | Export rows: a multi-line letter, an embedded `"`, a comma, each formula prefix, a 20,000-character letter, an empty note, and a closed request. | DR-16 |
 | X11 | A request whose events were entered out of order: acknowledged entered after answered, and the sent date corrected last. | DR-16 |
 | X12 | Two events on the same date. | DR-16, Gaps |
@@ -447,3 +462,7 @@ A passing run shows the following:
 - When the user moves from one German state to another, DR-02 says a sent request keeps its law and due date. It does not say whether a complaint about that request (DR-13) goes to the old state's regulator or the new one. D2 asserts only the law and the due date.
 - DR-02 does not say what happens when DE is picked and no state is chosen yet (W1).
 - Some German companies answer to the federal regulator, not a state one, for example in telecoms or post. The stories name only state regulators, so there is no fixture for that.
+- DR-03 does not give the order inside each group, so tests assert only the group order.
+- DR-03 does not say what the empty search shows when my list is empty. Tests assert only that no list entry appears.
+- DR-03 does not say whether a search of only spaces counts as empty.
+- DR-03 does not say where an entry with no relevance data ranks (S6).
