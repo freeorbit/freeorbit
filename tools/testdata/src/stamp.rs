@@ -14,12 +14,20 @@ mod tests {
     }
 
     fn tracked() -> Vec<Tracked> {
-        vec![Tracked {
-            plugin: freeorbit_uplink::ID,
-            spec_updated: crate::uplink::SPEC_UPDATED,
-            generator_updated: crate::uplink::GENERATOR_UPDATED,
-            spec_fingerprint: crate::uplink::SPEC_FINGERPRINT,
-        }]
+        vec![
+            Tracked {
+                plugin: freeorbit_uplink::ID,
+                spec_updated: crate::uplink::SPEC_UPDATED,
+                generator_updated: crate::uplink::GENERATOR_UPDATED,
+                spec_fingerprint: crate::uplink::SPEC_FINGERPRINT,
+            },
+            Tracked {
+                plugin: freeorbit_downlink::ID,
+                spec_updated: crate::downlink::SPEC_UPDATED,
+                generator_updated: crate::downlink::GENERATOR_UPDATED,
+                spec_fingerprint: crate::downlink::SPEC_FINGERPRINT,
+            },
+        ]
     }
 
     fn repo_root() -> PathBuf {

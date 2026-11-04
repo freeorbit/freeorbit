@@ -1,0 +1,239 @@
+//! The shipped law data: one file per law in `data/laws/`, and the country
+//! list in `data/countries.toml` (DR-02). A country no law names is not
+//! covered.
+
+use std::collections::BTreeMap;
+use std::sync::OnceLock;
+
+use serde::{Deserialize, Serialize};
+use specta::Type;
+
+include!(concat!(env!("OUT_DIR"), "/law_files.rs"));
+
+const COUNTRIES: &str = include_str!("../../data/countries.toml");
+
+/// How a law counts its deadline, in numbers and in words.
+#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct Rule {
+    pub months: u32,
+    pub extension_months: u32,
+    pub post_days: u32,
+    pub id_rule: IdRule,
+    pub words: String,
+    pub extension_words: String,
+}
+
+/// What proof of identity does to the deadline (DR-11).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum IdRule {
+    /// The clock starts again from the day the proof went.
+    Restart,
+}
+
+/// Where a complaint goes, for one country or one German state.
+#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct Regulator {
+    pub country: String,
+    pub state: Option<String>,
+    pub state_name: Option<String>,
+    pub name: String,
+    pub complaint_page: String,
+    pub address: Option<String>,
+    /// The datarequests.org record it was drafted from.
+    pub source: String,
+}
+
+/// One law file.
+#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct Law {
+    pub id: String,
+    pub name: String,
+    pub full_name: String,
+    pub checked: String,
+    pub rule: Rule,
+    #[serde(rename = "regulator")]
+    pub regulators: Vec<Regulator>,
+}
+
+#[derive(Debug, Deserialize)]
+struct CountryFile {
+    country: Vec<Country>,
+}
+
+/// A country the user can pick.
+#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct Country {
+    pub code: String,
+    pub name: String,
+    /// The name takes "the" in a sentence, as "the Netherlands" does.
+    #[serde(default)]
+    pub the: bool,
+}
+
+/// Every law, every country, and which law covers each country.
+#[derive(Debug)]
+pub struct Laws {
+    pub laws: Vec<Law>,
+    pub countries: Vec<Country>,
+    by_country: BTreeMap<String, usize>,
+}
+
+impl Laws {
+    /// Read law files and a country list, checking that they agree.
+    pub fn parse(files: &[(&str, &str)], countries: &str) -> Result<Self, String> {
+        let mut laws = Vec::new();
+        for (name, text) in files {
+            let law: Law = toml::from_str(text).map_err(|err| format!("{name}: {err}"))?;
+            laws.push(law);
+        }
+        let countries = toml::from_str::<CountryFile>(countries)
+            .map_err(|err| format!("countries.toml: {err}"))?
+            .country;
+        let mut by_country = BTreeMap::new();
+        for (index, law) in laws.iter().enumerate() {
+            for regulator in &law.regulators {
+                if !countries
+                    .iter()
+                    .any(|country| country.code == regulator.country)
+                {
+                    return Err(format!("{}: no country {}", law.id, regulator.country));
+                }
+                if let Some(other) = by_country.insert(regulator.country.clone(), index) {
+                    if other != index {
+                        return Err(format!("{} is in two laws", regulator.country));
+                    }
+                }
+            }
+        }
+        Ok(Self {
+            laws,
+            countries,
+            by_country,
+        })
+    }
+
+    /// The law that covers a country, if any.
+    pub fn law_for(&self, country: &str) -> Option<&Law> {
+        self.by_country.get(country).map(|&index| &self.laws[index])
+    }
+
+    /// The country with this code.
+    pub fn country(&self, code: &str) -> Option<&Country> {
+        self.countries.iter().find(|country| country.code == code)
+    }
+
+    /// The states a country is split into for its regulators, in file order.
+    /// Empty for a country with one regulator.
+    pub fn states(&self, country: &str) -> Vec<&Regulator> {
+        self.regulators(country)
+            .filter(|regulator| regulator.state.is_some())
+            .collect()
+    }
+
+    /// The regulator for a country, and for its state where it has states.
+    pub fn regulator(&self, country: &str, state: Option<&str>) -> Option<&Regulator> {
+        self.regulators(country)
+            .find(|regulator| regulator.state.as_deref() == state)
+    }
+
+    fn regulators(&self, country: &str) -> std::vec::IntoIter<&Regulator> {
+        let regulators: Vec<&Regulator> = self
+            .law_for(country)
+            .into_iter()
+            .flat_map(|law| law.regulators.iter())
+            .filter(|regulator| regulator.country == country)
+            .collect();
+        regulators.into_iter()
+    }
+}
+
+/// The law data that ships with the plugin.
+pub fn shipped() -> &'static Laws {
+    static LAWS: OnceLock<Laws> = OnceLock::new();
+    LAWS.get_or_init(|| Laws::parse(LAW_FILES, COUNTRIES).expect("the shipped law data is valid"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EU: [&str; 30] = [
+        "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT",
+        "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO",
+    ];
+
+    #[test]
+    fn every_eu_and_eea_country_and_the_uk_has_a_law_and_a_regulator() {
+        let laws = shipped();
+        for code in EU {
+            assert_eq!(
+                laws.law_for(code).map(|law| law.id.as_str()),
+                Some("gdpr"),
+                "{code}"
+            );
+            if code != "DE" {
+                assert!(laws.regulator(code, None).is_some(), "{code}");
+            }
+        }
+        assert_eq!(
+            laws.law_for("GB").map(|law| law.name.as_str()),
+            Some("UK GDPR")
+        );
+        assert!(laws.regulator("GB", None).is_some());
+    }
+
+    #[test]
+    fn germany_has_a_regulator_per_state_and_none_for_the_country() {
+        let laws = shipped();
+        let states = laws.states("DE");
+        assert_eq!(states.len(), 16);
+        assert!(laws.regulator("DE", None).is_none());
+        let bavaria = laws.regulator("DE", Some("DE-BY")).unwrap();
+        assert_eq!(bavaria.state_name.as_deref(), Some("Bavaria"));
+        let mut names: Vec<&str> = states.iter().map(|state| state.name.as_str()).collect();
+        names.dedup();
+        assert_eq!(names.len(), 16);
+        assert!(laws.states("NL").is_empty());
+    }
+
+    #[test]
+    fn a_country_with_no_law_is_listed_but_not_covered() {
+        let laws = shipped();
+        assert_eq!(laws.countries.len(), 249);
+        for code in ["CA", "CH", "US"] {
+            assert!(laws.country(code).is_some(), "{code}");
+            assert!(laws.law_for(code).is_none(), "{code}");
+        }
+    }
+
+    #[test]
+    fn every_complaint_page_is_https() {
+        for law in &shipped().laws {
+            for regulator in &law.regulators {
+                let page = &regulator.complaint_page;
+                assert!(page.starts_with("https://"), "{page}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_country_in_two_law_files_is_refused() {
+        let law = |id: &str| {
+            format!(
+                "id = \"{id}\"\nname = \"x\"\nfull_name = \"x\"\nchecked = \"2026-11-04\"\n\
+                 [rule]\nmonths = 1\nextension_months = 2\npost_days = 3\nid_rule = \"restart\"\n\
+                 words = \"x\"\nextension_words = \"x\"\n\
+                 [[regulator]]\ncountry = \"NL\"\nname = \"x\"\ncomplaint_page = \"https://x.test\"\nsource = \"x\"\n"
+            )
+        };
+        let (a, b) = (law("a"), law("b"));
+        let countries = "[[country]]\ncode = \"NL\"\nname = \"Netherlands\"\n";
+        let err = Laws::parse(&[("a.toml", &a), ("b.toml", &b)], countries).unwrap_err();
+        assert_eq!(err, "NL is in two laws");
+    }
+}

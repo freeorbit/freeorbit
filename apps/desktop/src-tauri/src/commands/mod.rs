@@ -5,6 +5,7 @@
 pub mod app;
 pub mod assistant;
 pub mod data;
+pub mod downlink;
 pub mod update;
 pub mod uplink;
 

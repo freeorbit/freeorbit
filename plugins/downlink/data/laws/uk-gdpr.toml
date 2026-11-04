@@ -1,0 +1,26 @@
+# UK GDPR, for the United Kingdom. Draft until the legal reading (see docs/log/open-questions.md):
+# the rule, the numbers, and the regulators are checked against the law and
+# the regulators' own guidance before this ships.
+#
+# Regulators are from datarequests.org's supervisory-authorities records
+# (CC0 1.0), https://github.com/datenanfragen/data at 4f739ae4862aae2bf6420d81627d18a60960ac05, on 2026-11-04.
+
+id = "uk-gdpr"
+name = "UK GDPR"
+full_name = "UK General Data Protection Regulation"
+checked = "2026-11-04"
+
+[rule]
+months = 1
+extension_months = 2
+post_days = 3
+id_rule = "restart"
+words = "One month from the day the company gets your request. If that day is a Saturday or Sunday, it moves to the Monday, and a public holiday can add a day."
+extension_words = "Up to two more months for a complex request, if the company tells you why within the first month."
+
+[[regulator]]
+country = "GB"
+name = "The Information Commissioner’s Office"
+complaint_page = "https://ico.org.uk/make-a-complaint/data-protection-complaints/data-protection-complaints/"
+address = "Wycliffe House\nWater Lane\nWilmslow\nCheshire\nSK9 5AF\nUnited Kingdom"
+source = "gbico"

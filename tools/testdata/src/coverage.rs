@@ -277,15 +277,20 @@ mod tests {
     }
 
     #[test]
-    fn the_committed_gmail_coverage_parses_and_names_real_stories() {
-        let stories = std::fs::read_to_string(stories_path(freeorbit_uplink::ID)).unwrap();
-        let text = std::fs::read_to_string(coverage_path(freeorbit_uplink::ID)).unwrap();
-        let all = acceptance(&stories);
-        for id in read_covered(&text).unwrap().keys() {
-            assert!(
-                matches!(all.get(id), Some(Some(_))),
-                "{id} is not a live story"
-            );
+    fn every_committed_coverage_file_parses_and_names_real_stories() {
+        for plugin in crate::test_data_plugins() {
+            let Ok(text) = std::fs::read_to_string(coverage_path(plugin.id)) else {
+                continue;
+            };
+            let stories = std::fs::read_to_string(stories_path(plugin.id)).unwrap();
+            let all = acceptance(&stories);
+            for id in read_covered(&text).unwrap().keys() {
+                assert!(
+                    matches!(all.get(id), Some(Some(_))),
+                    "{}: {id} is not a live story",
+                    plugin.id
+                );
+            }
         }
     }
 }

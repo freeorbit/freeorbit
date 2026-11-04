@@ -222,3 +222,9 @@ Each word has one meaning in code, docs, and screens (CS-NAME).
 | Source | A page a guide came from | A link button |
 | Service | One organization on the checklist | "Cloud service", a fixed phrase for a model at an address |
 | Job | Long work with progress that can pause | A task, or a chunk |
+| Downlink | The built-in data requests plugin, id `downlink`, and its `downlink_*` commands | A download |
+| Company | One organization a Downlink user asks, from the shipped list, their own entry, or Uplink | A service, which is Uplink's word |
+| Request | One letter to a company asking for access, erasure, an end to marketing, or a correction | A model request |
+| Residence | Where the user lives, which picks the law, the deadline rule, and the regulator | A journey place, which is where the user is in a journey |
+| Country choice | One country in Where you live's picker, with its law and regulator | A residence, which is the saved pick |
+| Regulator | The data protection authority a complaint goes to | A company |

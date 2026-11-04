@@ -224,7 +224,7 @@ impl Core {
             addresses: Vec::new(),
             data: Vec::new(),
         };
-        self.ask(plugin_id, target, messages, true)
+        self.model_request(plugin_id, target, messages, true)
             .start("freeorbit-proposal", move |work| run_proposal(work, steps))
     }
 

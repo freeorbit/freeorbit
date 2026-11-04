@@ -10,7 +10,10 @@ use tauri::Manager;
 /// The only place, with `apps/desktop/src/plugins.ts`, that lists the
 /// built-in plugins. Each plugin crate exports its own id.
 fn plugins() -> Vec<Arc<dyn Plugin>> {
-    vec![Arc::new(freeorbit_uplink::Uplink::new())]
+    vec![
+        Arc::new(freeorbit_uplink::Uplink::new()),
+        Arc::new(freeorbit_downlink::Downlink::new()),
+    ]
 }
 
 const BINDINGS: &str = "../../../packages/plugin-client/src/bindings.ts";
@@ -25,7 +28,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         .constant("SENDER_ACTION", freeorbit_uplink::SENDER_ACTION)
         .constant("DRAFT_ACTION", freeorbit_uplink::DRAFT_ACTION)
         .constant("GUIDE_ACTION", freeorbit_uplink::GUIDE_ACTION)
-        .constant("UPLINK_ID", freeorbit_uplink::ID);
+        .constant("UPLINK_ID", freeorbit_uplink::ID)
+        .constant("DOWNLINK_ID", freeorbit_downlink::ID);
     builder.commands(tauri_specta::collect_commands![
         commands::app::app_info,
         commands::app::app_state,
@@ -86,6 +90,11 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app::delete_plugin_data,
         commands::app::journey_place,
         commands::app::set_journey_place,
+        commands::downlink::downlink_start_journey,
+        commands::downlink::downlink_overview,
+        commands::downlink::prepare::downlink_countries,
+        commands::downlink::prepare::downlink_residence,
+        commands::downlink::prepare::downlink_set_residence,
         commands::uplink::prepare::uplink_journey_status,
         commands::uplink::prepare::uplink_start_journey,
         commands::uplink::prepare::uplink_provider_choice,
