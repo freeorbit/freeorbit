@@ -41,6 +41,8 @@ Step 2 can be reopened after Step 3 or Step 4. A return to Step 2 is followed by
 
 The same loop applies to the app and to each plugin on its own. Revising one plugin does not reopen another plugin's steps.
 
+A story added to an area past its Step 3 gets a chunk row in the same pass, as in [the build order](../log/build-order.md#making-or-updating-an-areas-order). It does not wait for the next chunk start.
+
 When a frame, story, or architecture note changes, update the matching doc in the same pass. That is the screen list, [frames.md](../design/frames.md) if the file layout changes, and [decisions.md](../log/decisions.md) only when something is actually agreed.
 
 ## Chunk start
