@@ -14,9 +14,8 @@ const DATA = join(STATE, "data");
 const APP_DATA = (base) => join(base, "org.freeorbit.desktop");
 const BINARY = join(REPO, "target/debug/freeorbit-desktop");
 const INSPECTOR = "127.0.0.1:9333";
-const DISPLAY = ":99";
 const VITE_URL = "http://localhost:1420/";
-const UNITS = { xvfb: "freeorbit-agent-xvfb", vite: "freeorbit-agent-vite", app: "freeorbit-agent-app" };
+const UNITS = { vite: "freeorbit-agent-vite", app: "freeorbit-agent-app" };
 const MEMORY_MAX = "1500M";
 const RUNTIME_MAX_SEC = "900";
 
@@ -175,6 +174,22 @@ const SET = (label, value) => `(() => {
   return true;
 })()`;
 
+// The tallest box that scrolls, and how far one window moves it.
+const SCROLLER = `(() => {
+  let best = document.scrollingElement;
+  let tallest = 0;
+  for (const e of document.querySelectorAll('*')) {
+    const s = getComputedStyle(e);
+    const scrolls = /(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1;
+    if (scrolls && e.clientHeight > tallest) { best = e; tallest = e.clientHeight; }
+  }
+  window.__pageBox = best;
+  const r = best === document.scrollingElement ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : best.getBoundingClientRect();
+  return JSON.stringify({ max: best.scrollHeight - best.clientHeight, step: best.clientHeight,
+    box: [r.left, r.top, r.width, Math.min(r.height, best.clientHeight)].map(Math.round) });
+})()`;
+const SCROLL_TO = "(top) => { window.__pageBox.scrollTop = top; }";
+
 // Anything wider than the window that is not inside a box that scrolls (APP-25).
 const FITS = `(() => {
   const w = innerWidth;
@@ -236,9 +251,8 @@ const commands = {
   async start(args) {
     const fresh = args.includes("--fresh");
     const real = args.includes("--real");
-    const virtual = args.includes("--virtual");
-    if (args.includes("--visible") && virtual) throw new Error("use either --visible or --virtual, not both");
-    const visible = !virtual;
+    // The window always opens on the user's screen, so they can watch.
+    if (args.includes("--virtual")) throw new Error("--virtual was removed: the app always opens on your screen");
     const at = args.indexOf("--scenario");
     const scenario = at >= 0 ? args[at + 1] : null;
     if (at >= 0 && !scenario) throw new Error("usage: start --fresh --scenario <name>; list them with: cargo run -p freeorbit-testdata -- list");
@@ -272,25 +286,16 @@ const commands = {
     }
     if (dataHome) env.XDG_DATA_HOME = dataHome;
     if (process.env.FREEORBIT_TEST_MODEL) env.FREEORBIT_TEST_MODEL = "1";
-    if (visible) {
-      for (const key of ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR"]) if (process.env[key]) env[key] = process.env[key];
-      if (!env.DISPLAY && !env.WAYLAND_DISPLAY) {
-        throw new Error("no DISPLAY or WAYLAND_DISPLAY in the environment; open a desktop session, or start with --virtual");
-      }
-    } else {
-      if (!existsSync("/usr/bin/Xvfb")) throw new Error("Xvfb is not installed; see docs/workflow/tools.md");
-      if (!unitActive(UNITS.xvfb)) {
-        runUnit(UNITS.xvfb, ["/usr/bin/Xvfb", DISPLAY, "-screen", "0", "1280x800x24", "-nolisten", "tcp"]);
-        await sleep(500);
-      }
-      Object.assign(env, { DISPLAY, GDK_BACKEND: "x11", WAYLAND_DISPLAY: "" });
+    for (const key of ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR"]) if (process.env[key]) env[key] = process.env[key];
+    if (!env.DISPLAY && !env.WAYLAND_DISPLAY) {
+      throw new Error("no DISPLAY or WAYLAND_DISPLAY in the environment; open a desktop session first");
     }
 
     runUnit(UNITS.app, [BINARY], {
       env,
       limits: ["-p", `MemoryMax=${MEMORY_MAX}`, "-p", "MemorySwapMax=0", "-p", `RuntimeMaxSec=${RUNTIME_MAX_SEC}`],
     });
-    saveState({ dataHome, visible, scenario, startedAt: new Date().toISOString() });
+    saveState({ dataHome, scenario, startedAt: new Date().toISOString() });
 
     // The debug build rewrites the TypeScript bindings at launch, which makes
     // Vite reload the page once. Wait for a page that has rendered and stays.
@@ -301,7 +306,7 @@ const commands = {
       try {
         const page = await withPage((p) => p.evaluate(PAGE_TEXT).then(JSON.parse));
         if (page.text.trim() && last && page.text === last.text && page.url === last.url) {
-          console.log(`started (${visible ? "visible window" : `virtual display ${DISPLAY}`}, data: ${dataHome ?? "real data folder"})`);
+          console.log(`started (on your screen, data: ${dataHome ?? "real data folder"})`);
           printPage(page);
           return;
         }
@@ -316,7 +321,6 @@ const commands = {
   async stop() {
     stopUnit(UNITS.app);
     stopUnit(UNITS.vite);
-    stopUnit(UNITS.xvfb);
     console.log("stopped");
   },
 
@@ -364,7 +368,7 @@ const commands = {
   async run(steps) {
     if (steps.length === 0) throw new Error(`usage: run 'go #/catalog' 'click Install' 'expect Installed'
 steps: go <#hash> · click <label> · type <label> <value> · expect <text> · absent <text>
-       lines <text> · text · url · eval <js> · wait <ms> · shot [file] · fits`);
+       lines <text> · text · url · eval <js> · wait <ms> · shot [file] · page <file> · fits`);
     await withPage(async (p) => {
       let page = null;
       const current = async () => (page ??= JSON.parse(await p.evaluate(PAGE_TEXT)));
@@ -427,6 +431,45 @@ steps: go <#hash> · click <label> · type <label> <value> · expect <text> · a
               const { dataURL } = await p.call("Page.snapshotRect", { x: 0, y: 0, width: size[0], height: size[1], coordinateSystem: "Viewport" });
               writeFileSync(out, Buffer.from(dataURL.split(",")[1], "base64"));
               console.log(`${tag}: saved ${out} (${size[0]}x${size[1]})`);
+              continue;
+            }
+            case "page": {
+              // The whole page: the window's tallest scrolling box, shot a window
+              // at a time and joined, so what is below the fold is seen too.
+              const out = rest[0];
+              if (!out) throw new Error("usage: page <file.png>");
+              const box = JSON.parse(await p.evaluate(SCROLLER));
+              const parts = [];
+              let overlap = 0;
+              for (let top = 0, i = 0; ; i++) {
+                const at = Math.min(top, box.max);
+                overlap = top - at;
+                await p.evaluate(`(${SCROLL_TO})(${at})`);
+                await sleep(150);
+                const size = JSON.parse(await p.evaluate("JSON.stringify([innerWidth, innerHeight])"));
+                const { dataURL } = await p.call("Page.snapshotRect", { x: 0, y: 0, width: size[0], height: size[1], coordinateSystem: "Viewport" });
+                const part = `${out}.part${i}.png`;
+                writeFileSync(part, Buffer.from(dataURL.split(",")[1], "base64"));
+                parts.push(part);
+                if (at >= box.max) break;
+                top += box.step;
+              }
+              await p.evaluate(`(${SCROLL_TO})(0)`);
+              // The first window shows the whole screen down to the box's foot. The rest show
+              // only the box, so the sidebar and the status bar are not repeated.
+              const scale = readFileSync(parts[0]).readUInt32BE(16) / JSON.parse(await p.evaluate("innerWidth"));
+              const [x, y, w, h] = box.box.map((n) => Math.round(n * scale));
+              const args = [];
+              args.push("(", parts[0], "-gravity", "northwest", "-crop", `${x + w}x${y + h}+0+0`, "+repage", ")");
+              for (const [i, part] of parts.slice(1).entries()) {
+                const chop = i === parts.length - 2 ? Math.round(overlap * scale) : 0;
+                args.push("(", part, "-gravity", "northwest", "-crop", `${w}x${h - chop}+${x}+${y + chop}`, "+repage", ")");
+              }
+              const joined = sh("magick", [...args, "-background", "#000", "-gravity", "east", "-append", out]);
+              for (const part of parts) rmSync(part, { force: true });
+              if (!joined.ok) throw new Error(`magick could not join the shots:\n${joined.out}`);
+              console.log(`${tag}: saved ${out} (${parts.length} windows)`);
+              page = null;
               continue;
             }
             case "fits": {

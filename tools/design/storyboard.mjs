@@ -29,10 +29,16 @@ export const storyboardPath = (area) => `docs/design/review/${area}/storyboard.m
 export function frames(text) {
   const out = [];
   let section = "";
+  let columns = 3;
   for (const line of text.split("\n")) {
     section = line.match(/^#{2,3} (.+)$/)?.[1] ?? section;
-    const row = line.match(/^\| `([a-z0-9-]+)` \| (.*?) \| (.*) \|$/);
-    if (row) out.push({ frame: row[1], stories: row[2], caption: row[3], section });
+    if (line.startsWith("| Frame |")) columns = line.split(" | ").length;
+    const row = line.match(/^\| `([a-z0-9-]+)` \| (.*) \|$/);
+    if (!row) continue;
+    // Stories come second and the caption last, which may hold " | " itself.
+    // A Reach column, when the header has one, sits between.
+    const cells = row[2].split(" | ");
+    out.push({ frame: row[1], stories: cells[0], caption: cells.slice(columns - 2).join(" | "), section });
   }
   return out;
 }
