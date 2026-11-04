@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // The branch rules in docs/workflow/branches.md, for the git hooks: nothing is
 // committed or pushed to main or a release line, and a pushed branch is named
-// <area>/<slug>. The areas are the commit skill's, plus each plugin folder, so
-// a new plugin needs no change here.
+// <area>/<slug>. The areas are the commit skill's, plus each plugin folder in
+// plugins/ or docs/plugins/, so a new plugin needs no change here, even in its
+// Steps 1 to 3, before it has code.
 
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -46,10 +47,18 @@ export function pushProblems(lines, known) {
     .filter(Boolean);
 }
 
-function pluginIds() {
-  return readdirSync(join(ROOT, "plugins"), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name);
+/** Each plugin id under `root`: a folder in plugins/ or in docs/plugins/. */
+export function pluginIds(root = ROOT) {
+  const folders = (path) => {
+    try {
+      return readdirSync(join(root, path), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name);
+    } catch {
+      return [];
+    }
+  };
+  return [...new Set([...folders("plugins"), ...folders("docs/plugins")])].sort();
 }
 
 function refuse(problems) {
