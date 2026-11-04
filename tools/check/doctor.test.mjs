@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { report, toolRows } from "./doctor.mjs";
+import { hooksLine, report, toolRows } from "./doctor.mjs";
 
 const TABLE = [
   "| Tool | What it is for | Need | Runs on | Without it |",
@@ -27,4 +27,9 @@ test("only a required tool fails", () => {
 test("a tool for another system is not missing", () => {
   const { lines } = report(toolRows(TABLE), (name) => name !== "Xvfb", "darwin");
   assert.deepEqual(lines, []);
+});
+
+test("the branch hooks are reported only when git does not run them", () => {
+  assert.equal(hooksLine("tools/git/hooks"), "");
+  assert.match(hooksLine(""), /git config core.hooksPath tools\/git\/hooks/);
 });

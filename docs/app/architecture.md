@@ -192,7 +192,7 @@ APP-20.
 
 APP-27, APP-34, APP-35, APP-36. The maintainer's steps are in [releasing.md](../workflow/releasing.md).
 
-- **Branches.** Trunk-based. `main` stays releasable, and a release is a tag on it. A `release/X.Y` branch is cut from a tag only for a fix that must ship while `main` has moved on. When collaborators join, `main` gets protection and pull requests.
+- **Branches.** Trunk-based. `main` stays releasable, and a release is a tag on it. Work reaches it only through pull requests, as in [branches.md](../workflow/branches.md). A `release/X.Y` branch is cut from a tag only for a fix that must ship while `main` has moved on.
 - **Version.** One SemVer version for the app and its built-in plugins. The workspace `Cargo.toml` is the source. A pre-release is `X.Y.Z-rc.N`.
   - `tools/release/version.mjs` sets it in `apps/desktop/src-tauri/tauri.conf.json` and `apps/desktop/package.json`.
   - Its check fails when a copy, or the tag being built, disagrees.

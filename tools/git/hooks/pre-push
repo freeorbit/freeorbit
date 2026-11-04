@@ -1,0 +1,3 @@
+#!/bin/sh
+# Holds the branch rules in docs/workflow/branches.md.
+exec node "$(git rev-parse --show-toplevel)/tools/git/branch-rules.mjs" pre-push

@@ -25,6 +25,13 @@ Read the identity with `git config user.name` and `git config user.email`.
   - Do not run `git commit` until Ken agrees in a later message. Do not ask again after he agrees.
   - A plan or a todo is not a yes. His reply to the proposal is.
 
+## Check the branch
+
+Run `git branch --show-current`. Never commit on `main` or a `release/X.Y` line, even when Ken asked to commit.
+
+- Start a branch named `<area>/<slug>` from the work, as in `docs/workflow/branches.md`, and commit there. Say the branch name with the message.
+- Rename a branch that breaks the naming rule, such as `claude/…`, with `git branch -m` before committing.
+
 ## Read the diff
 
 Run `git status`, `git diff` (staged and unstaged), and `git log -5 --oneline` for recent messages. Judge from the diff, not from the task description.
