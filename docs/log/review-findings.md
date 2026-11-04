@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: dcf7cfa on 2026-11-05, diff, plus uncommitted changes.
+Last reviewed: b38b89d on 2026-11-05, diff, plus uncommitted changes.
 Deep reviewed: dcf7cfa on 2026-11-05.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `dcf7cfa..b38b89d` and uncommitted | 2026-11-05 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -41,6 +43,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-056](#mod-056) | Low | fixed | pick folds every name on the list once per picked company | plugins/downlink/backend/src/companies/mine.rs:303 |
+| [ERR-008](#err-008) | Low | fixed | Two company-screen calls drop a failure without a message | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
+| [MOD-055](#mod-055) | Low | fixed | companies/mine.rs holds validation, search, and storage in one 657-line file | plugins/downlink/backend/src/companies/mine.rs:1 |
 | [MOD-048](#mod-048) | Medium | fixed | Journey status is copied into each plugin | plugins/downlink/backend/src/lib.rs:27 |
 | [NAME-004](#name-004) | Low | fixed | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [UI-007](#ui-007) | Low | fixed | AppLogo uses an inline style for a fixed value | apps/desktop/src/shell/AppLogo.tsx:6 |
@@ -51,7 +56,6 @@ Three groups, by what is left to do:
 | [NAME-006](#name-006) | Low | fixed | "Place" means a journey position in core and a country in Downlink | plugins/downlink/backend/src/residence.rs:43 |
 | [MOD-050](#mod-050) | Low | fixed | Where you live's status is worked out twice, and Prepare's Companies note is fixed text | plugins/downlink/ui/src/pages/prepare/Prepare.tsx:20 |
 | [MOD-049](#mod-049) | Medium | fixed | StepHelp is copied byte for byte into each plugin UI | plugins/downlink/ui/src/StepHelp.tsx:1 |
-| [SEC-046](#sec-046) | Low | fixed | Two shipped regulator complaint pages are plain http, and the test allows it | plugins/downlink/data/laws/gdpr.toml:210 |
 
 ## Open
 
@@ -222,6 +226,57 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### MOD-056
+
+**pick folds every name on the list once per picked company**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-LIST |
+| Note | Fixed in chunk 28's commit on downlink/chunk-28-companies, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `pick` (`mine.rs:303-315`) calls `by_name` for each slug, and `by_name` (`:208-223`) reads and folds every row each time: about k times n folds. |
+| Why it matters | Work grows with the list for each new item, which CS-LIST rules out. |
+| Suggestion | Build the set of folded names once before the loop in `pick`, and add each new name to it. |
+| Decision | Accept, fix now in chunk 28, 2026-11-05 |
+
+### ERR-008
+
+**Two company-screen calls drop a failure without a message**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in chunk 28's commit on downlink/chunk-28-companies, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `AddCompany.tsx:40` calls `downlinkCheckOwn` and `Companies.tsx:77` calls `downlinkMyCompanies`, each with `.then` and no `catch`. After startup the global handler drops the rejection. |
+| Why it matters | In AddCompany, Save stays disabled with no reason given. In Companies, the list stays stale with no error. |
+| Suggestion | Catch both and show the message with `setError` and `ErrorLine`, as the search effect does. |
+| Decision | Accept, fix now in chunk 28, 2026-11-05 |
+
+### MOD-055
+
+**companies/mine.rs holds validation, search, and storage in one 657-line file**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-SIZE |
+| Note | Fixed in chunk 28's commit on downlink/chunk-28-companies, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `mine.rs` has 432 lines of code before its tests at line 434, and 657 in all: wire types (16-124), own-company validation (126-178), the shipped-list search (225-291), and storage (180-223, 293-432). |
+| Why it matters | The code alone is past the ~400-line target and the file is past the 600-line flag. A change to the email rule, the search order, or removal opens the same file. |
+| Suggestion | Move `check_own`, `email_ok`, `form_ok`, and `OwnProblems` to `companies/own.rs`, and `search`, `search_in`, `ListMatch`, and `ListSearch` to `companies/search.rs`. Leave storage in `mine.rs`. |
+| Decision | Accept, fix now in chunk 28, 2026-11-05 |
+
 ### MOD-048
 
 **Journey status is copied into each plugin**
@@ -390,22 +445,5 @@ Three groups, by what is left to do:
 | Evidence | `plugins/downlink/ui/src/StepHelp.tsx` and `plugins/uplink/ui/src/StepHelp.tsx` are identical except for `PLUGIN`. |
 | Why it matters | The hide and show logic, with its rollback, lives in two places, and a third plugin makes a third copy. |
 | Suggestion | Move it to `packages/plugin-client` as a `StepHelp` that takes `pluginId`, or a hook. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
-
-### SEC-046
-
-**Two shipped regulator complaint pages are plain http, and the test allows it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | SEC-NET |
-| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
-| Found | 2026-11-04 |
-| Evidence | `gdpr.toml:210` (Estonia, `http://www.aki.ee/`) and `:280` (Liechtenstein complaint form) are `http://`. `laws.rs` `every_complaint_page_is_a_web_address` accepts `http://`. `capabilities/default.json:12` lets the opener open `http://*`. Nothing opens the page yet. |
-| Why it matters | The complaint chunk will open this page for the user to type in their complaint. Over plain http, someone on the network can read or swap it. |
-| Suggestion | Use the regulators' https addresses where they serve one, and make the test require `https://`. Where none exists, record a decision and say on screen that the page is not encrypted. |
 | Decision | Accept, fix now in chunk 27, 2026-11-05 |
 

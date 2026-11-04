@@ -2,6 +2,7 @@
 //! The plugin writes each request and keeps its dates. It never sends
 //! anything. See docs/plugins/downlink/architecture.md.
 
+mod companies;
 mod dates;
 mod laws;
 mod migrations;
@@ -13,6 +14,15 @@ use freeorbit_plugin_api::{Manifest, Migration, Plugin, PluginContext, PluginErr
 use serde::Serialize;
 use specta::Type;
 
+pub use companies::list::{
+    parse as parse_company_list, shipped as shipped_companies, CompanyList, ListedCompany,
+};
+pub use companies::mine::{
+    my_companies, pick as pick_companies, remove_company, requests_for, save_own, Contact,
+    MyCompany, Origin, OwnSaved,
+};
+pub use companies::own::{check_own, OwnCompany, OwnProblems};
+pub use companies::search::{search as search_companies, ListMatch, ListSearch};
 pub use dates::{due_date, BadDate, Date};
 pub use freeorbit_plugin_api::JourneyStatus;
 pub use laws::{shipped as shipped_laws, Country, IdRule, Law, Laws, Regulator, Rule};

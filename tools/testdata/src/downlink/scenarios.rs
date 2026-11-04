@@ -26,6 +26,11 @@ pub fn all() -> Vec<Scenario> {
             build: residence_germany,
         },
         Scenario {
+            name: "downlink-companies-picked",
+            about: "Lives in the United Kingdom, with three companies from the list and one added by hand (companies-picked).",
+            build: companies_picked,
+        },
+        Scenario {
             name: "downlink-residence-uncovered",
             about:
                 "Lives in Switzerland, which is not covered: records by hand (residence-uncovered).",
@@ -60,6 +65,33 @@ fn residence_uncovered(core: &Core) -> Result<(), CoreError> {
     live_in(core, "CH", None)
 }
 
+/// The first three list entries relevant everywhere, so the pick does not
+/// depend on which country a record names.
+fn three_listed() -> Vec<String> {
+    downlink::shipped_companies()
+        .companies
+        .iter()
+        .filter(|company| company.relevant_in("GB"))
+        .take(3)
+        .map(|company| company.slug.clone())
+        .collect()
+}
+
+fn companies_picked(core: &Core) -> Result<(), CoreError> {
+    live_in(core, "GB", None)?;
+    let ctx = core.context(DOWNLINK)?;
+    let today: downlink::Date = "2026-05-14".parse().expect("a fixed date");
+    downlink::pick_companies(&ctx, &three_listed(), today)?;
+    let own = downlink::OwnCompany {
+        name: "Ashgrove Dental".into(),
+        email: "reception@ashgrove.test".into(),
+        form: String::new(),
+        postal: String::new(),
+    };
+    downlink::save_own(&ctx, None, &own, today)?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,6 +102,20 @@ mod tests {
         let scenario = all().into_iter().find(|s| s.name == name).unwrap();
         (scenario.build)(&core).unwrap();
         (dir, core)
+    }
+
+    #[test]
+    fn companies_picked_has_three_from_the_list_and_one_added_by_hand() {
+        let (_dir, core) = build("downlink-companies-picked");
+        let ctx = core.context(DOWNLINK).unwrap();
+        let mine = downlink::my_companies(&ctx).unwrap();
+        assert_eq!(mine.len(), 4);
+        let own: Vec<_> = mine
+            .iter()
+            .filter(|company| company.origin == downlink::Origin::Own)
+            .collect();
+        assert_eq!(own.len(), 1);
+        assert_eq!(own[0].name, "Ashgrove Dental");
     }
 
     #[test]

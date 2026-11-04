@@ -1,17 +1,25 @@
 import { useEffect, useState } from "react";
 
-import { commands, type CountryChoice, errorText, type Residence, unwrap, useAction } from "@freeorbit/plugin-client";
+import {
+  commands,
+  type CountryChoice,
+  errorText,
+  type MyCompany,
+  type Residence,
+  unwrap,
+  useAction,
+} from "@freeorbit/plugin-client";
 import { PartHeader, PartLayout, Pill, type PartStep } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { StepHelp } from "../../StepHelp.tsx";
 import { residenceStep } from "../countries.ts";
+import { Companies } from "./Companies.tsx";
 import { WhereYouLive } from "./WhereYouLive.tsx";
 import styles from "./Prepare.module.css";
 
 type StepId = "residence" | "companies";
 
-function steps(residence: Residence | null): PartStep<StepId>[] {
+function steps(residence: Residence | null, companies: MyCompany[]): PartStep<StepId>[] {
   return [
     {
       id: "residence",
@@ -23,9 +31,8 @@ function steps(residence: Residence | null): PartStep<StepId>[] {
       id: "companies",
       title: "Companies",
       icon: "company",
-      // Picking and adding companies arrives with chunk 28 (DR-03, DR-04).
-      note: residence ? "None yet" : "Needs where you live.",
-      state: "none",
+      note: residence ? (companies.length ? `${companies.length} on your list` : "None yet") : "Needs where you live.",
+      state: companies.length ? "done" : "none",
     },
   ];
 }
@@ -35,6 +42,7 @@ function steps(residence: Residence | null): PartStep<StepId>[] {
 export function Prepare() {
   const [choices, setChoices] = useState<CountryChoice[] | null>(null);
   const [residence, setResidence] = useState<Residence | null>(null);
+  const [companies, setCompanies] = useState<MyCompany[]>([]);
   const [step, setStep] = useState<StepId>("residence");
   const { busy, error, setError, run } = useAction();
 
@@ -43,13 +51,17 @@ export function Prepare() {
     void (async () => {
       try {
         await unwrap(commands.downlinkStartJourney());
-        const [nextChoices, saved] = await Promise.all([
+        const [nextChoices, saved, mine] = await Promise.all([
           unwrap(commands.downlinkCountries()),
           unwrap(commands.downlinkResidence()),
+          unwrap(commands.downlinkMyCompanies()),
         ]);
         if (gone) return;
         setChoices(nextChoices);
         setResidence(saved);
+        setCompanies(mine);
+        // Open where the user left off: Companies once where they live is said.
+        if (saved?.law) setStep("companies");
       } catch (err) {
         if (!gone) setError(errorText(err));
       }
@@ -74,7 +86,7 @@ export function Prepare() {
         pill={<Pill tone={residence ? "progress" : "none"}>{residence ? "In progress" : "Not started"}</Pill>}
         lead="Say where you live, then pick the companies to ask."
       />
-      <PartLayout steps={steps(residence)} open={step} onOpen={setStep}>
+      <PartLayout steps={steps(residence, companies)} open={step} onOpen={setStep}>
         {step === "residence" && (
           <WhereYouLive
             choices={choices}
@@ -84,16 +96,15 @@ export function Prepare() {
             onSave={(country, state) => void save(country, state)}
           />
         )}
-        {step === "companies" && (
-          <section>
-            <h2 className={styles.title}>Companies</h2>
-            <StepHelp stepId="companies" title="About companies">
-              The companies you ask go here, from Downlink's list or added by you. Where you live comes first, because
-              it decides the law each letter uses.
-            </StepHelp>
-            <p className={styles.empty}>{residence ? "No companies yet." : "Say where you live first."}</p>
-          </section>
-        )}
+        {step === "companies" &&
+          (residence ? (
+            <Companies companies={companies} onCompanies={setCompanies} />
+          ) : (
+            <section>
+              <h2 className={styles.title}>Companies</h2>
+              <p className={styles.empty}>Say where you live first. It decides the law each letter uses.</p>
+            </section>
+          ))}
       </PartLayout>
     </div>
   );

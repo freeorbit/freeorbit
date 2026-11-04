@@ -84,15 +84,24 @@ export function Overview() {
           summary="Say where you live, so the right law, deadlines, and regulator apply. Then pick the companies to ask."
           steps={[
             { label: "Where you live", status: residenceStep(residence).note, state: residenceStep(residence).state },
-            // Companies are picked from chunk 28 (DR-03, DR-04).
-            { label: "Companies", status: companies > 0 ? String(companies) : "None yet", state: "none" },
+            {
+              label: "Companies",
+              status: companies > 0 ? `${companies} on your list` : "None yet",
+              state: companies > 0 ? "done" : "none",
+            },
           ]}
           action={
             <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
               {residence ? "Open Prepare" : "Say where you live"}
             </Button>
           }
-          note={residence ? "Next, pick the companies to ask." : "One question. You can change it later."}
+          note={
+            residence
+              ? companies > 0
+                ? "You can add more companies at any time."
+                : "Next, pick the companies to ask."
+              : "One question. You can change it later."
+          }
         />
         <OverviewBlock
           title="Ask"

@@ -40,6 +40,7 @@ freeorbit/
       data/               Provider list, and one catalog file per service
   tools/
     testdata/             Rust crate: seeded synthetic data, fixtures, and app-state scenarios
+    companies/            Imports datarequests.org's records into Downlink's company list
     design/               Renders the design frames, checks them, and writes the icon sheet
     ai/                   Generates and checks OpenCode agent adapters
     release/              Version bump and check, and the update feed writer

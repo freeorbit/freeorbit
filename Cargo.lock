@@ -1704,6 +1704,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "freeorbit-companies"
+version = "0.1.0-rc.2"
+dependencies = [
+ "freeorbit-downlink",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
 name = "freeorbit-core"
 version = "0.1.0-rc.2"
 dependencies = [

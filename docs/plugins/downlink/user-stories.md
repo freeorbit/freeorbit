@@ -48,6 +48,8 @@ Acceptance:
 
 - I can search the shipped list by name. Each company shows its privacy email, its web form, or its postal address, whichever it has, and the date the entry was checked.
 - Search ignores case and accents, so "bucher" finds "Bücher".
+- Companies relevant everywhere or in my country come first, then the rest. Nothing is hidden.
+- With the search empty, the step lists the companies on my list.
 - I can pick several companies. Each one I pick is added to my list as a request not started.
 - Picking a company already on my list opens it, with a line saying it is already there.
 - A company's entry can say the law may not reach it, when the list knows. I can still add it.
