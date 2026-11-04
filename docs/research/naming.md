@@ -94,7 +94,7 @@ A name that just says the job, such as "Own Your Data" or "Take Back". It is the
 
 Every short real word checked had its `.com`, `.org`, and `.app` taken, and many are parked for sale. That is normal in 2026, and the name should not be chosen for its domain. The usual open-source answers:
 
-- A project subdomain or path on a domain Ken already owns. The update host already waits on a domain (chunk 19e in [build-order.md](../log/build-order.md)).
+- A project subdomain or path on a domain Ken already owns. The update host already waits on a domain (chunk 19j in [build-order.md](../log/build-order.md)).
 - A longer form, such as `<name>app.org` or `get<name>.org`.
 - A coined name, which is the one way to get a short domain.
 

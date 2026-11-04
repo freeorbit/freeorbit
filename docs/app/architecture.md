@@ -179,7 +179,7 @@ APP-21.
 APP-20.
 
 - Releases are signed. The signing key is kept outside the repo.
-- The address and the public key are constants in `apps/desktop/src-tauri/src/commands/update.rs`. Both are empty until the first published release (chunk 19e), so a build says it cannot update itself yet.
+- The address and the public key are constants in `apps/desktop/src-tauri/src/commands/update.rs`. Both stay empty until the update host exists (chunk 19j), so a build says it cannot update itself yet. Releases published before then are installed by hand.
 - The app checks for an update only when the user has allowed it. Otherwise the user checks from settings.
 - Before an update installs, running jobs pause at a checkpoint. After the update, they offer to resume.
 - The address is on a domain the project owns, under `/app/`. The signature is what protects the content, so the host behind the domain can change with no app release. `/plugins/` and `/catalog/` stay free for later channels.
@@ -190,7 +190,7 @@ APP-20.
 
 ## Releases
 
-APP-27, APP-34, APP-35, APP-36. The maintainer's steps are in [releasing.md](../workflow/releasing.md).
+APP-27, APP-34, APP-35, APP-36, APP-38. The maintainer's steps are in [releasing.md](../workflow/releasing.md).
 
 - **Branches.** Trunk-based. `main` stays releasable, and a release is a tag on it. Work reaches it only through pull requests, as in [branches.md](../workflow/branches.md). A `release/X.Y` branch is cut from a tag only for a fix that must ship while `main` has moved on.
 - **Version.** One SemVer version for the app and its built-in plugins. The workspace `Cargo.toml` is the source. A pre-release is `X.Y.Z-rc.N`.
@@ -213,7 +213,8 @@ APP-27, APP-34, APP-35, APP-36. The maintainer's steps are in [releasing.md](../
   - The key is a repo secret, read only by the sign job, and never echoed. The build job, which runs the cache action, has no secrets.
   - A private repo cannot require an approver on an environment, so the repo secret is revisited when collaborators get write access, or when the repo goes public.
   - Not pinned by hash: `cargo-xwin` downloads the Windows SDK and CRT from Microsoft during the build, which accepts Microsoft's licence. The AppImage step's linuxdeploy plugin comes from its `continuous` release. `linuxdeploy` itself is pinned by Tauri.
-- **Publish.** Chunk 19e copies a draft's files to the host under `/app/`, writes `latest.json` last, and publishes the draft. It sets the address and public key in `update.rs`.
+- **Publish.** Chunk 19e publishes a tried draft as a GitHub release or pre-release, after checking it holds every file. The repo is private until Ken makes it public, so only collaborators can download it.
+- **Update host.** Chunk 19j copies a published release's files to the host under `/app/`, writes `latest.json` last, and sets the address and public key in `update.rs`. It waits on the host and on the repo going public.
 
 ## No telemetry
 

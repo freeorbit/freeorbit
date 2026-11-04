@@ -33,7 +33,7 @@ Each area has a row in this table and a section below from its Step 1. A cell st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19e, APP-37 |
+| [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 |
 | [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 |
 | [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Not started | Not started |
 
@@ -48,6 +48,7 @@ History:
 - 2026-11-03: APP-32, APP-33, and the chunk 25 frames accepted. APP-27 split into APP-27 and APP-34 to APP-36, stories accepted, no frames, and the [release architecture](../app/architecture.md#releases) done.
 - 2026-11-04: APP-37 and `app-handover` accepted.
 - 2026-11-04: chunk 19i done: the app icon, concept N, with its frames accepted.
+- 2026-11-04: 19e split: 19e publishes on GitHub (APP-27), and 19j sets up the update host (APP-38). Both stories accepted, no frames.
 
 Why this order:
 
@@ -67,7 +68,8 @@ flowchart TD
   c4 --> c19b[19b Updates]
   c19b --> c19c[19c Versions and build]
   c19c --> c19d[19d Sign, stage, pre-release]
-  c19d --> c19e[19e Publish to the host]
+  c19d --> c19e[19e Publish on GitHub]
+  c19e --> c19j[19j Update host]
   c6 --> c21[21 Appearance customization]
 ```
 
@@ -138,7 +140,8 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19e. Publish to the host | APP-27 | App | Copies a staged draft to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host. |
+| 19e. Publish on GitHub | APP-27 | App | Publishes a tried draft as a GitHub release or pre-release, after a check that it holds every file. The notes say the version does not update itself. | None | Not started | Split from the update host on 2026-11-04. |
+| 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. |
 
 ## Open questions
 
@@ -171,7 +174,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Chunks 19c to 19e: releases
 
-- **Domain and host (19e).** The update address is on a domain Ken owns (decided 2026-10-30). Ken has a home server and a domain, and may buy a separate domain after the rename. Which domain, and what serves the files, is still needed. 19e sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`. Until then the app says it cannot update itself yet.
+- **Domain and host (19j).** The update address is on a domain Ken owns (decided 2026-10-30). Ken has a home server and a domain, and may buy a separate domain after the rename. Which domain, and what serves the files, is still needed. Once the repo is public, GitHub's own `releases/latest/download/latest.json` is another option, with no server to run. It would need `latest.json` to carry full addresses, and would tie every shipped copy to GitHub and the repo name. Ken decides when 19j starts. 19j sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`. Until then the app says it cannot update itself yet.
 - **The rename before a public release.** Chunk 19f renamed the identifier to `org.freeorbit.desktop` (2026-11-03). It names the data folder and the updater's target, so it stays fixed from the first published release. `v0.1.0-rc.1` was built as Dealphabet, and an install of it keeps its data in the old folder, which the renamed app does not read.
 - **Unpinned build downloads.** Closed by chunk 19h (2026-11-03): the AppImage tools are checked against recorded hashes, and the Windows SDK and CRT are pinned and checked as a tree. See [releasing.md](../workflow/releasing.md#build-tools).
 - **Actions minutes.** The first test build, cold, took 28 minutes on 2026-11-03 (run 41605791856): 3 to build cargo-xwin, 13 for the AppImage, 11 for the Windows setup. A warm build, the `v0.1.0-rc.1` tag, took 7 minutes. At this size a release costs under 30 of the free plan's 2,000 minutes a month, so nothing else needs to move off CI.

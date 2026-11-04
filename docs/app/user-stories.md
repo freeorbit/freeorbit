@@ -444,13 +444,24 @@ Acceptance:
 
 ### APP-27. Publish a release
 
-As the maintainer, I want to publish a staged release to the update host, so that every update reaches users the same way.
+As the maintainer, I want to publish a draft I have tried as a GitHub release, so that testers can download it before the app can update itself.
 
 Acceptance:
 
-- One step publishes a staged draft release, its installers, signatures, and the update feed, to the host the app reads.
+- One step publishes a staged draft, after a check that it holds both installers, their signatures, and its notes, plus `latest.json` for a release.
+- A pre-release is published as a pre-release. A release keeps its signed `latest.json` attached, though no app reads it yet.
+- Until the update address is set (APP-38), the notes say that this version does not update itself, and that the next one is installed by hand.
+
+### APP-38. Serve updates
+
+As the maintainer, I want the app to find its updates at one address, so that every update reaches users the same way.
+
+Acceptance:
+
+- One step copies a published release's installers, signatures, and update feed to the host the app reads.
 - The feed is written last, so it never names a file that is not there. A failed upload leaves the previous feed in place.
-- The app's update address and public key are set for that host. It waits on the domain, and on the final app name.
+- The app's update address and public key are set for that host. It waits on the host, and on the repo going public.
+- A copy built before the address was set cannot update itself, and is installed again by hand.
 
 ## Community plugins
 
