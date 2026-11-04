@@ -95,17 +95,21 @@ export function longBlocks(text, limit = BLOCK_WORDS) {
   return long;
 }
 
-/** Each chunk row in a text: its name, the heading above it, and its status. */
+/** Each chunk row in a text: its name, the heading above it, its status, and its stories cell. */
 export function chunkRows(text) {
   const rows = [];
   let group = "";
   let column = -1;
+  let storiesColumn = -1;
   for (const line of text.split("\n")) {
     group = line.match(/^#{2,3}\s+(.+)$/)?.[1] ?? group;
     const cells = line.split("|").map((cell) => cell.trim());
     if (!line.startsWith("|")) column = -1;
-    else if (cells[1] === "Chunk") column = cells.indexOf("Status");
-    else if (column > 0 && !/^-+$/.test(cells[1])) rows.push({ chunk: cells[1], group, status: cells[column] });
+    else if (cells[1] === "Chunk") {
+      column = cells.indexOf("Status");
+      storiesColumn = cells.indexOf("Stories");
+    } else if (column > 0 && !/^-+$/.test(cells[1]))
+      rows.push({ chunk: cells[1], group, status: cells[column], stories: cells[storiesColumn] ?? "" });
   }
   return rows;
 }
@@ -132,6 +136,18 @@ function checkAreas(files) {
     Object.entries(row.steps)
       .filter(([, cell]) => !STEP_WORDS.some((word) => cell.startsWith(word)))
       .map(([step, cell]) => `${BUILD_ORDER}: ${row.area} ${step} says "${cell}", not one of ${STEP_WORDS.join(", ")}`),
+  );
+}
+
+/** Story IDs a Build cell names that no chunk row, open or done, lists. */
+function checkBuildStories(files) {
+  const chunked = new Set(
+    [BUILD_ORDER, CHUNKS_DONE].flatMap((path) => chunkRows(files(path)).flatMap((row) => [...storyIds(row.stories)])),
+  );
+  return areaRows(files(BUILD_ORDER)).flatMap((row) =>
+    [...storyIds(row.steps.Build ?? "")]
+      .filter((id) => !chunked.has(id))
+      .map((id) => `${BUILD_ORDER}: ${row.area} Build names ${id}, which no chunk row lists`),
   );
 }
 
@@ -233,6 +249,7 @@ function main() {
     ...checkFrames(tracked, files),
     ...checkChunks(files),
     ...checkAreas(files),
+    ...checkBuildStories(files),
     ...checkBlocks(tracked, files),
   ];
   for (const problem of problems) console.log(problem);

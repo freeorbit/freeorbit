@@ -31,7 +31,9 @@ test("a chunk row keeps its group and status, and other tables do not count", ()
     "| --- | --- |",
     "| Tuta | The same |",
   ].join("\n");
-  assert.deepEqual(chunkRows(text), [{ chunk: "7. Provider", group: "Waiting", status: "Waiting" }]);
+  assert.deepEqual(chunkRows(text), [
+    { chunk: "7. Provider", group: "Waiting", status: "Waiting", stories: "GM-03" },
+  ]);
 });
 
 test("only two-digit story IDs count", () => {

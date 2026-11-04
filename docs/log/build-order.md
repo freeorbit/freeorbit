@@ -26,6 +26,7 @@ The order every area's stories are built in, chunk by chunk. To work on a chunk,
 4. In the area's section under [Areas](#areas), add a short "Why this order" and a map. An app chunk the area needs is a node in its map.
 5. Ask Ken once about the order, along with any app chunks it adds.
 6. At each [chunk start](../workflow/four-steps.md#chunk-start), put a new or changed story into a chunk or a new row, and ask in the same set of questions.
+7. When Step 1 or Step 2 is reopened for an area past its Step 3, the change that accepts a new story also puts it in a chunk: an existing row, or a new Not started row. Ask about its place in the same set of questions as the story. `pnpm doc:check` flags a story a Build cell names that no chunk row lists.
 
 ## Areas
 
@@ -144,3 +145,4 @@ None.
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. |
+| 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). Its place among the other Downlink chunks is set at the end of Downlink's Step 3. |
