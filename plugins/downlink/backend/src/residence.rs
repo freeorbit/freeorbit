@@ -45,6 +45,8 @@ pub struct CountryChoice {
     pub name: String,
     /// The name as it reads in a sentence, such as "the Netherlands".
     pub in_sentence: String,
+    /// The heading it sits under in the picker: "Covered: GDPR", or "Other countries".
+    pub group: String,
     /// None when this version does not cover the country.
     pub law: Option<LawView>,
     /// None for a country not covered, or one that has states.
@@ -82,14 +84,24 @@ fn regulator_view(regulator: &Regulator) -> RegulatorView {
     }
 }
 
-/// Every country the user can pick, in name order.
+/// Every country the user can pick: those each law covers, law by law in the
+/// order of the law files, then the rest. Each group is in name order, as the
+/// country list is.
 pub fn country_choices() -> Vec<CountryChoice> {
     choices_in(shipped())
 }
 
 fn choices_in(laws: &Laws) -> Vec<CountryChoice> {
-    laws.countries
-        .iter()
+    let rank = |code: &str| {
+        laws.law_for(code)
+            .and_then(|law| laws.laws.iter().position(|each| each.id == law.id))
+            .unwrap_or(laws.laws.len())
+    };
+    let mut countries: Vec<_> = laws.countries.iter().collect();
+    // A stable sort keeps the file's name order inside each group.
+    countries.sort_by_key(|country| rank(&country.code));
+    countries
+        .into_iter()
         .map(|country| CountryChoice {
             code: country.code.clone(),
             name: country.name.clone(),
@@ -97,6 +109,10 @@ fn choices_in(laws: &Laws) -> Vec<CountryChoice> {
                 format!("the {}", country.name)
             } else {
                 country.name.clone()
+            },
+            group: match laws.law_for(&country.code) {
+                Some(law) => format!("Covered: {}", law.name),
+                None => "Other countries".to_owned(),
             },
             law: laws.law_for(&country.code).map(law_view),
             regulator: laws.regulator(&country.code, None).map(regulator_view),
@@ -262,6 +278,38 @@ mod tests {
         assert!(canada.law.is_none() && canada.states.is_empty());
         let netherlands = choices.iter().find(|choice| choice.code == "NL").unwrap();
         assert_eq!(netherlands.in_sentence, "the Netherlands");
+        assert_eq!(netherlands.group, "Covered: GDPR");
+        assert_eq!(canada.group, "Other countries");
         assert_eq!(germany.in_sentence, "Germany");
+    }
+
+    #[test]
+    fn the_picker_lists_each_law_s_countries_first_then_the_rest() {
+        let choices = country_choices();
+        let groups: Vec<&str> = choices.iter().map(|choice| choice.group.as_str()).collect();
+        let mut order = groups.clone();
+        order.dedup();
+        assert_eq!(
+            order,
+            ["Covered: GDPR", "Covered: UK GDPR", "Other countries"]
+        );
+        assert_eq!(
+            groups
+                .iter()
+                .filter(|group| **group == "Covered: GDPR")
+                .count(),
+            30
+        );
+        let first: Vec<&str> = choices
+            .iter()
+            .take(3)
+            .map(|choice| choice.name.as_str())
+            .collect();
+        assert_eq!(first, ["Austria", "Belgium", "Bulgaria"]);
+        let uk = choices
+            .iter()
+            .position(|choice| choice.code == "GB")
+            .unwrap();
+        assert_eq!(choices[uk + 1].name, "Afghanistan");
     }
 }

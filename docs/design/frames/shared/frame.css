@@ -1330,6 +1330,54 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   background: var(--color-accent-soft);
 }
 
+/* A select's list with a search field and headed groups, for a long list */
+
+.menu.searchable {
+  width: 300px;
+  padding: 0;
+}
+
+.menu > div.menu-search {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2);
+  padding: 5px var(--space-2);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-faint);
+}
+
+.menu .menu-search.typed {
+  color: var(--color-text);
+}
+
+.menu > div.menu-scroll {
+  display: block;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-bottom: var(--space-1);
+  border-top: 1px solid var(--color-border);
+}
+
+.menu .menu-scroll > div {
+  padding: 5px var(--space-3);
+}
+
+.menu .menu-scroll > div.menu-group {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.menu .menu-scroll > div.on {
+  background: var(--color-accent-soft);
+}
+
 /* Table, for counts and comparisons */
 
 .table {

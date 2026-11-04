@@ -2,22 +2,27 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { Icon } from "./Icon.tsx";
 import styles from "./Select.module.css";
+import { filterOptions, startsGroup } from "./selectOptions.ts";
 import { useCloseOnOutside } from "./useCloseOnOutside.ts";
 
 export interface SelectOption {
   value: string;
   label: string;
+  /** A heading the option sits under. Options of one group come together. */
+  group?: string;
 }
 
 /**
- * Pick one from a short list, drawn with the shared tokens. The browser's own
+ * Pick one from a list, drawn with the shared tokens. The browser's own
  * select opens a system list that ignores the theme, so plain select is not used.
+ * A long list passes `search`, which puts a search field at the top of the open list.
  */
 export function Select({
   label,
   options,
   value,
   placeholder = "Choose",
+  search,
   disabled = false,
   onChange,
 }: {
@@ -26,23 +31,38 @@ export function Select({
   options: SelectOption[];
   value: string;
   placeholder?: string;
+  /** The search field's placeholder, such as "Search countries". Leave out for a short list. */
+  search?: string;
   disabled?: boolean;
   onChange: (value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const current = options.find((option) => option.value === value);
+  const shown = filterOptions(options, query);
+  const idBase = label.replace(/\W+/g, "-");
 
   useCloseOnOutside(open, setOpen, box);
 
   useEffect(() => {
-    if (open) list.current?.focus();
-  }, [open]);
+    if (!open) return;
+    if (search) field.current?.focus();
+    else list.current?.focus();
+  }, [open, search]);
+
+  // Keep the item the keys are on in view, including the pick when the list opens.
+  useEffect(() => {
+    if (!open) return;
+    list.current?.querySelector(`#${idBase}-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [open, active, idBase]);
 
   function show() {
+    setQuery("");
     setActive(Math.max(0, options.findIndex((option) => option.value === value)));
     setOpen(true);
   }
@@ -65,18 +85,17 @@ export function Select({
   }
 
   function onListKey(event: KeyboardEvent) {
-    const last = options.length - 1;
+    const last = shown.length - 1;
     const moves: Record<string, number> = {
       ArrowDown: Math.min(active + 1, last),
       ArrowUp: Math.max(active - 1, 0),
-      Home: 0,
-      End: last,
     };
+    if (!search) Object.assign(moves, { Home: 0, End: last });
     const next = moves[event.key];
     if (next !== undefined) {
       setActive(next);
-    } else if (event.key === "Enter" || event.key === " ") {
-      choose(options[active]);
+    } else if (event.key === "Enter" || (event.key === " " && !search)) {
+      choose(shown[active]);
     } else if (event.key === "Escape") {
       close();
     } else if (event.key === "Tab") {
@@ -107,35 +126,60 @@ export function Select({
         <Icon name="expanded" />
       </button>
       {open && (
-        <ul
-          ref={list}
-          className={styles.list}
-          role="listbox"
-          aria-label={label}
-          aria-activedescendant={`${label}-${active}`}
-          tabIndex={-1}
-          onKeyDown={onListKey}
-        >
-          {options.map((option, index) => (
-            <li
-              key={option.value}
-              id={`${label}-${index}`}
-              role="option"
-              aria-selected={option.value === value}
-              className={[
-                styles.option,
-                option.value === value ? styles.selected : "",
-                index === active ? styles.active : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              onMouseEnter={() => setActive(index)}
-              onClick={() => choose(option)}
-            >
-              {option.label}
-            </li>
-          ))}
-        </ul>
+        <div className={search ? `${styles.menu} ${styles.searchable}` : styles.menu}>
+          {search && (
+            <label className={styles.search}>
+              <Icon name="search" />
+              <input
+                ref={field}
+                type="search"
+                value={query}
+                placeholder={search}
+                aria-label={search}
+                aria-controls={`${idBase}-list`}
+                aria-activedescendant={shown.length ? `${idBase}-${active}` : undefined}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setActive(0);
+                }}
+                onKeyDown={onListKey}
+              />
+            </label>
+          )}
+          <ul
+            ref={list}
+            id={`${idBase}-list`}
+            className={styles.list}
+            role="listbox"
+            aria-label={label}
+            aria-activedescendant={search || !shown.length ? undefined : `${idBase}-${active}`}
+            tabIndex={-1}
+            onKeyDown={onListKey}
+          >
+            {shown.map((option, index) => (
+              <li key={option.value} role="presentation">
+                {startsGroup(shown, index) && <div className={styles.group}>{option.group}</div>}
+                <div
+                  id={`${idBase}-${index}`}
+                  role="option"
+                  aria-selected={option.value === value}
+                  className={[
+                    styles.option,
+                    option.value === value ? styles.selected : "",
+                    index === active ? styles.active : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  onMouseEnter={() => setActive(index)}
+                  onClick={() => choose(option)}
+                >
+                  {option.label}
+                </div>
+              </li>
+            ))}
+            {shown.length === 0 && <li className={styles.none}>No match</li>}
+          </ul>
+        </div>
       )}
     </div>
   );

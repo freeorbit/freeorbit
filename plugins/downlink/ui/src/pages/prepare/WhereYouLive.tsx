@@ -51,7 +51,8 @@ export function WhereYouLive({
             label="Country"
             placeholder={choices ? "Pick a country" : "Loading…"}
             disabled={!choices || busy}
-            options={(choices ?? []).map((item) => ({ value: item.code, label: item.name }))}
+            search="Search countries"
+            options={(choices ?? []).map((item) => ({ value: item.code, label: item.name, group: item.group }))}
             value={country}
             onChange={(next) => {
               setCountry(next);

@@ -679,6 +679,8 @@ export type CountryChoice_Deserialize = {
 	name: string,
 	/**  The name as it reads in a sentence, such as "the Netherlands". */
 	inSentence: string,
+	/**  The heading it sits under in the picker: "Covered: GDPR", or "Other countries". */
+	group: string,
 	/**  None when this version does not cover the country. */
 	law?: LawView | null,
 	/**  None for a country not covered, or one that has states. */
@@ -692,6 +694,8 @@ export type CountryChoice_Serialize = {
 	name: string,
 	/**  The name as it reads in a sentence, such as "the Netherlands". */
 	inSentence: string,
+	/**  The heading it sits under in the picker: "Covered: GDPR", or "Other countries". */
+	group: string,
 	/**  None when this version does not cover the country. */
 	law: LawView | null,
 	/**  None for a country not covered, or one that has states. */
