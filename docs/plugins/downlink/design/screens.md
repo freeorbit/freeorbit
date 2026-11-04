@@ -2,7 +2,14 @@
 
 Frames in [docs/design/frames/downlink](../../../design/frames/downlink), drawn to the [design system](../../../design/design-system.md). Each one is 1280 by 800, with the app shell on the left, Uplink and Downlink installed, and Downlink highlighted. AI is off unless the frame name ends in `-ai`. See [design frames](../../../design/frames.md). The rendered PNGs are in [docs/design/review/downlink](../../../design/review/downlink). The [storyboard](../../../design/review/downlink/storyboard.md) shows the PNGs in the order of this list.
 
-The plugin opens on an overview of four blocks (Prepare, Ask, Wait, Follow up), with the late and due-soon requests above them. Prepare is a part page with two steps on the left, Where you live and Companies. Ask, Wait, and Follow up all open one Requests page, shaped like Uplink's Accounts: the companies on the left, grouped by block, and the open request on the right. The request shows its path (Ask, Send, Wait, Follow up), each stage with its status, and the open stage below it. A block on the overview opens the page filtered to that block. Every step and the overview have a step help strip (APP-23) with Hide.
+The plugin opens on an overview of four blocks (Prepare, Ask, Wait, Follow up). The late and due-soon requests sit above them.
+
+- **Prepare** is a part page with two steps on the left, Where you live and Companies.
+- **Ask, Wait, and Follow up** all open one Requests page, shaped like Uplink's Accounts.
+  - The companies are on the left, grouped by block, and the open request is on the right.
+  - The request shows its path (Ask, Send, Wait, Follow up), each stage with its status, and the open stage below it.
+  - A block on the overview opens the page filtered to that block.
+- **Help.** Every step and the overview have a step help strip (APP-23) with Hide.
 
 The frames show one journey on 4 Nov 2026: Sam Rivera, living in the Netherlands, with 14 companies, 11 of them sent from Uplink. The companies are made up, on `.example` domains. The regulator is the real one for the Netherlands.
 

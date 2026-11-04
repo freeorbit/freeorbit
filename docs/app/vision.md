@@ -6,7 +6,13 @@ An app and plugin ecosystem that puts people in control of their digital life, t
 
 People's digital lives sit inside services they do not control, and taking that control back is hard, slow, and scattered.
 
-Leaving Gmail shows the shape of it. It is a real project. One tool moves mail into one provider. Another lists the services tied to the address and then stops. The slow part, changing the email on each bank, shop, and subscription, is a spreadsheet. People stall because there is no single place that holds the whole journey and remembers where they left off.
+Leaving Gmail shows the shape of it. It is a real project, and the tools cover only parts of it:
+
+- One tool moves mail into one provider.
+- Another lists the services tied to the address, then stops.
+- The slow part, changing the email on each bank, shop, and subscription, is a spreadsheet.
+
+People stall because no single place holds the whole journey and remembers where they left off.
 
 The same shape shows up for other Google services, for other vendors, and for other parts of a digital life. Email is the first one because it is the account everything else hangs off. It is the first plugin, not the limit of the app.
 

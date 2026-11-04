@@ -38,7 +38,7 @@ Where each area stands is in [log/build-order.md](log/build-order.md): one row p
 
 ## Logs
 
-Append-only records that grow every chunk. Never read one whole: grep for an ID, a date, or a heading, then read that range. `pnpm doc:facts` prints where things stand.
+Append-only records that grow every chunk. Never read one whole: `pnpm doc:find <ID, date, or heading>` prints just that entry, and grep finds a word inside one. `pnpm doc:facts` prints where things stand.
 
 | Doc | What it holds |
 | --- | --- |

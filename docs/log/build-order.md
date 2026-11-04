@@ -1,6 +1,10 @@
 # Build order
 
-The order every area's stories are built in, chunk by chunk. A chunk is one small piece of the build: a few whole stories, built, tested, reviewed, and committed together. Other words are in [the docs index](../README.md#words-we-use). An area is the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start. Each chunk ends with every check passing, ships one or more whole stories, and leaves pieces the next chunks reuse. Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/uplink/user-stories.md). How to run the checks is in [development.md](../workflow/development.md). To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file. Finished chunks are in [chunks-done.md](chunks-done.md).
+The order every area's stories are built in, chunk by chunk. To work on a chunk, read [Chunks](#chunks), its area, and its open questions, not the whole file.
+
+- **Chunk:** one small piece of the build. A few whole stories, built, tested, reviewed, and committed together. It ends with every check passing, and leaves pieces the next chunks reuse.
+- **Area:** the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start.
+- **Elsewhere:** other words are in [the docs index](../README.md#words-we-use). Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/uplink/user-stories.md). How to run the checks is in [development.md](../workflow/development.md). Finished chunks are in [chunks-done.md](chunks-done.md).
 
 ## How a build order is made
 
@@ -10,7 +14,9 @@ The order every area's stories are built in, chunk by chunk. A chunk is one smal
 - **Whole stories.** A chunk ships whole stories, and leaves pieces the next chunks reuse.
 - **Opt-in extras last.** Every story works with AI off, so the opt-in and a plugin's AI tools come after its journey is complete.
 - **A new library is asked about at the start of its chunk**, as the rules require. The chunk lists the ones it is likely to need.
-- **Test data with the chunk.** Each chunk adds the synthetic data its stories need, in `tools/testdata`: scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases. Tests and the app use that output. The process is in [test-data-process.md](../workflow/test-data-process.md). Real personal data is never used.
+- **Test data with the chunk.** Each chunk adds the synthetic data its stories need, in `tools/testdata`. Tests and the app use that output, and real personal data is never used.
+  - That means scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases.
+  - The process is in [test-data-process.md](../workflow/test-data-process.md).
 
 ## Making or updating an area's order
 
@@ -42,7 +48,12 @@ History:
 - 2026-11-03: APP-32, APP-33, and the chunk 25 frames accepted. APP-27 split into APP-27 and APP-34 to APP-36, stories accepted, no frames, and the [release architecture](../app/architecture.md#releases) done.
 - 2026-11-04: APP-37 and `app-handover` accepted.
 
-Why this order: the shell, the catalog, and the plugin lifecycle come first because every plugin stands on them. Appearance came with the settings page in chunk 6, not in a later chunk that redraws every screen, since plugin screens use the shared color tokens. Chunks 15b and 17b apply to every screen built so far, so they depend on no one chunk. Chunks 20 to 20f come after a plugin's journey is complete, and are on that plugin's map. They run in order of outside dependencies: what is on this computer, then downloads, then the panel, then the cloud.
+Why this order:
+
+- The shell, the catalog, and the plugin lifecycle come first, because every plugin stands on them.
+- Appearance came with the settings page in chunk 6, not in a later chunk that redraws every screen, since plugin screens use the shared color tokens.
+- Chunks 15b and 17b apply to every screen built so far, so they depend on no one chunk.
+- Chunks 20 to 20f come after a plugin's journey is complete, and are on that plugin's map. They run in order of outside dependencies: what is on this computer, then downloads, then the panel, then the cloud.
 
 ```mermaid
 flowchart TD

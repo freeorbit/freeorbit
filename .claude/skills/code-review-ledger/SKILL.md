@@ -35,11 +35,13 @@ A run is **deep** or **light**. Step 3 has the models for each. `Deep reviewed` 
 ## 0. Trigger
 
 - **Manual**: Ken asks for a review. There is no defer prompt. Ask once with the structured question tool whether to run deep or light, unless he named one. A full review runs as below. A diff review covers the whole backlog since `Last reviewed`, deferred chunks included.
-- **Automatic**: chunk end, before the commit proposal. Ask Ken once with the structured question tool: run a light diff review now, run a deep one now, or defer it. Show the range (`<Last reviewed>..HEAD`, plus uncommitted when there is any), the commit count from `git rev-list --count <Last reviewed>..HEAD`, and the `Deferred` line when it is not `none`.
+- **Automatic**: chunk end, before the commit proposal. Ask Ken once with the structured question tool: run a light diff review now, run a deep one now, or defer it.
+  - **Show** the range (`<Last reviewed>..HEAD`, plus uncommitted when there is any), the commit count from `git rev-list --count <Last reviewed>..HEAD`, and the `Deferred` line when it is not `none`.
+  - **Light runs waiting:** when `Light runs` has rows, also show the range a deep run would cover, `<Deep reviewed>..HEAD`, and its commit count.
+  - **Recommend** light, or deep when two or more light runs are waiting.
   - **Run now**: go on to step 1 in diff mode, as the run he picked.
-
-Recommend light, or deep when two or more light runs are waiting. When `Light runs` has rows, also show the range a deep run would cover, `<Deep reviewed>..HEAD`, and its commit count.
-  - **Defer**: run nothing, scans included. Set the `Deferred` line: add one to the count, or start at 1, with the short HEAD and the date. Leave `Last reviewed` alone. Tell Ken the backlog will be reviewed the next time he runs it, then go on to the commit proposal. The ledger edit is committed with the chunk.
+  - **Defer**: run nothing, scans included. Set the `Deferred` line: add one to the count, or start at 1, with the short HEAD and the date. Leave `Last reviewed` alone.
+  - **After a defer**, tell Ken the backlog will be reviewed the next time he runs it, then go on to the commit proposal. The ledger edit is committed with the chunk.
 
 ## 1. Scope
 
@@ -52,7 +54,11 @@ If diff mode has no code files and no lockfile changed, run only the every-run s
 
 ## 2. Scan
 
-Run the scanners yourself. The agent has no shell and no network for this. Write the output to `.cache/review-scan/`. It is gitignored and inside the repo, because the agent in OpenCode cannot read outside it. Start from an empty folder so an old result is not read as new. A non-zero exit means "found something", not "failed". Read the stderr file before treating a run as failed.
+Run the scanners yourself. The agent has no shell and no network for this.
+
+- **Output** goes to `.cache/review-scan/`. It is gitignored and inside the repo, because the agent in OpenCode cannot read outside it.
+- **Start empty**, so an old result is not read as new.
+- **Exit codes.** A non-zero exit means "found something", not "failed". Read the stderr file before treating a run as failed.
 
 If any scanner is missing, `pnpm check:tools` names it. Stop and give the install command from `docs/workflow/tools.md`. Do not install it.
 
@@ -86,7 +92,11 @@ pnpm --silent fuzz mbox -- -max_total_time=60 > $SCAN/fuzz-mbox.txt 2>&1
 pnpm --silent fuzz archive -- -max_total_time=60 > $SCAN/fuzz-archive.txt 2>&1
 ```
 
-`cargo deny check bans licenses sources` needs a `deny.toml` at the root. If there is none, draft a minimal one (the licenses the lockfile already uses, crates.io as the only source, `allow-wildcard-paths` for our own path dependencies), test it with `cargo deny --config <draft> check bans licenses sources`, show it to Ken, and skip that check until he agrees. Note that `--config` goes before `check`.
+`cargo deny check bans licenses sources` needs a `deny.toml` at the root. If there is none:
+
+1. Draft a minimal one: the licenses the lockfile already uses, crates.io as the only source, and `allow-wildcard-paths` for our own path dependencies.
+2. Test it with `cargo deny --config <draft> check bans licenses sources`. `--config` goes before `check`.
+3. Show it to Ken, and skip that check until he agrees.
 
 Every run with code in scope, in under a second, with no new dependency. Pass the step 1 list in diff mode, and leave it out in full mode. `cargo machete` always runs here, because structure mode owns unused dependencies:
 
@@ -132,7 +142,11 @@ Leave out the `Diff` line if no diff file was written.
 
 ## 4. Verify
 
-Merge the "New" and "Changed" sections of both deltas into one list of drafts. Run `code-reviewer` once more so a different model checks the work. In Claude Code, use the verify model from step 3. In OpenCode, look up an available fully qualified `provider/model` different from the session model and pass it as the subagent model; do not guess the ID. If no different model is available, ask Ken instead of silently using the same model.
+Merge the "New" and "Changed" sections of both deltas into one list of drafts. Run `code-reviewer` once more so a different model checks the work.
+
+- **Claude Code:** use the verify model from step 3.
+- **OpenCode:** look up an available fully qualified `provider/model` different from the session model, and pass it as the subagent model. Do not guess the ID.
+- **No different model:** ask Ken instead of silently using the same model.
 
 ```text
 Mode: verify
@@ -161,9 +175,13 @@ $L check
 
 - **Three groups**, by what is left to do. **Open**: proposed, accepted, deferred. **Fixed, waiting for review**: fixed. **Closed**: verified, rejected, accepted-risk, superseded. An empty group says "None." and is kept.
 - **Summary** has one table per group, one row per finding, Open and Fixed in the ledger and Closed in the closed file: `| [ID](#id) | Severity | Status | Title | Where |`. Where is the main file and line, or the advisory ID, as a short code span.
-- **The detail sections** use the Open and Fixed, waiting for review headings here, and Closed details are in the closed file. Each finding is `### <ID>`, its title in bold, and a two-column `| Field | Value |` table with the rows Status, Severity, Confidence, Rule, Note (only when there is one, such as a conflict with a decision), Found, Evidence, Why it matters, Suggestion, Decision. Escape `|` in a cell as `\|`.
-
-- **The closed file** holds the Closed summary table under `## Summary` and the detail sections under `## Details`, both newest first, so the ledger stays the size of what is left to do. A finding's row and details move there in the step that closes it, and back to the ledger, under Open, when it comes back. Every row links `#id`, in its own file.
+- **The detail sections** use the Open and Fixed, waiting for review headings here, and Closed details are in the closed file.
+  - Each finding is `### <ID>`, its title in bold, and a two-column `| Field | Value |` table.
+  - The rows are Status, Severity, Confidence, Rule, Note (only when there is one, such as a conflict with a decision), Found, Evidence, Why it matters, Suggestion, Decision.
+  - Escape `|` in a cell as `\|`.
+- **The closed file** holds the Closed summary table under `## Summary` and the detail sections under `## Details`, both newest first, so the ledger stays the size of what is left to do.
+  - A finding's row and details move there in the step that closes it, and back to the ledger, under Open, when it comes back.
+  - Every row links `#id`, in its own file.
 
 Keep the summary row and the detail table in step on every change. When a finding moves between groups, move both.
 
@@ -176,7 +194,11 @@ Keep the summary row and the detail table in step on every change. When a findin
 
 ## 6. Ask Ken
 
-Ask once, with the structured question tool, in batches of about 5, or the tool's limit if that is fewer. One question per new or changed finding: the ID, severity, title, and evidence in a line. The options are Accept, Defer, and Reject, plus Accept risk for a `SEC-` or `DEP-` finding. Recommend one and say why. Ken can add a note with "Other".
+Ask once, with the structured question tool, in batches of about 5, or the tool's limit if that is fewer.
+
+- **One question per new or changed finding:** the ID, severity, title, and evidence in a line.
+- **Options:** Accept, Defer, and Reject, plus Accept risk for a `SEC-` or `DEP-` finding. Ken can add a note with "Other".
+- **Recommend** one and say why.
 
 Write each answer into the finding's Status cell (in both tables) and its Decision row as `<note>, <date>`. Move a rejected, accepted-risk, or superseded finding under Closed. A deferred one stays under Open.
 

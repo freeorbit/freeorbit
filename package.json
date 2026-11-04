@@ -14,10 +14,11 @@
     "check": "node tools/check/check.mjs",
     "doc:check": "node tools/docs/doc-check.mjs",
     "doc:facts": "node tools/docs/doc-facts.mjs",
+    "doc:find": "node tools/docs/doc-find.mjs",
     "design:storyboard": "node tools/design/storyboard.mjs",
     "check:tools": "node tools/check/doctor.mjs",
     "release:version": "node tools/release/version.mjs",
     "fuzz": "cd fuzz && RUSTC_BOOTSTRAP=1 cargo fuzz run --fuzz-dir .",
-    "tools:test": "node --test tools/check/check.test.mjs tools/check/doctor.test.mjs tools/docs/doc-check.test.mjs tools/docs/doc-facts.test.mjs tools/design/storyboard.test.mjs tools/release/version.test.mjs tools/release/feed.test.mjs .claude/skills/screen-review/scripts/sweep.test.mjs .claude/skills/screen-review/scripts/scope.test.mjs && python3 -I .claude/skills/code-review-ledger/scripts/ledger_test.py"
+    "tools:test": "node --test tools/check/check.test.mjs tools/check/doctor.test.mjs tools/docs/doc-check.test.mjs tools/docs/doc-facts.test.mjs tools/docs/doc-find.test.mjs tools/design/storyboard.test.mjs tools/release/version.test.mjs tools/release/feed.test.mjs .claude/skills/screen-review/scripts/sweep.test.mjs .claude/skills/screen-review/scripts/scope.test.mjs && python3 -I .claude/skills/code-review-ledger/scripts/ledger_test.py"
   }
 }

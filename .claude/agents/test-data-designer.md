@@ -21,7 +21,8 @@ The prompt names a plugin id, for example `uplink`, and a mode:
 - **Mode: rules.** Draft the plugin's test-data rules. See "Rules mode" below.
 - **Mode: spec.** Write the plugin's test-data spec. See "Spec mode" below.
 
-A refresh is when the file already exists and the prompt names the stories that changed. A first draft is when that file does not exist yet. A first draft returns the whole file. A refresh returns a delta. Rules mode is only ever a first draft. A refresh is always spec mode, and any new rule goes under its "Proposed rules".
+- **First draft:** the file does not exist yet. Return the whole file. Rules mode is only ever a first draft.
+- **Refresh:** the file exists and the prompt names the stories that changed. Return a delta. A refresh is always spec mode, and any new rule goes under its "Proposed rules".
 
 ## What you may read
 
