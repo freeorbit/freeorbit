@@ -4,14 +4,14 @@ How a version is made, from the version bump to a signed draft release. The desi
 
 ## Branches
 
-- `main` stays releasable. Work lands on it from short branches or worktrees.
+- `main` stays releasable. Work lands on it through pull requests, as in [branches.md](branches.md).
 - A release is a tag on `main`: `vX.Y.Z`, or `vX.Y.Z-rc.N` for a pre-release.
-- A `release/X.Y` branch is cut from a tag only when a fix must ship while `main` has moved on. The fix goes to `main` too.
-- When collaborators join, `main` gets protection: changes through pull requests with a review and a required check run, and release tags limited to maintainers.
+- A `release/X.Y` branch is cut from a tag only when a fix must ship while `main` has moved on. The fix reaches both through pull requests.
+- When collaborators join, release tags are limited to maintainers.
 
 ## Make a release
 
-1. Set the version. It goes into every copy and Cargo.lock:
+1. Start a branch, such as `release/prepare-0.2.0`, and set the version. It goes into every copy and Cargo.lock:
 
    ```bash
    pnpm release:version set 0.2.0
@@ -19,14 +19,18 @@ How a version is made, from the version bump to a signed draft release. The desi
 
 2. Rename `## Unreleased` in `CHANGELOG.md` to `## 0.2.0 (YYYY-MM-DD)`, and write what changed for users. Start a new empty `## Unreleased` above it.
 3. Run `pnpm check`. It includes the version check.
-4. Commit, then tag and push the tag:
+4. Commit, and land it through a pull request. Then tag the squashed commit on `main` and push the tag:
+
+   ```bash
+   git switch main && git pull --ff-only
+   ```
 
    ```bash
    git tag v0.2.0
    ```
 
    ```bash
-   git push origin main v0.2.0
+   git push origin v0.2.0
    ```
 
 5. The Build workflow checks that the tag and every copy agree, builds the AppImage and the Windows setup, and keeps them as the artifact `installers-v0.2.0` for 30 days.

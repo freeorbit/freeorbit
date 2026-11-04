@@ -45,7 +45,7 @@ When a frame, story, or architecture note changes, update the matching doc in th
 
 ## Chunk start
 
-Before anything in a chunk is built, run `pnpm doc:facts status` for where things stand. Then:
+Before anything in a chunk is built, run `pnpm doc:facts status` for where things stand, and start the chunk's branch, such as `uplink/chunk-21-scan`, as in [branches.md](branches.md). Then:
 
 1. Check the stories against the frames, below.
 2. Run `cargo run -p freeorbit-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta.
@@ -60,6 +60,8 @@ Story edits during Steps 1 and 2 only make stories stale. They do not start the 
 Before the commit proposal, run the `screen-review` skill if UI files changed, then the `code-review-ledger` skill in diff mode. Ken picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
 
 Then move the chunk's row in [build-order.md](../log/build-order.md#chunks): to Waiting if something about the chunk is left to check, or to [chunks-done.md](../log/chunks-done.md) if not.
+
+After the commit, propose the chunk's pull request with the `pull-request` skill. It is squash-merged on Ken's yes, as in [branches.md](branches.md).
 
 If the chunk wasted real effort, add a row to [efficiency-log.md](../log/efficiency-log.md). No waste, no row.
 

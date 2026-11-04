@@ -43,6 +43,7 @@ freeorbit/
     design/               Renders the design frames, checks them, and writes the icon sheet
     ai/                   Generates and checks OpenCode agent adapters
     release/              Version bump and check, and the update feed writer
+    git/                  Branch rules and the git hooks that hold them
   fuzz/                   Fuzz targets for the readers that take outside files, in a workspace of their own
 ```
 
@@ -158,6 +159,10 @@ None of these knows any feature.
 - `pnpm doc:check` checks the docs' links, index, story IDs, frames, and block length.
 - `pnpm doc:facts` prints where the work stands and how the docs are growing, as facts to judge. `status` or `growth` prints one half.
 - `pnpm doc:find` prints each doc entry that starts with an ID, a date, or a heading.
+
+### `tools/git`
+
+`branch-rules.mjs` holds the rules in [branches.md](../workflow/branches.md) for the `pre-commit` and `pre-push` hooks in `hooks/`. It reads the plugin folders for the areas, so it knows no feature. A clone turns the hooks on with `git config core.hooksPath tools/git/hooks`.
 
 ### `tools/release`
 

@@ -2,10 +2,11 @@
 name: pull-request
 description: >-
   Proposes a Freeorbit pull request and waits for Ken's yes before pushing or
-  opening it. The title is the area and what changed, in 72 characters or
-  fewer. The body gives one short ID-first line per topic. One yes covers the
-  pull request and the push it needs. Use when Ken mentions a pull request, a
-  PR, or opening a PR.
+  opening it, then squash-merges it on a second yes. The title is the area and
+  what changed, in 72 characters or fewer, and becomes the commit on main. The
+  body gives one short ID-first line per topic. One yes covers the pull
+  request and the push it needs. Use when Ken mentions a pull request, a PR,
+  opening a PR, or merging one, and at chunk end after the commit.
 ---
 
 # Pull request
@@ -57,3 +58,11 @@ Bad title: the whole reason in a sentence. It is cut off in every list that show
 - That this yes also pushes the branch
 
 Then ask once, and wait.
+
+## Merge
+
+The pull request lands as one squashed commit, so the title and body are what `main` keeps.
+
+- After opening it, ask once whether to merge. A yes to open is not a yes to merge.
+- On Ken's yes: `gh pr merge <number> --squash --delete-branch`, then `git switch main && git pull --ff-only`.
+- If the branch is behind `main` or has conflicts, say so and stop. Do not merge it.

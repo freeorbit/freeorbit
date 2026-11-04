@@ -19,7 +19,7 @@ Need is `required` for building and checking the app, `review` for the code revi
 | `podman` | Runs GreenMail, the fake mail server for tests. | optional | all | Tests that need mail say so and pass, and the mail-server scenarios cannot be built. |
 | `sqlite3` | `app.mjs db`, and where `sweep.mjs` opens each scenario. | optional | all | Those two stop. |
 | `magick` | ImageMagick: the screen review's contact sheets and crops. | optional | all | Read the pictures one at a time. |
-| `gh` | Pull requests and GitHub from the command line. | optional | all | Use the website. |
+| `gh` | Pull requests, squash merges, and GitHub from the command line. | optional | all | Open and merge pull requests on the website. |
 | `opencode` | The second agent tool, in [ai-tools.md](ai-tools.md). | optional | all | Use Claude Code. |
 | `systemd-run` | Starts the app for agent testing, under a memory cap. | optional | linux | `app.mjs` cannot start the app. See [Linux only](#linux-only). |
 | `Xvfb` | A hidden display, for `app.mjs start --virtual`. | optional | linux | The window opens on the desktop. |
