@@ -14,7 +14,7 @@ How work reaches `main`: on a named branch, through a pull request, squashed int
 
 A branch is `<area>/<slug>`, such as `uplink/chunk-21-scan`, `app/app-37-handover`, or `workflow/branch-rules`.
 
-- **Area.** The part the work changes most, from the `commit` skill: `app`, `release`, `design`, `testdata`, `workflow`, or a plugin id such as `uplink`.
+- **Area.** The part the work changes most, from the `commit` skill: `app`, `release`, `design`, `testdata`, `workflow`, or a plugin id such as `uplink`. A plugin with only docs in `docs/plugins/` counts, so its Steps 1 to 3 have their own area.
 - **Slug.** Lowercase words joined by hyphens, 40 characters or fewer. It starts with the ID when there is one: `chunk-21`, `app-37`, `sec-043`.
 - **Release lines.** `release/X.Y`, such as `release/0.2`, is a release line, not work. Release tooling work uses any other slug, such as `release/feed-notes`.
 - **Worktrees.** A branch an app or tool named for itself, such as `claude/…`, is renamed before its first push: `git branch -m <area>/<slug>`.

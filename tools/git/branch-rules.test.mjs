@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
-import { areas, isProtected, nameProblem, pushProblems } from "./branch-rules.mjs";
+import { areas, isProtected, nameProblem, pluginIds, pushProblems } from "./branch-rules.mjs";
 
 const known = areas(["uplink", "downlink"]);
 
@@ -33,4 +36,16 @@ test("a push to main is refused, a tag push is not, and a badly named branch is 
   assert.equal(problems.length, 2);
   assert.match(problems[0], /main takes changes only through a pull request/);
   assert.match(problems[1], /"temp"/);
+});
+
+test("a plugin with docs but no code yet is an area, and each id counts once", () => {
+  const root = mkdtempSync(join(tmpdir(), "branch-rules-"));
+  try {
+    mkdirSync(join(root, "plugins/uplink"), { recursive: true });
+    mkdirSync(join(root, "docs/plugins/uplink"), { recursive: true });
+    mkdirSync(join(root, "docs/plugins/downlink"), { recursive: true });
+    assert.deepEqual(pluginIds(root), ["downlink", "uplink"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
