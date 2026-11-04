@@ -6,7 +6,11 @@ How Freeorbit is developed and tested without anyone's real data. It applies to 
 
 Test data has two authors who never share context.
 
-- **The blind side decides what to test.** A data-design agent reads the plugin's `overview.md`, `user-stories.md`, `user-flows.md`, `test-data-rules.md`, and public format specs. A first draft writes the plugin's `test-data.md`: personas, datasets, size profiles, and edge cases, each tied to story IDs. A refresh reads the changed stories and the spec sections that already cover them, then returns only the lines to add or edit, or says the spec already covers the change. It never reads code or `architecture.md`, so the data does not copy the implementation's assumptions. The agent is [.claude/agents/test-data-designer.md](../../.claude/agents/test-data-designer.md).
+- **The blind side decides what to test.** A data-design agent, [.claude/agents/test-data-designer.md](../../.claude/agents/test-data-designer.md), writes the spec.
+  - It reads the plugin's `overview.md`, `user-stories.md`, `user-flows.md`, `test-data-rules.md`, and public format specs.
+  - It never reads code or `architecture.md`, so the data does not copy the implementation's assumptions.
+  - A first draft writes the plugin's `test-data.md`: personas, datasets, size profiles, and edge cases, each tied to story IDs.
+  - A refresh reads the changed stories and the spec sections that already cover them. It returns only the lines to add or edit, or says the spec already covers the change.
 - **The code side makes it.** A seeded Rust generator in `tools/testdata/` implements that spec, including the edge fixtures. The same seed gives the same bytes, so a failing test fails the same way every time. Development and tests use that output. They do not invent a second mailbox, contact file, or calendar beside it.
 
 ```mermaid
@@ -31,7 +35,9 @@ Blindness is kept by the agent's instructions, and checked at review: the spec c
 
 ## Plugin rules
 
-Each plugin touches different personal data, so the generic guardrails below are not enough. A Photos plugin would need generated images with no faces. A password plugin would need secrets that cannot be mistaken for real ones. Those rules live in `docs/plugins/<plugin-id>/test-data-rules.md`. They are not passed in the agent's prompt, because the agent running the skill has seen the code and could leak it.
+Each plugin touches different personal data, so the generic guardrails below are not enough. A Photos plugin would need generated images with no faces. A password plugin would need secrets that cannot be mistaken for real ones.
+
+Those rules live in `docs/plugins/<plugin-id>/test-data-rules.md`. They are not passed in the agent's prompt, because the agent running the skill has seen the code and could leak it.
 
 The rules file is never written from scratch by hand:
 
@@ -55,20 +61,34 @@ Where a plugin rule is stricter or more specific than a generic one, the plugin 
 - **No real data folder.** Agents and tests use the throwaway folder. The app-testing skill already defaults to it. `--real` is only used when Ken asks.
 - **No generated output in git.** Generated datasets go under `target/` or `/tmp`, which are ignored.
 - **No real keychain entries.** Test runs use `MemorySecrets`, or a separate keychain service name. Which one the running app uses in a test run is decided when the first secret is stored (Gmail chunk 14).
-- **Shape check of a real export.** Some formats, such as the Takeout folder layout, are not fully documented. Ken may run `cargo run -p freeorbit-testdata -- shape-check <plugin-id> <archive>` on his own export. It prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It never prints a header value. Ken reads the output before sharing it. It is used to correct the generator's layout, and is never committed as data.
+- **Shape check of a real export.** Some formats, such as the Takeout folder layout, are not fully documented. Ken may run `cargo run -p freeorbit-testdata -- shape-check <plugin-id> <archive>` on his own export.
+  - It prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It never prints a header value.
+  - Ken reads the output before sharing it. It corrects the generator's layout, and is never committed as data.
 
 ## Per plugin
 
-1. **At Step 3**, run the blind agent for the plugin: first in rules mode for `test-data-rules.md`, then in spec mode for `docs/plugins/<plugin-id>/test-data.md`. Ken reviews both like a story file, and accepts or drops the spec's proposed rules. How to run the agent is in the `design-test-data` skill, `.claude/skills/design-test-data/SKILL.md`. The same day, `covered` records every story's acceptance hash in `docs/plugins/<plugin-id>/test-data-coverage.toml`.
+1. **At Step 3**, run the blind agent for the plugin. How to run it is in the `design-test-data` skill, `.claude/skills/design-test-data/SKILL.md`.
+   - First in rules mode for `test-data-rules.md`, then in spec mode for `docs/plugins/<plugin-id>/test-data.md`.
+   - Ken reviews both like a story file, and accepts or drops the spec's proposed rules.
+   - The same day, `covered` records every story's acceptance hash in `docs/plugins/<plugin-id>/test-data-coverage.toml`.
 
-   A later story edit does not start the agent. It makes the story stale: its Acceptance block no longer has the hash the coverage file holds. Stale stories are refreshed at the start of the chunk that builds them, or the chunk before, in one run. A change to a story the current chunk builds is refreshed before the work that depends on it. Ken can ask for a refresh at any time. The agent reads the spec sections those stories already cover and returns a delta. The main agent applies that delta and marks the stories covered. When the delta says no change, the spec, its `Updated` line, and the stamp stay as they are, and only the coverage file changes. The refresh is reviewed in the chunk-start question in [four-steps.md](four-steps.md#chunk-start), not in a separate round.
+   A later story edit does not start the agent. It makes the story stale: its Acceptance block no longer has the hash the coverage file holds.
+
+   - **When.** Stale stories are refreshed in one run, at the start of the chunk that builds them or the chunk before. A change to a story the current chunk builds is refreshed before the work that depends on it. Ken can ask for a refresh at any time.
+   - **How.** The agent reads the spec sections those stories already cover and returns a delta. The main agent applies it and marks the stories covered.
+   - **No change.** The spec, its `Updated` line, and the stamp stay as they are. Only the coverage file changes.
+   - **Review.** The refresh is reviewed in the chunk-start question in [four-steps.md](four-steps.md#chunk-start), not in a separate round.
 2. **In each chunk of Step 4**, teach `tools/testdata` the data that chunk needs, before or with the code. Then develop and test against what it writes:
    - a scenario for each new journey point, so app-testing can start there;
    - generator support for each dataset and profile the spec gives that chunk;
    - a fixture writer for each edge case the spec lists, and a fresh run of the fixtures command.
 3. **When the spec or the rules change**, update the generator in the same change, regenerate the fixtures, and point the tests and the scenarios at that output. A test that still expects the old bytes is updated to the new output. It is not given a private copy of the old mail.
 
-Each spec has one `Updated: YYYY-MM-DD` line, the day that spec last changed. The plugin's generator records three things: that date, the day the generator was brought in line with it, and a fingerprint of the spec file. A test fails when the line, the recorded date, and the file disagree. That failure means: update the generator, set the three records, and regenerate the fixtures. A change to the archive layout or another data format does the same even when the spec date did not move. The fixture test fails until the committed files match a fresh write.
+Each spec has one `Updated: YYYY-MM-DD` line, the day that spec last changed. The plugin's generator records three things: that date, the day the generator was brought in line with it, and a fingerprint of the spec file.
+
+- **Stamp test.** It fails when the line, the recorded date, and the file disagree. Update the generator, set the three records, and regenerate the fixtures.
+- **Format change.** A change to the archive layout or another data format does the same, even when the spec date did not move.
+- **Fixture test.** It fails until the committed files match a fresh write.
 
 The spec lists data by story. A story's data is due in the chunk that builds the story. Data for a later chunk can wait.
 

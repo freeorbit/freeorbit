@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { anchor, anchors, areaRows, chunkRows, links, storyIds } from "./doc-check.mjs";
+import { anchor, anchors, areaRows, chunkRows, links, longBlocks, storyIds } from "./doc-check.mjs";
 
 test("links in code are not links", () => {
   const text = "See [a](a.md) and `[b](b.md)`.\n\n```\n[c](c.md)\n```\n";
@@ -48,5 +48,29 @@ test("an area row maps each step to its cell", () => {
   ].join("\n");
   assert.deepEqual(areaRows(text), [
     { area: "App", steps: { Stories: "Done 2026-10-29", Frames: "Waiting on Ken 2026-11-04: `app-handover`" } },
+  ]);
+});
+
+test("a long paragraph or bullet is flagged at its first line, and code, tables, and sub-bullets are apart", () => {
+  const words = (n) => Array(n).fill("word").join(" ");
+  const text = [
+    "---",
+    `description: ${words(9)}`,
+    "---",
+    words(5),
+    words(5),
+    "",
+    `- ${words(4)}`,
+    `  ${words(4)}`,
+    `  - ${words(4)}`,
+    "",
+    "```",
+    words(20),
+    "```",
+    `| ${words(20)} |`,
+  ].join("\n");
+  assert.deepEqual(longBlocks(text, 8), [
+    { line: 4, words: 10 },
+    { line: 7, words: 9 },
   ]);
 });

@@ -18,14 +18,26 @@ Look first. Ask before writing the plan or the code that depends on the answer w
 
 ## Missing packages
 
-The person at this computer installs system packages themself. Do not install them. That includes sudo, a system package manager, npm -g, pip outside a project, cargo install, and a download-and-unpack into a system folder or the home directory. Checking whether a tool exists (`which`, `--version`, `pnpm check:tools`) is fine. A temporary install under `/tmp` is not a substitute for asking. What the project uses, and how to install it on each system, is in [tools.md](docs/workflow/tools.md). Ken's computer runs Arch Linux.
+The person at this computer installs system packages themself. Do not install them. Ken's computer runs Arch Linux.
 
-- Required. The task cannot be done without a program that is not installed (a CLI, a library, a browser, a font, a language runtime). Stop. Name what is missing and why, and give the exact install command for this system. On Arch, prefer `sudo pacman -S <pkg>`. If it is not in the official repos, say so and give the AUR or `npm install -g` command. Wait until they say it is installed, then continue.
-- Easier, not required. The job can be done without it, but a particular missing dependency would make the job clearly easier. Ask if it can be installed. Name the package, why it helps, and the install command, and recommend installing it when the gain is real. If the answer is no, continue without it. If yes, wait until it is installed. Do not install it either way. A tool the project keeps gets a row in [tools.md](docs/workflow/tools.md).
+- **Not allowed:** sudo, a system package manager, npm -g, pip outside a project, cargo install, or a download-and-unpack into a system folder or the home directory. A temporary install under `/tmp` is not a substitute for asking.
+- **Allowed:** checking whether a tool exists (`which`, `--version`, `pnpm check:tools`).
+- **Where:** what the project uses, and how to install it on each system, is in [tools.md](docs/workflow/tools.md).
+
+- **Required.** The task cannot be done without a missing program (a CLI, a library, a browser, a font, a language runtime). Stop.
+  - Name what is missing and why, and give the exact install command. On Arch, prefer `sudo pacman -S <pkg>`.
+  - If it is not in the official repos, say so and give the AUR or `npm install -g` command.
+  - Wait until they say it is installed, then continue.
+- **Easier, not required.** The job can be done without it, but a missing dependency would make it clearly easier. Ask if it can be installed.
+  - Name the package, why it helps, and the install command. Recommend it when the gain is real.
+  - If no, continue without it. If yes, wait until it is installed. Do not install it either way.
+  - A tool the project keeps gets a row in [tools.md](docs/workflow/tools.md).
 
 ## When not to ask
 
-If a sensible default exists and changing it later is cheap, take it, say what you assumed, and keep going. A missing dependency that would make the job easier is the exception above: ask, even though the job can proceed without it. Do not ask something the repo, the rules, or this chat already answers. Do not re-ask a question Ken already answered.
+- If a sensible default exists and changing it later is cheap, take it, say what you assumed, and keep going.
+- The exception: a missing dependency that would make the job easier. Ask, even though the job can proceed without it.
+- Do not ask what the repo, the rules, or this chat already answers. Do not re-ask a question Ken already answered.
 
 
 ## How to ask
@@ -48,7 +60,9 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 - **Outcome first.** The goal is the outcome for the least total waste, not the fewest tokens or steps. It never overrides a rule here, such as test data, security, or review.
 - **Weigh the whole.** Consider ways of working, test cases, code, process, design, user stories, and thinking together. A saving in one area that costs more in another is not a saving.
 - **Correct each other.** When a request or plan looks wasteful, tell Ken, with the cost and a cheaper way to the same outcome. Then do what he decides. When Ken corrects you, fix the cause, not just the instance.
-- **Script what repeats.** On the third time, make a small script, if it reads the repo's shape and no one feature, needs no new dependency, and reports facts for a person or model to judge. A script others rely on has a test. A script that needs changing with each feature does not belong, and the efficiency check removes one nobody uses.
+- **Script what repeats.** On the third time, make a small script.
+  - It reads the repo's shape and no one feature, needs no new dependency, and reports facts for a person or model to judge.
+  - A script others rely on has a test. One that needs changing with each feature does not belong, and the efficiency check removes one nobody uses.
 - **Correct yourself.** Measure before you optimize, test the riskiest assumption small before building on it, and stop when the evidence turns, whatever has already been spent.
 
 ## Rules
@@ -60,7 +74,11 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 - **Design.** Frames and UI code follow [design-system.md](docs/design/design-system.md). Draw and render frames with the `design-frames` skill.
 - **Commits** follow the `commit` skill, and pull requests the `pull-request` skill. Pushes and pull requests need their own yes.
 - **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/log/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Search the log before debugging a symptom that looks familiar.
-- **Search before you read.** A log in `docs/log/`: always grep for the ID, date, or heading, then read only that range. Never read one whole. Any other doc: grep when you know what you are looking for. Read it whole when you need how it fits together, as in a review, a design change, or a debug that crosses sections, or when you would otherwise grep it three or more times. Above about 50 KB, read by section. For where the work stands, run `pnpm doc:facts`.
+- **Search before you read.** Find the entry, then read only that.
+  - `pnpm doc:find <ID, date, or heading> [path]` prints each section, row, or bullet that starts with it. Grep for a word inside an entry.
+  - A log in `docs/log/`: never read one whole.
+  - Any other doc: read it whole when you need how it fits together (a review, a design change, a debug that crosses sections), or you would search it three or more times. Above about 50 KB, read by section.
+  - For where the work stands, run `pnpm doc:facts`.
 - **Docs.** One topic per file. [writing-docs.md](docs/workflow/writing-docs.md) has the formats. After adding a doc, add its row to `docs/README.md`. When a step starts or finishes, update the area's row in the Areas table in `build-order.md`, and add a line to its History.
 - **Agent configuration.** Claude Code and OpenCode share the instructions, skills, and agent prompts in this repo. Follow [ai-tools.md](docs/workflow/ai-tools.md) when changing them or switching tools mid-task.
 

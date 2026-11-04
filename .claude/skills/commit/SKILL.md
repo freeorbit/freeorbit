@@ -20,7 +20,10 @@ This skill lives only in this project.
 Read the identity with `git config user.name` and `git config user.email`.
 
 - **Ken asked.** He ran this skill, or said in chat to commit. If the identity is `ordinarylinuxuser` and `kentparker666@gmail.com`, commit without asking. His request is the yes. If either differs, show both and ask once before committing.
-- **The agent wants to commit.** Ken did not ask in this turn: a chunk end, a plan step, a task that mentions committing, or a commit you think is due. Propose it and wait. Do not run `git commit` until Ken agrees in a later message, and do not ask again after he agrees. A plan or a todo is not a yes. His reply to the proposal is.
+- **The agent wants to commit.** Ken did not ask in this turn. Propose it and wait.
+  - This covers a chunk end, a plan step, a task that mentions committing, or a commit you think is due.
+  - Do not run `git commit` until Ken agrees in a later message. Do not ask again after he agrees.
+  - A plan or a todo is not a yes. His reply to the proposal is.
 
 ## Read the diff
 

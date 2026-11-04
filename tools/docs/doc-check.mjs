@@ -2,7 +2,8 @@
 // Facts about the docs that nobody checks by hand: links that lead nowhere,
 // a doc missing from the index, story IDs no story file defines, frames missing
 // from their screen list or storyboard, a chunk whose status does not match its
-// place, and an area's step that does not start with a status word.
+// place, an area's step that does not start with a status word, and a
+// paragraph or bullet too long to read at a glance.
 // It reads the docs' shape and knows no feature.
 
 import { execFileSync } from "node:child_process";
@@ -21,6 +22,27 @@ const BUILD_ORDER = "docs/log/build-order.md";
 const CHUNKS_DONE = "docs/log/chunks-done.md";
 const CHUNK_GROUPS = ["In progress", "Waiting", "Not started"];
 const STEP_WORDS = ["Done", "Waiting on Ken", "In progress", "Not started"];
+// Words in one paragraph or bullet, as writing-docs.md says.
+export const BLOCK_WORDS = 60;
+// Docs and prompts held to the limit. Logs are entries, and research and frames are raw.
+const HELD = /^(AGENTS\.md|\.claude\/(skills\/[^/]+\/SKILL|agents\/[^/]+)\.md|docs\/(?!log\/|research\/|design\/(frames|review)\/).+\.md)$/;
+// Docs written before the limit. One leaves the list when it is tightened, and none joins it.
+export const LOOSE = [
+  ".claude/agents/code-reviewer.md",
+  ".claude/skills/app-testing/SKILL.md",
+  ".claude/skills/design-frames/SKILL.md",
+  ".claude/skills/design-test-data/SKILL.md",
+  "docs/app/user-stories.md",
+  "docs/design/design-system.md",
+  "docs/design/frames.md",
+  "docs/plugins/downlink/overview.md",
+  "docs/plugins/uplink/catalog-tool.md",
+  "docs/plugins/uplink/test-data-rules.md",
+  "docs/plugins/uplink/test-data.md",
+  "docs/plugins/uplink/user-flows.md",
+  "docs/plugins/uplink/user-stories.md",
+  "docs/workflow/four-steps.md",
+];
 
 /** Every link target in Markdown text, leaving out code. */
 export function links(text) {
@@ -47,6 +69,30 @@ export function anchors(text) {
 /** Story IDs a text names, such as GM-29. Ranges and test IDs do not count. */
 export function storyIds(text) {
   return new Set([...text.matchAll(/\b(GM|DR|APP)-(\d{2})\b/g)].map((match) => `${match[1]}-${match[2]}`));
+}
+
+/** Paragraphs and bullets over a word limit, with the line each starts on. Code, tables, headings, and frontmatter do not count. */
+export function longBlocks(text, limit = BLOCK_WORDS) {
+  const long = [];
+  let block = null;
+  let fenced = false;
+  const close = () => {
+    if (block && block.words > limit) long.push(block);
+    block = null;
+  };
+  const lines = text.replace(/^---\n[\s\S]*?\n---\n/, (front) => "\n".repeat(front.split("\n").length - 1)).split("\n");
+  lines.forEach((line, i) => {
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    const words = line.split(/\s+/).filter(Boolean).length;
+    if (fenced || /^\s*(```|~~~|#|\||<|>)/.test(line) || !line.trim()) close();
+    else if (/^\s*([-*+]|\d+\.)\s/.test(line)) {
+      close();
+      block = { line: i + 1, words };
+    } else if (block) block.words += words;
+    else block = { line: i + 1, words };
+  });
+  close();
+  return long;
 }
 
 /** Each chunk row in a text: its name, the heading above it, and its status. */
@@ -125,6 +171,15 @@ function checkIndex(docs, files) {
     .map((path) => `${INDEX}: no row for ${path}`);
 }
 
+/** Paragraphs and bullets over the limit in each held doc. */
+function checkBlocks(tracked, files) {
+  return tracked
+    .filter((path) => HELD.test(path) && !LOOSE.includes(path) && !HISTORY.test(path))
+    .flatMap((path) =>
+      longBlocks(files(path)).map((block) => `${path}:${block.line}: ${block.words} words in one block, over ${BLOCK_WORDS}`),
+    );
+}
+
 /** Story IDs named anywhere with no story behind them. */
 function checkStories(docs, files) {
   const defined = new Set();
@@ -178,6 +233,7 @@ function main() {
     ...checkFrames(tracked, files),
     ...checkChunks(files),
     ...checkAreas(files),
+    ...checkBlocks(tracked, files),
   ];
   for (const problem of problems) console.log(problem);
   console.log(problems.length === 0 ? "Docs are in step." : `${problems.length} to look at.`);

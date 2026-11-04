@@ -2,7 +2,8 @@
 // Where the work stands, and how the docs are growing, as facts for a person or
 // a model to judge. Status comes from the logs' shape, so no one reads a log to
 // find it. Growth names what costs tokens: what every session loads, large
-// docs, repeated headings, and a prompt that tells an agent to read a large doc.
+// docs, repeated headings, a prompt that tells an agent to read a large doc,
+// and docs still waiting to be tightened.
 // It reads the docs' shape and knows no feature.
 
 import { execFileSync } from "node:child_process";
@@ -10,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { areaRows, chunkRows } from "./doc-check.mjs";
+import { areaRows, chunkRows, LOOSE, longBlocks } from "./doc-check.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const BUILD_ORDER = "docs/log/build-order.md";
@@ -110,6 +111,10 @@ function growth(tracked, files) {
   for (const path of docs) for (const heading of repeatedHeadings(files(path))) out.push(`  Repeated heading: ${path} "${heading}"`);
   for (const path of tracked.filter((p) => PROMPTS.test(p))) {
     for (const hit of wholeReads(files(path), large)) out.push(`  Read with no search: ${path} names ${hit.path}: "${hit.line.trim().slice(0, 120)}"`);
+  }
+  for (const path of LOOSE) {
+    const count = longBlocks(files(path)).length;
+    out.push(`  Loose doc: ${path} ${count ? `has ${count} long blocks` : "has none, take it off LOOSE"}`);
   }
   return out;
 }

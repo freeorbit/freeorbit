@@ -66,7 +66,10 @@ To try the pipeline without a release, start Build by hand from the Actions tab,
 
 Each download the build relies on is checked against a hash (SEC-042).
 
-- **AppImage tools.** Build fetches AppRun, linuxdeploy, and its AppImage plugin, checks each against its SHA-256 in `tools/release/build-tools.txt`, and puts them in Tauri's tools folder, `~/.cache/tauri`, so the bundler downloads none of them. The plugin is linuxdeploy's `continuous` file, so when upstream replaces it the check fails. Read the new file's hash from its GitHub release page, or hash it yourself, and update its row. A Tauri CLI update can change the names or versions the bundler looks for: compare them with `prepare_tools` in its AppImage bundler.
+- **AppImage tools.** Build fetches AppRun, linuxdeploy, and its AppImage plugin, so the bundler downloads none of them.
+  - Each is checked against its SHA-256 in `tools/release/build-tools.txt`, then put in Tauri's tools folder, `~/.cache/tauri`.
+  - The plugin is linuxdeploy's `continuous` file, so the check fails when upstream replaces it. Read the new hash from its GitHub release page, or hash it yourself, and update its row.
+  - A Tauri CLI update can change the names or versions the bundler looks for. Compare them with `prepare_tools` in its AppImage bundler.
 - **Windows SDK and CRT.** `XWIN_SDK_VERSION` and `XWIN_CRT_VERSION` in `build.yml` fix the versions and name the cache. xwin checks each package it downloads against the hash in Microsoft's manifest, and the build trusts that. To move to a newer SDK or CRT, change the version. The next build downloads it fresh.
 - **NSIS plugins.** Tauri checks `nsis_tauri_utils.dll` against a hash of its own.
 

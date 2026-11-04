@@ -75,7 +75,14 @@ Held back so Step 1 stays about the mailbox. Several of these are future plugins
 
 ## AI
 
-Optional, and off unless the user has turned it on in app settings. With AI on, the plugin can answer a question about the providers on screen, explain why a sender was flagged, propose a guide the user can save, and draft the notification. Each of those has a written path that works with AI off: the list of offerings, the category and the kinds shown on the row, the shipped guide or the user's own, and the editable template.
+Optional, and off unless the user has turned it on in app settings. Each AI help has a written path that works with AI off:
+
+| With AI on | With AI off |
+| --- | --- |
+| Answer a question about the providers on screen | The list of offerings |
+| Explain why a sender was flagged | The category and the kinds shown on the row |
+| Propose a guide the user can save | The shipped guide, or the user's own |
+| Draft the notification | The editable template |
 
 ## Backlog, not this pass
 

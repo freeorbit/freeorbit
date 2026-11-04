@@ -21,9 +21,13 @@ pnpm try --dry-run                                     # ask the questions, then
 2. **Which scenario** in that plugin. One marked `[mail server]` needs GreenMail; see below.
 3. **Which test archive**, for a Gmail scenario that reads one. It is loaded as if you had chosen it with "Choose a Takeout archive" on Prepare: a profile (tiny to huge) or an edge-case fixture, and whether to read it now. Press Enter to keep the scenario as it is. A missing profile is made for you.
 
-After the questions it prints the command that opens the same thing again with no questions (such as `pnpm try gmail-prepare-started --archive small --read`), the `--keep` one that reopens it as you left it, and each step it runs, so you can repeat it or do it by hand.
+After the questions it prints the command that opens the same thing again with no questions (such as `pnpm try gmail-prepare-started --archive small --read`), the `--keep` one that reopens it as you left it, and each step it runs, so you can repeat it or do it by hand. Then it runs:
 
-It builds the scenario in its own folder under `~/.cache/freeorbit-try/<name>/`, loads the archive, then starts the app with `pnpm dev` pointed at that folder. It loads the archive with `cargo run -p freeorbit-testdata -- archive uplink <file> --data <folder> [--read]`, which you can also run yourself on a folder a scenario built. Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
+1. It builds the scenario in its own folder under `~/.cache/freeorbit-try/<name>/`.
+2. It loads the archive with `cargo run -p freeorbit-testdata -- archive uplink <file> --data <folder> [--read]`. You can also run that yourself on a folder a scenario built.
+3. It starts the app with `pnpm dev` pointed at that folder.
+
+Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
 
 `--archive` takes a profile name (`tiny`, `small`, `typical`, `large`, `huge`, `empty`), a fixture name (`takeout-truncated`, `takeout-no-mail`, and the others `pnpm try --files` lists), or a path to any archive.
 

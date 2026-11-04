@@ -12,7 +12,11 @@ description: >-
 
 This skill lives only in this project.
 
-Propose the pull request once. This proposal is the only ask. Do not push and do not run `gh pr create` until Ken agrees to it in a later message, and do not ask again after he agrees. That yes covers the push the pull request needs. A plan, a todo, or a task that mentions a pull request is not a yes. His reply to the proposal is.
+Propose the pull request once. This proposal is the only ask.
+
+- Do not push or run `gh pr create` until Ken agrees in a later message. Do not ask again after he agrees.
+- That yes covers the push the pull request needs.
+- A plan, a todo, or a task that mentions a pull request is not a yes. His reply to the proposal is.
 
 ## Read the branch
 

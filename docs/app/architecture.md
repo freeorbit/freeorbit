@@ -49,7 +49,10 @@ flowchart LR
 
 Built-in plugins are compiled into the app. Each one implements the plugin trait from the plugin API and ships a manifest. A sandboxed format for community plugins is designed later. The plugin API is the boundary that format replaces, so built-in plugins do not depend on anything past it.
 
-A plugin does not reach into core. When a rule decides what core should do, the plugin returns it as steps (delete a job, start a job, forget a file), and core carries them out in order. A plugin that needs a periodic turn sets its own interval. The shell runs one timer that names no plugin and asks core every minute, and core gives each plugin that is on and due its turn, at launch and while the app is open. It is not a background service.
+A plugin does not reach into core.
+
+- **Steps.** When a rule decides what core should do, the plugin returns it as steps (delete a job, start a job, forget a file). Core carries them out in order.
+- **Periodic turns.** A plugin that needs one sets its own interval. The shell runs one timer that names no plugin and asks core every minute. Core gives each plugin that is on and due its turn, at launch and while the app is open. It is not a background service.
 
 ### Manifest
 
@@ -81,7 +84,9 @@ APP-09, APP-10, and APP-11.
 
 Core stores where each journey is: the plugin id, the part, and the item, in `app.sqlite`. An empty part is the plugin overview. The item is the step inside a part, and stays empty until that part has a step to remember. The plugin's own database stores whether its journey is not started, in progress, or finished.
 
-Opening the plugin records it as in progress and saves the place. Moving to a part updates the place. Quitting does not ask the user to finish, because the place is already saved. The next launch offers to resume when that plugin is installed and on. Resume opens the same plugin, part, and item. Not now leaves the offer for the next launch.
+- **Open** records the plugin as in progress and saves the place. Moving to a part updates it.
+- **Quit** does not ask the user to finish, because the place is already saved.
+- **Next launch** offers to resume when that plugin is installed and on. Resume opens the same plugin, part, and item. Not now leaves the offer for the next launch.
 
 Deleting the plugin's data clears the place. Uninstalling and keeping the data leaves it, so a later install can resume. A turned-off plugin keeps the place and is not offered until it is on again.
 
@@ -107,7 +112,9 @@ Core sits between the command and the plugin. A command gets the plugin's contex
 - the account, host, or file the call names is one the user approved,
 - and the call does not reach another plugin's data.
 
-A plugin never gets a raw file path. It gets a context from core: its own storage, its own secrets, the servers the user approved, read handles to files the user picked, its save targets, and a way to report job progress. A built-in plugin opens its own IMAP or SMTP connection to a server the context gives it, because built-in plugins are trusted code. A sandboxed format would have to enforce this instead.
+A plugin never gets a raw file path. It gets a context from core: its own storage, its own secrets, the servers the user approved, read handles to files the user picked, its save targets, and a way to report job progress.
+
+A built-in plugin opens its own IMAP or SMTP connection to a server the context gives it, because built-in plugins are trusted code. A sandboxed format would have to enforce this instead.
 
 ## Long jobs
 
@@ -119,16 +126,37 @@ Copying mail and scanning run as background jobs in core. A model download shows
 - Jobs report progress to the shell status bar and to the block on the plugin overview.
 - The runner is one background thread, started when the app opens. A job id is `{plugin-id}:{kind}`. Quitting marks a running job paused. Turning a plugin off pauses its jobs and waits until the thread is outside that plugin.
 - The first job reads a Takeout archive. The user picks the file in a dialog. Core stores the path. The plugin sees the name, the size, and a read-only handle, and never the path.
-- A plugin writes a file only to a save target: a file or a folder the user picked in a save dialog. Core stores the path under a key. The plugin opens that one file for writing, or creates a plain-named file inside that one folder, and never sees the path. The app may show the path to the user. No manifest line is needed, because the user's pick is the approval.
+- A plugin writes a file only to a save target: a file or a folder the user picked in a save dialog. No manifest line is needed, because the user's pick is the approval.
+  - Core stores the path under a key. The plugin opens that one file for writing, or creates a plain-named file inside that one folder.
+  - The plugin never sees the path. The app may show it to the user.
 - A manifest host line marked `user_entered` is approved on the screen that names it. Core records the server and port per line, and the plugin reads them back from its context. Changing the server approves it again.
-- Keychain entries for a start folder other than the user's real one use the service name `freeorbit-test-<folder hash>.<plugin>`, so a test password never sits beside a real one. The start folder is the one the app looks in first, not where a move took the data, so moving the folder keeps the same keychain entries.
+- Keychain entries for a start folder other than the user's real one use the service name `freeorbit-test-<folder hash>.<plugin>`, so a test password never sits beside a real one.
+  - The start folder is the one the app looks in first, not where a move took the data, so moving the folder keeps the same keychain entries.
 
 ## Data on disk
 
 - The default folder is the OS app-data folder for Freeorbit. The user can move it from settings (APP-18). A move pauses running jobs and any model download first.
-- After a move, `location.txt` in the default folder names the new one, because `app.sqlite` moves with the data and cannot say where it went. With no such file, the data is in the default folder. A move copies, checks every file against its source, writes `location.txt`, restarts, and deletes the old folder. If the named folder is missing at launch, the app says so and does not create an empty one.
-- Inside it: `app.sqlite` for settings and the catalog state, and one folder per plugin under `plugins/`, with its own SQLite file and any files it keeps (an imported mbox index, a checklist export). Downloaded models and the runner are in `models/`. The default folder also holds WebKit's own caches, which are in use while the app runs, so nothing here treats the folder as a whole.
-- What each operation touches: a backup and a restore take `app.sqlite` and `plugins/`. A move and the size in Settings also take `models/`. A restore leaves `models/` where it is, and a backup leaves it out, because a model can be downloaded again.
+- After a move, `location.txt` in the default folder names the new one, because `app.sqlite` moves with the data and cannot say where it went.
+  - With no such file, the data is in the default folder.
+  - A move copies, checks every file against its source, writes `location.txt`, restarts, and deletes the old folder.
+  - If the named folder is missing at launch, the app says so and does not create an empty one.
+- Inside it:
+
+  | Path | Holds |
+  | --- | --- |
+  | `app.sqlite` | Settings and the catalog state |
+  | `plugins/<id>/` | One folder per plugin: its own SQLite file and any files it keeps (an imported mbox index, a checklist export) |
+  | `models/` | Downloaded models and the runner |
+
+  The default folder also holds WebKit's own caches, which are in use while the app runs, so nothing here treats the folder as a whole.
+- What each operation touches:
+
+  | Operation | `app.sqlite` and `plugins/` | `models/` |
+  | --- | --- | --- |
+  | Backup | Yes | No, a model can be downloaded again |
+  | Restore | Yes | Left where it is |
+  | Move, and the size in Settings | Yes | Yes |
+
 - Mail bodies are not stored. A plugin keeps the headers and counts it needs. Imported mail is read from the user's file and copied, not cached.
 - Credentials (app passwords, the new mailbox password, a cloud AI key) are only in the OS keychain, under an entry per plugin. They are never in SQLite, in a log, in an export, or in a backup.
 
@@ -139,8 +167,12 @@ APP-21.
 - Backup writes one archive. It holds `app.sqlite` and every plugin's data folder, and nothing else. Each SQLite file goes in as a consistent snapshot, so a WAL file is never copied.
 - The archive is tar and gzip, encrypted with the `age` passphrase format. The passphrase is one the user chooses at backup time. The app does not keep it.
 - Credentials are not in the archive. After recovering, the user reconnects accounts. Progress and statuses come back as they were.
-- Recover unpacks the archive beside the data folder, swaps it in, restarts, runs any data migrations, and opens the journey at the saved phase. A wrong passphrase or a damaged file changes nothing. A backup from a newer app is refused. So is one holding anything but the data, or more than the size limit counted after decompression, because a crafted backup could otherwise reach a folder the app runs programs from.
-- A restore starts from a clean slate of running work: restored jobs and save targets are dropped, so each job needs its own start, and a model server off this computer is entered again. It leaves the keychain alone, and each key or password is tied to its server, so one keeps working only for the server it was saved for.
+- Recover unpacks the archive beside the data folder, swaps it in, restarts, runs any data migrations, and opens the journey at the saved phase.
+  - A wrong passphrase or a damaged file changes nothing.
+  - It refuses a backup from a newer app, one holding anything but the data, or one over the size limit counted after decompression. A crafted backup could otherwise reach a folder the app runs programs from.
+- A restore starts from a clean slate of running work.
+  - Restored jobs and save targets are dropped, so each job needs its own start. A model server off this computer is entered again.
+  - It leaves the keychain alone. Each key or password is tied to its server, so one keeps working only for the server it was saved for.
 
 ## Updates
 
@@ -161,13 +193,26 @@ APP-20.
 APP-27, APP-34, APP-35, APP-36. The maintainer's steps are in [releasing.md](../workflow/releasing.md).
 
 - **Branches.** Trunk-based. `main` stays releasable, and a release is a tag on it. A `release/X.Y` branch is cut from a tag only for a fix that must ship while `main` has moved on. When collaborators join, `main` gets protection and pull requests.
-- **Version.** One SemVer version for the app and its built-in plugins. The workspace `Cargo.toml` is the source. `tools/release/version.mjs` sets it in `apps/desktop/src-tauri/tauri.conf.json` and `apps/desktop/package.json`, and its check fails when a copy, or the tag being built, disagrees. A pre-release is `X.Y.Z-rc.N`.
+- **Version.** One SemVer version for the app and its built-in plugins. The workspace `Cargo.toml` is the source. A pre-release is `X.Y.Z-rc.N`.
+  - `tools/release/version.mjs` sets it in `apps/desktop/src-tauri/tauri.conf.json` and `apps/desktop/package.json`.
+  - Its check fails when a copy, or the tag being built, disagrees.
 - **Notes.** `CHANGELOG.md` at the root, one section per version, written by hand for users. The release takes its text from the section for that version, and fails without one.
 - **Installers.** `bundle.targets` is the AppImage and NSIS only. NSIS installs per user, and is not Authenticode-signed. Both are built on `ubuntu-24.04`, whose NSIS 3.09 has the `Win\RestartManager.nsh` Tauri's installer script includes.
 - **Supported systems.** Linux with glibc 2.39 or newer, which the 24.04 build sets: Ubuntu 24.04, Debian 13, Fedora 40, Linux Mint 22, and later. 64-bit Windows 10 and 11. The README and every release's notes list them. The list changes only with the build runner.
-- **Build.** `.github/workflows/build.yml` runs on a tag `v*`: the version check, then in one `ubuntu-24.04` job `pnpm tauri build` for the AppImage and `pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis` for the Windows setup, kept as workflow artifacts. There is no Windows runner. It holds no key and does not run `pnpm check`, which stays local. Swatinem/rust-cache, pinned to a commit, speeds the build job only.
-- **Sign and stage.** `.github/workflows/release.yml` is started by hand for a tag whose build passed, and pressing Run is the approval. It takes that build's artifacts, signs each installer with `tauri signer sign` using the app key and its password from repo secrets, and runs `tools/release/feed.mjs`. It checks every signature against the public key in the repo variable `UPDATE_PUBLIC_KEY`, with Node's own crypto, writes the notes, and writes `latest.json` with each file named but not addressed. It then makes a draft GitHub release with every file and the changelog text. An `-rc.N` tag is marked pre-release, and its feed file is left out. The steps run in that order and stop on the first failure, so a draft exists only when every file does, and a failed run deletes a draft it started.
-- **Keys and actions.** The key is a repo secret, read only by the sign job, and never echoed. Every action is pinned to a commit SHA (SEC-SUPPLY). The build job, which runs the cache action, has no secrets. `cargo-xwin` downloads the Windows SDK and CRT from Microsoft during the build, which accepts Microsoft's licence, and that download is not pinned by hash. The AppImage step downloads `linuxdeploy` pinned by Tauri, and its AppImage plugin from that plugin's `continuous` release, which is not pinned. A private repo cannot require an approver on an environment, so the repo secret is revisited when collaborators get write access, or when the repo goes public.
+- **Build.** `.github/workflows/build.yml` runs on a tag `v*`. It holds no key, and does not run `pnpm check`, which stays local.
+  1. The version check.
+  2. In one `ubuntu-24.04` job, `pnpm tauri build` for the AppImage, and `pnpm tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis` for the Windows setup. There is no Windows runner.
+  3. Both are kept as workflow artifacts.
+  - Swatinem/rust-cache, pinned to a commit, speeds the build job only.
+- **Sign and stage.** `.github/workflows/release.yml` is started by hand for a tag whose build passed. Pressing Run is the approval. The steps stop on the first failure, so a draft exists only when every file does, and a failed run deletes a draft it started.
+  1. Take that build's artifacts.
+  2. Sign each installer with `tauri signer sign`, using the app key and its password from repo secrets.
+  3. Run `tools/release/feed.mjs`. It checks every signature against the public key in the repo variable `UPDATE_PUBLIC_KEY`, with Node's own crypto. It writes the notes, and `latest.json` with each file named but not addressed.
+  4. Make a draft GitHub release with every file and the changelog text. An `-rc.N` tag is marked pre-release, and its feed file is left out.
+- **Keys and actions.** Every action is pinned to a commit SHA (SEC-SUPPLY).
+  - The key is a repo secret, read only by the sign job, and never echoed. The build job, which runs the cache action, has no secrets.
+  - A private repo cannot require an approver on an environment, so the repo secret is revisited when collaborators get write access, or when the repo goes public.
+  - Not pinned by hash: `cargo-xwin` downloads the Windows SDK and CRT from Microsoft during the build, which accepts Microsoft's licence. The AppImage step's linuxdeploy plugin comes from its `continuous` release. `linuxdeploy` itself is pinned by Tauri.
 - **Publish.** Chunk 19e copies a draft's files to the host under `/app/`, writes `latest.json` last, and publishes the draft. It sets the address and public key in `update.rs`.
 
 ## No telemetry
@@ -183,22 +228,39 @@ When the user turns AI on and keeps the local default:
 - If an Ollama server answers at the address in Settings, 127.0.0.1 until changed, the app offers to use it. An address outside this computer and its private network must use https. Plain http on the private network is allowed, and the assistant panel says the link is not encrypted. The address is checked again before each question.
 - A model on the app's list runs only on the app's runner. If the runner is missing, chat refuses, so the question never goes to Ollama instead.
 - Otherwise the app offers to download a llama.cpp server and the recommended model into `models/` in the data folder, with the size shown first and a cancel (APP-13). Both are pinned by checksum, and a file that does not match is refused. The download is an app job that resumes after a quit.
-- The app starts the runner on 127.0.0.1 with a random port and a random key, using the Vulkan build, on the graphics card and then the processor. Only the app has the key, so other programs on the computer cannot ask the runner anything. Someone who wants CUDA uses Ollama. A download starts it once to see it answer, then stops it, so it holds no memory until chat needs it.
+- The app starts the runner on 127.0.0.1 with a random port and a random key, using the Vulkan build, on the graphics card and then the processor.
+  - Only the app has the key, so other programs on the computer cannot ask the runner anything.
+  - Someone who wants CUDA uses Ollama.
+  - A download starts it once to see it answer, then stops it, so it holds no memory until chat needs it.
 - A download has its own thread, so it does not hold up plugin jobs on the shared runner. It shows in the job list as an app job.
 - No runner ships in the installer.
 
-A cloud model is a second opt-in with its own confirmation for each address (APP-14). It is any service with an OpenAI-compatible API, set up beside the local models in `crates/core/src/ai/cloud.rs`. Its API key goes in the keychain. The app has no vendor list: every service gets the same request, with the app's name and a random id for each conversation, and an address that names an API version is used as given. Connect sends one fixed test message, and a refused call shows the service's own words. Core refuses a cloud model the user has not confirmed. A chat moved to a cloud model, or to another address, sends none of its earlier lines.
+A cloud model is a second opt-in with its own confirmation for each address (APP-14). It is any service with an OpenAI-compatible API, set up beside the local models in `crates/core/src/ai/cloud.rs`.
+
+- **Key.** Its API key goes in the keychain.
+- **No vendor list.** Every service gets the same request, with the app's name and a random id for each conversation. An address that names an API version is used as given.
+- **Connect** sends one fixed test message. A refused call shows the service's own words.
+- **Confirmed only.** Core refuses a cloud model the user has not confirmed.
+- **Switching.** A chat moved to a cloud model, or to another address, sends none of its earlier lines.
 
 A plugin's AI actions are declared in its manifest and built through the plugin API. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
 
 The runner, the model downloads, and the panel are all in the app. A plugin ships none of them. The panel, plugin instructions, model switching, recommendations, and conversations are built. A plugin's tools arrived with chunk 20d, and the user's own tool comes with 20e.
 
 - **Instructions.** A plugin supplies its own instructions through the plugin trait, from a text file in its `data/` folder, and the app adds what the user asked (APP-29). The panel shows them, read only. With the conversation, that is all the assistant sees unless a tool adds more.
-- **Actions.** An action starts from a control the user pressed, and the model calls nothing, in `crates/core/src/ai/actions.rs`. `assistant_topic` returns the panel's topic: its label, fixed note, suggested prompts, and the data for each question, read afresh and sent as a marked data block. `assistant_draft` returns a one-off request with no conversation. A tool is offered only with AI on, and never one the user declined.
+- **Actions.** An action starts from a control the user pressed, and the model calls nothing, in `crates/core/src/ai/actions.rs`. A tool is offered only with AI on, and never one the user declined.
+  - `assistant_topic` returns the panel's topic: its label, fixed note, suggested prompts, and the data for each question, read afresh and sent as a marked data block.
+  - `assistant_draft` returns a one-off request with no conversation.
 - **Chat.** Ollama and the downloaded runner stream the same `/v1/chat/completions` format, so one client serves both, in `crates/core/src/ai/chat.rs`. The panel draws a reply through a small parser in the ui-kit: paragraphs, bold, headings, lists, and tables, as our own components, with no raw HTML. Anything else shows as text, so a reply cannot add links, images, or controls.
 - **The runner while chatting.** It starts on the first question, stays up for the next, and stops after 10 idle minutes, on quit, or before a restart, so it holds gigabytes only while in use. One runs at a time.
-- **Model list.** The app keeps a vetted list of models, with each one's size and download, in `crates/core/src/ai/models.rs`: Gemma 4 E4B, recommended, and Gemma 4 26B. A manifest may name one by id, with a reason, as its recommendation, and the panel shows a fixed card for it (APP-30). An id that is not on the list shows nothing. A model's reply cannot start a download.
-- **User's own tools.** In Advanced, the user can connect MCP servers they run (APP-32), through the `rmcp` crate over HTTP, with only an address. A plugin's manifest lists `tool_uses` in plain words, and each plugin has Ask each time, Allow, or Off for each (APP-33), kept in the app database. Core matches a line to a tool by its name and by taking one text input. A proposal's fixed steps are one search, then up to the plugin's limit of the https results. Core makes every call, so a model calls nothing and a page cannot add a step.
+- **Model list.** The app keeps a vetted list of models, with each one's size and download, in `crates/core/src/ai/models.rs`: Gemma 4 E4B, recommended, and Gemma 4 26B.
+  - A manifest may name one by id, with a reason, as its recommendation. The panel shows a fixed card for it (APP-30). An id not on the list shows nothing.
+  - A model's reply cannot start a download.
+- **User's own tools.** In Advanced, the user can connect MCP servers they run (APP-32), through the `rmcp` crate over HTTP, with only an address.
+  - A plugin's manifest lists `tool_uses` in plain words. Each plugin has Ask each time, Allow, or Off for each (APP-33), kept in the app database.
+  - Core matches a line to a tool by its name and by taking one text input.
+  - A proposal's fixed steps are one search, then up to the plugin's limit of the https results.
+  - Core makes every call, so a model calls nothing and a page cannot add a step.
 - **Proposals.** A plugin can ask for a structured reply, in `crates/core/src/ai/proposal.rs`. Core calls the tool, asks the model for JSON, and holds the reply in memory. The plugin reads it for the panel and stores it only on Save, so the page never hands back what is saved. It ends with its topic.
 - **Model choice.** Core stores a model per plugin, and falls back to the default from Settings (APP-31).
 - **Conversations.** They are held in memory, per plugin, until the app quits. They are never written to disk, so they are not in a backup.
@@ -213,4 +275,9 @@ These stay under "Open questions" in the [build order](../log/build-order.md#ope
 
 ## Window sizes
 
-The window can be from 800 by 560 up (APP-25). There is one breakpoint, at 1100 wide, set once in `packages/ui-kit/src/tokens.css` (the shell width) and in each ui-kit piece that changes shape: `PartLayout`, `BlockGrid`, and `ListDetail`. The shell and Settings in the app have their own narrow rules at the same width. A plugin page builds from those pieces and adds no breakpoint of its own. A debug build reads `FREEORBIT_WINDOW_SIZE=800x560` to open small, which the app-testing skill uses through `start --size`.
+The window can be from 800 by 560 up (APP-25).
+
+- **One breakpoint**, at 1100 wide. It is set once in `packages/ui-kit/src/tokens.css` (the shell width), and in each ui-kit piece that changes shape: `PartLayout`, `BlockGrid`, and `ListDetail`.
+- **The shell and Settings** have their own narrow rules at the same width.
+- **A plugin page** builds from those pieces and adds no breakpoint of its own.
+- **Testing.** A debug build reads `FREEORBIT_WINDOW_SIZE=800x560` to open small, which the app-testing skill uses through `start --size`.

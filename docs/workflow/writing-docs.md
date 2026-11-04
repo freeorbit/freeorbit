@@ -6,6 +6,35 @@ How to write Freeorbit docs so later steps can rely on them.
 
 Put new material in the file that already owns that topic. The index is [docs/README.md](../README.md). Do not append notes to raw research exports under `docs/research/`. Add a new research file, or summarize into `landscape.md` and say what you added.
 
+## At a glance
+
+A person reads a doc by skimming. An agent reads it by searching. Both need short, separate pieces.
+
+- **Lead.** The first line under a heading says what the section is for, in one sentence.
+- **Short blocks.** A paragraph is three sentences or fewer. A bullet is one idea, about 40 words.
+- **Limit.** `pnpm doc:check` fails a paragraph or bullet over 60 words. Code, tables, and headings do not count.
+- **Split a long bullet.** Keep the bold name and the rule on the first line. Put each detail in a sub-bullet under it.
+- **Tables** hold anything compared across the same columns, such as options, tools, or states.
+- **Steps** are a numbered list, one action per step.
+- **No repeats.** Link to the file that owns a fact rather than retelling it.
+
+A rule doc or an architecture doc follows this shape:
+
+```markdown
+# Title
+
+One sentence: what this file is for, and who reads it.
+
+## Part
+
+One sentence: what this part decides.
+
+- **Name.** The rule or fact, in one sentence.
+  - A detail, an exception, or the reason.
+```
+
+Some docs predate the limit. `LOOSE` in `tools/docs/doc-check.mjs` lists them, and `pnpm doc:facts growth` counts their long blocks. Take a doc off the list when it is tightened. A new doc is never added to it.
+
 ## IDs
 
 Stories use stable IDs that are never reused.
@@ -48,7 +77,7 @@ The append-only records live in `docs/log/`. They grow every chunk, so nobody re
 - A script that cuts a log matches a heading as a whole line (`^## Open$`), because `## Open` is also inside `### Open`.
 - What is settled moves to its own file, as closed findings and resolved questions do, so the live file stays the size of what is left to do.
 
-`pnpm doc:facts` reports a log that has outgrown its line.
+`pnpm doc:find` prints an entry by what it starts with, and `pnpm doc:facts` reports a log that has outgrown its line.
 
 ## Decisions and open questions
 
@@ -82,4 +111,9 @@ docs/plugins/<plugin-id>/
   design/screens.md
 ```
 
-`<plugin-id>` is lowercase, hyphenated, and stable (`uplink`). Add a frames folder with that same id, as in [frames.md](../design/frames.md). Add `architecture.md`, `test-data-rules.md`, and `test-data.md` when the plugin reaches Step 3. How the two test-data files are written is in [test-data-process.md](test-data-process.md). Its code goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md). After adding the folder, add an index row in [docs/README.md](../README.md) and a section under [Areas in the build order](../log/build-order.md#areas).
+`<plugin-id>` is lowercase, hyphenated, and stable (`uplink`).
+
+- **Frames.** Add a frames folder with that same id, as in [frames.md](../design/frames.md).
+- **Step 3.** Add `architecture.md`, `test-data-rules.md`, and `test-data.md`. How the two test-data files are written is in [test-data-process.md](test-data-process.md).
+- **Code** goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md).
+- **Index.** Add a row in [docs/README.md](../README.md) and a section under [Areas in the build order](../log/build-order.md#areas).
