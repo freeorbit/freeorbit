@@ -16,7 +16,7 @@ fn ready_with(built: crate::uplink::takeout::Built) -> (tempfile::TempDir, Core)
     crate::scenarios::fresh(&core).unwrap();
     core.install(UPLINK, &[]).unwrap();
     let ctx = core.context(UPLINK).unwrap();
-    gmail::start_journey(&ctx).unwrap();
+    ctx.start_journey().unwrap();
     let path = core.data_dir().join("Takeout.zip");
     crate::uplink::takeout::write_zip(&built, &path).unwrap();
     core.note_file(UPLINK, gmail::FILE_KEY, &path).unwrap();

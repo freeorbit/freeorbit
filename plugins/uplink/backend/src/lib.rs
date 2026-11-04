@@ -34,13 +34,10 @@ mod tell;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use freeorbit_plugin_api::rusqlite::OptionalExtension;
 use freeorbit_plugin_api::{
     AssistantDraft, AssistantProposal, AssistantTopic, CoreStep, JobRun, JobSnapshot, Manifest,
     Migration, Plugin, PluginContext, PluginError, ProposalAsk,
 };
-use serde::{Deserialize, Serialize};
-use specta::Type;
 
 pub use assistant::{
     draft as assistant_draft, providers_topic_with, topic as assistant_topic, DRAFT_ACTION,
@@ -53,6 +50,7 @@ pub use finish::watch::{
     Watch, WatchMode, WatchProblem, WatchSender, FILE_KEY as WATCH_FILE_KEY,
 };
 pub use finish::{retire, set_backup, view as finish_view, BackupState, Finish, RetireChoice};
+pub use freeorbit_plugin_api::JourneyStatus;
 pub use gmail_imap::{
     connect as gmail_imap_connect, disconnect as gmail_imap_disconnect, read as gmail_imap_read,
     recount as gmail_imap_recount, view as gmail_imap_view, GmailFolder, GmailImap,
@@ -128,14 +126,6 @@ pub use tell::{
 pub const ID: &str = "uplink";
 
 const MANIFEST: &str = include_str!("../../manifest.toml");
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "kebab-case")]
-pub enum JourneyStatus {
-    NotStarted,
-    InProgress,
-    Finished,
-}
 
 #[derive(Debug, Default)]
 pub struct Uplink;
@@ -260,36 +250,6 @@ impl Plugin for Uplink {
     }
 }
 
-/// Whether the Gmail journey has started.
-pub fn journey_status(ctx: &PluginContext) -> Result<JourneyStatus, PluginError> {
-    ctx.with_db(|conn| {
-        let status: Option<String> = conn
-            .query_row("SELECT status FROM journey WHERE id = 1", [], |row| {
-                row.get(0)
-            })
-            .optional()?;
-        Ok(match status.as_deref() {
-            Some("in-progress") => JourneyStatus::InProgress,
-            Some("finished") => JourneyStatus::Finished,
-            _ => JourneyStatus::NotStarted,
-        })
-    })
-}
-
-/// Opening the plugin records the journey as in progress (APP-09).
-/// A finished journey stays finished.
-pub fn start_journey(ctx: &PluginContext) -> Result<JourneyStatus, PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO journey (id, status) VALUES (1, 'in-progress')
-             ON CONFLICT(id) DO NOTHING",
-            [],
-        )?;
-        Ok(())
-    })?;
-    journey_status(ctx)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -305,9 +265,9 @@ mod tests {
     fn a_new_journey_is_not_started() {
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
-        assert_eq!(journey_status(&ctx).unwrap(), JourneyStatus::NotStarted);
-        assert_eq!(start_journey(&ctx).unwrap(), JourneyStatus::InProgress);
-        assert_eq!(start_journey(&ctx).unwrap(), JourneyStatus::InProgress);
+        assert_eq!(ctx.journey_status().unwrap(), JourneyStatus::NotStarted);
+        assert_eq!(ctx.start_journey().unwrap(), JourneyStatus::InProgress);
+        assert_eq!(ctx.start_journey().unwrap(), JourneyStatus::InProgress);
     }
 
     #[test]

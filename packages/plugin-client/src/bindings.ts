@@ -140,7 +140,7 @@ export const commands = {
 	/**  Save where the user is, as they move (APP-09, APP-10). Quitting leaves it. */
 	setJourneyPlace: (pluginId: string, part: string, item: string) => typedError<JourneyPlace, CommandError>(__TAURI_INVOKE("set_journey_place", { pluginId, part, item })),
 	/**  Record the Downlink journey as in progress (APP-09). */
-	downlinkStartJourney: () => typedError<DownlinkJourneyStatus, CommandError>(__TAURI_INVOKE("downlink_start_journey")),
+	downlinkStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("downlink_start_journey")),
 	/**  What the overview blocks show (DR-01). */
 	downlinkOverview: () => typedError<DownlinkOverview_Serialize, CommandError>(__TAURI_INVOKE("downlink_overview")),
 	/**  Every country the user can pick, with its law and regulator (DR-02). */
@@ -722,8 +722,6 @@ export type DataFolder_Serialize = {
 
 /**  Compact puts more rows on a screen. */
 export type Density = "comfortable" | "compact";
-
-export type DownlinkJourneyStatus = "not-started" | "in-progress" | "finished";
 
 /**
  *  What the overview shows (DR-01). The rest of its counts come with the

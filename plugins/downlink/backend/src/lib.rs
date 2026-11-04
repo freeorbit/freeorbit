@@ -9,12 +9,12 @@ mod residence;
 
 use std::sync::OnceLock;
 
-use freeorbit_plugin_api::rusqlite::OptionalExtension;
 use freeorbit_plugin_api::{Manifest, Migration, Plugin, PluginContext, PluginError};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use specta::Type;
 
 pub use dates::{due_date, BadDate, Date};
+pub use freeorbit_plugin_api::JourneyStatus;
 pub use laws::{shipped as shipped_laws, Country, IdRule, Law, Laws, Regulator, Rule};
 pub use residence::{
     country_choices, residence, set_residence, CountryChoice, LawView, RegulatorView, Residence,
@@ -24,15 +24,6 @@ pub use residence::{
 pub const ID: &str = "downlink";
 
 const MANIFEST: &str = include_str!("../../manifest.toml");
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "kebab-case")]
-#[serde(rename = "DownlinkJourneyStatus")]
-pub enum JourneyStatus {
-    NotStarted,
-    InProgress,
-    Finished,
-}
 
 /// What the overview shows (DR-01). The rest of its counts come with the
 /// chunks that build requests (chunks 29 to 31).
@@ -64,35 +55,6 @@ impl Plugin for Downlink {
     fn migrations(&self) -> &'static [Migration] {
         migrations::MIGRATIONS
     }
-}
-
-/// Whether the journey has started, from the plugin's own database.
-pub fn journey_status(ctx: &PluginContext) -> Result<JourneyStatus, PluginError> {
-    ctx.with_db(|conn| {
-        let status: Option<String> = conn
-            .query_row("SELECT status FROM journey WHERE id = 1", [], |row| {
-                row.get(0)
-            })
-            .optional()?;
-        Ok(match status.as_deref() {
-            Some("in-progress") => JourneyStatus::InProgress,
-            Some("finished") => JourneyStatus::Finished,
-            _ => JourneyStatus::NotStarted,
-        })
-    })
-}
-
-/// Opening the plugin records the journey as in progress (APP-09).
-pub fn start_journey(ctx: &PluginContext) -> Result<JourneyStatus, PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO journey (id, status) VALUES (1, 'in-progress')
-             ON CONFLICT(id) DO NOTHING",
-            [],
-        )?;
-        Ok(())
-    })?;
-    journey_status(ctx)
 }
 
 /// What the overview shows, read afresh on each open (DR-01).
@@ -132,8 +94,8 @@ mod tests {
     fn a_fresh_plugin_has_no_residence_and_no_companies() {
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
-        assert_eq!(journey_status(&ctx).unwrap(), JourneyStatus::NotStarted);
-        assert_eq!(start_journey(&ctx).unwrap(), JourneyStatus::InProgress);
+        assert_eq!(ctx.journey_status().unwrap(), JourneyStatus::NotStarted);
+        assert_eq!(ctx.start_journey().unwrap(), JourneyStatus::InProgress);
         let view = overview(&ctx).unwrap();
         assert!(view.residence.is_none());
         assert_eq!(view.companies, 0);

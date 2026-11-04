@@ -22,7 +22,7 @@ fn ready() -> (tempfile::TempDir, Core) {
     crate::scenarios::fresh(&core).unwrap();
     core.install(UPLINK, &[]).unwrap();
     let ctx = core.context(UPLINK).unwrap();
-    gmail::start_journey(&ctx).unwrap();
+    ctx.start_journey().unwrap();
     let path = core.data_dir().join("Takeout.zip");
     let built = takeout::build(takeout::Profile::Small, crate::DEFAULT_SEED);
     takeout::write_zip(&built, &path).unwrap();

@@ -36,7 +36,7 @@ fn setup() -> Option<(&'static Greenmail, Setup)> {
     crate::scenarios::fresh(&core).unwrap();
     core.install(UPLINK, &[]).unwrap();
     let ctx = core.context(UPLINK).unwrap();
-    gmail::start_journey(&ctx).unwrap();
+    ctx.start_journey().unwrap();
     gmail::pick_provider(&ctx, "fastmail").unwrap();
     gmail::use_address(&ctx, &new_user).unwrap();
     core.approve_host(UPLINK, gmail::GMAIL_IMAP_HOST_ID, "127.0.0.1", server.port)
