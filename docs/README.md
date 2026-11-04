@@ -101,4 +101,4 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 
 ## Adding something
 
-Follow [workflow/writing-docs.md](workflow/writing-docs.md) for a new plugin's files. Then add a row in this index and a section under Areas in the build order. Do not retell the change here.
+Follow [workflow/writing-docs.md](workflow/writing-docs.md) for a new plugin's files. Then add a row in this index and a section under Area details in the build order. Do not retell the change here.

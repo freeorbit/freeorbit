@@ -116,4 +116,4 @@ docs/plugins/<plugin-id>/
 - **Frames.** Add a frames folder with that same id, as in [frames.md](../design/frames.md).
 - **Step 3.** Add `architecture.md`, `test-data-rules.md`, and `test-data.md`. How the two test-data files are written is in [test-data-process.md](test-data-process.md).
 - **Code** goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md).
-- **Index.** Add a row in [docs/README.md](../README.md) and a section under [Areas in the build order](../log/build-order.md#areas).
+- **Index.** Add a row in [docs/README.md](../README.md) and a row under [Areas in the build order](../log/build-order.md#areas), with a section under [Area details](../log/build-order.md#area-details).
