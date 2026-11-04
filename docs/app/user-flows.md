@@ -125,7 +125,7 @@ flowchart TD
 
 ## Release a version
 
-Covers APP-27, APP-34, APP-35, and APP-36. Only the maintainer takes this path. Pre-releases stop at the draft and are never published to the feed.
+Covers APP-27, APP-34, APP-35, APP-36, and APP-38. Only the maintainer takes this path. Pre-releases are published on GitHub as pre-releases and never reach the feed. The host step waits on APP-38.
 
 ```mermaid
 flowchart TD
@@ -138,9 +138,12 @@ flowchart TD
   approve -->|no| nothing
   approve -->|yes| draft[Signed draft release with feed file]
   draft --> rc{Pre-release?}
-  rc -->|yes| hand[Marked pre-release, installed by hand]
+  rc -->|yes| prepub[Published on GitHub as a pre-release, installed by hand]
   rc -->|no| review[Maintainer tries the draft]
-  review --> publish[Publish to the host, feed last]
+  review --> publish[Published on GitHub as a release]
+  publish --> host{Update host set up?}
+  host -->|no| byhand[Installed by hand]
+  host -->|yes| feed[Copied to the host, feed last]
 ```
 
 ## Choose appearance

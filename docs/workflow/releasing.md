@@ -1,6 +1,6 @@
 # Releasing
 
-How a version is made, from the version bump to a signed draft release. The design and the reasons are in [architecture.md](../app/architecture.md#releases). Publishing to the host comes with chunk 19e.
+How a version is made, from the version bump to a signed draft release. The design and the reasons are in [architecture.md](../app/architecture.md#releases). Publishing on GitHub comes with chunk 19e, and the update host with chunk 19j.
 
 ## Branches
 
@@ -41,7 +41,7 @@ How a version is made, from the version bump to a signed draft release. The desi
    ```
 
    It signs both installers, checks each signature against the public key, and makes a draft release with the installers, their `.sig` files, `latest.json`, and the changelog section as its notes. A failed run leaves no draft. A tag that already has a release or draft is refused, so delete the old draft to sign again.
-7. Try the draft's installers, then publish (chunk 19e).
+7. Try the draft's installers, then publish it on GitHub (chunk 19e). Until the update host exists (chunk 19j), no copy updates itself.
 
 A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. Its notes are its own section if there is one, or else Unreleased. Its draft is marked pre-release and has no `latest.json`, so it never reaches the update feed. It is installed by hand from the draft or the published GitHub pre-release.
 
