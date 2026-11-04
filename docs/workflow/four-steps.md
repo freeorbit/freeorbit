@@ -77,8 +77,8 @@ Stories and frames drift apart as both grow. Each chunk checks them in both dire
 
 When the check finds a drift, stop the part of the chunk that depends on it. Tell Ken what drifted, with the story ID and the frame name, and ask how to close it. Suggest one fix and say why: draw a frame, change the story, or drop the element. Do not settle it by building a guess. Work that does not depend on it can go on.
 
-Log the open drift under "Open questions" in [build-order.md](../log/build-order.md#open-questions) until Ken answers. Once he answers, the fix goes back through Step 1 or Step 2, then the chunk continues.
+Log the open drift in [open-questions.md](../log/open-questions.md) until Ken answers. Once he answers, the fix goes back through Step 1 or Step 2, then the chunk continues.
 
 ## What to do with an idea that arrives early
 
-If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, write it under "Open questions" in [build-order.md](../log/build-order.md#open-questions). Do not treat it as decided. Agreed decisions go in [decisions.md](../log/decisions.md).
+If a tech choice, a library, or a behavior shows up during Step 1 or Step 2, write it in [open-questions.md](../log/open-questions.md). Do not treat it as decided. Agreed decisions go in [decisions.md](../log/decisions.md).

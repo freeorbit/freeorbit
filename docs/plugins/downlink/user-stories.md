@@ -6,7 +6,7 @@ Every story in the phases finishes with the AI assistant off and with no model d
 
 The overview and every step explain themselves in step help (APP-23), which the user can hide one step at a time. Each step story says what its help covers.
 
-The letters, the deadline rules, and the regulators are shipped data, one row per law. They are read against the law text before they ship. See "Downlink: legal reading" in [build-order.md](../../log/build-order.md#not-tied-to-a-chunk-yet).
+The letters, the deadline rules, and the regulators are shipped data, one row per law. They are read against the law text before they ship. See "Downlink: legal reading" in [build-order.md](../../log/open-questions.md#not-tied-to-a-chunk-yet).
 
 ## Overview
 

@@ -1,6 +1,6 @@
 # Resolved questions
 
-Open questions from the [build order](build-order.md#open-questions) that are settled, oldest first. Kept so the reason behind a chunk is not lost. The decision itself is in [decisions.md](decisions.md). Search it for a topic or a date, and never read it in full.
+Questions from [open-questions.md](open-questions.md) that are settled, oldest first. Kept so the reason behind a chunk is not lost. The decision itself is in [decisions.md](decisions.md). Search it for a topic or a date, and never read it in full.
 
 - **Tech stack and data (Step 3).** Answered 2026-10-27 in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Privacy.** Answered 2026-10-27: no telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

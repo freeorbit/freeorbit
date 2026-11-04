@@ -50,7 +50,7 @@ cargo install --locked cargo-audit cargo-deny cargo-machete cargo-fuzz
 
 ## Linux only
 
-These work on Linux and have not been tried elsewhere. The app itself is meant to run on Windows too, and [the build order](../log/build-order.md#open-questions) says what is untested there.
+These work on Linux and have not been tried elsewhere. The app itself is meant to run on Windows too, and [open-questions.md](../log/open-questions.md) says what is untested there.
 
 - **Agent app testing.** `.claude/skills/app-testing/scripts/app.mjs` uses `systemd-run` for its memory cap, and `/tmp`. Without systemd, an agent can run every check but cannot drive the app.
 - **The screen review.** `.claude/skills/screen-review/scripts/sweep.mjs` drives the app through `app.mjs`, so it needs the same.

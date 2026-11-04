@@ -67,7 +67,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 
 ## Rules
 
-- **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for the app and for each plugin. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea under "Open questions" in [build-order.md](docs/log/build-order.md#open-questions).
+- **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for the app and for each plugin. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea in [open-questions.md](docs/log/open-questions.md).
 - **Chunks.** Run the [chunk-start](docs/workflow/four-steps.md#chunk-start) and [chunk-end](docs/workflow/four-steps.md#chunk-end) steps. Ask Ken once at the start, and do not build the part that depends on an answer. Chunk end runs the `code-review-ledger` skill before the commit proposal.
 - **No real personal data.** Development and tests use only the synthetic data from `tools/testdata`, following [test-data-process.md](docs/workflow/test-data-process.md).
 - **Code** follows [code-standards.md](docs/workflow/code-standards.md).
@@ -88,7 +88,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 | Kind | File |
 | --- | --- |
 | Agreed decision | `docs/log/decisions.md` |
-| Unresolved question | "Open questions" in `docs/log/build-order.md`, under the chunk it blocks |
+| Unresolved question | `docs/log/open-questions.md`, under the chunk it blocks |
 | App story or flow | `docs/app/user-stories.md`, `docs/app/user-flows.md` |
 | Plugin work | `docs/plugins/<plugin-id>/` |
 | App architecture and repo layout | `docs/app/architecture.md`, `docs/app/project-structure.md` |
