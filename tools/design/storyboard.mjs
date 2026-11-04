@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Writes each area's storyboard: its review PNGs in the order its screen list
+// gives them, under the screen list's headings, with the stories and the
+// caption. Then lists the frames changed since main, in that same order, for
+// the person reviewing. It reads the screen lists' shape and knows no feature.
+//
+//   node tools/design/storyboard.mjs           write every storyboard
+//   node tools/design/storyboard.mjs --check   list the stale ones, write nothing
+
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
+
+/** Each area's screen list, found by the repo's shape: `[area, path]`. */
+export function screenLists(tracked) {
+  return tracked
+    .map((path) => [path.match(/^docs\/(?:(app)|plugins\/([^/]+))\/design\/screens\.md$/), path])
+    .filter(([match]) => match)
+    .map(([match, path]) => [match[1] ?? match[2], path]);
+}
+
+/** The storyboard's path for an area. */
+export const storyboardPath = (area) => `docs/design/review/${area}/storyboard.md`;
+
+/** The frames in a screen list, in order, each under the heading above it. */
+export function frames(text) {
+  const out = [];
+  let section = "";
+  for (const line of text.split("\n")) {
+    section = line.match(/^#{2,3} (.+)$/)?.[1] ?? section;
+    const row = line.match(/^\| `([a-z0-9-]+)` \| (.*?) \| (.*) \|$/);
+    if (row) out.push({ frame: row[1], stories: row[2], caption: row[3], section });
+  }
+  return out;
+}
+
+// Frames in a row of the grid. Two stay readable at GitHub's page width.
+const COLUMNS = 2;
+
+/** An HTML table of thumbnails, COLUMNS to a row, each linking to its PNG. */
+export function grid(rows) {
+  const out = ["<table>"];
+  for (let i = 0; i < rows.length; i += COLUMNS) {
+    out.push("<tr>");
+    for (const row of rows.slice(i, i + COLUMNS)) {
+      out.push(
+        `<td width="50%" valign="top"><a href="${row.frame}.png"><img src="${row.frame}.png" alt="${row.frame}" width="100%"></a><br><b>${row.n}. ${row.frame}</b><br>${row.stories}</td>`,
+      );
+    }
+    out.push("</tr>");
+  }
+  out.push("</table>");
+  return out;
+}
+
+/** The storyboard Markdown for one area. */
+export function storyboard(area, list, text) {
+  const title = text.match(/^# (.+)$/m)?.[1] ?? area;
+  const all = frames(text);
+  const out = [
+    `# ${title}: storyboard`,
+    "",
+    `Written by \`pnpm design:storyboard\` from [the screen list](../../../${list.replace(/^docs\//, "")}). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.`,
+    "",
+  ];
+  const numbered = all.map((row, i) => ({ ...row, n: i + 1 }));
+  const sections = [];
+  for (const row of numbered) {
+    if (!sections.length || sections.at(-1).name !== row.section) sections.push({ name: row.section, rows: [] });
+    sections.at(-1).rows.push(row);
+  }
+  for (const { name, rows } of sections) {
+    if (name) out.push(`## ${name}`, "");
+    out.push(...grid(rows), "");
+    for (const row of rows) out.push(`${row.n}. **${row.frame}** (${row.stories}). ${row.caption}`);
+    out.push("");
+  }
+  return out.join("\n");
+}
+
+/** Frames whose HTML or PNG differs from main, committed or not, in story order. */
+export function changed(area, rows, paths) {
+  const touched = new Set(
+    paths
+      .map((path) => path.match(new RegExp(`^docs/design/(?:frames|review)/${area}/([a-z0-9-]+)\\.(?:html|png)$`))?.[1])
+      .filter(Boolean),
+  );
+  return rows.filter((row) => touched.has(row.frame)).map((row) => row.frame);
+}
+
+function git(args) {
+  return execFileSync("git", args, { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
+}
+
+function main() {
+  const check = process.argv.includes("--check");
+  const tracked = git(["ls-files", "--cached", "--others", "--exclude-standard"]);
+  let base = null;
+  try {
+    base = git(["merge-base", "HEAD", "main"])[0];
+  } catch {
+    // No main branch here, so nothing to compare with.
+  }
+  const since = base ? [...git(["diff", "--name-only", base]), ...git(["ls-files", "--others", "--exclude-standard"])] : [];
+  let stale = 0;
+  for (const [area, list] of screenLists(tracked)) {
+    const text = readFileSync(join(ROOT, list), "utf8");
+    const path = storyboardPath(area);
+    const want = storyboard(area, list, text);
+    const have = existsSync(join(ROOT, path)) ? readFileSync(join(ROOT, path), "utf8") : null;
+    if (check) {
+      if (have !== want) {
+        stale += 1;
+        console.log(`${path}: out of date, run pnpm design:storyboard`);
+      }
+      continue;
+    }
+    if (have !== want) writeFileSync(join(ROOT, path), want);
+    const review = changed(area, frames(text), since);
+    if (review.length) console.log(`${area}, to review in this order: ${review.join(", ")}`);
+  }
+  if (check) process.exit(stale === 0 ? 0 : 1);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

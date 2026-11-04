@@ -23,11 +23,24 @@ The order every area's stories are built in, chunk by chunk. A chunk is one smal
 
 ## Areas
 
-Each area has a section here from its Step 1. Its Steps line says where Steps 1 to 3 stand, with the date and a link. Update it when a step starts or finishes. Step 4 is [Chunks](#chunks), and then [chunks-done.md](chunks-done.md).
+Each area has a row in this table and a section below from its Step 1. A cell starts with one of four words: Done, Waiting on Ken, In progress, or Not started. Then comes the date, and what it waits on, if anything. `pnpm doc:check` holds each cell to those words. Update the cell when a step starts or finishes, and add a dated line to the area's History. Build is Step 4: its chunks are in [Chunks](#chunks), and then in [chunks-done.md](chunks-done.md).
+
+| Area | Stories | Frames | Architecture | Build |
+| --- | --- | --- | --- | --- |
+| [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19e, APP-37 |
+| [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 |
+| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Not started | Not started |
 
 ### App
 
-Steps: stories done 2026-10-29, APP-25 accepted 2026-10-30, APP-29 to APP-32 accepted 2026-10-30. [Frames](../design/frames/app) accepted 2026-10-29, the chunk 19, 19b, and 20 frames 2026-10-30, and the chunk 20b frames 2026-10-31. [Architecture](../app/architecture.md) done 2026-10-27. APP-32 and APP-33, and the chunk 25 frames, accepted 2026-11-03. APP-27 split into APP-27 and APP-34 to APP-36, stories accepted 2026-11-03, no frames, [release architecture](../app/architecture.md#releases) done 2026-11-03. APP-37 accepted 2026-11-04, no frames.
+History:
+
+- 2026-10-27: [architecture](../app/architecture.md) done.
+- 2026-10-29: stories done, and [frames](../design/frames/app) accepted.
+- 2026-10-30: APP-25 and APP-29 to APP-32 accepted, and the chunk 19, 19b, and 20 frames.
+- 2026-10-31: the chunk 20b frames accepted.
+- 2026-11-03: APP-32, APP-33, and the chunk 25 frames accepted. APP-27 split into APP-27 and APP-34 to APP-36, stories accepted, no frames, and the [release architecture](../app/architecture.md#releases) done.
+- 2026-11-04: APP-37 and `app-handover` accepted.
 
 Why this order: the shell, the catalog, and the plugin lifecycle come first because every plugin stands on them. Appearance came with the settings page in chunk 6, not in a later chunk that redraws every screen, since plugin screens use the shared color tokens. Chunks 15b and 17b apply to every screen built so far, so they depend on no one chunk. Chunks 20 to 20f come after a plugin's journey is complete, and are on that plugin's map. They run in order of outside dependencies: what is on this computer, then downloads, then the panel, then the cloud.
 
@@ -46,9 +59,16 @@ flowchart TD
   c6 --> c21[21 Appearance customization]
 ```
 
-### De-Google Gmail
+### Uplink
 
-Steps: stories accepted 2026-10-29. [Frames](../design/frames/uplink) accepted 2026-10-30. [Architecture](../plugins/uplink/architecture.md) done 2026-10-29. The [test-data spec](../plugins/uplink/test-data.md) was accepted 2026-11-02. The chunk 20d frames were accepted 2026-11-01. The chunk 20e frames were accepted 2026-11-01. GM-29 and `gm-ai-tool-ask` accepted 2026-11-03. GM-33 accepted 2026-11-04, no frame.
+History:
+
+- 2026-10-29: stories accepted, and [architecture](../plugins/uplink/architecture.md) done.
+- 2026-10-30: [frames](../design/frames/uplink) accepted.
+- 2026-11-01: the chunk 20d and 20e frames accepted.
+- 2026-11-02: the [test-data spec](../plugins/uplink/test-data.md) accepted.
+- 2026-11-03: GM-29 and `gm-ai-tool-ask` accepted.
+- 2026-11-04: GM-33 and `gm-accounts-send` accepted.
 
 Why this order: the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
 
@@ -84,7 +104,9 @@ flowchart TD
 
 ### Downlink
 
-Steps: [stories](../plugins/downlink/user-stories.md) and [flows](../plugins/downlink/user-flows.md) accepted 2026-11-04, with APP-37 and GM-33 for the hand-over from Uplink. Step 2, frames, is next. No architecture yet.
+History:
+
+- 2026-11-04: [stories](../plugins/downlink/user-stories.md) and [flows](../plugins/downlink/user-flows.md) accepted, with APP-37 and GM-33 for the hand-over from Uplink. [Frames](../design/frames/downlink) accepted, with `app-handover` and `gm-accounts-send`.
 
 ## Chunks
 
@@ -161,7 +183,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 ### Not tied to a chunk yet
 
-- **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The app is Freeorbit (2026-11-03), on a space theme, renamed in chunk 19f. Each plugin gets its own name in that theme, and the ideas are in [naming.md](../research/naming.md#plugin-names). The identifier is `org.freeorbit.desktop`, the repo is `ordinarylinuxuser/freeorbit`, and Ken registered `freeorbit.org`. Still to choose: the plugin names (chunk 19g).
+- **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The app is Freeorbit (2026-11-03), on a space theme, renamed in chunk 19f. Each plugin gets its own name in that theme, and the ideas are in [naming.md](../research/naming.md#plugin-names). The identifier is `org.freeorbit.desktop`, the repo is `freeorbit/freeorbit` (2026-11-04), and Ken registered `freeorbit.org`. Still to choose: the plugin names (chunk 19g).
 - **Unbuilt test data.** On 2026-11-03, 87 edge-case fixtures the Gmail spec names were not in the generator or its fixtures. Every profile and journey state is built. That is a match by name, so some cases may be tested under other names. They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The D12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
 - **Open source and community plugins.** What "mature enough to open source" means, and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions.md](decisions.md).
 - **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.

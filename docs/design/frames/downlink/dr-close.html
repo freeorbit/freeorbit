@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dr-close</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-shell="none">
+<aside class="shell"></aside>
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Requests</div>
+    <h1 class="title">Requests</h1>
+  </header>
+
+  <div class="split mt-3">
+    <div class="ghost"></div>
+    <div class="ghost"></div>
+  </div>
+</main>
+
+<div class="overlay">
+  <div class="dialog">
+    <h2 class="h2">Close the request to Halcyon Gym?</h2>
+    <p class="secondary">It leaves the open list and the late list. Its history stays, and you can reopen it.</p>
+
+    <div class="label mt-4">How did it end?</div>
+    <div class="choices">
+      <span class="btn selected">Done</span>
+      <span class="btn">Given up</span>
+    </div>
+    <div class="field area placeholder mt-3">A note, if you want one</div>
+
+    <div class="box mt-4" style="padding: var(--space-3) var(--space-4)">
+      <div class="hstack tight"><span class="i md i-calendar-clock"></span><span class="medium">Check again later</span></div>
+      <p class="small secondary mt-1">This was a deletion. Pick a day to ask Halcyon Gym what it still holds. The overview lists it from that day.</p>
+      <div class="hstack mt-2">
+        <span class="seg"><span class="on">In 6 months</span><span>Pick a date</span><span>No check</span></span>
+        <span class="small muted">4 May 2027</span>
+      </div>
+    </div>
+
+    <div class="dialog-actions" style="margin-top: var(--space-5)">
+      <span class="btn">Cancel</span>
+      <span class="btn primary">Close as done</span>
+    </div>
+  </div>
+</div>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

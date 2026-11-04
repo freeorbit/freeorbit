@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { anchor, anchors, chunkRows, links, storyIds } from "./doc-check.mjs";
+import { anchor, anchors, areaRows, chunkRows, links, storyIds } from "./doc-check.mjs";
 
 test("links in code are not links", () => {
   const text = "See [a](a.md) and `[b](b.md)`.\n\n```\n[c](c.md)\n```\n";
@@ -36,4 +36,17 @@ test("a chunk row keeps its group and status, and other tables do not count", ()
 
 test("only two-digit story IDs count", () => {
   assert.deepEqual([...storyIds("GM-29, DR-05, APP-04, GM-1, SEC-020")], ["GM-29", "DR-05", "APP-04"]);
+});
+
+test("an area row maps each step to its cell", () => {
+  const text = [
+    "| Area | Stories | Frames |",
+    "| --- | --- | --- |",
+    "| [App](#app) | Done 2026-10-29 | Waiting on Ken 2026-11-04: `app-handover` |",
+    "",
+    "| Chunk | Status |",
+  ].join("\n");
+  assert.deepEqual(areaRows(text), [
+    { area: "App", steps: { Stories: "Done 2026-10-29", Frames: "Waiting on Ken 2026-11-04: `app-handover`" } },
+  ]);
 });

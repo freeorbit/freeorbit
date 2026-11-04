@@ -6,7 +6,7 @@ Stories and flows are Step 1. The design frames are Step 2, HTML files in [desig
 
 ## Status
 
-Where each area stands is in [log/build-order.md](log/build-order.md): its Steps line under [Areas](log/build-order.md#areas), and each unfinished chunk under [Chunks](log/build-order.md#chunks).
+Where each area stands is in [log/build-order.md](log/build-order.md): one row per area in the table under [Areas](log/build-order.md#areas), and each unfinished chunk under [Chunks](log/build-order.md#chunks). `pnpm doc:facts` prints both.
 
 ## Words we use
 
@@ -33,7 +33,7 @@ Where each area stands is in [log/build-order.md](log/build-order.md): its Steps
 | [workflow/testing-by-hand.md](workflow/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
 | [workflow/code-standards.md](workflow/code-standards.md) | The rules code is written and reviewed against: structure, naming, comments, size, security, and the severity scale. It grows only by findings Ken accepts. |
 | [workflow/efficiency.md](workflow/efficiency.md) | The efficiency hypothesis and how it is tested. |
-| [design/frames.md](design/frames.md) | The HTML design frames, the shared pieces and shell, one folder per area, and the rendered PNGs. |
+| [design/frames.md](design/frames.md) | The HTML design frames, the shared pieces and shell, one folder per area, the rendered PNGs, and each area's storyboard. |
 | [design/design-system.md](design/design-system.md) | How screens are organized and how they look: layout, every window size, pieces, tokens, type, color and contrast, icons, states, motion, and accessibility. |
 
 ## Logs
@@ -42,7 +42,7 @@ Append-only records that grow every chunk. Never read one whole: grep for an ID,
 
 | Doc | What it holds |
 | --- | --- |
-| [log/build-order.md](log/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's step status, reasons, and map, and the chunks not finished yet, by where they stand. Also every open question, for the app and each plugin. |
+| [log/build-order.md](log/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's step status table, history, reasons, and map, and the chunks not finished yet, by where they stand. Also every open question, for the app and each plugin. |
 | [log/questions-resolved.md](log/questions-resolved.md) | Open questions that are settled, with the date, kept so the reason behind a chunk is not lost. |
 | [log/chunks-done.md](log/chunks-done.md) | Every finished chunk, with what it delivered. |
 | [log/review-findings-closed.md](log/review-findings-closed.md) | The full record of each closed review finding, looked up by ID. Written by the `code-review-ledger` skill. |
@@ -91,6 +91,7 @@ Append-only records that grow every chunk. Never read one whole: grep for an ID,
 | [plugins/downlink/overview.md](plugins/downlink/overview.md) | Downlink, the data requests plugin: purpose, phases, the overview, what it keeps, scope, and what is later. |
 | [plugins/downlink/user-stories.md](plugins/downlink/user-stories.md) | `DR-` stories, grouped by block. |
 | [plugins/downlink/user-flows.md](plugins/downlink/user-flows.md) | Mermaid flows per block, and the hand-over from Uplink. |
+| [plugins/downlink/design/screens.md](plugins/downlink/design/screens.md) | Downlink frames, mapped to `DR-` stories. |
 
 ## Adding something
 

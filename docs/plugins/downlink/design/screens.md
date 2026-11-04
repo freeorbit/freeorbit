@@ -1,0 +1,73 @@
+# Downlink screens
+
+Frames in [docs/design/frames/downlink](../../../design/frames/downlink), drawn to the [design system](../../../design/design-system.md). Each one is 1280 by 800, with the app shell on the left, Uplink and Downlink installed, and Downlink highlighted. AI is off unless the frame name ends in `-ai`. See [design frames](../../../design/frames.md). The rendered PNGs are in [docs/design/review/downlink](../../../design/review/downlink). The [storyboard](../../../design/review/downlink/storyboard.md) shows the PNGs in the order of this list.
+
+The plugin opens on an overview of four blocks (Prepare, Ask, Wait, Follow up), with the late and due-soon requests above them. Prepare is a part page with two steps on the left, Where you live and Companies. Ask, Wait, and Follow up all open one Requests page, shaped like Uplink's Accounts: the companies on the left, grouped by block, and the open request on the right. The request shows its path (Ask, Send, Wait, Follow up), each stage with its status, and the open stage below it. A block on the overview opens the page filtered to that block. Every step and the overview have a step help strip (APP-23) with Hide.
+
+The frames show one journey on 4 Nov 2026: Sam Rivera, living in the Netherlands, with 14 companies, 11 of them sent from Uplink. The companies are made up, on `.example` domains. The regulator is the real one for the Netherlands.
+
+## Overview
+
+| Frame | Stories | What it shows |
+| --- | --- | --- |
+| `dr-overview-start` | DR-01, APP-09 | Nothing started. "About this plugin" names the four rights, says Downlink writes each request and keeps its dates, that the user sends each letter, and that the data stays on this computer. Prepare is the suggested next block, with "Say where you live" as the accent button. Ask says it needs a company and links to Prepare. Wait and Follow up say when they start. |
+| `dr-overview` | DR-01 | A running journey. The lead names the count, the law, and the country. "Late and due soon" lists Brightcart, late 6 days, and Halcyon Gym, due in 5 days, each with Open, and today's date. Prepare is done (the Netherlands, 14 companies, 11 from Uplink). Ask has 3 not sent, one needing a contact. Wait has 5, with the next due dates and one waiting on the user's ID. Follow up is the suggested next block, because Brightcart is late, with "Remind Brightcart" as the accent button, Kestrel Bank answered in part, and 4 closed with a check due 12 Jan. |
+
+## Prepare
+
+| Frame | Stories | What it shows |
+| --- | --- | --- |
+| `dr-prepare` | DR-02 | Prepare, Where you live open. The help says the law depends on where the user lives and that whether it reaches a company outside Europe is the company's to answer. A form: country (the Netherlands), the law (GDPR), the deadline rule in words with the extension rule under it, and the regulator. "Use the Netherlands", and a line that a letter already sent keeps its law. |
+| `dr-prepare-not-covered` | DR-02 | The same with Canada picked. A box says Canada is not covered in this version, that its law differs and Downlink does not pretend it is the same, and that records can still be kept by hand with no due date and no complaint. "Keep records by hand" and "Pick another country". |
+| `dr-prepare-companies` | DR-03, DR-05 | Companies open. The help says where the list comes from, that it may be out of date, and that the company's privacy policy has the last word. A search for "stream": a company already on the list, one picked, one whose entry says the law may not reach it, and one reachable only by post. Each row has its contact and the date it was checked. "Add 1 company", "Add one that is not listed", and when services last came from Uplink. |
+| `dr-prepare-add` | DR-04 | Add a company. The help says where a privacy contact is usually found. Name, privacy email, web form, and postal address, with "At least one of the three". The email holds "privacy at halcyongym" with the stronger border and a "!" line giving an example. "Add Halcyon Gym" is dimmed until it is fixed. |
+| `dr-prepare-from-uplink` | DR-05 | After a hand-over. A line says 11 services arrived from Uplink on 4 Nov, names and domains only, and 2 were already there. The matched ones, with the contact from the list, and "From Uplink" on each. Three with no contact, each with "Add a contact". A line says a letter needs a contact, and that Downlink did not read Uplink. |
+
+## Ask and send
+
+| Frame | Stories | What it shows |
+| --- | --- | --- |
+| `dr-requests-ask` | DR-06 | Requests, Streamly open at Ask. The list on the left is grouped Follow up, Wait, Ask, each row with what was asked and its status. The help names the four rights and their articles, and why a copy comes first. Four choices with checkboxes, each with what it gets and what it does not. A copy is ticked and marked "Suggested first". Correction is ticked, with its text field. "Write the letter". Export sits in the toolbar for DR-16. |
+| `dr-requests-letter` | DR-07 | Streamly's letter. The help says the template is the wording the law asks for, asks only what the company needs, and needs no reason. Name, the address used with them, and an optional reference that says to add only what the company already has. The letter, marked "Edited by you", with "Use the template". The foot says the customer number is still blank and the user can send without it. "Next: send it". |
+| `dr-requests-send` | DR-08 | Hearthome Insurance at Send. The help says Downlink never sends and to keep any receipt. The company's three ways, each with its own buttons: email (Copy the letter, Open as a draft), web form (Open the form), and post (Save the letter). "Did you send it?" with the date, today by default, the due date that follows, and "Mark sent". |
+
+## Wait
+
+| Frame | Stories | What it shows |
+| --- | --- | --- |
+| `dr-requests-wait` | DR-09, DR-10 | Northwind Air at Wait. The help says the deadline and the extension rule. The due date, the days left, the rule in words, and "Change the sent date". The history, dated. "Mark what Northwind did": acknowledged, asked for my ID, claimed more time, answered, refused. "Close the request". |
+| `dr-requests-answered` | DR-10 | Kestrel Bank, answered in part. The help says what a full answer contains and that Downlink keeps only the ticks and the note. The six things, three ticked. A box says three are missing, that a reminder can name them and a complaint is possible, with "Write a reminder". "Close as done". |
+| `dr-requests-id` | DR-11 | Lumen Ferry, waiting on the user's ID. The help says when a company may ask, that the deadline pauses, and what is usually enough. The history quotes the request for a passport. A line says the deadline is paused. "I sent proof" with a date and the new due date, and "This asks for too much" with "Write that reply". A line says Downlink never asks for, keeps, or attaches an ID document. |
+| `dr-requests-extended` | DR-10 | Parcelwise, extended. The company claimed until 15 Feb. The due date shows 5 Jan, the most the law allows, and says their date is kept in the history. A box says a busy period is not usually a reason the law accepts, with "Write a reminder". |
+
+## Follow up
+
+| Frame | Stories | What it shows |
+| --- | --- | --- |
+| `dr-requests-reminder` | DR-12 | Brightcart, late 6 days, at Follow up. The help says a reminder is not required, does not move the deadline, and a complaint follows in about two weeks. The history marks it late. The reminder letter with the dates filled in, Copy, Open as a draft, "Mark reminder sent", and "Complain now instead". |
+| `dr-requests-complaint` | DR-13 | Brightcart, complaint. The help says what the regulator can and cannot do, that it is free, and may take months. The complaint to the Autoriteit Persoonsgegevens with each date. What the regulator usually wants attached: the request, which Downlink kept, no reminder (not required), and no reply. Copy, "Open the complaint page", and "Mark complaint sent". |
+
+## Close and remove
+
+| Frame | Stories | What it shows |
+| --- | --- | --- |
+| `dr-close` | DR-14, DR-15 | Dialog over Requests. Close the request to Halcyon Gym: done or given up, a note, and, because it was a deletion, "Check again later" with In 6 months (4 May 2027), Pick a date, or No check. |
+| `dr-requests-closed` | DR-14, DR-15, DR-17 | The list filtered to Closed: done, done with a check, and given up. Orbit Mobile open, closed as done after a deletion. Its history quotes what they kept by law. "Check again on 12 Jan 2027" with Change and Drop it, a line that the overview lists it from that day and the app does not notify while closed, and "Ask for a copy now". Reopen, and Remove in the danger color. |
+| `dr-confirm-remove` | DR-17 | Dialog. Remove Orbit Mobile: what is deleted from this computer, that a sent letter is not unsent and the company is not contacted. Export first, Keep it, and Remove. |
+
+## With the assistant
+
+| Frame | Stories | What it shows |
+| --- | --- | --- |
+| `dr-requests-reply-ai` | DR-18 | Kestrel Bank, answered in part, with the assistant open. The list narrows and puts each status under its name. "Is it complete?" sits beside What came. The user pasted the reply. The answer names what seems answered and what seems missing, and says it is a reading, the ticks are not changed, and the text is not kept. |
+| `dr-requests-rights-ai` | DR-19 | Northwind Air at Wait, with the assistant open. Two suggested prompts for the step. The user asked whether a fee is allowed. The answer uses the GDPR and this request, and says it is not legal advice. |
+| `dr-requests-letter-ai` | DR-20 | Streamly's letter, reworded. The panel shows the warning that rewording can change what the letter asks for in law, then the user's request. The reworded letter is above the user's own, with a line that it still names both requests and the deadline. "Use this", "Keep mine", and "Use the template". |
+
+## Elsewhere
+
+Shown in other areas:
+
+- APP-37, GM-33, and the start of DR-05: `app-handover` in the [app screens](../../../app/design/screens.md), and `gm-accounts-send` in the [Uplink screens](../../uplink/design/screens.md).
+- DR-16, Export: the button in the Requests toolbar, then the system save dialog. No frame of its own.
+
+Not drawn: the overview at the narrow breakpoint (the blocks stack, as Uplink's do), and a request recorded by hand for a country that is not covered.

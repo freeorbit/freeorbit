@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dr-requests-letter-ai</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-nav="downlink" data-plugins="both" data-ai-on>
+<main class="content with-panel">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Requests</div>
+    <h1 class="title">Requests</h1>
+    <span class="small muted">1 late · 1 due in 7 days · 3 not sent</span>
+    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  </header>
+
+  <div class="split" style="grid-template-columns: 250px 1fr">
+    <section class="panel tight fill">
+      <div class="hstack tight"><span class="select">All open</span><span class="small muted push">14 companies</span></div>
+      <div class="group-head"><span class="chev"></span>Follow up<span class="count">2</span></div>
+      <div class="rows bordered">
+        <div class="row compact"><div class="grow"><div class="row-title">Brightcart</div><div class="row-detail status s-waiting">Late 6 days</div></div></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Kestrel Bank</div><div class="row-detail status s-waiting">Answered in part</div></div></div>
+      </div>
+      <div class="group-head"><span class="chev"></span>Wait<span class="count">5</span></div>
+      <div class="rows bordered">
+        <div class="row compact"><div class="grow"><div class="row-title">Halcyon Gym</div><div class="row-detail status s-progress">Due 9 Nov</div></div></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Northwind Air</div><div class="row-detail status s-progress">Due 18 Nov</div></div></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Lumen Ferry</div><div class="row-detail status s-waiting">Waiting on your ID</div></div></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Quillfeed</div><div class="row-detail status s-progress">Due 2 Dec</div></div></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Parcelwise</div><div class="row-detail status s-progress">Extended to 5 Jan</div></div></div>
+      </div>
+      <div class="group-head"><span class="chev"></span>Ask<span class="count">3</span></div>
+      <div class="rows bordered">
+        <div class="row compact open"><div class="grow"><div class="row-title">Streamly</div><div class="row-detail status s-none">Not sent</div></div></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Hearthome Insurance</div><div class="row-detail status s-waiting">Letter ready</div></div></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Riverside Climbing</div><div class="row-detail status s-waiting">Needs a contact</div></div></div>
+      </div>
+      <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
+    </section>
+
+    <section class="panel tight fill">
+      <div class="hstack tight">
+        <h2 class="h2">Streamly</h2>
+        <span class="pill">GDPR</span>
+        <span class="small muted">A copy of my data, correct my data</span>
+        
+      </div>
+      <ol class="path mt-3"><li class="open"><span class="medium">Ask</span><span class="small status s-progress">In progress</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="small status s-none">Not yet</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Wait</span><span class="small status s-none">Not yet</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="small status s-none">Not yet</span></li></ol>
+      <span class="small secondary mt-3">Reworded</span>
+      <div class="field letter mt-1" style="flex: 1; min-height: 96px; max-height: none; font-size: var(--font-size-small); border-color: var(--color-accent-strong)">Hello,
+
+I'd like a copy of all the personal data Streamly holds about me, as article 15 of the GDPR allows, and please fix my address: it is 14 Kade Street, not 4.
+
+Name: Sam Rivera
+Account email: you@fastmail.com
+
+I look forward to your answer within one month, by 4 December 2026.
+
+Thanks,
+Sam Rivera</div>
+      <span class="small secondary mt-2">Yours</span>
+      <div class="field letter mt-1" style="min-height: 0; max-height: 96px; font-size: var(--font-size-small)">Dear Streamly privacy team,
+
+I am writing to ask, under article 15 of the GDPR, for a copy of the personal data you hold about me, and under article 16 to correct my address.
+
+My name: Sam Rivera
+The address I use with you: you@fastmail.com
+Customer number: [optional]
+
+My address is listed as 4 Kade Street. It is 14 Kade Street.
+
+Please answer within one month of receiving this letter, by 4 December 2026.
+
+Kind regards,
+Sam Rivera</div>
+      <div class="small status s-done mt-2">Still names a copy, a correction, and the deadline.</div>
+      <div class="hstack divider" style="margin-top: var(--space-3); padding-top: var(--space-3)">
+        <span class="btn primary">Use this</span>
+        <span class="btn">Keep mine</span>
+        <a class="small push">Use the template</a>
+      </div>
+    </section>
+  </div>
+</main>
+<aside class="ai-panel">
+  <div class="hstack tight" style="min-height: 32px">
+    <span class="h3">Assistant</span>
+  </div>
+  <div class="hstack tight mt-2"><span class="select" style="flex: 1">Gemma 4 E4B</span><span class="pill">This computer</span></div>
+  <div class="small muted mt-2">What this helper is told</div>
+  <div class="label mt-2">About: Streamly, the letter</div>
+  <div class="box mt-2" style="padding: var(--space-3); border-color: var(--color-status-waiting)">
+    <div class="small medium">Before you reword it</div>
+    <p class="small secondary mt-1">Rewording can change what the letter asks for in law, and can drop a line the law needs. Check the new letter, and "Use the template" brings the original back.</p>
+  </div>
+  <div class="bubble mt-3">Make it friendlier, it's a small company</div>
+  <div class="vstack mt-3" style="font-size: 13px">
+    <p>Here is a friendlier version beside yours. It still names both requests and the deadline.</p>
+  </div>
+  <div class="ask" style="margin-top: auto">
+    <span class="grow small faint">Ask for a change</span>
+    <span class="btn small">Ask</span>
+  </div>
+  <p class="small faint mt-3">Runs on this computer. Nothing is sent anywhere.</p>
+</aside>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

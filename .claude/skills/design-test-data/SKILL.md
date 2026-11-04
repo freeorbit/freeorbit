@@ -77,7 +77,7 @@ Send it back, or fix the line, when any of these is true, in either file:
 - A dataset has no seed or no counts.
 - The spec breaks a rule in `test-data-rules.md`.
 
-Then ask Ken to review. A first draft gets its own review, as for a story file. A refresh is reviewed in the chunk-start question in `docs/workflow/four-steps.md`, with any story and frame drift, so there is one ask per chunk: the spec edits in a line each, and each line in "Proposed rules" to accept or drop. Move the accepted ones into `test-data-rules.md`, and delete them from the spec. A refresh that returned `Need: none` has nothing to review. Update the plugin's Steps line in `docs/log/build-order.md`.
+Then ask Ken to review. A first draft gets its own review, as for a story file. A refresh is reviewed in the chunk-start question in `docs/workflow/four-steps.md`, with any story and frame drift, so there is one ask per chunk: the spec edits in a line each, and each line in "Proposed rules" to accept or drop. Move the accepted ones into `test-data-rules.md`, and delete them from the spec. A refresh that returned `Need: none` has nothing to review. Update the plugin's row in the Areas table in `docs/log/build-order.md`, and add a line to its History.
 
 ## 4. Build the data for the current chunk
 

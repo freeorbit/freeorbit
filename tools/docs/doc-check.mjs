@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 // Facts about the docs that nobody checks by hand: links that lead nowhere,
 // a doc missing from the index, story IDs no story file defines, frames missing
-// from their screen list, and a chunk whose status does not match its place.
+// from their screen list or storyboard, a chunk whose status does not match its
+// place, and an area's step that does not start with a status word.
 // It reads the docs' shape and knows no feature.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { screenLists, storyboard, storyboardPath } from "../design/storyboard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const INDEX = "docs/README.md";
@@ -17,6 +20,7 @@ const STORY_FILES = /^docs\/(app|plugins\/[^/]+)\/user-stories\.md$/;
 const BUILD_ORDER = "docs/log/build-order.md";
 const CHUNKS_DONE = "docs/log/chunks-done.md";
 const CHUNK_GROUPS = ["In progress", "Waiting", "Not started"];
+const STEP_WORDS = ["Done", "Waiting on Ken", "In progress", "Not started"];
 
 /** Every link target in Markdown text, leaving out code. */
 export function links(text) {
@@ -60,6 +64,31 @@ export function chunkRows(text) {
   return rows;
 }
 
+/** Each area row in the Areas table: its name and one cell per step. */
+export function areaRows(text) {
+  const rows = [];
+  let steps = null;
+  for (const line of text.split("\n")) {
+    const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
+    if (!line.startsWith("|")) steps = null;
+    else if (cells[0] === "Area" && cells.includes("Stories")) steps = cells.slice(1);
+    else if (steps && !/^-+$/.test(cells[0])) {
+      const area = cells[0].replace(/^\[(.+)\]\(.*\)$/, "$1");
+      rows.push({ area, steps: Object.fromEntries(steps.map((step, i) => [step, cells[i + 1] ?? ""])) });
+    }
+  }
+  return rows;
+}
+
+/** Area cells that do not start with a status word. */
+function checkAreas(files) {
+  return areaRows(files(BUILD_ORDER)).flatMap((row) =>
+    Object.entries(row.steps)
+      .filter(([, cell]) => !STEP_WORDS.some((word) => cell.startsWith(word)))
+      .map(([step, cell]) => `${BUILD_ORDER}: ${row.area} ${step} says "${cell}", not one of ${STEP_WORDS.join(", ")}`),
+  );
+}
+
 /** Chunk rows whose status is not the word their place calls for. */
 function checkChunks(files) {
   const open = chunkRows(files(BUILD_ORDER))
@@ -92,7 +121,7 @@ function checkIndex(docs, files) {
   const listed = links(files(INDEX)).map((target) => relative(ROOT, resolve(ROOT, "docs", target.split("#")[0])));
   const known = new Set(listed);
   return docs
-    .filter((path) => path !== INDEX && !HISTORY.test(path) && !known.has(path) && !path.includes("/design/frames"))
+    .filter((path) => path !== INDEX && !HISTORY.test(path) && !known.has(path) && !/\/design\/(frames|review)\//.test(path))
     .map((path) => `${INDEX}: no row for ${path}`);
 }
 
@@ -111,20 +140,20 @@ function checkStories(docs, files) {
   return problems;
 }
 
-/** Frames with no row in their area's screen list, and rows with no frame. */
+/** Frames with no row in their area's screen list, rows with no frame, and a stale storyboard. */
 function checkFrames(tracked, files) {
   const problems = [];
-  const lists = [
-    ["app", "docs/app/design/screens.md"],
-    ["uplink", "docs/plugins/uplink/design/screens.md"],
-  ];
-  for (const [area, list] of lists) {
+  for (const [area, list] of screenLists(tracked)) {
     const frames = tracked
       .filter((path) => path.startsWith(`docs/design/frames/${area}/`) && path.endsWith(".html"))
       .map((path) => path.split("/").pop().replace(".html", ""));
     const rows = [...files(list).matchAll(/^\| `([a-z0-9-]+)` \|/gm)].map((match) => match[1]);
     for (const frame of frames) if (!rows.includes(frame)) problems.push(`${list}: no row for ${frame}`);
     for (const row of rows) if (!frames.includes(row)) problems.push(`${list}: no frame ${row}`);
+    const board = storyboardPath(area);
+    if (!existsSync(join(ROOT, board)) || files(board) !== storyboard(area, list, files(list))) {
+      problems.push(`${board}: out of date, run pnpm design:storyboard`);
+    }
   }
   return problems;
 }
@@ -148,6 +177,7 @@ function main() {
     ...checkStories(docs, files),
     ...checkFrames(tracked, files),
     ...checkChunks(files),
+    ...checkAreas(files),
   ];
   for (const problem of problems) console.log(problem);
   console.log(problems.length === 0 ? "Docs are in step." : `${problems.length} to look at.`);
