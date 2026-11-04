@@ -20,7 +20,7 @@ fn ready(provider: &str, address: &str) -> (tempfile::TempDir, Core) {
     crate::scenarios::fresh(&core).unwrap();
     core.install(UPLINK, &[]).unwrap();
     let ctx = core.context(UPLINK).unwrap();
-    gmail::start_journey(&ctx).unwrap();
+    ctx.start_journey().unwrap();
     let path = core.data_dir().join("Takeout.zip");
     takeout::write_zip(&takeout::build(Profile::Tiny, crate::DEFAULT_SEED), &path).unwrap();
     core.note_file(UPLINK, gmail::FILE_KEY, &path).unwrap();
@@ -142,7 +142,7 @@ fn watching_goes_on_after_finishing_until_it_is_stopped() {
     gmail::set_backup(&ctx, BackupState::Done).unwrap();
     gmail::retire(&ctx, RetireChoice::Dormant).unwrap();
     assert_eq!(
-        gmail::journey_status(&ctx).unwrap(),
+        ctx.journey_status().unwrap(),
         gmail::JourneyStatus::Finished
     );
 
@@ -324,7 +324,7 @@ fn retire_waits_for_the_backup_and_either_choice_finishes() {
     let ctx = core.context(UPLINK).unwrap();
     assert!(gmail::retire(&ctx, RetireChoice::Dormant).is_err());
     assert_eq!(
-        gmail::journey_status(&ctx).unwrap(),
+        ctx.journey_status().unwrap(),
         gmail::JourneyStatus::InProgress
     );
 
@@ -345,7 +345,7 @@ fn retire_waits_for_the_backup_and_either_choice_finishes() {
         .delete_page
         .starts_with("https://myaccount.google.com/"));
     assert_eq!(
-        gmail::journey_status(&ctx).unwrap(),
+        ctx.journey_status().unwrap(),
         gmail::JourneyStatus::Finished
     );
 }

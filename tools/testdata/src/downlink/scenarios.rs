@@ -42,7 +42,7 @@ fn fresh(core: &Core) -> Result<(), CoreError> {
 fn live_in(core: &Core, country: &str, state: Option<&str>) -> Result<(), CoreError> {
     fresh(core)?;
     let ctx = core.context(DOWNLINK)?;
-    downlink::start_journey(&ctx)?;
+    ctx.start_journey()?;
     downlink::set_residence(&ctx, country, state)?;
     core.set_journey_place(DOWNLINK, "prepare", "")?;
     Ok(())

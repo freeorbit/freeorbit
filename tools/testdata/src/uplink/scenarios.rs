@@ -158,7 +158,7 @@ fn gmail_fresh(core: &Core) -> Result<(), CoreError> {
 
 pub(crate) fn gmail_prepare_started(core: &Core) -> Result<(), CoreError> {
     gmail_fresh(core)?;
-    gmail::start_journey(&core.context(UPLINK)?)?;
+    core.context(UPLINK)?.start_journey()?;
     core.set_journey_place(UPLINK, "prepare", "")?;
     Ok(())
 }
@@ -465,10 +465,7 @@ mod tests {
         let view = gmail::finish_view(&ctx, &[]).unwrap();
         assert_eq!(view.retired, Some(gmail::RetireChoice::Deleted));
         assert_eq!(view.backup, gmail::BackupState::Skipped);
-        assert_eq!(
-            gmail::journey_status(&ctx).unwrap(),
-            JourneyStatus::Finished
-        );
+        assert_eq!(ctx.journey_status().unwrap(), JourneyStatus::Finished);
         let (_dir, core) = build("gmail-monitor-newer-takeout");
         let view = gmail::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap();
         let pending: Vec<_> = view
@@ -489,7 +486,7 @@ mod tests {
         let plugins = core.plugins().unwrap();
         let gmail = plugins.iter().find(|p| p.manifest.id == UPLINK).unwrap();
         assert!(gmail.installed && gmail.enabled);
-        let status = gmail::journey_status(&core.context(UPLINK).unwrap()).unwrap();
+        let status = core.context(UPLINK).unwrap().journey_status().unwrap();
         assert_eq!(status, JourneyStatus::NotStarted);
     }
 
@@ -501,7 +498,7 @@ mod tests {
             (place.plugin_id.as_str(), place.part.as_str()),
             (UPLINK, "prepare")
         );
-        let status = gmail::journey_status(&core.context(UPLINK).unwrap()).unwrap();
+        let status = core.context(UPLINK).unwrap().journey_status().unwrap();
         assert_eq!(status, JourneyStatus::InProgress);
     }
 

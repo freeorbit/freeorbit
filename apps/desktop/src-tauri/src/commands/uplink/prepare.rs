@@ -18,7 +18,7 @@ use super::{job, CommandError, UPLINK};
 #[specta::specta]
 pub fn uplink_journey_status(core: State<'_, Core>) -> Result<JourneyStatus, CommandError> {
     let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::journey_status(&ctx)?)
+    Ok(ctx.journey_status()?)
 }
 
 /// Record the Gmail journey as in progress (APP-09).
@@ -26,7 +26,7 @@ pub fn uplink_journey_status(core: State<'_, Core>) -> Result<JourneyStatus, Com
 #[specta::specta]
 pub fn uplink_start_journey(core: State<'_, Core>) -> Result<JourneyStatus, CommandError> {
     let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::start_journey(&ctx)?)
+    Ok(ctx.start_journey()?)
 }
 
 /// The providers in snapshot order, and the pick if there is one (GM-03, GM-04).

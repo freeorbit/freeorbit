@@ -16,7 +16,7 @@ pub const DOWNLINK: &str = freeorbit_downlink::ID;
 #[specta::specta]
 pub fn downlink_start_journey(core: State<'_, Core>) -> Result<JourneyStatus, CommandError> {
     let ctx = core.context(DOWNLINK)?;
-    Ok(freeorbit_downlink::start_journey(&ctx)?)
+    Ok(ctx.start_journey()?)
 }
 
 /// What the overview blocks show (DR-01).

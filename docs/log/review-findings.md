@@ -28,7 +28,6 @@ Three groups, by what is left to do:
 | --- | --- | --- | --- | --- |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
-| [MOD-048](#mod-048) | Medium | accepted | Journey status is copied into each plugin | plugins/downlink/backend/src/lib.rs:27 |
 | [MOD-044](#mod-044) | Low | deferred | The catalog TUI's app.rs is 898 lines and holds four jobs | tools/catalog/src/tui/app.rs:1 |
 | [MOD-046](#mod-046) | Low | deferred | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
@@ -42,6 +41,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-048](#mod-048) | Medium | fixed | Journey status is copied into each plugin | plugins/downlink/backend/src/lib.rs:27 |
 | [NAME-004](#name-004) | Low | fixed | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [UI-007](#ui-007) | Low | fixed | AppLogo uses an inline style for a fixed value | apps/desktop/src/shell/AppLogo.tsx:6 |
 | [CMT-014](#cmt-014) | Low | fixed | Two comments disagree on which chunk brings the overview's counts | plugins/downlink/backend/src/lib.rs:37 |
@@ -86,22 +86,6 @@ Three groups, by what is left to do:
 | Why it matters | `project-structure.md` says a new plugin adds one registry row. |
 | Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
 | Decision | Defer, 2026-11-05 |
-
-### MOD-048
-
-**Journey status is copied into each plugin**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-MOD |
-| Found | 2026-11-04 |
-| Evidence | `JourneyStatus`, `journey_status`, and `start_journey` in `downlink/backend/src/lib.rs` match `uplink/backend/src/lib.rs:134-138` and `:264-291`. Both migrations create the same `journey` table. Downlink needs a serde rename, and `bindings.ts` holds two identical union types. |
-| Why it matters | APP-09 is an app story. Each new plugin copies the table, enum, functions, and rename. |
-| Suggestion | Put `JourneyStatus` and the journey read and start in `plugin-api`, with one test, and have the plugins call it. |
-| Decision | Accept, fix in a session of its own, 2026-11-05 |
 
 ### MOD-044
 
@@ -237,6 +221,23 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-048
+
+**Journey status is copied into each plugin**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed on app/shared-journey-status: JourneyStatus and PluginContext::journey_status/start_journey are in plugin-api with one test; both plugins re-export the enum, bindings hold one JourneyStatus, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `JourneyStatus`, `journey_status`, and `start_journey` in `downlink/backend/src/lib.rs` match `uplink/backend/src/lib.rs:134-138` and `:264-291`. Both migrations create the same `journey` table. Downlink needs a serde rename, and `bindings.ts` holds two identical union types. |
+| Why it matters | APP-09 is an app story. Each new plugin copies the table, enum, functions, and rename. |
+| Suggestion | Put `JourneyStatus` and the journey read and start in `plugin-api`, with one test, and have the plugins call it. |
+| Decision | Accept, fix in a session of its own, 2026-11-05 |
 
 ### NAME-004
 
