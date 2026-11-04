@@ -1,5 +1,5 @@
-# Downlink's company list (DR-03). Written by tools/companies from
-# datarequests.org's records (CC0 1.0). Do not edit by hand: change the
+# Downlink's company list (DR-03). Written by plugins/downlink/tools/companies
+# from datarequests.org's records (CC0 1.0). Do not edit by hand: change the
 # import and run it again. Churches and schools are left out.
 
 source = "https://github.com/datenanfragen/data"

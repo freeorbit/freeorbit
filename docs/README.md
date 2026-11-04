@@ -85,7 +85,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/user-stories.md](plugins/uplink/user-stories.md) | `GM-` stories, grouped by phase. |
 | [plugins/uplink/user-flows.md](plugins/uplink/user-flows.md) | Mermaid flows per phase. |
 | [plugins/uplink/architecture.md](plugins/uplink/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
-| [plugins/uplink/catalog-tool.md](plugins/uplink/catalog-tool.md) | The plan for `tools/catalog`: drafting service guides, and sending only the missing and outdated ones. |
+| [plugins/uplink/catalog-tool.md](plugins/uplink/catalog-tool.md) | The plan for `plugins/uplink/tools/catalog`: drafting service guides, and sending only the missing and outdated ones. |
 | [plugins/uplink/test-data-rules.md](plugins/uplink/test-data-rules.md) | Step 3: the Gmail-specific rules for synthetic data: placeholders, allowed real names, formats, and what never appears. |
 | [plugins/uplink/test-data.md](plugins/uplink/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |
 | [plugins/uplink/test-data-coverage.toml](plugins/uplink/test-data-coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |

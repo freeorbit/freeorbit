@@ -38,9 +38,11 @@ freeorbit/
       backend/            Rust crate, grouped by job (see below)
       ui/                 React package, with pages grouped by journey part
       data/               Provider list, and one catalog file per service
-  tools/
+      tools/catalog/      Drafts and refreshes the service files. Not shipped
+    downlink/
+      tools/companies/    Imports datarequests.org's records into the company list. Not shipped
+  tools/                  Tools for the whole repo
     testdata/             Rust crate: seeded synthetic data, fixtures, and app-state scenarios
-    companies/            Imports datarequests.org's records into Downlink's company list
     design/               Renders the design frames, checks them, and writes the icon sheet
     ai/                   Generates and checks OpenCode agent adapters
     release/              Version bump and check, and the update feed writer
@@ -128,6 +130,7 @@ Everything one migration needs, in one folder.
 
 - `ui` is a React package with the plugin's pages. Uplink groups them under `src/pages/` by journey part: `prepare/`, `move/`, `accounts/`, and `finish/`, with the overview beside them.
 - `data` holds what ships with the plugin: the helper's instructions in `assistant.md`, the provider list in one file, and the service catalog as one TOML file per service, in `data/services/`.
+- `tools` holds the plugin's own maintainer tools, each a Rust crate, such as Uplink's `tools/catalog`. They write files under `data/`. The app does not ship them, and the plugin does not depend on them. A tool for the whole repo goes in the root `tools/` instead.
 
 A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and its frames folder in `docs/design/frames/`.
 
@@ -176,7 +179,7 @@ The workflows in `.github/workflows` run these, and none knows any feature. The 
 
 `pnpm fuzz <target> -- -max_total_time=60` runs one target, `mbox` or `archive`. The plugin's `fuzz` module is its way in. The crate keeps its own lockfile, so the app never builds it. It runs on the system's stable Rust through `RUSTC_BOOTSTRAP`. The review runs both targets in full mode.
 
-### `tools/catalog`
+### `plugins/uplink/tools/catalog`
 
 The maintainer tool that drafts and refreshes the Uplink service files, sending only the missing and outdated ones. The app does not ship it, and the plugin does not depend on it. Its plan is in [catalog-tool.md](../plugins/uplink/catalog-tool.md). Drafts stay under `.cache/catalog/` until `accept` moves them into the plugin.
 

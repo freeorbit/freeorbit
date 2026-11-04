@@ -1,5 +1,5 @@
 //! The shipped company list, `data/companies.toml`, written by the importer
-//! in `tools/companies` from datarequests.org's records (DR-03).
+//! in `plugins/downlink/tools/companies` from datarequests.org's records (DR-03).
 
 use std::sync::OnceLock;
 

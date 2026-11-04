@@ -1,6 +1,6 @@
 # Catalog tool
 
-The plan for `tools/catalog`, the maintainer tool that drafts and refreshes the service files in `plugins/uplink/data/services/`. It is not part of the app, and the plugin does not depend on it. Each run sends only the guides that are missing or outdated. The rules behind it are in [decisions.md](../../log/decisions.md).
+The plan for `plugins/uplink/tools/catalog`, the maintainer tool that drafts and refreshes the service files in `plugins/uplink/data/services/`. It is not part of the app, and the plugin does not depend on it. Each run sends only the guides that are missing or outdated. The rules behind it are in [decisions.md](../../log/decisions.md).
 
 ## Flow
 
@@ -36,7 +36,7 @@ The tool is a Rust crate in the workspace, run with `cargo run -p freeorbit-cata
 | `apply` | No | Validates the responses and writes each as a draft, outside `data/services/`, so a draft cannot ship. |
 | `accept <id>...` | No | After Ken reads a draft, moves it into `data/services/`, marks it reviewed, and records its date and sources. |
 
-The model runs only in `model`, between `plan` and `apply`. Its whole system prompt is [prompt.md](../../../tools/catalog/prompt.md), in place of Claude Code's own, so it knows this job and nothing about the project. It reads open web pages, so it holds web search and web fetch and nothing else: no file tool, no shell, no settings, no saved session, and an empty folder (SEC-MODEL). The requests go in the prompt and the replies come back as text, and the tool writes a response for each id in the batch. A different model can replace it later without changing the tool.
+The model runs only in `model`, between `plan` and `apply`. Its whole system prompt is [prompt.md](../../../plugins/uplink/tools/catalog/prompt.md), in place of Claude Code's own, so it knows this job and nothing about the project. It reads open web pages, so it holds web search and web fetch and nothing else: no file tool, no shell, no settings, no saved session, and an empty folder (SEC-MODEL). The requests go in the prompt and the replies come back as text, and the tool writes a response for each id in the batch. A different model can replace it later without changing the tool.
 
 ## Two ways to run it
 

@@ -111,8 +111,8 @@ pub fn import(folder: &Path, commit: &str, date: &str) -> Result<Imported, Strin
 pub fn write(list: &CompanyList) -> Result<String, String> {
     let body = toml::to_string(list).map_err(|err| err.to_string())?;
     Ok(format!(
-        "# Downlink's company list (DR-03). Written by tools/companies from\n\
-         # datarequests.org's records (CC0 1.0). Do not edit by hand: change the\n\
+        "# Downlink's company list (DR-03). Written by plugins/downlink/tools/companies\n\
+         # from datarequests.org's records (CC0 1.0). Do not edit by hand: change the\n\
          # import and run it again. Churches and schools are left out.\n\n{body}"
     ))
 }

@@ -1,5 +1,5 @@
 //! The organization grouping for tools outside the app. It reads one file
-//! with no plugin context and keeps nothing, so `tools/catalog` uses the same
+//! with no plugin context and keeps nothing, so the catalog tool, `plugins/uplink/tools/catalog`, uses the same
 //! reader and the same rows as the app's scan (GM-13).
 
 use std::collections::{BTreeMap, BTreeSet};
