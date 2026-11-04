@@ -43,8 +43,8 @@ Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a
 
    | Attribute | Values |
    | --- | --- |
-   | `data-nav` | `gmail`, `catalog`, `settings`, or absent. The highlighted item. |
-   | `data-plugins` | `installed` (default), `none` ("None installed yet"), `off` ("None turned on"). |
+   | `data-nav` | `gmail`, `downlink`, `catalog`, `settings`, or absent. The highlighted item. |
+   | `data-plugins` | `installed` (default, Uplink only), `both` (Uplink and Downlink), `none` ("None installed yet"), `off` ("None turned on"). |
    | `data-ai-on` | Present when the assistant is on. The assistant button shows in the top right corner, filled if the frame has an `.ai-panel`. |
    | `data-jobs` | JSON list of `[title, meta, percent]`. Empty means "Nothing running". |
    | `data-shell="none"` | No shell, as on the first-run screen. |
@@ -67,7 +67,7 @@ node tools/design/check.mjs                       # every frame
 node tools/design/check.mjs gm-accounts           # named frames or an area
 ```
 
-A frame renders in under a second, inside the sandbox. Then read the PNG. No narrow PNG is kept. When a change affects the narrow layout, take an app screenshot at 800 by 560 with the `app-testing` skill and read it. The image reader caches by path, so copy the PNG to a new name first, such as `cp docs/design/review/app/app-catalog.png .cache/view/app-catalog-2.png`, and read the copy. Look for clipped or overflowing text, missing pieces, and a layout that does not match the story. Fix and render again. Two or three passes should be enough. Ken then reviews the PNG.
+A frame renders in under a second, inside the sandbox. Then read the PNG. No narrow PNG is kept. When a change affects the narrow layout, take an app screenshot at 800 by 560 with the `app-testing` skill and read it. The image reader caches by path, so copy the PNG to a new name first, such as `cp docs/design/review/app/app-catalog.png .cache/view/app-catalog-2.png`, and read the copy. Look for clipped or overflowing text, missing pieces, and a layout that does not match the story. Fix and render again. Two or three passes should be enough. Then run `pnpm design:storyboard`, which rewrites each area's `docs/design/review/<area>/storyboard.md` and prints the frames to review in story order. Ken then reviews the PNGs in that order, from the storyboard.
 
 Render again after changing a frame or `frame.css`, and commit the HTML and PNG together. A PNG that is older than its HTML is out of date. Render it rather than trusting it.
 

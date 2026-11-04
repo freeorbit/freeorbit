@@ -176,6 +176,8 @@ A screen is built from these. A dashboard is these pieces on one screen. A new p
 | List row | Name, one supporting line, trailing status or quiet action. | About 32px tall, split by thin dividers. |
 | List-detail split | A grouped list on the left, the selected item on the right. Below the breakpoint the list sits above the item. | Selection as a tinted fill with an accent border. |
 | Part layout | A part page's steps on the left with their status, the open step on the right. Below the breakpoint the steps become a scrolling row above the open step. | |
+| Request path | A Downlink request's stages in a row (Ask, Send, Wait, Follow up), each with its status, the open one selected. It wraps in a narrow pane. | Like the part layout's steps, laid in a row. |
+| History | Dated lines of what happened, the date in a narrow column. | Small text, tabular dates. |
 | Table | Counts and comparisons. | |
 | Button | One accent button for the expected action, quieter buttons for the rest, danger only for delete. | Framed, with a faint top-to-bottom gradient. The default (accent) button has an accent border and tint, as Breeze marks the default button. Danger is a framed button with danger text. |
 | Error line | The reason an action failed, in the danger color, under what it belongs to. It is announced to screen readers. | Inline message. |

@@ -33,6 +33,9 @@ const ICONS = [
   "hard-drive", "download", "refresh-cw", "palette", "wrench", "database",
   "send", "pencil", "arrow-up-down", "gauge", "server", "user-plus", "eye", "mail-x",
   "package", "power", "lock", "circle-help",
+  // Downlink
+  "satellite-dish", "globe", "building-2", "file-text", "copy", "calendar-clock",
+  "landmark", "id-card", "history", "hourglass", "scale", "file-down", "mail-plus", "printer",
 ];
 
 // lucide-react keeps each icon's shape in a small object in its module. Read

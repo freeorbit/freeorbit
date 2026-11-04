@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { chunkRows } from "./doc-check.mjs";
+import { areaRows, chunkRows } from "./doc-check.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const BUILD_ORDER = "docs/log/build-order.md";
@@ -70,6 +70,9 @@ export function wholeReads(text, large) {
 
 function status(_tracked, files) {
   const out = ["Status"];
+  for (const row of areaRows(files(BUILD_ORDER))) {
+    out.push(`  ${row.area}: ${Object.entries(row.steps).map(([step, cell]) => `${step} ${cell}`).join("; ")}`);
+  }
   const rows = chunkRows(files(BUILD_ORDER));
   for (const group of ["In progress", "Waiting"]) {
     const names = rows.filter((row) => row.group === group).map((row) => row.chunk);

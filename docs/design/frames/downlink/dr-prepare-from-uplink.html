@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dr-prepare-from-uplink</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-nav="downlink" data-plugins="both">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Prepare</div>
+    <h1 class="title">Prepare</h1>
+    <span class="pill s-done">Done</span>
+    <p class="lead">Say where you live, then pick the companies to ask.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 260px 1fr">
+    <div class="vstack" style="gap: 0">
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-globe"></span>Where you live</div><div class="small status s-done">Netherlands, GDPR</div></div>
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-building-2"></span>Companies</div><div class="small status s-waiting">3 need a contact</div></div>
+    </div>
+
+    <section class="panel fill">
+      <div class="hstack"><h2 class="h2">Companies</h2><span class="small muted push">14 on your list</span></div>
+
+      <div class="inset mt-3 hstack tight small">
+        <span class="i i-mail"></span>
+        <span class="strong">11 services arrived from Uplink</span>
+        <span class="secondary">4 Nov 2026 · names and domains only · 2 were already here</span>
+      </div>
+
+      <div class="label mt-4">Matched to the company list</div>
+      <div class="rows bordered">
+        <div class="row compact"><div class="grow"><div class="row-title">Brightcart</div><div class="row-detail">brightcart.example · privacy@brightcart.example</div></div><span class="row-trail">From Uplink</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Northwind Air</div><div class="row-detail">northwind-air.example · web form</div></div><span class="row-trail">From Uplink</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Kestrel Bank</div><div class="row-detail">kestrelbank.example · dpo@kestrelbank.example</div></div><span class="row-trail">From Uplink</span></div>
+        <div class="row compact"><div class="grow small muted">5 more matched</div></div>
+      </div>
+
+      <div class="label mt-4">No contact yet</div>
+      <div class="rows bordered">
+        <div class="row compact"><div class="grow"><div class="row-title">Riverside Climbing</div><div class="row-detail">riverside-climbing.example · not in the company list</div></div><span class="btn small">Add a contact</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Lumen Ferry</div><div class="row-detail">lumenferry.example · not in the company list</div></div><span class="btn small">Add a contact</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Quiet Pages</div><div class="row-detail">quietpages.example · not in the company list</div></div><span class="btn small">Add a contact</span></div>
+      </div>
+      <p class="small muted mt-2">A letter can be written once a company has a contact. Downlink did not read Uplink: you sent this list from there.</p>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

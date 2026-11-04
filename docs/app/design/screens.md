@@ -1,6 +1,6 @@
 # App screens
 
-Frames in [docs/design/frames/app](../../design/frames/app), drawn to the [design system](../../design/design-system.md). Each one is 1280 by 800, with the shell sidebar on the left. AI is off in every frame except `app-settings-ai-download` and `app-confirm-cloud`, which are the opt-in path. See [design frames](../../design/frames.md). The rendered PNGs are in [docs/design/review/app](../../design/review/app).
+Frames in [docs/design/frames/app](../../design/frames/app), drawn to the [design system](../../design/design-system.md). Each one is 1280 by 800, with the shell sidebar on the left. AI is off in every frame except `app-settings-ai-download` and `app-confirm-cloud`, which are the opt-in path. See [design frames](../../design/frames.md). The rendered PNGs are in [docs/design/review/app](../../design/review/app). The [storyboard](../../design/review/app/storyboard.md) shows the PNGs in the order of this list.
 
 The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-31) are drawn in the plugin's section, as `gm-overview`, the `gm-ai-` frames, and the `-ai` frames. The app does not have a separate workspace frame.
 
@@ -29,6 +29,7 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | `app-backup` | APP-21 | Dialog over settings. A passphrase entered twice, what the backup holds and leaves out, and that a lost passphrase cannot be recovered. Cancel, or Choose where to save. |
 | `app-restore` | APP-21 | Dialog over settings, also opened from first run. The picked file, its passphrase, and what it replaces. Cancel, or Restore. On a fresh install the replace warning is left out. |
 | `app-restore-done` | APP-21 | Dialog after the restart. The journey is back, and which accounts to reconnect. |
+| `app-handover` | APP-37, GM-33, DR-05 | Dialog over Uplink's Accounts. The Uplink and Downlink icons with an arrow. Send services to Downlink: a copy of what is ticked, once, and neither plugin reads the other. Each service with its name and domains and a checkbox. One skipped in Uplink is unticked. A line names what is not sent and that nothing leaves the computer. Cancel and "Send 11 services". |
 | `app-catalog-new-permission` | APP-05 | After an update, the plugin is off until the user decides. The new line, then Accept and turn on, or Keep it off. |
 | `app-settings-update` | APP-20 | The Updates group with a version ready, what it changes, and Install. |
 | `app-confirm-update` | APP-20 | Dialog over settings, with a job running. What pauses, the signature check, the restart, and a plugin that needs an answer. "Running now" lists the title of every running job, from any plugin, and the app names no plugin itself. With nothing running, that sentence is left out and the main button says Install. Not now, or Pause and install. |
