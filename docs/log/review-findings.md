@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: b93125e on 2026-11-04, diff, plus uncommitted changes.
-Deep reviewed: df0b4bd on 2026-11-03.
+Last reviewed: dcf7cfa on 2026-11-05, diff, plus uncommitted changes.
+Deep reviewed: dcf7cfa on 2026-11-05.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `729717d..b93125e` and uncommitted | 2026-11-04 | diff |
-| `a685e8a..729717d` and uncommitted | 2026-11-04 | diff |
+None.
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,6 +26,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
+| [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
+| [MOD-048](#mod-048) | Medium | accepted | Journey status is copied into each plugin | plugins/downlink/backend/src/lib.rs:27 |
 | [MOD-044](#mod-044) | Low | deferred | The catalog TUI's app.rs is 898 lines and holds four jobs | tools/catalog/src/tui/app.rs:1 |
 | [MOD-046](#mod-046) | Low | deferred | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
@@ -42,20 +42,66 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-047](#mod-047) | Low | fixed | The gh release view field list is written twice, and the exported copy is never used | tools/release/publish.mjs:17 |
-| [SEC-045](#sec-045) | Low | fixed | Publish checks that each installer has a .sig but never verifies it | tools/release/publish.mjs:35 |
-| [MOD-030](#mod-030) | Medium | fixed | The same status is worked out in several places, some from display text | plugins/uplink/ui/src/pages/move/Copy.tsx:292 |
 | [NAME-004](#name-004) | Low | fixed | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
-| [ERR-002](#err-002) | Medium | fixed | Library and storage text reaches the user as it is | plugins/uplink/backend/src/moving/save.rs:115 |
-| [TEST-003](#test-003) | Medium | fixed | New limits and a UI rule have no test | crates/core/src/ai/proposal.rs:16 |
-| [UI-001](#ui-001) | Low | fixed | Raw shadows and radii in stylesheets | packages/ui-kit/src/Switch.module.css:7 |
-| [CMT-013](#cmt-013) | Low | fixed | The job gate's public pieces have no comment | crates/core/src/jobs.rs:18 |
-| [UI-006](#ui-006) | Low | fixed | Accent swatches hard-code the dark-scheme colors | apps/desktop/src/routes/settings/Settings.tsx:26 |
-| [UI-005](#ui-005) | Low | fixed | The Cloud service group disappears when its load fails, and shows nothing while it waits | apps/desktop/src/routes/settings/CloudGroup.tsx:37 |
-| [NAME-005](#name-005) | Low | fixed | Commands and constants still say gmail for the plugin whose id is uplink | docs/app/architecture.md:102 |
-| [MOD-045](#mod-045) | Low | fixed | The plugin id is a string literal in many places | apps/desktop/src-tauri/src/commands/gmail/mod.rs:14 |
+| [UI-007](#ui-007) | Low | fixed | AppLogo uses an inline style for a fixed value | apps/desktop/src/shell/AppLogo.tsx:6 |
+| [CMT-014](#cmt-014) | Low | fixed | Two comments disagree on which chunk brings the overview's counts | plugins/downlink/backend/src/lib.rs:37 |
+| [MOD-053](#mod-053) | Low | fixed | Which country names take "the" is a hand list in the UI | plugins/downlink/ui/src/pages/places.ts:4 |
+| [MOD-052](#mod-052) | Low | fixed | Laws::law has no caller | plugins/downlink/backend/src/laws.rs:122 |
+| [TEST-005](#test-005) | Low | fixed | The committed coverage check reads only Uplink's file | tools/testdata/src/coverage.rs:280 |
+| [NAME-006](#name-006) | Low | fixed | "Place" means a journey position in core and a country in Downlink | plugins/downlink/backend/src/residence.rs:43 |
+| [MOD-050](#mod-050) | Low | fixed | Where you live's status is worked out twice, and Prepare's Companies note is fixed text | plugins/downlink/ui/src/pages/prepare/Prepare.tsx:20 |
+| [MOD-049](#mod-049) | Medium | fixed | StepHelp is copied byte for byte into each plugin UI | plugins/downlink/ui/src/StepHelp.tsx:1 |
+| [SEC-046](#sec-046) | Low | fixed | Two shipped regulator complaint pages are plain http, and the test allows it | plugins/downlink/data/laws/gdpr.toml:210 |
 
 ## Open
+
+### MOD-054
+
+**FinishRetire holds three screens in one 142-line body**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-04 |
+| Evidence | `FinishRetire.tsx:12-154` renders the finished summary, the choice, and the delete confirmation. |
+| Why it matters | A reader has to hold three states at once to change one. |
+| Suggestion | Split into `Retired`, `RetireChoice`, and `RetireDialog`. |
+| Decision | Defer, 2026-11-05 |
+
+### MOD-051
+
+**A new plugin in test data also touches the stamp list and writes four stub entry points**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ADD |
+| Found | 2026-11-04 |
+| Evidence | `stamp.rs` keeps its own plugin list apart from the registry. `downlink/mod.rs` writes `generate`, `write_fixtures`, `shape_check`, and `choose_archive` only to return `Err`, because `TestDataPlugin` requires them. |
+| Why it matters | `project-structure.md` says a new plugin adds one registry row. |
+| Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
+| Decision | Defer, 2026-11-05 |
+
+### MOD-048
+
+**Journey status is copied into each plugin**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-04 |
+| Evidence | `JourneyStatus`, `journey_status`, and `start_journey` in `downlink/backend/src/lib.rs` match `uplink/backend/src/lib.rs:134-138` and `:264-291`. Both migrations create the same `journey` table. Downlink needs a serde rename, and `bindings.ts` holds two identical union types. |
+| Why it matters | APP-09 is an app story. Each new plugin copies the table, enum, functions, and rename. |
+| Suggestion | Put `JourneyStatus` and the journey read and start in `plugin-api`, with one test, and have the plugins call it. |
+| Decision | Accept, fix in a session of its own, 2026-11-05 |
 
 ### MOD-044
 
@@ -192,57 +238,6 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-047
-
-**The gh release view field list is written twice, and the exported copy is never used**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-DEAD |
-| Note | Fixed in chunk 19e, uncommitted: FIELDS removed, and a test pins the fields publish.yml asks for. |
-| Found | 2026-11-04 at b93125e |
-| Evidence | publish.mjs:17 exports FIELDS, which nothing imports. publish.yml:50 writes the same five fields out by hand, and the comment on FIELDS says the workflow uses it. |
-| Why it matters | If problems() needs another field, the constant may change but the workflow not, and the check runs on missing data with no test to catch it. |
-| Suggestion | Delete FIELDS, or pin it to publish.yml with a test. |
-| Decision | Accept, fix now, 2026-11-04. |
-
-### SEC-045
-
-**Publish checks that each installer has a .sig but never verifies it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | SEC-SUPPLY |
-| Note | Fixed in chunk 19e, uncommitted: Publish downloads the draft's files and verifies each signature and latest.json before publishing. Checked against the real v0.1.0-rc.1 draft. |
-| Found | 2026-11-04 at b93125e |
-| Evidence | problems() checks only asset names, states and sizes. publish.yml goes from gh release view to gh release edit --draft=false. Signatures are verified only at staging (feed.mjs:61). The publish.yml header says it checks the signatures, which overstates it. |
-| Why it matters | A draft changed after staging by someone with write access would be published. The updater would refuse it, but a first-time download would not. |
-| Suggestion | Download the draft's installers and .sig files in Publish and run verifyFile with UPDATE_PUBLIC_KEY before publishing, or record in Known gaps that Publish trusts the draft as staged. |
-| Decision | Accept, fix now, 2026-11-04. |
-
-### MOD-030
-
-**The same status is worked out in several places, some from display text**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in 386110e, with `CopyPhase` and one rule for who is still to tell. Reviewed 2026-11-03 at 14fa2e9, deep: still there. Overview.tsx:179 compares display text, and Still to tell is written twice. Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: one branch on display text left, copyResult(folder, site) === 'Same.' at Copy.tsx:292. Every other status comes from phase or state. Fixed in chunk 19g, 2026-11-03. |
-| Found | 2026-11-02 at 4c38bdf |
-| Evidence | Copy state: `view.rs:173-183`, `Copy.tsx:38-48`, `Move.tsx:324-334`. `Copy.tsx:56-67` branches on a pill's text, and `Move.tsx:315` tests `note.startsWith("Ready.")`. "Still to tell" is at `TellContacts.tsx:34`, `:134`, `:382`, `:428`, and `tell.rs:322`, `:348`. |
-| Why it matters | A new state or a change of words needs every copy changed by hand. |
-| Suggestion | Return the phase and pending count from the backend, and map a phase to words in one function. |
-| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
-
 ### NAME-004
 
 **Ask has four meanings in the assistant code**
@@ -253,50 +248,16 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-NAME |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: the type is ModelRequest (chat.rs:129), but proposal.rs:71, :86 and :107 still name the value ask, against the word list (project-structure.md:179). Fixed in chunk 19g, 2026-11-03. |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: the type is ModelRequest (chat.rs:129), but proposal.rs:71, :86 and :107 still name the value ask, against the word list (project-structure.md:179). Fixed in chunk 19g, 2026-11-03. 2026-11-04: still present at crates/core/src/ai/chat.rs:421, fn ask for a model request. The proposal.rs lines are gone. Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
 | Found | 2026-11-03 at 14fa2e9 |
 | Evidence | Ask (chat.rs:118), ProposalAsk (assistant.rs:31), ToolAsk and asking (types.rs:56, :65), PlannedTool.ask and ToolPermission::Ask. |
 | Why it matters | A reader works out from context which is meant, in code that decides what is sent where. |
 | Suggestion | Name the request ModelRequest, and add a line to the word list. |
-| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
 
-### ERR-002
+### UI-007
 
-**Library and storage text reaches the user as it is**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-ERR |
-| Note | Fixed in ca4e2b4. Reviewed 2026-11-03 at 14fa2e9, deep: still there. tell.rs:411 passes lettre text, and placement.rs:392 shows no service. Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: storage and IO errors are plain sentences now. Three paths still pass library text: save.rs:115, :146, :149, :151, :186, :197 map io errors to strings, so a full disk reads 'No space left on device (os error 28)' on MoveItemStep.tsx:103; plugin-api/src/secrets.rs:3, :5 'keychain error: {0}'; core/src/error.rs:31-37 'plugin x is turned off'. Fixed in chunk 19g, 2026-11-03. |
-| Found | 2026-11-02 at 4c38bdf |
-| Evidence | `commands/mod.rs:30-35` turns any `Display` into the message. `plugin-api/src/error.rs:17-22`, `core/src/error.rs:5-12`, and `imap.rs:106` give library text. `run.rs:231-238` has plain sentences on the copy path only. `tell.rs:370`, `:377-380`, and `jobs.rs:190` pass raw text. |
-| Why it matters | A mistyped server shows a resolver error with nothing to do next. |
-| Suggestion | One mapping from `ImapError` to a sentence on all paths. A plain sentence in `CommandError` for storage and IO errors. |
-| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
-
-### TEST-003
-
-**New limits and a UI rule have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-TEST |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: the guide limits are tested (guide_proposal.rs:469-493) and usesNote has a test. Core's MAX_SEARCH_CHARS and MAX_PAGE_CHARS (crates/core/src/ai/proposal.rs:16-17, used at :127 and :141) still have no test that sends text past them. Fixed in chunk 19g, 2026-11-03. |
-| Found | 2026-11-03 at 14fa2e9 |
-| Evidence | MAX_SECTIONS, MAX_ITEMS, MAX_PROMPT_DOMAINS (guide_proposal.rs), and MAX_SEARCH_CHARS, MAX_PAGE_CHARS (proposal.rs) have no test. usesNote and hostOf are logic inside ToolUses.tsx. |
-| Why it matters | These limits bound model output and outside text. |
-| Suggestion | One small test per limit, and move the line functions to a tested file. |
-| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
-
-### UI-001
-
-**Raw shadows and radii in stylesheets**
+**AppLogo uses an inline style for a fixed value**
 
 | Field | Value |
 | --- | --- |
@@ -304,16 +265,16 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-UI |
-| Note | Fixed: `--shadow-menu`, radius tokens, and 50% for circles. Reviewed 2026-11-03 at 14fa2e9, deep: still there. ServiceGuide.module.css:36 has border-radius 999px. Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: two raw radii left, border-radius: 999px in packages/ui-kit/src/Switch.module.css:7 and apps/desktop/src/routes/settings/Settings.module.css:44, against design-system.md:60. Circles use 50%, but there is no token or rule for a pill. Fixed in chunk 19g, 2026-11-03. |
-| Found | 2026-11-02 at 4c38bdf |
-| Evidence | `Select.module.css:61`, `ChecklistControls.module.css:131`, and raw radii in `GuideEditor`, `TellContacts`, `ServiceGuide`, `MoveSteps`, `Guide`, and others. `design-system.md:60` says no raw radius or shadow. |
-| Why it matters | Those corners ignore the user's Corners choice. |
-| Suggestion | Add `--shadow-menu`, and use the radius tokens. |
-| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `style={{ flex: "none" }}` is not computed. |
+| Why it matters | CS-UI allows an inline style only for a computed value. |
+| Suggestion | Use a class in a module. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
 
-### CMT-013
+### CMT-014
 
-**The job gate's public pieces have no comment**
+**Two comments disagree on which chunk brings the overview's counts**
 
 | Field | Value |
 | --- | --- |
@@ -321,50 +282,67 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-CMT |
-| Note | Fixed in chunk 19g, 2026-11-03. |
-| Found | 2026-11-03 |
-| Evidence | jobs.rs:18 pub struct Gate, :30 pub fn new, :41 pub fn wake, and :117 pub struct JobEnv have no doc comment. The other public items in the file do. |
-| Why it matters | A reader of Core cannot tell what the gate guards or when wake should be called. |
-| Suggestion | One line each, such as: pauses, quit, and which job runs, shared by core and the job thread. |
-| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `lib.rs:37` says chunks 28 to 31. `Overview.tsx:36` says 29 to 31. |
+| Why it matters | One of them no longer holds. |
+| Suggestion | Make them agree. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
 
-### UI-006
+### MOD-053
 
-**Accent swatches hard-code the dark-scheme colors**
+**Which country names take "the" is a hand list in the UI**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-LIST |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `const WITH_THE = new Set(["NL", "GB"])` in the UI, while names live in `data/countries.toml`. |
+| Why it matters | A new law covering such a country would not prompt a UI change. |
+| Suggestion | Add an optional field per country in `countries.toml`, carried on the view. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### MOD-052
+
+**Laws::law has no caller**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-DEAD |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `pub fn law(&self, id)` has no caller. The `pub use` of `Laws` hides the dead-code warning. |
+| Why it matters | Unused public surface. |
+| Suggestion | Drop it until chunk 29 needs it. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### TEST-005
+
+**The committed coverage check reads only Uplink's file**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | High |
-| Rule | CS-UI |
-| Note | Fixed in chunk 19g, 2026-11-03. |
-| Found | 2026-11-03 |
-| Evidence | Settings.tsx:26-31 has swatch hex values that copy tokens.css:27, :119, :128 and :135, and :194 applies them as an inline style. The light-scheme accents differ (tokens.css:101, :142, :151, :158). |
-| Why it matters | A token change leaves the swatch on the old color, and in Light mode the swatches show the dark colors. |
-| Suggestion | Add a swatch token per accent, or a data-accent class that reads the accent's token, and drop the inline style. |
-| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+| Rule | CS-TEST |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `the_committed_gmail_coverage_parses_and_names_real_stories` opens only `coverage_path(freeorbit_uplink::ID)`. Downlink's coverage file is not checked. |
+| Why it matters | A Downlink coverage row naming a removed story, or failing to parse, goes unnoticed. |
+| Suggestion | Loop over `test_data_plugins()`, skip a plugin with no coverage file, and rename the test. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
 
-### UI-005
+### NAME-006
 
-**The Cloud service group disappears when its load fails, and shows nothing while it waits**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-UI |
-| Note | Fixed in chunk 19g, 2026-11-03. |
-| Found | 2026-11-03 |
-| Evidence | CloudGroup.tsx:27 sets error when cloudService() fails, and :37 returns null while service is null. ErrorLine is only inside the group bodies (:68, :116). ToolServerRows.tsx:23-28 handles the same case with a waiting note and the error. |
-| Why it matters | A failed load hides the whole group, so the user gets no sentence and nothing to retry. |
-| Suggestion | Render the GroupBox with a waiting note, or the ErrorLine, while service is null. |
-| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
-
-### NAME-005
-
-**Commands and constants still say gmail for the plugin whose id is uplink**
+**"Place" means a journey position in core and a country in Downlink**
 
 | Field | Value |
 | --- | --- |
@@ -372,16 +350,16 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-NAME |
-| Note | The 19g decision says the folders, crate, package, routes, and keychain service follow the id, and does not name the commands. Fixed in chunk 19g, 2026-11-03. |
-| Found | 2026-11-03 |
-| Evidence | architecture.md:102 says plugin commands are namespaced by plugin id (gmail_journey_status). The id is uplink (plugins/uplink/manifest.toml:1), but the plugin commands in src-tauri/src/lib.rs:87-145 are gmail_*, in commands/gmail/, with the constant GMAIL. |
-| Why it matters | Gmail now means both the mail source (gmail_imap, mailFromGmail) and the plugin, and the architecture line contradicts the code. |
-| Suggestion | Rename the commands to uplink_*, the folder to commands/uplink/, and the constant to UPLINK, or reword architecture.md:102 to say the prefix is gmail_. Add a line to the word list either way. |
-| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | Core has `JourneyPlace` and `set_journey_place`. Downlink adds `Place` (a country), `downlink_places`, `places.ts`, and `placeLine`, in the same bindings namespace. |
+| Why it matters | The word list gives each word one meaning. |
+| Suggestion | Rename Downlink's type to a country word and the command to `downlink_countries`, and add Downlink's words to the word list. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
 
-### MOD-045
+### MOD-050
 
-**The plugin id is a string literal in many places**
+**Where you live's status is worked out twice, and Prepare's Companies note is fixed text**
 
 | Field | Value |
 | --- | --- |
@@ -389,10 +367,44 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-MOD |
-| Note | Fixed in chunk 19g, 2026-11-03. |
-| Found | 2026-11-03 |
-| Evidence | commands/gmail/mod.rs:14 has const GMAIL = "uplink". plugins/uplink/ui/src/plugin.ts:2 has PLUGIN = "uplink". tools/testdata/src/uplink has 30 copies of const GMAIL or "uplink" in 17 files, for example scenarios.rs:10 and takeout.rs:551. Many backend tests call core.context("uplink"). plugins/uplink/backend/src/lib.rs exports no id constant. src-tauri/src/lib.rs:10 says it is the only place, with apps/desktop/src/plugins.ts, that names plugins. |
-| Why it matters | The rename had to touch each one. A copy that drifts from the manifest fails at run time with no plugin with the id, not at compile time, and the lib.rs:10 comment no longer holds. |
-| Suggestion | Export pub const ID from freeorbit_uplink, checked against the manifest in manifest_is_valid, and use it in the shell and tools/testdata. Give backend tests one helper for the context, and fix the lib.rs:10 comment. |
-| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `Prepare.tsx:20-21` and `Overview.tsx:88-89` repeat the residence status expression, and disagree before a pick (`progress` against `none`). `Prepare.tsx:27` shows fixed "None yet". The chunk 28 comment is at `:90`, not `:27`. |
+| Why it matters | One status decided in two components, with no test. |
+| Suggestion | Add a tested `residenceStep(residence)` in `places.ts`, use it in both pages, and put the chunk 28 comment at the Companies note. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### MOD-049
+
+**StepHelp is copied byte for byte into each plugin UI**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `plugins/downlink/ui/src/StepHelp.tsx` and `plugins/uplink/ui/src/StepHelp.tsx` are identical except for `PLUGIN`. |
+| Why it matters | The hide and show logic, with its rollback, lives in two places, and a third plugin makes a third copy. |
+| Suggestion | Move it to `packages/plugin-client` as a `StepHelp` that takes `pluginId`, or a hook. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### SEC-046
+
+**Two shipped regulator complaint pages are plain http, and the test allows it**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-NET |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `gdpr.toml:210` (Estonia, `http://www.aki.ee/`) and `:280` (Liechtenstein complaint form) are `http://`. `laws.rs` `every_complaint_page_is_a_web_address` accepts `http://`. `capabilities/default.json:12` lets the opener open `http://*`. Nothing opens the page yet. |
+| Why it matters | The complaint chunk will open this page for the user to type in their complaint. Over plain http, someone on the network can read or swap it. |
+| Suggestion | Use the regulators' https addresses where they serve one, and make the test require `https://`. Where none exists, record a decision and say on screen that the page is not encrypted. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
 

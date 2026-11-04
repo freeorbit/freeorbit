@@ -34,6 +34,7 @@ As an everyday user, I want to say where I live, so that the plugin uses the rig
 Acceptance:
 
 - I pick a country from a list. The EU and EEA countries and the UK are covered. They each name the law (GDPR or UK GDPR) and the regulator I complain to.
+- For Germany, I also pick my state, because each state has its own regulator.
 - If I pick a country that is not covered, the plugin says plainly that this version covers only the EU, the EEA, and the UK. It does not pretend another law is the same. I can still keep a record of a request by hand, with no due date worked out.
 - I can change where I live later. A request already sent keeps the law and the due date it was sent under, and says so.
 - The step's help says the law that protects me depends on where I live, and that whether it reaches a company outside Europe is for the company to answer, not the plugin.

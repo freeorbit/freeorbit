@@ -33,6 +33,7 @@ The exact stand-ins to use: addresses, names, numbers, ids, secrets, and canary 
 - Pasted reply text for DR-18 always carries a canary. A passing run finds it nowhere on disk after the answer.
 - Invented sensitive text, in corrections, refusal reasons, and pasted replies, starts with `SYNTHETIC:`.
 - Postcodes outside the UK use the country's real shape with an obviously invented value, such as `99999` for DE.
+- German states are ISO 3166-2 subdivision codes, such as `DE-BY`. Fixtures include all 16.
 
 ## Generation
 How data is produced: seeds, manifests, fixed personas, fakes, and what stays opt-in.
@@ -58,6 +59,7 @@ How data is produced: seeds, manifests, fixed personas, fakes, and what stays op
 - A fake model answer that names the assistant's checks always includes the "reading, not a ruling" or "not legal advice" line. A test that removes it is negative only.
 - The clipboard is a fake that records what was copied. A test never reads or writes the real clipboard.
 - The guess days for post are read from the shipped law row. Only the broken-row fixture fixes a number.
+- A state's regulator comes from its shipped row. Test data never assumes which state authority covers companies.
 
 ## Real names allowed
 Which real public names (services, brands, places, providers) may appear, and why.
@@ -67,6 +69,7 @@ Which real public names (services, brands, places, providers) may appear, and wh
 - The laws by name: GDPR and UK GDPR, with their article numbers.
 - Real regulators by name, such as the ICO, CNIL, or the Irish DPC, because the shipped law data names them (DR-13).
 - Real companies in fixtures get invented contacts on `.invalid`, never their real privacy email, form, or postal address.
+- Real German state names and their regulators may appear by name, as for countries and national regulators.
 
 ## Formats that matter
 The input and output formats, the public spec for each, and details to confirm by shape check.

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dr-prepare-germany</title>
+<link rel="stylesheet" href="../shared/frame.css">
+</head>
+<body data-nav="downlink" data-plugins="both">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Prepare</div>
+    <h1 class="title">Prepare</h1>
+    <span class="pill s-progress">In progress</span>
+    <p class="lead">Say where you live, then pick the companies to ask.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 260px 1fr">
+    <div class="vstack" style="gap: 0">
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-globe"></span>Where you live</div><div class="small status s-progress">In progress</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-building-2"></span>Companies</div><div class="small status s-none">Needs where you live.</div></div>
+    </div>
+
+    <section class="panel fill">
+      <h2 class="h2">Where you live</h2>
+
+      <div class="help mt-3 mb-3">
+        <div class="grow">
+          <div class="help-title">About where you live</div>
+          <p class="help-body">The law that protects you depends on where you live. It sets what you can ask for, how long a company has to answer, and who takes a complaint. Whether it reaches a company outside Europe is for that company to answer, not Downlink.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+
+      <div class="form" style="max-width: 640px">
+        <div class="form-row">
+          <span class="form-label">Country:</span>
+          <div>
+            <span class="select">Germany</span>
+            <p class="form-note">The EU and EEA countries and the UK are covered in this version.</p>
+          </div>
+        </div>
+        <div class="form-row">
+          <span class="form-label">State:</span>
+          <div>
+            <span class="select">Bavaria</span>
+            <p class="form-note">Each German state has its own regulator for companies.</p>
+          </div>
+        </div>
+        <div class="form-row">
+          <span class="form-label">Law:</span>
+          <div><div class="hstack"><span class="medium">GDPR</span><span class="small muted">EU General Data Protection Regulation</span></div></div>
+        </div>
+        <div class="form-row">
+          <span class="form-label">Deadline:</span>
+          <div><div class="hstack"><span>One month from the day the company gets your request</span></div><p class="form-note">Up to two more months for a complex request, if the company tells you why within the first month.</p></div>
+        </div>
+        <div class="form-row">
+          <span class="form-label">Regulator:</span>
+          <div><div class="hstack"><span>Bayerisches Landesamt für Datenschutzaufsicht</span></div><p class="form-note">Where a complaint goes when a company does not answer properly. Free to use.</p></div>
+        </div>
+      </div>
+
+      <div class="hstack mt-5">
+        <span class="btn primary">Use Germany, Bavaria</span>
+        <span class="small muted">You can change this later. A letter already sent keeps the law it was sent under.</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../shared/shell.js"></script>
+</body>
+</html>

@@ -8,6 +8,17 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-045](#mod-045) | Low | verified | The plugin id is a string literal in many places | apps/desktop/src-tauri/src/commands/gmail/mod.rs:14 |
+| [NAME-005](#name-005) | Low | verified | Commands and constants still say gmail for the plugin whose id is uplink | docs/app/architecture.md:102 |
+| [UI-005](#ui-005) | Low | verified | The Cloud service group disappears when its load fails, and shows nothing while it waits | apps/desktop/src/routes/settings/CloudGroup.tsx:37 |
+| [UI-006](#ui-006) | Low | verified | Accent swatches hard-code the dark-scheme colors | apps/desktop/src/routes/settings/Settings.tsx:26 |
+| [CMT-013](#cmt-013) | Low | verified | The job gate's public pieces have no comment | crates/core/src/jobs.rs:18 |
+| [UI-001](#ui-001) | Low | verified | Raw shadows and radii in stylesheets | packages/ui-kit/src/Switch.module.css:7 |
+| [TEST-003](#test-003) | Medium | verified | New limits and a UI rule have no test | crates/core/src/ai/proposal.rs:16 |
+| [ERR-002](#err-002) | Medium | verified | Library and storage text reaches the user as it is | plugins/uplink/backend/src/moving/save.rs:115 |
+| [MOD-030](#mod-030) | Medium | verified | The same status is worked out in several places, some from display text | plugins/uplink/ui/src/pages/move/Copy.tsx:292 |
+| [MOD-047](#mod-047) | Low | verified | The gh release view field list is written twice, and the exported copy is never used | tools/release/publish.mjs:17 |
+| [SEC-045](#sec-045) | Low | verified | Publish checks that each installer has a .sig but never verifies it | tools/release/publish.mjs:35 |
 | [SEC-042](#sec-042) | Medium | verified | The release build runs downloads nobody checks, and then signs the installers | .github/workflows/build.yml:82 |
 | [SEC-043](#sec-043) | Low | verified | Nothing checks that the bundler used the pre-checked AppImage tools | .github/workflows/build.yml:94 |
 | [SEC-044](#sec-044) | Low | superseded | The Windows SDK tree hash covers the real files but not where the links point | .github/workflows/build.yml:121 |
@@ -142,6 +153,193 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-045
+
+**The plugin id is a string literal in many places**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 19g, 2026-11-03. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-03 |
+| Evidence | commands/gmail/mod.rs:14 has const GMAIL = "uplink". plugins/uplink/ui/src/plugin.ts:2 has PLUGIN = "uplink". tools/testdata/src/uplink has 30 copies of const GMAIL or "uplink" in 17 files, for example scenarios.rs:10 and takeout.rs:551. Many backend tests call core.context("uplink"). plugins/uplink/backend/src/lib.rs exports no id constant. src-tauri/src/lib.rs:10 says it is the only place, with apps/desktop/src/plugins.ts, that names plugins. |
+| Why it matters | The rename had to touch each one. A copy that drifts from the manifest fails at run time with no plugin with the id, not at compile time, and the lib.rs:10 comment no longer holds. |
+| Suggestion | Export pub const ID from freeorbit_uplink, checked against the manifest in manifest_is_valid, and use it in the shell and tools/testdata. Give backend tests one helper for the context, and fix the lib.rs:10 comment. |
+| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+
+### NAME-005
+
+**Commands and constants still say gmail for the plugin whose id is uplink**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-NAME |
+| Note | The 19g decision says the folders, crate, package, routes, and keychain service follow the id, and does not name the commands. Fixed in chunk 19g, 2026-11-03. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-03 |
+| Evidence | architecture.md:102 says plugin commands are namespaced by plugin id (gmail_journey_status). The id is uplink (plugins/uplink/manifest.toml:1), but the plugin commands in src-tauri/src/lib.rs:87-145 are gmail_*, in commands/gmail/, with the constant GMAIL. |
+| Why it matters | Gmail now means both the mail source (gmail_imap, mailFromGmail) and the plugin, and the architecture line contradicts the code. |
+| Suggestion | Rename the commands to uplink_*, the folder to commands/uplink/, and the constant to UPLINK, or reword architecture.md:102 to say the prefix is gmail_. Add a line to the word list either way. |
+| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+
+### UI-005
+
+**The Cloud service group disappears when its load fails, and shows nothing while it waits**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-UI |
+| Note | Fixed in chunk 19g, 2026-11-03. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-03 |
+| Evidence | CloudGroup.tsx:27 sets error when cloudService() fails, and :37 returns null while service is null. ErrorLine is only inside the group bodies (:68, :116). ToolServerRows.tsx:23-28 handles the same case with a waiting note and the error. |
+| Why it matters | A failed load hides the whole group, so the user gets no sentence and nothing to retry. |
+| Suggestion | Render the GroupBox with a waiting note, or the ErrorLine, while service is null. |
+| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+
+### UI-006
+
+**Accent swatches hard-code the dark-scheme colors**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-UI |
+| Note | Fixed in chunk 19g, 2026-11-03. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-03 |
+| Evidence | Settings.tsx:26-31 has swatch hex values that copy tokens.css:27, :119, :128 and :135, and :194 applies them as an inline style. The light-scheme accents differ (tokens.css:101, :142, :151, :158). |
+| Why it matters | A token change leaves the swatch on the old color, and in Light mode the swatches show the dark colors. |
+| Suggestion | Add a swatch token per accent, or a data-accent class that reads the accent's token, and drop the inline style. |
+| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+
+### CMT-013
+
+**The job gate's public pieces have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in chunk 19g, 2026-11-03. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-03 |
+| Evidence | jobs.rs:18 pub struct Gate, :30 pub fn new, :41 pub fn wake, and :117 pub struct JobEnv have no doc comment. The other public items in the file do. |
+| Why it matters | A reader of Core cannot tell what the gate guards or when wake should be called. |
+| Suggestion | One line each, such as: pauses, quit, and which job runs, shared by core and the job thread. |
+| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+
+### UI-001
+
+**Raw shadows and radii in stylesheets**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-UI |
+| Note | Fixed: `--shadow-menu`, radius tokens, and 50% for circles. Reviewed 2026-11-03 at 14fa2e9, deep: still there. ServiceGuide.module.css:36 has border-radius 999px. Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: two raw radii left, border-radius: 999px in packages/ui-kit/src/Switch.module.css:7 and apps/desktop/src/routes/settings/Settings.module.css:44, against design-system.md:60. Circles use 50%, but there is no token or rule for a pill. Fixed in chunk 19g, 2026-11-03. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `Select.module.css:61`, `ChecklistControls.module.css:131`, and raw radii in `GuideEditor`, `TellContacts`, `ServiceGuide`, `MoveSteps`, `Guide`, and others. `design-system.md:60` says no raw radius or shadow. |
+| Why it matters | Those corners ignore the user's Corners choice. |
+| Suggestion | Add `--shadow-menu`, and use the radius tokens. |
+| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+
+### TEST-003
+
+**New limits and a UI rule have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: the guide limits are tested (guide_proposal.rs:469-493) and usesNote has a test. Core's MAX_SEARCH_CHARS and MAX_PAGE_CHARS (crates/core/src/ai/proposal.rs:16-17, used at :127 and :141) still have no test that sends text past them. Fixed in chunk 19g, 2026-11-03. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | MAX_SECTIONS, MAX_ITEMS, MAX_PROMPT_DOMAINS (guide_proposal.rs), and MAX_SEARCH_CHARS, MAX_PAGE_CHARS (proposal.rs) have no test. usesNote and hostOf are logic inside ToolUses.tsx. |
+| Why it matters | These limits bound model output and outside text. |
+| Suggestion | One small test per limit, and move the line functions to a tested file. |
+| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+
+### ERR-002
+
+**Library and storage text reaches the user as it is**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in ca4e2b4. Reviewed 2026-11-03 at 14fa2e9, deep: still there. tell.rs:411 passes lettre text, and placement.rs:392 shows no service. Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: storage and IO errors are plain sentences now. Three paths still pass library text: save.rs:115, :146, :149, :151, :186, :197 map io errors to strings, so a full disk reads 'No space left on device (os error 28)' on MoveItemStep.tsx:103; plugin-api/src/secrets.rs:3, :5 'keychain error: {0}'; core/src/error.rs:31-37 'plugin x is turned off'. Fixed in chunk 19g, 2026-11-03. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | `commands/mod.rs:30-35` turns any `Display` into the message. `plugin-api/src/error.rs:17-22`, `core/src/error.rs:5-12`, and `imap.rs:106` give library text. `run.rs:231-238` has plain sentences on the copy path only. `tell.rs:370`, `:377-380`, and `jobs.rs:190` pass raw text. |
+| Why it matters | A mistyped server shows a resolver error with nothing to do next. |
+| Suggestion | One mapping from `ImapError` to a sentence on all paths. A plain sentence in `CommandError` for storage and IO errors. |
+| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+
+### MOD-030
+
+**The same status is worked out in several places, some from display text**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 386110e, with `CopyPhase` and one rule for who is still to tell. Reviewed 2026-11-03 at 14fa2e9, deep: still there. Overview.tsx:179 compares display text, and Still to tell is written twice. Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: one branch on display text left, copyResult(folder, site) === 'Same.' at Copy.tsx:292. Every other status comes from phase or state. Fixed in chunk 19g, 2026-11-03. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-02 at 4c38bdf |
+| Evidence | Copy state: `view.rs:173-183`, `Copy.tsx:38-48`, `Move.tsx:324-334`. `Copy.tsx:56-67` branches on a pill's text, and `Move.tsx:315` tests `note.startsWith("Ready.")`. "Still to tell" is at `TellContacts.tsx:34`, `:134`, `:382`, `:428`, and `tell.rs:322`, `:348`. |
+| Why it matters | A new state or a change of words needs every copy changed by hand. |
+| Suggestion | Return the phase and pending count from the backend, and map a phase to words in one function. |
+| Decision | Accept, fix now in chunk 19g, 2026-11-03. |
+
+### MOD-047
+
+**The gh release view field list is written twice, and the exported copy is never used**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | Fixed in chunk 19e, uncommitted: FIELDS removed, and a test pins the fields publish.yml asks for. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-04 at b93125e |
+| Evidence | publish.mjs:17 exports FIELDS, which nothing imports. publish.yml:50 writes the same five fields out by hand, and the comment on FIELDS says the workflow uses it. |
+| Why it matters | If problems() needs another field, the constant may change but the workflow not, and the check runs on missing data with no test to catch it. |
+| Suggestion | Delete FIELDS, or pin it to publish.yml with a test. |
+| Decision | Accept, fix now, 2026-11-04. |
+
+### SEC-045
+
+**Publish checks that each installer has a .sig but never verifies it**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-SUPPLY |
+| Note | Fixed in chunk 19e, uncommitted: Publish downloads the draft's files and verifies each signature and latest.json before publishing. Checked against the real v0.1.0-rc.1 draft. Verified in the deep review of 2026-11-04. |
+| Found | 2026-11-04 at b93125e |
+| Evidence | problems() checks only asset names, states and sizes. publish.yml goes from gh release view to gh release edit --draft=false. Signatures are verified only at staging (feed.mjs:61). The publish.yml header says it checks the signatures, which overstates it. |
+| Why it matters | A draft changed after staging by someone with write access would be published. The updater would refuse it, but a first-time download would not. |
+| Suggestion | Download the draft's installers and .sig files in Publish and run verifyFile with UPDATE_PUBLIC_KEY before publishing, or record in Known gaps that Publish trusts the draft as staged. |
+| Decision | Accept, fix now, 2026-11-04. |
 
 ### SEC-042
 

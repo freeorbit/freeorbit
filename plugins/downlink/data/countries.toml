@@ -1,0 +1,1000 @@
+# Every country the user can pick for Where you live (DR-02): ISO 3166-1
+# alpha-2 codes with English names. A country in no law file is not covered.
+
+[[country]]
+code = "AF"
+name = "Afghanistan"
+
+[[country]]
+code = "AX"
+name = "Åland Islands"
+
+[[country]]
+code = "AL"
+name = "Albania"
+
+[[country]]
+code = "DZ"
+name = "Algeria"
+
+[[country]]
+code = "AS"
+name = "American Samoa"
+
+[[country]]
+code = "AD"
+name = "Andorra"
+
+[[country]]
+code = "AO"
+name = "Angola"
+
+[[country]]
+code = "AI"
+name = "Anguilla"
+
+[[country]]
+code = "AQ"
+name = "Antarctica"
+
+[[country]]
+code = "AG"
+name = "Antigua & Barbuda"
+
+[[country]]
+code = "AR"
+name = "Argentina"
+
+[[country]]
+code = "AM"
+name = "Armenia"
+
+[[country]]
+code = "AW"
+name = "Aruba"
+
+[[country]]
+code = "AU"
+name = "Australia"
+
+[[country]]
+code = "AT"
+name = "Austria"
+
+[[country]]
+code = "AZ"
+name = "Azerbaijan"
+
+[[country]]
+code = "BS"
+name = "Bahamas"
+
+[[country]]
+code = "BH"
+name = "Bahrain"
+
+[[country]]
+code = "BD"
+name = "Bangladesh"
+
+[[country]]
+code = "BB"
+name = "Barbados"
+
+[[country]]
+code = "BY"
+name = "Belarus"
+
+[[country]]
+code = "BE"
+name = "Belgium"
+
+[[country]]
+code = "BZ"
+name = "Belize"
+
+[[country]]
+code = "BJ"
+name = "Benin"
+
+[[country]]
+code = "BM"
+name = "Bermuda"
+
+[[country]]
+code = "BT"
+name = "Bhutan"
+
+[[country]]
+code = "BO"
+name = "Bolivia"
+
+[[country]]
+code = "BA"
+name = "Bosnia & Herzegovina"
+
+[[country]]
+code = "BW"
+name = "Botswana"
+
+[[country]]
+code = "BV"
+name = "Bouvet Island"
+
+[[country]]
+code = "BR"
+name = "Brazil"
+
+[[country]]
+code = "IO"
+name = "British Indian Ocean Territory"
+
+[[country]]
+code = "VG"
+name = "British Virgin Islands"
+
+[[country]]
+code = "BN"
+name = "Brunei"
+
+[[country]]
+code = "BG"
+name = "Bulgaria"
+
+[[country]]
+code = "BF"
+name = "Burkina Faso"
+
+[[country]]
+code = "BI"
+name = "Burundi"
+
+[[country]]
+code = "KH"
+name = "Cambodia"
+
+[[country]]
+code = "CM"
+name = "Cameroon"
+
+[[country]]
+code = "CA"
+name = "Canada"
+
+[[country]]
+code = "CV"
+name = "Cape Verde"
+
+[[country]]
+code = "BQ"
+name = "Caribbean Netherlands"
+
+[[country]]
+code = "KY"
+name = "Cayman Islands"
+
+[[country]]
+code = "CF"
+name = "Central African Republic"
+
+[[country]]
+code = "TD"
+name = "Chad"
+
+[[country]]
+code = "CL"
+name = "Chile"
+
+[[country]]
+code = "CN"
+name = "China"
+
+[[country]]
+code = "CX"
+name = "Christmas Island"
+
+[[country]]
+code = "CC"
+name = "Cocos (Keeling) Islands"
+
+[[country]]
+code = "CO"
+name = "Colombia"
+
+[[country]]
+code = "KM"
+name = "Comoros"
+
+[[country]]
+code = "CG"
+name = "Congo - Brazzaville"
+
+[[country]]
+code = "CD"
+name = "Congo - Kinshasa"
+
+[[country]]
+code = "CK"
+name = "Cook Islands"
+
+[[country]]
+code = "CR"
+name = "Costa Rica"
+
+[[country]]
+code = "CI"
+name = "Côte d’Ivoire"
+
+[[country]]
+code = "HR"
+name = "Croatia"
+
+[[country]]
+code = "CU"
+name = "Cuba"
+
+[[country]]
+code = "CW"
+name = "Curaçao"
+
+[[country]]
+code = "CY"
+name = "Cyprus"
+
+[[country]]
+code = "CZ"
+name = "Czechia"
+
+[[country]]
+code = "DK"
+name = "Denmark"
+
+[[country]]
+code = "DJ"
+name = "Djibouti"
+
+[[country]]
+code = "DM"
+name = "Dominica"
+
+[[country]]
+code = "DO"
+name = "Dominican Republic"
+
+[[country]]
+code = "EC"
+name = "Ecuador"
+
+[[country]]
+code = "EG"
+name = "Egypt"
+
+[[country]]
+code = "SV"
+name = "El Salvador"
+
+[[country]]
+code = "GQ"
+name = "Equatorial Guinea"
+
+[[country]]
+code = "ER"
+name = "Eritrea"
+
+[[country]]
+code = "EE"
+name = "Estonia"
+
+[[country]]
+code = "SZ"
+name = "Eswatini"
+
+[[country]]
+code = "ET"
+name = "Ethiopia"
+
+[[country]]
+code = "FK"
+name = "Falkland Islands"
+
+[[country]]
+code = "FO"
+name = "Faroe Islands"
+
+[[country]]
+code = "FJ"
+name = "Fiji"
+
+[[country]]
+code = "FI"
+name = "Finland"
+
+[[country]]
+code = "FR"
+name = "France"
+
+[[country]]
+code = "GF"
+name = "French Guiana"
+
+[[country]]
+code = "PF"
+name = "French Polynesia"
+
+[[country]]
+code = "TF"
+name = "French Southern Territories"
+
+[[country]]
+code = "GA"
+name = "Gabon"
+
+[[country]]
+code = "GM"
+name = "Gambia"
+
+[[country]]
+code = "GE"
+name = "Georgia"
+
+[[country]]
+code = "DE"
+name = "Germany"
+
+[[country]]
+code = "GH"
+name = "Ghana"
+
+[[country]]
+code = "GI"
+name = "Gibraltar"
+
+[[country]]
+code = "GR"
+name = "Greece"
+
+[[country]]
+code = "GL"
+name = "Greenland"
+
+[[country]]
+code = "GD"
+name = "Grenada"
+
+[[country]]
+code = "GP"
+name = "Guadeloupe"
+
+[[country]]
+code = "GU"
+name = "Guam"
+
+[[country]]
+code = "GT"
+name = "Guatemala"
+
+[[country]]
+code = "GG"
+name = "Guernsey"
+
+[[country]]
+code = "GN"
+name = "Guinea"
+
+[[country]]
+code = "GW"
+name = "Guinea-Bissau"
+
+[[country]]
+code = "GY"
+name = "Guyana"
+
+[[country]]
+code = "HT"
+name = "Haiti"
+
+[[country]]
+code = "HM"
+name = "Heard & McDonald Islands"
+
+[[country]]
+code = "HN"
+name = "Honduras"
+
+[[country]]
+code = "HK"
+name = "Hong Kong SAR China"
+
+[[country]]
+code = "HU"
+name = "Hungary"
+
+[[country]]
+code = "IS"
+name = "Iceland"
+
+[[country]]
+code = "IN"
+name = "India"
+
+[[country]]
+code = "ID"
+name = "Indonesia"
+
+[[country]]
+code = "IR"
+name = "Iran"
+
+[[country]]
+code = "IQ"
+name = "Iraq"
+
+[[country]]
+code = "IE"
+name = "Ireland"
+
+[[country]]
+code = "IM"
+name = "Isle of Man"
+
+[[country]]
+code = "IL"
+name = "Israel"
+
+[[country]]
+code = "IT"
+name = "Italy"
+
+[[country]]
+code = "JM"
+name = "Jamaica"
+
+[[country]]
+code = "JP"
+name = "Japan"
+
+[[country]]
+code = "JE"
+name = "Jersey"
+
+[[country]]
+code = "JO"
+name = "Jordan"
+
+[[country]]
+code = "KZ"
+name = "Kazakhstan"
+
+[[country]]
+code = "KE"
+name = "Kenya"
+
+[[country]]
+code = "KI"
+name = "Kiribati"
+
+[[country]]
+code = "KW"
+name = "Kuwait"
+
+[[country]]
+code = "KG"
+name = "Kyrgyzstan"
+
+[[country]]
+code = "LA"
+name = "Laos"
+
+[[country]]
+code = "LV"
+name = "Latvia"
+
+[[country]]
+code = "LB"
+name = "Lebanon"
+
+[[country]]
+code = "LS"
+name = "Lesotho"
+
+[[country]]
+code = "LR"
+name = "Liberia"
+
+[[country]]
+code = "LY"
+name = "Libya"
+
+[[country]]
+code = "LI"
+name = "Liechtenstein"
+
+[[country]]
+code = "LT"
+name = "Lithuania"
+
+[[country]]
+code = "LU"
+name = "Luxembourg"
+
+[[country]]
+code = "MO"
+name = "Macao SAR China"
+
+[[country]]
+code = "MG"
+name = "Madagascar"
+
+[[country]]
+code = "MW"
+name = "Malawi"
+
+[[country]]
+code = "MY"
+name = "Malaysia"
+
+[[country]]
+code = "MV"
+name = "Maldives"
+
+[[country]]
+code = "ML"
+name = "Mali"
+
+[[country]]
+code = "MT"
+name = "Malta"
+
+[[country]]
+code = "MH"
+name = "Marshall Islands"
+
+[[country]]
+code = "MQ"
+name = "Martinique"
+
+[[country]]
+code = "MR"
+name = "Mauritania"
+
+[[country]]
+code = "MU"
+name = "Mauritius"
+
+[[country]]
+code = "YT"
+name = "Mayotte"
+
+[[country]]
+code = "MX"
+name = "Mexico"
+
+[[country]]
+code = "FM"
+name = "Micronesia"
+
+[[country]]
+code = "MD"
+name = "Moldova"
+
+[[country]]
+code = "MC"
+name = "Monaco"
+
+[[country]]
+code = "MN"
+name = "Mongolia"
+
+[[country]]
+code = "ME"
+name = "Montenegro"
+
+[[country]]
+code = "MS"
+name = "Montserrat"
+
+[[country]]
+code = "MA"
+name = "Morocco"
+
+[[country]]
+code = "MZ"
+name = "Mozambique"
+
+[[country]]
+code = "MM"
+name = "Myanmar (Burma)"
+
+[[country]]
+code = "NA"
+name = "Namibia"
+
+[[country]]
+code = "NR"
+name = "Nauru"
+
+[[country]]
+code = "NP"
+name = "Nepal"
+
+[[country]]
+code = "NL"
+name = "Netherlands"
+the = true
+
+[[country]]
+code = "NC"
+name = "New Caledonia"
+
+[[country]]
+code = "NZ"
+name = "New Zealand"
+
+[[country]]
+code = "NI"
+name = "Nicaragua"
+
+[[country]]
+code = "NE"
+name = "Niger"
+
+[[country]]
+code = "NG"
+name = "Nigeria"
+
+[[country]]
+code = "NU"
+name = "Niue"
+
+[[country]]
+code = "NF"
+name = "Norfolk Island"
+
+[[country]]
+code = "KP"
+name = "North Korea"
+
+[[country]]
+code = "MK"
+name = "North Macedonia"
+
+[[country]]
+code = "MP"
+name = "Northern Mariana Islands"
+
+[[country]]
+code = "NO"
+name = "Norway"
+
+[[country]]
+code = "OM"
+name = "Oman"
+
+[[country]]
+code = "PK"
+name = "Pakistan"
+
+[[country]]
+code = "PW"
+name = "Palau"
+
+[[country]]
+code = "PS"
+name = "Palestinian Territories"
+
+[[country]]
+code = "PA"
+name = "Panama"
+
+[[country]]
+code = "PG"
+name = "Papua New Guinea"
+
+[[country]]
+code = "PY"
+name = "Paraguay"
+
+[[country]]
+code = "PE"
+name = "Peru"
+
+[[country]]
+code = "PH"
+name = "Philippines"
+
+[[country]]
+code = "PN"
+name = "Pitcairn Islands"
+
+[[country]]
+code = "PL"
+name = "Poland"
+
+[[country]]
+code = "PT"
+name = "Portugal"
+
+[[country]]
+code = "PR"
+name = "Puerto Rico"
+
+[[country]]
+code = "QA"
+name = "Qatar"
+
+[[country]]
+code = "RE"
+name = "Réunion"
+
+[[country]]
+code = "RO"
+name = "Romania"
+
+[[country]]
+code = "RU"
+name = "Russia"
+
+[[country]]
+code = "RW"
+name = "Rwanda"
+
+[[country]]
+code = "WS"
+name = "Samoa"
+
+[[country]]
+code = "SM"
+name = "San Marino"
+
+[[country]]
+code = "ST"
+name = "São Tomé & Príncipe"
+
+[[country]]
+code = "SA"
+name = "Saudi Arabia"
+
+[[country]]
+code = "SN"
+name = "Senegal"
+
+[[country]]
+code = "RS"
+name = "Serbia"
+
+[[country]]
+code = "SC"
+name = "Seychelles"
+
+[[country]]
+code = "SL"
+name = "Sierra Leone"
+
+[[country]]
+code = "SG"
+name = "Singapore"
+
+[[country]]
+code = "SX"
+name = "Sint Maarten"
+
+[[country]]
+code = "SK"
+name = "Slovakia"
+
+[[country]]
+code = "SI"
+name = "Slovenia"
+
+[[country]]
+code = "SB"
+name = "Solomon Islands"
+
+[[country]]
+code = "SO"
+name = "Somalia"
+
+[[country]]
+code = "ZA"
+name = "South Africa"
+
+[[country]]
+code = "GS"
+name = "South Georgia & South Sandwich Islands"
+
+[[country]]
+code = "KR"
+name = "South Korea"
+
+[[country]]
+code = "SS"
+name = "South Sudan"
+
+[[country]]
+code = "ES"
+name = "Spain"
+
+[[country]]
+code = "LK"
+name = "Sri Lanka"
+
+[[country]]
+code = "BL"
+name = "St. Barthélemy"
+
+[[country]]
+code = "SH"
+name = "St. Helena"
+
+[[country]]
+code = "KN"
+name = "St. Kitts & Nevis"
+
+[[country]]
+code = "LC"
+name = "St. Lucia"
+
+[[country]]
+code = "MF"
+name = "St. Martin"
+
+[[country]]
+code = "PM"
+name = "St. Pierre & Miquelon"
+
+[[country]]
+code = "VC"
+name = "St. Vincent & Grenadines"
+
+[[country]]
+code = "SD"
+name = "Sudan"
+
+[[country]]
+code = "SR"
+name = "Suriname"
+
+[[country]]
+code = "SJ"
+name = "Svalbard & Jan Mayen"
+
+[[country]]
+code = "SE"
+name = "Sweden"
+
+[[country]]
+code = "CH"
+name = "Switzerland"
+
+[[country]]
+code = "SY"
+name = "Syria"
+
+[[country]]
+code = "TW"
+name = "Taiwan"
+
+[[country]]
+code = "TJ"
+name = "Tajikistan"
+
+[[country]]
+code = "TZ"
+name = "Tanzania"
+
+[[country]]
+code = "TH"
+name = "Thailand"
+
+[[country]]
+code = "TL"
+name = "Timor-Leste"
+
+[[country]]
+code = "TG"
+name = "Togo"
+
+[[country]]
+code = "TK"
+name = "Tokelau"
+
+[[country]]
+code = "TO"
+name = "Tonga"
+
+[[country]]
+code = "TT"
+name = "Trinidad & Tobago"
+
+[[country]]
+code = "TN"
+name = "Tunisia"
+
+[[country]]
+code = "TR"
+name = "Türkiye"
+
+[[country]]
+code = "TM"
+name = "Turkmenistan"
+
+[[country]]
+code = "TC"
+name = "Turks & Caicos Islands"
+
+[[country]]
+code = "TV"
+name = "Tuvalu"
+
+[[country]]
+code = "UM"
+name = "U.S. Outlying Islands"
+
+[[country]]
+code = "VI"
+name = "U.S. Virgin Islands"
+
+[[country]]
+code = "UG"
+name = "Uganda"
+
+[[country]]
+code = "UA"
+name = "Ukraine"
+
+[[country]]
+code = "AE"
+name = "United Arab Emirates"
+
+[[country]]
+code = "GB"
+name = "United Kingdom"
+the = true
+
+[[country]]
+code = "US"
+name = "United States"
+
+[[country]]
+code = "UY"
+name = "Uruguay"
+
+[[country]]
+code = "UZ"
+name = "Uzbekistan"
+
+[[country]]
+code = "VU"
+name = "Vanuatu"
+
+[[country]]
+code = "VA"
+name = "Vatican City"
+
+[[country]]
+code = "VE"
+name = "Venezuela"
+
+[[country]]
+code = "VN"
+name = "Vietnam"
+
+[[country]]
+code = "WF"
+name = "Wallis & Futuna"
+
+[[country]]
+code = "EH"
+name = "Western Sahara"
+
+[[country]]
+code = "YE"
+name = "Yemen"
+
+[[country]]
+code = "ZM"
+name = "Zambia"
+
+[[country]]
+code = "ZW"
+name = "Zimbabwe"

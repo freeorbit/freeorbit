@@ -97,6 +97,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/downlink/architecture.md](plugins/downlink/architecture.md) | Step 3: storage, dates and deadlines, law data, the company list, sending without sending, the hand-over. |
 | [plugins/downlink/test-data-rules.md](plugins/downlink/test-data-rules.md) | Step 3: the Downlink-specific rules for synthetic data: placeholders, allowed real names, formats, and what never appears. |
 | [plugins/downlink/test-data.md](plugins/downlink/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |
+| [plugins/downlink/test-data-coverage.toml](plugins/downlink/test-data-coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
 
 ## Adding something
 

@@ -1,0 +1,46 @@
+//! Downlink's synthetic data, from docs/plugins/downlink/test-data.md.
+//! Chunk 27 needs only journey points: Downlink reads no archive and no mail
+//! server. Datasets and fixtures arrive with the chunks that use them.
+
+pub mod scenarios;
+
+use std::path::Path;
+
+use freeorbit_core::Core;
+
+use crate::TestDataPlugin;
+
+pub const SPEC_UPDATED: &str = "2026-11-04";
+pub const GENERATOR_UPDATED: &str = "2026-11-04";
+pub const SPEC_FINGERPRINT: &str = "e02dd16cf37eb2f0";
+
+pub fn plugin() -> TestDataPlugin {
+    TestDataPlugin {
+        id: freeorbit_downlink::ID,
+        name: "Downlink",
+        profiles: &[],
+        generate,
+        write_fixtures,
+        shape_check,
+        choose_archive,
+        scenarios: scenarios::all,
+        scenario_hint: |_| None,
+        mail_server_seed: None,
+    }
+}
+
+fn generate(_profile: &str, _format: &str, _out: &Path, _seed: u64) -> Result<(), String> {
+    Err("Downlink has no size profiles yet. They arrive with chunk 28's company list.".into())
+}
+
+fn write_fixtures(_out: &Path) -> Result<(), String> {
+    Err("Downlink has no fixtures yet. They arrive with the chunks that use them.".into())
+}
+
+fn shape_check(_path: &Path) -> Result<String, String> {
+    Err("Downlink reads no outside file to check the shape of.".into())
+}
+
+fn choose_archive(_core: &Core, _path: &Path, _read_it: bool) -> Result<String, String> {
+    Err("Downlink reads no archive.".into())
+}

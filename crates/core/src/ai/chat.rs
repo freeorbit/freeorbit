@@ -413,12 +413,12 @@ impl Core {
             return Err(CoreError::Refused("Wait for this reply to finish.".into()));
         };
         let messages = messages(instructions, context.as_deref(), &lines);
-        self.ask(plugin_id, target, messages, false)
+        self.model_request(plugin_id, target, messages, false)
             .start("freeorbit-chat", ModelRequest::run)
     }
 
     /// One request to a model, ready to start.
-    pub(crate) fn ask(
+    pub(crate) fn model_request(
         &self,
         plugin_id: &str,
         target: Target,

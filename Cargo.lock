@@ -1733,6 +1733,7 @@ name = "freeorbit-desktop"
 version = "0.1.0-rc.2"
 dependencies = [
  "freeorbit-core",
+ "freeorbit-downlink",
  "freeorbit-plugin-api",
  "freeorbit-uplink",
  "serde",
@@ -1745,6 +1746,18 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-updater",
  "tauri-specta",
+]
+
+[[package]]
+name = "freeorbit-downlink"
+version = "0.1.0-rc.2"
+dependencies = [
+ "freeorbit-core",
+ "freeorbit-plugin-api",
+ "serde",
+ "specta",
+ "tempfile",
+ "toml 1.1.8+spec-1.1.0",
 ]
 
 [[package]]
@@ -1766,6 +1779,7 @@ version = "0.1.0-rc.2"
 dependencies = [
  "flate2",
  "freeorbit-core",
+ "freeorbit-downlink",
  "freeorbit-plugin-api",
  "freeorbit-uplink",
  "serde_json",

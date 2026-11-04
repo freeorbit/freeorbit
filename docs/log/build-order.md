@@ -36,7 +36,7 @@ Each area has a row in this table and a section below from its Step 1. A cell st
 | --- | --- | --- | --- | --- |
 | [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 |
 | [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 |
-| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Not started |
+| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress |
 
 ### App
 
@@ -128,6 +128,8 @@ History:
 - 2026-11-04: [stories](../plugins/downlink/user-stories.md) and [flows](../plugins/downlink/user-flows.md) accepted, with APP-37 and GM-33 for the hand-over from Uplink. [Frames](../design/frames/downlink) accepted, with `app-handover` and `gm-accounts-send`.
 - 2026-11-04: Step 3, architecture, started on `downlink/architecture`.
 - 2026-11-04: [architecture](../plugins/downlink/architecture.md), [test-data rules](../plugins/downlink/test-data-rules.md), and [spec](../plugins/downlink/test-data.md) accepted, with five acceptance lines in DR-03, DR-05, DR-08, DR-09, and DR-16, and chunks 27 to 33. Story coverage is recorded at chunk 27's start, once Downlink is in the test-data tool.
+- 2026-11-04: chunk 27 started. `dr-prepare-germany` accepted, with a State line in DR-02, and three test-data rules for German states.
+- 2026-11-05: chunk 27 done: the plugin, the law files, the deadline rule, Where you live, and the start overview. Deep review run, with ten findings fixed in the chunk.
 
 Why this order: the plugin and where the user lives come first, because every deadline needs a law. Companies come next, then the letter, then the wait, because each needs the one before. The overview is whole once requests can be late. Follow-up and records reuse the request history. The hand-over waits until Downlink's journey works without it. The assistant is last, as an opt-in.
 
@@ -160,9 +162,8 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 27. Downlink plugin and residence | DR-02 | Downlink | The plugin, its manifest and migrations, the draft law files for GDPR and UK GDPR, the date and deadline functions, Where you live, and the overview before anything is picked. | None | Not started | The letters and rules are drafts until the legal reading. |
 | 28. Company list | DR-03, DR-04 | Downlink | The importer in `tools/companies`, the shipped list from datarequests.org, search, and adding, editing, and removing an own company. | None | Not started | A person spot-checks the imported list before it ships. |
-| 29. Ask and send | DR-06, DR-07, DR-08 | Downlink | Choosing the rights, the filled letter and the user's details, Copy, a `mailto:` draft, the web form, Save the letter, and Mark sent. | None | Not started | Adds `mailto` to the app's opener capability. |
+| 29. Ask and send | DR-06, DR-07, DR-08 | Downlink | Choosing the rights, the filled letter and the user's details, Copy, a `mailto:` draft, the web form, Save the letter, and Mark sent. | None | Not started | Adds `mailto` to the app's opener capability. Checks DR-02's request lines again: a record kept by hand, and a sent request keeping its law. |
 | 30. Wait and the overview | DR-01, DR-09, DR-10, DR-11 | Downlink | Due dates by the law's rule, the status history, a part answer's ticks, an extension, the ID pause, and the whole overview with late and due soon. | None | Not started | |
 | 31. Follow up | DR-12, DR-13, DR-14, DR-15 | Downlink | The reminder, the complaint with the regulator, close and reopen, and the check after an erasure. | None | Not started | |
 | 32. Records | DR-16, DR-17 | Downlink | The CSV export and removing a request or a company. | None | Not started | |

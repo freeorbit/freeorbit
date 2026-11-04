@@ -10,6 +10,7 @@ publish.workspace = true
 freeorbit-core.workspace = true
 freeorbit-plugin-api.workspace = true
 freeorbit-uplink.workspace = true
+freeorbit-downlink.workspace = true
 toml.workspace = true
 flate2.workspace = true
 tar.workspace = true

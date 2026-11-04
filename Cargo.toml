@@ -4,6 +4,7 @@ members = [
   "apps/desktop/src-tauri",
   "crates/core",
   "crates/plugin-api",
+  "plugins/downlink/backend",
   "plugins/uplink/backend",
   "tools/catalog",
   "tools/testdata",
@@ -19,6 +20,7 @@ publish = false
 freeorbit-core = { path = "crates/core" }
 freeorbit-plugin-api = { path = "crates/plugin-api" }
 freeorbit-uplink = { path = "plugins/uplink/backend" }
+freeorbit-downlink = { path = "plugins/downlink/backend" }
 
 tauri = "2.12"
 tauri-build = "2.7"

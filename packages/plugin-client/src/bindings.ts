@@ -139,6 +139,16 @@ export const commands = {
 	journeyPlace: () => typedError<JourneyPlace | null, CommandError>(__TAURI_INVOKE("journey_place")),
 	/**  Save where the user is, as they move (APP-09, APP-10). Quitting leaves it. */
 	setJourneyPlace: (pluginId: string, part: string, item: string) => typedError<JourneyPlace, CommandError>(__TAURI_INVOKE("set_journey_place", { pluginId, part, item })),
+	/**  Record the Downlink journey as in progress (APP-09). */
+	downlinkStartJourney: () => typedError<DownlinkJourneyStatus, CommandError>(__TAURI_INVOKE("downlink_start_journey")),
+	/**  What the overview blocks show (DR-01). */
+	downlinkOverview: () => typedError<DownlinkOverview_Serialize, CommandError>(__TAURI_INVOKE("downlink_overview")),
+	/**  Every country the user can pick, with its law and regulator (DR-02). */
+	downlinkCountries: () => typedError<CountryChoice_Serialize[], CommandError>(__TAURI_INVOKE("downlink_countries")),
+	/**  Where the user said they live, if they have (DR-02). */
+	downlinkResidence: () => typedError<Residence_Serialize | null, CommandError>(__TAURI_INVOKE("downlink_residence")),
+	/**  Say where the user lives. A country with states needs one (DR-02). */
+	downlinkSetResidence: (country: string, state: string | null) => typedError<Residence_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_residence", { country, state })),
 	uplinkJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_journey_status")),
 	/**  Record the Gmail journey as in progress (APP-09). */
 	uplinkStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_start_journey")),
@@ -287,6 +297,8 @@ export const commands = {
 };
 
 /* Constants */
+export const DOWNLINK_ID = "downlink" as const;
+
 export const DRAFT_ACTION = "draft-notification" as const;
 
 export const GUIDE_ACTION = "guide-proposal" as const;
@@ -658,6 +670,35 @@ export type CountResult_Serialize = {
 	problem: string | null,
 };
 
+/**  One country in the picker, with what picking it would mean. */
+export type CountryChoice = CountryChoice_Serialize | CountryChoice_Deserialize;
+
+/**  One country in the picker, with what picking it would mean. */
+export type CountryChoice_Deserialize = {
+	code: string,
+	name: string,
+	/**  The name as it reads in a sentence, such as "the Netherlands". */
+	inSentence: string,
+	/**  None when this version does not cover the country. */
+	law?: LawView | null,
+	/**  None for a country not covered, or one that has states. */
+	regulator?: RegulatorView | null,
+	states: StateView[],
+};
+
+/**  One country in the picker, with what picking it would mean. */
+export type CountryChoice_Serialize = {
+	code: string,
+	name: string,
+	/**  The name as it reads in a sentence, such as "the Netherlands". */
+	inSentence: string,
+	/**  None when this version does not cover the country. */
+	law: LawView | null,
+	/**  None for a country not covered, or one that has states. */
+	regulator: RegulatorView | null,
+	states: StateView[],
+};
+
 /**  Where plugin data is stored (APP-18), and when it was last backed up (APP-21). */
 export type DataFolder = DataFolder_Serialize | DataFolder_Deserialize;
 
@@ -681,6 +722,32 @@ export type DataFolder_Serialize = {
 
 /**  Compact puts more rows on a screen. */
 export type Density = "comfortable" | "compact";
+
+export type DownlinkJourneyStatus = "not-started" | "in-progress" | "finished";
+
+/**
+ *  What the overview shows (DR-01). The rest of its counts come with the
+ *  chunks that build requests (chunks 29 to 31).
+ */
+export type DownlinkOverview = DownlinkOverview_Serialize | DownlinkOverview_Deserialize;
+
+/**
+ *  What the overview shows (DR-01). The rest of its counts come with the
+ *  chunks that build requests (chunks 29 to 31).
+ */
+export type DownlinkOverview_Deserialize = {
+	residence?: Residence_Deserialize | null,
+	companies: number,
+};
+
+/**
+ *  What the overview shows (DR-01). The rest of its counts come with the
+ *  chunks that build requests (chunks 29 to 31).
+ */
+export type DownlinkOverview_Serialize = {
+	residence: Residence_Serialize | null,
+	companies: number,
+};
 
 /**  A download under way, or one that stopped with a reason. */
 export type DownloadState = {
@@ -1002,6 +1069,15 @@ export type JourneyPlace = {
 };
 
 export type JourneyStatus = "not-started" | "in-progress" | "finished";
+
+/**  What the Where you live step says about a law. */
+export type LawView = {
+	id: string,
+	name: string,
+	fullName: string,
+	ruleWords: string,
+	extensionWords: string,
+};
 
 export type ListOrder = "suggested" | "yours";
 
@@ -1516,6 +1592,37 @@ export type RecommendedModel = {
 	reason: string,
 };
 
+/**  A regulator, as the step shows it. */
+export type RegulatorView = {
+	name: string,
+	complaintPage: string,
+};
+
+/**  Where the user said they live. */
+export type Residence = Residence_Serialize | Residence_Deserialize;
+
+/**  Where the user said they live. */
+export type Residence_Deserialize = {
+	country: string,
+	countryName: string,
+	state?: string | null,
+	stateName?: string | null,
+	/**  None when the country is not covered: records by hand, no due date. */
+	law?: LawView | null,
+	regulator?: RegulatorView | null,
+};
+
+/**  Where the user said they live. */
+export type Residence_Serialize = {
+	country: string,
+	countryName: string,
+	state: string | null,
+	stateName: string | null,
+	/**  None when the country is not covered: records by hand, no due date. */
+	law: LawView | null,
+	regulator: RegulatorView | null,
+};
+
 export type RetireChoice = "dormant" | "deleted";
 
 export type Review = Review_Serialize | Review_Deserialize;
@@ -1649,6 +1756,13 @@ export type Setup_Serialize = {
 
 /**  One line of a conversation. */
 export type Speaker = "you" | "assistant";
+
+/**  A state of a country that has a regulator per state. */
+export type StateView = {
+	code: string,
+	name: string,
+	regulator: RegulatorView,
+};
 
 export type TakeoutSummary = {
 	/**  A JavaScript number holds these counts exactly. */

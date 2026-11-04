@@ -5,6 +5,7 @@
 //! The app never depends on this crate. Tests and the CLI do.
 
 pub mod coverage;
+pub mod downlink;
 pub mod greenmail;
 pub mod rng;
 pub mod scenarios;
@@ -60,7 +61,7 @@ pub struct TestDataPlugin {
 }
 
 pub fn test_data_plugins() -> Vec<TestDataPlugin> {
-    vec![uplink::plugin()]
+    vec![uplink::plugin(), downlink::plugin()]
 }
 
 pub fn test_data_plugin(id: &str) -> Option<TestDataPlugin> {
@@ -72,7 +73,10 @@ pub fn test_data_plugin(id: &str) -> Option<TestDataPlugin> {
 /// The built-in plugins, as the shell registers them in
 /// `apps/desktop/src-tauri/src/lib.rs`.
 pub fn plugins() -> Vec<Arc<dyn Plugin>> {
-    vec![Arc::new(freeorbit_uplink::Uplink::new())]
+    vec![
+        Arc::new(freeorbit_uplink::Uplink::new()),
+        Arc::new(freeorbit_downlink::Downlink::new()),
+    ]
 }
 
 /// Open a data folder with the built-in plugins. Secrets stay in memory, so

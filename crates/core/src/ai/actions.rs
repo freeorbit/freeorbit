@@ -136,7 +136,7 @@ impl Core {
             json!({ "role": "system", "content": marked_data(&draft.request) }),
             json!({ "role": "user", "content": "Write the text now." }),
         ];
-        self.ask(plugin_id, target, messages, false)
+        self.model_request(plugin_id, target, messages, false)
             .start("freeorbit-draft", |ask| ask.run_draft())
     }
 

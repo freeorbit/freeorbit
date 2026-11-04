@@ -29,7 +29,7 @@ There are four fixed personas, one per region type, and every dataset reuses the
 
 | Id | Name | Lives in | Law and regulator (from shipped rows) | Addresses |
 | --- | --- | --- | --- | --- |
-| `p-eu` | Małgorzata Kühn-Wiśniewska | DE | GDPR, a German regulator row | `malgorzata.kuehn@example.org`, `m.kuehn+shop@example.org` |
+| `p-eu` | Małgorzata Kühn-Wiśniewska | DE, state `DE-BY` (Bavaria) | GDPR, the shipped regulator row for DE-BY | `malgorzata.kuehn@example.org`, `m.kuehn+shop@example.org` |
 | `p-eea` | Ingrid Ødegård | NO | GDPR (EEA), Datatilsynet row | `ingrid.odegard@example.net` |
 | `p-uk` | Rhea Marlow | GB | UK GDPR, ICO | `rhea.marlow@example.com`, `rhea.marlow+shop@example.com`, postcode `ZZ99 3RM`, phone `07700 900417` |
 | `p-out` | Lukas Brändli | CH | Not covered | `lukas.braendli@example.com` |
@@ -68,11 +68,21 @@ A passing run shows the overview saying what the plugin does and opening on Wher
 ### D2. Where you live
 Covers: DR-02, all lines.
 
-Holds every EU and EEA member code (the EU 27, plus IS, LI, and NO) and GB. Uncovered codes are CH and US. A follow-on step moves `p-uk` from GB to IE after one request to Bright Kettle was sent on `2026-04-08` under UK GDPR.
+Holds every EU and EEA member code (the EU 27, plus IS, LI, and NO) and GB.
+
+DE also holds the 16 German states as ISO 3166-2 codes: DE-BW, DE-BY, DE-BE, DE-BB, DE-HB, DE-HH, DE-HE, DE-MV, DE-NI, DE-NW, DE-RP, DE-SL, DE-SN, DE-ST, DE-SH, and DE-TH.
+
+Uncovered codes are CH and US. A follow-on step moves `p-uk` from GB to IE after one request to Bright Kettle was sent on `2026-04-08` under UK GDPR.
+
+A second follow-on step has `p-eu` pick DE and then DE-BY. One request to Bright Kettle is sent on `2026-04-08`. Then she moves from DE-BY to DE-BE.
 
 A passing run shows the following:
 
 - Each covered code names GDPR or UK GDPR and a regulator taken from the shipped row.
+- Picking DE asks for a state and lists all 16. No other covered code asks for a state.
+- Each German state names GDPR and its own regulator from its shipped row. No two states share a regulator, unless their shipped rows do.
+- Moving from DE to another country drops the state. Coming back to DE asks for the state again.
+- After the move from DE-BY to DE-BE, the old Bright Kettle request still names GDPR and due date `2026-05-08`, and says it was sent under that law. A new request names GDPR and the DE-BE regulator.
 - CH and US get the plain "this version covers only the EU, the EEA, and the UK" message, and a request kept by hand shows no due date.
 - After the move, the old request still names UK GDPR, the ICO, and due date `2026-05-08`, and says it was sent under that law.
 - A new request names GDPR and the Irish DPC.
@@ -387,6 +397,8 @@ A passing run shows the following:
 | S2 | List v2 drops a company the user picked. | DR-03, Gaps |
 | S3 | A list entry with a checked date 30 months old. | DR-03 |
 | S4 | A broken shipped law row with no regulator. Used only to show the plugin fails plainly. | DR-02, DR-13 |
+| W1 | DE picked and no state chosen. The plugin does not take the residence as set, so no request can get a due date or a regulator. | DR-02, Gaps |
+| W2 | A shipped DE row with no regulator for one state. The plugin fails plainly for that state only, like S4. | DR-02, DR-13 |
 | S5 | Searches for "bucher", "BÜCHER", and NFD `bu` + U+0308 + `cher`, against the list's NFC `Bücherregal`. Each finds it. | DR-03 |
 | X1 to X10 | Export rows: a multi-line letter, an embedded `"`, a comma, each formula prefix, a 20,000-character letter, an empty note, and a closed request. | DR-16 |
 | X11 | A request whose events were entered out of order: acknowledged entered after answered, and the sent date corrected last. | DR-16 |
@@ -398,6 +410,8 @@ A passing run shows the following:
 - `fresh-install`. Nothing set. This is D1.
 - `residence-uncovered`. `p-out` set to CH, with one request kept by hand and no due date.
 - `residence-set-no-companies`. `p-uk` set to GB, with no companies.
+- `residence-germany-state`. `p-eu` set to DE and DE-BY, with no companies.
+- `residence-germany-moved`. The D2 Germany step after the move to DE-BE, with one sent request made under DE-BY.
 - `companies-picked`. Three list companies and one by-hand company, all not started.
 - `uplink-handover-received`. D5 payload 1 applied, with five companies asking for a contact.
 - `letter-drafted-unsent`. The Bright Kettle access letter filled in, not marked sent.
@@ -430,3 +444,6 @@ A passing run shows the following:
 - Whether search treats `ß` as `ss`, or `ø` as `o`, is not said. Neither is an accent under Unicode decomposition.
 - The Uplink payload's exact shape is defined by the app hand-over, which this spec cannot read. D5 describes content only.
 - The overview's block counts for closed requests, and for a check that is due, are not said beyond "leaves the counts of open requests".
+- When the user moves from one German state to another, DR-02 says a sent request keeps its law and due date. It does not say whether a complaint about that request (DR-13) goes to the old state's regulator or the new one. D2 asserts only the law and the due date.
+- DR-02 does not say what happens when DE is picked and no state is chosen yet (W1).
+- Some German companies answer to the federal regulator, not a state one, for example in telecoms or post. The stories name only state regulators, so there is no fixture for that.
