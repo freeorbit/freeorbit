@@ -36,7 +36,7 @@ A Rust command change shows up in the TypeScript only after `cargo test --worksp
 
 ## 2. Run and look
 
-The window opens on the user's screen so they can watch. Prefer that. Use `--virtual` only when the user asks for a hidden run, or when there is no desktop display.
+The window always opens on the user's screen, so they can watch every run, scan, and sweep. There is no hidden display.
 
 ```bash
 env -u CARGO_TARGET_DIR cargo build -p freeorbit-desktop   # all permission; must land in target/
@@ -59,13 +59,14 @@ Check a flow with one `run`, not one command per action. Plan the steps up front
 | `text` / `url` / `eval <js>` | Prints the whole page text, the URL, or a value. |
 | `wait <ms>` | Waits, for a job that takes a while. |
 | `shot [file]` | Saves a screenshot. Read it with the Read tool. |
+| `page <file>` | Saves the whole page: it scrolls the page's scrolling box a window at a time and joins the shots, so what is below the fold shows. Needs `magick`. |
 | `fits` | Fails if anything is wider than the window (APP-25). Use it with `start --size 800x560`. |
 
 Put a label or script with spaces in quotes: `'click "I added it"'`. A step waits until the page has not changed for 150 ms, at most 3 s.
 
 | Command | What it does |
 | --- | --- |
-| `start [--fresh] [--scenario <name>] [--size 800x560] [--virtual] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--size` opens the window at that size, to check the narrow layout (APP-25). `--fresh` wipes the throwaway data first. `--scenario` (with `--fresh`) seeds that data with a synthetic journey state from `tools/testdata`. `--virtual` uses a hidden Xvfb display instead. `--real` uses the user's real data folder: only when asked. |
+| `start [--fresh] [--scenario <name>] [--size 800x560] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--size` opens the window at that size, to check the narrow layout (APP-25). `--fresh` wipes the throwaway data first. `--scenario` (with `--fresh`) seeds that data with a synthetic journey state from `tools/testdata`. `--real` uses the user's real data folder: only when asked. |
 | `run <step> <step> ...` | Several steps in one call. See above. |
 | `go`, `click`, `type`, `text`, `eval` | One `run` step as its own command. `go`, `click`, and `type` then print the page. |
 | `console` | Console messages so far, with level and source line. |

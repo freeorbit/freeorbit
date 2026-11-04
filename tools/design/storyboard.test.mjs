@@ -37,6 +37,11 @@ test("frames keep their order and the heading above them", () => {
   );
 });
 
+test("a Reach column between the stories and the caption is skipped", () => {
+  const list = "## Wait\n\n| Frame | Stories | Reach | What it shows |\n| --- | --- | --- | --- |\n| `d-wait` | D-02 | `d-scenario › go #/x` | Waiting. |\n";
+  assert.deepEqual(frames(list).map((row) => [row.frame, row.stories, row.caption]), [["d-wait", "D-02", "Waiting."]]);
+});
+
 test("a storyboard numbers the frames under their headings", () => {
   const text = storyboard("demo", "docs/plugins/demo/design/screens.md", LIST);
   assert.match(text, /^# Demo screens: storyboard$/m);
