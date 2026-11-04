@@ -223,7 +223,7 @@ A passing run shows the following:
 ### D9. Record what happened, and the ID check
 Covers: DR-10, DR-11, all lines.
 
-`p-uk` has eight requests, each walked through one event path. Today is `2026-05-14`.
+`p-uk` has nine requests, each walked through one event path. Today is `2026-05-14`.
 - R1. Sent `2026-04-08`, acknowledged `2026-04-09` with note `DLCANARY-D9-1`.
 - R2. Sent `2026-03-02`. ID asked `2026-03-09`. Paused, and not late on today, although the original due date `2026-04-02` has passed.
 - R3. Same as R2, plus proof sent `2026-03-20`, so due `2026-04-20` and late on today.
@@ -232,12 +232,20 @@ Covers: DR-10, DR-11, all lines.
 - R6. Access, answered in part `2026-04-30`. Ticked: the copy and the purposes. Not ticked: recipients, retention, source, and rights. A reminder is offered.
 - R7. Answered in full `2026-05-02`. All six ticked.
 - R8. Refused `2026-04-22`. Reason "SYNTHETIC: cannot identify you DLCANARY-D9-2". A complaint is offered.
+- R9. Sent `2026-03-02`. ID asked `2026-03-09`, with a note quoting a request for a passport scan, `DLCANARY-D9-3`. The "this asks for too much" reply is marked sent. The date defaults to `2026-05-14` and is corrected to `2026-03-12`. No proof is sent.
 - Company reference `TEST-REF-88123` is on R6. A later letter to that company includes it.
 
 A passing run shows the following:
 - The full status list is there, and late can never be picked.
 - Each event shows its date and note, in order.
-- The ID screen explains what proof is reasonable and offers the "this goes too far" reply.
+- The ID screen says a reply from the address used with the company, or logging into the account, is usually enough.
+  - It says a company should ask only for what it needs, and that a passport or ID card is rarely needed for an online account.
+  - It offers the "this goes too far" reply, which the user copies or opens as a draft and sends themself.
+- R2 and R9 each say the deadline is paused. Neither shows late on today, and neither shows a due date counted from the sent date.
+- In R9, the reply sent on `2026-03-12` is in the history after the ID request of `2026-03-09`, with its date. The deadline stays paused, and R9 is still waiting on the user's ID.
+- In R3, the deadline starts again from the proof date `2026-03-20`, by the shipped law row's rule, and does not count from the sent date or the ID request.
+- The step's help says what an ID check does to the deadline, and what to do if the request seems too much. The step finishes with AI off.
+- Nothing is sent over the network when the reply is marked sent. The reply text holds no ID details and no `DLCANARY-D9-3`.
 - There is no upload or attach control, and nothing ID-shaped is kept.
 - The help says to keep files and replies yourself.
 
@@ -434,6 +442,7 @@ A passing run shows the following:
 - `due-within-seven-days`. The D12 state, today `2026-05-14`.
 - `late-no-reply`. F1 from D10.
 - `waiting-on-id`. R2 from D9.
+- `id-reply-sent`. R9 from D9. ID asked, the too-far reply marked sent `2026-03-12`, and the deadline still paused.
 - `extended-beyond-law`. R5 from D9.
 - `answered-in-part`. R6 from D9, with the reference noted.
 - `refused`. R8 from D9.
@@ -466,3 +475,5 @@ A passing run shows the following:
 - DR-03 does not say what the empty search shows when my list is empty. Tests assert only that no list entry appears.
 - DR-03 does not say whether a search of only spaces counts as empty.
 - DR-03 does not say where an entry with no relevance data ranks (S6).
+- DR-11 does not say how the deadline starts again when the company accepts the too-far reply and asks for no other proof. The only restart it names is marking proof sent. R9 asserts only that the deadline stays paused.
+- DR-11 does not say whether a too-far reply marked after the proof was already sent is allowed, or what it does to the restarted deadline. There is no fixture until it is.

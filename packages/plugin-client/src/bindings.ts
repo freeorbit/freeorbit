@@ -164,7 +164,7 @@ export const commands = {
 	/**  Remove a company and its requests from this computer (DR-04). */
 	downlinkRemoveCompany: (id: number) => typedError<MyCompany_Serialize[], CommandError>(__TAURI_INVOKE("downlink_remove_company", { id })),
 	/**  Every request, and every company with none yet (DR-06, DR-08). */
-	downlinkRequests: () => typedError<RequestRow_Serialize[], CommandError>(__TAURI_INVOKE("downlink_requests")),
+	downlinkRequests: (today: Date) => typedError<RequestRow_Serialize[], CommandError>(__TAURI_INVOKE("downlink_requests", { today })),
 	/**  Start a request to a company on the list (DR-06). */
 	downlinkStartRequest: (company: number, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_start_request", { company, today })),
 	/**  One request, with its letter as it is now (DR-07). */
@@ -183,6 +183,10 @@ export const commands = {
 	downlinkDuePreview: (id: number, sent: Date, by: SentBy) => typedError<Due | null, CommandError>(__TAURI_INVOKE("downlink_due_preview", { id, sent, by })),
 	/**  What a request not started yet can ask for, under the user's law (DR-06). */
 	downlinkNewChoices: () => typedError<NewChoices_Serialize, CommandError>(__TAURI_INVOKE("downlink_new_choices")),
+	/**  Record what the company did, or the reply about proof (DR-10, DR-11). */
+	downlinkMark: (id: number, mark: RequestMark_Deserialize, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_mark", { id, mark, today })),
+	/**  Change the day the letter went and the day the company got it (DR-08, DR-09). */
+	downlinkSetDates: (id: number, sent: Date, received: Date | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_dates", { id, sent, received, today })),
 	uplinkJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_journey_status")),
 	/**  Record the Gmail journey as in progress (APP-09). */
 	uplinkStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_start_journey")),
@@ -778,6 +782,41 @@ export type DataFolder_Serialize = {
 /**  A day in the Gregorian calendar, written `YYYY-MM-DD`. */
 export type Date = string;
 
+/**  When an answer is due, and whether the clock is running (DR-09, DR-11). */
+export type Deadline = Deadline_Serialize | Deadline_Deserialize;
+
+/**  When an answer is due, and whether the clock is running (DR-09, DR-11). */
+export type Deadline_Deserialize = {
+	/**  The day the company got it: the user's date, or the rule's. */
+	received: Date,
+	/**  For post with no arrival day entered, the received day is a guess. */
+	receivedIsGuess: boolean,
+	/**  The due date when the letter went, before anything the company did. */
+	firstDue: Date,
+	/**  None while the clock is paused for proof of identity. */
+	due?: Date | null,
+	/**  The latest due date the law allows from the current start. */
+	cap: Date,
+	/**  The date the company gave when it claimed more time, kept even past the cap. */
+	claimed?: Date | null,
+};
+
+/**  When an answer is due, and whether the clock is running (DR-09, DR-11). */
+export type Deadline_Serialize = {
+	/**  The day the company got it: the user's date, or the rule's. */
+	received: Date,
+	/**  For post with no arrival day entered, the received day is a guess. */
+	receivedIsGuess: boolean,
+	/**  The due date when the letter went, before anything the company did. */
+	firstDue: Date,
+	/**  None while the clock is paused for proof of identity. */
+	due: Date | null,
+	/**  The latest due date the law allows from the current start. */
+	cap: Date,
+	/**  The date the company gave when it claimed more time, kept even past the cap. */
+	claimed: Date | null,
+};
+
 /**  Compact puts more rows on a screen. */
 export type Density = "comfortable" | "compact";
 
@@ -790,33 +829,27 @@ export type Details = {
 };
 
 /**
- *  What the overview shows (DR-01). Due dates, late, and follow-up counts
- *  come with chunks 30 and 31.
+ *  Where the user lives and how many companies are on the list. The page
+ *  takes each block's requests from the Requests list (DR-01).
  */
 export type DownlinkOverview = DownlinkOverview_Serialize | DownlinkOverview_Deserialize;
 
 /**
- *  What the overview shows (DR-01). Due dates, late, and follow-up counts
- *  come with chunks 30 and 31.
+ *  Where the user lives and how many companies are on the list. The page
+ *  takes each block's requests from the Requests list (DR-01).
  */
 export type DownlinkOverview_Deserialize = {
 	residence?: Residence_Deserialize | null,
 	companies: number,
-	/**  Requests and companies not asked yet, whose letter is not sent. */
-	notSent: number,
-	sent: number,
 };
 
 /**
- *  What the overview shows (DR-01). Due dates, late, and follow-up counts
- *  come with chunks 30 and 31.
+ *  Where the user lives and how many companies are on the list. The page
+ *  takes each block's requests from the Requests list (DR-01).
  */
 export type DownlinkOverview_Serialize = {
 	residence: Residence_Serialize | null,
 	companies: number,
-	/**  Requests and companies not asked yet, whose letter is not sent. */
-	notSent: number,
-	sent: number,
 };
 
 /**  A download under way, or one that stopped with a reason. */
@@ -853,6 +886,38 @@ export type Due = {
 	/**  For post, the day it arrived is a guess from the law's days for post. */
 	receivedIsGuess: boolean,
 	due: Date,
+};
+
+/**  One event, as stored. */
+export type Event = Event_Serialize | Event_Deserialize;
+
+/**  Something the company did, or the user did in reply, after the letter went (DR-10, DR-11). */
+export type EventKind = "acknowledged" | "id-asked" | "proof-sent" | "id-reply-sent" | "extended" | "answered" | "refused";
+
+/**  One event, as stored. */
+export type Event_Deserialize = {
+	id: number,
+	kind: EventKind,
+	on: Date,
+	note: string,
+	/**
+	 *  The reference for Acknowledged, the company's date for Extended, the
+	 *  ticks for Answered (their numbers, comma-separated), or the reason for Refused.
+	 */
+	value?: string | null,
+};
+
+/**  One event, as stored. */
+export type Event_Serialize = {
+	id: number,
+	kind: EventKind,
+	on: Date,
+	note: string,
+	/**
+	 *  The reference for Acknowledged, the company's date for Extended, the
+	 *  ticks for Answered (their numbers, comma-separated), or the reason for Refused.
+	 */
+	value: string | null,
 };
 
 export type Finish = Finish_Serialize | Finish_Deserialize;
@@ -1820,6 +1885,31 @@ export type RegulatorView = {
 	complaintPage: string,
 };
 
+/**  What the user marks a company did, with its own field (DR-10, DR-11). */
+export type RequestMark = RequestMark_Serialize | RequestMark_Deserialize;
+
+/**  What the user marks a company did, with its own field (DR-10, DR-11). */
+export type RequestMark_Deserialize = {
+	kind: EventKind,
+	on: Date,
+	note: string,
+	/**  A reference (Acknowledged), the company's date (Extended), or the reason (Refused). */
+	value?: string | null,
+	/**  For Answered: the numbers of the full answer's items that came. */
+	ticks: number[],
+};
+
+/**  What the user marks a company did, with its own field (DR-10, DR-11). */
+export type RequestMark_Serialize = {
+	kind: EventKind,
+	on: Date,
+	note: string,
+	/**  A reference (Acknowledged), the company's date (Extended), or the reason (Refused). */
+	value: string | null,
+	/**  For Answered: the numbers of the full answer's items that came. */
+	ticks: number[],
+};
+
 /**  One row of the Requests list: a request, or a company with none yet. */
 export type RequestRow = RequestRow_Serialize | RequestRow_Deserialize;
 
@@ -1835,6 +1925,9 @@ export type RequestRow_Deserialize = {
 	byHand: boolean,
 	sentOn?: Date | null,
 	due?: Date | null,
+	status: Status,
+	/**  Days past the due date with no answer, worked out from today (DR-01). */
+	lateDays?: number | null,
 	/**  The letter has no blank the user was asked to fill. */
 	letterReady: boolean,
 };
@@ -1851,6 +1944,9 @@ export type RequestRow_Serialize = {
 	byHand: boolean,
 	sentOn: Date | null,
 	due: Date | null,
+	status: Status,
+	/**  Days past the due date with no answer, worked out from today (DR-01). */
+	lateDays: number | null,
 	/**  The letter has no blank the user was asked to fill. */
 	letterReady: boolean,
 };
@@ -1885,8 +1981,20 @@ export type RequestView_Deserialize = {
 	sentBy?: SentBy | null,
 	/**  The ways the company takes requests, in the order the page offers them (DR-08). */
 	ways: SentBy[],
-	/**  For a request sent under a law: when it is due. */
-	due?: Due | null,
+	/**  The day the company got it, when the user gave one (DR-09). */
+	receivedOn?: Date | null,
+	status: Status,
+	/**  For a request sent under a law: when it is due, and whether the clock runs. */
+	deadline?: Deadline_Deserialize | null,
+	/**  The deadline rule in words, from the law file (DR-09). */
+	ruleWords?: string | null,
+	lateDays?: number | null,
+	/**  What happened, in the order it was entered. The page shows it in date order. */
+	events: Event_Deserialize[],
+	/**  What a full answer contains, for the rights asked, in order. Ticks are their numbers (DR-10). */
+	answerItems: string[],
+	/**  The reply for when a company asks for more proof than it needs (DR-11). */
+	idReply: string,
 };
 
 /**  A request, open on the Requests page. */
@@ -1916,8 +2024,20 @@ export type RequestView_Serialize = {
 	sentBy: SentBy | null,
 	/**  The ways the company takes requests, in the order the page offers them (DR-08). */
 	ways: SentBy[],
-	/**  For a request sent under a law: when it is due. */
-	due: Due | null,
+	/**  The day the company got it, when the user gave one (DR-09). */
+	receivedOn: Date | null,
+	status: Status,
+	/**  For a request sent under a law: when it is due, and whether the clock runs. */
+	deadline: Deadline_Serialize | null,
+	/**  The deadline rule in words, from the law file (DR-09). */
+	ruleWords: string | null,
+	lateDays: number | null,
+	/**  What happened, in the order it was entered. The page shows it in date order. */
+	events: Event_Serialize[],
+	/**  What a full answer contains, for the rights asked, in order. Ticks are their numbers (DR-10). */
+	answerItems: string[],
+	/**  The reply for when a company asks for more proof than it needs (DR-11). */
+	idReply: string,
 };
 
 /**  Where the user said they live. */
@@ -1927,6 +2047,8 @@ export type Residence = Residence_Serialize | Residence_Deserialize;
 export type Residence_Deserialize = {
 	country: string,
 	countryName: string,
+	/**  The name as it reads in a sentence, such as "the United Kingdom". */
+	countryInSentence: string,
 	state?: string | null,
 	stateName?: string | null,
 	/**  None when the country is not covered: records by hand, no due date. */
@@ -1938,6 +2060,8 @@ export type Residence_Deserialize = {
 export type Residence_Serialize = {
 	country: string,
 	countryName: string,
+	/**  The name as it reads in a sentence, such as "the United Kingdom". */
+	countryInSentence: string,
 	state: string | null,
 	stateName: string | null,
 	/**  None when the country is not covered: records by hand, no due date. */
@@ -2114,6 +2238,9 @@ export type StateView = {
 	name: string,
 	regulator: RegulatorView,
 };
+
+/**  Where a request stands, worked out from its events (DR-10). Late is never stored. */
+export type Status = "not-sent" | "sent" | "acknowledged" | "waiting-on-id" | "extended" | "answered-in-full" | "answered-in-part" | "refused";
 
 export type TakeoutSummary = {
 	/**  A JavaScript number holds these counts exactly. */

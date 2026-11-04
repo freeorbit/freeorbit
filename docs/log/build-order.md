@@ -14,7 +14,7 @@ Each area has a row in this table and a section under [Area details](#area-detai
 | --- | --- | --- | --- | --- |
 | [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 |
 | [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 |
-| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress |
+| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 30 |
 
 ## Chunks
 
@@ -24,7 +24,9 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### In progress
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 30. Wait and the overview | DR-01, DR-09, DR-10, DR-11 | Downlink | Due dates by the law's rule, the status history, a part answer's ticks, an extension, the ID pause, and the whole overview with late and due soon. | None | In progress | Builds changing the sent date, from DR-08, on the Wait step. The follow-up buttons wait for chunk 31. |
 
 ### Waiting
 
@@ -34,7 +36,6 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 30. Wait and the overview | DR-01, DR-09, DR-10, DR-11 | Downlink | Due dates by the law's rule, the status history, a part answer's ticks, an extension, the ID pause, and the whole overview with late and due soon. | None | Not started | Builds changing the sent date, from DR-08, on the Wait step. |
 | 31. Follow up | DR-12, DR-13, DR-14, DR-15 | Downlink | The reminder, the complaint with the regulator, close and reopen, and the check after an erasure. | None | Not started | |
 | 32. Records | DR-16, DR-17 | Downlink | The CSV export and removing a request or a company. | None | Not started | |
 | 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). After chunk 32. |

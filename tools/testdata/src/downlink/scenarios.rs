@@ -41,6 +41,11 @@ pub fn all() -> Vec<Scenario> {
             build: sent_waiting,
         },
         Scenario {
+            name: "downlink-wait-mixed",
+            about: "The UK, with requests sent in spring 2026: one late, one waiting on ID with the reply sent, one answered in part, one refused, and one extended past the law (D9, D10).",
+            build: wait_mixed,
+        },
+        Scenario {
             name: "downlink-residence-uncovered",
             about:
                 "Lives in Switzerland, which is not covered: records by hand (residence-uncovered).",
@@ -153,6 +158,85 @@ fn sent_waiting(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// One sent access request to a company added by hand, and what the company did after.
+fn sent_with(
+    core: &Core,
+    name: &str,
+    sent: &str,
+    marks: &[(downlink::EventKind, &str, Option<&str>, &[u32])],
+) -> Result<(), CoreError> {
+    let company = own_company(
+        core,
+        name,
+        &format!("privacy@{}.test", name.to_lowercase().replace(' ', "")),
+    )?;
+    let ctx = core.context(DOWNLINK)?;
+    let today = fixed("2026-05-14");
+    let id = downlink::start_request(&ctx, company, fixed(sent))?;
+    downlink::set_rights(&ctx, id, &[downlink::RightId::Access], "", fixed(sent))?;
+    let details = downlink::Details {
+        name: "Rhea Marlow".into(),
+        account: "rhea.marlow@example.com".into(),
+        reference: String::new(),
+    };
+    downlink::set_details(&ctx, id, &details, fixed(sent))?;
+    downlink::mark_sent(&ctx, id, fixed(sent), downlink::SentBy::Email, fixed(sent))?;
+    for (kind, on, value, ticks) in marks {
+        let mark = downlink::RequestMark {
+            kind: *kind,
+            on: fixed(on),
+            note: String::new(),
+            value: value.map(str::to_owned),
+            ticks: ticks.to_vec(),
+        };
+        downlink::mark(&ctx, id, &mark, today)?;
+    }
+    Ok(())
+}
+
+fn wait_mixed(core: &Core) -> Result<(), CoreError> {
+    use downlink::EventKind::*;
+    live_in(core, "GB", None)?;
+    sent_with(core, "Brightcart", "2026-03-30", &[])?;
+    sent_with(
+        core,
+        "Lumen Ferry",
+        "2026-03-02",
+        &[
+            (IdAsked, "2026-03-09", None, &[]),
+            (IdReplySent, "2026-03-12", None, &[]),
+        ],
+    )?;
+    sent_with(
+        core,
+        "Kestrel Bank",
+        "2026-04-01",
+        &[
+            (Acknowledged, "2026-04-02", Some("TEST-REF-88123"), &[]),
+            (Answered, "2026-04-30", None, &[0, 1]),
+        ],
+    )?;
+    sent_with(
+        core,
+        "Quillfeed",
+        "2026-04-01",
+        &[(
+            Refused,
+            "2026-04-22",
+            Some("SYNTHETIC: cannot identify you"),
+            &[],
+        )],
+    )?;
+    sent_with(
+        core,
+        "Parcelwise",
+        "2026-03-16",
+        &[(Extended, "2026-04-01", Some("2026-07-31"), &[])],
+    )?;
+    core.set_journey_place(DOWNLINK, "requests", "")?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -183,13 +267,29 @@ mod tests {
     fn the_drafted_letter_is_ready_and_the_sent_one_is_due_a_month_on() {
         let (_dir, core) = build("downlink-letter-drafted");
         let ctx = core.context(DOWNLINK).unwrap();
-        let rows = downlink::requests(&ctx).unwrap();
+        let rows = downlink::requests(&ctx, fixed("2026-05-14")).unwrap();
         assert_eq!(rows.len(), 1);
         assert!(rows[0].letter_ready && rows[0].sent_on.is_none());
         let (_dir, core) = build("downlink-sent-waiting");
         let ctx = core.context(DOWNLINK).unwrap();
-        let rows = downlink::requests(&ctx).unwrap();
+        let rows = downlink::requests(&ctx, fixed("2026-05-14")).unwrap();
         assert_eq!(rows[0].due, Some(fixed("2026-05-20")));
+    }
+
+    #[test]
+    fn the_mixed_wait_has_each_status_the_spec_names() {
+        let (_dir, core) = build("downlink-wait-mixed");
+        let ctx = core.context(DOWNLINK).unwrap();
+        let rows = downlink::requests(&ctx, fixed("2026-05-14")).unwrap();
+        let status = |name: &str| rows.iter().find(|row| row.company.name == name).unwrap();
+        assert_eq!(status("Brightcart").late_days, Some(14));
+        assert_eq!(status("Lumen Ferry").status, downlink::Status::WaitingOnId);
+        assert_eq!(
+            status("Kestrel Bank").status,
+            downlink::Status::AnsweredInPart
+        );
+        assert_eq!(status("Quillfeed").status, downlink::Status::Refused);
+        assert_eq!(status("Parcelwise").due, Some(fixed("2026-06-16")));
     }
 
     #[test]

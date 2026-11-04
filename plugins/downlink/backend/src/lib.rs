@@ -31,9 +31,10 @@ pub use laws::{
     Rule,
 };
 pub use requests::{
-    due_preview, mark_sent, new_choices, request, requests, save_letter_file, set_details,
-    set_letter, set_rights, start_request, ways, Details, Due, NewChoices, Offer, RequestRow,
-    RequestView, RightChoice, SentBy, LETTER_FILE,
+    due_preview, mark, mark_sent, new_choices, request, requests, save_letter_file, set_dates,
+    set_details, set_letter, set_rights, start_request, ways, Deadline, Details, Due, Event,
+    EventKind, NewChoices, Offer, RequestMark, RequestRow, RequestView, RightChoice, SentBy,
+    Status, LETTER_FILE,
 };
 pub use residence::{
     country_choices, residence, set_residence, CountryChoice, LawView, RegulatorView, Residence,
@@ -44,17 +45,14 @@ pub const ID: &str = "downlink";
 
 const MANIFEST: &str = include_str!("../../manifest.toml");
 
-/// What the overview shows (DR-01). Due dates, late, and follow-up counts
-/// come with chunks 30 and 31.
+/// Where the user lives and how many companies are on the list. The page
+/// takes each block's requests from the Requests list (DR-01).
 #[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 #[serde(rename = "DownlinkOverview")]
 pub struct Overview {
     pub residence: Option<Residence>,
     pub companies: u32,
-    /// Requests and companies not asked yet, whose letter is not sent.
-    pub not_sent: u32,
-    pub sent: u32,
 }
 
 #[derive(Debug, Default)]
@@ -84,13 +82,9 @@ pub fn overview(ctx: &PluginContext) -> Result<Overview, PluginError> {
     let companies: u32 = ctx.with_db(|conn| {
         Ok(conn.query_row("SELECT COUNT(*) FROM company", [], |row| row.get(0))?)
     })?;
-    let rows = requests(ctx)?;
-    let sent = rows.iter().filter(|row| row.sent_on.is_some()).count() as u32;
     Ok(Overview {
         residence: residence(ctx)?,
         companies,
-        not_sent: rows.len() as u32 - sent,
-        sent,
     })
 }
 

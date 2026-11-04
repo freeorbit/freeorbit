@@ -48,9 +48,12 @@ The frames show one journey on 4 Nov 2026: Sam Rivera, living in the Netherlands
 
 | Frame | Stories | What it shows |
 | --- | --- | --- |
-| `dr-requests-wait` | DR-09, DR-10 | Northwind Air at Wait. The help says the deadline and the extension rule. The due date, the days left, the rule in words, and "Change the sent date". The history, dated. "Mark what Northwind did": acknowledged, asked for my ID, claimed more time, answered, refused. "Close the request". |
+| `dr-requests-wait` | DR-09, DR-10 | Northwind Air at Wait. The help says the deadline and the extension rule. The due date, the days left, the rule in words, and "Change the dates". The progress timeline, dated, with the next step as a hollow dot. "Mark what Northwind did": acknowledged, asked for my ID, claimed more time, answered, refused. "Close the request". |
+| `dr-requests-mark` | DR-10 | Northwind Air at Wait, with "Claimed more time" pressed. A form under the buttons: the day, the new due date they gave with a note that the law allows until 18 Jan 2027, and their reason or a note. Save and Cancel. Every kind of mark uses this layout with its own field. |
+| `dr-requests-dates` | DR-08, DR-09 | Northwind Air with "Change the dates" open: sent on, and they got it on, with a note that post counts from the day it arrived. The due date that follows. Save and Cancel. |
 | `dr-requests-answered` | DR-10 | Kestrel Bank, answered in part. The help says what a full answer contains and that Downlink keeps only the ticks and the note. The six things, three ticked. A box says three are missing, that a reminder can name them and a complaint is possible, with "Write a reminder". "Close as done". |
 | `dr-requests-id` | DR-11 | Lumen Ferry, waiting on the user's ID. The help says when a company may ask, that the deadline pauses, and what is usually enough. The history quotes the request for a passport. A line says the deadline is paused. "I sent proof" with a date and the new due date, and "This asks for too much" with "Write that reply". A line says Downlink never asks for, keeps, or attaches an ID document. |
+| `dr-requests-id-reply` | DR-11 | Lumen Ferry after "This asks for too much". "I sent proof" folds to one button, and the reply opens in full: a short letter saying a reply from the account's address should be enough, Copy the reply, Open as a draft, and Mark reply sent, which adds it to the progress. |
 | `dr-requests-extended` | DR-10 | Parcelwise, extended. The company claimed until 15 Feb. The due date shows 5 Jan, the most the law allows, and says their date is kept in the history. A box says a busy period is not usually a reason the law accepts, with "Write a reminder". |
 
 ## Follow up

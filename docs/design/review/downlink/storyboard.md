@@ -75,59 +75,69 @@ Written by `pnpm design:storyboard` from [the screen list](../../../plugins/down
 <table>
 <tr>
 <td width="50%" valign="top"><a href="dr-requests-wait.png"><img src="dr-requests-wait.png" alt="dr-requests-wait" width="100%"></a><br><b>17. dr-requests-wait</b><br>DR-09, DR-10</td>
-<td width="50%" valign="top"><a href="dr-requests-answered.png"><img src="dr-requests-answered.png" alt="dr-requests-answered" width="100%"></a><br><b>18. dr-requests-answered</b><br>DR-10</td>
+<td width="50%" valign="top"><a href="dr-requests-mark.png"><img src="dr-requests-mark.png" alt="dr-requests-mark" width="100%"></a><br><b>18. dr-requests-mark</b><br>DR-10</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-id.png"><img src="dr-requests-id.png" alt="dr-requests-id" width="100%"></a><br><b>19. dr-requests-id</b><br>DR-11</td>
-<td width="50%" valign="top"><a href="dr-requests-extended.png"><img src="dr-requests-extended.png" alt="dr-requests-extended" width="100%"></a><br><b>20. dr-requests-extended</b><br>DR-10</td>
+<td width="50%" valign="top"><a href="dr-requests-dates.png"><img src="dr-requests-dates.png" alt="dr-requests-dates" width="100%"></a><br><b>19. dr-requests-dates</b><br>DR-08, DR-09</td>
+<td width="50%" valign="top"><a href="dr-requests-answered.png"><img src="dr-requests-answered.png" alt="dr-requests-answered" width="100%"></a><br><b>20. dr-requests-answered</b><br>DR-10</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="dr-requests-id.png"><img src="dr-requests-id.png" alt="dr-requests-id" width="100%"></a><br><b>21. dr-requests-id</b><br>DR-11</td>
+<td width="50%" valign="top"><a href="dr-requests-id-reply.png"><img src="dr-requests-id-reply.png" alt="dr-requests-id-reply" width="100%"></a><br><b>22. dr-requests-id-reply</b><br>DR-11</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="dr-requests-extended.png"><img src="dr-requests-extended.png" alt="dr-requests-extended" width="100%"></a><br><b>23. dr-requests-extended</b><br>DR-10</td>
 </tr>
 </table>
 
-17. **dr-requests-wait** (DR-09, DR-10). Northwind Air at Wait. The help says the deadline and the extension rule. The due date, the days left, the rule in words, and "Change the sent date". The history, dated. "Mark what Northwind did": acknowledged, asked for my ID, claimed more time, answered, refused. "Close the request".
-18. **dr-requests-answered** (DR-10). Kestrel Bank, answered in part. The help says what a full answer contains and that Downlink keeps only the ticks and the note. The six things, three ticked. A box says three are missing, that a reminder can name them and a complaint is possible, with "Write a reminder". "Close as done".
-19. **dr-requests-id** (DR-11). Lumen Ferry, waiting on the user's ID. The help says when a company may ask, that the deadline pauses, and what is usually enough. The history quotes the request for a passport. A line says the deadline is paused. "I sent proof" with a date and the new due date, and "This asks for too much" with "Write that reply". A line says Downlink never asks for, keeps, or attaches an ID document.
-20. **dr-requests-extended** (DR-10). Parcelwise, extended. The company claimed until 15 Feb. The due date shows 5 Jan, the most the law allows, and says their date is kept in the history. A box says a busy period is not usually a reason the law accepts, with "Write a reminder".
+17. **dr-requests-wait** (DR-09, DR-10). Northwind Air at Wait. The help says the deadline and the extension rule. The due date, the days left, the rule in words, and "Change the dates". The progress timeline, dated, with the next step as a hollow dot. "Mark what Northwind did": acknowledged, asked for my ID, claimed more time, answered, refused. "Close the request".
+18. **dr-requests-mark** (DR-10). Northwind Air at Wait, with "Claimed more time" pressed. A form under the buttons: the day, the new due date they gave with a note that the law allows until 18 Jan 2027, and their reason or a note. Save and Cancel. Every kind of mark uses this layout with its own field.
+19. **dr-requests-dates** (DR-08, DR-09). Northwind Air with "Change the dates" open: sent on, and they got it on, with a note that post counts from the day it arrived. The due date that follows. Save and Cancel.
+20. **dr-requests-answered** (DR-10). Kestrel Bank, answered in part. The help says what a full answer contains and that Downlink keeps only the ticks and the note. The six things, three ticked. A box says three are missing, that a reminder can name them and a complaint is possible, with "Write a reminder". "Close as done".
+21. **dr-requests-id** (DR-11). Lumen Ferry, waiting on the user's ID. The help says when a company may ask, that the deadline pauses, and what is usually enough. The history quotes the request for a passport. A line says the deadline is paused. "I sent proof" with a date and the new due date, and "This asks for too much" with "Write that reply". A line says Downlink never asks for, keeps, or attaches an ID document.
+22. **dr-requests-id-reply** (DR-11). Lumen Ferry after "This asks for too much". "I sent proof" folds to one button, and the reply opens in full: a short letter saying a reply from the account's address should be enough, Copy the reply, Open as a draft, and Mark reply sent, which adds it to the progress.
+23. **dr-requests-extended** (DR-10). Parcelwise, extended. The company claimed until 15 Feb. The due date shows 5 Jan, the most the law allows, and says their date is kept in the history. A box says a busy period is not usually a reason the law accepts, with "Write a reminder".
 
 ## Follow up
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-reminder.png"><img src="dr-requests-reminder.png" alt="dr-requests-reminder" width="100%"></a><br><b>21. dr-requests-reminder</b><br>DR-12</td>
-<td width="50%" valign="top"><a href="dr-requests-complaint.png"><img src="dr-requests-complaint.png" alt="dr-requests-complaint" width="100%"></a><br><b>22. dr-requests-complaint</b><br>DR-13</td>
+<td width="50%" valign="top"><a href="dr-requests-reminder.png"><img src="dr-requests-reminder.png" alt="dr-requests-reminder" width="100%"></a><br><b>24. dr-requests-reminder</b><br>DR-12</td>
+<td width="50%" valign="top"><a href="dr-requests-complaint.png"><img src="dr-requests-complaint.png" alt="dr-requests-complaint" width="100%"></a><br><b>25. dr-requests-complaint</b><br>DR-13</td>
 </tr>
 </table>
 
-21. **dr-requests-reminder** (DR-12). Brightcart, late 6 days, at Follow up. The help says a reminder is not required, does not move the deadline, and a complaint follows in about two weeks. The history marks it late. The reminder letter with the dates filled in, Copy, Open as a draft, "Mark reminder sent", and "Complain now instead".
-22. **dr-requests-complaint** (DR-13). Brightcart, complaint. The help says what the regulator can and cannot do, that it is free, and may take months. The complaint to the Autoriteit Persoonsgegevens with each date. What the regulator usually wants attached: the request, which Downlink kept, no reminder (not required), and no reply. Copy, "Open the complaint page", and "Mark complaint sent".
+24. **dr-requests-reminder** (DR-12). Brightcart, late 6 days, at Follow up. The help says a reminder is not required, does not move the deadline, and a complaint follows in about two weeks. The history marks it late. The reminder letter with the dates filled in, Copy, Open as a draft, "Mark reminder sent", and "Complain now instead".
+25. **dr-requests-complaint** (DR-13). Brightcart, complaint. The help says what the regulator can and cannot do, that it is free, and may take months. The complaint to the Autoriteit Persoonsgegevens with each date. What the regulator usually wants attached: the request, which Downlink kept, no reminder (not required), and no reply. Copy, "Open the complaint page", and "Mark complaint sent".
 
 ## Close and remove
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="dr-close.png"><img src="dr-close.png" alt="dr-close" width="100%"></a><br><b>23. dr-close</b><br>DR-14, DR-15</td>
-<td width="50%" valign="top"><a href="dr-requests-closed.png"><img src="dr-requests-closed.png" alt="dr-requests-closed" width="100%"></a><br><b>24. dr-requests-closed</b><br>DR-14, DR-15, DR-17</td>
+<td width="50%" valign="top"><a href="dr-close.png"><img src="dr-close.png" alt="dr-close" width="100%"></a><br><b>26. dr-close</b><br>DR-14, DR-15</td>
+<td width="50%" valign="top"><a href="dr-requests-closed.png"><img src="dr-requests-closed.png" alt="dr-requests-closed" width="100%"></a><br><b>27. dr-requests-closed</b><br>DR-14, DR-15, DR-17</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-confirm-remove.png"><img src="dr-confirm-remove.png" alt="dr-confirm-remove" width="100%"></a><br><b>25. dr-confirm-remove</b><br>DR-17</td>
+<td width="50%" valign="top"><a href="dr-confirm-remove.png"><img src="dr-confirm-remove.png" alt="dr-confirm-remove" width="100%"></a><br><b>28. dr-confirm-remove</b><br>DR-17</td>
 </tr>
 </table>
 
-23. **dr-close** (DR-14, DR-15). Dialog over Requests. Close the request to Halcyon Gym: done or given up, a note, and, because it was a deletion, "Check again later" with In 6 months (4 May 2027), Pick a date, or No check.
-24. **dr-requests-closed** (DR-14, DR-15, DR-17). The list filtered to Closed: done, done with a check, and given up. Orbit Mobile open, closed as done after a deletion. Its history quotes what they kept by law. "Check again on 12 Jan 2027" with Change and Drop it, a line that the overview lists it from that day and the app does not notify while closed, and "Ask for a copy now". Reopen, and Remove in the danger color.
-25. **dr-confirm-remove** (DR-17). Dialog. Remove Orbit Mobile: what is deleted from this computer, that a sent letter is not unsent and the company is not contacted. Export first, Keep it, and Remove.
+26. **dr-close** (DR-14, DR-15). Dialog over Requests. Close the request to Halcyon Gym: done or given up, a note, and, because it was a deletion, "Check again later" with In 6 months (4 May 2027), Pick a date, or No check.
+27. **dr-requests-closed** (DR-14, DR-15, DR-17). The list filtered to Closed: done, done with a check, and given up. Orbit Mobile open, closed as done after a deletion. Its history quotes what they kept by law. "Check again on 12 Jan 2027" with Change and Drop it, a line that the overview lists it from that day and the app does not notify while closed, and "Ask for a copy now". Reopen, and Remove in the danger color.
+28. **dr-confirm-remove** (DR-17). Dialog. Remove Orbit Mobile: what is deleted from this computer, that a sent letter is not unsent and the company is not contacted. Export first, Keep it, and Remove.
 
 ## With the assistant
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-reply-ai.png"><img src="dr-requests-reply-ai.png" alt="dr-requests-reply-ai" width="100%"></a><br><b>26. dr-requests-reply-ai</b><br>DR-18</td>
-<td width="50%" valign="top"><a href="dr-requests-rights-ai.png"><img src="dr-requests-rights-ai.png" alt="dr-requests-rights-ai" width="100%"></a><br><b>27. dr-requests-rights-ai</b><br>DR-19</td>
+<td width="50%" valign="top"><a href="dr-requests-reply-ai.png"><img src="dr-requests-reply-ai.png" alt="dr-requests-reply-ai" width="100%"></a><br><b>29. dr-requests-reply-ai</b><br>DR-18</td>
+<td width="50%" valign="top"><a href="dr-requests-rights-ai.png"><img src="dr-requests-rights-ai.png" alt="dr-requests-rights-ai" width="100%"></a><br><b>30. dr-requests-rights-ai</b><br>DR-19</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-letter-ai.png"><img src="dr-requests-letter-ai.png" alt="dr-requests-letter-ai" width="100%"></a><br><b>28. dr-requests-letter-ai</b><br>DR-20</td>
+<td width="50%" valign="top"><a href="dr-requests-letter-ai.png"><img src="dr-requests-letter-ai.png" alt="dr-requests-letter-ai" width="100%"></a><br><b>31. dr-requests-letter-ai</b><br>DR-20</td>
 </tr>
 </table>
 
-26. **dr-requests-reply-ai** (DR-18). Kestrel Bank, answered in part, with the assistant open. The list narrows and puts each status under its name. "Is it complete?" sits beside What came. The user pasted the reply. The answer names what seems answered and what seems missing, and says it is a reading, the ticks are not changed, and the text is not kept.
-27. **dr-requests-rights-ai** (DR-19). Northwind Air at Wait, with the assistant open. Two suggested prompts for the step. The user asked whether a fee is allowed. The answer uses the GDPR and this request, and says it is not legal advice.
-28. **dr-requests-letter-ai** (DR-20). Streamly's letter, reworded. The panel shows the warning that rewording can change what the letter asks for in law, then the user's request. The reworded letter is above the user's own, with a line that it still names both requests and the deadline. "Use this", "Keep mine", and "Use the template".
+29. **dr-requests-reply-ai** (DR-18). Kestrel Bank, answered in part, with the assistant open. The list narrows and puts each status under its name. "Is it complete?" sits beside What came. The user pasted the reply. The answer names what seems answered and what seems missing, and says it is a reading, the ticks are not changed, and the text is not kept.
+30. **dr-requests-rights-ai** (DR-19). Northwind Air at Wait, with the assistant open. Two suggested prompts for the step. The user asked whether a fee is allowed. The answer uses the GDPR and this request, and says it is not legal advice.
+31. **dr-requests-letter-ai** (DR-20). Streamly's letter, reworded. The panel shows the warning that rewording can change what the letter asks for in law, then the user's request. The reworded letter is above the user's own, with a line that it still names both requests and the deadline. "Use this", "Keep mine", and "Use the template".

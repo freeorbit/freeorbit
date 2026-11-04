@@ -1,14 +1,92 @@
+/* The Requests page fills the window, as Uplink's Accounts does. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .list {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
 }
 
 .listHead {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
   font-size: var(--font-size-small);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin: var(--space-2) 0 var(--space-1);
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.groupHead:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.groupCount {
+  margin-left: auto;
+}
+
+.rowsBox {
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.listRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  border: 0;
+  padding: var(--space-1) var(--space-3);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.listRow + .listRow {
+  border-top: 1px solid var(--color-border);
+}
+
+.listRowOpen {
+  box-shadow: inset 0 0 0 1px var(--color-accent-strong);
+  background: var(--color-accent-soft);
+}
+
+.listRow:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.rowTitle {
+  font-weight: 600;
 }
 
 .panel {
@@ -55,27 +133,36 @@
 .path {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.path li {
+.path > li {
   display: flex;
   flex-direction: column;
-  min-width: 96px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  padding: 3px var(--space-2);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
 }
 
-.path li.pathOpen {
-  border-color: var(--color-accent);
+.path > li.pathOpen {
+  border-color: var(--color-accent-strong);
   background: var(--color-accent-soft);
 }
 
+.path > li.pathSep {
+  padding: 0;
+  color: var(--color-text-faint);
+}
+
 .pathLabel {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
   font-weight: 600;
 }
 
@@ -105,9 +192,65 @@
   padding: var(--space-2) var(--space-3);
 }
 
+.ways {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
 .way {
   align-items: center;
   flex-wrap: wrap;
+  border: 0;
+  border-radius: 0;
+  padding: var(--space-1) var(--space-3);
+}
+
+.way + .way {
+  border-top: 1px solid var(--color-border);
+}
+
+.wayIcon {
+  display: inline-flex;
+  color: var(--color-text-secondary);
+}
+
+.sectionTop {
+  margin-top: var(--space-3);
+}
+
+.sendBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
+.sendTitle {
+  font-weight: 600;
+}
+
+.sendBox .formRow {
+  max-width: 560px;
+}
+
+.sendBox .input {
+  max-width: 200px;
+}
+
+.sendActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pushRight {
+  margin-left: auto;
 }
 
 label.choice {
@@ -175,7 +318,7 @@ label.choice {
 
 .formRow {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
   gap: var(--space-3);
   align-items: start;
 }
@@ -217,7 +360,7 @@ label.choice {
 
 .letter {
   width: 100%;
-  min-height: 240px;
+  min-height: 200px;
   resize: vertical;
   line-height: 1.5;
 }
@@ -292,4 +435,143 @@ label.choice {
 .link:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dueBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+}
+
+.dueLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dueValue,
+.dueLeft,
+.dueLate {
+  font-size: var(--font-size-lead);
+  font-weight: 600;
+}
+
+.dueLeft {
+  color: var(--color-status-progress);
+}
+
+.dueLate {
+  color: var(--color-status-waiting);
+}
+
+.dueWords {
+  flex: 1;
+  min-width: 200px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 640px;
+  margin-top: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
+.boxTitle {
+  font-weight: 600;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.inset {
+  margin: 0;
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.ticks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.ticks label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.idBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
+
+.cols > .box {
+  margin-top: 0;
+}
+
+.inlineField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.whatCame {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.whatCame label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A compact button, as the frames draw the marks. */
+.compact {
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-small);
 }

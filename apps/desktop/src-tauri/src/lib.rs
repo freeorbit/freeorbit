@@ -112,6 +112,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::downlink::requests::downlink_mark_sent,
         commands::downlink::requests::downlink_due_preview,
         commands::downlink::requests::downlink_new_choices,
+        commands::downlink::requests::downlink_mark,
+        commands::downlink::requests::downlink_set_dates,
         commands::uplink::prepare::uplink_journey_status,
         commands::uplink::prepare::uplink_start_journey,
         commands::uplink::prepare::uplink_provider_choice,

@@ -19,6 +19,8 @@ export interface OverviewBlockProps {
   state: StatusState;
   /** The one part marked "Suggested next". */
   suggested?: boolean;
+  /** A short muted line at the right of the frame line, such as "2 more due later". */
+  aside?: ReactNode;
   summary: ReactNode;
   steps: OverviewStep[];
   action: ReactNode;
@@ -36,6 +38,7 @@ export function OverviewBlock({
   status,
   state,
   suggested = false,
+  aside,
   summary,
   steps,
   action,
@@ -51,6 +54,7 @@ export function OverviewBlock({
         <span className={styles.onFrame}>
           <Status state={state}>{status}</Status>
         </span>
+        {aside && !suggested && <span className={`${styles.onFrame} ${styles.aside}`}>{aside}</span>}
         {suggested && <span className={`${styles.onFrame} ${styles.suggestedLabel}`}>Suggested next</span>}
       </div>
       <div className={styles.summary}>{summary}</div>

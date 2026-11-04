@@ -10,17 +10,22 @@ import {
   unwrap,
   useAction,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, type IconName, SectionLabel } from "@freeorbit/ui-kit";
 
 import { today } from "../today.ts";
 import { draftSubject, mailDraft } from "./mailDraft.ts";
 import { WAY_LABEL } from "./sendLines.ts";
 import styles from "./Requests.module.css";
 
+const WAY_ICON: Record<SentBy, IconName> = { email: "mail", form: "external", post: "print" };
+
 /** One way the company takes requests, with its buttons. */
 function WayRow({ way, detail, children }: { way: SentBy; detail: string; children: ReactNode }) {
   return (
     <li className={styles.way}>
+      <span className={styles.wayIcon}>
+        <Icon name={WAY_ICON[way]} size="medium" />
+      </span>
       <span className={styles.grow}>
         <span className={styles.choiceTitle}>{WAY_LABEL[way]}</span>
         <span className={styles.detail}>{detail}</span>
@@ -74,26 +79,36 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
     });
   }
 
+  // One copy serves every way, so only the first row offers it (dr-requests-send).
+  const first = email ? "email" : form ? "form" : "post";
+  const copyButton = (way: SentBy) =>
+    first === way && (
+      <Button className={styles.compact} disabled={busy} onClick={() => void copy(way)}>
+        <Icon name="copy" />
+        Copy the letter
+      </Button>
+    );
+
   return (
     <>
-      <h3 className={styles.question}>How {name} takes requests</h3>
+      <div className={styles.sectionTop}>
+        <SectionLabel>How {name} takes requests</SectionLabel>
+      </div>
       <ul className={styles.ways}>
         {email && (
           <WayRow way="email" detail={email}>
-            <Button disabled={busy} onClick={() => void copy("email")}>
-              Copy the letter
-            </Button>
-            <Button disabled={busy} onClick={() => void draft(email)}>
+            {copyButton("email")}
+            <Button className={styles.compact} disabled={busy} onClick={() => void draft(email)}>
+              <Icon name="mailDraft" />
               Open as a draft
             </Button>
           </WayRow>
         )}
         {form && (
           <WayRow way="form" detail={`${form} · paste the letter into it`}>
-            <Button disabled={busy} onClick={() => void copy("form")}>
-              Copy the letter
-            </Button>
+            {copyButton("form")}
             <Button
+              className={styles.compact}
               disabled={busy}
               onClick={() => {
                 onUsed("form");
@@ -101,15 +116,14 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
               }}
             >
               Open the form
+              <Icon name="external" />
             </Button>
           </WayRow>
         )}
         {postal && (
           <WayRow way="post" detail={postal.replace(/\s*\n\s*/g, ", ")}>
-            <Button disabled={busy} onClick={() => void copy("post")}>
-              Copy the letter
-            </Button>
-            <Button disabled={busy} onClick={() => void save()}>
+            {copyButton("post")}
+            <Button className={styles.compact} disabled={busy} onClick={() => void save()}>
               Save the letter
             </Button>
           </WayRow>
