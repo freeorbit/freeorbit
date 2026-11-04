@@ -1,20 +1,22 @@
 #!/usr/bin/env node
 // Stages a signed release for the draft (APP-35, APP-36). It finds the AppImage
 // and the Windows setup in a folder, checks each signature against the public
-// key, and writes the notes. A final version also gets the updater's
-// latest.json. A pre-release never does, so it can never reach the feed. The
-// feed names each file without an address; publishing to the host adds it.
+// key, and writes the notes with their footer. A final version also gets the
+// updater's latest.json, whose notes are the changelog text only. A
+// pre-release never does, so it can never reach the feed. The feed names
+// each file without an address; publishing to the host adds it.
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { releaseNotes } from "./notes.mjs";
+import { notesFooter, releaseNotes } from "./notes.mjs";
 import { verifyFile } from "./signature.mjs";
 import { tagVersion } from "./version.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
+export const UPDATE_RS = "apps/desktop/src-tauri/src/commands/update.rs";
 
 // The updater platform each installer serves, by how its file name ends.
 const INSTALLERS = [
@@ -41,11 +43,18 @@ export function feed(version, notes, pubDate, signed) {
   };
 }
 
+/** The repo texts the notes come from: CHANGELOG.md, README.md, and update.rs. */
+export function readSources(root = ROOT) {
+  const read = (path) => readFileSync(join(root, path), "utf8");
+  return { changelog: read("CHANGELOG.md"), readme: read("README.md"), updateSource: read(UPDATE_RS) };
+}
+
 /** Checks, then writes notes.md and, for a final version, latest.json into the folder. */
-export async function stage(dir, tag, publicKey, changelog, now = new Date()) {
+export async function stage(dir, tag, publicKey, { changelog, readme, updateSource }, now = new Date()) {
   const version = tagVersion(tag);
   if (version === null) throw new Error(`tag ${tag} is not vX.Y.Z or vX.Y.Z-rc.N`);
   const notes = releaseNotes(changelog, version);
+  const footer = notesFooter(readme, updateSource);
   const signed = [];
   for (const { platform, name } of installers(readdirSync(dir))) {
     const signature = readFileSync(join(dir, `${name}.sig`), "utf8").trim();
@@ -53,7 +62,7 @@ export async function stage(dir, tag, publicKey, changelog, now = new Date()) {
     if (problem) throw new Error(`the signature of ${name} is bad: ${problem}`);
     signed.push({ platform, name, signature });
   }
-  writeFileSync(join(dir, "notes.md"), `${notes}\n`);
+  writeFileSync(join(dir, "notes.md"), `${notes}\n\n${footer}\n`);
   const preRelease = version.includes("-");
   if (!preRelease) {
     const pubDate = now.toISOString().replace(/\.\d{3}Z$/, "Z");
@@ -70,7 +79,7 @@ async function main() {
     process.exit(1);
   }
   try {
-    const { version, preRelease, files } = await stage(values.dir, values.tag, publicKey, readFileSync(join(ROOT, "CHANGELOG.md"), "utf8"));
+    const { version, preRelease, files } = await stage(values.dir, values.tag, publicKey, readSources());
     console.log(`Staged ${version}: ${files.join(", ")}, signatures good, ${preRelease ? "a pre-release with no feed" : "with latest.json"}.`);
   } catch (error) {
     console.log(error.message);

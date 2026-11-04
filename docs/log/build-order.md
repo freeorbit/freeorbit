@@ -33,7 +33,7 @@ Each area has a row in this table and a section below from its Step 1. A cell st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 |
+| [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | Waiting on Ken: APP-27, its first real run |
 | [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 |
 | [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Not started | Not started |
 
@@ -49,6 +49,8 @@ History:
 - 2026-11-04: APP-37 and `app-handover` accepted.
 - 2026-11-04: chunk 19i done: the app icon, concept N, with its frames accepted.
 - 2026-11-04: 19e split: 19e publishes on GitHub (APP-27), and 19j sets up the update host (APP-38). Both stories accepted, no frames.
+- 2026-11-04: chunk 19e started.
+- 2026-11-04: chunk 19e built and reviewed. It waits on its first real run, `v0.1.0-rc.2`.
 
 Why this order:
 
@@ -134,13 +136,14 @@ None.
 
 ### Waiting
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19e. Publish on GitHub | APP-27 | App | Publishes a tried draft as a GitHub release or pre-release, after a check that it holds every file. The notes say the version does not update itself. | None | Waiting | Split from the update host on 2026-11-04. Waits on its first real run, `v0.1.0-rc.2`, after the merge. |
 
 ### Not started
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19e. Publish on GitHub | APP-27 | App | Publishes a tried draft as a GitHub release or pre-release, after a check that it holds every file. The notes say the version does not update itself. | None | Not started | Split from the update host on 2026-11-04. |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. |
 
 ## Open questions

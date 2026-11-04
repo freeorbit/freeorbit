@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-042](#sec-042) | Medium | verified | The release build runs downloads nobody checks, and then signs the installers | .github/workflows/build.yml:82 |
+| [SEC-043](#sec-043) | Low | verified | Nothing checks that the bundler used the pre-checked AppImage tools | .github/workflows/build.yml:94 |
 | [SEC-044](#sec-044) | Low | superseded | The Windows SDK tree hash covers the real files but not where the links point | .github/workflows/build.yml:121 |
 | [ERR-004](#err-004) | Medium | verified | One failed mailbox check stops the watch for good | plugins/degoogle-gmail/backend/src/finish/watch.rs:282 |
 | [MOD-037](#mod-037) | Medium | verified | On the checklist is defined three times, and a service accepted from the watch cannot be moved | plugins/degoogle-gmail/backend/src/services/placement.rs:446 |
@@ -140,6 +142,40 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### SEC-042
+
+**The release build runs downloads nobody checks, and then signs the installers**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-SUPPLY |
+| Note | Also listed as Unpinned build downloads under the chunk 19c to 19e open questions in build-order.md. Fixed in chunk 19h on branch chunk-19h (729717d), 2026-11-04. The AppImage tools are checked against recorded hashes and the Windows SDK tree hash held on two fresh downloads and a cache hit. Verified 2026-11-04: AppImage tools re-checked; the Windows SDK tree hash was dropped as an accepted risk in the threat model. |
+| Found | 2026-11-03 |
+| Evidence | build.yml:82-85 says Tauri downloads linuxdeploy and its AppImage plugin from the plugin's continuous release, not pinned, then runs pnpm tauri build --bundles appimage. build.yml:73-74 says the Windows SDK and CRT that cargo-xwin downloads are not pinned by hash, and the cache at :75-78 is keyed only on the cargo-xwin version. release.yml:87-98 signs what that build uploaded with TAURI_SIGNING_PRIVATE_KEY. Only cargo-xwin is pinned (:70). |
+| Why it matters | SEC-SUPPLY asks that a download is checked against its hash or signature before use. A changed upstream file would go into the installer, and our key would sign it, so the signature check in tools/release/feed.mjs:52 cannot tell. Not under Known gaps in the threat model. |
+| Suggestion | Download linuxdeploy and its plugin at fixed releases, check them against SHA-256 values kept in the workflow, and place them where the bundler looks. Check the cached xwin SDK against a recorded hash. Or add both to Known gaps as an accepted risk with its reason. |
+| Decision | Accept, fix in its own chunk before 19e, 2026-11-03. |
+
+### SEC-043
+
+**Nothing checks that the bundler used the pre-checked AppImage tools**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-SUPPLY |
+| Note | Fixed in chunk 19h, 2026-11-04. Tested on sample folders; the first build on main proves it in CI. Verified 2026-11-04: build.yml re-hashes the tools after the AppImage build. It checks only AppRun* and *.AppImage names. |
+| Found | 2026-11-04 |
+| Evidence | build.yml:94-104 checks each tool once, before Build the AppImage (:106-107), and places it in $HOME/.cache/tauri. The bundler skips a download only when a file of that exact name is in its tools folder, which follows XDG_CACHE_HOME. After the build nothing checks the folder again or fails when the bundler fetched a file itself. tools/release/build-tools.txt:3-5 says a CLI update may need new rows. |
+| Why it matters | After a CLI update that renames a tool, or a moved cache folder, the bundler would quietly fetch the unchecked file again, including the continuous plugin, and the build would stay green. The CLI is locked at 2.12.4, so this needs a reviewed lockfile change first. |
+| Suggestion | After Build the AppImage, run sha256sum -c on the tools folder again, and fail if it holds a file build-tools.txt does not list. |
+| Decision | Accept, fix now in chunk 19h, 2026-11-04. |
 
 ### SEC-044
 

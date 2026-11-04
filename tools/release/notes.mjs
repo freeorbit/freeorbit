@@ -21,3 +21,29 @@ export function releaseNotes(changelog, version) {
   }
   return notes;
 }
+
+// The footer every release's notes end with (APP-27): the supported systems,
+// taken from the README so the list has one source, and, until chunk 19j sets
+// the update address, a line saying this version does not update itself.
+export const NO_UPDATES = "This version does not update itself. Install the next version by hand, from its release page.";
+
+/** The bullet lines under the README's `## Supported systems`, or throws. */
+export function supportedSystems(readme) {
+  const bullets = (changelogSection(readme, "Supported systems") ?? "").split("\n").filter((line) => line.startsWith("- "));
+  if (bullets.length === 0) throw new Error("README.md lists no supported systems under ## Supported systems.");
+  return bullets.join("\n");
+}
+
+/** Whether update.rs sets an update address, read from its `UPDATE_ADDRESS` constant. Throws when it is missing. */
+export function updateAddressSet(source) {
+  const match = source.match(/^const UPDATE_ADDRESS: Option<&str> = (None|Some\(.+\));$/m);
+  if (!match) throw new Error("update.rs has no UPDATE_ADDRESS constant to read.");
+  return match[1] !== "None";
+}
+
+/** The footer for the notes, from the README and update.rs texts. */
+export function notesFooter(readme, updateSource) {
+  const parts = ["## Supported systems", supportedSystems(readme)];
+  if (!updateAddressSet(updateSource)) parts.push("## Updates", NO_UPDATES);
+  return parts.join("\n\n");
+}
