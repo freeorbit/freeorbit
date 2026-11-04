@@ -273,7 +273,7 @@ The runner, the model downloads, and the panel are all in the app. A plugin ship
 
 ## Still open
 
-These stay under "Open questions" in the [build order](../log/build-order.md#open-questions), with the reason:
+These stay in [open-questions.md](../log/open-questions.md), with the reason:
 
 - Which cloud providers get a first-party opt-in.
 - What the assistant may see from a plugin beyond a pressed control's fields.

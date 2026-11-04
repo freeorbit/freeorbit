@@ -11,7 +11,7 @@ test("a section ends at the next heading at its level or above", () => {
 });
 
 test("open questions are counted per heading, and an empty heading is left out", () => {
-  const text = "## Open questions\n\nIntro.\n\n### Chunk 7\n\n- **One.** a\n  - nested\n- **Two.** b\n\n### Chunk 8\n\nNone.\n\n## Resolved\n\n- old\n";
+  const text = "# Open questions\n\nIntro.\n\n## Chunk 7\n\n- **One.** a\n  - nested\n- **Two.** b\n\n## Chunk 8\n\nNone.\n";
   assert.deepEqual(openQuestions(text), [{ heading: "Chunk 7", count: 2 }]);
 });
 

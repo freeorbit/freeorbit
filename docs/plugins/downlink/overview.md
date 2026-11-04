@@ -80,7 +80,7 @@ It does not keep the files a company sends, an ID document, or the text of a rep
 - Legal advice. The letters and the help say what the law says. They do not advise on a case.
 - Reading, storing, or summarizing the data a company sends back.
 - Data brokers found by searching for the user. That is a later plugin.
-- Telling the user when a deadline passes while the app is closed. See the open question in [build-order.md](../../log/build-order.md#not-tied-to-a-chunk-yet).
+- Telling the user when a deadline passes while the app is closed. See the open question in [build-order.md](../../log/open-questions.md#not-tied-to-a-chunk-yet).
 
 ## AI
 

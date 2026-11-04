@@ -43,7 +43,8 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 
 | Doc | What it holds |
 | --- | --- |
-| [log/build-order.md](log/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's step status table, history, reasons, and map, and the chunks not finished yet, by where they stand. Also every open question, for the app and each plugin. |
+| [log/build-order.md](log/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's step status table, history, reasons, and map, and the chunks not finished yet, by where they stand. |
+| [log/open-questions.md](log/open-questions.md) | Every question the app and its plugins have not settled, under the chunk it blocks. |
 | [log/questions-resolved.md](log/questions-resolved.md) | Open questions that are settled, with the date, kept so the reason behind a chunk is not lost. |
 | [log/chunks-done.md](log/chunks-done.md) | Every finished chunk, with what it delivered. |
 | [log/review-findings-closed.md](log/review-findings-closed.md) | The full record of each closed review finding, looked up by ID. Written by the `code-review-ledger` skill. |

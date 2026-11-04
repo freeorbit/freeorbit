@@ -15,6 +15,7 @@ import { areaRows, chunkRows, LOOSE, longBlocks } from "./doc-check.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const BUILD_ORDER = "docs/log/build-order.md";
+const OPEN_QUESTIONS = "docs/log/open-questions.md";
 const CHUNKS_DONE = "docs/log/chunks-done.md";
 const LEDGER = "docs/log/review-findings.md";
 const CLOSED = "docs/log/review-findings-closed.md";
@@ -45,10 +46,9 @@ export function section(text, heading) {
 /** Summary rows of a findings table: `| [ID](...) |`. */
 export const findingRows = (text) => text.split("\n").filter((line) => line.startsWith("| ["));
 
-/** Open questions per `###` heading, counted by top-level bullets. */
+/** Open questions per `##` heading, counted by top-level bullets. */
 export function openQuestions(text) {
-  const body = section(text, "## Open questions");
-  return [...body.matchAll(/^### (.+)\n([\s\S]*?)(?=^### |(?![\s\S]))/gm)]
+  return [...text.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)]
     .map((match) => ({ heading: match[1], count: (match[2].match(/^- /gm) ?? []).length }))
     .filter((group) => group.count > 0);
 }
@@ -93,7 +93,7 @@ function status(_tracked, files) {
   const proposed = findingRows(section(ledger, "### Open")).filter((row) => row.includes("| proposed |")).length;
   if (proposed) out.push(`  Findings waiting for Ken's verdict: ${proposed}`);
   out.push("  Open questions:");
-  for (const group of openQuestions(files(BUILD_ORDER))) out.push(`    ${group.count}  ${group.heading}`);
+  for (const group of openQuestions(files(OPEN_QUESTIONS))) out.push(`    ${group.count}  ${group.heading}`);
   return out;
 }
 

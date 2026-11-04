@@ -465,7 +465,7 @@ Acceptance:
 
 ## Community plugins
 
-Not built yet, and no chunk holds this. It waits on open source and a sandboxed plugin format. See "Open source and community plugins" in the [build order](../log/build-order.md#open-questions).
+Not built yet, and no chunk holds this. It waits on open source and a sandboxed plugin format. See "Open source and community plugins" in [open-questions.md](../log/open-questions.md).
 
 ### APP-28. Install a community plugin
 
