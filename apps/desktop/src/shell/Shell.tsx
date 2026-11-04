@@ -7,6 +7,7 @@ import { ErrorLine, Icon } from "@freeorbit/ui-kit";
 import { useAppState } from "../appState.tsx";
 import { findPlugin } from "../plugins.ts";
 import { RestoredNote } from "../routes/settings/DataDialogs.tsx";
+import { AppLogo } from "./AppLogo.tsx";
 import { AssistantPanel } from "./AssistantPanel.tsx";
 import styles from "./Shell.module.css";
 
@@ -204,7 +205,7 @@ function Sidebar() {
   return (
     <nav className={styles.sidebar} aria-label="Freeorbit">
       <div className={styles.brand}>
-        <span className={styles.logo} aria-hidden />
+        <AppLogo size={22} />
         Freeorbit
       </div>
 

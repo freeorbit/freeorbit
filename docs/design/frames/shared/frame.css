@@ -67,10 +67,10 @@ a {
 }
 
 .shell-logo {
-  width: 20px;
-  height: 20px;
-  border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-strong));
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: url("../../../../apps/desktop/src-tauri/icons/icon.svg") center / contain no-repeat;
 }
 
 /* Section names, as in Dolphin's Places panel: grey, normal case. */

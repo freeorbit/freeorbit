@@ -47,6 +47,7 @@ History:
 - 2026-10-31: the chunk 20b frames accepted.
 - 2026-11-03: APP-32, APP-33, and the chunk 25 frames accepted. APP-27 split into APP-27 and APP-34 to APP-36, stories accepted, no frames, and the [release architecture](../app/architecture.md#releases) done.
 - 2026-11-04: APP-37 and `app-handover` accepted.
+- 2026-11-04: chunk 19i done: the app icon, concept N, with its frames accepted.
 
 Why this order:
 

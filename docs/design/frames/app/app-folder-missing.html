@@ -5,12 +5,13 @@
 <title>app-folder-missing</title>
 <link rel="stylesheet" href="../shared/frame.css">
 <style>
-  .brand { position: absolute; top: 32px; left: 40px; font-weight: 600; }
+  .brand { position: absolute; top: 32px; left: 40px; font-weight: 600; display: flex; align-items: center; gap: var(--space-2); }
+  .brand .shell-logo { width: 24px; height: 24px; }
   .notice { width: 100%; max-width: 600px; margin: 120px auto 0; padding: 0 var(--space-4); }
 </style>
 </head>
 <body data-shell="none">
-<div class="brand">Freeorbit</div>
+<div class="brand"><span class="shell-logo"></span>Freeorbit</div>
 <main class="notice">
   <h1 class="title">Your data folder is not there</h1>
   <p class="lead">Freeorbit keeps your data in this folder, and it cannot find it. If it is on a disk that is not plugged in, connect the disk and try again.</p>

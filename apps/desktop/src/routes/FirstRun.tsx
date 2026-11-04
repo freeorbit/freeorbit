@@ -6,6 +6,7 @@ import { Button, ErrorLine, InfoList, InfoRow, PageHeader, Pill } from "@freeorb
 
 import { useAppState } from "../appState.tsx";
 import { RestoreDialog } from "./settings/DataDialogs.tsx";
+import { AppLogo } from "../shell/AppLogo.tsx";
 import styles from "./FirstRun.module.css";
 
 // app-privacy. APP-01: the promise is a statement, not an account. APP-02: the
@@ -28,7 +29,10 @@ export function FirstRun() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.brand}>Freeorbit</div>
+      <div className={styles.brand}>
+        <AppLogo size={24} />
+        Freeorbit
+      </div>
       <div className={styles.body}>
         <PageHeader
           eyebrow="Before you start"

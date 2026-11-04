@@ -25,13 +25,6 @@
   font-weight: 600;
 }
 
-.logo {
-  width: 20px;
-  height: 20px;
-  border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-strong));
-}
-
 /* Section names as in Dolphin: grey, normal case. */
 .sectionName {
   margin: 0 var(--space-2) var(--space-1);
