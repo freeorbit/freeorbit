@@ -21,4 +21,4 @@ ratatui = { version = "0.30", default-features = false, features = ["crossterm",
 crossterm = "0.29"
 
 [dev-dependencies]
-freeorbit-testdata = { path = "../testdata" }
+freeorbit-testdata = { path = "../../../../tools/testdata" }

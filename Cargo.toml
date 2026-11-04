@@ -6,8 +6,8 @@ members = [
   "crates/plugin-api",
   "plugins/downlink/backend",
   "plugins/uplink/backend",
-  "tools/catalog",
-  "tools/companies",
+  "plugins/downlink/tools/companies",
+  "plugins/uplink/tools/catalog",
   "tools/testdata",
 ]
 

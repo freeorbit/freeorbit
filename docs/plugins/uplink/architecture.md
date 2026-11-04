@@ -133,7 +133,7 @@ The user's own guide (GM-31) is stored in the plugin's SQLite file, not in those
 
 The checklist export contains those sections or that note, marked as theirs, and does not contain the address list (GM-27). The table has a "Your guide" Yes or No column. Markdown adds a "Your guides" part after the table, one heading per service. CSV adds the guide as plain text in one more cell.
 
-`tools/catalog` drafts and refreshes service files, sending only the missing and outdated ones. It is not part of the app, and the plugin does not depend on it. Its plan is in [catalog-tool.md](catalog-tool.md).
+`plugins/uplink/tools/catalog` drafts and refreshes service files, sending only the missing and outdated ones. It is not part of the app, and the plugin does not depend on it. Its plan is in [catalog-tool.md](catalog-tool.md).
 
 - **Input.** A Takeout is used locally to learn domains and service addresses.
 - **Model.** It is asked for the same fields as JSON, from the service name, those domains, and public help pages it finds by web search. It does not see subjects, bodies, or a person's addresses.
