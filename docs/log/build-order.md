@@ -1,42 +1,51 @@
 # Build order
 
-The order every area's stories are built in, chunk by chunk. To work on a chunk, read [Chunks](#chunks) and its area, not the whole file. Its open questions are in [open-questions.md](open-questions.md).
+The order every area's stories are built in, chunk by chunk. The status tables come first: [Areas](#areas), then [Chunks](#chunks). To work on a chunk, read those and its area's details, not the whole file. Its open questions are in [open-questions.md](open-questions.md).
 
 - **Chunk:** one small piece of the build. A few whole stories, built, tested, reviewed, and committed together. It ends with every check passing, and leaves pieces the next chunks reuse.
 - **Area:** the app or one plugin. Its order is made at the end of its Step 3 and refreshed at each chunk start.
 - **Elsewhere:** other words are in [the docs index](../README.md#words-we-use). Story IDs are from [app stories](../app/user-stories.md) and each plugin's stories, such as [Gmail stories](../plugins/uplink/user-stories.md). How to run the checks is in [development.md](../workflow/development.md). Finished chunks are in [chunks-done.md](chunks-done.md).
 
-## How a build order is made
-
-- **Shared before specific.** App pieces come before the plugins that need them. Every plugin needs the shell, the catalog, and the plugin lifecycle, and they produce the first ui-kit pieces.
-- **A service is built with its first user.** A shared service arrives with the first story that needs it, not in a chunk of its own.
-- **Fewest outside dependencies first.** A part that needs only local data comes before one that needs the network, an account, or a new library.
-- **Whole stories.** A chunk ships whole stories, and leaves pieces the next chunks reuse.
-- **Opt-in extras last.** Every story works with AI off, so the opt-in and a plugin's AI tools come after its journey is complete.
-- **A new library is asked about at the start of its chunk**, as the rules require. The chunk lists the ones it is likely to need.
-- **Test data with the chunk.** Each chunk adds the synthetic data its stories need, in `tools/testdata`. Tests and the app use that output, and real personal data is never used.
-  - That means scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases.
-  - The process is in [test-data-process.md](../workflow/test-data-process.md).
-
-## Making or updating an area's order
-
-1. At the end of the area's Step 3, list its stories and what each needs: app pieces, libraries, the network, and other stories. An app piece that does not exist yet is an app story, and gets an app chunk.
-2. Group whole stories into chunks, and order them by the rules above.
-3. Add the rows to [Chunks](#chunks) with the area and the next free numbers, counting those in [chunks-done.md](chunks-done.md). Numbers name a chunk and are not always the build sequence: chunk 21 was built before 19. A row that goes ahead of a not-started chunk says so.
-4. In the area's section under [Areas](#areas), add a short "Why this order" and a map. An app chunk the area needs is a node in its map.
-5. Ask Ken once about the order, along with any app chunks it adds.
-6. At each [chunk start](../workflow/four-steps.md#chunk-start), put a new or changed story into a chunk or a new row, and ask in the same set of questions.
-7. When Step 1 or Step 2 is reopened for an area past its Step 3, the change that accepts a new story also puts it in a chunk: an existing row, or a new Not started row. Ask about its place in the same set of questions as the story. `pnpm doc:check` flags a story a Build cell names that no chunk row lists.
-
 ## Areas
 
-Each area has a row in this table and a section below from its Step 1. A cell starts with one of four words: Done, Waiting on Ken, In progress, or Not started. Then comes the date, and what it waits on, if anything. `pnpm doc:check` holds each cell to those words. Update the cell when a step starts or finishes, and add a dated line to the area's History. Build is Step 4: its chunks are in [Chunks](#chunks), and then in [chunks-done.md](chunks-done.md).
+Each area has a row in this table and a section under [Area details](#area-details) from its Step 1. A cell starts with one of four words: Done, Waiting on Ken, In progress, or Not started. Then comes the date, and what it waits on, if anything. `pnpm doc:check` holds each cell to those words. Update the cell when a step starts or finishes, and add a dated line to the area's History. Build is Step 4: its chunks are in [Chunks](#chunks), and then in [chunks-done.md](chunks-done.md).
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 |
 | [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 |
 | [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress |
+
+## Chunks
+
+What is left to build or check, by where it stands. A finished chunk moves to [chunks-done.md](chunks-done.md), with what it delivered. The detail is in [decisions.md](decisions.md) and the frames.
+
+Status is one of the words below, and `pnpm doc:check` holds a row to its group. A chunk is In progress from its chunk start. It is Waiting when it is built and something about the chunk itself is left to check, named in Detail. It is Done when nothing is. A check that waits on real providers stays in [open-questions.md](open-questions.md), and does not hold a chunk at Waiting.
+
+### In progress
+
+None.
+
+### Waiting
+
+None.
+
+### Not started
+
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 28. Company list | DR-03, DR-04 | Downlink | The importer in `tools/companies`, the shipped list from datarequests.org, search, and adding, editing, and removing an own company. | None | Not started | A person spot-checks the imported list before it ships. |
+| 29. Ask and send | DR-06, DR-07, DR-08 | Downlink | Choosing the rights, the filled letter and the user's details, Copy, a `mailto:` draft, the web form, Save the letter, and Mark sent. | None | Not started | Adds `mailto` to the app's opener capability. Checks DR-02's request lines again: a record kept by hand, and a sent request keeping its law. |
+| 30. Wait and the overview | DR-01, DR-09, DR-10, DR-11 | Downlink | Due dates by the law's rule, the status history, a part answer's ticks, an extension, the ID pause, and the whole overview with late and due soon. | None | Not started | |
+| 31. Follow up | DR-12, DR-13, DR-14, DR-15 | Downlink | The reminder, the complaint with the regulator, close and reopen, and the check after an erasure. | None | Not started | |
+| 32. Records | DR-16, DR-17 | Downlink | The CSV export and removing a request or a company. | None | Not started | |
+| 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). After chunk 32. |
+| 33. Downlink assistant | DR-18, DR-19, DR-20 | Downlink | Reading a reply, questions about rights, and a reworded letter checked against its required lines. | None | Not started | After chunk 26. |
+| 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
+
+## Area details
+
+Each area's History, its "Why this order", and its map. The Areas table links each area here.
 
 ### App
 
@@ -144,29 +153,24 @@ flowchart TD
   c26 --> c33[33 Downlink assistant]
 ```
 
-## Chunks
+## How a build order is made
 
-What is left to build or check, by where it stands. A finished chunk moves to [chunks-done.md](chunks-done.md), with what it delivered. The detail is in [decisions.md](decisions.md) and the frames.
+- **Shared before specific.** App pieces come before the plugins that need them. Every plugin needs the shell, the catalog, and the plugin lifecycle, and they produce the first ui-kit pieces.
+- **A service is built with its first user.** A shared service arrives with the first story that needs it, not in a chunk of its own.
+- **Fewest outside dependencies first.** A part that needs only local data comes before one that needs the network, an account, or a new library.
+- **Whole stories.** A chunk ships whole stories, and leaves pieces the next chunks reuse.
+- **Opt-in extras last.** Every story works with AI off, so the opt-in and a plugin's AI tools come after its journey is complete.
+- **A new library is asked about at the start of its chunk**, as the rules require. The chunk lists the ones it is likely to need.
+- **Test data with the chunk.** Each chunk adds the synthetic data its stories need, in `tools/testdata`. Tests and the app use that output, and real personal data is never used.
+  - That means scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases.
+  - The process is in [test-data-process.md](../workflow/test-data-process.md).
 
-Status is one of the words below, and `pnpm doc:check` holds a row to its group. A chunk is In progress from its chunk start. It is Waiting when it is built and something about the chunk itself is left to check, named in Detail. It is Done when nothing is. A check that waits on real providers stays in [open-questions.md](open-questions.md), and does not hold a chunk at Waiting.
+## Making or updating an area's order
 
-### In progress
-
-None.
-
-### Waiting
-
-None.
-
-### Not started
-
-| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
-| --- | --- | --- | --- | --- | --- | --- |
-| 28. Company list | DR-03, DR-04 | Downlink | The importer in `tools/companies`, the shipped list from datarequests.org, search, and adding, editing, and removing an own company. | None | Not started | A person spot-checks the imported list before it ships. |
-| 29. Ask and send | DR-06, DR-07, DR-08 | Downlink | Choosing the rights, the filled letter and the user's details, Copy, a `mailto:` draft, the web form, Save the letter, and Mark sent. | None | Not started | Adds `mailto` to the app's opener capability. Checks DR-02's request lines again: a record kept by hand, and a sent request keeping its law. |
-| 30. Wait and the overview | DR-01, DR-09, DR-10, DR-11 | Downlink | Due dates by the law's rule, the status history, a part answer's ticks, an extension, the ID pause, and the whole overview with late and due soon. | None | Not started | |
-| 31. Follow up | DR-12, DR-13, DR-14, DR-15 | Downlink | The reminder, the complaint with the regulator, close and reopen, and the check after an erasure. | None | Not started | |
-| 32. Records | DR-16, DR-17 | Downlink | The CSV export and removing a request or a company. | None | Not started | |
-| 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). After chunk 32. |
-| 33. Downlink assistant | DR-18, DR-19, DR-20 | Downlink | Reading a reply, questions about rights, and a reworded letter checked against its required lines. | None | Not started | After chunk 26. |
-| 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
+1. At the end of the area's Step 3, list its stories and what each needs: app pieces, libraries, the network, and other stories. An app piece that does not exist yet is an app story, and gets an app chunk.
+2. Group whole stories into chunks, and order them by the rules above.
+3. Add the rows to [Chunks](#chunks) with the area and the next free numbers, counting those in [chunks-done.md](chunks-done.md). Numbers name a chunk and are not always the build sequence: chunk 21 was built before 19. A row that goes ahead of a not-started chunk says so.
+4. In the area's section under [Area details](#area-details), add a short "Why this order" and a map. An app chunk the area needs is a node in its map.
+5. Ask Ken once about the order, along with any app chunks it adds.
+6. At each [chunk start](../workflow/four-steps.md#chunk-start), put a new or changed story into a chunk or a new row, and ask in the same set of questions.
+7. When Step 1 or Step 2 is reopened for an area past its Step 3, the change that accepts a new story also puts it in a chunk: an existing row, or a new Not started row. Ask about its place in the same set of questions as the story. `pnpm doc:check` flags a story a Build cell names that no chunk row lists.
