@@ -63,6 +63,8 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 - **Script what repeats.** On the third time, make a small script.
   - It reads the repo's shape and no one feature, needs no new dependency, and reports facts for a person or model to judge.
   - A script others rely on has a test. One that needs changing with each feature does not belong, and the efficiency check removes one nobody uses.
+- **Parallel work.** When parts of the work are independent, propose running them at once, and ask Ken first. A guideline, not a rule. The approaches and their costs are in [efficiency.md](docs/workflow/efficiency.md#parallel-work).
+  - Never put two writers in one checkout. Each writing session gets its own worktree.
 - **Correct yourself.** Measure before you optimize, test the riskiest assumption small before building on it, and stop when the evidence turns, whatever has already been spent.
 
 ## Rules

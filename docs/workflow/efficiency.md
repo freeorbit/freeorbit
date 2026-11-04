@@ -24,6 +24,21 @@ Use what the work already leaves behind. Do not add tracking for its own sake.
 - **Quality:** review findings per chunk, and bugs found after a chunk ended.
 - **Repeats:** log rows whose change did not hold.
 
+## Parallel work
+
+Run independent work at once when it saves more than it costs. Before you split the work, tell Ken what runs at once, the approach, and its cost, then ask. A guideline, not a rule, and part of the hypothesis: drop what does not pay.
+
+| Approach | When | Cost here |
+| --- | --- | --- |
+| Shell, `&` and `wait` | Independent read-only commands, each over about 10 s, such as the review scanners | Mixed output. Write each to its own file |
+| Subagents | Independent read-only passes: reviews, research, wide searches | Each starts cold and re-reads its context |
+| Sessions, each in its own worktree | Tasks that touch different files and wait on nothing from each other. Docs and tools work suits it best | A cold Rust build: `target/` was 26 GB with 19 GB free (2026-11-04). Run `disk-check` first, or let a Rust task wait its turn |
+
+- **Never two writers in one checkout.** A session can commit another's uncommitted work.
+- **Not in parallel:** chained steps such as a release, work that waits on Ken's answer, and CI waits.
+- **Ken's attention.** Each session asks its own questions, so two sessions double them.
+- **Measured 2026-11-04:** two review passes at once took 87 s, not 108 s. Two Cargo builds on 8 cores mostly slow each other.
+
 ## Log
 
 The evidence is in [efficiency-log.md](../log/efficiency-log.md), with its rules for adding a row and for growth.
