@@ -12,7 +12,9 @@ description: >-
 
 # Screen review
 
-This looks at screens. It does not test them. To check a flow works, use the `app-testing` skill. To compare a screen with its frame, use `design-frames`.
+This looks at screens. It does not test them. To check a flow works, use the `app-testing` skill.
+
+Screen review compares each picture with the last one accepted, so a screen that never matched its frame passes it. The frame check, below, is what compares with the frame.
 
 The scripts are in `.claude/skills/screen-review/scripts/`.
 
@@ -77,6 +79,18 @@ node $R/sweep.mjs --accept
 ```
 
 Accepted pictures stay on this computer. On a new computer every picture shows as new, and the first run is a full one.
+
+## Frame check
+
+At chunk end, before the sweep:
+
+```bash
+node $R/frames.mjs --chunk 30
+```
+
+Each frame whose stories meet the chunk's goes beside the app in the same state, at `.cache/frames/<frame>.png`, with the whole page at 800x560 in `<frame>-narrow.png`. The state comes from the frame's Reach cell in `screens.md`: a scenario, then `app-testing` run steps, joined by ` › `. A frame with no Reach is listed, with the reason.
+
+Read every pair. Name each difference in layout, text, and color, and fix it or ask Ken. In the narrow picture, look for anything cut off, squeezed, or out of order. The app opens on Ken's screen for each frame, so he can watch.
 
 ## Do not
 

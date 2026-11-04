@@ -22,7 +22,6 @@ Need is `required` for building and checking the app, `review` for the code revi
 | `gh` | Pull requests, squash merges, and GitHub from the command line. | optional | all | Open and merge pull requests on the website. |
 | `opencode` | The second agent tool, in [ai-tools.md](ai-tools.md). | optional | all | Use Claude Code. |
 | `systemd-run` | Starts the app for agent testing, under a memory cap. | optional | linux | `app.mjs` cannot start the app. See [Linux only](#linux-only). |
-| `Xvfb` | A hidden display, for `app.mjs start --virtual`. | optional | linux | The window opens on the desktop. |
 | `cargo-audit` | Known advisories in Rust crates. | review | all | The review stops and asks for it. |
 | `cargo-deny` | Advisories, licenses, and where crates come from. | review | all | The review stops and asks for it. |
 | `osv-scanner` | Advisories across both lockfiles. | review | all | The review stops and asks for it. |

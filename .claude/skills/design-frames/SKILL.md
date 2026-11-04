@@ -73,7 +73,7 @@ Render again after changing a frame or `frame.css`, and commit the HTML and PNG 
 
 ## Compare the app with a frame
 
-Render the frame, then screenshot the same state of the app with the `app-testing` skill. Read both images and report differences in layout, text, and color. Both use the same tokens and the same font, Noto Sans, so a difference is real.
+Render the frame, then screenshot the same state of the app with the `app-testing` skill. Read both images and report differences in layout, text, and color. Both use the same tokens and the same font, Noto Sans, so a difference is real. At chunk end, `node .claude/skills/screen-review/scripts/frames.mjs --chunk N` does this for every frame of the chunk, from each frame's Reach in `screens.md`. Compare while building too, not only at the end: a screen built from a frame's words alone drifts from its picture.
 
 ## Do not
 

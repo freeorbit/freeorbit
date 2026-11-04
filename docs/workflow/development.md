@@ -50,7 +50,7 @@ Low on disk? Run `.claude/skills/disk-check/scripts/check.sh`. It cleans only le
 
 ## Testing by the agent
 
-The `app-testing` skill in `.claude/skills/app-testing/` lets the agent run the checks, start the app on your screen under a memory cap, read and click through screens, take screenshots, and read the app's data. Pass `--virtual` to use a hidden Xvfb display instead (needs `sudo pacman -S xorg-server-xvfb`).
+The `app-testing` skill in `.claude/skills/app-testing/` lets the agent run the checks, start the app on your screen under a memory cap, read and click through screens, take screenshots, and read the app's data.
 
 ## Test data
 

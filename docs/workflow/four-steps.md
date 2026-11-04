@@ -59,7 +59,9 @@ Story edits during Steps 1 and 2 only make stories stale. They do not start the 
 
 ## Chunk end
 
-Before the commit proposal, run the `screen-review` skill if UI files changed, then the `code-review-ledger` skill in diff mode. Ken picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
+Before the commit proposal, if UI files changed, run the frame check, then the `screen-review` skill, then the `code-review-ledger` skill in diff mode. Ken picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
+
+The frame check puts each frame the chunk's stories name beside the app in the same state, and shoots the whole page at 800x560: `node .claude/skills/screen-review/scripts/frames.mjs --chunk N`. Read every pair, and fix or list each difference in layout, text, and color before the reviews. A difference Ken accepts goes in the frame or in `decisions.md`, never only in the code. A frame the chunk builds gets its Reach in `screens.md` in the same change.
 
 Then move the chunk's row in [build-order.md](../log/build-order.md#chunks): to Waiting if something about the chunk is left to check, or to [chunks-done.md](../log/chunks-done.md) if not.
 
