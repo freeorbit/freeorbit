@@ -1,0 +1,100 @@
+import { useEffect, useState } from "react";
+
+import { commands, type NewChoices, type RequestRow, type RequestView, type RightId, unwrap } from "@freeorbit/plugin-client";
+import { Button } from "@freeorbit/ui-kit";
+
+import { StepHelp } from "../../StepHelp.tsx";
+import styles from "./Requests.module.css";
+
+// The order a letter names the rights in, as the law files list them.
+const ORDER: RightId[] = ["access", "erasure", "objection", "correction"];
+
+/** Choose what to ask for, each with what it gets and what it does not (DR-06). */
+export function AskStep({
+  row,
+  view,
+  busy,
+  onNext,
+}: {
+  row: RequestRow;
+  view: RequestView | null;
+  busy: boolean;
+  onNext: (rights: RightId[], correction: string) => void;
+}) {
+  const [rights, setRights] = useState<RightId[]>(view?.rights ?? []);
+  const [correction, setCorrection] = useState(view?.correction ?? "");
+  const [fresh, setFresh] = useState<NewChoices | null>(null);
+
+  // A request not started yet takes its choices from where the user lives.
+  useEffect(() => {
+    if (view) return;
+    let gone = false;
+    void unwrap(commands.downlinkNewChoices())
+      .then((next) => {
+        if (!gone) setFresh(next);
+      })
+      .catch(() => {
+        if (!gone) setFresh({ law: null, choices: [] });
+      });
+    return () => {
+      gone = true;
+    };
+  }, [view]);
+
+  const choices = view?.choices ?? fresh?.choices ?? [];
+  const law = view ? view.law : (fresh?.law ?? null);
+  const correcting = rights.includes("correction");
+  const ready = rights.length > 0 && (!correcting || correction.trim().length > 0);
+  const name = row.company.name;
+  const articles = choices.filter((choice) => choice.article).map((choice) => `${choice.label.toLowerCase()} (article ${choice.article})`);
+
+  function toggle(id: RightId) {
+    setRights((current) => ORDER.filter((each) => (each === id ? !current.includes(id) : current.includes(each))));
+  }
+
+  return (
+    <div>
+      <StepHelp stepId="ask" title="About choosing what to ask">
+        {articles.length
+          ? `Each choice rests on a right in the ${law}: ${articles.join(", ")}. They go in one letter. A copy first shows what the company holds before you ask for anything else.`
+          : "Choose what you want from the company. They go in one letter. A copy first shows what the company holds before you ask for anything else."}
+      </StepHelp>
+      <h3 className={styles.question}>What do you want from {name}?</h3>
+      {choices.length === 0 && <p className={styles.muted}>Loading the choices…</p>}
+      <ul className={styles.choices}>
+        {choices.map((choice) => (
+          <li key={choice.id}>
+            <label className={styles.choice}>
+              <input type="checkbox" checked={rights.includes(choice.id)} disabled={busy} onChange={() => toggle(choice.id)} />
+              <span className={styles.grow}>
+                <span className={styles.choiceTitle}>
+                  {choice.label}
+                  {choice.id === "access" && <span className={styles.accent}> Suggested first</span>}
+                </span>
+                <span className={styles.detail}>
+                  {choice.id === "correction" ? choice.doesNot : `${choice.gets} ${choice.doesNot}`}
+                </span>
+              </span>
+            </label>
+            {choice.id === "correction" && correcting && (
+              <textarea
+                className={styles.correction}
+                rows={2}
+                value={correction}
+                aria-label="What is wrong, and what it should say"
+                placeholder="What is wrong, and what it should say"
+                onChange={(event) => setCorrection(event.target.value)}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className={styles.muted}>You can make another request to {name} later, with its own dates.</p>
+      <div className={styles.actions}>
+        <Button variant="primary" disabled={busy || !ready} onClick={() => onNext(rights, correction)}>
+          Write the letter
+        </Button>
+      </div>
+    </div>
+  );
+}

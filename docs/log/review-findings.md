@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: b38b89d on 2026-11-05, diff, plus uncommitted changes.
+Last reviewed: 7984e1b on 2026-11-05, diff, plus uncommitted changes.
 Deep reviewed: dcf7cfa on 2026-11-05.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `b38b89d..7984e1b` and uncommitted | 2026-11-05 | diff |
 | `dcf7cfa..b38b89d` and uncommitted | 2026-11-05 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -43,6 +44,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-059](#mod-059) | Low | fixed | requests/mod.rs is 783 lines, with types, storage, views, and the save file | plugins/downlink/backend/src/requests/mod.rs:1 |
+| [ERR-009](#err-009) | Info | fixed | mark_sent checks 'already sent' outside the write | plugins/downlink/backend/src/requests/mod.rs:460 |
+| [MOD-058](#mod-058) | Low | fixed | SendStep and LetterStep are over 100 lines each | plugins/downlink/ui/src/pages/requests/SendStep.tsx:30 |
+| [MOD-057](#mod-057) | Low | fixed | The ways a company takes requests are worked out twice | plugins/downlink/backend/src/requests/mod.rs:584 |
 | [MOD-056](#mod-056) | Low | fixed | pick folds every name on the list once per picked company | plugins/downlink/backend/src/companies/mine.rs:303 |
 | [ERR-008](#err-008) | Low | fixed | Two company-screen calls drop a failure without a message | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
 | [MOD-055](#mod-055) | Low | fixed | companies/mine.rs holds validation, search, and storage in one 657-line file | plugins/downlink/backend/src/companies/mine.rs:1 |
@@ -225,6 +230,74 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-059
+
+**requests/mod.rs is 783 lines, with types, storage, views, and the save file**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-SIZE |
+| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | 595 lines of code before the inline tests at 596, and 783 in all. |
+| Why it matters | Past the 600-line flag, and chunks 30 to 32 add to this module. |
+| Suggestion | Split into `requests/store.rs` (the stored row and SQL) and `requests/view.rs` (RequestView and request). |
+| Decision | Accept, fix now in chunk 29, 2026-11-05 |
+
+### ERR-009
+
+**mark_sent checks 'already sent' outside the write**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-STATE |
+| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `mark_sent` checks `sent_on` through `request()`, then updates in a second `with_db` with no `AND sent_on IS NULL`. The other setters check and write in one `with_db`. The commands are synchronous today, so they cannot interleave. |
+| Why it matters | The guard is not where the write is, which a later async command or second writer would expose. |
+| Suggestion | Add `AND sent_on IS NULL` to the UPDATE and treat 0 rows changed as already sent. |
+| Decision | Accept, fix now in chunk 29, 2026-11-05 |
+
+### MOD-058
+
+**SendStep and LetterStep are over 100 lines each**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `SendStep` runs about 188 lines (30-218): the due preview, three handlers, three near-identical way rows, and a nested due-line expression with no test. `LetterStep` runs about 143 lines. |
+| Why it matters | A reader has to hold four jobs to change one. |
+| Suggestion | A `WayRow` component, a tested `dueLine` helper, and LetterStep's details form split out. |
+| Decision | Accept, fix now in chunk 29, 2026-11-05 |
+
+### MOD-057
+
+**The ways a company takes requests are worked out twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `requests::ways` is called only from its own test. `SendStep.tsx:24-27` works out the same email, form, post order from the contact, and repeats the labels at lines 124, 138, 158, and 195. |
+| Why it matters | The tested rule is not the one that runs, and a fourth way would touch both. |
+| Suggestion | Send the ways in `RequestView`, worked out by the Rust `ways`, and have the UI read them. |
+| Decision | Accept, fix now in chunk 29, 2026-11-05 |
 
 ### MOD-056
 

@@ -46,6 +46,68 @@ pub struct Regulator {
     pub source: String,
 }
 
+/// What a request asks for (DR-06).
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize, Type,
+)]
+#[serde(rename_all = "kebab-case")]
+pub enum RightId {
+    Access,
+    Erasure,
+    Objection,
+    Correction,
+}
+
+impl RightId {
+    /// Every right, in the order a letter names them.
+    pub const ALL: [RightId; 4] = [
+        RightId::Access,
+        RightId::Erasure,
+        RightId::Objection,
+        RightId::Correction,
+    ];
+
+    /// The word stored for it.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            RightId::Access => "access",
+            RightId::Erasure => "erasure",
+            RightId::Objection => "objection",
+            RightId::Correction => "correction",
+        }
+    }
+
+    /// The right a stored word names.
+    pub fn parse(text: &str) -> Option<Self> {
+        RightId::ALL
+            .into_iter()
+            .find(|right| right.as_str() == text)
+    }
+}
+
+/// One right as the law file gives it: what it gets, what it does not, and its part of a letter.
+#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct Right {
+    pub id: RightId,
+    pub label: String,
+    pub gets: String,
+    pub does_not: String,
+    pub article: String,
+    pub part: String,
+}
+
+/// The fixed parts of a request letter, with named blanks in braces.
+#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct LetterParts {
+    pub opening: String,
+    pub details: String,
+    pub reference: String,
+    pub closing: String,
+    pub sign_off: String,
+}
+
 /// One law file.
 #[derive(Debug, Clone, Deserialize, Serialize, Type)]
 #[serde(deny_unknown_fields)]
@@ -55,6 +117,9 @@ pub struct Law {
     pub full_name: String,
     pub checked: String,
     pub rule: Rule,
+    pub letter: LetterParts,
+    #[serde(rename = "right")]
+    pub rights: Vec<Right>,
     #[serde(rename = "regulator")]
     pub regulators: Vec<Regulator>,
 }
@@ -95,6 +160,15 @@ impl Laws {
             .map_err(|err| format!("countries.toml: {err}"))?
             .country;
         let mut by_country = BTreeMap::new();
+        for law in &laws {
+            let ids: Vec<RightId> = law.rights.iter().map(|right| right.id).collect();
+            if ids != RightId::ALL {
+                return Err(format!(
+                    "{}: the rights must be access, erasure, objection, correction",
+                    law.id
+                ));
+            }
+        }
         for (index, law) in laws.iter().enumerate() {
             for regulator in &law.regulators {
                 if !countries
@@ -120,6 +194,11 @@ impl Laws {
     /// The law that covers a country, if any.
     pub fn law_for(&self, country: &str) -> Option<&Law> {
         self.by_country.get(country).map(|&index| &self.laws[index])
+    }
+
+    /// The law with this id, for a request that keeps the law it was made under.
+    pub fn law(&self, id: &str) -> Option<&Law> {
+        self.laws.iter().find(|law| law.id == id)
     }
 
     /// The country with this code.
@@ -222,12 +301,51 @@ mod tests {
     }
 
     #[test]
+    fn every_law_has_the_four_rights_and_a_letter_with_its_blanks() {
+        for law in &shipped().laws {
+            let ids: Vec<RightId> = law.rights.iter().map(|right| right.id).collect();
+            assert_eq!(ids, RightId::ALL, "{}", law.id);
+            assert!(
+                law.letter.details.contains("{name}") && law.letter.details.contains("{account}")
+            );
+            assert!(law.letter.closing.contains("{due_date}"), "{}", law.id);
+            let correction = law
+                .rights
+                .iter()
+                .find(|right| right.id == RightId::Correction)
+                .unwrap();
+            assert!(correction.part.contains("{correction}"));
+            assert!(
+                law.rights
+                    .iter()
+                    .all(|right| right.part.contains(&law.name)),
+                "{}",
+                law.id
+            );
+        }
+        assert_eq!(
+            shipped().law("uk-gdpr").map(|law| law.name.as_str()),
+            Some("UK GDPR")
+        );
+    }
+
+    #[test]
     fn a_country_in_two_law_files_is_refused() {
+        let rights: String = ["access", "erasure", "objection", "correction"]
+            .iter()
+            .map(|id| {
+                format!(
+                    "[[right]]\nid = \"{id}\"\nlabel = \"x\"\ngets = \"x\"\ndoes_not = \"x\"\narticle = \"1\"\npart = \"x\"\n"
+                )
+            })
+            .collect();
         let law = |id: &str| {
             format!(
                 "id = \"{id}\"\nname = \"x\"\nfull_name = \"x\"\nchecked = \"2026-11-04\"\n\
                  [rule]\nmonths = 1\nextension_months = 2\npost_days = 3\nid_rule = \"restart\"\n\
                  words = \"x\"\nextension_words = \"x\"\n\
+                 [letter]\nopening = \"x\"\ndetails = \"x\"\nreference = \"x\"\nclosing = \"x\"\nsign_off = \"x\"\n\
+                 {rights}\
                  [[regulator]]\ncountry = \"NL\"\nname = \"x\"\ncomplaint_page = \"https://x.test\"\nsource = \"x\"\n"
             )
         };

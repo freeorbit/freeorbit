@@ -6,6 +6,7 @@ mod companies;
 mod dates;
 mod laws;
 mod migrations;
+mod requests;
 mod residence;
 
 use std::sync::OnceLock;
@@ -25,7 +26,15 @@ pub use companies::own::{check_own, OwnCompany, OwnProblems};
 pub use companies::search::{search as search_companies, ListMatch, ListSearch};
 pub use dates::{due_date, BadDate, Date};
 pub use freeorbit_plugin_api::JourneyStatus;
-pub use laws::{shipped as shipped_laws, Country, IdRule, Law, Laws, Regulator, Rule};
+pub use laws::{
+    shipped as shipped_laws, Country, IdRule, Law, Laws, LetterParts, Regulator, Right, RightId,
+    Rule,
+};
+pub use requests::{
+    due_preview, mark_sent, new_choices, request, requests, save_letter_file, set_details,
+    set_letter, set_rights, start_request, ways, Details, Due, NewChoices, Offer, RequestRow,
+    RequestView, RightChoice, SentBy, LETTER_FILE,
+};
 pub use residence::{
     country_choices, residence, set_residence, CountryChoice, LawView, RegulatorView, Residence,
     StateView,
@@ -35,14 +44,17 @@ pub const ID: &str = "downlink";
 
 const MANIFEST: &str = include_str!("../../manifest.toml");
 
-/// What the overview shows (DR-01). The rest of its counts come with the
-/// chunks that build requests (chunks 29 to 31).
+/// What the overview shows (DR-01). Due dates, late, and follow-up counts
+/// come with chunks 30 and 31.
 #[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 #[serde(rename = "DownlinkOverview")]
 pub struct Overview {
     pub residence: Option<Residence>,
     pub companies: u32,
+    /// Requests and companies not asked yet, whose letter is not sent.
+    pub not_sent: u32,
+    pub sent: u32,
 }
 
 #[derive(Debug, Default)]
@@ -72,9 +84,13 @@ pub fn overview(ctx: &PluginContext) -> Result<Overview, PluginError> {
     let companies: u32 = ctx.with_db(|conn| {
         Ok(conn.query_row("SELECT COUNT(*) FROM company", [], |row| row.get(0))?)
     })?;
+    let rows = requests(ctx)?;
+    let sent = rows.iter().filter(|row| row.sent_on.is_some()).count() as u32;
     Ok(Overview {
         residence: residence(ctx)?,
         companies,
+        not_sent: rows.len() as u32 - sent,
+        sent,
     })
 }
 

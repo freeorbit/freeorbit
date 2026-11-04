@@ -5,15 +5,18 @@ import { createElement } from "react";
 import { PLUGIN } from "./plugin.ts";
 import { Overview } from "./pages/Overview.tsx";
 import { Prepare } from "./pages/prepare/Prepare.tsx";
+import { Requests } from "./pages/requests/Requests.tsx";
 
-// Parts from docs/plugins/downlink/design/screens.md. Requests (Ask, Wait,
-// and Follow up) arrives with chunk 29.
+// Parts from docs/plugins/downlink/design/screens.md. Requests holds Ask, Wait, and Follow up.
 export const downlink: PluginUi = {
   id: PLUGIN,
   name: "Downlink",
   icon: createElement(Icon, { name: "dataRequests", size: "large" }),
   overview: Overview,
-  parts: [{ id: "prepare", label: "Prepare", page: Prepare }],
+  parts: [
+    { id: "prepare", label: "Prepare", page: Prepare },
+    { id: "requests", label: "Requests", page: Requests },
+  ],
   catalogCopy: {
     deleted: [
       "Where you live",

@@ -31,6 +31,16 @@ pub fn all() -> Vec<Scenario> {
             build: companies_picked,
         },
         Scenario {
+            name: "downlink-letter-drafted",
+            about: "The UK, with a company added by hand and an access letter filled in, not sent (letter-drafted-unsent).",
+            build: letter_drafted,
+        },
+        Scenario {
+            name: "downlink-sent-waiting",
+            about: "The UK, with one access request sent by email on 20 Apr 2026, due 20 May 2026 (sent-waiting).",
+            build: sent_waiting,
+        },
+        Scenario {
             name: "downlink-residence-uncovered",
             about:
                 "Lives in Switzerland, which is not covered: records by hand (residence-uncovered).",
@@ -92,6 +102,57 @@ fn companies_picked(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+fn own_company(core: &Core, name: &str, email: &str) -> Result<u32, CoreError> {
+    let ctx = core.context(DOWNLINK)?;
+    let own = downlink::OwnCompany {
+        name: name.into(),
+        email: email.into(),
+        form: String::new(),
+        postal: String::new(),
+    };
+    match downlink::save_own(&ctx, None, &own, fixed("2026-05-14"))? {
+        downlink::OwnSaved::Saved { company } | downlink::OwnSaved::Existing { company } => {
+            Ok(company.id)
+        }
+        downlink::OwnSaved::Problems { .. } => unreachable!("a fixed company is valid"),
+    }
+}
+
+fn fixed(text: &str) -> downlink::Date {
+    text.parse().expect("a fixed date")
+}
+
+/// An access letter to Bright Kettle, filled in and not sent.
+fn draft(core: &Core, today: downlink::Date) -> Result<u32, CoreError> {
+    live_in(core, "GB", None)?;
+    let company = own_company(core, "Bright Kettle", "privacy@brightkettle.test")?;
+    let ctx = core.context(DOWNLINK)?;
+    let id = downlink::start_request(&ctx, company, today)?;
+    downlink::set_rights(&ctx, id, &[downlink::RightId::Access], "", today)?;
+    let details = downlink::Details {
+        name: "Rhea Marlow".into(),
+        account: "rhea.marlow+shop@example.com".into(),
+        reference: "TEST-CUST-000417".into(),
+    };
+    downlink::set_details(&ctx, id, &details, today)?;
+    Ok(id)
+}
+
+fn letter_drafted(core: &Core) -> Result<(), CoreError> {
+    draft(core, fixed("2026-05-14"))?;
+    core.set_journey_place(DOWNLINK, "requests", "")?;
+    Ok(())
+}
+
+fn sent_waiting(core: &Core) -> Result<(), CoreError> {
+    let sent = fixed("2026-04-20");
+    let id = draft(core, sent)?;
+    let ctx = core.context(DOWNLINK)?;
+    downlink::mark_sent(&ctx, id, sent, downlink::SentBy::Email, sent)?;
+    core.set_journey_place(DOWNLINK, "requests", "")?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -116,6 +177,19 @@ mod tests {
             .collect();
         assert_eq!(own.len(), 1);
         assert_eq!(own[0].name, "Ashgrove Dental");
+    }
+
+    #[test]
+    fn the_drafted_letter_is_ready_and_the_sent_one_is_due_a_month_on() {
+        let (_dir, core) = build("downlink-letter-drafted");
+        let ctx = core.context(DOWNLINK).unwrap();
+        let rows = downlink::requests(&ctx).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert!(rows[0].letter_ready && rows[0].sent_on.is_none());
+        let (_dir, core) = build("downlink-sent-waiting");
+        let ctx = core.context(DOWNLINK).unwrap();
+        let rows = downlink::requests(&ctx).unwrap();
+        assert_eq!(rows[0].due, Some(fixed("2026-05-20")));
     }
 
     #[test]

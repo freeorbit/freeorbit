@@ -163,6 +163,26 @@ export const commands = {
 	downlinkCompanyRequests: (id: number) => typedError<number, CommandError>(__TAURI_INVOKE("downlink_company_requests", { id })),
 	/**  Remove a company and its requests from this computer (DR-04). */
 	downlinkRemoveCompany: (id: number) => typedError<MyCompany_Serialize[], CommandError>(__TAURI_INVOKE("downlink_remove_company", { id })),
+	/**  Every request, and every company with none yet (DR-06, DR-08). */
+	downlinkRequests: () => typedError<RequestRow_Serialize[], CommandError>(__TAURI_INVOKE("downlink_requests")),
+	/**  Start a request to a company on the list (DR-06). */
+	downlinkStartRequest: (company: number, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_start_request", { company, today })),
+	/**  One request, with its letter as it is now (DR-07). */
+	downlinkRequest: (id: number, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_request", { id, today })),
+	/**  Choose what to ask for (DR-06). */
+	downlinkSetRights: (id: number, rights: RightId[], correction: string, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_rights", { id, rights, correction, today })),
+	/**  Keep the details the company needs to find the user (DR-07). */
+	downlinkSetDetails: (id: number, details: Details, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_details", { id, details, today })),
+	/**  Keep the user's own wording, or go back to the template with none (DR-07). */
+	downlinkSetLetter: (id: number, text: string | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_letter", { id, text, today })),
+	/**  Save the letter to a file the user picked, for a letter by post (DR-08). */
+	downlinkSaveLetter: (id: number, path: string, today: Date) => typedError<null, CommandError>(__TAURI_INVOKE("downlink_save_letter", { id, path, today })),
+	/**  Mark the letter sent on a day. The plugin sends nothing (DR-08). */
+	downlinkMarkSent: (id: number, sent: Date, by: SentBy, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_mark_sent", { id, sent, by, today })),
+	/**  When the letter would be due if sent on a day by one way (DR-08). */
+	downlinkDuePreview: (id: number, sent: Date, by: SentBy) => typedError<Due | null, CommandError>(__TAURI_INVOKE("downlink_due_preview", { id, sent, by })),
+	/**  What a request not started yet can ask for, under the user's law (DR-06). */
+	downlinkNewChoices: () => typedError<NewChoices_Serialize, CommandError>(__TAURI_INVOKE("downlink_new_choices")),
 	uplinkJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_journey_status")),
 	/**  Record the Gmail journey as in progress (APP-09). */
 	uplinkStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_start_journey")),
@@ -761,28 +781,42 @@ export type Date = string;
 /**  Compact puts more rows on a screen. */
 export type Density = "comfortable" | "compact";
 
+/**  What the user gives so the company can find them, kept per company (DR-07). */
+export type Details = {
+	name: string,
+	account: string,
+	/**  A customer number or other reference the company already has. */
+	reference: string,
+};
+
 /**
- *  What the overview shows (DR-01). The rest of its counts come with the
- *  chunks that build requests (chunks 29 to 31).
+ *  What the overview shows (DR-01). Due dates, late, and follow-up counts
+ *  come with chunks 30 and 31.
  */
 export type DownlinkOverview = DownlinkOverview_Serialize | DownlinkOverview_Deserialize;
 
 /**
- *  What the overview shows (DR-01). The rest of its counts come with the
- *  chunks that build requests (chunks 29 to 31).
+ *  What the overview shows (DR-01). Due dates, late, and follow-up counts
+ *  come with chunks 30 and 31.
  */
 export type DownlinkOverview_Deserialize = {
 	residence?: Residence_Deserialize | null,
 	companies: number,
+	/**  Requests and companies not asked yet, whose letter is not sent. */
+	notSent: number,
+	sent: number,
 };
 
 /**
- *  What the overview shows (DR-01). The rest of its counts come with the
- *  chunks that build requests (chunks 29 to 31).
+ *  What the overview shows (DR-01). Due dates, late, and follow-up counts
+ *  come with chunks 30 and 31.
  */
 export type DownlinkOverview_Serialize = {
 	residence: Residence_Serialize | null,
 	companies: number,
+	/**  Requests and companies not asked yet, whose letter is not sent. */
+	notSent: number,
+	sent: number,
 };
 
 /**  A download under way, or one that stopped with a reason. */
@@ -811,6 +845,14 @@ export type DraftState_Serialize = {
 	/**  The whole text, once it has finished. A reply cut short leaves none. */
 	text: string | null,
 	problem: string | null,
+};
+
+/**  When a sent letter is due, and whether the day the company got it is a guess. */
+export type Due = {
+	received: Date,
+	/**  For post, the day it arrived is a guess from the law's days for post. */
+	receivedIsGuess: boolean,
+	due: Date,
 };
 
 export type Finish = Finish_Serialize | Finish_Deserialize;
@@ -1419,6 +1461,30 @@ export type NewAddress = {
 	sameProvider: boolean,
 };
 
+/**  What a new request would offer, under the law for where the user lives (DR-06). */
+export type NewChoices = NewChoices_Serialize | NewChoices_Deserialize;
+
+/**  What a new request would offer, under the law for where the user lives (DR-06). */
+export type NewChoices_Deserialize = {
+	/**  None where the request would be kept by hand. */
+	law?: string | null,
+	choices: RightChoice_Deserialize[],
+};
+
+/**  What a new request would offer, under the law for where the user lives (DR-06). */
+export type NewChoices_Serialize = {
+	/**  None where the request would be kept by hand. */
+	law: string | null,
+	choices: RightChoice_Serialize[],
+};
+
+/**  Details used with another company, which the user can choose to use (DR-07). */
+export type Offer = {
+	company: string,
+	name: string,
+	account: string,
+};
+
 /**  Where a company on the list came from. */
 export type Origin = "list" | "own" | "uplink";
 
@@ -1754,6 +1820,106 @@ export type RegulatorView = {
 	complaintPage: string,
 };
 
+/**  One row of the Requests list: a request, or a company with none yet. */
+export type RequestRow = RequestRow_Serialize | RequestRow_Deserialize;
+
+/**  One row of the Requests list: a request, or a company with none yet. */
+export type RequestRow_Deserialize = {
+	company: MyCompany_Deserialize,
+	/**  None for a company not asked yet. */
+	request?: number | null,
+	rights: RightId[],
+	/**  What was asked, in the law's words, such as "A copy of my data". */
+	asked: string[],
+	/**  Kept by hand, with no law and no due date. */
+	byHand: boolean,
+	sentOn?: Date | null,
+	due?: Date | null,
+	/**  The letter has no blank the user was asked to fill. */
+	letterReady: boolean,
+};
+
+/**  One row of the Requests list: a request, or a company with none yet. */
+export type RequestRow_Serialize = {
+	company: MyCompany_Serialize,
+	/**  None for a company not asked yet. */
+	request: number | null,
+	rights: RightId[],
+	/**  What was asked, in the law's words, such as "A copy of my data". */
+	asked: string[],
+	/**  Kept by hand, with no law and no due date. */
+	byHand: boolean,
+	sentOn: Date | null,
+	due: Date | null,
+	/**  The letter has no blank the user was asked to fill. */
+	letterReady: boolean,
+};
+
+/**  A request, open on the Requests page. */
+export type RequestView = RequestView_Serialize | RequestView_Deserialize;
+
+/**  A request, open on the Requests page. */
+export type RequestView_Deserialize = {
+	id: number,
+	company: MyCompany_Deserialize,
+	/**  The law's name, or None for a request kept by hand. */
+	law?: string | null,
+	rights: RightId[],
+	/**
+	 *  What can be asked, with a line on what each gets and does not (DR-06).
+	 *  A request by hand takes the wording of the first law, with no article.
+	 */
+	choices: RightChoice_Deserialize[],
+	correction: string,
+	details: Details,
+	/**  The name and address used with another company, offered, not filled (DR-07). */
+	offer?: Offer | null,
+	/**  The letter as the user sees it: the template filled in, or their own words. */
+	letter: string,
+	/**  The template filled in, for "Use the template". Empty for a request by hand. */
+	template: string,
+	edited: boolean,
+	/**  Blanks the user was asked to fill and has not. */
+	blanks: string[],
+	sentOn?: Date | null,
+	sentBy?: SentBy | null,
+	/**  The ways the company takes requests, in the order the page offers them (DR-08). */
+	ways: SentBy[],
+	/**  For a request sent under a law: when it is due. */
+	due?: Due | null,
+};
+
+/**  A request, open on the Requests page. */
+export type RequestView_Serialize = {
+	id: number,
+	company: MyCompany_Serialize,
+	/**  The law's name, or None for a request kept by hand. */
+	law: string | null,
+	rights: RightId[],
+	/**
+	 *  What can be asked, with a line on what each gets and does not (DR-06).
+	 *  A request by hand takes the wording of the first law, with no article.
+	 */
+	choices: RightChoice_Serialize[],
+	correction: string,
+	details: Details,
+	/**  The name and address used with another company, offered, not filled (DR-07). */
+	offer: Offer | null,
+	/**  The letter as the user sees it: the template filled in, or their own words. */
+	letter: string,
+	/**  The template filled in, for "Use the template". Empty for a request by hand. */
+	template: string,
+	edited: boolean,
+	/**  Blanks the user was asked to fill and has not. */
+	blanks: string[],
+	sentOn: Date | null,
+	sentBy: SentBy | null,
+	/**  The ways the company takes requests, in the order the page offers them (DR-08). */
+	ways: SentBy[],
+	/**  For a request sent under a law: when it is due. */
+	due: Due | null,
+};
+
 /**  Where the user said they live. */
 export type Residence = Residence_Serialize | Residence_Deserialize;
 
@@ -1825,6 +1991,32 @@ export type Review_Serialize = {
 	labels: ReviewRow_Serialize[],
 };
 
+/**  One right offered on the Ask step (DR-06). */
+export type RightChoice = RightChoice_Serialize | RightChoice_Deserialize;
+
+/**  One right offered on the Ask step (DR-06). */
+export type RightChoice_Deserialize = {
+	id: RightId,
+	label: string,
+	gets: string,
+	doesNot: string,
+	/**  None for a request kept by hand. */
+	article?: string | null,
+};
+
+/**  One right offered on the Ask step (DR-06). */
+export type RightChoice_Serialize = {
+	id: RightId,
+	label: string,
+	gets: string,
+	doesNot: string,
+	/**  None for a request kept by hand. */
+	article: string | null,
+};
+
+/**  What a request asks for (DR-06). */
+export type RightId = "access" | "erasure" | "objection" | "correction";
+
 export type ScanPhase = 
 /**  No Takeout summary yet. */
 "need-archive" | "idle" | "running" | "paused" | "failed" | "done";
@@ -1853,6 +2045,9 @@ export type ScanStatus_Serialize = {
 
 /**  The greys behind everything. Breeze is neutral, Sage is tinted green. */
 export type Scheme = "breeze" | "sage";
+
+/**  How the user sent a letter, which decides the day the company got it (DR-09). */
+export type SentBy = "email" | "form" | "post";
 
 export type ServiceGuide = ServiceGuide_Serialize | ServiceGuide_Deserialize;
 
