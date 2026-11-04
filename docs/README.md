@@ -94,6 +94,9 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/downlink/user-stories.md](plugins/downlink/user-stories.md) | `DR-` stories, grouped by block. |
 | [plugins/downlink/user-flows.md](plugins/downlink/user-flows.md) | Mermaid flows per block, and the hand-over from Uplink. |
 | [plugins/downlink/design/screens.md](plugins/downlink/design/screens.md) | Downlink frames, mapped to `DR-` stories. |
+| [plugins/downlink/architecture.md](plugins/downlink/architecture.md) | Step 3: storage, dates and deadlines, law data, the company list, sending without sending, the hand-over. |
+| [plugins/downlink/test-data-rules.md](plugins/downlink/test-data-rules.md) | Step 3: the Downlink-specific rules for synthetic data: placeholders, allowed real names, formats, and what never appears. |
+| [plugins/downlink/test-data.md](plugins/downlink/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |
 
 ## Adding something
 

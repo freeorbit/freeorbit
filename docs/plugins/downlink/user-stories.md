@@ -46,6 +46,7 @@ As an everyday user, I want to find a company in a list with its privacy contact
 Acceptance:
 
 - I can search the shipped list by name. Each company shows its privacy email, its web form, or its postal address, whichever it has, and the date the entry was checked.
+- Search ignores case and accents, so "bucher" finds "Bücher".
 - I can pick several companies. Each one I pick is added to my list as a request not started.
 - Picking a company already on my list opens it, with a line saying it is already there.
 - A company's entry can say the law may not reach it, when the list knows. I can still add it.
@@ -76,6 +77,7 @@ Acceptance:
 - The hand-over starts in Uplink (GM-33), never in Downlink. Downlink cannot read Uplink's data (APP-37).
 - What arrives is only each service's name and its domains. No mail, status, guide, or address is sent.
 - Each service arrives as a company not started. A service that matches a company in the shipped list, by domain or by name, takes that company's contact. One that matches nothing arrives with no contact, and asks me for one (DR-04) before a letter can be made.
+- A domain matches when it shares the list entry's registered domain, so `mail.example.com` matches `example.com`. A name match counts only when no domain matches.
 - A service already on my list is not added twice.
 - Downlink says which services came from Uplink and when. A later hand-over adds only the new ones.
 - The step finishes with AI off.
@@ -116,6 +118,7 @@ As an everyday user, I want to send the letter the way the company accepts, so t
 Acceptance:
 
 - I can copy the letter, open it as a draft in my mail app addressed to the company's privacy email, or open the company's web form. Only the ways the company has are shown.
+- A letter too long for a mail draft opens the draft with the subject only, and says to paste the letter, which is already copied.
 - For a letter by post, I can copy or save the letter and send it myself.
 - Nothing is sent by the plugin. Opening a draft or a form leaves it to me.
 - I mark the request sent and give the date. Today is the default. The date and the letter as it was then are kept.
@@ -133,6 +136,7 @@ Acceptance:
 
 - Each sent request shows its due date and the days left, worked out by my law's rule. The rule is shown in words, such as "one month from the day they got it".
 - The day the company got the request counts as day one. For email and web forms that is the day I sent it, unless I change it. For post it is the day I enter as the day it arrived, or, if I do not know, a few days after I sent it, marked as a guess.
+- The number of days for that guess comes from my law's shipped data, so the legal reading sets it.
 - A company that claims more time (DR-10) moves the due date by at most what the law allows, and the request says it was extended and why.
 - A request past its due date with no answer shows as late, on the request and on the overview.
 - The step's help says what the deadline is, when a company may extend it, and what I can do when it passes.
@@ -230,6 +234,7 @@ Acceptance:
 
 - I can save every request, or one, to a file I choose: the company, what was asked, each letter as sent, each date and status, and my notes.
 - It is a common format a spreadsheet opens. The plugin does not send it anywhere.
+- The file has one row per request. Each row holds its letters as sent, and its history in date order.
 - The step finishes with AI off.
 
 ### DR-17. Remove a company or a request

@@ -59,11 +59,9 @@ The one place for every question the app and its plugins have not settled: desig
 - **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.
 - **Sending a found link for review.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
 - **Theme import**, when it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out.
-- **Downlink: company data license.** The shipped company list starts from datarequests.org's database ([datenanfragen/data](https://github.com/datenanfragen/data)). Check its license and what attribution it asks for before any row is copied.
 - **Downlink: legal reading.** The request, reminder, and complaint letters, and each law's deadline rule, need a careful reading against the law text and the regulators' guidance before they ship. The research is in [data-requests.md](../research/data-requests.md).
-- **Downlink: the hand-over between plugins.** Uplink sends its services to Downlink only when the user approves (decided 2026-11-03). It needs an app story, and Step 3 decides how core passes the copy.
 - **Downlink: deadlines while the app is closed.** The overview shows what is late when it opens (DR-01), but nothing tells the user while the app is closed. A calendar file per due date, a desktop notification from a background helper, or nothing more. A background helper is an app change, so it is Step 3 for the app.
-- **Downlink: counting the month.** Whether a due date that falls on a weekend or a public holiday moves to the next working day, as the ICO says, and how the EU regulators count it. Part of the legal reading.
+- **Downlink: counting the month.** Weekends move a due date to Monday, and holidays are not counted in the first pass (decided 2026-11-04). The legal reading still confirms how the EU regulators and the ICO count it.
 - **The estimate in GM-02.** It counts sender domains before the full scan, so it is not what GM-13 finds: 27 against 22 on the enumerated mailbox (2026-11-02). How wrong it may be waits until real archives measure it.
 
 ## Testing with real providers (deferred)

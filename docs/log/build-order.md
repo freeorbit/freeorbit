@@ -36,7 +36,7 @@ Each area has a row in this table and a section below from its Step 1. A cell st
 | --- | --- | --- | --- | --- |
 | [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 |
 | [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 |
-| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Not started | Not started |
+| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Not started |
 
 ### App
 
@@ -125,6 +125,21 @@ flowchart TD
 History:
 
 - 2026-11-04: [stories](../plugins/downlink/user-stories.md) and [flows](../plugins/downlink/user-flows.md) accepted, with APP-37 and GM-33 for the hand-over from Uplink. [Frames](../design/frames/downlink) accepted, with `app-handover` and `gm-accounts-send`.
+- 2026-11-04: Step 3, architecture, started on `downlink/architecture`.
+- 2026-11-04: [architecture](../plugins/downlink/architecture.md), [test-data rules](../plugins/downlink/test-data-rules.md), and [spec](../plugins/downlink/test-data.md) accepted, with five acceptance lines in DR-03, DR-05, DR-08, DR-09, and DR-16, and chunks 27 to 33. Story coverage is recorded at chunk 27's start, once Downlink is in the test-data tool.
+
+Why this order: the plugin and where the user lives come first, because every deadline needs a law. Companies come next, then the letter, then the wait, because each needs the one before. The overview is whole once requests can be late. Follow-up and records reuse the request history. The hand-over waits until Downlink's journey works without it. The assistant is last, as an opt-in.
+
+```mermaid
+flowchart TD
+  c27[27 Downlink: plugin and where you live] --> c28[28 Company list and own companies]
+  c28 --> c29[29 Choose, letter, send]
+  c29 --> c30[30 Due dates, replies, ID check, overview]
+  c30 --> c31[31 Reminder, complaint, close, check later]
+  c31 --> c32[32 Export and remove]
+  c32 --> c26[26 App: hand-over, with Uplink and Downlink]
+  c26 --> c33[33 Downlink assistant]
+```
 
 ## Chunks
 
@@ -145,4 +160,11 @@ None.
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. |
-| 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). Its place among the other Downlink chunks is set at the end of Downlink's Step 3. |
+| 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). After chunk 32. |
+| 27. Downlink plugin and residence | DR-02 | Downlink | The plugin, its manifest and migrations, the draft law files for GDPR and UK GDPR, the date and deadline functions, Where you live, and the overview before anything is picked. | None | Not started | The letters and rules are drafts until the legal reading. |
+| 28. Company list | DR-03, DR-04 | Downlink | The importer in `tools/companies`, the shipped list from datarequests.org, search, and adding, editing, and removing an own company. | None | Not started | A person spot-checks the imported list before it ships. |
+| 29. Ask and send | DR-06, DR-07, DR-08 | Downlink | Choosing the rights, the filled letter and the user's details, Copy, a `mailto:` draft, the web form, Save the letter, and Mark sent. | None | Not started | Adds `mailto` to the app's opener capability. |
+| 30. Wait and the overview | DR-01, DR-09, DR-10, DR-11 | Downlink | Due dates by the law's rule, the status history, a part answer's ticks, an extension, the ID pause, and the whole overview with late and due soon. | None | Not started | |
+| 31. Follow up | DR-12, DR-13, DR-14, DR-15 | Downlink | The reminder, the complaint with the regulator, close and reopen, and the check after an erasure. | None | Not started | |
+| 32. Records | DR-16, DR-17 | Downlink | The CSV export and removing a request or a company. | None | Not started | |
+| 33. Downlink assistant | DR-18, DR-19, DR-20 | Downlink | Reading a reply, questions about rights, and a reworded letter checked against its required lines. | None | Not started | After chunk 26. |
