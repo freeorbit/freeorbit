@@ -3,7 +3,8 @@
 
 use freeorbit_plugin_api::Migration;
 
-pub(crate) const MIGRATIONS: &[Migration] = &["CREATE TABLE journey (
+pub(crate) const MIGRATIONS: &[Migration] = &[
+    "CREATE TABLE journey (
         id INTEGER PRIMARY KEY CHECK (id = 1),
         status TEXT NOT NULL
     );
@@ -37,4 +38,13 @@ pub(crate) const MIGRATIONS: &[Migration] = &["CREATE TABLE journey (
         sent_by TEXT,
         created TEXT NOT NULL
     );
-    CREATE INDEX request_company ON request (company_id);"];
+    CREATE INDEX request_company ON request (company_id);",
+    "ALTER TABLE request ADD COLUMN sent_on TEXT;
+    ALTER TABLE request ADD COLUMN edited INTEGER NOT NULL DEFAULT 0;
+    CREATE TABLE company_detail (
+        company_id INTEGER PRIMARY KEY REFERENCES company (id) ON DELETE CASCADE,
+        name TEXT NOT NULL DEFAULT '',
+        account TEXT NOT NULL DEFAULT '',
+        updated TEXT NOT NULL
+    );",
+];

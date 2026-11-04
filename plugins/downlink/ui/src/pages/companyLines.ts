@@ -2,6 +2,17 @@ import type { Contact, ListMatch, MyCompany } from "@freeorbit/plugin-client";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/** "4 Nov" from "2026-11-04", as a list row shows a date. */
+export function shortDate(date: string): string {
+  const [, month, day] = date.split("-");
+  return `${Number(day)} ${MONTHS[Number(month) - 1] ?? month}`;
+}
+
+/** "4 Nov 2026" from "2026-11-04". */
+export function mediumDate(date: string): string {
+  return `${shortDate(date)} ${date.slice(0, 4)}`;
+}
+
 /** "Nov 2026" from "2026-11-05", as the list shows when an entry was checked. */
 export function monthYear(date: string): string {
   const [year, month] = date.split("-");

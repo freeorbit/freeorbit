@@ -47,3 +47,14 @@ export async function openWebAddress(address: string): Promise<void> {
   }
   await openUrl(address);
 }
+
+/** Open a mail draft in the user's mail app. Only a `mailto:` address is opened, and nothing is sent. */
+export async function openMailDraft(address: string): Promise<void> {
+  if (!address.toLowerCase().startsWith("mailto:")) return;
+  const stub = (globalThis as LinkStubWindow).__freeorbitLinkStub;
+  if (Array.isArray(stub)) {
+    stub.push(address);
+    return;
+  }
+  await openUrl(address);
+}

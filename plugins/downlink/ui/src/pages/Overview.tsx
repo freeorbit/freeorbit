@@ -31,10 +31,8 @@ function prepareLink(label: string) {
   );
 }
 
-// dr-overview-start. The four blocks before any request exists (DR-01).
-// The counts, the late list, and the due-soon list come with the chunks that
-// build requests (chunks 29 to 31). Ask, Wait, and Follow up open the
-// Requests page, which arrives with chunk 29, so their buttons wait for it.
+// dr-overview-start and the start of dr-overview: the four blocks (DR-01).
+// Due dates and the late list come with chunk 30, and Follow up with 31.
 export function Overview() {
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<DownlinkOverview | null>(null);
@@ -61,6 +59,8 @@ export function Overview() {
 
   const residence = view?.residence ?? null;
   const companies = view?.companies ?? 0;
+  const notSent = view?.notSent ?? 0;
+  const sent = view?.sent ?? 0;
 
   return (
     <div>
@@ -80,7 +80,7 @@ export function Overview() {
           icon="prepare"
           status={residence ? "In progress" : NOT_STARTED}
           state={residence ? "progress" : "none"}
-          suggested
+          suggested={companies === 0}
           summary="Say where you live, so the right law, deadlines, and regulator apply. Then pick the companies to ask."
           steps={[
             { label: "Where you live", status: residenceStep(residence).note, state: residenceStep(residence).state },
@@ -106,21 +106,36 @@ export function Overview() {
         <OverviewBlock
           title="Ask"
           icon="request"
-          status={NOT_STARTED}
-          state="none"
+          status={companies === 0 ? NOT_STARTED : notSent > 0 ? "In progress" : "Done"}
+          state={companies === 0 ? "none" : notSent > 0 ? "progress" : "done"}
+          suggested={companies > 0 && notSent > 0}
           summary="Choose what to ask each company, read the letter, and send it yourself."
-          steps={[{ label: "Requests", status: "Needs a company", state: "none" }]}
-          action={<Button disabled>Open</Button>}
-          note={<>Needs a company first. {prepareLink("Go to Prepare")}</>}
+          steps={[
+            {
+              label: "Requests",
+              status: companies === 0 ? "Needs a company" : notSent > 0 ? `${notSent} not sent` : "All sent",
+              state: companies === 0 ? "none" : notSent > 0 ? "waiting" : "done",
+            },
+          ]}
+          action={
+            <Button variant={companies > 0 && notSent > 0 ? "primary" : "quiet"} disabled={companies === 0} onClick={() => openPart(PLUGIN, "requests")}>
+              Open
+            </Button>
+          }
+          note={companies === 0 ? <>Needs a company first. {prepareLink("Go to Prepare")}</> : "Downlink writes each letter. You send it."}
         />
         <OverviewBlock
           title="Wait"
           icon="deadline"
-          status={NOT_STARTED}
-          state="none"
+          status={sent > 0 ? "In progress" : NOT_STARTED}
+          state={sent > 0 ? "progress" : "none"}
           summary="Each company has a legal deadline to answer, usually one month. Mark what they do as it happens."
-          steps={[{ label: "Answers due", status: "Nothing sent yet", state: "none" }]}
-          action={<Button disabled>Open</Button>}
+          steps={[{ label: "Answers due", status: sent > 0 ? `${sent} sent` : "Nothing sent yet", state: sent > 0 ? "progress" : "none" }]}
+          action={
+            <Button disabled={sent === 0} onClick={() => openPart(PLUGIN, "requests")}>
+              Open
+            </Button>
+          }
           note="Starts when you mark a letter sent."
         />
         <OverviewBlock

@@ -40,7 +40,9 @@ The frames show one journey on 4 Nov 2026: Sam Rivera, living in the Netherlands
 | --- | --- | --- |
 | `dr-requests-ask` | DR-06 | Requests, Streamly open at Ask. The list on the left is grouped Follow up, Wait, Ask, each row with what was asked and its status. The help names the four rights and their articles, and why a copy comes first. Four choices with checkboxes, each with what it gets and what it does not. A copy is ticked and marked "Suggested first". Correction is ticked, with its text field. "Write the letter". Export sits in the toolbar for DR-16. |
 | `dr-requests-letter` | DR-07 | Streamly's letter. The help says the template is the wording the law asks for, asks only what the company needs, and needs no reason. Name, the address used with them, and an optional reference that says to add only what the company already has. The letter, marked "Edited by you", with "Use the template". The foot says the customer number is still blank and the user can send without it. "Next: send it". |
-| `dr-requests-send` | DR-08 | Hearthome Insurance at Send. The help says Downlink never sends and to keep any receipt. The company's three ways, each with its own buttons: email (Copy the letter, Open as a draft), web form (Open the form), and post (Save the letter). "Did you send it?" with the date, today by default, the due date that follows, and "Mark sent". |
+| `dr-requests-letter-offer` | DR-07 | Streamly's letter, the first to this company. Name and address are empty, and one line above them offers the details used with Brightcart, with Use them. Nothing is filled until the user chooses it. The letter shows the blanks in brackets. |
+| `dr-requests-letter-by-hand` | DR-02, DR-07 | A request kept by hand, for someone in Switzerland. The pill says By hand. The help says there is no template and no deadline. An empty letter to write or paste, and a line that no due date or complaint follows. |
+| `dr-requests-send` | DR-08 | Hearthome Insurance at Send. The help says Downlink never sends and to keep any receipt. The company's three ways, each with its own buttons: email (Copy the letter, Open as a draft), web form (Open the form), and post (Save the letter). "Did you send it?" with the date, today by default, the due date that follows, and "Mark sent". When the company takes more than one way, a row under the date asks which, because post moves the due date (accepted 2026-11-05). |
 
 ## Wait
 
@@ -81,4 +83,4 @@ Shown in other areas:
 - APP-37, GM-33, and the start of DR-05: `app-handover` in the [app screens](../../../app/design/screens.md), and `gm-accounts-send` in the [Uplink screens](../../uplink/design/screens.md).
 - DR-16, Export: the button in the Requests toolbar, then the system save dialog. No frame of its own.
 
-Not drawn: the overview at the narrow breakpoint (the blocks stack, as Uplink's do), and a request recorded by hand for a country that is not covered.
+Not drawn: the overview at the narrow breakpoint (the blocks stack, as Uplink's do).
