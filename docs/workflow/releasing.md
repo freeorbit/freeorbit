@@ -11,7 +11,7 @@ How a version is made, from the version bump to a published GitHub release. The 
 
 ## Make a release
 
-1. Start a branch, such as `release/prepare-0.2.0`, and set the version. It goes into every copy and Cargo.lock:
+1. Start a branch, such as `release/prepare-0-2-0` (a branch name has no dots), and set the version. It goes into every copy and Cargo.lock:
 
    ```bash
    pnpm release:version set 0.2.0
