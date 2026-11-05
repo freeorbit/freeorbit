@@ -53,7 +53,8 @@ Before anything in a chunk is built, run `pnpm doc:facts status` for where thing
 2. Run `cargo run -p freeorbit-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta.
 3. Put any story added or changed since the last chunk start into the [build order](../log/build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
 4. If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told.
-5. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
+5. Before building a guard, a check, a tool, or test data to make a check easier, say what it protects, what it costs, and what would show it is not worth keeping. Put it to Ken with the questions below.
+6. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
 
 Story edits during Steps 1 and 2 only make stories stale. They do not start the test-data designer.
 

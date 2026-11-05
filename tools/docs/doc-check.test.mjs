@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { anchor, anchors, areaRows, chunkRows, links, longBlocks, storyIds } from "./doc-check.mjs";
+import { anchor, anchors, areaRows, chunkRows, links, longBlocks, storyIds, strayRows } from "./doc-check.mjs";
 
 test("links in code are not links", () => {
   const text = "See [a](a.md) and `[b](b.md)`.\n\n```\n[c](c.md)\n```\n";
@@ -75,4 +75,11 @@ test("a long paragraph or bullet is flagged at its first line, and code, tables,
     { line: 4, words: 10 },
     { line: 7, words: 9 },
   ]);
+});
+
+test("a row with no chunk header above it is stray", () => {
+  const table = "| Chunk | Status |\n| --- | --- |\n| 1. A | Done |\n";
+  assert.deepEqual(strayRows(`# Done\n\n${table}`), []);
+  assert.deepEqual(strayRows("| 2. B | Done |\n\n| 3. C | Done |\n"), ["| 2. B | Done |", "| 3. C | Done |"]);
+  assert.deepEqual(strayRows(`${table}\n| 4. D | Done |\n`), ["| 4. D | Done |"]);
 });

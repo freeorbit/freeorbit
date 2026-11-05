@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { findingRows, frontmatter, openQuestions, repeatedHeadings, section, tokens, wholeReads } from "./doc-facts.mjs";
+import { efficiencyDue, findingRows, frontmatter, openQuestions, repeatedHeadings, section, tokens, wholeReads } from "./doc-facts.mjs";
 
 test("a section ends at the next heading at its level or above", () => {
   const text = "## A\none\n### B\ntwo\n## C\nthree\n";
@@ -36,4 +36,12 @@ test("frontmatter and tokens", () => {
   assert.equal(frontmatter("---\nname: a\n---\nbody"), "name: a");
   assert.equal(frontmatter("no frontmatter"), "");
   assert.equal(tokens(4000), 1000);
+});
+
+test("the efficiency check is due after five chunks built since the last one", () => {
+  const efficiency = "## Check\n\n| Date | Result |\n| --- | --- |\n| 2026-11-01 | a |\n| 2026-11-02 | b |\n";
+  const rows = ["| 1 | Built 2026-11-02 |", "| 2 | Built 2026-11-03 |", "| 3 | none |"];
+  assert.deepEqual(efficiencyDue(efficiency, rows), { last: "2026-11-02", since: 1, due: false });
+  assert.equal(efficiencyDue(efficiency, Array(5).fill("| x | Built 2026-11-04 |")).due, true);
+  assert.equal(efficiencyDue("", rows).last, "never");
 });

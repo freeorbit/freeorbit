@@ -52,6 +52,14 @@ Fix: the start check in `crates/core/src/ai/fetch.rs` tries the card, then the p
 - **Cause.** Most likely stdin: in a shell with no terminal, stdin stays open and the run can wait on it. Every hung run had stdin open, and the runs with it closed all finished. The exact trigger was not found, because some runs with stdin open finished too.
 - **Workaround.** Run it with stdin from `/dev/null`.
 
+### `chunks-done.md` lost 48 rows and no check failed
+
+2026-11-05. Fixed.
+
+- **Symptom.** `pnpm doc:facts status` said "Last done: none (0 done)". `chunks-done.md` held only chunks 28 to 34, with no title and no table header.
+- **Cause.** Chunk 28's commit (PR #20) replaced the file with its own row instead of adding it. `chunkRows` reads only rows under a `| Chunk |` header, so `doc:check` saw no rows to fault, and later chunks added theirs to the stub.
+- **Fix.** The 48 rows were restored from 7937bf6, and the newer rows added after them. `doc:check` now fails a row in `chunks-done.md` that sits outside the chunk table.
+
 ## UI
 
 ### A native dropdown ignores the theme
