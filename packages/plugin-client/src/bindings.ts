@@ -456,6 +456,11 @@ export type AssistantProposal_Deserialize = {
 	sources: ProposalLink[],
 	/**  Save would replace something the user wrote, so it asks first. */
 	replacesOwn: boolean,
+	/**
+	 *  The plugin ships its own guide for this, which stays when the user's
+	 *  is replaced. Without one, what is replaced cannot be brought back.
+	 */
+	hasOurs: boolean,
 };
 
 /**  A model's reply, read into a proposal the user can save. */
@@ -467,6 +472,11 @@ export type AssistantProposal_Serialize = {
 	sources: ProposalLink[],
 	/**  Save would replace something the user wrote, so it asks first. */
 	replacesOwn: boolean,
+	/**
+	 *  The plugin ships its own guide for this, which stays when the user's
+	 *  is replaced. Without one, what is replaced cannot be brought back.
+	 */
+	hasOurs: boolean,
 };
 
 /**  Where the assistant stands, for the Assistant group in Settings. */

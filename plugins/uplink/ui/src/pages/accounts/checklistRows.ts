@@ -40,3 +40,8 @@ export function groupRows(rows: FoundService[]): RowGroup[] {
 export function leadGroup(groups: RowGroup[], order: ListOrder): RowGroup | undefined {
   return order === "suggested" ? groups.find((group) => PRIORITY.has(group.id)) : undefined;
 }
+
+/** The service Next opens: the one after the open one, back to the first after the last, itself when it is alone (GM-18). */
+export function nextRow(shown: FoundService[], at: number): FoundService | undefined {
+  return shown.length > 0 ? shown[(at + 1) % shown.length] : undefined;
+}

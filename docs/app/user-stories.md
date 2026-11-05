@@ -266,7 +266,7 @@ As an everyday user, I want a plugin to tell me which model suits it, so that I 
 Acceptance:
 
 - A plugin can name one model from the app's own list. It cannot name a model or an address outside that list.
-- If I have AI on and that model is not downloaded, the panel shows its name, why it is suggested, its size, and Download.
+- If I have AI on, no model is picked, and that model is not downloaded, the panel shows its name, why it is suggested, its size, and Download. Once I pick a model, such as one from Ollama, the suggestion is not shown (changed 2026-11-06, E2E-044).
 - Nothing downloads until I press Download. The download works as in APP-13, and I can cancel it.
 - I can dismiss the suggestion. The plugin and any other model keep working.
 - The suggestion is a fixed part of the panel, not words from a model. Nothing a model writes can start a download.

@@ -94,6 +94,7 @@ History:
 - 2026-11-03: GM-29 and `gm-ai-tool-ask` accepted.
 - 2026-11-04: GM-33 and `gm-accounts-send` accepted.
 - 2026-11-05: test data refreshed for GM-24 and GM-26 before the first Uplink E2E run. Every journey has its `Starts from:` states and every fixture its Reach, each scenario names its state, and `gmail-notify-ready` and `gmail-imap-copied` were added. The D14 `rotated` server mode and the `imap-folder-count-changed` server step are not built yet.
+- 2026-11-06: the first E2E run's findings E2E-022 to E2E-045 and E2E-047 fixed or settled. GM-01, GM-13, and APP-30 changed. The test-data refresh for E2E-048 to E2E-051 and GM-33 is drafted and waits for Ken.
 
 Why this order: the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
 

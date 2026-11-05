@@ -134,6 +134,11 @@ export function Accounts() {
           </button>
         )}
       </div>
+      {actions.saved && (
+        <p className={styles.saved} role="status">
+          {actions.saved}
+        </p>
+      )}
 
       {tab === "scan" && (
         <ScanTab

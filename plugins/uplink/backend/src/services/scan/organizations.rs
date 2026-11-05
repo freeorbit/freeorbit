@@ -211,12 +211,33 @@ fn org_key(host: &str) -> Option<String> {
         return None;
     }
     // A registrable domain, so two services under `.co.uk` stay two rows.
-    let key = crate::services::guide_proposal::site(host);
+    let key = with_generic_suffix(host, crate::services::guide_proposal::site(host));
     let brand = key.split('.').next().unwrap_or_default();
     if is_listed(&key, PERSONAL) || is_listed(&key, PLATFORM) || PERSONAL_BRANDS.contains(&brand) {
         None
     } else {
         Some(key)
+    }
+}
+
+/// Second-level names that are a suffix under any country, such as `gov`.
+const GENERIC_SECOND: &[&str] = &["ac", "co", "com", "edu", "gov", "net", "org"];
+
+/// The suffix list does not know every country's `gov.` or `co.`, so a
+/// domain such as `gov.test` takes one more label from the host, and
+/// `city-permits.gov.test` is one organization, not a row named Gov.
+fn with_generic_suffix(host: &str, key: String) -> String {
+    let labels: Vec<&str> = key.split('.').collect();
+    if labels.len() != 2 || !GENERIC_SECOND.contains(&labels[0]) {
+        return key;
+    }
+    let host = host.trim_end_matches('.').to_lowercase();
+    let Some(before) = host.strip_suffix(&format!(".{key}")) else {
+        return key;
+    };
+    match before.rsplit('.').next() {
+        Some(label) if !label.is_empty() => format!("{label}.{key}"),
+        _ => key,
     }
 }
 
@@ -228,6 +249,17 @@ mod org_key_tests {
     fn two_services_under_a_country_domain_stay_two_rows() {
         assert_eq!(org_key("mail.shop.co.uk").as_deref(), Some("shop.co.uk"));
         assert_eq!(org_key("bank.co.uk").as_deref(), Some("bank.co.uk"));
+    }
+
+    #[test]
+    fn a_service_under_an_unlisted_gov_suffix_is_named_for_itself() {
+        assert_eq!(
+            org_key("mail.city-permits.gov.test").as_deref(),
+            Some("city-permits.gov.test")
+        );
+        assert_eq!(super::domain_name("city-permits.gov.test"), "City Permits");
+        assert_eq!(org_key("gov.test").as_deref(), Some("gov.test"));
+        assert_eq!(org_key("news.gov.uk").as_deref(), Some("news.gov.uk"));
     }
 
     #[test]

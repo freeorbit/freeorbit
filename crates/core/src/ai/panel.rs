@@ -106,12 +106,16 @@ impl Core {
     }
 
     /// The card for the plugin's recommended model, if it should show. It
-    /// shows only for a model on the app's list, and not while one downloads.
+    /// shows only for a model on the app's list, not while one downloads,
+    /// and not once a model is picked, such as one from Ollama (APP-30).
     fn model_tip(&self, plugin_id: &str) -> Result<Option<ModelTip>, CoreError> {
         let manifest = self.plugin(plugin_id)?.manifest().clone();
         let Some(recommended) = manifest.recommended_model else {
             return Ok(None);
         };
+        if self.plugin_model(plugin_id)?.is_some() {
+            return Ok(None);
+        }
         let dismissed = settings::get_flag(&*self.app_db()?, &tip_key(plugin_id))?;
         let status = self.model_status()?;
         let option = status

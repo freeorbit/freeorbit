@@ -64,8 +64,9 @@ export function BringMail({
   return (
     <div>
       <StepHelp stepId="prepare.connect" title="About bringing in your mail">
-        The app reads your mail to measure it, find the services tied to it, and copy it. Either way it is read-only:
-        nothing in Gmail is changed, moved, or deleted.
+        The app reads your messages, contacts, and calendars to measure them, find the services tied to your mail, and
+        copy them. Over IMAP it reads messages only. Either way it is read-only: nothing in Gmail is changed, moved, or
+        deleted.
       </StepHelp>
       <div className={styles.head}>
         <h2 className={styles.title}>Bring in your mail</h2>

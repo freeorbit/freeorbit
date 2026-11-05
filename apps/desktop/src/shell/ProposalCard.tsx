@@ -177,7 +177,12 @@ export function ProposalCard({ pluginId, proposal }: { pluginId: string; proposa
           onCancel={() => setAsking(false)}
         >
           <p>The proposal takes the place of the guide you wrote. What you wrote is deleted from this computer.</p>
-          <p>Our guide stays, and Use our guide still brings it back. {view.subject} is not marked done.</p>
+          <p>
+            {view.hasOurs
+              ? "Our guide stays, and Use our guide still brings it back."
+              : "We have no guide for it, so what you wrote cannot be brought back."}{" "}
+            {view.subject} is not marked done.
+          </p>
         </ConfirmDialog>
       )}
     </div>

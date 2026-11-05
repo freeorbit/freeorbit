@@ -80,7 +80,7 @@ export function FinishWatch({
       <ErrorLine text={watch.failed} />
       <p className={styles.label}>
         <span>New services</span>
-        <span>{watch.pending.length === 0 ? "Nothing to review" : `${watch.pending.length} to review`}</span>
+        <span>{reviewLine(watch, mailbox)}</span>
       </p>
       {watch.pending.length > 0 && (
         <div className={styles.rows}>
@@ -178,4 +178,11 @@ function unreadable(problem: Finish["watch"]["problem"], provider: string | null
     default:
       return `This app could not reach ${where}, so it cannot be watched right now.`;
   }
+}
+
+/** What is waiting, and after a newer Takeout was read with nothing new, that it was read (E2E-037). */
+function reviewLine(watch: Finish["watch"], mailbox: boolean): string {
+  if (watch.pending.length > 0) return `${watch.pending.length} to review`;
+  if (!mailbox && watch.archiveRead) return `Read ${watch.archive ?? "the archive"}. Nothing new to review.`;
+  return "Nothing to review";
 }

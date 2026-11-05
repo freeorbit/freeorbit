@@ -81,6 +81,13 @@ export function useTell(onChange: (tell: Tell) => void) {
     void run(() => unwrap(commands.uplinkTellMessage(subjectNow, bodyNow)));
   }
 
+  // "I sent it" keeps the message as edited, even if its box was never left (E2E-040).
+  const markTold = () =>
+    void run(async () => {
+      if (subject !== null || body !== null) await unwrap(commands.uplinkTellMessage(subjectNow, bodyNow));
+      return unwrap(commands.uplinkTellTold());
+    });
+
   const draft = () =>
     void act(async () => {
       update(await unwrap(commands.uplinkTellMessage(subjectNow, bodyNow)));
@@ -132,6 +139,7 @@ export function useTell(onChange: (tell: Tell) => void) {
     copied,
     run,
     saveMessage,
+    markTold,
     draft,
     backToTemplate,
     copy,

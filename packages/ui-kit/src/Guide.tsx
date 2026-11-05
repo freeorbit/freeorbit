@@ -23,7 +23,7 @@ export interface GuideProps {
   onOpenLink?: (address: string) => void;
   /** Draw a link some other way, such as a proposal's, which does not open. */
   renderLink?: (sectionIndex: number, linkIndex: number) => ReactNode;
-  /** Sits on the first Steps header, such as "Check for newer steps". */
+  /** Sits on the first Steps header, or the first header when none has steps, such as "Check for newer steps". */
   stepsAction?: ReactNode;
   /** Sits under the last section, such as `GuideSources`. */
   footer?: ReactNode;
@@ -54,7 +54,8 @@ export function Guide({ sections, onOpenLink, renderLink, stepsAction, footer }:
     });
   }
 
-  const firstSteps = sections.findIndex((section) => section.body.form === "steps");
+  // A guide with no numbered steps still gets the action, on its first section (E2E-042).
+  const firstSteps = Math.max(0, sections.findIndex((section) => section.body.form === "steps"));
 
   return (
     <div className={styles.box}>

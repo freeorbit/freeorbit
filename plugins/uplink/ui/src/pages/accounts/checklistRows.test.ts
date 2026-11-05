@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { FoundService } from "@freeorbit/plugin-client";
 
-import { groupRows, leadGroup, matchesFilter, sortRows } from "./checklistRows.ts";
+import { groupRows, leadGroup, matchesFilter, nextRow, sortRows } from "./checklistRows.ts";
 
 const row = (name: string, categoryId: string, groupPosition: number, position: number, status = "todo") =>
   ({ name, organization: name, categoryId, category: categoryId, groupPosition, position, status }) as FoundService;
@@ -31,4 +31,12 @@ test("only the suggested order leads with a priority group", () => {
   assert.equal(leadGroup(groups, "suggested")?.id, "health");
   assert.equal(leadGroup(groups, "yours"), undefined);
   assert.equal(leadGroup(groupRows([row("A", "shopping", 0, 0)]), "suggested"), undefined);
+});
+
+test("Next wraps after the last, and reopens a service left alone by the filter", () => {
+  const rows = [row("A", "x", 0, 0), row("B", "x", 0, 1)];
+  assert.equal(nextRow(rows, 0)?.name, "B");
+  assert.equal(nextRow(rows, 1)?.name, "A");
+  assert.equal(nextRow([rows[0]], 0)?.name, "A");
+  assert.equal(nextRow([], -1), undefined);
 });

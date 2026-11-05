@@ -582,7 +582,7 @@ mod tests {
         assert_eq!(row("amazon.com").category, "Shopping");
         assert_eq!(row("spotify.com").category, "Subscriptions");
         assert_eq!(row("first-harbor-bank.test").category, "Finance");
-        assert_eq!(row("gov.test").category, "Unsorted");
+        assert_eq!(row("city-permits.gov.test").category, "Unsorted");
         assert_eq!(row("greenleaf-clinic.test").category, "Newsletters");
         assert_eq!(row("blue-kettle.test").category, "Newsletters");
         assert_eq!(row("bright-loom.test").category, "Unsorted");
@@ -605,9 +605,9 @@ mod tests {
         );
         assert_eq!(bank.earliest.as_deref(), Some("2020-04-01"));
         assert_eq!(bank.latest.as_deref(), Some("2020-04-03"));
-        // The spec names city-permits.gov.test. The last-two-label rule keeps
-        // gov.test, the same gap as a co.uk address.
-        let permits = row("gov.test");
+        // The spec names city-permits.gov.test, and the row keeps that name
+        // although the suffix list does not know gov.test (E2E-029).
+        let permits = row("city-permits.gov.test");
         assert_eq!(permits.count, 1);
         assert_eq!(permits.kinds, vec!["you wrote to them".to_owned()]);
         assert_eq!(permits.earliest.as_deref(), Some("2023-12-01"));
@@ -647,7 +647,7 @@ mod tests {
         for absent in [
             "example.com",
             "example.org",
-            "city-permits.gov.test",
+            "gov.test",
             "quiet-press.test",
             "lone-clip.test",
             "mailchimp.com",
@@ -703,7 +703,7 @@ mod tests {
         let permits = status
             .services
             .iter()
-            .find(|row| row.organization == "gov.test")
+            .find(|row| row.organization == "city-permits.gov.test")
             .unwrap();
         assert!(permits
             .domains
@@ -746,7 +746,7 @@ mod tests {
             "spotify.com" => "Subscriptions",
             "linkedin.com" => "Social",
             "first-harbor-bank.test" => "Finance",
-            "gov.test" => "Government",
+            "city-permits.gov.test" => "Government",
             "greenleaf-clinic.test" => "Health",
             "harbor-weekly.test" => "Newsletters",
             "north-post.test" => "Newsletters",

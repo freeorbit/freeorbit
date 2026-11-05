@@ -4,7 +4,6 @@ import { PLUGIN } from "../../plugin.ts";
 import {
   commands,
   errorText,
-  formatBytes,
   openAssistantPanel,
   pickFile,
   PROVIDERS_ACTION,
@@ -17,7 +16,7 @@ import {
   useAssistantActions,
   usePolled,
 } from "@freeorbit/plugin-client";
-import { Button, counted, ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
@@ -25,7 +24,7 @@ import { Bring } from "./BringTakeout.tsx";
 import { prepareSteps, type StepId } from "./prepareSteps.ts";
 import { Setup } from "./Setup.tsx";
 
-import { archiveLine, missingLine } from "../../format.ts";
+import { archiveLine, sizeLines } from "../../format.ts";
 import styles from "./Prepare.module.css";
 
 const FACTS: { key: keyof Pick<ProviderRow, "privacy" | "price" | "domain" | "encryption" | "storage">; label: string }[] =
@@ -86,6 +85,8 @@ export function Prepare() {
     else setStep(status.phase === "ready" ? "size" : "connect");
   }, [loaded, status, setup]);
 
+  const [pickError, setPickError] = useState<string | null>(null);
+
   async function chooseArchive() {
     setError(null);
     const picked = await pickFile({
@@ -93,10 +94,14 @@ export function Prepare() {
       filters: [{ name: "Takeout archive", extensions: ["zip", "tgz", "gz"] }],
     });
     if (!picked) return;
-    await run(async () => {
+    // A refused pick is said beside the button that made it (E2E-035).
+    setPickError(null);
+    try {
       setStatus(await unwrap(commands.uplinkNoteArchive(picked)));
       setStep("connect");
-    });
+    } catch (err) {
+      setPickError(errorText(err));
+    }
   }
 
   async function readArchive() {
@@ -158,6 +163,7 @@ export function Prepare() {
                 <Bring
                   status={status}
                   busy={busy}
+                  pickError={pickError}
                   onChoose={() => void chooseArchive()}
                   onRead={() => void readArchive()}
                   onForget={() => void forgetArchive()}
@@ -220,30 +226,34 @@ function Size({
   onStop: () => void;
 }) {
   const summary = status?.summary;
+  const live = Boolean(status?.mailFromGmail);
+  const lines = summary ? sizeLines(summary, live) : null;
   return (
     <div>
       <StepHelp stepId="prepare.size">
-        These counts are a snapshot of the archive. The service count is an estimate.
+        {live
+          ? "These counts were read from Gmail when it was connected. The service count is an estimate."
+          : "These counts are a snapshot of the archive. The service count is an estimate."}
       </StepHelp>
       <h2 className={styles.detailTitle}>Size of the job</h2>
       {!summary && <p className={styles.intro}>This is shown after the archive is read.</p>}
-      {summary && (
+      {lines && (
         <>
           <p className={styles.intro}>
-            {status?.mailFromGmail
+            {live
               ? "Read live from Gmail when it was connected. Count again on the first step to refresh it."
               : "This is a snapshot. Mail that arrives after the export is not in it."}
           </p>
-          <ul className={styles.sizeList}>
-            <li>{counted(summary.messages, "message", "messages")}</li>
-            <li>Mailbox {formatBytes(summary.mailboxBytes)}</li>
-            <li>{counted(summary.contacts, "contact", "contacts")}</li>
-            <li>{counted(summary.calendars, "calendar", "calendars")}</li>
-            <li>About {counted(summary.serviceEstimate, "service", "services")}, an estimate</li>
-          </ul>
-          {summary.missing.map((key) => (
-            <p key={key} className={styles.intro}>
-              {missingLine(key)}
+          {lines.counts.length > 0 && (
+            <ul className={styles.sizeList}>
+              {lines.counts.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          )}
+          {lines.notes.map((line) => (
+            <p key={line} className={styles.intro}>
+              {line}
             </p>
           ))}
           <div className={styles.useRow}>

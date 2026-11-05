@@ -16,6 +16,7 @@ Acceptance:
 
 - The step says the archive is read-only, and names what will be read (messages enough to measure and to find services, contacts, calendars).
 - I pick a local archive. The plugin shows the file name and size before it reads.
+- A Takeout split into numbered parts is picked by any one part. The plugin finds the other parts beside it in the same folder, and says which part is missing (added 2026-11-06, E2E-047).
 - I can forget the archive before any later phase. Forgetting removes the plugin's copy of the path and the summary, and leaves the file and Gmail unchanged.
 - A failed or cancelled read leaves no checklist and no copied mail.
 - The step's help says the archive is read-only, what will be read, and that the file and Gmail are not changed.
@@ -175,7 +176,7 @@ Acceptance:
 - One row is one organization. Subdomains of that organization are the same row. When a bulk platform sent the mail, the row is the organization the headers name, and the platform is not a row of its own.
 - A row is created for a known kind of subject (sign-up, welcome, verify, password or security, receipt, invoice, statement, order, shipping, subscription), for list headers, for mail I sent to a domain that is not a personal mailbox, or for more than one message from the same organization.
 - A single message from a person, with none of those, does not create a row. Mail I sent to a personal mailbox does not create a row.
-- Each row on the scan list shows how many messages, the earliest and latest date, which kinds were found, including that I wrote to them, and the category from GM-14. It does not show domains, addresses, subjects, or message bodies.
+- Each row on the scan list shows how many messages, the first and last year (changed 2026-11-06, E2E-045), which kinds were found, including that I wrote to them, and the category from GM-14. It does not show domains, addresses, subjects, or message bodies.
 - I see progress, and I can pause. A partial scan keeps what it has already found.
 - The scan does not send mail and does not change Gmail.
 - The scan step explains what it reads, that mail I deleted cannot be found, and that I can add a service by name (GM-32). The explanation is on screen with AI off, and it is not the assistant.

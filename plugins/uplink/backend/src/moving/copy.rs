@@ -189,19 +189,25 @@ pub fn connect(
         };
     ctx.set_server_secret(HOST_ID, PASSWORD_KEY, password)?;
     ctx.with_db(|conn| {
+        // The same mailbox signed in again keeps what was copied and what
+        // failed, so a retry copies only what is missing (GM-10).
+        let same = load_user(conn)?.is_some_and(|before| before.eq_ignore_ascii_case(&account.user));
         conn.execute(
             "INSERT INTO imap_account (id, user) VALUES (1, ?1)
              ON CONFLICT(id) DO UPDATE SET user = ?1",
             params![account.user],
         )?;
-        conn.execute("DELETE FROM imap_folder", [])?;
-        conn.execute("DELETE FROM imap_progress", [])?;
+        if !same {
+            conn.execute("DELETE FROM imap_folder", [])?;
+            conn.execute("DELETE FROM imap_progress", [])?;
+        }
         crate::finish::watch::clear_problem(conn)?;
         for name in folders {
             let (dest, exists) = imap::destination(name, &existing, &delimiter);
             conn.execute(
                 "INSERT INTO imap_folder (gmail, dest, new_folder, state, copied, turned_away, message, counted, accepted)
-                 VALUES (?1, ?2, ?3, 'pending', 0, 0, '', NULL, 0)",
+                 VALUES (?1, ?2, ?3, 'pending', 0, 0, '', NULL, 0)
+                 ON CONFLICT(gmail) DO UPDATE SET dest = ?2, new_folder = ?3",
                 params![name, dest, !exists],
             )?;
         }

@@ -50,6 +50,13 @@
   cursor: pointer;
 }
 
+.saved {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
 .export:hover {
   border-color: var(--color-accent);
 }

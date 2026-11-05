@@ -71,7 +71,7 @@ export function AssistantGroup() {
           canRemove={plan.canRemove}
           note={modelNote(found, settings, plan.freed, models.looking)}
           looking={models.looking}
-          onLook={() => void models.look()}
+          onLook={models.lookAgain}
           onChoose={models.choose}
           onSetModel={(model) => void change(() => unwrap(commands.setDefaultModel(model)))}
           onRemove={() => void change(() => unwrap(commands.removeModel(plan.chosen)))}

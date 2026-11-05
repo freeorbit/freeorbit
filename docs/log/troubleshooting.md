@@ -415,3 +415,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The mail-server scenarios (`gmail-move-folder-failed`, `gmail-notify-partial-fail`, `gmail-advanced-imap`, and others in `mail_server_states.rs`) start their own GreenMail to build the state, and stop it when done. It uses the same container name, `freeorbit-greenmail`, as the app-testing one, so building one of these states replaces and then stops the server the app was using.
 - **Fix.** None yet. Run `cargo run -p freeorbit-testdata -- greenmail start` again after `start --fresh --scenario` with one of those states, and use the ports it prints. A separate container name for scenario builds would end it.
 - **Check.** `podman ps --format '{{.Names}} {{.Ports}}'` shows the ports `freeorbit-greenmail` has now.
+
+### A test click cannot copy, and a typed field never blurs
+
+2026-11-06. Open: a limit of the test tool, not fixed.
+
+- **Symptom.** In the Uplink E2E replay, Copy the addresses showed "Could not copy" (E2E-040), and a count typed on Check the copy stayed "Type the count." after clicking the next field (E2E-034).
+- **Cause.** `app.mjs` clicks with `element.click()` and types by setting the value, so the page sees no trusted user gesture and no focus change. WebKitGTK's clipboard refuses a write without a gesture, and a field that never had focus never fires `blur`.
+- **Fix.** Check the copy now checks a count shortly after typing stops, so it no longer depends on blur. The clipboard has no fix from the tool: a real click is needed to see "Copied".
+- **Check.** By hand, press Copy the addresses on `gmail-notify-guided`, and the button says Copied.
