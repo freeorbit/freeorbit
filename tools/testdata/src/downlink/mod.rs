@@ -3,6 +3,7 @@
 //! server. Datasets and fixtures arrive with the chunks that use them.
 
 pub mod scenarios;
+mod seeded;
 
 use std::path::Path;
 
@@ -12,7 +13,7 @@ use crate::TestDataPlugin;
 
 pub const SPEC_UPDATED: &str = "2026-11-05";
 pub const GENERATOR_UPDATED: &str = "2026-11-05";
-pub const SPEC_FINGERPRINT: &str = "97e5a95a507a4644";
+pub const SPEC_FINGERPRINT: &str = "79c94b36babac2a2";
 
 pub fn plugin() -> TestDataPlugin {
     TestDataPlugin {

@@ -97,5 +97,10 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | Screen | Reach | What it shows |
 | --- | --- | --- |
 | `downlink-sent-waiting` | `downlink-sent-waiting › go #/plugins/downlink/requests` | The UK, with one access request sent by email on 20 Apr 2026, due 20 May 2026 (sent-waiting). |
+| `downlink-deadlines` | `downlink-deadlines › go #/plugins/downlink/requests` | Six deadline rows from D8, under GDPR (Bavaria) and one under UK GDPR (deadline-fixtures-loaded). |
+| `downlink-history-paths` | `downlink-history-paths › go #/plugins/downlink/requests` | Nine requests from D9, each walked through one event path (history-paths-loaded). |
+| `downlink-mixed-overview` | `downlink-mixed-overview › go #/plugins/downlink` | The overview with twelve requests from D12: late, due within seven days, not sent, waiting on ID, and closed (due-within-seven-days). |
+| `downlink-export-ready` | `downlink-export-ready › go #/plugins/downlink/requests` | Thirteen export rows from D13, with quotes, formula prefixes, scripts, and long letters (export-ready). |
+| `downlink-remove-ready` | `downlink-remove-ready › go #/plugins/downlink/requests` | Bright Kettle with three requests and Lumen Grocer with one, from D14 (remove-ready). |
 | `downlink-reminder-sent` | `downlink-reminder-sent › go #/plugins/downlink/requests › click Brightcart` | The UK. Brightcart answered in part, with a reminder sent 27 Apr 2026, 17 days before today, so it opens at the complaint (reminder-sent-two-weeks). |
 | `downlink-complaint-sent` | `downlink-complaint-sent › go #/plugins/downlink/requests › click Brightcart` | As downlink-reminder-sent, with the complaint marked sent on 12 May 2026 and reference TEST-REG-20417: Wait shows "Complaint sent" with "The regulator replied" (complaint-sent). |

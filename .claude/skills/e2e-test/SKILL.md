@@ -20,24 +20,33 @@ The tester is the `e2e-tester` agent. It reads no code, so it tests what the sto
 
 ## 1. Scope
 
-Ken names the area: `app` or a plugin id. Ask once, with the structured question tool, unless he said:
+Ken names the area: `app` or a plugin id. List, without asking:
 
-- **Which journeys:** all of the area's, or those covering one chunk's stories (from its row in `chunks-done.md` or `build-order.md`). Recommend one chunk's stories unless the area's last chunk is done.
-
-Then list, without asking:
-
-- **The journeys.** Each `### D<n>.` section in `docs/plugins/<id>/test-data.md` (for the app, the journeys in `docs/app/test-data.md`, if it has them), with its `Covers:` line.
-- **Uncovered lines.** Every acceptance line in the area's `user-stories.md` that no journey's `Covers:` names. Each is walked from the stories alone, or put to Ken in step 2.
-- **Starts and fixtures.** `cargo run -p freeorbit-testdata -- journeys <id> [--chunks <n>]` prints each journey's `Starts from:` states with the scenario that holds each, and each fixture's `Reach`. Note every state or stored fixture with "no scenario", and every "not set". Typed and date fixtures go to the tester.
+- **The journeys.** Each `### D<n>.` section in `docs/plugins/<id>/test-data.md` (for the app, the journeys in `docs/app/test-data.md`, if it has them), with its `Covers:` line. Leave out a journey whose stories are all in chunks not built yet.
+- **Starts and fixtures.** `cargo run -p freeorbit-testdata -- journeys <id>` prints each journey's `Starts from:` states with the scenario that holds each, and each fixture's `Reach`. Note every state or stored fixture with "no scenario", and every "not set". Typed and date fixtures go to the tester.
+- **Uncovered lines.** Every acceptance line in the area's `user-stories.md` that no journey's `Covers:` names.
 - **Outside services.** A journey that needs a real provider, a real account, real data, a downloaded model, or a network service with no local stand-in. `open-questions.md` under "Testing with real providers (deferred)" lists the known ones. GreenMail and the link and picker stubs are local stand-ins, so a journey that uses them is not deferred.
 
-## 2. Ask Ken once
+## 2. Ask Ken
 
-In one batch, with the structured question tool:
+### First: build the missing test data?
 
+When any built journey's state or stored fixture has "no scenario", ask this first, on its own, with the structured question tool (decided 2026-11-05). Name the journeys and the states each needs.
+
+- **Build them first** (recommended). Build the scenarios now with the `design-test-data` skill, each naming its state in `states`, then run `journeys` again. Several states are still built here, one after another, before the walk.
+- **Defer.** Build nothing now. Each missing state stays as "no scenario", and its journeys are left out of this run.
+
+Skip this question when nothing is missing.
+
+### Then: which journeys?
+
+One batch, with the structured question tool:
+
+- **Which journeys.**
+  - After building, or when nothing was missing: offer all the built journeys (recommended), or one chunk's.
+  - After a defer: offer to run with what is available, the journeys whose states all have a scenario (recommended), or one chunk's of those, or to stop.
 - Each journey that needs an outside service: defer it, or say what stand-in to use. Recommend defer. A deferred journey goes under "Testing with real providers (deferred)" in `open-questions.md` if it is not there.
 - Each uncovered acceptance line: walk it from the story alone, or ask the `design-test-data` skill for a journey later. Recommend walk it.
-- Each journey state or stored fixture with no scenario: build the scenario first with the `design-test-data` skill, walk on the closest scenario and list what it cannot check, or defer. Recommend building it first when it is one or two; more is a session of its own.
 - "Not set" starts or reaches: ask the designer to fill them in the next refresh, and walk on the closest scenario now. Recommend that.
 
 Do not walk a journey that waits on an answer.

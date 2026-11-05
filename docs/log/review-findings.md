@@ -28,6 +28,25 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [E2E-021](#e2e-021) | Info | accepted | The scenarios use the real shipped company list, not the spec's test list | downlink scenarios |
+| [E2E-020](#e2e-020) | Low | accepted | Copy the letter fails with a raw browser error, and the long letter's draft does not open | dr-requests-send |
+| [E2E-019](#e2e-019) | Low | accepted | A double full stop, and Write a reminder shown twice | dr-requests-letter, dr-requests-extended |
+| [E2E-018](#e2e-018) | Low | accepted | Nothing is ticked on Ask, though the frame ticks A copy | dr-requests-ask |
+| [E2E-017](#e2e-017) | Low | accepted | A company already on the list cannot be opened from the search | dr-prepare-companies |
+| [E2E-016](#e2e-016) | Low | accepted | A 500-character name runs under Edit and Remove, and the Saved line runs past the card | dr-prepare-companies-list |
+| [E2E-015](#e2e-015) | Low | accepted | A quoted local-part email is refused | dr-prepare-add |
+| [E2E-014](#e2e-014) | Low | accepted | An http:// form address is accepted though the message says a web address starts with https:// | dr-prepare-add |
+| [E2E-013](#e2e-013) | Low | accepted | The Requests header says "Nothing needs you" while a check is due | Requests header |
+| [E2E-012](#e2e-012) | Low | accepted | A paused request's history still says "Due 2 Apr" | dr-requests-id |
+| [E2E-011](#e2e-011) | Low | accepted | No way to record a second ID request while paused | dr-requests-id |
+| [E2E-010](#e2e-010) | Low | accepted | The letter does not carry today's date | dr-requests-letter |
+| [E2E-009](#e2e-009) | Low | accepted | The complaint leaves out the refusal reason, and says "you hold" to the regulator | dr-requests-complaint |
+| [E2E-008](#e2e-008) | Low | accepted | The reminder has no date when marked sent, and its letter omits the due date | dr-requests-reminder |
+| [E2E-007](#e2e-007) | Medium | accepted | A noted reference is not carried into the reminder | dr-requests-reminder |
+| [E2E-006](#e2e-006) | Medium | accepted | The too-far reply is dated today with no date field, and can be marked twice | dr-requests-id-reply |
+| [E2E-005](#e2e-005) | Medium | accepted | A proof date before the ID request is accepted, and the request stays paused | dr-requests-id |
+| [E2E-004](#e2e-004) | Medium | accepted | A late request answered in part is not counted or listed as late | Overview and Requests header |
+| [E2E-003](#e2e-003) | Medium | accepted | Letter edits are lost when the user leaves the letter step any way but Next | dr-requests-letter |
 | [MOD-071](#mod-071) | Low | deferred | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
@@ -61,6 +80,329 @@ Three groups, by what is left to do:
 | [MOD-065](#mod-065) | Low | fixed | requests/ has 18 code files, and the Wait pieces form a group | plugins/downlink/ui/src/pages/requests |
 
 ## Open
+
+### E2E-021
+
+**The scenarios use the real shipped company list, not the spec's test list**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | High |
+| Rule | D3, D4, D6 |
+| Note | Replayed 2026-11-05. Replay: `downlink-residence-set › … type "Search the list of companies" kettle` The Info is a question for Ken, not a fault. |
+| Found | 2026-11-05 |
+| Evidence | "kettle" finds nothing, and the picked companies are 123Greetings.com Inc., 1plusX GmbH, and IONOS Cloud Ltd., not the spec's Bright Kettle, Zalando, and Fjordline. |
+| Why it matters | D3's search counts and D6's companies cannot be checked as written. |
+| Suggestion | Say in test-data.md which list the scenarios use, or seed the spec's list. |
+| Decision | Accept: a designer refresh says D3 and D6 run on the shipped list, 2026-11-05. |
+
+### E2E-020
+
+**Copy the letter fails with a raw browser error, and the long letter's draft does not open**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | DR-08, L1, L3 |
+| Note | Replayed 2026-11-05. Replay: `downlink-letter-drafted › click "Bright Kettle" › click "Next: send it" › click "Copy the letter"` |
+| Found | 2026-11-05 |
+| Evidence | "The request is not allowed by the user agent or the platform…" after Copy the letter. The copy may fail only because a script drives the window, but the long-letter draft then opens nothing. |
+| Why it matters | When the copy fails, the user gets no draft and no plain next step. |
+| Suggestion | Open the subject-only draft even if the copy fails, and say plainly what happened. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-019
+
+**A double full stop, and Write a reminder shown twice**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | Wording |
+| Note | Replayed 2026-11-05. Replay: `downlink-deadlines › click "Dune Insurance" › click "Go to Wait"` |
+| Found | 2026-11-05 |
+| Evidence | The help says "filled in for 123Greetings.com Inc.."; Dune Insurance at Wait shows two "Write a reminder" buttons. |
+| Why it matters | Rough edges a user notices. |
+| Suggestion | Drop the doubled stop and the second button. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-018
+
+**Nothing is ticked on Ask, though the frame ticks A copy**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-06, dr-requests-ask |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › click "1plusX GmbH"` |
+| Found | 2026-11-05 |
+| Evidence | 1plusX GmbH opens with no checkbox ticked; "A copy of my data" is only marked "Suggested first". |
+| Why it matters | The app differs from its frame, and Write the letter needs a tick first. |
+| Suggestion | Tick A copy by default, or change the frame. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-017
+
+**A company already on the list cannot be opened from the search**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-03: opens it, with a line saying it is already there |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › go #/plugins/downlink/prepare › click Companies › type "Search the list of companies" 123greetings › click "On your list"` |
+| Found | 2026-11-05 |
+| Evidence | Clicking "On your list" on 123Greetings.com Inc. does nothing, and no line says it is there. |
+| Why it matters | The user cannot jump to the company they already have. |
+| Suggestion | Open it, with the "already there" line. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-016
+
+**A 500-character name runs under Edit and Remove, and the Saved line runs past the card**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | APP-25, C13 |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › … add a 500-character name` |
+| Found | 2026-11-05 |
+| Evidence | The long name overlaps the buttons, and "Saved AAAA…" runs off the card. |
+| Why it matters | The buttons are hard to read and the note is cut off. |
+| Suggestion | Wrap or cut long names, and limit the length. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-015
+
+**A quoted local-part email is refused**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-04, C5 (valid per RFC 5322) |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › … › type privacy@company.example '"data protection"@quillpost.test'` |
+| Found | 2026-11-05 |
+| Evidence | "data protection"@quillpost.test shows "This is not an email address." |
+| Why it matters | A valid but rare address cannot be added. |
+| Suggestion | Accept it, or note in C5 that it is not supported. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-014
+
+**An http:// form address is accepted though the message says a web address starts with https://**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-04, C7 |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › go #/plugins/downlink/prepare › click Companies › click "Add one that is not listed" › type https:// http://…` |
+| Found | 2026-11-05 |
+| Evidence | http://brightkettle.test/privacy shows no message and Add stays active; a bare domain gets "It starts with https://". |
+| Why it matters | The check and its own words disagree. |
+| Suggestion | Refuse http://, or warn, and make the text match. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-013
+
+**The Requests header says "Nothing needs you" while a check is due**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-01, DR-15 |
+| Note | Replayed 2026-11-05. Replay: `downlink-closed-check-due › go #/plugins/downlink/requests` |
+| Found | 2026-11-05 |
+| Evidence | On downlink-closed-check-due the header reads "Nothing needs you" while the overview lists the check as due. |
+| Why it matters | Mixed signals about what to do next. |
+| Suggestion | Count a due check, and a suggested complaint, as needing the user. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-012
+
+**A paused request's history still says "Due 2 Apr"**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | D9: neither shows a due date counted from the sent date |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry"` |
+| Found | 2026-11-05 |
+| Evidence | Lumen Ferry's first history line reads "Sent by email. Due 2 Apr." while paused. |
+| Why it matters | A person may read a passed date as the live deadline. |
+| Suggestion | Qualify it once ID is asked, such as "was due 2 Apr, paused". |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-011
+
+**No way to record a second ID request while paused**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | D9 T16, DR-11 |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry"` |
+| Found | 2026-11-05 |
+| Evidence | While waiting on ID the only mark is "Mark proof sent". |
+| Why it matters | A second ask from the company cannot be recorded. |
+| Suggestion | Allow another ID request mark while paused. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-010
+
+**The letter does not carry today's date**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-07: today's date filled in |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › click "123Greetings.com Inc." › click "A copy of my data" › click "Write the letter"` |
+| Found | 2026-11-05 |
+| Evidence | The letter holds "15 June 2026" (the deadline) but not 14 May 2026. |
+| Why it matters | The letter does not say when it was written. |
+| Suggestion | Add the date, or change DR-07. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-009
+
+**The complaint leaves out the refusal reason, and says "you hold" to the regulator**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-13: what went wrong |
+| Note | Replayed 2026-11-05. Replay: `downlink-wait-mixed › click Quillfeed › click "Write the complaint"` |
+| Found | 2026-11-05 |
+| Evidence | Quillfeed's complaint lacks "cannot identify you" and says "personal data you hold about me". |
+| Why it matters | The regulator does not see why it was refused, and the wording points at the wrong party. |
+| Suggestion | Include the reason, and say the company holds the data. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-008
+
+**The reminder has no date when marked sent, and its letter omits the due date**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-12 |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Kestrel Bank" › click "Write a reminder"` |
+| Found | 2026-11-05 |
+| Evidence | No date field on Mark reminder sent; Kestrel's reminder does not name the due date 1 May. |
+| Why it matters | An earlier reminder is dated wrong, and the letter lacks a line DR-12 asks for. |
+| Suggestion | A date field, and the due date in the letter. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-007
+
+**A noted reference is not carried into the reminder**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | DR-10: later letters to that company include it |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Kestrel Bank" › click "Write a reminder"` |
+| Found | 2026-11-05 |
+| Evidence | Kestrel Bank's reference TEST-REF-88123 is not in its reminder letter. |
+| Why it matters | The company cannot match the reminder to its case. |
+| Suggestion | Put the reference in the reminder and the complaint. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-006
+
+**The too-far reply is dated today with no date field, and can be marked twice**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | DR-10, D9 R9 |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry" › click "Write that reply" › click "Mark reply sent" ×2` |
+| Found | 2026-11-05 |
+| Evidence | There is no date field, and two clicks on Mark reply sent add the line twice on 14 May. |
+| Why it matters | A reply sent earlier cannot be dated, and a double click makes a false history. |
+| Suggestion | A date field defaulting to today, and no second mark of the same reply. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-005
+
+**A proof date before the ID request is accepted, and the request stays paused**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | DR-11 |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry" › proof-on 2026-03-05 › click "Mark proof sent"` |
+| Found | 2026-11-05 |
+| Evidence | Proof on 5 Mar, before the ID request of 9 Mar, is accepted as "Proof sent. The deadline started again." while the status stays "Paused for ID". |
+| Why it matters | The history contradicts itself and the deadline never restarts. |
+| Suggestion | Refuse a proof date before the ID request, as a date before sending is refused. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-004
+
+**A late request answered in part is not counted or listed as late**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | DR-01, D12 O3 |
+| Note | Replayed 2026-11-05. Replay: `downlink-mixed-overview › go #/plugins/downlink/requests` |
+| Found | 2026-11-05 |
+| Evidence | Kestrel Bank, due 1 May and answered in part on 20 Apr, is not late on 14 May: the header reads "2 late · 3 due in 7 days · 2 not sent". |
+| Why it matters | A company 13 days past its date is missing from Late and due soon. |
+| Suggestion | Count and list it as late, as D12 says. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-003
+
+**Letter edits are lost when the user leaves the letter step any way but Next**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | DR-07 |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › click "123Greetings.com Inc." › click "A copy of my data" › click "Write the letter" › type "The letter" … › click "1plusX GmbH" › click "123Greetings.com Inc."` |
+| Found | 2026-11-05 |
+| Evidence | An edit typed in the letter (DLCANARY-D6-2) was gone after opening another company and coming back; the letter showed the template again. |
+| Why it matters | Leaving to look at another company loses the user's words without a warning. |
+| Suggestion | Keep the letter as it is typed, as the detail fields are. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
 
 ### MOD-071
 
