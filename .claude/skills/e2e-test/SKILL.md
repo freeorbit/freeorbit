@@ -57,7 +57,10 @@ Do not walk a journey that waits on an answer.
 env -u CARGO_TARGET_DIR cargo build -p freeorbit-desktop   # the app runs this binary as it is
 E=$PWD/.cache/e2e/$(date +%F)-<area>   # absolute, for the picker stub
 rm -rf $E && mkdir -p $E
+cargo run -p freeorbit-testdata -- e2e-files <area> --out $E   # fixtures, and each quick profile's archives
 ```
+
+The tester cannot run the generator, so everything it picks must be in `$E` before the walk. `e2e-files` writes the fixtures to `$E/fixtures` and each size profile as `$E/<profile>.<format>` with its manifest. A slow profile needs `--slow`. Its last line lists the typed fixtures with no file of their name. A typed text needs none. A fixture that is picked as a file and has none cannot be walked: leave it out, name it in the summary, and ask Ken whether to build it. For the app, with no plugin, skip this line.
 
 An old binary shows a newer database as "could not update its saved data" (troubleshooting.md). `$E` is inside the repo, so the agent can read what the app writes there, and it is gitignored.
 
@@ -69,7 +72,7 @@ Run the `e2e-tester` agent with only these lines. Do not add what you expect it 
 Area: <area>
 Journeys: <D-ids, and each uncovered line to walk from the story>
 Scenarios: <for each journey, the scenario to start from, from the journeys report>
-Fixtures: <for each journey, its typed and date fixture IDs>
+Fixtures: <for each journey, its typed and date fixture IDs, each picked one with its file in $E>
 Deferred: <D-ids, or none>
 Files: <$E>
 ```

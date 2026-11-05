@@ -30,26 +30,32 @@ pub fn all() -> Vec<Scenario> {
         Scenario {
             name: "gmail-provider-repick-after-copy",
             about: "Inbox and Receipts were copied to Fastmail, Travel was not, and the user is back on Prepare to pick again. Needs Podman to build.",
-            states: &[],
+            states: &["gmail-provider-repick-after-copy"],
             build: repick_after_copy,
         },
         Scenario {
             name: "gmail-move-folder-failed",
             about: "The other folders are copied, and the connection dropped on Travel, so it is marked failed. Needs Podman to build.",
-            states: &[],
+            states: &["gmail-move-folder-failed"],
             build: move_folder_failed,
         },
         Scenario {
             name: "gmail-notify-partial-fail",
             about: "12 people with the message edited: 8 were sent, and the connection dropped for the rest. Needs Podman to build.",
-            states: &[],
+            states: &["gmail-notify-partial-fail"],
             build: notify_partial_fail,
         },
         Scenario {
             name: "gmail-advanced-imap",
             about: "Gmail was read over IMAP with an app password, and the summary is shown. Needs Podman to build.",
-            states: &[],
+            states: &["gmail-advanced-imap"],
             build: advanced_imap,
+        },
+        Scenario {
+            name: "gmail-imap-copied",
+            about: "From gmail-advanced-imap, the scan ran over IMAP, Inbox was copied to the GreenMail user, and contacts and calendars were skipped. Scenarios keep no password, so the app shows Gmail signed out. Needs Podman to build.",
+            states: &["gmail-imap-copied"],
+            build: imap_copied,
         },
     ]
 }
@@ -165,6 +171,34 @@ fn advanced_imap(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+fn imap_copied(core: &Core) -> Result<(), CoreError> {
+    let mail = server()?;
+    gmail_mailbox::seed(mail.port, GMAIL_USER).map_err(other)?;
+    gmail_prepare_started(core)?;
+    let ctx = core.context(UPLINK)?;
+    gmail::pick_provider(&ctx, "fastmail")?;
+    gmail::use_address(&ctx, USER)?;
+    core.approve_host(UPLINK, gmail::GMAIL_IMAP_HOST_ID, "127.0.0.1", mail.port)?;
+    let signed_in = gmail::gmail_imap_connect(&ctx, GMAIL_USER, PASSWORD)?;
+    if let Some(problem) = signed_in.problem {
+        return Err(other(problem));
+    }
+    gmail::gmail_imap_read(&ctx, &mut || false)?;
+    gmail::read_scan(&ctx, &mut || false)?;
+    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", mail.port)?;
+    let names: Vec<String> = folders(core)?.into_iter().map(|f| f.name).collect();
+    if let Some(refused) = gmail::copy_connect(&ctx, USER, PASSWORD, &names)? {
+        return Err(other(refused));
+    }
+    begin(core, ["Inbox".to_owned()].into())?;
+    gmail::run_copy_job(&ctx, &mut || false)?;
+    for item in [gmail::MoveItem::Contacts, gmail::MoveItem::Calendar] {
+        gmail::move_mark(&ctx, item, gmail::ItemState::Skipped)?;
+    }
+    core.set_journey_place(UPLINK, "move", "")?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -232,5 +266,17 @@ mod tests {
                 .unwrap()
                 .mail_from_gmail
         );
+
+        let (_dir, core) = build("gmail-imap-copied");
+        assert_eq!(
+            states(&core)
+                .into_iter()
+                .filter(|(_, s)| *s == FolderState::Copied)
+                .map(|(n, _)| n)
+                .collect::<Vec<_>>(),
+            ["Inbox"]
+        );
+        let ctx = core.context(UPLINK).unwrap();
+        assert!(!gmail::scan_status(&ctx, None).unwrap().services.is_empty());
     }
 }
