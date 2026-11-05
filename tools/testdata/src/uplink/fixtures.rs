@@ -27,6 +27,11 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `mbox-empty.zip` | The `empty` profile: an empty mbox, an empty contacts file, and no calendar. |
 | `mbox-ten-senders.mbox` | A bare mbox of ten messages from ten domains, with CRLF line endings and full headers, for the mbox reader. GM-07. |
 | `takeout-split-missing-part/` | `takeout-001.zip` and `takeout-003.zip`, with part 2 absent. |
+| `takeout-split-part-elsewhere/` | Parts 1 and 3 in `here/`, and part 2 in `elsewhere/`. Picking part 1 names part 2 as missing. GM-01. |
+| `takeout-split-two-exports/` | Two 3-part exports of the `tiny` profile, told apart by their seeded timestamps. Each part reads on its own export. GM-01. |
+| `takeout-split-last-missing/` | Parts 1 and 2 of 3. Asserts nothing until the shape check confirms Takeout's part names. GM-01. |
+| `scan-year-edge-tz.zip` | The D17 mailbox with Amazon's message dated `Wed, 31 Dec 2025 23:30:00 -0500`, 2026 in UTC. One year shows. GM-13. |
+| `vcard-two-emails-pref.zip` | The `tiny` profile whose contacts are two cards, each with a work email first and a preferred one second, in vCard 3.0 and 4.0. GM-19, GM-20. |
 | `guide-v2-plus-new/` | D20 catalog v2, plus a shipped guide for `harbor-weekly.test`. Asserts nothing yet. GM-16, GM-31. |
 | `guide-empty-heading.toml` | A service file whose section has an empty heading. Asserts nothing yet. APP-24, GM-16. |
 | `guide-empty-text.toml` | A service file whose section has empty text. Asserts nothing yet. APP-24, GM-16. |
@@ -112,12 +117,76 @@ Hi\n"
     let one = zip_bytes(&tiny.files, DEFAULT_SEED)?;
     write_file(&split.join("takeout-001.zip"), &one)?;
     write_file(&split.join("takeout-003.zip"), &one)?;
+    write_split_variants(dir, &one)?;
+    write_file(&dir.join("scan-year-edge-tz.zip"), &year_edge()?)?;
+    write_file(
+        &dir.join("vcard-two-emails-pref.zip"),
+        &two_emails(&tiny.files)?,
+    )?;
     guides::write_fixtures(dir)?;
     proposals::write_fixtures(dir)?;
     addresses::write_fixtures(dir)?;
     providers::write_fixtures(dir)?;
     write_file(&dir.join("README.md"), FIXTURE_README.as_bytes())?;
     Ok(())
+}
+
+/// The split-archive fixtures beyond the missing middle part (GM-01). Each
+/// part is the same small zip, since only the names and folders matter here.
+fn write_split_variants(dir: &Path, part: &[u8]) -> Result<(), String> {
+    let mkdir = |path: &Path| std::fs::create_dir_all(path).map_err(|err| err.to_string());
+    let elsewhere = dir.join("takeout-split-part-elsewhere");
+    mkdir(&elsewhere.join("here"))?;
+    mkdir(&elsewhere.join("elsewhere"))?;
+    write_file(&elsewhere.join("here/takeout-001.zip"), part)?;
+    write_file(&elsewhere.join("here/takeout-003.zip"), part)?;
+    write_file(&elsewhere.join("elsewhere/takeout-002.zip"), part)?;
+    let two = dir.join("takeout-split-two-exports");
+    mkdir(&two)?;
+    for stamp in ["20261028T000000Z", "20261127T000000Z"] {
+        for n in 1..=3 {
+            write_file(&two.join(format!("takeout-{stamp}-00{n}.zip")), part)?;
+        }
+    }
+    let last = dir.join("takeout-split-last-missing");
+    mkdir(&last)?;
+    write_file(&last.join("takeout-001.zip"), part)?;
+    write_file(&last.join("takeout-002.zip"), part)?;
+    Ok(())
+}
+
+/// D17 with Amazon's one message at 23:30 on 31 December in the sender's
+/// zone, which is already the next year in UTC (GM-13).
+fn year_edge() -> Result<Vec<u8>, String> {
+    const AMAZON: &str = "Thu, 01 Jun 2023 00:00:00 +0000";
+    const EDGE: &str = "Wed, 31 Dec 2025 23:30:00 -0500";
+    let mut d17 = super::scan_mailbox::build();
+    for (_, bytes) in &mut d17.files {
+        let text = String::from_utf8(std::mem::take(bytes)).map_err(|err| err.to_string())?;
+        if text.matches(AMAZON).count() > 1 {
+            return Err("the D17 Amazon date is no longer unique".into());
+        }
+        *bytes = text.replace(AMAZON, EDGE).into_bytes();
+    }
+    zip_bytes(&d17.files, DEFAULT_SEED)
+}
+
+/// The `tiny` archive with its contacts swapped for two cards that each
+/// mark their second email preferred, one per vCard version (GM-19, GM-20).
+fn two_emails(files: &[(String, Vec<u8>)]) -> Result<Vec<u8>, String> {
+    const CARDS: &str = "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Person Pref Three\r\n\
+EMAIL;TYPE=INTERNET:person-pref-3.work@example.org\r\n\
+EMAIL;TYPE=INTERNET,pref:person-pref-3@example.org\r\nEND:VCARD\r\n\
+BEGIN:VCARD\r\nVERSION:4.0\r\nFN:Person Pref Four\r\n\
+EMAIL;PREF=2:person-pref-4.work@example.net\r\n\
+EMAIL;PREF=1:person-pref-4@example.net\r\nEND:VCARD\r\n";
+    let mut files = files.to_vec();
+    let contacts = files
+        .iter_mut()
+        .find(|(name, _)| name.ends_with(".vcf"))
+        .ok_or("the tiny profile has a contacts file")?;
+    contacts.1 = CARDS.as_bytes().to_vec();
+    zip_bytes(&files, DEFAULT_SEED)
 }
 
 /// A bare mbox of ten messages, one sender and one domain each.
@@ -170,6 +239,23 @@ mod tests {
             .join("takeout-split-missing-part/takeout-001.zip");
         let err = inspect_takeout(&split).unwrap_err();
         assert!(err.contains("Part 2 of 3 is missing"), "{err}");
+        let elsewhere = dir
+            .path()
+            .join("takeout-split-part-elsewhere/here/takeout-001.zip");
+        let err = inspect_takeout(&elsewhere).unwrap_err();
+        assert!(err.contains("Part 2 of 3 is missing"), "{err}");
+        let tiny = counts(Profile::Tiny).messages;
+        let two = dir.path().join("takeout-split-two-exports");
+        let one_part = inspect_takeout(&two.join("takeout-20261028T000000Z-001.zip"))
+            .unwrap()
+            .messages;
+        let first = inspect_takeout(&two.join("takeout-20261028T000000Z-002.zip")).unwrap();
+        assert_eq!(first.messages, one_part, "the second export is not read");
+        assert_eq!(first.messages % tiny, 0);
+        let edge = inspect_takeout(&dir.path().join("scan-year-edge-tz.zip")).unwrap();
+        assert_eq!(edge.messages, 35);
+        let cards = inspect_takeout(&dir.path().join("vcard-two-emails-pref.zip")).unwrap();
+        assert_eq!(cards.contacts, 2, "each card is one contact");
     }
 
     #[test]
@@ -191,6 +277,15 @@ mod tests {
             "mbox-empty.zip",
             "takeout-split-missing-part/takeout-001.zip",
             "takeout-split-missing-part/takeout-003.zip",
+            "takeout-split-part-elsewhere/here/takeout-001.zip",
+            "takeout-split-part-elsewhere/here/takeout-003.zip",
+            "takeout-split-part-elsewhere/elsewhere/takeout-002.zip",
+            "takeout-split-two-exports/takeout-20261028T000000Z-001.zip",
+            "takeout-split-two-exports/takeout-20261127T000000Z-003.zip",
+            "takeout-split-last-missing/takeout-001.zip",
+            "takeout-split-last-missing/takeout-002.zip",
+            "scan-year-edge-tz.zip",
+            "vcard-two-emails-pref.zip",
             "guide-v2-plus-new/first-harbor-bank.toml",
             "guide-v2-plus-new/city-permits.toml",
             "guide-v2-plus-new/greenleaf-clinic.toml",

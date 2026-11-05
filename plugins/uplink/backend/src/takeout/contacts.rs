@@ -35,12 +35,36 @@ pub fn parse(text: &str) -> Vec<Contact> {
     cards.out
 }
 
+/// How strongly an EMAIL line's parameters mark it preferred, lower first:
+/// `PREF=n` (vCard 4.0), or `pref` among the TYPE values (vCard 3.0) as 1.
+fn preference(key: &str) -> Option<u32> {
+    let mut rank = None;
+    for param in key.split(';').skip(1) {
+        let Some((name, value)) = param.split_once('=') else {
+            continue;
+        };
+        if name.eq_ignore_ascii_case("PREF") {
+            rank = value.trim().parse().ok().or(rank);
+        } else if name.eq_ignore_ascii_case("TYPE")
+            && value
+                .split(',')
+                .any(|kind| kind.trim_matches('"').eq_ignore_ascii_case("pref"))
+        {
+            rank = rank.or(Some(1));
+        }
+    }
+    rank
+}
+
 /// The cards read so far, and the one being read.
 #[derive(Default)]
 struct Cards {
     out: Vec<Contact>,
     name: String,
     emails: Vec<String>,
+    /// The card's preferred address so far, by its index in `emails`, and
+    /// its rank: 1 for vCard 3.0's `TYPE=pref`, or vCard 4.0's `PREF=n`.
+    preferred: Option<(usize, u32)>,
     inside: bool,
 }
 
@@ -57,32 +81,43 @@ impl Cards {
                 self.inside = true;
                 self.name.clear();
                 self.emails.clear();
+                self.preferred = None;
             }
             "END" if value.eq_ignore_ascii_case("VCARD") && self.inside => {
                 self.inside = false;
                 self.finish_card();
             }
             "FN" if self.inside => self.name = unescape(value),
-            "EMAIL" if self.inside => self.add_email(value),
+            "EMAIL" if self.inside => self.add_email(value, preference(key)),
             _ => {}
         }
     }
 
     /// Keep an address not already on the card. Past `MAX_CARD_EMAILS` the rest
     /// are dropped, which also keeps this check from growing with the card.
-    fn add_email(&mut self, value: &str) {
+    fn add_email(&mut self, value: &str, rank: Option<u32>) {
         let address = value.trim().trim_start_matches("mailto:").trim();
         if self.emails.len() < MAX_CARD_EMAILS
             && address.contains('@')
             && !self.emails.iter().any(|e| e.eq_ignore_ascii_case(address))
         {
+            if let Some(rank) = rank {
+                if self.preferred.is_none_or(|(_, best)| rank < best) {
+                    self.preferred = Some((self.emails.len(), rank));
+                }
+            }
             self.emails.push(address.to_owned());
         }
     }
 
     /// Keep the card that just ended, if it has anything to show.
     fn finish_card(&mut self) {
-        let emails = std::mem::take(&mut self.emails);
+        let mut emails = std::mem::take(&mut self.emails);
+        // The preferred address goes first, so it is the one told (E2E-051).
+        if let Some((at, _)) = self.preferred.take() {
+            let address = emails.remove(at);
+            emails.insert(0, address);
+        }
         let name = self.name.trim();
         match emails.first() {
             Some(first) => {
@@ -177,6 +212,20 @@ mod tests {
         assert!(cards[1].emails.is_empty());
         assert_eq!(cards[2].name, "only@example.net");
         assert_eq!(cards[3].name, "Long Name, Jr");
+    }
+
+    #[test]
+    fn the_preferred_email_comes_first_in_either_vcard_version() {
+        let text = "BEGIN:VCARD\nVERSION:3.0\nFN:A\nEMAIL;TYPE=INTERNET:a.work@example.org\nEMAIL;TYPE=INTERNET,pref:a@example.org\nEND:VCARD\n\
+                    BEGIN:VCARD\nVERSION:4.0\nFN:B\nEMAIL;PREF=2:b.work@example.org\nEMAIL;PREF=1:b@example.org\nEND:VCARD\n\
+                    BEGIN:VCARD\nFN:C\nEMAIL:c@example.org\nEMAIL:c.work@example.org\nEND:VCARD\n";
+        let cards = parse(text);
+        assert_eq!(cards[0].emails, ["a@example.org", "a.work@example.org"]);
+        assert_eq!(cards[1].emails, ["b@example.org", "b.work@example.org"]);
+        assert_eq!(
+            cards[2].emails[0], "c@example.org",
+            "no mark keeps the first"
+        );
     }
 
     #[test]

@@ -29,11 +29,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
-| [E2E-051](#e2e-051) | Info | accepted | A contact with two emails shows one address in Tell your contacts | uplink-notify |
 | [E2E-050](#e2e-050) | Info | accepted | No late proposal on a finished Proton journey | uplink-finish-watch |
-| [E2E-049](#e2e-049) | Info | accepted | D19 and D20 test data disagree with the scenarios and the shipped catalog | uplink test data |
-| [E2E-048](#e2e-048) | Info | accepted | There is no advanced mode setting, so the on and off runs cannot be done | settings |
+| [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [MOD-071](#mod-071) | Low | deferred | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
@@ -51,6 +48,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [E2E-051](#e2e-051) | Info | fixed | A contact with two emails shows one address in Tell your contacts | uplink-notify |
+| [E2E-049](#e2e-049) | Info | fixed | D19 and D20 test data disagree with the scenarios and the shipped catalog | uplink test data |
+| [E2E-048](#e2e-048) | Info | fixed | There is no advanced mode setting, so the on and off runs cannot be done | settings |
 | [E2E-047](#e2e-047) | Info | fixed | Split Takeout parts are picked one file at a time | uplink-prepare |
 | [E2E-045](#e2e-045) | Info | fixed | Scan rows show years, while GM-13 says earliest and latest date | uplink-scan |
 | [E2E-044](#e2e-044) | Low | fixed | Ollama address applies only on leaving the field, and Gemma is still suggested | settings-ai, uplink-assistant |
@@ -98,6 +98,23 @@ Three groups, by what is left to do:
 
 ## Open
 
+### E2E-050
+
+**No late proposal on a finished Proton journey**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | Low |
+| Rule | D09: from gmail-finished-dormant or -deleted, the late batch's third service is proposed |
+| Note | Question for Ken, kept without a replay. The spec moves D09 to an invented readable provider (2026-11-06). Not built: scenarios can pick only shipped providers. See open-questions.md. |
+| Found | 2026-11-06 |
+| Evidence | Both finished scenarios show Nothing to review, and say a Proton mailbox cannot be read. |
+| Why it matters | The D09 line cannot hold on Proton, so the data or the scenario is wrong. |
+| Suggestion | Say which provider D09's late batch applies to, or build the state on an IMAP provider. |
+| Decision | Accept, fix later, 2026-11-06. |
+
 ### E2E-046
 
 **A localized Takeout is read as having no mail**
@@ -114,74 +131,6 @@ Three groups, by what is left to do:
 | Why it matters | A real non-English export might read as empty. |
 | Suggestion | Settle when the shape check is done. |
 | Decision | Defer until the shape check of a real export, 2026-11-06. |
-
-### E2E-051
-
-**A contact with two emails shows one address in Tell your contacts**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | Low |
-| Rule | D11; GM-20 does not say which address is used |
-| Note | Question for Ken, kept without a replay. |
-| Found | 2026-11-06 |
-| Evidence | Person 0 has person-0@example.com and person-0.work@example.com in the vCard. The list shows only the first. |
-| Why it matters | It is unclear who is told. |
-| Suggestion | Say which address is used, or let the user pick. The spec's Gaps already ask this. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-050
-
-**No late proposal on a finished Proton journey**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | Low |
-| Rule | D09: from gmail-finished-dormant or -deleted, the late batch's third service is proposed |
-| Note | Question for Ken, kept without a replay. |
-| Found | 2026-11-06 |
-| Evidence | Both finished scenarios show Nothing to review, and say a Proton mailbox cannot be read. |
-| Why it matters | The D09 line cannot hold on Proton, so the data or the scenario is wrong. |
-| Suggestion | Say which provider D09's late batch applies to, or build the state on an IMAP provider. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-049
-
-**D19 and D20 test data disagree with the scenarios and the shipped catalog**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | D19 table, D20 passing run |
-| Note | Question for Ken, kept without a replay. It goes to the next test-data refresh. |
-| Found | 2026-11-06 |
-| Evidence | D19 says paypal.com has no guide, but the app shows PayPal's shipped guide; City Permits shows No guide yet. D20 expects First Harbor Bank's update note, which shows on Netflix. Own guides in the scenario differ from the D19 text. |
-| Why it matters | Those passing-run lines cannot be checked as written. |
-| Suggestion | Refresh D19 and D20 to the scenarios, or have the scenarios carry the dataset's own catalog. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-048
-
-**There is no advanced mode setting, so the on and off runs cannot be done**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | GM-24, D13, D19 |
-| Note | Question for Ken, kept without a replay. |
-| Found | 2026-11-06 |
-| Evidence | Settings says 'No advanced settings yet.' The own-domain note shows with its Advanced tag in every state. |
-| Why it matters | The data's advanced on and off halves have nothing to switch. |
-| Suggestion | Update the test data if advanced mode is no longer a mode. The spec's Gaps already note it. |
-| Decision | Accept, fix later, 2026-11-06. |
 
 ### MOD-071
 
@@ -385,6 +334,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### E2E-051
+
+**A contact with two emails shows one address in Tell your contacts**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Low |
+| Rule | D11; GM-20 does not say which address is used |
+| Note | Question for Ken, kept without a replay. Settled in the 2026-11-06 test-data refresh, branch uplink/test-data-e2e-1. |
+| Found | 2026-11-06 |
+| Evidence | Person 0 has person-0@example.com and person-0.work@example.com in the vCard. The list shows only the first. |
+| Why it matters | It is unclear who is told. |
+| Suggestion | Say which address is used, or let the user pick. The spec's Gaps already ask this. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-049
+
+**D19 and D20 test data disagree with the scenarios and the shipped catalog**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | D19 table, D20 passing run |
+| Note | Question for Ken, kept without a replay. It goes to the next test-data refresh. Settled in the 2026-11-06 test-data refresh, branch uplink/test-data-e2e-1. |
+| Found | 2026-11-06 |
+| Evidence | D19 says paypal.com has no guide, but the app shows PayPal's shipped guide; City Permits shows No guide yet. D20 expects First Harbor Bank's update note, which shows on Netflix. Own guides in the scenario differ from the D19 text. |
+| Why it matters | Those passing-run lines cannot be checked as written. |
+| Suggestion | Refresh D19 and D20 to the scenarios, or have the scenarios carry the dataset's own catalog. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-048
+
+**There is no advanced mode setting, so the on and off runs cannot be done**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | GM-24, D13, D19 |
+| Note | Question for Ken, kept without a replay. Settled in the 2026-11-06 test-data refresh, branch uplink/test-data-e2e-1. |
+| Found | 2026-11-06 |
+| Evidence | Settings says 'No advanced settings yet.' The own-domain note shows with its Advanced tag in every state. |
+| Why it matters | The data's advanced on and off halves have nothing to switch. |
+| Suggestion | Update the test data if advanced mode is no longer a mode. The spec's Gaps already note it. |
+| Decision | Accept, fix later, 2026-11-06. |
 
 ### E2E-047
 

@@ -87,7 +87,7 @@ Accepted from the spec's proposed rules on 2026-10-28, after GM-13, GM-27, GM-28
 - When `mailchimp.com`, `sendgrid.net`, or `substack.com` appears as Return-Path, Sender, From, or the List-Id namespace, and the From domain, the Reply-To domain, or the List-Id phrase names another organization, the row is that organization.
 - The message count is every message attributed to the organization, including messages with no kind of their own.
 - A message with no Date still counts, and it does not set the earliest or latest date.
-- The GM-28 prompt holds only the visible row: organization, category, status, message count, earliest date, latest date, and kinds found.
+- The GM-28 prompt holds only the visible row: organization, category, status, message count, first and last year as the row shows them, and kinds found. Tightened 2026-11-06 (GM-13).
 - GM-28 assistant tests may use a scripted stub reply that names a different category. The reply is the fixed string "This should be Newsletters."
 
 Accepted from the spec's proposed rules on 2026-10-29, after the categorization and guide wording was accepted.
@@ -141,7 +141,7 @@ Accepted from the spec's proposed rules on 2026-10-29, after the GM-06 and GM-24
 
 - Each provider in a synthetic snapshot has a setup guide whose text holds `DLPH-SETUP-GUIDE-<n>`, so a check can tell which provider's guide is on screen (GM-06).
 - Setup-step checks find the three things the plugin cannot do, the action on the provider's site, and when to come back. They do not assert the wording (GM-06).
-- An own-domain address is accepted with advanced mode on or off. Only the own-domain note depends on advanced mode (GM-24).
+- An own-domain address is accepted, and the own-domain note shows with its Advanced tag, in every state. No dataset or state sets an advanced mode (GM-24). Tightened 2026-11-06 (E2E-048).
 
 Accepted from the spec's proposed rules on 2026-11-01, after the GM-29 refresh.
 
@@ -188,6 +188,19 @@ Accepted from the spec's proposed rules on 2026-11-02, after the guide sources r
 - An export check finds each kept source address. It asserts no layout, and it does not assert whether shipped sources are included.
 - An export check that the file says nothing about an update compares it with an export made before the update, ignoring shipped guide text, shipped sources, and any export date. It searches for no wording.
 - Own-guide markers `16` and `17` are used by the D20 fixtures.
+
+Accepted from the spec's proposed rules on 2026-11-06, after the first Uplink E2E run.
+
+- Whether the app can read a provider's new mailbox is a per-provider flag in the dataset manifest, like the send flag. Tests never infer it from a real provider's name (GM-21).
+- Monitor and finished journey states use an invented provider the manifest marks readable, with the D08 fake mailbox. No journey state picks a real provider (GM-21).
+- D19's and D20's shipped-guide lines are checked in unit tests that load the dataset-local catalog beside the shipped catalog. Their update swaps only the dataset-local part. The E2E walk runs on the shipped catalog and asserts nothing about a shipped guide. No real-domain row gets an own guide (GM-16, GM-31).
+- A state that runs a fixed script writes exactly the own guides its dataset lists, on those rows and no other (GM-27, GM-31).
+- The manifest keeps each message's full date. Each row's first and last year come from it, and a year near midnight on 31 December is not asserted until its zone is decided (GM-13).
+- A split-archive fixture is picked by one part. The other parts sit beside it in the same folder unless the fixture says otherwise (GM-01).
+- A contact with two emails appears once in Notify, with the email the card marks preferred, otherwise the first in the card (GM-19, GM-20).
+- The Send to Downlink hand-over lists every checklist row, whatever the list is filtered to, as Export does (GM-33).
+- The domains sent for a row are its seen domains and its organization domain from the manifest. They are never an address, a personal-mailbox domain, a sending-platform domain, an unseen catalog domain, or another row's domain (GM-33).
+- A Downlink state starts with Downlink holding no services, and checks read what Downlink holds after a send (GM-33).
 
 ## Real names allowed
 

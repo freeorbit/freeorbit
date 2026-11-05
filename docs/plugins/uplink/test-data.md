@@ -2,9 +2,9 @@
 
 Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-10-28. Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-11-05
+Updated: 2026-11-06
 
-Status: accepted by Ken on 2026-11-02. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24. On 2026-10-30 D11, its fixtures, a journey state, and the gaps were refreshed for the changed GM-20. On 2026-11-01 D16, its fixtures, a journey state, and the gaps were refreshed for the changed GM-29, and Ken accepted that refresh's proposed rules the same day. Later on 2026-11-01 D16, its fixtures, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules the same day. On 2026-11-02 the folder list, the address gap, and Compare two were brought in line with what had been decided. On 2026-11-03 `gmail-advanced-mbox-import` was dropped, since a bare mbox is not a separate door. Later that day D16, its fixtures, two journey states, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules. On 2026-11-05 GM-24 and GM-26 were refreshed, every dataset gained its `Starts from:` line, and every fixture its Reach.
+Status: accepted by Ken on 2026-11-02. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24. On 2026-10-30 D11, its fixtures, a journey state, and the gaps were refreshed for the changed GM-20. On 2026-11-01 D16, its fixtures, a journey state, and the gaps were refreshed for the changed GM-29, and Ken accepted that refresh's proposed rules the same day. Later on 2026-11-01 D16, its fixtures, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules the same day. On 2026-11-02 the folder list, the address gap, and Compare two were brought in line with what had been decided. On 2026-11-03 `gmail-advanced-mbox-import` was dropped, since a bare mbox is not a separate door. Later that day D16, its fixtures, two journey states, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules. On 2026-11-05 GM-24 and GM-26 were refreshed, every dataset gained its `Starts from:` line, and every fixture its Reach. On 2026-11-06 D02, D17, and the scan fixtures were refreshed for the changed GM-01 and GM-13. D21 was added for GM-33. The advanced-mode halves were removed (E2E-048), D19's and D20's guide lines moved to unit tests on their own catalog (E2E-049), D09's Monitor states were moved to a readable provider (E2E-050), and a contact with two emails uses the preferred one (E2E-051). Ken accepted that refresh's proposed rules the same day.
 
 The main input is a Google Takeout archive the user downloads. It holds mail as mbox with Gmail labels, contacts as vCard, and calendars as iCal. The power-user variant reads the same mailbox through read-only IMAP with an app password. Some stories still say "connect Gmail". In this spec, "connect" means "load a Takeout archive", or "connect by IMAP" for the variant. Each dataset says which door it uses.
 
@@ -44,10 +44,10 @@ All names are invented. Every address uses a reserved domain, following the plac
 
 | Persona | Role | Old address | New address | Settings |
 | --- | --- | --- | --- | --- |
-| Mara Lindqvist | Everyday user, main persona. About 15 years of mail, one Takeout archive. Lives in Australia/Sydney. | `mara.lindqvist@gmail.test` | `mara.lindqvist@newmail.example.net` | Advanced off, AI off |
-| Tomás Okafor | Power user. Owns a domain, uses IMAP with an app password, exports the checklist. Lives in Europe/Berlin. | `tomas.okafor@gmail.test` | `tomas@okafor.example.org`, alias `mail@okafor.example.org` | Advanced on, AI off. One state has AI on. |
-| Ines Varga | Nearly empty account: a few messages, no contacts, no calendar. | `ines.varga@gmail.test` | `ines.varga@newmail.example.net` | Advanced off, AI off |
-| Dariusz Wren | Very large account, used for stress runs only. Lives in America/New_York. | `dariusz.wren@gmail.test` | `dariusz.wren@newmail.example.net` | Advanced on, AI off |
+| Mara Lindqvist | Everyday user, main persona. About 15 years of mail, one Takeout archive. Lives in Australia/Sydney. | `mara.lindqvist@gmail.test` | `mara.lindqvist@newmail.example.net` | AI off |
+| Tomás Okafor | Power user. Owns a domain, uses IMAP with an app password, exports the checklist. Lives in Europe/Berlin. | `tomas.okafor@gmail.test` | `tomas@okafor.example.org`, alias `mail@okafor.example.org` | AI off. One state has AI on. |
+| Ines Varga | Nearly empty account: a few messages, no contacts, no calendar. | `ines.varga@gmail.test` | `ines.varga@newmail.example.net` | AI off |
+| Dariusz Wren | Very large account, used for stress runs only. Lives in America/New_York. | `dariusz.wren@gmail.test` | `dariusz.wren@newmail.example.net` | AI off |
 
 The contact name list mixes scripts and lengths. It always includes these entries:
 
@@ -122,29 +122,29 @@ The folder layout follows Takeout's `Takeout/Mail/`, `Takeout/Contacts/`, and `T
 
 ### D02. Archive packaging variants
 
-Covers: GM-01, GM-02, GM-25.
+Covers: GM-01, GM-02.
 
 Starts from: `gmail-prepare-started`.
 
-**What it holds.** The same logical mailbox as D01 `small`, packaged five ways:
+**What it holds.** The same logical mailbox as D01 `small`, packaged four ways:
 
 - a single `.zip`;
 - a single `.tgz`;
-- a `large` mailbox split into 3 numbered `.zip` parts;
-- the 3 parts given in a shuffled order;
-- a bare mbox file pulled out of the archive, for GM-25.
+- a `large` mailbox split into 3 numbered `.zip` parts in one folder;
+- the same 3 parts, where the user picks part 1, then part 2, then part 3, each on its own.
 
 Part names follow Takeout's numbered-part shape, pending the shape check.
 
 **A passing run shows:**
 
 - Every packaging gives the same counts as the manifest.
-- GM-25 shows the bare mbox's file name and size before import.
-- The split archive is accepted only when all parts are present.
+- Picking any one of the 3 parts on its own finds the other two in the same folder. Each pick gives the same counts, and no part is asked for again.
+- For a split archive, which file name and size show before the read is not asserted (see Gaps).
+- The archive files are unchanged, by hash, after each read.
 
 ### D03. Partial Takeout selections
 
-Covers: GM-02, GM-08, GM-09, GM-19, GM-25.
+Covers: GM-02, GM-08, GM-09, GM-19.
 
 Starts from: `gmail-prepare-started`.
 
@@ -227,7 +227,7 @@ Bodies hold account details only in placeholder form:
 
 - The scan finds one row per organization in the manifest. Subdomains of that organization are the same row. A bulk platform is not the row when the headers name the organization.
 - A row appears for a known kind of subject, for list headers, for mail the user sent to a domain that is not a personal mailbox, or for more than one message from the same organization. A single message from a person does not become a row. The message body is not a signal.
-- Each row shows the count, the earliest and latest date, and the kinds found, which GM-28 depends on with AI off.
+- Each row shows the count, the first and last year, and the kinds found, which GM-28 depends on with AI off. No row shows a domain, an address, a subject, or a body.
 - D17 is the enumerated mailbox that pins those rules. The shares above still feed GM-14, GM-15, and GM-21.
 - The suggested order puts Finance, Government, and Health ahead of Newsletters and Shopping, and is labeled as a suggestion.
 - Pausing the scan halfway keeps every service found so far.
@@ -238,7 +238,7 @@ Covers: GM-13. D19 and the GM-28 row reuse this mailbox. Seed `20261028`. The Ta
 
 Starts from: `gmail-scan-not-started`, `gmail-scan-paused-early`, `gmail-scan-paused-mid`, `gmail-scan-complete`, `gmail-scan-help-hidden`, `gmail-scan-empty`.
 
-Scan order is the manifest order. After message 4 the rows are Netflix (2 messages, welcome and receipt, 2019-03-15 through 2024-11-02) and Amazon (1, order, 2023-06-01). After message 6 those remain, and Bright Loom appears (2 messages, no subject kind, 2022-01-01 through 2022-12-31).
+Scan order is the manifest order. After message 4 the rows are Netflix (2 messages, welcome and receipt, 2019 to 2024) and Amazon (1, order, 2023). After message 6 those remain, and Bright Loom appears (2 messages, no subject kind, 2022).
 
 Rows:
 
@@ -263,6 +263,8 @@ Rows:
 19. **acme-billing.test.** 1 sent message to `billing@acme-billing.test`, subject "Please send the papers", 2024-10-01. Kind: she wrote to them.
 20. **acme-widgets.test.** 1 sent message to Nia Okonkwo at `nia.okonkwo@acme-widgets.test`, subject "The Tuesday notes". Kind: she wrote to them. The address is a work contact, not a personal mailbox.
 
+The manifest keeps each message's full date, and gives each row's first and last year from it. Clock Shop shows 1970 and 2030. A row whose messages fall in one year shows that year. Whether it shows once or twice is not asserted.
+
 Messages that leave no row:
 
 - Ada Pell, one message, subject "Lunch Thursday?", `ada.pell@example.com`.
@@ -272,7 +274,7 @@ Messages that leave no row:
 
 Takeout writes the category as `Category Promotions`, `Category Updates`, `Category Social`, and `Category Personal` in `X-Gmail-Labels`. GitHub is in Spam and PayPal is in Trash, and both still count. `mailchimp.com`, `sendgrid.net`, and `substack.com` are not rows of their own.
 
-**A passing run shows** the 20 rows with the counts, dates, and kinds above, progress against 35 messages, and an unchanged archive. The step explanation is on screen with AI off.
+**A passing run shows** the 20 rows with the counts, first and last years, and kinds above, progress against 35 messages, and an unchanged archive. No row shows a full date, a domain, an address, a subject, or a body. The step explanation is on screen with AI off.
 
 ### D18. Services added by name
 
@@ -296,18 +298,20 @@ Starts from: `gmail-scan-complete`, `gmail-service-just-added`, `gmail-service-a
 
 ### D19. Checklist export, enumerated
 
-Covers: GM-18 (enumerated progress, filters, collapse, Next), GM-27, the added-service lines of GM-32, and the update line of GM-31. Tomás, advanced mode on, AI never turned on, app password `fake fake test pass` stored with `DLPH-CANARY-SECRET-1`. The checklist is the D17 organizations for his address, plus `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"`, after the fixed script in `gmail-checklist-ready-to-export`.
+Covers: GM-18 (enumerated progress, filters, collapse, Next), GM-27, the added-service lines of GM-32, and the update line of GM-31. Tomás, AI never turned on, app password `fake fake test pass` stored with `DLPH-CANARY-SECRET-1`. The checklist is the D17 organizations for his address, plus `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"`, after the fixed script in `gmail-checklist-ready-to-export`.
 
 Starts from: `gmail-checklist-ready-to-export`.
+
+**Where it is checked.** The app runs on its shipped catalog, which holds no guide for the `.test` services. So D19's shipped-guide lines are checked in unit tests, with D20's dataset-local catalog v1, then v2, loaded beside the shipped catalog. An E2E walk checks the rest and asserts nothing about a shipped guide (decided 2026-11-06, E2E-049). The lines checked only in unit tests are marked *(unit)*.
 
 | Service | Category | Status | Instructions existed | His own guide | Added by him |
 | --- | --- | --- | --- | --- | --- |
 | netflix.com | Subscriptions | to do | not asserted (shipped catalog) | | |
-| amazon.com | Shopping | to do | no | | |
-| github.com | Work | done | no | | |
-| paypal.com | Finance | to do | no | | |
-| spotify.com | Subscriptions | skipped | no | | |
-| linkedin.com | Work | to do | no | | |
+| amazon.com | Shopping | to do | not asserted (shipped catalog) | | |
+| github.com | Work | done | not asserted (shipped catalog) | | |
+| paypal.com | Finance | to do | not asserted (shipped catalog) | | |
+| spotify.com | Subscriptions | skipped | not asserted (shipped catalog) | | |
+| linkedin.com | Work | to do | not asserted (shipped catalog) | | |
 | first-harbor-bank.test | Finance | done | yes | yes | |
 | city-permits.gov.test | Government | skipped | yes | | |
 | greenleaf-clinic.test | Health | unsubscribe | yes | yes | |
@@ -326,9 +330,9 @@ Starts from: `gmail-checklist-ready-to-export`.
 | Café Nord | Work | done | no | yes | yes |
 | @Pier 9 \| "North, Dock" | Unsorted | to do | no | | yes |
 
-Shipped guides come from D20's catalog v1, then v2 after the update in the script. Greenleaf's guide is unchanged. First Harbor Bank's and City Permits' guides change.
+Shipped guides for the `.test` rows come from D20's catalog v1, then v2 after the update in the script *(unit)*. Greenleaf's guide is unchanged. First Harbor Bank's and City Permits' guides change.
 
-His guides, in the file and marked as his:
+His guides, written in step 4 exactly as below, on these four rows and no other. No real-domain row has an own guide. In the file they are marked as his:
 
 - Greenleaf Clinic has one section. Its title is `-Account`, its text is ``Open *Account*, then `Email`. DLPH-OWN-GUIDE-1-S1``, and its button "Email DLPH-LINK-21" links to `https://greenleaf-clinic.test/account/email(new),step|2#top`.
 - Bright Loom has one pasted note of two lines. Line one is `=Find "login", then change email.` and line two is `# Not a heading DLPH-OWN-GUIDE-2-NOTE`.
@@ -344,15 +348,19 @@ His guides, in the file and marked as his:
 - The filter "delete account instead" shows only `bright-loom.test`, and so does the category Government with `city-permits.gov.test`. On each, Next reopens that same service.
 - The filter "unsubscribe" shows `greenleaf-clinic.test` and `north-post.test`. From either one, Next opens the other, and Next again returns to the start.
 - Collapsed with no filter, Shopping shows "Shopping" and 6.
-- In the variant with advanced mode off, Export is at the end of the tabs with no Advanced tag, and the file passes the same checks.
+- Export is at the end of the tabs, with no Advanced tag.
+- *(unit)* Before step 6, City Permits shows `-v1-4` to `-v1-6`. After it, City Permits shows `-v2-` and First Harbor Bank has its note pending.
+- None of the six real-domain rows shows the update note.
 
-**A passing file** is made with the filter set to to do and Shopping collapsed, and still holds all 23 rows. Both a Markdown file and a CSV file pass. It contains every row's service, category, status, and whether a shipped guide existed, his sections or pasted note marked as his, and `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"` marked as added by him. Parsed as CommonMark, the Markdown file's text holds every name and every guide text. A `|`, `#`, `*`, backtick, or leading `-` or `+` does not move text into another row, a heading, or a list. Parsed back under RFC 4180, every name and guide text in the CSV is unchanged, including the quotes and the line break in the Bright Loom note. The one exception: a field that starts with `=`, `+`, `-`, or `@` reads back with a leading `'`. `1-S1`, `2-NOTE`, `3-S1`, `4-S1`, and `4-S2` are present. Labels `DLPH-LINK-21` to `25` and their addresses read back unchanged, with only the leading-character CSV exception. `DLPH-OWN-GUIDE-4` is present although First Harbor Bank's update note is pending. No service address listed in the D17 manifest appears. It does not contain the address list. Whether `DLPH-OUR-GUIDE-` text or a shipped `DLPH-SOURCE-` address appears is not asserted. The file does not say our guide was updated. A second export made just before step 6 of the script holds the same content, ignoring shipped guide text, shipped sources, and any export date. No wording is searched for. No `DLPH-SOURCE-` address numbered 101 or above appears, because these guides were written by hand. D16 checks a saved guide's sources in the file. It is free of message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
+**A passing file** is made with the filter set to to do and Shopping collapsed, and still holds all 23 rows. Both a Markdown file and a CSV file pass. It contains every row's service, category, and status, whether a shipped guide existed for each `.test` row *(unit)*, his sections or pasted note marked as his, and `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"` marked as added by him. Parsed as CommonMark, the Markdown file's text holds every name and every guide text. A `|`, `#`, `*`, backtick, or leading `-` or `+` does not move text into another row, a heading, or a list. Parsed back under RFC 4180, every name and guide text in the CSV is unchanged, including the quotes and the line break in the Bright Loom note. The one exception: a field that starts with `=`, `+`, `-`, or `@` reads back with a leading `'`. `1-S1`, `2-NOTE`, `3-S1`, `4-S1`, and `4-S2` are present. Labels `DLPH-LINK-21` to `25` and their addresses read back unchanged, with only the leading-character CSV exception. `DLPH-OWN-GUIDE-4` is present although First Harbor Bank's update note is pending. No service address listed in the D17 manifest appears. It does not contain the address list. Whether `DLPH-OUR-GUIDE-` text or a shipped `DLPH-SOURCE-` address appears is not asserted. The file does not say our guide was updated. A second export made just before step 6 of the script holds the same content, ignoring shipped guide text, shipped sources, and any export date. No wording is searched for. No `DLPH-SOURCE-` address numbered 101 or above appears, because these guides were written by hand. D16 checks a saved guide's sources in the file. It is free of message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
 
 ### D20. Service guides, own guides, and a plugin update
 
-Covers: APP-24 (sections as GM-16 and GM-31 use them), GM-16, GM-31. Seed `20261028`. Tomás on the D17 mailbox, advanced mode off, AI never turned on. It starts from `gmail-scan-complete`. No new mailbox.
+Covers: APP-24 (sections as GM-16 and GM-31 use them), GM-16, GM-31. Seed `20261028`. Mara on the D17 mailbox, AI never turned on. It starts from `gmail-scan-complete`. No new mailbox.
 
 Starts from: `gmail-scan-complete`, `gmail-guides-before-update`, `gmail-guides-after-update`.
+
+**Where it is checked.** D20 is checked in unit tests, which load its dataset-local catalog beside the shipped catalog. The update swaps v1 for v2 and leaves the shipped catalog as it was. The app's E2E walk runs on the shipped catalog only, so it does not walk D20, and it asserts nothing about a real domain's guide (decided 2026-11-06, E2E-049).
 
 **Catalog v1** is dataset-local, seed `20261028`, dated 2026-10-01. **Catalog v2** has the same seed and is dated 2026-10-20. Neither depends on the clock. Each guide has three sections. Every section's text holds `DLPH-OUR-GUIDE-<version>-<n>`, numbered across the catalog. Each guide lists its source pages and one checked date. Each address holds `DLPH-SOURCE-<n>`.
 
@@ -405,10 +413,54 @@ Catalog v2 changes:
 - **Opening a link.** Pressing DLPH-LINK-1 records exactly `https://help.first-harbor-bank.test/profile/contact` in the link stub. Coming back, the Finance filter is still applied and First Harbor Bank is still open. No browser opens and no network is used.
 - **Facts line.** The open service shows the D17 manifest message count, the earliest and latest dates, and the kinds in rule order, with the seen domains and `dlph-addr-` addresses. It shows no subject, no body canary, and neither unseen catalog value. The list rows hold no `dlph-addr-` address.
 - **Own guides.** After step 4, First Harbor Bank shows only `11-S1` and `11-S2`, says the guide is the user's, and shows no `DLPH-OUR-GUIDE-` marker and no `DLPH-SOURCE-` address, and has no sources label. After step 5, only `12-S1` shows, never together with `12-NOTE`. After step 6, Harbor Weekly shows the gap again with no `13` marker, and its status is still done. After step 7, City Permits shows `-v1-4` to `-v1-6` and `DLPH-SOURCE-3`, and no `14` marker. `11` and `12` survive the restart.
-- **After the update.** Statuses are unchanged. First Harbor Bank shows `11-S1` and `11-S2`, and the note is present. City Permits shows `-v2-` markers and the date 2026-10-15, with no note. Greenleaf shows `12-S1` and no source, with no note. Harbor Weekly shows the gap.
+- **After the update.** Statuses are unchanged. First Harbor Bank shows `11-S1` and `11-S2`, and the note is present. City Permits shows `-v2-` markers and the date 2026-10-15, with no note. Greenleaf shows `12-S1` and no source, with no note. Harbor Weekly shows the gap. No real-domain row shows the update note, because none has an own guide.
 - **Update note script.** The note is present after each action in the script, and status stays done throughout. View shows only `-v2-` First Harbor Bank markers, with `DLPH-SOURCE-1`, `-2`, and `-5` and the date 2026-10-14, and cannot be edited. Back to yours shows `11` again with no source. In Branch A, `-v2-` shows with those sources, `11` is gone, and the note is gone. In Branch B, the edited `11-S2` shows, and the note stays gone after the restart.
 - **Shipped catalog.** A shape check of the shipped catalog finds at least one source, with an address and a date, on every guide with steps. It asserts no fact values.
 - **Not sent.** No fake SMTP or IMAP server, link stub, or assistant stub receives any `DLPH-OWN-GUIDE-` marker.
+
+### D21. Send to Downlink
+
+Covers: GM-33.
+
+Starts from: `gmail-downlink-ready`, `gmail-downlink-sent`.
+
+**What it holds.** No new mail and no new seed. The checklist is D19's 23 rows, after steps 1 to 8 of the `gmail-checklist-ready-to-export` script. The filter is to do and Shopping is collapsed. Downlink is installed and on, and starts with no services. The manifest lists each row's shown name and its allowed domains. The allowed domains are the row's seen domains in the D17 manifest, plus its organization domain. Added rows have none.
+
+**Script, first send** (`gmail-downlink-ready`):
+
+1. Press Send to Downlink.
+2. Untick `bright-loom.test`.
+3. Tick `city-permits.gov.test`, which is skipped.
+4. Confirm.
+
+**Script, second send** (`gmail-downlink-sent`):
+
+1. Send again with nothing changed.
+2. Then send again with `bright-loom.test` ticked.
+
+**A passing run shows:**
+
+- With Downlink on, Send to Downlink sits beside Export. With Downlink off, or not installed, there is no Send to Downlink, and Export is unchanged.
+- The hand-over lists all 23 rows, though the filter is to do and Shopping is collapsed.
+- Each scanned row shows its shown name and at least one domain, all from its allowed set. The added rows `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"` show their names, with no domain.
+- No domain shown or sent:
+  - holds an `@`;
+  - is a D17 manifest address;
+  - is `example.com`, `example.org`, or `example.net`;
+  - is `substack.com`, `mailchimp.com`, or `sendgrid.net`;
+  - is the unseen First Harbor Bank catalog domain;
+  - belongs to another row.
+- At the start, `spotify.com` and `city-permits.gov.test`, the skipped rows, are unticked and every other row is ticked.
+- After the first send, Downlink holds 21 services: every row except `spotify.com` and `bright-loom.test`.
+  - Names arrive unchanged, including `Café Nord` and `@Pier 9 | "North, Dock"` with no leading `'`.
+- Downlink holds nothing else from Uplink:
+  - no `DLPH-CANARY-`, `DLPH-OWN-GUIDE-`, `DLPH-OUR-GUIDE-`, `DLPH-LINK-`, or `DLPH-SOURCE-` marker;
+  - no subject, no message count, no year;
+  - no D19 status or category attached to a service;
+  - no app password.
+- After each send, the checklist matches the manifest from before it: statuses, categories, order, own guides, the to do filter, and the collapsed Shopping group.
+- The second send with nothing changed adds no service to Downlink. With `bright-loom.test` ticked, Downlink gains exactly that one, for 22.
+- Every step finishes with AI never turned on.
 
 ### D05. Labels and filters
 
@@ -497,7 +549,7 @@ The events include:
 
 ### D08. Fake new mailbox (IMAP target)
 
-Covers: GM-07, GM-10, GM-25.
+Covers: GM-07, GM-10.
 
 Starts from: `gmail-move-ready`, `gmail-move-paused`, `gmail-move-folder-failed`, `gmail-move-mismatch`.
 
@@ -533,7 +585,8 @@ Starts from: `gmail-forwarding-pending`, `gmail-monitor-proposals`, `gmail-monit
   - a second message from a service the user already dismissed;
   - personal mail.
 - **A newer Takeout of the same mailbox.** D01 `small` from seed `20261028`, with the archive timestamp 30 simulated days after the Prepare archive. The same straggler mix is stored as mail received at Gmail, so it has no forwarding headers. Part names follow the Takeout shape, with the later seeded timestamp.
-- **Late batch.** One message from a third new `.test` service, delivered after the journey is finished. One message from a fourth new `.test` service, delivered after watching is stopped.
+- **Provider.** Every Monitor and finished state is at Kestrel Mail from D12 Base, which the manifest marks as a provider the app can read. The new mailbox is the D08 fake server, which receives the forwarded and late mail. No Monitor state uses a real provider.
+- **Late batch.** Delivered to the D08 fake mailbox at Kestrel Mail. One message from a third new `.test` service arrives after the journey is finished. One message from a fourth new `.test` service arrives after watching is stopped.
 - **Unreadable new mailbox.** Two variants of the fake new mailbox: one refuses login, and one has no listener.
 
 **A passing run shows:**
@@ -547,7 +600,7 @@ Starts from: `gmail-forwarding-pending`, `gmail-monitor-proposals`, `gmail-monit
 - The newer Takeout proposes the same two new services as the forwarded path. It proposes nothing for a service already on the checklist, for the dismissed service, or for personal mail.
 - After the newer Takeout is read, the Prepare archive's manifest counts, the checklist rows, and the D08 move results are unchanged. The fake new mailbox logs no APPEND or other write while it is read.
 - Leaving Monitor and coming back keeps pending proposals pending and dismissed proposals dismissed.
-- From `gmail-finished-dormant` or `gmail-finished-deleted`, the late batch's third service is proposed. From `gmail-monitor-stopped`, the fourth service proposes nothing, and the proposals pending before the stop are still there.
+- From `gmail-finished-dormant` or `gmail-finished-deleted`, both at the readable Kestrel Mail, the late batch's third service is proposed. From `gmail-monitor-stopped`, the fourth service proposes nothing, and the proposals pending before the stop are still there. In the variant of `gmail-finished-dormant` at Lumen Box, which the manifest marks unreadable, the late batch proposes nothing and the step says a newer Takeout can be brought in.
 - The step's help says what is watched and that nothing is added until the user accepts it. Checks find these two things, not the wording.
 - With AI off from the start, the step finishes.
 
@@ -615,7 +668,8 @@ There is also a no-send mode. The new address is at one D12 Base provider that t
 - An edited subject with an emoji and an Arabic body are sent intact.
 - Selecting none finishes the phase.
 - In no-send mode, the user is given every selected address and the edited subject and body to copy. The emoji subject and the Arabic body copy out intact.
-- In no-send mode, the copied addresses match the manifest's selected set exactly. Nobody is added, dropped, or listed twice, at 12 and at 500.
+- In no-send mode, the copied addresses match the manifest's selected set. Each selected contact appears once. Nobody is added, dropped, or listed twice, at 12 and at 500. For the contact with two emails, the email the card marks preferred is used, otherwise the first in the card (decided 2026-11-06, E2E-051).
+- The Notify list shows each contact with an email once, including the contact with two emails, with the same email as above.
 - In no-send mode, no fake SMTP server receives a connection, and no message leaves the machine.
 - After the user says they told people, that record is kept, and it survives pause and restart (APP-20).
 - No-send mode finishes with AI off.
@@ -646,7 +700,7 @@ Starts from: `gmail-provider-list`, `gmail-provider-chosen`, `gmail-provider-sna
 - Every row is shown with all five facts. Price states the free tier, and says when a custom domain or encryption needs a paid plan. There is no full price table.
 - The snapshot date is shown, with the advice to check prices on the provider's own site.
 - Nothing is scored, sorted by fit, or hidden, and nothing is picked for the user.
-- The order is the same for Mara, Tomás, Ines, and Dariusz, with AI on or off and advanced mode on or off.
+- The order is the same for Mara, Tomás, Ines, and Dariusz, with AI on or off.
 - Grows shows seven rows that read like Base, and the new date. A Harbor Post pick made under Base is still Harbor Post after Grows loads.
 - Many shows all 40 rows, reachable, with the same five facts in the same places, and none collapsed or filtered away.
 - Single renders, and its one row can be picked.
@@ -667,7 +721,7 @@ Accepted:
 - an uppercase version of the same;
 - `mara.lindqvist+move@newmail.example.net`;
 - a 64-character local part;
-- `tomas@okafor.example.org`, with advanced mode on and with it off;
+- `tomas@okafor.example.org`;
 - an address on a domain that is not the picked provider's, such as `mara.lindqvist@other-provider.example.net` while Kestrel Mail is picked.
 
 Refused:
@@ -683,12 +737,12 @@ Unclear:
 
 **Own-domain run.**
 
-With advanced mode on, Tomás has picked Kestrel Mail and enters the `addr-own-*` fixtures. Both `tomas@okafor.example.org` and the alias `mail@okafor.example.org` are accepted. Tomás then turns advanced mode off and enters `tomas@okafor.example.org` again. It is still accepted, and the own-domain note still shows with its Advanced tag.
+Tomás has picked Kestrel Mail and enters the `addr-own-*` fixtures. Both `tomas@okafor.example.org` and the alias `mail@okafor.example.org` are accepted. The own-domain note shows with its Advanced tag.
 
 **A passing run shows:**
 
 - Each input gets the expected accept or refuse result, and refused inputs keep the user on the address step.
-- The setup step shows the own-domain note with the Advanced tag. It shows for Mara and for Tomás, with advanced mode on and off. The note says that domain registration and DNS happen at the registrar and the provider. Every input gets the same accept or refuse result whatever advanced mode is.
+- The setup step shows the own-domain note with the Advanced tag, for Mara and for Tomás, in every state that reaches setup. The note says that domain registration and DNS happen at the registrar and the provider. Settings has no switch that changes it.
 - An address on a domain that is not the picked provider's, such as `mara.lindqvist@other-provider.example.net` under Kestrel Mail, is accepted and becomes the new address.
 - The guide shown is the one for the picked provider. Its `DLPH-SETUP-GUIDE-<n>` marker matches the pick in the manifest. After a D12 re-pick to a second provider, the step shows that provider's marker and no longer shows the first one.
 - The guide or the step's help names the three things the plugin cannot do: create the account, pay, and pass the provider's identity checks. The help also says what the user does on the provider's site and when to come back. The check looks for each item. It does not check the wording.
@@ -721,12 +775,12 @@ The app password is `fake fake test pass`, and the rotation value is `zzzz yyyy 
 
 **A passing run shows:**
 
-- From `gmail-prepare-started` (Mara, advanced mode off) and from `gmail-imap-ready`, "Bring in your mail" offers the Takeout archive and IMAP. IMAP has the Advanced tag.
+- From `gmail-prepare-started` (Mara) and from `gmail-imap-ready`, "Bring in your mail" offers the Takeout archive and IMAP. IMAP has the Advanced tag.
 - Before anything connects, the step names `imap.gmail.com` and says the connection is read-only and nothing in Gmail is changed, moved, or deleted. The fake server has received no connection yet. The check finds the server name and the read-only statement, not the wording.
 - Entering `zzzz yyyy xxxx wwww` against the normal mode is refused. The step says so and gives an example in the app-password shape. The refusal does not use the danger color. The typed value is not shown back. The example is checked for shape only.
 - Once connected, every folder shows with the message count the fake server holds, matching the manifest for D01 `small`.
 - The summary's mailbox size matches D01 `small`. It says plainly that contacts and calendars need a Takeout archive. It does not show a zero as if they had been counted.
-- The scan over IMAP finds the same rows as the Takeout door. On D17 that means the same 20 rows, counts, dates, and kinds.
+- The scan over IMAP finds the same rows as the Takeout door. On D17 that means the same 20 rows, counts, first and last years, and kinds.
 - The mail copy to D08 copies from this connection. Its GM-10 counts match the Takeout door for the same folders.
 - The Move steps for contacts and calendars say they need a Takeout archive, and each can be skipped. The journey goes on.
 - The fake server logs no write command at any point.
@@ -767,7 +821,7 @@ Starts from: `gmail-ai-on-providers`, `gmail-ai-on-checklist`, `gmail-sender-ask
 | Story | Input |
 | --- | --- |
 | GM-05 | The D12 Base rows on screen, the snapshot date, and the question |
-| GM-28 | One D17 row as shown: organization, category, status, message count, earliest date, latest date, and kinds found |
+| GM-28 | One D17 row as shown: organization, category, status, message count, first and last year, and kinds found |
 | GM-29 | On Find and Check, the shown name and the seen domains, for the five rows listed under GM-29 below. Nothing else, including on a check. Text a tool returns comes back after that request and is not part of it. A question the user types is ordinary chat, listed under GM-29 below. The reply is a structured proposal of sections in the panel. It is stored only when the user saves it, as their sections, and it does not mark the row done. |
 | GM-30 | The two addresses and the current template body |
 
@@ -837,13 +891,16 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 
 | Fixture | What is wrong or unusual | Covers | Reach |
 | --- | --- | --- | --- |
-| `takeout-truncated` | Zip cut off halfway through the mbox, like a download that stopped | GM-01, GM-25 | typed at `gmail-prepare-started`, pick it as the archive |
-| `takeout-split-missing-part` | Part 2 of 3 is missing | GM-01, GM-25 | typed at `gmail-prepare-started`, pick parts 1 and 3 |
+| `takeout-truncated` | Zip cut off halfway through the mbox, like a download that stopped | GM-01 | typed at `gmail-prepare-started`, pick it as the archive |
+| `takeout-split-missing-part` | Part 2 of 3 is missing. Whether part 1 or part 3 is picked, the step names part 2 as missing. There is no checklist and no copied mail | GM-01 | typed at `gmail-prepare-started`, pick part 1, then part 3 |
+| `takeout-split-part-elsewhere` | Parts 1 and 3 are in one folder, and part 2 is in another. Picking part 1 names part 2 as missing. Nothing is read, and there is no checklist and no copied mail | GM-01 | typed at `gmail-prepare-started`, pick part 1 |
+| `takeout-split-two-exports` | The folder also holds a 3-part export with a different seeded timestamp. Picking part 2 of the first export reads only its own parts, and the counts match its manifest | GM-01 | typed at `gmail-prepare-started`, pick part 2 of the first export |
+| `takeout-split-last-missing` | Part 3 of 3 is missing. Asserts nothing yet (see Gaps) | GM-01 | typed at `gmail-prepare-started`, pick part 1 |
 | `takeout-not-takeout` | A valid zip of unrelated files with no Takeout folder | GM-01 | typed at `gmail-prepare-started`, pick it as the archive |
-| `takeout-no-mail-folder` | Takeout with only Drive-like folders | GM-02, GM-25 | typed at `gmail-prepare-started`, pick it as the archive |
+| `takeout-no-mail-folder` | Takeout with only Drive-like folders | GM-02 | typed at `gmail-prepare-started`, pick it as the archive |
 | `takeout-localized` | Folder and mbox names in a non-English account language, with placeholder names until the shape check | GM-01, GM-02 | typed at `gmail-prepare-started`, pick it as the archive |
 | `takeout-path-traversal` | A zip entry named `../../outside.txt` | GM-01 | typed at `gmail-prepare-started`, pick it as the archive |
-| `takeout-zip64` | An archive part over 4 GB, using zip64 | GM-25 | typed at `gmail-prepare-started`, pick it as the archive |
+| `takeout-zip64` | An archive part over 4 GB, using zip64 | GM-01 | typed at `gmail-prepare-started`, pick it as the archive |
 | `mbox-empty` | A zero-byte mbox inside a valid archive | GM-02, GM-07 | typed at `gmail-prepare-started`, pick the archive that holds it |
 | `mbox-no-trailing-newline` | The last message has no final newline | GM-07, GM-10 | typed at `gmail-prepare-started`, pick the archive, then copy the mail |
 | `mbox-from-quoting` | Body lines start with `From ` and `>From `, in mboxrd style | GM-07, GM-10 | typed at `gmail-prepare-started`, pick the archive, then copy the mail |
@@ -877,6 +934,7 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `scan-duplicate-message-id` | The Amazon message appears twice with one Message-ID | GM-13 | typed at `gmail-prepare-started`, pick the D17 variant, then run the scan |
 | `scan-category-only` | `lone-promo.test`, subject "Hi there", label Category Promotions, no other signal | GM-13 | typed at `gmail-prepare-started`, pick the D17 variant, then run the scan |
 | `scan-cc-only` | Mara writes to Jonas and Cc `hello@cc-only.test` | GM-13 | typed at `gmail-prepare-started`, pick the D17 variant, then run the scan |
+| `scan-year-edge-tz` | A D17 variant whose Amazon message is dated `Wed, 31 Dec 2025 23:30:00 -0500`. That is 2026 in UTC, Berlin, and Sydney, and 2025 in the sender's zone. Exactly one of 2025 or 2026 shows. Which one is not asserted (see Gaps) | GM-13 | typed at `gmail-prepare-started`, pick the D17 variant, then run the scan |
 | `add-empty-name` | The typed name is empty, then only spaces, then only a tab and two no-break spaces, then only an ideographic space (U+3000). Each try adds nothing, and the counts are unchanged | GM-32 | typed at `gmail-scan-complete` |
 | `add-already-there` | On `gmail-scan-complete`, typing `<SP>harbor WEEKLY<NBSP>` adds no row. Harbor Weekly opens, and a line says it is already on the list. On `gmail-service-just-added`, typing `<TAB>LUMEN FERRY` gives the same outcome for Lumen Ferry. The counts are unchanged | GM-32 | typed at `gmail-scan-complete`, then `<TAB>LUMEN FERRY` at `gmail-service-just-added` |
 | `vcard-21` | A vCard 2.1 card with quoted-printable fields | GM-08 | typed at `gmail-prepare-started`, pick the archive, then copy contacts |
@@ -885,6 +943,7 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `vcard-no-email-no-name` | One card with no EMAIL, and one card with no FN or N | GM-08, GM-19 | typed at `gmail-prepare-started`, pick the archive, then copy contacts and open Notify |
 | `vcard-photo-large` | A 3 MB base64 PHOTO | GM-08 | typed at `gmail-prepare-started`, pick the archive, then copy contacts |
 | `vcard-dup` | Two cards with the same name and email | GM-08, GM-10 | typed at `gmail-prepare-started`, pick the archive, then copy contacts |
+| `vcard-two-emails-pref` | One card whose first EMAIL is a work address, and whose second is marked preferred: `TYPE=pref` under RFC 2426, and in a 4.0 copy `PREF=1` under RFC 6350. The contact shows once, with the preferred email | GM-19, GM-20 | typed at `gmail-prepare-started`, pick the archive, copy contacts, then open Notify |
 | `ics-no-summary` | An event with no SUMMARY | GM-09 | typed at `gmail-prepare-started`, pick the archive, then copy calendars |
 | `ics-missing-vtimezone` | A TZID referenced but no VTIMEZONE given | GM-09 | typed at `gmail-prepare-started`, pick the archive, then copy calendars |
 | `ics-recurrence-overrides` | RRULE with EXDATE, plus a moved instance through RECURRENCE-ID | GM-09, GM-10 | typed at `gmail-prepare-started`, pick the archive, then copy calendars |
@@ -894,7 +953,7 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `filters-empty` | A filters file with no entries | GM-12 | typed at `gmail-prepare-started`, pick the archive, then open the filters |
 | `filters-deleted-label` | A filter pointing at a label that no longer exists | GM-12 | typed at `gmail-prepare-started`, pick the archive, then open the filters |
 | `addr-inputs` | The D13 accepted, refused, and unclear inputs | GM-06, GM-24 | typed at `gmail-setup-paused` |
-| `addr-own-accept` | Accepted: `tomas@okafor.example.org`, `tomas@mail.okafor.example.org`, `Tomas@OKAFOR.Example.ORG` (the domain compares without case), and `tomas+move@okafor.example.org`, and `tomas@okafor.example.org` with advanced mode off (the own-domain note still shows, with its Advanced tag) | GM-24 | typed at `gmail-advanced-own-domain` |
+| `addr-own-accept` | Accepted: `tomas@okafor.example.org`, `tomas@mail.okafor.example.org`, `Tomas@OKAFOR.Example.ORG` (the domain compares without case), and `tomas+move@okafor.example.org`. The own-domain note shows with its Advanced tag | GM-24 | typed at `gmail-advanced-own-domain` |
 | `addr-own-refuse` | Refused: a zero-width space in the domain, a 65-octet local part, a 64-character label, a 255-octet address, `tomas@@okafor.example.org`, `@okafor.example.org`, `tomas@okafor.invalid`, and `tomas@localhost` | GM-24 | typed at `gmail-advanced-own-domain` |
 | `addr-own-unclear` | No verdict yet (see Gaps): spaces around the address, a pasted display name, `mailto:`, an IDN domain in Unicode and as `xn--`, a Cyrillic `о` for the Latin `o`, `tomás@`, a quoted local part, `tomas@[192.0.2.10]`, a trailing dot, `tomas@okafor`, the old address, and another address on the old domain | GM-24 | typed at `gmail-advanced-own-domain` |
 | `setup-guide-missing` | A synthetic snapshot provider with no setup guide. No verdict yet (see Gaps). Kept apart from the D12 snapshots the passing runs use. | GM-06 | unit |
@@ -961,10 +1020,15 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `own-cancel` | Edit First Harbor Bank's `11-S2` to hold `DLPH-OWN-GUIDE-17-S1`, then Cancel. `11-S2` is unchanged and `17` is nowhere. On a service with no guide, Cancel leaves the gap | GM-31 | typed at `gmail-guides-before-update`, on First Harbor Bank, then on Harbor Weekly |
 | `update-note-cancel` | From `gmail-guides-after-update`, edit S2 and Cancel. `11-S2` is unchanged, and the note is still there | GM-31 | typed at `gmail-guides-after-update`, on First Harbor Bank |
 | `own-note-long` | A pasted note of 100,000 characters with mixed CRLF and LF, a tab, and CJK, ending in `DLPH-OWN-GUIDE-15-NOTE`. The marker survives a restart, an update, and the CSV round trip. Line endings are not asserted. | GM-31, GM-27 | typed at `gmail-guides-before-update`, paste it on Harbor Weekly, then restart and update |
+| `downlink-cancel` | Open the hand-over and cancel. Downlink gains nothing, and the checklist is unchanged | GM-33 | stored in `gmail-downlink-ready` |
+| `downlink-none-ticked` | Untick every row. Downlink gains nothing. Whether Confirm is offered is not asserted | GM-33 | stored in `gmail-downlink-ready` |
+| `downlink-turned-off` | Turn Downlink off in app settings and return to the checklist. Send to Downlink is gone. Turn it on again and it is back | GM-33 | stored in `gmail-downlink-ready` |
+| `downlink-large` | The `large` checklist of 600 services. Every row is listed and reachable in the hand-over, and Downlink gains every ticked row | GM-33 | stored in `gmail-checklist-mixed`, the `large` Downlink variant |
+| `downlink-empty-checklist` | No services. Downlink gains nothing. What the hand-over shows is not asserted | GM-33 | stored in `gmail-scan-empty`, the Downlink variant |
 
 ## Journey states
 
-Every state starts from an empty data folder. Unless a row says otherwise, the user is Mara, advanced mode is off, AI is off, and no model is downloaded.
+Every state starts from an empty data folder. Unless a row says otherwise, the user is Mara, AI is off, and no model is downloaded.
 
 | State | What is already done |
 | --- | --- |
@@ -980,7 +1044,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-provider-repick-after-copy` | The D12 re-pick state: Inbox and Receipts copied, Work not, and Mara back on the provider list. |
 | `gmail-provider-empty-account` | Ines, with the `empty` profile, on the provider list with nothing picked. |
 | `gmail-ai-on-providers` | Same as `gmail-provider-list`, with AI on and the D16 stub. One variant has a provider picked and one stub answer in the panel. |
-| `gmail-setup-paused` | Kestrel Mail is picked, and its setup guide is shown with its `DLPH-SETUP-GUIDE-<n>` marker. No new address is entered. Advanced mode is off, and the own-domain note shows with its Advanced tag. One variant has advanced mode on, with the same note (GM-06 pause and resume, GM-24). |
+| `gmail-setup-paused` | Kestrel Mail is picked, and its setup guide is shown with its `DLPH-SETUP-GUIDE-<n>` marker. No new address is entered. The own-domain note shows with its Advanced tag (GM-06 pause and resume, GM-24). |
 | `gmail-move-ready` | The new address is accepted, and the folder, contact, and calendar choices are shown. One user label is excluded. |
 | `gmail-move-paused` | The mail copy is paused partway through the third folder, against D08 (APP-10, APP-11). |
 | `gmail-move-folder-failed` | One folder is marked failed after the D08 drop. The other folders are copied. |
@@ -988,34 +1052,36 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-forwarding-pending` | A forwarding address was added, and the confirmation is waiting in D09. Keep-a-copy is at its default. |
 | `gmail-filters-reviewed` | The D05 filters and labels are shown, with half marked. |
 | `gmail-scan-partial` | The D04 scan was paused at 50%, and the services found so far are kept. |
-| `gmail-checklist-mixed` | D10 `small` statuses, with two user category moves and a custom order. The script also adds `Lumen Ferry` and marks it skipped. The manifest records the order for each filter it uses. One variant has Shopping collapsed. |
+| `gmail-checklist-mixed` | D10 `small` statuses, with two user category moves and a custom order. The script also adds `Lumen Ferry` and marks it skipped. The manifest records the order for each filter it uses. One variant has Shopping collapsed. One variant has the `large` checklist, with Downlink installed and on. |
 | `gmail-notify-partial-fail` | 12 recipients, with the template edited. The send ended with the `smtp-partial` failures. |
 | `gmail-notify-ready` | Mara. D10 `small` checklist. D06 `small` contacts copied. The new address is at a provider the plugin can send from, with the D11 fake SMTP server in all-accepted mode. Notify shows the contacts and the template filled with her old and new addresses. No recipient is selected and nothing is sent. One variant has AI on with the D16 stub (GM-30). |
 | `gmail-notify-guided` | Same as `gmail-notify-partial-fail` for recipients and the edited template, but the new address is at the D11 no-send provider. The addresses and the message to copy are shown, and the user has not said they told anyone. One variant has the record done. One variant has the 500-recipient set selected, with the `notify-no-send` subject and body. |
-| `gmail-monitor-proposals` | Monitor is active, with the D09 stragglers: two proposals pending and one dismissed. |
+| `gmail-monitor-proposals` | Monitor is active at Kestrel Mail, which the manifest marks readable. The D08 fake new mailbox holds the D09 stragglers: two proposals pending and one dismissed. |
 | `gmail-retire-ready` | Monitor is left. The user is on the Takeout backup step. One variant has no row to do, as in `retire-none-to-do`. One has only `Lumen Ferry`, added by name, to do, as in `retire-added-name-to-do`. |
-| `gmail-finished-dormant` | The backup is marked done, dormant is chosen, and the journey is finished. Watching is still on. |
-| `gmail-finished-deleted` | The backup is skipped with confirmation. Delete is confirmed and the user continues to Google's delete page (link stub). The journey is finished. Watching is still on. |
+| `gmail-finished-dormant` | The backup is marked done, dormant is chosen, and the journey is finished. Watching is still on. The provider and mailbox are those of `gmail-monitor-proposals`. One variant is at Lumen Box, which the manifest marks unreadable. |
+| `gmail-finished-deleted` | The backup is skipped with confirmation. Delete is confirmed and the user continues to Google's delete page (link stub). The journey is finished. Watching is still on. The provider and mailbox are those of `gmail-monitor-proposals`. |
 | `gmail-monitor-unreadable` | Monitor is active, and the fake new mailbox refuses login. No proposals yet. One variant has nothing listening where the new mailbox should be. |
 | `gmail-monitor-newer-takeout` | From `gmail-monitor-unreadable`, D09's newer Takeout has been read. Two proposals are pending. |
 | `gmail-monitor-stopped` | From `gmail-finished-dormant`, the user returned to Monitor and stopped watching. |
 | `gmail-empty-account` | Ines, with the `empty` profile loaded and the summary shown. |
-| `gmail-advanced-imap` | Tomás, advanced mode on, connected by D14 with the app password saved. The summary is shown. |
-| `gmail-imap-ready` | Tomás, advanced mode on, on "Bring in your mail". The D14 fake Gmail server is running in its normal mode. Nothing is entered and nothing has connected. One variant has advanced mode off. |
+| `gmail-advanced-imap` | Tomás, connected by D14 with the app password saved. The summary is shown. |
+| `gmail-imap-ready` | Tomás, on "Bring in your mail". The D14 fake Gmail server is running in its normal mode. Nothing is entered and nothing has connected. |
 | `gmail-imap-copied` | From `gmail-advanced-imap`, the scan has finished over IMAP, and Inbox is copied to the D08 fake mailbox. Contacts and calendars were skipped. The app password is still saved. |
-| `gmail-advanced-own-domain` | Tomás, advanced mode on, with a provider picked, at setup with `tomas@okafor.example.org` entered. One variant has advanced mode off. |
+| `gmail-advanced-own-domain` | Tomás, with a provider picked, at setup with `tomas@okafor.example.org` entered. |
 | `gmail-ai-on-checklist` | Same as `gmail-checklist-mixed`, with AI on in app settings and the D16 stub assistant. |
 | `gmail-scan-not-started` | Mara, AI off, D17 chosen, scan not run, step explanation visible. |
 | `gmail-scan-paused-early` | Paused after D17 message 4. Netflix and Amazon are kept. |
 | `gmail-scan-paused-mid` | Paused after D17 message 6. Bright Loom is kept as well. |
 | `gmail-scan-complete` | All 20 D17 rows. AI off. Explanation visible. Mailbox unchanged. |
 | `gmail-scan-help-hidden` | `gmail-scan-complete` with the explanation hidden. After a restart it is still hidden. |
-| `gmail-scan-empty` | Ines, scan finished, zero rows, explanation visible, AI off. |
+| `gmail-scan-empty` | Ines, scan finished, zero rows, explanation visible, AI off. One variant has Downlink installed and on. |
 | `gmail-service-just-added` | From `gmail-scan-complete`. `Lumen Ferry` is present, marked as added, to do, Unsorted. Every row is to do, so the filter "done" matches none and shows an empty list. Scanned rows have no Remove. |
 | `gmail-service-added-edited` | From `gmail-service-just-added`, the script runs in order. Mara moves Lumen Ferry to Shopping, marks it skipped, and writes one own section holding `DLPH-OWN-GUIDE-4`. After pause, then restart, then an app update, all of it remains. |
 | `gmail-service-added-removed` | From `gmail-service-added-edited`, Mara taps Remove. The confirm says that its status and her guide go with it. Keep it leaves everything unchanged. Remove leaves the 20 scanned rows. No Lumen Ferry row remains, `DLPH-OWN-GUIDE-4` is nowhere in the checklist, and the counts match `gmail-scan-complete`. |
-| `gmail-checklist-ready-to-export` | Tomás, advanced mode on, AI never turned on, app password stored. Catalog v1 from D20 is loaded. The script runs in order: 1. add the three D19 names; 2. move each row whose D19 category differs from its scan category, in table order (the manifest lists the scan category of each row); 3. mark the D19 statuses in table order; 4. write the four own guides; 5. move `clock-shop.test` above `key-locker.test`; 6. update the plugin from catalog v1 to v2; 7. filter to to do; 8. collapse Shopping; 9. export Markdown, then CSV. One variant has advanced mode off. |
-| `gmail-guides-before-update` | The D20 before-update script is done, on catalog v1. |
+| `gmail-checklist-ready-to-export` | Tomás, AI never turned on, app password stored. The app runs on its shipped catalog. In unit tests, D20's dataset-local catalog v1 is loaded beside it. The script runs in order: 1. add the three D19 names; 2. move each row whose D19 category differs from its scan category, in table order (the manifest lists the scan category of each row); 3. mark the D19 statuses in table order; 4. write the four D19 own guides, exactly as D19 gives them, on those four rows and no other; 5. move `clock-shop.test` above `key-locker.test`; 6. in unit tests, swap the dataset-local catalog from v1 to v2 as a plugin update, leaving the shipped catalog as it was; 7. filter to to do; 8. collapse Shopping; 9. export Markdown, then CSV. |
+| `gmail-guides-before-update` | Mara. D20's dataset-local catalog v1 is loaded beside the shipped catalog, and the D20 before-update script is done. Unit tests only (E2E-049). |
+| `gmail-downlink-ready` | Tomás. `gmail-checklist-ready-to-export` through step 8, with the filter on to do and Shopping collapsed. Nothing is exported. Downlink is installed and on, and holds no services. AI never turned on. One variant has Downlink installed and off, and one has it not installed. |
+| `gmail-downlink-sent` | From `gmail-downlink-ready`, the D21 first send is done. Downlink holds the 21 services. |
 | `gmail-guides-after-update` | `gmail-guides-before-update`, then the update to catalog v2. First Harbor Bank's note is pending. |
 | `gmail-sender-asked` | AI on. Mara asks about the First Harbor row. The prompt is that visible row. A scripted stub answers "This should be Newsletters." The category stays Finance and the status stays done. |
 | `gmail-guide-assistant-ready` | Tomás, `gmail-scan-complete` reached, AI on with the stub assistant. The fixed script adds `Lumen Ferry`, writes row C's own sections and row D's note, and sets their statuses. The tool stub starts unconnected, with neither tool allowed. The expected checklist goes in the manifest. |
@@ -1065,7 +1131,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **An added name that is in the catalog.** Resolved 2026-10-29. `Quay Lockers` stays Unsorted and to do, and shows the catalog's shipped guide.
 - **Address markers.** The D17 addresses do not carry `dlph-addr-<n>` as the rules ask, and D17 is already built. D19 checks for no addresses against the literal list in the D17 manifest instead.
 - **What a collapsed section shows.** APP-24 is outside what the designer may read. A count of steps or links on a collapsed section is not asserted.
-- **A real domain's shipped guide.** It comes from the shipped catalog, which the test data cannot know, so Netflix's guide column is not asserted.
+- **A real domain's shipped guide.** It comes from the shipped catalog, which the test data cannot know. Resolved 2026-11-06 (E2E-049): D19's and D20's shipped-guide lines are checked in unit tests on the dataset-local catalog, and the E2E walk asserts nothing about a shipped guide.
 - **The update note in the export.** Resolved 2026-10-29. The export does not say whether our guide was updated.
 - **Cancel in the editor.** Resolved 2026-10-29. Cancel changes nothing and does not clear the note. Only Save or "Use our guide" does.
 - **Saving no sections.** Resolved 2026-10-29. Save drops blank sections and blank buttons. If nothing is left, Save works like Clear.
@@ -1073,7 +1139,7 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **Own guide length.** Resolved 2026-10-29. There is no limit. `own-note-long` checks a long note.
 - **Providers that cannot send.** GM-20 does not say which providers the plugin cannot send from. The data marks one invented provider in the manifest and asserts nothing about real providers.
 - **Telling only some.** GM-20 does not say whether the user can record telling only some of the selected people, or only all of them. The data records all 12 and asserts nothing about a partial record.
-- **Two emails.** GM-20 does not say which address is copied for a contact with two emails, or whether the copy is one list or one address at a time. The data checks only that the copied set matches the manifest's selection.
+- **Two emails.** Resolved 2026-11-06 (E2E-051): a contact with two emails uses the one the card marks preferred, otherwise the first in the card. `vcard-two-emails-pref` tests it. GM-20 still does not say whether the copy is one list or one address at a time.
 - **Told by copying.** GM-20 does not say whether recipients told this way can be selected again later, or how they show next to those sent by SMTP. The data asserts nothing about this.
 - **GM-29 typed questions.** Resolved for the tool and the proposal: only Find and Check call the tool or make a proposal. The story does not say what a typed question's prompt holds beyond the question, such as the open proposal it is about or the shown name. Data asserts only what the prompt must not hold.
 - **GM-29 link in a chat reply.** The link line says "a link in a proposal". The story does not say whether a link in a typed-question reply shows in full, opens, or is marked. Data asserts nothing about it.
@@ -1092,19 +1158,24 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **A button on `http://`.** The resolved gap says any other scheme is refused. GM-31 asks for a web address, and `http://` is one. `own-link-address` does not use it until this is settled.
 - **A blank made of spaces.** GM-31 does not say whether a section of only spaces is blank. `own-save-blanks` uses empty fields only.
 - **A paragraphs-only guide.** GM-16 lets it have no source. The stories do not say what the service shows then.
-- **Advanced mode.** Since APP-19 changed, the own-domain note and the IMAP door show for everyone with an Advanced tag. The stories no longer say what the advanced mode setting changes. The data keeps it in the personas and checks that both show with it on and off.
+- **Advanced mode.** Resolved 2026-11-06 (E2E-048). Settings has no advanced-mode setting. The own-domain note and the IMAP door show for everyone, with the Advanced tag, and no dataset switches a mode.
 - **The shown IMAP server.** GM-26 shows `imap.gmail.com`, but tests connect to a local fake with the network blocked. How the test points the plugin at the fake without changing the shown name is an implementation question. Data asserts only the shown name and the connection to the fake.
 - **Live counts.** GM-26 says the folder counts are read live. It does not say whether they refresh while the step stays open. `imap-folder-count-changed` checks only on reopen.
 - **Password without spaces.** GM-26 does not say whether the no-space form of the app password is accepted or refused. D14's mode has no expected result.
 - **Reconnecting after disconnect.** GM-26 keeps what was scanned. It does not say whether a scan over a new connection merges with those rows or repeats them. Data asserts nothing about it.
-- **D20's persona.** D20 says Tomás, but `gmail-scan-complete` is Mara by default. Noted 2026-11-05 for the next refresh.
-- **GM-25 in D02 and D03.** GM-25 was removed, but D02 and D03 and some fixture rows still list it. Noted 2026-11-05 for the next refresh.
+- **D20's persona.** Resolved 2026-11-06. D20 is Mara, as `gmail-scan-complete` is.
+- **GM-25 in D02 and D03.** Resolved 2026-11-06. The GM-25 tags and the bare-mbox variant are gone.
+- **Split archive names.** GM-01 names the missing part. If Takeout's part names do not state how many parts there are, a missing last part cannot be told apart from a whole archive. `takeout-split-last-missing` asserts nothing until the shape check confirms the naming.
+- **Split archive shown name and size.** GM-01 shows the file name and size before reading. For a split archive it does not say whether that is the picked part or all parts together. D02 does not assert it.
+- **Year at a boundary.** GM-13 shows years. It does not say whether the user's zone, the sender's zone, or UTC decides the year of a message near midnight on 31 December. `scan-year-edge-tz` asserts only that one year shows.
+- **One-year rows.** GM-13 does not say how a row whose first and last year match shows. D17 asserts the year only.
+- **Send to Downlink, the receiving side.** APP-37 and DR-05 are outside this spec's reading. D21 checks what Downlink holds after a send. It does not check how Downlink matches a service already there, how it shows an added service with no domains, or what it does with one it already holds that the user typed.
+- **Send to Downlink, which domains.** GM-33 says each service shows its domains. It does not say whether those are the seen subdomains, the organization domain, or both. D21 accepts any of the allowed set.
 
 ## Proposed rules
 
 From the 2026-11-05 refresh, waiting for Ken to accept or drop each one.
 
-- An own-domain address is accepted, and the own-domain note shows with its Advanced tag, whether advanced mode is on or off (GM-24). This replaces the 2026-10-29 line "Only the own-domain note depends on advanced mode".
 - "Any domain" in GM-24 still refuses `localhost` and `.invalid`, because RFC 6761 reserves them and no mail can arrive there.
 - `imap.gmail.com` may appear as the server name the step shows. No test connects to it. Tests use the local fake with the network blocked (GM-26).
 - The example in the refused-password message is checked for the four-groups-of-four shape only. It never equals the typed value, a stored password, or a canary (GM-26).
