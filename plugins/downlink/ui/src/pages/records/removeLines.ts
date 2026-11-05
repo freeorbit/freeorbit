@@ -15,6 +15,7 @@ export interface RemoveLines {
 
 const BACKUPS = "Backups made before today still hold them.";
 
+/** The remove dialog's title and lines: what goes, what stays, and what a sent letter still means (DR-17). */
 export function removeLines(removal: DownlinkRemoval): RemoveLines {
   const { company, companyGoes, requests, sent } = removal;
   const check = removal.checkOn ? `, and the check on ${shortDate(removal.checkOn)}` : "";

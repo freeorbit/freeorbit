@@ -76,7 +76,11 @@ pub fn compose(
     let name = or_blank(&details.name, BLANK_NAME, &mut blanks);
     let account = or_blank(&details.account, BLANK_ACCOUNT, &mut blanks);
     let due = due_date(written, law.rule.months);
-    let mut parts = vec![law.letter.opening.replace("{company}", company.trim())];
+    // The letter says when it was written, above the greeting (DR-07, E2E-010).
+    let mut parts = vec![
+        long_date(written),
+        law.letter.opening.replace("{company}", company.trim()),
+    ];
     for right in law.rights.iter().filter(|right| rights.contains(&right.id)) {
         let mut part = right.part.trim().to_owned();
         if part.contains("{correction}") {
@@ -177,7 +181,7 @@ mod tests {
         );
         assert!(letter.blanks.is_empty());
         let text = &letter.text;
-        assert!(text.starts_with("Dear Streamly privacy team,"));
+        assert!(text.starts_with("4 November 2026\n\nDear Streamly privacy team,"));
         let access = text.find("article 15").unwrap();
         let correction = text.find("article 16").unwrap();
         assert!(access < correction, "access comes before correction");

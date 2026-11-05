@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
+import { commands, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { today } from "../today.ts";
 import { DetailsForm } from "./DetailsForm.tsx";
+import { keepLetter } from "./keepLetter.ts";
 import styles from "./Requests.module.css";
 
 /** "your name" and "the address you use with them" as one sentence's subject. */
@@ -29,20 +30,51 @@ export function LetterStep({
   onNext: () => void;
 }) {
   const [text, setText] = useState(view.letter);
-  const { busy, error, run } = useAction();
+  const { busy, error, setError, run } = useAction();
   const byHand = view.law === null;
   const name = view.company.name;
+  // The letter as last kept, and as typed now, so leaving the step any way keeps it (E2E-003).
+  const kept = useRef(view.letter);
+  const typed = useRef(text);
+  const mounted = useRef(true);
+  typed.current = text;
 
-  async function saveText() {
-    if (text === view.letter) return;
-    await run(async () => {
-      onView(await unwrap(commands.downlinkSetLetter(view.id, text, today())));
+  // Save the letter if it changed. A failure is thrown, and the next keep tries again.
+  async function save(next: string) {
+    await keepLetter(kept, next, async (letter) => {
+      const saved = await unwrap(commands.downlinkSetLetter(view.id, letter, today()));
+      if (mounted.current) onView(saved);
     });
   }
+
+  // Keep quietly, showing a failure in the error line.
+  async function keep(next: string) {
+    try {
+      await save(next);
+    } catch (err) {
+      if (mounted.current) setError(errorText(err));
+    }
+  }
+
+  // Keep the letter shortly after typing stops, as the details are kept.
+  useEffect(() => {
+    const wait = setTimeout(() => void keep(text), 500);
+    return () => clearTimeout(wait);
+  }, [text]);
+
+  // Leaving for another company or step keeps what was typed; the page it leaves for loads its own.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      void keep(typed.current);
+    };
+  }, []);
 
   async function useTemplate() {
     await run(async () => {
       const saved = await unwrap(commands.downlinkSetLetter(view.id, null, today()));
+      kept.current = saved.letter;
       onView(saved);
       setText(saved.letter);
     });
@@ -57,7 +89,7 @@ export function LetterStep({
         </StepHelp>
       ) : (
         <StepHelp stepId="letter" title="About the letter">
-          {`The template is the wording the law asks for, filled in for ${name}. It asks only for what they need to find you, and it needs no reason for asking. Edit anything.`}
+          {`The template is the wording the law asks for, filled in for ${name.endsWith(".") ? name.slice(0, -1) : name}. It asks only for what they need to find you, and it needs no reason for asking. Edit anything.`}
         </StepHelp>
       )}
 
@@ -66,7 +98,10 @@ export function LetterStep({
           view={view}
           onSaved={(saved) => {
             onView(saved);
-            if (!saved.edited) setText(saved.letter);
+            if (!saved.edited) {
+              kept.current = saved.letter;
+              setText(saved.letter);
+            }
           }}
         />
       )}
@@ -87,7 +122,7 @@ export function LetterStep({
         placeholder={byHand ? "Write your letter here, or paste one you wrote elsewhere." : undefined}
         disabled={busy}
         onChange={(event) => setText(event.target.value)}
-        onBlur={() => void saveText()}
+        onBlur={() => void keep(text)}
       />
       <p className={styles.faint}>
         {byHand
@@ -98,7 +133,16 @@ export function LetterStep({
         <span className={styles.muted}>
           {byHand ? (text.trim() ? "" : "The letter is empty.") : view.blanks.length ? blanksLine(view.blanks) : ""}
         </span>
-        <Button disabled={busy} onClick={onBack}>
+        <Button
+          disabled={busy}
+          onClick={() =>
+            // A failed save stays on the step with its error, so the edit is not lost (ERR-015).
+            void run(async () => {
+              await save(text);
+              onBack();
+            })
+          }
+        >
           Back
         </Button>
         <Button
@@ -106,7 +150,7 @@ export function LetterStep({
           disabled={busy || !text.trim()}
           onClick={() =>
             void run(async () => {
-              if (text !== view.letter) onView(await unwrap(commands.downlinkSetLetter(view.id, text, today())));
+              await save(text);
               onNext();
             })
           }

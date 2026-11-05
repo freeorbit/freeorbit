@@ -225,14 +225,21 @@ pub(super) fn closed_of(events: &[Event]) -> Option<Closed> {
     closed
 }
 
-/// What was asked, as a letter says it after "for" (from each right's `asked`).
-fn asked(source: &Source<'_>) -> String {
+/// What was asked, as a letter says it after "for": to the company from each
+/// right's `asked`, or to the regulator from its `complained` (E2E-009).
+fn asked(source: &Source<'_>, to_regulator: bool) -> String {
     let phrases: Vec<&str> = source
         .law
         .rights
         .iter()
         .filter(|right| source.rights.contains(&right.id))
-        .map(|right| right.asked.as_str())
+        .map(|right| {
+            if to_regulator {
+                right.complained.as_str()
+            } else {
+                right.asked.as_str()
+            }
+        })
         .collect();
     phrases.join(", and for ")
 }
@@ -300,20 +307,20 @@ fn problem(source: &Source<'_>) -> String {
             .unwrap_or_default();
         return format!("On {} you refused it{reason}.", long_date(refused.on));
     }
+    // The reminder names the due date whatever went wrong (DR-12, E2E-008).
+    let due = source
+        .deadline
+        .and_then(|line| line.due)
+        .map(|due| format!("The law gave you until {} to answer. ", long_date(due)))
+        .unwrap_or_default();
     if let (Status::AnsweredInPart, Some(answered)) = (source.status, answered) {
         return format!(
-            "You answered on {}, but left out {}.",
+            "{due}You answered on {}, but left out {}.",
             long_date(answered.on),
             missing(source, answered).join(", ").to_lowercase()
         );
     }
-    match source.deadline.and_then(|line| line.due) {
-        Some(due) => format!(
-            "The law gave you until {} to answer. I have not had an answer.",
-            long_date(due)
-        ),
-        None => "I have not had an answer.".into(),
-    }
+    format!("{due}I have not had an answer.")
 }
 
 /// The full answer's things that did not come in this answer.
@@ -347,7 +354,8 @@ fn fill(template: &str, source: &Source<'_>) -> String {
         )
         .replace("{sent_date}", &long_date(source.sent))
         .replace("{articles}", &articles(source))
-        .replace("{asked}", &asked(source))
+        .replace("{asked}", &asked(source, false))
+        .replace("{complained}", &asked(source, true))
         .replace("{wrong}", wrong(source))
         .replace("{problem}", &problem(source))
         .replace("{history}", &history(source))
@@ -359,8 +367,29 @@ fn fill(template: &str, source: &Source<'_>) -> String {
                 .map(|r| r.name.strip_prefix("The ").unwrap_or(&r.name))
                 .unwrap_or("[the regulator]"),
         )
+        // A reference the company gave goes in each later letter to them (DR-10, E2E-007).
+        .replace("{reference_line}", &reference_line(source, false))
+        .replace("{company_reference_line}", &reference_line(source, true))
         .replace("{account}", account)
         .replace("{name}", &name)
+}
+
+/// The reference line from the law file, "\nMy reference with you: X" for the
+/// company or "with Kestrel Bank" for the regulator, or nothing when none is kept.
+fn reference_line(source: &Source<'_>, to_regulator: bool) -> String {
+    let reference = source.details.reference.trim();
+    if reference.is_empty() {
+        return String::new();
+    }
+    let letter = &source.law.letter;
+    let line = if to_regulator {
+        letter
+            .reference_regulator
+            .replace("{company}", source.company)
+    } else {
+        letter.reference.clone()
+    };
+    format!("\n{}", line.replace("{reference}", reference))
 }
 
 pub(super) fn reminder_letter(source: &Source<'_>) -> String {
@@ -400,7 +429,13 @@ fn history(source: &Source<'_>) -> String {
                     missing(source, event).join(", ").to_lowercase()
                 )
             }),
-            EventKind::Refused => Some("They refused.".to_owned()),
+            // What they gave as the reason goes to the regulator too (DR-13, E2E-009).
+            EventKind::Refused => Some(match event.value.as_deref() {
+                Some(why) if !why.trim().is_empty() => {
+                    format!("They refused, saying: \"{}\".", why.trim())
+                }
+                _ => "They refused.".to_owned(),
+            }),
             EventKind::ReminderSent => Some("I sent a reminder.".to_owned()),
             _ => None,
         };
@@ -410,8 +445,17 @@ fn history(source: &Source<'_>) -> String {
     }
     if source.late {
         if let Some(due) = source.deadline.and_then(|line| line.due) {
-            lines.push((due, "The deadline passed with no answer.".to_owned()));
-            lines.push((source.today, "Still no answer.".to_owned()));
+            // A late answer in part still owes the rest (E2E-004).
+            let (passed, still) = if source.status == Status::AnsweredInPart {
+                (
+                    "The deadline passed without the rest.",
+                    "Still not the rest.",
+                )
+            } else {
+                ("The deadline passed with no answer.", "Still no answer.")
+            };
+            lines.push((due, passed.to_owned()));
+            lines.push((source.today, still.to_owned()));
         }
     }
     lines.sort_by_key(|(on, _)| *on);

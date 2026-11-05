@@ -3,6 +3,9 @@ import { useState } from "react";
 import { openMailDraft, type RequestView } from "@freeorbit/plugin-client";
 import { Button } from "@freeorbit/ui-kit";
 
+import { shortDate } from "../../companyLines.ts";
+import { today } from "../../today.ts";
+import { copyText } from "../copy.ts";
 import { mailDraft } from "../mailDraft.ts";
 import styles from "../Requests.module.css";
 
@@ -12,6 +15,8 @@ export function ReplyBox({
   open,
   busy,
   run,
+  asked,
+  replied,
   onOpen,
   onMarkSent,
 }: {
@@ -19,10 +24,15 @@ export function ReplyBox({
   open: boolean;
   busy: boolean;
   run: (work: () => Promise<unknown>) => Promise<boolean>;
+  /** The day they asked for proof, the earliest the reply can be dated. */
+  asked: string | null;
+  /** The day the reply to this request for proof was marked sent, if it was. */
+  replied: string | null;
   onOpen: () => void;
-  onMarkSent: () => void;
+  onMarkSent: (on: string) => void;
 }) {
   const [note, setNote] = useState<string | null>(null);
+  const [sentOn, setSentOn] = useState(today());
   const email = view.company.contact.email;
 
   return (
@@ -40,8 +50,11 @@ export function ReplyBox({
               disabled={busy}
               onClick={() =>
                 void run(async () => {
-                  await navigator.clipboard.writeText(view.idReply);
-                  setNote("The reply is copied.");
+                  setNote(
+                    (await copyText(view.idReply))
+                      ? "The reply is copied."
+                      : "Downlink could not copy the reply. Select it above and copy it yourself.",
+                  );
                 })
               }
             >
@@ -53,20 +66,46 @@ export function ReplyBox({
                 onClick={() =>
                   void run(async () => {
                     const { address, bodyLeftOut } = mailDraft(email, "Proof of identity for my data request", view.idReply);
-                    if (bodyLeftOut) await navigator.clipboard.writeText(view.idReply);
+                    const copied = bodyLeftOut && (await copyText(view.idReply));
                     await openMailDraft(address);
-                    setNote("The draft is open in your mail app. Nothing is sent until you send it there.");
+                    setNote(
+                      !bodyLeftOut
+                        ? "The draft is open in your mail app. Nothing is sent until you send it there."
+                        : copied
+                          ? "The reply is too long for a mail draft, so the draft has the subject only. It is copied: paste it in."
+                          : "The reply is too long for a mail draft, so the draft has the subject only. Select it above and copy it yourself.",
+                    );
                   })
                 }
               >
                 Open as a draft
               </Button>
             )}
-            <Button variant="primary" disabled={busy} onClick={onMarkSent}>
-              Mark reply sent
-            </Button>
+            {!replied && (
+              <span className={styles.inlineField}>
+                <label htmlFor="reply-on">On:</label>
+                <input
+                  id="reply-on"
+                  type="date"
+                  className={styles.input}
+                  value={sentOn}
+                  min={asked ?? view.sentOn ?? undefined}
+                  max={today()}
+                  onChange={(event) => event.target.value && setSentOn(event.target.value)}
+                />
+              </span>
+            )}
+            {!replied && (
+              <Button variant="primary" disabled={busy} onClick={() => onMarkSent(sentOn)}>
+                Mark reply sent
+              </Button>
+            )}
           </div>
-          <p className={styles.muted}>Marking it sent adds it to the progress, with today's date. The deadline stays paused.</p>
+          <p className={styles.muted}>
+            {replied
+              ? `Reply marked sent ${shortDate(replied)}. The deadline stays paused.`
+              : "Marking it sent adds it to the progress, with this date. The deadline stays paused."}
+          </p>
         </>
       ) : (
         <div className={styles.buttons}>

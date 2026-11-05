@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 9c84f46 on 2026-11-05, diff, plus uncommitted changes.
+Last reviewed: 80d37ae on 2026-11-05, diff, plus uncommitted changes.
 Deep reviewed: 4d59535 on 2026-11-05.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `9c84f46..80d37ae` and uncommitted | 2026-11-05 | diff |
 | `4d59535..9c84f46` and uncommitted | 2026-11-05 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,25 +29,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [E2E-021](#e2e-021) | Info | accepted | The scenarios use the real shipped company list, not the spec's test list | downlink scenarios |
-| [E2E-020](#e2e-020) | Low | accepted | Copy the letter fails with a raw browser error, and the long letter's draft does not open | dr-requests-send |
-| [E2E-019](#e2e-019) | Low | accepted | A double full stop, and Write a reminder shown twice | dr-requests-letter, dr-requests-extended |
-| [E2E-018](#e2e-018) | Low | accepted | Nothing is ticked on Ask, though the frame ticks A copy | dr-requests-ask |
-| [E2E-017](#e2e-017) | Low | accepted | A company already on the list cannot be opened from the search | dr-prepare-companies |
-| [E2E-016](#e2e-016) | Low | accepted | A 500-character name runs under Edit and Remove, and the Saved line runs past the card | dr-prepare-companies-list |
-| [E2E-015](#e2e-015) | Low | accepted | A quoted local-part email is refused | dr-prepare-add |
-| [E2E-014](#e2e-014) | Low | accepted | An http:// form address is accepted though the message says a web address starts with https:// | dr-prepare-add |
-| [E2E-013](#e2e-013) | Low | accepted | The Requests header says "Nothing needs you" while a check is due | Requests header |
-| [E2E-012](#e2e-012) | Low | accepted | A paused request's history still says "Due 2 Apr" | dr-requests-id |
-| [E2E-011](#e2e-011) | Low | accepted | No way to record a second ID request while paused | dr-requests-id |
-| [E2E-010](#e2e-010) | Low | accepted | The letter does not carry today's date | dr-requests-letter |
-| [E2E-009](#e2e-009) | Low | accepted | The complaint leaves out the refusal reason, and says "you hold" to the regulator | dr-requests-complaint |
-| [E2E-008](#e2e-008) | Low | accepted | The reminder has no date when marked sent, and its letter omits the due date | dr-requests-reminder |
-| [E2E-007](#e2e-007) | Medium | accepted | A noted reference is not carried into the reminder | dr-requests-reminder |
-| [E2E-006](#e2e-006) | Medium | accepted | The too-far reply is dated today with no date field, and can be marked twice | dr-requests-id-reply |
-| [E2E-005](#e2e-005) | Medium | accepted | A proof date before the ID request is accepted, and the request stays paused | dr-requests-id |
-| [E2E-004](#e2e-004) | Medium | accepted | A late request answered in part is not counted or listed as late | Overview and Requests header |
-| [E2E-003](#e2e-003) | Medium | accepted | Letter edits are lost when the user leaves the letter step any way but Next | dr-requests-letter |
+| [MOD-075](#mod-075) | Low | accepted | follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes | plugins/downlink/backend/src/requests/follow.rs |
 | [MOD-071](#mod-071) | Low | deferred | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
@@ -64,16 +47,20 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [E2E-001](#e2e-001) | Low | fixed | Export gives no sign that the file was saved | dr-requests-ask, Export |
-| [ERR-014](#err-014) | Low | fixed | RemoveDialog shows no way out when the removal lookup fails | plugins/downlink/ui/src/pages/records/RemoveDialog.tsx:25 |
-| [MOD-073](#mod-073) | Low | fixed | csv_cell is copied from Uplink, and the copies already differ | plugins/downlink/backend/src/export.rs:207 |
-| [CMT-018](#cmt-018) | Info | fixed | A test-data stub names chunk 28, which is done | tools/testdata/src/downlink/mod.rs:34 |
+| [E2E-003](#e2e-003) | Medium | fixed | Letter edits are lost when the user leaves the letter step any way but Next | dr-requests-letter |
+| [CMT-019](#cmt-019) | Info | fixed | removeLines has no comment | plugins/downlink/ui/src/pages/records/removeLines.ts:18 |
+| [MOD-077](#mod-077) | Info | fixed | owes_answer and days_late now decide "owes an answer" in two places | plugins/downlink/backend/src/requests/progress.rs:266 |
+| [MOD-076](#mod-076) | Low | fixed | The regulator's reference line is built by replacing "with you" in a law-file string | plugins/downlink/backend/src/requests/follow.rs:392 |
+| [ERR-015](#err-015) | Medium | fixed | A failed letter save is marked as kept, so the next Back or Next skips the retry | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:43 |
+| [E2E-021](#e2e-021) | Info | fixed | The scenarios use the real shipped company list, not the spec's test list | downlink scenarios |
+| [E2E-020](#e2e-020) | Low | fixed | Copy the letter fails with a raw browser error, and the long letter's draft does not open | dr-requests-send |
+| [E2E-019](#e2e-019) | Low | fixed | A double full stop, and Write a reminder shown twice | dr-requests-letter, dr-requests-extended |
+| [E2E-013](#e2e-013) | Low | fixed | The Requests header says "Nothing needs you" while a check is due | Requests header |
+| [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 | [CMT-017](#cmt-017) | Low | fixed | Store helpers and the downlink Overview lack their comment | plugins/downlink/backend/src/requests/store.rs:32 |
-| [MOD-072](#mod-072) | Low | fixed | follow.rs repeats the event insert and the name fallback | plugins/downlink/backend/src/requests/follow.rs:444 |
 | [TEST-007](#test-007) | Low | fixed | Where a sent request opens, and the path's statuses, have no test | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:28 |
 | [MOD-070](#mod-070) | Low | fixed | view::request and mark are over the function limit | plugins/downlink/backend/src/requests/view.rs:343 |
 | [ERR-013](#err-013) | Low | fixed | The close dialog's default check has no error path, and its label repeats the six months | plugins/downlink/ui/src/pages/requests/follow/CloseDialog.tsx:36 |
-| [ERR-012](#err-012) | Low | fixed | Close and Check again write in several steps, not one | plugins/downlink/backend/src/requests/follow.rs:487 |
 | [MOD-069](#mod-069) | Low | fixed | The list and overview work out the reminder and complaint rules again, and disagree with Rust | plugins/downlink/ui/src/pages/requests/follow/followLines.ts:17 |
 | [MOD-060](#mod-060) | Low | fixed | The UI works out a request's status rules again, and picks the last answer in a different order from Rust | plugins/downlink/ui/src/pages/requests/DueBox.tsx:59 |
 | [UI-009](#ui-009) | Medium | fixed | An answer marked on a request kept by hand always reads "Answered in part" | plugins/downlink/backend/src/requests/view.rs:229 |
@@ -81,328 +68,21 @@ Three groups, by what is left to do:
 
 ## Open
 
-### E2E-021
+### MOD-075
 
-**The scenarios use the real shipped company list, not the spec's test list**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | High |
-| Rule | D3, D4, D6 |
-| Note | Replayed 2026-11-05. Replay: `downlink-residence-set › … type "Search the list of companies" kettle` The Info is a question for Ken, not a fault. |
-| Found | 2026-11-05 |
-| Evidence | "kettle" finds nothing, and the picked companies are 123Greetings.com Inc., 1plusX GmbH, and IONOS Cloud Ltd., not the spec's Bright Kettle, Zalando, and Fjordline. |
-| Why it matters | D3's search counts and D6's companies cannot be checked as written. |
-| Suggestion | Say in test-data.md which list the scenarios use, or seed the spec's list. |
-| Decision | Accept: a designer refresh says D3 and D6 run on the shipped list, 2026-11-05. |
-
-### E2E-020
-
-**Copy the letter fails with a raw browser error, and the long letter's draft does not open**
+**follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes**
 
 | Field | Value |
 | --- | --- |
 | Status | accepted |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | DR-08, L1, L3 |
-| Note | Replayed 2026-11-05. Replay: `downlink-letter-drafted › click "Bright Kettle" › click "Next: send it" › click "Copy the letter"` |
+| Rule | CS-SIZE |
 | Found | 2026-11-05 |
-| Evidence | "The request is not allowed by the user agent or the platform…" after Copy the letter. The copy may fail only because a script drives the window, but the long-letter draft then opens nothing. |
-| Why it matters | When the copy fails, the user gets no draft and no plain next step. |
-| Suggestion | Open the subject-only draft even if the copy fails, and say plainly what happened. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-019
-
-**A double full stop, and Write a reminder shown twice**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | Wording |
-| Note | Replayed 2026-11-05. Replay: `downlink-deadlines › click "Dune Insurance" › click "Go to Wait"` |
-| Found | 2026-11-05 |
-| Evidence | The help says "filled in for 123Greetings.com Inc.."; Dune Insurance at Wait shows two "Write a reminder" buttons. |
-| Why it matters | Rough edges a user notices. |
-| Suggestion | Drop the doubled stop and the second button. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-018
-
-**Nothing is ticked on Ask, though the frame ticks A copy**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | DR-06, dr-requests-ask |
-| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › click "1plusX GmbH"` |
-| Found | 2026-11-05 |
-| Evidence | 1plusX GmbH opens with no checkbox ticked; "A copy of my data" is only marked "Suggested first". |
-| Why it matters | The app differs from its frame, and Write the letter needs a tick first. |
-| Suggestion | Tick A copy by default, or change the frame. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-017
-
-**A company already on the list cannot be opened from the search**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | DR-03: opens it, with a line saying it is already there |
-| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › go #/plugins/downlink/prepare › click Companies › type "Search the list of companies" 123greetings › click "On your list"` |
-| Found | 2026-11-05 |
-| Evidence | Clicking "On your list" on 123Greetings.com Inc. does nothing, and no line says it is there. |
-| Why it matters | The user cannot jump to the company they already have. |
-| Suggestion | Open it, with the "already there" line. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-016
-
-**A 500-character name runs under Edit and Remove, and the Saved line runs past the card**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | APP-25, C13 |
-| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › … add a 500-character name` |
-| Found | 2026-11-05 |
-| Evidence | The long name overlaps the buttons, and "Saved AAAA…" runs off the card. |
-| Why it matters | The buttons are hard to read and the note is cut off. |
-| Suggestion | Wrap or cut long names, and limit the length. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-015
-
-**A quoted local-part email is refused**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | DR-04, C5 (valid per RFC 5322) |
-| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › … › type privacy@company.example '"data protection"@quillpost.test'` |
-| Found | 2026-11-05 |
-| Evidence | "data protection"@quillpost.test shows "This is not an email address." |
-| Why it matters | A valid but rare address cannot be added. |
-| Suggestion | Accept it, or note in C5 that it is not supported. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-014
-
-**An http:// form address is accepted though the message says a web address starts with https://**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | DR-04, C7 |
-| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › go #/plugins/downlink/prepare › click Companies › click "Add one that is not listed" › type https:// http://…` |
-| Found | 2026-11-05 |
-| Evidence | http://brightkettle.test/privacy shows no message and Add stays active; a bare domain gets "It starts with https://". |
-| Why it matters | The check and its own words disagree. |
-| Suggestion | Refuse http://, or warn, and make the text match. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-013
-
-**The Requests header says "Nothing needs you" while a check is due**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | DR-01, DR-15 |
-| Note | Replayed 2026-11-05. Replay: `downlink-closed-check-due › go #/plugins/downlink/requests` |
-| Found | 2026-11-05 |
-| Evidence | On downlink-closed-check-due the header reads "Nothing needs you" while the overview lists the check as due. |
-| Why it matters | Mixed signals about what to do next. |
-| Suggestion | Count a due check, and a suggested complaint, as needing the user. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-012
-
-**A paused request's history still says "Due 2 Apr"**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | D9: neither shows a due date counted from the sent date |
-| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry"` |
-| Found | 2026-11-05 |
-| Evidence | Lumen Ferry's first history line reads "Sent by email. Due 2 Apr." while paused. |
-| Why it matters | A person may read a passed date as the live deadline. |
-| Suggestion | Qualify it once ID is asked, such as "was due 2 Apr, paused". |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-011
-
-**No way to record a second ID request while paused**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | D9 T16, DR-11 |
-| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry"` |
-| Found | 2026-11-05 |
-| Evidence | While waiting on ID the only mark is "Mark proof sent". |
-| Why it matters | A second ask from the company cannot be recorded. |
-| Suggestion | Allow another ID request mark while paused. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-010
-
-**The letter does not carry today's date**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | DR-07: today's date filled in |
-| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › click "123Greetings.com Inc." › click "A copy of my data" › click "Write the letter"` |
-| Found | 2026-11-05 |
-| Evidence | The letter holds "15 June 2026" (the deadline) but not 14 May 2026. |
-| Why it matters | The letter does not say when it was written. |
-| Suggestion | Add the date, or change DR-07. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-009
-
-**The complaint leaves out the refusal reason, and says "you hold" to the regulator**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | DR-13: what went wrong |
-| Note | Replayed 2026-11-05. Replay: `downlink-wait-mixed › click Quillfeed › click "Write the complaint"` |
-| Found | 2026-11-05 |
-| Evidence | Quillfeed's complaint lacks "cannot identify you" and says "personal data you hold about me". |
-| Why it matters | The regulator does not see why it was refused, and the wording points at the wrong party. |
-| Suggestion | Include the reason, and say the company holds the data. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-008
-
-**The reminder has no date when marked sent, and its letter omits the due date**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | DR-12 |
-| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Kestrel Bank" › click "Write a reminder"` |
-| Found | 2026-11-05 |
-| Evidence | No date field on Mark reminder sent; Kestrel's reminder does not name the due date 1 May. |
-| Why it matters | An earlier reminder is dated wrong, and the letter lacks a line DR-12 asks for. |
-| Suggestion | A date field, and the due date in the letter. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-007
-
-**A noted reference is not carried into the reminder**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | DR-10: later letters to that company include it |
-| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Kestrel Bank" › click "Write a reminder"` |
-| Found | 2026-11-05 |
-| Evidence | Kestrel Bank's reference TEST-REF-88123 is not in its reminder letter. |
-| Why it matters | The company cannot match the reminder to its case. |
-| Suggestion | Put the reference in the reminder and the complaint. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-006
-
-**The too-far reply is dated today with no date field, and can be marked twice**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | DR-10, D9 R9 |
-| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry" › click "Write that reply" › click "Mark reply sent" ×2` |
-| Found | 2026-11-05 |
-| Evidence | There is no date field, and two clicks on Mark reply sent add the line twice on 14 May. |
-| Why it matters | A reply sent earlier cannot be dated, and a double click makes a false history. |
-| Suggestion | A date field defaulting to today, and no second mark of the same reply. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-005
-
-**A proof date before the ID request is accepted, and the request stays paused**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | DR-11 |
-| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry" › proof-on 2026-03-05 › click "Mark proof sent"` |
-| Found | 2026-11-05 |
-| Evidence | Proof on 5 Mar, before the ID request of 9 Mar, is accepted as "Proof sent. The deadline started again." while the status stays "Paused for ID". |
-| Why it matters | The history contradicts itself and the deadline never restarts. |
-| Suggestion | Refuse a proof date before the ID request, as a date before sending is refused. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-004
-
-**A late request answered in part is not counted or listed as late**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | DR-01, D12 O3 |
-| Note | Replayed 2026-11-05. Replay: `downlink-mixed-overview › go #/plugins/downlink/requests` |
-| Found | 2026-11-05 |
-| Evidence | Kestrel Bank, due 1 May and answered in part on 20 Apr, is not late on 14 May: the header reads "2 late · 3 due in 7 days · 2 not sent". |
-| Why it matters | A company 13 days past its date is missing from Late and due soon. |
-| Suggestion | Count and list it as late, as D12 says. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### E2E-003
-
-**Letter edits are lost when the user leaves the letter step any way but Next**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | DR-07 |
-| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › click "123Greetings.com Inc." › click "A copy of my data" › click "Write the letter" › type "The letter" … › click "1plusX GmbH" › click "123Greetings.com Inc."` |
-| Found | 2026-11-05 |
-| Evidence | An edit typed in the letter (DLCANARY-D6-2) was gone after opening another company and coming back; the letter showed the template again. |
-| Why it matters | Leaving to look at another company loses the user's words without a warning. |
-| Suggestion | Keep the letter as it is typed, as the detail fields are. |
-| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+| Evidence | structure.txt reports 633 lines with no test module; this diff added about 40. The letter text runs from asked through attachments (about lines 230-513), the database writes from close through default_check (514-633). |
+| Why it matters | A wording change and a change to closing land in one file past the limit. |
+| Suggestion | Move the letter composition (Source, fill, problem, history, reminder_letter, complaint_letter, attachments) into its own module, and keep close, reopen and checks in follow.rs. |
+| Decision | Accept, split follow.rs as its own small change, 2026-11-05. |
 
 ### MOD-071
 
@@ -607,60 +287,26 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### E2E-001
+### E2E-003
 
-**Export gives no sign that the file was saved**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | DR-16: I can save every request to a file I choose |
-| Note | Replay: `downlink-wait-mixed › go #/plugins/downlink/requests › set the save stub › click Export`. Replayed 2026-11-05. Fixed on downlink/export-saved-line: Export says "Saved <file>.", replayed. |
-| Found | 2026-11-05 |
-| Evidence | After Export in the toolbar, the page shows no "Saved" or "Exported" line and no file name, though the file is written. "Export first" in the remove dialog does change to "Exported". |
-| Why it matters | The user cannot tell the save worked, or where the file went. |
-| Suggestion | Show a short line after Export, such as "Saved Downlink requests.csv", as the dialog does. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### ERR-014
-
-**RemoveDialog shows no way out when the removal lookup fails**
+**Letter edits are lost when the user leaves the letter step any way but Next**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Low |
+| Severity | Medium |
 | Confidence | High |
-| Rule | CS-ERR |
-| Note | Fixed in the chunk 32 commit: a failed lookup shows the dialog with Keep it. |
+| Rule | DR-07 |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › click "123Greetings.com Inc." › click "A copy of my data" › click "Write the letter" › type "The letter" … › click "1plusX GmbH" › click "123Greetings.com Inc."` The letter is kept 500 ms after typing stops, on Back, and when the step closes. Replayed 2026-11-05: the DLCANARY-D6-2 edit stays after opening 1plusX GmbH and back. A copy is now ticked by default, so the replay no longer clicks it. The letter is kept 500 ms after typing stops, on Back, on Next, and when the step closes; a failed save is retried (ERR-015). Replayed 2026-11-05: the DLCANARY-D6-2 edit stays after opening 1plusX GmbH and back. A copy is now ticked by default, so the replay no longer clicks it. |
 | Found | 2026-11-05 |
-| Evidence | When `downlinkRemoval` fails, the component renders only an inline `ErrorLine`. Neither `Companies.tsx` nor `RequestPanel.tsx` clears `removing` except through `onCancel` or `onRemoved`, so pressing Remove again does nothing. |
-| Why it matters | After an error such as "That is no longer on your list." the removal state cannot be cleared until the panel unmounts. |
-| Suggestion | On failure, show the dialog with Keep it and the error line, so `onCancel` is reachable. |
-| Decision | Accept, fix now, 2026-11-05. |
+| Evidence | An edit typed in the letter (DLCANARY-D6-2) was gone after opening another company and coming back; the letter showed the template again. |
+| Why it matters | Leaving to look at another company loses the user's words without a warning. |
+| Suggestion | Keep the letter as it is typed, as the detail fields are. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
 
-### MOD-073
+### CMT-019
 
-**csv_cell is copied from Uplink, and the copies already differ**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Verify found the `\r` drift, 2026-11-05. Fixed in the chunk 32 commit: Uplink guards a leading \r, with a test. |
-| Found | 2026-11-05 |
-| Evidence | `plugins/downlink/backend/src/export.rs:207` and `plugins/uplink/backend/src/services/export.rs:299` both define `csv_cell`. Downlink guards a leading `\r`, Uplink does not. Nothing ties the copies together. |
-| Why it matters | The function guards against spreadsheet formula injection, so a fix in one copy and not the other leaves a hole, as the `\r` difference shows. |
-| Suggestion | Add `\r` to Uplink's guard now. Move the function to a shared crate when either copy changes again. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### CMT-018
-
-**A test-data stub names chunk 28, which is done**
+**removeLines has no comment**
 
 | Field | Value |
 | --- | --- |
@@ -668,12 +314,148 @@ Three groups, by what is left to do:
 | Severity | Info |
 | Confidence | High |
 | Rule | CS-CMT |
-| Note | Fixed in f8bf0e1. |
+| Note | Fixed in this change: removeLines has its comment. |
 | Found | 2026-11-05 |
-| Evidence | `tools/testdata/src/downlink/mod.rs:34` says "They arrive with chunk 28's company list." Chunk 28 is done and the shipped list has over 1000 companies (`list.rs:97`). |
-| Why it matters | It is error text a maintainer sees, and it no longer holds. |
-| Suggestion | Update or drop the line. |
-| Decision | Accept, 2026-11-05. |
+| Evidence | The exported removeLines has no comment above it; its interface on line 5 has one. |
+| Why it matters | It holds the remove dialog's wording, and CS-CMT asks an exported function to say what it is for. |
+| Suggestion | Add a one-line comment. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-077
+
+**owes_answer and days_late now decide "owes an answer" in two places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in this change: owes_answer's comments in progress.rs and view.rs say it is no answer at all, and days_late also counts a late part answer. |
+| Found | 2026-11-05 |
+| Evidence | days_late adds \|\| status == AnsweredInPart on top of owes_answer, whose comment (progress.rs:253, view.rs:136) says it decides whether a request can be late. No wrong screen today: dueCount is used only by DueBox, which the answered-in-part panel does not render. |
+| Why it matters | The comment no longer holds, and the two rules can drift with the next status. |
+| Suggestion | Fix the comment, or fold AnsweredInPart into owes_answer after re-checking DueBox and the test at mod.rs:657. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-076
+
+**The regulator's reference line is built by replacing "with you" in a law-file string**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in this change: both law files have reference_regulator, "My reference with {company}: {reference}", checked by the law-file test; replayed on Kestrel Bank's complaint. |
+| Found | 2026-11-05 |
+| Evidence | reference_line does line.replace("with you", ...) on the law file's letter.reference, "My reference with you: {reference}" in gdpr.toml:30 and uk-gdpr.toml:29. No law-file check holds that wording. |
+| Why it matters | A law file worded otherwise would put "with you" in a letter to the regulator, unflagged. |
+| Suggestion | Give the law file a placeholder the code fills per recipient, or a second field for the regulator, with a law-file check. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### ERR-015
+
+**A failed letter save is marked as kept, so the next Back or Next skips the retry**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in this change: keepLetter marks the letter kept only after the save works, and Back and Next stay on the step when it fails; keepLetter.test.ts covers a failed save then a retry. E2E-003 replayed again. |
+| Found | 2026-11-05 |
+| Evidence | keep() sets kept.current = next before awaiting downlinkSetLetter, and the catch only calls setError. Next sets kept.current = text before its own await too. After a failed save, debounce, blur, Back and Next see nothing to save, and Back calls onBack() even when the save failed. |
+| Why it matters | The edit E2E-003 set out to keep is lost, with only an error line shown. |
+| Suggestion | Set kept.current only after the save succeeds, or restore it in the catch, and let Back and Next stay on the step when the save fails. Add a test for a failed save followed by Next. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### E2E-021
+
+**The scenarios use the real shipped company list, not the spec's test list**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | D3, D4, D6 |
+| Note | Replayed 2026-11-05. Replay: `downlink-residence-set › … type "Search the list of companies" kettle` The Info is a question for Ken, not a fault. Designer refresh on 2026-11-05 (DR-03, DR-04, DR-06, DR-07): D3 and D6 say the walk runs on the shipped list, with checks that need the invented list marked unit; D6 uses 123Greetings.com Inc., 1plusX GmbH, IONOS Cloud Ltd.; C5, C7, C13 state Ken's outcomes. Three proposed rules wait for Ken. |
+| Found | 2026-11-05 |
+| Evidence | "kettle" finds nothing, and the picked companies are 123Greetings.com Inc., 1plusX GmbH, and IONOS Cloud Ltd., not the spec's Bright Kettle, Zalando, and Fjordline. |
+| Why it matters | D3's search counts and D6's companies cannot be checked as written. |
+| Suggestion | Say in test-data.md which list the scenarios use, or seed the spec's list. |
+| Decision | Accept: a designer refresh says D3 and D6 run on the shipped list, 2026-11-05. |
+
+### E2E-020
+
+**Copy the letter fails with a raw browser error, and the long letter's draft does not open**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | DR-08, L1, L3 |
+| Note | Replayed 2026-11-05. Replay: `downlink-letter-drafted › click "Bright Kettle" › click "Next: send it" › click "Copy the letter"` A refused copy says plainly what to do; a too-long draft still opens subject-only and says the copy failed. Replayed on downlink-letter-drafted with a 20,400-character letter. |
+| Found | 2026-11-05 |
+| Evidence | "The request is not allowed by the user agent or the platform…" after Copy the letter. The copy may fail only because a script drives the window, but the long-letter draft then opens nothing. |
+| Why it matters | When the copy fails, the user gets no draft and no plain next step. |
+| Suggestion | Open the subject-only draft even if the copy fails, and say plainly what happened. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-019
+
+**A double full stop, and Write a reminder shown twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | Wording |
+| Note | Replayed 2026-11-05. Replay: `downlink-deadlines › click "Dune Insurance" › click "Go to Wait"` The help drops the doubled stop after a name ending '.'; an extended request that is late shows one Write a reminder, and a late part answer keeps only its own. Replayed on 123Greetings.com Inc. and Dune Insurance (one button). |
+| Found | 2026-11-05 |
+| Evidence | The help says "filled in for 123Greetings.com Inc.."; Dune Insurance at Wait shows two "Write a reminder" buttons. |
+| Why it matters | Rough edges a user notices. |
+| Suggestion | Drop the doubled stop and the second button. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-013
+
+**The Requests header says "Nothing needs you" while a check is due**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-01, DR-15 |
+| Note | Replayed 2026-11-05. Replay: `downlink-closed-check-due › go #/plugins/downlink/requests` The header also counts '<n> to follow up' and '<n> check(s) due'. Replayed on downlink-closed-check-due: '1 check due'. |
+| Found | 2026-11-05 |
+| Evidence | On downlink-closed-check-due the header reads "Nothing needs you" while the overview lists the check as due. |
+| Why it matters | Mixed signals about what to do next. |
+| Suggestion | Count a due check, and a suggested complaint, as needing the user. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-012
+
+**A paused request's history still says "Due 2 Apr"**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | D9: neither shows a due date counted from the sent date |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry"` Once ID is asked the first history line reads 'Was due 2 Apr, paused.' (frame redrawn). Replayed on Lumen Ferry. |
+| Found | 2026-11-05 |
+| Evidence | Lumen Ferry's first history line reads "Sent by email. Due 2 Apr." while paused. |
+| Why it matters | A person may read a passed date as the live deadline. |
+| Suggestion | Qualify it once ID is asked, such as "was due 2 Apr, paused". |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
 
 ### CMT-017
 
@@ -690,23 +472,6 @@ Three groups, by what is left to do:
 | Evidence | `store.rs:32` `rights_text`, `:71` `stored` and `:77` `details_for` have no comment. `Overview.tsx:32-33` has a `//` comment about the frames directly above `useOverviewData`'s JSDoc (`:34`), and `Overview` (`:64`) has none. |
 | Why it matters | The names do not say the rights are stored in `RightId::ALL` order, that `stored` gives the no-longer-here error, or that `details_for` falls back to empty details. |
 | Suggestion | Add one line to each store helper, and move the frames comment to `Overview`. |
-| Decision | Accept, 2026-11-05. |
-
-### MOD-072
-
-**follow.rs repeats the event insert and the name fallback**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in f8bf0e1. |
-| Found | 2026-11-05 |
-| Evidence | `follow.rs:444-459` `insert_event` has its own `INSERT INTO request_event`; `mod.rs:316-328` has another with `letter`. `follow.rs:299-303` (`fill`) and `view.rs:404-408` (`id_reply`) each write the `"[your name]"` fallback. |
-| Why it matters | A new event column or a change to the placeholder has to be made twice. |
-| Suggestion | One `insert_event` that takes the letter, and one `name_or_blank(details)` beside `letter.rs`'s blanks. |
 | Decision | Accept, 2026-11-05. |
 
 ### TEST-007
@@ -758,23 +523,6 @@ Three groups, by what is left to do:
 | Evidence | `CloseDialog.tsx:36-39` calls `commands.downlinkDefaultCheck(today()).then(...)` with no `catch`. Until it returns, or if it fails, `suggested` is null, "In 6 months" is selected (`:28`), `checkOn` is null (`:42`), and the request closes with no check. The label (`:90`) is fixed text while `CHECK_AFTER_MONTHS` is in `follow.rs:21`. `ClosedStep.tsx:35` has the same `.then` with no error path. |
 | Why it matters | The user can choose a check, see it selected, and get none, with nothing said. |
 | Suggestion | Show `ErrorLine` on failure, keep Close disabled until `suggested` is known, and build the label from a months value the backend returns. |
-| Decision | Accept, 2026-11-05. |
-
-### ERR-012
-
-**Close and Check again write in several steps, not one**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-STATE |
-| Note | Fixed in f8bf0e1. |
-| Found | 2026-11-05 |
-| Evidence | `follow.rs:487-495` `close` inserts the Closed event, then sets `check_on`, each in its own `ctx.with_db`. `follow.rs:540-545` `check_again` runs `start_request`, `set_rights`, then clears the check, in three. `with_db` (`crates/plugin-api/src/context.rs:78-84`) only locks the mutex and runs the closure, with no transaction. |
-| Why it matters | If a later write fails, the request is closed with no check, or an empty request is left on the list and the old check stays. |
-| Suggestion | Do each operation in one `with_db` closure, in one transaction. |
 | Decision | Accept, 2026-11-05. |
 
 ### MOD-069

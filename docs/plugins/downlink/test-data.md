@@ -93,7 +93,9 @@ A passing run shows the following:
 Covers: DR-03, all lines.
 Starts from: `residence-set-no-companies`, `companies-picked`.
 
-Holds list v1 and list v2.
+The walk runs on the plugin's shipped company list, as shipped (E2E-021). The invented list v1 and v2 below is unit-level data only. It checks ranking, accent folding, the reach warning, and the list update, because this spec cannot know what the shipped list holds.
+
+Unit list v1 and v2:
 - Real names with their real public domains, but `.invalid` contacts. Netflix (`netflix.com`, `privacy@netflix.invalid`). Spotify (`spotify.com`, form `https://spotify.invalid/privacy/request`). Amazon (`amazon.de`, `amazon.co.uk`, `amazon.com`, postal only). GitHub, Booking.com, Zalando, Deliveroo, and Tesco.
 - Invented companies on `.test`. Bright Kettle (`privacy@brightkettle.test`, form `https://brightkettle.test/privacy/request`). Northwind Parcel (postal only). Lumen Grocer (email only). Fjordline Fitness (form only). Bücherregal (`bücher.test`). Prairie Ledger (`prairieledger.test`), flagged "the law may not reach it".
 - Each entry has a checked date. Dates are spread over 2025-01 to 2026-04, and one entry is 30 months old.
@@ -110,32 +112,32 @@ Before v2 arrives, the user has a request to Bright Kettle marked sent, and Lume
 The search runs twice, once as `p-uk` (GB) and once as `p-eu` (DE, DE-BY).
 
 A passing run shows these things:
-- Searches for "kettle" and "KeTtLe" find Bright Kettle. Fixture S5's searches each find Bücherregal and nothing else. Each result shows only the contacts the entry has, plus its checked date.
-- A search for "r" as `p-uk` returns seven companies.
-  - Deliveroo and Bright Kettle come first. Northwind Parcel, Lumen Grocer, Fjordline Fitness, Bücherregal, and Prairie Ledger follow.
-  - The same search as `p-eu` returns the same seven. Bright Kettle, Northwind Parcel, and Bücherregal come first. Deliveroo, Lumen Grocer, Fjordline Fitness, and Prairie Ledger follow.
-  - No real company's name in the list contains "r", so a name-only search gives exactly these seven.
-- From `companies-picked`, the empty search lists exactly the four companies on the list, including the by-hand one, and no other list entry. Typing "kettle" and then clearing the search goes back to those four.
-- From `residence-set-no-companies`, the empty search lists no companies and no list entries.
-- The run uses AI off, with no model.
-- Picking three companies adds three requests, not started.
-- Picking Netflix twice opens the existing one, with the "already there" line.
-- Prairie Ledger shows the reach warning and can still be added.
-- After v2, the sent request still shows `privacy@brightkettle.test`.
-- What Lumen Grocer shows after v2 is in Gaps.
-- The step's help says where the list comes from, that it may be out of date, and that the company's own privacy policy has the last word.
+- Walk, from `residence-set-no-companies`: the empty search lists no companies and no list entries.
+- Walk: searches for "ionos" and "IoNoS" each find IONOS Cloud Ltd.
+- Walk: the rows for 123Greetings.com Inc., 1plusX GmbH, and IONOS Cloud Ltd. each show only the contacts the entry has, plus a checked date.
+- Walk, from `companies-picked`: the empty search lists exactly the four companies on the list, the by-hand one included, and no other entry. Typing "ionos" and then clearing the search goes back to the four.
+- Walk, from `companies-picked`: picking 123Greetings.com Inc. again opens the list, with a line saying it is already there.
+- Walk: the step's help says where the list comes from, that it may be out of date, and that the company's own privacy policy has the last word. The run uses AI off, with no model.
+- Unit, on the invented list: searches for "kettle" and "KeTtLe" find Bright Kettle, and fixture S5's searches each find Bücherregal and nothing else.
+- Unit, on the invented list: a search for "r" as `p-uk` returns seven companies, Deliveroo and Bright Kettle first, then Northwind Parcel, Lumen Grocer, Fjordline Fitness, Bücherregal, and Prairie Ledger.
+- Unit, on the invented list: as `p-eu` the "r" search returns the same seven, with Bright Kettle, Northwind Parcel, and Bücherregal first, then Deliveroo, Lumen Grocer, Fjordline Fitness, and Prairie Ledger. No real company's name in the list contains "r", so a name-only search gives exactly these seven.
+- Unit, on the invented list: Prairie Ledger shows the reach warning and can still be added.
+- Unit (S1): after v2, the sent request still shows `privacy@brightkettle.test`. What Lumen Grocer shows after v2 (S2) is in Gaps.
 
 ### D4. Add a company by hand
 Covers: DR-04, all lines.
 Starts from: `companies-picked`.
 
-Holds the inputs in fixtures C1 to C14 (see below). Separately, `p-uk` has Bright Kettle and a by-hand company "Ashgrove Dental" (`reception@ashgrove.test`) with one request, which carries canary `DLCANARY-D4-1` in its note.
+Holds the inputs in fixtures C1 to C14 (see below). Each fixture with a valid contact is typed under a new name, such as "Quillpost". Separately, `p-uk` has a by-hand company "Ashgrove Dental" (`reception@ashgrove.test`) with one request, which carries canary `DLCANARY-D4-1` in its note.
 
 A passing run shows the following:
 - Valid inputs save, with an "added by you" mark.
 - Each invalid input shows its reason under the field, and Save waits.
 - Blank and space-only fields add nothing.
-- "  bright KETTLE " opens the existing Bright Kettle.
+- "  ashgrove DENTAL " opens the existing Ashgrove Dental.
+- C5 saves. The quoted local part is accepted.
+- C7 shows, under the form field, that a web address starts with https://, and Save waits.
+- C13: a 200-character name saves. In its row the name wraps and does not cover the row's buttons. A 201-character and a 500-character name are each refused, with a message under the name, and Save waits.
 - Removing Ashgrove Dental asks first and names its one request. After confirming, the company, the request, and `DLCANARY-D4-1` are gone from the plugin's data.
 
 ### D5. Hand-over from Uplink
@@ -175,21 +177,21 @@ A passing run shows the following:
 Covers: DR-06, DR-07, all lines.
 Starts from: `companies-picked`.
 
-`p-eu` asks the following:
-- Bright Kettle: access only.
-- Zalando: access, erasure, and objection in one letter.
-- Fjordline Fitness: a correction. What is wrong is "SYNTHETIC: postal town recorded as Hamelin". What it should say is "SYNTHETIC: Hameln DLCANARY-D6-1".
+The walk runs on the shipped company list, from `companies-picked`. `p-uk` asks the following:
+- 123Greetings.com Inc.: access only.
+- 1plusX GmbH: access, erasure, and objection in one letter.
+- IONOS Cloud Ltd.: a correction. What is wrong is "SYNTHETIC: postal town recorded as Hamelin". What it should say is "SYNTHETIC: Hameln DLCANARY-D6-1".
 
-The details given for Bright Kettle are name, `m.kuehn+shop@example.org`, and `TEST-CUST-000417`.
+The details given for 123Greetings.com Inc. are name, `m.kuehn+shop@example.org`, and `TEST-CUST-000417`.
 
 A passing run shows the following:
 - Access is suggested first, and each choice has its "gets you" and "does not" lines.
-- The Zalando letter names all three requests.
-- Each letter carries the company, today (`2026-05-14`), and the deadline in words.
-- The details are kept for a second Bright Kettle letter. For Zalando they are offered, not filled.
+- The 1plusX GmbH letter names all three requests.
+- Each letter's first line is today's date, 14 May 2026, above the greeting. The letter also carries the company and the deadline in words.
+- The details are kept for a second 123Greetings.com Inc. letter. For 1plusX GmbH they are offered, not filled.
 - An edit that adds `DLCANARY-D6-2` is kept. "Use the template" restores the template text, and the canary is no longer in the current letter.
 - A letter with the account left blank names the blank and still lets the user go on.
-- A second access request to Bright Kettle, made later, is its own request with its own dates.
+- A second access request to 123Greetings.com Inc., made later, is its own request with its own dates.
 
 ### D7. Send it yourself
 Covers: DR-08, all lines.
@@ -405,15 +407,15 @@ A passing run shows the following:
 | C2 | Name and space-only email. Nothing added. | DR-04 | typed at `companies-picked`, then Add a company by hand |
 | C3 | `privacy@` and `privacy.brightkettle.test`. Not an address. | DR-04 | typed at `companies-picked`, then Add a company by hand |
 | C4 | `dpo+dsar@eu.brightkettle.test`, a plus tag and a subdomain. Valid. | DR-04 | typed at `companies-picked`, then Add a company by hand |
-| C5 | `"data protection"@quillpost.test`, a quoted local part. Valid per RFC 5322. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C5 | `"data protection"@quillpost.test`, a quoted local part. Valid per RFC 5322, and accepted. | DR-04 | typed at `companies-picked`, then Add a company by hand |
 | C6 | `privacy@brightkettle.invalid`. Shape-valid, on a domain that must never resolve. | DR-04 | typed at `companies-picked`, then Add a company by hand |
-| C7 | Form `http://brightkettle.test/privacy`, not https. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C7 | Form `http://brightkettle.test/privacy`, not https. Refused, with the message that a web address starts with https://. | DR-04 | typed at `companies-picked`, then Add a company by hand |
 | C8 | Form `brightkettle.test/privacy`, a bare domain. | DR-04 | typed at `companies-picked`, then Add a company by hand |
 | C9 | Form `javascript:alert(1)`. Rejected. | DR-04 | typed at `companies-picked`, then Add a company by hand |
 | C10 | Form `https://bücher.test/datenschutz`, an IDN. | DR-04 | typed at `companies-picked`, then Add a company by hand |
 | C11 | Postal address only, 6 lines, with `ł` and `ß`. | DR-04, DR-07 | typed at `companies-picked`, then Add a company by hand |
-| C12 | Name `  bright KETTLE `, which matches an existing company. | DR-04 | typed at `companies-picked`, then Add a company by hand |
-| C13 | A name of 500 characters, and a name of a single emoji. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C12 | Name `  ashgrove DENTAL `, which matches the by-hand company on the list. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C13 | Names of 200, 201, and 500 characters, a name of 200 characters made of `ł` and `ß`, and a name of a single emoji. 200 saves and wraps in its row; 201 and 500 are refused with a message. | DR-04 | typed at `companies-picked`, then Add a company by hand |
 | C14 | A name that starts with `=SUM(` and a note that starts with `@`. | DR-04, DR-16 | typed at `companies-picked`, then Add a company by hand and a note, then Export |
 | N1 | Name variants: Greek, Irish fada, Polish, Arabic right-to-left, combining marks (`e` plus U+0301). | DR-07, DR-16 | typed at `companies-picked`, then the name field of the letter |
 | L1 | A letter edited to 20,000 characters. The `mailto:` passes about 2,000 characters. | DR-07, DR-08 | typed at `letter-drafted-unsent`, then edit the letter and Send it yourself |
@@ -437,7 +439,7 @@ A passing run shows the following:
 | S4 | A broken shipped law row with no regulator. Used only to show the plugin fails plainly. | DR-02, DR-13 | unit |
 | W1 | DE picked and no state chosen. The plugin does not take the residence as set, so no request can get a due date or a regulator. | DR-02, Gaps | typed at `fresh-install`, then pick DE and stop before the state |
 | W2 | A shipped DE row with no regulator for one state. The plugin fails plainly for that state only, like S4. | DR-02, DR-13 | unit |
-| S5 | Searches for "bucher", "BÜCHER", and NFD `bu` + U+0308 + `cher`, against the list's NFC `Bücherregal`. Each finds it. | DR-03 | typed at `residence-set-no-companies`, then the company search |
+| S5 | Searches for "bucher", "BÜCHER", and NFD `bu` + U+0308 + `cher`, against the list's NFC `Bücherregal`. Each finds it. | DR-03 | unit |
 | S6 | A list entry with no relevance field at all. It is still found by name. Where it ranks is in Gaps. | DR-03, Gaps | unit |
 | X1 to X10 | Export rows: a multi-line letter, an embedded `"`, a comma, each formula prefix, a 20,000-character letter, an empty note, and a closed request. | DR-16 | stored in `export-ready`, then Export |
 | X11 | A request whose events were entered out of order: acknowledged entered after answered, and the sent date corrected last. | DR-16 | stored in `export-ready`, then Export |
@@ -497,3 +499,6 @@ A passing run shows the following:
 - DR-03 does not say where an entry with no relevance data ranks (S6).
 - DR-11 does not say how the deadline starts again when the company accepts the too-far reply and asks for no other proof. The only restart it names is marking proof sent. R9 asserts only that the deadline stays paused.
 - DR-11 does not say whether a too-far reply marked after the proof was already sent is allowed, or what it does to the restarted deadline. There is no fixture until it is.
+- This spec cannot see the shipped company list. Until a shipped entry with an accent, the reach warning, or no relevance data is named, accent folding, the reach warning, and S6 are unit checks only.
+- DR-03 does not say whether a row shows which countries it is relevant to, so the group order and "nothing is hidden" are unit checks on the invented list.
+- D5 still names companies only the invented list has. DR-05 did not change, so it waits for its next refresh.

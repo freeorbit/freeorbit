@@ -251,6 +251,15 @@ pub fn mark(
             "The day cannot be before the letter went.".into(),
         ));
     }
+    // Proof, or a reply about it, answers the request for proof, so it cannot come before it (E2E-005).
+    if matches!(mark.kind, EventKind::ProofSent | EventKind::IdReplySent)
+        && view.status == Status::WaitingOnId
+        && paused_on(&view).is_some_and(|from| mark.on < from)
+    {
+        return Err(PluginError::Other(
+            "The day cannot be before they asked for proof.".into(),
+        ));
+    }
     if view.status == Status::Closed && mark.kind != EventKind::RegulatorReplied {
         return Err(PluginError::Other("Reopen the request first.".into()));
     }
@@ -284,6 +293,16 @@ pub fn mark(
     request(ctx, id, today)
 }
 
+/// The day of the latest request for proof, or the day the letter went.
+fn paused_on(view: &RequestView) -> Option<Date> {
+    view.events
+        .iter()
+        .filter(|event| event.kind == EventKind::IdAsked)
+        .map(|event| event.on)
+        .max()
+        .or(view.sent_on)
+}
+
 /// Whether `mark` may be recorded on the request as it stands, and the value
 /// it stores: the company's date, the ticks, or the trimmed reference or reason.
 fn mark_value(view: &RequestView, mark: &RequestMark) -> Result<Option<String>, PluginError> {
@@ -313,9 +332,14 @@ fn mark_value(view: &RequestView, mark: &RequestMark) -> Result<Option<String>, 
                 "This request is not waiting on proof of who you are.".into(),
             ));
         }
-        EventKind::IdAsked if waiting => {
+        EventKind::IdReplySent
+            if view.events.iter().any(|event| {
+                event.kind == EventKind::IdReplySent
+                    && paused_on(view).is_some_and(|from| event.on >= from)
+            }) =>
+        {
             return Err(PluginError::Other(
-                "This request is already waiting on proof of who you are.".into(),
+                "The reply to this request for proof is already marked sent.".into(),
             ));
         }
         EventKind::Extended => {
@@ -667,7 +691,7 @@ mod tests {
             .unwrap();
         save_letter_file(&core.context(ID).unwrap(), id, today).unwrap();
         let written = std::fs::read_to_string(&path).unwrap();
-        assert!(written.starts_with("Dear Upstream Books privacy team,"));
+        assert!(written.starts_with("1 June 2026\n\nDear Upstream Books privacy team,"));
         assert!(written.contains("UK GDPR"));
     }
 
@@ -1024,6 +1048,15 @@ mod tests {
             .unwrap()
             .letter
             .contains("TEST-REF-88123"));
+        // E2E-007: and in the reminder and the complaint about this one.
+        assert!(view
+            .follow
+            .reminder
+            .contains("My reference with you: TEST-REF-88123"));
+        assert!(view.follow.complaint.contains(&format!(
+            "My reference with {}: TEST-REF-88123",
+            view.company.name
+        )));
         let view = mark(
             &ctx,
             id,
@@ -1049,6 +1082,37 @@ mod tests {
             view.events.last().unwrap().value.as_deref(),
             Some("0,1"),
             "an unknown tick is dropped"
+        );
+        // E2E-008: the reminder names the due date as well as what is missing.
+        assert!(
+            view.follow.reminder.contains(
+                "The law gave you until 16 June 2026 to answer. You answered on 30 April 2026"
+            ),
+            "{}",
+            view.follow.reminder
+        );
+        // E2E-009: a refusal's reason goes to the regulator, and the request is "my" data.
+        let view = mark(
+            &ctx,
+            id,
+            &marked(
+                EventKind::Refused,
+                "2026-05-01",
+                Some("cannot identify you"),
+                &[],
+            ),
+            today,
+        )
+        .unwrap();
+        let complaint = &view.follow.complaint;
+        assert!(
+            complaint.contains("They refused, saying: \"cannot identify you\"."),
+            "{complaint}"
+        );
+        assert!(
+            complaint.contains("my request for a copy of my personal data")
+                && !complaint.contains("you hold"),
+            "{complaint}"
         );
         // A day after today, or before the letter went, is refused.
         assert!(mark(
@@ -1111,6 +1175,38 @@ mod tests {
             Status::WaitingOnId,
             "the clock stays paused (R9)"
         );
+        // E2E-006: the same reply is not marked twice.
+        assert!(mark(
+            &ctx,
+            id,
+            &marked(EventKind::IdReplySent, "2026-03-13", None, &[]),
+            today
+        )
+        .is_err());
+        // E2E-005: proof dated before they asked for it is refused.
+        assert!(mark(
+            &ctx,
+            id,
+            &marked(EventKind::ProofSent, "2026-03-05", None, &[]),
+            today
+        )
+        .is_err());
+        // E2E-011: a second ask while paused is recorded, and keeps it paused.
+        let view = mark(
+            &ctx,
+            id,
+            &marked(EventKind::IdAsked, "2026-03-15", None, &[]),
+            today,
+        )
+        .unwrap();
+        assert_eq!(view.status, Status::WaitingOnId);
+        assert!(mark(
+            &ctx,
+            id,
+            &marked(EventKind::ProofSent, "2026-03-14", None, &[]),
+            today
+        )
+        .is_err());
         let view = mark(
             &ctx,
             id,

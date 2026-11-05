@@ -13,7 +13,7 @@ use crate::TestDataPlugin;
 
 pub const SPEC_UPDATED: &str = "2026-11-05";
 pub const GENERATOR_UPDATED: &str = "2026-11-05";
-pub const SPEC_FINGERPRINT: &str = "79c94b36babac2a2";
+pub const SPEC_FINGERPRINT: &str = "e9d22d86eb1d40b3";
 
 pub fn plugin() -> TestDataPlugin {
     TestDataPlugin {

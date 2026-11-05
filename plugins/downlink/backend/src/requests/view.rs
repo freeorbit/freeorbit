@@ -133,7 +133,7 @@ pub struct RequestView {
     pub answer_items: Vec<String>,
     /// The reply for when a company asks for more proof than it needs (DR-11).
     pub id_reply: String,
-    /// The company still owes an answer, so the request can be late.
+    /// The company has not answered at all yet, so the due box counts the days.
     pub owes_answer: bool,
     /// The latest answer by date, when one came (DR-10).
     pub last_answer: Option<LastAnswer>,

@@ -93,6 +93,9 @@ pub struct Right {
     pub label: String,
     /// What was asked, as a letter says it after "for", such as "a copy of the personal data you hold about me".
     pub asked: String,
+    /// The same, as a complaint to the regulator says it after "my request for",
+    /// such as "a copy of my personal data" (E2E-009).
+    pub complained: String,
     pub gets: String,
     pub does_not: String,
     pub article: String,
@@ -108,6 +111,8 @@ pub struct LetterParts {
     pub opening: String,
     pub details: String,
     pub reference: String,
+    /// The same line in a complaint, naming the company to the regulator (MOD-076).
+    pub reference_regulator: String,
     pub closing: String,
     pub sign_off: String,
     /// The reply when a company asks for more proof than it needs (DR-11).
@@ -344,6 +349,13 @@ mod tests {
             );
             assert!(law.rights.iter().all(|right| !right.answer.is_empty()));
             assert!(
+                law.letter.reference.contains("{reference}")
+                    && law.letter.reference_regulator.contains("{reference}")
+                    && law.letter.reference_regulator.contains("{company}"),
+                "{} reference lines",
+                law.id
+            );
+            assert!(
                 law.letter.id_reply.contains("{sent_date}")
                     && law.letter.id_reply.contains("{name}")
             );
@@ -354,6 +366,7 @@ mod tests {
                 "{asked}",
                 "{problem}",
                 "{name}",
+                "{reference_line}",
             ] {
                 assert!(
                     law.letter.reminder.contains(blank),
@@ -364,10 +377,11 @@ mod tests {
             for blank in [
                 "{regulator}",
                 "{company}",
-                "{asked}",
+                "{complained}",
                 "{wrong}",
                 "{history}",
                 "{account}",
+                "{company_reference_line}",
             ] {
                 assert!(
                     law.letter.complaint.contains(blank),
@@ -388,7 +402,7 @@ mod tests {
             .iter()
             .map(|id| {
                 format!(
-                    "[[right]]\nid = \"{id}\"\nlabel = \"x\"\nasked = \"x\"\ngets = \"x\"\ndoes_not = \"x\"\narticle = \"1\"\nanswer = [\"x\"]\npart = \"x\"\n"
+                    "[[right]]\nid = \"{id}\"\nlabel = \"x\"\nasked = \"x\"\ncomplained = \"x\"\ngets = \"x\"\ndoes_not = \"x\"\narticle = \"1\"\nanswer = [\"x\"]\npart = \"x\"\n"
                 )
             })
             .collect();
@@ -397,7 +411,7 @@ mod tests {
                 "id = \"{id}\"\nname = \"x\"\nfull_name = \"x\"\nchecked = \"2026-11-04\"\n\
                  [rule]\nmonths = 1\nextension_months = 2\npost_days = 3\nid_rule = \"restart\"\n\
                  words = \"x\"\nextension_words = \"x\"\n\
-                 [letter]\nopening = \"x\"\ndetails = \"x\"\nreference = \"x\"\nclosing = \"x\"\nsign_off = \"x\"\nid_reply = \"x\"\nreminder = \"x\"\ncomplaint = \"x\"\n\
+                 [letter]\nopening = \"x\"\ndetails = \"x\"\nreference = \"x\"\nreference_regulator = \"x\"\nclosing = \"x\"\nsign_off = \"x\"\nid_reply = \"x\"\nreminder = \"x\"\ncomplaint = \"x\"\n\
                  {rights}\
                  [[regulator]]\ncountry = \"NL\"\nname = \"x\"\ncomplaint_page = \"https://x.test\"\nsource = \"x\"\n"
             )

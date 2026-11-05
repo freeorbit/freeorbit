@@ -1,7 +1,7 @@
 import type { RequestRow } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
-import { closedStatus } from "./follow/followLines.ts";
+import { checksDue, closedStatus } from "./follow/followLines.ts";
 import { daysBetween } from "./wait/dueLines.ts";
 import { rowStatus } from "./wait/progressLines.ts";
 
@@ -95,15 +95,20 @@ export function lateRows(rows: RequestRow[]): RequestRow[] {
   return rows.filter((row) => row.lateDays != null).sort((a, b) => (b.lateDays ?? 0) - (a.lateDays ?? 0));
 }
 
-/** The header's count line, such as "1 late · 1 due in 7 days · 3 not sent". */
+/** The header's count line, such as "1 late · 1 to follow up · 1 due in 7 days · 3 not sent · 1 check due". */
 export function headerLine(rows: RequestRow[], today: string): string {
   const late = lateRows(rows).length;
+  // Answered or refused, and not late: the user owes the next move (E2E-013).
+  const follow = rows.filter((row) => !row.closed && row.lateDays == null && needsYou(row)).length;
   const soon = dueSoon(rows, today).length;
   const notSent = rows.filter((row) => !row.sentOn && !row.closed).length;
+  const checks = checksDue(rows, today).length;
   const parts = [
     late ? `${late} late` : null,
+    follow ? `${follow} to follow up` : null,
     soon ? `${soon} due in 7 days` : null,
     notSent ? `${notSent} not sent` : null,
+    checks ? `${checks} ${checks === 1 ? "check" : "checks"} due` : null,
   ].filter(Boolean);
   return parts.join(" · ") || (rows.length ? "Nothing needs you" : "Nothing yet");
 }
