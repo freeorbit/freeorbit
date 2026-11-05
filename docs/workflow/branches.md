@@ -8,7 +8,7 @@ How work reaches `main`: on a named branch, through a pull request, squashed int
 - **One branch per chunk or task.** A build chunk gets its branch at chunk start, and its pull request at chunk end. Other work, such as a docs change, gets its own.
 - **Squash merge.** A pull request lands as one commit on `main`. Its title and body become that commit's subject and body, so they follow the `pull-request` skill.
 - **Delete on merge.** The branch goes from GitHub and from this computer when its pull request merges.
-- **Checks stay local.** `pnpm check` passes before a pull request is proposed. GitHub runs no check on it.
+- **Checks stay local.** `pnpm check --all` passes before a pull request is proposed. GitHub runs no check on it.
 
 ## Names
 
@@ -23,7 +23,7 @@ A branch is `<area>/<slug>`, such as `uplink/chunk-21-scan`, `app/app-37-handove
 
 1. **Start.** From an up-to-date `main`: `git switch main && git pull --ff-only && git switch -c <area>/<slug>`.
 2. **Commit** on the branch, following the `commit` skill.
-3. **Propose the pull request** with the `pull-request` skill, once `pnpm check` passes. Ken's yes covers the push and opening it.
+3. **Propose the pull request** with the `pull-request` skill, once `pnpm check --all` passes. Ken's yes covers the push and opening it.
 4. **Merge** on Ken's yes in chat: `gh pr merge --squash --delete-branch`. Then `git switch main && git pull --ff-only`.
 
 A branch that needs work from another unmerged branch starts from that branch. After the first one merges, move it onto `main` with `git rebase --onto main <first branch>`, because the squash left the first branch's commits behind.

@@ -20,6 +20,15 @@ use rusqlite::{params, Connection, OpenFlags};
 use tar::{Archive, EntryType};
 
 use crate::ai::assistant::is_this_computer;
+
+/// The scrypt work factor (2^10) for test backups only. age otherwise tunes it
+/// to about a second on this computer.
+#[cfg(feature = "fast-backup-tests")]
+const TEST_WORK_FACTOR: u8 = 10;
+
+#[cfg(all(feature = "fast-backup-tests", not(debug_assertions)))]
+compile_error!("fast-backup-tests weakens backup passphrases and is for debug test builds only");
+
 use crate::data_folder::copy::{
     copy_backed_up, is_backed_up_entry, schema_version, PENDING_RESTORE, REPLACED, STAGING,
 };
@@ -138,7 +147,12 @@ fn write_archive(
         settings::now_seconds().to_string(),
     )?;
 
-    let encryptor = age::Encryptor::with_user_passphrase(SecretString::from(passphrase));
+    #[allow(unused_mut)]
+    let mut recipient = age::scrypt::Recipient::new(SecretString::from(passphrase));
+    #[cfg(feature = "fast-backup-tests")]
+    recipient.set_work_factor(TEST_WORK_FACTOR);
+    let encryptor = age::Encryptor::with_recipients(iter::once(&recipient as &dyn age::Recipient))
+        .map_err(|e| CoreError::Refused(format!("Could not lock the backup: {e}")))?;
     let sealed = encryptor
         .wrap_output(File::create(part)?)
         .map_err(|e| CoreError::Refused(format!("Could not lock the backup: {e}")))?;

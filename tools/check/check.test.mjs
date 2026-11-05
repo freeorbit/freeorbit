@@ -13,9 +13,10 @@ test("node's count is read, and no count is null", () => {
   assert.equal(passed("Finished dev"), null);
 });
 
-test("fast leaves out only the slow step", () => {
-  assert.equal(chosen(["--fast"]).length, chosen([]).length - 1);
-  assert.ok(!chosen(["--fast"]).some((step) => step.name === "rust tests"));
+test("the default leaves out only the slow step, and --all runs it", () => {
+  assert.equal(chosen([]).length, chosen(["--all"]).length - 1);
+  assert.ok(!chosen([]).some((step) => step.name === "rust tests"));
+  assert.ok(chosen(["--all"]).some((step) => step.name === "rust tests"));
 });
 
 test("a line says what happened", () => {

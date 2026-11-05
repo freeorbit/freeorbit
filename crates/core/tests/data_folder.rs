@@ -188,8 +188,12 @@ fn seal(tar_bytes: Vec<u8>, path: &Path) {
     let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
     gz.write_all(&tar_bytes).unwrap();
     let plain = gz.finish().unwrap();
+    // A low work factor, as the app's own test backups use: see fast-backup-tests.
+    let mut recipient = age::scrypt::Recipient::new(age::secrecy::SecretString::from(PASSPHRASE));
+    recipient.set_work_factor(10);
     let encryptor =
-        age::Encryptor::with_user_passphrase(age::secrecy::SecretString::from(PASSPHRASE));
+        age::Encryptor::with_recipients(std::iter::once(&recipient as &dyn age::Recipient))
+            .unwrap();
     let mut out = encryptor
         .wrap_output(fs::File::create(path).unwrap())
         .unwrap();

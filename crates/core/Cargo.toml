@@ -26,5 +26,12 @@ sha2.workspace = true
 specta.workspace = true
 thiserror.workspace = true
 
+[features]
+# Tests only: a backup's passphrase is stretched far less, so a backup takes
+# milliseconds, not a second. Turned on below for this crate's own tests, never
+# for a build that ships; a release build with it fails to compile.
+fast-backup-tests = []
+
 [dev-dependencies]
 tempfile.workspace = true
+freeorbit-core = { path = ".", features = ["fast-backup-tests"] }
