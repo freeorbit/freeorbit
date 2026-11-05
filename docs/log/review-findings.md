@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: 8114e1f on 2026-11-05, diff, plus uncommitted changes.
-Deep reviewed: 8114e1f on 2026-11-05.
-Deferred: 2 times, last at e227bb4 on 2026-11-05.
+Last reviewed: 4d59535 on 2026-11-05, diff.
+Deep reviewed: 4d59535 on 2026-11-05.
+Deferred: none.
 
 ## Light runs
 
@@ -26,14 +26,25 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-065](#mod-065) | Low | deferred | requests/ has 18 code files, and the Wait pieces form a group | plugins/downlink/ui/src/pages/requests |
+| [CMT-018](#cmt-018) | Info | accepted | A test-data stub names chunk 28, which is done | tools/testdata/src/downlink/mod.rs:34 |
+| [CMT-017](#cmt-017) | Low | accepted | Store helpers and the downlink Overview lack their comment | plugins/downlink/backend/src/requests/store.rs:32 |
+| [MOD-072](#mod-072) | Low | accepted | follow.rs repeats the event insert and the name fallback | plugins/downlink/backend/src/requests/follow.rs:444 |
+| [MOD-071](#mod-071) | Low | deferred | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |
+| [TEST-007](#test-007) | Low | accepted | Where a sent request opens, and the path's statuses, have no test | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:28 |
+| [MOD-070](#mod-070) | Low | accepted | view::request and mark are over the function limit | plugins/downlink/backend/src/requests/view.rs:343 |
+| [SEC-048](#sec-048) | Low | accepted | downlink_default_check skips the plugin's context check | apps/desktop/src-tauri/src/commands/downlink/requests.rs:249 |
+| [ERR-013](#err-013) | Low | accepted | The close dialog's default check has no error path, and its label repeats the six months | plugins/downlink/ui/src/pages/requests/follow/CloseDialog.tsx:36 |
+| [ERR-012](#err-012) | Low | accepted | Close and Check again write in several steps, not one | plugins/downlink/backend/src/requests/follow.rs:487 |
+| [MOD-069](#mod-069) | Low | accepted | The list and overview work out the reminder and complaint rules again, and disagree with Rust | plugins/downlink/ui/src/pages/requests/follow/followLines.ts:17 |
+| [UI-009](#ui-009) | Medium | accepted | An answer marked on a request kept by hand always reads "Answered in part" | plugins/downlink/backend/src/requests/view.rs:229 |
+| [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
+| [MOD-060](#mod-060) | Low | accepted | The UI works out a request's status rules again, and picks the last answer in a different order from Rust | plugins/downlink/ui/src/pages/requests/DueBox.tsx:59 |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
 | [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [MOD-044](#mod-044) | Low | deferred | The catalog TUI's app.rs is 898 lines and holds four jobs | tools/catalog/src/tui/app.rs:1 |
 | [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
 | [MOD-046](#mod-046) | Low | deferred | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
-| [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-041](#mod-041) | Low | deferred | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
 | [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
 | [ARCH-008](#arch-008) | Medium | deferred | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
@@ -43,39 +54,222 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [CMT-016](#cmt-016) | Low | fixed | Store helpers whose names do not say what they do have no comment | plugins/downlink/backend/src/requests/store.rs:95 |
-| [ERR-011](#err-011) | Low | fixed | The company import tool's public functions return a bare String | plugins/downlink/tools/companies/src/lib.rs:72 |
-| [MOD-068](#mod-068) | Low | fixed | Ask keeps its own hand list of rights | plugins/downlink/ui/src/pages/requests/AskStep.tsx:10 |
-| [MOD-067](#mod-067) | Low | fixed | The received day is worked out twice in Rust | plugins/downlink/backend/src/requests/view.rs:29 |
-| [MOD-066](#mod-066) | Low | fixed | The Requests list filters every request for each company, with two queries per request | plugins/downlink/backend/src/requests/view.rs:206 |
-| [MOD-064](#mod-064) | Low | fixed | Two new Wait components and the overview are over 100 lines | plugins/downlink/ui/src/pages/requests/IdBox.tsx:15 |
-| [ERR-010](#err-010) | Low | fixed | Ask drops a failed choices load and shows Loading for good | plugins/downlink/ui/src/pages/requests/AskStep.tsx:36 |
-| [TEST-006](#test-006) | Low | fixed | Wait-step decisions in the UI have no test | plugins/downlink/ui/src/pages/requests/DueBox.tsx:12 |
-| [MOD-063](#mod-063) | Low | fixed | The deadline rule is written into the Wait screens while the law files hold it | plugins/downlink/ui/src/pages/requests/WaitStep.tsx:86 |
-| [UI-008](#ui-008) | Low | fixed | Letter ready in the list does not match the panel's check for a request kept by hand | plugins/downlink/backend/src/requests/view.rs:242 |
-| [MOD-062](#mod-062) | Low | fixed | Open <company> on the overview opens the Requests page on its first row, not that company | plugins/downlink/ui/src/pages/overviewParts.ts:21 |
-| [MOD-061](#mod-061) | Low | fixed | The overview and the Requests list group and label rows separately, and small helpers are copied | plugins/downlink/ui/src/pages/overviewParts.ts:30 |
-| [MOD-060](#mod-060) | Low | fixed | The UI works out a request's status rules again, and picks the last answer in a different order from Rust | plugins/downlink/ui/src/pages/requests/DueBox.tsx:59 |
-| [CMT-015](#cmt-015) | Low | fixed | Two comments say the opener allows only http and https, but it now allows mailto | apps/desktop/src-tauri/capabilities/default.json:4 |
-| [SEC-047](#sec-047) | Low | fixed | Nothing checks that a shipped company's request form is https | plugins/downlink/tools/companies/src/lib.rs:55 |
+| [MOD-065](#mod-065) | Low | fixed | requests/ has 18 code files, and the Wait pieces form a group | plugins/downlink/ui/src/pages/requests |
 
 ## Open
 
-### MOD-065
+### CMT-018
 
-**requests/ has 18 code files, and the Wait pieces form a group**
+**A test-data stub names chunk 28, which is done**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Found | 2026-11-05 |
+| Evidence | `tools/testdata/src/downlink/mod.rs:34` says "They arrive with chunk 28's company list." Chunk 28 is done and the shipped list has over 1000 companies (`list.rs:97`). |
+| Why it matters | It is error text a maintainer sees, and it no longer holds. |
+| Suggestion | Update or drop the line. |
+| Decision | Accept, 2026-11-05. |
+
+### CMT-017
+
+**Store helpers and the downlink Overview lack their comment**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Found | 2026-11-05 |
+| Evidence | `store.rs:32` `rights_text`, `:71` `stored` and `:77` `details_for` have no comment. `Overview.tsx:32-33` has a `//` comment about the frames directly above `useOverviewData`'s JSDoc (`:34`), and `Overview` (`:64`) has none. |
+| Why it matters | The names do not say the rights are stored in `RightId::ALL` order, that `stored` gives the no-longer-here error, or that `details_for` falls back to empty details. |
+| Suggestion | Add one line to each store helper, and move the frames comment to `Overview`. |
+| Decision | Accept, 2026-11-05. |
+
+### MOD-072
+
+**follow.rs repeats the event insert and the name fallback**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-05 |
+| Evidence | `follow.rs:444-459` `insert_event` has its own `INSERT INTO request_event`; `mod.rs:316-328` has another with `letter`. `follow.rs:299-303` (`fill`) and `view.rs:404-408` (`id_reply`) each write the `"[your name]"` fallback. |
+| Why it matters | A new event column or a change to the placeholder has to be made twice. |
+| Suggestion | One `insert_event` that takes the letter, and one `name_or_blank(details)` beside `letter.rs`'s blanks. |
+| Decision | Accept, 2026-11-05. |
+
+### MOD-071
+
+**FollowStep holds two screens, and RequestPanel holds the path**
 
 | Field | Value |
 | --- | --- |
 | Status | deferred |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | CS-FOLDER |
+| Rule | CS-FUNC |
+| Note | Confidence would be settled by Ken's view on two modes in one component, as ForwardMail was. |
 | Found | 2026-11-05 |
-| Evidence | structure.txt: `plugins/downlink/ui/src/pages/requests: 18 code files`. Seven belong to Wait and five to Send; chunk 31 adds Follow up. |
-| Why it matters | The folder is past the line and still growing. |
-| Suggestion | Move them to `requests/wait/` and `requests/send/` in their own commit. |
-| Decision | Defer to chunk 31: move into wait/ and send/ in its own commit, 2026-11-05. |
+| Evidence | `FollowStep.tsx:35-218` is 183 lines: shared state, four handlers, the reminder screen (`:116-151`) and the complaint screen (`:153-217`), sharing only `letter` and `copy`. `RequestPanel.tsx:68-213` is 145 lines, and the path `<ol>` (`:132-162`) has its own target logic (`:112-119`). |
+| Why it matters | To change the complaint screen a reader has to hold the reminder's draft and mail state too. |
+| Suggestion | Split into `ReminderStep` and `ComplaintStep` around a shared letter editor, and move the path to `RequestPath`. |
+| Decision | Defer: split when one of the screens next changes, 2026-11-05. |
+
+### TEST-007
+
+**Where a sent request opens, and the path's statuses, have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | MOD-new-2 in the text is MOD-069. |
+| Found | 2026-11-05 |
+| Evidence | `openingFollow` (`:28-34`), `closedWait` (`:37-42`) and `stageStatus` (`:44-65`) in `RequestPanel.tsx` decide which follow-up opens (DR-12, DR-13) and what each stage says. No test imports them; tests import only `.ts` modules. |
+| Why it matters | This is UI logic with no test, where MOD-new-2's three versions of the rule meet. |
+| Suggestion | Move them to `follow/followLines.ts` or `requests/path.ts` and test them. |
+| Decision | Accept, 2026-11-05. |
+
+### MOD-070
+
+**view::request and mark are over the function limit**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Found | 2026-11-05 |
+| Evidence | `view.rs:343-482` `request` is 139 lines: load, template, letter and blanks (re-deriving blanks that `letter_ready` and `compose` also decide), ID reply, follow-up source, assembly. `mod.rs:226-339` `mark` is 113 lines with a 65-line guard-and-value match (`:250-315`). |
+| Why it matters | Changing how blanks are counted or what a mark accepts means reading the whole function, and the blanks rule is in three places. |
+| Suggestion | Split `request` into `letter_of(...)` and `id_reply_of(...)`. Move `mark`'s match into `mark_value(view, mark)`. |
+| Decision | Accept, 2026-11-05. |
+
+### SEC-048
+
+**downlink_default_check skips the plugin's context check**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-CMD |
+| Note | ERR-new-8 in the text is ERR-013. |
+| Found | 2026-11-05 |
+| Evidence | `requests.rs:249-251` returns `default_check(closed_on)` without `core.context(DOWNLINK)?` and takes no `core` state. Every other command in the file calls it first. |
+| Why it matters | SEC-CMD asks every command to check its plugin's approved manifest. This one only does date arithmetic, so the risk is small, but the next copy may not. |
+| Suggestion | Call `core.context(DOWNLINK)?` and return `Result<Date, CommandError>`, which also gives ERR-new-8 an error to show. |
+| Decision | Accept, 2026-11-05. |
+
+### ERR-013
+
+**The close dialog's default check has no error path, and its label repeats the six months**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Found | 2026-11-05 |
+| Evidence | `CloseDialog.tsx:36-39` calls `commands.downlinkDefaultCheck(today()).then(...)` with no `catch`. Until it returns, or if it fails, `suggested` is null, "In 6 months" is selected (`:28`), `checkOn` is null (`:42`), and the request closes with no check. The label (`:90`) is fixed text while `CHECK_AFTER_MONTHS` is in `follow.rs:21`. `ClosedStep.tsx:35` has the same `.then` with no error path. |
+| Why it matters | The user can choose a check, see it selected, and get none, with nothing said. |
+| Suggestion | Show `ErrorLine` on failure, keep Close disabled until `suggested` is known, and build the label from a months value the backend returns. |
+| Decision | Accept, 2026-11-05. |
+
+### ERR-012
+
+**Close and Check again write in several steps, not one**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATE |
+| Found | 2026-11-05 |
+| Evidence | `follow.rs:487-495` `close` inserts the Closed event, then sets `check_on`, each in its own `ctx.with_db`. `follow.rs:540-545` `check_again` runs `start_request`, `set_rights`, then clears the check, in three. `with_db` (`crates/plugin-api/src/context.rs:78-84`) only locks the mutex and runs the closure, with no transaction. |
+| Why it matters | If a later write fails, the request is closed with no check, or an empty request is left on the list and the old check stays. |
+| Suggestion | Do each operation in one `with_db` closure, in one transaction. |
+| Decision | Accept, 2026-11-05. |
+
+### MOD-069
+
+**The list and overview work out the reminder and complaint rules again, and disagree with Rust**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-05 |
+| Evidence | `followLines.ts:17-23` (`followNext`) rebuilds `follow_view` (`follow.rs:155-163`) with its own 14 days (`:11`). `RequestRow` (`view.rs:63-87`) lacks `can_remind`, `can_complain`, `complain_from`. A request reminded 14+ days ago then answered in full: the overview says "Complain to the regulator." while Rust's `can_complain` is false. `RequestPanel.tsx:28-34` `openingFollow` is a third version. |
+| Why it matters | The overview tells the user to complain where the request offers nothing, and a rule change has to be made in two languages, as MOD-060. |
+| Suggestion | Put `can_remind`, `can_complain`, `complain_from` on `RequestRow` and have `followNext` read them. |
+| Decision | Accept, 2026-11-05. |
+
+### UI-009
+
+**An answer marked on a request kept by hand always reads "Answered in part"**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-STATUS |
+| Found | 2026-11-05 |
+| Evidence | `view.rs:229-231` counts a full answer's items as `law.map(...).unwrap_or(1)`, so a request kept by hand has 1. `mod.rs:292-298` keeps ticks below `view.answer_items.len()`, 0 with no law, so it stores `""`. `progress.rs:216` compares 0 >= 1, so the status is AnsweredInPart. The Wait step still offers Answered (`dueLines.ts:66-67`). `progressLines.ts:63-65` compares 0 >= 0 and shows "Answered in full"; `:115-117` shows "Next: ask for the 0 missing things, or complain"; `rows.ts:59` puts the row in Follow up. No test marks an answer on a request kept by hand. |
+| Why it matters | Every request kept by hand that gets an answer shows the wrong status in the list, the panel and the overview, and the UI and Rust use two rules for full. |
+| Suggestion | Use 0 items for a request with no law in `progress_of`, or a plain full/part choice. Have the timeline take full or part from Rust. Add a test. |
+| Decision | Accept, 2026-11-05. |
+
+### DEP-010
+
+**More packages behind their newest release, beyond DEP-007's list**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-DEP |
+| Note | 2026-11-03: zip is locked at 9.1.3 with 9.3.0 out (was 9.2.2), and rustls 0.23.46 sits beside 0.24.0-dev.2, a dev release that does not count. No advisory. direct-outdated.txt:5, :14. 2026-11-05 at 4d59535: psl locked at 2.1.245 with 2.1.247 out; @vitejs/plugin-react 6.1.2 to 6.2.1; zip 9.1.3 to 9.3.0 and quick-xml 0.41.0 to 0.42.0 still behind. No advisory. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `direct-outdated.txt`: quick-xml 0.41.0 to 0.42.0, zip 9.1.3 to 9.2.2, psl 2.1.245 to 2.1.246, sha2 0.10.9 to 0.11.1. `pnpm-outdated.json`: @tauri-apps/plugin-dialog and lucide-react. None has an advisory. |
+| Why it matters | No fix asked for. quick-xml and zip parse untrusted archives, and both had advisories before. |
+| Suggestion | None required. Take them at the next dependency pass. |
+| Decision | Defer to the next dependency pass, 2026-11-02. |
+
+### MOD-060
+
+**The UI works out a request's status rules again, and picks the last answer in a different order from Rust**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. 2026-11-05 at 4d59535: mostly fixed. RequestView carries owes_answer and last_answer (view.rs:130-133, :242-259). Left: eventLine (progressLines.ts:62-65) still decides full or part itself and disagrees with Rust, see UI-009. |
+| Found | 2026-11-05 |
+| Evidence | `DueBox.tsx:59` repeats `owes_answer` (`progress.rs:203-208`). `WhatCame.tsx:8-10`, `progressLines.ts:123-124`, and `WaitStep.tsx:53` take the last answer by entry order; Rust `status()` uses `ordered()`, date order. `eventLine` decides full or part again. |
+| Why it matters | An older-dated answer entered after a newer one would make the status and the missing box disagree. |
+| Suggestion | Have `RequestView` carry `owesAnswer`, the last answer's ticks, and `missing`, worked out in Rust from `ordered()`. |
+| Decision | Accept, fix now, 2026-11-05. |
 
 ### MOD-051
 
@@ -177,23 +371,6 @@ Three groups, by what is left to do:
 | Suggestion | Move Appearance to AppearanceGroup.tsx, with its constants and Segmented, and optionally Storage to StorageGroup.tsx. |
 | Decision | Defer, split when Settings next changes for its own reason, 2026-11-03. |
 
-### DEP-010
-
-**More packages behind their newest release, beyond DEP-007's list**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Info |
-| Confidence | High |
-| Rule | SEC-DEP |
-| Note | 2026-11-03: zip is locked at 9.1.3 with 9.3.0 out (was 9.2.2), and rustls 0.23.46 sits beside 0.24.0-dev.2, a dev release that does not count. No advisory. direct-outdated.txt:5, :14. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `direct-outdated.txt`: quick-xml 0.41.0 to 0.42.0, zip 9.1.3 to 9.2.2, psl 2.1.245 to 2.1.246, sha2 0.10.9 to 0.11.1. `pnpm-outdated.json`: @tauri-apps/plugin-dialog and lucide-react. None has an advisory. |
-| Why it matters | No fix asked for. quick-xml and zip parse untrusted archives, and both had advisories before. |
-| Suggestion | None required. Take them at the next dependency pass. |
-| Decision | Defer to the next dependency pass, 2026-11-02. |
-
 ### MOD-041
 
 **copy_pass is 136 lines**
@@ -263,258 +440,20 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### CMT-016
+### MOD-065
 
-**Store helpers whose names do not say what they do have no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-CMT |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `store.rs:95` `offer_for`, `:44` `read`, and `view.rs:117` `choices` (falls back to the first law) have no comment. |
-| Why it matters | Their rules cannot be seen from their names. |
-| Suggestion | Add one line to each. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### ERR-011
-
-**The company import tool's public functions return a bare String**
+**requests/ has 18 code files, and the Wait pieces form a group**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | CS-ERR |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Rule | CS-FOLDER |
+| Note | 2026-11-05 at 4d59535: the move is done. requests/ has send/, wait/ and follow/, and 8 code files of its own. |
 | Found | 2026-11-05 |
-| Evidence | `lib.rs:72` `import` and `:111` `write` return `Result<_, String>`. Uplink's catalog tool has `CatalogError` (from ERR-007). |
-| Why it matters | The two plugin tools now differ, and CS-ERR asks for the crate's error type. |
-| Suggestion | Add a small error type, as the catalog tool does. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### MOD-068
-
-**Ask keeps its own hand list of rights**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `AskStep.tsx:10` `const ORDER: RightId[]`, used by `toggle` (`:51-53`). Rust already orders rights (`RightId::ALL`). |
-| Why it matters | A right added to a law file and `RightId` would show, and toggling it would drop it silently. |
-| Suggestion | Order by `choices.map(c => c.id)`. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### MOD-067
-
-**The received day is worked out twice in Rust**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `view.rs:29-39` `due_for` repeats `progress.rs:100-106` `received`. `due_preview` uses the first and `deadline` the second. |
-| Why it matters | The preview and the saved due date come from two copies of one rule. |
-| Suggestion | Have `due_for` call `received(law, sent, by, None)`. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### MOD-066
-
-**The Requests list filters every request for each company, with two queries per request**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-LIST |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `view.rs:206-210` filters stored rows inside the loop over companies; `:198-201` runs `details_for` and `events_for` per request; `request()` loads every company to find one. The overview polls every 5 s. |
-| Why it matters | The work grows faster than the data. Same case as MOD-056. |
-| Suggestion | Group by company once, read details and events in one query each, and have `request()` read one company. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### MOD-064
-
-**Two new Wait components and the overview are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `DueBox.tsx:20` is 121 lines, `IdBox.tsx:15` 129, `Overview.tsx:49` 155 (structure.txt). Each holds two jobs. |
-| Why it matters | A reader has to hold two jobs to change one. |
-| Suggestion | Split DueBox into DueSummary and ChangeDates, IdBox into ProofBox and ReplyBox, and give Overview a LateAndSoon component. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### ERR-010
-
-**Ask drops a failed choices load and shows Loading for good**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-ERR |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `AskStep.tsx:36-38` sets empty choices on failure with no error; `:65` shows "Loading the choices…" whenever `choices` is empty. |
-| Why it matters | The user waits on a load that already failed. Same pattern as ERR-008. |
-| Suggestion | Keep the error and show it with `ErrorLine`; show Loading only while the call runs. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### TEST-006
-
-**Wait-step decisions in the UI have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-TEST |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | No tests for `DueBox.tsx:12-17` `dayOne`, `:59-68`, the `:88` replaces, `WaitStep.tsx:15-26` `marksFor`, `:69`, or `:82` `capped`. |
-| Why it matters | These lines decide what the user is told about lateness and which marks they may make. |
-| Suggestion | Move them into pure functions with tests, and pass the due box bare numbers. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### MOD-063
-
-**The deadline rule is written into the Wait screens while the law files hold it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | "one month" and "two more months" are fixed text in `WaitStep.tsx:86-87`, `:114`, `MarkForm.tsx:88`, `IdBox.tsx:122`, `:130`. The law files hold `months`, `extension_months`, `extension_words`; `RequestView` carries only `rule_words`, and `DueBox.tsx:12-17` string-replaces them. |
-| Why it matters | A law with another period would show wrong deadlines, and a rewording in a law file breaks `dayOne`. Same case as MOD-053. |
-| Suggestion | Carry `extension_words` and a due-box line or the month numbers on `RequestView`. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### UI-008
-
-**Letter ready in the list does not match the panel's check for a request kept by hand**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-STATUS |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `view.rs:242-244` sets `letter_ready` from rights, name, and account. For a by-hand request `blanks` is empty (`view.rs:292-302`) and `LetterStep.tsx:99` checks only that the text is not empty. |
-| Why it matters | A by-hand request with its letter written shows Not sent while the panel counts it ready. |
-| Suggestion | Work out `letter_ready` as blanks empty and letter not empty, shared by `requests()` and `request()`. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### MOD-062
-
-**Open <company> on the overview opens the Requests page on its first row, not that company**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-DEAD |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `overviewParts.ts:21,23,25` sets `Suggestion.row`, read only by its test. Every overview button calls `openPart(PLUGIN, "requests")`, and `Requests.tsx:25` opens the first row. |
-| Why it matters | The button names one company and the click shows another. |
-| Suggestion | Pass the request key through the part link and select it, or drop `row` and name no company. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### MOD-061
-
-**The overview and the Requests list group and label rows separately, and small helpers are copied**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `rows.ts:51-61` `groupRows` and `overviewParts.ts:30-38` `blocks` use the same filters. `Overview.tsx:34-36` says "Not started" where `rows.ts:34-37` says "Not sent". The way is worded twice (`DueBox.tsx:60`, `progressLines.ts:78`), the day count three times, and `Overview.tsx:88` can read "1 companies". |
-| Why it matters | A change to a group rule or phrase has to be made in two places, and the two pages already differ. |
-| Suggestion | Build `blocks` from `groupRows`'s filters; one unsent label, one `wayWords`, one `daysBetween`; use `companiesLine` in the lead. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### MOD-060
-
-**The UI works out a request's status rules again, and picks the last answer in a different order from Rust**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `DueBox.tsx:59` repeats `owes_answer` (`progress.rs:203-208`). `WhatCame.tsx:8-10`, `progressLines.ts:123-124`, and `WaitStep.tsx:53` take the last answer by entry order; Rust `status()` uses `ordered()`, date order. `eventLine` decides full or part again. |
-| Why it matters | An older-dated answer entered after a newer one would make the status and the missing box disagree. |
-| Suggestion | Have `RequestView` carry `owesAnswer`, the last answer's ticks, and `missing`, worked out in Rust from `ordered()`. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### CMT-015
-
-**Two comments say the opener allows only http and https, but it now allows mailto**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `default.json:4` says "http and https only" while `:12` allows `mailto:*`. `desktop.ts:40` says only http and https leave the app; `openMailDraft` (`:52-60`) opens `mailto:`. |
-| Why it matters | The next reviewer of what the webview may open would read the wrong scope. |
-| Suggestion | Reword both comments to name the `mailto:` drafts. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### SEC-047
-
-**Nothing checks that a shipped company's request form is https**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | SEC-NET |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `lib.rs:55` copies `form: text(record.webform)` with no scheme check. `list.rs:95-101` checks only that a contact exists. `Ways.tsx:115` opens `form` with `openWebAddress`, which accepts `http://` (`format.ts:34`), and `capabilities/default.json:12` allows `http://*`. No shipped `form =` line is `http://` today. |
-| Why it matters | The next import could ship a plain-http form. The user would paste a letter with their name and account into a page someone on the network could read or change. The regulator pages had the same gap, closed by a test requiring `https://`. |
-| Suggestion | Have the importer refuse or flag a `webform` that is not `https://`, and test that every shipped `form` starts with `https://`. A form the user adds stays as entered. |
-| Decision | Accept, fix now, 2026-11-05. |
+| Evidence | structure.txt: `plugins/downlink/ui/src/pages/requests: 18 code files`. Seven belong to Wait and five to Send; chunk 31 adds Follow up. |
+| Why it matters | The folder is past the line and still growing. |
+| Suggestion | Move them to `requests/wait/` and `requests/send/` in their own commit. |
+| Decision | Defer to chunk 31: move into wait/ and send/ in its own commit, 2026-11-05. |
 
