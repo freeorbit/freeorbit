@@ -28,12 +28,13 @@ Where each area stands is in [log/build-order.md](log/build-order.md): one row p
 | [workflow/development.md](workflow/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
 | [workflow/ai-tools.md](workflow/ai-tools.md) | Shared Claude Code and OpenCode instructions, skills, generated agents, command adapters, and local handoffs. |
 | [workflow/test-data-process.md](workflow/test-data-process.md) | How the app and plugins are built and tested with synthetic data only. The tool in `tools/testdata` is the only writer. A stamp says when the spec and the generator were last updated, and a test fails when they drift. |
-| [workflow/tools.md](workflow/tools.md) | Every outside tool the project needs, why, what breaks without it, how to install it on each system, and what only works on Linux. |
+| [workflow/tools.md](workflow/tools.md) | Every outside tool the project needs, why, what breaks without it, what an agent does when one is missing, how to install it on each system, and what only works on Linux. |
 | [workflow/branches.md](workflow/branches.md) | Branch names, pull requests, squash merges, and the hooks that keep work off `main`. |
 | [workflow/releasing.md](workflow/releasing.md) | Release lines, the version bump, the changelog, tags, and the build workflow, from a bump to the installers. |
 | [workflow/testing-by-hand.md](workflow/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
 | [workflow/code-standards.md](workflow/code-standards.md) | The rules code is written and reviewed against: structure, naming, comments, size, security, and the severity scale. It grows only by findings Ken accepts. |
 | [workflow/efficiency.md](workflow/efficiency.md) | The efficiency hypothesis and how it is tested. |
+| [workflow/asking.md](workflow/asking.md) | When an agent asks Ken before choosing, when it does not, and how it asks. |
 | [design/frames.md](design/frames.md) | The HTML design frames, the shared pieces and shell, one folder per area, the rendered PNGs, and each area's storyboard. |
 | [design/design-system.md](design/design-system.md) | How screens are organized and how they look: layout, every window size, pieces, tokens, type, color and contrast, icons, states, motion, and accessibility. |
 
