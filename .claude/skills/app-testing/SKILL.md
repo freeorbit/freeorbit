@@ -36,7 +36,7 @@ A Rust command change shows up in the TypeScript only after `cargo test --worksp
 
 ## 2. Run and look
 
-The window always opens on the user's screen, so they can watch every run, scan, and sweep. There is no hidden display.
+The window always opens on the user's screen, so they can watch every run, scan, and screen check. There is no hidden display.
 
 ```bash
 env -u CARGO_TARGET_DIR cargo build -p freeorbit-desktop   # all permission; must land in target/

@@ -1,82 +1,69 @@
 #!/usr/bin/env node
-// What a screen review should cover, from the files changed since the last
-// accepted run. It reads the repo's folders and each scenario's journey place,
-// so it knows no feature. It reports facts and a suggestion for the skill to
-// put to the person. See ../SKILL.md.
+// Which screens a change reaches, from the files changed since the last
+// accepted run. A code file reaches the screens that open on its page; a
+// frame's HTML or PNG reaches that frame's screen; a shared file reaches them
+// all. It reads the repo's folders and each screen's Reach, so it knows no
+// feature. See ../SKILL.md.
+//
+//   node scope.mjs           the screens, why, and about how long a check takes
+//   node scope.mjs --names   only the names, one a line, for screens.mjs
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { ACCEPTED_AT, APP_SCREENS, PASSES, PLACES } from "./sweep.mjs";
+import { allScreens, parseReach, placeOf, REPO } from "./screenList.mjs";
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
-/** Measured on the full sweep: 295 seconds for 112 pictures. */
-const SECONDS_A_PICTURE = 2.6;
+const ACCEPTED_AT = join(REPO, ".cache/screens/accepted-at");
+/** Two app starts a screen, at about three seconds each. */
+const SECONDS_A_SCREEN = 6;
 const SHARED = /^(packages\/ui-kit\/|apps\/desktop\/src\/(shell\/|[^/]+\.(tsx|css)$)|docs\/design\/frames\/shared\/)/;
-const APP_ROUTE = /^apps\/desktop\/src\/routes\/([^/]+)/;
+const APP_ROUTE = /^apps\/desktop\/src\/routes\/([^/.]+)/;
 const PLUGIN_PART = /^plugins\/([^/]+)\/ui\/src\/pages\/([^/]+)\//;
 const PLUGIN_UI = /^plugins\/([^/]+)\/ui\/src\//;
+const FRAME = /^docs\/design\/(?:frames\/[^/]+\/([^/]+)\.html|review\/[^/]+\/([^/]+)\.png)$/;
 const NOT_UI = /\.test\.(ts|tsx|mjs)$/;
 
-const isUi = (path) =>
-  (SHARED.test(path) || APP_ROUTE.test(path) || PLUGIN_UI.test(path)) && !NOT_UI.test(path);
-
-/** The app screen a file under routes/ belongs to, by the route's name. */
-function appScreen(folder) {
-  const name = folder.replace(/\.[a-z.]+$/, "").toLowerCase();
-  return APP_SCREENS.find((screen) => name.startsWith(screen.route.slice(2)));
+/** Each screen's name and where it opens, from its Reach. */
+export function places(screens) {
+  return Object.fromEntries(screens.map((screen) => [screen.name, placeOf(parseReach(screen.reach)) ?? ""]));
 }
 
-/** The screens each changed file can reach. Null means every screen. */
-export function screensFor(path, places) {
+/** The screens a changed file reaches. Null means every screen. */
+export function screensFor(path, where) {
+  if (NOT_UI.test(path)) return [];
   if (SHARED.test(path)) return null;
-  const names = Object.keys(places);
+  const names = Object.keys(where);
+  const frame = path.match(FRAME);
+  if (frame) return names.filter((name) => name === (frame[1] ?? frame[2]));
   const route = path.match(APP_ROUTE);
   if (route) {
-    const screen = appScreen(route[1]) ?? APP_SCREENS[0];
-    return names.filter((name) => places[name] === screen.route);
+    const wanted = `#/${route[1].toLowerCase()}`;
+    return names.filter((name) => where[name].toLowerCase().startsWith(wanted));
   }
   const part = path.match(PLUGIN_PART);
-  if (part) return names.filter((name) => places[name] === `${part[1]}|${part[2]}`);
+  if (part) return names.filter((name) => where[name] === `${part[1]}|${part[2]}`);
   const plugin = path.match(PLUGIN_UI);
-  return names.filter((name) => places[name].startsWith(`${plugin[1]}|`));
+  if (plugin) return names.filter((name) => where[name].startsWith(`${plugin[1]}|`));
+  return [];
 }
 
-/** Which look to suggest, and why. */
-export function suggestPass(changed, added) {
-  if (added.some(isUi)) return { pass: "both", lookWhy: "new UI files can bring new screens" };
-  if (changed.filter(isUi).some((path) => path.endsWith(".css"))) {
-    return { pass: "stress", lookWhy: "styles changed, and those faults show most in the stress look" };
-  }
-  return { pass: "default", lookWhy: "no styles or new files, so the look a new user sees is enough" };
-}
-
-/** The suggestion for this change. `places` is null before any sweep. */
-export function suggest(changed, added, places) {
-  const ui = changed.filter(isUi);
-  if (ui.length === 0) return { ask: false, why: "No UI file changed.", screens: [] };
-  const all = places ? Object.keys(places) : [];
-  if (!places || all.length === 0) {
-    return { ask: true, full: true, why: "No record of where screens open yet. Run sweep.mjs --places first.", screens: [], ...suggestPass(changed, added) };
-  }
+/** The screens for this change, and why. */
+export function suggest(changed, where) {
   const reach = new Set();
   const shared = [];
-  for (const path of ui) {
-    const screens = screensFor(path, places);
+  for (const path of changed) {
+    const screens = screensFor(path, where);
     if (screens === null) shared.push(path);
     else for (const name of screens) reach.add(name);
   }
-  const look = suggestPass(changed, added);
   if (shared.length > 0) {
-    return { ask: true, full: true, why: `Shared files can reach every screen: ${shared.join(", ")}.`, screens: all, ...look };
+    return { screens: Object.keys(where), why: `Shared files can reach every screen: ${shared.join(", ")}.` };
   }
   const screens = [...reach].sort();
-  if (screens.length === 0) {
-    return { ask: false, why: `No scenario opens on what changed: ${ui.join(", ")}. Look at it with app-testing.`, screens };
-  }
-  return { ask: true, full: false, why: `${ui.length} UI files changed: ${ui.join(", ")}.`, screens, ...look };
+  if (screens.length === 0) return { screens, why: "No UI file or frame changed." };
+  return { screens, why: `${screens.length} screens reached by what changed.` };
 }
 
 function git(...args) {
@@ -84,19 +71,17 @@ function git(...args) {
 }
 
 function main() {
-  const base = existsSync(ACCEPTED_AT) ? readFileSync(ACCEPTED_AT, "utf8").trim() : "HEAD~1";
-  const tracked = git("diff", "--name-only", base);
-  const untracked = git("ls-files", "--others", "--exclude-standard");
-  const newFiles = [...git("diff", "--name-only", "--diff-filter=A", base), ...untracked];
-  const places = existsSync(PLACES) ? JSON.parse(readFileSync(PLACES, "utf8")) : null;
-  const found = suggest([...tracked, ...untracked], newFiles, places);
-  if (!found.ask) return console.log(found.why);
-  const count = found.full ? Object.keys(places ?? {}).length || 56 : found.screens.length;
-  const seconds = (pass) => Math.round(count * SECONDS_A_PICTURE * (pass === "both" ? Object.keys(PASSES).length : 1));
+  const base = existsSync(ACCEPTED_AT) ? readFileSync(ACCEPTED_AT, "utf8").trim() : "origin/main";
+  const changed = [...git("diff", "--name-only", base), ...git("ls-files", "--others", "--exclude-standard")];
+  const found = suggest(changed, places(allScreens()));
+  if (process.argv.includes("--names")) {
+    for (const name of found.screens) console.log(name);
+    if (found.screens.length === 0) console.error(found.why);
+    return;
+  }
   console.log(`Since ${base.slice(0, 7)}. ${found.why}`);
-  console.log(`Scope: ${found.full ? `every screen, ${count}` : `${count} screens: ${found.screens.join(", ")}`}`);
-  console.log(`Suggested look: ${found.pass}, because ${found.lookWhy}.`);
-  for (const pass of ["default", "stress", "both"]) console.log(`  ${pass}: about ${seconds(pass)} seconds`);
+  if (found.screens.length === 0) return;
+  console.log(`About ${Math.round((found.screens.length * SECONDS_A_SCREEN) / 60)} minutes: ${found.screens.join(", ")}`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

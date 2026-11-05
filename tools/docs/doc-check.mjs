@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { screenLists, storyboard, storyboardPath } from "../design/storyboard.mjs";
+import { frames as framesIn, screenLists, storyboard, storyboardPath } from "../design/storyboard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const INDEX = "docs/README.md";
@@ -218,7 +218,8 @@ function checkFrames(tracked, files) {
     const frames = tracked
       .filter((path) => path.startsWith(`docs/design/frames/${area}/`) && path.endsWith(".html"))
       .map((path) => path.split("/").pop().replace(".html", ""));
-    const rows = [...files(list).matchAll(/^\| `([a-z0-9-]+)` \|/gm)].map((match) => match[1]);
+    // Only Frame tables name frames; a "Screen" table lists test states with no frame.
+    const rows = framesIn(files(list)).map((row) => row.frame);
     for (const frame of frames) if (!rows.includes(frame)) problems.push(`${list}: no row for ${frame}`);
     for (const row of rows) if (!frames.includes(row)) problems.push(`${list}: no frame ${row}`);
     const board = storyboardPath(area);

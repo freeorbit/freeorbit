@@ -26,10 +26,10 @@ The frames show one journey on 4 Nov 2026: Sam Rivera, living in the Netherlands
 
 | Frame | Stories | Reach | What it shows |
 | --- | --- | --- | --- |
-| `dr-prepare` | DR-02 | `downlink-residence-set › go #/plugins/downlink/prepare` | Prepare, Where you live open. The help says the law depends on where the user lives and that whether it reaches a company outside Europe is the company's to answer. A form: country (the Netherlands), the law (GDPR), the deadline rule in words with the extension rule under it, and the regulator. "Use the Netherlands", and a line that a letter already sent keeps its law. |
-| `dr-prepare-germany` | DR-02 | `downlink-residence-germany › go #/plugins/downlink/prepare` | Where you live with Germany picked. A State select follows the country, with a line that each German state has its own regulator for companies. The regulator is that state's (Bavaria). "Use Germany, Bavaria". |
-| `dr-prepare-country-open` | DR-02 | `downlink-residence-set › go #/plugins/downlink/prepare › click Country` | The Country list open. A search field at the top, "Search countries", then the countries in groups: one per law, "Covered: GDPR" and "Covered: UK GDPR", then "Other countries", each A to Z. The list scrolls under the field. |
-| `dr-prepare-country-search` | DR-02 | `downlink-residence-set › go #/plugins/downlink/prepare › click Country › type "Search countries" ger` | The same with "ger" typed. Only matching countries stay, under their groups: Germany under Covered: GDPR, then Algeria, Niger, and Nigeria under Other countries. A group with no match is hidden. |
+| `dr-prepare` | DR-02 | `downlink-residence-set › go #/plugins/downlink/prepare › click "Where you live"` | Prepare, Where you live open. The help says the law depends on where the user lives and that whether it reaches a company outside Europe is the company's to answer. A form: country (the Netherlands), the law (GDPR), the deadline rule in words with the extension rule under it, and the regulator. "Use the Netherlands", and a line that a letter already sent keeps its law. |
+| `dr-prepare-germany` | DR-02 | `downlink-residence-germany › go #/plugins/downlink/prepare › click "Where you live"` | Where you live with Germany picked. A State select follows the country, with a line that each German state has its own regulator for companies. The regulator is that state's (Bavaria). "Use Germany, Bavaria". |
+| `dr-prepare-country-open` | DR-02 | `downlink-residence-set › go #/plugins/downlink/prepare › click "Where you live" › click Country` | The Country list open. A search field at the top, "Search countries", then the countries in groups: one per law, "Covered: GDPR" and "Covered: UK GDPR", then "Other countries", each A to Z. The list scrolls under the field. |
+| `dr-prepare-country-search` | DR-02 | `downlink-residence-set › go #/plugins/downlink/prepare › click "Where you live" › click Country › type "Search countries" ger` | The same with "ger" typed. Only matching countries stay, under their groups: Germany under Covered: GDPR, then Algeria, Niger, and Nigeria under Other countries. A group with no match is hidden. |
 | `dr-prepare-not-covered` | DR-02 | `downlink-residence-uncovered › go #/plugins/downlink/prepare` | The same with Canada picked. A box says Canada is not covered in this version, that its law differs and Downlink does not pretend it is the same, and that records can still be kept by hand with no due date and no complaint. "Keep records by hand" and "Pick another country". |
 | `dr-prepare-companies` | DR-03, DR-05 | `downlink-companies-picked › go #/plugins/downlink/prepare › click Companies › type "Search the list of companies" stream` | Companies open. The help says where the list comes from, that it may be out of date, and that the company's privacy policy has the last word. A search for "stream": a company already on the list, one picked, one whose entry says the law may not reach it, and one reachable only by post. Each row has its contact and the date it was checked. "Add 1 company", "Add one that is not listed", and when services last came from Uplink. |
 | `dr-prepare-companies-list` | DR-03, DR-04 | `downlink-companies-picked › go #/plugins/downlink/prepare › click Companies` | Companies with the search empty. "Your list" shows each company on the list with its contact and where it came from. The one the user added says so, with Edit and Remove. Remove opens `dr-confirm-remove`. |
@@ -60,26 +60,26 @@ The frames show one journey on 4 Nov 2026: Sam Rivera, living in the Netherlands
 
 ## Follow up
 
-| Frame | Stories | What it shows |
-| --- | --- | --- |
-| `dr-requests-reminder` | DR-12 | Brightcart, late 6 days, at Follow up. The help says a reminder is not required, does not move the deadline, and a complaint follows in about two weeks. The history marks it late. The reminder letter with the dates filled in, Copy, Open as a draft, "Mark reminder sent", and "Complain now instead". |
-| `dr-requests-complaint` | DR-13 | Brightcart, complaint. The help says what the regulator can and cannot do, that it is free, and may take months. The complaint to the Autoriteit Persoonsgegevens with each date. What the regulator usually wants attached: the request, which Downlink kept, no reminder (not required), and no reply. Copy, "Open the complaint page", and "Mark complaint sent". |
+| Frame | Stories | Reach | What it shows |
+| --- | --- | --- | --- |
+| `dr-requests-reminder` | DR-12 | none: chunk 31 builds it | Brightcart, late 6 days, at Follow up. The help says a reminder is not required, does not move the deadline, and a complaint follows in about two weeks. The history marks it late. The reminder letter with the dates filled in, Copy, Open as a draft, "Mark reminder sent", and "Complain now instead". |
+| `dr-requests-complaint` | DR-13 | none: chunk 31 builds it | Brightcart, complaint. The help says what the regulator can and cannot do, that it is free, and may take months. The complaint to the Autoriteit Persoonsgegevens with each date. What the regulator usually wants attached: the request, which Downlink kept, no reminder (not required), and no reply. Copy, "Open the complaint page", and "Mark complaint sent". |
 
 ## Close and remove
 
-| Frame | Stories | What it shows |
-| --- | --- | --- |
-| `dr-close` | DR-14, DR-15 | Dialog over Requests. Close the request to Halcyon Gym: done or given up, a note, and, because it was a deletion, "Check again later" with In 6 months (4 May 2027), Pick a date, or No check. |
-| `dr-requests-closed` | DR-14, DR-15, DR-17 | The list filtered to Closed: done, done with a check, and given up. Orbit Mobile open, closed as done after a deletion. Its history quotes what they kept by law. "Check again on 12 Jan 2027" with Change and Drop it, a line that the overview lists it from that day and the app does not notify while closed, and "Ask for a copy now". Reopen, and Remove in the danger color. |
-| `dr-confirm-remove` | DR-17 | Dialog. Remove Orbit Mobile: what is deleted from this computer, that a sent letter is not unsent and the company is not contacted. Export first, Keep it, and Remove. |
+| Frame | Stories | Reach | What it shows |
+| --- | --- | --- | --- |
+| `dr-close` | DR-14, DR-15 | none: chunks 31 and 32 build it | Dialog over Requests. Close the request to Halcyon Gym: done or given up, a note, and, because it was a deletion, "Check again later" with In 6 months (4 May 2027), Pick a date, or No check. |
+| `dr-requests-closed` | DR-14, DR-15, DR-17 | none: chunks 31 and 32 build it | The list filtered to Closed: done, done with a check, and given up. Orbit Mobile open, closed as done after a deletion. Its history quotes what they kept by law. "Check again on 12 Jan 2027" with Change and Drop it, a line that the overview lists it from that day and the app does not notify while closed, and "Ask for a copy now". Reopen, and Remove in the danger color. |
+| `dr-confirm-remove` | DR-17 | none: chunks 31 and 32 build it | Dialog. Remove Orbit Mobile: what is deleted from this computer, that a sent letter is not unsent and the company is not contacted. Export first, Keep it, and Remove. |
 
 ## With the assistant
 
-| Frame | Stories | What it shows |
-| --- | --- | --- |
-| `dr-requests-reply-ai` | DR-18 | Kestrel Bank, answered in part, with the assistant open. The list narrows and puts each status under its name. "Is it complete?" sits beside What came. The user pasted the reply. The answer names what seems answered and what seems missing, and says it is a reading, the ticks are not changed, and the text is not kept. |
-| `dr-requests-rights-ai` | DR-19 | Northwind Air at Wait, with the assistant open. Two suggested prompts for the step. The user asked whether a fee is allowed. The answer uses the GDPR and this request, and says it is not legal advice. |
-| `dr-requests-letter-ai` | DR-20 | Streamly's letter, reworded. The panel shows the warning that rewording can change what the letter asks for in law, then the user's request. The reworded letter is above the user's own, with a line that it still names both requests and the deadline. "Use this", "Keep mine", and "Use the template". |
+| Frame | Stories | Reach | What it shows |
+| --- | --- | --- | --- |
+| `dr-requests-reply-ai` | DR-18 | none: it needs a model answering, and no scenario has one | Kestrel Bank, answered in part, with the assistant open. The list narrows and puts each status under its name. "Is it complete?" sits beside What came. The user pasted the reply. The answer names what seems answered and what seems missing, and says it is a reading, the ticks are not changed, and the text is not kept. |
+| `dr-requests-rights-ai` | DR-19 | none: it needs a model answering, and no scenario has one | Northwind Air at Wait, with the assistant open. Two suggested prompts for the step. The user asked whether a fee is allowed. The answer uses the GDPR and this request, and says it is not legal advice. |
+| `dr-requests-letter-ai` | DR-20 | none: it needs a model answering, and no scenario has one | Streamly's letter, reworded. The panel shows the warning that rewording can change what the letter asks for in law, then the user's request. The reworded letter is above the user's own, with a line that it still names both requests and the deadline. "Use this", "Keep mine", and "Use the template". |
 
 ## Elsewhere
 
@@ -89,3 +89,11 @@ Shown in other areas:
 - DR-16, Export: the button in the Requests toolbar, then the system save dialog. No frame of its own.
 
 Not drawn: the overview at the narrow breakpoint (the blocks stack, as Uplink's do).
+
+## Screens with no frame
+
+Test states that no frame draws, checked for faults: anything cut off, squeezed, or out of view. Each is compared with its last accepted pictures, since there is no frame to compare with.
+
+| Screen | Reach | What it shows |
+| --- | --- | --- |
+| `downlink-sent-waiting` | `downlink-sent-waiting › go #/plugins/downlink/requests` | The UK, with one access request sent by email on 20 Apr 2026, due 20 May 2026 (sent-waiting). |
