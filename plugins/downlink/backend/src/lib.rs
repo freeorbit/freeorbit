@@ -33,9 +33,9 @@ pub use laws::{
 pub use requests::{
     check_again, close, default_check, due_preview, mark, mark_sent, new_choices, reopen, request,
     requests, save_follow_file, save_letter_file, set_check, set_dates, set_details, set_letter,
-    set_rights, start_request, ways, Attachment, CloseOutcome, Closed, Deadline, Details, Due,
-    Event, EventKind, FollowView, LastAnswer, NewChoices, Offer, Periods, RequestMark, RequestRow,
-    RequestView, RightChoice, SentBy, Status, LETTER_FILE,
+    set_rights, start_request, ways, AnswerCount, Attachment, CloseOutcome, Closed, Deadline,
+    DefaultCheck, Details, Due, Event, EventKind, FollowView, LastAnswer, NewChoices, Offer,
+    Periods, RequestMark, RequestRow, RequestView, RightChoice, SentBy, Status, LETTER_FILE,
 };
 pub use residence::{
     country_choices, residence, set_residence, CountryChoice, LawView, RegulatorView, Residence,

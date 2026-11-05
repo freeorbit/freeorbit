@@ -9,15 +9,16 @@ const lives = { country: "NL", countryName: "Netherlands" } as Residence;
 const row = (name: string, over: object) =>
   ({ company: { id: 1, name }, request: 1, rights: [], asked: [], byHand: false, sentOn: null, due: null, status: "not-sent", lateDays: null, letterReady: false, ...over }) as unknown as RequestRow;
 
-const late = (name: string, days: number) => row(name, { sentOn: "2026-09-29", due: "2026-10-29", status: "sent", lateDays: days });
+// The backend offers a reminder and a complaint on a late request (MOD-069).
+const late = (name: string, days: number) => row(name, { sentOn: "2026-09-29", due: "2026-10-29", status: "sent", lateDays: days, canRemind: true, canComplain: true });
 const due = (name: string, on: string) => row(name, { sentOn: "2026-10-09", due: on, status: "sent" });
 
 test("a late request's button names its follow-up: remind, then complain two weeks after (DR-12, DR-13)", () => {
   const reminded = late("Brightcart", 20);
-  Object.assign(reminded, { remindedOn: "2026-10-30" });
+  Object.assign(reminded, { remindedOn: "2026-10-30", complainFrom: "2026-11-13", canRemind: false });
   assert.equal(suggest(lives, [reminded], "2026-11-05").action, "Open Brightcart");
   assert.equal(suggest(lives, [reminded], "2026-11-13").action, "Complain about Brightcart");
-  Object.assign(reminded, { complainedOn: "2026-11-13" });
+  Object.assign(reminded, { complainedOn: "2026-11-13", canComplain: false });
   assert.equal(suggest(lives, [reminded], "2026-11-20").action, "Open Brightcart");
 });
 

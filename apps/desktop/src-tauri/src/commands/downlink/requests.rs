@@ -4,8 +4,8 @@ use std::path::Path;
 
 use freeorbit_core::Core;
 use freeorbit_downlink::{
-    CloseOutcome, Date, Details, Due, NewChoices, RequestMark, RequestRow, RequestView, RightId,
-    SentBy, LETTER_FILE,
+    CloseOutcome, Date, DefaultCheck, Details, Due, NewChoices, RequestMark, RequestRow,
+    RequestView, RightId, SentBy, LETTER_FILE,
 };
 use tauri::State;
 
@@ -243,9 +243,13 @@ pub fn downlink_check_again(
     Ok(freeorbit_downlink::check_again(&ctx, id, today)?)
 }
 
-/// The default check day, six months after a close (DR-15).
+/// The default check day after a close, and its months (DR-15).
 #[tauri::command]
 #[specta::specta]
-pub fn downlink_default_check(closed_on: Date) -> Date {
-    freeorbit_downlink::default_check(closed_on)
+pub fn downlink_default_check(
+    core: State<'_, Core>,
+    closed_on: Date,
+) -> Result<DefaultCheck, CommandError> {
+    core.context(DOWNLINK)?;
+    Ok(DefaultCheck::after(closed_on))
 }

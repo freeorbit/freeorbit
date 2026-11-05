@@ -7,11 +7,11 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
-use super::follow::{closed_of, follow_view, CloseOutcome, FollowView, Source};
-use super::letter::{compose, long_date, Details, BLANK_ACCOUNT, BLANK_NAME};
+use super::follow::{closed_of, follow_view, offers, CloseOutcome, FollowView, Offers, Source};
+use super::letter::{compose, details_blanks, long_date, name_or_blank, Details};
 use super::progress::{
-    days_late, deadline, ordered, owes_answer, received, status, ticks, Deadline, Event, EventKind,
-    Status,
+    answered_in_full, came, days_late, deadline, ordered, owes_answer, received, status, Deadline,
+    Event, EventKind, Status,
 };
 use super::store::{
     all_details, all_events, details_for, events_for, law_of, offer_for, read, stored, Stored,
@@ -49,7 +49,7 @@ fn letter_ready(law: Option<&Law>, row: &Stored, details: &Details) -> bool {
         return false;
     }
     match law {
-        Some(_) => !details.name.trim().is_empty() && !details.account.trim().is_empty(),
+        Some(_) => details_blanks(details).is_empty(),
         None => row
             .letter
             .as_deref()
@@ -78,6 +78,12 @@ pub struct RequestRow {
     pub letter_ready: bool,
     /// When the reminder went, if one did (DR-12).
     pub reminded_on: Option<Date>,
+    /// A reminder is offered now, as on the request's Follow up stage (MOD-069).
+    pub can_remind: bool,
+    /// A complaint is offered now, as on the request's Follow up stage (MOD-069).
+    pub can_complain: bool,
+    /// From this day the complaint is suggested, two weeks after the reminder.
+    pub complain_from: Option<Date>,
     /// The check after a closed erasure, when one is set (DR-15).
     pub check_on: Option<Date>,
     /// When the complaint went, if one did (DR-13).
@@ -131,6 +137,8 @@ pub struct RequestView {
     pub owes_answer: bool,
     /// The latest answer by date, when one came (DR-10).
     pub last_answer: Option<LastAnswer>,
+    /// Every answer, full or in part, as the status reads it, for the timeline (UI-009).
+    pub answers: Vec<AnswerCount>,
     /// The reminder, the complaint, closing, and the check (DR-12 to DR-15).
     pub follow: FollowView,
     /// The law's periods, for the words on the Wait screens. None for a request by hand.
@@ -148,6 +156,18 @@ pub struct LastAnswer {
     pub missing: u32,
     /// It came after the due date.
     pub late: bool,
+}
+
+/// One answer as the status reads it: how many of the full answer's things came (UI-009).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AnswerCount {
+    /// The Answered event this is for.
+    pub event: u32,
+    pub came: u32,
+    /// How many things a full answer has. 0 for a request kept by hand.
+    pub of: u32,
+    pub full: bool,
 }
 
 /// How long the law gives, in months, and its extension rule in words (DR-09).
@@ -220,15 +240,14 @@ pub struct Offer {
 }
 
 /// Where a request stands: its status, its deadline, and how late it is on `today`.
+/// A request kept by hand has no list of things, so any answer to it is full (UI-009).
 fn progress_of(
     law: Option<&Law>,
     row: &Stored,
     events: &[Event],
     today: Date,
 ) -> (Status, Option<Deadline>, Option<i32>) {
-    let items = law
-        .map(|law| answer_items(law, &row.rights).len())
-        .unwrap_or(1);
+    let items = items_of(law, &row.rights).len();
     let state = status(row.sent_on.is_some(), events, items);
     let line = match (law, row.sent_on, row.sent_by) {
         (Some(law), Some(sent), Some(by)) => Some(deadline(law, sent, by, row.received_on, events)),
@@ -243,10 +262,7 @@ fn last_answer(events: &[Event], items: usize, line: Option<&Deadline>) -> Optio
     let answer = ordered(events)
         .into_iter()
         .rfind(|event| event.kind == EventKind::Answered)?;
-    let came: Vec<u32> = ticks(answer.value.as_deref())
-        .into_iter()
-        .filter(|tick| (*tick as usize) < items)
-        .collect();
+    let came = came(answer.value.as_deref(), items);
     let missing = u32::try_from(items.saturating_sub(came.len())).unwrap_or(u32::MAX);
     Some(LastAnswer {
         on: answer.on,
@@ -258,13 +274,47 @@ fn last_answer(events: &[Event], items: usize, line: Option<&Deadline>) -> Optio
     })
 }
 
-/// What a full answer contains, for the rights asked, in the letter's order (DR-10).
-fn answer_items(law: &Law, rights: &[RightId]) -> Vec<String> {
+/// Each answer in `events`, full or in part, out of a full answer of `items` things.
+fn answer_counts(events: &[Event], items: usize) -> Vec<AnswerCount> {
+    let of = u32::try_from(items).unwrap_or(u32::MAX);
+    events
+        .iter()
+        .filter(|event| event.kind == EventKind::Answered)
+        .map(|event| AnswerCount {
+            event: event.id,
+            came: u32::try_from(came(event.value.as_deref(), items).len()).unwrap_or(u32::MAX),
+            of,
+            full: answered_in_full(event.value.as_deref(), items),
+        })
+        .collect()
+}
+
+/// What a full answer contains, for the rights asked, in the letter's order
+/// (DR-10). None for a request kept by hand, which has no law.
+fn items_of(law: Option<&Law>, rights: &[RightId]) -> Vec<String> {
+    let Some(law) = law else {
+        return Vec::new();
+    };
     law.rights
         .iter()
         .filter(|right| rights.contains(&right.id))
         .flat_map(|right| right.answer.iter().cloned())
         .collect()
+}
+
+/// What Follow up offers a row, as `follow_view` works it out for the request.
+/// Only a request sent under a law has a follow-up (DR-12, DR-13).
+fn row_offers(
+    law: Option<&Law>,
+    row: &Stored,
+    state: Status,
+    late: bool,
+    events: &[Event],
+) -> Offers {
+    match (law, row.sent_on, row.sent_by) {
+        (Some(_), Some(_), Some(_)) => offers(state, late, events),
+        _ => Offers::default(),
+    }
 }
 
 /// Every request, and every company with none yet, as of `today` (DR-01, DR-06, DR-08).
@@ -298,6 +348,9 @@ pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, Plu
                 late_days: None,
                 letter_ready: false,
                 reminded_on: None,
+                can_remind: false,
+                can_complain: false,
+                complain_from: None,
                 check_on: None,
                 complained_on: None,
                 closed: None,
@@ -308,6 +361,7 @@ pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, Plu
             let row = &row;
             let law = law_of(row.law_id.as_deref());
             let (state, line, late) = progress_of(law, row, &events, today);
+            let offered = row_offers(law, row, state, late.is_some(), &events);
             rows.push(RequestRow {
                 company: company.clone(),
                 request: Some(row.id),
@@ -327,6 +381,9 @@ pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, Plu
                     .into_iter()
                     .rfind(|event| event.kind == EventKind::ReminderSent)
                     .map(|event| event.on),
+                can_remind: offered.can_remind,
+                can_complain: offered.can_complain,
+                complain_from: offered.complain_from,
                 check_on: row.check_on,
                 complained_on: ordered(&events)
                     .into_iter()
@@ -337,6 +394,60 @@ pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, Plu
         }
     }
     Ok(rows)
+}
+
+/// The letter as the user sees it, the template it starts from, and the blanks left (DR-07).
+struct Letter {
+    text: String,
+    template: String,
+    blanks: Vec<String>,
+}
+
+/// The request's letter: the template filled in, or the user's own words once
+/// edited or sent. Blanks are the details still open under a law.
+fn letter_of(
+    law: Option<&Law>,
+    company: &str,
+    row: &Stored,
+    details: &Details,
+    today: Date,
+) -> Letter {
+    let written = row.sent_on.unwrap_or(today);
+    let composed =
+        law.map(|law| compose(law, company, &row.rights, &row.correction, details, written));
+    let template = composed
+        .as_ref()
+        .map(|composed| composed.text.clone())
+        .unwrap_or_default();
+    let text = match (&row.letter, row.edited || row.sent_on.is_some()) {
+        (Some(own), true) => own.clone(),
+        _ => template.clone(),
+    };
+    let blanks = match composed {
+        Some(composed) if !row.edited => composed.blanks,
+        _ if law.is_some() => details_blanks(details),
+        _ => Vec::new(),
+    };
+    Letter {
+        text,
+        template,
+        blanks: blanks.into_iter().map(str::to_owned).collect(),
+    }
+}
+
+/// The reply for when a company asks for more proof than it needs (DR-11).
+/// Empty until a letter under a law is sent.
+fn id_reply_of(law: Option<&Law>, company: &str, row: &Stored, details: &Details) -> String {
+    match (law, row.sent_on) {
+        (Some(law), Some(sent)) => law
+            .letter
+            .id_reply
+            .trim()
+            .replace("{company}", company)
+            .replace("{sent_date}", &long_date(sent))
+            .replace("{name}", &name_or_blank(details)),
+        _ => String::new(),
+    }
 }
 
 /// A request, with its letter as the user sees it now.
@@ -354,65 +465,12 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
     })?;
     let company = my_company(ctx, row.company_id)?;
     let law = law_of(row.law_id.as_deref());
-    let written = row.sent_on.unwrap_or(today);
-    let composed = law.map(|law| {
-        compose(
-            law,
-            &company.name,
-            &row.rights,
-            &row.correction,
-            &details,
-            written,
-        )
-    });
-    let template = composed
-        .as_ref()
-        .map(|composed| composed.text.clone())
-        .unwrap_or_default();
-    let letter = match (&row.letter, row.edited || row.sent_on.is_some()) {
-        (Some(own), true) => own.clone(),
-        _ => template.clone(),
-    };
-    let blanks = match &composed {
-        Some(composed) if !row.edited => composed
-            .blanks
-            .iter()
-            .map(|blank| blank.to_string())
-            .collect(),
-        _ => [
-            (BLANK_NAME, details.name.trim().is_empty() && law.is_some()),
-            (
-                BLANK_ACCOUNT,
-                details.account.trim().is_empty() && law.is_some(),
-            ),
-        ]
-        .into_iter()
-        .filter(|(_, open)| *open)
-        .map(|(blank, _)| blank.to_string())
-        .collect(),
-    };
+    let letter = letter_of(law, &company.name, &row, &details, today);
     let (state, line, late) = progress_of(law, &row, &events, today);
-    let id_reply = match (law, row.sent_on) {
-        (Some(law), Some(sent)) => law
-            .letter
-            .id_reply
-            .trim()
-            .replace("{company}", &company.name)
-            .replace("{sent_date}", &long_date(sent))
-            .replace(
-                "{name}",
-                if details.name.trim().is_empty() {
-                    "[your name]"
-                } else {
-                    details.name.trim()
-                },
-            ),
-        _ => String::new(),
-    };
-    let answers = law
-        .map(|law| answer_items(law, &row.rights))
-        .unwrap_or_default();
+    let id_reply = id_reply_of(law, &company.name, &row, &details);
+    let answers = items_of(law, &row.rights);
     let last_answer = last_answer(&events, answers.len(), line.as_ref());
+    let counts = answer_counts(&events, answers.len());
     let regulator = crate::residence(ctx)?.and_then(|lives| lives.regulator);
     let empty = FollowView::empty(
         row.check_on,
@@ -455,10 +513,10 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         correction: row.correction,
         details,
         offer,
-        letter,
-        template,
+        letter: letter.text,
+        template: letter.template,
         edited: row.edited,
-        blanks,
+        blanks: letter.blanks,
         sent_on: row.sent_on,
         sent_by: row.sent_by,
         ways: company_ways,
@@ -472,6 +530,7 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         id_reply,
         owes_answer: owes_answer(state),
         last_answer,
+        answers: counts,
         follow,
         periods: law.map(|law| Periods {
             months: law.rule.months,

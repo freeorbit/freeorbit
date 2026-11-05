@@ -31,7 +31,7 @@ pub fn plugin() -> TestDataPlugin {
 }
 
 fn generate(_profile: &str, _format: &str, _out: &Path, _seed: u64) -> Result<(), String> {
-    Err("Downlink has no size profiles yet. They arrive with chunk 28's company list.".into())
+    Err("Downlink has no size profiles yet. Its company list ships with the plugin.".into())
 }
 
 fn write_fixtures(_out: &Path) -> Result<(), String> {

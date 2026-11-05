@@ -8,23 +8,24 @@ mod progress;
 mod store;
 mod view;
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::dates::Date;
 use crate::laws::RightId;
+use crate::residence::Residence;
 pub use follow::{
     check_again, close, default_check, reopen, set_check, Attachment, CloseOutcome, Closed,
-    FollowView,
+    DefaultCheck, FollowView,
 };
 pub use letter::Details;
 pub use progress::{Deadline, Event, EventKind, Status};
-use store::{law_of, rights_text, stored, Stored};
+use store::{insert_event, law_of, rights_text, stored, Stored};
 pub use view::{
-    due_for, new_choices, request, requests, ways, Due, LastAnswer, NewChoices, Offer, Periods,
-    RequestRow, RequestView, RightChoice,
+    due_for, new_choices, request, requests, ways, AnswerCount, Due, LastAnswer, NewChoices, Offer,
+    Periods, RequestRow, RequestView, RightChoice,
 };
 
 /// How the user sent a letter, which decides the day the company got it (DR-09).
@@ -62,37 +63,46 @@ pub fn start_request(
     company_id: u32,
     today: Date,
 ) -> Result<u32, PluginError> {
-    let lives = crate::residence(ctx)?.ok_or_else(|| {
+    let lives = crate::residence(ctx)?;
+    ctx.with_db(|conn| insert_request(conn, lives.as_ref(), company_id, today))
+}
+
+/// Add an empty request to a company on the list, under the law for where
+/// the user lives. Shared by a new request and the check's (ERR-012).
+pub(super) fn insert_request(
+    conn: &Connection,
+    lives: Option<&Residence>,
+    company_id: u32,
+    today: Date,
+) -> Result<u32, PluginError> {
+    let lives = lives.ok_or_else(|| {
         PluginError::Other("Say where you live first. It decides the law a letter uses.".into())
     })?;
-    let law_id = lives.law.map(|law| law.id);
-    ctx.with_db(|conn| {
-        let known: Option<u32> = conn
-            .query_row(
-                "SELECT id FROM company WHERE id = ?1",
-                [company_id],
-                |row| row.get(0),
-            )
-            .optional()?;
-        if known.is_none() {
-            return Err(PluginError::Other(
-                "That company is no longer on your list.".into(),
-            ));
-        }
-        conn.execute(
-            "INSERT INTO request (company_id, rights, law_id, country, state, created)
-             VALUES (?1, '', ?2, ?3, ?4, ?5)",
-            params![
-                company_id,
-                law_id,
-                lives.country,
-                lives.state,
-                today.to_string()
-            ],
-        )?;
-        u32::try_from(conn.last_insert_rowid())
-            .map_err(|_| PluginError::Other("There are too many requests to add more.".into()))
-    })
+    let known: Option<u32> = conn
+        .query_row(
+            "SELECT id FROM company WHERE id = ?1",
+            [company_id],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if known.is_none() {
+        return Err(PluginError::Other(
+            "That company is no longer on your list.".into(),
+        ));
+    }
+    conn.execute(
+        "INSERT INTO request (company_id, rights, law_id, country, state, created)
+         VALUES (?1, '', ?2, ?3, ?4, ?5)",
+        params![
+            company_id,
+            lives.law.as_ref().map(|law| &law.id),
+            lives.country,
+            lives.state,
+            today.to_string()
+        ],
+    )?;
+    u32::try_from(conn.last_insert_rowid())
+        .map_err(|_| PluginError::Other("There are too many requests to add more.".into()))
 }
 
 fn not_sent(row: &Stored) -> Result<(), PluginError> {
@@ -241,12 +251,44 @@ pub fn mark(
             "The day cannot be before the letter went.".into(),
         ));
     }
-    let waiting = view.status == Status::WaitingOnId;
-    let follow = &view.follow;
-    let closed = view.status == Status::Closed;
-    if closed && !matches!(mark.kind, EventKind::RegulatorReplied) {
+    if view.status == Status::Closed && mark.kind != EventKind::RegulatorReplied {
         return Err(PluginError::Other("Reopen the request first.".into()));
     }
+    let value = mark_value(&view, mark)?;
+    let letter = matches!(
+        mark.kind,
+        EventKind::ReminderSent | EventKind::ComplaintSent
+    )
+    .then(|| mark.letter.as_deref().unwrap_or_default().trim().to_owned());
+    ctx.with_db(|conn| {
+        let tx = conn.unchecked_transaction()?;
+        insert_event(
+            &tx,
+            id,
+            mark.kind,
+            mark.on,
+            &mark.note,
+            value.as_deref(),
+            letter.as_deref(),
+        )?;
+        // A reference the company gives goes in later letters to them (DR-10).
+        if let (EventKind::Acknowledged, Some(reference)) = (mark.kind, &value) {
+            tx.execute(
+                "UPDATE company SET reference = ?2 WHERE id = ?1",
+                params![view.company.id, reference],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    })?;
+    request(ctx, id, today)
+}
+
+/// Whether `mark` may be recorded on the request as it stands, and the value
+/// it stores: the company's date, the ticks, or the trimmed reference or reason.
+fn mark_value(view: &RequestView, mark: &RequestMark) -> Result<Option<String>, PluginError> {
+    let waiting = view.status == Status::WaitingOnId;
+    let follow = &view.follow;
     let value = match mark.kind {
         EventKind::Closed | EventKind::Reopened => {
             return Err(PluginError::Other(
@@ -313,29 +355,7 @@ pub fn mark(
             .filter(|text| !text.is_empty())
             .map(str::to_owned),
     };
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO request_event (request_id, kind, on_date, note, value, letter) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            params![
-                id,
-                mark.kind.as_str(),
-                mark.on.to_string(),
-                mark.note.trim(),
-                value,
-                matches!(mark.kind, EventKind::ReminderSent | EventKind::ComplaintSent)
-                    .then(|| mark.letter.as_deref().unwrap_or_default().trim().to_owned())
-            ],
-        )?;
-        // A reference the company gives goes in later letters to them (DR-10).
-        if let (EventKind::Acknowledged, Some(reference)) = (mark.kind, &value) {
-            conn.execute(
-                "UPDATE company SET reference = ?2 WHERE id = ?1",
-                params![view.company.id, reference],
-            )?;
-        }
-        Ok(())
-    })?;
-    request(ctx, id, today)
+    Ok(value)
 }
 
 /// Change the day the letter went and the day the company got it (DR-08, DR-09).
@@ -651,6 +671,79 @@ mod tests {
         assert!(written.contains("UK GDPR"));
     }
 
+    #[test]
+    fn an_answer_marked_on_a_request_kept_by_hand_is_full() {
+        // UI-009: no law, so no list of things to tick, and the timeline agrees.
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        set_residence(&ctx, "CH", None).unwrap();
+        let company = add(&ctx, "Streamly", "privacy@streamly.example", "");
+        let today = day("2026-11-04");
+        let id = start_request(&ctx, company, today).unwrap();
+        set_rights(&ctx, id, &[RightId::Access], "", today).unwrap();
+        set_letter(&ctx, id, Some("Dear Streamly, my own letter."), today).unwrap();
+        mark_sent(&ctx, id, day("2026-10-01"), SentBy::Email, today).unwrap();
+        let view = mark(
+            &ctx,
+            id,
+            &marked(EventKind::Answered, "2026-10-20", None, &[0, 3]),
+            today,
+        )
+        .unwrap();
+        assert_eq!(view.status, Status::AnsweredInFull);
+        assert_eq!(view.last_answer.as_ref().map(|last| last.missing), Some(0));
+        assert_eq!(view.answers.len(), 1);
+        assert!(view.answers[0].full && view.answers[0].of == 0);
+        let row = requests(&ctx, today)
+            .unwrap()
+            .into_iter()
+            .find(|row| row.request == Some(id))
+            .unwrap();
+        assert_eq!(row.status, Status::AnsweredInFull);
+        assert!(!row.can_remind && !row.can_complain, "no follow-up by hand");
+    }
+
+    #[test]
+    fn the_list_offers_the_follow_up_the_request_does() {
+        // MOD-069: reminded, then answered in full, so no complaint is offered anywhere.
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let id = late_request(&ctx);
+        let today = day("2026-05-14");
+        let row_of = |ctx: &PluginContext| {
+            requests(ctx, today)
+                .unwrap()
+                .into_iter()
+                .find(|row| row.request == Some(id))
+                .unwrap()
+        };
+        let mut reminder = marked(EventKind::ReminderSent, "2026-04-27", None, &[]);
+        reminder.letter = Some("My reminder".into());
+        let view = mark(&ctx, id, &reminder, today).unwrap();
+        let row = row_of(&ctx);
+        assert_eq!(
+            (row.can_remind, row.can_complain, row.complain_from),
+            (
+                view.follow.can_remind,
+                view.follow.can_complain,
+                view.follow.complain_from
+            )
+        );
+        assert!(row.can_complain);
+        let all: Vec<u32> = (0..view.answer_items.len() as u32).collect();
+        let view = mark(
+            &ctx,
+            id,
+            &marked(EventKind::Answered, "2026-05-12", None, &all),
+            today,
+        )
+        .unwrap();
+        assert_eq!(view.status, Status::AnsweredInFull);
+        let row = row_of(&ctx);
+        assert!(!row.can_complain && !view.follow.can_complain);
+        assert_eq!(row.complain_from, Some(day("2026-05-11")));
+    }
+
     fn sent_request(ctx: &PluginContext, sent: &str) -> u32 {
         set_residence(ctx, "GB", None).unwrap();
         let company = add(ctx, "Northwind Air", "dpo@northwind.example", "");
@@ -893,7 +986,13 @@ mod tests {
             set_check(&ctx, id, None, today).unwrap().follow.check_on,
             None
         );
+        set_check(&ctx, id, Some(day("2026-08-27")), today).unwrap();
         let fresh = check_again(&ctx, id, today).unwrap();
+        assert_eq!(
+            request(&ctx, id, today).unwrap().follow.check_on,
+            None,
+            "the check is done, so it is dropped with the new request"
+        );
         assert_ne!(fresh.id, id);
         assert_eq!(fresh.rights, [RightId::Access]);
         assert_eq!(fresh.company.name, "Orbit Mobile");

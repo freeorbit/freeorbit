@@ -15,6 +15,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel = "Cancel",
   busy = false,
+  confirmDisabled = false,
   tone = "danger",
   onConfirm,
   onCancel,
@@ -26,6 +27,8 @@ export function ConfirmDialog({
   /** Null leaves only the confirm button, for a dialog with nothing to cancel. */
   cancelLabel?: string | null;
   busy?: boolean;
+  /** Confirm waits on something not ready yet; Cancel still works. */
+  confirmDisabled?: boolean;
   tone?: "danger" | "primary";
   onConfirm: () => void;
   onCancel: () => void;
@@ -62,7 +65,7 @@ export function ConfirmDialog({
               {cancelLabel}
             </Button>
           )}
-          <Button variant={tone === "primary" ? "primary" : "dangerSolid"} onClick={onConfirm} disabled={busy}>
+          <Button variant={tone === "primary" ? "primary" : "dangerSolid"} onClick={onConfirm} disabled={busy || confirmDisabled}>
             {confirmLabel}
           </Button>
         </div>

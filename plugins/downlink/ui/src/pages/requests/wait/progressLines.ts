@@ -1,4 +1,4 @@
-import type { Event, RequestView, Status } from "@freeorbit/plugin-client";
+import type { AnswerCount, Event, RequestView, Status } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
 import { mediumDate, shortDate } from "../../companyLines.ts";
@@ -45,8 +45,8 @@ export function rowStatus(
   }
 }
 
-/** One thing that happened, in the timeline's words. */
-export function eventLine(event: Event, items: string[]): string {
+/** One thing that happened, in the timeline's words. Full or in part is the backend's count (UI-009). */
+export function eventLine(event: Event, answers: AnswerCount[]): string {
   const note = event.note.trim() ? ` "${event.note.trim()}"` : "";
   switch (event.kind) {
     case "acknowledged":
@@ -60,9 +60,8 @@ export function eventLine(event: Event, items: string[]): string {
     case "extended":
       return `Claimed more time${event.value ? `, to ${mediumDate(event.value)}` : ""}.${note}`;
     case "answered": {
-      const ticked = (event.value ?? "").split(",").filter(Boolean).length;
-      const full = ticked >= items.length;
-      return `${full ? "Answered in full" : `Answered in part: ${ticked} of ${items.length}`}.${note}`;
+      const count = answers.find((answer) => answer.event === event.id);
+      return `${!count || count.full ? "Answered in full" : `Answered in part: ${count.came} of ${count.of}`}.${note}`;
     }
     case "refused":
       return `Refused${event.value ? `: "${event.value}"` : ""}.${note}`;
@@ -91,7 +90,7 @@ export function timeline(view: RequestView): TimelineItem[] {
   const due = view.deadline ? ` Due ${shortDate(view.deadline.firstDue)}.` : "";
   const items: TimelineItem[] = view.sentOn ? [{ when: shortDate(view.sentOn), what: `Sent ${way}.${due}` }] : [];
   const events = [...view.events].sort((a, b) => (a.on === b.on ? a.id - b.id : a.on < b.on ? -1 : 1));
-  for (const event of events) items.push({ when: shortDate(event.on), what: eventLine(event, view.answerItems) });
+  for (const event of events) items.push({ when: shortDate(event.on), what: eventLine(event, view.answers) });
   return items;
 }
 
