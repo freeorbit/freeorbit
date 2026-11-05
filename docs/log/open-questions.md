@@ -51,18 +51,6 @@ The one place for every question the app and its plugins have not settled: desig
 - **A model per task.** Using local for one control and cloud for another, on its own, is not designed (2026-11-02). A plugin uses one model until the user changes it. It waits for a real need.
 - **20e assumptions, for correction.** No sign-in token for the tool server. When the tool fails, the panel says so and no model is asked. A reply that cannot be read as a proposal shows an error line and no Save. A proposal stays through closing the panel and ends when the user leaves the row, like its topic.
 
-## Chunk 34: Uplink frame audit
-
-The first one-screen-check run (2026-11-05) compared 20 of the 68 Uplink pairs it could reach. The scenarios use other data than the frames, so data differences were set aside. This drift was still plain, each to check against its story before fixing:
-
-- **gm-overview.** The Overall line wraps where the frame keeps it on one line beside Running. Finish shows "Needs a newer Takeout" and Accounts "After the scan" before anything started, where the frame says Not started.
-- **gm-prepare-setup.** The "Using your own domain" note shows on every setup, where the frame shows it only in `gm-prepare-own-domain`.
-- **gm-prepare-imap.** The IMAP form has a Server field the frame does not, and one "Choose a Takeout archive" button where the frame has "Choose the archive" and "Open Google Takeout".
-- **gm-move-forward.** Step 1 has no "Open Gmail's forwarding settings" button, and step 3's words differ.
-- **gm-accounts and its kin.** The tab row has lost its status icons ("Scan ✓ Done", "Tell your contacts ○ Not started"), and the progress line its Done icon.
-- **gm-move-check.** The footnote sits under the box, where the frame puts it at the panel's foot.
-- **Reach to fix with the new scenarios.** `gm-prepare` and `gm-prepare-own-domain` open on the wrong step; `gm-overview-waiting` is Proton where the frame is Fastmail; `gm-accounts-no-guide` needs a service with the user's own note.
-
 ## Not tied to a chunk yet
 
 - **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The app is Freeorbit (2026-11-03), on a space theme, renamed in chunk 19f. Each plugin gets its own name in that theme, and the ideas are in [naming.md](../research/naming.md#plugin-names). The identifier is `org.freeorbit.desktop`, the repo is `freeorbit/freeorbit` (2026-11-04), and Ken registered `freeorbit.org`. Still to choose: the plugin names (chunk 19g).

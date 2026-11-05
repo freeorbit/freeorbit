@@ -20,6 +20,7 @@ import { MoveCheck } from "./MoveCheck.tsx";
 import { CalendarStep, ContactsStep, MailStep } from "./MoveItems.tsx";
 import { moveRunning } from "./moveNotes.ts";
 import { moveSteps, type StepId } from "./moveSteps.ts";
+import { firstWaitingStep } from "../overviewParts.ts";
 import styles from "./MoveSteps.module.css";
 
 // gm-move-guided, gm-move-contacts, gm-move-calendar, gm-move-check (GM-07 to
@@ -28,13 +29,22 @@ import styles from "./MoveSteps.module.css";
 export function Move() {
   const [view, setView] = useState<MoveView | null>(null);
   const [step, setStep] = useState<StepId>("mail");
+  // The first load opens the step that waits on the user, so the overview's "Open <step>" lands there.
+  const [placed, setPlaced] = useState(false);
   const { busy, error, setError, run: act } = useAction();
 
   useEffect(() => {
     void unwrap(commands.uplinkStartJourney()).catch(() => undefined);
   }, []);
   usePolled(() => unwrap(commands.uplinkMoveState()), (last) => (moveRunning(last?.state) ? 1000 : 5000), {
-    onData: setView,
+    onData: (next) => {
+      setView(next);
+      if (!placed && next.state.ready) {
+        const waiting = firstWaitingStep(next.state, next.state.provider?.siteName ?? "your provider");
+        if (waiting) setStep(waiting.id as StepId);
+        setPlaced(true);
+      }
+    },
     onError: (err) => setError(errorText(err)),
   });
 
@@ -101,7 +111,7 @@ export function Move() {
   const item = { state, provider, site, busy, run };
 
   return (
-    <div>
+    <div className={styles.page}>
       {header(
         copy
           ? `Copy mail, contacts and calendar to ${address}, check the copy, then forward new mail. Gmail is not changed.`

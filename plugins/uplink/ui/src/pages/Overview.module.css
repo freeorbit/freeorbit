@@ -25,7 +25,21 @@
   font-weight: 600;
 }
 
+/* The Overall label and its words on one line, as gm-overview draws them. */
+.overallRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.overallRow .summaryValue {
+  margin-top: 0;
+}
+
 .running .summaryValue {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
   font-weight: 400;
 }
 
@@ -45,8 +59,35 @@
 }
 
 .running {
-  margin-left: auto;
-  text-align: right;
+  flex: none;
+  width: 300px;
+  max-width: 40%;
+}
+
+/* Accounts' handled line with its share, over a bar in the progress color. */
+.progressLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.progressLine > span:first-child {
+  color: var(--color-text-secondary);
+}
+
+.progressShare {
+  color: var(--color-status-progress);
+}
+
+.progressLine .track {
+  flex-basis: 100%;
+  margin-top: var(--space-1);
+}
+
+.progressLine .track > span {
+  background: var(--color-status-progress);
 }
 
 .error {

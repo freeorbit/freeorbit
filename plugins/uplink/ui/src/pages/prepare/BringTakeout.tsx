@@ -1,8 +1,9 @@
 import type { PrepareStatus } from "@freeorbit/plugin-client";
-import { percent } from "@freeorbit/plugin-client";
-import { Button, ErrorLine } from "@freeorbit/ui-kit";
+import { openWebAddress, percent } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { archiveLine, fileSizeLabel } from "../../format.ts";
+import { TAKEOUT_PAGE } from "../../plugin.ts";
 import styles from "./Prepare.module.css";
 
 // gm-prepare-imap: bring in a Takeout archive and read it (GM-01), inside
@@ -30,9 +31,15 @@ export function Bring({
         you export.
       </p>
       {phase === "none" && (
-        <Button variant="primary" onClick={onChoose} disabled={busy}>
-          Choose a Takeout archive
-        </Button>
+        <div className={styles.useRow}>
+          <Button onClick={onChoose} disabled={busy}>
+            Choose the archive
+          </Button>
+          <Button onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
+            Open Google Takeout
+            <Icon name="external" />
+          </Button>
+        </div>
       )}
       {phase === "noted" && status && (
         <>

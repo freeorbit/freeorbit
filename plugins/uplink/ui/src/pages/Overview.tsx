@@ -26,14 +26,22 @@ import {
   accountsPart,
   bringStep,
   checkStep,
+  accountsProgress,
+  finishBeforeMove,
   finishWatchNote,
+  filtersStep,
+  firstWaitingStep,
+  forwardStep,
   itemState,
   mailStep,
   moveNote,
   movePart,
+  moveSummary,
   NOT_STARTED,
-  overallStatus,
+  overallLine,
+  overviewLead,
   PARTS,
+  prepareSummary,
   scanNote,
   scanState,
   sizeStep,
@@ -118,14 +126,20 @@ export function Overview() {
   const finished = finish?.retired != null;
   const accounts = accountsPart(scan?.services ?? [], scan?.phase, tell);
   const partsDone = [prepareDone, moveState?.checkDone, accounts.done, finished].filter(Boolean).length;
-  const overall = overallStatus(partsDone, Boolean(started || picked) || accounts.state !== "none");
+  const begun = Boolean(started || picked) || accounts.state !== "none";
+  const movePartNow = movePart(moveState, site);
+  const focus =
+    prepareDone && !moveState?.checkDone
+      ? { name: "Move", state: movePartNow.state, imports: moveState?.provider?.mailCopy === "import" }
+      : null;
+  const overall = overallLine(partsDone, begun, focus);
 
   return (
     <div>
       <PageHeader
         path={[{ label: "Uplink" }]}
         title="Uplink"
-        lead="Move your email, for Gmail™. Do the parts in any order. A part that needs another one first says so."
+        lead={overviewLead(tell?.oldAddress, setup?.address?.address)}
       />
       <StepHelp stepId="overview" title="About this plugin">
         Each block is one part of the move. Suggested next is only a hint. The app does not change or delete anything
@@ -133,9 +147,9 @@ export function Overview() {
       </StepHelp>
       <div className={styles.summary}>
         <div>
-          <div className={styles.summaryLabel}>Overall</div>
-          <div className={styles.summaryValue}>
-            {overall}. {partsDone} of {PARTS} parts done.
+          <div className={styles.overallRow}>
+            <span className={styles.summaryLabel}>Overall</span>
+            <span className={styles.summaryValue}>{overall}</span>
           </div>
           <div className={styles.track}>
             <span style={{ width: `${(partsDone / PARTS) * 100}%` }} />
@@ -152,7 +166,12 @@ export function Overview() {
         <PrepareBlock status={status} picked={picked?.name} setup={setup} done={prepareDone} />
         <MoveBlock moveState={moveState} setup={setup} site={site} suggested={prepareDone && !moveState?.checkDone} />
         <AccountsBlock accounts={accounts} scan={scan} fromGmail={Boolean(status?.mailFromGmail)} />
-        <FinishBlock finish={finish} finished={finished} moveChecked={Boolean(moveState?.checkDone)} />
+        <FinishBlock
+          finish={finish}
+          finished={finished}
+          moveChecked={Boolean(moveState?.checkDone)}
+          before={finishBeforeMove(Boolean(moveState), Boolean(moveState?.forward.turnedOn))}
+        />
       </BlockGrid>
       <ErrorLine text={error} className={styles.error} />
     </div>
@@ -180,23 +199,36 @@ function PrepareBlock({
       status={done ? "Done" : started || picked ? "In progress" : NOT_STARTED}
       state={done ? "done" : started || picked ? "progress" : "none"}
       suggested={!done}
-      summary="Bring in your mail, see the size of the job, pick a provider, and set up the new account."
-      steps={[
-        { label: "Bring in your mail", ...bringStep(phase) },
-        { label: "See the size of the job", ...sizeStep(status) },
-        { label: "Choose a provider", status: picked || NOT_STARTED, state: picked ? "done" : "none" },
-        {
-          label: "Set up the new account",
-          status: setup?.address ? setup.address.address : setup ? "Waiting on you" : NOT_STARTED,
-          state: setup?.address ? "done" : setup ? "waiting" : "none",
-        },
-      ]}
+      summary={
+        done
+          ? prepareSummary(picked, setup?.address?.address, Boolean(status?.mailFromGmail))
+          : "Bring in your mail, see the size of the job, pick a provider, and set up the new account."
+      }
+      steps={
+        done
+          ? [
+              { label: "Bring in your mail", status: "Done", state: "done" },
+              { label: "See the size of the job", status: "Done", state: "done" },
+              { label: "Choose a provider", status: picked ?? "Done", state: "done" },
+              { label: "Set up the new account", status: "Done", state: "done" },
+            ]
+          : [
+              { label: "Bring in your mail", ...bringStep(phase) },
+              { label: "See the size of the job", ...sizeStep(status) },
+              { label: "Choose a provider", status: picked || NOT_STARTED, state: picked ? "done" : "none" },
+              {
+                label: "Set up the new account",
+                status: setup?.address ? setup.address.address : setup ? "Waiting on you" : NOT_STARTED,
+                state: setup?.address ? "done" : setup ? "waiting" : "none",
+              },
+            ]
+      }
       action={
-        <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
-          {started || picked ? "Open Prepare" : "Start Prepare"}
+        <Button variant={done ? "quiet" : "primary"} onClick={() => openPart(PLUGIN, "prepare")}>
+          {done ? "Open" : started || picked ? "Open Prepare" : "Start Prepare"}
         </Button>
       }
-      note="About 30 minutes, with breaks allowed."
+      note={done ? "Change the provider or your answers here." : "About 30 minutes, with breaks allowed."}
     />
   );
 }
@@ -214,6 +246,7 @@ function MoveBlock({
   suggested: boolean;
 }) {
   const part = movePart(moveState, site);
+  const waiting = moveState ? firstWaitingStep(moveState, site) : null;
   return (
     <OverviewBlock
       suggested={suggested}
@@ -222,12 +255,21 @@ function MoveBlock({
       status={part.status}
       state={part.state}
       summary={
-        moveState?.provider?.mailCopy === "import"
+        (moveState && moveSummary(moveState, site)) ??
+        (moveState?.provider?.mailCopy === "import"
           ? `Bring mail, contacts and calendar into ${setup?.address?.address ?? "the new address"} with ${site}'s own import, then check the counts.`
-          : "Copy mail, contacts and calendar, check the copy landed, then forward new mail."
+          : "Copy mail, contacts and calendar, check the copy landed, then forward new mail.")
       }
       steps={
-        moveState
+        moveState?.copy
+          ? // A copy provider moves mail, contacts, and calendar in one go, so the frame gives them one row (gm-overview-waiting).
+            [
+              { label: "Mail, contacts and calendar", ...mailStep(moveState, site) },
+              { label: "Check the copy", ...checkStep(moveState) },
+              { label: "Forward new mail", ...forwardStep(moveState) },
+              { label: "Filters and labels", ...filtersStep(moveState, site) },
+            ]
+          : moveState
           ? [
               { label: "Mail", ...mailStep(moveState, site) },
               { label: "Contacts", status: moveNote(moveState.contactsItem, site), state: itemState(moveState.contactsItem) },
@@ -241,7 +283,16 @@ function MoveBlock({
               { label: "Filters and labels", status: NOT_STARTED, state: "none" },
             ]
       }
-      action={<Button onClick={() => openPart(PLUGIN, "move")}>{part.state === "none" ? "Open" : "Open Move"}</Button>}
+      action={
+        // The step that waits on the user is named, and Move opens on it (gm-overview-guided).
+        waiting ? (
+          <Button variant={suggested ? "primary" : "quiet"} onClick={() => openPart(PLUGIN, "move")}>
+            Open {waiting.title}
+          </Button>
+        ) : (
+          <Button onClick={() => openPart(PLUGIN, "move")}>{part.state === "none" ? "Open" : "Open Move"}</Button>
+        )
+      }
       note={
         setup?.address ? (
           moveState?.provider?.mailCopy === "imap" ? (
@@ -268,13 +319,26 @@ function AccountsBlock({
   fromGmail: boolean;
 }) {
   const note = accountsNote(scan, fromGmail);
+  const progress = scan?.phase === "done" ? accountsProgress(scan.services) : null;
   return (
     <OverviewBlock
       title="Accounts"
       icon="accounts"
       status={accounts.status}
       state={accounts.state}
-      summary="Find the services tied to your Gmail, change the email on each one, and tell the people you choose."
+      summary={
+        progress ? (
+          <div className={styles.progressLine}>
+            <span>{progress.line}</span>
+            <span className={styles.progressShare}>{Math.round(progress.share * 100)}%</span>
+            <div className={styles.track}>
+              <span style={{ width: `${progress.share * 100}%` }} />
+            </div>
+          </div>
+        ) : (
+          "Find the services tied to your Gmail, change the email on each one, and tell the people you choose."
+        )
+      }
       steps={[
         { label: "Scan for services", status: scanNote(scan), state: scanState(scan) },
         { label: "Change the email on each service", status: accounts.services, state: accounts.servicesState },
@@ -299,10 +363,13 @@ function FinishBlock({
   finish,
   finished,
   moveChecked,
+  before,
 }: {
   finish: FinishState | null;
   finished: boolean;
   moveChecked: boolean;
+  /** The frames' words for watch and retire before the move is done. */
+  before: { watch: string; retire: string } | null;
 }) {
   const started = Boolean(finish && (finish.backup !== "not-started" || finish.watch.pending.length > 0));
   return (
@@ -313,7 +380,11 @@ function FinishBlock({
       state={finished ? "done" : started ? "progress" : "none"}
       summary="Catch services you missed, take a final Google backup, then keep Gmail dormant or delete it."
       steps={[
-        { label: "Watch for services you missed", status: finishWatchNote(finish), state: finish ? watchState(finish) : "none" },
+        {
+          label: "Watch for services you missed",
+          status: before && !finished ? before.watch : finishWatchNote(finish),
+          state: before && !finished ? "none" : finish ? watchState(finish) : "none",
+        },
         {
           label: "Final Takeout backup",
           status: finish?.backup === "done" ? "Done" : finish?.backup === "skipped" ? "Skipped" : "Can start any time",
@@ -321,8 +392,8 @@ function FinishBlock({
         },
         {
           label: "Retire Gmail",
-          status: finished ? "Done" : finish?.backup === "not-started" ? "Waits for the backup" : "Ready",
-          state: finished ? "done" : finish?.backup === "not-started" ? "none" : "waiting",
+          status: finished ? "Done" : before ? before.retire : finish?.backup === "not-started" ? "Waits for the backup" : "Ready",
+          state: finished ? "done" : before || finish?.backup === "not-started" ? "none" : "waiting",
         },
       ]}
       action={<Button onClick={() => openPart(PLUGIN, "finish")}>{finished ? "Open Finish" : "Open"}</Button>}
@@ -330,7 +401,10 @@ function FinishBlock({
         moveChecked || finished ? (
           "Watching keeps going while the app is open."
         ) : (
-          <>Retiring is best after the move. {partLink("move", "Go to Move")}</>
+          <>
+            {before?.watch === "Needs forwarding on" ? "Watching starts when forwarding is on." : "Retiring needs the move first."}{" "}
+            {partLink("move", "Go to Move")}
+          </>
         )
       }
     />

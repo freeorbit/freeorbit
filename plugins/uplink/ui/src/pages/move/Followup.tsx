@@ -80,7 +80,15 @@ export function ForwardMail({
               In Gmail, open Settings, then Forwarding and POP/IMAP, and add {address} as a forwarding address.
             </p>
             {forward.added ? (
-              <p className={styles.done}>Done. You said you added it.</p>
+              <>
+                {/* The button stays after step 1, as gm-move-forward draws it, so the settings are one click away. */}
+                {!forward.confirmed && (
+                  <div className={styles.row}>
+                    <OpenGmail label="Open Gmail's forwarding settings" url={GMAIL_FORWARDING} />
+                  </div>
+                )}
+                <p className={styles.done}>Done. You said you added it.</p>
+              </>
             ) : (
               <div className={styles.row}>
                 <OpenGmail label="Open Gmail's forwarding settings" url={GMAIL_FORWARDING} />
@@ -121,7 +129,9 @@ export function ForwardMail({
           </span>
           <div className={styles.body}>
             <p className={forward.confirmed ? styles.line : `${styles.line} ${styles.waiting}`}>
-              In Gmail, turn on "Forward a copy of incoming mail" and pick what Gmail does with its copy.
+              {forward.confirmed
+                ? 'In Gmail, turn on "Forward a copy of incoming mail" and pick what Gmail does with its copy.'
+                : "Turn forwarding on, and choose what Gmail does with its copy."}
             </p>
             {forward.confirmed && (
               <>

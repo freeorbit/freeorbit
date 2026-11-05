@@ -47,6 +47,7 @@ Nobody adds a rule here without a finding Ken accepted.
 - **CS-BOIL.** A simple feature does not need many files, wrappers, or registrations. A pattern that makes every new command or screen touch several layers for nothing is flagged.
 - **CS-ADD.** Adding a feature or a plugin touches few files. When a finding is about this, it lists the files a new feature had to touch.
 - **CS-TEST.** A test proves an acceptance line, a bug fix, or a limit (added 2026-11-01). A test that repeats what another test already proves is flagged. Keep the one closest to the behavior. A fix, a limit, or logic in the UI with no test is a gap (changed 2026-11-02).
+- **CS-TEST-IMPORT.** UI logic that a node test runs imports plugin-client's pure subpaths (`/format`, `/parts`), never its root, which loads the desktop bridge. A test is not dropped because its import fails (added 2026-11-05).
 - **CS-ERR.** A failure reaches the user as one plain sentence that says what to do, and a job ends in a state it can leave (added 2026-11-02).
   - Across a module's public functions, an error is the crate's error type, not a bare `String`.
   - `panic`, `unwrap`, and `expect` are for a programmer's mistake, such as a bad shipped file, never for input.

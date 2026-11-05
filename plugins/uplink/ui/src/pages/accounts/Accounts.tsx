@@ -3,13 +3,12 @@ import { useEffect, useState } from "react";
 import {
   commands,
   errorText,
-  percent,
   unwrap,
   usePolled,
   type ScanStatus,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { ErrorLine, PartHeader, Pill } from "@freeorbit/ui-kit";
+import { ErrorLine, PartHeader, Pill, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { checklistLabel } from "../../format.ts";
@@ -17,6 +16,7 @@ import { StepHelp } from "../../StepHelp.tsx";
 import { accountsPart } from "../overviewParts.ts";
 import { Checklist } from "./Checklist.tsx";
 import { ScanTab } from "./ScanTab.tsx";
+import { scanNote, tellNote, type TabNote } from "./tabLabels.ts";
 import { TellContacts } from "./tell/TellContacts.tsx";
 import { tellStatus } from "./tell/tellStatus.ts";
 import { useChecklistActions } from "./useChecklistActions.ts";
@@ -77,6 +77,12 @@ function useSavedTab() {
   return [tab, setTab] as const;
 }
 
+/** A tab's note: a status with its icon, or a plain count that is bold on the open tab. */
+function Note({ note }: { note: TabNote }) {
+  if (!note) return null;
+  return <span className={styles.tabStatus}>{note.state ? <Status state={note.state}>{note.text}</Status> : note.text}</span>;
+}
+
 // gm-accounts. Three tabs: the scan, the checklist, and telling contacts (GM-13 to GM-20, GM-27, GM-31, GM-32).
 export function Accounts() {
   const [tab, setTab] = useSavedTab();
@@ -111,13 +117,16 @@ export function Accounts() {
       />
       <div className={styles.tabs} role="tablist">
         <button type="button" role="tab" aria-selected={tab === "checklist"} onClick={() => setTab("checklist")}>
-          Checklist{checklistLabel(services)}
+          Checklist
+          <Note note={checklistLabel(services) ? { text: checklistLabel(services).trim() } : null} />
         </button>
         <button type="button" role="tab" aria-selected={tab === "scan"} onClick={() => setTab("scan")}>
-          {phase === "running" && status ? `Scan ${percent(status.done, status.total)}` : "Scan"}
+          Scan
+          <Note note={status ? scanNote(phase, status.done, status.total) : null} />
         </button>
         <button type="button" role="tab" aria-selected={tab === "contacts"} onClick={() => setTab("contacts")}>
-          Tell your contacts{tellSummary ? <span className={styles.tabStatus}> {tellSummary}</span> : null}
+          Tell your contacts
+          <Note note={tellNote(tellSummary)} />
         </button>
         {services.length > 0 && (
           <button type="button" className={styles.export} onClick={() => void actions.exportChecklist()} disabled={busy}>

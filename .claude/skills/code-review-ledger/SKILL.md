@@ -40,7 +40,7 @@ A run is **deep** or **light**. Step 3 has the models for each. `Deep reviewed` 
   - **Light runs waiting:** when `Light runs` has rows, also show the range a deep run would cover, `<Deep reviewed>..HEAD`, and its commit count.
   - **Recommend** light, or deep when two or more light runs are waiting.
   - **Run now**: go on to step 1 in diff mode, as the run he picked.
-  - **Defer**: run nothing, scans included. Set the `Deferred` line: add one to the count, or start at 1, with the short HEAD and the date. Leave `Last reviewed` alone.
+  - **Defer**: run nothing, scans included. Run `ledger.py defer --at <short HEAD>`, which adds one to the count, or starts at 1, with the date. It leaves `Last reviewed` alone.
   - **After a defer**, tell Ken the backlog will be reviewed the next time he runs it, then go on to the commit proposal. The ledger edit is committed with the chunk.
 
 ## 1. Scope
@@ -167,6 +167,7 @@ $L set MOD-031 --status fixed --note "Fixed in abc1234."
 $L set SEC-020 --status accepted --decision "Accept, fix now, 2026-11-02."
 $L state --last "abc on 2026-11-02, diff." --deep "abc on 2026-11-02."
 $L state --last "abc on 2026-11-02, diff." --light "| \`a..b\` | 2026-11-02 | diff |"
+$L defer --at abc1234
 $L summary
 $L check
 ```

@@ -152,7 +152,7 @@ export function scanNote(scan: ScanStatus | null): string {
   if (scan.phase === "paused") return "Paused";
   if (scan.phase === "failed") return "Stopped";
   if (scan.services.length === 0) return "None found";
-  return `${scan.services.length} found`;
+  return `Done, ${scan.services.length} found`;
 }
 
 // Where the scan stands, for its status icon and color.
@@ -210,4 +210,94 @@ export function moveNote(item: ItemStatus, site: string): string {
     default:
       return "Not started";
   }
+}
+
+/** The page lead: the two addresses once the move has them (gm-overview-guided). */
+export function overviewLead(oldAddress: string | null | undefined, newAddress: string | null | undefined): string {
+  const rest = "Do the parts in any order. A part that needs another one first says so.";
+  if (oldAddress && newAddress) return `Moving ${oldAddress} to ${newAddress}. ${rest}`;
+  if (oldAddress) return `Move ${oldAddress} to a new provider. ${rest}`;
+  return `Move your email, for Gmail™. ${rest}`;
+}
+
+/** The part the overview points at, and how it stands. */
+export interface Focus {
+  name: string;
+  state: StatusState;
+  /** The provider does the import, so waiting means waiting on that import. */
+  imports: boolean;
+}
+
+/** The Overall line: "1 of 4 parts done. Move is waiting on you." (gm-overview frames). */
+export function overallLine(partsDone: number, begun: boolean, focus: Focus | null): string {
+  if (partsDone === PARTS) return `Done. ${PARTS} of ${PARTS} parts done.`;
+  if (!begun && partsDone === 0) return `Not started. 0 of ${PARTS} parts done.`;
+  const done = `${partsDone} of ${PARTS} parts done.`;
+  if (!focus) return done;
+  if (focus.state === "waiting" || focus.state === "failed") {
+    return `${done} ${focus.name} is waiting on ${focus.imports ? "your import" : "you"}.`;
+  }
+  if (focus.state === "progress") return `${done} ${focus.name} is under way.`;
+  return done;
+}
+
+/** Prepare's line once it is done: what was read, and what was picked and set up. */
+export function prepareSummary(provider: string | undefined, address: string | undefined, fromGmail: boolean): string {
+  const read = fromGmail ? "Your Gmail was read over IMAP, read-only." : "Your Takeout was read, read-only.";
+  if (!provider || !address) return read;
+  return `${read} You picked ${provider} and set up ${address}.`;
+}
+
+/** The first Move step that waits on the user, which the Move page opens on and the overview names. */
+export function firstWaitingStep(state: MoveState, site: string): { id: string; title: string } | null {
+  const step = moveSteps(state, site).find((row) => row.state === "waiting" || row.state === "failed");
+  return step ? { id: step.id, title: step.title } : null;
+}
+
+/** Move's line while it runs or waits, in place of its description. Null keeps the description. */
+export function moveSummary(state: MoveState, site: string): string | null {
+  const copy = state.copy ?? null;
+  if (copy && copy.phase === "running" && copy.total > 0) {
+    return `Copying mail. ${copy.done.toLocaleString()} of ${copy.total.toLocaleString()} messages. ${percent(copy.done, copy.total)}`;
+  }
+  if (!copy && state.mail.state === "saved") {
+    return `Your mail file is saved. Import it in ${site}, then come back and say it is done.`;
+  }
+  if (state.forward.added && !state.forward.confirmed) {
+    return `Google sent a confirmation to your new address. Confirm it in ${site}, then turn forwarding on.`;
+  }
+  return null;
+}
+
+/** Accounts' line once services are found: "90 of 142 services handled. 52 to do." and its share. */
+export function accountsProgress(rows: FoundService[]): { line: string; share: number } | null {
+  if (rows.length === 0) return null;
+  const handled = rows.filter((row) => row.status !== "todo").length;
+  return {
+    line: `${handled} of ${rows.length} services handled. ${rows.length - handled} to do.`,
+    share: handled / rows.length,
+  };
+}
+
+/** Finish's watch and retire lines before the move is done, as the overview frames word them. */
+export function finishBeforeMove(moveStarted: boolean, forwardingOn: boolean): { watch: string; retire: string } | null {
+  if (!moveStarted) return { watch: NOT_STARTED, retire: NOT_STARTED };
+  if (!forwardingOn) return { watch: "Needs forwarding on", retire: "Needs Move done" };
+  return null;
+}
+
+/** A Move step's note and state, by its id, as the Move page shows it. */
+function stepById(state: MoveState, site: string, id: string): PartStep {
+  const step = moveSteps(state, site).find((row) => row.id === id);
+  return { status: step?.note ?? NOT_STARTED, state: step?.state ?? "none" };
+}
+
+/** The Move block's forwarding line. */
+export function forwardStep(state: MoveState): PartStep {
+  return stepById(state, "", "forward");
+}
+
+/** The Move block's filters line. */
+export function filtersStep(state: MoveState, site: string): PartStep {
+  return stepById(state, site, "filters");
 }

@@ -128,7 +128,7 @@ export function Prepare() {
   const done = phase === "ready" && Boolean(setup?.address);
 
   return (
-    <div>
+    <div className={styles.page}>
       <PartHeader
         plugin="Uplink"
         pluginHref={`#/plugins/${PLUGIN}`}
@@ -292,16 +292,15 @@ function Providers({
 
   return (
     <div className={styles.choose}>
-      <StepHelp stepId="prepare.choose" title="About choosing a provider">
-        Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and
-        mail already copied stays.
-      </StepHelp>
       <div className={styles.titleRow}>
         <h2 className={styles.detailTitle}>Choose a provider</h2>
         {canAsk && <Button onClick={ask}>Ask about these providers</Button>}
       </div>
+      <StepHelp stepId="prepare.choose" title="About choosing a provider">
+        Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and
+        mail already copied stays.
+      </StepHelp>
       <ErrorLine text={askError} />
-      <p className={styles.intro}>What each provider offers. Nothing is picked for you.</p>
       <div className={styles.list} role="radiogroup" aria-label="Providers">
         {choice.providers.map((row) => (
           <label key={row.id} className={selected === row.id ? `${styles.row} ${styles.selected}` : styles.row}>
