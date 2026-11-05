@@ -31,6 +31,23 @@ Need is `required` for building and checking the app, `review` for the code revi
 
 The Tauri system libraries are not programs, so `pnpm check:tools` cannot see them. A build says when one is missing.
 
+## Missing packages
+
+What an agent does when a program is missing. The person at this computer installs system packages themself. Do not install them. Ken's computer runs Arch Linux.
+
+- **Not allowed:** sudo, a system package manager, npm -g, pip outside a project, cargo install, or a download-and-unpack into a system folder or the home directory. A temporary install under `/tmp` is not a substitute for asking.
+- **Allowed:** checking whether a tool exists (`which`, `--version`, `pnpm check:tools`).
+- **Where:** what the project uses, and how to install it on each system, is in [The list](#the-list) and [Installing](#installing).
+
+- **Required.** The task cannot be done without a missing program (a CLI, a library, a browser, a font, a language runtime). Stop.
+  - Name what is missing and why, and give the exact install command. On Arch, prefer `sudo pacman -S <pkg>`.
+  - If it is not in the official repos, say so and give the AUR or `npm install -g` command.
+  - Wait until they say it is installed, then continue.
+- **Easier, not required.** The job can be done without it, but a missing dependency would make it clearly easier. Ask if it can be installed, even though the job can proceed without it.
+  - Name the package, why it helps, and the install command. Recommend it when the gain is real.
+  - If no, continue without it. If yes, wait until it is installed. Do not install it either way.
+  - A tool the project keeps gets a row in [The list](#the-list).
+
 ## Installing
 
 Install Rust and Node first. On any system, these need only Rust:

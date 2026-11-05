@@ -1,57 +1,11 @@
 # Ask when the choice is Ken's
 
-On this machine, decide what you can from the repo, these rules, and the chat. When you cannot, ask Ken before you commit to the choice. This applies in every chat, including planning and implementation.
+On this machine, decide what you can from the repo, these rules, and the chat. When you cannot, ask Ken before you commit to the choice, in every chat, including planning and implementation.
 
-Look first. Ask before writing the plan or the code that depends on the answer when any of these is unresolved:
-
-- Divergent plans: more than one valid plan, and picking one changes the work.
-- Missing information: a fact you need is not in the repo, the rules, or the chat, and guessing it would send the work the wrong way.
-- Design: UI, API shape, data model, or interaction, when the repo does not already decide it.
-- Architecture: where code lives, new boundaries, or a structure different from the one already in the project.
-- Approach: a different algorithm, library, or strategy, beyond a small reversible default.
-- Scope: the request is broad, and what is in or out changes the work.
-- Irreversible or expensive: deletes, migrations, breaking a public API, or a large rewrite.
-- New project libraries or services: adding one to the project is a choice. Ask before adding it.
-- Product, UX, or public naming, when the repo does not already decide it.
-- Security, privacy, auth, or what data is kept and for how long.
-- Conflict: the request fights an existing pattern, a rule, or an earlier decision in this chat.
-
-## Missing packages
-
-The person at this computer installs system packages themself. Do not install them. Ken's computer runs Arch Linux.
-
-- **Not allowed:** sudo, a system package manager, npm -g, pip outside a project, cargo install, or a download-and-unpack into a system folder or the home directory. A temporary install under `/tmp` is not a substitute for asking.
-- **Allowed:** checking whether a tool exists (`which`, `--version`, `pnpm check:tools`).
-- **Where:** what the project uses, and how to install it on each system, is in [tools.md](docs/workflow/tools.md).
-
-- **Required.** The task cannot be done without a missing program (a CLI, a library, a browser, a font, a language runtime). Stop.
-  - Name what is missing and why, and give the exact install command. On Arch, prefer `sudo pacman -S <pkg>`.
-  - If it is not in the official repos, say so and give the AUR or `npm install -g` command.
-  - Wait until they say it is installed, then continue.
-- **Easier, not required.** The job can be done without it, but a missing dependency would make it clearly easier. Ask if it can be installed.
-  - Name the package, why it helps, and the install command. Recommend it when the gain is real.
-  - If no, continue without it. If yes, wait until it is installed. Do not install it either way.
-  - A tool the project keeps gets a row in [tools.md](docs/workflow/tools.md).
-
-## When not to ask
-
-- If a sensible default exists and changing it later is cheap, take it, say what you assumed, and keep going.
-- The exception: a missing dependency that would make the job easier. Ask, even though the job can proceed without it.
-- Do not ask what the repo, the rules, or this chat already answers. Do not re-ask a question Ken already answered.
-
-
-## How to ask
-
-- Ask at the fork, before the dependent work. Ask in batches of about 5–6 questions, or the question tool's limit if that is fewer; if more remain, ask the next batch after Ken answers.
-- Recommend one option and say why.
-- Use the structured question tool when it is available. Otherwise ask in the message.
-- **Show what a visual question is about.** A question about a frame, a screen, or an image comes with its picture.
-  - Send the picture to Ken just before the question, so it stays in view while the question is open.
-  - A comparison is one labelled picture, such as the frame on the left and the app on the right. Several questions share one labelled sheet.
-  - Each question says where to look. Option previews hold text only, so a layout choice can add a rough text sketch.
-- Stop only the work that depends on the answer. Unrelated work can continue.
-- Ken's answer in a later message is the decision. An unstated assumption is not.
-
+- **When.** Look first. Ask before the plan or code that depends on it when plans diverge, a needed fact is missing, or design, architecture, approach, scope, an irreversible or expensive step, a new library or service, naming, security or data kept, or a conflict with a rule is unresolved.
+- **When not.** Take a sensible default that is cheap to change, and say what you assumed. Do not ask what the repo, the rules, or the chat already answers, or re-ask what Ken answered.
+- **How.** At the fork, in batches, with one recommended option and the picture for a visual question. Ken's answer is the decision. The full rules are in [asking.md](docs/workflow/asking.md).
+- **Missing packages.** Never install a system package. Name what is missing, give the install command, and wait for Ken, or ask when it would only make the job easier. The steps are in [tools.md](docs/workflow/tools.md#missing-packages).
 
 # Freeorbit
 
