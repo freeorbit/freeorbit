@@ -12,10 +12,10 @@ import {
 } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, type IconName, SectionLabel } from "@freeorbit/ui-kit";
 
-import { today } from "../today.ts";
-import { draftSubject, mailDraft } from "./mailDraft.ts";
+import { today } from "../../today.ts";
+import { draftSubject, mailDraft } from "../mailDraft.ts";
 import { WAY_LABEL } from "./sendLines.ts";
-import styles from "./Requests.module.css";
+import styles from "../Requests.module.css";
 
 const WAY_ICON: Record<SentBy, IconName> = { email: "mail", form: "external", post: "print" };
 

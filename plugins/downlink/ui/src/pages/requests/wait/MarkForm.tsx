@@ -3,9 +3,9 @@ import { useState, type ReactNode } from "react";
 import { commands, type EventKind, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine } from "@freeorbit/ui-kit";
 
-import { today } from "../today.ts";
+import { today } from "../../today.ts";
 import { extensionLimitLine } from "./dueLines.ts";
-import styles from "./Requests.module.css";
+import styles from "../Requests.module.css";
 
 const MARKS: { kind: EventKind; label: string; title: (name: string) => string }[] = [
   { kind: "acknowledged", label: "Acknowledged", title: (name) => `${name} acknowledged your request` },

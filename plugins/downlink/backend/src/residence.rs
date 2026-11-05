@@ -21,11 +21,13 @@ pub struct LawView {
 }
 
 /// A regulator, as the step shows it.
-#[derive(Debug, Clone, Serialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct RegulatorView {
     pub name: String,
     pub complaint_page: String,
+    /// For a complaint by post, where the law file gives one (DR-13).
+    pub address: Option<String>,
 }
 
 /// A state of a country that has a regulator per state.
@@ -83,6 +85,7 @@ fn regulator_view(regulator: &Regulator) -> RegulatorView {
     RegulatorView {
         name: regulator.name.clone(),
         complaint_page: regulator.complaint_page.clone(),
+        address: regulator.address.clone(),
     }
 }
 

@@ -21,6 +21,16 @@ pub enum EventKind {
     Extended,
     Answered,
     Refused,
+    /// The user sent a reminder (DR-12). It does not move the due date.
+    ReminderSent,
+    /// The user sent a complaint to the regulator, with its reference (DR-13).
+    ComplaintSent,
+    /// The regulator answered the complaint (DR-13).
+    RegulatorReplied,
+    /// Closed as done or given up, the outcome in `value` (DR-14).
+    Closed,
+    /// Opened again; the request goes back to the status it had (DR-14).
+    Reopened,
 }
 
 impl EventKind {
@@ -33,6 +43,11 @@ impl EventKind {
             EventKind::Extended => "extended",
             EventKind::Answered => "answered",
             EventKind::Refused => "refused",
+            EventKind::ReminderSent => "reminder-sent",
+            EventKind::ComplaintSent => "complaint-sent",
+            EventKind::RegulatorReplied => "regulator-replied",
+            EventKind::Closed => "closed",
+            EventKind::Reopened => "reopened",
         }
     }
 
@@ -45,6 +60,11 @@ impl EventKind {
             EventKind::Extended,
             EventKind::Answered,
             EventKind::Refused,
+            EventKind::ReminderSent,
+            EventKind::ComplaintSent,
+            EventKind::RegulatorReplied,
+            EventKind::Closed,
+            EventKind::Reopened,
         ]
         .into_iter()
         .find(|kind| kind.as_str() == text)
@@ -59,9 +79,12 @@ pub struct Event {
     pub kind: EventKind,
     pub on: Date,
     pub note: String,
-    /// The reference for Acknowledged, the company's date for Extended, the
-    /// ticks for Answered (their numbers, comma-separated), or the reason for Refused.
+    /// The reference for Acknowledged or ComplaintSent, the company's date for
+    /// Extended, the ticks for Answered (their numbers, comma-separated), the
+    /// reason for Refused, or `done` or `given-up` for Closed.
     pub value: Option<String>,
+    /// The letter as sent, for ReminderSent and ComplaintSent (DR-13 lists these copies).
+    pub letter: Option<String>,
 }
 
 /// Where a request stands, worked out from its events (DR-10). Late is never stored.
@@ -76,6 +99,8 @@ pub enum Status {
     AnsweredInFull,
     AnsweredInPart,
     Refused,
+    /// Closed as done or given up (DR-14). It leaves the open counts and the late list.
+    Closed,
 }
 
 /// When an answer is due, and whether the clock is running (DR-09, DR-11).
@@ -176,6 +201,7 @@ pub(super) fn status(sent: bool, events: &[Event], items: usize) -> Status {
     }
     let mut status = Status::Sent;
     let mut before_id = Status::Sent;
+    let mut before_close = Status::Sent;
     for event in ordered(events) {
         status = match event.kind {
             EventKind::Acknowledged => Status::Acknowledged,
@@ -194,6 +220,14 @@ pub(super) fn status(sent: bool, events: &[Event], items: usize) -> Status {
                 }
             }
             EventKind::Refused => Status::Refused,
+            EventKind::ReminderSent | EventKind::ComplaintSent | EventKind::RegulatorReplied => {
+                status
+            }
+            EventKind::Closed => {
+                before_close = status;
+                Status::Closed
+            }
+            EventKind::Reopened => before_close,
         };
     }
     status
@@ -234,6 +268,7 @@ mod tests {
             on: day(on),
             note: String::new(),
             value: value.map(str::to_owned),
+            letter: None,
         }
     }
 
@@ -312,6 +347,30 @@ mod tests {
         assert_eq!(
             deadline(law(), day("2026-03-02"), SentBy::Email, None, &events).due,
             None
+        );
+    }
+
+    #[test]
+    fn a_closed_request_is_closed_and_reopening_restores_its_status() {
+        // K7: answered in part, closed, then reopened.
+        let events = [
+            event(1, EventKind::Answered, "2026-04-30", Some("0,1")),
+            event(2, EventKind::Closed, "2026-05-01", Some("done")),
+        ];
+        assert_eq!(status(true, &events, 6), Status::Closed);
+        assert!(!owes_answer(Status::Closed));
+        let reopened = [
+            events[0].clone(),
+            events[1].clone(),
+            event(3, EventKind::Reopened, "2026-05-02", None),
+        ];
+        assert_eq!(status(true, &reopened, 6), Status::AnsweredInPart);
+        // A reminder keeps the status and does not move the due date (DR-12).
+        let reminded = [event(1, EventKind::ReminderSent, "2026-04-27", None)];
+        assert_eq!(status(true, &reminded, 6), Status::Sent);
+        assert_eq!(
+            deadline(law(), day("2026-03-30"), SentBy::Email, None, &reminded).due,
+            Some(day("2026-04-30"))
         );
     }
 

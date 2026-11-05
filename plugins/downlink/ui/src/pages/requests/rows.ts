@@ -1,8 +1,9 @@
 import type { RequestRow } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
-import { daysBetween } from "./dueLines.ts";
-import { rowStatus } from "./progressLines.ts";
+import { closedStatus } from "./follow/followLines.ts";
+import { daysBetween } from "./wait/dueLines.ts";
+import { rowStatus } from "./wait/progressLines.ts";
 
 /** One row of the Requests list, as the list draws it. */
 export interface ListRow {
@@ -16,7 +17,7 @@ export interface ListRow {
 
 /** The list's groups, in the order the frames show them. */
 export interface RowGroup {
-  id: "follow" | "wait" | "ask";
+  id: "follow" | "wait" | "ask" | "closed";
   label: string;
   rows: ListRow[];
 }
@@ -28,6 +29,7 @@ export function rowKey(row: RequestRow): string {
 
 /** A row's short status: the sent status, or how far the letter is (one rule for the list and the overview). */
 export function shortStatus(row: RequestRow): { text: string; state: StatusState } {
+  if (row.closed) return closedStatus(row);
   if (row.sentOn) return rowStatus(row.status, row.due, row.lateDays);
   if (row.request != null && row.letterReady) return { text: "Letter ready", state: "waiting" };
   return { text: "Not sent", state: "none" };
@@ -39,8 +41,9 @@ function listRow(row: RequestRow): ListRow {
   return { key: rowKey(row), row, detail: asked, status: text, state };
 }
 
-/** The rows of each group, in list order: what needs you, what waits, what is not sent (DR-01). */
+/** The rows of each open group, in list order: what needs you, what waits, what is not sent (DR-01). Closed rows are in none. */
 export function splitRows(rows: RequestRow[]): { follow: RequestRow[]; wait: RequestRow[]; ask: RequestRow[] } {
+  rows = rows.filter((row) => !row.closed);
   const sent = rows.filter((row) => row.sentOn);
   return {
     follow: sent.filter(needsYou),
@@ -59,8 +62,15 @@ export function needsYou(row: RequestRow): boolean {
   );
 }
 
-/** Follow up for what needs you, Wait for the rest sent, Ask for what is not sent. Empty groups are left out. */
-export function groupRows(rows: RequestRow[]): RowGroup[] {
+/** Which rows the list shows: the open ones, or the closed ones (DR-14). */
+export type ListFilter = "open" | "closed";
+
+/** Follow up for what needs you, Wait for the rest sent, Ask for what is not sent; or one Closed group. Empty groups are left out. */
+export function groupRows(rows: RequestRow[], filter: ListFilter = "open"): RowGroup[] {
+  if (filter === "closed") {
+    const closed = rows.filter((row) => row.closed).sort((a, b) => (a.company.name < b.company.name ? -1 : 1));
+    return closed.length ? [{ id: "closed", label: "Closed", rows: closed.map(listRow) }] : [];
+  }
   const { follow, wait, ask } = splitRows(rows);
   return [
     { id: "follow" as const, label: "Follow up", rows: follow.map(listRow) },
@@ -72,7 +82,7 @@ export function groupRows(rows: RequestRow[]): RowGroup[] {
 /** Sent requests due within seven days and not late (DR-01). */
 export function dueSoon(rows: RequestRow[], today: string): RequestRow[] {
   return rows
-    .filter((row) => row.sentOn && row.due && row.lateDays == null && !needsYou(row) && row.status !== "waiting-on-id")
+    .filter((row) => row.sentOn && !row.closed && row.due && row.lateDays == null && !needsYou(row) && row.status !== "waiting-on-id")
     .filter((row) => {
       const days = daysBetween(today, row.due ?? today);
       return days >= 0 && days <= 7;
@@ -89,7 +99,7 @@ export function lateRows(rows: RequestRow[]): RequestRow[] {
 export function headerLine(rows: RequestRow[], today: string): string {
   const late = lateRows(rows).length;
   const soon = dueSoon(rows, today).length;
-  const notSent = rows.filter((row) => !row.sentOn).length;
+  const notSent = rows.filter((row) => !row.sentOn && !row.closed).length;
   const parts = [
     late ? `${late} late` : null,
     soon ? `${soon} due in 7 days` : null,

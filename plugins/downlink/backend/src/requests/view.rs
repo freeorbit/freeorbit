@@ -7,6 +7,7 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
+use super::follow::{closed_of, follow_view, CloseOutcome, FollowView, Source};
 use super::letter::{compose, long_date, Details, BLANK_ACCOUNT, BLANK_NAME};
 use super::progress::{
     days_late, deadline, ordered, owes_answer, received, status, ticks, Deadline, Event, EventKind,
@@ -75,6 +76,14 @@ pub struct RequestRow {
     pub late_days: Option<i32>,
     /// The letter has no blank the user was asked to fill.
     pub letter_ready: bool,
+    /// When the reminder went, if one did (DR-12).
+    pub reminded_on: Option<Date>,
+    /// The check after a closed erasure, when one is set (DR-15).
+    pub check_on: Option<Date>,
+    /// When the complaint went, if one did (DR-13).
+    pub complained_on: Option<Date>,
+    /// How it ended, when it is closed (DR-14).
+    pub closed: Option<CloseOutcome>,
 }
 
 /// A request, open on the Requests page.
@@ -122,6 +131,8 @@ pub struct RequestView {
     pub owes_answer: bool,
     /// The latest answer by date, when one came (DR-10).
     pub last_answer: Option<LastAnswer>,
+    /// The reminder, the complaint, closing, and the check (DR-12 to DR-15).
+    pub follow: FollowView,
     /// The law's periods, for the words on the Wait screens. None for a request by hand.
     pub periods: Option<Periods>,
 }
@@ -286,6 +297,10 @@ pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, Plu
                 status: Status::NotSent,
                 late_days: None,
                 letter_ready: false,
+                reminded_on: None,
+                check_on: None,
+                complained_on: None,
+                closed: None,
             });
         }
         for row in mine {
@@ -308,6 +323,16 @@ pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, Plu
                 status: state,
                 late_days: late,
                 letter_ready: letter_ready(law, row, details),
+                reminded_on: ordered(&events)
+                    .into_iter()
+                    .rfind(|event| event.kind == EventKind::ReminderSent)
+                    .map(|event| event.on),
+                check_on: row.check_on,
+                complained_on: ordered(&events)
+                    .into_iter()
+                    .rfind(|event| event.kind == EventKind::ComplaintSent)
+                    .map(|event| event.on),
+                closed: closed_of(&events).map(|closed| closed.outcome),
             });
         }
     }
@@ -388,6 +413,38 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         .map(|law| answer_items(law, &row.rights))
         .unwrap_or_default();
     let last_answer = last_answer(&events, answers.len(), line.as_ref());
+    let regulator = crate::residence(ctx)?.and_then(|lives| lives.regulator);
+    let empty = FollowView::empty(
+        row.check_on,
+        row.rights.contains(&RightId::Erasure),
+        closed_of(&events),
+    );
+    let follow = match (law, row.sent_on, row.sent_by) {
+        (Some(law), Some(sent), Some(sent_by)) => follow_view(
+            &Source {
+                law,
+                company: &company.name,
+                contact: company
+                    .contact
+                    .email
+                    .as_deref()
+                    .or(company.contact.postal.as_deref()),
+                rights: &row.rights,
+                details: &details,
+                sent,
+                sent_by,
+                deadline: line.as_ref(),
+                status: state,
+                late: late.is_some(),
+                events: &events,
+                answer_items: &answers,
+                regulator: regulator.as_ref(),
+                today,
+            },
+            row.check_on,
+        ),
+        _ => empty,
+    };
     let company_ways = ways(&company.contact);
     Ok(RequestView {
         id: row.id,
@@ -415,6 +472,7 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         id_reply,
         owes_answer: owes_answer(state),
         last_answer,
+        follow,
         periods: law.map(|law| Periods {
             months: law.rule.months,
             extension_months: law.rule.extension_months,

@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { commands, type Due, errorText, type RequestView, type SentBy, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine } from "@freeorbit/ui-kit";
 
-import { today } from "../today.ts";
+import { today } from "../../today.ts";
 import { dueLine, WAY_LABEL } from "./sendLines.ts";
-import styles from "./Requests.module.css";
+import styles from "../Requests.module.css";
 
 /** "Did you send it?": the day, the way where the company has more than one, the due date, and Mark sent (DR-08). */
 export function SentOn({

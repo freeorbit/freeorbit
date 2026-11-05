@@ -3,11 +3,11 @@ import { useState } from "react";
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
-import { today } from "../today.ts";
+import { today } from "../../today.ts";
 import { proofLines } from "./dueLines.ts";
 import { ProofBox } from "./ProofBox.tsx";
 import { ReplyBox } from "./ReplyBox.tsx";
-import styles from "./Requests.module.css";
+import styles from "../Requests.module.css";
 
 /**
  * Waiting on proof of who you are: "I sent proof" beside "This asks for too

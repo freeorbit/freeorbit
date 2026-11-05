@@ -40,9 +40,35 @@ You asked for proof of who I am for my request of {sent_date}. The GDPR lets you
 
 Kind regards,
 {name}"""
+# The reminder and the complaint, adapted from datarequests.org's English
+# admonition and complaint templates (templates/en, CC0 1.0, commit 4f739ae).
+# Drafts until the legal reading (decided 2026-11-05).
+reminder = """
+Dear {company} privacy team,
+
+On {sent_date} I asked, under article {articles} of the GDPR, for {asked}. {problem}
+
+Please send it now. If I do not hear from you, I will complain to the {regulator}.
+
+My name: {name}
+The address I use with you: {account}
+
+Kind regards,
+{name}"""
+complaint = """
+To the {regulator},
+
+I complain about {company}, which {wrong} my request for {asked} under article {articles} of the GDPR.
+
+{history}
+
+I ask you to look into this and to require {company} to answer.
+
+{name}, {account}"""
 
 [[right]]
 id = "access"
+asked = "a copy of the personal data you hold about me"
 label = "A copy of my data"
 gets = "What they hold, why, who they shared it with, and how long they keep it."
 does_not = "It does not change anything."
@@ -53,6 +79,7 @@ Under article 15 of the GDPR, please confirm whether you process personal data a
 
 [[right]]
 id = "erasure"
+asked = "the personal data you hold about me to be deleted"
 label = "Delete my data"
 gets = "They delete what they hold about you, and tell anyone they shared it with."
 does_not = "They may keep what another law makes them keep, such as invoices, and it may close your account."
@@ -63,6 +90,7 @@ Under article 17 of the GDPR, please delete all personal data you hold about me.
 
 [[right]]
 id = "objection"
+asked = "my personal data no longer to be used for direct marketing"
 label = "Stop marketing"
 gets = "They must stop using your data for marketing, including profiling for it."
 does_not = "It does not close your account."
@@ -73,6 +101,7 @@ Under article 21(2) of the GDPR, I object to the use of my personal data for dir
 
 [[right]]
 id = "correction"
+asked = "the personal data you hold about me to be corrected"
 label = "Correct my data"
 gets = "They fix data about you that is wrong, and tell anyone they shared it with."
 does_not = "Say what is wrong and what it should say."

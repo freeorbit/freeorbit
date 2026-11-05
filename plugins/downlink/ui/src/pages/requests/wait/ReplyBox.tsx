@@ -3,8 +3,8 @@ import { useState } from "react";
 import { openMailDraft, type RequestView } from "@freeorbit/plugin-client";
 import { Button } from "@freeorbit/ui-kit";
 
-import { mailDraft } from "./mailDraft.ts";
-import styles from "./Requests.module.css";
+import { mailDraft } from "../mailDraft.ts";
+import styles from "../Requests.module.css";
 
 /** "This asks for too much": the reply, folded or open, with copy, draft, and Mark reply sent (dr-requests-id-reply, DR-11). */
 export function ReplyBox({

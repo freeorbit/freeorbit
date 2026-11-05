@@ -1,0 +1,193 @@
+import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
+
+import { StepHelp } from "../../../StepHelp.tsx";
+import { mediumDate, shortDate } from "../../companyLines.ts";
+import { today } from "../../today.ts";
+import type { FollowMode } from "../follow/FollowStep.tsx";
+import { DueBox } from "./DueBox.tsx";
+import { IdBox } from "./IdBox.tsx";
+import { MarkForm } from "./MarkForm.tsx";
+import { canComplain, capLine, deadlineHelp, extensionHelp, marksFor } from "./dueLines.ts";
+import { STATUS_LABEL } from "./progressLines.ts";
+import { Timeline } from "./Timeline.tsx";
+import { WhatCame } from "./WhatCame.tsx";
+import styles from "../Requests.module.css";
+
+/** Where the reminder and the complaint stand, with the button to the next one (DR-12, DR-13). */
+function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (next: RequestView) => void; onFollow: (mode: FollowMode) => void }) {
+  const { busy, error, run } = useAction();
+  const follow = view.follow;
+  let title: string;
+  let text: string;
+  let action: { label: string; go: () => void } | null = null;
+  if (follow.complainedOn) {
+    title = `Complaint sent ${shortDate(follow.complainedOn)}${follow.complaintReference ? `, reference ${follow.complaintReference}` : ""}`;
+    text = "The regulator may take months. Mark its reply when it comes.";
+    action = {
+      label: "The regulator replied",
+      go: () =>
+        void run(async () =>
+          onView(await unwrap(commands.downlinkMark(view.id, { kind: "regulator-replied", on: today(), note: "", value: null, ticks: [], letter: null }, today()))),
+        ),
+    };
+  } else if (follow.remindedOn) {
+    if (!follow.canComplain) return null;
+    const ready = follow.complainFrom != null && follow.complainFrom <= today();
+    title = `Reminder sent ${shortDate(follow.remindedOn)}`;
+    text = ready
+      ? "Two weeks have passed with nothing in full, so a complaint is the next step."
+      : `If nothing comes by ${mediumDate(follow.complainFrom ?? today())}, a complaint is the next step. You can complain now.`;
+    action = { label: ready ? "Write the complaint" : "Complain now", go: () => onFollow("complaint") };
+  } else if (view.status === "refused" && follow.canComplain) {
+    title = `${view.company.name} refused`;
+    text = "If you think the refusal is wrong, you can complain to the regulator.";
+    action = { label: "Write the complaint", go: () => onFollow("complaint") };
+  } else if (view.lateDays && follow.canRemind) {
+    title = "The deadline has passed";
+    text = "A reminder often works. You can also complain now.";
+    action = { label: "Write a reminder", go: () => onFollow("reminder") };
+  } else {
+    return null;
+  }
+  return (
+    <div className={styles.noteBox}>
+      <div className={styles.grow}>
+        <div className={styles.noteTitle}>{title}</div>
+        <div className={styles.noteText}>{text}</div>
+        <ErrorLine text={error} />
+      </div>
+      <Button variant="primary" disabled={busy} onClick={action.go}>
+        {action.label}
+      </Button>
+    </div>
+  );
+}
+
+/** The foot of a sent request: a line, and the button that closes it (DR-14). */
+function Foot({ text, close, onClose }: { text: string; close: string; onClose: () => void }) {
+  return (
+    <div className={`${styles.actions} ${styles.footNote}`}>
+      <span className={styles.faint}>{text}</span>
+      <Button className={styles.pushRight} onClick={onClose}>
+        {close}
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * A sent request, laid out per state as the frames are: dr-requests-wait,
+ * -answered, -id, and -extended (DR-09 to DR-11), with where the reminder and
+ * complaint stand and the button that closes it (DR-12 to DR-14).
+ */
+export function WaitStep({
+  view,
+  onView,
+  onFollow,
+  onClose,
+}: {
+  view: RequestView;
+  onView: (next: RequestView) => void;
+  onFollow: (mode: FollowMode) => void;
+  onClose: () => void;
+}) {
+  const name = view.company.name;
+  const line = view.deadline;
+  const remind = view.follow.canRemind ? (
+    <Button variant="primary" onClick={() => onFollow("reminder")}>
+      Write a reminder
+    </Button>
+  ) : null;
+
+  if (view.status === "waiting-on-id") {
+    return (
+      <div className={styles.panelBody}>
+        <StepHelp stepId="wait-id" title="About proof of who you are">
+          A company may ask for proof when it is not sure the request is yours. The deadline pauses until you send it, then
+          starts again. It should ask only for what it needs: for an online account, a reply from your account's address or
+          a login is usually enough.
+        </StepHelp>
+        <Timeline view={view} />
+        <IdBox view={view} onView={onView} />
+      </div>
+    );
+  }
+
+  if (view.status === "answered-in-part" || view.status === "answered-in-full") {
+    const missing = view.lastAnswer?.missing ?? 0;
+    const answered = view.lastAnswer;
+    return (
+      <div className={styles.panelBody}>
+        <StepHelp stepId="wait-answer" title="About checking an answer">
+          {`A full answer has the things below. Tick what ${name} sent. Keep their files and reply yourself: Downlink keeps only what you tick and your note.`}
+        </StepHelp>
+        <Timeline view={view} />
+        <WhatCame view={view} onView={onView} />
+        {missing > 0 && !view.follow.remindedOn && !view.follow.complainedOn && (
+          <div className={styles.noteBox}>
+            <div className={styles.grow}>
+              <div className={styles.noteTitle}>
+                {missing} {missing === 1 ? "thing is" : "things are"} missing
+              </div>
+              <div className={styles.noteText}>
+                A reminder can name {missing === 1 ? "it" : "them"}.
+                {canComplain(view) ? " The deadline has passed, so you can also complain." : ""}
+              </div>
+            </div>
+            {remind}
+          </div>
+        )}
+        <FollowBox view={view} onView={onView} onFollow={onFollow} />
+        <Foot
+          text={`Status: ${STATUS_LABEL[view.status].toLowerCase()}, ${answered ? shortDate(answered.on) : ""}.`}
+          close="Close as done"
+          onClose={onClose}
+        />
+      </div>
+    );
+  }
+
+  if (view.status === "extended") {
+    return (
+      <div className={styles.panelBody}>
+        <StepHelp stepId="wait-extended" title="About an extension">
+          {extensionHelp(view.periods)}
+        </StepHelp>
+        <Timeline view={view} />
+        <DueBox
+          view={view}
+          onView={onView}
+          words={capLine(view)}
+        />
+        <div className={styles.noteBox}>
+          <Icon name="law" size="medium" />
+          <span className={styles.noteText}>
+            A busy period is not usually a reason the law accepts. You can say so in a reminder, or wait until{" "}
+            {line?.due ? mediumDate(line.due) : "the due date"}.
+          </span>
+          {!view.follow.remindedOn && view.follow.canRemind && (
+            <Button onClick={() => onFollow("reminder")}>Write a reminder</Button>
+          )}
+        </div>
+        <FollowBox view={view} onView={onView} onFollow={onFollow} />
+        <MarkForm view={view} onView={onView} kinds={marksFor(view.status)} />
+        <Foot text="Each mark keeps its date, today unless you change it, and a note if you add one." close="Close the request" onClose={onClose} />
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.panelBody}>
+      <StepHelp stepId="wait" title="About the deadline">
+        {deadlineHelp(name, view.periods)}
+      </StepHelp>
+      <DueBox view={view} onView={onView} />
+      <div className={styles.label}>Progress</div>
+      <Timeline view={view} />
+      <FollowBox view={view} onView={onView} onFollow={onFollow} />
+      <MarkForm view={view} onView={onView} kinds={marksFor(view.status)} />
+      <Foot text="Each mark keeps its date, today unless you change it, and a note if you add one." close="Close the request" onClose={onClose} />
+    </div>
+  );
+}

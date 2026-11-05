@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine } from "@freeorbit/ui-kit";
 
-import { mediumDate } from "../companyLines.ts";
-import { today } from "../today.ts";
-import styles from "./Requests.module.css";
+import { mediumDate } from "../../companyLines.ts";
+import { today } from "../../today.ts";
+import styles from "../Requests.module.css";
 
 /** "Change the dates": the day it went and the day they got it, with the due date it gives (dr-requests-dates). */
 export function ChangeDates({

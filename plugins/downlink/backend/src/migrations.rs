@@ -57,4 +57,7 @@ pub(crate) const MIGRATIONS: &[Migration] = &[
     );
     CREATE INDEX request_event_request ON request_event (request_id);
     ALTER TABLE request ADD COLUMN received_on TEXT;",
+    // Chunk 31: the letter a reminder or complaint went as, and the check after an erasure (DR-12 to DR-15).
+    "ALTER TABLE request_event ADD COLUMN letter TEXT;
+    ALTER TABLE request ADD COLUMN check_on TEXT;",
 ];

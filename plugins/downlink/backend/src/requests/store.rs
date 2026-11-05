@@ -25,6 +25,8 @@ pub(super) struct Stored {
     pub(super) sent_by: Option<SentBy>,
     /// The day the company got it, when the user gave one (DR-09).
     pub(super) received_on: Option<Date>,
+    /// When to check again after an erasure was closed as done (DR-15).
+    pub(super) check_on: Option<Date>,
 }
 
 pub(super) fn rights_text(rights: &[RightId]) -> String {
@@ -40,7 +42,7 @@ pub(super) fn parse_rights(text: &str) -> Vec<RightId> {
     text.split(',').filter_map(RightId::parse).collect()
 }
 
-pub(super) const SELECT: &str = "SELECT id, company_id, rights, correction, law_id, letter, edited, sent_on, sent_by, received_on FROM request";
+pub(super) const SELECT: &str = "SELECT id, company_id, rights, correction, law_id, letter, edited, sent_on, sent_by, received_on, check_on FROM request";
 
 /// One `request` row, in the column order of [`SELECT`].
 pub(super) fn read(
@@ -50,6 +52,7 @@ pub(super) fn read(
     let sent_on: Option<String> = row.get(7)?;
     let sent_by: Option<String> = row.get(8)?;
     let received_on: Option<String> = row.get(9)?;
+    let check_on: Option<String> = row.get(10)?;
     Ok(Stored {
         id: row.get(0)?,
         company_id: row.get(1)?,
@@ -61,6 +64,7 @@ pub(super) fn read(
         sent_on: sent_on.and_then(|text| text.parse().ok()),
         sent_by: sent_by.as_deref().and_then(SentBy::parse),
         received_on: received_on.and_then(|text| text.parse().ok()),
+        check_on: check_on.and_then(|text| text.parse().ok()),
     })
 }
 
@@ -138,7 +142,7 @@ pub(super) fn all_details(conn: &Connection) -> Result<HashMap<u32, Details>, Pl
 /// What happened to every request, in one query, each in the order entered (MOD-066).
 pub(super) fn all_events(conn: &Connection) -> Result<HashMap<u32, Vec<Event>>, PluginError> {
     let mut statement = conn.prepare(
-        "SELECT request_id, id, kind, on_date, note, value FROM request_event ORDER BY id",
+        "SELECT request_id, id, kind, on_date, note, value, letter FROM request_event ORDER BY id",
     )?;
     let rows = statement.query_map([], |row| Ok((row.get::<_, u32>(0)?, event_row(row, 1)?)))?;
     let mut all: HashMap<u32, Vec<Event>> = HashMap::new();
@@ -151,7 +155,7 @@ pub(super) fn all_events(conn: &Connection) -> Result<HashMap<u32, Vec<Event>>, 
     Ok(all)
 }
 
-/// One `request_event` row from column `at` on: id, kind, day, note, value.
+/// One `request_event` row from column `at` on: id, kind, day, note, value, letter.
 /// A kind or a day this build cannot read is skipped.
 fn event_row(row: &Row<'_>, at: usize) -> freeorbit_plugin_api::rusqlite::Result<Option<Event>> {
     let kind: String = row.get(at + 1)?;
@@ -163,6 +167,7 @@ fn event_row(row: &Row<'_>, at: usize) -> freeorbit_plugin_api::rusqlite::Result
             on,
             note: row.get(at + 3)?,
             value: row.get(at + 4)?,
+            letter: row.get(at + 5)?,
         }),
         _ => None,
     })
@@ -175,7 +180,7 @@ pub(super) fn law_of(law_id: Option<&str>) -> Option<&'static Law> {
 /// What happened to a request, in the order it was entered.
 pub(super) fn events_for(conn: &Connection, request: u32) -> Result<Vec<Event>, PluginError> {
     let mut statement = conn.prepare(
-        "SELECT id, kind, on_date, note, value FROM request_event WHERE request_id = ?1 ORDER BY id",
+        "SELECT id, kind, on_date, note, value, letter FROM request_event WHERE request_id = ?1 ORDER BY id",
     )?;
     let rows = statement.query_map([request], |row| event_row(row, 0))?;
     let mut events = Vec::new();

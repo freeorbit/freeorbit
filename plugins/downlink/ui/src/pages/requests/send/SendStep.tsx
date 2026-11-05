@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import type { RequestView, SentBy } from "@freeorbit/plugin-client";
 
-import { StepHelp } from "../../StepHelp.tsx";
+import { StepHelp } from "../../../StepHelp.tsx";
 import { SentOn } from "./SentOn.tsx";
 import { Ways } from "./Ways.tsx";
 

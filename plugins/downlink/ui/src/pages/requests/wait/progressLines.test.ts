@@ -15,6 +15,7 @@ const view = (over: object) =>
     deadline: { received: "2026-10-18", receivedIsGuess: false, firstDue: "2026-11-18", due: "2026-11-18", cap: "2027-01-18", claimed: null },
     events: [{ id: 1, kind: "acknowledged", on: "2026-10-21", note: "", value: "NW-55102" }],
     answerItems: items,
+    follow: { closed: null, checkOn: null, remindedOn: null, complainedOn: null, complainFrom: null },
     ...over,
   }) as unknown as RequestView;
 
@@ -60,4 +61,22 @@ test("a row says late first, then the status, with the due date where it matters
   assert.equal(inDaysLine("2026-11-09", "2026-11-04"), "In 5 days");
   assert.equal(inDaysLine("2026-11-05", "2026-11-04"), "In 1 day");
   assert.equal(inDaysLine("2026-11-04", "2026-11-04"), "Due today");
+});
+
+test("after a reminder, a complaint, or closing, the next step says what comes (DR-12 to DR-15)", () => {
+  const follow = (over: object) => ({ closed: null, checkOn: null, remindedOn: null, complainedOn: null, complainFrom: null, ...over });
+  const late = { lateDays: 20, status: "sent" };
+  assert.equal(
+    nextStep(view({ ...late, follow: follow({ remindedOn: "2026-11-01", complainFrom: "2026-11-15" }) }), "2026-11-07").what,
+    "Next: if nothing comes by 15 Nov 2026, complain",
+  );
+  assert.equal(
+    nextStep(view({ ...late, follow: follow({ remindedOn: "2026-11-01", complainFrom: "2026-11-15" }) }), "2026-11-15").what,
+    "Next: two weeks since the reminder, so complain",
+  );
+  assert.equal(nextStep(view({ follow: follow({ complainedOn: "2026-11-20" }) }), "2026-11-21").what, "Next: wait for the regulator, which may take months");
+  assert.equal(
+    nextStep(view({ follow: follow({ closed: { outcome: "done", on: "2026-06-30", note: "" }, checkOn: "2027-01-12" }) }), "2026-07-01").what,
+    "Next: check again on 12 Jan 2027",
+  );
 });
