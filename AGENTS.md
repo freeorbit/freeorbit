@@ -45,6 +45,10 @@ The person at this computer installs system packages themself. Do not install th
 - Ask at the fork, before the dependent work. Ask in batches of about 5–6 questions, or the question tool's limit if that is fewer; if more remain, ask the next batch after Ken answers.
 - Recommend one option and say why.
 - Use the structured question tool when it is available. Otherwise ask in the message.
+- **Show what a visual question is about.** A question about a frame, a screen, or an image comes with its picture.
+  - Send the picture to Ken just before the question, so it stays in view while the question is open.
+  - A comparison is one labelled picture, such as the frame on the left and the app on the right. Several questions share one labelled sheet.
+  - Each question says where to look. Option previews hold text only, so a layout choice can add a rough text sketch.
 - Stop only the work that depends on the answer. Unrelated work can continue.
 - Ken's answer in a later message is the decision. An unstated assumption is not.
 
