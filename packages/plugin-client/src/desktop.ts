@@ -11,14 +11,29 @@ export interface FileFilter {
   extensions: string[];
 }
 
+/**
+ * The end-to-end tester sets `window.__freeorbitPickStub` to the answers a
+ * person would give the system pickers, as the link stub does for links
+ * (e2e-test skill). An answer not set opens the real picker.
+ */
+type PickStubWindow = { __freeorbitPickStub?: { file?: string; folder?: string; save?: string } };
+
+function stubbed(kind: "file" | "folder" | "save"): string | undefined {
+  return (globalThis as PickStubWindow).__freeorbitPickStub?.[kind];
+}
+
 /** Ask for one existing file. Null when the user cancels. */
 export async function pickFile(options: { title: string; filters?: FileFilter[] }): Promise<string | null> {
+  const stub = stubbed("file");
+  if (stub !== undefined) return stub;
   const picked = await open({ multiple: false, directory: false, ...options });
   return typeof picked === "string" ? picked : null;
 }
 
 /** Ask for one folder. Null when the user cancels. */
 export async function pickFolder(options: { title: string }): Promise<string | null> {
+  const stub = stubbed("folder");
+  if (stub !== undefined) return stub;
   const picked = await open({ multiple: false, directory: true, ...options });
   return typeof picked === "string" ? picked : null;
 }
@@ -29,6 +44,8 @@ export async function pickSaveTarget(options: {
   defaultPath?: string;
   filters?: FileFilter[];
 }): Promise<string | null> {
+  const stub = stubbed("save");
+  if (stub !== undefined) return stub;
   const picked = await save(options);
   return typeof picked === "string" ? picked : null;
 }
