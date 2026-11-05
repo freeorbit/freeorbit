@@ -39,6 +39,7 @@ None.
 | 32. Records | DR-16, DR-17 | Downlink | The CSV export and removing a request or a company. | None | Not started | |
 | 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). After chunk 32. |
 | 33. Downlink assistant | DR-18, DR-19, DR-20 | Downlink | Reading a reply, questions about rights, and a reworded letter checked against its required lines. | None | Not started | After chunk 26. |
+| 34. Uplink frame audit | GM-01 to GM-33 | Uplink | Uplink scenarios built from the frames' own journey (Chase, 142 services, Proton), so each pair differs only in layout, then every Uplink screen checked against its frame and the drift fixed. | None | Not started | Decided 2026-11-05. Starts from the drift list in open-questions.md, "Chunk 34: Uplink frame audit". Before 19j, which stays last. |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 
 ## Area details

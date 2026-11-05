@@ -33,8 +33,11 @@ export function frames(text) {
   for (const line of text.split("\n")) {
     section = line.match(/^#{2,3} (.+)$/)?.[1] ?? section;
     if (line.startsWith("| Frame |")) columns = line.split(" | ").length;
+    // A "Screen" table lists scenarios with no frame, so it has no pictures here.
+    if (line.startsWith("| Screen |")) columns = 0;
+    if (!line.startsWith("|")) columns = columns === 0 ? 3 : columns;
     const row = line.match(/^\| `([a-z0-9-]+)` \| (.*) \|$/);
-    if (!row) continue;
+    if (!row || columns === 0) continue;
     // Stories come second and the caption last, which may hold " | " itself.
     // A Reach column, when the header has one, sits between.
     const cells = row[2].split(" | ");

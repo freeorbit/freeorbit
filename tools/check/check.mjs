@@ -22,6 +22,7 @@ const STEPS = [
   { name: "docs", command: "pnpm doc:check" },
   { name: "version", command: "pnpm release:version check" },
   { name: "tools", command: "pnpm tools:test" },
+  { name: "screen list", command: "node .claude/skills/screen-review/scripts/screens.mjs --check" },
 ];
 
 /** The steps to run: all of them, or the quick ones with `--fast`. */

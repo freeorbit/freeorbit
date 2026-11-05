@@ -42,6 +42,11 @@ test("a Reach column between the stories and the caption is skipped", () => {
   assert.deepEqual(frames(list).map((row) => [row.frame, row.stories, row.caption]), [["d-wait", "D-02", "Waiting."]]);
 });
 
+test("a table of screens with no frame gives no pictures", () => {
+  const list = "## Wait\n\n| Frame | Stories | What it shows |\n| --- | --- | --- |\n| `d-wait` | D-02 | Waiting. |\n\n## Screens with no frame\n\n| Screen | Reach | Why no frame |\n| --- | --- | --- |\n| `d-fresh` | `d-fresh › go #/catalog` | Fresh. |\n";
+  assert.deepEqual(frames(list).map((row) => row.frame), ["d-wait"]);
+});
+
 test("a storyboard numbers the frames under their headings", () => {
   const text = storyboard("demo", "docs/plugins/demo/design/screens.md", LIST);
   assert.match(text, /^# Demo screens: storyboard$/m);
