@@ -17,17 +17,20 @@ function sentenceCase(words: string): string {
 
 /**
  * A closed request (dr-requests-closed, DR-14, DR-15): its history, the day
- * to check again after a deletion, and Reopen. Remove arrives with chunk 32.
+ * to check again after a deletion, Reopen, and Remove (DR-17).
  */
 export function ClosedStep({
   view,
   onView,
   onAsked,
+  onRemove,
 }: {
   view: RequestView;
   onView: (next: RequestView) => void;
   /** "Ask for a copy now" started a new request, which the list opens. */
   onAsked: (next: RequestView) => void;
+  /** Opens dr-confirm-remove. */
+  onRemove: () => void;
 }) {
   const [changing, setChanging] = useState(false);
   const [picked, setPicked] = useState(view.follow.checkOn ?? "");
@@ -101,6 +104,9 @@ export function ClosedStep({
         <span className={styles.faint}>The history stays until you remove it.</span>
         <Button disabled={busy} onClick={() => void run(async () => onView(await unwrap(commands.downlinkReopen(view.id, today()))))}>
           Reopen
+        </Button>
+        <Button variant="danger" disabled={busy} onClick={onRemove}>
+          Remove
         </Button>
       </div>
       <ErrorLine text={error} />

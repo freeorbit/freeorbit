@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-074](#mod-074) | Info | rejected | export() reads each request again after listing them | plugins/downlink/backend/src/export.rs:52 |
+| [SEC-048](#sec-048) | Low | verified | downlink_default_check skips the plugin's context check | apps/desktop/src-tauri/src/commands/downlink/requests.rs:249 |
 | [SEC-047](#sec-047) | Low | verified | Nothing checks that a shipped company's request form is https | plugins/downlink/tools/companies/src/lib.rs:55 |
 | [CMT-015](#cmt-015) | Low | verified | Two comments say the opener allows only http and https, but it now allows mailto | apps/desktop/src-tauri/capabilities/default.json:4 |
 | [MOD-061](#mod-061) | Low | verified | The overview and the Requests list group and label rows separately, and small helpers are copied | plugins/downlink/ui/src/pages/overviewParts.ts:30 |
@@ -185,6 +187,39 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-074
+
+**export() reads each request again after listing them**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-LIST |
+| Found | 2026-11-05 |
+| Evidence | `export` calls `requests(ctx, today)`, then `request(ctx, id, today)` per wanted row, each with its own queries. `RequestRow` lacks events, letters, and follow, which the export needs. |
+| Why it matters | The work grows per request. At personal-record scale it is fine. |
+| Suggestion | Do nothing now. Filter in SQL first if the export ever feels slow. |
+| Decision | Reject: the list row lacks letters and history, and the scale is small, 2026-11-05. |
+
+### SEC-048
+
+**downlink_default_check skips the plugin's context check**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-CMD |
+| Note | ERR-new-8 in the text is ERR-013. Fixed in f8bf0e1. Confirmed fixed by the chunk 32 light review, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `requests.rs:249-251` returns `default_check(closed_on)` without `core.context(DOWNLINK)?` and takes no `core` state. Every other command in the file calls it first. |
+| Why it matters | SEC-CMD asks every command to check its plugin's approved manifest. This one only does date arithmetic, so the risk is small, but the next copy may not. |
+| Suggestion | Call `core.context(DOWNLINK)?` and return `Result<Date, CommandError>`, which also gives ERR-new-8 an error to show. |
+| Decision | Accept, 2026-11-05. |
 
 ### SEC-047
 

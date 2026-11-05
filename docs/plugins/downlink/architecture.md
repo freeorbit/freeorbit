@@ -17,6 +17,7 @@ plugins/downlink/
     companies.rs    Reads data/companies.toml, search and match
     requests/       Companies, requests, events, letters, checks
     export.rs       The record as CSV (DR-16)
+    remove.rs       Removing a request or a company (DR-17)
     handover.rs     Receives services from Uplink (DR-05)
     assistant.rs    The three AI tools, AI on only
   ui/src/pages/
@@ -59,7 +60,7 @@ One SQLite file, with numbered migrations like Uplink's.
 - **Status is the last event.** The current status of a request is its last `request_event`, so the history and the status cannot disagree. Reopen (DR-14) adds an event with the status before the close.
 - **Late is never stored.** It is worked out from the events and today's date each time the overview or a request is read (DR-01, DR-09).
 - **What it keeps.** No reply text, no file a company sent, and no ID document. The pasted text for DR-18 lives only in the assistant's memory.
-- **Remove** (DR-17) deletes the company or request rows and their events, letters, and checks in one transaction.
+- **Remove** (DR-17) deletes the company or request rows and their events, letters, and checks in one transaction. A company's only request takes the company with it. Core opens every database with `secure_delete` on, and the remove empties the write-ahead log after, so removed text is not left in the file.
 
 ## Dates and deadlines
 

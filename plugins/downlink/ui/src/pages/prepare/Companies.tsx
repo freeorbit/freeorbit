@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, type ListSearch, type MyCompany, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { countLine, matchLine, mineLine } from "../companyLines.ts";
+import { RemoveDialog } from "../records/RemoveDialog.tsx";
 import { today } from "../today.ts";
 import { AddCompany } from "./AddCompany.tsx";
 import styles from "./Companies.module.css";
@@ -23,7 +24,7 @@ export function Companies({
   const [found, setFound] = useState<ListSearch | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [editing, setEditing] = useState<MyCompany | "new" | null>(null);
-  const [removing, setRemoving] = useState<{ company: MyCompany; requests: number } | null>(null);
+  const [removing, setRemoving] = useState<MyCompany | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const { busy, error, setError, run } = useAction();
 
@@ -51,20 +52,6 @@ export function Companies({
       setNote(`Added ${picked.length === 1 ? "1 company" : `${picked.length} companies`} to your list.`);
       setPicked([]);
       setQuery("");
-    });
-  }
-
-  async function askRemove(company: MyCompany) {
-    await run(async () => {
-      setRemoving({ company, requests: await unwrap(commands.downlinkCompanyRequests(company.id)) });
-    });
-  }
-
-  async function remove(company: MyCompany) {
-    await run(async () => {
-      onCompanies(await unwrap(commands.downlinkRemoveCompany(company.id)));
-      setRemoving(null);
-      setNote(`Removed ${company.name}.`);
     });
   }
 
@@ -116,7 +103,7 @@ export function Companies({
           companies={companies}
           busy={busy}
           onEdit={setEditing}
-          onRemove={(company) => void askRemove(company)}
+          onRemove={setRemoving}
         />
       )}
 
@@ -135,20 +122,17 @@ export function Companies({
       <ErrorLine text={error} />
 
       {removing && (
-        <ConfirmDialog
-          title={`Remove ${removing.company.name}?`}
-          confirmLabel="Remove"
-          cancelLabel="Keep it"
-          tone="danger"
-          busy={busy}
-          onConfirm={() => void remove(removing.company)}
+        <RemoveDialog
+          target={{ kind: "company", id: removing.id }}
           onCancel={() => setRemoving(null)}
-        >
-          {removing.requests === 0
-            ? "Its contact goes from this computer."
-            : `Its contact and its ${removing.requests === 1 ? "request" : `${removing.requests} requests`}, with their letters, dates, and notes, go from this computer.`}{" "}
-          A letter already sent is not unsent, and the company is not contacted.
-        </ConfirmDialog>
+          onRemoved={() => {
+            setRemoving(null);
+            setNote(`Removed ${removing.name}.`);
+            unwrap(commands.downlinkMyCompanies())
+              .then(onCompanies)
+              .catch((err) => setError(errorText(err)));
+          }}
+        />
       )}
     </section>
   );

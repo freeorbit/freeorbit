@@ -159,10 +159,12 @@ export const commands = {
 	downlinkCheckOwn: (input: OwnCompany) => typedError<OwnProblems_Serialize, CommandError>(__TAURI_INVOKE("downlink_check_own", { input })),
 	/**  Add a company of the user's own, or edit one they added (DR-04). */
 	downlinkSaveOwn: (id: number | null, input: OwnCompany, today: Date) => typedError<OwnSaved_Serialize, CommandError>(__TAURI_INVOKE("downlink_save_own", { id, input, today })),
-	/**  How many requests go with a company if it is removed (DR-04). */
-	downlinkCompanyRequests: (id: number) => typedError<number, CommandError>(__TAURI_INVOKE("downlink_company_requests", { id })),
-	/**  Remove a company and its requests from this computer (DR-04). */
-	downlinkRemoveCompany: (id: number) => typedError<MyCompany_Serialize[], CommandError>(__TAURI_INVOKE("downlink_remove_company", { id })),
+	/**  Write the requests as CSV to a file the user picked (DR-16). No target is every request. */
+	downlinkExport: (target: DownlinkTarget | null, path: string, today: Date) => typedError<null, CommandError>(__TAURI_INVOKE("downlink_export", { target, path, today })),
+	/**  What removing a request or a company takes, for the dialog (DR-04, DR-17). */
+	downlinkRemoval: (target: DownlinkTarget) => typedError<DownlinkRemoval_Serialize, CommandError>(__TAURI_INVOKE("downlink_removal", { target })),
+	/**  Remove a request, or a company with all its requests, from this computer (DR-04, DR-17). */
+	downlinkRemove: (target: DownlinkTarget) => typedError<null, CommandError>(__TAURI_INVOKE("downlink_remove", { target })),
 	/**  Every request, and every company with none yet (DR-06, DR-08). */
 	downlinkRequests: (today: Date) => typedError<RequestRow_Serialize[], CommandError>(__TAURI_INVOKE("downlink_requests", { today })),
 	/**  Start a request to a company on the list (DR-06). */
@@ -898,6 +900,38 @@ export type DownlinkOverview_Serialize = {
 	residence: Residence_Serialize | null,
 	companies: number,
 };
+
+/**  What a removal takes, for the dialog to say before it asks. */
+export type DownlinkRemoval = DownlinkRemoval_Serialize | DownlinkRemoval_Deserialize;
+
+/**  What a removal takes, for the dialog to say before it asks. */
+export type DownlinkRemoval_Deserialize = {
+	company: string,
+	/**  The company comes off the list: removed itself, or its only request was. */
+	companyGoes: boolean,
+	/**  How many requests go. */
+	requests: number,
+	/**  How many of them were sent. */
+	sent: number,
+	/**  The check after an erasure on one that goes, when one is set (DR-15). */
+	checkOn?: Date | null,
+};
+
+/**  What a removal takes, for the dialog to say before it asks. */
+export type DownlinkRemoval_Serialize = {
+	company: string,
+	/**  The company comes off the list: removed itself, or its only request was. */
+	companyGoes: boolean,
+	/**  How many requests go. */
+	requests: number,
+	/**  How many of them were sent. */
+	sent: number,
+	/**  The check after an erasure on one that goes, when one is set (DR-15). */
+	checkOn: Date | null,
+};
+
+/**  What goes in an export or a removal: one request, or a company with all its requests. */
+export type DownlinkTarget = { kind: "request"; id: number } | { kind: "company"; id: number };
 
 /**  A download under way, or one that stopped with a reason. */
 export type DownloadState = {

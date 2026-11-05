@@ -17,6 +17,7 @@ export function ConfirmDialog({
   busy = false,
   confirmDisabled = false,
   tone = "danger",
+  extra,
   onConfirm,
   onCancel,
   onDismiss = onCancel,
@@ -30,6 +31,8 @@ export function ConfirmDialog({
   /** Confirm waits on something not ready yet; Cancel still works. */
   confirmDisabled?: boolean;
   tone?: "danger" | "primary";
+  /** A quiet action before Cancel that leaves the dialog open, such as "Export first". */
+  extra?: { label: string; onClick: () => void };
   onConfirm: () => void;
   onCancel: () => void;
   onDismiss?: () => void;
@@ -60,6 +63,11 @@ export function ConfirmDialog({
         </h2>
         {children}
         <div className={styles.actions}>
+          {extra && (
+            <Button onClick={extra.onClick} disabled={busy}>
+              {extra.label}
+            </Button>
+          )}
           {cancelLabel !== null && (
             <Button onClick={onCancel} disabled={busy}>
               {cancelLabel}
