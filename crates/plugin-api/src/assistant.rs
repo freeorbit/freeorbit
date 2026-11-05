@@ -78,4 +78,7 @@ pub struct AssistantProposal {
     pub sources: Vec<ProposalLink>,
     /// Save would replace something the user wrote, so it asks first.
     pub replaces_own: bool,
+    /// The plugin ships its own guide for this, which stays when the user's
+    /// is replaced. Without one, what is replaced cannot be brought back.
+    pub has_ours: bool,
 }

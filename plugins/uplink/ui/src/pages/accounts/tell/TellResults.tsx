@@ -1,6 +1,7 @@
-import type { Tell } from "@freeorbit/plugin-client";
+import { openPart, type Tell } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Pill } from "@freeorbit/ui-kit";
 
+import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../StepHelp.tsx";
 import { stillToTell } from "./tellStatus.ts";
 import styles from "./TellContacts.module.css";
@@ -84,13 +85,21 @@ export function Results({
           </span>
           {failed.length > 0 && <Pill tone="failed">{failed.length} failed</Pill>}
           <span className={styles.push}>
-            {failed.length > 0 && (
+            {failed.length > 0 && tell.needsSignIn && (
+              <Button variant="primary" onClick={() => openPart(PLUGIN, "move")}>
+                Go to Move
+              </Button>
+            )}
+            {failed.length > 0 && !tell.needsSignIn && (
               <Button variant="primary" disabled={busy} onClick={onRetry}>
                 Retry the {failed.length}
               </Button>
             )}
           </span>
         </div>
+        {failed.length > 0 && tell.needsSignIn && (
+          <p className={styles.hint}>To retry, connect to your new mailbox on Move first, then come back.</p>
+        )}
         <p className={styles.hint}>Sent from {tell.newAddress}, one message each.</p>
         <div className={styles.tableWrap}>
           <table className={styles.table}>

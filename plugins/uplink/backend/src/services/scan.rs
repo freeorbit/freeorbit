@@ -127,10 +127,14 @@ pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
 pub fn status(ctx: &PluginContext, job: Option<&JobSnapshot>) -> Result<ScanStatus, PluginError> {
     let summary = takeout::summary(ctx)?;
     let (services, order) = load_visible(ctx)?;
+    // A running scan reports its own count. Otherwise the saved progress is
+    // what was read, since a paused job's count may be from before a restart.
+    let saved = progress_messages(ctx)?;
     let (done, total, message) = match job {
-        Some(job) => (job.done, job.total, job.message.clone()),
+        Some(job) if job.state == JobState::Running => (job.done, job.total, job.message.clone()),
+        Some(job) => (job.done.max(saved), job.total, job.message.clone()),
         None => (
-            0,
+            saved,
             summary.as_ref().map(|s| s.messages).unwrap_or(0),
             String::new(),
         ),

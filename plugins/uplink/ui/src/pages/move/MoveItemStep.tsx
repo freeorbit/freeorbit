@@ -11,6 +11,7 @@ import {
 } from "@freeorbit/plugin-client";
 import { Button, counted, Icon, Pill, type StatusState } from "@freeorbit/ui-kit";
 
+import { savedWhere } from "../../format.ts";
 import { PLUGIN } from "../../plugin.ts";
 
 import { StepHelp } from "../../StepHelp.tsx";
@@ -51,6 +52,8 @@ export function MoveItemStep(props: {
   choices?: ReactNode;
   canSkip?: boolean;
   saveLine: string;
+  /** Said when the saved file no longer matches what is chosen (GM-07). */
+  outOfDate?: string | null;
   saveLabel: string;
   canSave: boolean;
   openLine: string;
@@ -66,6 +69,7 @@ export function MoveItemStep(props: {
   const { status } = props;
   const state = status.state;
   const hasFile = state === "saved" || state === "imported";
+  const stale = hasFile && Boolean(props.outOfDate);
   const saving = state === "saving";
   if (state === "skipped") {
     return <SkippedItem item={props.item} busy={props.busy} onMoveAnyway={() => props.onMark("not-started")} />;
@@ -109,6 +113,14 @@ export function MoveItemStep(props: {
               {savedCount(props.item, status.saved)}.
             </p>
           )}
+          {stale && (
+            <p className={styles.refusedLine} role="alert">
+              <span className={styles.mark} aria-hidden="true">
+                !
+              </span>
+              {props.outOfDate}
+            </p>
+          )}
           <div className={styles.row}>
             {state === "paused" && props.onResume ? (
               <Button variant="primary" onClick={props.onResume} disabled={props.busy}>
@@ -116,7 +128,7 @@ export function MoveItemStep(props: {
               </Button>
             ) : (
               <Button
-                variant={hasFile ? "quiet" : "primary"}
+                variant={hasFile && !stale ? "quiet" : "primary"}
                 onClick={props.onSave}
                 disabled={props.busy || saving || !props.canSave}
               >
@@ -195,11 +207,8 @@ function NumberedStep({ number, line, children }: { number: number; line: string
 
 /** Where the file went, by name and folder. */
 function where(path: string, item: MoveItem) {
-  const parts = path.split(/[\\/]/).filter(Boolean);
-  if (item === "calendar") return `the files in ${parts[parts.length - 1] ?? path}`;
-  const name = parts[parts.length - 1] ?? path;
-  const folder = parts[parts.length - 2];
-  return folder ? `${name} in ${folder}` : name;
+  if (item === "calendar") return `the files in ${path}`;
+  return savedWhere(path);
 }
 
 /** The count of what a saved file holds. */
@@ -279,7 +288,7 @@ export function NeedsArchive({
         <Pill tone="none">Not started</Pill>
       </div>
       <StepHelp stepId={`move.${item}.imap`} title={`About ${what} with IMAP`}>
-        {`Your mail comes from Gmail over IMAP, and IMAP carries mail only. ${NAMES[item]} are saved from a Takeout archive, as ${fileKind} you import at ${site}.`}
+        {`Your mail comes from Gmail over IMAP, and IMAP carries mail only. ${item === "calendar" ? "Calendars" : NAMES[item]} are saved from a Takeout archive, as ${fileKind} you import at ${site}.`}
       </StepHelp>
       <p className={styles.intro}>
         To move your {what}, bring in a Takeout archive with {NAMES[item]} ticked. Your mail still comes from IMAP.

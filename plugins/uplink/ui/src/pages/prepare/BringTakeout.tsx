@@ -11,6 +11,7 @@ import styles from "./Prepare.module.css";
 export function Bring({
   status,
   busy,
+  pickError,
   onChoose,
   onRead,
   onForget,
@@ -18,6 +19,8 @@ export function Bring({
 }: {
   status: PrepareStatus | null;
   busy: boolean;
+  /** Why the last pick was refused, shown beside the button. */
+  pickError?: string | null;
   onChoose: () => void;
   onRead: () => void;
   onForget: () => void;
@@ -41,6 +44,7 @@ export function Bring({
           </Button>
         </div>
       )}
+      {phase === "none" && <ErrorLine text={pickError ?? null} className={styles.error} />}
       {phase === "noted" && status && (
         <>
           <p>

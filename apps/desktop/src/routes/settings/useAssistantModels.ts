@@ -86,6 +86,12 @@ export function useAssistantModels() {
     }
   }
 
+  // Check again uses the address as typed, even before the field is left (E2E-044).
+  function lookAgain() {
+    if (settings && address.trim() !== settings.address) saveAddress();
+    else void look();
+  }
+
   return {
     settings,
     found,
@@ -102,6 +108,7 @@ export function useAssistantModels() {
     act,
     change,
     saveAddress,
+    lookAgain,
     choose,
     dialog,
   };

@@ -307,14 +307,13 @@ pub fn read(
                 .collect(),
         })
         .collect();
-    let replaces_own = service_guide_with(ctx, organization, catalog::shipped())?
-        .own
-        .is_some();
+    let guide = service_guide_with(ctx, organization, catalog::shipped())?;
     Ok(Some(AssistantProposal {
         subject: row.name,
         sections,
         sources,
-        replaces_own,
+        replaces_own: guide.own.is_some(),
+        has_ours: !guide.shipped.is_empty(),
     }))
 }
 

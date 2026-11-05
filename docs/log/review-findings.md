@@ -2,7 +2,7 @@
 
 Last reviewed: 80d37ae on 2026-11-05, diff, plus uncommitted changes.
 Deep reviewed: 4d59535 on 2026-11-05.
-Deferred: none.
+Deferred: 1 times, last at cef4629 on 2026-11-06.
 
 ## Light runs
 
@@ -34,31 +34,6 @@ Three groups, by what is left to do:
 | [E2E-050](#e2e-050) | Info | accepted | No late proposal on a finished Proton journey | uplink-finish-watch |
 | [E2E-049](#e2e-049) | Info | accepted | D19 and D20 test data disagree with the scenarios and the shipped catalog | uplink test data |
 | [E2E-048](#e2e-048) | Info | accepted | There is no advanced mode setting, so the on and off runs cannot be done | settings |
-| [E2E-047](#e2e-047) | Info | accepted | Split Takeout parts are picked one file at a time | uplink-prepare |
-| [E2E-045](#e2e-045) | Info | accepted | Scan rows show years, while GM-13 says earliest and latest date | uplink-scan |
-| [E2E-044](#e2e-044) | Low | accepted | Ollama address applies only on leaving the field, and Gemma is still suggested | settings-ai, uplink-assistant |
-| [E2E-043](#e2e-043) | Low | accepted | Replace dialog promises our guide on a row that has none | uplink-assistant |
-| [E2E-042](#e2e-042) | Low | accepted | A row with its own sections has no Check for newer steps | uplink-assistant |
-| [E2E-041](#e2e-041) | Low | accepted | Calendar IMAP help reads Calendar are saved | uplink-move-calendar |
-| [E2E-040](#e2e-040) | Low | accepted | No-send mode says sent, gives no copy feedback, and loses the edited message | uplink-notify |
-| [E2E-039](#e2e-039) | Low | accepted | Saved mail file names the data folder, org.freeorbit.desktop | uplink-move-mail |
-| [E2E-038](#e2e-038) | Low | accepted | The saved mail file is not marked out of date after the folders change | uplink-move-mail |
-| [E2E-037](#e2e-037) | Low | accepted | A newer Takeout with nothing new says only Nothing to review | uplink-finish-watch |
-| [E2E-036](#e2e-036) | Low | accepted | A 64-character domain label is refused as not a full address | uplink-setup |
-| [E2E-035](#e2e-035) | Low | accepted | The missing-archive error sits far below the Choose button | uplink-prepare |
-| [E2E-034](#e2e-034) | Low | accepted | A typed copy count is taken only on Enter | uplink-move-check |
-| [E2E-033](#e2e-033) | Low | accepted | Step tiles are cut off at 800 by 560 | uplink-move, uplink-prepare |
-| [E2E-032](#e2e-032) | Low | accepted | Bring in your mail does not say contacts and calendars are read | uplink-prepare |
-| [E2E-031](#e2e-031) | Low | accepted | An archive with no mail shows counted zeros | uplink-prepare |
-| [E2E-030](#e2e-030) | Low | accepted | Checklist Export gives no sign that it saved, or where | uplink-checklist |
-| [E2E-029](#e2e-029) | Low | accepted | The city-permits.gov.test row is named Gov | uplink-scan |
-| [E2E-028](#e2e-028) | Low | accepted | The Watch step promises a stop it does not offer | uplink-finish-watch |
-| [E2E-027](#e2e-027) | Medium | accepted | Retry the 4 asks to send, then says to connect on Move first | uplink-notify |
-| [E2E-026](#e2e-026) | Medium | accepted | The failed folder is not shown before reconnecting, and the retry offers every folder | uplink-move-copy |
-| [E2E-025](#e2e-025) | Medium | accepted | IMAP summary shows 0 contacts and 0 calendars as if counted | uplink-prepare-imap |
-| [E2E-024](#e2e-024) | Medium | accepted | Next disappears when the filter leaves one service | uplink-checklist |
-| [E2E-023](#e2e-023) | Medium | accepted | A paused scan reads 0 of N while it shows the services it found | uplink-scan |
-| [E2E-022](#e2e-022) | Medium | accepted | Old Gmail address is accepted as the new address | uplink-setup |
 | [MOD-071](#mod-071) | Low | deferred | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
@@ -76,6 +51,31 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [E2E-047](#e2e-047) | Info | fixed | Split Takeout parts are picked one file at a time | uplink-prepare |
+| [E2E-045](#e2e-045) | Info | fixed | Scan rows show years, while GM-13 says earliest and latest date | uplink-scan |
+| [E2E-044](#e2e-044) | Low | fixed | Ollama address applies only on leaving the field, and Gemma is still suggested | settings-ai, uplink-assistant |
+| [E2E-043](#e2e-043) | Low | fixed | Replace dialog promises our guide on a row that has none | uplink-assistant |
+| [E2E-042](#e2e-042) | Low | fixed | A row with its own sections has no Check for newer steps | uplink-assistant |
+| [E2E-041](#e2e-041) | Low | fixed | Calendar IMAP help reads Calendar are saved | uplink-move-calendar |
+| [E2E-040](#e2e-040) | Low | fixed | No-send mode says sent, gives no copy feedback, and loses the edited message | uplink-notify |
+| [E2E-039](#e2e-039) | Low | fixed | Saved mail file names the data folder, org.freeorbit.desktop | uplink-move-mail |
+| [E2E-038](#e2e-038) | Low | fixed | The saved mail file is not marked out of date after the folders change | uplink-move-mail |
+| [E2E-037](#e2e-037) | Low | fixed | A newer Takeout with nothing new says only Nothing to review | uplink-finish-watch |
+| [E2E-036](#e2e-036) | Low | fixed | A 64-character domain label is refused as not a full address | uplink-setup |
+| [E2E-035](#e2e-035) | Low | fixed | The missing-archive error sits far below the Choose button | uplink-prepare |
+| [E2E-034](#e2e-034) | Low | fixed | A typed copy count is taken only on Enter | uplink-move-check |
+| [E2E-033](#e2e-033) | Low | fixed | Step tiles are cut off at 800 by 560 | uplink-move, uplink-prepare |
+| [E2E-032](#e2e-032) | Low | fixed | Bring in your mail does not say contacts and calendars are read | uplink-prepare |
+| [E2E-031](#e2e-031) | Low | fixed | An archive with no mail shows counted zeros | uplink-prepare |
+| [E2E-030](#e2e-030) | Low | fixed | Checklist Export gives no sign that it saved, or where | uplink-checklist |
+| [E2E-029](#e2e-029) | Low | fixed | The city-permits.gov.test row is named Gov | uplink-scan |
+| [E2E-028](#e2e-028) | Low | fixed | The Watch step promises a stop it does not offer | uplink-finish-watch |
+| [E2E-027](#e2e-027) | Medium | fixed | Retry the 4 asks to send, then says to connect on Move first | uplink-notify |
+| [E2E-026](#e2e-026) | Medium | fixed | The failed folder is not shown before reconnecting, and the retry offers every folder | uplink-move-copy |
+| [E2E-025](#e2e-025) | Medium | fixed | IMAP summary shows 0 contacts and 0 calendars as if counted | uplink-prepare-imap |
+| [E2E-024](#e2e-024) | Medium | fixed | Next disappears when the filter leaves one service | uplink-checklist |
+| [E2E-023](#e2e-023) | Medium | fixed | A paused scan reads 0 of N while it shows the services it found | uplink-scan |
+| [E2E-022](#e2e-022) | Medium | fixed | Old Gmail address is accepted as the new address | uplink-setup |
 | [MOD-075](#mod-075) | Low | fixed | follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes | plugins/downlink/backend/src/requests/follow.rs |
 | [E2E-003](#e2e-003) | Medium | fixed | Letter edits are lost when the user leaves the letter step any way but Next | dr-requests-letter |
 | [CMT-019](#cmt-019) | Info | fixed | removeLines has no comment | plugins/downlink/ui/src/pages/records/removeLines.ts:18 |
@@ -181,431 +181,6 @@ Three groups, by what is left to do:
 | Evidence | Settings says 'No advanced settings yet.' The own-domain note shows with its Advanced tag in every state. |
 | Why it matters | The data's advanced on and off halves have nothing to switch. |
 | Suggestion | Update the test data if advanced mode is no longer a mode. The spec's Gaps already note it. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-047
-
-**Split Takeout parts are picked one file at a time**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | Low |
-| Rule | D02: the split archive is accepted only when all parts are present |
-| Note | Question for Ken, kept without a replay. |
-| Found | 2026-11-06 |
-| Evidence | A stub of parts 1 and 3 together picks nothing. Part 1 alone gives 'Part 2 of 3 is missing.' |
-| Why it matters | The test data says parts are picked together, and the screen takes one file. |
-| Suggestion | Settle in the story whether the user picks the parts or one file. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-045
-
-**Scan rows show years, while GM-13 says earliest and latest date**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | Low |
-| Rule | GM-13: each row shows the earliest and latest date |
-| Note | Question for Ken, kept without a replay. |
-| Found | 2026-11-06 |
-| Evidence | 'Netflix 3 messages · 2019–2025 · welcome, receipt'. The flows say the years. |
-| Why it matters | A question about the story, not a fault. |
-| Suggestion | Settle which the story means. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-044
-
-**Ollama address applies only on leaving the field, and Gemma is still suggested**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | APP-29 and APP-30: connect an Ollama server in AI settings |
-| Note | Replayed 2026-11-06. Replay: gmail-guide-assistant-ready › go #/settings › type "Ollama address" › click "Check again"; then pick llama3.2 in the panel. |
-| Found | 2026-11-06 |
-| Evidence | Typing http://192.168.1.11:11434 and Check again still says 'Ollama is not answering at the address below.' After the field loses focus, Check again finds the model. With llama3.2:latest picked, the panel still shows 'Uplink suggests Gemma 4 E4B' with Download. |
-| Why it matters | The address looks unsaved, and the user is told to download a model they do not need. |
-| Suggestion | Apply the address on the check, and hide the suggestion once a model is picked. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-043
-
-**Replace dialog promises our guide on a row that has none**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-29: the replace dialog says what is kept |
-| Note | Replayed 2026-11-06 with llama3.2; the first check reply could not be read as a guide, the next two could. Replay: North Post › click "Check for newer steps" › click "Save as my guide". |
-| Found | 2026-11-06 |
-| Evidence | On North Post ('We have no guide, so this note is yours.'), Save as my guide asks 'Replace your guide for North Post?' and says 'Our guide stays, and Use our guide still brings it back.' |
-| Why it matters | The user is told something can be restored when it cannot. |
-| Suggestion | On a row with no shipped guide, say the note is replaced and cannot be brought back. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-042
-
-**A row with its own sections has no Check for newer steps**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-29: Check is offered on a row with the user's own guide |
-| Note | Replayed 2026-11-06 with Ollama. Replay: gmail-guide-assistant-ready › connect Ollama in Settings › click Status › All statuses › click "Greenleaf Clinic" › lines "Check for newer". |
-| Found | 2026-11-06 |
-| Evidence | With llama3.2 connected on gmail-guide-assistant-ready, Greenleaf Clinic (own sections, Mine) shows Explain why it was flagged but no Check for newer steps. North Post (a pasted note) shows it. |
-| Why it matters | A user with their own steps cannot ask for newer ones. |
-| Suggestion | Offer Check on rows with own sections, as on rows with a note. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-041
-
-**Calendar IMAP help reads Calendar are saved**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | Wording on the Move calendar step |
-| Note | Replayed 2026-11-06. Replay: gmail-imap-ready › connect IMAP on Prepare › go #/plugins/uplink/move › click Calendar. |
-| Found | 2026-11-06 |
-| Evidence | After an IMAP connect, Move > Calendar reads 'Calendar are saved from a Takeout archive, as iCal files you import at Fastmail.' |
-| Why it matters | A grammar slip in a help line. |
-| Suggestion | Calendars are saved. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-040
-
-**No-send mode says sent, gives no copy feedback, and loses the edited message**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-20; D11: in no-send mode nothing is sent from the app |
-| Note | Replayed 2026-11-06. Replay: gmail-notify-guided › click "Tell your contacts" › type Subject and Message › click "Copy the addresses" › click "I sent it to 12 people" › stop › start. |
-| Found | 2026-11-06 |
-| Evidence | On gmail-notify-guided, Copy the addresses shows no Copied text. After I sent it to 12 people the tab reads '12 of 12 sent'. After a restart the subject and message are back to 'My new address' and 'I have moved...'. |
-| Why it matters | The wording is wrong for a message sent by hand, and the edit is lost. |
-| Suggestion | Say told, show Copied, and keep the edited message. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-039
-
-**Saved mail file names the data folder, org.freeorbit.desktop**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | The Downlink fix: say where a saved file went |
-| Note | Replayed 2026-11-06. Replay: gmail-move-paused › go #/plugins/uplink/move › click Resume. |
-| Found | 2026-11-06 |
-| Evidence | On gmail-move-paused, Resume ends with 'Saved mail.mbox in org.freeorbit.desktop. 25 messages.' |
-| Why it matters | The folder name means nothing to the user, who must find the file for Proton's import. |
-| Suggestion | Show the full path, or a way to open the folder. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-038
-
-**The saved mail file is not marked out of date after the folders change**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-07: I can exclude a folder, and the step shows what will be copied |
-| Note | Replayed 2026-11-06. Replay: gmail-move-ready › stub save › click "Save the mail file" › click Inbox › click Family. |
-| Found | 2026-11-06 |
-| Evidence | After saving, unticking Inbox and Family shows 'Save your mail as one file. 4 messages.' beside 'Saved replay.mbox in 2026-11-05-uplink. 25 messages.' with no out-of-date mark. |
-| Why it matters | The user may import a file that no longer matches the folders chosen. |
-| Suggestion | Mark the saved file out of date and ask to save again. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-037
-
-**A newer Takeout with nothing new says only Nothing to review**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-21; fixtures monitor-takeout-same-as-prepare and monitor-takeout-older |
-| Note | Replayed 2026-11-06. Replay: gmail-monitor-unreadable › click "Watch for services you missed" › stub file Takeout-small.zip › click "Choose a newer archive". |
-| Found | 2026-11-06 |
-| Evidence | On gmail-monitor-unreadable, choosing Takeout-small.zip as a newer archive leaves only 'Nothing to review'. |
-| Why it matters | The user cannot tell read and nothing new from nothing done. |
-| Suggestion | Add a line such as Read it. No new senders. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-036
-
-**A 64-character domain label is refused as not a full address**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-06; an error says what to do next |
-| Note | Replayed 2026-11-06 for the long label. Replay: gmail-setup-paused › click "Set up the new account" › type the address › click "Use this address". |
-| Found | 2026-11-06 |
-| Evidence | tomas@<64 b>.example.org is refused with 'This is not a full address. It needs a name, an @, and a domain'. The tester saw the same for a trailing dot and an IP literal. |
-| Why it matters | The address has all three parts, so the user cannot tell what to fix. |
-| Suggestion | Name the real cause: a label too long, a trailing dot, an IP-literal domain. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-035
-
-**The missing-archive error sits far below the Choose button**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | The user can recover from an error |
-| Note | Replayed 2026-11-06 for the text. Its place was taken from the tester's screenshot. Replay: gmail-prepare-started › stub file to a missing path › click "Choose the archive". |
-| Found | 2026-11-06 |
-| Evidence | A picked path that does not exist shows only 'Choose an archive that is on this computer.', at the bottom of the page after the IMAP form. |
-| Why it matters | The error is easy to miss, and does not say the file was missing. |
-| Suggestion | Show it beside the button and name the cause. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-034
-
-**A typed copy count is taken only on Enter**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-10: I see a count on each side and a plain statement when they differ |
-| Note | Replayed 2026-11-06. Replay: gmail-move-ready › save and mark mail, contacts, calendar imported › click "Check the copy" › type "Mail count in Proton" 24 › click "Calendar count in Proton". |
-| Found | 2026-11-06 |
-| Evidence | On Check the copy, typing 24 and 6 and clicking the next field leaves every row at 'Type the count.' The tester saw '1 fewer in Proton.' only after Enter. |
-| Why it matters | The user may think the counts were checked when they were not. |
-| Suggestion | Check on change or on leaving the field, or say to press Enter. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-033
-
-**Step tiles are cut off at 800 by 560**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | APP-25: a narrow window shows everything |
-| Note | Replayed 2026-11-06. The screen review's narrow look would also catch it. Replay: start --size 800x560 gmail-move-ready › go #/plugins/uplink/move › shot. |
-| Found | 2026-11-06 |
-| Evidence | At 800x560 on gmail-move-ready the step strip scrolls sideways: the Calendar tile is clipped, and Check the copy, Forward new mail and Filters and labels are out of view, with no cue. |
-| Why it matters | The user may not see that later steps exist. |
-| Suggestion | Wrap the tiles or show a scroll cue. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-032
-
-**Bring in your mail does not say contacts and calendars are read**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-01: the step names what will be read |
-| Note | Replayed 2026-11-06. Replay: gmail-archive-noted › go #/plugins/uplink/prepare › lines "reads your mail". |
-| Found | 2026-11-06 |
-| Evidence | The help says 'The app reads your mail to measure it, find the services tied to it, and copy it.' Contacts and calendars appear only as what to download. |
-| Why it matters | The user is not told the app reads contacts and calendars too. |
-| Suggestion | Say it reads messages, contacts, and calendars, and changes none of them. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-031
-
-**An archive with no mail shows counted zeros**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | D03: an archive with no mail says what the mail move cannot do, and shows no zero as if counted |
-| Note | Replayed 2026-11-06. Replay: gmail-prepare-started › stub file fixtures/takeout-no-mail.zip › click "Choose the archive" › click "Read this archive". |
-| Found | 2026-11-06 |
-| Evidence | takeout-no-mail.zip reads as '0 messages. About 0 services, an estimate. A snapshot.' No line says mail cannot be moved from it. |
-| Why it matters | The user sees counted zeros and is not told the mail move cannot run. |
-| Suggestion | Say mail cannot be moved from this archive, and show not in the archive instead of 0. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-030
-
-**Checklist Export gives no sign that it saved, or where**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-27: Export writes a file I choose; the Downlink fix that says where Export saved |
-| Note | Replayed 2026-11-06. Found in three walks. Replay: gmail-checklist-mixed › go #/plugins/uplink/accounts › stub save › click Export › lines aved. |
-| Found | 2026-11-06 |
-| Evidence | On gmail-checklist-mixed with a save path stubbed, Export wrote the CSV, and the page shows no saved line or file name. |
-| Why it matters | The user cannot tell whether the file was written or where. |
-| Suggestion | Show a line naming the file and folder, as Move does. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-029
-
-**The city-permits.gov.test row is named Gov**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-13: one row is one organization, named for it |
-| Note | Replayed 2026-11-06. Found in two walks. Replay: gmail-scan-complete › go #/plugins/uplink/accounts › lines Gov. |
-| Found | 2026-11-06 |
-| Evidence | On gmail-scan-complete and gmail-checklist-ready-to-export the row, the detail header and the export read 'Gov'. |
-| Why it matters | The user cannot tell which organization it is, and the name lands in the export. |
-| Suggestion | Name the row from the organization part of the domain, City Permits. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-028
-
-**The Watch step promises a stop it does not offer**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | GM-21: watching goes on until I stop it on this step |
-| Note | Replayed 2026-11-06. Drafted Medium; set Low because watching cannot run on Proton at all. Replay: gmail-finished-dormant › go #/plugins/uplink/finish › lines Watching › click "Watch for services you missed". |
-| Found | 2026-11-06 |
-| Evidence | On gmail-finished-dormant the Finish page says 'Watching for missed services goes on until you stop it.' The Watch step has no Stop control and says 'This app cannot read a Proton Mail mailbox, so it cannot watch you@proton.example.net.' |
-| Why it matters | The screen promises a stop the user cannot find, on a provider where watching cannot run. |
-| Suggestion | Drop the line where the mailbox cannot be read, or show Stop watching where it can. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-027
-
-**Retry the 4 asks to send, then says to connect on Move first**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | GM-20; D11: the failed recipients are listed and only those are retried |
-| Note | Replayed 2026-11-06. Replay: gmail-notify-partial-fail › go #/plugins/uplink/accounts › click "Tell your contacts" › click "Retry the 4" › click "Send 4 messages". |
-| Found | 2026-11-06 |
-| Evidence | On gmail-notify-partial-fail, Retry the 4 opens 'Send to 4 people?'. After Send 4 messages the tab says 'Connect to the new mailbox on Move first.' and still reads 8 of 12 sent. |
-| Why it matters | The user confirms a send that cannot happen. |
-| Suggestion | Say Connect on Move first, with a way there, before offering Retry. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-026
-
-**The failed folder is not shown before reconnecting, and the retry offers every folder**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | Medium |
-| Rule | GM-10; D08: a failed folder is marked failed and a retry copies only what is missing |
-| Note | Replayed 2026-11-06. GreenMail was restarted before connecting, so its target mailbox was empty, which may also explain the five-folder offer. Replay: gmail-move-folder-failed › go #/plugins/uplink/move › lines failed › connect › lines "copies into". |
-| Found | 2026-11-06 |
-| Evidence | On gmail-move-folder-failed the side list says '1 folder failed. Retry it.' The panel shows only the connect form, and no row names Travel. After connecting it offers '34 copies into 5 folders', with no failed marker. |
-| Why it matters | The user cannot see which folder failed, and the retry is not limited to it. |
-| Suggestion | Show the folder table with the failed marker before connecting, and offer to retry that folder. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-025
-
-**IMAP summary shows 0 contacts and 0 calendars as if counted**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | GM-26; D14: the summary says contacts and calendars need a Takeout archive and shows no zero |
-| Note | Replayed 2026-11-06 against GreenMail. Replay: gmail-imap-ready › go #/plugins/uplink/prepare › type Server, Sign in as tomas.okafor@gmail.test, App password › click "Allow and connect" › click "Size of the job". |
-| Found | 2026-11-06 |
-| Evidence | After connecting Gmail over IMAP on gmail-imap-ready, Size of the job shows '6 messages', '0 contacts', '0 calendars', 'No contacts were in this archive.', 'No calendars were in this archive.', and 'These counts are a snapshot of the archive.' |
-| Why it matters | The user is told they have no contacts or calendars when none were read. |
-| Suggestion | Say contacts and calendars need a Takeout archive, with no zero, and do not call IMAP an archive. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-024
-
-**Next disappears when the filter leaves one service**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | GM-18: Next opens the next service in the list as filtered, and goes back to the first after the last; D19 |
-| Note | Replayed 2026-11-06. Replay: gmail-checklist-ready-to-export › go #/plugins/uplink/accounts › click Status › pick Delete account › lines Next. |
-| Found | 2026-11-06 |
-| Evidence | On gmail-checklist-ready-to-export, Status filter Delete account leaves only Bright Loom, and the detail has no Next. With two rows Next shows and wraps. |
-| Why it matters | The user cannot step the list once it is down to one service. |
-| Suggestion | Keep Next with one service, and reopen that service. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-023
-
-**A paused scan reads 0 of N while it shows the services it found**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | GM-13: I see progress, and a partial scan keeps what it found |
-| Note | Replayed 2026-11-06. Replay: gmail-scan-paused-early › go #/plugins/uplink/accounts › lines "of 35". |
-| Found | 2026-11-06 |
-| Evidence | gmail-scan-paused-early shows '0 of 35' above Netflix and Amazon. gmail-scan-partial shows '0 of 600' with about 30 rows. |
-| Why it matters | The user cannot tell how far the scan got. |
-| Suggestion | Show the messages read so far, such as 4 of 35, when paused. |
-| Decision | Accept, fix later, 2026-11-06. |
-
-### E2E-022
-
-**Old Gmail address is accepted as the new address**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | GM-06; D13 refuses the old address mara.lindqvist@gmail.test |
-| Note | Replayed 2026-11-06. Replay: gmail-setup-paused › go #/plugins/uplink/prepare › click "Set up the new account" › type "New address" mara.lindqvist@gmail.test › click "Use this address". |
-| Found | 2026-11-06 |
-| Evidence | On gmail-setup-paused, typing mara.lindqvist@gmail.test and Use this address shows it as the new address. mara@gmail.com is refused as a Gmail address. |
-| Why it matters | Forwarding, contacts and the notice would point back at the mailbox being left. |
-| Suggestion | Refuse the address of the account being moved, with the Gmail-address message. |
 | Decision | Accept, fix later, 2026-11-06. |
 
 ### MOD-071
@@ -810,6 +385,431 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### E2E-047
+
+**Split Takeout parts are picked one file at a time**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Low |
+| Rule | D02: the split archive is accepted only when all parts are present |
+| Note | Question for Ken, kept without a replay. 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | A stub of parts 1 and 3 together picks nothing. Part 1 alone gives 'Part 2 of 3 is missing.' |
+| Why it matters | The test data says parts are picked together, and the screen takes one file. |
+| Suggestion | Settle in the story whether the user picks the parts or one file. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-045
+
+**Scan rows show years, while GM-13 says earliest and latest date**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Low |
+| Rule | GM-13: each row shows the earliest and latest date |
+| Note | Question for Ken, kept without a replay. 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | 'Netflix 3 messages · 2019–2025 · welcome, receipt'. The flows say the years. |
+| Why it matters | A question about the story, not a fault. |
+| Suggestion | Settle which the story means. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-044
+
+**Ollama address applies only on leaving the field, and Gemma is still suggested**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | APP-29 and APP-30: connect an Ollama server in AI settings |
+| Note | Replayed 2026-11-06. Replay: gmail-guide-assistant-ready › go #/settings › type "Ollama address" › click "Check again"; then pick llama3.2 in the panel. 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | Typing http://192.168.1.11:11434 and Check again still says 'Ollama is not answering at the address below.' After the field loses focus, Check again finds the model. With llama3.2:latest picked, the panel still shows 'Uplink suggests Gemma 4 E4B' with Download. |
+| Why it matters | The address looks unsaved, and the user is told to download a model they do not need. |
+| Suggestion | Apply the address on the check, and hide the suggestion once a model is picked. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-043
+
+**Replace dialog promises our guide on a row that has none**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-29: the replace dialog says what is kept |
+| Note | Replayed 2026-11-06 with llama3.2; the first check reply could not be read as a guide, the next two could. Replay: North Post › click "Check for newer steps" › click "Save as my guide". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On North Post ('We have no guide, so this note is yours.'), Save as my guide asks 'Replace your guide for North Post?' and says 'Our guide stays, and Use our guide still brings it back.' |
+| Why it matters | The user is told something can be restored when it cannot. |
+| Suggestion | On a row with no shipped guide, say the note is replaced and cannot be brought back. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-042
+
+**A row with its own sections has no Check for newer steps**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-29: Check is offered on a row with the user's own guide |
+| Note | Replayed 2026-11-06 with Ollama. Replay: gmail-guide-assistant-ready › connect Ollama in Settings › click Status › All statuses › click "Greenleaf Clinic" › lines "Check for newer". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | With llama3.2 connected on gmail-guide-assistant-ready, Greenleaf Clinic (own sections, Mine) shows Explain why it was flagged but no Check for newer steps. North Post (a pasted note) shows it. |
+| Why it matters | A user with their own steps cannot ask for newer ones. |
+| Suggestion | Offer Check on rows with own sections, as on rows with a note. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-041
+
+**Calendar IMAP help reads Calendar are saved**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | Wording on the Move calendar step |
+| Note | Replayed 2026-11-06. Replay: gmail-imap-ready › connect IMAP on Prepare › go #/plugins/uplink/move › click Calendar. 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | After an IMAP connect, Move > Calendar reads 'Calendar are saved from a Takeout archive, as iCal files you import at Fastmail.' |
+| Why it matters | A grammar slip in a help line. |
+| Suggestion | Calendars are saved. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-040
+
+**No-send mode says sent, gives no copy feedback, and loses the edited message**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-20; D11: in no-send mode nothing is sent from the app |
+| Note | Replayed 2026-11-06. Replay: gmail-notify-guided › click "Tell your contacts" › type Subject and Message › click "Copy the addresses" › click "I sent it to 12 people" › stop › start. 2ab316a. The Copied label is not replayed: test clicks are not trusted, so the clipboard refuses them. |
+| Found | 2026-11-06 |
+| Evidence | On gmail-notify-guided, Copy the addresses shows no Copied text. After I sent it to 12 people the tab reads '12 of 12 sent'. After a restart the subject and message are back to 'My new address' and 'I have moved...'. |
+| Why it matters | The wording is wrong for a message sent by hand, and the edit is lost. |
+| Suggestion | Say told, show Copied, and keep the edited message. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-039
+
+**Saved mail file names the data folder, org.freeorbit.desktop**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | The Downlink fix: say where a saved file went |
+| Note | Replayed 2026-11-06. Replay: gmail-move-paused › go #/plugins/uplink/move › click Resume. 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On gmail-move-paused, Resume ends with 'Saved mail.mbox in org.freeorbit.desktop. 25 messages.' |
+| Why it matters | The folder name means nothing to the user, who must find the file for Proton's import. |
+| Suggestion | Show the full path, or a way to open the folder. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-038
+
+**The saved mail file is not marked out of date after the folders change**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-07: I can exclude a folder, and the step shows what will be copied |
+| Note | Replayed 2026-11-06. Replay: gmail-move-ready › stub save › click "Save the mail file" › click Inbox › click Family. 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | After saving, unticking Inbox and Family shows 'Save your mail as one file. 4 messages.' beside 'Saved replay.mbox in 2026-11-05-uplink. 25 messages.' with no out-of-date mark. |
+| Why it matters | The user may import a file that no longer matches the folders chosen. |
+| Suggestion | Mark the saved file out of date and ask to save again. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-037
+
+**A newer Takeout with nothing new says only Nothing to review**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-21; fixtures monitor-takeout-same-as-prepare and monitor-takeout-older |
+| Note | Replayed 2026-11-06. Replay: gmail-monitor-unreadable › click "Watch for services you missed" › stub file Takeout-small.zip › click "Choose a newer archive". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On gmail-monitor-unreadable, choosing Takeout-small.zip as a newer archive leaves only 'Nothing to review'. |
+| Why it matters | The user cannot tell read and nothing new from nothing done. |
+| Suggestion | Add a line such as Read it. No new senders. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-036
+
+**A 64-character domain label is refused as not a full address**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-06; an error says what to do next |
+| Note | Replayed 2026-11-06 for the long label. Replay: gmail-setup-paused › click "Set up the new account" › type the address › click "Use this address". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | tomas@<64 b>.example.org is refused with 'This is not a full address. It needs a name, an @, and a domain'. The tester saw the same for a trailing dot and an IP literal. |
+| Why it matters | The address has all three parts, so the user cannot tell what to fix. |
+| Suggestion | Name the real cause: a label too long, a trailing dot, an IP-literal domain. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-035
+
+**The missing-archive error sits far below the Choose button**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | The user can recover from an error |
+| Note | Replayed 2026-11-06 for the text. Its place was taken from the tester's screenshot. Replay: gmail-prepare-started › stub file to a missing path › click "Choose the archive". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | A picked path that does not exist shows only 'Choose an archive that is on this computer.', at the bottom of the page after the IMAP form. |
+| Why it matters | The error is easy to miss, and does not say the file was missing. |
+| Suggestion | Show it beside the button and name the cause. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-034
+
+**A typed copy count is taken only on Enter**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-10: I see a count on each side and a plain statement when they differ |
+| Note | Replayed 2026-11-06. Replay: gmail-move-ready › save and mark mail, contacts, calendar imported › click "Check the copy" › type "Mail count in Proton" 24 › click "Calendar count in Proton". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On Check the copy, typing 24 and 6 and clicking the next field leaves every row at 'Type the count.' The tester saw '1 fewer in Proton.' only after Enter. |
+| Why it matters | The user may think the counts were checked when they were not. |
+| Suggestion | Check on change or on leaving the field, or say to press Enter. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-033
+
+**Step tiles are cut off at 800 by 560**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | APP-25: a narrow window shows everything |
+| Note | Replayed 2026-11-06. The screen review's narrow look would also catch it. Replay: start --size 800x560 gmail-move-ready › go #/plugins/uplink/move › shot. 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | At 800x560 on gmail-move-ready the step strip scrolls sideways: the Calendar tile is clipped, and Check the copy, Forward new mail and Filters and labels are out of view, with no cue. |
+| Why it matters | The user may not see that later steps exist. |
+| Suggestion | Wrap the tiles or show a scroll cue. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-032
+
+**Bring in your mail does not say contacts and calendars are read**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-01: the step names what will be read |
+| Note | Replayed 2026-11-06. Replay: gmail-archive-noted › go #/plugins/uplink/prepare › lines "reads your mail". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | The help says 'The app reads your mail to measure it, find the services tied to it, and copy it.' Contacts and calendars appear only as what to download. |
+| Why it matters | The user is not told the app reads contacts and calendars too. |
+| Suggestion | Say it reads messages, contacts, and calendars, and changes none of them. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-031
+
+**An archive with no mail shows counted zeros**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | D03: an archive with no mail says what the mail move cannot do, and shows no zero as if counted |
+| Note | Replayed 2026-11-06. Replay: gmail-prepare-started › stub file fixtures/takeout-no-mail.zip › click "Choose the archive" › click "Read this archive". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | takeout-no-mail.zip reads as '0 messages. About 0 services, an estimate. A snapshot.' No line says mail cannot be moved from it. |
+| Why it matters | The user sees counted zeros and is not told the mail move cannot run. |
+| Suggestion | Say mail cannot be moved from this archive, and show not in the archive instead of 0. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-030
+
+**Checklist Export gives no sign that it saved, or where**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-27: Export writes a file I choose; the Downlink fix that says where Export saved |
+| Note | Replayed 2026-11-06. Found in three walks. Replay: gmail-checklist-mixed › go #/plugins/uplink/accounts › stub save › click Export › lines aved. 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On gmail-checklist-mixed with a save path stubbed, Export wrote the CSV, and the page shows no saved line or file name. |
+| Why it matters | The user cannot tell whether the file was written or where. |
+| Suggestion | Show a line naming the file and folder, as Move does. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-029
+
+**The city-permits.gov.test row is named Gov**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-13: one row is one organization, named for it |
+| Note | Replayed 2026-11-06. Found in two walks. Replay: gmail-scan-complete › go #/plugins/uplink/accounts › lines Gov. 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On gmail-scan-complete and gmail-checklist-ready-to-export the row, the detail header and the export read 'Gov'. |
+| Why it matters | The user cannot tell which organization it is, and the name lands in the export. |
+| Suggestion | Name the row from the organization part of the domain, City Permits. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-028
+
+**The Watch step promises a stop it does not offer**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | GM-21: watching goes on until I stop it on this step |
+| Note | Replayed 2026-11-06. Drafted Medium; set Low because watching cannot run on Proton at all. Replay: gmail-finished-dormant › go #/plugins/uplink/finish › lines Watching › click "Watch for services you missed". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On gmail-finished-dormant the Finish page says 'Watching for missed services goes on until you stop it.' The Watch step has no Stop control and says 'This app cannot read a Proton Mail mailbox, so it cannot watch you@proton.example.net.' |
+| Why it matters | The screen promises a stop the user cannot find, on a provider where watching cannot run. |
+| Suggestion | Drop the line where the mailbox cannot be read, or show Stop watching where it can. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-027
+
+**Retry the 4 asks to send, then says to connect on Move first**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | GM-20; D11: the failed recipients are listed and only those are retried |
+| Note | Replayed 2026-11-06. Replay: gmail-notify-partial-fail › go #/plugins/uplink/accounts › click "Tell your contacts" › click "Retry the 4" › click "Send 4 messages". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On gmail-notify-partial-fail, Retry the 4 opens 'Send to 4 people?'. After Send 4 messages the tab says 'Connect to the new mailbox on Move first.' and still reads 8 of 12 sent. |
+| Why it matters | The user confirms a send that cannot happen. |
+| Suggestion | Say Connect on Move first, with a way there, before offering Retry. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-026
+
+**The failed folder is not shown before reconnecting, and the retry offers every folder**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | GM-10; D08: a failed folder is marked failed and a retry copies only what is missing |
+| Note | Replayed 2026-11-06. GreenMail was restarted before connecting, so its target mailbox was empty, which may also explain the five-folder offer. Replay: gmail-move-folder-failed › go #/plugins/uplink/move › lines failed › connect › lines "copies into". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On gmail-move-folder-failed the side list says '1 folder failed. Retry it.' The panel shows only the connect form, and no row names Travel. After connecting it offers '34 copies into 5 folders', with no failed marker. |
+| Why it matters | The user cannot see which folder failed, and the retry is not limited to it. |
+| Suggestion | Show the folder table with the failed marker before connecting, and offer to retry that folder. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-025
+
+**IMAP summary shows 0 contacts and 0 calendars as if counted**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | GM-26; D14: the summary says contacts and calendars need a Takeout archive and shows no zero |
+| Note | Replayed 2026-11-06 against GreenMail. Replay: gmail-imap-ready › go #/plugins/uplink/prepare › type Server, Sign in as tomas.okafor@gmail.test, App password › click "Allow and connect" › click "Size of the job". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | After connecting Gmail over IMAP on gmail-imap-ready, Size of the job shows '6 messages', '0 contacts', '0 calendars', 'No contacts were in this archive.', 'No calendars were in this archive.', and 'These counts are a snapshot of the archive.' |
+| Why it matters | The user is told they have no contacts or calendars when none were read. |
+| Suggestion | Say contacts and calendars need a Takeout archive, with no zero, and do not call IMAP an archive. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-024
+
+**Next disappears when the filter leaves one service**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | GM-18: Next opens the next service in the list as filtered, and goes back to the first after the last; D19 |
+| Note | Replayed 2026-11-06. Replay: gmail-checklist-ready-to-export › go #/plugins/uplink/accounts › click Status › pick Delete account › lines Next. 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On gmail-checklist-ready-to-export, Status filter Delete account leaves only Bright Loom, and the detail has no Next. With two rows Next shows and wraps. |
+| Why it matters | The user cannot step the list once it is down to one service. |
+| Suggestion | Keep Next with one service, and reopen that service. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-023
+
+**A paused scan reads 0 of N while it shows the services it found**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | GM-13: I see progress, and a partial scan keeps what it found |
+| Note | Replayed 2026-11-06. Replay: gmail-scan-paused-early › go #/plugins/uplink/accounts › lines "of 35". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | gmail-scan-paused-early shows '0 of 35' above Netflix and Amazon. gmail-scan-partial shows '0 of 600' with about 30 rows. |
+| Why it matters | The user cannot tell how far the scan got. |
+| Suggestion | Show the messages read so far, such as 4 of 35, when paused. |
+| Decision | Accept, fix later, 2026-11-06. |
+
+### E2E-022
+
+**Old Gmail address is accepted as the new address**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | GM-06; D13 refuses the old address mara.lindqvist@gmail.test |
+| Note | Replayed 2026-11-06. Replay: gmail-setup-paused › go #/plugins/uplink/prepare › click "Set up the new account" › type "New address" mara.lindqvist@gmail.test › click "Use this address". 2ab316a |
+| Found | 2026-11-06 |
+| Evidence | On gmail-setup-paused, typing mara.lindqvist@gmail.test and Use this address shows it as the new address. mara@gmail.com is refused as a Gmail address. |
+| Why it matters | Forwarding, contacts and the notice would point back at the mailbox being left. |
+| Suggestion | Refuse the address of the account being moved, with the Gmail-address message. |
+| Decision | Accept, fix later, 2026-11-06. |
 
 ### MOD-075
 

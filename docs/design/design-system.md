@@ -39,7 +39,7 @@ flowchart LR
 ## Every size of window (APP-25)
 
 - The window can be from 800 by 560 up to full screen. A screen is drawn for 1280 by 800 and must still work at 800 by 560.
-- One breakpoint, at about 1100 wide. Below it: the sidebar narrows, a part page's step list becomes a scrolling row above the open step, the overview's blocks stack in one column, a list sits above its detail, and the assistant panel slides over the page instead of beside it.
+- One breakpoint, at about 1100 wide. Below it: the sidebar narrows, a part page's steps wrap into rows above the open step, so none is out of view, the overview's blocks stack in one column, a list sits above its detail, and the assistant panel slides over the page instead of beside it.
 - Nothing has a fixed width that can push past the window. A field, a list, or a column has a maximum width and shrinks below it. Text wraps. A wide table scrolls inside its box.
 - The page scrolls when it is taller than the window. The sidebar does not scroll with it.
 - **Side-by-side containers scroll on their own** above the breakpoint, so scrolling one never carries the other away (added 2026-11-05):
@@ -180,7 +180,7 @@ A screen is built from these. A dashboard is these pieces on one screen. A new p
 | Why it is on your list | A small block above a service's guide: the message count and years, then the domains and addresses seen in the archive. | Small chips. |
 | List row | Name, one supporting line, trailing status or quiet action. | About 32px tall, split by thin dividers. |
 | List-detail split | A grouped list on the left, the selected item on the right. Below the breakpoint the list sits above the item. | Selection as a tinted fill with an accent border. |
-| Part layout | A part page's steps on the left with their status, the open step on the right. Below the breakpoint the steps become a scrolling row above the open step. | |
+| Part layout | A part page's steps on the left with their status, the open step on the right. Below the breakpoint the steps wrap into rows above the open step. | |
 | Request path | A Downlink request's stages in a row (Ask, Send, Wait, Follow up), each with its status, the open one selected. It wraps in a narrow pane. | Like the part layout's steps, laid in a row. |
 | History | Dated lines of what happened, the date in a narrow column. | Small text, tabular dates. |
 | Table | Counts and comparisons. | |

@@ -5,7 +5,7 @@ import { Button, ConfirmDialog, Icon, ListDetail, SectionLabel, SelectableRow } 
 
 import { rowLine } from "../../format.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
-import { groupRows, leadGroup, matchesFilter, sortRows, type RowGroup } from "./checklistRows.ts";
+import { groupRows, leadGroup, matchesFilter, nextRow, sortRows, type RowGroup } from "./checklistRows.ts";
 import { OpenService } from "./OpenService.tsx";
 import styles from "./Checklist.module.css";
 
@@ -59,7 +59,7 @@ export function Checklist({
   const lead = leadGroup(groups, order);
   const selected = shown.find((row) => row.organization === selectedId) ?? shown[0];
   const selectedAt = shown.findIndex((row) => row.organization === selected?.organization);
-  const next = shown.length > 1 ? shown[(selectedAt + 1) % shown.length] : undefined;
+  const next = nextRow(shown, selectedAt);
   useEffect(() => {
     if (selected && selected.organization !== selectedId) setSelectedId(selected.organization);
   }, [selected, selectedId]);

@@ -96,6 +96,8 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `gmail-scan-complete` | `gmail-scan-complete › go #/plugins/uplink/accounts` | The enumerated mailbox is scanned. Accounts is open on the checklist. |
 | `gmail-guide-saved-with-sources` | `gmail-guide-saved-with-sources › go #/plugins/uplink/accounts` | Three rows hold a saved proposal and its two sources, and the assistant is off. |
 | `gmail-imap-ready` | `gmail-imap-ready › go #/plugins/uplink/prepare` | Fastmail picked, and the GreenMail user is the new address. No archive: connect Gmail over IMAP on Prepare. Needs the GreenMail mail server, which pnpm try starts with a Gmail-shaped mailbox. |
+| `gmail-imap-copied` | `gmail-imap-copied › go #/plugins/uplink/move` | Inbox was copied over IMAP to the GreenMail user, and contacts and calendars were skipped. Gmail shows signed out, since scenarios keep no password. |
+| `gmail-notify-ready` | `gmail-notify-ready › go #/plugins/uplink/accounts` | Fastmail is picked and contacts are imported. Tell your contacts is open with no one ticked. |
 | `gmail-finished-dormant` | `gmail-finished-dormant › go #/plugins/uplink/finish` | From gmail-retire-ready: the backup is marked done, Gmail is kept dormant, and the journey is finished. Watching is still on. |
 | `gmail-monitor-unreadable` | `gmail-monitor-unreadable › go #/plugins/uplink/finish` | From gmail-retire-ready, on the watch step. Proton cannot be read, so the step offers a newer Takeout. No proposals yet. The refused and no-listener mailboxes are covered by the GreenMail tests. |
 | `gmail-monitor-stopped` | `gmail-monitor-stopped › go #/plugins/uplink/finish` | From gmail-finished-dormant, back on the watch step with watching stopped. |

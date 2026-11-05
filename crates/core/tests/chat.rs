@@ -469,6 +469,17 @@ fn the_card_goes_once_the_model_is_downloaded() {
 }
 
 #[test]
+fn the_card_goes_once_a_model_from_ollama_is_picked() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = with_catalog(dir.path(), vec![plugin("sample", Some("listed"))]);
+    assert!(core.assistant_panel("sample").unwrap().tip.is_some());
+    let (address, _seen) = model_server("200 OK", &[]);
+    core.set_ollama_address(&address).unwrap();
+    core.set_plugin_model("sample", "model-a:1b").unwrap();
+    assert!(core.assistant_panel("sample").unwrap().tip.is_none());
+}
+
+#[test]
 fn removing_a_model_clears_a_plugins_choice_of_it() {
     let dir = tempfile::tempdir().unwrap();
     let core = with_catalog(dir.path(), vec![plugin("sample", None)]);

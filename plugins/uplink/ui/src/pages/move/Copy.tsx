@@ -67,7 +67,13 @@ export function CopyMail({
       <StepHelp stepId="move.copy" title={`About copying mail to ${site}`}>
         {help}
       </StepHelp>
-      {!copy.connected ? (
+      {!copy.connected && started ? (
+        <>
+          <Progress copy={copy} address={address} busy={busy} run={run} />
+          <p className={styles.lead}>Connect again to copy what is missing. Folders already copied are kept.</p>
+          <Connect provider={provider} address={address} busy={busy} run={run} />
+        </>
+      ) : !copy.connected ? (
         <Connect provider={provider} address={address} busy={busy} run={run} />
       ) : !started ? (
         <Ready copy={copy} site={site} busy={busy} run={run} />
@@ -192,6 +198,8 @@ function Progress({
   const copied = ticked.reduce((sum, f) => sum + f.copied, 0);
   const total = copy.total || copy.copies;
   const failed = ticked.some((f) => f.state === "failed");
+  // Retrying needs the sign-in. Before it, the table only shows what is left.
+  const idle = busy || copy.phase === "running" || !copy.connected;
   return (
     <>
       <p className={styles.lead}>
@@ -222,13 +230,13 @@ function Progress({
             <span className={folder.state === "copied" ? styles.same : undefined}>{status(folder)}</span>
             <span>
               {folder.state === "failed" && (
-                <Button disabled={busy || copy.phase === "running"} onClick={() => void run(() => unwrap(commands.uplinkCopyStart()))}>
+                <Button disabled={idle} onClick={() => void run(() => unwrap(commands.uplinkCopyStart()))}>
                   Retry
                 </Button>
               )}
               {!folder.included && folder.state !== "copied" && (
                 <Button
-                  disabled={busy || copy.phase === "running"}
+                  disabled={idle}
                   onClick={() => void run(() => unwrap(commands.uplinkMoveChoose("folder", folder.name, true)))}
                 >
                   Include
@@ -242,7 +250,7 @@ function Progress({
         <div className={styles.row}>
           <Button
             variant="primary"
-            disabled={busy}
+            disabled={busy || !copy.connected}
             onClick={() =>
               void run(async () => (await unwrap(commands.resumeJobs(PLUGIN)), unwrap(commands.uplinkMoveState())))
             }
@@ -251,7 +259,7 @@ function Progress({
           </Button>
         </div>
       )}
-      {copy.phase !== "running" && copy.phase !== "paused" && !failed && ticked.some((f) => f.state === "pending") && (
+      {copy.connected && copy.phase !== "running" && copy.phase !== "paused" && !failed && ticked.some((f) => f.state === "pending") && (
         <div className={styles.row}>
           <Button variant="primary" disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkCopyStart()))}>
             Copy the rest

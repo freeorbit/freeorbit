@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
   commands,
   errorText,
@@ -8,6 +10,7 @@ import {
   type ScanStatus,
 } from "@freeorbit/plugin-client";
 
+import { savedWhere } from "../../format.ts";
 import { PLUGIN } from "../../plugin.ts";
 
 type Direction = "earlier" | "later";
@@ -15,6 +18,7 @@ type Direction = "earlier" | "later";
 /** The Accounts page's actions on the scan and the checklist. Each hands the new scan status to `setStatus`. */
 export function useChecklistActions(setStatus: (status: ScanStatus) => void) {
   const { busy, error, setError, run } = useAction();
+  const [saved, setSaved] = useState<string | null>(null);
 
   // One change at a time. The reply is the new scan status.
   function apply(action: () => Promise<ScanStatus>) {
@@ -49,6 +53,7 @@ export function useChecklistActions(setStatus: (status: ScanStatus) => void) {
 
   async function exportChecklist() {
     setError(null);
+    setSaved(null);
     try {
       const path = await pickSaveTarget({
         title: "Export the checklist",
@@ -60,7 +65,10 @@ export function useChecklistActions(setStatus: (status: ScanStatus) => void) {
       });
       if (!path) return;
       const format = path.toLowerCase().endsWith(".csv") ? "csv" : "markdown";
-      await run(() => unwrap(commands.uplinkExportChecklist(format, path)));
+      await run(async () => {
+        await unwrap(commands.uplinkExportChecklist(format, path));
+        setSaved(`Saved ${savedWhere(path)}.`);
+      });
     } catch (err) {
       setError(errorText(err));
     }
@@ -73,6 +81,7 @@ export function useChecklistActions(setStatus: (status: ScanStatus) => void) {
     refresh,
     addService,
     exportChecklist,
+    saved,
     start: () => apply(() => unwrap(commands.uplinkStartScan())),
     pause: () => changeJobs(() => unwrap(commands.pauseJobs(PLUGIN))),
     resume: () => changeJobs(() => unwrap(commands.resumeJobs(PLUGIN))),

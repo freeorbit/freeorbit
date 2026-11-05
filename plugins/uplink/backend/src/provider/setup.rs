@@ -107,7 +107,18 @@ pub fn use_address_with(
             "Pick a provider before entering the new address.".into(),
         ));
     };
-    let address = match check_address(input, &current.example) {
+    let owner: Option<String> = ctx.with_db(|conn| {
+        Ok(conn
+            .query_row(
+                "SELECT address FROM takeout_owner WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .optional()?)
+    })?;
+    let checked = check_address(input, &current.example)
+        .and_then(|address| refuse_old(address, owner.as_deref()));
+    let address = match checked {
         Ok(address) => address,
         Err(refused) => {
             return Ok(UseAddress {
@@ -128,6 +139,18 @@ pub fn use_address_with(
         setup: setup_with(ctx, catalog)?,
         refused: None,
     })
+}
+
+/// The Gmail-address refusal, also used for the address being moved.
+const GMAIL_REFUSED: &str =
+    "That is a Gmail address. Enter the address at the provider you are moving to.";
+
+/// Refuse the address of the account being moved, on any domain (GM-06).
+fn refuse_old(address: String, owner: Option<&str>) -> Result<String, String> {
+    match owner {
+        Some(old) if old.eq_ignore_ascii_case(&address) => Err(GMAIL_REFUSED.into()),
+        _ => Ok(address),
+    }
 }
 
 const LOCAL_MAX: usize = 64;
@@ -174,21 +197,33 @@ pub fn check_address(input: &str, example: &str) -> Result<String, String> {
         return Err("The part before the @ has characters that mail servers do not accept.".into());
     }
     let domain = domain.to_ascii_lowercase();
+    let number = || {
+        format!("The part after the @ is a number. Use an address with a domain name, such as {example}.")
+    };
+    if domain.starts_with('[') {
+        return Err(number());
+    }
+    if domain.ends_with('.') {
+        return Err("Take the dot off the end of the address.".into());
+    }
     let labels: Vec<&str> = domain.split('.').collect();
+    if labels.iter().any(|label| label.len() > LABEL_MAX) {
+        return Err(format!(
+            "A part of the domain between dots is longer than {LABEL_MAX} characters, which mail servers do not accept."
+        ));
+    }
     if labels.len() < 2 || !labels.iter().all(|label| label_ok(label)) {
         return Err(not_full());
     }
     let top = labels[labels.len() - 1];
     if top.chars().all(|c| c.is_ascii_digit()) {
-        return Err(not_full());
+        return Err(number());
     }
     if matches!(top, "invalid" | "localhost" | "local") {
         return Err("That domain cannot receive mail from other servers.".into());
     }
     if matches!(domain.as_str(), "gmail.com" | "googlemail.com") {
-        return Err(
-            "That is a Gmail address. Enter the address at the provider you are moving to.".into(),
-        );
+        return Err(GMAIL_REFUSED.into());
     }
     Ok(format!("{local}@{domain}"))
 }
@@ -244,7 +279,6 @@ mod tests {
             "you",
             "you@@x.example",
             "you@okafor",
-            "you@okafor.example.org.",
         ] {
             let refused = check_address(input, EX).unwrap_err();
             assert!(refused.contains("not a full address"), "{input}: {refused}");
@@ -268,10 +302,20 @@ mod tests {
     #[test]
     fn limits_and_odd_parts_are_refused() {
         assert!(check_address(&format!("{}@x.example.net", "a".repeat(65)), EX).is_err());
-        assert!(check_address(&format!("a@{}.example", "b".repeat(64)), EX).is_err());
+        assert!(check_address(&format!("a@{}.example", "b".repeat(64)), EX)
+            .unwrap_err()
+            .contains("longer than 63"));
+        assert!(check_address("you@okafor.example.org.", EX)
+            .unwrap_err()
+            .contains("dot off the end"));
         assert!(check_address("\"quoted\"@x.example.net", EX).is_err());
         assert!(check_address("a..b@x.example.net", EX).is_err());
-        assert!(check_address("tomas@[192.0.2.10]", EX).is_err());
+        assert!(check_address("tomas@[192.0.2.10]", EX)
+            .unwrap_err()
+            .contains("is a number"));
+        assert!(check_address("tomas@192.0.2.10", EX)
+            .unwrap_err()
+            .contains("is a number"));
         assert!(check_address("tomás@x.example.net", EX)
             .unwrap_err()
             .contains("not supported yet"));
@@ -282,5 +326,15 @@ mod tests {
         assert!(check_address("mara@gmail.com", EX)
             .unwrap_err()
             .contains("Gmail"));
+    }
+
+    #[test]
+    fn the_address_being_moved_is_refused_on_any_domain() {
+        let old = Some("Mara.Lindqvist@gmail.test");
+        assert!(refuse_old("mara.lindqvist@gmail.test".into(), old)
+            .unwrap_err()
+            .contains("Gmail address"));
+        assert!(refuse_old("mara@newmail.example.net".into(), old).is_ok());
+        assert!(refuse_old("mara@newmail.example.net".into(), None).is_ok());
     }
 }

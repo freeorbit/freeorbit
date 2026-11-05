@@ -57,6 +57,7 @@ export function MailStep({
         />
       }
       saveLine={`Save your mail as one file. ${state.messagesInFile.toLocaleString()} messages.`}
+      outOfDate={state.mail.saved !== state.messagesInFile ? "The folders changed since this file was saved. Save it again so the file matches." : null}
       saveLabel="Save the mail file"
       canSave={state.messagesInFile > 0}
       openLine={`Open ${site}'s import, and choose to import from a file. Pick the file you saved.`}

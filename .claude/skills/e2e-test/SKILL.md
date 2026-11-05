@@ -60,7 +60,9 @@ rm -rf $E && mkdir -p $E
 cargo run -p freeorbit-testdata -- e2e-files <area> --out $E   # fixtures, and each quick profile's archives
 ```
 
-The tester cannot run the generator, so everything it picks must be in `$E` before the walk. `e2e-files` writes the fixtures to `$E/fixtures` and each size profile as `$E/<profile>.<format>` with its manifest. A slow profile needs `--slow`. Its last line lists the typed fixtures with no file of their name. A typed text needs none. A fixture that is picked as a file and has none cannot be walked: leave it out, name it in the summary, and ask Ken whether to build it. For the app, with no plugin, skip this line.
+The tester cannot run the generator, so everything it picks must be in `$E` before the walk. `e2e-files` writes the fixtures to `$E/fixtures` and each size profile as `$E/<profile>.<format>` with its manifest. A slow profile needs `--slow`.
+
+The command's last line lists the typed fixtures with no file of their name. A typed text needs none. A fixture that is picked as a file and has none cannot be walked: leave it out, name it in the summary, and ask Ken whether to build it. For the app, with no plugin, skip this line.
 
 An old binary shows a newer database as "could not update its saved data" (troubleshooting.md). `$E` is inside the repo, so the agent can read what the app writes there, and it is gitignored.
 

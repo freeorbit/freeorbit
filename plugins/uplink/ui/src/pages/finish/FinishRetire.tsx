@@ -67,7 +67,9 @@ export function FinishRetire({
                 <Icon name="external" />
               </Button>
             )}
-            <span className={styles.footNote}>Watching for missed services goes on until you stop it.</span>
+            {finish.watch.mode === "mailbox" && !finish.watch.stopped && (
+              <span className={styles.footNote}>Watching for missed services goes on until you stop it on the Watch step.</span>
+            )}
           </div>
         </>
       ) : (

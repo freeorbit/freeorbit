@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { FoundService } from "@freeorbit/plugin-client";
+import type { FoundService, TakeoutSummary } from "@freeorbit/plugin-client";
 
-import { dayLabel, rowLine, splitServer } from "./format.ts";
+import { dayLabel, rowLine, savedWhere, sizeLines, sizeNote, splitServer } from "./format.ts";
 
 test("a day reads as a day and a month", () => {
   assert.equal(dayLabel("2026-11-02"), "2 November");
@@ -18,4 +18,44 @@ test("a row says its kinds, then which guide it has", () => {
   const row = (guide: string, kinds: string[]) => ({ kinds, guide, added: false }) as unknown as FoundService;
   assert.match(rowLine(row("yours", ["receipt"])), /Your own guide\./);
   assert.match(rowLine(row("none", ["receipt"])), /No guide yet\./);
+});
+
+const summary = (missing: string[]): TakeoutSummary => ({
+  messages: 6,
+  mailboxBytes: 2048,
+  contacts: 0,
+  calendars: 0,
+  serviceEstimate: 3,
+  missing,
+});
+
+test("a part not in the archive is said in words, never counted as zero", () => {
+  const lines = sizeLines(summary(["contacts"]), false);
+  assert.ok(!lines.counts.some((line) => line.includes("contact")));
+  assert.deepEqual(lines.notes, ["No contacts were in this archive."]);
+  assert.ok(lines.counts.includes("0 calendars"));
+});
+
+test("an archive with no mail says the mail move cannot run, with no counted zeros", () => {
+  const lines = sizeLines({ ...summary(["mail"]), messages: 0, serviceEstimate: 0 }, false);
+  assert.ok(!lines.counts.some((line) => /message|service|Mailbox/.test(line)));
+  assert.match(lines.notes[0] ?? "", /Mail cannot be moved/);
+  assert.equal(sizeNote({ ...summary(["mail"]), messages: 0 }, "ready"), "No mail in this archive. A snapshot.");
+});
+
+test("mail read over IMAP says contacts and calendars need a Takeout, with no zero", () => {
+  const lines = sizeLines(summary(["contacts", "calendars"]), true);
+  assert.deepEqual(lines.counts, ["6 messages", "Mailbox 2 KB", "About 3 services, an estimate"]);
+  assert.equal(lines.notes.length, 1);
+  assert.match(lines.notes[0] ?? "", /need a Takeout archive/);
+  assert.ok(!lines.notes.some((line) => line.includes("this archive")));
+});
+
+test("a saved file names its whole folder, not just the last part", () => {
+  assert.equal(
+    savedWhere("/home/user/.local/share/org.freeorbit.desktop/mail.mbox"),
+    "mail.mbox in /home/user/.local/share/org.freeorbit.desktop",
+  );
+  assert.equal(savedWhere("C:\\Users\\me\\list.csv"), "list.csv in C:\\Users\\me");
+  assert.equal(savedWhere("list.csv"), "list.csv");
 });

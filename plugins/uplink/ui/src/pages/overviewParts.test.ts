@@ -127,7 +127,7 @@ test("the read step and the size step read the phase, not their own words", () =
   assert.equal(sizeStep(null).status, "Not started");
   assert.equal(sizeStep(prepare({ phase: "noted" })).status, "Not started");
   assert.equal(sizeStep(prepare({ phase: "running" })).status, "Reading…");
-  const summary = { messages: 2, serviceEstimate: 1 };
+  const summary = { messages: 2, serviceEstimate: 1, missing: [] };
   assert.match(sizeStep(prepare({ phase: "ready", summary, mailFromGmail: true })).status, /live/);
 });
 

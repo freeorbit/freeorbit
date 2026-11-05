@@ -226,9 +226,14 @@ pub fn note_file(
     key: &str,
     path: &Path,
 ) -> Result<ApprovedFile, CoreError> {
-    let meta = std::fs::metadata(path).map_err(|_| {
+    let meta = std::fs::metadata(path).map_err(|err| {
         CoreError::Plugin(PluginError::Other(
-            "Choose an archive that is on this computer.".into(),
+            if err.kind() == std::io::ErrorKind::NotFound {
+                "That file is not there. It may have been moved or deleted. Choose the archive again."
+            } else {
+                "Choose an archive that is on this computer."
+            }
+            .into(),
         ))
     })?;
     if !meta.is_file() {

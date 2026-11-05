@@ -108,9 +108,9 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
             copied={flow.copied}
             busy={busy}
             onCopy={flow.copy}
+            onTold={flow.markTold}
             onConfirm={() => flow.setConfirming(true)}
             onResults={() => flow.setShowResults(true)}
-            run={run}
           />
           <div className={styles.row}>
             <Button disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellFinishWithout()))}>
@@ -287,9 +287,9 @@ function SendActions({
   copied,
   busy,
   onCopy,
+  onTold,
   onConfirm,
   onResults,
-  run,
 }: {
   tell: Tell;
   guided: boolean;
@@ -302,9 +302,9 @@ function SendActions({
   copied: string | null;
   busy: boolean;
   onCopy: (label: string, text: string) => Promise<void>;
+  onTold: () => void;
   onConfirm: () => void;
   onResults: () => void;
-  run: RunTell;
 }) {
   const noneLeft = pending.length === 0 && picked > 0;
   if (guided && noneLeft) {
@@ -325,7 +325,7 @@ function SendActions({
         copied={copied}
         busy={busy}
         onCopy={onCopy}
-        run={run}
+        onTold={onTold}
       />
     );
   }
@@ -358,7 +358,7 @@ function GuidedSteps({
   copied,
   busy,
   onCopy,
-  run,
+  onTold,
 }: {
   tell: Tell;
   site: string;
@@ -368,7 +368,7 @@ function GuidedSteps({
   copied: string | null;
   busy: boolean;
   onCopy: (label: string, text: string) => Promise<void>;
-  run: RunTell;
+  onTold: () => void;
 }) {
   return (
     <ol className={styles.steps}>
@@ -394,7 +394,7 @@ function GuidedSteps({
       </li>
       <li>
         <span className={styles.badge}>4</span>
-        <Button variant="primary" disabled={busy || pending.length === 0} onClick={() => void run(() => unwrap(commands.uplinkTellTold()))}>
+        <Button variant="primary" disabled={busy || pending.length === 0} onClick={onTold}>
           I sent it to {pending.length} {pending.length === 1 ? "person" : "people"}
         </Button>
         <span className={styles.hint}>when it is sent</span>

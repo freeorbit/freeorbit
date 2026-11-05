@@ -47,11 +47,19 @@ export function sizeNote(
   phase: ReadPhase | undefined,
   live = false,
 ): string {
+  if (summary?.missing.includes("mail")) return "No mail in this archive. A snapshot.";
   if (summary) {
     return `${counted(summary.messages, "message", "messages")}${live ? ", live" : ""}. About ${counted(summary.serviceEstimate, "service", "services")}, an estimate.${live ? "" : " A snapshot."}`;
   }
   if (phase === "running" || phase === "paused") return "Reading…";
   return "Not yet";
+}
+
+/** Where a saved file went: its name, and its whole folder so the user can find it. */
+export function savedWhere(path: string): string {
+  const at = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
+  if (at < 0) return path;
+  return `${path.slice(at + 1)} in ${path.slice(0, at) || "/"}`;
 }
 
 /** The Prepare overview's line about the archive. */
@@ -68,8 +76,30 @@ const MISSING: Record<string, string> = {
 };
 
 /** The words for one part missing from the archive. */
-export function missingLine(key: string): string {
+function missingLine(key: string): string {
   return MISSING[key] ?? `${key} was not in this archive.`;
+}
+
+/** Size of the job: what was counted, and in words what was not there, with no zero shown as counted (D03, D14). */
+export function sizeLines(summary: TakeoutSummary, live: boolean): { counts: string[]; notes: string[] } {
+  const missing = new Set(summary.missing);
+  const counts: string[] = [];
+  const notes: string[] = [];
+  if (missing.has("mail")) {
+    notes.push(`${MISSING.mail} Mail cannot be moved from it. To move mail, export again with Mail ticked.`);
+  } else {
+    counts.push(counted(summary.messages, "message", "messages"), `Mailbox ${formatBytes(summary.mailboxBytes)}`);
+  }
+  if (live) {
+    notes.push("Contacts and calendars are not read from Gmail. They need a Takeout archive, or can be skipped.");
+  } else {
+    if (missing.has("contacts")) notes.push(missingLine("contacts"));
+    else counts.push(counted(summary.contacts, "contact", "contacts"));
+    if (missing.has("calendars")) notes.push(missingLine("calendars"));
+    else counts.push(counted(summary.calendars, "calendar", "calendars"));
+  }
+  if (!missing.has("mail")) counts.push(`About ${counted(summary.serviceEstimate, "service", "services")}, an estimate`);
+  return { counts, notes };
 }
 
 // Lines about a found service, for the scan list, the checklist, and the open service.

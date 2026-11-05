@@ -17,4 +17,5 @@ test("the label follows the picks and the results", () => {
   assert.equal(tellStatus(tell([person(true, null), person(false, null)], 1)), "1 picked");
   assert.equal(tellStatus(tell([person(true, "sent"), person(true, "told"), person(true, "failed")], 1)), "2 of 3 sent");
   assert.equal(tellStatus(tell([], 0, true)), "Done");
+  assert.equal(tellStatus(tell([person(true, "told"), person(true, "told")], 0)), "2 of 2 told");
 });

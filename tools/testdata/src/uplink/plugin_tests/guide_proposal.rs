@@ -182,7 +182,14 @@ fn save_over_the_users_guide_needs_their_yes() {
     for row in [GREENLEAF, NORTH_POST] {
         let setup = setup(base(), None);
         let before = (status(&setup.core, row), own_text(&setup.core, row));
-        assert!(ask(&setup.core, row).view.unwrap().replaces_own);
+        let view = ask(&setup.core, row).view.unwrap();
+        assert!(view.replaces_own);
+        if row == NORTH_POST {
+            assert!(
+                !view.has_ours,
+                "North Post has no shipped guide to bring back"
+            );
+        }
 
         assert!(setup.core.save_proposal(UPLINK, false).is_err());
         assert_eq!(own_text(&setup.core, row), before.1);

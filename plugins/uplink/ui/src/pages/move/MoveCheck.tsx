@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { CheckRow, CopyView, MoveItem } from "@freeorbit/plugin-client";
 import { Button, Pill } from "@freeorbit/ui-kit";
@@ -54,7 +54,7 @@ export function MoveCheck({
           ? `Each folder is counted in the archive and in the new mailbox, which this app reads. Counts can differ when ${site} turns away a message, or when mail already sat in that folder. Contacts and calendars are files you import, so you type their count.`
           : `The Gmail side is counted from the file this app saved. This app cannot read ${site}, so you type the count ${site} shows. Counts can differ when an import leaves out a message it cannot read, or merges two copies of one message.`}
       </StepHelp>
-      <CheckTable rows={rows} copy={copy} site={site} busy={busy} onCount={onCount} />
+      <CheckTable rows={rows} copy={copy} site={site} onCount={onCount} />
       {open.folders.map((folder) => (
         <DifferenceRow
           key={folder.name}
@@ -88,18 +88,19 @@ export function MoveCheck({
   );
 }
 
+/** How long typing pauses before a count is checked. */
+const COUNT_PAUSE_MS = 600;
+
 /** The table of counts: copied folders first, then each saved item. */
 function CheckTable({
   rows,
   copy,
   site,
-  busy,
   onCount,
 }: {
   rows: CheckRow[];
   copy: CopyView | null;
   site: string;
-  busy: boolean;
   onCount: (item: MoveItem, count: number | null) => void;
 }) {
   const providers = new Set(rows.map((row) => row.providerName ?? site));
@@ -127,10 +128,9 @@ function CheckTable({
                   "Not counted"
                 ) : (
                   <CountField
-                    key={`${row.item}-${row.typed ?? ""}`}
+                    key={row.item}
                     label={`${NAMES[row.item]} count in ${row.providerName ?? site}`}
                     value={row.typed ?? null}
-                    busy={busy}
                     onCommit={(n) => onCount(row.item, n)}
                   />
                 )}
@@ -196,21 +196,27 @@ function result(row: CheckRow, site: string) {
   }
 }
 
-/** A count the user types, kept when they leave the field or press Enter. */
+/** A count the user types, checked a moment after typing stops, or on leaving the field or Enter (E2E-034). */
 function CountField({
   label,
   value,
-  busy,
   onCommit,
 }: {
   label: string;
   value: number | null;
-  busy: boolean;
   onCommit: (n: number | null) => void;
 }) {
   const [text, setText] = useState(value === null ? "" : String(value));
-  function commit() {
-    const cleaned = text.replace(/[\s,.]/g, "");
+  const timer = useRef<number | undefined>(undefined);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // A count saved elsewhere shows here, unless the user is typing in the field.
+  useEffect(() => {
+    if (document.activeElement !== field.current) setText(value === null ? "" : String(value));
+  }, [value]);
+  function commit(typed: string) {
+    window.clearTimeout(timer.current);
+    const cleaned = typed.replace(/[\s,.]/g, "");
     if (cleaned === "") {
       if (value !== null) onCommit(null);
       return;
@@ -219,17 +225,23 @@ function CountField({
     const n = Number(cleaned);
     if (n !== value) onCommit(n);
   }
+  // The field stays usable while a count is saved, so typing keeps its focus.
   return (
     <input
+      ref={field}
       className={styles.count}
       aria-label={label}
       inputMode="numeric"
       value={text}
-      disabled={busy}
-      onChange={(event) => setText(event.target.value)}
-      onBlur={commit}
+      onChange={(event) => {
+        const typed = event.target.value;
+        setText(typed);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => commit(typed), COUNT_PAUSE_MS);
+      }}
+      onBlur={() => commit(text)}
       onKeyDown={(event) => {
-        if (event.key === "Enter") commit();
+        if (event.key === "Enter") commit(text);
       }}
     />
   );
