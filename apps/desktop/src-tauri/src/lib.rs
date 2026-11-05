@@ -195,8 +195,13 @@ pub fn run() {
     #[cfg(debug_assertions)]
     export_bindings(&builder);
 
-    tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
+    let app = tauri::Builder::default();
+    #[cfg(debug_assertions)]
+    let app = match test_today() {
+        Some(script) => app.plugin(script),
+        None => app,
+    };
+    app.plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(builder.invoke_handler())
@@ -243,6 +248,30 @@ fn tick_while_open(handle: tauri::AppHandle) {
         }
         std::thread::sleep(TICK_CHECK);
     });
+}
+
+/// In a debug build, `FREEORBIT_TODAY=2026-05-14` makes that the page's today,
+/// so a test scenario's due dates read as its spec means them. The page reads
+/// it through `today()`; the backend never reads the clock.
+#[cfg(debug_assertions)]
+fn test_today() -> Option<tauri::plugin::TauriPlugin<tauri::Wry>> {
+    let day = std::env::var("FREEORBIT_TODAY").ok()?;
+    let valid = day.len() == 10
+        && day.bytes().enumerate().all(|(i, b)| {
+            if i == 4 || i == 7 {
+                b == b'-'
+            } else {
+                b.is_ascii_digit()
+            }
+        });
+    if !valid {
+        return None;
+    }
+    Some(
+        tauri::plugin::Builder::new("test-today")
+            .js_init_script(format!("window.__FREEORBIT_TODAY__ = \"{day}\";"))
+            .build(),
+    )
 }
 
 /// In a debug build, `FREEORBIT_WINDOW_SIZE=800x560` opens the window at that

@@ -8,6 +8,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [STD-007](#std-007) | Low | verified | Model text reaches the terminal unfiltered when the catalog's model step fails | plugins/uplink/tools/catalog/src/model_step.rs:153 |
+| [MOD-049](#mod-049) | Medium | verified | StepHelp is copied byte for byte into each plugin UI | plugins/downlink/ui/src/StepHelp.tsx:1 |
+| [MOD-050](#mod-050) | Low | verified | Where you live's status is worked out twice, and Prepare's Companies note is fixed text | plugins/downlink/ui/src/pages/prepare/Prepare.tsx:20 |
+| [NAME-006](#name-006) | Low | verified | "Place" means a journey position in core and a country in Downlink | plugins/downlink/backend/src/residence.rs:43 |
+| [TEST-005](#test-005) | Low | verified | The committed coverage check reads only Uplink's file | tools/testdata/src/coverage.rs:280 |
+| [MOD-052](#mod-052) | Low | verified | Laws::law has no caller | plugins/downlink/backend/src/laws.rs:122 |
+| [MOD-053](#mod-053) | Low | verified | Which country names take "the" is a hand list in the UI | plugins/downlink/ui/src/pages/places.ts:4 |
+| [CMT-014](#cmt-014) | Low | verified | Two comments disagree on which chunk brings the overview's counts | plugins/downlink/backend/src/lib.rs:37 |
+| [UI-007](#ui-007) | Low | verified | AppLogo uses an inline style for a fixed value | apps/desktop/src/shell/AppLogo.tsx:6 |
+| [MOD-048](#mod-048) | Medium | verified | Journey status is copied into each plugin | plugins/downlink/backend/src/lib.rs:27 |
+| [MOD-055](#mod-055) | Low | verified | companies/mine.rs holds validation, search, and storage in one 657-line file | plugins/downlink/backend/src/companies/mine.rs:1 |
+| [ERR-008](#err-008) | Low | verified | Two company-screen calls drop a failure without a message | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
+| [MOD-056](#mod-056) | Low | verified | pick folds every name on the list once per picked company | plugins/downlink/backend/src/companies/mine.rs:303 |
+| [MOD-057](#mod-057) | Low | verified | The ways a company takes requests are worked out twice | plugins/downlink/backend/src/requests/mod.rs:584 |
+| [MOD-058](#mod-058) | Low | verified | SendStep and LetterStep are over 100 lines each | plugins/downlink/ui/src/pages/requests/SendStep.tsx:30 |
+| [ERR-009](#err-009) | Info | verified | mark_sent checks 'already sent' outside the write | plugins/downlink/backend/src/requests/mod.rs:460 |
+| [MOD-059](#mod-059) | Low | verified | requests/mod.rs is 783 lines, with types, storage, views, and the save file | plugins/downlink/backend/src/requests/mod.rs:1 |
 | [SEC-046](#sec-046) | Low | verified | Two shipped regulator complaint pages are plain http, and the test allows it | plugins/downlink/data/laws/gdpr.toml:210 |
 | [MOD-045](#mod-045) | Low | verified | The plugin id is a string literal in many places | apps/desktop/src-tauri/src/commands/gmail/mod.rs:14 |
 | [NAME-005](#name-005) | Low | verified | Commands and constants still say gmail for the plugin whose id is uplink | docs/app/architecture.md:102 |
@@ -154,6 +171,295 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### STD-007
+
+**Model text reaches the terminal unfiltered when the catalog's model step fails**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-INJECT |
+| Note | Fixed in the chunk 30 commit: plain_line filters the model step's error. SEC-INJECT now lists terminal output, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `model_step.rs:153-157` builds "The model step stopped: {}" from `claude_result(&done.stdout)` or raw stderr, printed by `main.rs:28` with `eprint!`. The same file's `reason_in` (`:55-66`) strips control characters. |
+| Why it matters | The model reads open web pages, so a page could get escape sequences printed to the maintainer's terminal. SEC-INJECT does not list terminal output. |
+| Suggestion | Run the error text through the same filter as `reason_in`, and add terminal output to SEC-INJECT's list. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-049
+
+**StepHelp is copied byte for byte into each plugin UI**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `plugins/downlink/ui/src/StepHelp.tsx` and `plugins/uplink/ui/src/StepHelp.tsx` are identical except for `PLUGIN`. |
+| Why it matters | The hide and show logic, with its rollback, lives in two places, and a third plugin makes a third copy. |
+| Suggestion | Move it to `packages/plugin-client` as a `StepHelp` that takes `pluginId`, or a hook. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### MOD-050
+
+**Where you live's status is worked out twice, and Prepare's Companies note is fixed text**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `Prepare.tsx:20-21` and `Overview.tsx:88-89` repeat the residence status expression, and disagree before a pick (`progress` against `none`). `Prepare.tsx:27` shows fixed "None yet". The chunk 28 comment is at `:90`, not `:27`. |
+| Why it matters | One status decided in two components, with no test. |
+| Suggestion | Add a tested `residenceStep(residence)` in `places.ts`, use it in both pages, and put the chunk 28 comment at the Companies note. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### NAME-006
+
+**"Place" means a journey position in core and a country in Downlink**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-NAME |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | Core has `JourneyPlace` and `set_journey_place`. Downlink adds `Place` (a country), `downlink_places`, `places.ts`, and `placeLine`, in the same bindings namespace. |
+| Why it matters | The word list gives each word one meaning. |
+| Suggestion | Rename Downlink's type to a country word and the command to `downlink_countries`, and add Downlink's words to the word list. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### TEST-005
+
+**The committed coverage check reads only Uplink's file**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `the_committed_gmail_coverage_parses_and_names_real_stories` opens only `coverage_path(freeorbit_uplink::ID)`. Downlink's coverage file is not checked. |
+| Why it matters | A Downlink coverage row naming a removed story, or failing to parse, goes unnoticed. |
+| Suggestion | Loop over `test_data_plugins()`, skip a plugin with no coverage file, and rename the test. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### MOD-052
+
+**Laws::law has no caller**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-DEAD |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `pub fn law(&self, id)` has no caller. The `pub use` of `Laws` hides the dead-code warning. |
+| Why it matters | Unused public surface. |
+| Suggestion | Drop it until chunk 29 needs it. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### MOD-053
+
+**Which country names take "the" is a hand list in the UI**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-LIST |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `const WITH_THE = new Set(["NL", "GB"])` in the UI, while names live in `data/countries.toml`. |
+| Why it matters | A new law covering such a country would not prompt a UI change. |
+| Suggestion | Add an optional field per country in `countries.toml`, carried on the view. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### CMT-014
+
+**Two comments disagree on which chunk brings the overview's counts**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `lib.rs:37` says chunks 28 to 31. `Overview.tsx:36` says 29 to 31. |
+| Why it matters | One of them no longer holds. |
+| Suggestion | Make them agree. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### UI-007
+
+**AppLogo uses an inline style for a fixed value**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-UI |
+| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `style={{ flex: "none" }}` is not computed. |
+| Why it matters | CS-UI allows an inline style only for a computed value. |
+| Suggestion | Use a class in a module. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### MOD-048
+
+**Journey status is copied into each plugin**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed on app/shared-journey-status: JourneyStatus and PluginContext::journey_status/start_journey are in plugin-api with one test; both plugins re-export the enum, bindings hold one JourneyStatus, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-04 |
+| Evidence | `JourneyStatus`, `journey_status`, and `start_journey` in `downlink/backend/src/lib.rs` match `uplink/backend/src/lib.rs:134-138` and `:264-291`. Both migrations create the same `journey` table. Downlink needs a serde rename, and `bindings.ts` holds two identical union types. |
+| Why it matters | APP-09 is an app story. Each new plugin copies the table, enum, functions, and rename. |
+| Suggestion | Put `JourneyStatus` and the journey read and start in `plugin-api`, with one test, and have the plugins call it. |
+| Decision | Accept, fix in a session of its own, 2026-11-05 |
+
+### MOD-055
+
+**companies/mine.rs holds validation, search, and storage in one 657-line file**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-SIZE |
+| Note | Fixed in chunk 28's commit on downlink/chunk-28-companies, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `mine.rs` has 432 lines of code before its tests at line 434, and 657 in all: wire types (16-124), own-company validation (126-178), the shipped-list search (225-291), and storage (180-223, 293-432). |
+| Why it matters | The code alone is past the ~400-line target and the file is past the 600-line flag. A change to the email rule, the search order, or removal opens the same file. |
+| Suggestion | Move `check_own`, `email_ok`, `form_ok`, and `OwnProblems` to `companies/own.rs`, and `search`, `search_in`, `ListMatch`, and `ListSearch` to `companies/search.rs`. Leave storage in `mine.rs`. |
+| Decision | Accept, fix now in chunk 28, 2026-11-05 |
+
+### ERR-008
+
+**Two company-screen calls drop a failure without a message**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in chunk 28's commit on downlink/chunk-28-companies, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `AddCompany.tsx:40` calls `downlinkCheckOwn` and `Companies.tsx:77` calls `downlinkMyCompanies`, each with `.then` and no `catch`. After startup the global handler drops the rejection. |
+| Why it matters | In AddCompany, Save stays disabled with no reason given. In Companies, the list stays stale with no error. |
+| Suggestion | Catch both and show the message with `setError` and `ErrorLine`, as the search effect does. |
+| Decision | Accept, fix now in chunk 28, 2026-11-05 |
+
+### MOD-056
+
+**pick folds every name on the list once per picked company**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-LIST |
+| Note | Fixed in chunk 28's commit on downlink/chunk-28-companies, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `pick` (`mine.rs:303-315`) calls `by_name` for each slug, and `by_name` (`:208-223`) reads and folds every row each time: about k times n folds. |
+| Why it matters | Work grows with the list for each new item, which CS-LIST rules out. |
+| Suggestion | Build the set of folded names once before the loop in `pick`, and add each new name to it. |
+| Decision | Accept, fix now in chunk 28, 2026-11-05 |
+
+### MOD-057
+
+**The ways a company takes requests are worked out twice**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `requests::ways` is called only from its own test. `SendStep.tsx:24-27` works out the same email, form, post order from the contact, and repeats the labels at lines 124, 138, 158, and 195. |
+| Why it matters | The tested rule is not the one that runs, and a fourth way would touch both. |
+| Suggestion | Send the ways in `RequestView`, worked out by the Rust `ways`, and have the UI read them. |
+| Decision | Accept, fix now in chunk 29, 2026-11-05 |
+
+### MOD-058
+
+**SendStep and LetterStep are over 100 lines each**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `SendStep` runs about 188 lines (30-218): the due preview, three handlers, three near-identical way rows, and a nested due-line expression with no test. `LetterStep` runs about 143 lines. |
+| Why it matters | A reader has to hold four jobs to change one. |
+| Suggestion | A `WayRow` component, a tested `dueLine` helper, and LetterStep's details form split out. |
+| Decision | Accept, fix now in chunk 29, 2026-11-05 |
+
+### ERR-009
+
+**mark_sent checks 'already sent' outside the write**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-STATE |
+| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `mark_sent` checks `sent_on` through `request()`, then updates in a second `with_db` with no `AND sent_on IS NULL`. The other setters check and write in one `with_db`. The commands are synchronous today, so they cannot interleave. |
+| Why it matters | The guard is not where the write is, which a later async command or second writer would expose. |
+| Suggestion | Add `AND sent_on IS NULL` to the UPDATE and treat 0 rows changed as already sent. |
+| Decision | Accept, fix now in chunk 29, 2026-11-05 |
+
+### MOD-059
+
+**requests/mod.rs is 783 lines, with types, storage, views, and the save file**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-SIZE |
+| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | 595 lines of code before the inline tests at 596, and 783 in all. |
+| Why it matters | Past the 600-line flag, and chunks 30 to 32 add to this module. |
+| Suggestion | Split into `requests/store.rs` (the stored row and SQL) and `requests/view.rs` (RequestView and request). |
+| Decision | Accept, fix now in chunk 29, 2026-11-05 |
 
 ### SEC-046
 

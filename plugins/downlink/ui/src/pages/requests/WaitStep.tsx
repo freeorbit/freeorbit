@@ -1,28 +1,16 @@
-import type { EventKind, RequestView } from "@freeorbit/plugin-client";
+import type { RequestView } from "@freeorbit/plugin-client";
+import { Icon } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { mediumDate, shortDate } from "../companyLines.ts";
 import { DueBox } from "./DueBox.tsx";
 import { IdBox } from "./IdBox.tsx";
 import { MarkForm } from "./MarkForm.tsx";
-import { missingCount, STATUS_LABEL } from "./progressLines.ts";
+import { canComplain, capLine, deadlineHelp, extensionHelp, marksFor } from "./dueLines.ts";
+import { STATUS_LABEL } from "./progressLines.ts";
 import { Timeline } from "./Timeline.tsx";
 import { WhatCame } from "./WhatCame.tsx";
 import styles from "./Requests.module.css";
-
-/** Which marks each status offers, as the Wait frames show them (DR-10). */
-function marksFor(view: RequestView): EventKind[] {
-  switch (view.status) {
-    case "extended":
-      return ["answered", "refused", "id-asked"];
-    case "acknowledged":
-      return ["id-asked", "extended", "answered", "refused"];
-    case "refused":
-      return ["answered"];
-    default:
-      return ["acknowledged", "id-asked", "extended", "answered", "refused"];
-  }
-}
 
 /**
  * A sent request, laid out per state as the frames are: dr-requests-wait,
@@ -48,8 +36,8 @@ export function WaitStep({ view, onView }: { view: RequestView; onView: (next: R
   }
 
   if (view.status === "answered-in-part" || view.status === "answered-in-full") {
-    const missing = missingCount(view);
-    const answered = [...view.events].reverse().find((event) => event.kind === "answered");
+    const missing = view.lastAnswer?.missing ?? 0;
+    const answered = view.lastAnswer;
     return (
       <div className={styles.panelBody}>
         <StepHelp stepId="wait-answer" title="About checking an answer">
@@ -58,14 +46,16 @@ export function WaitStep({ view, onView }: { view: RequestView; onView: (next: R
         <Timeline view={view} />
         <WhatCame view={view} onView={onView} />
         {missing > 0 && (
-          <div className={styles.box}>
-            <div className={styles.boxTitle}>
-              {missing} {missing === 1 ? "thing is" : "things are"} missing
+          <div className={styles.noteBox}>
+            <div className={styles.grow}>
+              <div className={styles.noteTitle}>
+                {missing} {missing === 1 ? "thing is" : "things are"} missing
+              </div>
+              <div className={styles.noteText}>
+                A reminder can name {missing === 1 ? "it" : "them"}.
+                {canComplain(view) ? " The deadline has passed, so you can also complain." : ""}
+              </div>
             </div>
-            <p className={styles.muted}>
-              A reminder can name {missing === 1 ? "it" : "them"}.
-              {view.lateDays || (line?.due && line.due < (answered?.on ?? "")) ? " The deadline has passed, so you can also complain." : ""}
-            </p>
           </div>
         )}
         <p className={styles.faint}>
@@ -76,28 +66,25 @@ export function WaitStep({ view, onView }: { view: RequestView; onView: (next: R
   }
 
   if (view.status === "extended") {
-    const capped = line?.claimed && line.due && line.claimed > line.due;
     return (
       <div className={styles.panelBody}>
         <StepHelp stepId="wait-extended" title="About an extension">
-          A company can take up to two more months for a complex request. It must tell you why within the first month. The
-          due date moves only as far as the law allows.
+          {extensionHelp(view.periods)}
         </StepHelp>
         <Timeline view={view} />
         <DueBox
           view={view}
           onView={onView}
-          words={
-            capped && line?.claimed && line.due
-              ? `They said ${mediumDate(line.claimed)}. The law allows two more months at most, so the due date is ${mediumDate(line.due)}. Their date is kept in the progress.`
-              : undefined
-          }
+          words={capLine(view)}
         />
-        <p className={styles.inset}>
-          A busy period is not usually a reason the law accepts. You can say so in a reminder, or wait until{" "}
-          {line?.due ? mediumDate(line.due) : "the due date"}.
-        </p>
-        <MarkForm view={view} onView={onView} kinds={marksFor(view)} />
+        <div className={styles.noteBox}>
+          <Icon name="law" size="medium" />
+          <span className={styles.noteText}>
+            A busy period is not usually a reason the law accepts. You can say so in a reminder, or wait until{" "}
+            {line?.due ? mediumDate(line.due) : "the due date"}.
+          </span>
+        </div>
+        <MarkForm view={view} onView={onView} kinds={marksFor(view.status)} />
       </div>
     );
   }
@@ -105,13 +92,13 @@ export function WaitStep({ view, onView }: { view: RequestView; onView: (next: R
   return (
     <div className={styles.panelBody}>
       <StepHelp stepId="wait" title="About the deadline">
-        {`${name} must answer within one month of getting your request. It can take up to two more months for a complex request, if it tells you why within the first month. If the date passes, you can send a reminder or complain.`}
+        {deadlineHelp(name, view.periods)}
       </StepHelp>
       <DueBox view={view} onView={onView} />
       <div className={styles.label}>Progress</div>
       <Timeline view={view} />
-      <MarkForm view={view} onView={onView} kinds={marksFor(view)} />
-      <p className={styles.faint}>Each mark keeps its date, today unless you change it, and a note if you add one.</p>
+      <MarkForm view={view} onView={onView} kinds={marksFor(view.status)} />
+      <p className={`${styles.faint} ${styles.footNote}`}>Each mark keeps its date, today unless you change it, and a note if you add one.</p>
     </div>
   );
 }

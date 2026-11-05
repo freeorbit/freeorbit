@@ -186,6 +186,10 @@ fn scenario(name: &str, data: PathBuf) -> Result<(), String> {
     let core = open(&data).map_err(|e| e.to_string())?;
     (found.build)(&core).map_err(|e| e.to_string())?;
     println!("built scenario {name} in {}", data.display());
+    // app-testing reads this line and opens the app on that day.
+    if let Some(day) = scenarios::today_for(name) {
+        println!("today: {day}");
+    }
     Ok(())
 }
 

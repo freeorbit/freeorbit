@@ -1213,6 +1213,17 @@ export type JourneyPlace = {
 
 export type JourneyStatus = "not-started" | "in-progress" | "finished";
 
+/**  The latest answer, in date order, as the status reads it (DR-10). */
+export type LastAnswer = {
+	on: Date,
+	/**  Which of the full answer's things came, by their numbers. */
+	ticks: number[],
+	/**  How many of the full answer's things did not come. */
+	missing: number,
+	/**  It came after the due date. */
+	late: boolean,
+};
+
 /**  What the Where you live step says about a law. */
 export type LawView = {
 	id: string,
@@ -1623,6 +1634,13 @@ export type OwnSaved_Serialize =
 /**  Something needs fixing first. */
 { kind: "problems"; problems: OwnProblems_Serialize };
 
+/**  How long the law gives, in months, and its extension rule in words (DR-09). */
+export type Periods = {
+	months: number,
+	extensionMonths: number,
+	extensionWords: string,
+};
+
 export type Person = Person_Serialize | Person_Deserialize;
 
 export type Person_Deserialize = {
@@ -1995,6 +2013,12 @@ export type RequestView_Deserialize = {
 	answerItems: string[],
 	/**  The reply for when a company asks for more proof than it needs (DR-11). */
 	idReply: string,
+	/**  The company still owes an answer, so the request can be late. */
+	owesAnswer: boolean,
+	/**  The latest answer by date, when one came (DR-10). */
+	lastAnswer?: LastAnswer | null,
+	/**  The law's periods, for the words on the Wait screens. None for a request by hand. */
+	periods?: Periods | null,
 };
 
 /**  A request, open on the Requests page. */
@@ -2038,6 +2062,12 @@ export type RequestView_Serialize = {
 	answerItems: string[],
 	/**  The reply for when a company asks for more proof than it needs (DR-11). */
 	idReply: string,
+	/**  The company still owes an answer, so the request can be late. */
+	owesAnswer: boolean,
+	/**  The latest answer by date, when one came (DR-10). */
+	lastAnswer: LastAnswer | null,
+	/**  The law's periods, for the words on the Wait screens. None for a request by hand. */
+	periods: Periods | null,
 };
 
 /**  Where the user said they live. */

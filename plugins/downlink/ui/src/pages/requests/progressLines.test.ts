@@ -28,7 +28,7 @@ test("the timeline starts with the letter and reads in date order (DR-10)", () =
     }),
   );
   assert.deepEqual(out, [
-    { when: "18 Oct", what: "Sent through the web form. Due 18 Nov." },
+    { when: "18 Oct", what: "Sent through their web form. Due 18 Nov." },
     { when: "21 Oct", what: "Acknowledged. Reference NW-55102." },
     { when: "27 Oct", what: "Answered in part: 3 of 6." },
   ]);
@@ -41,7 +41,11 @@ test("the next step is the due date, a pause, the missing things, or how late it
     what: "Late 6 days · no answer since 29 Oct 2026",
     late: true,
   });
-  const part = view({ status: "answered-in-part", events: [{ id: 1, kind: "answered", on: "2026-10-27", note: "", value: "0,1,5" }] });
+  const part = view({
+    status: "answered-in-part",
+    events: [{ id: 1, kind: "answered", on: "2026-10-27", note: "", value: "0,1,5" }],
+    lastAnswer: { on: "2026-10-27", ticks: [0, 1, 5], missing: 3, late: false },
+  });
   assert.equal(missingCount(part), 3);
   assert.equal(nextStep(part, "2026-11-04").what, "Next: ask for the 3 missing things, or complain");
 });

@@ -4,15 +4,10 @@ import { ErrorLine } from "@freeorbit/ui-kit";
 import { today } from "../today.ts";
 import styles from "./Requests.module.css";
 
-/** The ticks of the last answer. */
-export function lastTicks(view: RequestView): number[] {
-  const answer = [...view.events].reverse().find((event) => event.kind === "answered");
-  return (answer?.value ?? "").split(",").filter(Boolean).map(Number);
-}
-
 /** "What came": the things a full answer has, ticked as they came. A change is kept as a new answer, today (DR-10). */
 export function WhatCame({ view, onView }: { view: RequestView; onView: (next: RequestView) => void }) {
-  const ticks = lastTicks(view);
+  // The last answer by date, as the status reads it (MOD-060).
+  const ticks = view.lastAnswer?.ticks ?? [];
   const { busy, error, run } = useAction();
 
   async function toggle(index: number) {

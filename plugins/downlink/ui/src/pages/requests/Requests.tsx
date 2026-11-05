@@ -5,6 +5,7 @@ import { ErrorLine, Icon, ListDetail, PartHeader, Select, Status } from "@freeor
 
 import { PLUGIN } from "../../plugin.ts";
 import { today } from "../today.ts";
+import { takeOpening } from "./opening.ts";
 import { companiesLine, groupRows, headerLine, rowKey } from "./rows.ts";
 import { RequestPanel } from "./RequestPanel.tsx";
 import styles from "./Requests.module.css";
@@ -29,8 +30,10 @@ export function Requests() {
   }
 
   useEffect(() => {
+    // The overview may have opened this page on one company (MOD-062).
+    const asked = takeOpening();
     void unwrap(commands.downlinkStartJourney())
-      .then(() => load())
+      .then(() => load(asked ?? undefined))
       .catch((err) => setError(errorText(err)));
   }, []);
 

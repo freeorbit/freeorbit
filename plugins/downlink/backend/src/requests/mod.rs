@@ -18,8 +18,8 @@ pub use letter::Details;
 pub use progress::{Deadline, Event, EventKind, Status};
 use store::{law_of, rights_text, stored, Stored};
 pub use view::{
-    due_for, new_choices, request, requests, ways, Due, NewChoices, Offer, RequestRow, RequestView,
-    RightChoice,
+    due_for, new_choices, request, requests, ways, Due, LastAnswer, NewChoices, Offer, Periods,
+    RequestRow, RequestView, RightChoice,
 };
 
 /// How the user sent a letter, which decides the day the company got it (DR-09).
@@ -513,12 +513,60 @@ mod tests {
             mark_sent(&ctx, id, today, SentBy::Email, today).is_err(),
             "an empty letter"
         );
+        set_rights(&ctx, id, &[RightId::Access], "", today).unwrap();
+        let ready = |ctx: &PluginContext| {
+            requests(ctx, today)
+                .unwrap()
+                .into_iter()
+                .find(|row| row.request == Some(id))
+                .unwrap()
+                .letter_ready
+        };
+        assert!(!ready(&ctx), "no words yet");
         set_letter(&ctx, id, Some("Dear Streamly, my own letter."), today).unwrap();
+        assert!(
+            ready(&ctx),
+            "a letter of their own is ready, with no name or address asked for"
+        );
         let sent = mark_sent(&ctx, id, today, SentBy::Email, today).unwrap();
         assert!(sent.deadline.is_none());
         // Moving to a covered country later does not give this request a law (DR-02).
         set_residence(&ctx, "NL", None).unwrap();
         assert!(request(&ctx, id, today).unwrap().law.is_none());
+    }
+
+    #[test]
+    fn the_last_answer_is_the_latest_by_date_and_counts_what_is_missing() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        set_residence(&ctx, "GB", None).unwrap();
+        let company = add(&ctx, "Bright Kettle", "privacy@brightkettle.example", "");
+        let sent = day("2026-04-01");
+        let id = start_request(&ctx, company, sent).unwrap();
+        set_rights(&ctx, id, &[RightId::Access], "", sent).unwrap();
+        mark_sent(&ctx, id, sent, SentBy::Email, sent).unwrap();
+        let answer = |on: &str, ticks: &[u32]| RequestMark {
+            kind: EventKind::Answered,
+            on: day(on),
+            note: String::new(),
+            value: None,
+            ticks: ticks.to_vec(),
+        };
+        let today = day("2026-05-14");
+        mark(&ctx, id, &answer("2026-05-10", &[0, 1, 2, 3, 4, 5]), today).unwrap();
+        // An older answer entered after a newer one does not become the last one.
+        let view = mark(&ctx, id, &answer("2026-04-20", &[0]), today).unwrap();
+        let last = view.last_answer.unwrap();
+        assert_eq!(
+            (last.on, last.missing, last.late),
+            (day("2026-05-10"), 0, true)
+        );
+        assert_eq!(view.status, Status::AnsweredInFull);
+        assert!(!view.owes_answer);
+        assert_eq!(
+            view.periods.map(|p| (p.months, p.extension_months)),
+            Some((1, 2))
+        );
     }
 
     #[test]

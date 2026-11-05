@@ -33,8 +33,8 @@ pub use laws::{
 pub use requests::{
     due_preview, mark, mark_sent, new_choices, request, requests, save_letter_file, set_dates,
     set_details, set_letter, set_rights, start_request, ways, Deadline, Details, Due, Event,
-    EventKind, NewChoices, Offer, RequestMark, RequestRow, RequestView, RightChoice, SentBy,
-    Status, LETTER_FILE,
+    EventKind, LastAnswer, NewChoices, Offer, Periods, RequestMark, RequestRow, RequestView,
+    RightChoice, SentBy, Status, LETTER_FILE,
 };
 pub use residence::{
     country_choices, residence, set_residence, CountryChoice, LawView, RegulatorView, Residence,

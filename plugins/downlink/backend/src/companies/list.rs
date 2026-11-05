@@ -99,6 +99,14 @@ mod tests {
         assert!(list.companies.iter().all(|company| company.email.is_some()
             || company.form.is_some()
             || company.postal.is_some()));
+        // A form opens in the browser with the letter pasted in, so it must be https (SEC-NET).
+        for form in list
+            .companies
+            .iter()
+            .filter_map(|company| company.form.as_deref())
+        {
+            assert!(form.starts_with("https://"), "{form}");
+        }
         let first = &list.companies[0];
         assert_eq!(list.get(&first.slug), Some(first));
         assert!(list.get("no-such-company").is_none());

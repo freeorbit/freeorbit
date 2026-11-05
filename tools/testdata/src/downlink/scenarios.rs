@@ -8,6 +8,10 @@ use crate::scenarios::Scenario;
 
 const DOWNLINK: &str = downlink::ID;
 
+/// The day every Downlink scenario is built around. Sent requests are dated
+/// from it, so one is late, one waits, and one is answered on this day.
+pub const TODAY: &str = "2026-05-14";
+
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
@@ -290,6 +294,19 @@ mod tests {
         );
         assert_eq!(status("Quillfeed").status, downlink::Status::Refused);
         assert_eq!(status("Parcelwise").due, Some(fixed("2026-06-16")));
+    }
+
+    #[test]
+    fn downlink_scenarios_open_on_the_day_they_are_built_around() {
+        assert_eq!(
+            crate::scenarios::today_for("downlink-wait-mixed"),
+            Some(TODAY)
+        );
+        assert_eq!(
+            crate::scenarios::today_for("fresh"),
+            None,
+            "the app on its own uses the real day"
+        );
     }
 
     #[test]

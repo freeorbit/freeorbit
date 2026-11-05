@@ -66,7 +66,7 @@ Put a label or script with spaces in quotes: `'click "I added it"'`. A step wait
 
 | Command | What it does |
 | --- | --- |
-| `start [--fresh] [--scenario <name>] [--size 800x560] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--size` opens the window at that size, to check the narrow layout (APP-25). `--fresh` wipes the throwaway data first. `--scenario` (with `--fresh`) seeds that data with a synthetic journey state from `tools/testdata`. `--real` uses the user's real data folder: only when asked. |
+| `start [--fresh] [--scenario <name>] [--size 800x560] [--real]` | Starts Vite and the app as systemd user units on the user's screen. `--size` opens the window at that size, to check the narrow layout (APP-25). `--fresh` wipes the throwaway data first. `--scenario` (with `--fresh`) seeds that data with a synthetic journey state from `tools/testdata`. A scenario whose plugin names a day (`scenario_today`) opens the app on that day, so its due dates read as the spec means. `--real` uses the user's real data folder: only when asked. |
 | `run <step> <step> ...` | Several steps in one call. See above. |
 | `go`, `click`, `type`, `text`, `eval` | One `run` step as its own command. `go`, `click`, and `type` then print the page. |
 | `console` | Console messages so far, with level and source line. |

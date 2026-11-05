@@ -2,6 +2,7 @@ import type { Event, RequestView, Status } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
 import { mediumDate, shortDate } from "../companyLines.ts";
+import { daysBetween, wayWords } from "./dueLines.ts";
 
 /** A status in the words the page uses (DR-10). Late is shown, never chosen. */
 export const STATUS_LABEL: Record<Status, string> = {
@@ -75,7 +76,7 @@ export interface TimelineItem {
 
 /** What happened, in date order, starting with the letter itself (DR-10). */
 export function timeline(view: RequestView): TimelineItem[] {
-  const way = view.sentBy === "post" ? "by post" : view.sentBy === "form" ? "through the web form" : "by email";
+  const way = wayWords(view.sentBy);
   const due = view.deadline ? ` Due ${shortDate(view.deadline.firstDue)}.` : "";
   const items: TimelineItem[] = view.sentOn ? [{ when: shortDate(view.sentOn), what: `Sent ${way}.${due}` }] : [];
   const events = [...view.events].sort((a, b) => (a.on === b.on ? a.id - b.id : a.on < b.on ? -1 : 1));
@@ -106,21 +107,19 @@ export function nextStep(view: RequestView, today: string): { what: string; late
 
 /** "14 days left", "1 day left", or "due today". */
 export function daysLeftLine(due: string, today: string): string {
-  const days = Math.round((Date.parse(`${due}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  const days = daysBetween(today, due);
   if (days <= 0) return "due today";
   return `${days} ${days === 1 ? "day" : "days"} left`;
 }
 
 /** "In 5 days", for a request due soon on the overview (dr-overview). */
 export function inDaysLine(due: string, today: string): string {
-  const days = Math.round((Date.parse(`${due}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  const days = daysBetween(today, due);
   if (days <= 0) return "Due today";
   return `In ${days} ${days === 1 ? "day" : "days"}`;
 }
 
-/** How many things of a full answer did not come, from the last answer's ticks. */
+/** How many things of a full answer did not come, from the last answer by date (MOD-060). */
 export function missingCount(view: RequestView): number {
-  const answer = [...view.events].reverse().find((event) => event.kind === "answered");
-  const ticked = (answer?.value ?? "").split(",").filter(Boolean).length;
-  return Math.max(0, view.answerItems.length - ticked);
+  return view.lastAnswer?.missing ?? 0;
 }

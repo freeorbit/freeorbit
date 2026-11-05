@@ -1,6 +1,7 @@
 import type { RequestRow, Residence } from "@freeorbit/plugin-client";
+import type { OverviewStep, StatusState } from "@freeorbit/ui-kit";
 
-import { dueSoon, lateRows, needsYou } from "./requests/rows.ts";
+import { dueSoon, lateRows, shortStatus, splitRows } from "./requests/rows.ts";
 
 /** The block the overview suggests next, and the one request it points at (DR-01). */
 export interface Suggestion {
@@ -28,11 +29,40 @@ export function suggest(residence: Residence | null, rows: RequestRow[], today: 
 
 /** The overview's blocks of requests: what is not sent, what waits, and what needs you (DR-01). */
 export function blocks(rows: RequestRow[]) {
-  const sent = rows.filter((row) => row.sentOn);
+  // The list's own groups, sorted for the overview: the soonest due, the most late.
+  const { follow, wait, ask } = splitRows(rows);
   const byDue = (a: RequestRow, b: RequestRow) => ((a.due ?? "9999") < (b.due ?? "9999") ? -1 : 1);
   return {
-    ask: rows.filter((row) => !row.sentOn),
-    wait: sent.filter((row) => !needsYou(row)).sort(byDue),
-    follow: sent.filter(needsYou).sort((a, b) => (b.lateDays ?? 0) - (a.lateDays ?? 0)),
+    ask,
+    wait: [...wait].sort(byDue),
+    follow: [...follow].sort((a, b) => (b.lateDays ?? 0) - (a.lateDays ?? 0)),
+  };
+}
+
+/** Up to three of a block's requests, as its step lines, in the list's own words. */
+export function blockSteps(rows: RequestRow[]): OverviewStep[] {
+  return rows.slice(0, 3).map((row) => {
+    const { text, state } = shortStatus(row);
+    return { label: row.company.name, status: text, state };
+  });
+}
+
+/** "2 more due later", on the frame line of a block with more than three. */
+export function more(rows: RequestRow[], words: string): string | undefined {
+  return rows.length > 3 ? `${rows.length - 3} more ${words}` : undefined;
+}
+
+/** Each block's status on its frame line (DR-01). */
+export function blockStatuses(
+  residence: Residence | null,
+  rows: RequestRow[],
+): Record<"prepare" | "ask" | "wait" | "follow", { text: string; state: StatusState }> {
+  const { ask, wait, follow } = blocks(rows);
+  const none = { text: "Not started", state: "none" as const };
+  return {
+    prepare: residence && rows.length ? { text: "Done", state: "done" } : residence ? { text: "In progress", state: "progress" } : none,
+    ask: rows.length === 0 ? none : ask.length ? { text: `${ask.length} not sent`, state: "progress" } : { text: "All sent", state: "done" },
+    wait: wait.length ? { text: `${wait.length} waiting`, state: "progress" } : none,
+    follow: follow.length ? { text: `${follow.length} need you`, state: "waiting" } : none,
   };
 }

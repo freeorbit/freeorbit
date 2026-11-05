@@ -65,6 +65,14 @@ pub fn listed() -> Vec<Listed> {
     list
 }
 
+/// The day a scenario is built around, when its plugin names one.
+pub fn today_for(name: &str) -> Option<&'static str> {
+    test_data_plugins()
+        .into_iter()
+        .find(|plugin| (plugin.scenarios)().iter().any(|s| s.name == name))
+        .and_then(|plugin| plugin.scenario_today)
+}
+
 pub fn find(name: &str) -> Option<Scenario> {
     all().into_iter().find(|s| s.name == name)
 }

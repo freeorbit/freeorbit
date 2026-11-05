@@ -1,17 +1,23 @@
 //! What the Requests page shows: the list, and one request with its letter
 //! as the user sees it now (DR-06 to DR-08).
 
+use std::collections::HashMap;
+
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
 use super::letter::{compose, long_date, Details, BLANK_ACCOUNT, BLANK_NAME};
-use super::progress::{days_late, deadline, status, Deadline, Event, Status};
+use super::progress::{
+    days_late, deadline, ordered, owes_answer, received, status, ticks, Deadline, Event, EventKind,
+    Status,
+};
 use super::store::{
-    company_of, details_for, events_for, law_of, offer_for, read, stored, Stored, SELECT,
+    all_details, all_events, details_for, events_for, law_of, offer_for, read, stored, Stored,
+    SELECT,
 };
 use super::SentBy;
-use crate::companies::mine::{my_companies, Contact, MyCompany};
+use crate::companies::mine::{my_companies, my_company, Contact, MyCompany};
 use crate::dates::{due_date, Date};
 use crate::laws::{shipped, Law, RightId};
 
@@ -27,14 +33,26 @@ pub struct Due {
 
 /// The day the company got a letter, and the day an answer is due.
 pub fn due_for(law: &Law, sent: Date, by: SentBy) -> Due {
-    let (received, guess) = match by {
-        SentBy::Post => (sent.add_days(i64::from(law.rule.post_days)), true),
-        SentBy::Email | SentBy::Form => (sent, false),
-    };
+    let (day, guess) = received(law, sent, by, None);
     Due {
-        received,
+        received: day,
         received_is_guess: guess,
-        due: due_date(received, law.rule.months),
+        due: due_date(day, law.rule.months),
+    }
+}
+
+/// Whether a letter has nothing left for the user to fill in: under a law, a
+/// name and an address; kept by hand, words of their own (DR-07).
+fn letter_ready(law: Option<&Law>, row: &Stored, details: &Details) -> bool {
+    if row.rights.is_empty() {
+        return false;
+    }
+    match law {
+        Some(_) => !details.name.trim().is_empty() && !details.account.trim().is_empty(),
+        None => row
+            .letter
+            .as_deref()
+            .is_some_and(|text| !text.trim().is_empty()),
     }
 }
 
@@ -100,6 +118,34 @@ pub struct RequestView {
     pub answer_items: Vec<String>,
     /// The reply for when a company asks for more proof than it needs (DR-11).
     pub id_reply: String,
+    /// The company still owes an answer, so the request can be late.
+    pub owes_answer: bool,
+    /// The latest answer by date, when one came (DR-10).
+    pub last_answer: Option<LastAnswer>,
+    /// The law's periods, for the words on the Wait screens. None for a request by hand.
+    pub periods: Option<Periods>,
+}
+
+/// The latest answer, in date order, as the status reads it (DR-10).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct LastAnswer {
+    pub on: Date,
+    /// Which of the full answer's things came, by their numbers.
+    pub ticks: Vec<u32>,
+    /// How many of the full answer's things did not come.
+    pub missing: u32,
+    /// It came after the due date.
+    pub late: bool,
+}
+
+/// How long the law gives, in months, and its extension rule in words (DR-09).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Periods {
+    pub months: u32,
+    pub extension_months: u32,
+    pub extension_words: String,
 }
 
 /// One right offered on the Ask step (DR-06).
@@ -114,6 +160,8 @@ pub struct RightChoice {
     pub article: Option<String>,
 }
 
+/// The rights a request can ask for. A request kept by hand has no law, so it
+/// takes the first law's wording, with no article numbers.
 pub(super) fn choices(law: Option<&Law>) -> Vec<RightChoice> {
     let Some(source) = law.or_else(|| shipped().laws.first()) else {
         return Vec::new();
@@ -179,6 +227,26 @@ fn progress_of(
     (state, line, late)
 }
 
+/// The latest answer by date, with what is missing from a full one of `items` things.
+fn last_answer(events: &[Event], items: usize, line: Option<&Deadline>) -> Option<LastAnswer> {
+    let answer = ordered(events)
+        .into_iter()
+        .rfind(|event| event.kind == EventKind::Answered)?;
+    let came: Vec<u32> = ticks(answer.value.as_deref())
+        .into_iter()
+        .filter(|tick| (*tick as usize) < items)
+        .collect();
+    let missing = u32::try_from(items.saturating_sub(came.len())).unwrap_or(u32::MAX);
+    Some(LastAnswer {
+        on: answer.on,
+        ticks: came,
+        missing,
+        late: line
+            .and_then(|line| line.due)
+            .is_some_and(|due| due < answer.on),
+    })
+}
+
 /// What a full answer contains, for the rights asked, in the letter's order (DR-10).
 fn answer_items(law: &Law, rights: &[RightId]) -> Vec<String> {
     law.rights
@@ -191,23 +259,21 @@ fn answer_items(law: &Law, rights: &[RightId]) -> Vec<String> {
 /// Every request, and every company with none yet, as of `today` (DR-01, DR-06, DR-08).
 pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, PluginError> {
     let companies = my_companies(ctx)?;
-    let stored: Vec<(Stored, Details, Vec<Event>)> = ctx.with_db(|conn| {
+    // Three queries in all, then each company's requests by its id (MOD-066).
+    let (stored, details, mut events) = ctx.with_db(|conn| {
         let mut statement = conn.prepare(&format!("{SELECT} ORDER BY id"))?;
         let rows: Vec<Stored> = statement.query_map([], read)?.collect::<Result<_, _>>()?;
-        let mut all = Vec::new();
-        for row in rows {
-            let details = details_for(conn, row.company_id)?;
-            let events = events_for(conn, row.id)?;
-            all.push((row, details, events));
-        }
-        Ok(all)
+        Ok((rows, all_details(conn)?, all_events(conn)?))
     })?;
+    let mut by_company: HashMap<u32, Vec<Stored>> = HashMap::new();
+    for row in stored {
+        by_company.entry(row.company_id).or_default().push(row);
+    }
+    let none = Details::default();
     let mut rows = Vec::new();
     for company in &companies {
-        let mine: Vec<&(Stored, Details, Vec<Event>)> = stored
-            .iter()
-            .filter(|(row, _, _)| row.company_id == company.id)
-            .collect();
+        let mine = by_company.remove(&company.id).unwrap_or_default();
+        let details = details.get(&company.id).unwrap_or(&none);
         if mine.is_empty() {
             rows.push(RequestRow {
                 company: company.clone(),
@@ -222,9 +288,11 @@ pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, Plu
                 letter_ready: false,
             });
         }
-        for (row, details, events) in mine {
+        for row in mine {
+            let events = events.remove(&row.id).unwrap_or_default();
+            let row = &row;
             let law = law_of(row.law_id.as_deref());
-            let (state, line, late) = progress_of(law, row, events, today);
+            let (state, line, late) = progress_of(law, row, &events, today);
             rows.push(RequestRow {
                 company: company.clone(),
                 request: Some(row.id),
@@ -239,9 +307,7 @@ pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, Plu
                 due: line.and_then(|line| line.due),
                 status: state,
                 late_days: late,
-                letter_ready: !row.rights.is_empty()
-                    && !details.name.trim().is_empty()
-                    && !details.account.trim().is_empty(),
+                letter_ready: letter_ready(law, row, details),
             });
         }
     }
@@ -250,7 +316,6 @@ pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, Plu
 
 /// A request, with its letter as the user sees it now.
 pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView, PluginError> {
-    let companies = my_companies(ctx)?;
     let (row, details, offer, events) = ctx.with_db(|conn| {
         let row = stored(conn, id)?;
         let details = details_for(conn, row.company_id)?;
@@ -262,7 +327,7 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         let events = events_for(conn, row.id)?;
         Ok((row, details, offer, events))
     })?;
-    let company = company_of(&companies, row.company_id)?;
+    let company = my_company(ctx, row.company_id)?;
     let law = law_of(row.law_id.as_deref());
     let written = row.sent_on.unwrap_or(today);
     let composed = law.map(|law| {
@@ -322,6 +387,7 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
     let answers = law
         .map(|law| answer_items(law, &row.rights))
         .unwrap_or_default();
+    let last_answer = last_answer(&events, answers.len(), line.as_ref());
     let company_ways = ways(&company.contact);
     Ok(RequestView {
         id: row.id,
@@ -347,6 +413,13 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         answer_items: answers,
         events,
         id_reply,
+        owes_answer: owes_answer(state),
+        last_answer,
+        periods: law.map(|law| Periods {
+            months: law.rule.months,
+            extension_months: law.rule.extension_months,
+            extension_words: law.rule.extension_words.clone(),
+        }),
     })
 }
 

@@ -1,14 +1,15 @@
 //! How a request is stored: its row in the plugin's database, and the
 //! details kept per company (DR-06 to DR-08).
 
-use freeorbit_plugin_api::rusqlite::{Connection, OptionalExtension};
+use std::collections::HashMap;
+
+use freeorbit_plugin_api::rusqlite::{Connection, OptionalExtension, Row};
 use freeorbit_plugin_api::PluginError;
 
 use super::letter::Details;
 use super::progress::{Event, EventKind};
 use super::view::Offer;
 use super::SentBy;
-use crate::companies::mine::MyCompany;
 use crate::dates::Date;
 use crate::laws::{shipped, Law, RightId};
 
@@ -41,6 +42,7 @@ pub(super) fn parse_rights(text: &str) -> Vec<RightId> {
 
 pub(super) const SELECT: &str = "SELECT id, company_id, rights, correction, law_id, letter, edited, sent_on, sent_by, received_on FROM request";
 
+/// One `request` row, in the column order of [`SELECT`].
 pub(super) fn read(
     row: &freeorbit_plugin_api::rusqlite::Row<'_>,
 ) -> freeorbit_plugin_api::rusqlite::Result<Stored> {
@@ -92,6 +94,8 @@ pub(super) fn details_for(conn: &Connection, company_id: u32) -> Result<Details,
     })
 }
 
+/// The name and address most recently used with another company, if any were
+/// filled in, to offer on a letter that has none yet (DR-07).
 pub(super) fn offer_for(conn: &Connection, company_id: u32) -> Result<Option<Offer>, PluginError> {
     Ok(conn
         .query_row(
@@ -112,12 +116,56 @@ pub(super) fn offer_for(conn: &Connection, company_id: u32) -> Result<Option<Off
         .optional()?)
 }
 
-pub(super) fn company_of(companies: &[MyCompany], id: u32) -> Result<MyCompany, PluginError> {
-    companies
-        .iter()
-        .find(|company| company.id == id)
-        .cloned()
-        .ok_or_else(|| PluginError::Other("That company is no longer on your list.".into()))
+/// The details kept for every company, in one query, for the Requests list (MOD-066).
+pub(super) fn all_details(conn: &Connection) -> Result<HashMap<u32, Details>, PluginError> {
+    let mut statement = conn.prepare(
+        "SELECT company.id, company_detail.name, company_detail.account, company.reference
+         FROM company LEFT JOIN company_detail ON company_detail.company_id = company.id",
+    )?;
+    let rows = statement.query_map([], |row| {
+        Ok((
+            row.get::<_, u32>(0)?,
+            Details {
+                name: row.get::<_, Option<String>>(1)?.unwrap_or_default(),
+                account: row.get::<_, Option<String>>(2)?.unwrap_or_default(),
+                reference: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
+            },
+        ))
+    })?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// What happened to every request, in one query, each in the order entered (MOD-066).
+pub(super) fn all_events(conn: &Connection) -> Result<HashMap<u32, Vec<Event>>, PluginError> {
+    let mut statement = conn.prepare(
+        "SELECT request_id, id, kind, on_date, note, value FROM request_event ORDER BY id",
+    )?;
+    let rows = statement.query_map([], |row| Ok((row.get::<_, u32>(0)?, event_row(row, 1)?)))?;
+    let mut all: HashMap<u32, Vec<Event>> = HashMap::new();
+    for row in rows {
+        let (request, event) = row?;
+        if let Some(event) = event {
+            all.entry(request).or_default().push(event);
+        }
+    }
+    Ok(all)
+}
+
+/// One `request_event` row from column `at` on: id, kind, day, note, value.
+/// A kind or a day this build cannot read is skipped.
+fn event_row(row: &Row<'_>, at: usize) -> freeorbit_plugin_api::rusqlite::Result<Option<Event>> {
+    let kind: String = row.get(at + 1)?;
+    let on: String = row.get(at + 2)?;
+    Ok(match (EventKind::parse(&kind), on.parse()) {
+        (Some(kind), Ok(on)) => Some(Event {
+            id: row.get(at)?,
+            kind,
+            on,
+            note: row.get(at + 3)?,
+            value: row.get(at + 4)?,
+        }),
+        _ => None,
+    })
 }
 
 pub(super) fn law_of(law_id: Option<&str>) -> Option<&'static Law> {
@@ -129,29 +177,10 @@ pub(super) fn events_for(conn: &Connection, request: u32) -> Result<Vec<Event>, 
     let mut statement = conn.prepare(
         "SELECT id, kind, on_date, note, value FROM request_event WHERE request_id = ?1 ORDER BY id",
     )?;
-    let rows = statement.query_map([request], |row| {
-        let kind: String = row.get(1)?;
-        let on: String = row.get(2)?;
-        Ok((
-            row.get::<_, u32>(0)?,
-            kind,
-            on,
-            row.get::<_, String>(3)?,
-            row.get::<_, Option<String>>(4)?,
-        ))
-    })?;
+    let rows = statement.query_map([request], |row| event_row(row, 0))?;
     let mut events = Vec::new();
-    for row in rows {
-        let (id, kind, on, note, value) = row?;
-        if let (Some(kind), Ok(on)) = (EventKind::parse(&kind), on.parse()) {
-            events.push(Event {
-                id,
-                kind,
-                on,
-                note,
-                value,
-            });
-        }
+    for event in rows {
+        events.extend(event?);
     }
     Ok(events)
 }

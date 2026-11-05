@@ -91,9 +91,22 @@
 
 .panel {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
+}
+
+/* A step that fills the panel, with its footer at the foot. */
+.stepFill {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.stepFill > .actions {
+  margin-top: auto;
 }
 
 .titleRow {
@@ -140,6 +153,10 @@
   list-style: none;
 }
 
+.choices {
+  gap: var(--space-3);
+}
+
 .path > li {
   display: flex;
   flex-direction: column;
@@ -182,14 +199,17 @@
   list-style: none;
 }
 
-.choice,
+/* The Ask choices are a plain list, as in dr-requests-ask. */
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
 .way {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
 }
 
 .ways {
@@ -439,8 +459,16 @@ label.choice {
 
 .panelBody {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+/* The line at the panel's foot, above a divider, as in the Wait frames. */
+.footNote {
+  margin-top: auto;
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
 }
 
 .label {
@@ -492,7 +520,7 @@ label.choice {
 .box {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   max-width: 640px;
   margin-top: var(--space-2);
   border: 1px solid var(--color-border);
@@ -574,4 +602,64 @@ label.choice {
   min-height: 28px;
   padding: 0 var(--space-2);
   font-size: var(--font-size-small);
+}
+
+.duePreview {
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+/* A one-line note in a box, with an icon or a title, as the frames' "box hstack". */
+.noteBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+}
+
+.noteBox > svg {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.noteTitle {
+  font-weight: 600;
+}
+
+.noteText {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.pausedNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: var(--color-surface-raised);
+}
+
+.pausedNote > svg {
+  flex: none;
+  color: var(--color-status-waiting);
+}
+
+.box > p {
+  margin: 0;
+}
+
+/* Checkboxes in the accent, at the frames' size. */
+.panel input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--color-accent-strong);
+}
+
+.stepFill > .sectionTop {
+  margin-top: 0;
 }

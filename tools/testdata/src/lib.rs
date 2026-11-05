@@ -56,6 +56,10 @@ pub struct TestDataPlugin {
     /// What to type where, for a scenario that needs the mail server.
     /// `{port}` is GreenMail's IMAP port.
     pub scenario_hint: fn(&str) -> Option<&'static str>,
+    /// The day, `YYYY-MM-DD`, that the plugin's scenarios are built around.
+    /// app-testing opens the app on that day, so due dates read as the spec
+    /// means them. None means the real day.
+    pub scenario_today: Option<&'static str>,
     /// None when this plugin puts nothing on the mail server.
     pub mail_server_seed: Option<MailServerSeed>,
 }

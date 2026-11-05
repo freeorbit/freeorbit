@@ -12,6 +12,8 @@ fn fixtures() -> &'static Path {
 fn records_become_companies_sorted_and_trimmed_and_churches_are_left_out() {
     let imported = import(fixtures(), "abc123", "2026-11-05").unwrap();
     assert_eq!(imported.left_out, 1);
+    // Lumen Grocer's form is plain http, so it is dropped and counted (SEC-NET).
+    assert_eq!(imported.plain_forms, 1);
     let list = &imported.list;
     assert_eq!(
         (

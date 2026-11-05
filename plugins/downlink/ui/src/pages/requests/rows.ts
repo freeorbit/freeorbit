@@ -1,6 +1,7 @@
 import type { RequestRow } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
+import { daysBetween } from "./dueLines.ts";
 import { rowStatus } from "./progressLines.ts";
 
 /** One row of the Requests list, as the list draws it. */
@@ -25,16 +26,27 @@ export function rowKey(row: RequestRow): string {
   return row.request == null ? `company-${row.company.id}` : `request-${row.request}`;
 }
 
+/** A row's short status: the sent status, or how far the letter is (one rule for the list and the overview). */
+export function shortStatus(row: RequestRow): { text: string; state: StatusState } {
+  if (row.sentOn) return rowStatus(row.status, row.due, row.lateDays);
+  if (row.request != null && row.letterReady) return { text: "Letter ready", state: "waiting" };
+  return { text: "Not sent", state: "none" };
+}
+
 function listRow(row: RequestRow): ListRow {
   const asked = row.asked.length ? row.asked.join(", ") : "Not started";
-  if (row.sentOn) {
-    const { text, state } = rowStatus(row.status, row.due, row.lateDays);
-    return { key: rowKey(row), row, detail: asked, status: text, state };
-  }
-  if (row.request != null && row.letterReady) {
-    return { key: rowKey(row), row, detail: asked, status: "Letter ready", state: "waiting" };
-  }
-  return { key: rowKey(row), row, detail: asked, status: "Not sent", state: "none" };
+  const { text, state } = shortStatus(row);
+  return { key: rowKey(row), row, detail: asked, status: text, state };
+}
+
+/** The rows of each group, in list order: what needs you, what waits, what is not sent (DR-01). */
+export function splitRows(rows: RequestRow[]): { follow: RequestRow[]; wait: RequestRow[]; ask: RequestRow[] } {
+  const sent = rows.filter((row) => row.sentOn);
+  return {
+    follow: sent.filter(needsYou),
+    wait: sent.filter((row) => !needsYou(row)),
+    ask: rows.filter((row) => !row.sentOn),
+  };
 }
 
 /** Whether a sent request needs the user: late, answered, or refused (DR-01). */
@@ -49,20 +61,12 @@ export function needsYou(row: RequestRow): boolean {
 
 /** Follow up for what needs you, Wait for the rest sent, Ask for what is not sent. Empty groups are left out. */
 export function groupRows(rows: RequestRow[]): RowGroup[] {
-  const sent = rows.filter((row) => row.sentOn);
-  const follow = sent.filter(needsYou).map(listRow);
-  const wait = sent.filter((row) => !needsYou(row)).map(listRow);
-  const ask = rows.filter((row) => !row.sentOn).map(listRow);
+  const { follow, wait, ask } = splitRows(rows);
   return [
-    { id: "follow" as const, label: "Follow up", rows: follow },
-    { id: "wait" as const, label: "Wait", rows: wait },
-    { id: "ask" as const, label: "Ask", rows: ask },
+    { id: "follow" as const, label: "Follow up", rows: follow.map(listRow) },
+    { id: "wait" as const, label: "Wait", rows: wait.map(listRow) },
+    { id: "ask" as const, label: "Ask", rows: ask.map(listRow) },
   ].filter((group) => group.rows.length > 0);
-}
-
-/** Days until a date, from today. */
-function daysUntil(date: string, today: string): number {
-  return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
 }
 
 /** Sent requests due within seven days and not late (DR-01). */
@@ -70,7 +74,7 @@ export function dueSoon(rows: RequestRow[], today: string): RequestRow[] {
   return rows
     .filter((row) => row.sentOn && row.due && row.lateDays == null && !needsYou(row) && row.status !== "waiting-on-id")
     .filter((row) => {
-      const days = daysUntil(row.due ?? today, today);
+      const days = daysBetween(today, row.due ?? today);
       return days >= 0 && days <= 7;
     })
     .sort((a, b) => ((a.due ?? "") < (b.due ?? "") ? -1 : 1));

@@ -3,8 +3,8 @@ import { useState, type ReactNode } from "react";
 import { commands, type EventKind, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine } from "@freeorbit/ui-kit";
 
-import { mediumDate } from "../companyLines.ts";
 import { today } from "../today.ts";
+import { extensionLimitLine } from "./dueLines.ts";
 import styles from "./Requests.module.css";
 
 const MARKS: { kind: EventKind; label: string; title: (name: string) => string }[] = [
@@ -85,7 +85,7 @@ export function MarkForm({
               "mark-value",
               "New due date they gave",
               <input id="mark-value" type="date" className={styles.input} value={value} min={on} onChange={(event) => setValue(event.target.value)} />,
-              view.deadline ? `The law allows two more months at most: until ${mediumDate(view.deadline.cap)}. Their date is kept, and the due date stops there.` : undefined,
+              extensionLimitLine(view),
             )}
           {kind === "refused" &&
             field("mark-value", "The reason they gave", <input id="mark-value" className={styles.input} value={value} onChange={(event) => setValue(event.target.value)} />)}

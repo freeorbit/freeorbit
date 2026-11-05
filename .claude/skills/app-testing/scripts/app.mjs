@@ -262,10 +262,13 @@ const commands = {
     const dataHome = real ? null : DATA;
     if (fresh && dataHome) rmSync(dataHome, { recursive: true, force: true });
     if (dataHome) mkdirSync(dataHome, { recursive: true });
+    let scenarioToday = null;
     if (scenario) {
       const res = sh("cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--", "scenario", scenario, "--data", APP_DATA(dataHome)], { cwd: REPO });
       if (!res.ok) throw new Error(`scenario ${scenario} failed:\n${res.out.trim()}`);
       console.log(res.out.trim());
+      // A scenario built around a day opens the app on that day, so due dates read as the spec means.
+      scenarioToday = res.out.match(/^today: (\d{4}-\d{2}-\d{2})$/m)?.[1] ?? null;
     }
 
     if (!(await viteUp())) {
@@ -285,6 +288,7 @@ const commands = {
       env.FREEORBIT_WINDOW_SIZE = size;
     }
     if (dataHome) env.XDG_DATA_HOME = dataHome;
+    if (scenarioToday) env.FREEORBIT_TODAY = scenarioToday;
     if (process.env.FREEORBIT_TEST_MODEL) env.FREEORBIT_TEST_MODEL = "1";
     for (const key of ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR"]) if (process.env[key]) env[key] = process.env[key];
     if (!env.DISPLAY && !env.WAYLAND_DISPLAY) {
@@ -295,7 +299,7 @@ const commands = {
       env,
       limits: ["-p", `MemoryMax=${MEMORY_MAX}`, "-p", "MemorySwapMax=0", "-p", `RuntimeMaxSec=${RUNTIME_MAX_SEC}`],
     });
-    saveState({ dataHome, scenario, startedAt: new Date().toISOString() });
+    saveState({ dataHome, scenario, today: scenarioToday, startedAt: new Date().toISOString() });
 
     // The debug build rewrites the TypeScript bindings at launch, which makes
     // Vite reload the page once. Wait for a page that has rendered and stays.
@@ -306,7 +310,7 @@ const commands = {
       try {
         const page = await withPage((p) => p.evaluate(PAGE_TEXT).then(JSON.parse));
         if (page.text.trim() && last && page.text === last.text && page.url === last.url) {
-          console.log(`started (on your screen, data: ${dataHome ?? "real data folder"})`);
+          console.log(`started (on your screen${scenarioToday ? `, today ${scenarioToday}` : ""}, data: ${dataHome ?? "real data folder"})`);
           printPage(page);
           return;
         }

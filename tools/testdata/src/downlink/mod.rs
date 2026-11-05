@@ -25,6 +25,7 @@ pub fn plugin() -> TestDataPlugin {
         choose_archive,
         scenarios: scenarios::all,
         scenario_hint: |_| None,
+        scenario_today: Some(scenarios::TODAY),
         mail_server_seed: None,
     }
 }

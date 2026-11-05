@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: 7984e1b on 2026-11-05, diff, plus uncommitted changes.
-Deep reviewed: dcf7cfa on 2026-11-05.
+Last reviewed: 8114e1f on 2026-11-05, diff, plus uncommitted changes.
+Deep reviewed: 8114e1f on 2026-11-05.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `b38b89d..7984e1b` and uncommitted | 2026-11-05 | diff |
-| `dcf7cfa..b38b89d` and uncommitted | 2026-11-05 | diff |
+None.
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,14 +26,16 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
+| [MOD-065](#mod-065) | Low | deferred | requests/ has 18 code files, and the Wait pieces form a group | plugins/downlink/ui/src/pages/requests |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
+| [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [MOD-044](#mod-044) | Low | deferred | The catalog TUI's app.rs is 898 lines and holds four jobs | tools/catalog/src/tui/app.rs:1 |
+| [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
+| [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
 | [MOD-046](#mod-046) | Low | deferred | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-041](#mod-041) | Low | deferred | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
 | [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
-| [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [ARCH-008](#arch-008) | Medium | deferred | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 
@@ -44,25 +43,107 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-059](#mod-059) | Low | fixed | requests/mod.rs is 783 lines, with types, storage, views, and the save file | plugins/downlink/backend/src/requests/mod.rs:1 |
-| [ERR-009](#err-009) | Info | fixed | mark_sent checks 'already sent' outside the write | plugins/downlink/backend/src/requests/mod.rs:460 |
-| [MOD-058](#mod-058) | Low | fixed | SendStep and LetterStep are over 100 lines each | plugins/downlink/ui/src/pages/requests/SendStep.tsx:30 |
-| [MOD-057](#mod-057) | Low | fixed | The ways a company takes requests are worked out twice | plugins/downlink/backend/src/requests/mod.rs:584 |
-| [MOD-056](#mod-056) | Low | fixed | pick folds every name on the list once per picked company | plugins/downlink/backend/src/companies/mine.rs:303 |
-| [ERR-008](#err-008) | Low | fixed | Two company-screen calls drop a failure without a message | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
-| [MOD-055](#mod-055) | Low | fixed | companies/mine.rs holds validation, search, and storage in one 657-line file | plugins/downlink/backend/src/companies/mine.rs:1 |
-| [MOD-048](#mod-048) | Medium | fixed | Journey status is copied into each plugin | plugins/downlink/backend/src/lib.rs:27 |
-| [NAME-004](#name-004) | Low | fixed | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
-| [UI-007](#ui-007) | Low | fixed | AppLogo uses an inline style for a fixed value | apps/desktop/src/shell/AppLogo.tsx:6 |
-| [CMT-014](#cmt-014) | Low | fixed | Two comments disagree on which chunk brings the overview's counts | plugins/downlink/backend/src/lib.rs:37 |
-| [MOD-053](#mod-053) | Low | fixed | Which country names take "the" is a hand list in the UI | plugins/downlink/ui/src/pages/places.ts:4 |
-| [MOD-052](#mod-052) | Low | fixed | Laws::law has no caller | plugins/downlink/backend/src/laws.rs:122 |
-| [TEST-005](#test-005) | Low | fixed | The committed coverage check reads only Uplink's file | tools/testdata/src/coverage.rs:280 |
-| [NAME-006](#name-006) | Low | fixed | "Place" means a journey position in core and a country in Downlink | plugins/downlink/backend/src/residence.rs:43 |
-| [MOD-050](#mod-050) | Low | fixed | Where you live's status is worked out twice, and Prepare's Companies note is fixed text | plugins/downlink/ui/src/pages/prepare/Prepare.tsx:20 |
-| [MOD-049](#mod-049) | Medium | fixed | StepHelp is copied byte for byte into each plugin UI | plugins/downlink/ui/src/StepHelp.tsx:1 |
+| [CMT-016](#cmt-016) | Low | fixed | Store helpers whose names do not say what they do have no comment | plugins/downlink/backend/src/requests/store.rs:95 |
+| [ERR-011](#err-011) | Low | fixed | The company import tool's public functions return a bare String | plugins/downlink/tools/companies/src/lib.rs:72 |
+| [MOD-068](#mod-068) | Low | fixed | Ask keeps its own hand list of rights | plugins/downlink/ui/src/pages/requests/AskStep.tsx:10 |
+| [MOD-067](#mod-067) | Low | fixed | The received day is worked out twice in Rust | plugins/downlink/backend/src/requests/view.rs:29 |
+| [MOD-066](#mod-066) | Low | fixed | The Requests list filters every request for each company, with two queries per request | plugins/downlink/backend/src/requests/view.rs:206 |
+| [MOD-064](#mod-064) | Low | fixed | Two new Wait components and the overview are over 100 lines | plugins/downlink/ui/src/pages/requests/IdBox.tsx:15 |
+| [ERR-010](#err-010) | Low | fixed | Ask drops a failed choices load and shows Loading for good | plugins/downlink/ui/src/pages/requests/AskStep.tsx:36 |
+| [TEST-006](#test-006) | Low | fixed | Wait-step decisions in the UI have no test | plugins/downlink/ui/src/pages/requests/DueBox.tsx:12 |
+| [MOD-063](#mod-063) | Low | fixed | The deadline rule is written into the Wait screens while the law files hold it | plugins/downlink/ui/src/pages/requests/WaitStep.tsx:86 |
+| [UI-008](#ui-008) | Low | fixed | Letter ready in the list does not match the panel's check for a request kept by hand | plugins/downlink/backend/src/requests/view.rs:242 |
+| [MOD-062](#mod-062) | Low | fixed | Open <company> on the overview opens the Requests page on its first row, not that company | plugins/downlink/ui/src/pages/overviewParts.ts:21 |
+| [MOD-061](#mod-061) | Low | fixed | The overview and the Requests list group and label rows separately, and small helpers are copied | plugins/downlink/ui/src/pages/overviewParts.ts:30 |
+| [MOD-060](#mod-060) | Low | fixed | The UI works out a request's status rules again, and picks the last answer in a different order from Rust | plugins/downlink/ui/src/pages/requests/DueBox.tsx:59 |
+| [CMT-015](#cmt-015) | Low | fixed | Two comments say the opener allows only http and https, but it now allows mailto | apps/desktop/src-tauri/capabilities/default.json:4 |
+| [SEC-047](#sec-047) | Low | fixed | Nothing checks that a shipped company's request form is https | plugins/downlink/tools/companies/src/lib.rs:55 |
 
 ## Open
+
+### MOD-065
+
+**requests/ has 18 code files, and the Wait pieces form a group**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Found | 2026-11-05 |
+| Evidence | structure.txt: `plugins/downlink/ui/src/pages/requests: 18 code files`. Seven belong to Wait and five to Send; chunk 31 adds Follow up. |
+| Why it matters | The folder is past the line and still growing. |
+| Suggestion | Move them to `requests/wait/` and `requests/send/` in their own commit. |
+| Decision | Defer to chunk 31: move into wait/ and send/ in its own commit, 2026-11-05. |
+
+### MOD-051
+
+**A new plugin in test data also touches the stamp list and writes four stub entry points**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ADD |
+| Note | 2026-11-05: chunk 30 adds scenario_today, another field every plugin row writes (tools/testdata/src/lib.rs:62). |
+| Found | 2026-11-04 |
+| Evidence | `stamp.rs` keeps its own plugin list apart from the registry. `downlink/mod.rs` writes `generate`, `write_fixtures`, `shape_check`, and `choose_archive` only to return `Err`, because `TestDataPlugin` requires them. |
+| Why it matters | `project-structure.md` says a new plugin adds one registry row. |
+| Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
+| Decision | Defer, 2026-11-05 |
+
+### MOD-043
+
+**tools/catalog/src has 20 files of three kinds**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Note | 2026-11-05: now plugins/uplink/tools/catalog/src, 21 code files. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | 20 direct code files. check.rs next to checks.rs is a real trap for a reader. |
+| Why it matters | A reader cannot tell a command from shared plumbing. |
+| Suggestion | Group the commands in a commands folder. |
+| Decision | Defer, 2026-11-03: do when those files next change. |
+
+### MOD-044
+
+**The catalog TUI's app.rs is 898 lines and holds four jobs**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-SIZE |
+| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. 2026-11-03: split into picker.rs, mouse.rs, review.rs and work.rs, but tui/app.rs is 602 lines, just over the 600 flag. The ticks (:520-543) and typing (:544-595) could go into one more impl App file. 2026-11-05: now plugins/uplink/tools/catalog/src/tui/app.rs, 602 lines, still over 600. |
+| Found | 2026-11-03 |
+| Evidence | `tools/catalog/src/tui/app.rs` is 898 lines, over the 600 flag. It holds the file picker (`:61-117`, `picker_key` at `:847-882`), the mouse (`:525-592`), the model and apply steps (`:418-481`), and the screen state with its keys. `tools/catalog/tests/tui.rs` tests it through `App::new`. |
+| Why it matters | A change to the picker, the mouse, or the work steps means reading the whole file. |
+| Suggestion | Move the picker to `picker.rs` and the mouse to `mouse.rs`, each as its own `impl App` block, since `picker_key` changes `App`. Keep the state and keys in `app.rs`. |
+| Decision | Defer, two lines over in a maintainer tool, 2026-11-03. |
+
+### NAME-004
+
+**Ask has four meanings in the assistant code**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-NAME |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: the type is ModelRequest (chat.rs:129), but proposal.rs:71, :86 and :107 still name the value ask, against the word list (project-structure.md:179). Fixed in chunk 19g, 2026-11-03. 2026-11-04: still present at crates/core/src/ai/chat.rs:421, fn ask for a model request. The proposal.rs lines are gone. Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. 2026-11-05: still present. actions.rs:140 names a ModelRequest closure `ask` (chat.rs:144), also in the test at chat.rs:469. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | Ask (chat.rs:118), ProposalAsk (assistant.rs:31), ToolAsk and asking (types.rs:56, :65), PlannedTool.ask and ToolPermission::Ask. |
+| Why it matters | A reader works out from context which is meant, in code that decides what is sent where. |
+| Suggestion | Name the request ModelRequest, and add a line to the word list. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
 
 ### MOD-054
 
@@ -79,39 +160,6 @@ Three groups, by what is left to do:
 | Why it matters | A reader has to hold three states at once to change one. |
 | Suggestion | Split into `Retired`, `RetireChoice`, and `RetireDialog`. |
 | Decision | Defer, 2026-11-05 |
-
-### MOD-051
-
-**A new plugin in test data also touches the stamp list and writes four stub entry points**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-ADD |
-| Found | 2026-11-04 |
-| Evidence | `stamp.rs` keeps its own plugin list apart from the registry. `downlink/mod.rs` writes `generate`, `write_fixtures`, `shape_check`, and `choose_archive` only to return `Err`, because `TestDataPlugin` requires them. |
-| Why it matters | `project-structure.md` says a new plugin adds one registry row. |
-| Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
-| Decision | Defer, 2026-11-05 |
-
-### MOD-044
-
-**The catalog TUI's app.rs is 898 lines and holds four jobs**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-SIZE |
-| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. 2026-11-03: split into picker.rs, mouse.rs, review.rs and work.rs, but tui/app.rs is 602 lines, just over the 600 flag. The ticks (:520-543) and typing (:544-595) could go into one more impl App file. |
-| Found | 2026-11-03 |
-| Evidence | `tools/catalog/src/tui/app.rs` is 898 lines, over the 600 flag. It holds the file picker (`:61-117`, `picker_key` at `:847-882`), the mouse (`:525-592`), the model and apply steps (`:418-481`), and the screen state with its keys. `tools/catalog/tests/tui.rs` tests it through `App::new`. |
-| Why it matters | A change to the picker, the mouse, or the work steps means reading the whole file. |
-| Suggestion | Move the picker to `picker.rs` and the mouse to `mouse.rs`, each as its own `impl App` block, since `picker_key` changes `App`. Keep the state and keys in `app.rs`. |
-| Decision | Defer, two lines over in a maintainer tool, 2026-11-03. |
 
 ### MOD-046
 
@@ -180,22 +228,6 @@ Three groups, by what is left to do:
 | Suggestion | Split Prepare by its sections, and move status logic into a pure helper. |
 | Decision | Defer, 2026-11-03: do when those files next change. |
 
-### MOD-043
-
-**tools/catalog/src has 20 files of three kinds**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FOLDER |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | 20 direct code files. check.rs next to checks.rs is a real trap for a reader. |
-| Why it matters | A reader cannot tell a command from shared plumbing. |
-| Suggestion | Group the commands in a commands folder. |
-| Decision | Defer, 2026-11-03: do when those files next change. |
-
 ### ARCH-008
 
 **The shell and core carry the Gmail plugin's guide wording**
@@ -231,43 +263,94 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-059
+### CMT-016
 
-**requests/mod.rs is 783 lines, with types, storage, views, and the save file**
+**Store helpers whose names do not say what they do have no comment**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | CS-SIZE |
-| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. |
+| Rule | CS-CMT |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
 | Found | 2026-11-05 |
-| Evidence | 595 lines of code before the inline tests at 596, and 783 in all. |
-| Why it matters | Past the 600-line flag, and chunks 30 to 32 add to this module. |
-| Suggestion | Split into `requests/store.rs` (the stored row and SQL) and `requests/view.rs` (RequestView and request). |
-| Decision | Accept, fix now in chunk 29, 2026-11-05 |
+| Evidence | `store.rs:95` `offer_for`, `:44` `read`, and `view.rs:117` `choices` (falls back to the first law) have no comment. |
+| Why it matters | Their rules cannot be seen from their names. |
+| Suggestion | Add one line to each. |
+| Decision | Accept, fix now, 2026-11-05. |
 
-### ERR-009
+### ERR-011
 
-**mark_sent checks 'already sent' outside the write**
+**The company import tool's public functions return a bare String**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Info |
+| Severity | Low |
 | Confidence | Medium |
-| Rule | CS-STATE |
-| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. |
+| Rule | CS-ERR |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
 | Found | 2026-11-05 |
-| Evidence | `mark_sent` checks `sent_on` through `request()`, then updates in a second `with_db` with no `AND sent_on IS NULL`. The other setters check and write in one `with_db`. The commands are synchronous today, so they cannot interleave. |
-| Why it matters | The guard is not where the write is, which a later async command or second writer would expose. |
-| Suggestion | Add `AND sent_on IS NULL` to the UPDATE and treat 0 rows changed as already sent. |
-| Decision | Accept, fix now in chunk 29, 2026-11-05 |
+| Evidence | `lib.rs:72` `import` and `:111` `write` return `Result<_, String>`. Uplink's catalog tool has `CatalogError` (from ERR-007). |
+| Why it matters | The two plugin tools now differ, and CS-ERR asks for the crate's error type. |
+| Suggestion | Add a small error type, as the catalog tool does. |
+| Decision | Accept, fix now, 2026-11-05. |
 
-### MOD-058
+### MOD-068
 
-**SendStep and LetterStep are over 100 lines each**
+**Ask keeps its own hand list of rights**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `AskStep.tsx:10` `const ORDER: RightId[]`, used by `toggle` (`:51-53`). Rust already orders rights (`RightId::ALL`). |
+| Why it matters | A right added to a law file and `RightId` would show, and toggling it would drop it silently. |
+| Suggestion | Order by `choices.map(c => c.id)`. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-067
+
+**The received day is worked out twice in Rust**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `view.rs:29-39` `due_for` repeats `progress.rs:100-106` `received`. `due_preview` uses the first and `deadline` the second. |
+| Why it matters | The preview and the saved due date come from two copies of one rule. |
+| Suggestion | Have `due_for` call `received(law, sent, by, None)`. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-066
+
+**The Requests list filters every request for each company, with two queries per request**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-LIST |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `view.rs:206-210` filters stored rows inside the loop over companies; `:198-201` runs `details_for` and `events_for` per request; `request()` loads every company to find one. The overview polls every 5 s. |
+| Why it matters | The work grows faster than the data. Same case as MOD-056. |
+| Suggestion | Group by company once, read details and events in one query each, and have `request()` read one company. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-064
+
+**Two new Wait components and the overview are over 100 lines**
 
 | Field | Value |
 | --- | --- |
@@ -275,50 +358,16 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-FUNC |
-| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
 | Found | 2026-11-05 |
-| Evidence | `SendStep` runs about 188 lines (30-218): the due preview, three handlers, three near-identical way rows, and a nested due-line expression with no test. `LetterStep` runs about 143 lines. |
-| Why it matters | A reader has to hold four jobs to change one. |
-| Suggestion | A `WayRow` component, a tested `dueLine` helper, and LetterStep's details form split out. |
-| Decision | Accept, fix now in chunk 29, 2026-11-05 |
+| Evidence | `DueBox.tsx:20` is 121 lines, `IdBox.tsx:15` 129, `Overview.tsx:49` 155 (structure.txt). Each holds two jobs. |
+| Why it matters | A reader has to hold two jobs to change one. |
+| Suggestion | Split DueBox into DueSummary and ChangeDates, IdBox into ProofBox and ReplyBox, and give Overview a LateAndSoon component. |
+| Decision | Accept, fix now, 2026-11-05. |
 
-### MOD-057
+### ERR-010
 
-**The ways a company takes requests are worked out twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `requests::ways` is called only from its own test. `SendStep.tsx:24-27` works out the same email, form, post order from the contact, and repeats the labels at lines 124, 138, 158, and 195. |
-| Why it matters | The tested rule is not the one that runs, and a fourth way would touch both. |
-| Suggestion | Send the ways in `RequestView`, worked out by the Rust `ways`, and have the UI read them. |
-| Decision | Accept, fix now in chunk 29, 2026-11-05 |
-
-### MOD-056
-
-**pick folds every name on the list once per picked company**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-LIST |
-| Note | Fixed in chunk 28's commit on downlink/chunk-28-companies, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `pick` (`mine.rs:303-315`) calls `by_name` for each slug, and `by_name` (`:208-223`) reads and folds every row each time: about k times n folds. |
-| Why it matters | Work grows with the list for each new item, which CS-LIST rules out. |
-| Suggestion | Build the set of folded names once before the loop in `pick`, and add each new name to it. |
-| Decision | Accept, fix now in chunk 28, 2026-11-05 |
-
-### ERR-008
-
-**Two company-screen calls drop a failure without a message**
+**Ask drops a failed choices load and shows Loading for good**
 
 | Field | Value |
 | --- | --- |
@@ -326,135 +375,16 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-ERR |
-| Note | Fixed in chunk 28's commit on downlink/chunk-28-companies, 2026-11-05. |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
 | Found | 2026-11-05 |
-| Evidence | `AddCompany.tsx:40` calls `downlinkCheckOwn` and `Companies.tsx:77` calls `downlinkMyCompanies`, each with `.then` and no `catch`. After startup the global handler drops the rejection. |
-| Why it matters | In AddCompany, Save stays disabled with no reason given. In Companies, the list stays stale with no error. |
-| Suggestion | Catch both and show the message with `setError` and `ErrorLine`, as the search effect does. |
-| Decision | Accept, fix now in chunk 28, 2026-11-05 |
+| Evidence | `AskStep.tsx:36-38` sets empty choices on failure with no error; `:65` shows "Loading the choices…" whenever `choices` is empty. |
+| Why it matters | The user waits on a load that already failed. Same pattern as ERR-008. |
+| Suggestion | Keep the error and show it with `ErrorLine`; show Loading only while the call runs. |
+| Decision | Accept, fix now, 2026-11-05. |
 
-### MOD-055
+### TEST-006
 
-**companies/mine.rs holds validation, search, and storage in one 657-line file**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-SIZE |
-| Note | Fixed in chunk 28's commit on downlink/chunk-28-companies, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | `mine.rs` has 432 lines of code before its tests at line 434, and 657 in all: wire types (16-124), own-company validation (126-178), the shipped-list search (225-291), and storage (180-223, 293-432). |
-| Why it matters | The code alone is past the ~400-line target and the file is past the 600-line flag. A change to the email rule, the search order, or removal opens the same file. |
-| Suggestion | Move `check_own`, `email_ok`, `form_ok`, and `OwnProblems` to `companies/own.rs`, and `search`, `search_in`, `ListMatch`, and `ListSearch` to `companies/search.rs`. Leave storage in `mine.rs`. |
-| Decision | Accept, fix now in chunk 28, 2026-11-05 |
-
-### MOD-048
-
-**Journey status is copied into each plugin**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed on app/shared-journey-status: JourneyStatus and PluginContext::journey_status/start_journey are in plugin-api with one test; both plugins re-export the enum, bindings hold one JourneyStatus, 2026-11-05. |
-| Found | 2026-11-04 |
-| Evidence | `JourneyStatus`, `journey_status`, and `start_journey` in `downlink/backend/src/lib.rs` match `uplink/backend/src/lib.rs:134-138` and `:264-291`. Both migrations create the same `journey` table. Downlink needs a serde rename, and `bindings.ts` holds two identical union types. |
-| Why it matters | APP-09 is an app story. Each new plugin copies the table, enum, functions, and rename. |
-| Suggestion | Put `JourneyStatus` and the journey read and start in `plugin-api`, with one test, and have the plugins call it. |
-| Decision | Accept, fix in a session of its own, 2026-11-05 |
-
-### NAME-004
-
-**Ask has four meanings in the assistant code**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-NAME |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: the type is ModelRequest (chat.rs:129), but proposal.rs:71, :86 and :107 still name the value ask, against the word list (project-structure.md:179). Fixed in chunk 19g, 2026-11-03. 2026-11-04: still present at crates/core/src/ai/chat.rs:421, fn ask for a model request. The proposal.rs lines are gone. Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
-| Found | 2026-11-03 at 14fa2e9 |
-| Evidence | Ask (chat.rs:118), ProposalAsk (assistant.rs:31), ToolAsk and asking (types.rs:56, :65), PlannedTool.ask and ToolPermission::Ask. |
-| Why it matters | A reader works out from context which is meant, in code that decides what is sent where. |
-| Suggestion | Name the request ModelRequest, and add a line to the word list. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
-
-### UI-007
-
-**AppLogo uses an inline style for a fixed value**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-UI |
-| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
-| Found | 2026-11-04 |
-| Evidence | `style={{ flex: "none" }}` is not computed. |
-| Why it matters | CS-UI allows an inline style only for a computed value. |
-| Suggestion | Use a class in a module. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
-
-### CMT-014
-
-**Two comments disagree on which chunk brings the overview's counts**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
-| Found | 2026-11-04 |
-| Evidence | `lib.rs:37` says chunks 28 to 31. `Overview.tsx:36` says 29 to 31. |
-| Why it matters | One of them no longer holds. |
-| Suggestion | Make them agree. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
-
-### MOD-053
-
-**Which country names take "the" is a hand list in the UI**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-LIST |
-| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
-| Found | 2026-11-04 |
-| Evidence | `const WITH_THE = new Set(["NL", "GB"])` in the UI, while names live in `data/countries.toml`. |
-| Why it matters | A new law covering such a country would not prompt a UI change. |
-| Suggestion | Add an optional field per country in `countries.toml`, carried on the view. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
-
-### MOD-052
-
-**Laws::law has no caller**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-DEAD |
-| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
-| Found | 2026-11-04 |
-| Evidence | `pub fn law(&self, id)` has no caller. The `pub use` of `Laws` hides the dead-code warning. |
-| Why it matters | Unused public surface. |
-| Suggestion | Drop it until chunk 29 needs it. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
-
-### TEST-005
-
-**The committed coverage check reads only Uplink's file**
+**Wait-step decisions in the UI have no test**
 
 | Field | Value |
 | --- | --- |
@@ -462,33 +392,67 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-TEST |
-| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
-| Found | 2026-11-04 |
-| Evidence | `the_committed_gmail_coverage_parses_and_names_real_stories` opens only `coverage_path(freeorbit_uplink::ID)`. Downlink's coverage file is not checked. |
-| Why it matters | A Downlink coverage row naming a removed story, or failing to parse, goes unnoticed. |
-| Suggestion | Loop over `test_data_plugins()`, skip a plugin with no coverage file, and rename the test. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | No tests for `DueBox.tsx:12-17` `dayOne`, `:59-68`, the `:88` replaces, `WaitStep.tsx:15-26` `marksFor`, `:69`, or `:82` `capped`. |
+| Why it matters | These lines decide what the user is told about lateness and which marks they may make. |
+| Suggestion | Move them into pure functions with tests, and pass the due box bare numbers. |
+| Decision | Accept, fix now, 2026-11-05. |
 
-### NAME-006
+### MOD-063
 
-**"Place" means a journey position in core and a country in Downlink**
+**The deadline rule is written into the Wait screens while the law files hold it**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | "one month" and "two more months" are fixed text in `WaitStep.tsx:86-87`, `:114`, `MarkForm.tsx:88`, `IdBox.tsx:122`, `:130`. The law files hold `months`, `extension_months`, `extension_words`; `RequestView` carries only `rule_words`, and `DueBox.tsx:12-17` string-replaces them. |
+| Why it matters | A law with another period would show wrong deadlines, and a rewording in a law file breaks `dayOne`. Same case as MOD-053. |
+| Suggestion | Carry `extension_words` and a due-box line or the month numbers on `RequestView`. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### UI-008
+
+**Letter ready in the list does not match the panel's check for a request kept by hand**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | CS-NAME |
-| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
-| Found | 2026-11-04 |
-| Evidence | Core has `JourneyPlace` and `set_journey_place`. Downlink adds `Place` (a country), `downlink_places`, `places.ts`, and `placeLine`, in the same bindings namespace. |
-| Why it matters | The word list gives each word one meaning. |
-| Suggestion | Rename Downlink's type to a country word and the command to `downlink_countries`, and add Downlink's words to the word list. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+| Rule | CS-STATUS |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `view.rs:242-244` sets `letter_ready` from rights, name, and account. For a by-hand request `blanks` is empty (`view.rs:292-302`) and `LetterStep.tsx:99` checks only that the text is not empty. |
+| Why it matters | A by-hand request with its letter written shows Not sent while the panel counts it ready. |
+| Suggestion | Work out `letter_ready` as blanks empty and letter not empty, shared by `requests()` and `request()`. |
+| Decision | Accept, fix now, 2026-11-05. |
 
-### MOD-050
+### MOD-062
 
-**Where you live's status is worked out twice, and Prepare's Companies note is fixed text**
+**Open <company> on the overview opens the Requests page on its first row, not that company**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-DEAD |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `overviewParts.ts:21,23,25` sets `Suggestion.row`, read only by its test. Every overview button calls `openPart(PLUGIN, "requests")`, and `Requests.tsx:25` opens the first row. |
+| Why it matters | The button names one company and the click shows another. |
+| Suggestion | Pass the request key through the part link and select it, or drop `row` and name no company. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-061
+
+**The overview and the Requests list group and label rows separately, and small helpers are copied**
 
 | Field | Value |
 | --- | --- |
@@ -496,27 +460,61 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-MOD |
-| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
-| Found | 2026-11-04 |
-| Evidence | `Prepare.tsx:20-21` and `Overview.tsx:88-89` repeat the residence status expression, and disagree before a pick (`progress` against `none`). `Prepare.tsx:27` shows fixed "None yet". The chunk 28 comment is at `:90`, not `:27`. |
-| Why it matters | One status decided in two components, with no test. |
-| Suggestion | Add a tested `residenceStep(residence)` in `places.ts`, use it in both pages, and put the chunk 28 comment at the Companies note. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `rows.ts:51-61` `groupRows` and `overviewParts.ts:30-38` `blocks` use the same filters. `Overview.tsx:34-36` says "Not started" where `rows.ts:34-37` says "Not sent". The way is worded twice (`DueBox.tsx:60`, `progressLines.ts:78`), the day count three times, and `Overview.tsx:88` can read "1 companies". |
+| Why it matters | A change to a group rule or phrase has to be made in two places, and the two pages already differ. |
+| Suggestion | Build `blocks` from `groupRows`'s filters; one unsent label, one `wayWords`, one `daysBetween`; use `companiesLine` in the lead. |
+| Decision | Accept, fix now, 2026-11-05. |
 
-### MOD-049
+### MOD-060
 
-**StepHelp is copied byte for byte into each plugin UI**
+**The UI works out a request's status rules again, and picks the last answer in a different order from Rust**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Medium |
+| Severity | Low |
 | Confidence | High |
 | Rule | CS-MOD |
-| Note | Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. |
-| Found | 2026-11-04 |
-| Evidence | `plugins/downlink/ui/src/StepHelp.tsx` and `plugins/uplink/ui/src/StepHelp.tsx` are identical except for `PLUGIN`. |
-| Why it matters | The hide and show logic, with its rollback, lives in two places, and a third plugin makes a third copy. |
-| Suggestion | Move it to `packages/plugin-client` as a `StepHelp` that takes `pluginId`, or a hook. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `DueBox.tsx:59` repeats `owes_answer` (`progress.rs:203-208`). `WhatCame.tsx:8-10`, `progressLines.ts:123-124`, and `WaitStep.tsx:53` take the last answer by entry order; Rust `status()` uses `ordered()`, date order. `eventLine` decides full or part again. |
+| Why it matters | An older-dated answer entered after a newer one would make the status and the missing box disagree. |
+| Suggestion | Have `RequestView` carry `owesAnswer`, the last answer's ticks, and `missing`, worked out in Rust from `ordered()`. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### CMT-015
+
+**Two comments say the opener allows only http and https, but it now allows mailto**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `default.json:4` says "http and https only" while `:12` allows `mailto:*`. `desktop.ts:40` says only http and https leave the app; `openMailDraft` (`:52-60`) opens `mailto:`. |
+| Why it matters | The next reviewer of what the webview may open would read the wrong scope. |
+| Suggestion | Reword both comments to name the `mailto:` drafts. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### SEC-047
+
+**Nothing checks that a shipped company's request form is https**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-NET |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `lib.rs:55` copies `form: text(record.webform)` with no scheme check. `list.rs:95-101` checks only that a contact exists. `Ways.tsx:115` opens `form` with `openWebAddress`, which accepts `http://` (`format.ts:34`), and `capabilities/default.json:12` allows `http://*`. No shipped `form =` line is `http://` today. |
+| Why it matters | The next import could ship a plain-http form. The user would paste a letter with their name and account into a page someone on the network could read or change. The regulator pages had the same gap, closed by a test requiring `https://`. |
+| Suggestion | Have the importer refuse or flag a `webform` that is not `https://`, and test that every shipped `form` starts with `https://`. A form the user adds stays as entered. |
+| Decision | Accept, fix now, 2026-11-05. |
 

@@ -1,0 +1,41 @@
+import type { RequestRow } from "@freeorbit/plugin-client";
+import { SectionLabel, Status } from "@freeorbit/ui-kit";
+
+import { mediumDate, shortDate } from "./companyLines.ts";
+import { openRequests } from "./requests/opening.ts";
+import { inDaysLine, lateLine } from "./requests/progressLines.ts";
+import { rowKey } from "./requests/rows.ts";
+import styles from "./Overview.module.css";
+
+/** "Late and due soon" above the blocks: each late request, then each due within a week, with Open (DR-01). */
+export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string }) {
+  if (rows.length === 0) return null;
+  return (
+    <section className={styles.soon} aria-label="Late and due soon">
+      <div className={styles.soonHead}>
+        <SectionLabel>Late and due soon</SectionLabel>
+        <span className={styles.muted}>Today, {mediumDate(today)}</span>
+      </div>
+      <div className={styles.soonRows}>
+        {rows.map((row) => (
+          <div key={row.request} className={styles.soonRow}>
+            <span className={styles.soonWhen}>
+              <Status state={row.lateDays ? "waiting" : "progress"}>
+                {row.lateDays ? lateLine(row.lateDays) : inDaysLine(row.due ?? today, today)}
+              </Status>
+            </span>
+            <span className={styles.soonWhat}>
+              <span className={styles.soonName}>{row.company.name}</span>{" "}
+              <span className={styles.secondary}>
+                · {row.asked.join(", ").toLowerCase()} · {row.lateDays ? "was due" : "due"} {shortDate(row.due ?? today)}
+              </span>
+            </span>
+            <button type="button" className={styles.link} onClick={() => openRequests(rowKey(row))}>
+              Open
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
