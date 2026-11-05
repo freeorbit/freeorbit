@@ -2,6 +2,7 @@
 //! and the day they sent it. The plugin never sends anything. Writes are
 //! here; how a request is stored is in `store`, and what the page shows in `view`.
 
+mod follow;
 pub(crate) mod letter;
 mod progress;
 mod store;
@@ -14,6 +15,10 @@ use specta::Type;
 
 use crate::dates::Date;
 use crate::laws::RightId;
+pub use follow::{
+    check_again, close, default_check, reopen, set_check, Attachment, CloseOutcome, Closed,
+    FollowView,
+};
 pub use letter::Details;
 pub use progress::{Deadline, Event, EventKind, Status};
 use store::{law_of, rights_text, stored, Stored};
@@ -212,6 +217,8 @@ pub struct RequestMark {
     pub value: Option<String>,
     /// For Answered: the numbers of the full answer's items that came.
     pub ticks: Vec<u32>,
+    /// For ReminderSent and ComplaintSent: the letter as the user sent it (DR-13).
+    pub letter: Option<String>,
 }
 
 /// Record what the company did, or the user's reply about proof (DR-10, DR-11).
@@ -235,7 +242,30 @@ pub fn mark(
         ));
     }
     let waiting = view.status == Status::WaitingOnId;
+    let follow = &view.follow;
+    let closed = view.status == Status::Closed;
+    if closed && !matches!(mark.kind, EventKind::RegulatorReplied) {
+        return Err(PluginError::Other("Reopen the request first.".into()));
+    }
     let value = match mark.kind {
+        EventKind::Closed | EventKind::Reopened => {
+            return Err(PluginError::Other(
+                "Close or reopen the request with its own button.".into(),
+            ));
+        }
+        EventKind::ReminderSent if !follow.can_remind => {
+            return Err(PluginError::Other(
+                "A reminder is for a late request, or one answered in part, and only once.".into(),
+            ));
+        }
+        EventKind::ComplaintSent if !follow.can_complain => {
+            return Err(PluginError::Other(
+                "A complaint is for a late or refused request, or one answered in part after a reminder.".into(),
+            ));
+        }
+        EventKind::RegulatorReplied if follow.complained_on.is_none() => {
+            return Err(PluginError::Other("Mark the complaint sent first.".into()));
+        }
         EventKind::ProofSent | EventKind::IdReplySent if !waiting => {
             return Err(PluginError::Other(
                 "This request is not waiting on proof of who you are.".into(),
@@ -285,8 +315,16 @@ pub fn mark(
     };
     ctx.with_db(|conn| {
         conn.execute(
-            "INSERT INTO request_event (request_id, kind, on_date, note, value) VALUES (?1, ?2, ?3, ?4, ?5)",
-            params![id, mark.kind.as_str(), mark.on.to_string(), mark.note.trim(), value],
+            "INSERT INTO request_event (request_id, kind, on_date, note, value, letter) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                id,
+                mark.kind.as_str(),
+                mark.on.to_string(),
+                mark.note.trim(),
+                value,
+                matches!(mark.kind, EventKind::ReminderSent | EventKind::ComplaintSent)
+                    .then(|| mark.letter.as_deref().unwrap_or_default().trim().to_owned())
+            ],
         )?;
         // A reference the company gives goes in later letters to them (DR-10).
         if let (EventKind::Acknowledged, Some(reference)) = (mark.kind, &value) {
@@ -367,6 +405,15 @@ pub fn save_letter_file(ctx: &PluginContext, id: u32, today: Date) -> Result<(),
     let view = request(ctx, id, today)?;
     let mut out = ctx.create_file(LETTER_FILE, false)?;
     out.write_all(view.letter.as_bytes())?;
+    out.write_all(b"\n")?;
+    Ok(())
+}
+
+/// Write a reminder or complaint, as the user has it, to the file they picked, to print and post (DR-13).
+pub fn save_follow_file(ctx: &PluginContext, text: &str) -> Result<(), PluginError> {
+    use std::io::Write;
+    let mut out = ctx.create_file(LETTER_FILE, false)?;
+    out.write_all(text.as_bytes())?;
     out.write_all(b"\n")?;
     Ok(())
 }
@@ -551,6 +598,7 @@ mod tests {
             note: String::new(),
             value: None,
             ticks: ticks.to_vec(),
+            letter: None,
         };
         let today = day("2026-05-14");
         mark(&ctx, id, &answer("2026-05-10", &[0, 1, 2, 3, 4, 5]), today).unwrap();
@@ -619,7 +667,236 @@ mod tests {
             note: String::new(),
             value: value.map(str::to_owned),
             ticks: ticks.to_vec(),
+            letter: None,
         }
+    }
+
+    /// A GB access request to Brightcart, sent 30 Mar 2026 by email, due 30 Apr.
+    fn late_request(ctx: &PluginContext) -> u32 {
+        set_residence(ctx, "GB", None).unwrap();
+        let company = add(ctx, "Brightcart", "privacy@brightcart.example", "");
+        let sent = day("2026-03-30");
+        let id = start_request(ctx, company, sent).unwrap();
+        set_rights(ctx, id, &[RightId::Access], "", sent).unwrap();
+        set_details(
+            ctx,
+            id,
+            &Details {
+                name: "Rhea Marlow".into(),
+                account: "rhea@example.com".into(),
+                reference: String::new(),
+            },
+            sent,
+        )
+        .unwrap();
+        mark_sent(ctx, id, sent, SentBy::Email, sent).unwrap();
+        id
+    }
+
+    #[test]
+    fn a_late_request_gets_a_reminder_that_keeps_the_due_date() {
+        // F1, then a reminder (DR-12).
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let id = late_request(&ctx);
+        let today = day("2026-05-14");
+        let view = request(&ctx, id, today).unwrap();
+        assert!(view.follow.can_remind && view.follow.can_complain);
+        let letter = &view.follow.reminder;
+        assert!(
+            letter.contains("30 March 2026") && letter.contains("30 April 2026"),
+            "{letter}"
+        );
+        assert!(
+            letter.contains("article 15 of the UK GDPR")
+                && letter.contains("for a copy of the personal data you hold about me")
+                && letter.contains("Rhea Marlow"),
+            "{letter}"
+        );
+        let mut sent = marked(EventKind::ReminderSent, "2026-04-27", None, &[]);
+        sent.letter = Some("My reminder as sent".into());
+        let view = mark(&ctx, id, &sent, today).unwrap();
+        assert_eq!(
+            view.deadline.unwrap().due,
+            Some(day("2026-04-30")),
+            "a reminder does not move the due date"
+        );
+        assert_eq!(view.follow.reminded_on, Some(day("2026-04-27")));
+        assert_eq!(view.follow.complain_from, Some(day("2026-05-11")));
+        assert!(!view.follow.can_remind, "one reminder");
+        assert!(view
+            .follow
+            .attachments
+            .iter()
+            .any(|a| a.what == "Your reminder, as sent on 27 Apr" && a.kept));
+        assert_eq!(
+            view.events.last().unwrap().letter.as_deref(),
+            Some("My reminder as sent")
+        );
+        assert!(mark(&ctx, id, &sent, today).is_err());
+    }
+
+    #[test]
+    fn a_complaint_holds_the_history_and_keeps_the_regulators_reference() {
+        // F2, then the complaint (DR-13).
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let id = late_request(&ctx);
+        let today = day("2026-05-14");
+        mark(
+            &ctx,
+            id,
+            &marked(EventKind::Answered, "2026-04-20", None, &[0, 1]),
+            today,
+        )
+        .unwrap();
+        let part = request(&ctx, id, today).unwrap();
+        assert!(
+            part.follow.can_remind && part.follow.can_complain,
+            "a part answer offers a reminder, or a complaint at once"
+        );
+        assert!(
+            part.follow
+                .reminder
+                .contains("but left out who they shared it with"),
+            "{}",
+            part.follow.reminder
+        );
+        mark(
+            &ctx,
+            id,
+            &marked(EventKind::ReminderSent, "2026-04-27", None, &[]),
+            today,
+        )
+        .unwrap();
+        let view = request(&ctx, id, today).unwrap();
+        assert!(view.follow.can_complain);
+        let complaint = &view.follow.complaint;
+        assert!(
+            complaint.starts_with("To the Information Commissioner")
+                && complaint.contains("which answered only part of my request for a copy"),
+            "{complaint}"
+        );
+        for line in [
+            "30 Mar 2026: I sent the request by email to privacy@brightcart.example.",
+            "20 Apr 2026: They answered in part, leaving out",
+            "27 Apr 2026: I sent a reminder.",
+        ] {
+            assert!(complaint.contains(line), "{line} in {complaint}");
+        }
+        assert_eq!(
+            view.follow
+                .regulator
+                .as_ref()
+                .map(|r| r.complaint_page.starts_with("https://")),
+            Some(true)
+        );
+        let view = mark(
+            &ctx,
+            id,
+            &marked(
+                EventKind::ComplaintSent,
+                "2026-05-14",
+                Some("TEST-REG-20417"),
+                &[],
+            ),
+            today,
+        )
+        .unwrap();
+        assert_eq!(
+            view.follow.complaint_reference.as_deref(),
+            Some("TEST-REG-20417")
+        );
+        assert!(!view.follow.can_complain);
+        mark(
+            &ctx,
+            id,
+            &marked(EventKind::RegulatorReplied, "2026-05-14", None, &[]),
+            today,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn closing_leaves_the_counts_and_reopening_restores_it() {
+        // K2 and K7 (DR-14).
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let id = late_request(&ctx);
+        let today = day("2026-05-14");
+        let view = close(
+            &ctx,
+            id,
+            CloseOutcome::GivenUp,
+            "DLCANARY-D11-1",
+            None,
+            today,
+        )
+        .unwrap();
+        assert_eq!(view.status, Status::Closed);
+        assert_eq!(
+            view.late_days, None,
+            "a closed request leaves the late list"
+        );
+        assert_eq!(
+            view.follow
+                .closed
+                .as_ref()
+                .map(|c| (c.outcome, c.note.as_str())),
+            Some((CloseOutcome::GivenUp, "DLCANARY-D11-1"))
+        );
+        assert!(mark(
+            &ctx,
+            id,
+            &marked(EventKind::Acknowledged, "2026-05-14", None, &[]),
+            today
+        )
+        .is_err());
+        assert!(close(&ctx, id, CloseOutcome::Done, "", None, today).is_err());
+        let view = reopen(&ctx, id, today).unwrap();
+        assert_eq!(view.status, Status::Sent);
+        assert_eq!(view.late_days, Some(14));
+    }
+
+    #[test]
+    fn an_erasure_closed_as_done_has_a_check_that_moves_drops_and_asks_again() {
+        // K3 to K6 (DR-15).
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        set_residence(&ctx, "GB", None).unwrap();
+        let company = add(&ctx, "Orbit Mobile", "privacy@orbit.example", "");
+        let sent = day("2025-10-01");
+        let id = start_request(&ctx, company, sent).unwrap();
+        set_rights(&ctx, id, &[RightId::Erasure], "", sent).unwrap();
+        mark_sent(&ctx, id, sent, SentBy::Email, sent).unwrap();
+        let closed_on = day("2025-11-12");
+        assert_eq!(default_check(closed_on), day("2026-05-12"));
+        assert_eq!(
+            default_check(day("2026-03-31")),
+            day("2026-09-30"),
+            "the month-end case"
+        );
+        let view = close(
+            &ctx,
+            id,
+            CloseOutcome::Done,
+            "",
+            Some(default_check(closed_on)),
+            closed_on,
+        )
+        .unwrap();
+        assert_eq!(view.follow.check_on, Some(day("2026-05-12")));
+        let today = day("2026-05-12");
+        let view = set_check(&ctx, id, Some(day("2026-08-27")), today).unwrap();
+        assert_eq!(view.follow.check_on, Some(day("2026-08-27")));
+        assert_eq!(
+            set_check(&ctx, id, None, today).unwrap().follow.check_on,
+            None
+        );
+        let fresh = check_again(&ctx, id, today).unwrap();
+        assert_ne!(fresh.id, id);
+        assert_eq!(fresh.rights, [RightId::Access]);
+        assert_eq!(fresh.company.name, "Orbit Mobile");
     }
 
     #[test]

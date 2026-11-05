@@ -12,14 +12,30 @@ const row = (name: string, over: object) =>
 const late = (name: string, days: number) => row(name, { sentOn: "2026-09-29", due: "2026-10-29", status: "sent", lateDays: days });
 const due = (name: string, on: string) => row(name, { sentOn: "2026-10-09", due: on, status: "sent" });
 
+test("a late request's button names its follow-up: remind, then complain two weeks after (DR-12, DR-13)", () => {
+  const reminded = late("Brightcart", 20);
+  Object.assign(reminded, { remindedOn: "2026-10-30" });
+  assert.equal(suggest(lives, [reminded], "2026-11-05").action, "Open Brightcart");
+  assert.equal(suggest(lives, [reminded], "2026-11-13").action, "Complain about Brightcart");
+  Object.assign(reminded, { complainedOn: "2026-11-13" });
+  assert.equal(suggest(lives, [reminded], "2026-11-20").action, "Open Brightcart");
+});
+
 test("the suggestion is where you live, then late, then due soon, then not sent, then another company (DR-01)", () => {
-  assert.equal(suggest(null, [], "2026-11-04").action, "Say where you live");
-  assert.equal(suggest(lives, [], "2026-11-04").action, "Pick companies");
+  assert.equal(suggest(null, [], "2026-11-05").action, "Say where you live");
+  assert.equal(suggest(lives, [], "2026-11-05").action, "Pick companies");
   const all = [row("Streamly", {}), due("Halcyon Gym", "2026-11-09"), late("Brightcart", 6), late("Quillfeed", 2)];
-  assert.deepEqual([suggest(lives, all, "2026-11-04").action, suggest(lives, all, "2026-11-04").block], ["Open Brightcart", "follow"]);
-  assert.equal(suggest(lives, all.slice(0, 2), "2026-11-04").action, "Open Halcyon Gym");
-  assert.equal(suggest(lives, [row("Streamly", {}), due("Parcelwise", "2027-01-05")], "2026-11-04").action, "Finish Streamly");
-  assert.equal(suggest(lives, [due("Parcelwise", "2027-01-05")], "2026-11-04").action, "Pick another company");
+  assert.deepEqual([suggest(lives, all, "2026-11-05").action, suggest(lives, all, "2026-11-05").block], ["Remind Brightcart", "follow"]);
+  assert.equal(suggest(lives, all.slice(0, 2), "2026-11-05").action, "Open Halcyon Gym");
+  // DR-01 puts the earliest due before a request not sent.
+  assert.equal(suggest(lives, [row("Streamly", {}), due("Parcelwise", "2027-01-05")], "2026-11-05").action, "Open Parcelwise");
+  assert.equal(suggest(lives, [row("Streamly", {})], "2026-11-05").action, "Finish Streamly");
+  // The earliest due is suggested however far off, not only within seven days (DR-01).
+  assert.deepEqual(
+    [suggest(lives, [due("Parcelwise", "2027-01-05")], "2026-11-05").action, suggest(lives, [due("Parcelwise", "2027-01-05")], "2026-11-05").block],
+    ["Open Parcelwise", "wait"],
+  );
+  assert.equal(suggest(lives, [row("Orbit", { sentOn: "2026-10-01", status: "refused" })], "2026-11-05").block, "prepare");
 });
 
 test("a late request counts in Follow up, whatever its status, and Wait is in due order", () => {

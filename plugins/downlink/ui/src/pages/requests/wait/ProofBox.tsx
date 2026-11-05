@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { commands, type RequestView, unwrap } from "@freeorbit/plugin-client";
 import { Button } from "@freeorbit/ui-kit";
 
-import { mediumDate } from "../companyLines.ts";
-import { today } from "../today.ts";
-import styles from "./Requests.module.css";
+import { mediumDate } from "../../companyLines.ts";
+import { today } from "../../today.ts";
+import styles from "../Requests.module.css";
 
 /** "I sent proof": the day it went, the due date it gives, and Mark proof sent (dr-requests-id, DR-11). */
 export function ProofBox({ view, busy, onMark }: { view: RequestView; busy: boolean; onMark: (on: string) => void }) {

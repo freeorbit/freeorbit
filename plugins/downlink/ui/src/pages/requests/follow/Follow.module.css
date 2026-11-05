@@ -1,0 +1,143 @@
+/* Follow up's own pieces: the attachments list, the choices in the close dialog, and the check box (dr-requests-complaint, dr-close, dr-requests-closed). */
+
+.attachments {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-small);
+}
+
+.attachments li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 5px 0;
+}
+
+.attachments li > svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.attachments li.kept > svg {
+  color: var(--color-status-done);
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pick {
+  min-height: 28px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pick[aria-pressed="true"] {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
+}
+
+.seg {
+  display: inline-flex;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.segItem {
+  border: 0;
+  padding: 4px var(--space-3);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.segItem + .segItem {
+  border-left: 1px solid var(--color-border-strong);
+}
+
+.segItem[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.checkBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+}
+
+.checkHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.checkHead > button {
+  font-weight: 400;
+}
+
+.checkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.small {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.faint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+}
+
+.foot > :first-child {
+  margin-right: auto;
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The letter shows whole, as the frames draw it, and scrolls past that. */
+.letter {
+  min-height: 240px;
+  resize: vertical;
+}

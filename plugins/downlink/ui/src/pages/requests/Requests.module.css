@@ -663,3 +663,21 @@ label.choice {
 .stepFill > .sectionTop {
   margin-top: 0;
 }
+
+/* A path step the user can go back to, on a sent request (Wait, Follow up). */
+.pathButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pathButton:hover .pathLabel {
+  text-decoration: underline;
+}

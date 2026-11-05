@@ -7,7 +7,8 @@ import { PLUGIN } from "../plugin.ts";
 import { StepHelp } from "../StepHelp.tsx";
 import { residenceStep } from "./countries.ts";
 import { LateAndSoon } from "./LateAndSoon.tsx";
-import { blocks, blockStatuses, blockSteps, more, suggest, type Suggestion } from "./overviewParts.ts";
+import { blocks, blockStatuses, blockSteps, followSteps, more, suggest, type Suggestion } from "./overviewParts.ts";
+import { checksDue, closedLine } from "./requests/follow/followLines.ts";
 import { openRequests } from "./requests/opening.ts";
 import { companiesLine, dueSoon, lateRows, rowKey } from "./requests/rows.ts";
 import { today } from "./today.ts";
@@ -28,9 +29,8 @@ function blockAction(block: Suggestion["block"], next: Suggestion, first: Reques
   );
 }
 
-// dr-overview-start and dr-overview: late and due soon, then the four blocks,
-// worked out from today's date on each open (DR-01). Closing, and the
-// reminder and complaint, arrive with chunk 31.
+// dr-overview-start and dr-overview: late and due soon, with any check due,
+// then the four blocks, worked out from today's date on each open (DR-01, DR-15).
 /** The overview's data: start the journey once, then poll the overview and the requests. */
 function useOverviewData() {
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +68,7 @@ export function Overview() {
   const companies = view?.overview.companies ?? 0;
   const now = today();
   const next = suggest(residence, rows, now);
+  const closed = closedLine(rows);
   const { ask, wait, follow } = blocks(rows);
   const status = blockStatuses(residence, rows);
   const lead = residence?.law
@@ -81,7 +82,7 @@ export function Overview() {
         Each block holds the requests at that stage. Downlink never sends anything for you: you send each letter and mark it
         sent. What you enter stays on this computer.
       </StepHelp>
-      <LateAndSoon rows={[...lateRows(rows), ...dueSoon(rows, now)]} today={now} />
+      <LateAndSoon rows={[...lateRows(rows), ...dueSoon(rows, now), ...checksDue(rows, now)]} today={now} />
       <BlockGrid>
         <OverviewBlock
           title="Prepare"
@@ -134,11 +135,19 @@ export function Overview() {
           status={status.follow.text}
           state={status.follow.state}
           suggested={next.block === "follow"}
-          summary="Remind a late company, complain to the regulator, close a request, or check again months later."
-          steps={[...blockSteps(follow), { label: "Closed", status: "None", state: "none" }]}
+          summary="Remind a late company, complain to the regulator, or close a request."
+          steps={[...followSteps(follow, now), { label: "Closed", status: closed.text, state: closed.state }]}
           action={blockAction("follow", next, follow[0], follow.length === 0)}
           aside={more(follow, "need you")}
-          note={follow.length ? "Open a request to see what is late or missing." : "Only when a company is late or answers badly."}
+          note={
+            next.block === "follow" && next.action.startsWith("Remind")
+              ? "You send the reminder yourself."
+              : next.block === "follow" && next.action.startsWith("Complain")
+                ? "You send the complaint through the regulator's page."
+                : follow.length
+                  ? "Open a request to see what is late or missing."
+                  : "Only when a company is late or answers badly."
+          }
         />
       </BlockGrid>
       <ErrorLine text={error} />

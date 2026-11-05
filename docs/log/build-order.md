@@ -14,7 +14,7 @@ Each area has a row in this table and a section under [Area details](#area-detai
 | --- | --- | --- | --- | --- |
 | [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 |
 | [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 |
-| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 31 next |
+| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 32 |
 
 ## Chunks
 
@@ -35,7 +35,6 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 31. Follow up | DR-12, DR-13, DR-14, DR-15 | Downlink | The reminder, the complaint with the regulator, close and reopen, and the check after an erasure. | None | Not started | |
 | 32. Records | DR-16, DR-17 | Downlink | The CSV export and removing a request or a company. | None | Not started | |
 | 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). After chunk 32. |
 | 33. Downlink assistant | DR-18, DR-19, DR-20 | Downlink | Reading a reply, questions about rights, and a reworded letter checked against its required lines. | None | Not started | After chunk 26. |
@@ -140,6 +139,7 @@ History:
 - 2026-11-05: chunk 28 done: the company importer and list, search with the user's country first, and adding, editing, and removing own companies. `dr-prepare-companies-list` accepted. Light review, three findings fixed in the chunk.
 - 2026-11-05: chunk 29 done: the Requests page with choosing what to ask, the letter from the law's template, the details offer, sending by draft, form, or saved letter, Mark sent, and requests kept by hand. `dr-requests-letter-offer` and `dr-requests-letter-by-hand` accepted. Light review, four findings fixed in the chunk.
 - 2026-11-05: chunk 30 done: due dates by the law's rule, the progress timeline, marks with their dates, part answers and their ticks, extensions capped by the law, the ID pause with the too-much reply, Change the dates, and the whole overview with late and due soon. The frame check (`frames.mjs`) and the fixed scenario day came out of it. Deep review: sixteen findings fixed in the chunk, MOD-065 deferred to chunk 31.
+- 2026-11-05: chunk 31 done: the reminder and the complaint from the law files' templates, marked sent with their letters and the regulator's reference, two weeks from reminder to complaint, close and reopen, the Closed filter, and the check after an erasure with "Ask for a copy now". The overview names the follow-up ("Remind Brightcart"), counts the closed, and lists a due check. MOD-065's folder split and DR-01's earliest-due suggestion came with it. Review deferred, now twice.
 - 2026-11-05: chunk 34 done: every Uplink and app frame checked beside the app with the one screen check. The Uplink overview gained its state lines, Accounts progress, and named next steps; Move opens on the step waiting on you; tabs, group heads, the scan list, and part panels match their frames. The catalog, IMAP, and setup frames were redrawn from the app. Review deferred.
 
 Why this order: the plugin and where the user lives come first, because every deadline needs a law. Companies come next, then the letter, then the wait, because each needs the one before. The overview is whole once requests can be late. Follow-up and records reuse the request history. The hand-over waits until Downlink's journey works without it. The assistant is last, as an opt-in.

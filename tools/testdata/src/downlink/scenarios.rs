@@ -50,6 +50,21 @@ pub fn all() -> Vec<Scenario> {
             build: wait_mixed,
         },
         Scenario {
+            name: "downlink-reminder-sent",
+            about: "The UK, Brightcart answered in part, with a reminder sent 17 days ago, so a complaint is suggested (reminder-sent-two-weeks).",
+            build: reminder_sent,
+        },
+        Scenario {
+            name: "downlink-complaint-sent",
+            about: "As downlink-reminder-sent, with a complaint marked sent and TEST-REG-20417 noted (complaint-sent).",
+            build: complaint_sent,
+        },
+        Scenario {
+            name: "downlink-closed-check-due",
+            about: "The UK, three closed requests: done, given up with a note, and an erasure whose check is due today (closed-erasure-check-due).",
+            build: closed_check_due,
+        },
+        Scenario {
             name: "downlink-residence-uncovered",
             about:
                 "Lives in Switzerland, which is not covered: records by hand (residence-uncovered).",
@@ -169,6 +184,18 @@ fn sent_with(
     sent: &str,
     marks: &[(downlink::EventKind, &str, Option<&str>, &[u32])],
 ) -> Result<(), CoreError> {
+    sent_asking(core, name, sent, downlink::RightId::Access, marks)?;
+    Ok(())
+}
+
+/// One sent request for one right, with what happened after. Returns its id.
+fn sent_asking(
+    core: &Core,
+    name: &str,
+    sent: &str,
+    right: downlink::RightId,
+    marks: &[(downlink::EventKind, &str, Option<&str>, &[u32])],
+) -> Result<u32, CoreError> {
     let company = own_company(
         core,
         name,
@@ -177,7 +204,7 @@ fn sent_with(
     let ctx = core.context(DOWNLINK)?;
     let today = fixed("2026-05-14");
     let id = downlink::start_request(&ctx, company, fixed(sent))?;
-    downlink::set_rights(&ctx, id, &[downlink::RightId::Access], "", fixed(sent))?;
+    downlink::set_rights(&ctx, id, &[right], "", fixed(sent))?;
     let details = downlink::Details {
         name: "Rhea Marlow".into(),
         account: "rhea.marlow@example.com".into(),
@@ -192,9 +219,91 @@ fn sent_with(
             note: String::new(),
             value: value.map(str::to_owned),
             ticks: ticks.to_vec(),
+            letter: matches!(
+                kind,
+                downlink::EventKind::ReminderSent | downlink::EventKind::ComplaintSent
+            )
+            .then(|| format!("SYNTHETIC: the letter as sent on {on}")),
         };
         downlink::mark(&ctx, id, &mark, today)?;
     }
+    Ok(id)
+}
+
+/// F2 (D10): answered in part, a reminder sent 17 days ago, so a complaint is suggested.
+fn reminder_sent(core: &Core) -> Result<(), CoreError> {
+    use downlink::EventKind::*;
+    live_in(core, "GB", None)?;
+    sent_with(
+        core,
+        "Brightcart",
+        "2026-03-30",
+        &[
+            (Answered, "2026-04-20", None, &[0, 1]),
+            (ReminderSent, "2026-04-27", None, &[]),
+        ],
+    )?;
+    core.set_journey_place(DOWNLINK, "requests", "")?;
+    Ok(())
+}
+
+/// F2 with a complaint marked sent and the regulator's reference noted (D10).
+fn complaint_sent(core: &Core) -> Result<(), CoreError> {
+    use downlink::EventKind::*;
+    live_in(core, "GB", None)?;
+    sent_with(
+        core,
+        "Brightcart",
+        "2026-03-30",
+        &[
+            (Answered, "2026-04-20", None, &[0, 1]),
+            (ReminderSent, "2026-04-27", None, &[]),
+            (ComplaintSent, "2026-05-12", Some("TEST-REG-20417"), &[]),
+        ],
+    )?;
+    core.set_journey_place(DOWNLINK, "requests", "")?;
+    Ok(())
+}
+
+/// K1, K2, and K3 (D11): closed as done, given up with a note, and an erasure whose check is due today.
+fn closed_check_due(core: &Core) -> Result<(), CoreError> {
+    use downlink::{CloseOutcome, RightId};
+    live_in(core, "GB", None)?;
+    let ctx = core.context(DOWNLINK)?;
+    let k1 = sent_asking(core, "Halcyon Gym", "2026-04-01", RightId::Access, &[])?;
+    downlink::close(&ctx, k1, CloseOutcome::Done, "", None, fixed("2026-05-01"))?;
+    let k2 = sent_asking(core, "Quillfeed", "2026-03-02", RightId::Access, &[])?;
+    downlink::close(
+        &ctx,
+        k2,
+        CloseOutcome::GivenUp,
+        "DLCANARY-D11-1",
+        None,
+        fixed("2026-05-10"),
+    )?;
+    // Answered in full, as dr-requests-closed shows, so a reopen lands on "Close as done" (dr-close).
+    let k3 = sent_asking(
+        core,
+        "Orbit Mobile",
+        "2025-10-01",
+        RightId::Erasure,
+        &[(
+            downlink::EventKind::Answered,
+            "2025-11-12",
+            None,
+            &[0, 1, 2],
+        )],
+    )?;
+    let closed_on = fixed("2025-11-12");
+    downlink::close(
+        &ctx,
+        k3,
+        CloseOutcome::Done,
+        "",
+        Some(downlink::default_check(closed_on)),
+        closed_on,
+    )?;
+    core.set_journey_place(DOWNLINK, "requests", "")?;
     Ok(())
 }
 
@@ -307,6 +416,32 @@ mod tests {
             None,
             "the app on its own uses the real day"
         );
+    }
+
+    #[test]
+    fn the_follow_up_states_hold_what_d10_and_d11_say() {
+        let (_dir, core) = build("downlink-reminder-sent");
+        let ctx = core.context(DOWNLINK).unwrap();
+        let row = &downlink::requests(&ctx, fixed(TODAY)).unwrap()[0];
+        let view = downlink::request(&ctx, row.request.unwrap(), fixed(TODAY)).unwrap();
+        assert!(view.follow.can_complain && view.follow.complain_from.unwrap() <= fixed(TODAY));
+        let (_dir, core) = build("downlink-complaint-sent");
+        let ctx = core.context(DOWNLINK).unwrap();
+        let row = &downlink::requests(&ctx, fixed(TODAY)).unwrap()[0];
+        let view = downlink::request(&ctx, row.request.unwrap(), fixed(TODAY)).unwrap();
+        assert_eq!(
+            view.follow.complaint_reference.as_deref(),
+            Some("TEST-REG-20417")
+        );
+        let (_dir, core) = build("downlink-closed-check-due");
+        let ctx = core.context(DOWNLINK).unwrap();
+        let rows = downlink::requests(&ctx, fixed(TODAY)).unwrap();
+        assert!(rows
+            .iter()
+            .all(|row| row.status == downlink::Status::Closed));
+        assert!(rows
+            .iter()
+            .any(|row| row.check_on == Some(fixed(TODAY).add_days(-2))));
     }
 
     #[test]

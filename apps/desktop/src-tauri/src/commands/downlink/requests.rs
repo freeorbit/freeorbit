@@ -4,8 +4,8 @@ use std::path::Path;
 
 use freeorbit_core::Core;
 use freeorbit_downlink::{
-    Date, Details, Due, NewChoices, RequestMark, RequestRow, RequestView, RightId, SentBy,
-    LETTER_FILE,
+    CloseOutcome, Date, Details, Due, NewChoices, RequestMark, RequestRow, RequestView, RightId,
+    SentBy, LETTER_FILE,
 };
 use tauri::State;
 
@@ -112,6 +112,19 @@ pub fn downlink_save_letter(
     Ok(freeorbit_downlink::save_letter_file(&ctx, id, today)?)
 }
 
+/// Write a reminder or complaint, as the user edited it, to a file they picked (DR-13).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_save_follow_letter(
+    core: State<'_, Core>,
+    path: String,
+    text: String,
+) -> Result<(), CommandError> {
+    core.note_save_target(DOWNLINK, LETTER_FILE, Path::new(&path), false)?;
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::save_follow_file(&ctx, &text)?)
+}
+
 /// Mark the letter sent on a day. The plugin sends nothing (DR-08).
 #[tauri::command]
 #[specta::specta]
@@ -174,4 +187,65 @@ pub fn downlink_set_dates(
     Ok(freeorbit_downlink::set_dates(
         &ctx, id, sent, received, today,
     )?)
+}
+
+/// Close a sent request as done or given up, with a note and, for an erasure, a check (DR-14, DR-15).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_close(
+    core: State<'_, Core>,
+    id: u32,
+    outcome: CloseOutcome,
+    note: String,
+    check_on: Option<Date>,
+    today: Date,
+) -> Result<RequestView, CommandError> {
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::close(
+        &ctx, id, outcome, &note, check_on, today,
+    )?)
+}
+
+/// Open a closed request again (DR-14).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_reopen(
+    core: State<'_, Core>,
+    id: u32,
+    today: Date,
+) -> Result<RequestView, CommandError> {
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::reopen(&ctx, id, today)?)
+}
+
+/// Move the check after a closed erasure, or drop it (DR-15).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_set_check(
+    core: State<'_, Core>,
+    id: u32,
+    check_on: Option<Date>,
+    today: Date,
+) -> Result<RequestView, CommandError> {
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::set_check(&ctx, id, check_on, today)?)
+}
+
+/// The check's new access request to the same company (DR-15).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_check_again(
+    core: State<'_, Core>,
+    id: u32,
+    today: Date,
+) -> Result<RequestView, CommandError> {
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::check_again(&ctx, id, today)?)
+}
+
+/// The default check day, six months after a close (DR-15).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_default_check(closed_on: Date) -> Date {
+    freeorbit_downlink::default_check(closed_on)
 }

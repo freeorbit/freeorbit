@@ -177,6 +177,8 @@ export const commands = {
 	downlinkSetLetter: (id: number, text: string | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_letter", { id, text, today })),
 	/**  Save the letter to a file the user picked, for a letter by post (DR-08). */
 	downlinkSaveLetter: (id: number, path: string, today: Date) => typedError<null, CommandError>(__TAURI_INVOKE("downlink_save_letter", { id, path, today })),
+	/**  Write a reminder or complaint, as the user edited it, to a file they picked (DR-13). */
+	downlinkSaveFollowLetter: (path: string, text: string) => typedError<null, CommandError>(__TAURI_INVOKE("downlink_save_follow_letter", { path, text })),
 	/**  Mark the letter sent on a day. The plugin sends nothing (DR-08). */
 	downlinkMarkSent: (id: number, sent: Date, by: SentBy, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_mark_sent", { id, sent, by, today })),
 	/**  When the letter would be due if sent on a day by one way (DR-08). */
@@ -185,6 +187,16 @@ export const commands = {
 	downlinkNewChoices: () => typedError<NewChoices_Serialize, CommandError>(__TAURI_INVOKE("downlink_new_choices")),
 	/**  Record what the company did, or the reply about proof (DR-10, DR-11). */
 	downlinkMark: (id: number, mark: RequestMark_Deserialize, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_mark", { id, mark, today })),
+	/**  Close a sent request as done or given up, with a note and, for an erasure, a check (DR-14, DR-15). */
+	downlinkClose: (id: number, outcome: CloseOutcome, note: string, checkOn: Date | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_close", { id, outcome, note, checkOn, today })),
+	/**  Open a closed request again (DR-14). */
+	downlinkReopen: (id: number, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_reopen", { id, today })),
+	/**  Move the check after a closed erasure, or drop it (DR-15). */
+	downlinkSetCheck: (id: number, checkOn: Date | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_check", { id, checkOn, today })),
+	/**  The check's new access request to the same company (DR-15). */
+	downlinkCheckAgain: (id: number, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_check_again", { id, today })),
+	/**  The default check day, six months after a close (DR-15). */
+	downlinkDefaultCheck: (closedOn: Date) => __TAURI_INVOKE<Date>("downlink_default_check", { closedOn }),
 	/**  Change the day the letter went and the day the company got it (DR-08, DR-09). */
 	downlinkSetDates: (id: number, sent: Date, received: Date | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_dates", { id, sent, received, today })),
 	uplinkJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_journey_status")),
@@ -484,6 +496,15 @@ export type AssistantTopic = {
 	context: string,
 };
 
+/**  One thing a regulator usually wants with a complaint, and whether Downlink kept a copy (DR-13). */
+export type Attachment = {
+	what: string,
+	/**  Downlink has the letter as sent. Otherwise the user keeps it, or there is none. */
+	kept: boolean,
+	/**  A line on where it is, such as "You keep their reply". */
+	note: string,
+};
+
 export type BackupState = "not-started" | "done" | "skipped";
 
 export type CategoryOption = {
@@ -564,6 +585,16 @@ export type Choice = {
 	/**  Messages in the folder, or events in the calendar. */
 	count: number,
 	included: boolean,
+};
+
+/**  How a request was closed (DR-14). */
+export type CloseOutcome = "done" | "given-up";
+
+/**  When and how a request was closed. */
+export type Closed = {
+	outcome: CloseOutcome,
+	on: Date,
+	note: string,
 };
 
 /**  The Cloud service group in Settings. It never holds the key. */
@@ -739,8 +770,8 @@ export type CountryChoice_Deserialize = {
 	/**  None when this version does not cover the country. */
 	law?: LawView | null,
 	/**  None for a country not covered, or one that has states. */
-	regulator?: RegulatorView | null,
-	states: StateView[],
+	regulator?: RegulatorView_Deserialize | null,
+	states: StateView_Deserialize[],
 };
 
 /**  One country in the picker, with what picking it would mean. */
@@ -754,8 +785,8 @@ export type CountryChoice_Serialize = {
 	/**  None when this version does not cover the country. */
 	law: LawView | null,
 	/**  None for a country not covered, or one that has states. */
-	regulator: RegulatorView | null,
-	states: StateView[],
+	regulator: RegulatorView_Serialize | null,
+	states: StateView_Serialize[],
 };
 
 /**  Where plugin data is stored (APP-18), and when it was last backed up (APP-21). */
@@ -892,7 +923,17 @@ export type Due = {
 export type Event = Event_Serialize | Event_Deserialize;
 
 /**  Something the company did, or the user did in reply, after the letter went (DR-10, DR-11). */
-export type EventKind = "acknowledged" | "id-asked" | "proof-sent" | "id-reply-sent" | "extended" | "answered" | "refused";
+export type EventKind = "acknowledged" | "id-asked" | "proof-sent" | "id-reply-sent" | "extended" | "answered" | "refused" | 
+/**  The user sent a reminder (DR-12). It does not move the due date. */
+"reminder-sent" | 
+/**  The user sent a complaint to the regulator, with its reference (DR-13). */
+"complaint-sent" | 
+/**  The regulator answered the complaint (DR-13). */
+"regulator-replied" | 
+/**  Closed as done or given up, the outcome in `value` (DR-14). */
+"closed" | 
+/**  Opened again; the request goes back to the status it had (DR-14). */
+"reopened";
 
 /**  One event, as stored. */
 export type Event_Deserialize = {
@@ -901,10 +942,13 @@ export type Event_Deserialize = {
 	on: Date,
 	note: string,
 	/**
-	 *  The reference for Acknowledged, the company's date for Extended, the
-	 *  ticks for Answered (their numbers, comma-separated), or the reason for Refused.
+	 *  The reference for Acknowledged or ComplaintSent, the company's date for
+	 *  Extended, the ticks for Answered (their numbers, comma-separated), the
+	 *  reason for Refused, or `done` or `given-up` for Closed.
 	 */
 	value?: string | null,
+	/**  The letter as sent, for ReminderSent and ComplaintSent (DR-13 lists these copies). */
+	letter?: string | null,
 };
 
 /**  One event, as stored. */
@@ -914,10 +958,13 @@ export type Event_Serialize = {
 	on: Date,
 	note: string,
 	/**
-	 *  The reference for Acknowledged, the company's date for Extended, the
-	 *  ticks for Answered (their numbers, comma-separated), or the reason for Refused.
+	 *  The reference for Acknowledged or ComplaintSent, the company's date for
+	 *  Extended, the ticks for Answered (their numbers, comma-separated), the
+	 *  reason for Refused, or `done` or `given-up` for Closed.
 	 */
 	value: string | null,
+	/**  The letter as sent, for ReminderSent and ComplaintSent (DR-13 lists these copies). */
+	letter: string | null,
 };
 
 export type Finish = Finish_Serialize | Finish_Deserialize;
@@ -949,6 +996,59 @@ export type Finish_Serialize = {
 };
 
 export type FolderState = "left-out" | "pending" | "copying" | "copied" | "failed";
+
+/**  What the Follow up stage shows for one request (DR-12 to DR-15). */
+export type FollowView = FollowView_Serialize | FollowView_Deserialize;
+
+/**  What the Follow up stage shows for one request (DR-12 to DR-15). */
+export type FollowView_Deserialize = {
+	/**  The reminder, filled in from the request, for the user to edit and send. */
+	reminder: string,
+	/**  The complaint, filled in from the request's history. */
+	complaint: string,
+	remindedOn?: Date | null,
+	complainedOn?: Date | null,
+	complaintReference?: string | null,
+	/**  From this day the complaint is suggested, two weeks after the reminder. */
+	complainFrom?: Date | null,
+	/**  A reminder is offered: late, extended, or answered in part, and none sent yet. */
+	canRemind: boolean,
+	/**  A complaint is offered: late, refused, extended, or answered in part, and none sent yet. */
+	canComplain: boolean,
+	/**  The regulator for where the user lives now (DR-02). */
+	regulator?: RegulatorView_Deserialize | null,
+	attachments: Attachment[],
+	closed?: Closed | null,
+	/**  The check after a closed erasure, when one is set (DR-15). */
+	checkOn?: Date | null,
+	/**  The request asked for erasure, so closing it as done offers a check. */
+	erasure: boolean,
+};
+
+/**  What the Follow up stage shows for one request (DR-12 to DR-15). */
+export type FollowView_Serialize = {
+	/**  The reminder, filled in from the request, for the user to edit and send. */
+	reminder: string,
+	/**  The complaint, filled in from the request's history. */
+	complaint: string,
+	remindedOn: Date | null,
+	complainedOn: Date | null,
+	complaintReference: string | null,
+	/**  From this day the complaint is suggested, two weeks after the reminder. */
+	complainFrom: Date | null,
+	/**  A reminder is offered: late, extended, or answered in part, and none sent yet. */
+	canRemind: boolean,
+	/**  A complaint is offered: late, refused, extended, or answered in part, and none sent yet. */
+	canComplain: boolean,
+	/**  The regulator for where the user lives now (DR-02). */
+	regulator: RegulatorView_Serialize | null,
+	attachments: Attachment[],
+	closed: Closed | null,
+	/**  The check after a closed erasure, when one is set (DR-15). */
+	checkOn: Date | null,
+	/**  The request asked for erasure, so closing it as done offers a check. */
+	erasure: boolean,
+};
 
 /**  The bundled Noto Sans, or the desktop's own font. */
 export type Font = "noto" | "system";
@@ -1898,9 +1998,22 @@ export type RecommendedModel = {
 };
 
 /**  A regulator, as the step shows it. */
-export type RegulatorView = {
+export type RegulatorView = RegulatorView_Serialize | RegulatorView_Deserialize;
+
+/**  A regulator, as the step shows it. */
+export type RegulatorView_Deserialize = {
 	name: string,
 	complaintPage: string,
+	/**  For a complaint by post, where the law file gives one (DR-13). */
+	address?: string | null,
+};
+
+/**  A regulator, as the step shows it. */
+export type RegulatorView_Serialize = {
+	name: string,
+	complaintPage: string,
+	/**  For a complaint by post, where the law file gives one (DR-13). */
+	address: string | null,
 };
 
 /**  What the user marks a company did, with its own field (DR-10, DR-11). */
@@ -1915,6 +2028,8 @@ export type RequestMark_Deserialize = {
 	value?: string | null,
 	/**  For Answered: the numbers of the full answer's items that came. */
 	ticks: number[],
+	/**  For ReminderSent and ComplaintSent: the letter as the user sent it (DR-13). */
+	letter?: string | null,
 };
 
 /**  What the user marks a company did, with its own field (DR-10, DR-11). */
@@ -1926,6 +2041,8 @@ export type RequestMark_Serialize = {
 	value: string | null,
 	/**  For Answered: the numbers of the full answer's items that came. */
 	ticks: number[],
+	/**  For ReminderSent and ComplaintSent: the letter as the user sent it (DR-13). */
+	letter: string | null,
 };
 
 /**  One row of the Requests list: a request, or a company with none yet. */
@@ -1948,6 +2065,14 @@ export type RequestRow_Deserialize = {
 	lateDays?: number | null,
 	/**  The letter has no blank the user was asked to fill. */
 	letterReady: boolean,
+	/**  When the reminder went, if one did (DR-12). */
+	remindedOn?: Date | null,
+	/**  The check after a closed erasure, when one is set (DR-15). */
+	checkOn?: Date | null,
+	/**  When the complaint went, if one did (DR-13). */
+	complainedOn?: Date | null,
+	/**  How it ended, when it is closed (DR-14). */
+	closed?: CloseOutcome | null,
 };
 
 /**  One row of the Requests list: a request, or a company with none yet. */
@@ -1967,6 +2092,14 @@ export type RequestRow_Serialize = {
 	lateDays: number | null,
 	/**  The letter has no blank the user was asked to fill. */
 	letterReady: boolean,
+	/**  When the reminder went, if one did (DR-12). */
+	remindedOn: Date | null,
+	/**  The check after a closed erasure, when one is set (DR-15). */
+	checkOn: Date | null,
+	/**  When the complaint went, if one did (DR-13). */
+	complainedOn: Date | null,
+	/**  How it ended, when it is closed (DR-14). */
+	closed: CloseOutcome | null,
 };
 
 /**  A request, open on the Requests page. */
@@ -2017,6 +2150,8 @@ export type RequestView_Deserialize = {
 	owesAnswer: boolean,
 	/**  The latest answer by date, when one came (DR-10). */
 	lastAnswer?: LastAnswer | null,
+	/**  The reminder, the complaint, closing, and the check (DR-12 to DR-15). */
+	follow: FollowView_Deserialize,
 	/**  The law's periods, for the words on the Wait screens. None for a request by hand. */
 	periods?: Periods | null,
 };
@@ -2066,6 +2201,8 @@ export type RequestView_Serialize = {
 	owesAnswer: boolean,
 	/**  The latest answer by date, when one came (DR-10). */
 	lastAnswer: LastAnswer | null,
+	/**  The reminder, the complaint, closing, and the check (DR-12 to DR-15). */
+	follow: FollowView_Serialize,
 	/**  The law's periods, for the words on the Wait screens. None for a request by hand. */
 	periods: Periods | null,
 };
@@ -2083,7 +2220,7 @@ export type Residence_Deserialize = {
 	stateName?: string | null,
 	/**  None when the country is not covered: records by hand, no due date. */
 	law?: LawView | null,
-	regulator?: RegulatorView | null,
+	regulator?: RegulatorView_Deserialize | null,
 };
 
 /**  Where the user said they live. */
@@ -2096,7 +2233,7 @@ export type Residence_Serialize = {
 	stateName: string | null,
 	/**  None when the country is not covered: records by hand, no due date. */
 	law: LawView | null,
-	regulator: RegulatorView | null,
+	regulator: RegulatorView_Serialize | null,
 };
 
 export type RetireChoice = "dormant" | "deleted";
@@ -2263,14 +2400,26 @@ export type Setup_Serialize = {
 export type Speaker = "you" | "assistant";
 
 /**  A state of a country that has a regulator per state. */
-export type StateView = {
+export type StateView = StateView_Serialize | StateView_Deserialize;
+
+/**  A state of a country that has a regulator per state. */
+export type StateView_Deserialize = {
 	code: string,
 	name: string,
-	regulator: RegulatorView,
+	regulator: RegulatorView_Deserialize,
+};
+
+/**  A state of a country that has a regulator per state. */
+export type StateView_Serialize = {
+	code: string,
+	name: string,
+	regulator: RegulatorView_Serialize,
 };
 
 /**  Where a request stands, worked out from its events (DR-10). Late is never stored. */
-export type Status = "not-sent" | "sent" | "acknowledged" | "waiting-on-id" | "extended" | "answered-in-full" | "answered-in-part" | "refused";
+export type Status = "not-sent" | "sent" | "acknowledged" | "waiting-on-id" | "extended" | "answered-in-full" | "answered-in-part" | "refused" | 
+/**  Closed as done or given up (DR-14). It leaves the open counts and the late list. */
+"closed";
 
 export type TakeoutSummary = {
 	/**  A JavaScript number holds these counts exactly. */

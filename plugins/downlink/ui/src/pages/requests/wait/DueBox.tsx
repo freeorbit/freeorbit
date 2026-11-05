@@ -2,11 +2,11 @@ import { useState } from "react";
 
 import type { RequestView } from "@freeorbit/plugin-client";
 
-import { mediumDate } from "../companyLines.ts";
-import { today } from "../today.ts";
+import { mediumDate } from "../../companyLines.ts";
+import { today } from "../../today.ts";
 import { ChangeDates } from "./ChangeDates.tsx";
 import { dueCount, dueRuleLine, gotLine } from "./dueLines.ts";
-import styles from "./Requests.module.css";
+import styles from "../Requests.module.css";
 
 /** When the answer is due, the rule in words, and "Change the dates" (DR-08, DR-09). */
 export function DueBox({

@@ -1,7 +1,7 @@
 import type { Event, RequestView, Status } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
-import { mediumDate, shortDate } from "../companyLines.ts";
+import { mediumDate, shortDate } from "../../companyLines.ts";
 import { daysBetween, wayWords } from "./dueLines.ts";
 
 /** A status in the words the page uses (DR-10). Late is shown, never chosen. */
@@ -14,6 +14,7 @@ export const STATUS_LABEL: Record<Status, string> = {
   "answered-in-full": "Answered in full",
   "answered-in-part": "Answered in part",
   refused: "Refused",
+  closed: "Closed",
 };
 
 /** "Late 6 days", or "Late 1 day". */
@@ -65,6 +66,16 @@ export function eventLine(event: Event, items: string[]): string {
     }
     case "refused":
       return `Refused${event.value ? `: "${event.value}"` : ""}.${note}`;
+    case "reminder-sent":
+      return `Reminder sent.${note}`;
+    case "complaint-sent":
+      return `Complaint sent to the regulator.${event.value ? ` Reference ${event.value}.` : ""}${note}`;
+    case "regulator-replied":
+      return `The regulator replied.${note}`;
+    case "closed":
+      return `${event.value === "given-up" ? "Closed: given up" : "Closed as done"}.${note}`;
+    case "reopened":
+      return `Reopened.${note}`;
   }
 }
 
@@ -87,6 +98,16 @@ export function timeline(view: RequestView): TimelineItem[] {
 /** The hollow dot: what comes next, and whether it is late (decided 2026-11-05). */
 export function nextStep(view: RequestView, today: string): { what: string; late: boolean } {
   const due = view.deadline?.due ?? null;
+  const follow = view.follow;
+  if (follow.closed) {
+    return { what: follow.checkOn ? `Next: check again on ${mediumDate(follow.checkOn)}` : "Closed. Nothing comes next.", late: false };
+  }
+  if (follow.complainedOn) return { what: "Next: wait for the regulator, which may take months", late: false };
+  if (follow.remindedOn && follow.complainFrom) {
+    return daysBetween(today, follow.complainFrom) > 0
+      ? { what: `Next: if nothing comes by ${mediumDate(follow.complainFrom)}, complain`, late: Boolean(view.lateDays) }
+      : { what: "Next: two weeks since the reminder, so complain", late: Boolean(view.lateDays) };
+  }
   if (view.lateDays) return { what: `${lateLine(view.lateDays)} · no answer since ${mediumDate(due ?? today)}`, late: true };
   switch (view.status) {
     case "waiting-on-id":

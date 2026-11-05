@@ -4,11 +4,11 @@ import { SectionLabel, Status } from "@freeorbit/ui-kit";
 import { PLUGIN } from "../plugin.ts";
 import { mediumDate, shortDate } from "./companyLines.ts";
 import { openRequests } from "./requests/opening.ts";
-import { inDaysLine, lateLine } from "./requests/progressLines.ts";
+import { inDaysLine, lateLine } from "./requests/wait/progressLines.ts";
 import { rowKey } from "./requests/rows.ts";
 import styles from "./Overview.module.css";
 
-/** "Late and due soon" above the blocks: each late request, then each due within a week, with Open (DR-01). */
+/** "Late and due soon" above the blocks: each late request, each due within a week, then each check due, with Open (DR-01, DR-15). */
 export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string }) {
   if (rows.length === 0) return null;
   return (
@@ -21,14 +21,20 @@ export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string
         {rows.map((row) => (
           <div key={row.request} className={styles.soonRow}>
             <span className={styles.soonWhen}>
-              <Status state={row.lateDays ? "waiting" : "progress"}>
-                {row.lateDays ? lateLine(row.lateDays) : inDaysLine(row.due ?? today, today)}
-              </Status>
+              {row.closed ? (
+                <Status state="progress">Check due</Status>
+              ) : (
+                <Status state={row.lateDays ? "waiting" : "progress"}>
+                  {row.lateDays ? lateLine(row.lateDays) : inDaysLine(row.due ?? today, today)}
+                </Status>
+              )}
             </span>
             <span className={styles.soonWhat}>
               <span className={styles.soonName}>{row.company.name}</span>{" "}
               <span className={styles.secondary}>
-                · {row.asked.join(", ").toLowerCase()} · {row.lateDays ? "was due" : "due"} {shortDate(row.due ?? today)}
+                {row.closed
+                  ? `· ask again what it still holds · from ${shortDate(row.checkOn ?? today)}`
+                  : `· ${row.asked.join(", ").toLowerCase()} · ${row.lateDays ? "was due" : "due"} ${shortDate(row.due ?? today)}`}
               </span>
             </span>
             <button type="button" className={styles.link} onClick={() => openRequests(PLUGIN, rowKey(row))}>

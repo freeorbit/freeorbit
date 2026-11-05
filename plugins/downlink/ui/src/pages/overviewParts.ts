@@ -1,7 +1,8 @@
 import type { RequestRow, Residence } from "@freeorbit/plugin-client";
 import type { OverviewStep, StatusState } from "@freeorbit/ui-kit";
 
-import { dueSoon, lateRows, shortStatus, splitRows } from "./requests/rows.ts";
+import { followAction, followStep } from "./requests/follow/followLines.ts";
+import { lateRows, shortStatus, splitRows } from "./requests/rows.ts";
 
 /** The block the overview suggests next, and the one request it points at (DR-01). */
 export interface Suggestion {
@@ -12,16 +13,18 @@ export interface Suggestion {
 
 /**
  * The one next step, the first of these that applies: say where you live, a
- * late request (the most late), the earliest due in seven days, a request not
- * sent, then picking another company (DR-01).
+ * late request (the most late), the earliest due however far off, a request not
+ * sent, then picking another company (DR-01). A late request's button names
+ * its follow-up: the reminder, or the complaint two weeks after it (DR-12, DR-13).
  */
 export function suggest(residence: Residence | null, rows: RequestRow[], today: string): Suggestion {
   if (!residence) return { block: "prepare", action: "Say where you live", row: null };
   if (rows.length === 0) return { block: "prepare", action: "Pick companies", row: null };
   const late = lateRows(rows)[0];
-  if (late) return { block: "follow", action: `Open ${late.company.name}`, row: late };
-  const soon = dueSoon(rows, today)[0];
-  if (soon) return { block: "wait", action: `Open ${soon.company.name}`, row: soon };
+  if (late) return { block: "follow", action: followAction(late, today), row: late };
+  // "Then the earliest due" (DR-01), however far off. The seven days belong only to the Late and due soon list.
+  const due = blocks(rows).wait.find((row) => row.due);
+  if (due) return { block: "wait", action: `Open ${due.company.name}`, row: due };
   const unsent = rows.find((row) => !row.sentOn);
   if (unsent) return { block: "ask", action: `Finish ${unsent.company.name}`, row: unsent };
   return { block: "prepare", action: "Pick another company", row: null };
@@ -43,6 +46,14 @@ export function blocks(rows: RequestRow[]) {
 export function blockSteps(rows: RequestRow[]): OverviewStep[] {
   return rows.slice(0, 3).map((row) => {
     const { text, state } = shortStatus(row);
+    return { label: row.company.name, status: text, state };
+  });
+}
+
+/** Follow up's step lines: what each request needs next, such as "Late. Send a reminder." (dr-overview). */
+export function followSteps(rows: RequestRow[], today: string): OverviewStep[] {
+  return rows.slice(0, 3).map((row) => {
+    const { text, state } = followStep(row, today, shortStatus(row));
     return { label: row.company.name, status: text, state };
   });
 }
