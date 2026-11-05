@@ -6,6 +6,7 @@ import styles from "./SelectableRow.module.css";
 export function SelectableRow({
   title,
   detail,
+  leading,
   trailing,
   selected = false,
   flat = false,
@@ -13,6 +14,8 @@ export function SelectableRow({
 }: {
   title: ReactNode;
   detail?: ReactNode;
+  /** An icon before the name, such as a plugin's own icon in the catalog. */
+  leading?: ReactNode;
   trailing?: ReactNode;
   selected?: boolean;
   /** No card of its own, for rows that sit inside one list panel. */
@@ -28,6 +31,7 @@ export function SelectableRow({
       className={classes}
       onClick={onSelect}
     >
+      {leading && <span className={styles.leading}>{leading}</span>}
       <span className={styles.text}>
         <span className={styles.title}>{title}</span>
         {detail && <span className={styles.detail}>{detail}</span>}

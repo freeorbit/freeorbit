@@ -78,7 +78,7 @@ export function Prepare() {
   }
 
   return (
-    <div>
+    <div className={styles.page}>
       <PartHeader
         plugin="Downlink"
         pluginHref={`#/plugins/${PLUGIN}`}
