@@ -93,6 +93,7 @@ History:
 - 2026-11-02: the [test-data spec](../plugins/uplink/test-data.md) accepted.
 - 2026-11-03: GM-29 and `gm-ai-tool-ask` accepted.
 - 2026-11-04: GM-33 and `gm-accounts-send` accepted.
+- 2026-11-05: test data refreshed for GM-24 and GM-26 before the first Uplink E2E run. Every journey has its `Starts from:` states and every fixture its Reach, each scenario names its state, and `gmail-notify-ready` and `gmail-imap-copied` were added. The D14 `rotated` server mode and the `imap-folder-count-changed` server step are not built yet.
 
 Why this order: the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
 

@@ -20,6 +20,7 @@ pub fn plugin() -> TestDataPlugin {
         id: freeorbit_downlink::ID,
         name: "Downlink",
         profiles: &[],
+        formats: &[],
         generate,
         write_fixtures,
         shape_check,

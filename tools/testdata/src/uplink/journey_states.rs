@@ -29,139 +29,145 @@ pub fn all() -> Vec<Scenario> {
         Scenario {
             name: "gmail-assessed",
             about: "The small Takeout is read and the size of the job is shown. The user has not gone on.",
-            states: &[],
+            states: &["gmail-assessed"],
             build: assessed,
         },
         Scenario {
             name: "gmail-stopped-after-assess",
             about: "From gmail-assessed, the user stopped and asked for the plugin's copy to be forgotten.",
-            states: &[],
+            states: &["gmail-stopped-after-assess"],
             build: stopped_after_assess,
         },
         Scenario {
             name: "gmail-provider-snapshot-grew",
             about: "As gmail-provider-chosen. The app always shows the shipped list, so the D12 Grows snapshot is exercised only by this state's test.",
-            states: &[],
+            states: &["gmail-provider-snapshot-grew"],
             build: gmail_provider_chosen,
         },
         Scenario {
             name: "gmail-provider-empty-account",
             about: "An account with no mail is read, and Prepare is open with no provider picked.",
-            states: &[],
+            states: &["gmail-provider-empty-account"],
             build: empty_account,
         },
         Scenario {
             name: "gmail-ai-on-providers",
             about: "As gmail-provider-list, with the assistant on. No model is connected, so its answers need a runner.",
-            states: &[],
+            states: &["gmail-ai-on-providers"],
             build: ai_on_providers,
         },
         Scenario {
             name: "gmail-move-paused",
             about: "Saving the mail file for Proton is paused partway, with a Resume that works. The IMAP copy needs a sign-in, which scenarios do not keep.",
-            states: &[],
+            states: &["gmail-move-paused"],
             build: move_paused,
         },
         Scenario {
             name: "gmail-move-mismatch",
             about: "Proton's import is marked done and the typed count is one short, so the check shows a difference that is not yet accepted.",
-            states: &[],
+            states: &["gmail-move-mismatch"],
             build: move_mismatch,
         },
         Scenario {
             name: "gmail-forwarding-pending",
             about: "The forwarding address is added and its confirmation is waiting. Keeping a copy is at its default.",
-            states: &[],
+            states: &["gmail-forwarding-pending"],
             build: forwarding_pending,
         },
         Scenario {
             name: "gmail-filters-reviewed",
             about: "Filters and labels are listed, with every other one marked.",
-            states: &[],
+            states: &["gmail-filters-reviewed"],
             build: filters_reviewed,
         },
         Scenario {
             name: "gmail-scan-partial",
             about: "The small Takeout's scan is paused halfway, and the services found so far are kept.",
-            states: &[],
+            states: &["gmail-scan-partial"],
             build: scan_partial,
+        },
+        Scenario {
+            name: "gmail-notify-ready",
+            about: "The D10 checklist, Fastmail picked with the GreenMail user as the new address, and contacts imported. Tell your contacts is open with no one ticked. Sending needs GreenMail and a sign-in.",
+            states: &["gmail-notify-ready"],
+            build: notify_ready,
         },
         Scenario {
             name: "gmail-notify-guided",
             about: "Proton picked, 12 people ticked, and the message edited. The user has not said they told anyone.",
-            states: &[],
+            states: &["gmail-notify-guided"],
             build: notify_guided,
         },
         Scenario {
             name: "gmail-monitor-proposals",
             about: "From gmail-monitor-newer-takeout, with Quill Mark dismissed, so two proposals wait and one was dismissed.",
-            states: &[],
+            states: &["gmail-monitor-proposals"],
             build: monitor_proposals,
         },
         Scenario {
             name: "gmail-empty-account",
             about: "An account with no mail is read, and the size of the job is shown.",
-            states: &[],
+            states: &["gmail-empty-account"],
             build: empty_account,
         },
         Scenario {
             name: "gmail-ai-on-checklist",
             about: "As gmail-checklist-mixed, with the assistant on. No model is connected, so its answers need a runner.",
-            states: &[],
+            states: &["gmail-ai-on-checklist"],
             build: ai_on_checklist,
         },
         Scenario {
             name: "gmail-scan-paused-early",
             about: "The enumerated scan is paused after message 4. Netflix and Amazon are kept.",
-            states: &[],
+            states: &["gmail-scan-paused-early"],
             build: scan_paused_early,
         },
         Scenario {
             name: "gmail-scan-paused-mid",
             about: "The enumerated scan is paused after message 6. Bright Loom is kept as well.",
-            states: &[],
+            states: &["gmail-scan-paused-mid"],
             build: scan_paused_mid,
         },
         Scenario {
             name: "gmail-scan-help-hidden",
             about: "As gmail-scan-complete, with the checklist's and the scan's help hidden.",
-            states: &[],
+            states: &["gmail-scan-help-hidden"],
             build: scan_help_hidden,
         },
         Scenario {
             name: "gmail-scan-empty",
             about: "An account with no mail is scanned, and no service is found.",
-            states: &[],
+            states: &["gmail-scan-empty"],
             build: scan_empty,
         },
         Scenario {
             name: "gmail-service-added-edited",
             about: "From gmail-service-just-added, Lumen Ferry moved to Shopping, is skipped, and has one own section.",
-            states: &[],
+            states: &["gmail-service-added-edited"],
             build: service_added_edited,
         },
         Scenario {
             name: "gmail-service-added-removed",
             about: "From gmail-service-added-edited, Lumen Ferry is removed. The 20 scanned rows are left.",
-            states: &[],
+            states: &["gmail-service-added-removed"],
             build: service_added_removed,
         },
         Scenario {
             name: "gmail-checklist-ready-to-export",
             about: "The D19 checklist: 23 rows with their categories, statuses, four own guides, and a changed order. Filters and collapsed groups are chosen on screen.",
-            states: &[],
+            states: &["gmail-checklist-ready-to-export"],
             build: checklist_ready_to_export,
         },
         Scenario {
             name: "gmail-guides-after-update",
             about: "From gmail-guides-before-update, Netflix has an own guide saved against an older shipped guide, so it shows Our guide was updated.",
-            states: &[],
+            states: &["gmail-guides-after-update"],
             build: guides_after_update,
         },
         Scenario {
             name: "gmail-sender-asked",
             about: "The enumerated checklist with the assistant on and First Harbor done, ready to ask about that row. Conversations are held in memory, so the question is asked on screen.",
-            states: &[],
+            states: &["gmail-sender-asked"],
             build: sender_asked,
         },
     ]
@@ -286,6 +292,23 @@ fn scan_partial(core: &Core) -> Result<(), CoreError> {
         .ok_or_else(|| refused("the small archive has a summary"))?
         .messages;
     scan_until(core, messages / 2)
+}
+
+fn notify_ready(core: &Core) -> Result<(), CoreError> {
+    gmail_checklist_mixed(core)?;
+    let ctx = core.context(UPLINK)?;
+    gmail::pick_provider(&ctx, "fastmail")?;
+    if let Some(message) = gmail::use_address(&ctx, crate::greenmail::USER)?.refused {
+        return Err(refused(message));
+    }
+    let item = gmail::MoveItem::Contacts;
+    let target = core.data_dir().join("contacts");
+    core.note_save_target(UPLINK, item.target(), &target, item.saves_to_folder())?;
+    gmail::move_begin_save(&ctx, item)?;
+    gmail::run_move_job(&ctx, item.job(), &mut || false)?;
+    gmail::move_mark(&ctx, item, gmail::ItemState::Imported)?;
+    core.set_journey_place(UPLINK, "accounts", "contacts")?;
+    Ok(())
 }
 
 fn notify_guided(core: &Core) -> Result<(), CoreError> {
@@ -588,6 +611,16 @@ mod tests {
             .map(|p| p.organization.as_str())
             .collect();
         assert_eq!(pending, ["lumen-energy.test", "strava.com"]);
+    }
+
+    #[test]
+    fn the_ready_notice_has_contacts_and_no_one_ticked() {
+        let (_dir, core) = build("gmail-notify-ready");
+        let ctx = core.context(UPLINK).unwrap();
+        let tell = gmail::tell_state(&ctx, &[]).unwrap();
+        assert!(tell.people.iter().any(|person| person.email.is_some()));
+        assert!(gmail::tell_to_send(&tell).is_empty());
+        assert!(tell.people.iter().all(|person| person.outcome.is_none()));
     }
 
     #[test]

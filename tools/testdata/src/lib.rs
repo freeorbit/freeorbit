@@ -6,6 +6,7 @@
 
 pub mod coverage;
 pub mod downlink;
+pub mod e2e_files;
 pub mod greenmail;
 pub mod journeys;
 pub mod rng;
@@ -29,6 +30,8 @@ pub const DEFAULT_SEED: u64 = 20_261_028;
 pub struct ProfileInfo {
     pub name: &'static str,
     pub about: &'static str,
+    /// Too slow to write for every E2E run. `e2e-files --slow` writes it too.
+    pub slow: bool,
 }
 
 /// What a plugin puts on the shared GreenMail.
@@ -47,6 +50,8 @@ pub struct TestDataPlugin {
     pub name: &'static str,
     pub profiles: &'static [ProfileInfo],
     pub generate: fn(&str, &str, &Path, u64) -> Result<(), String>,
+    /// The archive formats `generate` writes, such as `zip`. Empty with no profiles.
+    pub formats: &'static [&'static str],
     pub write_fixtures: fn(&Path) -> Result<(), String>,
     pub shape_check: fn(&Path) -> Result<String, String>,
     /// Put an archive into an app data folder, as if the user chose it in

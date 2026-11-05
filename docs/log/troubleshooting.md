@@ -406,3 +406,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** In the screen review, every Downlink Requests screen showed "The app could not update its saved data", and the Reach steps found no list rows. Both databases were at their latest migration.
 - **Cause.** `app.mjs` runs `target/debug/freeorbit-desktop` as it is. The binary was hours old, from before chunk 31's migration, so it met a database newer than it knew. The words point at the user's data, not at the build.
 - **Fix.** `cargo build -p freeorbit-desktop` before the screen review, as the `app-testing` skill says. The pictures were right once it was rebuilt.
+
+### GreenMail stops answering after a mail-server scenario starts
+
+2026-11-06. Open, worked around by starting GreenMail again.
+
+- **Symptom.** During the Uplink E2E replay, an IMAP connect from `gmail-imap-ready` said "The connection dropped" against the GreenMail that `greenmail start` had reported. A second `greenmail start` printed new ports.
+- **Cause.** The mail-server scenarios (`gmail-move-folder-failed`, `gmail-notify-partial-fail`, `gmail-advanced-imap`, and others in `mail_server_states.rs`) start their own GreenMail to build the state, and stop it when done. It uses the same container name, `freeorbit-greenmail`, as the app-testing one, so building one of these states replaces and then stops the server the app was using.
+- **Fix.** None yet. Run `cargo run -p freeorbit-testdata -- greenmail start` again after `start --fresh --scenario` with one of those states, and use the ports it prints. A separate container name for scenario builds would end it.
+- **Check.** `podman ps --format '{{.Names}} {{.Ports}}'` shows the ports `freeorbit-greenmail` has now.

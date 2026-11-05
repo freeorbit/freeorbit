@@ -17,6 +17,7 @@ const USAGE: &str = "usage:
   freeorbit-testdata generate <plugin> <profile> --format zip|tgz --out <file> [--seed N]
   freeorbit-testdata shape-check <plugin> <archive>
   freeorbit-testdata fixtures <plugin> --out <folder>
+  freeorbit-testdata e2e-files <plugin> --out <folder> [--slow]
   freeorbit-testdata stale <plugin> [--chunks 13,14]
   freeorbit-testdata journeys <plugin> [--chunks 13,14]
   freeorbit-testdata covered <plugin> <story ids, comma-separated>
@@ -106,6 +107,12 @@ fn run(args: &[String]) -> Result<(), String> {
             let plugin_id = args.get(1).ok_or(USAGE)?;
             let out = flag(args, "--out").ok_or(USAGE)?;
             (plugin(plugin_id)?.write_fixtures)(std::path::Path::new(out))
+        }
+        Some("e2e-files") => {
+            let plugin_id = args.get(1).ok_or(USAGE)?;
+            let out = PathBuf::from(flag(args, "--out").ok_or(USAGE)?);
+            let slow = args.iter().any(|a| a == "--slow");
+            e2e_files(plugin_id, &out, slow)
         }
         Some("stale") => {
             let plugin_id = args.get(1).ok_or(USAGE)?;
@@ -247,6 +254,27 @@ fn stale(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
 }
 
 /// Where each journey starts and how its fixtures are reached (decided 2026-11-05).
+/// Write what an E2E run picks, then name the typed fixtures with no file.
+fn e2e_files(plugin_id: &str, out: &std::path::Path, slow: bool) -> Result<(), String> {
+    use freeorbit_testdata::{e2e_files, journeys};
+    let found = plugin(plugin_id)?;
+    for line in e2e_files::write(&found, out, slow)?.lines {
+        println!("{line}");
+    }
+    let spec = journeys::parse(&read(
+        &coverage::repo_root().join(format!("docs/plugins/{plugin_id}/test-data.md")),
+    )?);
+    let missing = e2e_files::typed_without_file(&spec, &out.join("fixtures"));
+    if !missing.is_empty() {
+        println!(
+            "typed fixtures with no file of their name ({}), fine for typed text, missing for a picked file: {}",
+            missing.len(),
+            missing.join(", ")
+        );
+    }
+    Ok(())
+}
+
 fn journeys(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
     use freeorbit_testdata::journeys;
     let found = plugin(plugin_id)?;

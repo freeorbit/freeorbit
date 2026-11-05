@@ -7,9 +7,9 @@
 //! of every byte of the spec, so a later edit on the same day still fails
 //! the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-03";
-pub const GENERATOR_UPDATED: &str = "2026-11-03";
-pub const SPEC_FINGERPRINT: &str = "a83774e99ac429cc";
+pub const SPEC_UPDATED: &str = "2026-11-05";
+pub const GENERATOR_UPDATED: &str = "2026-11-05";
+pub const SPEC_FINGERPRINT: &str = "5170a8d13d268fa0";
 
 pub mod addresses;
 pub mod fixtures;
@@ -37,26 +37,32 @@ const PROFILES: &[ProfileInfo] = &[
     ProfileInfo {
         name: "tiny",
         about: "25 messages, 6 contacts",
+        slow: false,
     },
     ProfileInfo {
         name: "small",
         about: "600 messages, 60 contacts",
+        slow: false,
     },
     ProfileInfo {
         name: "typical",
         about: "9,000 messages, 400 contacts",
+        slow: false,
     },
     ProfileInfo {
         name: "large",
         about: "60,000 messages, slow to make",
+        slow: true,
     },
     ProfileInfo {
         name: "huge",
         about: "250,000 messages, slow to make",
+        slow: true,
     },
     ProfileInfo {
         name: "empty",
         about: "an empty mailbox",
+        slow: false,
     },
 ];
 
@@ -69,6 +75,7 @@ pub fn plugin() -> TestDataPlugin {
         name: "Uplink",
         profiles: PROFILES,
         generate,
+        formats: &["zip", "tgz"],
         write_fixtures: fixtures::write_fixtures,
         shape_check,
         choose_archive,
