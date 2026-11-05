@@ -192,7 +192,7 @@ Accepted from the spec's proposed rules on 2026-11-02, after the guide sources r
 Accepted from the spec's proposed rules on 2026-11-06, after the first Uplink E2E run.
 
 - Whether the app can read a provider's new mailbox is a per-provider flag in the dataset manifest, like the send flag. Tests never infer it from a real provider's name (GM-21).
-- Monitor and finished journey states use an invented provider the manifest marks readable, with the D08 fake mailbox. No journey state picks a real provider (GM-21).
+- Monitor and finished journey states are at Fastmail, with a GreenMail watch mailbox of their own that `greenmail start` fills with the D09 mail. The unreadable variant is at Proton. They are the shipped providers the app can and cannot read, since scenarios pick only from the shipped list (GM-21). Changed 2026-11-06 (E2E-050).
 - D19's and D20's shipped-guide lines are checked in unit tests that load the dataset-local catalog beside the shipped catalog. Their update swaps only the dataset-local part. The E2E walk runs on the shipped catalog and asserts nothing about a shipped guide. No real-domain row gets an own guide (GM-16, GM-31).
 - A state that runs a fixed script writes exactly the own guides its dataset lists, on those rows and no other (GM-27, GM-31).
 - The manifest keeps each message's full date. Each row's first and last year come from it, and a year near midnight on 31 December is not asserted until its zone is decided (GM-13).

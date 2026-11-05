@@ -82,6 +82,15 @@ pub fn after_stopped() -> Straggler {
     }
 }
 
+/// What `greenmail start` leaves in D09's new mailbox: the mix and the late
+/// batch. A state built before the late batch has checked only the mix.
+pub fn watch_mailbox() -> Vec<Straggler> {
+    let mut all = mix();
+    all.push(after_finished());
+    all.push(after_stopped());
+    all
+}
+
 /// The message as Gmail forwards it to `new`: Gmail's delivery and forwarding
 /// headers name the old address.
 pub fn forwarded(mail: &Straggler, n: usize, new: &str) -> String {

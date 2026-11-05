@@ -9,9 +9,8 @@ use freeorbit_uplink as gmail;
 
 use super::guides;
 use super::scenarios::{
-    gmail_checklist_mixed, gmail_monitor_newer_takeout, gmail_prepare_started,
-    gmail_provider_chosen, gmail_scan_not_started, gmail_service_just_added, note_archive,
-    scan_complete,
+    gmail_checklist_mixed, gmail_prepare_started, gmail_provider_chosen, gmail_scan_not_started,
+    gmail_service_just_added, note_archive, scan_complete,
 };
 use super::takeout::Profile;
 use crate::scenarios::Scenario;
@@ -97,12 +96,6 @@ pub fn all() -> Vec<Scenario> {
             about: "Proton picked, 12 people ticked, and the message edited. The user has not said they told anyone.",
             states: &["gmail-notify-guided"],
             build: notify_guided,
-        },
-        Scenario {
-            name: "gmail-monitor-proposals",
-            about: "From gmail-monitor-newer-takeout, with Quill Mark dismissed, so two proposals wait and one was dismissed.",
-            states: &["gmail-monitor-proposals"],
-            build: monitor_proposals,
         },
         Scenario {
             name: "gmail-empty-account",
@@ -334,12 +327,6 @@ pub(super) fn tick_people(core: &Core, skip: usize, count: usize) -> Result<(), 
         .take(count)
         .collect();
     gmail::tell_pick(&ctx, &emails, true)?;
-    Ok(())
-}
-
-fn monitor_proposals(core: &Core) -> Result<(), CoreError> {
-    gmail_monitor_newer_takeout(core)?;
-    gmail::watch_decide(&core.context(UPLINK)?, "quill-mark.test", false)?;
     Ok(())
 }
 
@@ -598,19 +585,6 @@ mod tests {
             .hidden_help(UPLINK)
             .unwrap()
             .contains(&"accounts.checklist".to_owned()));
-    }
-
-    #[test]
-    fn two_proposals_wait_and_one_is_dismissed() {
-        let (_dir, core) = build("gmail-monitor-proposals");
-        let view = gmail::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap();
-        let pending: Vec<_> = view
-            .watch
-            .pending
-            .iter()
-            .map(|p| p.organization.as_str())
-            .collect();
-        assert_eq!(pending, ["lumen-energy.test", "strava.com"]);
     }
 
     #[test]

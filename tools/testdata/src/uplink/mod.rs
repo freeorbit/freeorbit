@@ -9,7 +9,7 @@
 
 pub const SPEC_UPDATED: &str = "2026-11-06";
 pub const GENERATOR_UPDATED: &str = "2026-11-06";
-pub const SPEC_FINGERPRINT: &str = "585a379aff60227c";
+pub const SPEC_FINGERPRINT: &str = "cc5d20b3ef36bbd8";
 
 pub mod addresses;
 pub mod fixtures;
@@ -68,6 +68,9 @@ const PROFILES: &[ProfileInfo] = &[
 
 /// The Gmail side for GM-26: a Gmail-shaped mailbox on the mail server.
 pub const GMAIL_USER: &str = "tomas.okafor@gmail.test";
+/// D09's new mailbox at Fastmail, which Gmail forwards to (GM-21). It is its
+/// own user, so its stragglers never reach the copy's counts.
+pub const WATCH_USER: &str = "watch@newmail.example.net";
 
 pub fn plugin() -> TestDataPlugin {
     TestDataPlugin {
@@ -83,7 +86,7 @@ pub fn plugin() -> TestDataPlugin {
         scenario_hint: scenarios::mail_server,
         scenario_today: None,
         mail_server_seed: Some(MailServerSeed {
-            users: &[GMAIL_USER],
+            users: &[GMAIL_USER, WATCH_USER],
             fill: fill_mail_server,
         }),
     }
@@ -123,9 +126,17 @@ fn shape_check(path: &Path) -> Result<String, String> {
 /// Fill the Gmail-shaped mailbox, and say how to connect to it on Prepare.
 fn fill_mail_server(port: u16) -> Result<String, String> {
     gmail_mailbox::seed(port, GMAIL_USER)?;
+    for (n, mail) in stragglers::watch_mailbox().iter().enumerate() {
+        let raw = stragglers::forwarded(mail, n, WATCH_USER);
+        greenmail::append(port, WATCH_USER, "INBOX", "", &raw)?;
+    }
     Ok(format!(
         "The Gmail side (GM-26) is a Gmail-shaped mailbox. Connect Gmail on Prepare with:\n  \
-         server:   127.0.0.1:{port}\n  sign in:  {GMAIL_USER}\n  password: {}",
+         server:   127.0.0.1:{port}\n  sign in:  {GMAIL_USER}\n  password: {}\n\
+         The D09 new mailbox holds the forwarded stragglers and the late batch. On the \
+         Monitor and finished states, connect on Move with:\n  \
+         server:   127.0.0.1:{port}\n  sign in:  {WATCH_USER}\n  password: {}",
+        greenmail::PASSWORD,
         greenmail::PASSWORD
     ))
 }

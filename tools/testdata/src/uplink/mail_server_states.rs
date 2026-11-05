@@ -11,9 +11,10 @@ use freeorbit_uplink as gmail;
 
 use super::gmail_mailbox;
 use super::journey_states::{small_with_provider, tick_people};
-use super::scenarios::{gmail_prepare_started, note_archive};
+use super::scenarios::{gmail_checklist_mixed, gmail_prepare_started, note_archive};
+use super::stragglers;
 use super::takeout::Profile;
-use super::GMAIL_USER;
+use super::{GMAIL_USER, WATCH_USER};
 use crate::greenmail::{DropProxy, Greenmail, PASSWORD, USER};
 use crate::scenarios::Scenario;
 
@@ -50,6 +51,30 @@ pub fn all() -> Vec<Scenario> {
             about: "Gmail was read over IMAP with an app password, and the summary is shown. Needs Podman to build.",
             states: &["gmail-advanced-imap"],
             build: advanced_imap,
+        },
+        Scenario {
+            name: "gmail-monitor-proposals",
+            about: "D09: the D10 checklist, Fastmail picked with the GreenMail watch user as the new address, the forwarded stragglers checked, and Quill Mark dismissed, so Lumen Energy and Strava wait. Needs Podman to build. Connect on Move again to check.",
+            states: &["gmail-monitor-proposals"],
+            build: monitor_proposals,
+        },
+        Scenario {
+            name: "gmail-finished-dormant",
+            about: "From gmail-monitor-proposals: the backup is done, Gmail is kept dormant, and the journey is finished. Watching is on. The late batch waits in the GreenMail watch mailbox. Needs Podman to build.",
+            states: &["gmail-finished-dormant"],
+            build: finished_dormant,
+        },
+        Scenario {
+            name: "gmail-finished-deleted",
+            about: "From gmail-monitor-proposals: the backup is skipped with confirmation, and deletion was started on Google's page. Watching is on. Needs Podman to build.",
+            states: &["gmail-finished-deleted"],
+            build: finished_deleted,
+        },
+        Scenario {
+            name: "gmail-monitor-stopped",
+            about: "From gmail-finished-dormant, back on the watch step with watching stopped. Needs Podman to build.",
+            states: &["gmail-monitor-stopped"],
+            build: monitor_stopped,
         },
         Scenario {
             name: "gmail-imap-copied",
@@ -199,6 +224,55 @@ fn imap_copied(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// D09 at Fastmail: the D10 checklist, the watch mailbox signed in, the
+/// straggler mix forwarded and checked, and Quill Mark dismissed (GM-21).
+fn monitor_proposals(core: &Core) -> Result<(), CoreError> {
+    let mail = server()?;
+    gmail_checklist_mixed(core)?;
+    let ctx = core.context(UPLINK)?;
+    gmail::pick_provider(&ctx, "fastmail")?;
+    if let Some(message) = gmail::use_address(&ctx, WATCH_USER)?.refused {
+        return Err(other(message));
+    }
+    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", mail.port)?;
+    if let Some(refused) = gmail::copy_connect(&ctx, WATCH_USER, PASSWORD, &[])? {
+        return Err(other(refused));
+    }
+    for (n, straggler) in stragglers::mix().iter().enumerate() {
+        let raw = stragglers::forwarded(straggler, n, WATCH_USER);
+        crate::greenmail::deliver(mail.smtp_port, WATCH_USER, &raw).map_err(other)?;
+    }
+    gmail::run_watch_job(&ctx, &mut || false)?;
+    gmail::watch_decide(&ctx, "quill-mark.test", false)?;
+    core.set_journey_place(UPLINK, "finish", "watch")?;
+    Ok(())
+}
+
+fn finished_dormant(core: &Core) -> Result<(), CoreError> {
+    monitor_proposals(core)?;
+    let ctx = core.context(UPLINK)?;
+    gmail::set_backup(&ctx, gmail::BackupState::Done)?;
+    gmail::retire(&ctx, gmail::RetireChoice::Dormant)?;
+    core.set_journey_place(UPLINK, "finish", "retire")?;
+    Ok(())
+}
+
+fn finished_deleted(core: &Core) -> Result<(), CoreError> {
+    monitor_proposals(core)?;
+    let ctx = core.context(UPLINK)?;
+    gmail::set_backup(&ctx, gmail::BackupState::Skipped)?;
+    gmail::retire(&ctx, gmail::RetireChoice::Deleted)?;
+    core.set_journey_place(UPLINK, "finish", "retire")?;
+    Ok(())
+}
+
+fn monitor_stopped(core: &Core) -> Result<(), CoreError> {
+    finished_dormant(core)?;
+    gmail::watch_set_stopped(&core.context(UPLINK)?, true, &[])?;
+    core.set_journey_place(UPLINK, "finish", "watch")?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -278,5 +352,34 @@ mod tests {
         );
         let ctx = core.context(UPLINK).unwrap();
         assert!(!gmail::scan_status(&ctx, None).unwrap().services.is_empty());
+
+        let pending = |core: &Core| {
+            gmail::finish_view(&core.context(UPLINK).unwrap(), &[])
+                .unwrap()
+                .watch
+                .pending
+                .into_iter()
+                .map(|p| p.organization)
+                .collect::<Vec<_>>()
+        };
+        let (_dir, core) = build("gmail-monitor-proposals");
+        let view = gmail::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap();
+        assert_eq!(view.watch.mode, gmail::WatchMode::Mailbox);
+        assert_eq!(view.watch.dismissed.len(), 1);
+        assert_eq!(pending(&core), ["lumen-energy.test", "strava.com"]);
+        for (name, retired) in [
+            ("gmail-finished-dormant", gmail::RetireChoice::Dormant),
+            ("gmail-finished-deleted", gmail::RetireChoice::Deleted),
+        ] {
+            let (_dir, core) = build(name);
+            let view = gmail::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap();
+            assert_eq!(view.retired, Some(retired), "{name}");
+            assert!(!view.watch.stopped, "{name}");
+            assert_eq!(pending(&core).len(), 2, "{name}");
+        }
+        let (_dir, core) = build("gmail-monitor-stopped");
+        let view = gmail::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap();
+        assert!(view.watch.stopped);
+        assert_eq!(pending(&core).len(), 2, "pending stays after the stop");
     }
 }
