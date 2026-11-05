@@ -36,8 +36,12 @@ test("late and answered requests go to Follow up, and the header counts late, du
   const groups = groupRows(rows);
   assert.deepEqual(groups.map((group) => [group.id, group.rows.length]), [["follow", 2], ["wait", 2], ["ask", 1]]);
   assert.equal(groups[0].rows[0].status, "Late 6 days");
-  assert.equal(headerLine(rows, "2026-11-04"), "1 late · 1 due in 7 days · 1 not sent");
+  assert.equal(headerLine(rows, "2026-11-04"), "1 late · 1 to follow up · 1 due in 7 days · 1 not sent");
   assert.equal(headerLine([], "2026-11-04"), "Nothing yet");
+  // E2E-013: a check that is due needs you too.
+  const checked = [row({ request: 5, sentOn: "2026-01-02", status: "closed", closed: { outcome: "done", on: "2026-02-01" }, checkOn: "2026-08-01" })];
+  assert.equal(headerLine(checked, "2026-11-04"), "1 check due");
+  assert.equal(headerLine(checked, "2026-07-01"), "Nothing needs you");
 });
 
 test("one company is counted in the singular", () => {

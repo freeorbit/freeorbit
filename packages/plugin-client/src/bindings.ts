@@ -2208,7 +2208,7 @@ export type RequestView_Deserialize = {
 	answerItems: string[],
 	/**  The reply for when a company asks for more proof than it needs (DR-11). */
 	idReply: string,
-	/**  The company still owes an answer, so the request can be late. */
+	/**  The company has not answered at all yet, so the due box counts the days. */
 	owesAnswer: boolean,
 	/**  The latest answer by date, when one came (DR-10). */
 	lastAnswer?: LastAnswer | null,
@@ -2261,7 +2261,7 @@ export type RequestView_Serialize = {
 	answerItems: string[],
 	/**  The reply for when a company asks for more proof than it needs (DR-11). */
 	idReply: string,
-	/**  The company still owes an answer, so the request can be late. */
+	/**  The company has not answered at all yet, so the due box counts the days. */
 	owesAnswer: boolean,
 	/**  The latest answer by date, when one came (DR-10). */
 	lastAnswer: LastAnswer | null,

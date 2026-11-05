@@ -13,6 +13,7 @@ import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../../StepHelp.tsx";
 import { today } from "../../today.ts";
+import { copyText } from "../copy.ts";
 import { mailDraft } from "../mailDraft.ts";
 import { Timeline } from "../wait/Timeline.tsx";
 import styles from "../Requests.module.css";
@@ -44,6 +45,8 @@ export function FollowStep({
 }) {
   const template = mode === "reminder" ? view.follow.reminder : view.follow.complaint;
   const [text, setText] = useState(template);
+  // Each letter is marked with the day it went, today unless changed (DR-12, DR-13, E2E-008).
+  const [sentOn, setSentOn] = useState(today());
   const [reference, setReference] = useState("");
   const [marking, setMarking] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -53,20 +56,28 @@ export function FollowStep({
 
   async function copy() {
     await run(async () => {
-      await navigator.clipboard.writeText(text);
-      setNote(mode === "reminder" ? "The reminder is copied." : "The complaint is copied. Paste it into the regulator's page.");
+      const what = mode === "reminder" ? "reminder" : "complaint";
+      setNote(
+        !(await copyText(text))
+          ? `Downlink could not copy the ${what}. Select it above and copy it yourself.`
+          : mode === "reminder"
+            ? "The reminder is copied."
+            : "The complaint is copied. Paste it into the regulator's page.",
+      );
     });
   }
 
   async function draft(to: string) {
     await run(async () => {
       const { address, bodyLeftOut } = mailDraft(to, "Reminder: my data protection request", text);
-      if (bodyLeftOut) await navigator.clipboard.writeText(text);
+      const copied = bodyLeftOut && (await copyText(text));
       await openMailDraft(address);
       setNote(
-        bodyLeftOut
-          ? "The reminder is too long for a mail draft, so the draft has the subject only. It is copied: paste it in."
-          : "The draft is open in your mail app. Nothing is sent until you send it there.",
+        !bodyLeftOut
+          ? "The draft is open in your mail app. Nothing is sent until you send it there."
+          : copied
+            ? "The reminder is too long for a mail draft, so the draft has the subject only. It is copied: paste it in."
+            : "The reminder is too long for a mail draft, so the draft has the subject only. Select it above and copy it yourself.",
       );
     });
   }
@@ -88,11 +99,27 @@ export function FollowStep({
     await run(async () => {
       const kind = mode === "reminder" ? "reminder-sent" : "complaint-sent";
       const value = mode === "complaint" && reference.trim() ? reference.trim() : null;
-      const next = await unwrap(commands.downlinkMark(view.id, { kind, on: today(), note: "", value, ticks: [], letter: text }, today()));
+      const next = await unwrap(commands.downlinkMark(view.id, { kind, on: sentOn, note: "", value, ticks: [], letter: text }, today()));
       onView(next);
       onMode(null);
     });
   }
+
+  const dateField = (
+    <div className={styles.inlineField}>
+      <label htmlFor="follow-on">On:</label>
+      <input
+        id="follow-on"
+        type="date"
+        className={styles.input}
+        value={sentOn}
+        min={view.sentOn ?? undefined}
+        max={today()}
+        disabled={busy}
+        onChange={(event) => event.target.value && setSentOn(event.target.value)}
+      />
+    </div>
+  );
 
   const letter = (
     <>
@@ -134,6 +161,7 @@ export function FollowStep({
               Open as a draft
             </Button>
           )}
+          {dateField}
           <Button variant="primary" disabled={busy || !text.trim()} onClick={() => void mark()}>
             Mark reminder sent
           </Button>
@@ -178,6 +206,7 @@ export function FollowStep({
             disabled={busy}
             onChange={(event) => setReference(event.target.value)}
           />
+          {dateField}
           <div className={styles.buttons}>
             <Button variant="primary" disabled={busy || !text.trim()} onClick={() => void mark()}>
               Save

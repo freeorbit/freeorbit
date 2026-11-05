@@ -18,7 +18,8 @@ export function AskStep({
   busy: boolean;
   onNext: (rights: RightId[], correction: string) => void;
 }) {
-  const [rights, setRights] = useState<RightId[]>(view?.rights ?? []);
+  // A copy is ticked to start with, as it is suggested first (DR-06, E2E-018).
+  const [picked, setRights] = useState<RightId[]>(view?.rights.length ? view.rights : ["access"]);
   const [correction, setCorrection] = useState(view?.correction ?? "");
   const [fresh, setFresh] = useState<NewChoices | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -40,6 +41,7 @@ export function AskStep({
   }, [view]);
 
   const choices = view?.choices ?? fresh?.choices ?? [];
+  const rights = picked.filter((id) => choices.some((choice) => choice.id === id));
   const law = view ? view.law : (fresh?.law ?? null);
   const correcting = rights.includes("correction");
   const ready = rights.length > 0 && (!correcting || correction.trim().length > 0);

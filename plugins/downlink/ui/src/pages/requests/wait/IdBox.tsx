@@ -5,9 +5,16 @@ import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { today } from "../../today.ts";
 import { proofLines } from "./dueLines.ts";
+import { MarkForm } from "./MarkForm.tsx";
 import { ProofBox } from "./ProofBox.tsx";
 import { ReplyBox } from "./ReplyBox.tsx";
 import styles from "../Requests.module.css";
+
+/** The day of the latest request for proof, which proof and a reply cannot come before (E2E-005). */
+export function pausedOn(view: RequestView): string | null {
+  const days = view.events.filter((event) => event.kind === "id-asked").map((event) => event.on);
+  return days.length ? days.reduce((a, b) => (a > b ? a : b)) : (view.sentOn ?? null);
+}
 
 /**
  * Waiting on proof of who you are: "I sent proof" beside "This asks for too
@@ -17,6 +24,9 @@ export function IdBox({ view, onView }: { view: RequestView; onView: (next: Requ
   const [replyOpen, setReplyOpen] = useState(false);
   const { busy, error, run } = useAction();
   const lines = proofLines(view.periods);
+  const asked = pausedOn(view);
+  // A reply about the latest request for proof is marked once (E2E-006).
+  const replied = view.events.find((event) => event.kind === "id-reply-sent" && asked != null && event.on >= asked)?.on ?? null;
 
   async function mark(kind: "proof-sent" | "id-reply-sent", on: string) {
     await run(async () => {
@@ -31,7 +41,9 @@ export function IdBox({ view, onView }: { view: RequestView; onView: (next: Requ
       busy={busy}
       run={run}
       onOpen={() => setReplyOpen(true)}
-      onMarkSent={() => void mark("id-reply-sent", today())}
+      asked={asked}
+      replied={replied}
+      onMarkSent={(on) => void mark("id-reply-sent", on)}
     />
   );
 
@@ -53,12 +65,14 @@ export function IdBox({ view, onView }: { view: RequestView; onView: (next: Requ
         </>
       ) : (
         <div className={styles.cols}>
-          <ProofBox view={view} busy={busy} onMark={(on) => void mark("proof-sent", on)} />
+          <ProofBox view={view} asked={asked} busy={busy} onMark={(on) => void mark("proof-sent", on)} />
           {reply}
         </div>
       )}
-      <p className={styles.faint}>Downlink never asks for, keeps, or attaches an ID document.</p>
       <ErrorLine text={error} />
+      {/* A company may ask for proof again before any came (D9 T16, E2E-011). */}
+      <MarkForm view={view} onView={onView} kinds={["id-asked"]} />
+      <p className={styles.faint}>Downlink never asks for, keeps, or attaches an ID document.</p>
     </div>
   );
 }

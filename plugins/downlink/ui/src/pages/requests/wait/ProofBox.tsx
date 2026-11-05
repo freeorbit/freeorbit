@@ -8,7 +8,18 @@ import { today } from "../../today.ts";
 import styles from "../Requests.module.css";
 
 /** "I sent proof": the day it went, the due date it gives, and Mark proof sent (dr-requests-id, DR-11). */
-export function ProofBox({ view, busy, onMark }: { view: RequestView; busy: boolean; onMark: (on: string) => void }) {
+export function ProofBox({
+  view,
+  asked,
+  busy,
+  onMark,
+}: {
+  view: RequestView;
+  /** The day they asked for proof; proof cannot be dated before it. */
+  asked: string | null;
+  busy: boolean;
+  onMark: (on: string) => void;
+}) {
   const [proofOn, setProofOn] = useState(today());
   const [thenDue, setThenDue] = useState<string | null>(null);
 
@@ -38,7 +49,7 @@ export function ProofBox({ view, busy, onMark }: { view: RequestView; busy: bool
           type="date"
           className={styles.input}
           value={proofOn}
-          min={view.sentOn ?? undefined}
+          min={asked ?? view.sentOn ?? undefined}
           max={today()}
           onChange={(event) => event.target.value && setProofOn(event.target.value)}
         />

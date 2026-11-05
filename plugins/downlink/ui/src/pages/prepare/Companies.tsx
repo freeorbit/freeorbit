@@ -97,7 +97,16 @@ export function Companies({
       </label>
 
       {searching ? (
-        <Results found={found} picked={picked} onPicked={setPicked} />
+        <Results
+          found={found}
+          picked={picked}
+          onPicked={setPicked}
+          onListed={(name) => {
+            // Picking one already on the list opens the list, with a line saying it is there (DR-03, E2E-017).
+            setQuery("");
+            setNote(`${name} is already on your list.`);
+          }}
+        />
       ) : (
         <YourList
           companies={companies}
@@ -143,10 +152,12 @@ function Results({
   found,
   picked,
   onPicked,
+  onListed,
 }: {
   found: ListSearch | null;
   picked: string[];
   onPicked: (next: string[]) => void;
+  onListed: (name: string) => void;
 }) {
   if (!found) return <p className={styles.empty}>Searching…</p>;
   if (found.matches.length === 0) {
@@ -172,9 +183,13 @@ function Results({
                   <span className={styles.name}>{match.name}</span>
                   <span className={styles.detail}>{matchLine(match)}</span>
                 </span>
-                <span className={match.onList ? styles.muted : styles.accent}>
-                  {match.onList ? "On your list" : picked.includes(match.slug) ? "Picked" : ""}
-                </span>
+                {match.onList ? (
+                  <button type="button" className={styles.link} onClick={() => onListed(match.name)}>
+                    On your list
+                  </button>
+                ) : (
+                  <span className={styles.accent}>{picked.includes(match.slug) ? "Picked" : ""}</span>
+                )}
               </label>
             </li>
           );

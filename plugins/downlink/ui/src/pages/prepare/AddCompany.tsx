@@ -119,7 +119,8 @@ export function AddCompany({
       </div>
       <div className={styles.actions}>
         <Button variant="primary" disabled={busy || !ready} onClick={() => void save()}>
-          {company ? "Save" : name ? `Add ${name}` : "Add the company"}
+          {/* A long name would run off the button, so it says "the company" instead (E2E-016). */}
+          {company ? "Save" : name && [...name].length <= 40 ? `Add ${name}` : "Add the company"}
         </Button>
         <Button disabled={busy} onClick={() => onDone(null, false)}>
           Cancel

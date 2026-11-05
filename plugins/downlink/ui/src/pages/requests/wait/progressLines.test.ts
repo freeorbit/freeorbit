@@ -36,6 +36,12 @@ test("the timeline starts with the letter and reads in date order (DR-10)", () =
   ]);
 });
 
+test("once they ask for proof, the first due date reads as passed, paused while waiting (E2E-012)", () => {
+  const asked = [{ id: 1, kind: "id-asked", on: "2026-10-21", note: "", value: null }];
+  assert.equal(timeline(view({ status: "waiting-on-id", events: asked }))[0]?.what, "Sent through their web form. Was due 18 Nov, paused.");
+  assert.equal(timeline(view({ status: "sent", events: asked }))[0]?.what, "Sent through their web form. Was due 18 Nov.");
+});
+
 test("an answer to a request kept by hand reads in full, as the backend counts it (UI-009)", () => {
   const byHand = view({
     deadline: null,
@@ -53,6 +59,10 @@ test("the next step is the due date, a pause, the missing things, or how late it
     what: "Late 6 days · no answer since 29 Oct 2026",
     late: true,
   });
+  assert.equal(
+    nextStep(view({ status: "answered-in-part", lateDays: 6, deadline: { due: "2026-10-29" } }), "2026-11-04").what,
+    "Late 6 days · the rest was due 29 Oct 2026",
+  );
   const part = view({
     status: "answered-in-part",
     events: [{ id: 1, kind: "answered", on: "2026-10-27", note: "", value: "0,1,5" }],

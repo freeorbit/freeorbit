@@ -28,6 +28,7 @@ details = """
 My name: {name}
 The address I use with you: {account}"""
 reference = "My reference with you: {reference}"
+reference_regulator = "My reference with {company}: {reference}"
 closing = """
 Please answer without undue delay, and at the latest within one month of receiving this letter, by {due_date}, as article 12(3) of the GDPR requires. Answering is free of charge. If you need to confirm who I am, ask only for what you need to be sure it is me."""
 sign_off = """
@@ -51,24 +52,25 @@ On {sent_date} I asked, under article {articles} of the GDPR, for {asked}. {prob
 Please send it now. If I do not hear from you, I will complain to the {regulator}.
 
 My name: {name}
-The address I use with you: {account}
+The address I use with you: {account}{reference_line}
 
 Kind regards,
 {name}"""
 complaint = """
 To the {regulator},
 
-I complain about {company}, which {wrong} my request for {asked} under article {articles} of the GDPR.
+I complain about {company}, which {wrong} my request for {complained} under article {articles} of the GDPR.
 
 {history}
 
 I ask you to look into this and to require {company} to answer.
 
-{name}, {account}"""
+{name}, {account}{company_reference_line}"""
 
 [[right]]
 id = "access"
 asked = "a copy of the personal data you hold about me"
+complained = "a copy of my personal data"
 label = "A copy of my data"
 gets = "What they hold, why, who they shared it with, and how long they keep it."
 does_not = "It does not change anything."
@@ -80,6 +82,7 @@ Under article 15 of the GDPR, please confirm whether you process personal data a
 [[right]]
 id = "erasure"
 asked = "the personal data you hold about me to be deleted"
+complained = "my personal data to be deleted"
 label = "Delete my data"
 gets = "They delete what they hold about you, and tell anyone they shared it with."
 does_not = "They may keep what another law makes them keep, such as invoices, and it may close your account."
@@ -91,6 +94,7 @@ Under article 17 of the GDPR, please delete all personal data you hold about me.
 [[right]]
 id = "objection"
 asked = "my personal data no longer to be used for direct marketing"
+complained = "my personal data no longer to be used for direct marketing"
 label = "Stop marketing"
 gets = "They must stop using your data for marketing, including profiling for it."
 does_not = "It does not close your account."
@@ -102,6 +106,7 @@ Under article 21(2) of the GDPR, I object to the use of my personal data for dir
 [[right]]
 id = "correction"
 asked = "the personal data you hold about me to be corrected"
+complained = "my personal data to be corrected"
 label = "Correct my data"
 gets = "They fix data about you that is wrong, and tell anyone they shared it with."
 does_not = "Say what is wrong and what it should say."

@@ -8,6 +8,26 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ARCH-009](#arch-009) | Info | rejected | Target lives in export.rs though removal also uses it | plugins/downlink/backend/src/export.rs:26 |
+| [E2E-018](#e2e-018) | Low | verified | Nothing is ticked on Ask, though the frame ticks A copy | dr-requests-ask |
+| [E2E-017](#e2e-017) | Low | verified | A company already on the list cannot be opened from the search | dr-prepare-companies |
+| [E2E-016](#e2e-016) | Low | verified | A 500-character name runs under Edit and Remove, and the Saved line runs past the card | dr-prepare-companies-list |
+| [E2E-015](#e2e-015) | Low | verified | A quoted local-part email is refused | dr-prepare-add |
+| [E2E-014](#e2e-014) | Low | verified | An http:// form address is accepted though the message says a web address starts with https:// | dr-prepare-add |
+| [E2E-011](#e2e-011) | Low | verified | No way to record a second ID request while paused | dr-requests-id |
+| [E2E-010](#e2e-010) | Low | verified | The letter does not carry today's date | dr-requests-letter |
+| [E2E-009](#e2e-009) | Low | verified | The complaint leaves out the refusal reason, and says "you hold" to the regulator | dr-requests-complaint |
+| [E2E-008](#e2e-008) | Low | verified | The reminder has no date when marked sent, and its letter omits the due date | dr-requests-reminder |
+| [E2E-007](#e2e-007) | Medium | verified | A noted reference is not carried into the reminder | dr-requests-reminder |
+| [E2E-006](#e2e-006) | Medium | verified | The too-far reply is dated today with no date field, and can be marked twice | dr-requests-id-reply |
+| [E2E-005](#e2e-005) | Medium | verified | A proof date before the ID request is accepted, and the request stays paused | dr-requests-id |
+| [E2E-004](#e2e-004) | Medium | verified | A late request answered in part is not counted or listed as late | Overview and Requests header |
+| [E2E-001](#e2e-001) | Low | verified | Export gives no sign that the file was saved | dr-requests-ask, Export |
+| [MOD-072](#mod-072) | Low | verified | follow.rs repeats the event insert and the name fallback | plugins/downlink/backend/src/requests/follow.rs:444 |
+| [ERR-012](#err-012) | Low | verified | Close and Check again write in several steps, not one | plugins/downlink/backend/src/requests/follow.rs:487 |
+| [CMT-018](#cmt-018) | Info | verified | A test-data stub names chunk 28, which is done | tools/testdata/src/downlink/mod.rs:34 |
+| [MOD-073](#mod-073) | Low | verified | csv_cell is copied from Uplink, and the copies already differ | plugins/downlink/backend/src/export.rs:207 |
+| [ERR-014](#err-014) | Low | verified | RemoveDialog shows no way out when the removal lookup fails | plugins/downlink/ui/src/pages/records/RemoveDialog.tsx:25 |
 | [E2E-002](#e2e-002) | Info | rejected | One request is exported only from the remove dialog | dr-requests-ask |
 | [MOD-074](#mod-074) | Info | rejected | export() reads each request again after listing them | plugins/downlink/backend/src/export.rs:52 |
 | [SEC-048](#sec-048) | Low | verified | downlink_default_check skips the plugin's context check | apps/desktop/src-tauri/src/commands/downlink/requests.rs:249 |
@@ -188,6 +208,345 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### ARCH-009
+
+**Target lives in export.rs though removal also uses it**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-TYPES |
+| Found | 2026-11-05 |
+| Evidence | Target is defined in export.rs and re-exported from lib.rs:29; remove.rs:13 imports it from crate::export. |
+| Why it matters | remove.rs depends on the export module for a type that is not export-specific. |
+| Suggestion | Move it to lib.rs if another module needs it; no change now. |
+| Decision | Reject: two users, and lib.rs re-exports it, 2026-11-05. |
+
+### E2E-018
+
+**Nothing is ticked on Ask, though the frame ticks A copy**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-06, dr-requests-ask |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › click "1plusX GmbH"` A copy of my data is ticked when Ask opens on a request with nothing chosen, as the frame shows. Replayed on 1plusX GmbH: [true,false,false,false]. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | 1plusX GmbH opens with no checkbox ticked; "A copy of my data" is only marked "Suggested first". |
+| Why it matters | The app differs from its frame, and Write the letter needs a tick first. |
+| Suggestion | Tick A copy by default, or change the frame. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-017
+
+**A company already on the list cannot be opened from the search**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-03: opens it, with a line saying it is already there |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › go #/plugins/downlink/prepare › click Companies › type "Search the list of companies" 123greetings › click "On your list"` 'On your list' in the search is a link that clears the search to show the list, with '<name> is already on your list.' Replayed with 123greetings. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | Clicking "On your list" on 123Greetings.com Inc. does nothing, and no line says it is there. |
+| Why it matters | The user cannot jump to the company they already have. |
+| Suggestion | Open it, with the "already there" line. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-016
+
+**A 500-character name runs under Edit and Remove, and the Saved line runs past the card**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | APP-25, C13 |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › … add a 500-character name` Names are capped at 200 characters with a message; names and the Saved line wrap; the Add button says 'Add the company' for a long name. Replayed: 500 A's refused, 200 B's added, 'fits' passes. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | The long name overlaps the buttons, and "Saved AAAA…" runs off the card. |
+| Why it matters | The buttons are hard to read and the note is cut off. |
+| Suggestion | Wrap or cut long names, and limit the length. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-015
+
+**A quoted local-part email is refused**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-04, C5 (valid per RFC 5322) |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › … › type privacy@company.example '"data protection"@quillpost.test'` A quoted local part is accepted; spaces only inside the quotes. Replayed: '"data protection"@quillpost.test' shows no error and saves (Ken chose accept over changing C5). Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | "data protection"@quillpost.test shows "This is not an email address." |
+| Why it matters | A valid but rare address cannot be added. |
+| Suggestion | Accept it, or note in C5 that it is not supported. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-014
+
+**An http:// form address is accepted though the message says a web address starts with https://**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-04, C7 |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › go #/plugins/downlink/prepare › click Companies › click "Add one that is not listed" › type https:// http://…` A form address must start with https://. Replayed: http://brightkettle.test/privacy shows 'This is not a web address. It starts with https://'. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | http://brightkettle.test/privacy shows no message and Add stays active; a bare domain gets "It starts with https://". |
+| Why it matters | The check and its own words disagree. |
+| Suggestion | Refuse http://, or warn, and make the text match. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-011
+
+**No way to record a second ID request while paused**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | D9 T16, DR-11 |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry"` While paused, 'They asked again' records a second request for proof; status keeps the pre-ID state for when proof comes (T16). Replayed: a second ask with 'a utility bill' is listed and the request stays Paused for ID. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | While waiting on ID the only mark is "Mark proof sent". |
+| Why it matters | A second ask from the company cannot be recorded. |
+| Suggestion | Allow another ID request mark while paused. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-010
+
+**The letter does not carry today's date**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-07: today's date filled in |
+| Note | Replayed 2026-11-05. Replay: `downlink-companies-picked › click "123Greetings.com Inc." › click "A copy of my data" › click "Write the letter"` The letter's first line is today's date, above the greeting (frame redrawn). Replayed: the 123Greetings.com Inc. letter starts '14 May 2026'. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | The letter holds "15 June 2026" (the deadline) but not 14 May 2026. |
+| Why it matters | The letter does not say when it was written. |
+| Suggestion | Add the date, or change DR-07. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-009
+
+**The complaint leaves out the refusal reason, and says "you hold" to the regulator**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-13: what went wrong |
+| Note | Replayed 2026-11-05. Replay: `downlink-wait-mixed › click Quillfeed › click "Write the complaint"` The complaint gives the refusal reason in its history and uses each right's 'complained' wording ('a copy of my personal data'). Replayed on downlink-wait-mixed: Quillfeed's complaint quotes 'SYNTHETIC: cannot identify you', no 'you hold'. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | Quillfeed's complaint lacks "cannot identify you" and says "personal data you hold about me". |
+| Why it matters | The regulator does not see why it was refused, and the wording points at the wrong party. |
+| Suggestion | Include the reason, and say the company holds the data. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-008
+
+**The reminder has no date when marked sent, and its letter omits the due date**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-12 |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Kestrel Bank" › click "Write a reminder"` Mark reminder sent (and Mark complaint sent) take an On: date; the reminder always names the due date. Replayed: Kestrel's reminder says 'The law gave you until 1 May 2026 to answer.' and the date field shows today. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | No date field on Mark reminder sent; Kestrel's reminder does not name the due date 1 May. |
+| Why it matters | An earlier reminder is dated wrong, and the letter lacks a line DR-12 asks for. |
+| Suggestion | A date field, and the due date in the letter. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-007
+
+**A noted reference is not carried into the reminder**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | DR-10: later letters to that company include it |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Kestrel Bank" › click "Write a reminder"` The reference the company gave goes in the reminder ('My reference with you') and the complaint ('My reference with <company>'). Replayed: Kestrel Bank's reminder holds TEST-REF-88123. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | Kestrel Bank's reference TEST-REF-88123 is not in its reminder letter. |
+| Why it matters | The company cannot match the reminder to its case. |
+| Suggestion | Put the reference in the reminder and the complaint. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-006
+
+**The too-far reply is dated today with no date field, and can be marked twice**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | DR-10, D9 R9 |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry" › click "Write that reply" › click "Mark reply sent" ×2` Mark reply sent has an On: date, today by default, and a reply to one request for proof is marked once (backend refuses a second). Replayed: dated 1 Apr, then the button is gone and 'Reply marked sent 1 Apr' shows. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | There is no date field, and two clicks on Mark reply sent add the line twice on 14 May. |
+| Why it matters | A reply sent earlier cannot be dated, and a double click makes a false history. |
+| Suggestion | A date field defaulting to today, and no second mark of the same reply. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-005
+
+**A proof date before the ID request is accepted, and the request stays paused**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | DR-11 |
+| Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry" › proof-on 2026-03-05 › click "Mark proof sent"` Proof or a reply dated before the latest request for proof is refused; the date field's minimum is that day. Replayed: proof on 2026-03-05 gives 'The day cannot be before they asked for proof.' Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | Proof on 5 Mar, before the ID request of 9 Mar, is accepted as "Proof sent. The deadline started again." while the status stays "Paused for ID". |
+| Why it matters | The history contradicts itself and the deadline never restarts. |
+| Suggestion | Refuse a proof date before the ID request, as a date before sending is refused. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-004
+
+**A late request answered in part is not counted or listed as late**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | DR-01, D12 O3 |
+| Note | Replayed 2026-11-05. Replay: `downlink-mixed-overview › go #/plugins/downlink/requests` An answer in part past the due date counts and lists as late (D12 O3). Replayed on downlink-mixed-overview: header '3 late', Kestrel Bank 'Late 13 days' and in Late and due soon. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | Kestrel Bank, due 1 May and answered in part on 20 Apr, is not late on 14 May: the header reads "2 late · 3 due in 7 days · 2 not sent". |
+| Why it matters | A company 13 days past its date is missing from Late and due soon. |
+| Suggestion | Count and list it as late, as D12 says. |
+| Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
+
+### E2E-001
+
+**Export gives no sign that the file was saved**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-16: I can save every request to a file I choose |
+| Note | Replay: `downlink-wait-mixed › go #/plugins/downlink/requests › set the save stub › click Export`. Replayed 2026-11-05. Fixed on downlink/export-saved-line: Export says "Saved <file>.", replayed. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | After Export in the toolbar, the page shows no "Saved" or "Exported" line and no file name, though the file is written. "Export first" in the remove dialog does change to "Exported". |
+| Why it matters | The user cannot tell the save worked, or where the file went. |
+| Suggestion | Show a short line after Export, such as "Saved Downlink requests.csv", as the dialog does. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-072
+
+**follow.rs repeats the event insert and the name fallback**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in f8bf0e1. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `follow.rs:444-459` `insert_event` has its own `INSERT INTO request_event`; `mod.rs:316-328` has another with `letter`. `follow.rs:299-303` (`fill`) and `view.rs:404-408` (`id_reply`) each write the `"[your name]"` fallback. |
+| Why it matters | A new event column or a change to the placeholder has to be made twice. |
+| Suggestion | One `insert_event` that takes the letter, and one `name_or_blank(details)` beside `letter.rs`'s blanks. |
+| Decision | Accept, 2026-11-05. |
+
+### ERR-012
+
+**Close and Check again write in several steps, not one**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATE |
+| Note | Fixed in f8bf0e1. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `follow.rs:487-495` `close` inserts the Closed event, then sets `check_on`, each in its own `ctx.with_db`. `follow.rs:540-545` `check_again` runs `start_request`, `set_rights`, then clears the check, in three. `with_db` (`crates/plugin-api/src/context.rs:78-84`) only locks the mutex and runs the closure, with no transaction. |
+| Why it matters | If a later write fails, the request is closed with no check, or an empty request is left on the list and the old check stays. |
+| Suggestion | Do each operation in one `with_db` closure, in one transaction. |
+| Decision | Accept, 2026-11-05. |
+
+### CMT-018
+
+**A test-data stub names chunk 28, which is done**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in f8bf0e1. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `tools/testdata/src/downlink/mod.rs:34` says "They arrive with chunk 28's company list." Chunk 28 is done and the shipped list has over 1000 companies (`list.rs:97`). |
+| Why it matters | It is error text a maintainer sees, and it no longer holds. |
+| Suggestion | Update or drop the line. |
+| Decision | Accept, 2026-11-05. |
+
+### MOD-073
+
+**csv_cell is copied from Uplink, and the copies already differ**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Verify found the `\r` drift, 2026-11-05. Fixed in the chunk 32 commit: Uplink guards a leading \r, with a test. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `plugins/downlink/backend/src/export.rs:207` and `plugins/uplink/backend/src/services/export.rs:299` both define `csv_cell`. Downlink guards a leading `\r`, Uplink does not. Nothing ties the copies together. |
+| Why it matters | The function guards against spreadsheet formula injection, so a fix in one copy and not the other leaves a hole, as the `\r` difference shows. |
+| Suggestion | Add `\r` to Uplink's guard now. Move the function to a shared crate when either copy changes again. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### ERR-014
+
+**RemoveDialog shows no way out when the removal lookup fails**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in the chunk 32 commit: a failed lookup shows the dialog with Keep it. Confirmed by the light diff review of 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | When `downlinkRemoval` fails, the component renders only an inline `ErrorLine`. Neither `Companies.tsx` nor `RequestPanel.tsx` clears `removing` except through `onCancel` or `onRemoved`, so pressing Remove again does nothing. |
+| Why it matters | After an error such as "That is no longer on your list." the removal state cannot be cleared until the panel unmounts. |
+| Suggestion | On failure, show the dialog with Keep it and the error line, so `onCancel` is reachable. |
+| Decision | Accept, fix now, 2026-11-05. |
 
 ### E2E-002
 

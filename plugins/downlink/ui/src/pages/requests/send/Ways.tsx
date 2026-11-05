@@ -13,6 +13,7 @@ import {
 import { Button, ErrorLine, Icon, type IconName, SectionLabel } from "@freeorbit/ui-kit";
 
 import { today } from "../../today.ts";
+import { copyText } from "../copy.ts";
 import { draftSubject, mailDraft } from "../mailDraft.ts";
 import { WAY_LABEL } from "./sendLines.ts";
 import styles from "../Requests.module.css";
@@ -45,8 +46,11 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
   async function copy(way: SentBy) {
     onUsed(way);
     await run(async () => {
-      await navigator.clipboard.writeText(view.letter);
-      setNote("The letter is copied.");
+      setNote(
+        (await copyText(view.letter))
+          ? "The letter is copied."
+          : "Downlink could not copy the letter. Go back to the letter, select it, and copy it yourself.",
+      );
     });
   }
 
@@ -55,12 +59,15 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
     await run(async () => {
       const asked = view.choices.filter((choice) => view.rights.includes(choice.id)).map((choice) => choice.label);
       const { address, bodyLeftOut } = mailDraft(to, draftSubject(asked), view.letter);
-      if (bodyLeftOut) await navigator.clipboard.writeText(view.letter);
+      // The draft opens even when the copy fails, and the page says what to do (E2E-020).
+      const copied = bodyLeftOut && (await copyText(view.letter));
       await openMailDraft(address);
       setNote(
-        bodyLeftOut
-          ? "The letter is too long for a mail draft, so the draft has the subject only. The letter is copied: paste it in."
-          : "The draft is open in your mail app. Nothing is sent until you send it there.",
+        !bodyLeftOut
+          ? "The draft is open in your mail app. Nothing is sent until you send it there."
+          : copied
+            ? "The letter is too long for a mail draft, so the draft has the subject only. The letter is copied: paste it in."
+            : "The letter is too long for a mail draft, so the draft has the subject only. Downlink could not copy the letter: go back to it, select it, and copy it yourself.",
       );
     });
   }

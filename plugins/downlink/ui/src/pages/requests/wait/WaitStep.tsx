@@ -43,7 +43,8 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
     title = `${view.company.name} refused`;
     text = "If you think the refusal is wrong, you can complain to the regulator.";
     action = { label: "Write the complaint", go: () => onFollow("complaint") };
-  } else if (view.lateDays && follow.canRemind) {
+  } else if (view.lateDays && follow.canRemind && view.status !== "answered-in-part") {
+    // A part answer has its own reminder button, so it is not shown twice (E2E-019).
     title = "The deadline has passed";
     text = "A reminder often works. You can also complain now.";
     action = { label: "Write a reminder", go: () => onFollow("reminder") };
@@ -166,7 +167,8 @@ export function WaitStep({
             A busy period is not usually a reason the law accepts. You can say so in a reminder, or wait until{" "}
             {line?.due ? mediumDate(line.due) : "the due date"}.
           </span>
-          {!view.follow.remindedOn && view.follow.canRemind && (
+          {/* Once late, the box below offers the reminder, so it is not shown twice (E2E-019). */}
+          {!view.follow.remindedOn && view.follow.canRemind && !view.lateDays && (
             <Button onClick={() => onFollow("reminder")}>Write a reminder</Button>
           )}
         </div>

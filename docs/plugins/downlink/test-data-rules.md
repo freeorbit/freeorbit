@@ -42,7 +42,7 @@ How data is produced: seeds, manifests, fixed personas, fakes, and what stays op
 - "Today" is a fixed, injected date for each dataset, so deadlines and late states repeat. No dataset depends on the real clock.
 - Request histories are generated relative to that fixed today, so a dataset can place requests that are due in seven days, late, paused, extended, or closed.
 - A small fixed set of personas is reused across datasets, one per covered region type: an EU country, an EEA non-EU country, the UK, and one uncovered country.
-- The company list fixture is synthetic. It mixes real service names and domains with invented `.test` companies, and has an older and a newer version for the list update (DR-03).
+- The company list fixture is synthetic. It mixes real service names and domains with invented `.test` companies, and has an older and a newer version for the list update (DR-03). It is for unit tests only. End-to-end scenarios seed the plugin's shipped company list as shipped (E2E-021, accepted 2026-11-05).
 - The Uplink hand-over is a synthetic payload of service names and domains only. Test data never reads a real Uplink checklist.
 - The mail-app draft, the browser, and the file save dialog are fakes that record what they were given. Nothing opens a real mail client or a real web page in a test.
 - The AI model is a fake that returns fixed text. A real local model is opt-in and never runs by default.

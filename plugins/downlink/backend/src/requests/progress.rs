@@ -220,7 +220,10 @@ pub(super) fn status(sent: bool, events: &[Event], items: usize) -> Status {
         status = match event.kind {
             EventKind::Acknowledged => Status::Acknowledged,
             EventKind::IdAsked => {
-                before_id = status;
+                // A second ask while paused keeps the status from before the first (D9 T16).
+                if status != Status::WaitingOnId {
+                    before_id = status;
+                }
                 Status::WaitingOnId
             }
             EventKind::ProofSent => before_id,
@@ -247,7 +250,8 @@ pub(super) fn status(sent: bool, events: &[Event], items: usize) -> Status {
     status
 }
 
-/// Whether the company still owes an answer, so the request can be late.
+/// Whether the company has not answered at all yet. `days_late` also counts
+/// an answer in part past its due date as late (D12 O3, MOD-077).
 pub(super) fn owes_answer(status: Status) -> bool {
     matches!(
         status,
@@ -255,11 +259,13 @@ pub(super) fn owes_answer(status: Status) -> bool {
     )
 }
 
-/// Days late on `today`, or None when it is not late (DR-01, DR-09).
+/// Days late on `today`, or None when it is not late (DR-01, DR-09). An
+/// answer in part still owes the rest, so it is late past the due date (D12 O3).
 pub(super) fn days_late(status: Status, deadline: Option<&Deadline>, today: Date) -> Option<i32> {
     let due = deadline?.due?;
     let late = i32::try_from(due.days_until(today)).unwrap_or(i32::MAX);
-    (owes_answer(status) && late > 0).then_some(late)
+    let owes = owes_answer(status) || status == Status::AnsweredInPart;
+    (owes && late > 0).then_some(late)
 }
 
 #[cfg(test)]
@@ -308,6 +314,14 @@ mod tests {
             days_late(Status::Sent, Some(&restarted), day("2026-05-14")),
             Some(24)
         );
+        // T16: a second ask while paused keeps it paused, and proof goes back to Sent.
+        let twice = [
+            asked[0].clone(),
+            event(2, EventKind::IdAsked, "2026-03-12", None),
+            event(3, EventKind::ProofSent, "2026-03-20", None),
+        ];
+        assert_eq!(status(true, &twice[..2], 6), Status::WaitingOnId);
+        assert_eq!(status(true, &twice, 6), Status::Sent);
     }
 
     #[test]
@@ -346,6 +360,16 @@ mod tests {
         assert_eq!(status(true, &part, 6), Status::AnsweredInPart);
         assert_eq!(
             days_late(Status::AnsweredInPart, None, day("2026-05-14")),
+            None
+        );
+        // E2E-004: an answer in part past the due date is late (D12 O3).
+        let line = deadline(law(), day("2026-04-01"), SentBy::Email, None, &part);
+        assert_eq!(
+            days_late(Status::AnsweredInPart, Some(&line), day("2026-05-14")),
+            Some(13)
+        );
+        assert_eq!(
+            days_late(Status::AnsweredInFull, Some(&line), day("2026-05-14")),
             None
         );
         // A tick past the list does not count towards a full answer.

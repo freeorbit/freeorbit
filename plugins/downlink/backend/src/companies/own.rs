@@ -36,25 +36,36 @@ pub(super) fn blank_to_none(text: &str) -> Option<String> {
     (!text.is_empty()).then(|| text.to_owned())
 }
 
+/// The longest company name kept, in characters (E2E-016).
+pub const NAME_MAX: usize = 200;
+
+/// A local part in quotes, such as `"data protection"`, may hold spaces (RFC 5322).
+fn local_ok(local: &str) -> bool {
+    if let Some(inner) = local
+        .strip_prefix('"')
+        .and_then(|rest| rest.strip_suffix('"'))
+    {
+        return !inner.is_empty() && !inner.contains(['"', '\\', '\n', '\r']);
+    }
+    !local.is_empty() && !local.contains(char::is_whitespace) && !local.contains('"')
+}
+
 fn email_ok(email: &str) -> bool {
-    let Some((local, domain)) = email.split_once('@') else {
+    let Some((local, domain)) = email.rsplit_once('@') else {
         return false;
     };
-    !local.is_empty()
-        && !domain.contains('@')
+    local_ok(local)
         && domain.contains('.')
         && !domain.starts_with('.')
         && !domain.ends_with('.')
-        && !email.contains(char::is_whitespace)
+        && !domain.contains(char::is_whitespace)
+        && (local.starts_with('"') || !local.contains('@'))
         && !email.contains(['<', '>', ','])
 }
 
 fn form_ok(form: &str) -> bool {
     let lower = form.to_ascii_lowercase();
-    let Some(rest) = lower
-        .strip_prefix("https://")
-        .or_else(|| lower.strip_prefix("http://"))
-    else {
+    let Some(rest) = lower.strip_prefix("https://") else {
         return false;
     };
     let host = rest.split(['/', '?', '#']).next().unwrap_or("");
@@ -69,9 +80,13 @@ pub fn check_own(input: &OwnCompany) -> OwnProblems {
         blank_to_none(&input.postal),
     );
     OwnProblems {
-        name: blank_to_none(&input.name)
-            .is_none()
-            .then(|| "Give the company's name.".to_owned()),
+        name: match blank_to_none(&input.name) {
+            None => Some("Give the company's name.".to_owned()),
+            Some(name) if name.chars().count() > NAME_MAX => Some(format!(
+                "This name is too long. Keep it to {NAME_MAX} characters."
+            )),
+            Some(_) => None,
+        },
         email: email.as_deref().filter(|email| !email_ok(email)).map(|_| {
             "This is not an email address. It needs a name, an @, and a domain, such as privacy@company.example."
                 .to_owned()
@@ -119,10 +134,48 @@ mod tests {
         assert!(problems.contact.is_none());
         for good in [
             own("Halcyon Gym", "dpo+dsar@eu.halcyongym.example", "", ""),
+            own(
+                "Halcyon Gym",
+                "\"data protection\"@halcyongym.example",
+                "",
+                "",
+            ),
             own("Halcyon Gym", "", "https://halcyongym.example/privacy", ""),
             own("Halcyon Gym", "", "", "1 Test Street, Nowhere"),
         ] {
             assert_eq!(check_own(&good), OwnProblems::default());
         }
+    }
+
+    #[test]
+    fn plain_http_spaces_outside_quotes_and_overlong_names_are_refused() {
+        // E2E-014: the message says a web address starts with https://.
+        let problems = check_own(&own(
+            "Halcyon Gym",
+            "",
+            "http://halcyongym.example/privacy",
+            "",
+        ));
+        assert!(problems.form.is_some());
+        for bad in [
+            "data protection@halcyongym.example",
+            "\"\"@halcyongym.example",
+            "a\"b@halcyongym.example",
+        ] {
+            assert!(
+                check_own(&own("Halcyon Gym", bad, "", "")).email.is_some(),
+                "{bad}"
+            );
+        }
+        // E2E-016: a name is kept to NAME_MAX characters, counted as characters, not bytes.
+        let long = "ß".repeat(NAME_MAX);
+        assert!(check_own(&own(&long, "a@halcyongym.example", "", ""))
+            .name
+            .is_none());
+        let longer = "A".repeat(NAME_MAX + 1);
+        assert!(check_own(&own(&longer, "a@halcyongym.example", "", ""))
+            .name
+            .unwrap()
+            .starts_with("This name is too long."));
     }
 }

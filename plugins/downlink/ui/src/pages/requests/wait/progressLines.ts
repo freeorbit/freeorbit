@@ -87,7 +87,14 @@ export interface TimelineItem {
 /** What happened, in date order, starting with the letter itself (DR-10). */
 export function timeline(view: RequestView): TimelineItem[] {
   const way = wayWords(view.sentBy);
-  const due = view.deadline ? ` Due ${shortDate(view.deadline.firstDue)}.` : "";
+  // Once they ask for proof, the first due date is no longer the deadline (E2E-012).
+  const asked = view.events.some((event) => event.kind === "id-asked");
+  const first = view.deadline ? shortDate(view.deadline.firstDue) : null;
+  const due = !first
+    ? ""
+    : !asked
+      ? ` Due ${first}.`
+      : ` Was due ${first}${view.status === "waiting-on-id" ? ", paused" : ""}.`;
   const items: TimelineItem[] = view.sentOn ? [{ when: shortDate(view.sentOn), what: `Sent ${way}.${due}` }] : [];
   const events = [...view.events].sort((a, b) => (a.on === b.on ? a.id - b.id : a.on < b.on ? -1 : 1));
   for (const event of events) items.push({ when: shortDate(event.on), what: eventLine(event, view.answers) });
@@ -107,7 +114,11 @@ export function nextStep(view: RequestView, today: string): { what: string; late
       ? { what: `Next: if nothing comes by ${mediumDate(follow.complainFrom)}, complain`, late: Boolean(view.lateDays) }
       : { what: "Next: two weeks since the reminder, so complain", late: Boolean(view.lateDays) };
   }
-  if (view.lateDays) return { what: `${lateLine(view.lateDays)} · no answer since ${mediumDate(due ?? today)}`, late: true };
+  if (view.lateDays) {
+    // A part answer that is late still owes the rest (E2E-004).
+    const since = view.status === "answered-in-part" ? "the rest was due" : "no answer since";
+    return { what: `${lateLine(view.lateDays)} · ${since} ${mediumDate(due ?? today)}`, late: true };
+  }
   switch (view.status) {
     case "waiting-on-id":
       return { what: "Next: paused until you send proof", late: false };

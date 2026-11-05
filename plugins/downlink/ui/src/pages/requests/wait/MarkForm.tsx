@@ -15,6 +15,8 @@ const MARKS: { kind: EventKind; label: string; title: (name: string) => string }
   { kind: "refused", label: "Refused", title: (name) => `${name} refused` },
 ];
 
+const AGAIN = { kind: "id-asked" as const, label: "They asked again", title: (name: string) => `${name} asked for proof again` };
+
 /** "Mark what the company did": one button per kind, and the form it opens (DR-10, DR-11). */
 export function MarkForm({
   view,
@@ -33,8 +35,10 @@ export function MarkForm({
   const [ticks, setTicks] = useState<number[]>([]);
   const { busy, error, run } = useAction();
   const name = view.company.name;
-  const shown = kinds.flatMap((kind) => MARKS.filter((mark) => mark.kind === kind));
-  const open = MARKS.find((mark) => mark.kind === kind);
+  // While paused for proof, a new request for it is "They asked again" (E2E-011).
+  const marks = view.status === "waiting-on-id" ? MARKS.map((mark) => (mark.kind === "id-asked" ? AGAIN : mark)) : MARKS;
+  const shown = kinds.flatMap((kind) => marks.filter((mark) => mark.kind === kind));
+  const open = marks.find((mark) => mark.kind === kind);
 
   function choose(next: EventKind) {
     setKind(kind === next ? null : next);
