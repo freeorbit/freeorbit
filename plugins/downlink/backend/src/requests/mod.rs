@@ -3,6 +3,7 @@
 //! here; how a request is stored is in `store`, and what the page shows in `view`.
 
 mod follow;
+mod follow_letters;
 pub(crate) mod letter;
 mod progress;
 mod store;

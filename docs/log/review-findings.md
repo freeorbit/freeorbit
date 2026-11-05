@@ -29,7 +29,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-075](#mod-075) | Low | accepted | follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes | plugins/downlink/backend/src/requests/follow.rs |
 | [MOD-071](#mod-071) | Low | deferred | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
@@ -47,6 +46,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-075](#mod-075) | Low | fixed | follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes | plugins/downlink/backend/src/requests/follow.rs |
 | [E2E-003](#e2e-003) | Medium | fixed | Letter edits are lost when the user leaves the letter step any way but Next | dr-requests-letter |
 | [CMT-019](#cmt-019) | Info | fixed | removeLines has no comment | plugins/downlink/ui/src/pages/records/removeLines.ts:18 |
 | [MOD-077](#mod-077) | Info | fixed | owes_answer and days_late now decide "owes an answer" in two places | plugins/downlink/backend/src/requests/progress.rs:266 |
@@ -67,22 +67,6 @@ Three groups, by what is left to do:
 | [MOD-065](#mod-065) | Low | fixed | requests/ has 18 code files, and the Wait pieces form a group | plugins/downlink/ui/src/pages/requests |
 
 ## Open
-
-### MOD-075
-
-**follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-SIZE |
-| Found | 2026-11-05 |
-| Evidence | structure.txt reports 633 lines with no test module; this diff added about 40. The letter text runs from asked through attachments (about lines 230-513), the database writes from close through default_check (514-633). |
-| Why it matters | A wording change and a change to closing land in one file past the limit. |
-| Suggestion | Move the letter composition (Source, fill, problem, history, reminder_letter, complaint_letter, attachments) into its own module, and keep close, reopen and checks in follow.rs. |
-| Decision | Accept, split follow.rs as its own small change, 2026-11-05. |
 
 ### MOD-071
 
@@ -286,6 +270,23 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-075
+
+**follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-SIZE |
+| Note | Split on downlink/split-follow-letters: the reminder and complaint letters, history and attachments moved to requests/follow_letters.rs (319 lines); follow.rs keeps offers, FollowView, close, reopen and the check (331 lines). Pure move. |
+| Found | 2026-11-05 |
+| Evidence | structure.txt reports 633 lines with no test module; this diff added about 40. The letter text runs from asked through attachments (about lines 230-513), the database writes from close through default_check (514-633). |
+| Why it matters | A wording change and a change to closing land in one file past the limit. |
+| Suggestion | Move the letter composition (Source, fill, problem, history, reminder_letter, complaint_letter, attachments) into its own module, and keep close, reopen and checks in follow.rs. |
+| Decision | Accept, split follow.rs as its own small change, 2026-11-05. |
 
 ### E2E-003
 
