@@ -47,6 +47,14 @@ Refresh at these points, and only these:
 
 After the delta is applied, or after `Need: none`, run `covered` for the same stories. Commit the coverage file with the spec.
 
+Then see what each journey of the chunk can start from:
+
+```bash
+cargo run -p freeorbit-testdata -- journeys <plugin-id> --chunks <this>,<next>
+```
+
+It prints each journey's `Starts from:` states with the scenario that holds each, and each fixture's `Reach`. A state or a stored fixture with "no scenario" is built in this chunk, as a scenario in `tools/testdata` that names the state in its `states`, so the chunk's journeys can be walked end to end. "Not set" means the spec has no `Starts from:` line or `Reach` cell yet: ask the designer for them in the next refresh.
+
 ## 2. Write or refresh the spec
 
 Run the subagent in spec mode. Do not paste code, architecture, rules, or the current spec into its prompt. It reads the rules file itself, and on a refresh it reads the spec sections that cover the named stories. Name only the plugin id, the mode, and, for a refresh, the stale story IDs.

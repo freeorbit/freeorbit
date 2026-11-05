@@ -60,6 +60,7 @@ Within small and up, statuses are spread as follows.
 
 ### D1. Fresh start
 Covers: DR-01 (before picking a company, opens on Where you live), DR-02.
+Starts from: `fresh-install`.
 
 Holds no residence, no companies, and no requests. Today is the default.
 
@@ -67,6 +68,7 @@ A passing run shows the overview saying what the plugin does and opening on Wher
 
 ### D2. Where you live
 Covers: DR-02, all lines.
+Starts from: `fresh-install`, `residence-set-no-companies`, `residence-germany-state`.
 
 Holds every EU and EEA member code (the EU 27, plus IS, LI, and NO) and GB.
 
@@ -89,6 +91,7 @@ A passing run shows the following:
 
 ### D3. Company list
 Covers: DR-03, all lines.
+Starts from: `residence-set-no-companies`, `companies-picked`.
 
 Holds list v1 and list v2.
 - Real names with their real public domains, but `.invalid` contacts. Netflix (`netflix.com`, `privacy@netflix.invalid`). Spotify (`spotify.com`, form `https://spotify.invalid/privacy/request`). Amazon (`amazon.de`, `amazon.co.uk`, `amazon.com`, postal only). GitHub, Booking.com, Zalando, Deliveroo, and Tesco.
@@ -124,6 +127,7 @@ A passing run shows these things:
 
 ### D4. Add a company by hand
 Covers: DR-04, all lines.
+Starts from: `companies-picked`.
 
 Holds the inputs in fixtures C1 to C14 (see below). Separately, `p-uk` has Bright Kettle and a by-hand company "Ashgrove Dental" (`reception@ashgrove.test`) with one request, which carries canary `DLCANARY-D4-1` in its note.
 
@@ -136,6 +140,7 @@ A passing run shows the following:
 
 ### D5. Hand-over from Uplink
 Covers: DR-05, all lines. The Uplink side (GM-33) and the app hand-over (APP-37) are tested elsewhere. This dataset is the payload Downlink receives.
+Starts from: `residence-set-no-companies`.
 
 Holds two synthetic payloads of service name and domains only.
 
@@ -168,6 +173,7 @@ A passing run shows the following:
 
 ### D6. Choose and write the letter
 Covers: DR-06, DR-07, all lines.
+Starts from: `companies-picked`.
 
 `p-eu` asks the following:
 - Bright Kettle: access only.
@@ -187,6 +193,7 @@ A passing run shows the following:
 
 ### D7. Send it yourself
 Covers: DR-08, all lines.
+Starts from: `letter-drafted-unsent`.
 
 There are three companies, one per channel: Lumen Grocer (email only), Fjordline Fitness (form only), and Northwind Parcel (post only). Bright Kettle has all three. The fake mail app, browser, and save dialog record what they receive.
 
@@ -206,6 +213,7 @@ A passing run shows the following:
 
 ### D8. Deadlines
 Covers: DR-09, all lines. DR-01 (the late line).
+Starts from: `deadline-fixtures-loaded`.
 
 Holds fixtures T1 to T18, except T16, which covers DR-11 (see below). Each is one request with a sent date, a channel, a today value, and the due date expected under both readings: plain calendar month, and shifted to the next working day.
 
@@ -222,6 +230,7 @@ A passing run shows the following:
 
 ### D9. Record what happened, and the ID check
 Covers: DR-10, DR-11, all lines.
+Starts from: `history-paths-loaded`.
 
 `p-uk` has nine requests, each walked through one event path. Today is `2026-05-14`.
 - R1. Sent `2026-04-08`, acknowledged `2026-04-09` with note `DLCANARY-D9-1`.
@@ -251,6 +260,7 @@ A passing run shows the following:
 
 ### D10. Reminder and complaint
 Covers: DR-12, DR-13, all lines.
+Starts from: `late-no-reply`, `reminder-sent-two-weeks`.
 
 `p-eu` and `p-uk` each have four requests. Today is `2026-05-14`.
 - F1. Late, no reply. Sent `2026-03-30`, due `2026-04-30`.
@@ -267,6 +277,7 @@ A passing run shows the following:
 
 ### D11. Close, reopen, check later
 Covers: DR-14, DR-15, all lines.
+Starts from: `closed-erasure-check-due`.
 - K1. Access, closed done `2026-05-01`.
 - K2. Late, closed given up `2026-05-10`, with note `DLCANARY-D11-1`.
 - K3. Erasure, closed done `2025-11-12`, check at the default six months, `2026-05-12`. Due on today.
@@ -285,6 +296,7 @@ A passing run shows the following:
 
 ### D12. Mixed overview
 Covers: DR-01, all lines.
+Starts from: `due-within-seven-days`.
 
 `p-uk`, small profile, today `2026-05-14`.
 - O1. Sent `2026-03-30`, due `2026-04-30`, late 14 days. This is the most late.
@@ -312,6 +324,7 @@ A third pass with no late and nothing due suggests O8. A fourth with nothing uns
 
 ### D13. Export
 Covers: DR-16, all lines.
+Starts from: `export-ready`.
 
 Uses the medium profile plus fixture X1 to X13 rows. Export runs through the fake save dialog to a scratch path.
 
@@ -327,6 +340,7 @@ A passing run shows the following:
 
 ### D14. Remove
 Covers: DR-17, all lines. DR-04 (remove line).
+Starts from: `remove-ready`.
 
 `p-uk` has Bright Kettle with three requests: one not sent, one sent, one closed. Canaries `DLCANARY-D14-1` to `-6` are spread across letters, notes, details, and the reference. Lumen Grocer has one request.
 
@@ -338,6 +352,7 @@ A passing run shows the following:
 
 ### D15. AI off
 Covers: the AI-off line of every story, and the DR-18 to DR-20 intro.
+Starts from: `due-within-seven-days`.
 
 Uses the D12 state with AI off and no model files present.
 
@@ -345,6 +360,7 @@ A passing run shows every step from D1 to D14 finishing, and no AI control on an
 
 ### D16. AI assistant, with the fake model
 Covers: DR-18, DR-19, DR-20, all lines. This data is only what the assistant is shown.
+Starts from: `ai-on-answered-in-part`.
 
 Uses the R6 state from D9, AI on, and the fake model that returns fixed text.
 - A1. A pasted reply of about 3,000 characters. It is "SYNTHETIC" company reply text that covers the copy, purposes, and retention, and carries `DLCANARY-D16-1`. The fake answers "answered: copy, purposes, retention. Missing: recipients, source, rights. This is a reading, not a ruling."
@@ -365,68 +381,68 @@ A passing run shows the following:
 
 ## Edge-case fixtures
 
-| Fixture | What is wrong or unusual | Covers |
-| --- | --- | --- |
-| T1 | Email, sent `2026-04-08`. Plain due `2026-05-08` (Fri). | DR-09 |
-| T2 | Sent `2026-01-31`. No 31 February: plain `2026-02-28` (Sat), shifted `2026-03-02` (Mon). | DR-09 |
-| T3 | Sent `2028-01-31`. Leap year: due `2028-02-29` (Tue). | DR-09 |
-| T4 | Sent `2028-02-29`. Due `2028-03-29` (Wed). | DR-09 |
-| T5 | Sent `2026-12-31`, the last day of the year. Plain `2027-01-31` (Sun), shifted `2027-02-01` (Mon). | DR-09 |
-| T6 | Sent `2026-03-29`, the EU spring clock change. Due `2026-04-29`. No off-by-one. | DR-09 |
-| T7 | Sent `2026-10-25`, the EU autumn clock change. Due `2026-11-25`. | DR-09 |
-| T8 | `p-uk` sent `2026-04-25` (Sat). Due `2026-05-25`, a UK bank holiday, which the first pass does not move. | DR-09 |
-| T9 | Clock fixed at `2026-03-29T00:30` Europe/Berlin, which is still 28 March in UTC. Today must be 29 March. | DR-01, DR-09 |
-| T10 | Clock fixed at `2026-05-14T23:59` Pacific/Auckland against a request due `2026-05-14`. Not late until the local date passes. | DR-01, DR-09 |
-| T11 | Post, sent `2026-06-01`, no arrival date. Received is the sent date plus the shipped row's guess days, marked as a guess. Due is one month from that. | DR-09 |
-| T12 | Post, sent `2026-06-01`, arrival entered `2026-06-04`. Due `2026-07-04` (plain). | DR-09 |
-| T13 | Post, arrival entered before the sent date. | DR-09, Gaps |
-| T14 | Sent date in the future. | DR-08, Gaps |
-| T15 | Sent `2026-01-31`, extension asked. Law maximum `2026-04-30`. | DR-09, DR-10 |
-| T16 | ID asked, then ID asked a second time before the proof. | DR-11 |
-| T17 | A deliberately broken law row with no guess days for post. Request as in T11. | DR-09, Gaps |
-| T18 | Web form, sent `2026-04-08`, received changed to `2026-04-10`. Plain due `2026-05-10` (Sun), shifted `2026-05-11` (Mon). | DR-09 |
-| C1 | Name only, no contact. Save waits. | DR-04 |
-| C2 | Name and space-only email. Nothing added. | DR-04 |
-| C3 | `privacy@` and `privacy.brightkettle.test`. Not an address. | DR-04 |
-| C4 | `dpo+dsar@eu.brightkettle.test`, a plus tag and a subdomain. Valid. | DR-04 |
-| C5 | `"data protection"@quillpost.test`, a quoted local part. Valid per RFC 5322. | DR-04 |
-| C6 | `privacy@brightkettle.invalid`. Shape-valid, on a domain that must never resolve. | DR-04 |
-| C7 | Form `http://brightkettle.test/privacy`, not https. | DR-04 |
-| C8 | Form `brightkettle.test/privacy`, a bare domain. | DR-04 |
-| C9 | Form `javascript:alert(1)`. Rejected. | DR-04 |
-| C10 | Form `https://bücher.test/datenschutz`, an IDN. | DR-04 |
-| C11 | Postal address only, 6 lines, with `ł` and `ß`. | DR-04, DR-07 |
-| C12 | Name `  bright KETTLE `, which matches an existing company. | DR-04 |
-| C13 | A name of 500 characters, and a name of a single emoji. | DR-04 |
-| C14 | A name that starts with `=SUM(` and a note that starts with `@`. | DR-04, DR-16 |
-| N1 | Name variants: Greek, Irish fada, Polish, Arabic right-to-left, combining marks (`e` plus U+0301). | DR-07, DR-16 |
-| L1 | A letter edited to 20,000 characters. The `mailto:` passes about 2,000 characters. | DR-07, DR-08 |
-| L2 | A letter with emoji, right-to-left text, and CRLF and LF mixed. | DR-07, DR-08, DR-16 |
-| L3 | A letter that is short in characters but, being mostly Greek and Polish, is about 2,000 characters long once percent-encoded. | DR-08, Gaps |
-| U1 | `netflix.com` against the list's `netflix.com`. Match. | DR-05 |
-| U2 | `Spotify.com`, mixed case. Match. | DR-05 |
-| U3 | `mail.github.com`, a subdomain of a list domain. Matches GitHub by registered domain. | DR-05 |
-| U4 | `xn--bcher-kva.test` against a list entry `bücher.test`. Match. | DR-05 |
-| U5 | "Netflix" with `netflix.test`. No domain matches, so the name matches Netflix. Run on its own. | DR-05 |
-| U6 | An empty domain list. | DR-05 |
-| U7 | A duplicate inside one payload. | DR-05 |
-| U8 | "Deliveroo" with `tesco.com`. The domain matches Tesco and the name matches Deliveroo. The domain wins. | DR-05 |
-| U9 | `mail.amazon.co.uk`, under a two-part public suffix. Matches Amazon (`amazon.co.uk`). | DR-05 |
-| U10 | `ebay.co.uk`. It shares only the public suffix `co.uk` with Amazon. No match. | DR-05 |
-| U11 | `notbrightkettle.test`. It ends with `brightkettle.test` as a string, but its registered domain is different. No match. | DR-05 |
-| U-X | Extra fields carrying `DLCANARY-D5-1`. Must not be kept. | DR-05 |
-| S1 | List v2 changes the contact of a company with a sent request. | DR-03 |
-| S2 | List v2 drops a company the user picked. | DR-03, Gaps |
-| S3 | A list entry with a checked date 30 months old. | DR-03 |
-| S4 | A broken shipped law row with no regulator. Used only to show the plugin fails plainly. | DR-02, DR-13 |
-| W1 | DE picked and no state chosen. The plugin does not take the residence as set, so no request can get a due date or a regulator. | DR-02, Gaps |
-| W2 | A shipped DE row with no regulator for one state. The plugin fails plainly for that state only, like S4. | DR-02, DR-13 |
-| S5 | Searches for "bucher", "BÜCHER", and NFD `bu` + U+0308 + `cher`, against the list's NFC `Bücherregal`. Each finds it. | DR-03 |
-| S6 | A list entry with no relevance field at all. It is still found by name. Where it ranks is in Gaps. | DR-03, Gaps |
-| X1 to X10 | Export rows: a multi-line letter, an embedded `"`, a comma, each formula prefix, a 20,000-character letter, an empty note, and a closed request. | DR-16 |
-| X11 | A request whose events were entered out of order: acknowledged entered after answered, and the sent date corrected last. | DR-16 |
-| X12 | Two events on the same date. | DR-16, Gaps |
-| X13 | One request with three letters as sent, each 20,000 characters. | DR-16, Gaps |
+| Fixture | What is wrong or unusual | Covers | Reach |
+| --- | --- | --- | --- |
+| T1 | Email, sent `2026-04-08`. Plain due `2026-05-08` (Fri). | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T2 | Sent `2026-01-31`. No 31 February: plain `2026-02-28` (Sat), shifted `2026-03-02` (Mon). | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T3 | Sent `2028-01-31`. Leap year: due `2028-02-29` (Tue). | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T4 | Sent `2028-02-29`. Due `2028-03-29` (Wed). | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T5 | Sent `2026-12-31`, the last day of the year. Plain `2027-01-31` (Sun), shifted `2027-02-01` (Mon). | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T6 | Sent `2026-03-29`, the EU spring clock change. Due `2026-04-29`. No off-by-one. | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T7 | Sent `2026-10-25`, the EU autumn clock change. Due `2026-11-25`. | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T8 | `p-uk` sent `2026-04-25` (Sat). Due `2026-05-25`, a UK bank holiday, which the first pass does not move. | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T9 | Clock fixed at `2026-03-29T00:30` Europe/Berlin, which is still 28 March in UTC. Today must be 29 March. | DR-01, DR-09 | unit |
+| T10 | Clock fixed at `2026-05-14T23:59` Pacific/Auckland against a request due `2026-05-14`. Not late until the local date passes. | DR-01, DR-09 | unit |
+| T11 | Post, sent `2026-06-01`, no arrival date. Received is the sent date plus the shipped row's guess days, marked as a guess. Due is one month from that. | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T12 | Post, sent `2026-06-01`, arrival entered `2026-06-04`. Due `2026-07-04` (plain). | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T13 | Post, arrival entered before the sent date. | DR-09, Gaps | date at `sent-waiting`, then Mark sent or the arrival date |
+| T14 | Sent date in the future. | DR-08, Gaps | date at `sent-waiting`, then Mark sent or the arrival date |
+| T15 | Sent `2026-01-31`, extension asked. Law maximum `2026-04-30`. | DR-09, DR-10 | stored in `deadline-fixtures-loaded`, then open its due date |
+| T16 | ID asked, then ID asked a second time before the proof. | DR-11 | typed at `waiting-on-id`, then mark a second ID request |
+| T17 | A deliberately broken law row with no guess days for post. Request as in T11. | DR-09, Gaps | unit |
+| T18 | Web form, sent `2026-04-08`, received changed to `2026-04-10`. Plain due `2026-05-10` (Sun), shifted `2026-05-11` (Mon). | DR-09 | stored in `deadline-fixtures-loaded`, then open its due date |
+| C1 | Name only, no contact. Save waits. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C2 | Name and space-only email. Nothing added. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C3 | `privacy@` and `privacy.brightkettle.test`. Not an address. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C4 | `dpo+dsar@eu.brightkettle.test`, a plus tag and a subdomain. Valid. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C5 | `"data protection"@quillpost.test`, a quoted local part. Valid per RFC 5322. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C6 | `privacy@brightkettle.invalid`. Shape-valid, on a domain that must never resolve. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C7 | Form `http://brightkettle.test/privacy`, not https. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C8 | Form `brightkettle.test/privacy`, a bare domain. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C9 | Form `javascript:alert(1)`. Rejected. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C10 | Form `https://bücher.test/datenschutz`, an IDN. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C11 | Postal address only, 6 lines, with `ł` and `ß`. | DR-04, DR-07 | typed at `companies-picked`, then Add a company by hand |
+| C12 | Name `  bright KETTLE `, which matches an existing company. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C13 | A name of 500 characters, and a name of a single emoji. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C14 | A name that starts with `=SUM(` and a note that starts with `@`. | DR-04, DR-16 | typed at `companies-picked`, then Add a company by hand and a note, then Export |
+| N1 | Name variants: Greek, Irish fada, Polish, Arabic right-to-left, combining marks (`e` plus U+0301). | DR-07, DR-16 | typed at `companies-picked`, then the name field of the letter |
+| L1 | A letter edited to 20,000 characters. The `mailto:` passes about 2,000 characters. | DR-07, DR-08 | typed at `letter-drafted-unsent`, then edit the letter and Send it yourself |
+| L2 | A letter with emoji, right-to-left text, and CRLF and LF mixed. | DR-07, DR-08, DR-16 | typed at `letter-drafted-unsent`, then edit the letter and Send it yourself |
+| L3 | A letter that is short in characters but, being mostly Greek and Polish, is about 2,000 characters long once percent-encoded. | DR-08, Gaps | typed at `letter-drafted-unsent`, then edit the letter and Send it yourself |
+| U1 | `netflix.com` against the list's `netflix.com`. Match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U2 | `Spotify.com`, mixed case. Match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U3 | `mail.github.com`, a subdomain of a list domain. Matches GitHub by registered domain. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U4 | `xn--bcher-kva.test` against a list entry `bücher.test`. Match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U5 | "Netflix" with `netflix.test`. No domain matches, so the name matches Netflix. Run on its own. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U6 | An empty domain list. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U7 | A duplicate inside one payload. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U8 | "Deliveroo" with `tesco.com`. The domain matches Tesco and the name matches Deliveroo. The domain wins. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U9 | `mail.amazon.co.uk`, under a two-part public suffix. Matches Amazon (`amazon.co.uk`). | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U10 | `ebay.co.uk`. It shares only the public suffix `co.uk` with Amazon. No match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U11 | `notbrightkettle.test`. It ends with `brightkettle.test` as a string, but its registered domain is different. No match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U-X | Extra fields carrying `DLCANARY-D5-1`. Must not be kept. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| S1 | List v2 changes the contact of a company with a sent request. | DR-03 | unit |
+| S2 | List v2 drops a company the user picked. | DR-03, Gaps | unit |
+| S3 | A list entry with a checked date 30 months old. | DR-03 | unit |
+| S4 | A broken shipped law row with no regulator. Used only to show the plugin fails plainly. | DR-02, DR-13 | unit |
+| W1 | DE picked and no state chosen. The plugin does not take the residence as set, so no request can get a due date or a regulator. | DR-02, Gaps | typed at `fresh-install`, then pick DE and stop before the state |
+| W2 | A shipped DE row with no regulator for one state. The plugin fails plainly for that state only, like S4. | DR-02, DR-13 | unit |
+| S5 | Searches for "bucher", "BÜCHER", and NFD `bu` + U+0308 + `cher`, against the list's NFC `Bücherregal`. Each finds it. | DR-03 | typed at `residence-set-no-companies`, then the company search |
+| S6 | A list entry with no relevance field at all. It is still found by name. Where it ranks is in Gaps. | DR-03, Gaps | unit |
+| X1 to X10 | Export rows: a multi-line letter, an embedded `"`, a comma, each formula prefix, a 20,000-character letter, an empty note, and a closed request. | DR-16 | stored in `export-ready`, then Export |
+| X11 | A request whose events were entered out of order: acknowledged entered after answered, and the sent date corrected last. | DR-16 | stored in `export-ready`, then Export |
+| X12 | Two events on the same date. | DR-16, Gaps | stored in `export-ready`, then Export |
+| X13 | One request with three letters as sent, each 20,000 characters. | DR-16, Gaps | stored in `export-ready`, then Export |
 
 ## Journey states
 
@@ -451,6 +467,10 @@ A passing run shows the following:
 - `closed-erasure-check-due`. K3 from D11.
 - `mixed-overview-medium`. The medium profile, today `2026-05-14`.
 - `ai-on-answered-in-part`. R6 with AI on and the fake model.
+- `deadline-fixtures-loaded`. `p-uk` and `p-eu` set, requests T1 to T18 seeded with their sent dates and channels, clock fixed at the default today.
+- `history-paths-loaded`. `p-uk` set to GB, today `2026-05-14`, requests R1 to R9 from D9 seeded with their events and canaries.
+- `export-ready`. The medium profile plus rows X1 to X13, today `2026-05-14`.
+- `remove-ready`. `p-uk` with Bright Kettle (three requests: not sent, sent, closed) and Lumen Grocer (one request), canaries `DLCANARY-D14-1` to `-6` in place.
 
 ## Gaps
 

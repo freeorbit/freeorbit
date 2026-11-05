@@ -76,16 +76,17 @@ The script is one quoted word, and the path is absolute: the prompt's folder is.
 For each journey in the prompt:
 
 1. Read its section in `test-data.md`: the scenario or set-up, and every "A passing run shows" line. Read the stories it covers. Their acceptance lines are what the user was promised.
-2. Plan the steps a person would take, from the flows and the screens. Start from the journey's scenario. If none fits, start from the closest one, and say so.
-3. Walk it with `run`, a few steps at a time. Read the page text after each move. Take a screenshot only when the text does not tell you enough, or a step fails.
-4. Check each "A passing run shows" line, and each acceptance line the journey covers. Also check what a person notices:
+2. Plan the steps a person would take, from the flows and the screens. Start from the scenario the prompt names for the journey. If it names none, start from the closest one, and say so.
+3. Add each typed and date fixture the prompt names, from the `Edge-case fixtures` table in `test-data.md`. Enter it where a person would, and check what the screen does with it.
+4. Walk it with `run`, a few steps at a time. Read the page text after each move. Take a screenshot only when the text does not tell you enough, or a step fails.
+5. Check each "A passing run shows" line, and each acceptance line the journey covers. Also check what a person notices:
    - The words on screen say what the story says.
    - The step works with the assistant off.
    - The narrow window (800 by 560) shows everything, with nothing cut off.
    - An error says what to do next, and the user can recover.
    - Quitting and starting again in the middle keeps the progress (`stop`, then `start` without `--fresh`).
    - A file the app wrote opens, and holds what the screen said it would.
-5. Stop the app before the next journey.
+6. Stop the app before the next journey.
 
 A failed step is not yet a finding. Try once more, by a different way a person might: another label, a scroll, a wait. A finding is something a person would call wrong.
 

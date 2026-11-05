@@ -60,6 +60,7 @@ How data is produced: seeds, manifests, fixed personas, fakes, and what stays op
 - The clipboard is a fake that records what was copied. A test never reads or writes the real clipboard.
 - The guess days for post are read from the shipped law row. Only the broken-row fixture fixes a number.
 - A state's regulator comes from its shipped row. Test data never assumes which state authority covers companies.
+- Every dataset names the journey state it starts from, and a seeded state may stand in for clicking through earlier steps. Accepted 2026-11-05.
 
 ## Real names allowed
 Which real public names (services, brands, places, providers) may appear, and why.

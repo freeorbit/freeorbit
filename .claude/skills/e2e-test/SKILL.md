@@ -28,6 +28,7 @@ Then list, without asking:
 
 - **The journeys.** Each `### D<n>.` section in `docs/plugins/<id>/test-data.md` (for the app, the journeys in `docs/app/test-data.md`, if it has them), with its `Covers:` line.
 - **Uncovered lines.** Every acceptance line in the area's `user-stories.md` that no journey's `Covers:` names. Each is walked from the stories alone, or put to Ken in step 2.
+- **Starts and fixtures.** `cargo run -p freeorbit-testdata -- journeys <id> [--chunks <n>]` prints each journey's `Starts from:` states with the scenario that holds each, and each fixture's `Reach`. Note every state or stored fixture with "no scenario", and every "not set". Typed and date fixtures go to the tester.
 - **Outside services.** A journey that needs a real provider, a real account, real data, a downloaded model, or a network service with no local stand-in. `open-questions.md` under "Testing with real providers (deferred)" lists the known ones. GreenMail and the link and picker stubs are local stand-ins, so a journey that uses them is not deferred.
 
 ## 2. Ask Ken once
@@ -36,6 +37,8 @@ In one batch, with the structured question tool:
 
 - Each journey that needs an outside service: defer it, or say what stand-in to use. Recommend defer. A deferred journey goes under "Testing with real providers (deferred)" in `open-questions.md` if it is not there.
 - Each uncovered acceptance line: walk it from the story alone, or ask the `design-test-data` skill for a journey later. Recommend walk it.
+- Each journey state or stored fixture with no scenario: build the scenario first with the `design-test-data` skill, walk on the closest scenario and list what it cannot check, or defer. Recommend building it first when it is one or two; more is a session of its own.
+- "Not set" starts or reaches: ask the designer to fill them in the next refresh, and walk on the closest scenario now. Recommend that.
 
 Do not walk a journey that waits on an answer.
 
@@ -56,6 +59,8 @@ Run the `e2e-tester` agent with only these lines. Do not add what you expect it 
 ```text
 Area: <area>
 Journeys: <D-ids, and each uncovered line to walk from the story>
+Scenarios: <for each journey, the scenario to start from, from the journeys report>
+Fixtures: <for each journey, its typed and date fixture IDs>
 Deferred: <D-ids, or none>
 Files: <$E>
 ```

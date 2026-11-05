@@ -17,57 +17,68 @@ pub fn all() -> Vec<Scenario> {
         Scenario {
             name: "downlink-fresh",
             about: "Downlink installed, nothing set. The overview opens on Where you live (D1).",
+            states: &["fresh-install"],
             build: fresh,
         },
         Scenario {
             name: "downlink-residence-set",
             about: "Lives in the United Kingdom, no companies yet (residence-set-no-companies).",
+            states: &["residence-set-no-companies"],
             build: residence_set,
         },
         Scenario {
             name: "downlink-residence-germany",
             about: "Lives in Germany, Bavaria, no companies yet (residence-germany-state).",
+            states: &["residence-germany-state"],
             build: residence_germany,
         },
         Scenario {
             name: "downlink-companies-picked",
             about: "Lives in the United Kingdom, with three companies from the list and one added by hand (companies-picked).",
+            states: &["companies-picked"],
             build: companies_picked,
         },
         Scenario {
             name: "downlink-letter-drafted",
             about: "The UK, with a company added by hand and an access letter filled in, not sent (letter-drafted-unsent).",
+            states: &["letter-drafted-unsent"],
             build: letter_drafted,
         },
         Scenario {
             name: "downlink-sent-waiting",
             about: "The UK, with one access request sent by email on 20 Apr 2026, due 20 May 2026 (sent-waiting).",
+            states: &["sent-waiting"],
             build: sent_waiting,
         },
         Scenario {
             name: "downlink-wait-mixed",
             about: "The UK, with requests sent in spring 2026: one late, one waiting on ID with the reply sent, one answered in part, one refused, and one extended past the law (D9, D10).",
+            states: &["late-no-reply", "id-reply-sent", "answered-in-part", "refused", "extended-beyond-law"],
             build: wait_mixed,
         },
         Scenario {
             name: "downlink-reminder-sent",
             about: "The UK, Brightcart answered in part, with a reminder sent 17 days ago, so a complaint is suggested (reminder-sent-two-weeks).",
+            states: &["reminder-sent-two-weeks"],
             build: reminder_sent,
         },
         Scenario {
             name: "downlink-complaint-sent",
             about: "As downlink-reminder-sent, with a complaint marked sent and TEST-REG-20417 noted (complaint-sent).",
+            states: &["complaint-sent"],
             build: complaint_sent,
         },
         Scenario {
             name: "downlink-closed-check-due",
             about: "The UK, three closed requests: done, given up with a note, and an erasure whose check is due today (closed-erasure-check-due).",
+            states: &["closed-erasure-check-due"],
             build: closed_check_due,
         },
         Scenario {
             name: "downlink-residence-uncovered",
             about:
                 "Lives in Switzerland, which is not covered: records by hand (residence-uncovered).",
+            states: &["residence-uncovered"],
             build: residence_uncovered,
         },
     ]
