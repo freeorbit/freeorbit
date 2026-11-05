@@ -29,8 +29,6 @@ function blockAction(block: Suggestion["block"], next: Suggestion, first: Reques
   );
 }
 
-// dr-overview-start and dr-overview: late and due soon, with any check due,
-// then the four blocks, worked out from today's date on each open (DR-01, DR-15).
 /** The overview's data: start the journey once, then poll the overview and the requests. */
 function useOverviewData() {
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +59,11 @@ function useOverviewData() {
   return { view, error };
 }
 
+/**
+ * The Downlink overview (dr-overview-start, dr-overview): late and due soon,
+ * with any check due, then the four blocks, worked out from today's date on
+ * each open (DR-01, DR-15).
+ */
 export function Overview() {
   const { view, error } = useOverviewData();
   const residence = view?.overview.residence ?? null;

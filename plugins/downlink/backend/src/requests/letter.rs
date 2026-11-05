@@ -29,6 +29,29 @@ pub struct Composed {
     pub blanks: Vec<&'static str>,
 }
 
+/// The user's details a letter under a law needs and does not have yet, in
+/// the order the letter asks for them (DR-07).
+pub fn details_blanks(details: &Details) -> Vec<&'static str> {
+    [
+        (BLANK_NAME, &details.name),
+        (BLANK_ACCOUNT, &details.account),
+    ]
+    .into_iter()
+    .filter(|(_, value)| value.trim().is_empty())
+    .map(|(blank, _)| blank)
+    .collect()
+}
+
+/// The user's name for a letter, or its blank in brackets, "[your name]".
+pub fn name_or_blank(details: &Details) -> String {
+    let name = details.name.trim();
+    if name.is_empty() {
+        format!("[{BLANK_NAME}]")
+    } else {
+        name.to_owned()
+    }
+}
+
 fn or_blank(value: &str, blank: &'static str, open: &mut Vec<&'static str>) -> String {
     let value = value.trim();
     if value.is_empty() {

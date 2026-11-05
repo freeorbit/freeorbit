@@ -15,6 +15,7 @@ const view = (over: object) =>
     deadline: { received: "2026-10-18", receivedIsGuess: false, firstDue: "2026-11-18", due: "2026-11-18", cap: "2027-01-18", claimed: null },
     events: [{ id: 1, kind: "acknowledged", on: "2026-10-21", note: "", value: "NW-55102" }],
     answerItems: items,
+    answers: [{ event: 2, came: 3, of: 6, full: false }],
     follow: { closed: null, checkOn: null, remindedOn: null, complainedOn: null, complainFrom: null },
     ...over,
   }) as unknown as RequestView;
@@ -33,6 +34,16 @@ test("the timeline starts with the letter and reads in date order (DR-10)", () =
     { when: "21 Oct", what: "Acknowledged. Reference NW-55102." },
     { when: "27 Oct", what: "Answered in part: 3 of 6." },
   ]);
+});
+
+test("an answer to a request kept by hand reads in full, as the backend counts it (UI-009)", () => {
+  const byHand = view({
+    deadline: null,
+    answerItems: [],
+    events: [{ id: 3, kind: "answered", on: "2026-10-27", note: "", value: "" }],
+    answers: [{ event: 3, came: 0, of: 0, full: true }],
+  });
+  assert.equal(timeline(byHand)[1]?.what, "Answered in full.");
 });
 
 test("the next step is the due date, a pause, the missing things, or how late it is", () => {

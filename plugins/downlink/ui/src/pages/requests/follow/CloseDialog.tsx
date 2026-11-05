@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { commands, type CloseOutcome, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
+import { commands, type CloseOutcome, type DefaultCheck, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { mediumDate } from "../../companyLines.ts";
@@ -26,20 +26,26 @@ export function CloseDialog({
   const [outcome, setOutcome] = useState<CloseOutcome>("done");
   const [note, setNote] = useState("");
   const [check, setCheck] = useState<Check>("default");
-  const [suggested, setSuggested] = useState<string | null>(null);
+  const [suggested, setSuggested] = useState<DefaultCheck | null>(null);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
   const [picked, setPicked] = useState("");
   const { busy, error, run } = useAction();
   const name = view.company.name;
   const offersCheck = view.follow.erasure && outcome === "done";
 
+  // The months and the day are the backend's rule (ERR-013).
   useEffect(() => {
-    void commands.downlinkDefaultCheck(today()).then((day) => {
-      setSuggested(day);
-      setPicked(day);
-    });
+    unwrap(commands.downlinkDefaultCheck(today()))
+      .then((usual) => {
+        setSuggested(usual);
+        setPicked(usual.on);
+      })
+      .catch((err) => setSuggestError(errorText(err)));
   }, []);
 
-  const checkOn = !offersCheck || check === "none" ? null : check === "pick" ? picked || null : suggested;
+  const checkOn = !offersCheck || check === "none" ? null : check === "pick" ? picked || null : (suggested?.on ?? null);
+  // Close waits until the check the user chose is known, so a chosen check is never dropped.
+  const waiting = offersCheck && check === "default" && !suggested;
 
   async function close() {
     await run(async () => onClosed(await unwrap(commands.downlinkClose(view.id, outcome, note, checkOn, today()))));
@@ -50,6 +56,7 @@ export function CloseDialog({
       title={`Close the request to ${name}?`}
       tone="primary"
       busy={busy}
+      confirmDisabled={waiting}
       confirmLabel={outcome === "done" ? "Close as done" : "Close as given up"}
       onConfirm={() => void close()}
       onCancel={onCancel}
@@ -87,7 +94,7 @@ export function CloseDialog({
               <span className={styles.seg} role="group" aria-label="Check again later">
                 {(
                   [
-                    ["default", "In 6 months"],
+                    ["default", suggested ? `In ${suggested.months} months` : "The usual day"],
                     ["pick", "Pick a date"],
                     ["none", "No check"],
                   ] as const
@@ -97,7 +104,7 @@ export function CloseDialog({
                   </button>
                 ))}
               </span>
-              {check === "default" && suggested && <span className={styles.faint}>{mediumDate(suggested)}</span>}
+              {check === "default" && suggested && <span className={styles.faint}>{mediumDate(suggested.on)}</span>}
               {check === "pick" && (
                 <input
                   type="date"
@@ -112,7 +119,7 @@ export function CloseDialog({
           </div>
         )}
       </div>
-      <ErrorLine text={error} />
+      <ErrorLine text={error ?? (offersCheck ? suggestError : null)} />
     </ConfirmDialog>
   );
 }

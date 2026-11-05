@@ -1,24 +1,32 @@
-import type { RequestRow } from "@freeorbit/plugin-client";
+import type { RequestRow, RequestView } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
 import { shortDate } from "../../companyLines.ts";
-import { daysBetween } from "../wait/dueLines.ts";
 
 // The words of Follow up (DR-12 to DR-15), shared by the list, the panel, and
-// the overview, so they agree.
+// the overview, so they agree. What is offered is the backend's rule: these
+// read its canRemind, canComplain, and complainFrom, never work them out (MOD-069).
 
-/** Days after a reminder before the complaint is the next step (decided 2026-11-05). The backend holds the same number. */
-export const COMPLAIN_AFTER_DAYS = 14;
+/** Which letter Follow up is writing. */
+export type FollowMode = "reminder" | "complaint";
 
 /** What Follow up offers an open, sent request now: a reminder, a complaint, or nothing yet. */
 export type FollowNext = "remind" | "complain" | null;
 
-/** The next follow-up step of a row: a reminder first, a complaint 14 days later, or at once after a refusal (DR-12, DR-13). */
+/** The next follow-up step of a row: a reminder first, a complaint from two weeks after it, or at once after a refusal (DR-12, DR-13). */
 export function followNext(row: RequestRow, today: string): FollowNext {
-  if (!row.sentOn || row.closed || row.complainedOn) return null;
-  if (row.status === "refused") return "complain";
-  if (row.remindedOn) return daysBetween(row.remindedOn, today) >= COMPLAIN_AFTER_DAYS ? "complain" : null;
-  if (row.lateDays != null || row.status === "answered-in-part") return "remind";
+  if (row.status === "refused") return row.canComplain ? "complain" : null;
+  if (row.remindedOn) return row.canComplain && row.complainFrom && row.complainFrom <= today ? "complain" : null;
+  if (row.canRemind && (row.lateDays != null || row.status === "answered-in-part")) return "remind";
+  return null;
+}
+
+/** Where a sent request opens: the reminder when it is late with none sent, the complaint two weeks after one, else Wait (DR-12, DR-13). */
+export function openingFollow(view: RequestView, today: string): FollowMode | null {
+  const follow = view.follow;
+  if (!view.sentOn || follow.closed || follow.complainedOn) return null;
+  if (view.lateDays && follow.canRemind && !follow.remindedOn) return "reminder";
+  if (follow.remindedOn && follow.canComplain && follow.complainFrom && follow.complainFrom <= today) return "complaint";
   return null;
 }
 

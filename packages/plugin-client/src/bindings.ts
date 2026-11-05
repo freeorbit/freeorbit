@@ -195,8 +195,8 @@ export const commands = {
 	downlinkSetCheck: (id: number, checkOn: Date | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_check", { id, checkOn, today })),
 	/**  The check's new access request to the same company (DR-15). */
 	downlinkCheckAgain: (id: number, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_check_again", { id, today })),
-	/**  The default check day, six months after a close (DR-15). */
-	downlinkDefaultCheck: (closedOn: Date) => __TAURI_INVOKE<Date>("downlink_default_check", { closedOn }),
+	/**  The default check day after a close, and its months (DR-15). */
+	downlinkDefaultCheck: (closedOn: Date) => typedError<DefaultCheck, CommandError>(__TAURI_INVOKE("downlink_default_check", { closedOn })),
 	/**  Change the day the letter went and the day the company got it (DR-08, DR-09). */
 	downlinkSetDates: (id: number, sent: Date, received: Date | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_dates", { id, sent, received, today })),
 	uplinkJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_journey_status")),
@@ -374,6 +374,16 @@ export type AccountRequest = {
 export type AiAction = {
 	id: string,
 	label: string,
+};
+
+/**  One answer as the status reads it: how many of the full answer's things came (UI-009). */
+export type AnswerCount = {
+	/**  The Answered event this is for. */
+	event: number,
+	came: number,
+	/**  How many things a full answer has. 0 for a request kept by hand. */
+	of: number,
+	full: boolean,
 };
 
 export type AppInfo = {
@@ -846,6 +856,12 @@ export type Deadline_Serialize = {
 	cap: Date,
 	/**  The date the company gave when it claimed more time, kept even past the cap. */
 	claimed: Date | null,
+};
+
+/**  The default check after a close, and the months it is from the close (DR-15). */
+export type DefaultCheck = {
+	on: Date,
+	months: number,
 };
 
 /**  Compact puts more rows on a screen. */
@@ -2067,6 +2083,12 @@ export type RequestRow_Deserialize = {
 	letterReady: boolean,
 	/**  When the reminder went, if one did (DR-12). */
 	remindedOn?: Date | null,
+	/**  A reminder is offered now, as on the request's Follow up stage (MOD-069). */
+	canRemind: boolean,
+	/**  A complaint is offered now, as on the request's Follow up stage (MOD-069). */
+	canComplain: boolean,
+	/**  From this day the complaint is suggested, two weeks after the reminder. */
+	complainFrom?: Date | null,
 	/**  The check after a closed erasure, when one is set (DR-15). */
 	checkOn?: Date | null,
 	/**  When the complaint went, if one did (DR-13). */
@@ -2094,6 +2116,12 @@ export type RequestRow_Serialize = {
 	letterReady: boolean,
 	/**  When the reminder went, if one did (DR-12). */
 	remindedOn: Date | null,
+	/**  A reminder is offered now, as on the request's Follow up stage (MOD-069). */
+	canRemind: boolean,
+	/**  A complaint is offered now, as on the request's Follow up stage (MOD-069). */
+	canComplain: boolean,
+	/**  From this day the complaint is suggested, two weeks after the reminder. */
+	complainFrom: Date | null,
 	/**  The check after a closed erasure, when one is set (DR-15). */
 	checkOn: Date | null,
 	/**  When the complaint went, if one did (DR-13). */
@@ -2150,6 +2178,8 @@ export type RequestView_Deserialize = {
 	owesAnswer: boolean,
 	/**  The latest answer by date, when one came (DR-10). */
 	lastAnswer?: LastAnswer | null,
+	/**  Every answer, full or in part, as the status reads it, for the timeline (UI-009). */
+	answers: AnswerCount[],
 	/**  The reminder, the complaint, closing, and the check (DR-12 to DR-15). */
 	follow: FollowView_Deserialize,
 	/**  The law's periods, for the words on the Wait screens. None for a request by hand. */
@@ -2201,6 +2231,8 @@ export type RequestView_Serialize = {
 	owesAnswer: boolean,
 	/**  The latest answer by date, when one came (DR-10). */
 	lastAnswer: LastAnswer | null,
+	/**  Every answer, full or in part, as the status reads it, for the timeline (UI-009). */
+	answers: AnswerCount[],
 	/**  The reminder, the complaint, closing, and the check (DR-12 to DR-15). */
 	follow: FollowView_Serialize,
 	/**  The law's periods, for the words on the Wait screens. None for a request by hand. */

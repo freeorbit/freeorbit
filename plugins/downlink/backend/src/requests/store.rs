@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use freeorbit_plugin_api::rusqlite::{Connection, OptionalExtension, Row};
+use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension, Row};
 use freeorbit_plugin_api::PluginError;
 
 use super::letter::Details;
@@ -29,6 +29,7 @@ pub(super) struct Stored {
     pub(super) check_on: Option<Date>,
 }
 
+/// The rights as stored: their ids, comma-separated, always in `RightId::ALL` order.
 pub(super) fn rights_text(rights: &[RightId]) -> String {
     RightId::ALL
         .into_iter()
@@ -68,12 +69,14 @@ pub(super) fn read(
     })
 }
 
+/// The request with this id, or "That request is no longer here."
 pub(super) fn stored(conn: &Connection, id: u32) -> Result<Stored, PluginError> {
     conn.query_row(&format!("{SELECT} WHERE id = ?1"), [id], read)
         .optional()?
         .ok_or_else(|| PluginError::Other("That request is no longer here.".into()))
 }
 
+/// The details kept for a company, and its reference. Empty where none are kept.
 pub(super) fn details_for(conn: &Connection, company_id: u32) -> Result<Details, PluginError> {
     let found: Option<(String, String)> = conn
         .query_row(
@@ -188,4 +191,22 @@ pub(super) fn events_for(conn: &Connection, request: u32) -> Result<Vec<Event>, 
         events.extend(event?);
     }
     Ok(events)
+}
+
+/// Record one event on a request. `letter` is the letter as sent, for a
+/// reminder or a complaint (DR-13).
+pub(super) fn insert_event(
+    conn: &Connection,
+    request: u32,
+    kind: EventKind,
+    on: Date,
+    note: &str,
+    value: Option<&str>,
+    letter: Option<&str>,
+) -> Result<(), PluginError> {
+    conn.execute(
+        "INSERT INTO request_event (request_id, kind, on_date, note, value, letter) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        params![request, kind.as_str(), on.to_string(), note.trim(), value, letter],
+    )?;
+    Ok(())
 }

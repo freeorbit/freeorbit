@@ -1,16 +1,16 @@
 //! Following a request up: the reminder, the complaint to the regulator,
 //! closing and reopening, and the check after an erasure (DR-12 to DR-15).
 
-use freeorbit_plugin_api::rusqlite::params;
+use freeorbit_plugin_api::rusqlite::{params, Connection};
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use super::letter::{long_date, Details};
+use super::letter::{long_date, name_or_blank, Details};
 use super::progress::{ordered, ticks, Deadline, Event, EventKind, Status};
-use super::store::stored;
+use super::store::{insert_event, rights_text, stored};
 use super::view::{request, RequestView};
-use super::{set_rights, start_request, SentBy};
+use super::{insert_request, SentBy};
 use crate::dates::Date;
 use crate::laws::{Law, RightId};
 use crate::residence::RegulatorView;
@@ -19,6 +19,51 @@ use crate::residence::RegulatorView;
 pub const COMPLAIN_AFTER_DAYS: i64 = 14;
 /// Months from closing an erasure to the default check (DR-15).
 pub const CHECK_AFTER_MONTHS: u32 = 6;
+
+/// The default check after a close, and the months it is from the close (DR-15).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct DefaultCheck {
+    pub on: Date,
+    pub months: u32,
+}
+
+impl DefaultCheck {
+    /// The default check for a request closed on `closed_on`.
+    pub fn after(closed_on: Date) -> Self {
+        DefaultCheck {
+            on: default_check(closed_on),
+            months: CHECK_AFTER_MONTHS,
+        }
+    }
+}
+
+/// What Follow up offers now: a reminder, a complaint, and from when the
+/// complaint is suggested. The list and the request both read it (MOD-069).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) struct Offers {
+    pub can_remind: bool,
+    pub can_complain: bool,
+    pub complain_from: Option<Date>,
+}
+
+/// What Follow up offers a sent request under a law with this status (DR-12, DR-13).
+pub(super) fn offers(status: Status, late: bool, events: &[Event]) -> Offers {
+    let sorted = ordered(events);
+    let last = |kind| sorted.iter().rev().find(|event| event.kind == kind);
+    let reminder = last(EventKind::ReminderSent);
+    let open = closed_of(events).is_none();
+    let part = status == Status::AnsweredInPart;
+    Offers {
+        // An extension the user doubts can be answered with a reminder too (dr-requests-extended).
+        can_remind: open && reminder.is_none() && (late || part || status == Status::Extended),
+        can_complain: open
+            && last(EventKind::ComplaintSent).is_none()
+            // "Complain now instead" is offered wherever a reminder is (decided 2026-11-05).
+            && (late || part || matches!(status, Status::Refused | Status::Extended)),
+        complain_from: reminder.map(|event| event.on.add_days(COMPLAIN_AFTER_DAYS)),
+    }
+}
 
 /// How a request was closed (DR-14).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -139,31 +184,19 @@ pub(super) fn follow_view(source: &Source<'_>, check_on: Option<Date>) -> Follow
     };
     let reminder = last(EventKind::ReminderSent);
     let complaint = last(EventKind::ComplaintSent);
-    let closed = closed_of(source.events);
-    let open = closed.is_none();
-    let part = source.status == Status::AnsweredInPart;
+    let offered = offers(source.status, source.late, source.events);
     FollowView {
         reminder: reminder_letter(source),
         complaint: complaint_letter(source),
         reminded_on: reminder.as_ref().map(|event| event.on),
         complained_on: complaint.as_ref().map(|event| event.on),
         complaint_reference: complaint.and_then(|event| event.value),
-        complain_from: reminder
-            .as_ref()
-            .map(|event| event.on.add_days(COMPLAIN_AFTER_DAYS)),
-        // An extension the user doubts can be answered with a reminder too (dr-requests-extended).
-        can_remind: open
-            && reminder.is_none()
-            && (source.late || part || source.status == Status::Extended),
-        can_complain: open
-            && last(EventKind::ComplaintSent).is_none()
-            // "Complain now instead" is offered wherever a reminder is (decided 2026-11-05).
-            && (source.late
-                || part
-                || matches!(source.status, Status::Refused | Status::Extended)),
+        complain_from: offered.complain_from,
+        can_remind: offered.can_remind,
+        can_complain: offered.can_complain,
         regulator: source.regulator.cloned(),
         attachments: attachments(source),
-        closed,
+        closed: closed_of(source.events),
         check_on,
         erasure: source.rights.contains(&RightId::Erasure),
     }
@@ -296,11 +329,7 @@ fn missing<'a>(source: &Source<'a>, answered: &Event) -> Vec<&'a str> {
 }
 
 fn fill(template: &str, source: &Source<'_>) -> String {
-    let name = if source.details.name.trim().is_empty() {
-        "[your name]"
-    } else {
-        source.details.name.trim()
-    };
+    let name = name_or_blank(source.details);
     let account = if source.details.account.trim().is_empty() {
         "[your address]"
     } else {
@@ -331,7 +360,7 @@ fn fill(template: &str, source: &Source<'_>) -> String {
                 .unwrap_or("[the regulator]"),
         )
         .replace("{account}", account)
-        .replace("{name}", name)
+        .replace("{name}", &name)
 }
 
 pub(super) fn reminder_letter(source: &Source<'_>) -> String {
@@ -441,23 +470,6 @@ fn attachments(source: &Source<'_>) -> Vec<Attachment> {
     ]
 }
 
-fn insert_event(
-    ctx: &PluginContext,
-    id: u32,
-    kind: EventKind,
-    on: Date,
-    note: &str,
-    value: Option<&str>,
-) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO request_event (request_id, kind, on_date, note, value) VALUES (?1, ?2, ?3, ?4, ?5)",
-            params![id, kind.as_str(), on.to_string(), note.trim(), value],
-        )?;
-        Ok(())
-    })
-}
-
 /// Close a sent request as done or given up, with an optional note and, for
 /// an erasure closed as done, the day to check again (DR-14, DR-15).
 pub fn close(
@@ -484,15 +496,22 @@ pub fn close(
         (CloseOutcome::Done, true, day) => day,
         _ => None,
     };
-    insert_event(
-        ctx,
-        id,
-        EventKind::Closed,
-        today,
-        note,
-        Some(outcome.as_str()),
-    )?;
-    set_check_day(ctx, id, check)?;
+    // The close and its check go in together, or neither does (ERR-012).
+    ctx.with_db(|conn| {
+        let tx = conn.unchecked_transaction()?;
+        insert_event(
+            &tx,
+            id,
+            EventKind::Closed,
+            today,
+            note,
+            Some(outcome.as_str()),
+            None,
+        )?;
+        set_check_day(&tx, id, check)?;
+        tx.commit()?;
+        Ok(())
+    })?;
     request(ctx, id, today)
 }
 
@@ -502,8 +521,13 @@ pub fn reopen(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView, 
     if view.status != Status::Closed {
         return Err(PluginError::Other("This request is not closed.".into()));
     }
-    insert_event(ctx, id, EventKind::Reopened, today, "", None)?;
-    set_check_day(ctx, id, None)?;
+    ctx.with_db(|conn| {
+        let tx = conn.unchecked_transaction()?;
+        insert_event(&tx, id, EventKind::Reopened, today, "", None, None)?;
+        set_check_day(&tx, id, None)?;
+        tx.commit()?;
+        Ok(())
+    })?;
     request(ctx, id, today)
 }
 
@@ -531,28 +555,36 @@ pub fn set_check(
             "The check cannot be before today.".into(),
         ));
     }
-    set_check_day(ctx, id, check_on)?;
+    ctx.with_db(|conn| set_check_day(conn, id, check_on))?;
     request(ctx, id, today)
 }
 
 /// The check's new access request to the same company, with the details
 /// filled in. The check is done, so it is dropped (DR-15).
 pub fn check_again(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView, PluginError> {
-    let company = ctx.with_db(|conn| Ok(stored(conn, id)?.company_id))?;
-    let fresh = start_request(ctx, company, today)?;
-    set_rights(ctx, fresh, &[RightId::Access], "", today)?;
-    set_check_day(ctx, id, None)?;
+    let lives = crate::residence(ctx)?;
+    // The new request, what it asks, and dropping the check go in together (ERR-012).
+    let fresh = ctx.with_db(|conn| {
+        let tx = conn.unchecked_transaction()?;
+        let company = stored(&tx, id)?.company_id;
+        let fresh = insert_request(&tx, lives.as_ref(), company, today)?;
+        tx.execute(
+            "UPDATE request SET rights = ?2 WHERE id = ?1",
+            params![fresh, rights_text(&[RightId::Access])],
+        )?;
+        set_check_day(&tx, id, None)?;
+        tx.commit()?;
+        Ok(fresh)
+    })?;
     request(ctx, fresh, today)
 }
 
-fn set_check_day(ctx: &PluginContext, id: u32, check_on: Option<Date>) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute(
-            "UPDATE request SET check_on = ?2 WHERE id = ?1",
-            params![id, check_on.map(|day| day.to_string())],
-        )?;
-        Ok(())
-    })
+fn set_check_day(conn: &Connection, id: u32, check_on: Option<Date>) -> Result<(), PluginError> {
+    conn.execute(
+        "UPDATE request SET check_on = ?2 WHERE id = ?1",
+        params![id, check_on.map(|day| day.to_string())],
+    )?;
+    Ok(())
 }
 
 /// The default check: six months after closing, the month-end case kept by `add_months`.

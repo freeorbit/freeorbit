@@ -17,9 +17,8 @@ import { mailDraft } from "../mailDraft.ts";
 import { Timeline } from "../wait/Timeline.tsx";
 import styles from "../Requests.module.css";
 import followStyles from "./Follow.module.css";
+import type { FollowMode } from "./followLines.ts";
 
-/** Which letter Follow up is writing. */
-export type FollowMode = "reminder" | "complaint";
 
 /** "Information Commissioner's Office", without a leading "The", after "To the". */
 function regulatorName(view: RequestView): string {

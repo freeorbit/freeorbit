@@ -194,6 +194,20 @@ pub(super) fn ticks(value: Option<&str>) -> Vec<u32> {
         .collect()
 }
 
+/// The ticks of an answer that name one of the `items` things a full answer has.
+pub(super) fn came(value: Option<&str>, items: usize) -> Vec<u32> {
+    ticks(value)
+        .into_iter()
+        .filter(|tick| (*tick as usize) < items)
+        .collect()
+}
+
+/// Whether an answer brought every one of the `items` things. With no list,
+/// as for a request kept by hand, any answer is full (UI-009).
+pub(super) fn answered_in_full(value: Option<&str>, items: usize) -> bool {
+    came(value, items).len() >= items
+}
+
 /// Where the request stands after its events. `items` is how many things a full answer has.
 pub(super) fn status(sent: bool, events: &[Event], items: usize) -> Status {
     if !sent {
@@ -213,7 +227,7 @@ pub(super) fn status(sent: bool, events: &[Event], items: usize) -> Status {
             EventKind::IdReplySent => status,
             EventKind::Extended => Status::Extended,
             EventKind::Answered => {
-                if ticks(event.value.as_deref()).len() >= items {
+                if answered_in_full(event.value.as_deref(), items) {
                     Status::AnsweredInFull
                 } else {
                     Status::AnsweredInPart
@@ -334,6 +348,17 @@ mod tests {
             days_late(Status::AnsweredInPart, None, day("2026-05-14")),
             None
         );
+        // A tick past the list does not count towards a full answer.
+        let stray = [event(1, EventKind::Answered, "2026-04-30", Some("0,1,9"))];
+        assert_eq!(came(stray[0].value.as_deref(), 6), vec![0, 1]);
+        assert_eq!(status(true, &stray, 6), Status::AnsweredInPart);
+    }
+
+    #[test]
+    fn an_answer_to_a_request_kept_by_hand_is_full() {
+        // UI-009: no law, so no list of things, and no ticks to give.
+        let answered = [event(1, EventKind::Answered, "2026-04-30", Some(""))];
+        assert_eq!(status(true, &answered, 0), Status::AnsweredInFull);
     }
 
     #[test]

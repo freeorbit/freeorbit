@@ -4,7 +4,7 @@ import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 import { StepHelp } from "../../../StepHelp.tsx";
 import { mediumDate, shortDate } from "../../companyLines.ts";
 import { today } from "../../today.ts";
-import type { FollowMode } from "../follow/FollowStep.tsx";
+import type { FollowMode } from "../follow/followLines.ts";
 import { DueBox } from "./DueBox.tsx";
 import { IdBox } from "./IdBox.tsx";
 import { MarkForm } from "./MarkForm.tsx";
