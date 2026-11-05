@@ -7,7 +7,8 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
-use super::follow::{closed_of, follow_view, offers, CloseOutcome, FollowView, Offers, Source};
+use super::follow::{closed_of, follow_view, offers, CloseOutcome, FollowView, Offers};
+use super::follow_letters::Source;
 use super::letter::{compose, details_blanks, long_date, name_or_blank, Details};
 use super::progress::{
     answered_in_full, came, days_late, deadline, ordered, owes_answer, received, status, Deadline,
