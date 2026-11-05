@@ -19,6 +19,9 @@ const OPEN_QUESTIONS = "docs/log/open-questions.md";
 const CHUNKS_DONE = "docs/log/chunks-done.md";
 const LEDGER = "docs/log/review-findings.md";
 const CLOSED = "docs/log/review-findings-closed.md";
+const EFFICIENCY = "docs/workflow/efficiency.md";
+// The efficiency check falls due after this many chunks.
+const CHECK_EVERY = 5;
 const ALWAYS = ["AGENTS.md"];
 const PROMPTS = /^(AGENTS\.md|\.claude\/(skills\/[^/]+\/SKILL|agents\/[^/]+)\.md)$/;
 // A doc this large costs about 4,000 tokens to read whole.
@@ -53,6 +56,13 @@ export function openQuestions(text) {
     .filter((group) => group.count > 0);
 }
 
+/** The last efficiency check's date, and the chunks built after it. */
+export function efficiencyDue(efficiency, done) {
+  const last = [...section(efficiency, "## Check").matchAll(/^\| (\d{4}-\d\d-\d\d) \|/gm)].at(-1)?.[1] ?? "";
+  const since = done.filter((row) => (row.match(/Built (\d{4}-\d\d-\d\d)/)?.[1] ?? "") > last).length;
+  return { last: last || "never", since, due: since >= CHECK_EVERY };
+}
+
 /** Headings that appear twice at the same level in one file, outside code. */
 export function repeatedHeadings(text) {
   const plain = text.replace(/```[\s\S]*?```/g, "");
@@ -83,6 +93,8 @@ function status(_tracked, files) {
   out.push(`  Next not started: ${next?.chunk ?? "none"}`);
   const done = chunkRows(files(CHUNKS_DONE));
   out.push(`  Last done: ${done.at(-1)?.chunk ?? "none"} (${done.length} done)`);
+  const check = efficiencyDue(files(EFFICIENCY), files(CHUNKS_DONE).split("\n").filter((line) => line.startsWith("| ")));
+  out.push(`  Efficiency check: last ${check.last}, ${check.since} chunks built since${check.due ? ", due" : ""}`);
   const ledger = files(LEDGER);
   for (const name of ["Last reviewed", "Deep reviewed", "Deferred"]) {
     out.push(`  ${ledger.match(new RegExp(`^${name}: .*$`, "m"))?.[0] ?? `${name}: missing`}`);

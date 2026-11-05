@@ -159,7 +159,20 @@ function checkChunks(files) {
   const done = chunkRows(files(CHUNKS_DONE))
     .filter((row) => row.status !== "Done")
     .map((row) => `${CHUNKS_DONE}: ${row.chunk} says ${row.status}`);
-  return [...open, ...done];
+  const stray = strayRows(files(CHUNKS_DONE)).map((line) => `${CHUNKS_DONE}: a row outside the chunk table: ${line.slice(0, 60)}`);
+  return [...open, ...done, ...stray];
+}
+
+/** Table rows that sit under no `| Chunk |` header, so chunkRows cannot see them. */
+export function strayRows(text) {
+  const stray = [];
+  let inTable = false;
+  for (const line of text.split("\n")) {
+    if (!line.startsWith("|")) inTable = false;
+    else if (/^\|\s*Chunk\s*\|/.test(line)) inTable = true;
+    else if (!inTable) stray.push(line);
+  }
+  return stray;
 }
 
 /** The problems in one doc's links. */

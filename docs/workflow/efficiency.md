@@ -47,6 +47,9 @@ The evidence is in [efficiency-log.md](../log/efficiency-log.md), with its rules
 
 Every 5 chunks, or when Ken asks, read the log against the signals, and run `pnpm doc:facts growth` for what the instructions and docs cost to load. Mark what held, drop what did not help, and update the hypothesis or the rule. Keep the check short, because it is held to the same standard.
 
+`pnpm doc:facts status` says when the check is due.
+
 | Date | Result |
 | --- | --- |
 | 2026-11-02 | Early, at Ken's request, 1 chunk in. 5 of 8 changes held in whole or part, 1 failed, and the rest are untested. The failure is the first repeat: a small real test before building, missed again in chunk 20f, at the cost of a 272-line follow-up. Ken's questions and the model's review each caught a real flaw before commit. The hypothesis stands, with too little data to say more. |
+| 2026-11-05 | At Ken's request, 15 chunks in, 3 days late: nothing said it was due, so `doc:facts` now does. Of 20 rows before this check, 11 held, 3 held in part, 1 failed, and 5 are untested. The second repeat: work built before anyone asked what it was worth, three times (OpenCode, the SDK hash, chunk 34's scenarios), so chunk start now asks. Found on the way: chunk 28 cut `chunks-done.md` to 2 lines and no check noticed. 48 rows were restored and `doc:check` now fails a row outside the chunk table. AGENTS.md, loaded every turn, grew 24% in 3 days. Tokens per chunk, measured once from session logs, are not falling: chunks 27 to 29 used 48M to 64M each, 30 used 159M, 34 (the frame rework) 136M, and 31 79M. The hypothesis stands for correction, but not yet for cost. |
