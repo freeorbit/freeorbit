@@ -6,14 +6,14 @@ use freeorbit_downlink as downlink;
 
 use crate::scenarios::Scenario;
 
-const DOWNLINK: &str = downlink::ID;
+pub(super) const DOWNLINK: &str = downlink::ID;
 
 /// The day every Downlink scenario is built around. Sent requests are dated
 /// from it, so one is late, one waits, and one is answered on this day.
 pub const TODAY: &str = "2026-05-14";
 
 pub fn all() -> Vec<Scenario> {
-    vec![
+    let mut list = vec![
         Scenario {
             name: "downlink-fresh",
             about: "Downlink installed, nothing set. The overview opens on Where you live (D1).",
@@ -81,7 +81,9 @@ pub fn all() -> Vec<Scenario> {
             states: &["residence-uncovered"],
             build: residence_uncovered,
         },
-    ]
+    ];
+    list.extend(super::seeded::all());
+    list
 }
 
 fn fresh(core: &Core) -> Result<(), CoreError> {
@@ -89,7 +91,7 @@ fn fresh(core: &Core) -> Result<(), CoreError> {
     core.install(DOWNLINK, &[])
 }
 
-fn live_in(core: &Core, country: &str, state: Option<&str>) -> Result<(), CoreError> {
+pub(super) fn live_in(core: &Core, country: &str, state: Option<&str>) -> Result<(), CoreError> {
     fresh(core)?;
     let ctx = core.context(DOWNLINK)?;
     ctx.start_journey()?;
@@ -137,7 +139,7 @@ fn companies_picked(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn own_company(core: &Core, name: &str, email: &str) -> Result<u32, CoreError> {
+pub(super) fn own_company(core: &Core, name: &str, email: &str) -> Result<u32, CoreError> {
     let ctx = core.context(DOWNLINK)?;
     let own = downlink::OwnCompany {
         name: name.into(),
@@ -153,7 +155,7 @@ fn own_company(core: &Core, name: &str, email: &str) -> Result<u32, CoreError> {
     }
 }
 
-fn fixed(text: &str) -> downlink::Date {
+pub(super) fn fixed(text: &str) -> downlink::Date {
     text.parse().expect("a fixed date")
 }
 
