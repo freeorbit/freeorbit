@@ -73,3 +73,10 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
+
+/* Buttons at the toolbar's end, pushed right when there is no lead. */
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}

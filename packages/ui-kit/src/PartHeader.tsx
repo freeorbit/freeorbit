@@ -13,11 +13,13 @@ export interface PartHeaderProps {
   pill?: ReactNode;
   /** One short explanation beside the title. */
   lead?: ReactNode;
+  /** Buttons at the toolbar's end, such as Export. */
+  actions?: ReactNode;
 }
 
 /** The top of a part page: the toolbar strip with the path back to the plugin (decision 2026-10-30). */
-export function PartHeader({ plugin, pluginHref, title, pill, lead }: PartHeaderProps) {
+export function PartHeader({ plugin, pluginHref, title, pill, lead, actions }: PartHeaderProps) {
   return (
-    <PageHeader path={[{ label: plugin, href: pluginHref }, { label: title }]} title={title} status={pill} lead={lead} />
+    <PageHeader path={[{ label: plugin, href: pluginHref }, { label: title }]} title={title} status={pill} lead={lead} actions={actions} />
   );
 }

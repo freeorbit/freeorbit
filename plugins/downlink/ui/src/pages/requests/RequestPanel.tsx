@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useState } from "react";
 
 import { commands, errorText, type RequestRow, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { ErrorLine, Icon, Pill, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Pill, Status } from "@freeorbit/ui-kit";
 
 import { contactLine } from "../companyLines.ts";
+import { RemoveDialog } from "../records/RemoveDialog.tsx";
 import { today } from "../today.ts";
 import { AskStep } from "./AskStep.tsx";
 import { CloseDialog } from "./follow/CloseDialog.tsx";
@@ -23,12 +24,21 @@ const STAGES: { id: Stage | "wait" | "follow"; label: string }[] = [
   { id: "follow", label: "Follow up" },
 ];
 
-/** The open request: its path, then the step it is on (DR-06 to DR-08). */
-export function RequestPanel({ row, onChanged }: { row: RequestRow; onChanged: (request?: number) => void }) {
+/** The open request: its path, then the step it is on (DR-06 to DR-08), and Remove (DR-17). */
+export function RequestPanel({
+  row,
+  onChanged,
+  onRemoved,
+}: {
+  row: RequestRow;
+  onChanged: (request?: number) => void;
+  onRemoved: () => void;
+}) {
   const [view, setView] = useState<RequestView | null>(null);
   const [stage, setStage] = useState<Stage>("ask");
   const [follow, setFollow] = useState<FollowMode | null>(null);
   const [closing, setClosing] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const { busy, error, setError, run } = useAction();
 
   useEffect(() => {
@@ -82,6 +92,13 @@ export function RequestPanel({ row, onChanged }: { row: RequestRow; onChanged: (
         <h2 className={styles.title}>{row.company.name}</h2>
         <Pill tone="neutral">{view ? (view.law ?? "By hand") : row.byHand ? "By hand" : "Not started"}</Pill>
         <span className={styles.muted}>{view?.rights.length ? row.asked.join(", ") : contactLine(row.company.contact)}</span>
+        {!closed && (
+          <span className={styles.pushRight}>
+            <Button variant="danger" disabled={busy} onClick={() => setRemoving(true)}>
+              Remove
+            </Button>
+          </span>
+        )}
         {closed && (
           <span className={styles.pushRight}>
             <Pill tone={closed.outcome === "done" ? "done" : "skipped"}>{closed.outcome === "done" ? "Closed as done" : "Given up"}</Pill>
@@ -128,6 +145,7 @@ export function RequestPanel({ row, onChanged }: { row: RequestRow; onChanged: (
             setFollow(openingFollow(next, today()));
           }}
           onAsked={(next) => onChanged(next.id)}
+          onRemove={() => setRemoving(true)}
         />
       ) : sent && view && follow ? (
         <FollowStep key={follow} view={view} mode={follow} onMode={setFollow} onView={changed} />
@@ -155,6 +173,13 @@ export function RequestPanel({ row, onChanged }: { row: RequestRow; onChanged: (
           }}
         />
       ) : null}
+      {removing && (
+        <RemoveDialog
+          target={row.request == null ? { kind: "company", id: row.company.id } : { kind: "request", id: row.request }}
+          onCancel={() => setRemoving(false)}
+          onRemoved={onRemoved}
+        />
+      )}
       {closing && view && (
         <CloseDialog
           view={view}

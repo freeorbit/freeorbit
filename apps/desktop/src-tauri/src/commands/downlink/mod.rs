@@ -1,6 +1,7 @@
 //! Downlink's commands, one file per journey part. The overview's are here.
 
 pub mod prepare;
+pub mod records;
 pub mod requests;
 
 use freeorbit_core::Core;

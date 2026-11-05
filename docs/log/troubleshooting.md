@@ -398,3 +398,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** Under Wayland the window has no icon of its own. KWin looks up the window's app_id, `freeorbit-desktop`, as an installed desktop entry or theme icon. An AppImage that was only run installs neither. The entry inside it is named `Freeorbit.desktop`, so it would not match the app_id even if copied as is. Plasma's panel also kept an earlier miss until icons were reloaded.
 - **Fix.** Install the icons from the AppImage as `~/.local/share/icons/hicolor/<size>/apps/freeorbit-desktop.png`, and the entry as `~/.local/share/applications/freeorbit-desktop.desktop`, named after the app_id. AppImage tools such as Gear Lever install the icons under the `Icon=` name, which is the app_id, so they work too. To clear a cached miss without logging out, run `dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0`.
 - **Check.** `kiconfinder6 freeorbit-desktop` prints the installed icon. A KWin script that prints `resourceClass` and `desktopFileName` shows the app_id the window sent.
+
+### A screen shows "could not update its saved data" after a migration
+
+2026-11-05. Fixed by rebuilding.
+
+- **Symptom.** In the screen review, every Downlink Requests screen showed "The app could not update its saved data", and the Reach steps found no list rows. Both databases were at their latest migration.
+- **Cause.** `app.mjs` runs `target/debug/freeorbit-desktop` as it is. The binary was hours old, from before chunk 31's migration, so it met a database newer than it knew. The words point at the user's data, not at the build.
+- **Fix.** `cargo build -p freeorbit-desktop` before the screen review, as the `app-testing` skill says. The pictures were right once it was rebuilt.

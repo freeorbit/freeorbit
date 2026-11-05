@@ -124,7 +124,7 @@ Written by `pnpm design:storyboard` from [the screen list](../../../plugins/down
 
 26. **dr-close** (DR-14, DR-15). Dialog over Requests. Close the request to Halcyon Gym: done or given up, a note, and, because it was a deletion, "Check again later" with In 6 months (4 May 2027), Pick a date, or No check.
 27. **dr-requests-closed** (DR-14, DR-15, DR-17). The list filtered to Closed: done, done with a check, and given up. Orbit Mobile open, closed as done after a deletion. Its history quotes what they kept by law. "Check again on 12 Jan 2027" with Change and Drop it, a line that the overview lists it from that day and the app does not notify while closed, and "Ask for a copy now". Reopen, and Remove in the danger color.
-28. **dr-confirm-remove** (DR-17). Dialog. Remove Orbit Mobile: what is deleted from this computer, that a sent letter is not unsent and the company is not contacted. Export first, Keep it, and Remove.
+28. **dr-confirm-remove** (DR-17). Dialog. Remove Orbit Mobile: what is deleted from Freeorbit, that backups made before today still hold it, that a sent letter is not unsent and the company is not contacted. Export first, Keep it, and Remove. The same dialog opens from Remove on every request panel and on Your list in Companies.
 
 ## With the assistant
 

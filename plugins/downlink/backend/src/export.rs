@@ -1,0 +1,419 @@
+//! The record as CSV (DR-16): one row per request, every request or the ones
+//! a removal takes. Each row holds what was asked, the dates and status, the
+//! history in date order with the user's notes, and each letter as sent in
+//! its own column, so no cell passes a spreadsheet's 32,767-character limit
+//! (decided 2026-11-05). The file goes only to the path the user picked.
+
+use std::io::Write;
+
+use freeorbit_plugin_api::{PluginContext, PluginError};
+use serde::Deserialize;
+use specta::Type;
+
+use crate::companies::mine::Contact;
+use crate::dates::Date;
+use crate::requests::{
+    request, requests, CloseOutcome, Event, EventKind, RequestView, SentBy, Status,
+};
+
+/// The save target the user picks for Export.
+pub const EXPORT_FILE: &str = "export-file";
+
+/// What goes in an export or a removal: one request, or a company with all its requests.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Type)]
+#[serde(rename_all = "camelCase", tag = "kind")]
+#[serde(rename = "DownlinkTarget")]
+pub enum Target {
+    Request { id: u32 },
+    Company { id: u32 },
+}
+
+const HEADER: &str = "Company,Contact,Asked for,Correction,Law,Status,Sent on,Sent by,Received on,Due,Reference,Check again on,History,Letter as sent,Reminder as sent,Complaint as sent";
+
+/// Write the requests to the file the user picked under [`EXPORT_FILE`]. None is every request.
+pub fn write_export(
+    ctx: &PluginContext,
+    target: Option<Target>,
+    today: Date,
+) -> Result<(), PluginError> {
+    let text = export(ctx, target, today)?;
+    let mut out = ctx.create_file(EXPORT_FILE, false)?;
+    out.write_all(text.as_bytes())?;
+    Ok(())
+}
+
+/// The requests as CSV per RFC 4180, in the Requests list's order.
+pub fn export(
+    ctx: &PluginContext,
+    target: Option<Target>,
+    today: Date,
+) -> Result<String, PluginError> {
+    let mut out = format!("{HEADER}\r\n");
+    for row in requests(ctx, today)? {
+        let Some(id) = row.request else { continue };
+        let wanted = match target {
+            None => true,
+            Some(Target::Request { id: one }) => one == id,
+            Some(Target::Company { id: company }) => company == row.company.id,
+        };
+        if !wanted {
+            continue;
+        }
+        let view = request(ctx, id, today)?;
+        let cells = line(&view, &row.asked, row.late_days);
+        out.push_str(
+            &cells
+                .iter()
+                .map(|cell| csv_cell(cell))
+                .collect::<Vec<_>>()
+                .join(","),
+        );
+        out.push_str("\r\n");
+    }
+    Ok(out)
+}
+
+fn line(view: &RequestView, asked: &[String], late_days: Option<i32>) -> Vec<String> {
+    let date = |day: Option<Date>| day.map(|day| day.to_string()).unwrap_or_default();
+    let letter_of = |kind: EventKind| {
+        view.events
+            .iter()
+            .filter(|event| event.kind == kind)
+            .filter_map(|event| event.letter.clone())
+            .collect::<Vec<_>>()
+            .join("\n\n")
+    };
+    let letter = match view.sent_on {
+        Some(_) => view.letter.clone(),
+        None if view.rights.is_empty() => String::new(),
+        None => format!("Not sent yet.\n{}", view.letter),
+    };
+    vec![
+        view.company.name.clone(),
+        contact(&view.company.contact),
+        asked.join("; "),
+        view.correction.clone(),
+        view.law.clone().unwrap_or_else(|| "By hand".into()),
+        status(view, late_days),
+        date(view.sent_on),
+        view.sent_by.map(sent_by).unwrap_or_default().into(),
+        date(view.deadline.as_ref().map(|line| line.received)),
+        date(view.deadline.as_ref().and_then(|line| line.due)),
+        view.details.reference.clone(),
+        date(view.follow.check_on),
+        history(view),
+        letter,
+        letter_of(EventKind::ReminderSent),
+        letter_of(EventKind::ComplaintSent),
+    ]
+}
+
+fn contact(contact: &Contact) -> String {
+    [&contact.email, &contact.form, &contact.postal]
+        .into_iter()
+        .flatten()
+        .filter(|value| !value.trim().is_empty())
+        .cloned()
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+fn sent_by(by: SentBy) -> &'static str {
+    match by {
+        SentBy::Email => "Email",
+        SentBy::Form => "Form",
+        SentBy::Post => "Post",
+    }
+}
+
+fn status(view: &RequestView, late_days: Option<i32>) -> String {
+    let words = match view.status {
+        Status::NotSent => "Not sent",
+        Status::Sent => "Sent",
+        Status::Acknowledged => "Acknowledged",
+        Status::WaitingOnId => "Waiting on ID",
+        Status::Extended => "Extended",
+        Status::AnsweredInFull => "Answered in full",
+        Status::AnsweredInPart => "Answered in part",
+        Status::Refused => "Refused",
+        Status::Closed => match view.follow.closed.as_ref().map(|closed| closed.outcome) {
+            Some(CloseOutcome::GivenUp) => "Closed: given up",
+            _ => "Closed as done",
+        },
+    };
+    match late_days {
+        Some(days) if days > 0 => format!("{words}, late by {days} days"),
+        _ => words.to_owned(),
+    }
+}
+
+/// One line per thing that happened, in date order and, on one day, the order
+/// entered. The letter going comes first on its day.
+fn history(view: &RequestView) -> String {
+    let mut events: Vec<&Event> = view.events.iter().collect();
+    events.sort_by_key(|event| (event.on, event.id));
+    let sent = view.sent_on.map(|on| {
+        let by = view
+            .sent_by
+            .map(|by| format!(" by {}", sent_by(by).to_lowercase()));
+        format!("{on} Letter sent{}.", by.unwrap_or_default())
+    });
+    sent.into_iter()
+        .chain(
+            events
+                .into_iter()
+                .map(|event| format!("{} {}", event.on, event_words(view, event))),
+        )
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn event_words(view: &RequestView, event: &Event) -> String {
+    let value = event.value.as_deref().unwrap_or_default();
+    let what = match event.kind {
+        EventKind::Acknowledged if !value.is_empty() => format!("Acknowledged, reference {value}."),
+        EventKind::Acknowledged => "Acknowledged.".into(),
+        EventKind::IdAsked => "Asked for my ID.".into(),
+        EventKind::ProofSent => "Proof sent.".into(),
+        EventKind::IdReplySent => "Replied that the proof asked for is too much.".into(),
+        EventKind::Extended if !value.is_empty() => format!("Claimed more time, to {value}."),
+        EventKind::Extended => "Claimed more time.".into(),
+        EventKind::Answered => match view.answers.iter().find(|count| count.event == event.id) {
+            Some(count) if !count.full => {
+                format!("Answered in part: {} of {}.", count.came, count.of)
+            }
+            _ => "Answered in full.".into(),
+        },
+        EventKind::Refused if !value.is_empty() => format!("Refused: {value}."),
+        EventKind::Refused => "Refused.".into(),
+        EventKind::ReminderSent => "Reminder sent.".into(),
+        EventKind::ComplaintSent if !value.is_empty() => {
+            format!("Complaint sent to the regulator, reference {value}.")
+        }
+        EventKind::ComplaintSent => "Complaint sent to the regulator.".into(),
+        EventKind::RegulatorReplied => "The regulator replied.".into(),
+        EventKind::Closed if value == "given-up" => "Closed: given up.".into(),
+        EventKind::Closed => "Closed as done.".into(),
+        EventKind::Reopened => "Reopened.".into(),
+    };
+    match event.note.trim() {
+        "" => what,
+        note => format!("{what} Note: {note}"),
+    }
+}
+
+/// One CSV cell. A cell a spreadsheet would run as a formula gets a leading
+/// quote mark. Copied from Uplink's export until a third user needs it.
+fn csv_cell(value: &str) -> String {
+    let mut value = value.to_owned();
+    if value.starts_with(['=', '+', '-', '@', '\t', '\r']) {
+        value.insert(0, '\'');
+    }
+    if value.contains([',', '"', '\r', '\n']) {
+        format!("\"{}\"", value.replace('"', "\"\""))
+    } else {
+        value
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use freeorbit_plugin_api::PluginContext;
+
+    use super::*;
+    use crate::companies::own::OwnCompany;
+    use crate::laws::RightId;
+    use crate::requests::{
+        mark, mark_sent, set_details, set_letter, set_rights, start_request, Details, RequestMark,
+    };
+    use crate::{installed, save_own, set_residence, OwnSaved, ID};
+
+    pub(crate) fn day(text: &str) -> Date {
+        text.parse().unwrap()
+    }
+
+    pub(crate) fn add(ctx: &PluginContext, name: &str) -> u32 {
+        let own = OwnCompany {
+            name: name.into(),
+            email: "privacy@company.example".into(),
+            form: String::new(),
+            postal: String::new(),
+        };
+        match save_own(ctx, None, &own, day("2026-01-01")).unwrap() {
+            OwnSaved::Saved { company } => company.id,
+            other => panic!("{other:?}"),
+        }
+    }
+
+    pub(crate) fn marked(
+        kind: EventKind,
+        on: &str,
+        note: &str,
+        letter: Option<String>,
+    ) -> RequestMark {
+        RequestMark {
+            kind,
+            on: day(on),
+            note: note.into(),
+            value: None,
+            ticks: Vec::new(),
+            letter,
+        }
+    }
+
+    /// A sent request with this letter, under UK GDPR.
+    pub(crate) fn sent(ctx: &PluginContext, company: u32, letter: &str, reference: &str) -> u32 {
+        let today = day("2026-01-05");
+        let id = start_request(ctx, company, today).unwrap();
+        set_rights(ctx, id, &[RightId::Access], "", today).unwrap();
+        let details = Details {
+            name: "Sam Rivera".into(),
+            account: "sam@example.org".into(),
+            reference: reference.into(),
+        };
+        set_details(ctx, id, &details, today).unwrap();
+        set_letter(ctx, id, Some(letter), today).unwrap();
+        mark_sent(ctx, id, today, SentBy::Email, today).unwrap();
+        id
+    }
+
+    /// RFC 4180 back into rows, to prove the file round-trips.
+    fn parse(text: &str) -> Vec<Vec<String>> {
+        let (mut rows, mut row, mut cell) = (Vec::new(), Vec::new(), String::new());
+        let (mut quoted, mut chars) = (false, text.chars().peekable());
+        while let Some(c) = chars.next() {
+            match (quoted, c) {
+                (true, '"') if chars.peek() == Some(&'"') => {
+                    chars.next();
+                    cell.push('"');
+                }
+                (true, '"') => quoted = false,
+                (true, c) => cell.push(c),
+                (false, '"') => quoted = true,
+                (false, ',') => row.push(std::mem::take(&mut cell)),
+                (false, '\r') if chars.peek() == Some(&'\n') => {
+                    chars.next();
+                    row.push(std::mem::take(&mut cell));
+                    rows.push(std::mem::take(&mut row));
+                }
+                (false, c) => cell.push(c),
+            }
+        }
+        rows
+    }
+
+    #[test]
+    fn the_export_holds_every_request_as_sent_in_date_order() {
+        // D13 with X1 to X13: quoting, formulas, scripts, long letters, out-of-order events.
+        let (dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        set_residence(&ctx, "GB", None).unwrap();
+        let tricky = add(&ctx, "=SUM(A1)");
+        let letter = "Dear team,\r\nI ask for \"a copy\", please.\nΚαλημέρα مرحبا 🚀 e\u{301}\nDLCANARY-D13-1";
+        let id = sent(&ctx, tricky, letter, "+44 ref");
+        let today = day("2026-03-01");
+        let mut extended = marked(
+            EventKind::Extended,
+            "2026-01-20",
+            "@ they need more time",
+            None,
+        );
+        extended.value = Some("2026-04-05".into());
+        mark(&ctx, id, &extended, today).unwrap();
+        // Entered after, dated before: the export puts it first.
+        mark(
+            &ctx,
+            id,
+            &marked(
+                EventKind::Acknowledged,
+                "2026-01-10",
+                "DLCANARY-D13-2",
+                None,
+            ),
+            today,
+        )
+        .unwrap();
+        let long = |n: &str| format!("{n} {}", "x".repeat(20_000));
+        mark(
+            &ctx,
+            id,
+            &marked(
+                EventKind::ReminderSent,
+                "2026-01-25",
+                "",
+                Some(long("Reminder")),
+            ),
+            today,
+        )
+        .unwrap();
+        mark(
+            &ctx,
+            id,
+            &marked(
+                EventKind::ComplaintSent,
+                "2026-01-25",
+                "",
+                Some(long("Complaint")),
+            ),
+            today,
+        )
+        .unwrap();
+        let plain = add(&ctx, "Lumen Grocer");
+        let draft = start_request(&ctx, plain, today).unwrap();
+        set_rights(
+            &ctx,
+            draft,
+            &[RightId::Correction],
+            "-1 is my flat, DLCANARY-D13-3",
+            today,
+        )
+        .unwrap();
+        add(&ctx, "Not asked yet");
+
+        let path = dir.path().join("requests.csv");
+        core.note_save_target(ID, EXPORT_FILE, &path, false)
+            .unwrap();
+        write_export(&core.context(ID).unwrap(), None, today).unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        let rows = parse(&text);
+        assert_eq!(rows.len(), 3, "the header and one row per request");
+        assert_eq!(rows[0].join(","), HEADER);
+        assert!(rows.iter().all(|row| row.len() == rows[0].len()));
+        let row = rows
+            .iter()
+            .find(|row| row[0] == "'=SUM(A1)")
+            .expect("formula guarded");
+        assert_eq!(row[13], letter, "the letter as sent round-trips");
+        assert_eq!(row[10], "'+44 ref");
+        assert_eq!(row[6], "2026-01-05");
+        let history: Vec<&str> = row[12].lines().collect();
+        assert_eq!(history[0], "2026-01-05 Letter sent by email.");
+        assert!(
+            history[1].starts_with("2026-01-10 Acknowledged.")
+                && history[1].contains("DLCANARY-D13-2")
+        );
+        assert!(
+            history[2].starts_with("2026-01-20 Claimed more time, to 2026-04-05.")
+                && history[2].ends_with("Note: @ they need more time")
+        );
+        assert_eq!(
+            &history[3..],
+            [
+                "2026-01-25 Reminder sent.",
+                "2026-01-25 Complaint sent to the regulator."
+            ]
+        );
+        assert!(row[14].starts_with("Reminder ") && row[15].starts_with("Complaint "));
+        assert!(row.iter().all(|cell| cell.chars().count() < 32_767));
+        let draft_row = rows.iter().find(|row| row[0] == "Lumen Grocer").unwrap();
+        assert_eq!(draft_row[3], "'-1 is my flat, DLCANARY-D13-3");
+        assert_eq!(draft_row[5], "Not sent");
+        assert!(draft_row[13].starts_with("Not sent yet."));
+
+        // One request alone, as Export first writes it.
+        let one = export(&ctx, Some(Target::Request { id: draft }), today).unwrap();
+        assert_eq!(parse(&one).len(), 2);
+        let company = export(&ctx, Some(Target::Company { id: tricky }), today).unwrap();
+        assert_eq!(parse(&company)[1][0], "'=SUM(A1)");
+    }
+}

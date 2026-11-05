@@ -1,0 +1,11 @@
+/* dr-confirm-remove: what goes, then the quieter line on what does not happen. */
+.body {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}

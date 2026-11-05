@@ -216,6 +216,9 @@ fn open_with(path: &Path, migrations: &'static [Migration]) -> Result<Connection
     let mut conn = Connection::open(path)?;
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "foreign_keys", "ON")?;
+    // Deleted rows are overwritten, not left in free pages, so text the user
+    // removed cannot be read back out of the file (DR-17, decided 2026-11-05).
+    conn.pragma_update(None, "secure_delete", "ON")?;
     if !migrations.is_empty() {
         let steps = migrations.iter().map(|sql| M::up(sql)).collect();
         Migrations::new(steps).to_latest(&mut conn)?;

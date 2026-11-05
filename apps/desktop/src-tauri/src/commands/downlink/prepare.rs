@@ -94,22 +94,3 @@ pub fn downlink_save_own(
     let ctx = core.context(DOWNLINK)?;
     Ok(freeorbit_downlink::save_own(&ctx, id, &input, today)?)
 }
-
-/// How many requests go with a company if it is removed (DR-04).
-#[tauri::command]
-#[specta::specta]
-pub fn downlink_company_requests(core: State<'_, Core>, id: u32) -> Result<u32, CommandError> {
-    let ctx = core.context(DOWNLINK)?;
-    Ok(freeorbit_downlink::requests_for(&ctx, id)?)
-}
-
-/// Remove a company and its requests from this computer (DR-04).
-#[tauri::command]
-#[specta::specta]
-pub fn downlink_remove_company(
-    core: State<'_, Core>,
-    id: u32,
-) -> Result<Vec<MyCompany>, CommandError> {
-    let ctx = core.context(DOWNLINK)?;
-    Ok(freeorbit_downlink::remove_company(&ctx, id)?)
-}

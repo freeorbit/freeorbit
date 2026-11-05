@@ -255,29 +255,6 @@ fn company(ctx: &PluginContext, id: u32) -> Result<Option<MyCompany>, PluginErro
     })
 }
 
-/// How many requests go with a company if it is removed, for the dialog (DR-04, DR-17).
-pub fn requests_for(ctx: &PluginContext, id: u32) -> Result<u32, PluginError> {
-    ctx.with_db(|conn| {
-        Ok(conn.query_row(
-            "SELECT COUNT(*) FROM request WHERE company_id = ?1",
-            [id],
-            |row| row.get(0),
-        )?)
-    })
-}
-
-/// Remove a company and its requests from this computer (DR-04, DR-17).
-pub fn remove_company(ctx: &PluginContext, id: u32) -> Result<Vec<MyCompany>, PluginError> {
-    ctx.with_db(|conn| {
-        let tx = conn.unchecked_transaction()?;
-        tx.execute("DELETE FROM request WHERE company_id = ?1", [id])?;
-        tx.execute("DELETE FROM company WHERE id = ?1", [id])?;
-        tx.commit()?;
-        Ok(())
-    })?;
-    my_companies(ctx)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -351,8 +328,10 @@ mod tests {
                 postal: Some("1 Test Street".into())
             }
         );
-        assert_eq!(requests_for(&ctx, company.id).unwrap(), 0);
-        assert!(remove_company(&ctx, company.id).unwrap().is_empty());
+        let target = crate::Target::Company { id: company.id };
+        assert_eq!(crate::removal(&ctx, target).unwrap().requests, 0);
+        crate::remove(&ctx, target).unwrap();
+        assert!(my_companies(&ctx).unwrap().is_empty());
     }
 
     #[test]

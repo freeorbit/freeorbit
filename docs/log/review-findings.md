@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 4d59535 on 2026-11-05, diff.
+Last reviewed: 9c84f46 on 2026-11-05, diff, plus uncommitted changes.
 Deep reviewed: 4d59535 on 2026-11-05.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `4d59535..9c84f46` and uncommitted | 2026-11-05 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -43,12 +45,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-014](#err-014) | Low | fixed | RemoveDialog shows no way out when the removal lookup fails | plugins/downlink/ui/src/pages/records/RemoveDialog.tsx:25 |
+| [MOD-073](#mod-073) | Low | fixed | csv_cell is copied from Uplink, and the copies already differ | plugins/downlink/backend/src/export.rs:207 |
 | [CMT-018](#cmt-018) | Info | fixed | A test-data stub names chunk 28, which is done | tools/testdata/src/downlink/mod.rs:34 |
 | [CMT-017](#cmt-017) | Low | fixed | Store helpers and the downlink Overview lack their comment | plugins/downlink/backend/src/requests/store.rs:32 |
 | [MOD-072](#mod-072) | Low | fixed | follow.rs repeats the event insert and the name fallback | plugins/downlink/backend/src/requests/follow.rs:444 |
 | [TEST-007](#test-007) | Low | fixed | Where a sent request opens, and the path's statuses, have no test | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:28 |
 | [MOD-070](#mod-070) | Low | fixed | view::request and mark are over the function limit | plugins/downlink/backend/src/requests/view.rs:343 |
-| [SEC-048](#sec-048) | Low | fixed | downlink_default_check skips the plugin's context check | apps/desktop/src-tauri/src/commands/downlink/requests.rs:249 |
 | [ERR-013](#err-013) | Low | fixed | The close dialog's default check has no error path, and its label repeats the six months | plugins/downlink/ui/src/pages/requests/follow/CloseDialog.tsx:36 |
 | [ERR-012](#err-012) | Low | fixed | Close and Check again write in several steps, not one | plugins/downlink/backend/src/requests/follow.rs:487 |
 | [MOD-069](#mod-069) | Low | fixed | The list and overview work out the reminder and complaint rules again, and disagree with Rust | plugins/downlink/ui/src/pages/requests/follow/followLines.ts:17 |
@@ -261,6 +264,40 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### ERR-014
+
+**RemoveDialog shows no way out when the removal lookup fails**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in the chunk 32 commit: a failed lookup shows the dialog with Keep it. |
+| Found | 2026-11-05 |
+| Evidence | When `downlinkRemoval` fails, the component renders only an inline `ErrorLine`. Neither `Companies.tsx` nor `RequestPanel.tsx` clears `removing` except through `onCancel` or `onRemoved`, so pressing Remove again does nothing. |
+| Why it matters | After an error such as "That is no longer on your list." the removal state cannot be cleared until the panel unmounts. |
+| Suggestion | On failure, show the dialog with Keep it and the error line, so `onCancel` is reachable. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-073
+
+**csv_cell is copied from Uplink, and the copies already differ**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Verify found the `\r` drift, 2026-11-05. Fixed in the chunk 32 commit: Uplink guards a leading \r, with a test. |
+| Found | 2026-11-05 |
+| Evidence | `plugins/downlink/backend/src/export.rs:207` and `plugins/uplink/backend/src/services/export.rs:299` both define `csv_cell`. Downlink guards a leading `\r`, Uplink does not. Nothing ties the copies together. |
+| Why it matters | The function guards against spreadsheet formula injection, so a fix in one copy and not the other leaves a hole, as the `\r` difference shows. |
+| Suggestion | Add `\r` to Uplink's guard now. Move the function to a shared crate when either copy changes again. |
+| Decision | Accept, fix now, 2026-11-05. |
+
 ### CMT-018
 
 **A test-data stub names chunk 28, which is done**
@@ -344,23 +381,6 @@ Three groups, by what is left to do:
 | Evidence | `view.rs:343-482` `request` is 139 lines: load, template, letter and blanks (re-deriving blanks that `letter_ready` and `compose` also decide), ID reply, follow-up source, assembly. `mod.rs:226-339` `mark` is 113 lines with a 65-line guard-and-value match (`:250-315`). |
 | Why it matters | Changing how blanks are counted or what a mark accepts means reading the whole function, and the blanks rule is in three places. |
 | Suggestion | Split `request` into `letter_of(...)` and `id_reply_of(...)`. Move `mark`'s match into `mark_value(view, mark)`. |
-| Decision | Accept, 2026-11-05. |
-
-### SEC-048
-
-**downlink_default_check skips the plugin's context check**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | SEC-CMD |
-| Note | ERR-new-8 in the text is ERR-013. Fixed in f8bf0e1. |
-| Found | 2026-11-05 |
-| Evidence | `requests.rs:249-251` returns `default_check(closed_on)` without `core.context(DOWNLINK)?` and takes no `core` state. Every other command in the file calls it first. |
-| Why it matters | SEC-CMD asks every command to check its plugin's approved manifest. This one only does date arithmetic, so the risk is small, but the next copy may not. |
-| Suggestion | Call `core.context(DOWNLINK)?` and return `Result<Date, CommandError>`, which also gives ERR-new-8 an error to show. |
 | Decision | Accept, 2026-11-05. |
 
 ### ERR-013

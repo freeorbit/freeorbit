@@ -4,8 +4,10 @@
 
 mod companies;
 mod dates;
+mod export;
 mod laws;
 mod migrations;
+mod remove;
 mod requests;
 mod residence;
 
@@ -19,17 +21,18 @@ pub use companies::list::{
     parse as parse_company_list, shipped as shipped_companies, CompanyList, ListedCompany,
 };
 pub use companies::mine::{
-    my_companies, pick as pick_companies, remove_company, requests_for, save_own, Contact,
-    MyCompany, Origin, OwnSaved,
+    my_companies, pick as pick_companies, save_own, Contact, MyCompany, Origin, OwnSaved,
 };
 pub use companies::own::{check_own, OwnCompany, OwnProblems};
 pub use companies::search::{search as search_companies, ListMatch, ListSearch};
 pub use dates::{due_date, BadDate, Date};
+pub use export::{export, write_export, Target, EXPORT_FILE};
 pub use freeorbit_plugin_api::JourneyStatus;
 pub use laws::{
     shipped as shipped_laws, Country, IdRule, Law, Laws, LetterParts, Regulator, Right, RightId,
     Rule,
 };
+pub use remove::{removal, remove, Removal};
 pub use requests::{
     check_again, close, default_check, due_preview, mark, mark_sent, new_choices, reopen, request,
     requests, save_follow_file, save_letter_file, set_check, set_dates, set_details, set_letter,

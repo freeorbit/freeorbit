@@ -71,7 +71,7 @@ The frames show one journey on 4 Nov 2026: Sam Rivera, living in the Netherlands
 | --- | --- | --- | --- |
 | `dr-close` | DR-14, DR-15 | `downlink-closed-check-due › go #/plugins/downlink/requests › click "All open" › click "Closed" › click "Orbit Mobile" › click "Reopen" › click "Close as done"` | Dialog over Requests. Close the request to Halcyon Gym: done or given up, a note, and, because it was a deletion, "Check again later" with In 6 months (4 May 2027), Pick a date, or No check. |
 | `dr-requests-closed` | DR-14, DR-15, DR-17 | `downlink-closed-check-due › go #/plugins/downlink/requests › click "All open" › click "Closed" › click "Orbit Mobile"` | The list filtered to Closed: done, done with a check, and given up. Orbit Mobile open, closed as done after a deletion. Its history quotes what they kept by law. "Check again on 12 Jan 2027" with Change and Drop it, a line that the overview lists it from that day and the app does not notify while closed, and "Ask for a copy now". Reopen, and Remove in the danger color. |
-| `dr-confirm-remove` | DR-17 | none: chunks 31 and 32 build it | Dialog. Remove Orbit Mobile: what is deleted from this computer, that a sent letter is not unsent and the company is not contacted. Export first, Keep it, and Remove. |
+| `dr-confirm-remove` | DR-17 | `downlink-closed-check-due › go #/plugins/downlink/requests › click "All open" › click "Closed" › click "Orbit Mobile" › click "Remove"` | Dialog. Remove Orbit Mobile: what is deleted from Freeorbit, that backups made before today still hold it, that a sent letter is not unsent and the company is not contacted. Export first, Keep it, and Remove. The same dialog opens from Remove on every request panel and on Your list in Companies. |
 
 ## With the assistant
 
@@ -86,7 +86,7 @@ The frames show one journey on 4 Nov 2026: Sam Rivera, living in the Netherlands
 Shown in other areas:
 
 - APP-37, GM-33, and the start of DR-05: `app-handover` in the [app screens](../../../app/design/screens.md), and `gm-accounts-send` in the [Uplink screens](../../uplink/design/screens.md).
-- DR-16, Export: the button in the Requests toolbar, then the system save dialog. No frame of its own.
+- DR-16, Export: the button in the Requests toolbar saves every request, then the system save dialog. "Export first" in `dr-confirm-remove` saves only what is about to go. No frame of its own.
 
 Not drawn: the overview at the narrow breakpoint (the blocks stack, as Uplink's do).
 

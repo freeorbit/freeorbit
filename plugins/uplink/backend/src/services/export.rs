@@ -298,7 +298,7 @@ fn plain_text(own: &OwnGuide) -> String {
 /// else reads back unchanged under RFC 4180.
 fn csv_cell(value: &str) -> String {
     let mut value = value.to_owned();
-    if value.starts_with(['=', '+', '-', '@', '\t']) {
+    if value.starts_with(['=', '+', '-', '@', '\t', '\r']) {
         value.insert(0, '\'');
     }
     if value.contains([',', '"', '\r', '\n']) {
@@ -376,6 +376,8 @@ mod tests {
         assert_eq!(csv_cell("Two\nlines"), "\"Two\nlines\"");
         assert_eq!(csv_cell("Say \"hi\""), "\"Say \"\"hi\"\"\"");
         assert_eq!(csv_cell("@home"), "'@home");
+        // A leading carriage return is guarded too, as in Downlink's copy (MOD-073).
+        assert_eq!(csv_cell("\r=1+1"), "\"'\r=1+1\"");
         assert_eq!(csv_cell("Plain"), "Plain");
     }
 

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, openPart, type RequestRow, unwrap } from "@freeorbit/plugin-client";
-import { ErrorLine, Icon, ListDetail, PartHeader, Select, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, ListDetail, PartHeader, Select, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
+import { exportRequests } from "../records/exportRequests.ts";
 import { today } from "../today.ts";
 import { takeOpening } from "./opening.ts";
 import { companiesLine, groupRows, headerLine, type ListFilter, rowKey } from "./rows.ts";
@@ -12,13 +13,14 @@ import styles from "./Requests.module.css";
 
 // The dr-requests frames: every company and request on the left, grouped
 // Follow up, Wait, and Ask, or the closed ones (dr-requests-closed), and the
-// open one on the right (DR-06 to DR-15). Export arrives with chunk 32.
+// open one on the right (DR-06 to DR-15), and Export in the toolbar (DR-16).
 export function Requests() {
   const [rows, setRows] = useState<RequestRow[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [filter, setFilter] = useState<ListFilter>("open");
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   async function load(select?: string) {
     try {
@@ -41,12 +43,34 @@ export function Requests() {
       .catch((err) => setError(errorText(err)));
   }, []);
 
+  async function exportAll() {
+    setError(null);
+    setExporting(true);
+    try {
+      await exportRequests(null, "Downlink requests");
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const groups = groupRows(rows ?? [], filter);
   const selected = groups.flatMap((group) => group.rows).find((item) => item.key === open) ?? null;
 
   return (
     <div className={styles.page}>
-      <PartHeader plugin="Downlink" pluginHref={`#/plugins/${PLUGIN}`} title="Requests" lead={rows ? headerLine(rows, today()) : ""} />
+      <PartHeader plugin="Downlink" pluginHref={`#/plugins/${PLUGIN}`} title="Requests"
+        lead={rows ? headerLine(rows, today()) : ""}
+        actions={
+          rows?.some((row) => row.request != null) && (
+            <Button disabled={exporting} onClick={() => void exportAll()}>
+              <Icon name="export" />
+              Export
+            </Button>
+          )
+        }
+      />
       <ListDetail
         tight
         list={
@@ -121,6 +145,10 @@ export function Requests() {
               key={selected.key}
               row={selected.row}
               onChanged={(request) => void load(request === undefined ? undefined : `request-${request}`)}
+              onRemoved={() => {
+                setOpen(null);
+                void load();
+              }}
             />
           )
         }

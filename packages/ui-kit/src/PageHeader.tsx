@@ -22,6 +22,8 @@ export interface PageHeaderProps {
   status?: ReactNode;
   /** One short explanation. In the toolbar it sits beside the title. */
   lead?: ReactNode;
+  /** Buttons at the toolbar's end, such as Export. Only in the toolbar. */
+  actions?: ReactNode;
 }
 
 /**
@@ -31,7 +33,7 @@ export interface PageHeaderProps {
  * the window's edges only from the page's own top level, so a page keeps any
  * width limit on what sits under the header, never on a box around it.
  */
-export function PageHeader({ eyebrow, path, title, status, lead }: PageHeaderProps) {
+export function PageHeader({ eyebrow, path, title, status, lead, actions }: PageHeaderProps) {
   if (!path) {
     return (
       <header className={styles.header}>
@@ -55,6 +57,7 @@ export function PageHeader({ eyebrow, path, title, status, lead }: PageHeaderPro
       <h1 className={styles.title}>{title}</h1>
       {status}
       {lead && <p className={styles.barLead}>{lead}</p>}
+      {actions && <div className={styles.actions}>{actions}</div>}
     </header>
   );
 }
