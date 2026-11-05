@@ -18,7 +18,7 @@ How a version is made, from the version bump to a published GitHub release. The 
    ```
 
 2. Rename `## Unreleased` in `CHANGELOG.md` to `## 0.2.0 (YYYY-MM-DD)`, and write what changed for users. Start a new empty `## Unreleased` above it.
-3. Run `pnpm check`. It includes the version check.
+3. Run `pnpm check --all`. It includes the version check.
 4. Commit, and land it through a pull request. Then tag the squashed commit on `main` and push the tag:
 
    ```bash
@@ -91,7 +91,7 @@ Each download the build relies on is checked against a hash (SEC-042).
 
 | Step | Where |
 | --- | --- |
-| `pnpm check` | This computer, before the tag |
+| `pnpm check --all` | This computer, before the tag |
 | Version and tag check | Build workflow, and `pnpm check` |
 | AppImage and Windows setup | Build: one `ubuntu-24.04` job. The setup is cross-built with `cargo-xwin` |
 | Signing, the signature check, and the draft | Sign and stage, started by hand |

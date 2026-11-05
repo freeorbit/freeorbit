@@ -41,7 +41,9 @@ impl Gate {
     }
 
     /// Wake the job thread, so it looks again at its jobs and what is paused.
+    /// It takes the lock, so a wake sent as the thread starts to wait is not lost.
     pub fn wake(&self) {
+        let _guard = self.lock.lock();
         self.wake.notify_one();
     }
 
@@ -99,6 +101,11 @@ impl Gate {
             Ok(guard) => guard,
             Err(_) => return,
         };
+        // Checked under the lock: a quit stored before this wait is seen here,
+        // and one stored after it is woken, so a shutdown never waits the 2 s.
+        if self.quit.load(Ordering::Relaxed) {
+            return;
+        }
         let _ = self.wake.wait_timeout(guard, Duration::from_secs(2));
     }
 }

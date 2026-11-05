@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Every check, in order, with one line each. A failure's output is saved under
-// .cache/check/, and its last lines are shown. `pnpm check --fast` leaves out
-// the Rust tests while working.
+// .cache/check/, and its last lines are shown. `pnpm check` leaves out the Rust
+// tests, for use while working; `pnpm check --all` runs them too, at chunk end,
+// before a pull request, and before a release tag.
 
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -25,9 +26,9 @@ const STEPS = [
   { name: "screen list", command: "node .claude/skills/screen-review/scripts/screens.mjs --check" },
 ];
 
-/** The steps to run: all of them, or the quick ones with `--fast`. */
+/** The steps to run: all of them with `--all`, or else the quick ones. */
 export function chosen(args) {
-  return args.includes("--fast") ? STEPS.filter((step) => !step.slow) : STEPS;
+  return args.includes("--all") ? STEPS : STEPS.filter((step) => !step.slow);
 }
 
 /** How many tests passed, from Cargo's or Node's output. Null when it names none. */
@@ -63,7 +64,10 @@ function main() {
       console.log(output.trimEnd().split("\n").slice(-TAIL_LINES).join("\n"));
     }
   }
-  console.log(failed.length === 0 ? "All checks passed." : `Failed: ${failed.join(", ")}.`);
+  const all = process.argv.includes("--all");
+  if (!all) console.log("skip rust tests: run `cargo test -p <crate>` for the change, and `pnpm check --all` at chunk end");
+  const passedAll = all ? "All checks passed." : "Quick checks passed.";
+  console.log(failed.length === 0 ? passedAll : `Failed: ${failed.join(", ")}.`);
   process.exit(failed.length === 0 ? 0 : 1);
 }
 

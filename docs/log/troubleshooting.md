@@ -124,6 +124,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** Each inspector request raced its reply against a 10 s timeout timer that was never cleared, and Node stays alive until every timer has fired.
 - **Fix.** `app.mjs` exits as soon as the command is done. Commands now take about 50 ms, and a step waits for the page to stop changing instead of a fixed 800 ms.
 
+### The data-folder tests took 24 seconds
+
+2026-11-05. Fixed.
+
+- **Symptom.** `crates/core/tests/data_folder.rs` took 24 s of the 57 s of Rust tests. Test times came in steps of about 2 s.
+- **Cause.** Two. age tunes a passphrase's scrypt work factor to about a second, and each backup test seals and opens several. And `Gate::wait` did not check `quit` under its lock, so a `Core` dropped as the job thread began to wait missed the wake-up and waited the full 2 s.
+- **Fix.** Test backups use work factor 2^10, through the `fast-backup-tests` feature, which a release build refuses to compile. `wait` checks `quit` under the lock, and `wake` takes it. The file now takes 2 s.
+
 ### The IMAP copy tests took over a minute
 
 2026-10-30. Fixed.
@@ -241,6 +249,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** A GreenMail test fails once in a while with that line, and passes on rerun.
 - **Cause.** Each free port is let go as soon as it is found, so the IMAP and SMTP asks can return the same port.
 - **Fix.** `Greenmail::run` asks again until the two differ.
+
+### The GreenMail tests took 10 s longer on every run after the first
+
+2026-11-05. Fixed.
+
+- **Symptom.** One GreenMail test took about 12 s alone, and the `freeorbit-testdata` tests took 5.6 s on one run and 15.7 s on the next, with no code change.
+- **Cause.** Each run leaves its shared container up, and the next run clears it with `podman rm -f`. GreenMail ignores SIGTERM, so podman waited its 10 s stop timeout before SIGKILL. The server itself was ready in 0.65 s.
+- **Fix.** `podman rm -f -t 0` everywhere in `greenmail.rs`. A test alone takes about 2 s, and the binary about 5.6 s on every run.
 
 ## Building
 

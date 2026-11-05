@@ -44,7 +44,9 @@ pub fn shared() -> Option<&'static Greenmail> {
                 .output()
             {
                 for id in String::from_utf8_lossy(&out.stdout).split_whitespace() {
-                    let _ = Command::new("podman").args(["rm", "-f", id]).output();
+                    let _ = Command::new("podman")
+                        .args(["rm", "-f", "-t", "0", id])
+                        .output();
                 }
             }
             let port = free_port().expect("a free port");
@@ -95,14 +97,14 @@ impl Greenmail {
             return Err("Podman is not installed. See docs/workflow/tools.md.".into());
         }
         let _ = Command::new("podman")
-            .args(["rm", "-f", SHARED_NAME])
+            .args(["rm", "-f", "-t", "0", SHARED_NAME])
             .output();
         Self::run(SHARED_NAME, free_port()?, true)
     }
 
     pub fn stop_shared() -> Result<(), String> {
         let out = Command::new("podman")
-            .args(["rm", "-f", SHARED_NAME])
+            .args(["rm", "-f", "-t", "0", SHARED_NAME])
             .output()
             .map_err(|err| err.to_string())?;
         if out.status.success() {
@@ -188,7 +190,7 @@ impl Drop for Greenmail {
     fn drop(&mut self) {
         if !self.keep {
             let _ = Command::new("podman")
-                .args(["rm", "-f", &self.name])
+                .args(["rm", "-f", "-t", "0", &self.name])
                 .output();
         }
     }

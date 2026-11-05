@@ -8,6 +8,20 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-047](#sec-047) | Low | verified | Nothing checks that a shipped company's request form is https | plugins/downlink/tools/companies/src/lib.rs:55 |
+| [CMT-015](#cmt-015) | Low | verified | Two comments say the opener allows only http and https, but it now allows mailto | apps/desktop/src-tauri/capabilities/default.json:4 |
+| [MOD-061](#mod-061) | Low | verified | The overview and the Requests list group and label rows separately, and small helpers are copied | plugins/downlink/ui/src/pages/overviewParts.ts:30 |
+| [MOD-062](#mod-062) | Low | verified | Open <company> on the overview opens the Requests page on its first row, not that company | plugins/downlink/ui/src/pages/overviewParts.ts:21 |
+| [UI-008](#ui-008) | Low | verified | Letter ready in the list does not match the panel's check for a request kept by hand | plugins/downlink/backend/src/requests/view.rs:242 |
+| [MOD-063](#mod-063) | Low | verified | The deadline rule is written into the Wait screens while the law files hold it | plugins/downlink/ui/src/pages/requests/WaitStep.tsx:86 |
+| [TEST-006](#test-006) | Low | verified | Wait-step decisions in the UI have no test | plugins/downlink/ui/src/pages/requests/DueBox.tsx:12 |
+| [ERR-010](#err-010) | Low | verified | Ask drops a failed choices load and shows Loading for good | plugins/downlink/ui/src/pages/requests/AskStep.tsx:36 |
+| [MOD-064](#mod-064) | Low | verified | Two new Wait components and the overview are over 100 lines | plugins/downlink/ui/src/pages/requests/IdBox.tsx:15 |
+| [MOD-066](#mod-066) | Low | verified | The Requests list filters every request for each company, with two queries per request | plugins/downlink/backend/src/requests/view.rs:206 |
+| [MOD-067](#mod-067) | Low | verified | The received day is worked out twice in Rust | plugins/downlink/backend/src/requests/view.rs:29 |
+| [MOD-068](#mod-068) | Low | verified | Ask keeps its own hand list of rights | plugins/downlink/ui/src/pages/requests/AskStep.tsx:10 |
+| [ERR-011](#err-011) | Low | verified | The company import tool's public functions return a bare String | plugins/downlink/tools/companies/src/lib.rs:72 |
+| [CMT-016](#cmt-016) | Low | verified | Store helpers whose names do not say what they do have no comment | plugins/downlink/backend/src/requests/store.rs:95 |
 | [STD-007](#std-007) | Low | verified | Model text reaches the terminal unfiltered when the catalog's model step fails | plugins/uplink/tools/catalog/src/model_step.rs:153 |
 | [MOD-049](#mod-049) | Medium | verified | StepHelp is copied byte for byte into each plugin UI | plugins/downlink/ui/src/StepHelp.tsx:1 |
 | [MOD-050](#mod-050) | Low | verified | Where you live's status is worked out twice, and Prepare's Companies note is fixed text | plugins/downlink/ui/src/pages/prepare/Prepare.tsx:20 |
@@ -171,6 +185,244 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### SEC-047
+
+**Nothing checks that a shipped company's request form is https**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-NET |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `lib.rs:55` copies `form: text(record.webform)` with no scheme check. `list.rs:95-101` checks only that a contact exists. `Ways.tsx:115` opens `form` with `openWebAddress`, which accepts `http://` (`format.ts:34`), and `capabilities/default.json:12` allows `http://*`. No shipped `form =` line is `http://` today. |
+| Why it matters | The next import could ship a plain-http form. The user would paste a letter with their name and account into a page someone on the network could read or change. The regulator pages had the same gap, closed by a test requiring `https://`. |
+| Suggestion | Have the importer refuse or flag a `webform` that is not `https://`, and test that every shipped `form` starts with `https://`. A form the user adds stays as entered. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### CMT-015
+
+**Two comments say the opener allows only http and https, but it now allows mailto**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `default.json:4` says "http and https only" while `:12` allows `mailto:*`. `desktop.ts:40` says only http and https leave the app; `openMailDraft` (`:52-60`) opens `mailto:`. |
+| Why it matters | The next reviewer of what the webview may open would read the wrong scope. |
+| Suggestion | Reword both comments to name the `mailto:` drafts. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-061
+
+**The overview and the Requests list group and label rows separately, and small helpers are copied**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `rows.ts:51-61` `groupRows` and `overviewParts.ts:30-38` `blocks` use the same filters. `Overview.tsx:34-36` says "Not started" where `rows.ts:34-37` says "Not sent". The way is worded twice (`DueBox.tsx:60`, `progressLines.ts:78`), the day count three times, and `Overview.tsx:88` can read "1 companies". |
+| Why it matters | A change to a group rule or phrase has to be made in two places, and the two pages already differ. |
+| Suggestion | Build `blocks` from `groupRows`'s filters; one unsent label, one `wayWords`, one `daysBetween`; use `companiesLine` in the lead. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-062
+
+**Open <company> on the overview opens the Requests page on its first row, not that company**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-DEAD |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `overviewParts.ts:21,23,25` sets `Suggestion.row`, read only by its test. Every overview button calls `openPart(PLUGIN, "requests")`, and `Requests.tsx:25` opens the first row. |
+| Why it matters | The button names one company and the click shows another. |
+| Suggestion | Pass the request key through the part link and select it, or drop `row` and name no company. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### UI-008
+
+**Letter ready in the list does not match the panel's check for a request kept by hand**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-STATUS |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `view.rs:242-244` sets `letter_ready` from rights, name, and account. For a by-hand request `blanks` is empty (`view.rs:292-302`) and `LetterStep.tsx:99` checks only that the text is not empty. |
+| Why it matters | A by-hand request with its letter written shows Not sent while the panel counts it ready. |
+| Suggestion | Work out `letter_ready` as blanks empty and letter not empty, shared by `requests()` and `request()`. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-063
+
+**The deadline rule is written into the Wait screens while the law files hold it**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | "one month" and "two more months" are fixed text in `WaitStep.tsx:86-87`, `:114`, `MarkForm.tsx:88`, `IdBox.tsx:122`, `:130`. The law files hold `months`, `extension_months`, `extension_words`; `RequestView` carries only `rule_words`, and `DueBox.tsx:12-17` string-replaces them. |
+| Why it matters | A law with another period would show wrong deadlines, and a rewording in a law file breaks `dayOne`. Same case as MOD-053. |
+| Suggestion | Carry `extension_words` and a due-box line or the month numbers on `RequestView`. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### TEST-006
+
+**Wait-step decisions in the UI have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | No tests for `DueBox.tsx:12-17` `dayOne`, `:59-68`, the `:88` replaces, `WaitStep.tsx:15-26` `marksFor`, `:69`, or `:82` `capped`. |
+| Why it matters | These lines decide what the user is told about lateness and which marks they may make. |
+| Suggestion | Move them into pure functions with tests, and pass the due box bare numbers. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### ERR-010
+
+**Ask drops a failed choices load and shows Loading for good**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `AskStep.tsx:36-38` sets empty choices on failure with no error; `:65` shows "Loading the choices…" whenever `choices` is empty. |
+| Why it matters | The user waits on a load that already failed. Same pattern as ERR-008. |
+| Suggestion | Keep the error and show it with `ErrorLine`; show Loading only while the call runs. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-064
+
+**Two new Wait components and the overview are over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `DueBox.tsx:20` is 121 lines, `IdBox.tsx:15` 129, `Overview.tsx:49` 155 (structure.txt). Each holds two jobs. |
+| Why it matters | A reader has to hold two jobs to change one. |
+| Suggestion | Split DueBox into DueSummary and ChangeDates, IdBox into ProofBox and ReplyBox, and give Overview a LateAndSoon component. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-066
+
+**The Requests list filters every request for each company, with two queries per request**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-LIST |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `view.rs:206-210` filters stored rows inside the loop over companies; `:198-201` runs `details_for` and `events_for` per request; `request()` loads every company to find one. The overview polls every 5 s. |
+| Why it matters | The work grows faster than the data. Same case as MOD-056. |
+| Suggestion | Group by company once, read details and events in one query each, and have `request()` read one company. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-067
+
+**The received day is worked out twice in Rust**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `view.rs:29-39` `due_for` repeats `progress.rs:100-106` `received`. `due_preview` uses the first and `deadline` the second. |
+| Why it matters | The preview and the saved due date come from two copies of one rule. |
+| Suggestion | Have `due_for` call `received(law, sent, by, None)`. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-068
+
+**Ask keeps its own hand list of rights**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `AskStep.tsx:10` `const ORDER: RightId[]`, used by `toggle` (`:51-53`). Rust already orders rights (`RightId::ALL`). |
+| Why it matters | A right added to a law file and `RightId` would show, and toggling it would drop it silently. |
+| Suggestion | Order by `choices.map(c => c.id)`. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### ERR-011
+
+**The company import tool's public functions return a bare String**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `lib.rs:72` `import` and `:111` `write` return `Result<_, String>`. Uplink's catalog tool has `CatalogError` (from ERR-007). |
+| Why it matters | The two plugin tools now differ, and CS-ERR asks for the crate's error type. |
+| Suggestion | Add a small error type, as the catalog tool does. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### CMT-016
+
+**Store helpers whose names do not say what they do have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-CMT |
+| Note | Fixed in the chunk 30 commit, 2026-11-05. Verified gone in the deep review at 4d59535, 2026-11-05. |
+| Found | 2026-11-05 |
+| Evidence | `store.rs:95` `offer_for`, `:44` `read`, and `view.rs:117` `choices` (falls back to the first law) have no comment. |
+| Why it matters | Their rules cannot be seen from their names. |
+| Suggestion | Add one line to each. |
+| Decision | Accept, fix now, 2026-11-05. |
 
 ### STD-007
 

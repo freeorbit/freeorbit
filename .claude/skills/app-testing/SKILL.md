@@ -19,11 +19,11 @@ All commands run from the repo root. Commands that start the app, read it, or st
 
 ## 1. Checks
 
-While working, run only what covers the change, such as `cargo test -p <crate>`. Run all of it before handing back. Fix failures before going further.
+While working, run `pnpm check` and only the Rust tests that cover the change, such as `cargo test -p <crate>`. Run `pnpm check --all` once before handing back. Fix failures before going further.
 
 ```bash
-pnpm check          # every check, with one line each; output is in .cache/check/
-pnpm check --fast   # all but the Rust tests
+pnpm check          # all but the Rust tests, for while working; output is in .cache/check/
+pnpm check --all    # every check, at chunk end and before a pull request
 ```
 
 The mail-server journey states take about a minute, so they are left out of both. Run them after changing the copy, the send, or Gmail over IMAP:
