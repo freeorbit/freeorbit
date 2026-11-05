@@ -86,6 +86,8 @@ node $S run 'go #/plugins/uplink/move' 'type Server 127.0.0.1:44681' \
 
 GreenMail also serves SMTP, on the port `greenmail start` prints as `smtp`. The Tell your contacts tab sends to the provider's own SMTP server, so to send into GreenMail, open the confirmation with the button and then start the send with `eval "window.__TAURI_INTERNALS__.invoke('uplink_tell_send',{server:'127.0.0.1',port:<smtp>})"`.
 
+The system pickers cannot be driven. Before a step that opens one, set its answer, as one quoted word with an absolute path: `"eval \"window.__freeorbitPickStub = { save: '$PWD/.cache/e2e/out.csv' }\""`, with `file` and `folder` for the others. An answer not set opens the real picker. Links and mail drafts go to `window.__freeorbitLinkStub = []` the same way.
+
 To test a screen deep in a journey, start from a scenario instead of clicking there: `node $S start --fresh --scenario gmail-prepare-started`. `cargo run -p freeorbit-testdata -- list` names them. A missing scenario is added in `tools/testdata`, following the `design-test-data` skill. To load a different test archive into a scenario's data folder before `start`, as if the user chose it on Prepare, run `cargo run -p freeorbit-testdata -- archive uplink <file> --data <folder> [--read]`. Never test with real personal data.
 
 The app runs with `MemoryMax=1500M` and stops itself after 15 minutes. Vite stays up between runs until `stop`. If the user's own `pnpm dev` already serves port 1420, the script uses that Vite and leaves it running.
