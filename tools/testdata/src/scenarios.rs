@@ -8,6 +8,9 @@ use crate::test_data_plugins;
 pub struct Scenario {
     pub name: &'static str,
     pub about: &'static str,
+    /// The journey states from the plugin's test-data spec that this
+    /// scenario holds, so `journeys` can say which journey starts here.
+    pub states: &'static [&'static str],
     pub build: fn(&Core) -> Result<(), CoreError>,
 }
 
@@ -17,6 +20,7 @@ fn shell() -> Vec<Scenario> {
         name: "fresh",
         about:
             "First run finished, privacy promise accepted, nothing installed. Opens on the catalog.",
+        states: &[],
         build: fresh,
     }]
 }

@@ -135,13 +135,16 @@ Who the synthetic user is in each scenario, with reserved-domain addresses.
 ## Datasets
 ### <dataset id>. <short name>
 Covers: GM-xx, GM-yy.
+Starts from: `journey-state`, `another-state`.
 What it holds, the distributions, and what a passing run shows.
 
 ## Edge-case fixtures
-| Fixture | What is wrong or unusual | Covers |
+| Fixture | What is wrong or unusual | Covers | Reach |
 
 ## Journey states
 Points in the flows a tester needs to start from, named in kebab-case, with what is already done at each one.
+
+`Starts from:` names the journey states a person testing the journey begins in, each one listed under Journey states. A journey that needs data the user cannot enter, such as stored rows or a profile, names a state that holds it, and that state says what it holds. `Reach` says how a person reaches the fixture, in one of four forms: ``typed at `state` `` (they type or paste it in the app, starting from that state), ``date at `state` `` (they type a date there, on the state's fixed today), ``stored in `state` `` (it is data that state holds), or `unit` (no person can reach it, such as a broken shipped file or a time zone). A step may follow, after a comma. Both are read by `freeorbit-testdata journeys`.
 
 ## Gaps
 What the stories leave unclear for test data.
