@@ -7,9 +7,9 @@
 //! of every byte of the spec, so a later edit on the same day still fails
 //! the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-05";
-pub const GENERATOR_UPDATED: &str = "2026-11-05";
-pub const SPEC_FINGERPRINT: &str = "5170a8d13d268fa0";
+pub const SPEC_UPDATED: &str = "2026-11-06";
+pub const GENERATOR_UPDATED: &str = "2026-11-06";
+pub const SPEC_FINGERPRINT: &str = "585a379aff60227c";
 
 pub mod addresses;
 pub mod fixtures;
