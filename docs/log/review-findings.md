@@ -45,6 +45,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [E2E-001](#e2e-001) | Low | fixed | Export gives no sign that the file was saved | dr-requests-ask, Export |
 | [ERR-014](#err-014) | Low | fixed | RemoveDialog shows no way out when the removal lookup fails | plugins/downlink/ui/src/pages/records/RemoveDialog.tsx:25 |
 | [MOD-073](#mod-073) | Low | fixed | csv_cell is copied from Uplink, and the copies already differ | plugins/downlink/backend/src/export.rs:207 |
 | [CMT-018](#cmt-018) | Info | fixed | A test-data stub names chunk 28, which is done | tools/testdata/src/downlink/mod.rs:34 |
@@ -263,6 +264,23 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### E2E-001
+
+**Export gives no sign that the file was saved**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | DR-16: I can save every request to a file I choose |
+| Note | Replay: `downlink-wait-mixed › go #/plugins/downlink/requests › set the save stub › click Export`. Replayed 2026-11-05. Fixed on downlink/export-saved-line: Export says "Saved <file>.", replayed. |
+| Found | 2026-11-05 |
+| Evidence | After Export in the toolbar, the page shows no "Saved" or "Exported" line and no file name, though the file is written. "Export first" in the remove dialog does change to "Exported". |
+| Why it matters | The user cannot tell the save worked, or where the file went. |
+| Suggestion | Show a short line after Export, such as "Saved Downlink requests.csv", as the dialog does. |
+| Decision | Accept, fix now, 2026-11-05. |
 
 ### ERR-014
 

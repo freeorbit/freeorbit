@@ -2,14 +2,14 @@ import { commands, type DownlinkTarget, pickSaveTarget, unwrap } from "@freeorbi
 
 import { today } from "../today.ts";
 
-/** Ask where to save, then write the requests there as CSV (DR-16). No target is every request. False if the user cancelled. */
-export async function exportRequests(target: DownlinkTarget | null, name: string): Promise<boolean> {
+/** Ask where to save, then write the requests there as CSV (DR-16). No target is every request. The file's name, or null if the user cancelled. */
+export async function exportRequests(target: DownlinkTarget | null, name: string): Promise<string | null> {
   const path = await pickSaveTarget({
     title: "Export your requests",
     defaultPath: `${name}.csv`,
     filters: [{ name: "CSV", extensions: ["csv"] }],
   });
-  if (!path) return false;
+  if (!path) return null;
   await unwrap(commands.downlinkExport(target, path, today()));
-  return true;
+  return path.split(/[\\/]/).pop() ?? path;
 }
