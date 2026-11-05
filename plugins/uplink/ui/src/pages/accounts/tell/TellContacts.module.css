@@ -1,15 +1,50 @@
 /* Who to tell on the left, the message on the right. One column below the
    breakpoint, with the list keeping its own height (APP-25). */
+/* At full width the tab fills the window and each side scrolls on its own,
+   as the checklist's list and guide do (decided 2026-11-05). */
+.tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .layout {
   display: grid;
+  flex: 1;
   grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: var(--space-4);
+  min-height: 0;
   margin-top: var(--space-3);
+}
+
+.layout > .people,
+.layout > .message {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.layout .rows {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
 }
 
 @media (max-width: 1100px) {
   .layout {
+    flex: none;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .layout > .people,
+  .layout > .message {
+    overflow-y: visible;
+  }
+
+  .layout .rows {
+    max-height: 46vh;
   }
 }
 

@@ -81,5 +81,6 @@ A question to Ken about a frame comes with the rendered PNG, or the frame and ap
 
 - Do not edit a PNG under `docs/design/review/` by hand. Render it.
 - Do not use JavaScript in a frame beyond `shell.js`. A frame is a still picture of one state.
+- Do not draw side-by-side containers that scroll together; the scrolling rule is in [design-system.md](../../../docs/design/design-system.md#every-size-of-window-app-25), and an unclear case goes to Ken.
 - Do not give anything a fixed width that can push past an 800-wide window, and do not add a breakpoint in a frame. The narrow rules are in `frame.css`, in [design-system.md](../../../docs/design/design-system.md#every-size-of-window-app-25).
 - Do not add a font, an image library, or a build step to frames without asking Ken.

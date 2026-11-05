@@ -85,7 +85,7 @@ export function Companies({
 
   const searching = query.trim().length > 0;
   return (
-    <section>
+    <section className={styles.step}>
       <div className={styles.head}>
         <h2 className={styles.title}>Companies</h2>
         <span className={styles.muted}>{countLine(companies)}</span>

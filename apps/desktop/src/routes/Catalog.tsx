@@ -6,6 +6,7 @@ import { ErrorLine, ListDetail, PageHeader, Pill, SectionLabel, SelectableRow } 
 
 import { useAppState } from "../appState.tsx";
 import { catalogCopy } from "../catalogCopy.ts";
+import { findPlugin } from "../plugins.ts";
 import { DeleteDialog, UninstallDialog } from "./CatalogDialogs.tsx";
 import { pluginNote } from "./catalogParts.ts";
 import { PluginDetail } from "./PluginDetail.tsx";
@@ -156,7 +157,10 @@ export function Catalog() {
         detail={
           selected && (
             <>
-              <h2 className={styles.name}>{selected.manifest.name}</h2>
+              <h2 className={styles.name}>
+                {findPlugin(selected.manifest.id)?.icon}
+                {selected.manifest.name}
+              </h2>
               <PluginDetail
                 plugin={selected}
                 copy={copy}
@@ -224,6 +228,7 @@ function PluginGroup({
           <SelectableRow
             key={plugin.manifest.id}
             title={plugin.manifest.name}
+            leading={findPlugin(plugin.manifest.id)?.icon}
             detail={pluginNote(plugin, place)}
             selected={plugin.manifest.id === selectedId}
             onSelect={() => onSelect(plugin.manifest.id)}

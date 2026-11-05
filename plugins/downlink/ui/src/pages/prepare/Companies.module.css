@@ -236,3 +236,16 @@ label.row {
 .form > .muted {
   margin: 0 0 0 152px;
 }
+
+/* The heading, help, and search stay in place; only the list scrolls (decided 2026-11-05). */
+.step {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.step > .rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}

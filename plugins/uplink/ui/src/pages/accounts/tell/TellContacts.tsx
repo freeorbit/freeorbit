@@ -54,7 +54,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   }
 
   return (
-    <div>
+    <div className={styles.tab}>
       <StepHelp stepId="accounts.tell" title="About telling your contacts">
         {tellHelp(guided, site, from)}
       </StepHelp>

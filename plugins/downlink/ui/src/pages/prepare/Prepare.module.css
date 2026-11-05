@@ -1,3 +1,11 @@
+/* The part fills the window, so its step panel scrolls on its own. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .title {
   margin: 0 0 var(--space-3);
   font-size: var(--font-size-lead);
