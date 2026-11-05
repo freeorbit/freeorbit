@@ -50,7 +50,7 @@ When a frame, story, or architecture note changes, update the matching doc in th
 Before anything in a chunk is built, run `pnpm doc:facts status` for where things stand, and start the chunk's branch, such as `uplink/chunk-21-scan`, as in [branches.md](branches.md). Then:
 
 1. Check the stories against the frames, below.
-2. Run `cargo run -p freeorbit-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta.
+2. Run `cargo run -p freeorbit-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta. Then run `journeys <plugin-id> --chunks <this>,<next>`: a journey state or a stored fixture with no scenario is built in this chunk.
 3. Put any story added or changed since the last chunk start into the [build order](../log/build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
 4. If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told.
 5. Before building a guard, a check, a tool, or test data to make a check easier, say what it protects, what it costs, and what would show it is not worth keeping. Put it to Ken with the questions below.

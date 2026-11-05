@@ -30,21 +30,25 @@ pub fn all() -> Vec<Scenario> {
         Scenario {
             name: "gmail-provider-repick-after-copy",
             about: "Inbox and Receipts were copied to Fastmail, Travel was not, and the user is back on Prepare to pick again. Needs Podman to build.",
+            states: &[],
             build: repick_after_copy,
         },
         Scenario {
             name: "gmail-move-folder-failed",
             about: "The other folders are copied, and the connection dropped on Travel, so it is marked failed. Needs Podman to build.",
+            states: &[],
             build: move_folder_failed,
         },
         Scenario {
             name: "gmail-notify-partial-fail",
             about: "12 people with the message edited: 8 were sent, and the connection dropped for the rest. Needs Podman to build.",
+            states: &[],
             build: notify_partial_fail,
         },
         Scenario {
             name: "gmail-advanced-imap",
             about: "Gmail was read over IMAP with an app password, and the summary is shown. Needs Podman to build.",
+            states: &[],
             build: advanced_imap,
         },
     ]

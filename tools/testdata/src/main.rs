@@ -18,6 +18,7 @@ const USAGE: &str = "usage:
   freeorbit-testdata shape-check <plugin> <archive>
   freeorbit-testdata fixtures <plugin> --out <folder>
   freeorbit-testdata stale <plugin> [--chunks 13,14]
+  freeorbit-testdata journeys <plugin> [--chunks 13,14]
   freeorbit-testdata covered <plugin> <story ids, comma-separated>
   freeorbit-testdata greenmail start|stop";
 
@@ -114,6 +115,15 @@ fn run(args: &[String]) -> Result<(), String> {
                     .collect::<Vec<_>>()
             });
             stale(plugin_id, chunks.as_deref())
+        }
+        Some("journeys") => {
+            let plugin_id = args.get(1).ok_or(USAGE)?;
+            let chunks = flag(args, "--chunks").map(|text| {
+                text.split(',')
+                    .map(|chunk| chunk.trim().to_owned())
+                    .collect::<Vec<_>>()
+            });
+            journeys(plugin_id, chunks.as_deref())
         }
         Some("greenmail") => match args.get(1).map(String::as_str) {
             Some("start") => {
@@ -233,6 +243,68 @@ fn stale(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
     for id in found {
         println!("{id}");
     }
+    Ok(())
+}
+
+/// Where each journey starts and how its fixtures are reached (decided 2026-11-05).
+fn journeys(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
+    use freeorbit_testdata::journeys;
+    let found = plugin(plugin_id)?;
+    let root = coverage::repo_root();
+    let spec = journeys::parse(&read(
+        &root.join(format!("docs/plugins/{plugin_id}/test-data.md")),
+    )?);
+    let list = (found.scenarios)();
+    let pairs: Vec<(&str, &[&str])> = list
+        .iter()
+        .map(|scenario| (scenario.name, scenario.states))
+        .collect();
+    let scenarios = journeys::scenarios_by_state(&pairs);
+    let only = match chunks {
+        // A built chunk has moved to chunks-done.md, and an E2E run tests built chunks.
+        Some(chunks) => {
+            let mut rows = read(&coverage::build_order_path())?;
+            rows.push_str(&read(&root.join("docs/log/chunks-done.md"))?);
+            Some(coverage::chunk_stories(&rows, chunks))
+        }
+        None => None,
+    };
+    // The plugin's own code and its test-data module, where a unit test would name a fixture.
+    let mut files = Vec::new();
+    let mut stack = vec![
+        root.join(format!("plugins/{plugin_id}/backend/src")),
+        root.join(format!("tools/testdata/src/{plugin_id}")),
+    ];
+    while let Some(path) = stack.pop() {
+        if path.is_dir() {
+            for entry in std::fs::read_dir(&path).map_err(|err| err.to_string())? {
+                stack.push(entry.map_err(|err| err.to_string())?.path());
+            }
+        } else if path.extension().is_some_and(|ext| ext == "rs") {
+            let text = read(&path)?;
+            let shown = path
+                .strip_prefix(&root)
+                .unwrap_or(&path)
+                .display()
+                .to_string();
+            files.push((shown, text));
+        }
+    }
+    files.sort();
+    let named = |id: &str| -> Vec<String> {
+        files
+            .iter()
+            .filter(|(_, text)| journeys::names(text, id))
+            .map(|(name, _)| name.clone())
+            .collect()
+    };
+    if list.iter().all(|scenario| scenario.states.is_empty()) {
+        println!("No {plugin_id} scenario names its journey states yet, so every start shows as no scenario.");
+    }
+    print!(
+        "{}",
+        journeys::report(&spec, &scenarios, only.as_deref(), &named)
+    );
     Ok(())
 }
 

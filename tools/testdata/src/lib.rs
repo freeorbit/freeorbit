@@ -7,6 +7,7 @@
 pub mod coverage;
 pub mod downlink;
 pub mod greenmail;
+pub mod journeys;
 pub mod rng;
 pub mod scenarios;
 pub mod stamp;
