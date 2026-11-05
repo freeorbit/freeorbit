@@ -21,6 +21,7 @@ export function Requests() {
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
 
   async function load(select?: string) {
     try {
@@ -45,9 +46,12 @@ export function Requests() {
 
   async function exportAll() {
     setError(null);
+    setSaved(null);
     setExporting(true);
     try {
-      await exportRequests(null, "Downlink requests");
+      // Say where it went, as a person expects after saving (E2E-001).
+      const name = await exportRequests(null, "Downlink requests");
+      if (name) setSaved(`Saved ${name}.`);
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -136,6 +140,11 @@ export function Requests() {
               <Icon name="add" />
               Add a company
             </button>
+            {saved && (
+              <p className={styles.note} role="status">
+                {saved}
+              </p>
+            )}
             <ErrorLine text={error} />
           </div>
         }

@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [E2E-002](#e2e-002) | Info | rejected | One request is exported only from the remove dialog | dr-requests-ask |
 | [MOD-074](#mod-074) | Info | rejected | export() reads each request again after listing them | plugins/downlink/backend/src/export.rs:52 |
 | [SEC-048](#sec-048) | Low | verified | downlink_default_check skips the plugin's context check | apps/desktop/src-tauri/src/commands/downlink/requests.rs:249 |
 | [SEC-047](#sec-047) | Low | verified | Nothing checks that a shipped company's request form is https | plugins/downlink/tools/companies/src/lib.rs:55 |
@@ -187,6 +188,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### E2E-002
+
+**One request is exported only from the remove dialog**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Info |
+| Confidence | High |
+| Rule | DR-16: I can save every request, or one |
+| Note | Ken decided on 2026-11-05 (chunk 32 start) that Export first is how one request is exported; the blind tester found it again. Replay: `downlink-wait-mixed › click Quillfeed › click Remove › expect Export first`. |
+| Found | 2026-11-05 |
+| Evidence | The toolbar Export saves all requests whichever is open. A one-request file comes only from "Export first" in the remove dialog. |
+| Why it matters | A user who wants one request's record without removing it has no way to get it. |
+| Suggestion | Keep it as decided, or add Export for the open request. |
+| Decision | Reject, as decided at chunk 32 start, 2026-11-05. |
 
 ### MOD-074
 

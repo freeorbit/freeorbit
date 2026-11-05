@@ -40,7 +40,7 @@ export function RemoveDialog({ target, onCancel, onRemoved }: { target: Downlink
       busy={busy}
       extra={
         lines.canExport
-          ? { label: saved ? "Exported" : "Export first", onClick: () => void run(async () => setSaved(await exportRequests(target, `Downlink - ${removal.company}`))) }
+          ? { label: saved ? "Exported" : "Export first", onClick: () => void run(async () => setSaved((await exportRequests(target, `Downlink - ${removal.company}`)) !== null)) }
           : undefined
       }
       onConfirm={() =>
