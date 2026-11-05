@@ -1,3 +1,11 @@
+/* The part fills the window, so its step panel reaches the foot as the frames draw it. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* The Finish part: the watch, the final backup, and retiring Gmail (gm-finish frames). */
 .pane {
   display: flex;

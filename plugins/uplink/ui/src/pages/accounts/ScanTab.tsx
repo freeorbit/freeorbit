@@ -3,7 +3,7 @@ import {
   openPart,
   percent,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Pill } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Pill, SectionLabel } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { subtitle } from "../../format.ts";
@@ -99,15 +99,13 @@ export function ScanTab({
         </div>
       )}
       {services.length > 0 && (
-        <section>
-          <h2 className={styles.listTitle}>{phase === "done" ? "Found" : "Found so far"}</h2>
+        <section className={styles.found}>
+          <SectionLabel>{phase === "done" ? "Found, newest first" : "Found so far, newest first"}</SectionLabel>
           <ServiceList rows={services} />
-          {phase === "done" && (
-            <div className={styles.footer}>
-              <p>The checklist fills in as the scan goes.</p>
-              <Button onClick={onOpenChecklist}>Open checklist</Button>
-            </div>
-          )}
+          <div className={styles.footer}>
+            <p>{phase === "done" ? "The checklist fills in as the scan goes." : "The checklist fills in as the scan goes. You can work on it now."}</p>
+            <Button onClick={onOpenChecklist}>Open checklist</Button>
+          </div>
         </section>
       )}
       {phase === "done" && services.length === 0 && (

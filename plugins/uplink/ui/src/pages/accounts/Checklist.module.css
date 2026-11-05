@@ -194,9 +194,8 @@
   color: var(--color-text-muted);
   font: inherit;
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  font-weight: 600;
   text-align: left;
-  text-transform: uppercase;
   padding: 2px 0;
   cursor: pointer;
 }

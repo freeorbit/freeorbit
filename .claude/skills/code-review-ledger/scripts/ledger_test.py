@@ -177,6 +177,17 @@ class Ledger(unittest.TestCase):
         self.assertIn("`a..b`", text)
         self.assertIn("`b..c`", text)
 
+    def test_a_deferral_adds_one_and_keeps_last_reviewed(self):
+        self.run_tool("--date", "2026-02-03", "defer", "--at", "fed")
+        text = self.ledger.read_text()
+        self.assertIn("Deferred: 2 times, last at fed on 2026-02-03.", text)
+        self.assertIn(LEDGER.splitlines()[2], text.splitlines()[2])
+
+    def test_a_first_deferral_starts_at_one(self):
+        self.ledger.write_text(LEDGER.replace("Deferred: 1 times, last at abc on 2026-01-01.", "Deferred: none."))
+        self.run_tool("--date", "2026-02-03", "defer", "--at", "fed")
+        self.assertIn("Deferred: 1 times, last at fed on 2026-02-03.", self.ledger.read_text())
+
     def test_check_finds_details_in_the_summary(self):
         self.ledger.write_text(LEDGER.replace("### Fixed, waiting for review\n", "### MOD-009\n\n### Fixed, waiting for review\n", 1))
         self.assertIn("MOD-009: details in the summary", self.run_tool("check").stdout)

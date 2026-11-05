@@ -5,6 +5,11 @@ import type { Finish, FoundService, ItemStatus, MoveView, PrepareStatus, ScanSta
 
 import {
   accountsNote,
+  accountsProgress,
+  finishBeforeMove,
+  overallLine,
+  overviewLead,
+  prepareSummary,
   accountsPart,
   bringStep,
   checkStep,
@@ -67,7 +72,7 @@ test("the scan says where it stands, and how many it found when done", () => {
   assert.equal(scanState(scan("paused")), "waiting");
   assert.equal(scanNote(scan("failed")), "Stopped");
   assert.equal(scanNote(scan("done")), "None found");
-  assert.equal(scanNote(scan("done", [{}, {}])), "2 found");
+  assert.equal(scanNote(scan("done", [{}, {}])), "Done, 2 found");
   assert.equal(scanState(scan("done")), "done");
 });
 
@@ -168,4 +173,27 @@ test("the check line names the copy for an IMAP provider, and reads what is open
   assert.deepEqual(checkStep(moveState({ checkDone: true })), { status: "Done", state: "done" });
   const differs = { item: "contacts", result: "differs", accepted: false };
   assert.deepEqual(checkStep(moveState({ check: [differs] })), { status: "Contacts differs. Waiting on you.", state: "waiting" });
+});
+
+test("the overview's lines follow the frames: lead, overall, Prepare done, Accounts progress, and Finish before the move", () => {
+  assert.equal(
+    overviewLead("mara.lindqvist@gmail.test", "you@proton.example.net"),
+    "Moving mara.lindqvist@gmail.test to you@proton.example.net. Do the parts in any order. A part that needs another one first says so.",
+  );
+  assert.match(overviewLead(null, null), /^Move your email, for Gmail™\./);
+  assert.equal(overallLine(0, false, null), "Not started. 0 of 4 parts done.");
+  assert.equal(overallLine(1, true, { name: "Move", state: "waiting", imports: true }), "1 of 4 parts done. Move is waiting on your import.");
+  assert.equal(overallLine(1, true, { name: "Move", state: "waiting", imports: false }), "1 of 4 parts done. Move is waiting on you.");
+  assert.equal(overallLine(1, true, { name: "Move", state: "progress", imports: false }), "1 of 4 parts done. Move is under way.");
+  assert.equal(overallLine(4, true, null), "Done. 4 of 4 parts done.");
+  assert.equal(
+    prepareSummary("Proton Mail", "you@proton.example.net", false),
+    "Your Takeout was read, read-only. You picked Proton Mail and set up you@proton.example.net.",
+  );
+  const rows = [{ status: "done" }, { status: "todo" }, { status: "skipped" }, { status: "todo" }] as unknown as FoundService[];
+  assert.deepEqual(accountsProgress(rows), { line: "2 of 4 services handled. 2 to do.", share: 0.5 });
+  assert.equal(accountsProgress([]), null);
+  assert.deepEqual(finishBeforeMove(false, false), { watch: "Not started", retire: "Not started" });
+  assert.deepEqual(finishBeforeMove(true, false), { watch: "Needs forwarding on", retire: "Needs Move done" });
+  assert.equal(finishBeforeMove(true, true), null);
 });

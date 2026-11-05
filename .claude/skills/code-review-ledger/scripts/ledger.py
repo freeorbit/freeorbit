@@ -5,6 +5,7 @@
     ledger.py set <ID> [--status S] [--severity S] [--where W]
                        [--note TEXT] [--decision TEXT]
     ledger.py state --last TEXT [--deep TEXT] [--light "| range | date | mode |"]
+    ledger.py defer --at SHORT_HEAD   count one more deferral, at that commit
     ledger.py summary                 count each group
     ledger.py check                   list rows and details that disagree
 
@@ -195,6 +196,16 @@ def set_finding(args, ledger, closed):
     return add_row(ledger, target, new_row), closed
 
 
+def defer(args, ledger):
+    """Count one more deferral on the Deferred line. Last reviewed stays, so the backlog keeps growing."""
+    today = args.date or date.today().isoformat()
+    match = re.search(r"^Deferred: (?:none\.|(\d+) times?, last at .*)$", ledger, flags=re.M)
+    if not match:
+        raise SystemExit("The ledger has no Deferred line.")
+    count = int(match.group(1) or 0) + 1
+    return ledger.replace(match.group(0), f"Deferred: {count} times, last at {args.at} on {today}.", 1)
+
+
 def state(args, ledger):
     """Set the state lines, and clear or add to the light runs."""
     ledger = re.sub(r"^Last reviewed: .*$", lambda _: f"Last reviewed: {args.last}", ledger, count=1, flags=re.M)
@@ -266,6 +277,7 @@ def main():
     lines.add_argument("--last", required=True)
     lines.add_argument("--deep")
     lines.add_argument("--light")
+    commands.add_parser("defer").add_argument("--at", required=True)
     commands.add_parser("summary")
     commands.add_parser("check")
     args = parser.parse_args()
@@ -283,6 +295,8 @@ def main():
         ledger, closed = add(args, ledger, closed)
     elif args.command == "set":
         ledger, closed = set_finding(args, ledger, closed)
+    elif args.command == "defer":
+        ledger = defer(args, ledger)
     else:
         ledger = state(args, ledger)
     ledger_path.write_text(ledger)

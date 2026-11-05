@@ -39,7 +39,6 @@ None.
 | 32. Records | DR-16, DR-17 | Downlink | The CSV export and removing a request or a company. | None | Not started | |
 | 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). After chunk 32. |
 | 33. Downlink assistant | DR-18, DR-19, DR-20 | Downlink | Reading a reply, questions about rights, and a reworded letter checked against its required lines. | None | Not started | After chunk 26. |
-| 34. Uplink frame audit | GM-01 to GM-33 | Uplink | Uplink scenarios built from the frames' own journey (Chase, 142 services, Proton), so each pair differs only in layout, then every Uplink screen checked against its frame and the drift fixed. | None | Not started | Decided 2026-11-05. Starts from the drift list in open-questions.md, "Chunk 34: Uplink frame audit". Before 19j, which stays last. |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 
 ## Area details
@@ -141,6 +140,7 @@ History:
 - 2026-11-05: chunk 28 done: the company importer and list, search with the user's country first, and adding, editing, and removing own companies. `dr-prepare-companies-list` accepted. Light review, three findings fixed in the chunk.
 - 2026-11-05: chunk 29 done: the Requests page with choosing what to ask, the letter from the law's template, the details offer, sending by draft, form, or saved letter, Mark sent, and requests kept by hand. `dr-requests-letter-offer` and `dr-requests-letter-by-hand` accepted. Light review, four findings fixed in the chunk.
 - 2026-11-05: chunk 30 done: due dates by the law's rule, the progress timeline, marks with their dates, part answers and their ticks, extensions capped by the law, the ID pause with the too-much reply, Change the dates, and the whole overview with late and due soon. The frame check (`frames.mjs`) and the fixed scenario day came out of it. Deep review: sixteen findings fixed in the chunk, MOD-065 deferred to chunk 31.
+- 2026-11-05: chunk 34 done: every Uplink and app frame checked beside the app with the one screen check. The Uplink overview gained its state lines, Accounts progress, and named next steps; Move opens on the step waiting on you; tabs, group heads, the scan list, and part panels match their frames. The catalog, IMAP, and setup frames were redrawn from the app. Review deferred.
 
 Why this order: the plugin and where the user lives come first, because every deadline needs a law. Companies come next, then the letter, then the wait, because each needs the one before. The overview is whole once requests can be late. Follow-up and records reuse the request history. The hand-over waits until Downlink's journey works without it. The assistant is last, as an opt-in.
 

@@ -26,14 +26,21 @@ Every row in every `screens.md` is a screen, and each has a **Reach**: the test-
 `downlink-wait-mixed › go #/plugins/downlink/requests › click Brightcart`
 ```
 
-- **Frame tables** hold design frames. "none: <reason>" means nothing reaches the frame yet, and the reason says what would.
+- **Frame tables** hold design frames. A Reach opens the closest scenario on the frame's state. "none: <reason>" means no scenario reaches that state yet, and the reason says what would.
 - **"Screens with no frame"** holds test states that no frame draws. They are checked for faults and against their last accepted pictures.
 - `node $R/screens.mjs --check` runs in `pnpm check`. It fails on a frame row with no Reach, a Reach naming no scenario, or a scenario on no row. A new frame or scenario gets its row in the same change.
 
 ## Two pictures a screen
 
-1. **Wide**: 1280x800 in the default look, beside its frame. Name every difference in layout, text, and color.
+1. **Wide**: 1280x800 in the default look, beside its frame. Name every difference in layout, structure, color, and the app's own wording.
 2. **Narrow**: 800x560 in the stress look (light, round corners, compact, large text), the whole page scrolled and joined. Look for anything cut off, squeezed onto extra lines, out of order, or out of view.
+
+**Reading a pair.** The scenario is the closest one, not a copy of the frame's data.
+
+- Names, counts, and text lengths differ. Set those aside.
+- The state must match: the step, the open panel, the branch. When it does not, fix the Reach.
+- Everything around the data must match the frame.
+- When the data itself causes a fault, such as a long name wrapping badly or text past a margin, raise it with Ken and ask how to fix it.
 
 A screen is listed to read when its app pictures **or its frame** changed since the last accept, or it is new. Each is tagged *app changed*, *frame changed*, *both*, or *new*.
 

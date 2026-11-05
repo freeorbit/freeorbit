@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-import { Icon, useCloseOnOutside } from "@freeorbit/ui-kit";
+import { Icon, Status, useCloseOnOutside } from "@freeorbit/ui-kit";
 import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
 
 import styles from "./ChecklistControls.module.css";
@@ -41,6 +41,8 @@ export function Progress({ rows, active }: { rows: FoundService[]; active: strin
       <div className={styles.counts}>
         {STATUS_COUNTS.map((status) => {
           const text = `${status.label} ${counts.get(status.id) ?? 0}`;
+          // Done carries its icon, as the checklist frame draws it.
+          if (status.id === "done") return <Status key={status.id} state="done">{text}</Status>;
           return status.id === active ? (
             <strong key={status.id}>{text}</strong>
           ) : (

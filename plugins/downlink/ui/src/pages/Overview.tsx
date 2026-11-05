@@ -22,7 +22,7 @@ function blockAction(block: Suggestion["block"], next: Suggestion, first: Reques
   const suggested = next.block === block;
   const row = suggested ? (next.row ?? first) : first;
   return (
-    <Button variant={suggested ? "primary" : "quiet"} disabled={disabled} onClick={() => openRequests(row ? rowKey(row) : null)}>
+    <Button variant={suggested ? "primary" : "quiet"} disabled={disabled} onClick={() => openRequests(PLUGIN, row ? rowKey(row) : null)}>
       {suggested ? next.action : "Open"}
     </Button>
   );

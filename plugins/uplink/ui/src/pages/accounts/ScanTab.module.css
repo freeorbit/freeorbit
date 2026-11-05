@@ -36,13 +36,27 @@
   font-weight: 600;
 }
 
+/* The found list in its own panel, footer at the foot (gm-accounts-scan). */
+.found {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-large);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+}
+
+.found > .footer {
+  margin-top: auto;
+}
+
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  overflow: auto;
 }
 
 .list li {
@@ -50,7 +64,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-1) 0;
   border-top: 1px solid var(--color-border);
 }
 
@@ -80,4 +94,10 @@
 .footer p {
   margin: 0 0 var(--space-4);
   color: var(--color-text-secondary);
+}
+
+.found > .footer p {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-small);
 }

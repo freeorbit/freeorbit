@@ -101,7 +101,7 @@ export function Finish() {
     : [];
 
   return (
-    <div>
+    <div className={styles.page}>
       <PartHeader
         plugin="Uplink"
         pluginHref={`#/plugins/${PLUGIN}`}

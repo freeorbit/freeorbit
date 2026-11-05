@@ -64,5 +64,10 @@ Then ask once, and wait.
 The pull request lands as one squashed commit, so the title and body are what `main` keeps.
 
 - After opening it, ask once whether to merge. A yes to open is not a yes to merge.
-- On Ken's yes: `gh pr merge <number> --squash --delete-branch`, then `git switch main && git pull --ff-only`.
+- On Ken's yes, from the main checkout, since a branch checked out in a worktree cannot be deleted by `gh`:
+  1. `gh pr merge <number> --squash`.
+  2. `git push origin --delete <branch>`.
+  3. `git worktree remove <worktree>`, if the branch had one.
+  4. `git branch -D <branch>`.
+  5. `git pull --ff-only` on `main`.
 - If the branch is behind `main` or has conflicts, say so and stop. Do not merge it.

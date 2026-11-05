@@ -1,5 +1,6 @@
 .layout {
   display: flex;
+  flex: 1;
   align-items: stretch;
   gap: var(--space-4);
 }
@@ -71,13 +72,20 @@
 
 .detail {
   --legend-bg: var(--color-surface);
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
   min-height: 520px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-large);
   padding: var(--space-5);
   background: var(--color-surface);
+}
+
+/* The open step fills the panel, so its actions sit at the foot as the frames draw them. */
+.detail > :first-child {
+  flex: 1;
 }
 
 /* Below the breakpoint the steps are a scrolling row above the open step,

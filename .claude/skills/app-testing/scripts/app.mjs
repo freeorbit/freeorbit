@@ -8,6 +8,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { clickTarget, groupName } from "./clickTarget.mjs";
+
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const STATE = "/tmp/freeorbit-agent";
 const DATA = join(STATE, "data");
@@ -145,9 +147,22 @@ const PAGE_TEXT = `JSON.stringify({ url: location.href, text: document.body.inne
 
 // Finds a button, link, list option, or field by its visible text, its aria-label, its
 // <label>, or its placeholder. A field's typed value does not count.
-const FIND = (label) => `(() => {
+// With `within`, only an element inside the closest box that also holds that
+// group's label counts, such as a form row "Scheme:" (`click Sage in Scheme`).
+const FIND = (label, within = null) => `(() => {
   const want = ${JSON.stringify(label)}.toLowerCase();
-  const nodes = [...document.querySelectorAll('button, a, [role=button], [role=option], input, textarea, select, label')];
+  const group = ${JSON.stringify(within ? groupName(within) : null)};
+  const named = (t) => String(t ?? '').trim().replace(/:$/, '').trim().toLowerCase();
+  // How many boxes up from n the group's label first shows. Lower is closer.
+  const depth = (n) => {
+    if (!group) return 0;
+    for (let box = n.parentElement, up = 0; box && up < 6; box = box.parentElement, up++) {
+      const hit = [...box.querySelectorAll('*')].some((e) => !e.contains(n) && e.children.length === 0 && named(e.textContent) === group);
+      if (hit) return up;
+    }
+    return Infinity;
+  };
+  const all = [...document.querySelectorAll('button, a, [role=button], [role=option], input, textarea, select, label')];
   const names = (n) => {
     const field = ['INPUT', 'TEXTAREA', 'SELECT'].includes(n.tagName);
     return [
@@ -157,8 +172,10 @@ const FIND = (label) => `(() => {
       !field ? n.value : null,
     ].filter(Boolean).map((t) => t.trim().toLowerCase());
   };
-  const exact = nodes.find((n) => names(n).includes(want));
-  const node = exact || nodes.find((n) => names(n).some((t) => t.includes(want)));
+  // Of the elements with that name, the one closest to the group's label wins.
+  const closest = (list) => list.map((n) => [depth(n), n]).filter(([d]) => d < Infinity).sort((a, b) => a[0] - b[0])[0]?.[1];
+  const node =
+    closest(all.filter((n) => names(n).includes(want))) || closest(all.filter((n) => names(n).some((t) => t.includes(want))));
   if (!node) return null;
   return node.tagName === 'LABEL' && node.control ? node.control : node;
 })()`;
@@ -347,10 +364,11 @@ const commands = {
     }));
   },
 
-  async click([label]) {
-    if (!label) throw new Error('usage: click "Continue to the catalog"');
+  async click(args) {
+    const { label, within } = clickTarget(args);
+    if (!label) throw new Error('usage: click "Continue to the catalog" [in <group>]');
     printPage(await withPage(async (p) => {
-      const found = await p.evaluate(`(() => { const n = ${FIND(label)}; if (!n) return false; n.click(); return true; })()`);
+      const found = await p.evaluate(`(() => { const n = ${FIND(label, within)}; if (!n) return false; n.click(); return true; })()`);
       if (!found) throw new Error(`nothing clickable with text "${label}"`);
       return settle(p);
     }));
@@ -371,7 +389,7 @@ const commands = {
   // text for context. Nothing else is printed unless a step asks for it.
   async run(steps) {
     if (steps.length === 0) throw new Error(`usage: run 'go #/catalog' 'click Install' 'expect Installed'
-steps: go <#hash> · click <label> · type <label> <value> · expect <text> · absent <text>
+steps: go <#hash> · click <label> [in <group>] · type <label> <value> · expect <text> · absent <text>
        lines <text> · text · url · eval <js> · wait <ms> · shot [file] · page <file> · fits`);
     await withPage(async (p) => {
       let page = null;
@@ -386,8 +404,9 @@ steps: go <#hash> · click <label> · type <label> <value> · expect <text> · a
               page = await settle(p);
               break;
             case "click": {
-              const found = await p.evaluate(`(() => { const n = ${FIND(rest[0] ?? "")}; if (!n) return false; n.click(); return true; })()`);
-              if (!found) throw new Error(`nothing clickable with text "${rest[0]}"`);
+              const { label, within } = clickTarget(rest);
+              const found = await p.evaluate(`(() => { const n = ${FIND(label, within)}; if (!n) return false; n.click(); return true; })()`);
+              if (!found) throw new Error(`nothing clickable with text "${label}"${within ? ` in ${within}` : ""}`);
               page = await settle(p);
               break;
             }
