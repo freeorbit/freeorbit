@@ -29,7 +29,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [E2E-050](#e2e-050) | Info | accepted | No late proposal on a finished Proton journey | uplink-finish-watch |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [MOD-071](#mod-071) | Low | deferred | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
@@ -48,6 +47,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [E2E-050](#e2e-050) | Info | fixed | No late proposal on a finished Proton journey | uplink-finish-watch |
 | [E2E-051](#e2e-051) | Info | fixed | A contact with two emails shows one address in Tell your contacts | uplink-notify |
 | [E2E-049](#e2e-049) | Info | fixed | D19 and D20 test data disagree with the scenarios and the shipped catalog | uplink test data |
 | [E2E-048](#e2e-048) | Info | fixed | There is no advanced mode setting, so the on and off runs cannot be done | settings |
@@ -97,23 +97,6 @@ Three groups, by what is left to do:
 | [MOD-065](#mod-065) | Low | fixed | requests/ has 18 code files, and the Wait pieces form a group | plugins/downlink/ui/src/pages/requests |
 
 ## Open
-
-### E2E-050
-
-**No late proposal on a finished Proton journey**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | Low |
-| Rule | D09: from gmail-finished-dormant or -deleted, the late batch's third service is proposed |
-| Note | Question for Ken, kept without a replay. The spec moves D09 to an invented readable provider (2026-11-06). Not built: scenarios can pick only shipped providers. See open-questions.md. |
-| Found | 2026-11-06 |
-| Evidence | Both finished scenarios show Nothing to review, and say a Proton mailbox cannot be read. |
-| Why it matters | The D09 line cannot hold on Proton, so the data or the scenario is wrong. |
-| Suggestion | Say which provider D09's late batch applies to, or build the state on an IMAP provider. |
-| Decision | Accept, fix later, 2026-11-06. |
 
 ### E2E-046
 
@@ -334,6 +317,23 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### E2E-050
+
+**No late proposal on a finished Proton journey**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Low |
+| Rule | D09: from gmail-finished-dormant or -deleted, the late batch's third service is proposed |
+| Note | Question for Ken, kept without a replay. The spec moves D09 to an invented readable provider (2026-11-06). Not built: scenarios can pick only shipped providers. See open-questions.md. D09's states moved to Fastmail with a GreenMail watch mailbox (decided 2026-11-06). Replayed: Orbitline proposed after finishing, nothing new while stopped. |
+| Found | 2026-11-06 |
+| Evidence | Both finished scenarios show Nothing to review, and say a Proton mailbox cannot be read. |
+| Why it matters | The D09 line cannot hold on Proton, so the data or the scenario is wrong. |
+| Suggestion | Say which provider D09's late batch applies to, or build the state on an IMAP provider. |
+| Decision | Accept, fix later, 2026-11-06. |
 
 ### E2E-051
 

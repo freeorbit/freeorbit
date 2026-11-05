@@ -132,16 +132,10 @@ pub fn all() -> Vec<Scenario> {
             build: gmail_retire_ready,
         },
         Scenario {
-            name: "gmail-finished-dormant",
-            about: "From gmail-retire-ready: the backup is marked done, Gmail is kept dormant, and the journey is finished. Watching is still on.",
+            name: "gmail-finished-dormant-proton",
+            about: "From gmail-retire-ready: the backup is marked done, Gmail is kept dormant, and the journey is finished. Proton cannot be read, so the watch offers a newer Takeout. D09's unreadable variant of gmail-finished-dormant.",
             states: &["gmail-finished-dormant"],
-            build: gmail_finished_dormant,
-        },
-        Scenario {
-            name: "gmail-finished-deleted",
-            about: "From gmail-retire-ready: the backup is skipped with confirmation, and deletion was started on Google's page. The journey is finished. Watching is still on.",
-            states: &["gmail-finished-deleted"],
-            build: gmail_finished_deleted,
+            build: gmail_finished_dormant_proton,
         },
         Scenario {
             name: "gmail-monitor-unreadable",
@@ -154,12 +148,6 @@ pub fn all() -> Vec<Scenario> {
             about: "From gmail-monitor-unreadable, D09's newer Takeout has been read. Lumen Energy, Quill Mark, and Strava wait for review.",
             states: &["gmail-monitor-newer-takeout"],
             build: gmail_monitor_newer_takeout,
-        },
-        Scenario {
-            name: "gmail-monitor-stopped",
-            about: "From gmail-finished-dormant, back on the watch step with watching stopped.",
-            states: &["gmail-monitor-stopped"],
-            build: gmail_monitor_stopped,
         },
         Scenario {
             name: "gmail-guides-before-update",
@@ -245,6 +233,14 @@ pub fn mail_server(name: &str) -> Option<&'static str> {
         "gmail-move-imap-ready" => Some(
             "Move > Mail, to copy into the new mailbox:\n\
              \x20  Server 127.0.0.1:{port}   Sign in as mara.lindqvist@newmail.example.net   App password dlph-app-password-1",
+        ),
+        "gmail-monitor-proposals"
+        | "gmail-finished-dormant"
+        | "gmail-finished-deleted"
+        | "gmail-monitor-stopped" => Some(
+            "Move > Mail, to connect the new mailbox the watch reads:\n\
+             \x20  Server 127.0.0.1:{port}   Sign in as watch@newmail.example.net   App password dlph-app-password-1\n\
+             Then Finish > Watch for services you missed > Check now.",
         ),
         _ => None,
     }
@@ -417,20 +413,11 @@ fn gmail_retire_ready(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn gmail_finished_dormant(core: &Core) -> Result<(), CoreError> {
+fn gmail_finished_dormant_proton(core: &Core) -> Result<(), CoreError> {
     gmail_retire_ready(core)?;
     let ctx = core.context(UPLINK)?;
     gmail::set_backup(&ctx, gmail::BackupState::Done)?;
     gmail::retire(&ctx, gmail::RetireChoice::Dormant)?;
-    core.set_journey_place(UPLINK, "finish", "retire")?;
-    Ok(())
-}
-
-fn gmail_finished_deleted(core: &Core) -> Result<(), CoreError> {
-    gmail_retire_ready(core)?;
-    let ctx = core.context(UPLINK)?;
-    gmail::set_backup(&ctx, gmail::BackupState::Skipped)?;
-    gmail::retire(&ctx, gmail::RetireChoice::Deleted)?;
     core.set_journey_place(UPLINK, "finish", "retire")?;
     Ok(())
 }
@@ -448,13 +435,6 @@ pub(crate) fn gmail_monitor_newer_takeout(core: &Core) -> Result<(), CoreError> 
     takeout::write_zip(&built, &path).map_err(|err| CoreError::Io(std::io::Error::other(err)))?;
     core.note_file(UPLINK, gmail::WATCH_FILE_KEY, &path)?;
     gmail::run_watch_takeout_job(&core.context(UPLINK)?, &mut || false)?;
-    Ok(())
-}
-
-fn gmail_monitor_stopped(core: &Core) -> Result<(), CoreError> {
-    gmail_finished_dormant(core)?;
-    gmail::watch_set_stopped(&core.context(UPLINK)?, true, &[])?;
-    core.set_journey_place(UPLINK, "finish", "watch")?;
     Ok(())
 }
 
@@ -479,18 +459,14 @@ mod tests {
 
     #[test]
     fn the_finish_states_build_and_say_what_they_hold() {
-        for name in [
-            "gmail-retire-ready",
-            "gmail-monitor-unreadable",
-            "gmail-monitor-stopped",
-        ] {
+        for name in ["gmail-retire-ready", "gmail-monitor-unreadable"] {
             build(name);
         }
-        let (_dir, core) = build("gmail-finished-deleted");
+        let (_dir, core) = build("gmail-finished-dormant-proton");
         let ctx = core.context(UPLINK).unwrap();
         let view = gmail::finish_view(&ctx, &[]).unwrap();
-        assert_eq!(view.retired, Some(gmail::RetireChoice::Deleted));
-        assert_eq!(view.backup, gmail::BackupState::Skipped);
+        assert_eq!(view.retired, Some(gmail::RetireChoice::Dormant));
+        assert_eq!(view.watch.mode, gmail::WatchMode::Takeout);
         assert_eq!(ctx.journey_status().unwrap(), JourneyStatus::Finished);
         let (_dir, core) = build("gmail-monitor-newer-takeout");
         let view = gmail::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap();

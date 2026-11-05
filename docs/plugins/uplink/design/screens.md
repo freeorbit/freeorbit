@@ -98,9 +98,10 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `gmail-imap-ready` | `gmail-imap-ready › go #/plugins/uplink/prepare` | Fastmail picked, and the GreenMail user is the new address. No archive: connect Gmail over IMAP on Prepare. Needs the GreenMail mail server, which pnpm try starts with a Gmail-shaped mailbox. |
 | `gmail-imap-copied` | `gmail-imap-copied › go #/plugins/uplink/move` | Inbox was copied over IMAP to the GreenMail user, and contacts and calendars were skipped. Gmail shows signed out, since scenarios keep no password. |
 | `gmail-notify-ready` | `gmail-notify-ready › go #/plugins/uplink/accounts` | Fastmail is picked and contacts are imported. Tell your contacts is open with no one ticked. |
-| `gmail-finished-dormant` | `gmail-finished-dormant › go #/plugins/uplink/finish` | From gmail-retire-ready: the backup is marked done, Gmail is kept dormant, and the journey is finished. Watching is still on. |
+| `gmail-finished-dormant` | `gmail-finished-dormant › go #/plugins/uplink/finish` | At Fastmail: the backup is done, Gmail is kept dormant, and the journey is finished. Watching is on, signed out until the watch mailbox is connected on Move. Needs GreenMail to build. |
 | `gmail-monitor-unreadable` | `gmail-monitor-unreadable › go #/plugins/uplink/finish` | From gmail-retire-ready, on the watch step. Proton cannot be read, so the step offers a newer Takeout. No proposals yet. The refused and no-listener mailboxes are covered by the GreenMail tests. |
-| `gmail-monitor-stopped` | `gmail-monitor-stopped › go #/plugins/uplink/finish` | From gmail-finished-dormant, back on the watch step with watching stopped. |
+| `gmail-finished-dormant-proton` | `gmail-finished-dormant-proton › go #/plugins/uplink/finish` | The backup is done and Gmail is dormant, at Proton, which the app cannot read. The watch offers a newer Takeout. |
+| `gmail-monitor-stopped` | `gmail-monitor-stopped › go #/plugins/uplink/finish` | From gmail-finished-dormant at Fastmail, back on the watch step with watching stopped. Needs GreenMail to build. |
 | `gmail-assessed` | `gmail-assessed › go #/plugins/uplink/prepare` | The small Takeout is read and the size of the job is shown. The user has not gone on. |
 | `gmail-stopped-after-assess` | `gmail-stopped-after-assess › go #/plugins/uplink/prepare` | From gmail-assessed, the user stopped and asked for the plugin's copy to be forgotten. |
 | `gmail-provider-snapshot-grew` | `gmail-provider-snapshot-grew › go #/plugins/uplink/prepare` | As gmail-provider-chosen. The app always shows the shipped list, so the D12 Grows snapshot is exercised only by this state's test. |
@@ -120,4 +121,4 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `gmail-move-folder-failed` | `gmail-move-folder-failed › go #/plugins/uplink/move` | The other folders are copied, and the connection dropped on Travel, so it is marked failed. Needs Podman to build. |
 | `gmail-prepare-started` | `gmail-prepare-started › go #/plugins/uplink/prepare` | The journey is started and left on Prepare, with nothing brought in. |
 | `gmail-advanced-own-domain` | `gmail-advanced-own-domain › go #/plugins/uplink/prepare` | Proton Mail picked, and an address on the user's own domain used. |
-| `gmail-monitor-proposals` | `gmail-monitor-proposals › go #/plugins/uplink/finish` | The watch step with two new services to review and one dismissed. |
+| `gmail-monitor-proposals` | `gmail-monitor-proposals › go #/plugins/uplink/finish` | At Fastmail, the watch step with two new services to review and one dismissed. Needs GreenMail to build. |

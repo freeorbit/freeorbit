@@ -585,8 +585,8 @@ Starts from: `gmail-forwarding-pending`, `gmail-monitor-proposals`, `gmail-monit
   - a second message from a service the user already dismissed;
   - personal mail.
 - **A newer Takeout of the same mailbox.** D01 `small` from seed `20261028`, with the archive timestamp 30 simulated days after the Prepare archive. The same straggler mix is stored as mail received at Gmail, so it has no forwarding headers. Part names follow the Takeout shape, with the later seeded timestamp.
-- **Provider.** Every Monitor and finished state is at Kestrel Mail from D12 Base, which the manifest marks as a provider the app can read. The new mailbox is the D08 fake server, which receives the forwarded and late mail. No Monitor state uses a real provider.
-- **Late batch.** Delivered to the D08 fake mailbox at Kestrel Mail. One message from a third new `.test` service arrives after the journey is finished. One message from a fourth new `.test` service arrives after watching is stopped.
+- **Provider.** Every Monitor and finished state is at Fastmail, which the app can read. The new mailbox is the GreenMail user `watch@newmail.example.net`, apart from the D08 copy target. The state is built after the straggler mix was forwarded and checked. `greenmail start` fills that mailbox with the mix and the late batch, and the user connects it on Move again, since scenarios keep no password (decided 2026-11-06, E2E-050).
+- **Late batch.** In the GreenMail watch mailbox. One message from a third new `.test` service arrives after the journey is finished. One message from a fourth new `.test` service arrives after watching is stopped.
 - **Unreadable new mailbox.** Two variants of the fake new mailbox: one refuses login, and one has no listener.
 
 **A passing run shows:**
@@ -600,7 +600,7 @@ Starts from: `gmail-forwarding-pending`, `gmail-monitor-proposals`, `gmail-monit
 - The newer Takeout proposes the same two new services as the forwarded path. It proposes nothing for a service already on the checklist, for the dismissed service, or for personal mail.
 - After the newer Takeout is read, the Prepare archive's manifest counts, the checklist rows, and the D08 move results are unchanged. The fake new mailbox logs no APPEND or other write while it is read.
 - Leaving Monitor and coming back keeps pending proposals pending and dismissed proposals dismissed.
-- From `gmail-finished-dormant` or `gmail-finished-deleted`, both at the readable Kestrel Mail, the late batch's third service is proposed. From `gmail-monitor-stopped`, the fourth service proposes nothing, and the proposals pending before the stop are still there. In the variant of `gmail-finished-dormant` at Lumen Box, which the manifest marks unreadable, the late batch proposes nothing and the step says a newer Takeout can be brought in.
+- From `gmail-finished-dormant` or `gmail-finished-deleted`, both at Fastmail, the late batch's third service is proposed once the watch mailbox is connected and checked. From `gmail-monitor-stopped`, the fourth service proposes nothing, and the proposals pending before the stop are still there. In the variant of `gmail-finished-dormant` at Proton, which the app cannot read, the late batch proposes nothing and the step says a newer Takeout can be brought in.
 - The step's help says what is watched and that nothing is added until the user accepts it. Checks find these two things, not the wording.
 - With AI off from the start, the step finishes.
 
@@ -1056,9 +1056,9 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-notify-partial-fail` | 12 recipients, with the template edited. The send ended with the `smtp-partial` failures. |
 | `gmail-notify-ready` | Mara. D10 `small` checklist. D06 `small` contacts copied. The new address is at a provider the plugin can send from, with the D11 fake SMTP server in all-accepted mode. Notify shows the contacts and the template filled with her old and new addresses. No recipient is selected and nothing is sent. One variant has AI on with the D16 stub (GM-30). |
 | `gmail-notify-guided` | Same as `gmail-notify-partial-fail` for recipients and the edited template, but the new address is at the D11 no-send provider. The addresses and the message to copy are shown, and the user has not said they told anyone. One variant has the record done. One variant has the 500-recipient set selected, with the `notify-no-send` subject and body. |
-| `gmail-monitor-proposals` | Monitor is active at Kestrel Mail, which the manifest marks readable. The D08 fake new mailbox holds the D09 stragglers: two proposals pending and one dismissed. |
+| `gmail-monitor-proposals` | Monitor is active at Fastmail, with the GreenMail watch mailbox. The D09 stragglers were checked: two proposals pending and one dismissed. |
 | `gmail-retire-ready` | Monitor is left. The user is on the Takeout backup step. One variant has no row to do, as in `retire-none-to-do`. One has only `Lumen Ferry`, added by name, to do, as in `retire-added-name-to-do`. |
-| `gmail-finished-dormant` | The backup is marked done, dormant is chosen, and the journey is finished. Watching is still on. The provider and mailbox are those of `gmail-monitor-proposals`. One variant is at Lumen Box, which the manifest marks unreadable. |
+| `gmail-finished-dormant` | The backup is marked done, dormant is chosen, and the journey is finished. Watching is still on. The provider and mailbox are those of `gmail-monitor-proposals`. One variant is at Proton, which the app cannot read. |
 | `gmail-finished-deleted` | The backup is skipped with confirmation. Delete is confirmed and the user continues to Google's delete page (link stub). The journey is finished. Watching is still on. The provider and mailbox are those of `gmail-monitor-proposals`. |
 | `gmail-monitor-unreadable` | Monitor is active, and the fake new mailbox refuses login. No proposals yet. One variant has nothing listening where the new mailbox should be. |
 | `gmail-monitor-newer-takeout` | From `gmail-monitor-unreadable`, D09's newer Takeout has been read. Two proposals are pending. |
