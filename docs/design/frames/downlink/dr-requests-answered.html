@@ -54,10 +54,11 @@
         </div>
         <span class="help-hide">Hide</span>
       </div>
-      <div class="history mt-3">
-        <span class="when">1 Oct</span><span>Sent by email. Due 1 Nov.</span>
-        <span class="when">27 Oct</span><span>Answered in part. "Attached is a PDF of your account data."</span>
-      </div>
+      <ol class="timeline mt-3" aria-label="Progress">
+        <li><span class="when">1 Oct</span><span class="what">Sent by email. Due 1 Nov.</span></li>
+        <li><span class="when">27 Oct</span><span class="what">Answered in part. "Attached is a PDF of your account data."</span></li>
+        <li class="next"><span class="what">Next: ask for the 3 missing things, or complain</span></li>
+      </ol>
       <div class="label mt-4">What came</div>
       <div class="cols" style="gap: var(--space-2) var(--space-4)">
         <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check on">✓</span></span><div><div>A copy of the data</div></div></div>

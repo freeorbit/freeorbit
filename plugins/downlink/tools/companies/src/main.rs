@@ -25,16 +25,26 @@ fn main() {
     let result = freeorbit_companies::import(PathBuf::from(&from).as_path(), &commit, &date)
         .and_then(|imported| {
             let text = freeorbit_companies::write(&imported.list)?;
-            std::fs::write(&out, text).map_err(|err| format!("{}: {err}", out.display()))?;
+            std::fs::write(&out, text).map_err(|err| {
+                freeorbit_companies::ImportError::new(format!("{}: {err}", out.display()))
+            })?;
             Ok(imported)
         });
     match result {
-        Ok(imported) => println!(
-            "wrote {} with {} companies, leaving out {} churches and schools",
-            out.display(),
-            imported.list.companies.len(),
-            imported.left_out
-        ),
+        Ok(imported) => {
+            println!(
+                "wrote {} with {} companies, leaving out {} churches and schools",
+                out.display(),
+                imported.list.companies.len(),
+                imported.left_out
+            );
+            if imported.plain_forms > 0 {
+                println!(
+                    "dropped {} request forms that were not https; check those companies by hand",
+                    imported.plain_forms
+                );
+            }
+        }
         Err(err) => {
             eprintln!("{err}");
             std::process::exit(1);

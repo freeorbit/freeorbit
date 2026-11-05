@@ -3,6 +3,7 @@
 //! here; how a request is stored is in `store`, and what the page shows in `view`.
 
 pub(crate) mod letter;
+mod progress;
 mod store;
 mod view;
 
@@ -14,10 +15,11 @@ use specta::Type;
 use crate::dates::Date;
 use crate::laws::RightId;
 pub use letter::Details;
+pub use progress::{Deadline, Event, EventKind, Status};
 use store::{law_of, rights_text, stored, Stored};
 pub use view::{
-    due_for, new_choices, request, requests, ways, Due, NewChoices, Offer, RequestRow, RequestView,
-    RightChoice,
+    due_for, new_choices, request, requests, ways, Due, LastAnswer, NewChoices, Offer, Periods,
+    RequestRow, RequestView, RightChoice,
 };
 
 /// How the user sent a letter, which decides the day the company got it (DR-09).
@@ -199,6 +201,152 @@ pub fn mark_sent(
     request(ctx, id, today)
 }
 
+/// What the user marks a company did, with its own field (DR-10, DR-11).
+#[derive(Debug, Clone, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RequestMark {
+    pub kind: EventKind,
+    pub on: Date,
+    pub note: String,
+    /// A reference (Acknowledged), the company's date (Extended), or the reason (Refused).
+    pub value: Option<String>,
+    /// For Answered: the numbers of the full answer's items that came.
+    pub ticks: Vec<u32>,
+}
+
+/// Record what the company did, or the user's reply about proof (DR-10, DR-11).
+/// The status and the due date follow from it.
+pub fn mark(
+    ctx: &PluginContext,
+    id: u32,
+    mark: &RequestMark,
+    today: Date,
+) -> Result<RequestView, PluginError> {
+    let view = request(ctx, id, today)?;
+    let sent = view
+        .sent_on
+        .ok_or_else(|| PluginError::Other("Mark the letter sent first.".into()))?;
+    if mark.on > today {
+        return Err(PluginError::Other("The day cannot be after today.".into()));
+    }
+    if mark.on < sent {
+        return Err(PluginError::Other(
+            "The day cannot be before the letter went.".into(),
+        ));
+    }
+    let waiting = view.status == Status::WaitingOnId;
+    let value = match mark.kind {
+        EventKind::ProofSent | EventKind::IdReplySent if !waiting => {
+            return Err(PluginError::Other(
+                "This request is not waiting on proof of who you are.".into(),
+            ));
+        }
+        EventKind::IdAsked if waiting => {
+            return Err(PluginError::Other(
+                "This request is already waiting on proof of who you are.".into(),
+            ));
+        }
+        EventKind::Extended => {
+            let asked: Date = mark
+                .value
+                .as_deref()
+                .and_then(|text| text.parse().ok())
+                .ok_or_else(|| PluginError::Other("Give the new due date they gave.".into()))?;
+            if asked <= mark.on {
+                return Err(PluginError::Other(
+                    "The new due date must be after the day they said it.".into(),
+                ));
+            }
+            Some(asked.to_string())
+        }
+        EventKind::Answered => {
+            let mut ticks: Vec<u32> = mark
+                .ticks
+                .iter()
+                .copied()
+                .filter(|tick| (*tick as usize) < view.answer_items.len())
+                .collect();
+            ticks.sort_unstable();
+            ticks.dedup();
+            Some(
+                ticks
+                    .iter()
+                    .map(u32::to_string)
+                    .collect::<Vec<_>>()
+                    .join(","),
+            )
+        }
+        _ => mark
+            .value
+            .as_deref()
+            .map(str::trim)
+            .filter(|text| !text.is_empty())
+            .map(str::to_owned),
+    };
+    ctx.with_db(|conn| {
+        conn.execute(
+            "INSERT INTO request_event (request_id, kind, on_date, note, value) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![id, mark.kind.as_str(), mark.on.to_string(), mark.note.trim(), value],
+        )?;
+        // A reference the company gives goes in later letters to them (DR-10).
+        if let (EventKind::Acknowledged, Some(reference)) = (mark.kind, &value) {
+            conn.execute(
+                "UPDATE company SET reference = ?2 WHERE id = ?1",
+                params![view.company.id, reference],
+            )?;
+        }
+        Ok(())
+    })?;
+    request(ctx, id, today)
+}
+
+/// Change the day the letter went and the day the company got it (DR-08, DR-09).
+/// None for `received` goes back to the law's rule.
+pub fn set_dates(
+    ctx: &PluginContext,
+    id: u32,
+    sent: Date,
+    received: Option<Date>,
+    today: Date,
+) -> Result<RequestView, PluginError> {
+    if sent > today || received.is_some_and(|day| day > today) {
+        return Err(PluginError::Other("A day cannot be after today.".into()));
+    }
+    if received.is_some_and(|day| day < sent) {
+        return Err(PluginError::Other(
+            "They cannot get it before it went.".into(),
+        ));
+    }
+    ctx.with_db(|conn| {
+        let row = stored(conn, id)?;
+        if row.sent_on.is_none() {
+            return Err(PluginError::Other("Mark the letter sent first.".into()));
+        }
+        let first: Option<String> = conn
+            .query_row(
+                "SELECT MIN(on_date) FROM request_event WHERE request_id = ?1",
+                [id],
+                |row| row.get(0),
+            )
+            .optional()?
+            .flatten();
+        if first
+            .and_then(|text| text.parse::<Date>().ok())
+            .is_some_and(|first| first < sent)
+        {
+            return Err(PluginError::Other(
+                "Something the company did is marked before that day. Change that first.".into(),
+            ));
+        }
+        conn.execute(
+            "UPDATE request SET sent_on = ?2, received_on = ?3 WHERE id = ?1",
+            params![id, sent.to_string(), received.map(|day| day.to_string())],
+        )?;
+        Ok(())
+    })?;
+    request(ctx, id, today)
+}
+
 /// When a letter sent on a day, by one way, would be due. None for a request by hand (DR-08).
 pub fn due_preview(
     ctx: &PluginContext,
@@ -285,14 +433,14 @@ mod tests {
         // Marking it sent keeps the letter as it was, and works out the due date.
         let sent = mark_sent(&ctx, id, day("2026-11-02"), SentBy::Email, today).unwrap();
         assert_eq!(
-            sent.due.as_ref().map(|due| due.due),
+            sent.deadline.as_ref().and_then(|line| line.due),
             Some(day("2026-12-02"))
         );
         let kept = sent.letter.clone();
         set_details(&ctx, id, &details("Someone Else", "x@example.org"), today).unwrap_err();
         assert_eq!(request(&ctx, id, day("2026-11-20")).unwrap().letter, kept);
         assert!(mark_sent(&ctx, id, today, SentBy::Email, today).is_err());
-        let rows = requests(&ctx).unwrap();
+        let rows = requests(&ctx, today).unwrap();
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].sent_on, Some(day("2026-11-02")));
     }
@@ -308,10 +456,14 @@ mod tests {
         set_rights(&ctx, id, &[RightId::Access], "", today).unwrap();
         assert!(mark_sent(&ctx, id, day("2026-06-02"), SentBy::Post, today).is_err());
         let sent = mark_sent(&ctx, id, today, SentBy::Post, today).unwrap();
-        let due = sent.due.unwrap();
-        assert!(due.received_is_guess);
-        assert_eq!(due.received, day("2026-06-04"));
-        assert_eq!(due.due, day("2026-07-06"), "4 July 2026 is a Saturday");
+        let line = sent.deadline.unwrap();
+        assert!(line.received_is_guess);
+        assert_eq!(line.received, day("2026-06-04"));
+        assert_eq!(
+            line.due,
+            Some(day("2026-07-06")),
+            "4 July 2026 is a Saturday"
+        );
     }
 
     #[test]
@@ -338,7 +490,7 @@ mod tests {
         assert_eq!(view.details.name, "Sam Rivera");
         assert!(view.offer.is_none());
         assert_eq!(
-            requests(&ctx)
+            requests(&ctx, today)
                 .unwrap()
                 .iter()
                 .filter(|row| row.company.id == first)
@@ -361,12 +513,60 @@ mod tests {
             mark_sent(&ctx, id, today, SentBy::Email, today).is_err(),
             "an empty letter"
         );
+        set_rights(&ctx, id, &[RightId::Access], "", today).unwrap();
+        let ready = |ctx: &PluginContext| {
+            requests(ctx, today)
+                .unwrap()
+                .into_iter()
+                .find(|row| row.request == Some(id))
+                .unwrap()
+                .letter_ready
+        };
+        assert!(!ready(&ctx), "no words yet");
         set_letter(&ctx, id, Some("Dear Streamly, my own letter."), today).unwrap();
+        assert!(
+            ready(&ctx),
+            "a letter of their own is ready, with no name or address asked for"
+        );
         let sent = mark_sent(&ctx, id, today, SentBy::Email, today).unwrap();
-        assert!(sent.due.is_none());
+        assert!(sent.deadline.is_none());
         // Moving to a covered country later does not give this request a law (DR-02).
         set_residence(&ctx, "NL", None).unwrap();
         assert!(request(&ctx, id, today).unwrap().law.is_none());
+    }
+
+    #[test]
+    fn the_last_answer_is_the_latest_by_date_and_counts_what_is_missing() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        set_residence(&ctx, "GB", None).unwrap();
+        let company = add(&ctx, "Bright Kettle", "privacy@brightkettle.example", "");
+        let sent = day("2026-04-01");
+        let id = start_request(&ctx, company, sent).unwrap();
+        set_rights(&ctx, id, &[RightId::Access], "", sent).unwrap();
+        mark_sent(&ctx, id, sent, SentBy::Email, sent).unwrap();
+        let answer = |on: &str, ticks: &[u32]| RequestMark {
+            kind: EventKind::Answered,
+            on: day(on),
+            note: String::new(),
+            value: None,
+            ticks: ticks.to_vec(),
+        };
+        let today = day("2026-05-14");
+        mark(&ctx, id, &answer("2026-05-10", &[0, 1, 2, 3, 4, 5]), today).unwrap();
+        // An older answer entered after a newer one does not become the last one.
+        let view = mark(&ctx, id, &answer("2026-04-20", &[0]), today).unwrap();
+        let last = view.last_answer.unwrap();
+        assert_eq!(
+            (last.on, last.missing, last.late),
+            (day("2026-05-10"), 0, true)
+        );
+        assert_eq!(view.status, Status::AnsweredInFull);
+        assert!(!view.owes_answer);
+        assert_eq!(
+            view.periods.map(|p| (p.months, p.extension_months)),
+            Some((1, 2))
+        );
     }
 
     #[test]
@@ -382,7 +582,7 @@ mod tests {
         set_residence(&ctx, "IE", None).unwrap();
         let view = request(&ctx, id, day("2026-05-14")).unwrap();
         assert_eq!(view.law.as_deref(), Some("UK GDPR"));
-        assert_eq!(view.due.unwrap().due, day("2026-05-08"));
+        assert_eq!(view.deadline.unwrap().due, Some(day("2026-05-08")));
     }
 
     #[test]
@@ -401,6 +601,175 @@ mod tests {
         let written = std::fs::read_to_string(&path).unwrap();
         assert!(written.starts_with("Dear Upstream Books privacy team,"));
         assert!(written.contains("UK GDPR"));
+    }
+
+    fn sent_request(ctx: &PluginContext, sent: &str) -> u32 {
+        set_residence(ctx, "GB", None).unwrap();
+        let company = add(ctx, "Northwind Air", "dpo@northwind.example", "");
+        let id = start_request(ctx, company, day(sent)).unwrap();
+        set_rights(ctx, id, &[RightId::Access], "", day(sent)).unwrap();
+        mark_sent(ctx, id, day(sent), SentBy::Email, day(sent)).unwrap();
+        id
+    }
+
+    fn marked(kind: EventKind, on: &str, value: Option<&str>, ticks: &[u32]) -> RequestMark {
+        RequestMark {
+            kind,
+            on: day(on),
+            note: String::new(),
+            value: value.map(str::to_owned),
+            ticks: ticks.to_vec(),
+        }
+    }
+
+    #[test]
+    fn marks_change_the_status_and_due_date_and_keep_their_dates() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let id = sent_request(&ctx, "2026-03-16");
+        let today = day("2026-05-14");
+        let view = mark(
+            &ctx,
+            id,
+            &marked(
+                EventKind::Acknowledged,
+                "2026-03-17",
+                Some("TEST-REF-88123"),
+                &[],
+            ),
+            today,
+        )
+        .unwrap();
+        assert_eq!(view.status, Status::Acknowledged);
+        // The reference goes in the next letter to that company (DR-10).
+        let again = start_request(&ctx, view.company.id, today).unwrap();
+        set_rights(&ctx, again, &[RightId::Erasure], "", today).unwrap();
+        assert!(request(&ctx, again, today)
+            .unwrap()
+            .letter
+            .contains("TEST-REF-88123"));
+        let view = mark(
+            &ctx,
+            id,
+            &marked(EventKind::Extended, "2026-04-01", Some("2026-07-31"), &[]),
+            today,
+        )
+        .unwrap();
+        let line = view.deadline.unwrap();
+        assert_eq!(
+            (line.due, line.claimed),
+            (Some(day("2026-06-16")), Some(day("2026-07-31")))
+        );
+        assert_eq!(view.late_days, None);
+        let view = mark(
+            &ctx,
+            id,
+            &marked(EventKind::Answered, "2026-04-30", None, &[0, 1, 9]),
+            today,
+        )
+        .unwrap();
+        assert_eq!(view.status, Status::AnsweredInPart);
+        assert_eq!(
+            view.events.last().unwrap().value.as_deref(),
+            Some("0,1"),
+            "an unknown tick is dropped"
+        );
+        // A day after today, or before the letter went, is refused.
+        assert!(mark(
+            &ctx,
+            id,
+            &marked(EventKind::Refused, "2026-05-15", None, &[]),
+            today
+        )
+        .is_err());
+        assert!(mark(
+            &ctx,
+            id,
+            &marked(EventKind::Refused, "2026-03-01", None, &[]),
+            today
+        )
+        .is_err());
+        assert!(mark(
+            &ctx,
+            id,
+            &marked(EventKind::Extended, "2026-04-01", None, &[]),
+            today
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn proof_and_the_reply_about_it_need_a_request_for_proof() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let id = sent_request(&ctx, "2026-03-02");
+        let today = day("2026-05-14");
+        assert!(mark(
+            &ctx,
+            id,
+            &marked(EventKind::ProofSent, "2026-03-20", None, &[]),
+            today
+        )
+        .is_err());
+        let view = mark(
+            &ctx,
+            id,
+            &marked(EventKind::IdAsked, "2026-03-09", None, &[]),
+            today,
+        )
+        .unwrap();
+        assert_eq!((view.status, view.late_days), (Status::WaitingOnId, None));
+        assert!(view
+            .id_reply
+            .starts_with("Dear Northwind Air privacy team,"));
+        assert!(view.id_reply.contains("2 March 2026"));
+        let view = mark(
+            &ctx,
+            id,
+            &marked(EventKind::IdReplySent, "2026-03-12", None, &[]),
+            today,
+        )
+        .unwrap();
+        assert_eq!(
+            view.status,
+            Status::WaitingOnId,
+            "the clock stays paused (R9)"
+        );
+        let view = mark(
+            &ctx,
+            id,
+            &marked(EventKind::ProofSent, "2026-03-20", None, &[]),
+            today,
+        )
+        .unwrap();
+        assert_eq!(view.deadline.unwrap().due, Some(day("2026-04-20")));
+        assert_eq!(view.late_days, Some(24));
+    }
+
+    #[test]
+    fn changing_the_dates_moves_the_due_date_and_keeps_events_after_the_letter() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let id = sent_request(&ctx, "2026-05-14");
+        let today = day("2026-05-14");
+        let view = set_dates(&ctx, id, day("2026-05-11"), None, today).unwrap();
+        assert_eq!(view.deadline.unwrap().due, Some(day("2026-06-11")));
+        let view = set_dates(&ctx, id, day("2026-05-11"), Some(day("2026-05-13")), today).unwrap();
+        assert_eq!(
+            view.deadline.unwrap().due,
+            Some(day("2026-06-15")),
+            "13 Jun 2026 is a Saturday"
+        );
+        assert!(set_dates(&ctx, id, day("2026-05-12"), Some(day("2026-05-11")), today).is_err());
+        assert!(set_dates(&ctx, id, day("2026-05-15"), None, today).is_err());
+        mark(
+            &ctx,
+            id,
+            &marked(EventKind::Acknowledged, "2026-05-12", None, &[]),
+            today,
+        )
+        .unwrap();
+        assert!(set_dates(&ctx, id, day("2026-05-13"), None, today).is_err());
     }
 
     #[test]

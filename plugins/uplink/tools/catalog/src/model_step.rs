@@ -58,7 +58,13 @@ fn reason_in(reply: &str) -> String {
     let words = format!("{before} {after}")
         .replace("```json", " ")
         .replace("```", " ");
-    let line: String = words
+    plain_line(&words)
+}
+
+/// Model or tool text as one short line with no control characters, so
+/// nothing in it moves the terminal (SEC-INJECT).
+fn plain_line(text: &str) -> String {
+    let line: String = text
         .chars()
         .map(|c| if c.is_control() { ' ' } else { c })
         .take(MAX_REASON_CHARS)
@@ -152,8 +158,9 @@ impl ModelStep for ClaudeCode {
                 .ok_or_else(|| CatalogError::new("The model step gave no reply.")),
             Ok(done) => Err(CatalogError::new(format!(
                 "The model step stopped: {}",
-                claude_result(&done.stdout)
-                    .unwrap_or_else(|| { String::from_utf8_lossy(&done.stderr).trim().to_owned() })
+                plain_line(&claude_result(&done.stdout).unwrap_or_else(|| {
+                    String::from_utf8_lossy(&done.stderr).trim().to_owned()
+                }))
             ))),
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => Err(CatalogError::new(
                 "`claude` is not installed, so the model step cannot run.",
@@ -170,4 +177,16 @@ fn claude_result(stdout: &[u8]) -> Option<String> {
     serde_json::from_slice::<Value>(stdout)
         .ok()
         .and_then(|value| value.get("result")?.as_str().map(str::to_owned))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn model_text_reaches_the_terminal_as_one_plain_line() {
+        let line = plain_line("budget\u{1b}[2J used up\r\nstop\u{7}");
+        assert!(!line.chars().any(char::is_control), "{line:?}");
+        assert_eq!(line, "budget [2J used up stop");
+    }
 }

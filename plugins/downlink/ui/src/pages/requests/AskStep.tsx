@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 
-import { commands, type NewChoices, type RequestRow, type RequestView, type RightId, unwrap } from "@freeorbit/plugin-client";
-import { Button } from "@freeorbit/ui-kit";
+import { commands, errorText, type NewChoices, type RequestRow, type RequestView, type RightId, unwrap } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, SectionLabel } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./Requests.module.css";
-
-// The order a letter names the rights in, as the law files list them.
-const ORDER: RightId[] = ["access", "erasure", "objection", "correction"];
 
 /** Choose what to ask for, each with what it gets and what it does not (DR-06). */
 export function AskStep({
@@ -24,6 +21,7 @@ export function AskStep({
   const [rights, setRights] = useState<RightId[]>(view?.rights ?? []);
   const [correction, setCorrection] = useState(view?.correction ?? "");
   const [fresh, setFresh] = useState<NewChoices | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // A request not started yet takes its choices from where the user lives.
   useEffect(() => {
@@ -33,8 +31,8 @@ export function AskStep({
       .then((next) => {
         if (!gone) setFresh(next);
       })
-      .catch(() => {
-        if (!gone) setFresh({ law: null, choices: [] });
+      .catch((err) => {
+        if (!gone) setLoadError(errorText(err));
       });
     return () => {
       gone = true;
@@ -48,19 +46,25 @@ export function AskStep({
   const name = row.company.name;
   const articles = choices.filter((choice) => choice.article).map((choice) => `${choice.label.toLowerCase()} (article ${choice.article})`);
 
+  // The rights stay in the order the law lists them, which is the order a letter names them.
   function toggle(id: RightId) {
-    setRights((current) => ORDER.filter((each) => (each === id ? !current.includes(id) : current.includes(each))));
+    setRights((current) =>
+      choices.map((choice) => choice.id).filter((each) => (each === id ? !current.includes(id) : current.includes(each))),
+    );
   }
 
   return (
-    <div>
+    <div className={styles.stepFill}>
       <StepHelp stepId="ask" title="About choosing what to ask">
         {articles.length
           ? `Each choice rests on a right in the ${law}: ${articles.join(", ")}. They go in one letter. A copy first shows what the company holds before you ask for anything else.`
           : "Choose what you want from the company. They go in one letter. A copy first shows what the company holds before you ask for anything else."}
       </StepHelp>
-      <h3 className={styles.question}>What do you want from {name}?</h3>
-      {choices.length === 0 && <p className={styles.muted}>Loading the choices…</p>}
+      <div className={styles.sectionTop}>
+        <SectionLabel>What do you want from {name}?</SectionLabel>
+      </div>
+      {choices.length === 0 && !loadError && <p className={styles.muted}>Loading the choices…</p>}
+      <ErrorLine text={loadError} />
       <ul className={styles.choices}>
         {choices.map((choice) => (
           <li key={choice.id}>
@@ -89,8 +93,8 @@ export function AskStep({
           </li>
         ))}
       </ul>
-      <p className={styles.muted}>You can make another request to {name} later, with its own dates.</p>
       <div className={styles.actions}>
+        <span className={styles.muted}>You can make another request to {name} later, with its own dates.</span>
         <Button variant="primary" disabled={busy || !ready} onClick={() => onNext(rights, correction)}>
           Write the letter
         </Button>

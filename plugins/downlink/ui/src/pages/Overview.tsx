@@ -1,41 +1,40 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-import {
-  commands,
-  errorText,
-  openPart,
-  partHref,
-  unwrap,
-  usePolled,
-  type DownlinkOverview,
-} from "@freeorbit/plugin-client";
+import { commands, errorText, openPart, type DownlinkOverview, type RequestRow, unwrap, usePolled } from "@freeorbit/plugin-client";
 import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../plugin.ts";
 import { StepHelp } from "../StepHelp.tsx";
 import { residenceStep } from "./countries.ts";
+import { LateAndSoon } from "./LateAndSoon.tsx";
+import { blocks, blockStatuses, blockSteps, more, suggest, type Suggestion } from "./overviewParts.ts";
+import { openRequests } from "./requests/opening.ts";
+import { companiesLine, dueSoon, lateRows, rowKey } from "./requests/rows.ts";
+import { today } from "./today.ts";
 
-const NOT_STARTED = "Not started";
+/** A regulator's name after "and", such as "the Information Commissioner's Office". */
+function theName(name: string): string {
+  return name.startsWith("The ") ? `the ${name.slice(4)}` : `the ${name}`;
+}
 
-function prepareLink(label: string) {
+/** A block's button: the suggested action on the suggested block, else Open, each on the request it names (MOD-062). */
+function blockAction(block: Suggestion["block"], next: Suggestion, first: RequestRow | undefined, disabled: boolean): ReactNode {
+  const suggested = next.block === block;
+  const row = suggested ? (next.row ?? first) : first;
   return (
-    <a
-      href={partHref(PLUGIN, "prepare")}
-      onClick={(event) => {
-        event.preventDefault();
-        openPart(PLUGIN, "prepare");
-      }}
-    >
-      {label}
-    </a>
+    <Button variant={suggested ? "primary" : "quiet"} disabled={disabled} onClick={() => openRequests(row ? rowKey(row) : null)}>
+      {suggested ? next.action : "Open"}
+    </Button>
   );
 }
 
-// dr-overview-start and the start of dr-overview: the four blocks (DR-01).
-// Due dates and the late list come with chunk 30, and Follow up with 31.
-export function Overview() {
+// dr-overview-start and dr-overview: late and due soon, then the four blocks,
+// worked out from today's date on each open (DR-01). Closing, and the
+// reminder and complaint, arrive with chunk 31.
+/** The overview's data: start the journey once, then poll the overview and the requests. */
+function useOverviewData() {
   const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<DownlinkOverview | null>(null);
+  const [view, setView] = useState<{ overview: DownlinkOverview; rows: RequestRow[] } | null>(null);
   const [journeyOpen, setJourneyOpen] = useState(false);
 
   useEffect(() => {
@@ -45,7 +44,10 @@ export function Overview() {
   }, []);
 
   usePolled(
-    () => unwrap(commands.downlinkOverview()),
+    async () => {
+      const [overview, rows] = await Promise.all([unwrap(commands.downlinkOverview()), unwrap(commands.downlinkRequests(today()))]);
+      return { overview, rows };
+    },
     () => 5000,
     {
       onData: (next) => {
@@ -56,100 +58,87 @@ export function Overview() {
     },
     journeyOpen,
   );
+  return { view, error };
+}
 
-  const residence = view?.residence ?? null;
-  const companies = view?.companies ?? 0;
-  const notSent = view?.notSent ?? 0;
-  const sent = view?.sent ?? 0;
+export function Overview() {
+  const { view, error } = useOverviewData();
+  const residence = view?.overview.residence ?? null;
+  const rows = view?.rows ?? [];
+  const companies = view?.overview.companies ?? 0;
+  const now = today();
+  const next = suggest(residence, rows, now);
+  const { ask, wait, follow } = blocks(rows);
+  const status = blockStatuses(residence, rows);
+  const lead = residence?.law
+    ? `Ask companies what they hold about you. ${companiesLine(companies)}, under the ${residence.law.name}, from ${residence.countryInSentence}.`
+    : "Ask companies what they hold about you, and keep every deadline. Start with where you live.";
 
   return (
     <div>
-      <PageHeader
-        path={[{ label: "Downlink" }]}
-        title="Downlink"
-        lead="Ask companies what they hold about you, and keep every deadline. Start with where you live."
-      />
+      <PageHeader path={[{ label: "Downlink" }]} title="Downlink" lead={lead} />
       <StepHelp stepId="overview" title="About this plugin">
-        The law gives you the right to a copy of your data, to have it deleted, to stop marketing, and to correct it.
-        Downlink writes each request and keeps its dates. You send each letter yourself, and what you enter stays on
-        this computer.
+        Each block holds the requests at that stage. Downlink never sends anything for you: you send each letter and mark it
+        sent. What you enter stays on this computer.
       </StepHelp>
+      <LateAndSoon rows={[...lateRows(rows), ...dueSoon(rows, now)]} today={now} />
       <BlockGrid>
         <OverviewBlock
           title="Prepare"
           icon="prepare"
-          status={residence ? "In progress" : NOT_STARTED}
-          state={residence ? "progress" : "none"}
-          suggested={companies === 0}
-          summary="Say where you live, so the right law, deadlines, and regulator apply. Then pick the companies to ask."
+          status={status.prepare.text}
+          state={status.prepare.state}
+          suggested={next.block === "prepare"}
+          summary={
+            residence?.law && residence.regulator
+              ? `You live in ${residence.countryInSentence}, so the ${residence.law.name} applies and ${theName(residence.regulator.name)} takes complaints.`
+              : "Say where you live, so the right law, deadlines, and regulator apply. Then pick the companies to ask."
+          }
           steps={[
             { label: "Where you live", status: residenceStep(residence).note, state: residenceStep(residence).state },
-            {
-              label: "Companies",
-              status: companies > 0 ? `${companies} on your list` : "None yet",
-              state: companies > 0 ? "done" : "none",
-            },
+            { label: "Companies", status: companies ? String(companies) : "None yet", state: companies ? "done" : "none" },
           ]}
           action={
-            <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
-              {residence ? "Open Prepare" : "Say where you live"}
+            <Button variant={next.block === "prepare" ? "primary" : "quiet"} onClick={() => openPart(PLUGIN, "prepare")}>
+              {next.block === "prepare" ? next.action : "Open"}
             </Button>
           }
-          note={
-            residence
-              ? companies > 0
-                ? "You can add more companies at any time."
-                : "Next, pick the companies to ask."
-              : "One question. You can change it later."
-          }
+          note={residence ? "Add a company or change where you live." : "One question. You can change it later."}
         />
         <OverviewBlock
           title="Ask"
           icon="request"
-          status={companies === 0 ? NOT_STARTED : notSent > 0 ? "In progress" : "Done"}
-          state={companies === 0 ? "none" : notSent > 0 ? "progress" : "done"}
-          suggested={companies > 0 && notSent > 0}
+          status={status.ask.text}
+          state={status.ask.state}
+          suggested={next.block === "ask"}
           summary="Choose what to ask each company, read the letter, and send it yourself."
-          steps={[
-            {
-              label: "Requests",
-              status: companies === 0 ? "Needs a company" : notSent > 0 ? `${notSent} not sent` : "All sent",
-              state: companies === 0 ? "none" : notSent > 0 ? "waiting" : "done",
-            },
-          ]}
-          action={
-            <Button variant={companies > 0 && notSent > 0 ? "primary" : "quiet"} disabled={companies === 0} onClick={() => openPart(PLUGIN, "requests")}>
-              Open
-            </Button>
-          }
-          note={companies === 0 ? <>Needs a company first. {prepareLink("Go to Prepare")}</> : "Downlink writes each letter. You send it."}
+          steps={ask.length ? blockSteps(ask) : [{ label: "Requests", status: rows.length ? "All sent" : "Needs a company", state: rows.length ? "done" : "none" }]}
+          action={blockAction("ask", next, ask[0], rows.length === 0)}
+          note={rows.length === 0 ? "Needs a company first." : "Nothing is due until you send."}
         />
         <OverviewBlock
           title="Wait"
           icon="deadline"
-          status={sent > 0 ? "In progress" : NOT_STARTED}
-          state={sent > 0 ? "progress" : "none"}
-          summary="Each company has a legal deadline to answer, usually one month. Mark what they do as it happens."
-          steps={[{ label: "Answers due", status: sent > 0 ? `${sent} sent` : "Nothing sent yet", state: sent > 0 ? "progress" : "none" }]}
-          action={
-            <Button disabled={sent === 0} onClick={() => openPart(PLUGIN, "requests")}>
-              Open
-            </Button>
-          }
-          note="Starts when you mark a letter sent."
+          status={status.wait.text}
+          state={status.wait.state}
+          suggested={next.block === "wait"}
+          summary="Each company has until its due date to answer. Mark what they do as it happens."
+          steps={wait.length ? blockSteps(wait) : [{ label: "Answers due", status: "Nothing sent yet", state: "none" }]}
+          action={blockAction("wait", next, wait[0], wait.length === 0)}
+          aside={more(wait, "due later")}
+          note="A late company moves to Follow up."
         />
         <OverviewBlock
           title="Follow up"
           icon="followUp"
-          status={NOT_STARTED}
-          state="none"
+          status={status.follow.text}
+          state={status.follow.state}
+          suggested={next.block === "follow"}
           summary="Remind a late company, complain to the regulator, close a request, or check again months later."
-          steps={[
-            { label: "Reminders and complaints", status: "Nothing late", state: "none" },
-            { label: "Closed", status: "None", state: "none" },
-          ]}
-          action={<Button disabled>Open</Button>}
-          note="Only when a company is late or answers badly."
+          steps={[...blockSteps(follow), { label: "Closed", status: "None", state: "none" }]}
+          action={blockAction("follow", next, follow[0], follow.length === 0)}
+          aside={more(follow, "need you")}
+          note={follow.length ? "Open a request to see what is late or missing." : "Only when a company is late or answers badly."}
         />
       </BlockGrid>
       <ErrorLine text={error} />

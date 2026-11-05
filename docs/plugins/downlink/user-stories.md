@@ -169,7 +169,7 @@ Acceptance:
 - I mark the request waiting on my ID, with the date they asked. The deadline pauses, and the request says so.
 - The plugin explains what is usually reasonable: replying from the address I use with them, or logging into my account. It says a company should ask only for what it needs to be sure it is me, and that a passport or ID card is rarely needed for an online account.
 - When I send the proof, I mark it with the date. The deadline starts again from that day, by the law's rule.
-- If I think the request for proof goes too far, the plugin offers a reply that says so, which I send myself.
+- If I think the request for proof goes too far, the plugin offers a reply that says so, which I send myself. Marking it sent adds it to the request's history, with its date, and the deadline stays paused.
 - The plugin never asks for, stores, or attaches an ID document.
 - The step's help says what an ID check does to the deadline, and what to do if it seems too much.
 - The step finishes with AI off.

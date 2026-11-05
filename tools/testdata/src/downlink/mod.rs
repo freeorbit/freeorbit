@@ -12,7 +12,7 @@ use crate::TestDataPlugin;
 
 pub const SPEC_UPDATED: &str = "2026-11-05";
 pub const GENERATOR_UPDATED: &str = "2026-11-05";
-pub const SPEC_FINGERPRINT: &str = "3e394affd9a96ead";
+pub const SPEC_FINGERPRINT: &str = "97e5a95a507a4644";
 
 pub fn plugin() -> TestDataPlugin {
     TestDataPlugin {
@@ -25,6 +25,7 @@ pub fn plugin() -> TestDataPlugin {
         choose_archive,
         scenarios: scenarios::all,
         scenario_hint: |_| None,
+        scenario_today: Some(scenarios::TODAY),
         mail_server_seed: None,
     }
 }

@@ -74,6 +74,7 @@ pub fn plugin() -> TestDataPlugin {
         choose_archive,
         scenarios: scenarios::all,
         scenario_hint: scenarios::mail_server,
+        scenario_today: None,
         mail_server_seed: Some(MailServerSeed {
             users: &[GMAIL_USER],
             fill: fill_mail_server,

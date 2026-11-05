@@ -14,7 +14,7 @@ Each area has a row in this table and a section under [Area details](#area-detai
 | --- | --- | --- | --- | --- |
 | [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 |
 | [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 |
-| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress |
+| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 31 next |
 
 ## Chunks
 
@@ -24,7 +24,8 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### In progress
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
 
 ### Waiting
 
@@ -34,7 +35,6 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 30. Wait and the overview | DR-01, DR-09, DR-10, DR-11 | Downlink | Due dates by the law's rule, the status history, a part answer's ticks, an extension, the ID pause, and the whole overview with late and due soon. | None | Not started | Builds changing the sent date, from DR-08, on the Wait step. |
 | 31. Follow up | DR-12, DR-13, DR-14, DR-15 | Downlink | The reminder, the complaint with the regulator, close and reopen, and the check after an erasure. | None | Not started | |
 | 32. Records | DR-16, DR-17 | Downlink | The CSV export and removing a request or a company. | None | Not started | |
 | 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). After chunk 32. |
@@ -139,6 +139,7 @@ History:
 - 2026-11-05: chunk 27 done: the plugin, the law files, the deadline rule, Where you live, and the start overview. Deep review run, with ten findings fixed in the chunk.
 - 2026-11-05: chunk 28 done: the company importer and list, search with the user's country first, and adding, editing, and removing own companies. `dr-prepare-companies-list` accepted. Light review, three findings fixed in the chunk.
 - 2026-11-05: chunk 29 done: the Requests page with choosing what to ask, the letter from the law's template, the details offer, sending by draft, form, or saved letter, Mark sent, and requests kept by hand. `dr-requests-letter-offer` and `dr-requests-letter-by-hand` accepted. Light review, four findings fixed in the chunk.
+- 2026-11-05: chunk 30 done: due dates by the law's rule, the progress timeline, marks with their dates, part answers and their ticks, extensions capped by the law, the ID pause with the too-much reply, Change the dates, and the whole overview with late and due soon. The frame check (`frames.mjs`) and the fixed scenario day came out of it. Deep review: sixteen findings fixed in the chunk, MOD-065 deferred to chunk 31.
 
 Why this order: the plugin and where the user lives come first, because every deadline needs a law. Companies come next, then the letter, then the wait, because each needs the one before. The overview is whole once requests can be late. Follow-up and records reuse the request history. The hand-over waits until Downlink's journey works without it. The assistant is last, as an opt-in.
 

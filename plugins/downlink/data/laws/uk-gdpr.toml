@@ -32,6 +32,13 @@ Please answer without undue delay, and at the latest within one month of receivi
 sign_off = """
 Kind regards,
 {name}"""
+id_reply = """
+Dear {company} privacy team,
+
+You asked for proof of who I am for my request of {sent_date}. The UK GDPR lets you ask only for what you need to be sure the request is mine. I am writing from the address I use with you, which should be enough. Please answer my request without further proof.
+
+Kind regards,
+{name}"""
 
 [[right]]
 id = "access"
@@ -39,6 +46,7 @@ label = "A copy of my data"
 gets = "What they hold, why, who they shared it with, and how long they keep it."
 does_not = "It does not change anything."
 article = "15"
+answer = ["A copy of the data", "Why they use it", "Who they shared it with", "How long they keep it", "Where it came from, if not from you", "Your rights, and how to complain"]
 part = """
 Under article 15 of the UK GDPR, please confirm whether you process personal data about me, and if you do, send me a copy of all of it. Please also tell me the purposes, the kinds of data, who you have shared it with or will share it with, how long you will keep it, where it came from if not from me, and whether you make automated decisions about me, including profiling."""
 
@@ -48,6 +56,7 @@ label = "Delete my data"
 gets = "They delete what they hold about you, and tell anyone they shared it with."
 does_not = "They may keep what another law makes them keep, such as invoices, and it may close your account."
 article = "17"
+answer = ["Confirmation that the data is deleted", "What they kept, and the law that makes them keep it", "Who they told to delete it too"]
 part = """
 Under article 17 of the UK GDPR, please delete all personal data you hold about me. Where I gave consent, I withdraw it. If you shared my data with others, please pass this request on to them, as article 19 requires, and tell me who they are. If you keep any data, please tell me what and why."""
 
@@ -57,6 +66,7 @@ label = "Stop marketing"
 gets = "They must stop using your data for marketing, including profiling for it."
 does_not = "It does not close your account."
 article = "21"
+answer = ["Confirmation that they stopped using your data for marketing"]
 part = """
 Under article 21(2) of the UK GDPR, I object to the use of my personal data for direct marketing, including profiling for it. Where I gave consent to marketing, I withdraw it. Please tell me before this would close an account or end a contract I have with you."""
 
@@ -66,6 +76,7 @@ label = "Correct my data"
 gets = "They fix data about you that is wrong, and tell anyone they shared it with."
 does_not = "Say what is wrong and what it should say."
 article = "16"
+answer = ["Confirmation that the data is corrected", "Who they told about the correction"]
 part = """
 Under article 16 of the UK GDPR, please correct the following personal data about me:
 {correction}

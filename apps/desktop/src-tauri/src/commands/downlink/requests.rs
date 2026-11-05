@@ -4,7 +4,8 @@ use std::path::Path;
 
 use freeorbit_core::Core;
 use freeorbit_downlink::{
-    Date, Details, Due, NewChoices, RequestRow, RequestView, RightId, SentBy, LETTER_FILE,
+    Date, Details, Due, NewChoices, RequestMark, RequestRow, RequestView, RightId, SentBy,
+    LETTER_FILE,
 };
 use tauri::State;
 
@@ -13,9 +14,12 @@ use super::{CommandError, DOWNLINK};
 /// Every request, and every company with none yet (DR-06, DR-08).
 #[tauri::command]
 #[specta::specta]
-pub fn downlink_requests(core: State<'_, Core>) -> Result<Vec<RequestRow>, CommandError> {
+pub fn downlink_requests(
+    core: State<'_, Core>,
+    today: Date,
+) -> Result<Vec<RequestRow>, CommandError> {
     let ctx = core.context(DOWNLINK)?;
-    Ok(freeorbit_downlink::requests(&ctx)?)
+    Ok(freeorbit_downlink::requests(&ctx, today)?)
 }
 
 /// Start a request to a company on the list (DR-06).
@@ -141,4 +145,33 @@ pub fn downlink_due_preview(
 pub fn downlink_new_choices(core: State<'_, Core>) -> Result<NewChoices, CommandError> {
     let ctx = core.context(DOWNLINK)?;
     Ok(freeorbit_downlink::new_choices(&ctx)?)
+}
+
+/// Record what the company did, or the reply about proof (DR-10, DR-11).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_mark(
+    core: State<'_, Core>,
+    id: u32,
+    mark: RequestMark,
+    today: Date,
+) -> Result<RequestView, CommandError> {
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::mark(&ctx, id, &mark, today)?)
+}
+
+/// Change the day the letter went and the day the company got it (DR-08, DR-09).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_set_dates(
+    core: State<'_, Core>,
+    id: u32,
+    sent: Date,
+    received: Option<Date>,
+    today: Date,
+) -> Result<RequestView, CommandError> {
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::set_dates(
+        &ctx, id, sent, received, today,
+    )?)
 }

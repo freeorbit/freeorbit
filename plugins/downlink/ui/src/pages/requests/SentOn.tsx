@@ -46,8 +46,8 @@ export function SentOn({
   }
 
   return (
-    <>
-      <h3 className={styles.question}>Did you send it?</h3>
+    <div className={styles.sendBox}>
+      <div className={styles.sendTitle}>Did you send it?</div>
       <div className={styles.formRow}>
         <label htmlFor="sent-on" className={styles.formLabel}>
           Sent on:
@@ -74,16 +74,16 @@ export function SentOn({
           <p className={styles.muted}>{dueLine(view.law === null, due, by, sentOn === today())}</p>
         </div>
       </div>
-      <div className={styles.actions}>
-        <span className={styles.muted}>The letter is kept as it is now.</span>
-        <Button disabled={busy} onClick={onBack}>
-          Back
-        </Button>
+      <div className={styles.sendActions}>
         <Button variant="primary" disabled={busy} onClick={() => void markSent()}>
           Mark sent
         </Button>
+        <span className={styles.muted}>The letter is kept as it is now.</span>
+        <Button className={styles.pushRight} disabled={busy} onClick={onBack}>
+          Back
+        </Button>
       </div>
       <ErrorLine text={error} />
-    </>
+    </div>
   );
 }

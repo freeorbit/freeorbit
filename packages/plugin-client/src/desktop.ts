@@ -37,7 +37,7 @@ export async function pickSaveTarget(options: {
 /** Tests set `window.__freeorbitLinkStub` to an array, and links are recorded there instead of opened (the link-stub rule). */
 type LinkStubWindow = { __freeorbitLinkStub?: string[] };
 
-/** Open a web address in the browser. Only http and https leave the app, and the capability allows nothing else. */
+/** Open a web address in the browser. Only http and https go to the browser. The capability also allows mailto:, for `openMailDraft`. */
 export async function openWebAddress(address: string): Promise<void> {
   if (!isWebAddress(address)) return;
   const stub = (globalThis as LinkStubWindow).__freeorbitLinkStub;

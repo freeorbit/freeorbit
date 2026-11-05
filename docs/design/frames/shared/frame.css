@@ -1659,6 +1659,66 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   white-space: nowrap;
 }
 
+/* A request's progress, as a vertical timeline: a filled dot for each thing
+   that happened, then one hollow dot for what comes next (decided 2026-11-05). */
+.timeline {
+  margin: 0;
+  padding: 0 0 0 22px;
+  list-style: none;
+  font-size: var(--font-size-small);
+}
+.timeline > li {
+  position: relative;
+  padding-bottom: var(--space-3);
+}
+.timeline > li:last-child {
+  padding-bottom: 0;
+}
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: -21px;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.timeline > li::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 2px;
+  left: -16px;
+  width: 1px;
+  background: var(--color-border-strong);
+}
+.timeline > li:last-child::after {
+  display: none;
+}
+.timeline > li.next::before {
+  border: 2px solid var(--color-border-strong);
+  background: transparent;
+}
+.timeline > li.next.late::before {
+  border-color: var(--color-status-waiting);
+}
+.timeline .when {
+  display: block;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.timeline .what {
+  color: var(--color-text);
+}
+.timeline > li.next .what {
+  color: var(--color-text-secondary);
+}
+.timeline > li.next.late .what {
+  color: var(--color-status-waiting);
+}
+
 /* A letter or message the user can edit. */
 .field.letter {
   min-height: 160px;

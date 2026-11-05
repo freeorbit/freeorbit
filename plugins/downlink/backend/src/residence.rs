@@ -60,6 +60,8 @@ pub struct CountryChoice {
 pub struct Residence {
     pub country: String,
     pub country_name: String,
+    /// The name as it reads in a sentence, such as "the United Kingdom".
+    pub country_in_sentence: String,
     pub state: Option<String>,
     pub state_name: Option<String>,
     /// None when the country is not covered: records by hand, no due date.
@@ -157,6 +159,11 @@ fn view(laws: &Laws, country: &str, state: Option<&str>) -> Option<Residence> {
     Some(Residence {
         country: named.code.clone(),
         country_name: named.name.clone(),
+        country_in_sentence: if named.the {
+            format!("the {}", named.name)
+        } else {
+            named.name.clone()
+        },
         state: regulator.and_then(|regulator| regulator.state.clone()),
         state_name: regulator.and_then(|regulator| regulator.state_name.clone()),
         law: law.map(law_view),

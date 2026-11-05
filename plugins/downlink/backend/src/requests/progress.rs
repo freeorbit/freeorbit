@@ -1,0 +1,343 @@
+//! What happened to a sent request, and the deadline that follows from it
+//! (DR-09 to DR-11). Each thing the company did is an event with its date.
+//! The status and the due date are worked out from the events every time,
+//! so they never disagree with the history.
+
+use serde::{Deserialize, Serialize};
+use specta::Type;
+
+use super::SentBy;
+use crate::dates::{due_date, Date};
+use crate::laws::Law;
+
+/// Something the company did, or the user did in reply, after the letter went (DR-10, DR-11).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum EventKind {
+    Acknowledged,
+    IdAsked,
+    ProofSent,
+    IdReplySent,
+    Extended,
+    Answered,
+    Refused,
+}
+
+impl EventKind {
+    pub(super) fn as_str(self) -> &'static str {
+        match self {
+            EventKind::Acknowledged => "acknowledged",
+            EventKind::IdAsked => "id-asked",
+            EventKind::ProofSent => "proof-sent",
+            EventKind::IdReplySent => "id-reply-sent",
+            EventKind::Extended => "extended",
+            EventKind::Answered => "answered",
+            EventKind::Refused => "refused",
+        }
+    }
+
+    pub(super) fn parse(text: &str) -> Option<Self> {
+        [
+            EventKind::Acknowledged,
+            EventKind::IdAsked,
+            EventKind::ProofSent,
+            EventKind::IdReplySent,
+            EventKind::Extended,
+            EventKind::Answered,
+            EventKind::Refused,
+        ]
+        .into_iter()
+        .find(|kind| kind.as_str() == text)
+    }
+}
+
+/// One event, as stored.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Event {
+    pub id: u32,
+    pub kind: EventKind,
+    pub on: Date,
+    pub note: String,
+    /// The reference for Acknowledged, the company's date for Extended, the
+    /// ticks for Answered (their numbers, comma-separated), or the reason for Refused.
+    pub value: Option<String>,
+}
+
+/// Where a request stands, worked out from its events (DR-10). Late is never stored.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum Status {
+    NotSent,
+    Sent,
+    Acknowledged,
+    WaitingOnId,
+    Extended,
+    AnsweredInFull,
+    AnsweredInPart,
+    Refused,
+}
+
+/// When an answer is due, and whether the clock is running (DR-09, DR-11).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Deadline {
+    /// The day the company got it: the user's date, or the rule's.
+    pub received: Date,
+    /// For post with no arrival day entered, the received day is a guess.
+    pub received_is_guess: bool,
+    /// The due date when the letter went, before anything the company did.
+    pub first_due: Date,
+    /// None while the clock is paused for proof of identity.
+    pub due: Option<Date>,
+    /// The latest due date the law allows from the current start.
+    pub cap: Date,
+    /// The date the company gave when it claimed more time, kept even past the cap.
+    pub claimed: Option<Date>,
+}
+
+/// The day the company got a letter: the day the user gave, or the law's rule.
+pub(super) fn received(law: &Law, sent: Date, by: SentBy, entered: Option<Date>) -> (Date, bool) {
+    match (entered, by) {
+        (Some(day), _) => (day, false),
+        (None, SentBy::Post) => (sent.add_days(i64::from(law.rule.post_days)), true),
+        (None, SentBy::Email | SentBy::Form) => (sent, false),
+    }
+}
+
+/// The deadline after every event, in date order (DR-09 to DR-11).
+pub(super) fn deadline(
+    law: &Law,
+    sent: Date,
+    by: SentBy,
+    entered: Option<Date>,
+    events: &[Event],
+) -> Deadline {
+    let (received, guess) = received(law, sent, by, entered);
+    let months = law.rule.months;
+    let longest = months + law.rule.extension_months;
+    let mut start = received;
+    let first_due = due_date(start, months);
+    let mut due = Some(first_due);
+    let mut cap = due_date(start, longest);
+    let mut claimed = None;
+    for event in ordered(events) {
+        match event.kind {
+            EventKind::IdAsked => due = None,
+            EventKind::ProofSent => {
+                // The clock starts again from the day the proof went, by the law's rule.
+                start = event.on;
+                due = Some(due_date(start, months));
+                cap = due_date(start, longest);
+            }
+            EventKind::Extended => {
+                let asked = event
+                    .value
+                    .as_deref()
+                    .and_then(|text| text.parse::<Date>().ok());
+                claimed = asked;
+                if let Some(asked) = asked {
+                    due = Some(asked.min(cap));
+                }
+            }
+            _ => {}
+        }
+    }
+    Deadline {
+        received,
+        received_is_guess: guess && entered.is_none(),
+        first_due,
+        due,
+        cap,
+        claimed,
+    }
+}
+
+/// Events sorted by date, keeping the order they were entered on one day.
+pub(super) fn ordered(events: &[Event]) -> Vec<&Event> {
+    let mut sorted: Vec<&Event> = events.iter().collect();
+    sorted.sort_by_key(|event| (event.on, event.id));
+    sorted
+}
+
+/// The ticks of an answer: which of the full answer's items came.
+pub(super) fn ticks(value: Option<&str>) -> Vec<u32> {
+    value
+        .unwrap_or_default()
+        .split(',')
+        .filter_map(|tick| tick.trim().parse().ok())
+        .collect()
+}
+
+/// Where the request stands after its events. `items` is how many things a full answer has.
+pub(super) fn status(sent: bool, events: &[Event], items: usize) -> Status {
+    if !sent {
+        return Status::NotSent;
+    }
+    let mut status = Status::Sent;
+    let mut before_id = Status::Sent;
+    for event in ordered(events) {
+        status = match event.kind {
+            EventKind::Acknowledged => Status::Acknowledged,
+            EventKind::IdAsked => {
+                before_id = status;
+                Status::WaitingOnId
+            }
+            EventKind::ProofSent => before_id,
+            EventKind::IdReplySent => status,
+            EventKind::Extended => Status::Extended,
+            EventKind::Answered => {
+                if ticks(event.value.as_deref()).len() >= items {
+                    Status::AnsweredInFull
+                } else {
+                    Status::AnsweredInPart
+                }
+            }
+            EventKind::Refused => Status::Refused,
+        };
+    }
+    status
+}
+
+/// Whether the company still owes an answer, so the request can be late.
+pub(super) fn owes_answer(status: Status) -> bool {
+    matches!(
+        status,
+        Status::Sent | Status::Acknowledged | Status::Extended
+    )
+}
+
+/// Days late on `today`, or None when it is not late (DR-01, DR-09).
+pub(super) fn days_late(status: Status, deadline: Option<&Deadline>, today: Date) -> Option<i32> {
+    let due = deadline?.due?;
+    let late = i32::try_from(due.days_until(today)).unwrap_or(i32::MAX);
+    (owes_answer(status) && late > 0).then_some(late)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::laws::shipped;
+
+    fn law() -> &'static Law {
+        shipped().law("gdpr").unwrap()
+    }
+
+    fn day(text: &str) -> Date {
+        text.parse().unwrap()
+    }
+
+    fn event(id: u32, kind: EventKind, on: &str, value: Option<&str>) -> Event {
+        Event {
+            id,
+            kind,
+            on: day(on),
+            note: String::new(),
+            value: value.map(str::to_owned),
+        }
+    }
+
+    #[test]
+    fn a_request_for_proof_pauses_the_clock_and_proof_starts_it_again() {
+        // R2 and R3: sent 2 Mar, ID asked 9 Mar, proof sent 20 Mar.
+        let asked = [event(1, EventKind::IdAsked, "2026-03-09", None)];
+        let paused = deadline(law(), day("2026-03-02"), SentBy::Email, None, &asked);
+        assert_eq!(paused.due, None);
+        assert_eq!(status(true, &asked, 6), Status::WaitingOnId);
+        assert_eq!(
+            days_late(Status::WaitingOnId, Some(&paused), day("2026-05-14")),
+            None
+        );
+        let proved = [
+            asked[0].clone(),
+            event(2, EventKind::ProofSent, "2026-03-20", None),
+        ];
+        let restarted = deadline(law(), day("2026-03-02"), SentBy::Email, None, &proved);
+        assert_eq!(restarted.due, Some(day("2026-04-20")));
+        assert_eq!(status(true, &proved, 6), Status::Sent);
+        assert_eq!(
+            days_late(Status::Sent, Some(&restarted), day("2026-05-14")),
+            Some(24)
+        );
+    }
+
+    #[test]
+    fn an_extension_moves_the_due_date_only_as_far_as_the_law_allows() {
+        // R4 and R5: sent 16 Mar, three months at most is 16 Jun.
+        let within = [event(
+            1,
+            EventKind::Extended,
+            "2026-04-01",
+            Some("2026-06-12"),
+        )];
+        let at = deadline(law(), day("2026-03-16"), SentBy::Email, None, &within);
+        assert_eq!(at.due, Some(day("2026-06-12")));
+        let past = [event(
+            1,
+            EventKind::Extended,
+            "2026-04-01",
+            Some("2026-07-31"),
+        )];
+        let capped = deadline(law(), day("2026-03-16"), SentBy::Email, None, &past);
+        assert_eq!(capped.due, Some(day("2026-06-16")));
+        assert_eq!(capped.claimed, Some(day("2026-07-31")));
+        assert_eq!(status(true, &past, 6), Status::Extended);
+    }
+
+    #[test]
+    fn an_answer_with_every_tick_is_full_and_one_missing_is_in_part() {
+        let full = [event(
+            1,
+            EventKind::Answered,
+            "2026-05-02",
+            Some("0,1,2,3,4,5"),
+        )];
+        assert_eq!(status(true, &full, 6), Status::AnsweredInFull);
+        let part = [event(1, EventKind::Answered, "2026-04-30", Some("0,1"))];
+        assert_eq!(status(true, &part, 6), Status::AnsweredInPart);
+        assert_eq!(
+            days_late(Status::AnsweredInPart, None, day("2026-05-14")),
+            None
+        );
+    }
+
+    #[test]
+    fn a_reply_that_proof_asks_too_much_leaves_the_clock_paused() {
+        // R9: the reply goes, and the request still waits on the user's ID.
+        let events = [
+            event(1, EventKind::IdAsked, "2026-03-09", None),
+            event(2, EventKind::IdReplySent, "2026-03-12", None),
+        ];
+        assert_eq!(status(true, &events, 6), Status::WaitingOnId);
+        assert_eq!(
+            deadline(law(), day("2026-03-02"), SentBy::Email, None, &events).due,
+            None
+        );
+    }
+
+    #[test]
+    fn the_received_day_is_the_users_or_the_rules_and_events_go_in_date_order() {
+        let entered = deadline(
+            law(),
+            day("2026-06-01"),
+            SentBy::Post,
+            Some(day("2026-06-04")),
+            &[],
+        );
+        assert!(!entered.received_is_guess);
+        assert_eq!(
+            entered.due,
+            Some(day("2026-07-06")),
+            "4 Jul 2026 is a Saturday"
+        );
+        let guessed = deadline(law(), day("2026-06-01"), SentBy::Post, None, &[]);
+        assert!(guessed.received_is_guess);
+        // Entered out of order, acknowledged after answered, still reads in date order.
+        let events = [
+            event(1, EventKind::Answered, "2026-05-02", Some("0,1,2,3,4,5")),
+            event(2, EventKind::Acknowledged, "2026-04-09", None),
+        ];
+        assert_eq!(status(true, &events, 6), Status::AnsweredInFull);
+        assert_eq!(status(false, &events, 6), Status::NotSent);
+    }
+}

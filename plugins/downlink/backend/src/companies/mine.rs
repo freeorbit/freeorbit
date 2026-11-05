@@ -101,6 +101,15 @@ pub fn my_companies(ctx: &PluginContext) -> Result<Vec<MyCompany>, PluginError> 
     })
 }
 
+/// One company on the user's list, by id.
+pub fn my_company(ctx: &PluginContext, id: u32) -> Result<MyCompany, PluginError> {
+    ctx.with_db(|conn| {
+        conn.query_row(&format!("{SELECT} WHERE id = ?1"), [id], read_company)
+            .optional()?
+            .ok_or_else(|| PluginError::Other("That company is no longer on your list.".into()))
+    })
+}
+
 fn by_name(
     conn: &Connection,
     name: &str,

@@ -94,6 +94,8 @@ pub struct Right {
     pub gets: String,
     pub does_not: String,
     pub article: String,
+    /// What a full answer to this right contains, which the user ticks (DR-10).
+    pub answer: Vec<String>,
     pub part: String,
 }
 
@@ -106,6 +108,8 @@ pub struct LetterParts {
     pub reference: String,
     pub closing: String,
     pub sign_off: String,
+    /// The reply when a company asks for more proof than it needs (DR-11).
+    pub id_reply: String,
 }
 
 /// One law file.
@@ -322,6 +326,21 @@ mod tests {
                 "{}",
                 law.id
             );
+            let access = law
+                .rights
+                .iter()
+                .find(|right| right.id == RightId::Access)
+                .unwrap();
+            assert_eq!(
+                access.answer.len(),
+                6,
+                "a full answer to access has six things"
+            );
+            assert!(law.rights.iter().all(|right| !right.answer.is_empty()));
+            assert!(
+                law.letter.id_reply.contains("{sent_date}")
+                    && law.letter.id_reply.contains("{name}")
+            );
         }
         assert_eq!(
             shipped().law("uk-gdpr").map(|law| law.name.as_str()),
@@ -335,7 +354,7 @@ mod tests {
             .iter()
             .map(|id| {
                 format!(
-                    "[[right]]\nid = \"{id}\"\nlabel = \"x\"\ngets = \"x\"\ndoes_not = \"x\"\narticle = \"1\"\npart = \"x\"\n"
+                    "[[right]]\nid = \"{id}\"\nlabel = \"x\"\ngets = \"x\"\ndoes_not = \"x\"\narticle = \"1\"\nanswer = [\"x\"]\npart = \"x\"\n"
                 )
             })
             .collect();
@@ -344,7 +363,7 @@ mod tests {
                 "id = \"{id}\"\nname = \"x\"\nfull_name = \"x\"\nchecked = \"2026-11-04\"\n\
                  [rule]\nmonths = 1\nextension_months = 2\npost_days = 3\nid_rule = \"restart\"\n\
                  words = \"x\"\nextension_words = \"x\"\n\
-                 [letter]\nopening = \"x\"\ndetails = \"x\"\nreference = \"x\"\nclosing = \"x\"\nsign_off = \"x\"\n\
+                 [letter]\nopening = \"x\"\ndetails = \"x\"\nreference = \"x\"\nclosing = \"x\"\nsign_off = \"x\"\nid_reply = \"x\"\n\
                  {rights}\
                  [[regulator]]\ncountry = \"NL\"\nname = \"x\"\ncomplaint_page = \"https://x.test\"\nsource = \"x\"\n"
             )
