@@ -42,13 +42,14 @@ The first release of Freeorbit, a desktop app that puts you in control of your d
 - **Uplink:** Choose a new email provider, set up the new mailbox, and move your mail, contacts, and calendar from a Google Takeout archive or straight from Gmail.
 - **Uplink:** Scan your mail for the services still tied to your Gmail address, sort them, and work through them as a checklist with a guide for each. Export the checklist to Markdown or CSV.
 - **Uplink:** Set up forwarding and filters, tell your contacts your new address, then watch for stragglers before you retire the old account.
+- **Uplink:** Send the services on your checklist to Downlink, after seeing every row that goes. Downlink adds each one once, matched to its company list where it can, and neither plugin reads the other's data.
 - **Downlink:** Pick a company, choose your rights, and get a filled request letter to send by email, web form, or post.
 - **Downlink:** Track each request's legal deadline, with reminders, complaints to the regulator, and an export of every request to CSV.
+- **Downlink:** With the assistant on, ask whether a company's reply answers what you asked, ask about your rights on any step, and have your letter reworded. The reworded letter waits beside yours until you choose it, and Downlink warns you when it no longer names what you asked for or the deadline. None of this is legal advice, and nothing is ticked or marked for you.
 - An optional assistant runs on this computer with Ollama or a model you download, or in the cloud if you opt in. It helps compare providers, explain a row, and draft notes and guides.
 - Encrypted backup and restore, and moving the data folder, from Settings.
 - Choose the look: light or dark, color scheme, density, font, text size, and corners. The window works down to 800 by 560.
 
 ### Known issues
 - A Google Takeout made in a language other than English is read as having no mail.
-- Uplink cannot yet hand its services over to Downlink.
 - The Windows installer has not been tried on Windows yet.
