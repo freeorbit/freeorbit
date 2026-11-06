@@ -2,7 +2,7 @@
 //! reads. Serde writes the TOML, so no text from a model can change its
 //! structure (SEC-INJECT).
 
-use freeorbit_uplink::{Catalog, GuideBody, GuideSection, GuideSource};
+use freeorbit_uplink::{Catalog, GuideBody, GuideSection, GuideSource, TaskGuide, TaskId};
 use serde::Serialize;
 
 use crate::error::{CatalogError, Result};
@@ -19,6 +19,12 @@ pub struct GuideFile {
     pub checked: Option<String>,
     pub sources: Vec<GuideSource>,
     pub sections: Vec<GuideSection>,
+    /// The other three tasks, in tab order (GM-16).
+    pub tasks: Vec<(TaskId, TaskGuide)>,
+    /// The task the guide names as suggested (GM-34).
+    pub suggested: Option<TaskId>,
+    /// The service's help page, for a task not covered.
+    pub help: Option<String>,
 }
 
 impl GuideFile {
@@ -33,6 +39,9 @@ impl GuideFile {
             checked: service.checked.clone(),
             sources: service.sources.clone(),
             sections: service.sections.clone(),
+            tasks: service.tasks.clone(),
+            suggested: service.suggested,
+            help: service.help.clone(),
         })
     }
 
@@ -51,6 +60,8 @@ impl GuideFile {
             domains: &self.domains,
             addresses: &self.addresses,
             checked: self.checked.as_deref(),
+            suggested: self.suggested.map(TaskId::id),
+            help: self.help.as_deref(),
             source: self
                 .sources
                 .iter()
@@ -60,6 +71,11 @@ impl GuideFile {
                 })
                 .collect(),
             section: self.sections.iter().map(OutSection::new).collect(),
+            task: self
+                .tasks
+                .iter()
+                .map(|(task, guide)| OutTask::new(*task, guide))
+                .collect(),
         }
     }
 
@@ -107,10 +123,66 @@ struct OutFile<'a> {
     addresses: &'a [String],
     #[serde(skip_serializing_if = "Option::is_none")]
     checked: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    suggested: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    help: Option<&'a str>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     source: Vec<OutLink<'a>>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     section: Vec<OutSection<'a>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    task: Vec<OutTask<'a>>,
+}
+
+fn is_true(value: &bool) -> bool {
+    *value
+}
+
+/// One of the other tasks as the file writes it (GM-16).
+#[derive(Serialize)]
+struct OutTask<'a> {
+    id: &'a str,
+    /// Written only when false, as the loader takes true by default.
+    #[serde(skip_serializing_if = "is_true")]
+    covered: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    checked: Option<&'a str>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    source: Vec<OutLink<'a>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    section: Vec<OutSection<'a>>,
+}
+
+impl<'a> OutTask<'a> {
+    fn new(task: TaskId, guide: &'a TaskGuide) -> Self {
+        match guide {
+            TaskGuide::Covered {
+                sections,
+                sources,
+                checked,
+            } => Self {
+                id: task.id(),
+                covered: true,
+                checked: checked.as_deref(),
+                source: sources
+                    .iter()
+                    .map(|s| OutLink {
+                        label: &s.label,
+                        address: &s.address,
+                    })
+                    .collect(),
+                section: sections.iter().map(OutSection::new).collect(),
+            },
+            TaskGuide::NotCovered => Self {
+                id: task.id(),
+                covered: false,
+                checked: None,
+                source: Vec::new(),
+                section: Vec::new(),
+            },
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -189,6 +261,28 @@ mod tests {
                     links: Vec::new(),
                 },
             ],
+            tasks: vec![
+                (
+                    TaskId::OtherEmails,
+                    TaskGuide::Covered {
+                        sections: vec![GuideSection {
+                            heading: "Alerts".into(),
+                            body: GuideBody::Steps {
+                                steps: vec!["Open Alerts.".into()],
+                            },
+                            links: Vec::new(),
+                        }],
+                        sources: vec![GuideSource {
+                            label: "Alerts help".into(),
+                            address: "https://help.lumen.test/alerts".into(),
+                        }],
+                        checked: Some("2026-11-07".into()),
+                    },
+                ),
+                (TaskId::Unsubscribe, TaskGuide::NotCovered),
+            ],
+            suggested: Some(TaskId::Unsubscribe),
+            help: Some("https://help.lumen.test/".into()),
         }
     }
 

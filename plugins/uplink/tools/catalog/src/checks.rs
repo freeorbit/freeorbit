@@ -3,12 +3,14 @@
 
 use std::collections::BTreeSet;
 
-use freeorbit_uplink::{Category, GuideBody, GuideSection, GuideSource};
+use freeorbit_uplink::{Category, GuideBody, GuideSection, GuideSource, TaskGuide, TaskId};
 use reqwest::Url;
 
 use crate::error::{CatalogError, Result};
 use crate::pages::{PageAnswer, Pages};
-use crate::response::{guide_section, Response, SignInEmail, WireLink, WireSection};
+use crate::response::{
+    guide_section, Coverage, Response, SignInEmail, Suggested, WireLink, WireSection, WireTask,
+};
 use crate::service_file::GuideFile;
 use crate::state::SourceEntry;
 
@@ -25,6 +27,8 @@ pub struct Subject<'a> {
     pub domains: &'a [String],
     /// The guide as it stands. None for a new service.
     pub current: Option<&'a GuideFile>,
+    /// The category the mail kinds settled for a new service (GM-14).
+    pub decided: Option<&'a str>,
 }
 
 /// A response that passed: the guide it leaves, and its pages.
@@ -34,6 +38,10 @@ pub struct CheckedResponse {
     pub sections: Vec<GuideSection>,
     pub sources: Vec<GuideSource>,
     pub hashes: Vec<SourceEntry>,
+    /// The other three tasks, in tab order (GM-16).
+    pub tasks: Vec<(TaskId, TaskGuide)>,
+    pub suggested: Option<TaskId>,
+    pub help: Option<String>,
 }
 
 fn refuse<T>(reason: impl Into<String>) -> Result<T> {
@@ -64,13 +72,193 @@ pub fn check_response(
             address: source.address.trim().to_owned(),
         })
         .collect();
-    let hashes = read_pages(&sources, &sections, pages)?;
+    let mut hashes = read_pages(&sources, &sections, pages)?;
+    let tasks = other_tasks(response, subject, pages, &mut hashes)?;
+    let help = help_page(response, subject.domains, pages)?;
     Ok(CheckedResponse {
         category,
         sections,
         sources,
         hashes,
+        tasks,
+        suggested: match response.suggested {
+            Suggested::ChangeEmail => Some(TaskId::ChangeEmail),
+            Suggested::Unsubscribe => Some(TaskId::Unsubscribe),
+            Suggested::None => None,
+        },
+        help,
     })
+}
+
+/// The other three tasks, each answered once (GM-16). A covered task passes
+/// the same checks as Change email: sections, sources on the service's
+/// domains, and every page answering.
+fn other_tasks(
+    response: &Response,
+    subject: Subject<'_>,
+    pages: &dyn Pages,
+    hashes: &mut Vec<SourceEntry>,
+) -> Result<Vec<(TaskId, TaskGuide)>> {
+    if let Some(stray) = response
+        .other_tasks
+        .iter()
+        .find(|a| TaskId::parse(&a.task).is_none_or(|t| t == TaskId::ChangeEmail))
+    {
+        return refuse(format!("`{}` is not one of the other tasks.", stray.task));
+    }
+    let mut tasks = Vec::new();
+    for task in TaskId::ALL
+        .into_iter()
+        .filter(|t| *t != TaskId::ChangeEmail)
+    {
+        let answers: Vec<&WireTask> = response
+            .other_tasks
+            .iter()
+            .filter(|a| a.task == task.id())
+            .collect();
+        let [answer] = answers.as_slice() else {
+            return refuse(format!("other_tasks needs `{}` once.", task.id()));
+        };
+        tasks.push((
+            task,
+            one_task(task, answer, response, subject, pages, hashes)?,
+        ));
+    }
+    Ok(tasks)
+}
+
+fn one_task(
+    task: TaskId,
+    answer: &WireTask,
+    response: &Response,
+    subject: Subject<'_>,
+    pages: &dyn Pages,
+    hashes: &mut Vec<SourceEntry>,
+) -> Result<TaskGuide> {
+    let name = task.id();
+    let sources_of = |sources: &[WireLink]| -> Result<Vec<GuideSource>> {
+        check_task_sources(sources, response, subject.domains, name)?;
+        Ok(sources
+            .iter()
+            .map(|s| GuideSource {
+                label: s.label.trim().to_owned(),
+                address: s.address.trim().to_owned(),
+            })
+            .collect())
+    };
+    if answer.unchanged {
+        if !answer.sections.is_empty() {
+            return refuse(format!(
+                "An unchanged `{name}` has no sections in its response."
+            ));
+        }
+        let current = subject
+            .current
+            .and_then(|guide| guide.tasks.iter().find(|(t, _)| *t == task))
+            .map(|(_, guide)| guide.clone());
+        return match current {
+            Some(TaskGuide::Covered { sections, .. }) => {
+                let sources = sources_of(&answer.sources)?;
+                hashes.extend(read_pages(&sources, &sections, pages)?);
+                Ok(TaskGuide::Covered {
+                    sections,
+                    sources,
+                    checked: None,
+                })
+            }
+            Some(TaskGuide::NotCovered) => Ok(TaskGuide::NotCovered),
+            None => refuse(format!("There is no `{name}` guide to leave unchanged.")),
+        };
+    }
+    match answer.coverage {
+        Some(Coverage::NotInSources) => {
+            if !answer.sections.is_empty() || !answer.sources.is_empty() {
+                return refuse(format!(
+                    "`{name}` is not in the sources, so it has no sections or sources."
+                ));
+            }
+            Ok(TaskGuide::NotCovered)
+        }
+        Some(Coverage::Covered) => {
+            if answer.sections.is_empty() || answer.sections.len() > MAX_SECTIONS {
+                return refuse(format!("`{name}` needs 1 to {MAX_SECTIONS} sections."));
+            }
+            let sections: Vec<GuideSection> =
+                answer.sections.iter().map(section).collect::<Result<_>>()?;
+            let sources = sources_of(&answer.sources)?;
+            hashes.extend(read_pages(&sources, &sections, pages)?);
+            Ok(TaskGuide::Covered {
+                sections,
+                sources,
+                checked: None,
+            })
+        }
+        None => refuse(format!(
+            "`{name}` needs a coverage: covered or not-in-sources."
+        )),
+    }
+}
+
+/// A task's sources: 1 to the limit, each a public https page, one on the
+/// service's domains unless the response says why not.
+fn check_task_sources(
+    sources: &[WireLink],
+    response: &Response,
+    domains: &[String],
+    task: &str,
+) -> Result<()> {
+    if sources.is_empty() || sources.len() > MAX_SOURCES {
+        return refuse(format!("`{task}` needs 1 to {MAX_SOURCES} sources."));
+    }
+    let mut on_domain = false;
+    for source in sources {
+        let url = check_link(source)?;
+        let host = url.domain().unwrap_or_default().to_ascii_lowercase();
+        on_domain |= domains
+            .iter()
+            .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")));
+    }
+    let explained = response
+        .off_domain_reason
+        .as_deref()
+        .is_some_and(|reason| !reason.trim().is_empty());
+    if on_domain || explained {
+        Ok(())
+    } else {
+        refuse(format!(
+            "No `{task}` source is on a domain of the service, and the response does not say why."
+        ))
+    }
+}
+
+/// The service's help page: a public https page on its domains that answers.
+fn help_page(response: &Response, domains: &[String], pages: &dyn Pages) -> Result<Option<String>> {
+    let Some(address) = response
+        .help
+        .as_deref()
+        .map(str::trim)
+        .filter(|a| !a.is_empty())
+    else {
+        return Ok(None);
+    };
+    let link = WireLink {
+        label: "Help".to_owned(),
+        address: address.to_owned(),
+    };
+    let url = check_link(&link)?;
+    let host = url.domain().unwrap_or_default().to_ascii_lowercase();
+    if !domains
+        .iter()
+        .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")))
+    {
+        return refuse(format!(
+            "The help page `{address}` is not on a domain of the service."
+        ));
+    }
+    if let PageAnswer::Failed(why) = pages.fetch(address) {
+        return refuse(format!("`{address}` does not answer: {why}."));
+    }
+    Ok(Some(address.to_owned()))
 }
 
 fn category(response: &Response, subject: Subject<'_>) -> Result<String> {
@@ -78,6 +266,14 @@ fn category(response: &Response, subject: Subject<'_>) -> Result<String> {
     let known = |id: &str| Category::parse(id).is_some_and(|c| c != Category::Unsorted);
     if let Some(id) = given.filter(|id| !known(id)) {
         return refuse(format!("`{id}` is not a known category."));
+    }
+    if let (None, Some(decided)) = (subject.current, subject.decided) {
+        return match given {
+            Some(id) if id != decided => {
+                refuse("The mail settled this service's category, so leave it out.")
+            }
+            _ => Ok(decided.to_owned()),
+        };
     }
     match (subject.current, given) {
         (Some(current), Some(id)) if id != current.category => {

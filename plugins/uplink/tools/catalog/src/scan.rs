@@ -85,6 +85,11 @@ pub struct Candidate {
     pub domains: Vec<String>,
     /// Role addresses only.
     pub addresses: Vec<String>,
+    /// The kinds the scan found, such as `receipt`, so the category can come
+    /// from the mail as GM-14 does. Labels only. A scan from before chunk 34b
+    /// has none, and the model picks the category then.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub kinds: Vec<String>,
     /// Ken's approval. Nothing leaves the machine until this is set.
     pub ticked: bool,
 }
@@ -121,6 +126,7 @@ fn candidate(group: SenderGroup, catalog: &Catalog) -> Candidate {
         messages: group.count,
         domains: group.domains.into_iter().collect(),
         addresses: addresses.into_iter().collect(),
+        kinds: group.kinds.into_iter().collect(),
         ticked: false,
     }
 }

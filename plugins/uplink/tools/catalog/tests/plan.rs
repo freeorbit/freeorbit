@@ -25,6 +25,7 @@ fn candidate(organization: &str, service: Option<&str>, domains: &[&str]) -> Can
         messages: 4242,
         domains: domains.iter().map(|d| (*d).to_owned()).collect(),
         addresses: vec![format!("noreply@{}", domains[0])],
+        kinds: Vec::new(),
         ticked: true,
     }
 }
@@ -161,6 +162,31 @@ fn a_new_service_request_holds_only_what_the_model_may_see() {
 }
 
 #[test]
+fn the_mail_kinds_settle_a_new_services_category_and_the_model_picks_only_otherwise() {
+    // GM-14: one clear kind gives the category, so the model gets no list.
+    let test = TestRepo::new();
+    let mut shop = candidate("bright-loom.test", None, &["bright-loom.test"]);
+    shop.kinds = vec!["receipt".to_owned(), "wrote".to_owned()];
+    let mut mixed = candidate("ferncrest.test", None, &["ferncrest.test"]);
+    mixed.name = "Ferncrest".to_owned();
+    mixed.kinds = vec!["receipt".to_owned(), "statement".to_owned()];
+    list(&test, &[shop, mixed]);
+    plan_all(&test);
+    let read = |id: &str| -> Request {
+        serde_json::from_str(&fs::read_to_string(test.repo.request_file(id)).unwrap()).unwrap()
+    };
+    let shop = read("bright-loom");
+    assert_eq!(shop.category.as_deref(), Some("shopping"));
+    assert!(shop.categories.is_empty());
+    // Two kinds that point apart leave it Unsorted, so the model picks.
+    let mixed = read("ferncrest");
+    assert_eq!(mixed.category, None);
+    assert!(mixed.categories.contains(&"finance".to_owned()));
+    let text = fs::read_to_string(test.repo.request_file("bright-loom")).unwrap();
+    assert!(!text.contains("receipt"), "a kind reached the model");
+}
+
+#[test]
 fn an_unticked_candidate_is_not_looked_at() {
     let test = TestRepo::new();
     let mut unticked = candidate("bright-loom.test", None, &["bright-loom.test"]);
@@ -194,7 +220,9 @@ fn age_and_rules_put_a_guide_back_in_the_queue() {
     let test = TestRepo::new();
     let path = test.repo.state_file();
     let text = fs::read_to_string(&path).unwrap();
-    let lower = text.replace("rules = 1", "rules = 0");
+    let now = format!("rules = {}", freeorbit_catalog::state::RULES);
+    assert!(text.contains(&now), "{text}");
+    let lower = text.replace(&now, "rules = 0");
     fs::write(&path, lower).unwrap();
     assert_eq!(state_of(&test, "lumen").1, ["the guide rules changed"]);
     let later = status(&test.repo, "2027-10-02").unwrap().services;

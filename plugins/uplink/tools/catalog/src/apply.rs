@@ -4,7 +4,7 @@
 
 use serde::Serialize;
 
-use freeorbit_uplink::Catalog;
+use freeorbit_uplink::{Catalog, TaskGuide};
 
 use crate::checks::{check_response, CheckedResponse, Subject};
 use crate::cli::Report;
@@ -133,6 +133,7 @@ fn draft_one(
             .as_ref()
             .map_or(&request.domains, |guide| &guide.domains),
         current: current.as_ref(),
+        decided: request.category.as_deref(),
     };
     let passed = check_response(&response, subject, pages)?;
     let guide = draft_guide(id, current, &request, &passed, today);
@@ -160,10 +161,33 @@ fn draft_guide(
         checked: None,
         sources: Vec::new(),
         sections: Vec::new(),
+        tasks: Vec::new(),
+        suggested: None,
+        help: None,
     });
     guide.sections = passed.sections.clone();
     guide.sources = passed.sources.clone();
     guide.checked = Some(today.to_owned());
+    // Each covered task was checked today, against its own pages (GM-16).
+    guide.tasks = passed
+        .tasks
+        .iter()
+        .map(|(task, answer)| {
+            let dated = match answer {
+                TaskGuide::Covered {
+                    sections, sources, ..
+                } => TaskGuide::Covered {
+                    sections: sections.clone(),
+                    sources: sources.clone(),
+                    checked: Some(today.to_owned()),
+                },
+                TaskGuide::NotCovered => TaskGuide::NotCovered,
+            };
+            (*task, dated)
+        })
+        .collect();
+    guide.suggested = passed.suggested;
+    guide.help = passed.help.clone().or(guide.help.take());
     guide
 }
 

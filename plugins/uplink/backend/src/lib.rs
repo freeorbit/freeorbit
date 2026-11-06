@@ -86,7 +86,7 @@ pub use services::catalog::{
     is_web_address, parse_files as parse_service_files, shipped as shipped_catalog, Catalog,
     Category, GuideBody, GuideLink, GuideSection, GuideSource,
 };
-pub use services::catalog::{TaskGuide, TaskId};
+pub use services::catalog::{Service, TaskGuide, TaskId};
 pub use services::checklist::{
     add_service, remove_service, set_status, AddedService, ServiceStatus,
 };
@@ -100,8 +100,8 @@ pub use services::guide_proposal::{
     ask_with as guide_proposal_ask_with, subject_for as guide_subject, GUIDE_ACTION,
 };
 pub use services::placement::{
-    move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
-    ListOrder,
+    move_category, move_service, place, reset_order, set_category, suggest as suggest_category,
+    CategoryOption, Classified, ListOrder,
 };
 pub use services::scan::senders::{group_senders, SenderGroup};
 pub use services::scan::{
