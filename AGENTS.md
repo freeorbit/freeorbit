@@ -5,10 +5,10 @@ On this machine, decide what you can from the repo, these rules, and the chat. W
 - **When.** Look first. Ask before the plan or code that depends on it when plans diverge, a needed fact is missing, or design, architecture, approach, scope, an irreversible or expensive step, a new library or service, naming, security or data kept, or a conflict with a rule is unresolved.
 - **When not.** Take a sensible default that is cheap to change, and say what you assumed. Do not ask what the repo, the rules, or the chat already answers, or re-ask what Ken answered.
 - **How.** Ask at the fork, in batches of about 5–6 questions, or the question tool's limit if that is fewer. Recommend one option and say why. Use the structured question tool when it is available. Stop only the work that depends on the answer. Ken's answer in a later message is the decision. An unstated assumption is not.
-- **Show what a visual question is about.** A question about a frame, a screen, or an image comes with its picture.
+- **Show what a visual question is about.** A question about a frame, a screen, or an image comes with its picture. So does a picture sent for review, such as a new or redrawn frame.
   - Send the picture to Ken just before the question, so it stays in view while the question is open.
   - A comparison is one labelled picture, such as the frame on the left and the app on the right. Several questions share one labelled sheet.
-  - Make the pictures with `pnpm design:annotate <spec>`. Each one gets a bar with its letter and frame name, and numbered boxes around what to look at: blue to look, red for a bug, amber for drift, green for fine.
+  - Make every picture sent to Ken with `pnpm design:annotate <spec>`. Each one gets a bar with its letter and frame name, and numbered boxes around what to look at: blue to look, red for a bug, amber for drift, green for fine, purple for new or changed.
     - When nothing fits, add a kind to [annotate-kinds.json](tools/design/annotate-kinds.json), never changing an existing one.
     - A frame's boxes come from its elements. The usage is at the top of [annotate.mjs](tools/design/annotate.mjs).
   - Each question says where to look, such as "sheet A, box 2". Option previews hold text only, so a layout choice can add a rough text sketch.

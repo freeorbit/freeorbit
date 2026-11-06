@@ -239,6 +239,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   try {
     const raw = JSON.parse(arg === "-" ? readFileSync(0, "utf8") : readFileSync(arg, "utf8"));
     console.log(await annotate(raw));
+    // The step most easily missed, so the output says it every time.
+    console.log("Next: send it with SendUserFile, and open it in the browser pane: preview_start question-pictures, whose root shows this sheet.");
   } catch (err) {
     console.error(err.message);
     process.exit(1);

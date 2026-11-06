@@ -91,7 +91,7 @@ After the code review and the fixes for its findings, when UI files or frames ch
 6. **Fix or record.**
    - Fix a difference or fault now, and run those screens again.
    - A difference Ken accepts goes in the frame or in `decisions.md`, never only in the code.
-   - To ask Ken about a difference, send him its pair first, labelled, and name where to look, as [AGENTS.md](../../../AGENTS.md) says.
+   - To ask Ken about a difference, send him its pair first, made with `pnpm design:annotate` with an amber `drift` or red `bug` box on it, and name where to look, as [AGENTS.md](../../../AGENTS.md) says.
    - A fault you do not fix goes in `docs/log/open-questions.md`.
 7. **Report.** Tell Ken each screen read, with a line on what you saw, and what you did not read at full size. A scenario keeps no passwords and no model, so states behind a sign-in or a model answer show "none" in the list.
 8. **Accept** only once every listed screen was read and its faults fixed: `node $R/screens.mjs --accept`.

@@ -46,6 +46,7 @@ const FIXED = {
   bug: ["#ef4444", "bug"],
   drift: ["#f59e0b", "drift"],
   ok: ["#22c55e", "fine"],
+  new: ["#a855f7", "new or changed"],
 };
 
 test("every kind keeps its colour and word, and each colour is one kind's", () => {
