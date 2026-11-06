@@ -157,25 +157,82 @@ pub fn uplink_service_guide(
     Ok(freeorbit_uplink::service_guide(&ctx, &organization)?)
 }
 
-/// Save the user's own guide. With nothing in it, it works like Clear (GM-31).
+/// Save the user's own guide on one tab. With nothing in it, it works like
+/// Clear (GM-31).
 #[tauri::command]
 #[specta::specta]
 pub fn uplink_save_guide(
     core: State<'_, Core>,
     organization: String,
+    tab: String,
     guide: OwnGuide,
 ) -> Result<ServiceGuide, CommandError> {
     let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::save_guide(&ctx, &organization, guide)?)
+    Ok(freeorbit_uplink::save_guide(
+        &ctx,
+        &organization,
+        &tab,
+        guide,
+    )?)
 }
 
-/// Clear, or "Use our guide": remove the user's own guide (GM-31).
+/// Clear, or "Use our guide": remove the user's own guide on one tab (GM-31).
 #[tauri::command]
 #[specta::specta]
 pub fn uplink_clear_guide(
     core: State<'_, Core>,
     organization: String,
+    tab: String,
 ) -> Result<ServiceGuide, CommandError> {
     let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::clear_guide(&ctx, &organization)?)
+    Ok(freeorbit_uplink::clear_guide(&ctx, &organization, &tab)?)
+}
+
+/// Add a task of the user's own to a service (GM-31).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_add_task(
+    core: State<'_, Core>,
+    organization: String,
+    name: String,
+) -> Result<ServiceGuide, CommandError> {
+    let ctx = core.context(UPLINK)?;
+    Ok(freeorbit_uplink::add_task(&ctx, &organization, &name)?)
+}
+
+/// Rename a task the user added (GM-31).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_rename_task(
+    core: State<'_, Core>,
+    organization: String,
+    tab: String,
+    name: String,
+) -> Result<ServiceGuide, CommandError> {
+    let ctx = core.context(UPLINK)?;
+    Ok(freeorbit_uplink::rename_task(
+        &ctx,
+        &organization,
+        &tab,
+        &name,
+    )?)
+}
+
+/// Remove a task the user added, and its guide (GM-31).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_remove_task(
+    core: State<'_, Core>,
+    organization: String,
+    tab: String,
+) -> Result<ServiceGuide, CommandError> {
+    let ctx = core.context(UPLINK)?;
+    Ok(freeorbit_uplink::remove_task(&ctx, &organization, &tab)?)
+}
+
+/// The subject the assistant gets for a tab of a row (GM-29).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_guide_subject(organization: String, tab: String) -> String {
+    freeorbit_uplink::guide_subject(&organization, &tab)
 }

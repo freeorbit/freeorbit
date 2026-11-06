@@ -6,7 +6,7 @@ import { Pill, SectionLabel } from "@freeorbit/ui-kit";
 import { subtitle } from "../../format.ts";
 import { CategoryMenu } from "./ChecklistControls.tsx";
 import { GuideEditor, type EditMode } from "./GuideEditor.tsx";
-import { GuideActions, GuideView, useServiceGuide, WhyLine } from "./ServiceGuide.tsx";
+import { GuideActions, GuideView, TaskTabs, useServiceGuide, WhyLine } from "./ServiceGuide.tsx";
 import styles from "./OpenService.module.css";
 
 const STATUS_BUTTONS: { id: FoundService["status"]; label: string }[] = [
@@ -41,16 +41,18 @@ export function OpenService({
 }) {
   const guide = useServiceGuide(row, onGuideChanged);
   const [editing, setEditing] = useState<EditMode | null>(null);
-  if (editing && guide.loaded) {
+  if (editing && guide.loaded && guide.tab) {
     return (
       <div>
         <div className={styles.detailHead}>
           <h2 className={styles.detailTitle}>{row.name}</h2>
           <Pill>{row.category}</Pill>
-          <span className={styles.editing}>Editing your guide</span>
+          <span className={styles.editing}>{guide.tab.added ? "Editing a task you added" : `Editing your ${guide.tab.label} guide`}</span>
         </div>
         <GuideEditor
-          loaded={guide.loaded}
+          key={guide.tab.id}
+          organization={row.organization}
+          tab={guide.tab}
           start={editing}
           onCancel={() => setEditing(null)}
           onSaved={(saved) => {
@@ -80,7 +82,10 @@ export function OpenService({
         )}
       </div>
       <WhyLine row={row} facts={subtitle(row)} />
-      <GuideView state={guide} organization={row.organization} onEdit={setEditing} />
+      <div className={styles.taskGuide}>
+        <TaskTabs state={guide} onAdded={() => setEditing("sections")} />
+        <GuideView state={guide} organization={row.organization} onEdit={setEditing} />
+      </div>
       <StatusChoice
         name={row.name}
         current={row.status}

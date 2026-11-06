@@ -6,10 +6,11 @@ import {
   useAction,
   type GuideSection,
   type GuideSource,
+  type GuideTab,
   type OwnGuide,
   type ServiceGuide as Loaded,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, guideHolds, Icon } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, guideHolds, Icon } from "@freeorbit/ui-kit";
 
 import { webAddress } from "./webAddress.ts";
 import styles from "./GuideEditor.module.css";
@@ -64,8 +65,8 @@ function emptySection(): DraftSection {
 }
 
 /** What the editor opens on: theirs, then ours, then one blank section. */
-function startSections(loaded: Loaded): DraftSection[] {
-  const from = loaded.own?.kind === "sections" ? loaded.own.sections : loaded.shipped;
+function startSections(tab: GuideTab): DraftSection[] {
+  const from = tab.own?.kind === "sections" ? tab.own.sections : tab.shipped;
   if (from.length === 0) return [emptySection()];
   return from.map((section, index) => draft(section, index === 0));
 }
@@ -93,25 +94,30 @@ function rows(text: string): number {
 
 /** Edit guide, Write a guide, Edit, and Use sections (GM-31, `gm-accounts-edit-guide`). */
 export function GuideEditor({
-  loaded,
+  organization,
+  tab,
   start,
   onSaved,
   onCancel,
 }: {
-  loaded: Loaded;
+  organization: string;
+  /** The tab whose guide this edits. Only this tab changes (GM-31). */
+  tab: GuideTab;
   start: EditMode;
   onSaved: (guide: Loaded) => void;
   onCancel: () => void;
 }) {
   const [mode, setMode] = useState<EditMode>(start);
-  const [sections, setSections] = useState<DraftSection[]>(() => startSections(loaded));
-  const [sources, setSources] = useState<GuideSource[]>(loaded.own?.kind === "sections" ? (loaded.own.sources ?? []) : []);
-  const [note, setNote] = useState(loaded.own?.kind === "note" ? loaded.own.note : "");
+  const [sections, setSections] = useState<DraftSection[]>(() => startSections(tab));
+  const [sources, setSources] = useState<GuideSource[]>(tab.own?.kind === "sections" ? (tab.own.sources ?? []) : []);
+  const [note, setNote] = useState(tab.own?.kind === "note" ? tab.own.note : "");
+  const [name, setName] = useState(tab.label);
+  const [removing, setRemoving] = useState(false);
   const [tried, setTried] = useState(false);
   const { busy, error, run } = useAction();
 
-  const ours = loaded.shipped.length > 0;
-  const fromOurs = ours && loaded.own?.kind !== "sections";
+  const ours = tab.ours === "covered";
+  const fromOurs = ours && tab.own?.kind !== "sections";
   const lead =
     mode === "note"
       ? "One note in place of sections, kept as you write it."
@@ -157,11 +163,45 @@ export function GuideEditor({
       );
       return;
     }
-    await run(async () => onSaved(await unwrap(commands.uplinkSaveGuide(loaded.organization, toGuide(mode, sections, sources, note)))));
+    // The guide first, so a refused link leaves the name as it was. A refused
+    // name then shows its message, with the guide already kept (ERR-019).
+    await run(async () => {
+      let saved = await unwrap(commands.uplinkSaveGuide(organization, tab.id, toGuide(mode, sections, sources, note)));
+      if (tab.added && name.trim() !== tab.label) saved = await unwrap(commands.uplinkRenameTask(organization, tab.id, name));
+      onSaved(saved);
+    });
+  }
+
+  async function remove() {
+    await run(async () => onSaved(await unwrap(commands.uplinkRemoveTask(organization, tab.id))));
   }
 
   return (
     <div className={styles.editor}>
+      {tab.added && (
+        <div className={styles.taskName}>
+          <label className={styles.lead} htmlFor="task-name">
+            Task name
+          </label>
+          <input id="task-name" className={styles.field} value={name} onChange={(event) => setName(event.target.value)} />
+          <button type="button" className={styles.add} disabled={busy} onClick={() => setRemoving(true)}>
+            Remove this task
+          </button>
+        </div>
+      )}
+      {removing && (
+        <ConfirmDialog
+          title={`Remove ${tab.label}?`}
+          confirmLabel="Remove"
+          onConfirm={() => {
+            setRemoving(false);
+            void remove();
+          }}
+          onCancel={() => setRemoving(false)}
+        >
+          The task and the guide you wrote for it are removed. Our tabs stay as they are.
+        </ConfirmDialog>
+      )}
       <div className={styles.mode}>
         <span className={styles.switch} role="group" aria-label="Kind of guide">
           {(["sections", "note"] as const).map((value) => (
@@ -242,9 +282,11 @@ export function GuideEditor({
 
       <div className={styles.footer}>
         <span className={styles.footnote}>
-          {ours
-            ? "Yours stays on this computer. Use our guide brings ours back."
-            : "Yours stays on this computer. Clear removes it."}
+          {tab.added
+            ? "Your task stays on this computer. Our four tasks stay as they are."
+            : ours
+              ? "Yours stays on this computer. Use our guide brings ours back."
+              : "Yours stays on this computer. Clear removes it."}
         </span>
         <Button onClick={onCancel} disabled={busy}>
           Cancel

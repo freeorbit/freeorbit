@@ -34,12 +34,12 @@ pub fn guide_assistant_ready(core: &Core) -> Result<(), CoreError> {
         sections: vec![step("DLPH-OWN-GUIDE-101-S1"), step("DLPH-OWN-GUIDE-101-S2")],
         sources: Vec::new(),
     };
-    gmail::save_guide_with(&ctx, GREENLEAF, own, &v1)?;
+    gmail::save_guide_with(&ctx, GREENLEAF, "change-email", own, &v1)?;
     gmail::set_status(&ctx, GREENLEAF, "done")?;
     let note = OwnGuide::Note {
         note: "DLPH-OWN-GUIDE-102-NOTE".into(),
     };
-    gmail::save_guide_with(&ctx, NORTH_POST, note, &v1)?;
+    gmail::save_guide_with(&ctx, NORTH_POST, "change-email", note, &v1)?;
     gmail::set_status(&ctx, NORTH_POST, "skipped")?;
     gmail::add_service(&ctx, LUMEN_FERRY)?;
     core.set_assistant_on(true)?;
@@ -88,7 +88,7 @@ pub fn guide_saved_with_sources(core: &Core) -> Result<(), CoreError> {
                 source(first + 1, second),
             ],
         };
-        gmail::save_guide_with(&ctx, row, guide, &v1)?;
+        gmail::save_guide_with(&ctx, row, "change-email", guide, &v1)?;
     }
     core.set_assistant_on(false)?;
     Ok(())

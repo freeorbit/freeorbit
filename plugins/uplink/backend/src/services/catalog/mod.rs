@@ -10,7 +10,9 @@ mod file;
 mod types;
 
 pub use file::{is_web_address, parse_files};
-pub use types::{Category, GuideBody, GuideLink, GuideSection, GuideSource, Service};
+pub use types::{
+    Category, GuideBody, GuideLink, GuideSection, GuideSource, Service, TaskGuide, TaskId,
+};
 
 // `FILES`, one entry per file in `data/services/`, from `build.rs`.
 include!(concat!(env!("OUT_DIR"), "/service_files.rs"));

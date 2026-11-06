@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-088](#mod-088) | Info | rejected | Every guide command has a one-line twin that only passes the shipped catalog | plugins/uplink/backend/src/services/guide.rs:176 |
 | [STD-011](#std-011) | Low | verified | SEC-PROMPT does not say a prompt never holds a secret | docs/workflow/code-standards.md:71 |
 | [STD-010](#std-010) | Low | verified | No rule covers how the webview shows untrusted text or where it can go | docs/workflow/code-standards.md:74 |
 | [STD-009](#std-009) | Low | verified | No rule asks that a check which fails refuses | docs/workflow/code-standards.md:74 |
@@ -225,6 +226,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-088
+
+**Every guide command has a one-line twin that only passes the shipped catalog**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-BOIL |
+| Note | Downgraded to Info by verify: a deliberate test seam used across the crate. |
+| Found | 2026-11-07 |
+| Evidence | Six pairs, `x` and `x_with(catalog)`, at `guide.rs:176/181`, `231/247`, `274/283`, `303/312`, `337/353`, `375/384`. The same seam is used in `provider/choice.rs`, `provider/setup.rs`, and `assistant.rs`, and the update tests depend on it. |
+| Why it matters | Each new command adds a wrapper and a repeated doc comment. |
+| Suggestion | Leave it, or settle the seam crate-wide as an STD- question. |
+| Decision | Reject: a deliberate test seam used across the crate, 2026-11-07. |
 
 ### STD-011
 

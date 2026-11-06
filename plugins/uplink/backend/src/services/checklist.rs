@@ -159,6 +159,7 @@ pub fn remove_service(ctx: &PluginContext, organization: &str) -> Result<(), Plu
             "service_placement",
             "service_rank",
             "own_guide",
+            "own_task",
         ] {
             conn.execute(
                 &format!("DELETE FROM {table} WHERE organization = ?1"),

@@ -386,7 +386,12 @@ fn service_added_edited(core: &Core) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
     gmail::set_category(&ctx, &lumen, "shopping")?;
     gmail::set_status(&ctx, &lumen, "skipped")?;
-    gmail::save_guide(&ctx, &lumen, guides::note("DLPH-OWN-GUIDE-4"))?;
+    gmail::save_guide(
+        &ctx,
+        &lumen,
+        "change-email",
+        guides::note("DLPH-OWN-GUIDE-4"),
+    )?;
     Ok(())
 }
 
@@ -435,16 +440,46 @@ fn checklist_ready_to_export(core: &Core) -> Result<(), CoreError> {
     let permits = guides::city_permits(core)?;
     gmail::set_category(&ctx, &permits, "government")?;
     gmail::set_status(&ctx, &permits, "skipped")?;
-    gmail::save_guide(&ctx, "greenleaf-clinic.test", guides::greenleaf_own())?;
+    gmail::save_guide(
+        &ctx,
+        "greenleaf-clinic.test",
+        "change-email",
+        guides::greenleaf_own(),
+    )?;
+    gmail::save_guide(
+        &ctx,
+        "greenleaf-clinic.test",
+        "unsubscribe",
+        guides::own_section("DLPH-OWN-GUIDE-5-S1", vec![]),
+    )?;
     gmail::save_guide(
         &ctx,
         "bright-loom.test",
+        "change-email",
         guides::note("=Find \"login\", then change email.\n# Not a heading DLPH-OWN-GUIDE-2-NOTE"),
     )?;
-    gmail::save_guide(&ctx, &cafe, guides::note("DLPH-OWN-GUIDE-3-S1"))?;
+    gmail::save_guide(
+        &ctx,
+        &cafe,
+        "change-email",
+        guides::note("DLPH-OWN-GUIDE-3-S1"),
+    )?;
+    let loyalty = gmail::add_task(&ctx, &cafe, "Loyalty | \"Card\", #1")?;
+    let task = loyalty
+        .tabs
+        .last()
+        .map(|tab| tab.id.clone())
+        .unwrap_or_default();
+    gmail::save_guide(
+        &ctx,
+        &cafe,
+        &task,
+        guides::note("@Points DLPH-OWN-GUIDE-6-NOTE"),
+    )?;
     gmail::save_guide(
         &ctx,
         FIRST_HARBOR,
+        "change-email",
         guides::first_harbor_own("DLPH-OWN-GUIDE-4-S2"),
     )?;
     gmail::move_service(&ctx, "clock-shop.test", "earlier")?;
@@ -512,6 +547,7 @@ fn guides_after_update(core: &Core) -> Result<(), CoreError> {
     gmail::save_guide_with(
         &ctx,
         "netflix.com",
+        "change-email",
         guides::note("DLPH-OWN-GUIDE-5-NOTE"),
         &older,
     )?;
@@ -763,11 +799,42 @@ mod tests {
     }
 
     #[test]
+    fn each_rows_tag_names_the_tab_its_service_opens_on() {
+        // GM-34: the row tag and the tab that opens first come from one rule (MOD-086).
+        for name in ["gmail-checklist-mixed", "gmail-checklist-ready-to-export"] {
+            let dir = tempfile::tempdir().unwrap();
+            let core = crate::open(dir.path()).unwrap();
+            let scenario = crate::scenarios::all()
+                .into_iter()
+                .find(|s| s.name == name)
+                .unwrap();
+            (scenario.build)(&core).unwrap();
+            let ctx = core.context(UPLINK).unwrap();
+            for row in gmail::scan_status(&ctx, None).unwrap().services {
+                let guide = gmail::service_guide(&ctx, &row.organization).unwrap();
+                let marked = guide
+                    .tabs
+                    .iter()
+                    .find(|tab| tab.suggested)
+                    .map(|tab| tab.id.clone());
+                assert_eq!(
+                    marked,
+                    row.suggested.map(|task| task.id().to_owned()),
+                    "{name}: {}",
+                    row.name
+                );
+            }
+        }
+    }
+
+    #[test]
     fn an_older_shipped_guide_shows_as_updated() {
         let (_dir, core) = build("gmail-guides-after-update");
         let ctx = core.context(UPLINK).unwrap();
         assert!(
             gmail::service_guide(&ctx, "netflix.com")
+                .unwrap()
+                .tab("change-email")
                 .unwrap()
                 .ours_updated
         );

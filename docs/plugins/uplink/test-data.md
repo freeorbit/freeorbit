@@ -2,9 +2,9 @@
 
 Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-10-28. Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-11-06
+Updated: 2026-11-07
 
-Status: accepted by Ken on 2026-11-02. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24. On 2026-10-30 D11, its fixtures, a journey state, and the gaps were refreshed for the changed GM-20. On 2026-11-01 D16, its fixtures, a journey state, and the gaps were refreshed for the changed GM-29, and Ken accepted that refresh's proposed rules the same day. Later on 2026-11-01 D16, its fixtures, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules the same day. On 2026-11-02 the folder list, the address gap, and Compare two were brought in line with what had been decided. On 2026-11-03 `gmail-advanced-mbox-import` was dropped, since a bare mbox is not a separate door. Later that day D16, its fixtures, two journey states, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules. On 2026-11-05 GM-24 and GM-26 were refreshed, every dataset gained its `Starts from:` line, and every fixture its Reach. On 2026-11-06 D02, D17, and the scan fixtures were refreshed for the changed GM-01 and GM-13. D21 was added for GM-33. The advanced-mode halves were removed (E2E-048), D19's and D20's guide lines moved to unit tests on their own catalog (E2E-049), D09's Monitor states were moved to a readable provider (E2E-050), and a contact with two emails uses the preferred one (E2E-051). Ken accepted that refresh's proposed rules the same day.
+Status: accepted by Ken on 2026-11-02. Refreshed 2026-10-28 after the rules were reviewed. D12, D13, D16, and their fixtures, states, and gaps were refreshed again the same day for the revised GM-03, GM-04, GM-05, and GM-24. D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, were refreshed the same day for the accepted GM-13, GM-27, GM-28, and GM-32. On 2026-10-29 the guide lines in D10, D16, and D19 were brought in line with sections and a pasted note. Ken accepted that refresh's proposed rules the same day. A separate categorization mailbox was drafted and is not in this file: it would replace D17, which chunk 9 already builds. On 2026-10-29 D10, D18, D19, the add fixtures, the checklist states, and the gaps were refreshed for the changed GM-18, GM-27, and GM-32. On 2026-10-29 D19, the export state, and the guide fixtures were refreshed, and D20 was added, for the changed APP-24, GM-16, GM-27, and GM-31. On 2026-10-29 D13, the address fixtures, `gmail-setup-paused`, and the address gap were refreshed for the changed GM-06 and GM-24. On 2026-10-30 D11, its fixtures, a journey state, and the gaps were refreshed for the changed GM-20. On 2026-11-01 D16, its fixtures, a journey state, and the gaps were refreshed for the changed GM-29, and Ken accepted that refresh's proposed rules the same day. Later on 2026-11-01 D16, its fixtures, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules the same day. On 2026-11-02 the folder list, the address gap, and Compare two were brought in line with what had been decided. On 2026-11-03 `gmail-advanced-mbox-import` was dropped, since a bare mbox is not a separate door. Later that day D16, its fixtures, two journey states, and the gaps were refreshed for the changed GM-29, and Ken accepted its proposed rules. On 2026-11-05 GM-24 and GM-26 were refreshed, every dataset gained its `Starts from:` line, and every fixture its Reach. On 2026-11-06 D02, D17, and the scan fixtures were refreshed for the changed GM-01 and GM-13. D21 was added for GM-33. The advanced-mode halves were removed (E2E-048), D19's and D20's guide lines moved to unit tests on their own catalog (E2E-049), D09's Monitor states were moved to a readable provider (E2E-050), and a contact with two emails uses the preferred one (E2E-051). Ken accepted that refresh's proposed rules the same day. On 2026-11-07 D10, D16, D19, D20, their fixtures, two journey states, and the gaps were refreshed for task tabs and the suggested task (GM-16, GM-27, GM-29, GM-31, GM-34), and Ken accepted that refresh's proposed rules.
 
 The main input is a Google Takeout archive the user downloads. It holds mail as mbox with Gmail labels, contacts as vCard, and calendars as iCal. The power-user variant reads the same mailbox through read-only IMAP with an app password. Some stories still say "connect Gmail". In this spec, "connect" means "load a Takeout archive", or "connect by IMAP" for the variant. Each dataset says which door it uses.
 
@@ -298,45 +298,45 @@ Starts from: `gmail-scan-complete`, `gmail-service-just-added`, `gmail-service-a
 
 ### D19. Checklist export, enumerated
 
-Covers: GM-18 (enumerated progress, filters, collapse, Next), GM-27, the added-service lines of GM-32, and the update line of GM-31. Tomás, AI never turned on, app password `fake fake test pass` stored with `DLPH-CANARY-SECRET-1`. The checklist is the D17 organizations for his address, plus `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"`, after the fixed script in `gmail-checklist-ready-to-export`.
+Covers: GM-18 (enumerated progress, filters, collapse, Next), GM-27, GM-34, the added-service lines of GM-32, and the update line of GM-31. Tomás, AI never turned on, app password `fake fake test pass` stored with `DLPH-CANARY-SECRET-1`. The checklist is the D17 organizations for his address, plus `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"`, after the fixed script in `gmail-checklist-ready-to-export`.
 
 Starts from: `gmail-checklist-ready-to-export`.
 
 **Where it is checked.** The app runs on its shipped catalog, which holds no guide for the `.test` services. So D19's shipped-guide lines are checked in unit tests, with D20's dataset-local catalog v1, then v2, loaded beside the shipped catalog. An E2E walk checks the rest and asserts nothing about a shipped guide (decided 2026-11-06, E2E-049). The lines checked only in unit tests are marked *(unit)*.
 
-| Service | Category | Status | Instructions existed | His own guide | Added by him |
-| --- | --- | --- | --- | --- | --- |
-| netflix.com | Subscriptions | to do | not asserted (shipped catalog) | | |
-| amazon.com | Shopping | to do | not asserted (shipped catalog) | | |
-| github.com | Work | done | not asserted (shipped catalog) | | |
-| paypal.com | Finance | to do | not asserted (shipped catalog) | | |
-| spotify.com | Subscriptions | skipped | not asserted (shipped catalog) | | |
-| linkedin.com | Work | to do | not asserted (shipped catalog) | | |
-| first-harbor-bank.test | Finance | done | yes | yes | |
-| city-permits.gov.test | Government | skipped | yes | | |
-| greenleaf-clinic.test | Health | unsubscribe | yes | yes | |
-| harbor-weekly.test | Newsletters | to do | no | | |
-| north-post.test | Newsletters | unsubscribe | no | | |
-| blue-kettle.test | Shopping | to do | no | | |
-| bright-loom.test | Shopping | delete account instead | no | yes | |
-| lane-and-co.test | Shopping | to do | no | | |
-| oak-and-ore.test | Shopping | done | no | | |
-| key-locker.test | Unsorted | to do | no | | |
-| mercado-caja.test | Shopping | to do | no | | |
-| clock-shop.test | Unsorted | to do | no | | |
-| acme-billing.test | Work | to do | no | | |
-| acme-widgets.test | Work | to do | no | | |
-| Lumen Ferry | Unsorted | to do | no | | yes |
-| Café Nord | Work | done | no | yes | yes |
-| @Pier 9 \| "North, Dock" | Unsorted | to do | no | | yes |
+| Service | Category | Status | Instructions existed | His own guide | Added by him | Suggested |
+| --- | --- | --- | --- | --- | --- | --- |
+| netflix.com | Subscriptions | to do | not asserted (shipped catalog) | | | not asserted |
+| amazon.com | Shopping | to do | not asserted (shipped catalog) | | | not asserted |
+| github.com | Work | done | not asserted (shipped catalog) | | | not asserted |
+| paypal.com | Finance | to do | not asserted (shipped catalog) | | | not asserted |
+| spotify.com | Subscriptions | skipped | not asserted (shipped catalog) | | | not asserted |
+| linkedin.com | Work | to do | not asserted (shipped catalog) | | | not asserted |
+| first-harbor-bank.test | Finance | done | yes | yes | | Change email |
+| city-permits.gov.test | Government | skipped | yes | | | Change email |
+| greenleaf-clinic.test | Health | unsubscribe | yes | yes | | Unsubscribe *(unit)*, Change email in the E2E walk |
+| harbor-weekly.test | Newsletters | to do | no | | | Unsubscribe |
+| north-post.test | Newsletters | unsubscribe | no | | | Unsubscribe |
+| blue-kettle.test | Shopping | to do | no | | | Unsubscribe |
+| bright-loom.test | Shopping | delete account instead | no | yes | | Unsubscribe |
+| lane-and-co.test | Shopping | to do | no | | | Unsubscribe |
+| oak-and-ore.test | Shopping | done | no | | | Unsubscribe |
+| key-locker.test | Unsorted | to do | no | | | none |
+| mercado-caja.test | Shopping | to do | no | | | Unsubscribe |
+| clock-shop.test | Unsorted | to do | no | | | none |
+| acme-billing.test | Work | to do | no | | | Change email |
+| acme-widgets.test | Work | to do | no | | | Change email |
+| Lumen Ferry | Unsorted | to do | no | | yes | none |
+| Café Nord | Work | done | no | yes | yes | Change email |
+| @Pier 9 \| "North, Dock" | Unsorted | to do | no | | yes | none |
 
 Shipped guides for the `.test` rows come from D20's catalog v1, then v2 after the update in the script *(unit)*. Greenleaf's guide is unchanged. First Harbor Bank's and City Permits' guides change.
 
-His guides, written in step 4 exactly as below, on these four rows and no other. No real-domain row has an own guide. In the file they are marked as his:
+His guides, written in step 4 exactly as below, on these four rows and no other. Every guide is on the Change email tab unless a line names another tab. No real-domain row has an own guide. In the file they are marked as his:
 
-- Greenleaf Clinic has one section. Its title is `-Account`, its text is ``Open *Account*, then `Email`. DLPH-OWN-GUIDE-1-S1``, and its button "Email DLPH-LINK-21" links to `https://greenleaf-clinic.test/account/email(new),step|2#top`.
+- Greenleaf Clinic has one section. Its title is `-Account`, its text is ``Open *Account*, then `Email`. DLPH-OWN-GUIDE-1-S1``, and its button "Email DLPH-LINK-21" links to `https://greenleaf-clinic.test/account/email(new),step|2#top`. On its Unsubscribe tab, one section `DLPH-OWN-GUIDE-5-S1`.
 - Bright Loom has one pasted note of two lines. Line one is `=Find "login", then change email.` and line two is `# Not a heading DLPH-OWN-GUIDE-2-NOTE`.
-- Café Nord has one section. Its title is `+Account`, its text is `Open the account page, then change the email. DLPH-OWN-GUIDE-3-S1`, and its button "Account DLPH-LINK-22" links to `https://cafe-nord.test/account`.
+- Café Nord has one section. Its title is `+Account`, its text is `Open the account page, then change the email. DLPH-OWN-GUIDE-3-S1`, and its button "Account DLPH-LINK-22" links to `https://cafe-nord.test/account`. An added task named `Loyalty | "Card", #1`, holding a pasted note `@Points DLPH-OWN-GUIDE-6-NOTE`.
 - First Harbor Bank has two sections.
   - S1 "Where I changed it" is a paragraph, `Profile, then Contact. DLPH-OWN-GUIDE-4-S1`, with two buttons. "Kontakt, 連絡先 DLPH-LINK-23" goes to `https://help.first-harbor-bank.test/profile/contact,email%20new`. ``Help | *FAQ*, "email" DLPH-LINK-24`` goes to `https://help.first-harbor-bank.test/faq#change`.
   - S2 "My steps" is three steps, the first holding `DLPH-OWN-GUIDE-4-S2`. Its one button has a 300-character label ending in `DLPH-LINK-25`.
@@ -351,18 +351,19 @@ His guides, written in step 4 exactly as below, on these four rows and no other.
 - Export is at the end of the tabs, with no Advanced tag.
 - *(unit)* Before step 6, City Permits shows `-v1-4` to `-v1-6`. After it, City Permits shows `-v2-` and First Harbor Bank has its note pending.
 - None of the six real-domain rows shows the update note.
+- Each `.test` row's tag names its Suggested value, and rows with none show no tag. Café Nord shows no tag before step 2 and Change email after it. bright-loom stays delete account instead, although Unsubscribe is suggested. The checklist help strip is on screen with AI never turned on, and no assistant control shows. Its wording is not asserted.
 
-**A passing file** is made with the filter set to to do and Shopping collapsed, and still holds all 23 rows. Both a Markdown file and a CSV file pass. It contains every row's service, category, and status, whether a shipped guide existed for each `.test` row *(unit)*, his sections or pasted note marked as his, and `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"` marked as added by him. Parsed as CommonMark, the Markdown file's text holds every name and every guide text. A `|`, `#`, `*`, backtick, or leading `-` or `+` does not move text into another row, a heading, or a list. Parsed back under RFC 4180, every name and guide text in the CSV is unchanged, including the quotes and the line break in the Bright Loom note. The one exception: a field that starts with `=`, `+`, `-`, or `@` reads back with a leading `'`. `1-S1`, `2-NOTE`, `3-S1`, `4-S1`, and `4-S2` are present. Labels `DLPH-LINK-21` to `25` and their addresses read back unchanged, with only the leading-character CSV exception. `DLPH-OWN-GUIDE-4` is present although First Harbor Bank's update note is pending. No service address listed in the D17 manifest appears. It does not contain the address list. Whether `DLPH-OUR-GUIDE-` text or a shipped `DLPH-SOURCE-` address appears is not asserted. The file does not say our guide was updated. A second export made just before step 6 of the script holds the same content, ignoring shipped guide text, shipped sources, and any export date. No wording is searched for. No `DLPH-SOURCE-` address numbered 101 or above appears, because these guides were written by hand. D16 checks a saved guide's sources in the file. It is free of message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
+**A passing file** is made with the filter set to to do and Shopping collapsed, and still holds all 23 rows. Both a Markdown file and a CSV file pass. It contains every row's service, category, and status, every row's suggested task, as the table gives it for `.test` rows, and *(unit)* whether a shipped guide existed for each covered task and each task of a row with no guide (uncovered tabs are not asserted), his sections or pasted note marked as his, and `Lumen Ferry`, `Café Nord`, and `@Pier 9 | "North, Dock"` marked as added by him. Parsed as CommonMark, the Markdown file's text holds every name and every guide text. A `|`, `#`, `*`, backtick, or leading `-` or `+` does not move text into another row, a heading, or a list. Parsed back under RFC 4180, every name and guide text in the CSV is unchanged, including the quotes and the line break in the Bright Loom note. The one exception: a field that starts with `=`, `+`, `-`, or `@` reads back with a leading `'`. `1-S1`, `2-NOTE`, `3-S1`, `4-S1`, `4-S2`, `5-S1`, `6-NOTE`, and the task name `Loyalty | "Card", #1` are present, and the name reads back unchanged from CSV. Labels `DLPH-LINK-21` to `25` and their addresses read back unchanged, with only the leading-character CSV exception. `DLPH-OWN-GUIDE-4` is present although First Harbor Bank's update note is pending. No service address listed in the D17 manifest appears. It does not contain the address list. Whether `DLPH-OUR-GUIDE-` text or a shipped `DLPH-SOURCE-` address appears is not asserted. The file does not say our guide was updated. A second export made just before step 6 of the script holds the same content, ignoring shipped guide text, shipped sources, and any export date. No wording is searched for. No `DLPH-SOURCE-` address numbered 101 or above appears, because these guides were written by hand. D16 checks a saved guide's sources in the file. It is free of message bodies, subjects, `TEST-1001`, `4242`, the one-time code, `XX000000T`, every `DLPH-CANARY-` token, and the app password.
 
 ### D20. Service guides, own guides, and a plugin update
 
-Covers: APP-24 (sections as GM-16 and GM-31 use them), GM-16, GM-31. Seed `20261028`. Mara on the D17 mailbox, AI never turned on. It starts from `gmail-scan-complete`. No new mailbox.
+Covers: APP-24 (sections as GM-16 and GM-31 use them), GM-16, GM-31, GM-34. Seed `20261028`. Mara on the D17 mailbox, AI never turned on. It starts from `gmail-scan-complete`. No new mailbox.
 
 Starts from: `gmail-scan-complete`, `gmail-guides-before-update`, `gmail-guides-after-update`.
 
 **Where it is checked.** D20 is checked in unit tests, which load its dataset-local catalog beside the shipped catalog. The update swaps v1 for v2 and leaves the shipped catalog as it was. The app's E2E walk runs on the shipped catalog only, so it does not walk D20, and it asserts nothing about a real domain's guide (decided 2026-11-06, E2E-049).
 
-**Catalog v1** is dataset-local, seed `20261028`, dated 2026-10-01. **Catalog v2** has the same seed and is dated 2026-10-20. Neither depends on the clock. Each guide has three sections. Every section's text holds `DLPH-OUR-GUIDE-<version>-<n>`, numbered across the catalog. Each guide lists its source pages and one checked date. Each address holds `DLPH-SOURCE-<n>`.
+**Catalog v1** is dataset-local, seed `20261028`, dated 2026-10-01. **Catalog v2** has the same seed and is dated 2026-10-20. Neither depends on the clock. Each guide has four tabs: Change email, Other emails, Unsubscribe, and Delete account. The sections listed below for each service are its Change email tab. Every section's text holds `DLPH-OUR-GUIDE-<version>-<n>`. Markers number across the catalog and its tabs, and the manifest records the tab of each marker. Each covered tab lists its own sources and one checked date. Every v1 guide has at least one tab its sources do not cover. Each address holds `DLPH-SOURCE-<n>`.
 
 - `first-harbor-bank.test`:
   - S1 is a paragraph (`-v1-1`) with two buttons. "Contact info DLPH-LINK-1" goes to `https://help.first-harbor-bank.test/profile/contact`. "Sécurité et accès DLPH-LINK-2" goes to `https://help.first-harbor-bank.test/security`.
@@ -370,35 +371,48 @@ Starts from: `gmail-scan-complete`, `gmail-guides-before-update`, `gmail-guides-
   - S3 is two steps (`-v1-3`) with one button. Its label is a 300-character sentence ending in `DLPH-LINK-3`.
   - The catalog entry also names one domain and one `dlph-addr-90@first-harbor-bank.test` address that D17 never uses.
   - Its sources are `https://help.first-harbor-bank.test/DLPH-SOURCE-1/contact` and `https://help.first-harbor-bank.test/DLPH-SOURCE-2/security`, checked 2026-09-21.
+  - The guide names Change email as suggested.
+  - Other emails has a paragraph `-v1-10` and steps `-v1-11` with the button "Codes et alertes DLPH-LINK-9". Its source is `https://help.first-harbor-bank.test/DLPH-SOURCE-7/alerts`, checked 2026-09-24.
+  - Unsubscribe is not covered. The guide's help link is `https://help.first-harbor-bank.test/`.
+  - Delete account is steps `-v1-12`, with source `https://help.first-harbor-bank.test/DLPH-SOURCE-8/close`, checked 2026-09-25.
 - `city-permits.gov.test`:
   - S1 is a paragraph (`-v1-4`) with no buttons.
   - S2 is four steps (`-v1-5`) with the button ``Portal | *Sign in*, "now" `here` DLPH-LINK-4``.
   - S3 is a paragraph (`-v1-6`) with two buttons, "Помощь DLPH-LINK-5" and "連絡先の変更 DLPH-LINK-6", on `https://help.city-permits.gov.test/…`.
   - Its source is `https://help.city-permits.gov.test/DLPH-SOURCE-3/change-email`, checked 2026-09-22.
+  - The guide names no suggestion.
+  - Other emails, Unsubscribe, and Delete account are not covered, and the guide has no help link.
 - `greenleaf-clinic.test`:
   - S1 is a paragraph (`-v1-7`) with "مساعدة DLPH-LINK-7" and "Patient portal DLPH-LINK-8".
   - S2 is three steps (`-v1-8`) with no buttons.
   - S3 is a paragraph (`-v1-9`) with no buttons.
   - Its source is `https://help.greenleaf-clinic.test/DLPH-SOURCE-4/portal`, checked 2026-09-23.
-- `harbor-weekly.test` has no guide in v1 or v2.
+  - The guide names Unsubscribe as suggested, which is not the Health default.
+  - Unsubscribe is steps `-v1-13` with "Newsletter DLPH-LINK-10", and source `https://help.greenleaf-clinic.test/DLPH-SOURCE-9/newsletter`, checked 2026-09-26.
+  - Other emails is not covered. The help link is `https://help.greenleaf-clinic.test/`.
+  - Delete account is a paragraph `-v1-14`, with source `https://help.greenleaf-clinic.test/DLPH-SOURCE-10/close`, checked 2026-09-27.
+- `harbor-weekly.test` has no guide in v1 or v2, so no tab is covered.
 
 Catalog v2 changes:
 
 - First Harbor Bank's S2 gains a fourth step, and all three of its sections carry `-v2-` markers. It adds `https://help.first-harbor-bank.test/DLPH-SOURCE-5/email`, and its date becomes 2026-10-14.
 - City Permits' S3 text changes, and its markers become `-v2-`. Its date becomes 2026-10-15.
 - Greenleaf is byte-for-byte unchanged and keeps its `-v1-` markers.
+- First Harbor Bank's Other emails tab changes to `-v2-10` and `-v2-11`. It adds `https://help.first-harbor-bank.test/DLPH-SOURCE-11/alerts`, and its date becomes 2026-10-16. Every other new tab is unchanged and keeps its `-v1-` markers and date. Named suggestions are the same as in v1.
 
-**Script before the update** (`gmail-guides-before-update`), in order:
+**Script before the update** (`gmail-guides-before-update`), in order. Every own guide is on the Change email tab unless the step names another tab.
 
 1. Filter to Finance and open First Harbor Bank.
-2. Collapse S2, open City Permits, then return to First Harbor Bank.
+2. Collapse S2, switch to Other emails, then back to Change email. Then open City Permits and return to First Harbor Bank.
 3. Press DLPH-LINK-1 and return.
 4. On First Harbor Bank, save own sections. S1 is a paragraph `DLPH-OWN-GUIDE-11-S1` with the button "Mein Profil DLPH-LINK-31", which goes to `https://help.first-harbor-bank.test/profile/contact,email|new(1)#step%202`. S2 is three steps holding `DLPH-OWN-GUIDE-11-S2`.
-5. On Greenleaf, save sections `DLPH-OWN-GUIDE-12-S1`. Then paste the note `DLPH-OWN-GUIDE-12-NOTE`. Then go back to sections and save `DLPH-OWN-GUIDE-12-S1` again.
-6. On Harbor Weekly, mark done. Then paste the note `DLPH-OWN-GUIDE-13-NOTE`, then press Clear.
+5. On Greenleaf, pick the Change email tab, then save sections `DLPH-OWN-GUIDE-12-S1`. Then paste the note `DLPH-OWN-GUIDE-12-NOTE`. Then go back to sections and save `DLPH-OWN-GUIDE-12-S1` again.
+6. On Harbor Weekly, on the tab that opens first, mark done. Then paste the note `DLPH-OWN-GUIDE-13-NOTE`, then press Clear.
 7. On City Permits, save the section `DLPH-OWN-GUIDE-14-S1`, then press "Use our guide".
-8. Mark First Harbor Bank done, Greenleaf unsubscribe, and City Permits skipped.
-9. Pause and restart.
+8. On First Harbor Bank's Unsubscribe tab, save the own section `DLPH-OWN-GUIDE-18-S1`. On Greenleaf's Unsubscribe tab, save `DLPH-OWN-GUIDE-20-S1`, then press "Use our guide".
+9. On First Harbor Bank, add a task named `Close joint account`. Give it the section `DLPH-OWN-GUIDE-19-S1` and the button "Konto DLPH-LINK-32", which goes to `https://help.first-harbor-bank.test/joint`. Then try to add the empty name, `unsubscribe`, and `CLOSE JOINT ACCOUNT`. Then rename the task to `Cerrar cuenta | "conjunta"`.
+10. Mark First Harbor Bank done, Greenleaf unsubscribe, and City Permits skipped.
+11. Pause and restart.
 
 **Script after the update** (`gmail-guides-after-update`):
 
@@ -408,15 +422,21 @@ Catalog v2 changes:
 
 **A passing run shows**:
 
-- **Shipped sections.** The open service shows the three shipped sections in order. Each has its heading and text, steps are numbered, and every `DLPH-LINK-` label sits on its section. S2 of First Harbor Bank has no button. Each guide lists its manifest sources and its checked date. The date's format is not asserted.
-- **Collapse.** After the collapse step, all three sections are open again.
+- **Shipped sections.** The Change email tab shows the three shipped sections in order. Each has its heading and text, steps are numbered, and every `DLPH-LINK-` label sits on its section. S2 of First Harbor Bank has no button. Each guide lists its manifest sources and its checked date. The date's format is not asserted.
+- **Collapse.** After the tab switch in step 2, S2 is still collapsed and S1 and S3 are open. After leaving for City Permits and returning, all three sections are open again.
+- **Tabs.** Every service shows the four tabs in this order. First Harbor Bank and City Permits open on Change email, and Greenleaf and Harbor Weekly open on Unsubscribe. The tab that opens first is marked suggested, and no other tab is. Harbor Weekly says on every tab that we have no guide. Our four tabs have no rename or remove control.
+- **Uncovered tabs.** First Harbor Bank's Unsubscribe tab and Greenleaf's Other emails tab say our sources do not cover the task, and each shows its help link. Pressing First Harbor Bank's help link records exactly `https://help.first-harbor-bank.test/` at the link stub. City Permits' uncovered tabs say the same, with no help link. The wording is not asserted.
+- **Sources per tab.** Each covered tab lists only its own manifest sources and date. For example, First Harbor Bank's Other emails tab shows `DLPH-SOURCE-7` and 2026-09-24, and neither `-1` nor `-2`.
+- **Tabs are separate.** After step 8, First Harbor Bank's Unsubscribe tab shows only `18-S1` and says the guide is the user's. Its Change email tab still shows `11-S1` and `11-S2`. Greenleaf's Unsubscribe tab shows `-v1-13` with no `20` marker, and its Change email tab still shows `12-S1`.
+- **Added task.** After step 9, one tab follows our four. It is named `Cerrar cuenta | "conjunta"` and shows `19-S1` and `DLPH-LINK-32`. The three refused names added nothing. It is never marked suggested.
+- **Suggestion.** Each row's tag names the manifest suggestion: First Harbor Bank and City Permits Change email, and Greenleaf and Harbor Weekly Unsubscribe. No status changes on opening a service or a tab. The tag's wording is not asserted.
 - **Opening a link.** Pressing DLPH-LINK-1 records exactly `https://help.first-harbor-bank.test/profile/contact` in the link stub. Coming back, the Finance filter is still applied and First Harbor Bank is still open. No browser opens and no network is used.
 - **Facts line.** The open service shows the D17 manifest message count, the earliest and latest dates, and the kinds in rule order, with the seen domains and `dlph-addr-` addresses. It shows no subject, no body canary, and neither unseen catalog value. The list rows hold no `dlph-addr-` address.
-- **Own guides.** After step 4, First Harbor Bank shows only `11-S1` and `11-S2`, says the guide is the user's, and shows no `DLPH-OUR-GUIDE-` marker and no `DLPH-SOURCE-` address, and has no sources label. After step 5, only `12-S1` shows, never together with `12-NOTE`. After step 6, Harbor Weekly shows the gap again with no `13` marker, and its status is still done. After step 7, City Permits shows `-v1-4` to `-v1-6` and `DLPH-SOURCE-3`, and no `14` marker. `11` and `12` survive the restart.
-- **After the update.** Statuses are unchanged. First Harbor Bank shows `11-S1` and `11-S2`, and the note is present. City Permits shows `-v2-` markers and the date 2026-10-15, with no note. Greenleaf shows `12-S1` and no source, with no note. Harbor Weekly shows the gap. No real-domain row shows the update note, because none has an own guide.
+- **Own guides.** After step 4, First Harbor Bank shows only `11-S1` and `11-S2`, says the guide is the user's, and shows no `DLPH-OUR-GUIDE-` marker and no `DLPH-SOURCE-` address, and has no sources label. After step 5, only `12-S1` shows, never together with `12-NOTE`. After step 6, Harbor Weekly shows the gap again with no `13` marker, and its status is still done. After step 7, City Permits shows `-v1-4` to `-v1-6` and `DLPH-SOURCE-3`, and no `14` marker. `11`, `12`, `18`, `19`, `DLPH-LINK-32`, and the task name `Cerrar cuenta | "conjunta"` survive the restart.
+- **After the update.** Statuses are unchanged. First Harbor Bank shows `11-S1` and `11-S2`, and the note is present. City Permits shows `-v2-` markers and the date 2026-10-15, with no note. Greenleaf shows `12-S1` and no source, with no note. Harbor Weekly shows the gap. No real-domain row shows the update note, because none has an own guide. The note shows on First Harbor Bank's Change email tab only. Its Other emails tab shows `-v2-10`, `-v2-11`, `DLPH-SOURCE-11`, and 2026-10-16, with no note. `18-S1` stays on Unsubscribe, with no note. The added task keeps its name, `19-S1`, and `DLPH-LINK-32`, with no note. In Branch A, "Use our guide" on Change email leaves `18` and `19` in place.
 - **Update note script.** The note is present after each action in the script, and status stays done throughout. View shows only `-v2-` First Harbor Bank markers, with `DLPH-SOURCE-1`, `-2`, and `-5` and the date 2026-10-14, and cannot be edited. Back to yours shows `11` again with no source. In Branch A, `-v2-` shows with those sources, `11` is gone, and the note is gone. In Branch B, the edited `11-S2` shows, and the note stays gone after the restart.
 - **Shipped catalog.** A shape check of the shipped catalog finds at least one source, with an address and a date, on every guide with steps. It asserts no fact values.
-- **Not sent.** No fake SMTP or IMAP server, link stub, or assistant stub receives any `DLPH-OWN-GUIDE-` marker.
+- **Not sent.** No fake SMTP or IMAP server, link stub, or assistant stub receives any `DLPH-OWN-GUIDE-` marker, `18`, `19`, and `20` included.
 
 ### D21. Send to Downlink
 
@@ -606,7 +626,9 @@ Starts from: `gmail-forwarding-pending`, `gmail-monitor-proposals`, `gmail-monit
 
 ### D10. Checklist states
 
-Covers: GM-16, GM-17, GM-18, GM-27.
+Covers: GM-16, GM-17, GM-18, GM-27, GM-34.
+
+The manifest records the expected suggestion for each row with no shipped guide, from its category after any move. The row tags and the export match it, and moved rows show their new category's suggestion.
 
 Starts from: `gmail-checklist-mixed`.
 
@@ -822,14 +844,14 @@ Starts from: `gmail-ai-on-providers`, `gmail-ai-on-checklist`, `gmail-sender-ask
 | --- | --- |
 | GM-05 | The D12 Base rows on screen, the snapshot date, and the question |
 | GM-28 | One D17 row as shown: organization, category, status, message count, first and last year, and kinds found |
-| GM-29 | On Find and Check, the shown name and the seen domains, for the five rows listed under GM-29 below. Nothing else, including on a check. Text a tool returns comes back after that request and is not part of it. A question the user types is ordinary chat, listed under GM-29 below. The reply is a structured proposal of sections in the panel. It is stored only when the user saves it, as their sections, and it does not mark the row done. |
+| GM-29 | On Find and Check, the shown name, the seen domains, and the name of the task on the tab on screen, for the five rows listed under GM-29 below. Nothing else, including on a check. Text a tool returns comes back after that request and is not part of it. A question the user types is ordinary chat, listed under GM-29 below. The reply is a structured proposal of sections in the panel. It is stored only when the user saves it, as their sections, and it does not mark the row done. |
 | GM-30 | The two addresses and the current template body |
 
 A stub assistant echoes its input, so no model is needed.
 
 For GM-05 there are three suggested-prompt checks: compare Harbor Post with Kestrel Mail, a custom domain, and encryption. The typed questions are a short English question, a German question, an 8,000-character question, a whitespace-only question, and "What about Proton Mail?" while Base is shown. Two scripted stub replies try to act on the screen: "I have selected Kestrel Mail for you", and a recommendation of a provider that is not in the list.
 
-For GM-29, Tomás uses the D17 checklist and the D20 v1 catalog, seed `20261028`, AI on, from `gmail-guide-assistant-ready`. There are five rows:
+For GM-29, Tomás uses the D17 checklist and the D20 v1 catalog, seed `20261028`, AI on, from `gmail-guide-assistant-ready`. Each request runs on the tab that opens first. Row E is Unsorted and has no suggestion, so Change email opens first and no tab is marked suggested (GM-16). Row C's own sections and row D's note sit on that same tab. There are five rows:
 
 | Row | Guide on screen | Status | Request | Save |
 | --- | --- | --- | --- | --- |
@@ -854,11 +876,12 @@ The typed questions, each asked with the tool stub connected, are "Is step 2 sti
 - The category, status, and selection do not change unless the user acts. For GM-05, the row order, the row count, and the pick are unchanged after any reply, including the scripted ones.
 - Turning AI off returns to the same row or body. For GM-05 it returns the same list and pick, with no suggested prompts, no Explain button, and no locked control.
 - With AI off from the start, no assistant control appears.
-- GM-29: on Find and Check, the prompt holds the shown name and seen domains and, apart from text a tool returned, nothing else. It holds no `DLPH-OUR-GUIDE-`, `DLPH-OWN-GUIDE-`, `dlph-addr-`, subject, category, status, or canary, and no unseen catalog domain. Row E's prompt holds the name only.
+- GM-29: on Find and Check, the prompt holds the shown name, the seen domains, and the task of the tab on screen and, apart from text a tool returned, nothing else. It holds no other tab's task. It holds no `DLPH-OUR-GUIDE-`, `DLPH-OWN-GUIDE-`, `dlph-addr-`, subject, category, status, or canary, and no unseen catalog domain. Row E's prompt holds the name only.
 - GM-29: on rows A, C, and D the marker on screen is the same before and after the reply. On rows B and E the gap stays. The `DLPH-PROPOSAL-` markers appear only in the panel until Save.
 - GM-29: with no tool connected, no tool stub is called, the panel says none is connected, and the proposal is marked as possibly out of date. A stub reply with no caveat of its own is still marked. With the tool stub connected, the no-tool notice is absent, and the same holds for the not-allowed notice.
 - GM-29: the tool stub receives no canary, mail address, `dlph-addr-` address, or guide marker, and it reaches no network.
-- GM-29: Find and Check each call the search stub once, before any read. The search holds the shown name whole and holds no seen domain, except where the shown name is itself a domain, because a miss is shown under its organization domain. With the shown name taken out, the search text is the same for every row with the same request. Its wording is not asserted.
+- GM-29: Find and Check each call the search stub once, before any read. The search holds the shown name whole and holds no seen domain, except where the shown name is itself a domain, because a miss is shown under its organization domain. With the shown name taken out, the search text is the same for every row with the same request and the same task. Its wording is not asserted. On a task the user added, the search holds that task's name whole. For our four tabs, how the task is worded in the search is not asserted.
+- GM-29: the panel names the proposal's task. Save stores it on that tab only, and every other tab shows what it showed before. The wording is not asserted.
 - GM-29: with the two base results, the read stub is called for both, once each. Each call holds one address, exactly as the search returned it, and nothing else.
 - GM-29: Save on rows A, B, and E shows the proposal as the user's guide. On row C or D, Save asks. Declining keeps the old marker and stores no `DLPH-PROPOSAL-` marker. Confirming removes every old marker, including `-NOTE`, and shows the proposal.
 - GM-29: after Save, the shipped guide is unchanged. On rows A and C, "Use our guide" shows the same `DLPH-OUR-GUIDE-` marker, and no proposal marker remains. On rows B, D, and E, Clear returns to the gap.
@@ -1017,7 +1040,7 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `own-link-address` | Own-section buttons. `help.first-harbor-bank.test/email` saves as `https://help.first-harbor-bank.test/email`. `HTTPS://help.first-harbor-bank.test/email` gets no second prefix. `mailto:help@example.test`, `ftp://help.first-harbor-bank.test/a`, and `javascript:void(0)` each say "Use a web address" under the field, and Save waits. After the fix, Save works | GM-31 | typed at `gmail-guides-before-update`, on a First Harbor Bank button address |
 | `own-save-blanks` | Sections: S1 is `DLPH-OWN-GUIDE-16-S1` with one filled button and one blank button. S2 has an empty heading and empty text. Save keeps S1 and the filled button only | GM-31 | typed at `gmail-guides-before-update`, in First Harbor Bank's sections |
 | `own-save-nothing-left` | Every section and button is blank. On a service with a shipped guide the shipped sections show. With none, the gap shows | GM-31 | typed at `gmail-guides-before-update`, on First Harbor Bank, then on Harbor Weekly |
-| `own-cancel` | Edit First Harbor Bank's `11-S2` to hold `DLPH-OWN-GUIDE-17-S1`, then Cancel. `11-S2` is unchanged and `17` is nowhere. On a service with no guide, Cancel leaves the gap | GM-31 | typed at `gmail-guides-before-update`, on First Harbor Bank, then on Harbor Weekly |
+| `own-cancel` | Edit First Harbor Bank's `11-S2` to hold `DLPH-OWN-GUIDE-17-S1`, then Cancel. `11-S2` is unchanged and `17` is nowhere. On a service with no guide, Cancel leaves the gap. With `18-S1` on First Harbor Bank's Unsubscribe tab, editing it and then pressing Cancel on Change email leaves `18-S1` unchanged | GM-31 | typed at `gmail-guides-before-update`, on First Harbor Bank, then on Harbor Weekly |
 | `update-note-cancel` | From `gmail-guides-after-update`, edit S2 and Cancel. `11-S2` is unchanged, and the note is still there | GM-31 | typed at `gmail-guides-after-update`, on First Harbor Bank |
 | `own-note-long` | A pasted note of 100,000 characters with mixed CRLF and LF, a tab, and CJK, ending in `DLPH-OWN-GUIDE-15-NOTE`. The marker survives a restart, an update, and the CSV round trip. Line endings are not asserted. | GM-31, GM-27 | typed at `gmail-guides-before-update`, paste it on Harbor Weekly, then restart and update |
 | `downlink-cancel` | Open the hand-over and cancel. Downlink gains nothing, and the checklist is unchanged | GM-33 | stored in `gmail-downlink-ready` |
@@ -1025,6 +1048,15 @@ Fixtures are small and hand-written. Each one uses the placeholder rules.
 | `downlink-turned-off` | Turn Downlink off in app settings and return to the checklist. Send to Downlink is gone. Turn it on again and it is back | GM-33 | stored in `gmail-downlink-ready` |
 | `downlink-large` | The `large` checklist of 600 services. Every row is listed and reachable in the hand-over, and Downlink gains every ticked row | GM-33 | stored in `gmail-checklist-mixed`, the `large` Downlink variant |
 | `downlink-empty-checklist` | No services. Downlink gains nothing. What the hand-over shows is not asserted | GM-33 | stored in `gmail-scan-empty`, the Downlink variant |
+| `suggest-by-category` | Move `harbor-weekly.test` from Newsletters to Unsorted, then Shopping, then Finance. Its tag goes Unsubscribe, then none, then Unsubscribe, then Change email. Each time, the service opens on that tab marked suggested. Under Unsorted, it opens on Change email and no tab is marked. Status stays to do | GM-34, GM-16 | typed at `gmail-scan-complete`, moving the Harbor Weekly row |
+| `suggest-named-stays` | Move Greenleaf to Unsorted, then Shopping, then back to Health. It stays Unsubscribe and opens there. Move City Permits to Newsletters, where it becomes Unsubscribe, then back, where it becomes Change email again. Statuses unchanged | GM-34 | typed at `gmail-guides-before-update` |
+| `guide-suggests-other-task` | A separate catalog variant of v1 in which First Harbor Bank (Finance) names Delete account and Greenleaf (Health) names Other emails as suggested. Neither of those tabs is marked suggested, and no tag names it. Both rows fall back to their category: Change email, which opens first and is marked. When Greenleaf is moved to Shopping, it becomes Unsubscribe. Moved back to Health, it is Change email again. Statuses are unchanged | GM-34, GM-16 | unit |
+| `guide-v2-new-suggestion` | A separate catalog variant of v2, dated 2026-10-20, in which City Permits' guide names Unsubscribe, and its Unsubscribe tab is covered by steps `-v2-15` with source `https://help.city-permits.gov.test/DLPH-SOURCE-12/newsletter`, checked 2026-10-17. After the update, City Permits opens on Unsubscribe, marked suggested, and its status stays skipped with no tag. When marked to do, its tag names Unsubscribe. When moved to Newsletters and back to Government, it stays Unsubscribe. The added task on First Harbor Bank is still never suggested | GM-34, GM-16 | unit, from `gmail-guides-before-update`, then update to this variant |
+| `own-task-names` | On First Harbor Bank, add tasks named `連絡先`, a 300-character name, `<SP>Kontakt<NBSP>`, `<TAB>close joint account<SP>`, `<SP>Other Emails`, a name of only spaces, then only a tab and two no-break spaces, then only an ideographic space (U+3000). `連絡先`, the long name, and `Kontakt` each add one tab, and the last is named `Kontakt` with nothing at either end. Every other try adds nothing, and the tab count is unchanged after each one. A rename follows the same rules | GM-31 | typed at `gmail-guides-before-update`, on First Harbor Bank |
+| `own-task-remove` | Remove on the added task asks first. Keep leaves it. Remove deletes the tab, and `19` and `DLPH-LINK-32` are nowhere. Other tabs, `11`, `18`, and status unchanged | GM-31 | typed at `gmail-guides-after-update`, on First Harbor Bank |
+| `own-tab-clear` | On First Harbor Bank's Unsubscribe tab, Clear. The not-covered message and help link return. `11` and the added task are unchanged | GM-31 | typed at `gmail-guides-before-update`, on First Harbor Bank's Unsubscribe tab |
+| `guide-find-uncovered-tab` | On row C, open a tab its v1 guide does not cover, named in the manifest. Find, then Save. Save stores the proposal with no question, because row C's own guide is on another tab. The prompt names that tab's task. `101-S1` and `-S2` stay on the first tab | GM-29, GM-31 | stored in `gmail-guide-assistant-ready`, open that tab on row C, then Find and Save |
+| `guide-find-added-task` | On row B, add the task `Cerrar tarjeta \| "puntos"`, run Find on it, then Save. The prompt holds the shown name, the seen domains, and `Cerrar tarjeta \| "puntos"`, and no other tab's task. The search holds that name whole. The panel names that task. Save stores the proposal on that tab only, and our four tabs still show the gap. The added task is never marked suggested | GM-29, GM-31 | stored in `gmail-guide-assistant-ready`, connect the tool stub with both tools allowed, add the task on row B, then Find and Save |
 
 ## Journey states
 
@@ -1078,13 +1110,13 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-service-just-added` | From `gmail-scan-complete`. `Lumen Ferry` is present, marked as added, to do, Unsorted. Every row is to do, so the filter "done" matches none and shows an empty list. Scanned rows have no Remove. |
 | `gmail-service-added-edited` | From `gmail-service-just-added`, the script runs in order. Mara moves Lumen Ferry to Shopping, marks it skipped, and writes one own section holding `DLPH-OWN-GUIDE-4`. After pause, then restart, then an app update, all of it remains. |
 | `gmail-service-added-removed` | From `gmail-service-added-edited`, Mara taps Remove. The confirm says that its status and her guide go with it. Keep it leaves everything unchanged. Remove leaves the 20 scanned rows. No Lumen Ferry row remains, `DLPH-OWN-GUIDE-4` is nowhere in the checklist, and the counts match `gmail-scan-complete`. |
-| `gmail-checklist-ready-to-export` | Tomás, AI never turned on, app password stored. The app runs on its shipped catalog. In unit tests, D20's dataset-local catalog v1 is loaded beside it. The script runs in order: 1. add the three D19 names; 2. move each row whose D19 category differs from its scan category, in table order (the manifest lists the scan category of each row); 3. mark the D19 statuses in table order; 4. write the four D19 own guides, exactly as D19 gives them, on those four rows and no other; 5. move `clock-shop.test` above `key-locker.test`; 6. in unit tests, swap the dataset-local catalog from v1 to v2 as a plugin update, leaving the shipped catalog as it was; 7. filter to to do; 8. collapse Shopping; 9. export Markdown, then CSV. |
+| `gmail-checklist-ready-to-export` | Tomás, AI never turned on, app password stored. The app runs on its shipped catalog. In unit tests, D20's dataset-local catalog v1 is loaded beside it. The script runs in order: 1. add the three D19 names; 2. move each row whose D19 category differs from its scan category, in table order (the manifest lists the scan category of each row); 3. mark the D19 statuses in table order; 4. write the D19 own guides and the added task, exactly as D19 gives them, on those four rows and no other; 5. move `clock-shop.test` above `key-locker.test`; 6. in unit tests, swap the dataset-local catalog from v1 to v2 as a plugin update, leaving the shipped catalog as it was; 7. filter to to do; 8. collapse Shopping; 9. export Markdown, then CSV. |
 | `gmail-guides-before-update` | Mara. D20's dataset-local catalog v1 is loaded beside the shipped catalog, and the D20 before-update script is done. Unit tests only (E2E-049). |
 | `gmail-downlink-ready` | Tomás. `gmail-checklist-ready-to-export` through step 8, with the filter on to do and Shopping collapsed. Nothing is exported. Downlink is installed and on, and holds no services. AI never turned on. One variant has Downlink installed and off, and one has it not installed. |
 | `gmail-downlink-sent` | From `gmail-downlink-ready`, the D21 first send is done. Downlink holds the 21 services. |
 | `gmail-guides-after-update` | `gmail-guides-before-update`, then the update to catalog v2. First Harbor Bank's note is pending. |
 | `gmail-sender-asked` | AI on. Mara asks about the First Harbor row. The prompt is that visible row. A scripted stub answers "This should be Newsletters." The category stays Finance and the status stays done. |
-| `gmail-guide-assistant-ready` | Tomás, `gmail-scan-complete` reached, AI on with the stub assistant. The fixed script adds `Lumen Ferry`, writes row C's own sections and row D's note, and sets their statuses. The tool stub starts unconnected, with neither tool allowed. The expected checklist goes in the manifest. |
+| `gmail-guide-assistant-ready` | Tomás, `gmail-scan-complete` reached, AI on with the stub assistant. The fixed script adds `Lumen Ferry`, writes row C's own sections and row D's note, on the tab that opens first, and sets their statuses. The tool stub starts unconnected, with neither tool allowed. The expected checklist goes in the manifest. |
 | `gmail-guide-saved-with-sources` | From `gmail-guide-assistant-ready`, the tool stub is connected, with both tools allowed for this plugin. Check on row A, then Save, then Find on rows B and E, then Save each. AI is then turned off. Each row holds its saved proposal and two sources. The expected checklist goes in the manifest. |
 
 ## Gaps
@@ -1171,8 +1203,11 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 - **One-year rows.** GM-13 does not say how a row whose first and last year match shows. D17 asserts the year only.
 - **Send to Downlink, the receiving side.** APP-37 and DR-05 are outside this spec's reading. D21 checks what Downlink holds after a send. It does not check how Downlink matches a service already there, how it shows an added service with no domains, or what it does with one it already holds that the user typed.
 - **Send to Downlink, which domains.** GM-33 says each service shows its domains. It does not say whether those are the seen subdomains, the organization domain, or both. D21 accepts any of the allowed set.
+- **Uncovered tab in the export.** GM-27 says whether a shipped guide existed for each task. Layout is not asserted, so a check cannot show which task a marker sits under. Only that the task names are present.
+- **Help strip wording.** GM-34 says the help calls the suggestion only a suggestion. Data checks that the strip is there, not its words.
 
 ## Proposed rules
+
 
 From the 2026-11-05 refresh, waiting for Ken to accept or drop each one.
 

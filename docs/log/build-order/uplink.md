@@ -52,3 +52,5 @@ flowchart TD
 - 2026-11-06: chunk 26 done: GM-33, Send to Downlink. Every Uplink chunk is built.
 - 2026-11-06: guide tasks. APP-24, GM-16, GM-27, GM-29, and GM-31 changed for task tabs, and GM-34 added for the suggested task. Chunk 34 added. The frames are next.
 - 2026-11-07: task tab frames accepted: gm-accounts, gm-accounts-no-guide, the new gm-accounts-task-gap, gm-accounts-own-guide, gm-accounts-edit-guide, and gm-accounts-ai-find.
+- 2026-11-07: chunk 34 started. Ken split the catalog tool off as 34b, carried the shipped sections over as Change email, accepted the test-data refresh and its 13 rules, and let Find run on a task the user added.
+- 2026-11-07: chunk 34 done: task tabs, the suggested task, own tasks, per-tab own guides, Find, and export, on service files that hold tasks. Light review fixed six findings; the deep screen review read 36 screens and four Accounts frames were redrawn for the tabs. Chunk 34b, the catalog tool, is next.

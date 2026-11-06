@@ -86,15 +86,19 @@ pub use services::catalog::{
     is_web_address, parse_files as parse_service_files, shipped as shipped_catalog, Catalog,
     Category, GuideBody, GuideLink, GuideSection, GuideSource,
 };
+pub use services::catalog::{TaskGuide, TaskId};
 pub use services::checklist::{
     add_service, remove_service, set_status, AddedService, ServiceStatus,
 };
 pub use services::export::{export_checklist, write_checklist, TARGET as EXPORT_TARGET};
 pub use services::guide::{
-    clear_guide, clear_guide_with, save_guide, save_guide_with, service_guide, service_guide_with,
-    web_address, GuideState, OwnGuide, ServiceGuide,
+    add_task, add_task_with, clear_guide, clear_guide_with, remove_task, remove_task_with,
+    rename_task, rename_task_with, save_guide, save_guide_with, service_guide, service_guide_with,
+    suggested_task, web_address, GuideState, GuideTab, OurTask, OwnGuide, ServiceGuide,
 };
-pub use services::guide_proposal::{ask_with as guide_proposal_ask_with, GUIDE_ACTION};
+pub use services::guide_proposal::{
+    ask_with as guide_proposal_ask_with, subject_for as guide_subject, GUIDE_ACTION,
+};
 pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, CategoryOption, Classified,
     ListOrder,
@@ -426,6 +430,7 @@ mod released_migrations {
         "cf373bb71e5be671",
         "fe948456abad6389",
         "8513b136174b0f25",
+        "16de6f259bcb8f85",
     ];
 
     fn fingerprint(text: &str) -> String {

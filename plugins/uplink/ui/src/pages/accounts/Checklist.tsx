@@ -4,6 +4,7 @@ import type { CategoryOption, FoundService, GmailServiceAdded, ListOrder } from 
 import { Button, ConfirmDialog, Icon, ListDetail, SectionLabel, SelectableRow } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../format.ts";
+import { suggestedTag } from "./suggestedTag.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
 import { groupRows, leadGroup, matchesFilter, nextRow, sortRows, type RowGroup } from "./checklistRows.ts";
 import { OpenService } from "./OpenService.tsx";
@@ -308,7 +309,7 @@ function ServiceGroup({
                 key={row.organization}
                 flat
                 title={row.name}
-                detail={row.added ? "You added this" : rowLine(row)}
+                detail={<RowDetail line={row.added ? "You added this" : rowLine(row)} tag={suggestedTag(row)} />}
                 trailing={reordering ? undefined : <span className={styles.rowStatus}>{ROW_STATUS[row.status]}</span>}
                 selected={isSelected}
                 onSelect={() => onSelect(row.organization)}
@@ -413,6 +414,16 @@ function AddService({
           + Add a service
         </button>
       )}
+    </>
+  );
+}
+
+/** A row's line, and its suggested task while it is to do (GM-34). */
+function RowDetail({ line, tag }: { line: string; tag: string | null }) {
+  return (
+    <>
+      {line}
+      {tag && <span className={styles.rowTag}>{tag}</span>}
     </>
   );
 }

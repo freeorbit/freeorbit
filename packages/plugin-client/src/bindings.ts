@@ -354,10 +354,21 @@ export const commands = {
 	 *  updated since they saved theirs (GM-16, GM-31).
 	 */
 	uplinkServiceGuide: (organization: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_service_guide", { organization })),
-	/**  Save the user's own guide. With nothing in it, it works like Clear (GM-31). */
-	uplinkSaveGuide: (organization: string, guide: OwnGuide_Deserialize) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_save_guide", { organization, guide })),
-	/**  Clear, or "Use our guide": remove the user's own guide (GM-31). */
-	uplinkClearGuide: (organization: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_clear_guide", { organization })),
+	/**
+	 *  Save the user's own guide on one tab. With nothing in it, it works like
+	 *  Clear (GM-31).
+	 */
+	uplinkSaveGuide: (organization: string, tab: string, guide: OwnGuide_Deserialize) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_save_guide", { organization, tab, guide })),
+	/**  Clear, or "Use our guide": remove the user's own guide on one tab (GM-31). */
+	uplinkClearGuide: (organization: string, tab: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_clear_guide", { organization, tab })),
+	/**  Add a task of the user's own to a service (GM-31). */
+	uplinkAddTask: (organization: string, name: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_add_task", { organization, name })),
+	/**  Rename a task the user added (GM-31). */
+	uplinkRenameTask: (organization: string, tab: string, name: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_rename_task", { organization, tab, name })),
+	/**  Remove a task the user added, and its guide (GM-31). */
+	uplinkRemoveTask: (organization: string, tab: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_remove_task", { organization, tab })),
+	/**  The subject the assistant gets for a tab of a row (GM-29). */
+	uplinkGuideSubject: (organization: string, tab: string) => __TAURI_INVOKE<string>("uplink_guide_subject", { organization, tab }),
 };
 
 /* Constants */
@@ -1216,6 +1227,10 @@ export type FoundService_Deserialize = {
 	/**  The user added it by name (GM-32). It has no mail behind it. */
 	added: boolean,
 	guide: GuideState,
+	/**  The suggested task, from the guide or the category (GM-34). */
+	suggested?: TaskId | null,
+	/**  The suggested task's name, as the tabs show it (MOD-089). */
+	suggestedLabel?: string | null,
 };
 
 export type FoundService_Serialize = {
@@ -1240,6 +1255,10 @@ export type FoundService_Serialize = {
 	/**  The user added it by name (GM-32). It has no mail behind it. */
 	added: boolean,
 	guide: GuideState,
+	/**  The suggested task, from the guide or the category (GM-34). */
+	suggested: TaskId | null,
+	/**  The suggested task's name, as the tabs show it (MOD-089). */
+	suggestedLabel: string | null,
 };
 
 /**  One Gmail folder and its message count, read live. */
@@ -1338,6 +1357,55 @@ export type GuideSource = {
  *  "Your own guide".
  */
 export type GuideState = "ours" | "yours" | "none";
+
+/**  One task tab of an open service (GM-16). */
+export type GuideTab = GuideTab_Serialize | GuideTab_Deserialize;
+
+/**  One task tab of an open service (GM-16). */
+export type GuideTab_Deserialize = {
+	/**
+	 *  `change-email`, `other-emails`, `unsubscribe`, `delete-account`, or
+	 *  `own-<n>` for a task the user added.
+	 */
+	id: string,
+	label: string,
+	/**  The user added this task. They can rename and remove it. */
+	added: boolean,
+	/**  The suggested task (GM-34). At most one tab is. */
+	suggested: boolean,
+	ours: OurTask,
+	/**  Our sections. Empty unless `ours` is covered. */
+	shipped: GuideSection[],
+	shippedSources: GuideSource[],
+	/**  `YYYY-MM-DD`, when our guide for this task was last checked. */
+	checked?: string | null,
+	own?: OwnGuide_Deserialize | null,
+	/**  Our sections on this tab changed since the user saved theirs. */
+	oursUpdated: boolean,
+};
+
+/**  One task tab of an open service (GM-16). */
+export type GuideTab_Serialize = {
+	/**
+	 *  `change-email`, `other-emails`, `unsubscribe`, `delete-account`, or
+	 *  `own-<n>` for a task the user added.
+	 */
+	id: string,
+	label: string,
+	/**  The user added this task. They can rename and remove it. */
+	added: boolean,
+	/**  The suggested task (GM-34). At most one tab is. */
+	suggested: boolean,
+	ours: OurTask,
+	/**  Our sections. Empty unless `ours` is covered. */
+	shipped: GuideSection[],
+	shippedSources: GuideSource[],
+	/**  `YYYY-MM-DD`, when our guide for this task was last checked. */
+	checked: string | null,
+	own: OwnGuide_Serialize | null,
+	/**  Our sections on this tab changed since the user saved theirs. */
+	oursUpdated: boolean,
+};
 
 /**  The last hand-over, for the line on the companies page (DR-05). */
 export type Handover = {
@@ -1964,6 +2032,15 @@ export type Offer = {
 
 /**  Where a company on the list came from. */
 export type Origin = "list" | "own" | "uplink";
+
+/**  What our guide holds on one tab. */
+export type OurTask = 
+/**  Our sections are on this tab. */
+"covered" | 
+/**  The pages behind our guide do not cover this task. */
+"not-covered" | 
+/**  We have no guide for this task. */
+"none";
 
 export type Outcome = "sent" | "failed" | 
 /**
@@ -2665,26 +2742,22 @@ export type ServiceGuide = ServiceGuide_Serialize | ServiceGuide_Deserialize;
 
 export type ServiceGuide_Deserialize = {
 	organization: string,
-	/**  Our sections. Empty when we have no guide. */
-	shipped: GuideSection[],
-	shippedSources: GuideSource[],
-	/**  `YYYY-MM-DD`, when our guide was last checked against its sources. */
-	checked?: string | null,
-	own?: OwnGuide_Deserialize | null,
-	/**  Our sections changed since the user saved theirs. */
-	oursUpdated: boolean,
+	/**  Ours in order, then the user's own. */
+	tabs: GuideTab_Deserialize[],
+	/**  The tab that opens first: the suggested one, or Change email. */
+	opens: string,
+	/**  The service's help page, for a tab our sources do not cover. */
+	help?: string | null,
 };
 
 export type ServiceGuide_Serialize = {
 	organization: string,
-	/**  Our sections. Empty when we have no guide. */
-	shipped: GuideSection[],
-	shippedSources: GuideSource[],
-	/**  `YYYY-MM-DD`, when our guide was last checked against its sources. */
-	checked: string | null,
-	own: OwnGuide_Serialize | null,
-	/**  Our sections changed since the user saved theirs. */
-	oursUpdated: boolean,
+	/**  Ours in order, then the user's own. */
+	tabs: GuideTab_Serialize[],
+	/**  The tab that opens first: the suggested one, or Change email. */
+	opens: string,
+	/**  The service's help page, for a tab our sources do not cover. */
+	help: string | null,
 };
 
 /**  The five statuses in GM-17. A service with no row is to do. */
@@ -2752,6 +2825,9 @@ export type TakeoutSummary = {
 	/**  Which of `mail`, `contacts`, and `calendars` were absent. */
 	missing: string[],
 };
+
+/**  One of a guide's four tasks, shown as a tab in this order (GM-16). */
+export type TaskId = "change-email" | "other-emails" | "unsubscribe" | "delete-account";
 
 export type Tell = Tell_Serialize | Tell_Deserialize;
 

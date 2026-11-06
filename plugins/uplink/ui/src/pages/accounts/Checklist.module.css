@@ -284,3 +284,11 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
+
+/* The suggested task on a to do row (GM-34), as `.row-tag` in gm-accounts. */
+.rowTag {
+  display: block;
+  margin-top: 1px;
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+}

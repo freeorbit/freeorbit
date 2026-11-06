@@ -11,6 +11,11 @@ use freeorbit_uplink::{self as gmail, GuideBody, GuideLink, GuideSection, OwnGui
 use super::local;
 
 const UPLINK: &str = freeorbit_uplink::ID;
+const CE: &str = "change-email";
+
+/// Step 9's task, as added and then renamed.
+pub const ADDED_TASK: &str = "Close joint account";
+pub const ADDED_TASK_RENAMED: &str = "Cerrar cuenta | \"conjunta\"";
 
 pub const FIRST_HARBOR: &str = "first-harbor-bank.test";
 pub const GREENLEAF: &str = "greenleaf-clinic.test";
@@ -83,12 +88,21 @@ pub fn greenleaf_own() -> OwnGuide {
     }
 }
 
+/// One own section holding `marker`, with these buttons.
+pub(crate) fn own_section(marker: &str, links: Vec<GuideLink>) -> OwnGuide {
+    OwnGuide::Sections {
+        sections: vec![paragraph("Mine", marker, links)],
+        sources: Vec::new(),
+    }
+}
+
 pub(crate) fn note(text: &str) -> OwnGuide {
     OwnGuide::Note { note: text.into() }
 }
 
-/// `gmail-guides-before-update`: D20 steps 4 to 8 on catalog v1. Steps 1 to
-/// 3 and 9 are what the user does on screen.
+/// `gmail-guides-before-update`: D20 steps 4 to 10 on catalog v1. Steps 1 to
+/// 3 and 11 are what the user does on screen. Every own guide is on Change
+/// email unless a step names another tab.
 pub fn before_update(core: &Core) -> Result<(), CoreError> {
     super::scenarios::scan_complete(core)?;
     let ctx = core.context(UPLINK)?;
@@ -98,28 +112,70 @@ pub fn before_update(core: &Core) -> Result<(), CoreError> {
     gmail::save_guide_with(
         &ctx,
         FIRST_HARBOR,
+        CE,
         first_harbor_own("Enter the new address. DLPH-OWN-GUIDE-11-S2"),
         &v1,
     )?;
 
-    gmail::save_guide_with(&ctx, GREENLEAF, greenleaf_own(), &v1)?;
-    gmail::save_guide_with(&ctx, GREENLEAF, note("DLPH-OWN-GUIDE-12-NOTE"), &v1)?;
-    gmail::save_guide_with(&ctx, GREENLEAF, greenleaf_own(), &v1)?;
+    gmail::save_guide_with(&ctx, GREENLEAF, CE, greenleaf_own(), &v1)?;
+    gmail::save_guide_with(&ctx, GREENLEAF, CE, note("DLPH-OWN-GUIDE-12-NOTE"), &v1)?;
+    gmail::save_guide_with(&ctx, GREENLEAF, CE, greenleaf_own(), &v1)?;
 
     gmail::set_status(&ctx, HARBOR_WEEKLY, "done")?;
-    gmail::save_guide_with(&ctx, HARBOR_WEEKLY, note("DLPH-OWN-GUIDE-13-NOTE"), &v1)?;
-    gmail::clear_guide_with(&ctx, HARBOR_WEEKLY, &v1)?;
+    gmail::save_guide_with(&ctx, HARBOR_WEEKLY, CE, note("DLPH-OWN-GUIDE-13-NOTE"), &v1)?;
+    gmail::clear_guide_with(&ctx, HARBOR_WEEKLY, CE, &v1)?;
 
     gmail::save_guide_with(
         &ctx,
         &permits,
+        CE,
         OwnGuide::Sections {
             sections: vec![paragraph("Mine", "DLPH-OWN-GUIDE-14-S1", vec![])],
             sources: Vec::new(),
         },
         &v1,
     )?;
-    gmail::clear_guide_with(&ctx, &permits, &v1)?;
+    gmail::clear_guide_with(&ctx, &permits, CE, &v1)?;
+
+    // Step 8: an own guide on another tab, and one cleared with Use our guide.
+    gmail::save_guide_with(
+        &ctx,
+        FIRST_HARBOR,
+        "unsubscribe",
+        own_section("DLPH-OWN-GUIDE-18-S1", vec![]),
+        &v1,
+    )?;
+    gmail::save_guide_with(
+        &ctx,
+        GREENLEAF,
+        "unsubscribe",
+        own_section("DLPH-OWN-GUIDE-20-S1", vec![]),
+        &v1,
+    )?;
+    gmail::clear_guide_with(&ctx, GREENLEAF, "unsubscribe", &v1)?;
+
+    // Step 9: a task of the user's own, three names refused, then a rename.
+    let added = gmail::add_task_with(&ctx, FIRST_HARBOR, ADDED_TASK, &v1)?;
+    let task = added
+        .tabs
+        .last()
+        .map(|tab| tab.id.clone())
+        .unwrap_or_default();
+    let button = GuideLink {
+        label: "Konto DLPH-LINK-32".into(),
+        address: "https://help.first-harbor-bank.test/joint".into(),
+    };
+    gmail::save_guide_with(
+        &ctx,
+        FIRST_HARBOR,
+        &task,
+        own_section("DLPH-OWN-GUIDE-19-S1", vec![button]),
+        &v1,
+    )?;
+    for refused in ["", "unsubscribe", "CLOSE JOINT ACCOUNT"] {
+        gmail::add_task_with(&ctx, FIRST_HARBOR, refused, &v1)?;
+    }
+    gmail::rename_task_with(&ctx, FIRST_HARBOR, &task, ADDED_TASK_RENAMED, &v1)?;
 
     gmail::set_status(&ctx, FIRST_HARBOR, "done")?;
     gmail::set_status(&ctx, GREENLEAF, "unsubscribe")?;
@@ -228,7 +284,74 @@ pub fn write_fixtures(dir: &Path) -> Result<(), String> {
         .as_bytes(),
     )?;
     write(&dir.join("own-note-long.txt"), long_note().as_bytes())?;
+    for (name, text) in suggests_other_task() {
+        write(
+            &dir.join("guide-suggests-other-task").join(name),
+            text.as_bytes(),
+        )?;
+    }
+    write(
+        &dir.join("guide-v2-new-suggestion/city-permits.toml"),
+        v2_new_suggestion().as_bytes(),
+    )?;
     Ok(())
+}
+
+/// Fixture `guide-suggests-other-task`: v1, with First Harbor Bank naming
+/// Delete account and Greenleaf naming Other emails as suggested (GM-34).
+pub fn suggests_other_task() -> [(&'static str, String); 2] {
+    [
+        (
+            "first-harbor-bank.toml",
+            include_str!("local_catalog/first-harbor-bank.toml")
+                .replacen(
+                    "# D20 catalog v1",
+                    "# Fixture guide-suggests-other-task, from D20 catalog v1",
+                    1,
+                )
+                .replacen(
+                    "suggested = \"change-email\"",
+                    "suggested = \"delete-account\"",
+                    1,
+                ),
+        ),
+        (
+            "greenleaf-clinic.toml",
+            include_str!("local_catalog/greenleaf-clinic.toml")
+                .replacen(
+                    "# D20 catalog v1",
+                    "# Fixture guide-suggests-other-task, from D20 catalog v1",
+                    1,
+                )
+                .replacen(
+                    "suggested = \"unsubscribe\"",
+                    "suggested = \"other-emails\"",
+                    1,
+                ),
+        ),
+    ]
+}
+
+/// Fixture `guide-v2-new-suggestion`: v2, with City Permits naming
+/// Unsubscribe and covering it (GM-34).
+pub fn v2_new_suggestion() -> String {
+    let text = include_str!("local_catalog/v2/city-permits.toml");
+    let at = text
+        .find("\nchecked = ")
+        .and_then(|at| text[at + 1..].find('\n').map(|end| at + 2 + end));
+    let at = at.unwrap_or(text.len());
+    let head = format!(
+        "# Fixture guide-v2-new-suggestion, from D20 catalog v2, dated 2026-10-20.\n{}suggested = \"unsubscribe\"\n{}",
+        &text[..at],
+        &text[at..]
+    );
+    head.replacen(
+        "[[task]]\nid = \"unsubscribe\"\ncovered = false\n",
+        "[[task]]\nid = \"unsubscribe\"\nchecked = \"2026-10-17\"\n\n\
+         [[task.source]]\nlabel = \"Newsletter help\"\naddress = \"https://help.city-permits.gov.test/DLPH-SOURCE-12/newsletter\"\n\n\
+         [[task.section]]\nheading = \"Stop the newsletter\"\nsteps = [\"Open Notices.\", \"Turn the newsletter off. DLPH-OUR-GUIDE-v2-15\"]\n",
+        1,
+    )
 }
 
 #[cfg(test)]
@@ -242,8 +365,24 @@ mod tests {
         (dir, core)
     }
 
-    fn guide(core: &Core, organization: &str, catalog: &gmail::Catalog) -> gmail::ServiceGuide {
+    /// The whole open service.
+    fn full(core: &Core, organization: &str, catalog: &gmail::Catalog) -> gmail::ServiceGuide {
         gmail::service_guide_with(&core.context(UPLINK).unwrap(), organization, catalog).unwrap()
+    }
+
+    /// One tab of the open service.
+    fn tab(
+        core: &Core,
+        organization: &str,
+        tab: &str,
+        catalog: &gmail::Catalog,
+    ) -> gmail::GuideTab {
+        full(core, organization, catalog).tab(tab).unwrap().clone()
+    }
+
+    /// The Change email tab, where most of D20's guides sit.
+    fn guide(core: &Core, organization: &str, catalog: &gmail::Catalog) -> gmail::GuideTab {
+        tab(core, organization, CE, catalog)
     }
 
     fn text<T: std::fmt::Debug>(value: &T) -> String {
@@ -356,14 +495,21 @@ mod tests {
 
         let (_a, branch_a) = before();
         let ctx = branch_a.context(UPLINK).unwrap();
-        let ours = gmail::clear_guide_with(&ctx, FIRST_HARBOR, &v2).unwrap();
+        let ours = gmail::clear_guide_with(&ctx, FIRST_HARBOR, CE, &v2).unwrap();
+        assert!(ours.tab("unsubscribe").unwrap().own.is_some(), "18 stays");
+        assert!(ours.tabs.last().unwrap().own.is_some(), "19 stays");
+        let ours = ours.tab(CE).unwrap().clone();
         assert!(ours.own.is_none() && !ours.ours_updated);
         assert!(text(&ours.shipped).contains("-v2-1"));
 
         let (dir, branch_b) = before();
         let ctx = branch_b.context(UPLINK).unwrap();
         let edited = first_harbor_own("Enter it twice. DLPH-OWN-GUIDE-11-S2");
-        let saved = gmail::save_guide_with(&ctx, FIRST_HARBOR, edited, &v2).unwrap();
+        let saved = gmail::save_guide_with(&ctx, FIRST_HARBOR, CE, edited, &v2)
+            .unwrap()
+            .tab(CE)
+            .unwrap()
+            .clone();
         assert!(!saved.ours_updated);
         drop(branch_b);
         let again = crate::open(dir.path()).unwrap();
@@ -374,14 +520,176 @@ mod tests {
     }
 
     #[test]
+    fn each_service_has_four_tabs_opening_on_its_suggestion() {
+        let (_dir, core) = before();
+        let v1 = local::with_shipped(&local::catalog());
+        let permits = city_permits(&core).unwrap();
+        for (org, opens) in [
+            (FIRST_HARBOR, CE),
+            (permits.as_str(), CE),
+            (GREENLEAF, "unsubscribe"),
+            (HARBOR_WEEKLY, "unsubscribe"),
+        ] {
+            let shown = full(&core, org, &v1);
+            let ours: Vec<&str> = shown
+                .tabs
+                .iter()
+                .filter(|t| !t.added)
+                .map(|t| t.id.as_str())
+                .collect();
+            assert_eq!(
+                ours,
+                [CE, "other-emails", "unsubscribe", "delete-account"],
+                "{org}"
+            );
+            assert_eq!(shown.opens, opens, "{org}");
+            let marked: Vec<&str> = shown
+                .tabs
+                .iter()
+                .filter(|t| t.suggested)
+                .map(|t| t.id.as_str())
+                .collect();
+            assert_eq!(marked, [opens], "{org}");
+        }
+        // Harbor Weekly has no guide on any tab.
+        assert!(full(&core, HARBOR_WEEKLY, &v1)
+            .tabs
+            .iter()
+            .all(|t| t.ours == gmail::OurTask::None));
+        // Uncovered tabs, with and without a help link.
+        let harbor = full(&core, FIRST_HARBOR, &v1);
+        assert_eq!(
+            harbor.tab("unsubscribe").unwrap().ours,
+            gmail::OurTask::NotCovered
+        );
+        assert_eq!(
+            harbor.help.as_deref(),
+            Some("https://help.first-harbor-bank.test/")
+        );
+        assert_eq!(
+            tab(&core, GREENLEAF, "other-emails", &v1).ours,
+            gmail::OurTask::NotCovered
+        );
+        let city = full(&core, &permits, &v1);
+        assert!(city.help.is_none());
+        assert!(city.tabs[1..4]
+            .iter()
+            .all(|t| t.ours == gmail::OurTask::NotCovered));
+        // Each covered tab lists only its own sources and date.
+        let other = harbor.tab("other-emails").unwrap();
+        assert_eq!(other.checked.as_deref(), Some("2026-09-24"));
+        let sources = text(&other.shipped_sources);
+        assert!(sources.contains("DLPH-SOURCE-7") && !sources.contains("DLPH-SOURCE-1/"));
+    }
+
+    #[test]
+    fn tabs_keep_their_own_guides_and_the_added_task_follows_ours() {
+        let (dir, core) = before();
+        let v1 = local::with_shipped(&local::catalog());
+        let harbor = full(&core, FIRST_HARBOR, &v1);
+        assert!(text(&harbor.tab("unsubscribe").unwrap().own).contains("18-S1"));
+        assert!(text(&harbor.tab(CE).unwrap().own).contains("11-S1"));
+        let leaf = full(&core, GREENLEAF, &v1);
+        let unsub = leaf.tab("unsubscribe").unwrap();
+        assert!(unsub.own.is_none() && text(&unsub.shipped).contains("-v1-13"));
+        assert_eq!(
+            harbor.tabs.len(),
+            5,
+            "one added task, the refused names added nothing"
+        );
+        let added = harbor.tabs.last().unwrap();
+        assert!(added.added && !added.suggested);
+        assert_eq!(added.label, ADDED_TASK_RENAMED);
+        assert!(text(&added.own).contains("19-S1") && text(&added.own).contains("DLPH-LINK-32"));
+        drop(core);
+        let again = crate::open(dir.path()).unwrap();
+        let kept = full(&again, FIRST_HARBOR, &v1);
+        assert_eq!(kept.tabs.last().unwrap().label, ADDED_TASK_RENAMED);
+    }
+
+    #[test]
+    fn after_the_update_the_note_is_on_change_email_only() {
+        let (_dir, core) = before();
+        let v2 = local::with_shipped(&local::catalog_v2());
+        let harbor = full(&core, FIRST_HARBOR, &v2);
+        let flagged: Vec<&str> = harbor
+            .tabs
+            .iter()
+            .filter(|t| t.ours_updated)
+            .map(|t| t.id.as_str())
+            .collect();
+        assert_eq!(flagged, [CE]);
+        let other = harbor.tab("other-emails").unwrap();
+        assert!(
+            text(&other.shipped).contains("-v2-10")
+                && text(&other.shipped_sources).contains("DLPH-SOURCE-11")
+        );
+        assert_eq!(other.checked.as_deref(), Some("2026-10-16"));
+        assert!(text(&harbor.tab("unsubscribe").unwrap().own).contains("18-S1"));
+    }
+
+    #[test]
+    fn a_named_suggestion_that_is_never_suggested_falls_back_to_the_category() {
+        let (_dir, core) = before();
+        let files = suggests_other_task();
+        let variant: Vec<(&str, &str)> = files.iter().map(|(n, t)| (*n, t.as_str())).collect();
+        let catalog = local::with_shipped(&gmail::parse_service_files(&variant));
+        for org in [FIRST_HARBOR, GREENLEAF] {
+            let shown = full(&core, org, &catalog);
+            let marked: Vec<&str> = shown
+                .tabs
+                .iter()
+                .filter(|t| t.suggested)
+                .map(|t| t.id.as_str())
+                .collect();
+            assert_eq!(marked, [CE], "{org}");
+            assert_eq!(shown.opens, CE, "{org}");
+        }
+        let ctx = core.context(UPLINK).unwrap();
+        gmail::set_category(&ctx, GREENLEAF, "shopping").unwrap();
+        assert_eq!(full(&core, GREENLEAF, &catalog).opens, "unsubscribe");
+        gmail::set_category(&ctx, GREENLEAF, "health").unwrap();
+        assert_eq!(full(&core, GREENLEAF, &catalog).opens, CE);
+    }
+
+    #[test]
+    fn a_newer_guide_can_name_a_new_suggestion() {
+        let (_dir, core) = before();
+        let permits = city_permits(&core).unwrap();
+        let file = v2_new_suggestion();
+        let catalog = local::with_shipped(&local::catalog_v2_with(&[("city-permits.toml", &file)]));
+        let shown = full(&core, &permits, &catalog);
+        assert_eq!(shown.opens, "unsubscribe");
+        assert!(text(&shown.tab("unsubscribe").unwrap().shipped).contains("-v2-15"));
+        assert_eq!(status(&core, &permits), gmail::ServiceStatus::Skipped);
+        let ctx = core.context(UPLINK).unwrap();
+        gmail::set_category(&ctx, &permits, "newsletters").unwrap();
+        gmail::set_category(&ctx, &permits, "government").unwrap();
+        assert_eq!(full(&core, &permits, &catalog).opens, "unsubscribe");
+        assert!(
+            !full(&core, FIRST_HARBOR, &catalog)
+                .tabs
+                .last()
+                .unwrap()
+                .suggested
+        );
+    }
+
+    #[test]
     fn the_long_note_keeps_its_marker() {
         let (_dir, core) = before();
         let ctx = core.context(UPLINK).unwrap();
         let note = long_note();
         assert_eq!(note.chars().count(), 100_000);
         let v2 = local::with_shipped(&local::catalog_v2());
-        gmail::save_guide_with(&ctx, GREENLEAF, OwnGuide::Note { note: note.clone() }, &v2)
-            .unwrap();
+        gmail::save_guide_with(
+            &ctx,
+            GREENLEAF,
+            CE,
+            OwnGuide::Note { note: note.clone() },
+            &v2,
+        )
+        .unwrap();
         let csv = gmail::export_checklist(&ctx, "csv").unwrap();
         assert!(csv.contains("DLPH-OWN-GUIDE-15-NOTE"));
         assert_eq!(
@@ -463,7 +771,14 @@ mod tests {
             panic!("no sections");
         };
         let guide = OwnGuide::Sections { sections, sources };
-        gmail::save_guide_with(&core.context(UPLINK).unwrap(), FIRST_HARBOR, guide, &v1()).unwrap();
+        gmail::save_guide_with(
+            &core.context(UPLINK).unwrap(),
+            FIRST_HARBOR,
+            CE,
+            guide,
+            &v1(),
+        )
+        .unwrap();
     }
 
     #[test]
@@ -483,7 +798,11 @@ mod tests {
     fn use_our_guide_brings_back_our_sources() {
         let (_dir, core) = saved_state();
         let ctx = core.context(UPLINK).unwrap();
-        let back = gmail::clear_guide_with(&ctx, FIRST_HARBOR, &v1()).unwrap();
+        let back = gmail::clear_guide_with(&ctx, FIRST_HARBOR, CE, &v1())
+            .unwrap()
+            .tab(CE)
+            .unwrap()
+            .clone();
         assert!(back.own.is_none());
         assert!(text(&back.shipped_sources).contains("DLPH-SOURCE-1/"));
     }
@@ -496,7 +815,11 @@ mod tests {
             sources: saved_sources(&core),
         };
         let ctx = core.context(UPLINK).unwrap();
-        let saved = gmail::save_guide_with(&ctx, FIRST_HARBOR, blank, &v1()).unwrap();
+        let saved = gmail::save_guide_with(&ctx, FIRST_HARBOR, CE, blank, &v1())
+            .unwrap()
+            .tab(CE)
+            .unwrap()
+            .clone();
         assert!(saved.own.is_none());
         assert!(!text(&saved).contains("DLPH-SOURCE-101"));
     }

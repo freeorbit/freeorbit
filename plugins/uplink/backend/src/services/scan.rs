@@ -69,6 +69,10 @@ pub struct FoundService {
     /// The user added it by name (GM-32). It has no mail behind it.
     pub added: bool,
     pub guide: crate::services::guide::GuideState,
+    /// The suggested task, from the guide or the category (GM-34).
+    pub suggested: Option<crate::services::catalog::TaskId>,
+    /// The suggested task's name, as the tabs show it (MOD-089).
+    pub suggested_label: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -371,6 +375,7 @@ pub(crate) fn visible_orgs(ctx: &PluginContext) -> Result<VisibleOrgs, PluginErr
 pub(crate) struct VisibleRow {
     pub(crate) name: String,
     pub(crate) added: bool,
+    pub(crate) kinds: BTreeSet<String>,
     pub(crate) domains: BTreeSet<String>,
     pub(crate) addresses: BTreeSet<String>,
 }
@@ -384,6 +389,7 @@ pub(crate) fn visible_row(
     Ok(map.remove(organization).map(|org| VisibleRow {
         name: org.name,
         added: added.contains_key(organization),
+        kinds: org.kinds,
         domains: org.domains,
         addresses: org.addresses,
     }))
@@ -425,6 +431,8 @@ pub(crate) fn load_visible(
                 status,
                 added: is_added,
                 guide: crate::services::guide::GuideState::None,
+                suggested: None,
+                suggested_label: None,
             })
         })
         .collect();

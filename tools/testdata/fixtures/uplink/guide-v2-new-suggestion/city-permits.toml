@@ -1,0 +1,58 @@
+# Fixture guide-v2-new-suggestion, from D20 catalog v2, dated 2026-10-20.
+# D20 catalog v2, seed 20261028, dated 2026-10-20.
+
+id = "city-permits"
+name = "City permits"
+category = "government"
+domains = ["city-permits.gov.test"]
+
+checked = "2026-10-15"
+suggested = "unsubscribe"
+
+[[source]]
+label = "Change your email"
+address = "https://help.city-permits.gov.test/DLPH-SOURCE-3/change-email"
+
+[[section]]
+heading = "Before you start"
+text = "Have your permit number ready. DLPH-OUR-GUIDE-v2-4"
+
+[[section]]
+heading = "Steps"
+steps = ["Sign in to the portal.", "Open Account.", "Choose Contact details.", "Save the new address. DLPH-OUR-GUIDE-v2-5"]
+
+[[section.link]]
+label = "Portal | *Sign in*, \"now\" `here` DLPH-LINK-4"
+address = "https://help.city-permits.gov.test/portal"
+
+[[section]]
+heading = "After the change"
+text = "Your new address is used from the next notice, and old notices stay in the portal. DLPH-OUR-GUIDE-v2-6"
+
+[[section.link]]
+label = "Помощь DLPH-LINK-5"
+address = "https://help.city-permits.gov.test/help"
+
+[[section.link]]
+label = "連絡先の変更 DLPH-LINK-6"
+address = "https://help.city-permits.gov.test/contact"
+
+[[task]]
+id = "other-emails"
+covered = false
+
+[[task]]
+id = "unsubscribe"
+checked = "2026-10-17"
+
+[[task.source]]
+label = "Newsletter help"
+address = "https://help.city-permits.gov.test/DLPH-SOURCE-12/newsletter"
+
+[[task.section]]
+heading = "Stop the newsletter"
+steps = ["Open Notices.", "Turn the newsletter off. DLPH-OUR-GUIDE-v2-15"]
+
+[[task]]
+id = "delete-account"
+covered = false

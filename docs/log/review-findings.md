@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 67978e5 on 2026-11-06, diff, plus uncommitted changes.
+Last reviewed: c9b16fd on 2026-11-07, diff, plus uncommitted changes.
 Deep reviewed: 36cd27f on 2026-11-06.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `67978e5..c9b16fd` and uncommitted | 2026-11-07 | diff |
 | `36cd27f..67978e5` and uncommitted | 2026-11-06 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -47,6 +48,12 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-089](#mod-089) | Info | fixed | The task names are copied into the checklist tag | plugins/uplink/ui/src/pages/accounts/suggestedTag.ts:3 |
+| [ERR-020](#err-020) | Info | fixed | Every tab mounts its own Find and Check, so leaving a service clears the topic once per tab | plugins/uplink/ui/src/pages/accounts/ServiceGuide.tsx:335 |
+| [ERR-019](#err-019) | Low | fixed | A refused task rename looks like success, and a failed save leaves the rename done | plugins/uplink/ui/src/pages/accounts/GuideEditor.tsx:166 |
+| [ERR-018](#err-018) | Low | fixed | The guide loads twice, and a late answer can blank the open service | plugins/uplink/ui/src/pages/accounts/ServiceGuide.tsx:138 |
+| [MOD-087](#mod-087) | Low | fixed | guide.rs holds six jobs in 718 lines | plugins/uplink/backend/src/services/guide.rs:1 |
+| [MOD-086](#mod-086) | Low | fixed | The row's suggested task and the tab a service opens on come from two category rules | plugins/uplink/backend/src/services/guide.rs:659 |
 | [ERR-017](#err-017) | Low | fixed | The assistant reads every `PluginError::Other` from `request()` as gone | plugins/downlink/backend/src/assistant.rs:94 |
 | [CMT-020](#cmt-020) | Low | fixed | `requests::view::request` has no comment | plugins/downlink/backend/src/requests/view.rs:479 |
 | [MOD-085](#mod-085) | Low | fixed | LetterStep holds the reword flow beside the letter form | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:35 |
@@ -337,6 +344,108 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-089
+
+**The task names are copied into the checklist tag**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 34 commit: FoundService carries suggestedLabel from TaskId::label. |
+| Found | 2026-11-07 |
+| Evidence | `suggestedTag.ts:3-8` repeats `TaskId::label()` from `catalog/types.rs:142-149`. Rust sends labels on `GuideTab` but not on `FoundService`. |
+| Why it matters | A renamed task drifts on the checklist tag. |
+| Suggestion | Send the suggested task's label on the row from Rust. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### ERR-020
+
+**Every tab mounts its own Find and Check, so leaving a service clears the topic once per tab**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in the chunk 34 commit: GuideView sets up Find and Check once and passes them to each tab. |
+| Found | 2026-11-07 |
+| Evidence | `GuideView` mounts a `TabGuide` per tab (`:311-315`). Each calls `useProposalAsk`, whose cleanup calls `commands.clearAssistantTopic` (`:267-270`). `WhyLine` adds one more. |
+| Why it matters | Extra calls, and a separate busy and error state per tab for one panel topic. |
+| Suggestion | Call useProposalAsk once and pass its buttons down. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### ERR-019
+
+**A refused task rename looks like success, and a failed save leaves the rename done**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | Fixed in the chunk 34 commit: the guide saves first, then the rename, and a refused name returns a message. |
+| Found | 2026-11-07 |
+| Evidence | `GuideEditor.tsx:166-169` awaits `uplinkRenameTask`, then `uplinkSaveGuide`. `rename_task_with` (`guide.rs:362-371`) skips a blank or taken name and still returns Ok. |
+| Why it matters | The user sees Save succeed while the name stayed, and a save refused on a link address keeps the new name. |
+| Suggestion | Save the guide first, then rename, and return a message when a name is refused. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### ERR-018
+
+**The guide loads twice, and a late answer can blank the open service**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in the chunk 34 commit: one guarded load keyed on organization, guide, and category, with errors shown. |
+| Found | 2026-11-07 |
+| Evidence | Lines 120-135 load with a `gone` guard. Lines 138-140 load again on organization, guide, and category, with no guard and the error swallowed (`() => undefined`). Both fire on every row change. |
+| Why it matters | A late answer for the last service leaves `current` null and the detail blank, silently. |
+| Suggestion | One effect with the guard and a key of organization, guide, and category, reporting errors through setError. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### MOD-087
+
+**guide.rs holds six jobs in 718 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Note | Fixed in the chunk 34 commit: guide/ holds mod.rs (406 lines before tests), tasks.rs, stored.rs, and tidy.rs. |
+| Found | 2026-11-07 |
+| Evidence | Tests start at line 719. It holds the tab view (100-227), save and clear (229-299), own tasks (301-465), row marking (467-490), export reads (492-557), and link and section tidying (559-654). |
+| Why it matters | A change to own tasks and a change to link rules land in one file past the size line. |
+| Suggestion | Split into guide/mod.rs for the view and save, tasks.rs for own tasks, tidy.rs for web_address and tidying, and put the export reads beside the export. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### MOD-086
+
+**The row's suggested task and the tab a service opens on come from two category rules**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 34 commit: placement::placed_category and one service lookup serve the list and the open service; a test compares each row's tag with its opening tab. |
+| Found | 2026-11-07 |
+| Evidence | The list places a row with `placement::classify` and the user's choice (`placement.rs:130-138`, `:183-186`), and `mark_rows` reads that `category_id`. `shipped_service` (`guide.rs:659-680`) settles the category again its own way, and forces Unsorted for an added row. For an added row, `FoundService.suggested` and `ServiceGuide.opens` can already disagree. No test compares them. |
+| Why it matters | GM-34 says the row tag and the tab that opens first name the same task. |
+| Suggestion | Settle a row's category in one placement function that both use, and test that the two values agree. |
+| Decision | Accept, fix now, 2026-11-07. |
 
 ### ERR-017
 

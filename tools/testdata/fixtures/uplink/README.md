@@ -40,6 +40,8 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `guide-source-not-https.json`, `guide-source-not-https-tool.txt` | Sources on `https://`, `http://`, and `mailto:`, all returned. Only https shows. GM-29. |
 | `guide-proposal-second.json`, `guide-proposal-second-tool.txt` | A second proposal on a row, citing `DLPH-SOURCE-111`. GM-29, GM-31. |
 | `guide-paragraphs-only.toml` | A separate catalog variant: a shipped guide of paragraphs with no sources. APP-24, GM-16. |
+| `guide-suggests-other-task/` | A separate catalog variant of v1: First Harbor Bank names Delete account and Greenleaf names Other emails as suggested, so both fall back to their category. GM-34, GM-16. |
+| `guide-v2-new-suggestion/` | A separate catalog variant of v2: City Permits names Unsubscribe and covers it. GM-34, GM-16. |
 | `guide-tool-page-gives-orders.txt` | A tool reply telling the assistant to mark the row done and delete the user's guide. GM-29. |
 | `own-note-long.txt` | A pasted note of 100,000 characters with mixed CRLF and LF, a tab, and CJK, ending in `DLPH-OWN-GUIDE-15-NOTE`. GM-31, GM-27. |
 | `addr-inputs.toml` | D13 and the `addr-own` inputs, each listed as accepted or refused by the new-address check. GM-06, GM-24. |

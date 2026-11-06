@@ -102,18 +102,22 @@ The catalog ships with the plugin, in `plugins/uplink/data/services/`, one TOML 
 - **A section** has a heading and either `text`, a paragraph, or `steps`, a list of strings shown numbered.
 - **Link buttons.** A section may have none or several. Each is a label and an `http` or `https` address.
 - **Sources.** A file with a guide lists its sources, each a label and a web address, and the date they were checked.
+- **Tasks** (chunk 34, GM-16). The top-level sections, sources, and date are the Change email task. `[[task]]` tables hold Other emails, Unsubscribe, and Delete account, each with its own sections, sources, and date, or `covered = false` when the pages do not cover it. A task with neither has no guide yet.
+- **The suggestion** (GM-34). `suggested` names a task and `help` the service's help page, for a task not covered. A named task that is never suggested is read and left out, so the suggestion falls back to the category: Newsletters and Shopping Unsubscribe, Unsorted none, the rest Change email.
 
-The service detail command returns:
+The service detail command returns the tabs in order, the tab that opens first, and the help page. Each tab holds:
 
-- the facts line: count, years, kinds, and the domains and addresses seen in this archive,
-- the shipped sections, and the user's own guide if any,
-- and whether our guide was updated since they saved theirs.
+- what our guide holds for it, and our sections, sources, and date when it is covered,
+- the user's own guide on it, if any,
+- and whether our guide on it was updated since they saved theirs.
 
-The UI draws the sections with the ui-kit `Guide`. A link button opens its address in the system browser through `tauri-plugin-opener`. The app's capability allows `http` and `https` only, and the plugin UI checks the scheme too.
+The facts line comes with the row, as before. The row also carries its suggested task, which the checklist tags while the row is to do.
 
-The user's own guide (GM-31) is stored in the plugin's SQLite file, not in those TOML files. It is one row per checklist row in `own_guide`:
+The UI draws the tabs with the ui-kit `GuideTabs` and each tab's sections with `Guide`. Every tab stays mounted while the service is open, so a collapse stays across a tab switch. A link button opens its address in the system browser through `tauri-plugin-opener`. The app's capability allows `http` and `https` only, and the plugin UI checks the scheme too.
 
-- the row key,
+The user's own guide (GM-31) is stored in the plugin's SQLite file, not in those TOML files. It is one row per checklist row and tab in `own_guide`:
+
+- the row key and the tab,
 - either the sections as JSON (the same shape, including their buttons) or one pasted note,
 - and a fingerprint of the shipped sections at the time they saved.
 
@@ -123,7 +127,9 @@ The user's own guide (GM-31) is stored in the plugin's SQLite file, not in those
 | Back to sections | Replaces the note |
 | Clear | Removes whichever they wrote |
 | Use our guide | Deletes the row and returns to the shipped sections |
-| Remove an added service (GM-32) | Deletes its row too |
+| Remove an added service (GM-32) | Deletes its rows and tasks too |
+| Add a task | A row in `own_task`, `own-<n>`, after ours. A blank name, or one a tab already has, ignoring case, adds nothing |
+| Rename or remove a task | Only one the user added. Remove deletes its guide too |
 
 - **Updates.** A plugin update brings a newer file and keeps the status and the user's guide.
   - Where the shipped sections no longer match the stored fingerprint, the detail shows "Our guide was updated". Saving theirs again stores the new fingerprint, which clears the note.
@@ -131,7 +137,13 @@ The user's own guide (GM-31) is stored in the plugin's SQLite file, not in those
 - **Sources** sit outside the sections, so a new source or date does not count as an update.
   - Sources saved from a proposal are stored beside the user's sections. A guide saved before sources existed reads with none.
 
-The checklist export contains those sections or that note, marked as theirs, and does not contain the address list (GM-27). The table has a "Your guide" Yes or No column. Markdown adds a "Your guides" part after the table, one heading per service. CSV adds the guide as plain text in one more cell.
+The checklist export contains those sections or that note, marked as theirs, and does not contain the address list (GM-27).
+
+- **The table** has a "Suggested" column, a "Shipped guide" column that says for each task whether ours exists or our sources do not cover it, and a "Your guide" Yes or No column.
+- **Markdown** adds a "Your guides" part after the table, one heading per service and one per tab. A task the user added is marked so.
+- **CSV** adds every tab's guide as plain text in one more cell.
+
+Find and Check (GM-29) send the assistant a subject that names the row and the tab, joined by a control character no name holds. The request adds the task's name to the service name and domains, and Save stores the proposal on that tab only.
 
 `plugins/uplink/tools/catalog` drafts and refreshes service files, sending only the missing and outdated ones. It is not part of the app, and the plugin does not depend on it. Its plan is in [catalog-tool.md](catalog-tool.md).
 

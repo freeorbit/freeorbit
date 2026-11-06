@@ -112,6 +112,65 @@ pub struct GuideSource {
     pub address: String,
 }
 
+/// One of a guide's four tasks, shown as a tab in this order (GM-16).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum TaskId {
+    ChangeEmail,
+    OtherEmails,
+    Unsubscribe,
+    DeleteAccount,
+}
+
+impl TaskId {
+    pub const ALL: [TaskId; 4] = [
+        TaskId::ChangeEmail,
+        TaskId::OtherEmails,
+        TaskId::Unsubscribe,
+        TaskId::DeleteAccount,
+    ];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::ChangeEmail => "change-email",
+            Self::OtherEmails => "other-emails",
+            Self::Unsubscribe => "unsubscribe",
+            Self::DeleteAccount => "delete-account",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::ChangeEmail => "Change email",
+            Self::OtherEmails => "Other emails",
+            Self::Unsubscribe => "Unsubscribe",
+            Self::DeleteAccount => "Delete account",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|task| task.id() == value)
+    }
+
+    /// Only these two are ever suggested (GM-34).
+    pub fn can_be_suggested(self) -> bool {
+        matches!(self, Self::ChangeEmail | Self::Unsubscribe)
+    }
+}
+
+/// What our guide holds for one task besides Change email (GM-16).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TaskGuide {
+    /// Sections from pages that cover the task, with their sources.
+    Covered {
+        sections: Vec<GuideSection>,
+        sources: Vec<GuideSource>,
+        checked: Option<String>,
+    },
+    /// The pages behind the guide do not cover this task.
+    NotCovered,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Service {
     pub id: String,
@@ -124,4 +183,21 @@ pub struct Service {
     pub sources: Vec<GuideSource>,
     /// `YYYY-MM-DD`, the day the guide was last checked against them.
     pub checked: Option<String>,
+    /// Our guide for the other three tasks, where the file has one. The
+    /// sections above are the Change email task.
+    pub tasks: Vec<(TaskId, TaskGuide)>,
+    /// The task the guide names as suggested, when it may be (GM-34).
+    pub suggested: Option<TaskId>,
+    /// The service's help page, for a task our sources do not cover.
+    pub help: Option<String>,
+}
+
+impl Service {
+    /// Our guide for a task other than Change email. None when we have none.
+    pub fn task(&self, task: TaskId) -> Option<&TaskGuide> {
+        self.tasks
+            .iter()
+            .find(|(id, _)| *id == task)
+            .map(|(_, guide)| guide)
+    }
 }
