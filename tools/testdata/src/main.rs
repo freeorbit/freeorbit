@@ -21,6 +21,8 @@ const USAGE: &str = "usage:
   freeorbit-testdata stale <plugin> [--chunks 13,14]
   freeorbit-testdata journeys <plugin> [--chunks 13,14]
   freeorbit-testdata covered <plugin> <story ids, comma-separated>
+  freeorbit-testdata route <plugin> <story ids, comma-separated>
+  freeorbit-testdata index <plugin> [--write]
   freeorbit-testdata greenmail start|stop";
 
 fn main() -> ExitCode {
@@ -153,6 +155,15 @@ fn run(args: &[String]) -> Result<(), String> {
             Some("stop") => freeorbit_testdata::greenmail::Greenmail::stop_shared(),
             _ => Err(USAGE.to_owned()),
         },
+        Some("route") => {
+            let plugin_id = args.get(1).ok_or(USAGE)?;
+            let ids = args.get(2).ok_or(USAGE)?;
+            route(plugin_id, ids)
+        }
+        Some("index") => {
+            let plugin_id = args.get(1).ok_or(USAGE)?;
+            index(plugin_id, args.iter().any(|a| a == "--write"))
+        }
         Some("covered") => {
             let plugin_id = args.get(1).ok_or(USAGE)?;
             let ids = args.get(2).ok_or(USAGE)?;
@@ -229,6 +240,66 @@ fn read(path: &std::path::Path) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|err| format!("{}: {err}", path.display()))
 }
 
+/// The plugin's spec folder as one text, for the journey parser.
+fn spec_folder(plugin_id: &str) -> Result<String, String> {
+    use freeorbit_testdata::areas;
+    let files = areas::read(&areas::folder(&coverage::repo_root(), plugin_id))?;
+    Ok(areas::joined(&files))
+}
+
+/// The files a refresh for these stories reads and edits (decided 2026-11-07).
+fn route(plugin_id: &str, ids: &str) -> Result<(), String> {
+    use freeorbit_testdata::areas;
+    plugin(plugin_id)?;
+    let stories: Vec<_> = areas::ids_in(ids);
+    if stories.is_empty() {
+        return Err(format!("no story ids in `{ids}`"));
+    }
+    let folder = areas::folder(&coverage::repo_root(), plugin_id);
+    let files = areas::read(&folder)?;
+    println!("always: core.md, formats.md");
+    let reached = areas::route(&files, &stories);
+    if reached.is_empty() {
+        println!("no area file names {ids}: the designer adds the story to the area whose flow it belongs to");
+    }
+    for row in &reached {
+        println!(
+            "{}: {} covers, {} rules, {} other",
+            row.file, row.covers, row.rules, row.other
+        );
+    }
+    for (name, bytes) in areas::large(&files) {
+        if reached.iter().any(|row| row.file == name) {
+            println!(
+                "{name} is {} KB. Past {} KB, split it by dataset group in this refresh.",
+                bytes / 1024,
+                areas::LARGE_BYTES / 1024
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Print or write the area index in the spec folder's README.md.
+fn index(plugin_id: &str, write: bool) -> Result<(), String> {
+    use freeorbit_testdata::areas;
+    plugin(plugin_id)?;
+    let folder = areas::folder(&coverage::repo_root(), plugin_id);
+    let files = areas::read(&folder)?;
+    let table = areas::index(&files);
+    if !write {
+        print!("{table}");
+        return Ok(());
+    }
+    let path = folder.join("README.md");
+    let readme = read(&path)?;
+    let updated =
+        areas::with_index(&readme, &table).ok_or("README.md has no <!-- areas --> markers")?;
+    std::fs::write(&path, updated).map_err(|err| format!("{}: {err}", path.display()))?;
+    println!("wrote the index in {}", path.display());
+    Ok(())
+}
+
 fn stale(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
     plugin(plugin_id)?;
     let stories = read(&coverage::stories_path(plugin_id))?;
@@ -261,9 +332,7 @@ fn e2e_files(plugin_id: &str, out: &std::path::Path, slow: bool) -> Result<(), S
     for line in e2e_files::write(&found, out, slow)?.lines {
         println!("{line}");
     }
-    let spec = journeys::parse(&read(
-        &coverage::repo_root().join(format!("docs/plugins/{plugin_id}/test-data.md")),
-    )?);
+    let spec = journeys::parse(&spec_folder(plugin_id)?);
     let missing = e2e_files::typed_without_file(&spec, &out.join("fixtures"));
     if !missing.is_empty() {
         println!(
@@ -279,9 +348,7 @@ fn journeys(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
     use freeorbit_testdata::journeys;
     let found = plugin(plugin_id)?;
     let root = coverage::repo_root();
-    let spec = journeys::parse(&read(
-        &root.join(format!("docs/plugins/{plugin_id}/test-data.md")),
-    )?);
+    let spec = journeys::parse(&spec_folder(plugin_id)?);
     let list = (found.scenarios)();
     let pairs: Vec<(&str, &[&str])> = list
         .iter()

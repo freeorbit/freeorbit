@@ -42,7 +42,7 @@ flowchart TD
 - 2026-10-29: stories accepted, and [architecture](../../plugins/uplink/architecture.md) done.
 - 2026-10-30: [frames](../../design/frames/uplink) accepted.
 - 2026-11-01: the chunk 20d and 20e frames accepted.
-- 2026-11-02: the [test-data spec](../../plugins/uplink/test-data.md) accepted.
+- 2026-11-02: the [test-data spec](../../plugins/uplink/test-data/README.md) accepted.
 - 2026-11-03: GM-29 and `gm-ai-tool-ask` accepted.
 - 2026-11-04: GM-33 and `gm-accounts-send` accepted.
 - 2026-11-05: test data refreshed for GM-24 and GM-26 before the first Uplink E2E run. Every journey has its `Starts from:` states and every fixture its Reach, each scenario names its state, and `gmail-notify-ready` and `gmail-imap-copied` were added. The D14 `rotated` server mode and the `imap-folder-count-changed` server step are not built yet.

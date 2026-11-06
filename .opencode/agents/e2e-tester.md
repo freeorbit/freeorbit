@@ -44,7 +44,7 @@ The prompt names the area (`app` or a plugin id), the journeys to walk, the jour
 
 ## What you may read
 
-- `docs/plugins/<plugin-id>/overview.md`, `user-stories.md`, `user-flows.md`, `test-data.md`, and `design/screens.md`. For the app: `docs/app/user-stories.md`, `docs/app/user-flows.md`, and `docs/app/design/screens.md`.
+- `docs/plugins/<plugin-id>/overview.md`, `user-stories.md`, `user-flows.md`, `design/screens.md`, and in `test-data/`, `core.md` and the area files that hold the prompt's journeys (search the folder for `### D<n>.`). For the app: `docs/app/user-stories.md`, `docs/app/user-flows.md`, and `docs/app/design/screens.md`.
 - Section 2 of `.claude/skills/app-testing/SKILL.md`, for the commands.
 - The files the app writes during your run, under the folder the prompt names.
 
@@ -75,9 +75,9 @@ The script is one quoted word, and the path is absolute: the prompt's folder is.
 
 For each journey in the prompt:
 
-1. Read its section in `test-data.md`: the scenario or set-up, and every "A passing run shows" line. Read the stories it covers. Their acceptance lines are what the user was promised.
+1. Read its section in its area file under `test-data/`: the scenario or set-up, and every "A passing run shows" line. Read the stories it covers. Their acceptance lines are what the user was promised.
 2. Plan the steps a person would take, from the flows and the screens. Start from the scenario the prompt names for the journey. If it names none, start from the closest one, and say so.
-3. Add each typed and date fixture the prompt names, from the `Edge-case fixtures` table in `test-data.md`. Enter it where a person would, and check what the screen does with it.
+3. Add each typed and date fixture the prompt names, from the `Edge-case fixtures` table in that area file, or in `core.md`. Enter it where a person would, and check what the screen does with it.
 4. Walk it with `run`, a few steps at a time. Read the page text after each move. Take a screenshot only when the text does not tell you enough, or a step fails.
 5. Check each "A passing run shows" line, and each acceptance line the journey covers. Also check what a person notices:
    - The words on screen say what the story says.

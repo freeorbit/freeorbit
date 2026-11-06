@@ -1,6 +1,8 @@
 //! The dates that say a generator still matches its plugin's test-data spec.
 //! Each plugin module holds the three records. This check fails when the
-//! spec's `Updated:` line, those records, and the spec file disagree.
+//! spec's `Updated:` line, those records, and the spec folder disagree. The
+//! fingerprint leaves out each file's `## Rules`, so a rule Ken accepts does
+//! not ask for a new generator.
 
 #[cfg(test)]
 mod tests {
@@ -60,8 +62,8 @@ mod tests {
         let mut specs = Vec::new();
         for entry in std::fs::read_dir(&plugins).unwrap() {
             let entry = entry.unwrap();
-            let path = entry.path().join("test-data.md");
-            if path.is_file() {
+            let path = entry.path().join("test-data");
+            if path.is_dir() {
                 specs.push((entry.file_name().into_string().unwrap(), path));
             }
         }
@@ -70,16 +72,20 @@ mod tests {
         assert_eq!(
             specs.len(),
             tracked.len(),
-            "every test-data.md needs a stamp, and every stamp needs a spec"
+            "every test-data folder needs a stamp, and every stamp needs a spec"
         );
         for (id, path) in &specs {
             let row = tracked
                 .iter()
                 .find(|row| row.plugin == id)
                 .unwrap_or_else(|| panic!("{id} has a spec and no stamp"));
-            let bytes = std::fs::read(path).unwrap();
-            let text = String::from_utf8(bytes.clone()).unwrap();
-            let updated = text
+            let files = crate::areas::read(path).unwrap();
+            let readme = &files
+                .iter()
+                .find(|file| file.name == "README.md")
+                .unwrap()
+                .text;
+            let updated = readme
                 .lines()
                 .find_map(|line| line.strip_prefix("Updated: "))
                 .unwrap_or_else(|| panic!("{id} needs one line: Updated: YYYY-MM-DD"));
@@ -98,7 +104,7 @@ mod tests {
                 row.generator_updated,
                 row.spec_updated
             );
-            let got = fingerprint(&bytes);
+            let got = fingerprint(crate::areas::spec_text(&files).as_bytes());
             assert_eq!(
                 got, row.spec_fingerprint,
                 "{id}: the spec changed after the generator was updated on {}. The fingerprint is now {got}. Update the generator, set the dates and SPEC_FINGERPRINT, and regenerate fixtures.",

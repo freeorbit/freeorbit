@@ -1,4 +1,4 @@
-//! Downlink's synthetic data, from docs/plugins/downlink/test-data.md.
+//! Downlink's synthetic data, from docs/plugins/downlink/test-data/.
 //! Chunk 27 needs only journey points: Downlink reads no archive and no mail
 //! server. Datasets and fixtures arrive with the chunks that use them.
 
@@ -15,7 +15,7 @@ use crate::TestDataPlugin;
 
 pub const SPEC_UPDATED: &str = "2026-11-06";
 pub const GENERATOR_UPDATED: &str = "2026-11-06";
-pub const SPEC_FINGERPRINT: &str = "be85b2a252f4572d";
+pub const SPEC_FINGERPRINT: &str = "26bcfd8ad58ae4b7";
 
 pub fn plugin() -> TestDataPlugin {
     TestDataPlugin {

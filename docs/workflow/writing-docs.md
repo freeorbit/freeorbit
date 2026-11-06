@@ -114,6 +114,6 @@ docs/plugins/<plugin-id>/
 `<plugin-id>` is lowercase, hyphenated, and stable (`uplink`).
 
 - **Frames.** Add a frames folder with that same id, as in [frames.md](../design/frames.md).
-- **Step 3.** Add `architecture.md`, `test-data-rules.md`, and `test-data.md`. How the two test-data files are written is in [test-data-process.md](test-data-process.md).
+- **Step 3.** Add `architecture.md` and the `test-data/` folder. How the test-data files are written is in [test-data-process.md](test-data-process.md).
 - **Code** goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md).
 - **Index.** Add a row in [docs/README.md](../README.md) and a row under [Areas in the build order](../log/build-order.md#areas), with the area's own file in [log/build-order/](../log/build-order).

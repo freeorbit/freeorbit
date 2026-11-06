@@ -1,5 +1,5 @@
 //! Which stories the test-data spec still covers. Each story's Acceptance
-//! block is hashed, and `docs/plugins/<plugin-id>/test-data-coverage.toml`
+//! block is hashed, and `docs/plugins/<plugin-id>/test-data/coverage.toml`
 //! keeps the hash the spec last covered. A story whose hash differs, or that
 //! has no entry, is stale. Stale stories wait for the next chunk start, where
 //! one designer refresh covers them. See `docs/workflow/test-data-process.md`.
@@ -15,6 +15,21 @@ pub struct StoryId {
 }
 
 impl StoryId {
+    pub fn new(prefix: &str, number: u32) -> Self {
+        Self {
+            prefix: prefix.to_owned(),
+            number,
+        }
+    }
+
+    pub fn prefix(&self) -> &str {
+        &self.prefix
+    }
+
+    pub fn number(&self) -> u32 {
+        self.number
+    }
+
     pub fn parse(text: &str) -> Option<Self> {
         let (prefix, number) = text.trim().split_once('-')?;
         if prefix.is_empty() || !prefix.chars().all(|c| c.is_ascii_uppercase()) {
@@ -183,7 +198,7 @@ pub fn stories_path(plugin: &str) -> PathBuf {
 }
 
 pub fn coverage_path(plugin: &str) -> PathBuf {
-    repo_root().join(format!("docs/plugins/{plugin}/test-data-coverage.toml"))
+    repo_root().join(format!("docs/plugins/{plugin}/test-data/coverage.toml"))
 }
 
 pub fn build_order_path() -> PathBuf {

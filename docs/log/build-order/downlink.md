@@ -23,7 +23,7 @@ flowchart TD
 
 - 2026-11-04: [stories](../../plugins/downlink/user-stories.md) and [flows](../../plugins/downlink/user-flows.md) accepted, with APP-37 and GM-33 for the hand-over from Uplink. [Frames](../../design/frames/downlink) accepted, with `app-handover` and `gm-accounts-send`.
 - 2026-11-04: Step 3, architecture, started on `downlink/architecture`.
-- 2026-11-04: [architecture](../../plugins/downlink/architecture.md), [test-data rules](../../plugins/downlink/test-data-rules.md), and [spec](../../plugins/downlink/test-data.md) accepted, with five acceptance lines in DR-03, DR-05, DR-08, DR-09, and DR-16, and chunks 27 to 33. Story coverage is recorded at chunk 27's start, once Downlink is in the test-data tool.
+- 2026-11-04: [architecture](../../plugins/downlink/architecture.md), [test-data rules](../../plugins/downlink/test-data/core.md), and [spec](../../plugins/downlink/test-data/README.md) accepted, with five acceptance lines in DR-03, DR-05, DR-08, DR-09, and DR-16, and chunks 27 to 33. Story coverage is recorded at chunk 27's start, once Downlink is in the test-data tool.
 - 2026-11-04: chunk 27 started. `dr-prepare-germany` accepted, with a State line in DR-02, and three test-data rules for German states.
 - 2026-11-05: chunk 27 done: the plugin, the law files, the deadline rule, Where you live, and the start overview. Deep review run, with ten findings fixed in the chunk.
 - 2026-11-05: chunk 28 done: the company importer and list, search with the user's country first, and adding, editing, and removing own companies. `dr-prepare-companies-list` accepted. Light review, three findings fixed in the chunk.

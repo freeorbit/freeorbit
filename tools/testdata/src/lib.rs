@@ -1,9 +1,10 @@
 //! Synthetic test data for Freeorbit. Nothing here is real personal data.
 //! The process is in `docs/workflow/test-data-process.md`. Each plugin's spec is its
-//! `docs/plugins/<plugin-id>/test-data.md`.
+//! `docs/plugins/<plugin-id>/test-data/` folder, one file per flow area.
 //!
 //! The app never depends on this crate. Tests and the CLI do.
 
+pub mod areas;
 pub mod coverage;
 pub mod downlink;
 pub mod e2e_files;

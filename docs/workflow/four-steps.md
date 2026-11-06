@@ -28,7 +28,7 @@ Each plugin repeats the four steps on its own:
 
 1. Stories and flows for that plugin's journey.
 2. Design frames for that plugin's UI.
-3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI). Step 3 also adds the plugin's `test-data-rules.md` and `test-data.md`, drafted by the blind data agent from the stories and flows only. See [test-data-process.md](test-data-process.md). It ends by adding the plugin's chunks to [build-order.md](../log/build-order.md).
+3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI). Step 3 also adds the plugin's `test-data/` folder, one file per flow area with its rules and datasets, drafted by the blind data agent from the stories and flows only. See [test-data-process.md](test-data-process.md). It ends by adding the plugin's chunks to [build-order.md](../log/build-order.md).
 4. Implementation. Each chunk builds the test data its stories need in `tools/testdata`, from that spec, and tests against what the tool writes.
 
 A plugin is not started at Step 3 because the app reached Step 3. The plugin has its own Step 1.

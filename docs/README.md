@@ -92,18 +92,36 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/user-flows.md](plugins/uplink/user-flows.md) | Mermaid flows per phase. |
 | [plugins/uplink/architecture.md](plugins/uplink/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
 | [plugins/uplink/catalog-tool.md](plugins/uplink/catalog-tool.md) | The plan for `plugins/uplink/tools/catalog`: drafting service guides, and sending only the missing and outdated ones. |
-| [plugins/uplink/test-data-rules.md](plugins/uplink/test-data-rules.md) | Step 3: the Gmail-specific rules for synthetic data: placeholders, allowed real names, formats, and what never appears. |
-| [plugins/uplink/test-data.md](plugins/uplink/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |
-| [plugins/uplink/test-data-coverage.toml](plugins/uplink/test-data-coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
+| [plugins/uplink/test-data/README.md](plugins/uplink/test-data/README.md) | Step 3: the Uplink test-data folder, written blind from the stories and flows. One file per flow area holds its rules, datasets, fixtures, journey states, and gaps; `core.md` holds the shared rules and personas, and the README the area index. |
+| [plugins/uplink/test-data/core.md](plugins/uplink/test-data/core.md) | Uplink test-data rules every area shares, and the sources, personas, and size profiles. |
+| [plugins/uplink/test-data/formats.md](plugins/uplink/test-data/formats.md) | Uplink test-data rules for the input and output formats. |
+| [plugins/uplink/test-data/assess.md](plugins/uplink/test-data/assess.md) | Uplink test data for Assess, Advanced options (the IMAP door): D01, D02, D03, D14, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/assistant.md](plugins/uplink/test-data/assistant.md) | Uplink test data for Optional assistant: D16, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/catalog.md](plugins/uplink/test-data/catalog.md) | Uplink test data for Discover and categorize: D04, D17, D18, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/contacts.md](plugins/uplink/test-data/contacts.md) | Uplink test data for Notify contacts: D11, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/forwarding.md](plugins/uplink/test-data/forwarding.md) | Uplink test data for Forwarding and filters, Monitor stragglers: D09, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/checklist.md](plugins/uplink/test-data/checklist.md) | Uplink test data for Guided account updates (the checklist, its export, and Send to Downlink): D19, D21, D10, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/guides.md](plugins/uplink/test-data/guides.md) | Uplink test data for Guided account updates (the service guides and their tasks): D20, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/move.md](plugins/uplink/test-data/move.md) | Uplink test data for Move mail, contacts, and calendar: D05, D06, D07, D08, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/provider.md](plugins/uplink/test-data/provider.md) | Uplink test data for Choose a provider, Set up the new account: D12, D13, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/retire.md](plugins/uplink/test-data/retire.md) | Uplink test data for Retire Gmail: D15, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/coverage.toml](plugins/uplink/test-data/coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
 | [plugins/uplink/design/screens.md](plugins/uplink/design/screens.md) | Gmail frames, mapped to `GM-` stories. |
 | [plugins/downlink/overview.md](plugins/downlink/overview.md) | Downlink, the data requests plugin: purpose, phases, the overview, what it keeps, scope, and what is later. |
 | [plugins/downlink/user-stories.md](plugins/downlink/user-stories.md) | `DR-` stories, grouped by block. |
 | [plugins/downlink/user-flows.md](plugins/downlink/user-flows.md) | Mermaid flows per block, and the hand-over from Uplink. |
 | [plugins/downlink/design/screens.md](plugins/downlink/design/screens.md) | Downlink frames, mapped to `DR-` stories. |
 | [plugins/downlink/architecture.md](plugins/downlink/architecture.md) | Step 3: storage, dates and deadlines, law data, the company list, sending without sending, the hand-over. |
-| [plugins/downlink/test-data-rules.md](plugins/downlink/test-data-rules.md) | Step 3: the Downlink-specific rules for synthetic data: placeholders, allowed real names, formats, and what never appears. |
-| [plugins/downlink/test-data.md](plugins/downlink/test-data.md) | Step 3: synthetic personas, datasets, and edge cases by story, written blind from the stories and flows. |
-| [plugins/downlink/test-data-coverage.toml](plugins/downlink/test-data-coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
+| [plugins/downlink/test-data/README.md](plugins/downlink/test-data/README.md) | Step 3: the Downlink test-data folder, written blind from the stories and flows. One file per flow area holds its rules, datasets, fixtures, journey states, and gaps; `core.md` holds the shared rules and personas, and the README the area index. |
+| [plugins/downlink/test-data/core.md](plugins/downlink/test-data/core.md) | Downlink test-data rules every area shares, and the sources, personas, and size profiles. |
+| [plugins/downlink/test-data/formats.md](plugins/downlink/test-data/formats.md) | Downlink test-data rules for the input and output formats. |
+| [plugins/downlink/test-data/ask.md](plugins/downlink/test-data/ask.md) | Downlink test data for Ask: D6, D7, with their rules, fixtures, and states. |
+| [plugins/downlink/test-data/assistant.md](plugins/downlink/test-data/assistant.md) | Downlink test data for Optional AI: D15, D16, with their rules, fixtures, and states. |
+| [plugins/downlink/test-data/follow-up.md](plugins/downlink/test-data/follow-up.md) | Downlink test data for Follow up: D10, D11, with their rules, fixtures, and states. |
+| [plugins/downlink/test-data/prepare.md](plugins/downlink/test-data/prepare.md) | Downlink test data for Prepare, Hand-over from Uplink: D1, D2, D3, D4, D5, with their rules, fixtures, and states. |
+| [plugins/downlink/test-data/records.md](plugins/downlink/test-data/records.md) | Downlink test data for Records: D13, D14, with their rules, fixtures, and states. |
+| [plugins/downlink/test-data/wait.md](plugins/downlink/test-data/wait.md) | Downlink test data for Overview, Wait: D8, D9, D12, with their rules, fixtures, and states. |
+| [plugins/downlink/test-data/coverage.toml](plugins/downlink/test-data/coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
 
 ## Adding something
 

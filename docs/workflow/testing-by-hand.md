@@ -43,7 +43,7 @@ Because that folder is not your real one, the app also keeps its keychain entrie
 
 You can also choose any of these files yourself in the app, with "Choose a Takeout archive" on Prepare. `pnpm try --files` prints their paths.
 
-The test-data spec, [test-data.md](../plugins/uplink/test-data.md), lists more fixtures and journey states than exist yet. Each is built in the chunk whose stories need it.
+The test-data spec, [test-data/](../plugins/uplink/test-data/README.md), lists more fixtures and journey states than exist yet. Each is built in the chunk whose stories need it.
 
 ## Mail servers
 
