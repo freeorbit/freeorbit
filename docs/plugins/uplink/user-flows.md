@@ -116,17 +116,18 @@ flowchart TD
 
 ## Guided account updates
 
-Covers GM-16, GM-17, GM-18, and GM-31. The checklist tab explains itself in a help strip the user can hide. The list shows the name, the category, and the status. The open service shows the scan facts and the domains and service addresses seen in this archive, and no subjects or bodies. It shows the user's own guide where they wrote one, otherwise our sections (APP-24), otherwise the gap. Their guide is sections or one pasted note. Paste replaces the sections, and sections replace the note. Clear removes whichever they wrote. Their guide stays on this machine and is not sent. "Use our guide" returns to the shipped sections and removes theirs. A plugin update brings a newer guide and keeps theirs, with a note. The user repeats the loop until they choose to move on. Remaining "to do" rows are allowed.
+Covers GM-16, GM-17, GM-18, GM-31, and GM-34. The checklist tab explains itself in a help strip the user can hide. The list shows the name, the category, the status, and the suggested task. The open service shows the guide as four task tabs, Change email, Other emails, Unsubscribe, and Delete account, opening on the suggested one. Everything below happens on the tab on screen, and each tab's guide is its own. The user can add a task of their own as a tab after ours, then rename or remove it. The open service shows the scan facts and the domains and service addresses seen in this archive, and no subjects or bodies. It shows the user's own guide where they wrote one, otherwise our sections (APP-24), otherwise the gap. Their guide is sections or one pasted note. Paste replaces the sections, and sections replace the note. Clear removes whichever they wrote. Their guide stays on this machine and is not sent. "Use our guide" returns to the shipped sections and removes theirs. A plugin update brings a newer guide and keeps theirs, with a note. The user repeats the loop until they choose to move on. Remaining "to do" rows are allowed.
 
 ```mermaid
 flowchart TD
   list[Show checklist, help strip, and progress] --> row[Open one service]
   row --> seen[Show scan facts and addresses seen in the archive]
-  seen --> own{User wrote their own?}
+  seen --> tab[Open the suggested task's tab, or the one the user picks]
+  tab --> own{User wrote their own for this tab?}
   own -->|yes| mine[Show my sections or my pasted note]
   own -->|no| hasGuide{Our guide exists?}
   hasGuide -->|yes| read[Show our sections]
-  hasGuide -->|no| gap[Say we have no guide yet]
+  hasGuide -->|no| gap[Say we have no guide yet, or that our sources do not cover this task]
   mine --> revert{Use our guide?}
   revert -->|yes| read
   revert -->|no| status

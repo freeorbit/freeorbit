@@ -203,6 +203,16 @@ Run on 2026-11-03 with `prompt.md` as the whole system prompt, on Chase, Etsy, F
 
 Not measured: Haiku on a service with no guide yet.
 
+## Guide tasks
+
+Planned for chunk 34, after the task tab frames (decided 2026-11-06, GM-16 and GM-34). Today a response is free sections, and only the sign-in email must be answered.
+
+- **Four tasks.** A response holds a guide for each of Change email, Other emails, Unsubscribe, and Delete account. Each is sections with its own sources, or a gap: `no-setting`, or `not-in-sources` with a note. The sign-in rule becomes the Change email task's rule, and Other emails takes the second addresses the real batches kept finding, such as alerts and billing.
+- **The suggested task.** A response names `change-email` or `unsubscribe`, or none, from what the pages and the service are. `apply` refuses `delete-account` and `other-emails`.
+- **Category from the mail kinds.** `scan` keeps each candidate's kinds, which are labels such as receipt and never subjects, and applies GM-14's rule. A new service's request carries the category list only when the kinds leave it Unsorted, and the model picks then. Ken still sees the category in review.
+- **Rules raised.** The change raises `rules`, so every reviewed guide is outdated once and asked again. A refresh that still matches answers `unchanged` per task.
+- **Export and the app** read the tasks from the service file. The file format and its loader change in the same chunk.
+
 ## Tests that matter
 
 - A second `plan` with nothing changed writes no requests.

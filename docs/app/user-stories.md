@@ -142,6 +142,7 @@ As an everyday user, I want a service guide drawn the same way in every plugin, 
 Acceptance:
 
 - A plugin can supply a guide as ordered sections. The app draws it. The plugin writes the sections. This is separate from the step help strip (APP-23).
+- A guide can hold more than one task, such as changing the email and closing the account (added 2026-11-06). Each task is a tab, and each tab is a guide of its own, drawn as below: sections or a note, its link buttons, and its sources. The plugin names the tasks and writes their sections, says which one opens first and which one, if any, is marked suggested, and says whether I may add tasks of my own. A task I add is a tab after the plugin's, drawn the same way. The tab I chose is forgotten when I leave the guide.
 - Each section has a heading and text. The text is a paragraph, or a list of steps shown with numbers. The guide may add one or more link buttons on that section, or none. Each button's label and address come from the guide. I can collapse a section. A collapsed section still shows how many steps and links it holds. Collapse is forgotten when I leave the guide.
 - A link button opens its address in my web browser. The guide stays where it was.
 - A guide can list its sources under the last section, with the date they were checked. A source shows as a named link. Holding the pointer on it, or moving to it with the keyboard, shows its whole address. It opens in my web browser, and the guide stays where it was. A guide with no sources shows no list.

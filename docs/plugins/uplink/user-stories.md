@@ -219,12 +219,29 @@ As an everyday user, I want the guide for the service I am updating, so that I k
 Acceptance:
 
 - The checklist list shows the service name, the category, and the status (GM-17). It does not list domains or addresses.
-- The open service shows the guide as sections (APP-24). Each section has a heading and text. The guide may put one or more link buttons on a section, or none. Each button's label and address come from the guide. I can collapse a section. That collapse is forgotten when I leave the service.
+- The open service shows the guide as four task tabs (APP-24, changed 2026-11-06): Change email, Other emails, Unsubscribe, and Delete account. Other emails is the addresses kept apart from the sign-in, such as for security codes, alerts, or billing.
+- Each tab is a guide of its own. It shows sections, each with a heading and text. The guide may put one or more link buttons on a section, or none. Each button's label and address come from the guide. I can collapse a section. That collapse is forgotten when I leave the service.
+- The suggested task's tab opens first and says it is suggested (GM-34).
+- When the pages behind our guide do not cover a task, that tab says our sources do not cover it, with the service's help link where the guide has one.
 - The open service also shows how many messages, the earliest and latest date, and the kinds, on one line with the domains and service addresses actually seen in this archive. It does not list every address in the catalog, and it does not show subjects or message bodies.
-- A shipped guide lists the pages it came from and the date they were checked (APP-24). Every shipped guide with steps has at least one.
-- When we have no guide, the open service says so. I can still mark a status (GM-17). It does not block the rest of the list. I can write my own (GM-31).
+- Each tab of a shipped guide lists the pages it came from and the date they were checked (APP-24). Every tab with steps has at least one.
+- When we have no guide for the service, every tab says so. I can still mark a status (GM-17). It does not block the rest of the list. I can write my own for any tab (GM-31).
 - Opening a link leaves the checklist where it was when I come back.
-- A newer guide arrives when the plugin updates (APP-05). My status stays. If I wrote my own guide for that service, mine stays, and a note says our guide was updated (GM-31).
+- A newer guide arrives when the plugin updates (APP-05). My status stays. On a tab where I wrote my own guide, mine stays, and a note says our guide was updated (GM-31).
+- The step finishes with AI off.
+
+### GM-34. See the suggested task
+
+As an everyday user, I want to see what is usually worth doing with each service, so that I change the email at my bank and unsubscribe from a newsletter.
+
+Acceptance:
+
+- Each service has at most one suggested task: Change email or Unsubscribe. Other emails and Delete account are never suggested, because closing an account is my call.
+- The shipped guide names the suggested task. Without one, Newsletters and Shopping suggest Unsubscribe, Unsorted suggests nothing, and every other category suggests Change email.
+- The checklist row shows the suggestion as a short tag, such as "Unsubscribe suggested". The open service opens that tab first and marks it suggested (GM-16).
+- Moving a service to another category (GM-14) changes a suggestion that came from its category. A suggestion the guide names stays.
+- The suggestion never sets a status. I mark what I did (GM-17).
+- The checklist help says the suggestion is only a suggestion. It is on screen with AI off, and it is not the assistant.
 - The step finishes with AI off.
 
 ### GM-17. Mark a status
@@ -257,7 +274,10 @@ As an everyday user, I want to set my own guide for a service, so that it matche
 
 Acceptance:
 
-- On any service, I can edit the guide as sections (APP-24), including whether a section's text is a paragraph or steps and the link buttons on a section, or paste one note. There is no length limit.
+- On any service, I can edit the guide on the tab on screen as sections (APP-24), including whether a section's text is a paragraph or steps and the link buttons on a section, or paste one note. There is no length limit.
+- Each tab's guide is separate (changed 2026-11-06). Writing mine for Unsubscribe leaves the other tabs as they were. Save, Clear, Cancel, and "Use our guide" act on the tab on screen only.
+- I can add a task of my own to a service, as a new tab after ours, with a name I give it and its own sections or note (added 2026-11-06). An empty name, or one a tab of that service already has, ignoring case, adds nothing. I can rename it, and remove it, which asks first. Our four tabs cannot be renamed or removed.
+- A task I added is never suggested (GM-34), and a plugin update leaves it as it is.
 - A link button's address is a web address. One typed without `https://` gets it in front. Any other kind, such as `mailto:`, says "Use a web address" under the field, and Save waits until it is fixed.
 - Save drops blank sections and blank link buttons. If nothing is left, Save works like Clear. Cancel changes nothing.
 - Sources saved from a proposal (GM-29) stay with my guide, labeled as the sources for the first version, because I may have edited the steps since. In the editor I can remove one. I cannot add one, and a guide I wrote by hand has none.
@@ -266,7 +286,7 @@ Acceptance:
 - When we have a guide, my version is shown in its place and says it is mine. "Use our guide" goes back to the shipped sections and removes my version.
 - My sections or my note stay on this machine. The app does not send them.
 - They are still there after pause, restart, and an app update (APP-20).
-- If a plugin update brings a newer guide for a service where I wrote my own, mine stays. A note says our guide was updated, with View and Use our guide. View shows our guide in place of mine, read-only, with Back to yours. The note stays until I choose Use our guide or save mine. Cancel does not clear it.
+- If a plugin update brings a newer guide for a tab where I wrote my own, mine stays. A note says our guide was updated, with View and Use our guide. View shows our guide in place of mine, read-only, with Back to yours. The note stays until I choose Use our guide or save mine. Cancel does not clear it.
 - The step finishes with AI off.
 
 ### GM-32. Add a service the scan missed
@@ -396,7 +416,7 @@ Acceptance:
 
 - Export is at the end of the checklist's tabs, for everyone, with no Advanced tag (2026-10-30). It always writes the whole checklist, whatever the list is filtered to.
 - In the save dialog I choose a Markdown file, which reads well as text, or a CSV file, for a spreadsheet.
-- Export writes a file I choose, containing service, category, status, and whether a shipped guide existed. Where I wrote my own guide (GM-31), it contains my sections or my pasted note and its sources, and says they are mine. It does not say whether our guide was updated. It does not contain the address list. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
+- Export writes a file I choose, containing service, category, status, the suggested task (GM-34), and for each task whether a shipped guide existed. Where I wrote my own guide for a task, or added a task (GM-31), it contains my sections or my pasted note and its sources for that task, and says they are mine. It does not say whether our guide was updated. It does not contain the address list. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
 - Export works with AI off, including if I never turned AI on.
 - The step finishes with AI off.
 
@@ -437,6 +457,7 @@ Acceptance:
 - With AI on, I can ask in the side panel. If no guide is on screen, I can ask it to find one. If a guide is on screen, I can ask it to check for newer steps. The reply is a structured proposal in the panel. It does not replace the guide on screen.
 - Finding or checking steps can use two tools, Search the web and Read a web page, on a server I connected (APP-32), as I allowed for this plugin (APP-33). The search sends the service name and words of ours. Up to 3 https addresses from its results are then read. With neither allowed, or none connected, the panel says so, and the answer can only come from what the model already knows, marked as possibly out of date. With only Search the web allowed, the answer rests on the results, and the panel says no page was read. With only Read a web page allowed, the panel says it needs the search.
 - Only the Find and Check buttons call a tool or make a proposal. A question I type about a proposal is ordinary chat.
+- Find and Check are for the task on the tab on screen (changed 2026-11-06). The proposal names that task, and Save stores it as my guide for that tab only.
 - A link in a proposal shows its whole address, and it does not open from the panel. The app marks an address whose site is not one from my mail, when the service has any. Another address on the same site is not marked.
 - Save leaves out a link that is not https, and the panel says so before I save.
 - A reply whose steps are broken, such as punctuation alone or stray code, offers no Save, and the panel says it could not use the answer.
