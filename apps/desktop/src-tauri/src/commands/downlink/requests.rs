@@ -4,8 +4,8 @@ use std::path::Path;
 
 use freeorbit_core::Core;
 use freeorbit_downlink::{
-    CloseOutcome, Date, DefaultCheck, Details, Due, NewChoices, RequestMark, RequestRow,
-    RequestView, RightId, SentBy, LETTER_FILE,
+    CloseOutcome, Date, DefaultCheck, Details, Due, LetterCheck, NewChoices, RequestMark,
+    RequestRow, RequestView, RightId, SentBy, LETTER_FILE,
 };
 use tauri::State;
 
@@ -20,6 +20,19 @@ pub fn downlink_requests(
 ) -> Result<Vec<RequestRow>, CommandError> {
     let ctx = core.context(DOWNLINK)?;
     Ok(freeorbit_downlink::requests(&ctx, today)?)
+}
+
+/// What a letter not yet taken, such as a reworded one, no longer names (DR-20).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_check_letter(
+    core: State<'_, Core>,
+    id: u32,
+    text: String,
+    today: Date,
+) -> Result<LetterCheck, CommandError> {
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::letter_check(&ctx, id, &text, today)?)
 }
 
 /// Start a request to a company on the list (DR-06).

@@ -131,11 +131,12 @@ DR-16 writes CSV to a save target: one line per request, with the company, the r
 
 ## Optional assistant
 
-The helper's instructions are in `data/assistant.md`. With AI off, no tool is registered.
+The helper's instructions are in `data/assistant.md`, and the three actions in `assistant.rs`. With AI off, no action is offered and no control shows. A subject is the request id and the page's day, `12/2026-05-14`; the rights action adds the step on screen, `12/wait/2026-05-14`.
 
-- **Read a reply** (DR-18). The topic is what was asked and DR-10's list for those rights. The pasted text goes in the question and is not stored. The answer changes no tick and no status.
-- **About my rights** (DR-19). The topic is the law, the step, and the request on screen, with the step's suggested prompts.
-- **Reword** (DR-20). A one-off `assistant_draft`. The result is checked against the rights' required lines and the due date before Use this, and the gaps are shown.
+- **Read a reply** (DR-18). "Is it complete?" beside What came. The topic is what was asked and DR-10's list for those rights. The pasted text goes in the question, kept only in the app's memory, and not stored. The answer changes no tick and no status.
+- **About my rights** (DR-19). "Ask" on every step: in the due box on Wait, and under the step's help elsewhere. The topic is the law, its deadline rule, the step, and the request on screen, with two suggested prompts per step. Event notes and letters stay out.
+- **Reword** (DR-20). Only an unsent letter under a law. The topic carries a fixed warning and rewrites: the panel's box sends the user's words to a one-off `assistant_draft`, which sees the letter and no conversation. The reworded letter shows above the user's own on the page, and nothing changes until Use this.
+- **The reword check** (DR-20). `letter_check` reads a letter against the template's required lines: each chosen right's article number after "article", and the due date as the template writes it. The request view carries the same check for the letter in use, so the Send step warns while a line is missing, whoever changed it.
 
 ## What the plugin never does
 

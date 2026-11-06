@@ -162,6 +162,7 @@ impl Plugin for Uplink {
         &self,
         ctx: &PluginContext,
         action_id: &str,
+        _subject: &str,
     ) -> Result<Option<AssistantDraft>, PluginError> {
         assistant::draft(ctx, action_id)
     }

@@ -118,6 +118,8 @@ pub(crate) fn guide_topic(row: &GuideRow) -> AssistantTopic {
         note: String::new(),
         prompts: Vec::new(),
         context: row_facts(row),
+        warning: None,
+        rewrites: false,
     }
 }
 

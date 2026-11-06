@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
-import { commands, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine } from "@freeorbit/ui-kit";
+import { commands, errorText, type RequestView, REWORD_ACTION, unwrap, useAction } from "@freeorbit/plugin-client";
+import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { today } from "../today.ts";
+import { askAbout, requestSubject, RightsAsk } from "./assistant.tsx";
 import { DetailsForm } from "./DetailsForm.tsx";
 import { keepLetter } from "./keepLetter.ts";
+import { RewordChoice } from "./RewordChoice.tsx";
+import { useReword } from "./useReword.ts";
 import styles from "./Requests.module.css";
 
 /** "your name" and "the address you use with them" as one sentence's subject. */
@@ -32,6 +35,9 @@ export function LetterStep({
   const [text, setText] = useState(view.letter);
   const { busy, error, setError, run } = useAction();
   const byHand = view.law === null;
+  // DR-20: a reword waits beside the letter until the user takes it. With the assistant off, none is offered.
+  const reword = useReword(view, setError);
+  const reworded = reword.text;
   const name = view.company.name;
   // The letter as last kept, and as typed now, so leaving the step any way keeps it (E2E-003).
   const kept = useRef(view.letter);
@@ -77,6 +83,15 @@ export function LetterStep({
       kept.current = saved.letter;
       onView(saved);
       setText(saved.letter);
+      await reword.end();
+    });
+  }
+
+  async function useReworded(next: string) {
+    await run(async () => {
+      setText(next);
+      await save(next);
+      await reword.end();
     });
   }
 
@@ -92,6 +107,7 @@ export function LetterStep({
           {`The template is the wording the law asks for, filled in for ${name.endsWith(".") ? name.slice(0, -1) : name}. It asks only for what they need to find you, and it needs no reason for asking. Edit anything.`}
         </StepHelp>
       )}
+      <RightsAsk id={view.id} step="letter" />
 
       {!byHand && (
         <DetailsForm
@@ -106,13 +122,32 @@ export function LetterStep({
         />
       )}
 
+      {reworded && (
+        <div className={styles.compare}>
+          <span className={styles.letterLabel}>Reworded</span>
+          <textarea className={styles.letter} aria-label="The reworded letter" value={reworded} readOnly />
+        </div>
+      )}
       <div className={styles.letterHead}>
-        <span className={styles.letterLabel}>The letter</span>
-        <span className={styles.muted}>{byHand ? "Written by you" : view.edited ? "Edited by you" : "From the template"}</span>
-        {!byHand && view.edited && (
+        <span className={styles.letterLabel}>{reworded ? "Yours" : "The letter"}</span>
+        {!reworded && (
+          <span className={styles.muted}>{byHand ? "Written by you" : view.edited ? "Edited by you" : "From the template"}</span>
+        )}
+        {!byHand && view.edited && !reworded && (
           <button type="button" className={styles.link} disabled={busy} onClick={() => void useTemplate()}>
             Use the template
           </button>
+        )}
+        {reword.can && !reworded && (
+          <span className={styles.pushRight}>
+            <Button
+              disabled={busy || reword.running}
+              onClick={() => void run(() => askAbout(REWORD_ACTION, requestSubject(view.id)))}
+            >
+              <Icon name="assistant" />
+              {reword.running ? "Rewording…" : "Reword"}
+            </Button>
+          </span>
         )}
       </div>
       <textarea
@@ -124,12 +159,23 @@ export function LetterStep({
         onChange={(event) => setText(event.target.value)}
         onBlur={() => void keep(text)}
       />
-      <p className={styles.faint}>
-        {byHand
-          ? "No due date is worked out for a request by hand, and no complaint is offered."
-          : "The template's wording is what the law asks for. Your edits stay yours."}
-      </p>
-      <div className={styles.actions}>
+      {reworded ? (
+        <RewordChoice
+          check={reword.check}
+          busy={busy}
+          onUse={() => void useReworded(reworded)}
+          onKeep={() => void run(reword.end)}
+          onTemplate={() => void useTemplate()}
+        />
+      ) : (
+        <p className={styles.faint}>
+          {byHand
+            ? "No due date is worked out for a request by hand, and no complaint is offered."
+            : "The template's wording is what the law asks for. Your edits stay yours."}
+        </p>
+      )}
+      <ErrorLine text={reword.problem} />
+      {!reworded && <div className={styles.actions}>
         <span className={styles.muted}>
           {byHand ? (text.trim() ? "" : "The letter is empty.") : view.blanks.length ? blanksLine(view.blanks) : ""}
         </span>
@@ -157,7 +203,7 @@ export function LetterStep({
         >
           Next: send it
         </Button>
-      </div>
+      </div>}
       <ErrorLine text={error} />
     </div>
   );

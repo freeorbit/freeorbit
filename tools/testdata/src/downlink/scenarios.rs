@@ -57,6 +57,12 @@ pub fn all() -> Vec<Scenario> {
             build: wait_mixed,
         },
         Scenario {
+            name: "downlink-ai-on",
+            about: "As downlink-wait-mixed, with the assistant on and Streamly's access and erasure letter filled in, not sent (D16, ai-on-answered-in-part). No model is connected, so its answers need a runner.",
+            states: &["ai-on-answered-in-part"],
+            build: ai_on,
+        },
+        Scenario {
             name: "downlink-reminder-sent",
             about: "The UK, Brightcart answered in part, with a reminder sent 17 days ago, so a complaint is suggested (reminder-sent-two-weeks).",
             states: &["reminder-sent-two-weeks"],
@@ -424,6 +430,32 @@ fn wait_mixed(core: &Core) -> Result<(), CoreError> {
     )?;
     core.set_journey_place(DOWNLINK, "requests", "")?;
     Ok(())
+}
+
+/// D16: R6 from D9 with the assistant on, and an unsent letter that names two rights.
+pub(super) fn ai_on(core: &Core) -> Result<(), CoreError> {
+    wait_mixed(core)?;
+    streamly_letter(core)?;
+    core.set_assistant_on(true)?;
+    core.set_journey_place(DOWNLINK, "requests", "")?;
+    Ok(())
+}
+
+/// Streamly's letter for a copy and erasure, filled in and not sent (D16 A5 to A7).
+pub(super) fn streamly_letter(core: &Core) -> Result<u32, CoreError> {
+    let company = own_company(core, "Streamly", "privacy@streamly.test")?;
+    let ctx = core.context(DOWNLINK)?;
+    let today = fixed(TODAY);
+    let id = downlink::start_request(&ctx, company, today)?;
+    let rights = [downlink::RightId::Access, downlink::RightId::Erasure];
+    downlink::set_rights(&ctx, id, &rights, "", today)?;
+    let details = downlink::Details {
+        name: "Rhea Marlow".into(),
+        account: "rhea.marlow@example.com".into(),
+        reference: String::new(),
+    };
+    downlink::set_details(&ctx, id, &details, today)?;
+    Ok(id)
 }
 
 #[cfg(test)]

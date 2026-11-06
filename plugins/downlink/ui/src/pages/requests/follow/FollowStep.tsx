@@ -12,6 +12,7 @@ import {
 import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../../StepHelp.tsx";
+import { RightsAsk } from "../assistant.tsx";
 import { today } from "../../today.ts";
 import { copyText } from "../copy.ts";
 import { mailDraft } from "../mailDraft.ts";
@@ -148,6 +149,7 @@ export function FollowStep({
             ? "The law does not require a reminder, but one often works. It does not move the deadline, which has already passed. If nothing comes in about two weeks, a complaint is the next step."
             : "The law does not require a reminder, but one often works. It does not move the deadline. If nothing comes in about two weeks, a complaint is the next step."}
         </StepHelp>
+        <RightsAsk id={view.id} step="follow" />
         <Timeline view={view} />
         {letter}
         <div className={styles.buttons}>
@@ -183,6 +185,7 @@ export function FollowStep({
         The regulator for where you live takes complaints for free. It can order a company to answer, but it may take months,
         and it does not act as your lawyer. You send the complaint through its own page.
       </StepHelp>
+      <RightsAsk id={view.id} step="follow" />
       {letter}
       <div className={styles.label}>What the regulator usually wants with it</div>
       <ul className={followStyles.attachments}>

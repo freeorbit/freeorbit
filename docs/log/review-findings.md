@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 36cd27f on 2026-11-06, diff, plus uncommitted changes.
+Last reviewed: 67978e5 on 2026-11-06, diff, plus uncommitted changes.
 Deep reviewed: 36cd27f on 2026-11-06.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `36cd27f..67978e5` and uncommitted | 2026-11-06 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -45,6 +47,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-017](#err-017) | Low | fixed | The assistant reads every `PluginError::Other` from `request()` as gone | plugins/downlink/backend/src/assistant.rs:94 |
+| [CMT-020](#cmt-020) | Low | fixed | `requests::view::request` has no comment | plugins/downlink/backend/src/requests/view.rs:479 |
+| [MOD-085](#mod-085) | Low | fixed | LetterStep holds the reword flow beside the letter form | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:35 |
 | [NAME-007](#name-007) | Low | fixed | sends means two things in the manifest | crates/plugin-api/src/manifest.rs:39 |
 | [MOD-084](#mod-084) | Low | fixed | Companies and Accounts grew past 100 lines with the hand-over | plugins/downlink/ui/src/pages/prepare/Companies.tsx:24 |
 | [MOD-083](#mod-083) | Low | fixed | The already-on-the-list sets are built twice in Downlink | plugins/downlink/backend/src/companies/handover.rs:85 |
@@ -332,6 +337,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### ERR-017
+
+**The assistant reads every `PluginError::Other` from `request()` as gone**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed in the chunk 33 commit: the assistant asks request_exists first and passes every other error on. A D16 test covers a request that is not there. |
+| Found | 2026-11-06 |
+| Evidence | `assistant.rs:94` maps any `PluginError::Other(_)` to `Ok(None)`. Today the `Other` errors `request()` can reach are both gone cases: `store.rs:76` (request) and `companies/mine.rs:133` (company). `Other` is built from any `String` (`crates/plugin-api/src/error.rs:32`). |
+| Why it matters | A new `Other` added inside `request()` would be swallowed, and the panel would show no topic instead of the error. |
+| Suggestion | Return a distinct not-found error, or an Option, for a missing request or company, and match on that. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### CMT-020
+
+**`requests::view::request` has no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in the chunk 33 commit: request() says what it returns and when it fails. |
+| Found | 2026-11-06 |
+| Evidence | `pub fn request` has no comment above it, while `letter_check` above it does. `assistant.rs:92` now depends on its failure when a request or company has gone. |
+| Why it matters | The contract the assistant relies on, which errors mean gone, is written nowhere. |
+| Suggestion | Add a one-line comment saying what it returns and when it fails. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-085
+
+**LetterStep holds the reword flow beside the letter form**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | Fixed in the chunk 33 commit: the reword flow moved to useReword.ts and RewordChoice.tsx. LetterStep is 186 lines, the letter form it had before the chunk. |
+| Found | 2026-11-06 |
+| Evidence | `LetterStep` runs from line 35 to 249. Lines 49-59, 109-135 and 164-169 hold the reword job: the `canReword` gate, the draft poll, the check effect, `endReword`, `useReworded`, and the reworded textarea, next to the letter form and its actions. |
+| Why it matters | The reword is a separate job from the letter form, so a change to either means reading about 200 lines. |
+| Suggestion | Move the reword state, the check effect, and the reworded view into a `useReword` hook or `RewordLetter` component next to `reword.ts`. |
+| Decision | Accept, fix now, 2026-11-06. |
 
 ### NAME-007
 

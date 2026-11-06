@@ -76,6 +76,10 @@ pub struct ToolAsk {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Type)]
 pub struct DraftState {
     pub running: bool,
+    /// What the draft is about, as the page named it. Empty when it takes none.
+    pub subject: String,
+    /// What the user asked to change, when the draft came from the panel's box.
+    pub asked: Option<String>,
     /// The whole text, once it has finished. A reply cut short leaves none.
     pub text: Option<String>,
     pub problem: Option<String>,

@@ -130,7 +130,7 @@ fn tools_are_offered_only_with_the_assistant_on_and_never_a_declined_one() {
     assert_eq!(core.assistant_actions(PLUGIN).unwrap(), ["row"]);
 
     assert!(core.ask_about(PLUGIN, "note", "x", None).is_err());
-    assert!(core.start_draft(PLUGIN, "note").is_err());
+    assert!(core.start_draft(PLUGIN, "note", "", None).is_err());
 
     core.set_assistant_on(false).unwrap();
     assert!(core.assistant_actions(PLUGIN).unwrap().is_empty());
@@ -212,7 +212,7 @@ fn a_draft_sees_only_its_request_and_stays_out_of_the_conversation() {
     settled(&core);
     let before = core.chat_state(PLUGIN).unwrap();
 
-    core.start_draft(PLUGIN, "note").unwrap();
+    core.start_draft(PLUGIN, "note", "", None).unwrap();
     let draft = drafted(&core);
     assert_eq!(draft.text.as_deref(), Some("A note."));
     assert_eq!(draft.problem, None);
@@ -229,11 +229,35 @@ fn a_draft_sees_only_its_request_and_stays_out_of_the_conversation() {
 }
 
 #[test]
+fn a_rewrite_sends_the_users_words_and_keeps_them_with_the_draft() {
+    let dir = tempfile::tempdir().unwrap();
+    let (address, seen) = model("200 OK", "A friendlier note.");
+    let core = ready(dir.path(), &address, &[]);
+    // A topic that only answers questions takes no rewrite.
+    core.ask_about(PLUGIN, "row", "Chase", None).unwrap();
+    assert!(core.rewrite_topic(PLUGIN, "Friendlier").is_err());
+
+    core.ask_about(PLUGIN, "note", "Chase", None).unwrap();
+    assert!(core.rewrite_topic(PLUGIN, "  ").is_err());
+    assert!(core.rewrite_topic(PLUGIN, &"x".repeat(8_001)).is_err());
+    assert!(seen.lock().unwrap().is_empty());
+
+    core.rewrite_topic(PLUGIN, " Make it friendlier ").unwrap();
+    let draft = drafted(&core);
+    assert_eq!(draft.text.as_deref(), Some("A friendlier note."));
+    assert_eq!(draft.asked.as_deref(), Some("Make it friendlier"));
+    assert_eq!(draft.subject, "Chase");
+    assert!(core.chat_state(PLUGIN).unwrap().lines.is_empty());
+    let sent = contents(&seen.lock().unwrap()[0]);
+    assert_eq!(sent[2], "Make it friendlier");
+}
+
+#[test]
 fn a_failed_draft_leaves_no_text() {
     let dir = tempfile::tempdir().unwrap();
     let (address, _) = model("500 Internal Server Error", "Half a no");
     let core = ready(dir.path(), &address, &[]);
-    core.start_draft(PLUGIN, "note").unwrap();
+    core.start_draft(PLUGIN, "note", "", None).unwrap();
     let draft = drafted(&core);
     assert_eq!(draft.text, None);
     assert!(draft.problem.is_some());

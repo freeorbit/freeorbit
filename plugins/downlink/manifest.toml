@@ -15,3 +15,15 @@ kind = "services"
 label = "Services you send from Uplink, each with its name and domains, when you send them"
 fields = ["name", "domains"]
 from = ["uplink"]
+
+[[ai_actions]]
+id = "read-reply"
+label = "Read a company's reply against what a full answer contains"
+
+[[ai_actions]]
+id = "ask-rights"
+label = "Answer questions about your rights and the step you are on"
+
+[[ai_actions]]
+id = "reword-letter"
+label = "Reword the request letter in your words"

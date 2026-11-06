@@ -2,6 +2,8 @@
 //! Chunk 27 needs only journey points: Downlink reads no archive and no mail
 //! server. Datasets and fixtures arrive with the chunks that use them.
 
+#[cfg(test)]
+mod plugin_tests;
 pub mod scenarios;
 mod seeded;
 
