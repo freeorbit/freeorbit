@@ -53,6 +53,10 @@ The one place for every question the app and its plugins have not settled: desig
 
 ## Not tied to a chunk yet
 
+- **Test-data slips the area split surfaced.** The placement check on 2026-11-07 found content faults the move kept as written, for the next refresh of each plugin:
+  - Downlink `records.md` D13 names a D18 reply canary, which is D16's; `ask.md` D6 gives `p-uk` the address `core.md` gives `p-eu`.
+  - Downlink `wait.md` D12 leans on a four-block table no test-data file holds, and "law row" wording reads like table talk.
+  - Uplink `forwarding.md` names GreenMail and its command, which a blind spec should not.
 - **Full deep security review.** Ken chose one, security pass only, with both fuzzers, on 2026-11-06, and stopped it before the scanners finished, to run later. Every review before was a diff run, and the fuzzers have not run since 2026-11-03. See [the research](../research/security-review-coverage.md).
 - **Rewording the other Downlink letters.** Chunk 33 rewords only the request letter (DR-20, decided 2026-11-06). The reminder, complaint, and ID reply each have their own required lines, and wait for a real need.
 - **Date fields in the US order.** On Downlink's send, mark, dates, and reminder steps the date field shows `05/14/2026`, while the frames write the day first. Found in the deep screen review of 2026-11-06, `dr-requests-mark` and others.

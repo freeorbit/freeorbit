@@ -22,7 +22,7 @@ The tester is the `e2e-tester` agent. It reads no code, so it tests what the sto
 
 Ken names the area: `app` or a plugin id. List, without asking:
 
-- **The journeys.** Each `### D<n>.` section in `docs/plugins/<id>/test-data.md` (for the app, the journeys in `docs/app/test-data.md`, if it has them), with its `Covers:` line. Leave out a journey whose stories are all in chunks not built yet.
+- **The journeys.** Each `### D<n>.` section in the area files of `docs/plugins/<id>/test-data/` (for the app, the journeys in `docs/app/test-data.md`, if it has them), with its `Covers:` line. Leave out a journey whose stories are all in chunks not built yet.
 - **Starts and fixtures.** `cargo run -p freeorbit-testdata -- journeys <id>` prints each journey's `Starts from:` states with the scenario that holds each, and each fixture's `Reach`. Note every state or stored fixture with "no scenario", and every "not set". Typed and date fixtures go to the tester.
 - **Uncovered lines.** Every acceptance line in the area's `user-stories.md` that no journey's `Covers:` names.
 - **Outside services.** A journey that needs a real provider, a real account, real data, a downloaded model, or a network service with no local stand-in. `open-questions.md` under "Testing with real providers (deferred)" lists the known ones. GreenMail and the link and picker stubs are local stand-ins, so a journey that uses them is not deferred.

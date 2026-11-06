@@ -70,4 +70,4 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 | Raw research | a new file under `docs/research/` |
 | An issue we hit, with its cause and fix | `docs/log/troubleshooting.md` |
 | Real wasted effort, and the change it led to | `docs/log/efficiency-log.md` |
-| Synthetic test data for a plugin | `docs/plugins/<plugin-id>/test-data.md`, its rules in `test-data-rules.md`, process in `docs/workflow/test-data-process.md` |
+| Synthetic test data for a plugin | `docs/plugins/<plugin-id>/test-data/`, one file per flow area with its rules beside its datasets, process in `docs/workflow/test-data-process.md` |

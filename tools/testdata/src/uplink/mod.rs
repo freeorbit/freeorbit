@@ -2,14 +2,14 @@
 //! mailbox, and the Gmail journey scenarios live here.
 //!
 //! `SPEC_UPDATED` is the `Updated:` line in
-//! `docs/plugins/uplink/test-data.md`. `GENERATOR_UPDATED` is the day
+//! `docs/plugins/uplink/test-data/README.md`. `GENERATOR_UPDATED` is the day
 //! this code was brought in line with that spec. `SPEC_FINGERPRINT` is a hash
-//! of every byte of the spec, so a later edit on the same day still fails
-//! the check in `stamp.rs`.
+//! of the spec folder without its rules, so a later edit on the same day
+//! still fails the check in `stamp.rs`.
 
 pub const SPEC_UPDATED: &str = "2026-11-07";
 pub const GENERATOR_UPDATED: &str = "2026-11-07";
-pub const SPEC_FINGERPRINT: &str = "010795bf325dd820";
+pub const SPEC_FINGERPRINT: &str = "7dad3b18b996e9dc";
 
 pub mod addresses;
 pub mod fixtures;
