@@ -331,7 +331,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-plugin-api"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.3"
 dependencies = [
  "rusqlite",
  "serde",
@@ -343,7 +343,7 @@ dependencies = [
 
 [[package]]
 name = "freeorbit-uplink"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.3"
 dependencies = [
  "async-imap",
  "flate2",

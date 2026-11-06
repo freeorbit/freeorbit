@@ -17,3 +17,6 @@ url.workspace = true
 [dev-dependencies]
 freeorbit-core.workspace = true
 tempfile.workspace = true
+
+[lints]
+workspace = true

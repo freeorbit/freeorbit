@@ -30,3 +30,6 @@ tauri-specta.workspace = true
 # `tauri::generate_context!` writes code that uses serde_json.
 [package.metadata.cargo-machete]
 ignored = ["serde_json"]
+
+[lints]
+workspace = true

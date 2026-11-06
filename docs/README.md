@@ -67,6 +67,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [research/naming.md](research/naming.md) | How naming works, why "Freeorbit" should change, name directions with collision checks, and how plugins are named. |
 | [research/next-plugin.md](research/next-plugin.md) | Candidate concepts for the second plugin, compared against the vision. |
 | [research/data-requests.md](research/data-requests.md) | The rights, deadlines, and existing tools behind the Data requests plugin, and the questions they raise for its Step 1. |
+| [research/security-review-coverage.md](research/security-review-coverage.md) | Why the security pass went quiet, the SEC- rules against OWASP ASVS 5.0 and the LLM Top 10, and options to close the gaps. |
 
 ## App
 

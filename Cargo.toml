@@ -17,6 +17,10 @@ edition = "2021"
 license = "UNLICENSED"
 publish = false
 
+[workspace.lints.rust]
+# No member uses unsafe, and none may start (2026-11-06).
+unsafe_code = "forbid"
+
 [workspace.dependencies]
 freeorbit-core = { path = "crates/core" }
 freeorbit-plugin-api = { path = "crates/plugin-api" }

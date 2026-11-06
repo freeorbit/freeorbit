@@ -17,3 +17,6 @@ tar.workspace = true
 zip.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
+
+[lints]
+workspace = true

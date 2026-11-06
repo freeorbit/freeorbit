@@ -22,3 +22,6 @@ crossterm = "0.29"
 
 [dev-dependencies]
 freeorbit-testdata = { path = "../../../../tools/testdata" }
+
+[lints]
+workspace = true
