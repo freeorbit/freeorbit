@@ -209,6 +209,7 @@ export function importers(graph) {
  * the assistant panel, takes the reach of the files that import it.
  */
 export function reachOfFile(path, reach, by = new Map(), seen = new Set(), top = true) {
+  if (NOT_UI.test(path)) return null;
   const found = directReach(path, reach);
   if (found || seen.has(path)) return found;
   seen.add(path);
@@ -291,10 +292,10 @@ function main() {
     for (const name of [...list.keys()].sort()) console.log(name);
     return;
   }
-  const minutes = (list, shots) => Math.max(1, Math.round((list.size * shots * SECONDS_A_SHOT) / 60));
-  console.log(`Light, since ${state.last.slice(0, 7)}: ${light.size} screens, about ${minutes(light, 1)} min for wide in the default look.`);
+  const minutes = (list, shots) => (list.size ? Math.max(1, Math.round((list.size * shots * SECONDS_A_SHOT) / 60)) : 0);
+  console.log(`Light, since ${state.last.slice(0, 7)}: ${light.size} screens, about ${minutes(light, 1)} min for Default.`);
   for (const [name, why] of [...light].sort()) console.log(`  ${name}  (${why.join(", ")})`);
-  console.log(`Deep, since ${state.deep.slice(0, 7)}: ${deep.size} screens, about ${minutes(deep, 4)} min for all four pictures.`);
+  console.log(`Deep, since ${state.deep.slice(0, 7)}: ${deep.size} screens, about ${minutes(deep, 4)} min for Default, Narrow, and Stress.`);
   const shared = [...new Set([...deep.values()].flat())].filter((path) => ![...light.values()].flat().includes(path));
   if (shared.length) console.log(`  reached through: ${shared.join(", ")}`);
   if (state.lightRuns.length) console.log(`Light runs waiting: ${state.lightRuns.join("; ")}`);

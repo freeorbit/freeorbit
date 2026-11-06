@@ -12,9 +12,9 @@ Each area has a row in this table and a section under [Area details](#area-detai
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 waits on the screen review |
-| [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 waits on the screen review |
-| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 26 waits on the screen review |
+| [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
+| [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | Done 2026-11-06 |
+| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 33 next |
 
 ## Chunks
 
@@ -29,9 +29,7 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### Waiting
 
-| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
-| --- | --- | --- | --- | --- | --- | --- |
-| 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Waiting | Built and deep reviewed 2026-11-06 on `app/chunk-26-handover`, with 13 findings fixed or in hand. Waits on the chunk-end screen review, which Ken paused to change the process. The seven hand-over screens were checked and accepted. |
+None.
 
 ### Not started
 
@@ -62,6 +60,7 @@ History:
 - 2026-11-04: chunk 19e done: `v0.1.0-rc.2` signed, staged, and published as a pre-release.
 - 2026-11-06: the `release` skill and `pnpm release:check` walk each release, and the notes have a template.
 - 2026-11-06: `app-handover` redrawn with every row in a scrolling list, and `app-handover-sent` accepted, with an after-send line in APP-37.
+- 2026-11-06: chunk 26 done: APP-37, the hand-over between plugins. 19j is next, and waits on the update host.
 
 Why this order:
 
@@ -100,6 +99,7 @@ History:
 - 2026-11-06: the first E2E run's findings E2E-022 to E2E-045 and E2E-047 fixed or settled. GM-01, GM-13, and APP-30 changed. The test-data refresh for E2E-048 to E2E-051 and GM-33 is drafted and waits for Ken.
 - 2026-11-06: test data refreshed for GM-01, GM-13, GM-33, and E2E-048 to E2E-051, and its rules accepted. D19's and D20's shipped-guide lines moved to unit tests. A contact's preferred email is the one told (GM-20). Five fixtures added. D21's Downlink states wait for chunk 26, and the D09 provider move waits on a question.
 - 2026-11-06: E2E-050 fixed. D09's Monitor and finished states are at Fastmail, with a GreenMail watch mailbox that `greenmail start` fills, and a Proton variant.
+- 2026-11-06: chunk 26 done: GM-33, Send to Downlink. Every Uplink chunk is built.
 
 Why this order: the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
 
@@ -153,6 +153,7 @@ History:
 - 2026-11-06: chunk 26 started, the hand-over from Uplink.
 - 2026-11-06: `dr-prepare-from-uplink` redrawn and accepted: no skipped row arrives, and an added row has no domain.
 - 2026-11-06: chunk 26 built: the declared hand-over in core, Uplink's offer, Downlink's receiver with domain-then-name matching, the dialog and the sent line, and three scenarios. Deep review: twelve findings fixed in the chunk, DEP-012 accepted as risk, and MOD-081's Downlink part left as its own task. Waits on the screen review.
+- 2026-11-06: chunk 26 done: the deep screen review read 119 screens with nothing from the hand-over. Three older differences are in open-questions.
 
 Why this order: the plugin and where the user lives come first, because every deadline needs a law. Companies come next, then the letter, then the wait, because each needs the one before. The overview is whole once requests can be late. Follow-up and records reuse the request history. The hand-over waits until Downlink's journey works without it. The assistant is last, as an opt-in.
 

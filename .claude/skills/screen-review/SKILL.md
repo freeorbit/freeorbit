@@ -3,8 +3,8 @@ name: screen-review
 description: >-
   The one screen check. A run is light (screens one change reaches on its
   own), deep (also screens reached through shared code), or deferred, and
-  takes the pictures Ken ticks: wide beside the frame, narrow as a whole page,
-  in the default look and the stress look. The reader names each difference
+  takes the pictures Ken ticks: Default (wide, beside the frame), Narrow (the
+  whole page), and the Stress look on top of either. The reader names each difference
   from the frame and each fault (clipping, wrapping, things out of view). Use
   while building a screen, at chunk end after the code review when UI files or
   frames changed, and when Ken reports a visual issue or asks whether a screen
@@ -33,12 +33,11 @@ Every row in every `screens.md` is a screen, and each has a **Reach**: the test-
 
 ## The pictures
 
-Each ticked size is shot in each ticked look, so up to four pictures a screen:
+Three boxes, two viewports and a look. Each ticked viewport is shot as a new install shows it; with Stress ticked, it is shot in the stress look too. So up to four pictures a screen.
 
-- **Wide**: 1280x800, the viewport. In the default look it sits beside its frame: name every difference in layout, structure, color, and the app's own wording.
+- **Default**: 1280x800, the viewport, as a new install shows it, beside its frame. Name every difference in layout, structure, color, and the app's own wording.
 - **Narrow**: 800x560, the whole page scrolled and joined.
-- **Default look**: what a new install shows.
-- **Stress look**: light, round corners, compact, large text. Look for anything cut off, squeezed onto extra lines, out of order, or out of view.
+- **Stress look**: light, round corners, compact, large text, for each ticked viewport. Look for anything cut off, squeezed onto extra lines, out of order, or out of view.
 
 **Reading a pair.** The scenario is the closest one, not a copy of the frame's data.
 
@@ -78,10 +77,10 @@ After the code review, when UI files or frames changed:
    - Show both lists' counts and times, the light runs waiting, and any deferral.
    - Recommend light. Recommend deep when the light list is empty and the deep one is not, or when two or more light runs are waiting.
    - Defer runs `node $R/screens.mjs --defer` and shoots nothing. Both lists keep growing until a run.
-3. **Ask Ken, second question:** which pictures, as checkboxes: wide, narrow, default look, stress look.
-   - Light starts from wide in the default look. Deep starts from all four.
-   - Say which are the defaults in the option labels.
-4. **Run** `node $R/screens.mjs --light` or `--deep`, with the ticked pictures: `--wide`, `--narrow`, `--default`, `--stress`. A size with no look takes both looks, and a look with no size takes both sizes.
+3. **Ask Ken, second question:** which pictures, as checkboxes: Default, Narrow, Stress look.
+   - Light starts from Default. Deep starts from all three.
+   - Say which are the defaults in the option labels, and that Stress adds to the ticked viewports. Stress with no viewport ticked needs asking again.
+4. **Run** `node $R/screens.mjs --light` or `--deep`, with the ticked boxes: `--wide` for Default, `--narrow`, and `--stress`.
    - `--chunk N`, `--all`, and names still check just those screens, without moving the state.
 5. **Look.** With more than three screens to read, start with `node $R/screens.mjs --sheets`, then read each sheet. Read every pair in full that a sheet shows anything off on, and every *frame changed* pair. Enlarge a doubtful spot: crop and scale into `.cache/view/`, since the image reader caches by path.
 
@@ -89,13 +88,13 @@ After the code review, when UI files or frames changed:
    magick <picture> -crop 700x300+500+400 +repage -scale 300% .cache/view/crop-1.png
    ```
 
-4. **Fix or record.**
+6. **Fix or record.**
    - Fix a difference or fault now, and run those screens again.
    - A difference Ken accepts goes in the frame or in `decisions.md`, never only in the code.
    - To ask Ken about a difference, send him its pair first, labelled, and name where to look, as [AGENTS.md](../../../AGENTS.md) says.
    - A fault you do not fix goes in `docs/log/open-questions.md`.
-6. **Report.** Tell Ken each screen read, with a line on what you saw, and what you did not read at full size. A scenario keeps no passwords and no model, so states behind a sign-in or a model answer show "none" in the list.
-7. **Accept** only once every listed screen was read and its faults fixed: `node $R/screens.mjs --accept`.
+7. **Report.** Tell Ken each screen read, with a line on what you saw, and what you did not read at full size. A scenario keeps no passwords and no model, so states behind a sign-in or a model answer show "none" in the list.
+8. **Accept** only once every listed screen was read and its faults fixed: `node $R/screens.mjs --accept`.
    - It accepts only the last run's screens, and only the pictures taken in it.
    - A light run moves the last run and adds its range. A deep run moves both and clears the light runs and any deferral. A run with a screen that did not shoot moves neither.
    - Accepted hashes stay on this computer, so on a new one every screen is new.

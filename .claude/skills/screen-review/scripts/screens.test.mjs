@@ -74,12 +74,14 @@ test("a screen is read again when a picture taken now or its frame changed", () 
   assert.equal(why(kept, undefined), "new");
 });
 
-test("each ticked size is shot in each ticked look, with defaults by run", () => {
+test("each ticked viewport is shot as a new install shows it, and stressed when ticked", () => {
   assert.deepEqual(shotsFor([], "light"), ["wide-default"]);
   assert.deepEqual(shotsFor([], "deep"), ["wide-default", "wide-stress", "narrow-default", "narrow-stress"]);
   assert.deepEqual(shotsFor([], null), ["wide-default", "narrow-stress"]);
-  assert.deepEqual(shotsFor(["--narrow", "--stress"], "light"), ["narrow-stress"]);
-  assert.deepEqual(shotsFor(["--wide"], "deep"), ["wide-default", "wide-stress"], "a size alone takes both looks");
+  assert.deepEqual(shotsFor(["--wide"], "deep"), ["wide-default"], "no stress, only what a new install shows");
+  assert.deepEqual(shotsFor(["--narrow", "--stress"], "light"), ["narrow-default", "narrow-stress"]);
+  assert.deepEqual(shotsFor(["--wide", "--narrow", "--stress"], "light").length, 4);
+  assert.throws(() => shotsFor(["--stress"], "deep"), /needs a viewport/);
 });
 
 test("a light run adds its range, and a deep run clears the runs and any deferral", () => {

@@ -2,18 +2,19 @@
 // The one screen check. A run is light, deep, or deferred, and takes the
 // pictures ticked for it. See ../SKILL.md.
 //
-//   wide     1280x800, the viewport, beside its frame in the default look
-//   narrow   800x560, the whole page, scrolled and joined
-//   default  the default look
-//   stress   light, round corners, compact, large text
+//   --wide    Default: 1280x800, the viewport, beside its frame
+//   --narrow  800x560, the whole page, scrolled and joined
+//   --stress  also each ticked viewport in the stress look: light, round
+//             corners, compact, large text
 //
-// Each ticked size is shot in each ticked look. A screen is listed to read
+// Each ticked viewport is shot as a new install shows it, and in the stress
+// look too when it is ticked. A screen is listed to read
 // when one of its pictures or its frame changed since the last accept, or it
 // is new. The frames in scope are rendered from their HTML first, so a pair
 // never shows a stale frame.
 //
-//   node screens.mjs --light [pictures]   the light list (default: --wide --default)
-//   node screens.mjs --deep [pictures]    the light and deep lists (default: all four)
+//   node screens.mjs --light [pictures]   the light list (default: --wide)
+//   node screens.mjs --deep [pictures]    the light and deep lists (default: --wide --narrow --stress)
 //   node screens.mjs --defer              count a deferred chunk end; nothing is shot
 //   node screens.mjs <screen> ...         these screens (default: wide default, narrow stress)
 //   node screens.mjs --chunk 30 | --all   the chunk's screens, or every screen
@@ -22,7 +23,7 @@
 //                                         or deep run also moves the state
 //   node screens.mjs --check              the list covers every frame and scenario (no app; in pnpm check)
 //
-// pictures: --wide --narrow --default --stress
+// pictures: --wide --narrow --stress
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -47,20 +48,23 @@ const ON_A_SHEET = 6;
 export const STRESS = { appearance: "light", corners: "round", density: "compact", textSize: "large" };
 
 const SIZES = ["wide", "narrow"];
-const LOOKS = ["default", "stress"];
 
-/** The pictures a run takes: each ticked size in each ticked look, such as "wide-default". */
+/**
+ * The pictures a run takes, such as "wide-default": each ticked viewport as a
+ * new install shows it, and in the stress look too when --stress is ticked.
+ * With no viewport ticked, a light run takes wide, a deep run both with the
+ * stress look, and a named run wide and the stress look narrow.
+ */
 export function shotsFor(args, mode) {
-  let sizes = SIZES.filter((size) => args.includes(`--${size}`));
-  let looks = LOOKS.filter((look) => args.includes(`--${look}`));
-  if (sizes.length === 0 && looks.length === 0) {
+  const sizes = SIZES.filter((size) => args.includes(`--${size}`));
+  const stress = args.includes("--stress");
+  if (sizes.length === 0) {
+    if (stress) throw new Error("--stress needs a viewport: --wide, --narrow, or both");
     if (mode === "light") return ["wide-default"];
-    if (mode === "deep") return SIZES.flatMap((size) => LOOKS.map((look) => `${size}-${look}`));
+    if (mode === "deep") return ["wide-default", "wide-stress", "narrow-default", "narrow-stress"];
     return ["wide-default", "narrow-stress"];
   }
-  if (sizes.length === 0) sizes = SIZES;
-  if (looks.length === 0) looks = LOOKS;
-  return sizes.flatMap((size) => looks.map((look) => `${size}-${look}`));
+  return sizes.flatMap((size) => (stress ? [`${size}-default`, `${size}-stress`] : [`${size}-default`]));
 }
 
 /**
