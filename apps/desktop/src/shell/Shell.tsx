@@ -9,6 +9,7 @@ import { findPlugin } from "../plugins.ts";
 import { RestoredNote } from "../routes/settings/DataDialogs.tsx";
 import { AppLogo } from "./AppLogo.tsx";
 import { AssistantPanel } from "./AssistantPanel.tsx";
+import { HandoverDialog } from "./HandoverDialog.tsx";
 import styles from "./Shell.module.css";
 
 // The owner of jobs that are the app's, not a plugin's.
@@ -47,6 +48,7 @@ export function Shell() {
       {open && <AssistantPanel pluginId={pluginId} />}
       {state.assistantOn && <AssistantToggle open={open} onToggle={() => setPanelOpen(!open)} />}
       <RestoredNote />
+      <HandoverDialog />
     </div>
   );
 }

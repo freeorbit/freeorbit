@@ -39,4 +39,11 @@ pub enum PermissionError {
         plugin: String,
         capability: Capability,
     },
+    /// The sender or the receiver did not declare this kind, or they share no field (APP-37).
+    #[error("`{from}` and `{to}` did not both declare a hand-over of `{kind}`")]
+    HandoverNotDeclared {
+        from: String,
+        to: String,
+        kind: String,
+    },
 }

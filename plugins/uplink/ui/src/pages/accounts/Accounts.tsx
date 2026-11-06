@@ -16,6 +16,7 @@ import { StepHelp } from "../../StepHelp.tsx";
 import { accountsPart } from "../overviewParts.ts";
 import { Checklist } from "./Checklist.tsx";
 import { ScanTab } from "./ScanTab.tsx";
+import { useSendTo } from "./SendTo.tsx";
 import { scanNote, tellNote, type TabNote } from "./tabLabels.ts";
 import { TellContacts } from "./tell/TellContacts.tsx";
 import { tellStatus } from "./tell/tellStatus.ts";
@@ -91,6 +92,7 @@ export function Accounts() {
   const [fromGmail, setFromGmail] = useState(false);
   const actions = useChecklistActions(setStatus);
   const { busy, error, setError } = actions;
+  const sendTo = useSendTo(busy);
 
   usePolled(loadAccounts, (last) => (last?.scan.phase === "running" ? 1000 : 5000), {
     onData: (next) => {
@@ -129,11 +131,15 @@ export function Accounts() {
           <Note note={tellNote(tellSummary)} />
         </button>
         {services.length > 0 && (
-          <button type="button" className={styles.export} onClick={() => void actions.exportChecklist()} disabled={busy}>
-            Export
-          </button>
+          <span className={styles.tabActions}>
+            {sendTo.buttons}
+            <button type="button" className={styles.export} onClick={() => void actions.exportChecklist()} disabled={busy}>
+              Export
+            </button>
+          </span>
         )}
       </div>
+      {sendTo.line}
       {actions.saved && (
         <p className={styles.saved} role="status">
           {actions.saved}

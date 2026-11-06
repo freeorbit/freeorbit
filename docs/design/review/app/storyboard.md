@@ -52,15 +52,16 @@ Written by `pnpm design:storyboard` from [the screen list](../../../app/design/s
 <td width="50%" valign="top"><a href="app-handover.png"><img src="app-handover.png" alt="app-handover" width="100%"></a><br><b>24. app-handover</b><br>APP-37, GM-33, DR-05</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="app-catalog-new-permission.png"><img src="app-catalog-new-permission.png" alt="app-catalog-new-permission" width="100%"></a><br><b>25. app-catalog-new-permission</b><br>APP-05</td>
-<td width="50%" valign="top"><a href="app-settings-update.png"><img src="app-settings-update.png" alt="app-settings-update" width="100%"></a><br><b>26. app-settings-update</b><br>APP-20</td>
+<td width="50%" valign="top"><a href="app-handover-sent.png"><img src="app-handover-sent.png" alt="app-handover-sent" width="100%"></a><br><b>25. app-handover-sent</b><br>APP-37, GM-33</td>
+<td width="50%" valign="top"><a href="app-catalog-new-permission.png"><img src="app-catalog-new-permission.png" alt="app-catalog-new-permission" width="100%"></a><br><b>26. app-catalog-new-permission</b><br>APP-05</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="app-confirm-update.png"><img src="app-confirm-update.png" alt="app-confirm-update" width="100%"></a><br><b>27. app-confirm-update</b><br>APP-20</td>
-<td width="50%" valign="top"><a href="app-move-folder.png"><img src="app-move-folder.png" alt="app-move-folder" width="100%"></a><br><b>28. app-move-folder</b><br>APP-18</td>
+<td width="50%" valign="top"><a href="app-settings-update.png"><img src="app-settings-update.png" alt="app-settings-update" width="100%"></a><br><b>27. app-settings-update</b><br>APP-20</td>
+<td width="50%" valign="top"><a href="app-confirm-update.png"><img src="app-confirm-update.png" alt="app-confirm-update" width="100%"></a><br><b>28. app-confirm-update</b><br>APP-20</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="app-folder-missing.png"><img src="app-folder-missing.png" alt="app-folder-missing" width="100%"></a><br><b>29. app-folder-missing</b><br>APP-18</td>
+<td width="50%" valign="top"><a href="app-move-folder.png"><img src="app-move-folder.png" alt="app-move-folder" width="100%"></a><br><b>29. app-move-folder</b><br>APP-18</td>
+<td width="50%" valign="top"><a href="app-folder-missing.png"><img src="app-folder-missing.png" alt="app-folder-missing" width="100%"></a><br><b>30. app-folder-missing</b><br>APP-18</td>
 </tr>
 </table>
 
@@ -87,9 +88,10 @@ Written by `pnpm design:storyboard` from [the screen list](../../../app/design/s
 21. **app-backup** (APP-21). Dialog over settings. A passphrase entered twice, what the backup holds and leaves out, and that a lost passphrase cannot be recovered. Cancel, or Choose where to save.
 22. **app-restore** (APP-21). Dialog over settings, also opened from first run. The picked file, its passphrase, and what it replaces. Cancel, or Restore. On a fresh install the replace warning is left out.
 23. **app-restore-done** (APP-21). Dialog after the restart. The journey is back, and which accounts to reconnect.
-24. **app-handover** (APP-37, GM-33, DR-05). Dialog over Uplink's Accounts. The Uplink and Downlink icons with an arrow. Send services to Downlink: a copy of what is ticked, once, and neither plugin reads the other. Each service with its name and domains and a checkbox. One skipped in Uplink is unticked. A line names what is not sent and that nothing leaves the computer. Cancel and "Send 11 services".
-25. **app-catalog-new-permission** (APP-05). After an update, the plugin is off until the user decides. The new line, then Accept and turn on, or Keep it off.
-26. **app-settings-update** (APP-20). The Updates group with a version ready, what it changes, and Install.
-27. **app-confirm-update** (APP-20). Dialog over settings, with a job running. What pauses, the signature check, the restart, and a plugin that needs an answer. "Running now" lists the title of every running job, from any plugin, and the app names no plugin itself. With nothing running, that sentence is left out and the main button says Install. Not now, or Pause and install.
-28. **app-move-folder** (APP-18). Dialog over settings. From and to, then what happens: jobs pause, the app restarts, the old folder is deleted. Cancel, or Move.
-29. **app-folder-missing** (APP-18). Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder.
+24. **app-handover** (APP-37, GM-33, DR-05). Dialog over Uplink's Accounts. The Uplink and Downlink icons with an arrow. Send services to Downlink: a copy of what is ticked, once, and neither plugin reads the other. Every service in a scrolling list, with its name and domains and a checkbox, and a count of the ticked ones. Two skipped in Uplink are unticked, and one the user added has no domain. A line says only what is shown goes, nothing else Uplink keeps is sent, and nothing leaves the computer. Cancel and "Send 11 services".
+25. **app-handover-sent** (APP-37, GM-33). Uplink's Accounts after a send. Under the tabs, a line says 11 services were sent to Downlink on 4 Nov, names and domains only, and that Downlink shows which were new, with Open Downlink. The checklist is unchanged.
+26. **app-catalog-new-permission** (APP-05). After an update, the plugin is off until the user decides. The new line, then Accept and turn on, or Keep it off.
+27. **app-settings-update** (APP-20). The Updates group with a version ready, what it changes, and Install.
+28. **app-confirm-update** (APP-20). Dialog over settings, with a job running. What pauses, the signature check, the restart, and a plugin that needs an answer. "Running now" lists the title of every running job, from any plugin, and the app names no plugin itself. With nothing running, that sentence is left out and the main button says Install. Not now, or Pause and install.
+29. **app-move-folder** (APP-18). Dialog over settings. From and to, then what happens: jobs pause, the app restarts, the old folder is deleted. Cancel, or Move.
+30. **app-folder-missing** (APP-18). Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder.

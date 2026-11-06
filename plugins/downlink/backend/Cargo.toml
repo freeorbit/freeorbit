@@ -8,9 +8,11 @@ publish.workspace = true
 
 [dependencies]
 freeorbit-plugin-api.workspace = true
+psl.workspace = true
 serde.workspace = true
 specta.workspace = true
 toml.workspace = true
+url.workspace = true
 
 [dev-dependencies]
 freeorbit-core.workspace = true

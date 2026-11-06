@@ -7,6 +7,7 @@ pub mod ai;
 pub mod data_folder;
 mod error;
 mod files;
+mod handover;
 mod help;
 mod jobs;
 mod journey;
@@ -37,6 +38,7 @@ use specta::Type;
 
 pub use ai::assistant::{AssistantSettings, FoundModels, ModelChoice, DEFAULT_OLLAMA_ADDRESS};
 pub use error::{CoreError, PermissionError};
+pub use handover::{HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget};
 pub use journey::JourneyPlace;
 pub use look::{Corners, Density, Font, Look, Scheme, TextSize};
 use permissions::PluginFlags;

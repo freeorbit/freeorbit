@@ -4,8 +4,9 @@
 use freeorbit_core::ai::cloud::CloudService;
 use freeorbit_core::ai::models::ModelStatus;
 use freeorbit_core::{
-    Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels, JourneyPlace,
-    Look, PluginSummary,
+    Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels,
+    HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget, JourneyPlace, Look,
+    PluginSummary,
 };
 use freeorbit_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -329,4 +330,40 @@ pub fn set_help_hidden(
 ) -> Result<Vec<String>, CommandError> {
     core.set_help_hidden(&plugin_id, &step_id, hidden)?;
     Ok(core.hidden_help(&plugin_id)?)
+}
+
+/// The plugins `from` can hand a list to now, each installed and on (APP-37).
+#[tauri::command]
+#[specta::specta]
+pub fn handover_targets(
+    core: State<'_, Core>,
+    from: String,
+) -> Result<Vec<HandoverTarget>, CommandError> {
+    Ok(core.handover_targets(&from)?)
+}
+
+/// What the hand-over dialog shows: each item, with only the fields that go.
+#[tauri::command]
+#[specta::specta]
+pub fn handover_offer(
+    core: State<'_, Core>,
+    from: String,
+    to: String,
+    kind: String,
+) -> Result<HandoverOffer, CommandError> {
+    Ok(core.handover_offer(&from, &to, &kind)?)
+}
+
+/// Pass a copy of the approved items, once, if they are still as shown. `day` is the page's today.
+#[tauri::command]
+#[specta::specta]
+pub fn handover_send(
+    core: State<'_, Core>,
+    from: String,
+    to: String,
+    kind: String,
+    approved: Vec<HandoverApproved>,
+    day: String,
+) -> Result<HandoverSent, CommandError> {
+    Ok(core.handover_send(&from, &to, &kind, &approved, &day)?)
 }

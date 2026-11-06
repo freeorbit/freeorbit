@@ -60,4 +60,12 @@ pub(crate) const MIGRATIONS: &[Migration] = &[
     // Chunk 31: the letter a reminder or complaint went as, and the check after an erasure (DR-12 to DR-15).
     "ALTER TABLE request_event ADD COLUMN letter TEXT;
     ALTER TABLE request ADD COLUMN check_on TEXT;",
+    // Chunk 26: each hand-over from Uplink, when and how many (DR-05).
+    "CREATE TABLE handover (
+        id INTEGER PRIMARY KEY,
+        received TEXT NOT NULL,
+        sent INTEGER NOT NULL,
+        added INTEGER NOT NULL,
+        already INTEGER NOT NULL
+    );",
 ];

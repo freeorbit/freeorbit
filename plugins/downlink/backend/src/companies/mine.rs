@@ -1,16 +1,14 @@
 //! The companies on the user's list, stored in the plugin's database:
 //! picked from the shipped list (DR-03), or added by the user (DR-04).
 
-use std::collections::HashSet;
-
 use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use super::fold;
 use super::list::shipped;
 use super::own::{blank_to_none, check_own, OwnCompany, OwnProblems};
+use super::{fold, Existing};
 use crate::dates::Date;
 
 /// Where a company on the list came from.
@@ -59,6 +57,13 @@ pub struct MyCompany {
     pub origin: Origin,
     /// When the list entry was checked, for a company from the list.
     pub checked: Option<String>,
+    /// The domains it arrived with from Uplink (DR-05). Empty for others.
+    pub domains: Vec<String>,
+    /// It takes its contact from the shipped list (DR-03, DR-05).
+    pub matched: bool,
+    /// The user can edit its name and contact: one they added, or one from
+    /// Uplink that matched nothing in the list (DR-04, DR-05).
+    pub editable: bool,
 }
 
 /// What saving an own company did.
@@ -76,7 +81,8 @@ pub enum OwnSaved {
 fn read_company(
     row: &freeorbit_plugin_api::rusqlite::Row<'_>,
 ) -> freeorbit_plugin_api::rusqlite::Result<MyCompany> {
-    let origin: String = row.get(5)?;
+    let origin = Origin::parse(&row.get::<_, String>(5)?);
+    let matched = row.get::<_, Option<String>>(8)?.is_some();
     Ok(MyCompany {
         id: row.get(0)?,
         name: row.get(1)?,
@@ -85,12 +91,30 @@ fn read_company(
             form: row.get(3)?,
             postal: row.get(4)?,
         },
-        origin: Origin::parse(&origin),
+        origin,
         checked: row.get(6)?,
+        domains: row
+            .get::<_, String>(7)?
+            .lines()
+            .map(str::to_owned)
+            .collect(),
+        matched,
+        editable: is_editable(origin, matched),
     })
 }
 
-const SELECT: &str = "SELECT id, name, email, form, postal, origin, checked FROM company";
+/// The one rule for which companies the user can edit (MOD-082). The SQL in
+/// `save_own` holds the same rule, so an edit cannot get past it.
+fn is_editable(origin: Origin, matched: bool) -> bool {
+    match origin {
+        Origin::Own => true,
+        Origin::Uplink => !matched,
+        Origin::List => false,
+    }
+}
+
+const SELECT: &str =
+    "SELECT id, name, email, form, postal, origin, checked, domains, slug FROM company";
 
 /// The companies on the user's list, in name order (DR-03, DR-04).
 pub fn my_companies(ctx: &PluginContext) -> Result<Vec<MyCompany>, PluginError> {
@@ -137,31 +161,17 @@ pub fn pick(
     let list = shipped();
     ctx.with_db(|conn| {
         let tx = conn.unchecked_transaction()?;
-        // What is on the list already, read once for the whole pick (MOD-056).
-        let (mut have_slugs, mut have_names) = (HashSet::new(), HashSet::new());
-        {
-            let mut statement = tx.prepare("SELECT slug, name FROM company")?;
-            let rows = statement.query_map([], |row| {
-                Ok((row.get::<_, Option<String>>(0)?, row.get::<_, String>(1)?))
-            })?;
-            for row in rows {
-                let (slug, name) = row?;
-                have_slugs.extend(slug);
-                have_names.insert(fold(name.trim()));
-            }
-        }
+        let mut existing = Existing::read(&tx)?;
         for slug in slugs {
             let Some(company) = list.get(slug) else {
                 return Err(PluginError::Other(
                     "That company is no longer in the list. Search again.".into(),
                 ));
             };
-            let name = fold(company.name.trim());
-            if have_slugs.contains(slug) || have_names.contains(&name) {
+            if existing.has(&company.name, Some(slug), &[]) {
                 continue;
             }
-            have_slugs.insert(slug.clone());
-            have_names.insert(name);
+            existing.add(&company.name, Some(slug), &[]);
             tx.execute(
                 "INSERT INTO company (name, email, form, postal, origin, slug, checked, added)
                  VALUES (?1, ?2, ?3, ?4, 'list', ?5, ?6, ?7)",
@@ -208,12 +218,13 @@ pub fn save_own(
             Some(id) => {
                 let changed = conn.execute(
                     "UPDATE company SET name = ?2, email = ?3, form = ?4, postal = ?5
-                     WHERE id = ?1 AND origin = 'own'",
+                     WHERE id = ?1
+                       AND (origin = 'own' OR (origin = 'uplink' AND slug IS NULL))",
                     params![id, name, contact.0, contact.1, contact.2],
                 )?;
                 if changed == 0 {
                     return Err(PluginError::Other(
-                        "Only a company you added can be edited here.".into(),
+                        "Only a company you added, or one from Uplink with no list contact, can be edited here.".into(),
                     ));
                 }
                 id

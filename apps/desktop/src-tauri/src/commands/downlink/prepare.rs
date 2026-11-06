@@ -2,7 +2,8 @@
 
 use freeorbit_core::Core;
 use freeorbit_downlink::{
-    CountryChoice, Date, ListSearch, MyCompany, OwnCompany, OwnProblems, OwnSaved, Residence,
+    CountryChoice, Date, Handover, ListSearch, MyCompany, OwnCompany, OwnProblems, OwnSaved,
+    Residence,
 };
 use tauri::State;
 
@@ -93,4 +94,12 @@ pub fn downlink_save_own(
 ) -> Result<OwnSaved, CommandError> {
     let ctx = core.context(DOWNLINK)?;
     Ok(freeorbit_downlink::save_own(&ctx, id, &input, today)?)
+}
+
+/// The last hand-over from Uplink, for the line on the companies page (DR-05).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_last_handover(core: State<'_, Core>) -> Result<Option<Handover>, CommandError> {
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::last_handover(&ctx)?)
 }

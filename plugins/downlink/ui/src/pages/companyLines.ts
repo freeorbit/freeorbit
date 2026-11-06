@@ -1,4 +1,4 @@
-import type { Contact, ListMatch, MyCompany } from "@freeorbit/plugin-client";
+import type { Contact, Handover, ListMatch, MyCompany } from "@freeorbit/plugin-client";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -49,5 +49,41 @@ export function countLine(companies: MyCompany[]): string {
   const own = companies.filter((company) => company.origin === "own").length;
   const parts = [`${companies.length} on your list`];
   if (own) parts.push(`${own} added by you`);
+  return parts.join(" · ");
+}
+
+/** Whether a company has any way to reach it. */
+export function hasContact(company: MyCompany): boolean {
+  return Boolean(company.contact.email || company.contact.form || company.contact.postal);
+}
+
+/** The companies from Uplink, split as the page shows them (DR-05). */
+export function uplinkGroups(companies: MyCompany[]): {
+  matched: MyCompany[];
+  needContact: MyCompany[];
+  rest: MyCompany[];
+} {
+  const fromUplink = (company: MyCompany) => company.origin === "uplink";
+  const matched = companies.filter((company) => fromUplink(company) && company.matched);
+  const needContact = companies.filter((company) => fromUplink(company) && !hasContact(company));
+  const rest = companies.filter((company) => !matched.includes(company) && !needContact.includes(company));
+  return { matched, needContact, rest };
+}
+
+/** A company from Uplink: its domains, then its contact or that the list has none. */
+export function uplinkLine(company: MyCompany): string {
+  const domains = company.domains.length ? company.domains.join(", ") : "No domain";
+  return `${domains} · ${hasContact(company) ? contactLine(company.contact) : "not in the company list"}`;
+}
+
+/** "11 services arrived from Uplink", the first half of the hand-over line. */
+export function arrivedTitle(handover: Handover): string {
+  return `${handover.sent} ${handover.sent === 1 ? "service" : "services"} arrived from Uplink`;
+}
+
+/** "4 Nov 2026 · names and domains only · 2 were already here". */
+export function arrivedDetail(handover: Handover): string {
+  const parts = [mediumDate(handover.received), "names and domains only"];
+  if (handover.already) parts.push(`${handover.already} ${handover.already === 1 ? "was" : "were"} already here`);
   return parts.join(" · ");
 }

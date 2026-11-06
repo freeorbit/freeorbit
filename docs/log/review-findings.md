@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: 80d37ae on 2026-11-05, diff, plus uncommitted changes.
-Deep reviewed: 4d59535 on 2026-11-05.
-Deferred: 1 times, last at cef4629 on 2026-11-06.
+Last reviewed: 36cd27f on 2026-11-06, diff, plus uncommitted changes.
+Deep reviewed: 36cd27f on 2026-11-06.
+Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `9c84f46..80d37ae` and uncommitted | 2026-11-05 | diff |
-| `4d59535..9c84f46` and uncommitted | 2026-11-05 | diff |
+None.
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,6 +26,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-081](#mod-081) | Low | accepted | Date and list wording helpers are rewritten per package | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:31 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [MOD-071](#mod-071) | Low | deferred | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
@@ -47,6 +45,18 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-007](#name-007) | Low | fixed | sends means two things in the manifest | crates/plugin-api/src/manifest.rs:39 |
+| [MOD-084](#mod-084) | Low | fixed | Companies and Accounts grew past 100 lines with the hand-over | plugins/downlink/ui/src/pages/prepare/Companies.tsx:24 |
+| [MOD-083](#mod-083) | Low | fixed | The already-on-the-list sets are built twice in Downlink | plugins/downlink/backend/src/companies/handover.rs:85 |
+| [MOD-082](#mod-082) | Low | fixed | Whether an Uplink company can be edited is decided in SQL and again in the UI | plugins/downlink/backend/src/companies/mine.rs:219 |
+| [MOD-080](#mod-080) | Low | fixed | The shell copies Downlink's tested today() without its test | apps/desktop/src/shell/HandoverDialog.tsx:19 |
+| [UI-010](#ui-010) | Low | fixed | The hand-over dialog shows no loading state | apps/desktop/src/shell/HandoverDialog.tsx:102 |
+| [ERR-016](#err-016) | Low | fixed | The hand-over dialog mixes the page's request with an offer that may be stale | apps/desktop/src/shell/HandoverDialog.tsx:45 |
+| [MOD-079](#mod-079) | Low | fixed | handover_targets offers a target that handover_offer then refuses | crates/core/src/handover.rs:91 |
+| [MOD-078](#mod-078) | Low | fixed | Downlink accepts a hand-over only from Uplink, while its manifest and core offer it to any sender | plugins/downlink/backend/src/companies/handover.rs:25 |
+| [SEC-051](#sec-051) | Low | fixed | A plugin update that adds sends or receives is never shown to an existing install | crates/core/src/updates.rs:15 |
+| [SEC-050](#sec-050) | Low | fixed | The hand-over dialog names the receiver from the page's event, not from core | apps/desktop/src/shell/HandoverDialog.tsx:80 |
+| [SEC-049](#sec-049) | Low | fixed | Send re-reads the items, so the copy can hold fields the user never saw | crates/core/src/handover.rs:143 |
 | [E2E-050](#e2e-050) | Info | fixed | No late proposal on a finished Proton journey | uplink-finish-watch |
 | [E2E-051](#e2e-051) | Info | fixed | A contact with two emails shows one address in Tell your contacts | uplink-notify |
 | [E2E-049](#e2e-049) | Info | fixed | D19 and D20 test data disagree with the scenarios and the shipped catalog | uplink test data |
@@ -76,27 +86,32 @@ Three groups, by what is left to do:
 | [E2E-024](#e2e-024) | Medium | fixed | Next disappears when the filter leaves one service | uplink-checklist |
 | [E2E-023](#e2e-023) | Medium | fixed | A paused scan reads 0 of N while it shows the services it found | uplink-scan |
 | [E2E-022](#e2e-022) | Medium | fixed | Old Gmail address is accepted as the new address | uplink-setup |
-| [MOD-075](#mod-075) | Low | fixed | follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes | plugins/downlink/backend/src/requests/follow.rs |
 | [E2E-003](#e2e-003) | Medium | fixed | Letter edits are lost when the user leaves the letter step any way but Next | dr-requests-letter |
-| [CMT-019](#cmt-019) | Info | fixed | removeLines has no comment | plugins/downlink/ui/src/pages/records/removeLines.ts:18 |
-| [MOD-077](#mod-077) | Info | fixed | owes_answer and days_late now decide "owes an answer" in two places | plugins/downlink/backend/src/requests/progress.rs:266 |
-| [MOD-076](#mod-076) | Low | fixed | The regulator's reference line is built by replacing "with you" in a law-file string | plugins/downlink/backend/src/requests/follow.rs:392 |
-| [ERR-015](#err-015) | Medium | fixed | A failed letter save is marked as kept, so the next Back or Next skips the retry | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:43 |
 | [E2E-021](#e2e-021) | Info | fixed | The scenarios use the real shipped company list, not the spec's test list | downlink scenarios |
 | [E2E-020](#e2e-020) | Low | fixed | Copy the letter fails with a raw browser error, and the long letter's draft does not open | dr-requests-send |
 | [E2E-019](#e2e-019) | Low | fixed | A double full stop, and Write a reminder shown twice | dr-requests-letter, dr-requests-extended |
 | [E2E-013](#e2e-013) | Low | fixed | The Requests header says "Nothing needs you" while a check is due | Requests header |
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
-| [CMT-017](#cmt-017) | Low | fixed | Store helpers and the downlink Overview lack their comment | plugins/downlink/backend/src/requests/store.rs:32 |
-| [TEST-007](#test-007) | Low | fixed | Where a sent request opens, and the path's statuses, have no test | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:28 |
-| [MOD-070](#mod-070) | Low | fixed | view::request and mark are over the function limit | plugins/downlink/backend/src/requests/view.rs:343 |
-| [ERR-013](#err-013) | Low | fixed | The close dialog's default check has no error path, and its label repeats the six months | plugins/downlink/ui/src/pages/requests/follow/CloseDialog.tsx:36 |
-| [MOD-069](#mod-069) | Low | fixed | The list and overview work out the reminder and complaint rules again, and disagree with Rust | plugins/downlink/ui/src/pages/requests/follow/followLines.ts:17 |
 | [MOD-060](#mod-060) | Low | fixed | The UI works out a request's status rules again, and picks the last answer in a different order from Rust | plugins/downlink/ui/src/pages/requests/DueBox.tsx:59 |
-| [UI-009](#ui-009) | Medium | fixed | An answer marked on a request kept by hand always reads "Answered in part" | plugins/downlink/backend/src/requests/view.rs:229 |
-| [MOD-065](#mod-065) | Low | fixed | requests/ has 18 code files, and the Wait pieces form a group | plugins/downlink/ui/src/pages/requests |
 
 ## Open
+
+### MOD-081
+
+**Date and list wording helpers are rewritten per package**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | SentLine uses ui-kit's shortDate (chunk 26). The Downlink dates.ts move is still to do. |
+| Found | 2026-11-06 |
+| Evidence | Accounts adds a dayLabel with its own MONTHS that matches ui-kit's shortDate. Uplink's format.ts has a different dayLabel. Downlink's companyLines.ts has a third MONTHS, and 14 Downlink files outside companies import its dates. The list join is in handoverLines.ts and LetterStep.tsx. |
+| Why it matters | One date format has three versions, names mean two formats, one helper is untested, and a shared piece sits in a feature file. |
+| Suggestion | Use ui-kit's shortDate in SentLine, and move Downlink's date helpers into a dates.ts built on ui-kit's. |
+| Decision | Accept. SentLine uses ui-kit's shortDate now; the Downlink dates.ts move is its own task, 2026-11-06. |
 
 ### E2E-046
 
@@ -317,6 +332,210 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### NAME-007
+
+**sends means two things in the manifest**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-NAME |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | Manifest.sends is the lists handed to a plugin, and ToolUse.sends (:98) is plain words about what goes to a tool server. Both sit in plugins/uplink/manifest.toml. |
+| Why it matters | Two meanings in one hand-edited file and in permissionLines.ts. |
+| Suggestion | Rename one, such as hands_over and takes for the hand-over, or ToolUse.what_goes. |
+| Decision | Accept, rename the hand-over keys to hands_over and takes, 2026-11-06. |
+
+### MOD-084
+
+**Companies and Accounts grew past 100 lines with the hand-over**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | The scanner gives Companies 143 lines and Accounts.tsx:124 127 lines. The hand-over added targets, sent state, a listener, and buttons. |
+| Why it matters | Each body mixes jobs that change for different reasons. |
+| Suggestion | Split Companies into SearchPanel and CompanyLists, and move Accounts' hand-over into a SendTo component. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-083
+
+**The already-on-the-list sets are built twice in Downlink**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | mine.rs pick and handover.rs receive both build slug and folded-name sets from the company table. |
+| Why it matters | The duplicate rule (DR-03, DR-05) lives in two copies. |
+| Suggestion | Add one existing(tx) helper in companies/, used by pick and receive. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-082
+
+**Whether an Uplink company can be edited is decided in SQL and again in the UI**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | SQL allows an edit on origin = 'own' OR (origin = 'uplink' AND slug IS NULL). Companies.tsx:332 uses checked === null, and companyLines.ts groups on checked. |
+| Why it matters | The UI works the rule out again, as MOD-060 and MOD-069 fixed elsewhere. It agrees only because slug and checked are written together. |
+| Suggestion | Add editable, and matched, to MyCompany from Rust, and read them in the UI. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-080
+
+**The shell copies Downlink's tested today() without its test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | It repeats plugins/downlink/ui/src/pages/today.ts. Only the Downlink copy has today.test.ts. |
+| Why it matters | Two packages read the test-day hook, and the shell copy is unchecked. |
+| Suggestion | Move today() to a pure plugin-client subpath, import it in both, and keep one test. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### UI-010
+
+**The hand-over dialog shows no loading state**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-UI |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | The list renders only once offer is set. Until then there is a disabled Send and no line saying the list is loading. |
+| Why it matters | With a long checklist the dialog looks empty and Send looks broken. |
+| Suggestion | Show a short "Loading the list" line while offer and error are both null. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### ERR-016
+
+**The hand-over dialog mixes the page's request with an offer that may be stale**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | The offer is set when handoverOffer resolves, with no check that the request is still the same or open. The title uses request.toName, and Send goes to offer.to (:66). |
+| Why it matters | Open for one target, cancel, open another: a late first offer names the second plugin but sends to the first. It needs two targets, and today there is one. |
+| Suggestion | Ignore a reply for an older request, with an id or a gone flag, and show only the offer's names. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-079
+
+**handover_targets offers a target that handover_offer then refuses**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | handover_targets adds a target when the receiver declares the kind. handover_fields also refuses when the pair shares no field. tests/handover.rs has no such case. |
+| Why it matters | The rule is written twice and the copies disagree. A pair with no shared field gets a button whose dialog only shows an error. |
+| Suggestion | Have handover_targets call shared_fields and skip a pair with none, and add the test. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-078
+
+**Downlink accepts a hand-over only from Uplink, while its manifest and core offer it to any sender**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | FROM = "uplink" refuses any other sender at :73. The manifest says "Services you send from another plugin", and core's handover_targets lists Downlink for any plugin that sends services. |
+| Why it matters | Two places decide who may send. A second sender would get a button that always fails, and the approved line says something the code does not do. |
+| Suggestion | Pick one owner: drop the from check, or let receives name its senders and have core filter on it. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### SEC-051
+
+**A plugin update that adds sends or receives is never shown to an existing install**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-CMD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | required_lines holds only accounts and hosts, so new_lines never reports a new [[sends]] or [[receives]]. This chunk adds both. The install prompt shows them as required (permissionLines.ts, optional: false). |
+| Why it matters | An existing install gets a new way for data to move between plugins without the line a new install shows. Each send still needs approval, and nothing leaves the computer. The module header says only lines reaching outside the computer count, so this may be intended. |
+| Suggestion | Add sends:<kind> and receives:<kind> to required_lines, or record in decisions.md that hand-over lines, like storage, do not hold an update back. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### SEC-050
+
+**The hand-over dialog names the receiver from the page's event, not from core**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-CLAIM |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | const toName = request.toName comes from the CustomEvent a plugin page sends (plugin-client/src/handover.ts). It builds the title, the lead, and the list's label. Core's HandoverOffer.toName is loaded but not used for them. |
+| Why it matters | The words naming where the data goes come from the sending page, while core picks the receiver from to. A sandboxed plugin would control this line. |
+| Suggestion | Use offer.toName and offer.kind once the offer loads. Trust only to and kind from the event. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### SEC-049
+
+**Send re-reads the items, so the copy can hold fields the user never saw**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-CLAIM |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. |
+| Found | 2026-11-06 |
+| Evidence | handover_send calls handover_offer again and keeps a ticked item by its key only. It refuses only when a key is gone, and never compares the fields with what the dialog showed. The dialog says "Only what is shown goes" (HandoverDialog.tsx:126). |
+| Why it matters | If the checklist changes while the dialog is open, Downlink gets the new name or domains, not the ones the user approved. |
+| Suggestion | Have the dialog send back the field values it showed, or a hash per key, and refuse with "The list changed since you opened it" when they differ. |
+| Decision | Accept, fix now, 2026-11-06. |
 
 ### E2E-050
 
@@ -811,23 +1030,6 @@ Three groups, by what is left to do:
 | Suggestion | Refuse the address of the account being moved, with the Gmail-address message. |
 | Decision | Accept, fix later, 2026-11-06. |
 
-### MOD-075
-
-**follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-SIZE |
-| Note | Split on downlink/split-follow-letters: the reminder and complaint letters, history and attachments moved to requests/follow_letters.rs (319 lines); follow.rs keeps offers, FollowView, close, reopen and the check (331 lines). Pure move. |
-| Found | 2026-11-05 |
-| Evidence | structure.txt reports 633 lines with no test module; this diff added about 40. The letter text runs from asked through attachments (about lines 230-513), the database writes from close through default_check (514-633). |
-| Why it matters | A wording change and a change to closing land in one file past the limit. |
-| Suggestion | Move the letter composition (Source, fill, problem, history, reminder_letter, complaint_letter, attachments) into its own module, and keep close, reopen and checks in follow.rs. |
-| Decision | Accept, split follow.rs as its own small change, 2026-11-05. |
-
 ### E2E-003
 
 **Letter edits are lost when the user leaves the letter step any way but Next**
@@ -844,74 +1046,6 @@ Three groups, by what is left to do:
 | Why it matters | Leaving to look at another company loses the user's words without a warning. |
 | Suggestion | Keep the letter as it is typed, as the detail fields are. |
 | Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### CMT-019
-
-**removeLines has no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in this change: removeLines has its comment. |
-| Found | 2026-11-05 |
-| Evidence | The exported removeLines has no comment above it; its interface on line 5 has one. |
-| Why it matters | It holds the remove dialog's wording, and CS-CMT asks an exported function to say what it is for. |
-| Suggestion | Add a one-line comment. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### MOD-077
-
-**owes_answer and days_late now decide "owes an answer" in two places**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in this change: owes_answer's comments in progress.rs and view.rs say it is no answer at all, and days_late also counts a late part answer. |
-| Found | 2026-11-05 |
-| Evidence | days_late adds \|\| status == AnsweredInPart on top of owes_answer, whose comment (progress.rs:253, view.rs:136) says it decides whether a request can be late. No wrong screen today: dueCount is used only by DueBox, which the answered-in-part panel does not render. |
-| Why it matters | The comment no longer holds, and the two rules can drift with the next status. |
-| Suggestion | Fix the comment, or fold AnsweredInPart into owes_answer after re-checking DueBox and the test at mod.rs:657. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### MOD-076
-
-**The regulator's reference line is built by replacing "with you" in a law-file string**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in this change: both law files have reference_regulator, "My reference with {company}: {reference}", checked by the law-file test; replayed on Kestrel Bank's complaint. |
-| Found | 2026-11-05 |
-| Evidence | reference_line does line.replace("with you", ...) on the law file's letter.reference, "My reference with you: {reference}" in gdpr.toml:30 and uk-gdpr.toml:29. No law-file check holds that wording. |
-| Why it matters | A law file worded otherwise would put "with you" in a letter to the regulator, unflagged. |
-| Suggestion | Give the law file a placeholder the code fills per recipient, or a second field for the regulator, with a law-file check. |
-| Decision | Accept, fix now, 2026-11-05. |
-
-### ERR-015
-
-**A failed letter save is marked as kept, so the next Back or Next skips the retry**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-ERR |
-| Note | Fixed in this change: keepLetter marks the letter kept only after the save works, and Back and Next stay on the step when it fails; keepLetter.test.ts covers a failed save then a retry. E2E-003 replayed again. |
-| Found | 2026-11-05 |
-| Evidence | keep() sets kept.current = next before awaiting downlinkSetLetter, and the catch only calls setError. Next sets kept.current = text before its own await too. After a failed save, debounce, blur, Back and Next see nothing to save, and Back calls onBack() even when the save failed. |
-| Why it matters | The edit E2E-003 set out to keep is lost, with only an error line shown. |
-| Suggestion | Set kept.current only after the save succeeds, or restore it in the catch, and let Back and Next stay on the step when the save fails. Add a test for a failed save followed by Next. |
-| Decision | Accept, fix now, 2026-11-05. |
 
 ### E2E-021
 
@@ -998,91 +1132,6 @@ Three groups, by what is left to do:
 | Suggestion | Qualify it once ID is asked, such as "was due 2 Apr, paused". |
 | Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
 
-### CMT-017
-
-**Store helpers and the downlink Overview lack their comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in f8bf0e1. |
-| Found | 2026-11-05 |
-| Evidence | `store.rs:32` `rights_text`, `:71` `stored` and `:77` `details_for` have no comment. `Overview.tsx:32-33` has a `//` comment about the frames directly above `useOverviewData`'s JSDoc (`:34`), and `Overview` (`:64`) has none. |
-| Why it matters | The names do not say the rights are stored in `RightId::ALL` order, that `stored` gives the no-longer-here error, or that `details_for` falls back to empty details. |
-| Suggestion | Add one line to each store helper, and move the frames comment to `Overview`. |
-| Decision | Accept, 2026-11-05. |
-
-### TEST-007
-
-**Where a sent request opens, and the path's statuses, have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-TEST |
-| Note | MOD-new-2 in the text is MOD-069. Fixed in f8bf0e1. |
-| Found | 2026-11-05 |
-| Evidence | `openingFollow` (`:28-34`), `closedWait` (`:37-42`) and `stageStatus` (`:44-65`) in `RequestPanel.tsx` decide which follow-up opens (DR-12, DR-13) and what each stage says. No test imports them; tests import only `.ts` modules. |
-| Why it matters | This is UI logic with no test, where MOD-new-2's three versions of the rule meet. |
-| Suggestion | Move them to `follow/followLines.ts` or `requests/path.ts` and test them. |
-| Decision | Accept, 2026-11-05. |
-
-### MOD-070
-
-**view::request and mark are over the function limit**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | Fixed in f8bf0e1. |
-| Found | 2026-11-05 |
-| Evidence | `view.rs:343-482` `request` is 139 lines: load, template, letter and blanks (re-deriving blanks that `letter_ready` and `compose` also decide), ID reply, follow-up source, assembly. `mod.rs:226-339` `mark` is 113 lines with a 65-line guard-and-value match (`:250-315`). |
-| Why it matters | Changing how blanks are counted or what a mark accepts means reading the whole function, and the blanks rule is in three places. |
-| Suggestion | Split `request` into `letter_of(...)` and `id_reply_of(...)`. Move `mark`'s match into `mark_value(view, mark)`. |
-| Decision | Accept, 2026-11-05. |
-
-### ERR-013
-
-**The close dialog's default check has no error path, and its label repeats the six months**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-ERR |
-| Note | Fixed in f8bf0e1. |
-| Found | 2026-11-05 |
-| Evidence | `CloseDialog.tsx:36-39` calls `commands.downlinkDefaultCheck(today()).then(...)` with no `catch`. Until it returns, or if it fails, `suggested` is null, "In 6 months" is selected (`:28`), `checkOn` is null (`:42`), and the request closes with no check. The label (`:90`) is fixed text while `CHECK_AFTER_MONTHS` is in `follow.rs:21`. `ClosedStep.tsx:35` has the same `.then` with no error path. |
-| Why it matters | The user can choose a check, see it selected, and get none, with nothing said. |
-| Suggestion | Show `ErrorLine` on failure, keep Close disabled until `suggested` is known, and build the label from a months value the backend returns. |
-| Decision | Accept, 2026-11-05. |
-
-### MOD-069
-
-**The list and overview work out the reminder and complaint rules again, and disagree with Rust**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in f8bf0e1. |
-| Found | 2026-11-05 |
-| Evidence | `followLines.ts:17-23` (`followNext`) rebuilds `follow_view` (`follow.rs:155-163`) with its own 14 days (`:11`). `RequestRow` (`view.rs:63-87`) lacks `can_remind`, `can_complain`, `complain_from`. A request reminded 14+ days ago then answered in full: the overview says "Complain to the regulator." while Rust's `can_complain` is false. `RequestPanel.tsx:28-34` `openingFollow` is a third version. |
-| Why it matters | The overview tells the user to complain where the request offers nothing, and a rule change has to be made in two languages, as MOD-060. |
-| Suggestion | Put `can_remind`, `can_complain`, `complain_from` on `RequestRow` and have `followNext` read them. |
-| Decision | Accept, 2026-11-05. |
-
 ### MOD-060
 
 **The UI works out a request's status rules again, and picks the last answer in a different order from Rust**
@@ -1099,38 +1148,4 @@ Three groups, by what is left to do:
 | Why it matters | An older-dated answer entered after a newer one would make the status and the missing box disagree. |
 | Suggestion | Have `RequestView` carry `owesAnswer`, the last answer's ticks, and `missing`, worked out in Rust from `ordered()`. |
 | Decision | Accept, fix now, 2026-11-05. |
-
-### UI-009
-
-**An answer marked on a request kept by hand always reads "Answered in part"**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-STATUS |
-| Note | Fixed in f8bf0e1. |
-| Found | 2026-11-05 |
-| Evidence | `view.rs:229-231` counts a full answer's items as `law.map(...).unwrap_or(1)`, so a request kept by hand has 1. `mod.rs:292-298` keeps ticks below `view.answer_items.len()`, 0 with no law, so it stores `""`. `progress.rs:216` compares 0 >= 1, so the status is AnsweredInPart. The Wait step still offers Answered (`dueLines.ts:66-67`). `progressLines.ts:63-65` compares 0 >= 0 and shows "Answered in full"; `:115-117` shows "Next: ask for the 0 missing things, or complain"; `rows.ts:59` puts the row in Follow up. No test marks an answer on a request kept by hand. |
-| Why it matters | Every request kept by hand that gets an answer shows the wrong status in the list, the panel and the overview, and the UI and Rust use two rules for full. |
-| Suggestion | Use 0 items for a request with no law in `progress_of`, or a plain full/part choice. Have the timeline take full or part from Rust. Add a test. |
-| Decision | Accept, 2026-11-05. |
-
-### MOD-065
-
-**requests/ has 18 code files, and the Wait pieces form a group**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FOLDER |
-| Note | 2026-11-05 at 4d59535: the move is done. requests/ has send/, wait/ and follow/, and 8 code files of its own. |
-| Found | 2026-11-05 |
-| Evidence | structure.txt: `plugins/downlink/ui/src/pages/requests: 18 code files`. Seven belong to Wait and five to Send; chunk 31 adds Follow up. |
-| Why it matters | The folder is past the line and still growing. |
-| Suggestion | Move them to `requests/wait/` and `requests/send/` in their own commit. |
-| Decision | Defer to chunk 31: move into wait/ and send/ in its own commit, 2026-11-05. |
 

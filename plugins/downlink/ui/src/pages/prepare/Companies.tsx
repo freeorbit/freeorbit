@@ -1,50 +1,35 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { commands, errorText, type ListSearch, type MyCompany, unwrap, useAction } from "@freeorbit/plugin-client";
+import { commands, errorText, type Handover, type MyCompany, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
-import { countLine, matchLine, mineLine } from "../companyLines.ts";
+import { countLine } from "../companyLines.ts";
 import { RemoveDialog } from "../records/RemoveDialog.tsx";
 import { today } from "../today.ts";
 import { AddCompany } from "./AddCompany.tsx";
+import { CompanyLists, Results, useListSearch } from "./CompanyLists.tsx";
 import styles from "./Companies.module.css";
 
-// dr-prepare-companies, dr-prepare-companies-list, dr-prepare-add, and
-// dr-confirm-remove: search the list, pick, add your own, edit, and remove
-// (DR-03, DR-04). The hand-over line from Uplink arrives with chunk 26.
+// dr-prepare-companies, dr-prepare-companies-list, dr-prepare-add,
+// dr-confirm-remove, and dr-prepare-from-uplink: search the list, pick, add
+// your own, edit, remove, and the services sent from Uplink (DR-03 to DR-05).
 export function Companies({
   companies,
+  handover,
   onCompanies,
 }: {
   companies: MyCompany[];
+  handover: Handover | null;
   onCompanies: (next: MyCompany[]) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [found, setFound] = useState<ListSearch | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [editing, setEditing] = useState<MyCompany | "new" | null>(null);
   const [removing, setRemoving] = useState<MyCompany | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const { busy, error, setError, run } = useAction();
-
-  useEffect(() => {
-    if (!query.trim()) {
-      setFound(null);
-      return;
-    }
-    let gone = false;
-    unwrap(commands.downlinkSearchCompanies(query))
-      .then((next) => {
-        if (!gone) setFound(next);
-      })
-      .catch((err) => {
-        if (!gone) setError(errorText(err));
-      });
-    return () => {
-      gone = true;
-    };
-  }, [query]);
+  const found = useListSearch(query, setError);
 
   async function addPicked() {
     await run(async () => {
@@ -108,8 +93,9 @@ export function Companies({
           }}
         />
       ) : (
-        <YourList
+        <CompanyLists
           companies={companies}
+          handover={handover}
           busy={busy}
           onEdit={setEditing}
           onRemove={setRemoving}
@@ -144,104 +130,5 @@ export function Companies({
         />
       )}
     </section>
-  );
-}
-
-/** Search results to pick from (DR-03). */
-function Results({
-  found,
-  picked,
-  onPicked,
-  onListed,
-}: {
-  found: ListSearch | null;
-  picked: string[];
-  onPicked: (next: string[]) => void;
-  onListed: (name: string) => void;
-}) {
-  if (!found) return <p className={styles.empty}>Searching…</p>;
-  if (found.matches.length === 0) {
-    return <p className={styles.empty}>No company in the list matches. You can add it yourself.</p>;
-  }
-  return (
-    <>
-      <ul className={styles.rows}>
-        {found.matches.map((match) => {
-          const on = match.onList || picked.includes(match.slug);
-          return (
-            <li key={match.slug}>
-              <label className={match.onList ? `${styles.row} ${styles.off}` : styles.row}>
-                <input
-                  type="checkbox"
-                  checked={on}
-                  disabled={match.onList}
-                  onChange={() =>
-                    onPicked(on ? picked.filter((slug) => slug !== match.slug) : [...picked, match.slug])
-                  }
-                />
-                <span className={styles.grow}>
-                  <span className={styles.name}>{match.name}</span>
-                  <span className={styles.detail}>{matchLine(match)}</span>
-                </span>
-                {match.onList ? (
-                  <button type="button" className={styles.link} onClick={() => onListed(match.name)}>
-                    On your list
-                  </button>
-                ) : (
-                  <span className={styles.accent}>{picked.includes(match.slug) ? "Picked" : ""}</span>
-                )}
-              </label>
-            </li>
-          );
-        })}
-      </ul>
-      {found.more > 0 && (
-        <p className={styles.muted}>
-          {found.more} more match. Type more of the name to narrow the list.
-        </p>
-      )}
-    </>
-  );
-}
-
-/** The companies on the user's list, while the search is empty (DR-03, DR-04). */
-function YourList({
-  companies,
-  busy,
-  onEdit,
-  onRemove,
-}: {
-  companies: MyCompany[];
-  busy: boolean;
-  onEdit: (company: MyCompany) => void;
-  onRemove: (company: MyCompany) => void;
-}) {
-  if (companies.length === 0) {
-    return <p className={styles.empty}>No companies yet. Search the list, or add one that is not listed.</p>;
-  }
-  return (
-    <>
-      <div className={styles.label}>Your list</div>
-      <ul className={styles.rows}>
-        {companies.map((company) => (
-          <li key={company.id} className={styles.row}>
-            <span className={styles.grow}>
-              <span className={styles.name}>{company.name}</span>
-              <span className={styles.detail}>{mineLine(company)}</span>
-            </span>
-            {company.origin === "own" && (
-              <span className={styles.buttons}>
-                <Button disabled={busy} onClick={() => onEdit(company)}>
-                  Edit
-                </Button>
-                <Button disabled={busy} onClick={() => onRemove(company)}>
-                  Remove
-                </Button>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </>
   );
 }

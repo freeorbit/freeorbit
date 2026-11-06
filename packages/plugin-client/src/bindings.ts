@@ -10,6 +10,12 @@ export const commands = {
 	appInfo: () => __TAURI_INVOKE<AppInfo>("app_info"),
 	appState: () => typedError<AppState, CommandError>(__TAURI_INVOKE("app_state")),
 	acceptPrivacy: () => typedError<AppState, CommandError>(__TAURI_INVOKE("accept_privacy")),
+	/**  The plugins `from` can hand a list to now, each installed and on (APP-37). */
+	handoverTargets: (from: string) => typedError<HandoverTarget[], CommandError>(__TAURI_INVOKE("handover_targets", { from })),
+	/**  What the hand-over dialog shows: each item, with only the fields that go. */
+	handoverOffer: (from: string, to: string, kind: string) => typedError<HandoverOffer_Serialize, CommandError>(__TAURI_INVOKE("handover_offer", { from, to, kind })),
+	/**  Pass a copy of the approved items, once, if they are still as shown. `day` is the page's today. */
+	handoverSend: (from: string, to: string, kind: string, approved: HandoverApproved[], day: string) => typedError<HandoverSent, CommandError>(__TAURI_INVOKE("handover_send", { from, to, kind, approved, day })),
 	/**  The data folder, how much of it is used, and the last backup (APP-18, APP-21). */
 	dataFolder: () => typedError<DataFolder_Serialize, CommandError>(__TAURI_INVOKE("data_folder")),
 	/**  The version, the allowance, and any update found (APP-20). */
@@ -159,6 +165,8 @@ export const commands = {
 	downlinkCheckOwn: (input: OwnCompany) => typedError<OwnProblems_Serialize, CommandError>(__TAURI_INVOKE("downlink_check_own", { input })),
 	/**  Add a company of the user's own, or edit one they added (DR-04). */
 	downlinkSaveOwn: (id: number | null, input: OwnCompany, today: Date) => typedError<OwnSaved_Serialize, CommandError>(__TAURI_INVOKE("downlink_save_own", { id, input, today })),
+	/**  The last hand-over from Uplink, for the line on the companies page (DR-05). */
+	downlinkLastHandover: () => typedError<Handover | null, CommandError>(__TAURI_INVOKE("downlink_last_handover")),
 	/**  Write the requests as CSV to a file the user picked (DR-16). No target is every request. */
 	downlinkExport: (target: DownlinkTarget | null, path: string, today: Date) => typedError<null, CommandError>(__TAURI_INVOKE("downlink_export", { target, path, today })),
 	/**  What removing a request or a company takes, for the dialog (DR-04, DR-17). */
@@ -1282,6 +1290,145 @@ export type GuideSource = {
  */
 export type GuideState = "ours" | "yours" | "none";
 
+/**  The last hand-over, for the line on the companies page (DR-05). */
+export type Handover = {
+	/**  The day it arrived, `YYYY-MM-DD`. */
+	received: string,
+	/**  How many services came. */
+	sent: number,
+	added: number,
+	/**  How many were already on the list. */
+	already: number,
+};
+
+/**
+ *  One item the user approved, with the fields the dialog showed for it.
+ *  Core sends it only if the sender still offers exactly these fields.
+ */
+export type HandoverApproved = {
+	key: string,
+	fields: { [key in string]: string[] },
+};
+
+/**  One item the sender offers. Only `fields` can reach the receiver. */
+export type HandoverItem = HandoverItem_Serialize | HandoverItem_Deserialize;
+
+/**  One item the sender offers. Only `fields` can reach the receiver. */
+export type HandoverItem_Deserialize = {
+	/**
+	 *  The sender's key for the item, so the user's ticks come back to it.
+	 *  It is never passed on.
+	 */
+	key: string,
+	fields: { [key in string]: string[] },
+	/**  Whether it starts ticked. */
+	ticked: boolean,
+	/**
+	 *  A short line the dialog shows after the fields, such as "skipped in
+	 *  Uplink". It is never passed on.
+	 */
+	note?: string | null,
+};
+
+/**  One item the sender offers. Only `fields` can reach the receiver. */
+export type HandoverItem_Serialize = {
+	/**
+	 *  The sender's key for the item, so the user's ticks come back to it.
+	 *  It is never passed on.
+	 */
+	key: string,
+	fields: { [key in string]: string[] },
+	/**  Whether it starts ticked. */
+	ticked: boolean,
+	/**
+	 *  A short line the dialog shows after the fields, such as "skipped in
+	 *  Uplink". It is never passed on.
+	 */
+	note: string | null,
+};
+
+/**  A kind of list a plugin sends or receives, as its manifest declares it. */
+export type HandoverKind = HandoverKind_Serialize | HandoverKind_Deserialize;
+
+/**  A kind of list a plugin sends or receives, as its manifest declares it. */
+export type HandoverKind_Deserialize = {
+	/**  Such as `services`. Sender and receiver meet on this id. */
+	kind: string,
+	/**  What it is, in plain words, for the install prompt. */
+	label: string,
+	/**  The fields of each item, such as `name` and `domains`. */
+	fields: string[],
+	/**
+	 *  For a list it takes: the plugins it takes it from, by id. Empty takes
+	 *  it from any plugin that hands it over. Unused for a list it hands over.
+	 */
+	from?: string[],
+};
+
+/**  A kind of list a plugin sends or receives, as its manifest declares it. */
+export type HandoverKind_Serialize = {
+	/**  Such as `services`. Sender and receiver meet on this id. */
+	kind: string,
+	/**  What it is, in plain words, for the install prompt. */
+	label: string,
+	/**  The fields of each item, such as `name` and `domains`. */
+	fields: string[],
+	/**
+	 *  For a list it takes: the plugins it takes it from, by id. Empty takes
+	 *  it from any plugin that hands it over. Unused for a list it hands over.
+	 */
+	from: string[],
+};
+
+/**  What the hand-over dialog shows: each item, with only the fields that go. */
+export type HandoverOffer = HandoverOffer_Serialize | HandoverOffer_Deserialize;
+
+/**  What the hand-over dialog shows: each item, with only the fields that go. */
+export type HandoverOffer_Deserialize = {
+	from: string,
+	fromName: string,
+	to: string,
+	toName: string,
+	kind: string,
+	/**  The fields that go, in the sender's order. */
+	fields: string[],
+	items: HandoverItem_Deserialize[],
+};
+
+/**  What the hand-over dialog shows: each item, with only the fields that go. */
+export type HandoverOffer_Serialize = {
+	from: string,
+	fromName: string,
+	to: string,
+	toName: string,
+	kind: string,
+	/**  The fields that go, in the sender's order. */
+	fields: string[],
+	items: HandoverItem_Serialize[],
+};
+
+/**  What the receiver did with a copy. */
+export type HandoverReceipt = {
+	/**  Items it did not have before. */
+	added: number,
+	/**  Items it already had, which it left as they were. */
+	already: number,
+};
+
+/**  What one approved hand-over did. */
+export type HandoverSent = {
+	/**  How many items went. */
+	sent: number,
+	receipt: HandoverReceipt,
+};
+
+/**  A plugin this one can hand a list to, shown only while it is installed and on. */
+export type HandoverTarget = {
+	to: string,
+	toName: string,
+	kind: string,
+};
+
 /**
  *  A network host. `user_entered` hosts (an IMAP server the user types in)
  *  are approved when the user enters them, not at install.
@@ -1474,6 +1621,10 @@ export type Manifest_Deserialize = {
 	tool_uses?: ToolUse[],
 	/**  A model from the app's own list to suggest. It cannot name anything else. */
 	recommended_model?: RecommendedModel | null,
+	/**  The lists it can hand to another plugin (APP-37). */
+	hands_over?: HandoverKind_Deserialize[],
+	/**  The lists it can take from another plugin (APP-37). */
+	takes?: HandoverKind_Deserialize[],
 };
 
 /**  What a plugin declares in `manifest.toml`. The user approves it at install. */
@@ -1493,6 +1644,10 @@ export type Manifest_Serialize = {
 	tool_uses: ToolUse[],
 	/**  A model from the app's own list to suggest. It cannot name anything else. */
 	recommended_model: RecommendedModel | null,
+	/**  The lists it can hand to another plugin (APP-37). */
+	hands_over: HandoverKind_Serialize[],
+	/**  The lists it can take from another plugin (APP-37). */
+	takes: HandoverKind_Serialize[],
 };
 
 export type Mark = "recreate" | "ignore";
@@ -1675,6 +1830,15 @@ export type MyCompany_Deserialize = {
 	origin: Origin,
 	/**  When the list entry was checked, for a company from the list. */
 	checked?: string | null,
+	/**  The domains it arrived with from Uplink (DR-05). Empty for others. */
+	domains: string[],
+	/**  It takes its contact from the shipped list (DR-03, DR-05). */
+	matched: boolean,
+	/**
+	 *  The user can edit its name and contact: one they added, or one from
+	 *  Uplink that matched nothing in the list (DR-04, DR-05).
+	 */
+	editable: boolean,
 };
 
 /**  A company on the user's list. */
@@ -1685,6 +1849,15 @@ export type MyCompany_Serialize = {
 	origin: Origin,
 	/**  When the list entry was checked, for a company from the list. */
 	checked: string | null,
+	/**  The domains it arrived with from Uplink (DR-05). Empty for others. */
+	domains: string[],
+	/**  It takes its contact from the shipped list (DR-03, DR-05). */
+	matched: boolean,
+	/**
+	 *  The user can edit its name and contact: one they added, or one from
+	 *  Uplink that matched nothing in the list (DR-04, DR-05).
+	 */
+	editable: boolean,
 };
 
 export type NewAddress = {

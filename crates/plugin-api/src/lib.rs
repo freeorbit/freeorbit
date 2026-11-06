@@ -8,6 +8,7 @@ mod assistant;
 mod context;
 mod error;
 mod files;
+mod handover;
 mod hosts;
 mod jobs;
 mod journey;
@@ -24,6 +25,7 @@ pub use assistant::{
 pub use context::PluginContext;
 pub use error::{ManifestError, PluginError};
 pub use files::{ApprovedFile, ApprovedFiles};
+pub use handover::{HandoverFields, HandoverItem, HandoverKind, HandoverReceipt};
 pub use hosts::{ApprovedHost, ApprovedHosts};
 pub use jobs::{JobProgress, JobRun, JobSnapshot, JobState, SilentProgress};
 pub use journey::JourneyStatus;
@@ -135,6 +137,37 @@ pub trait Plugin: Send + Sync {
     ) -> Result<(), PluginError> {
         let _ = (ctx, action_id, subject, reply, read);
         Err(PluginError::Other("This helper cannot do that.".into()))
+    }
+
+    /// The items this plugin offers of a kind its manifest `sends` (APP-37).
+    /// Core shows them to the user, and passes on only what is ticked.
+    fn handover_offer(
+        &self,
+        ctx: &PluginContext,
+        kind: &str,
+    ) -> Result<Vec<HandoverItem>, PluginError> {
+        let _ = ctx;
+        Err(PluginError::Other(format!(
+            "This plugin cannot send `{kind}`."
+        )))
+    }
+
+    /// Take a copy the user approved, of a kind its manifest `receives`.
+    /// `from` is the sending plugin's id, and `day` the page's today as
+    /// `YYYY-MM-DD`. Each item holds only fields both manifests declare. Core
+    /// calls this once for each approval.
+    fn handover_receive(
+        &self,
+        ctx: &PluginContext,
+        kind: &str,
+        from: &str,
+        day: &str,
+        items: &[HandoverFields],
+    ) -> Result<HandoverReceipt, PluginError> {
+        let _ = (ctx, from, day, items);
+        Err(PluginError::Other(format!(
+            "This plugin cannot receive `{kind}`."
+        )))
     }
 
     /// How often `tick` runs while the app is open. The default never does.
