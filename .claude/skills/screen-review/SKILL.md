@@ -70,7 +70,7 @@ node $R/screens.mjs dr-requests-wait
 
 ## At chunk end
 
-After the code review, when UI files or frames changed:
+After the code review and the fixes for its findings, when UI files or frames changed. Never start it while the code review runs, because a fix can change a screen, and rebuild the app first so the pictures are of the fixed code:
 
 1. **Scope.** Run `node $R/scope.mjs`. Both lists empty: stop here.
 2. **Ask Ken, first question:** light, deep, or defer.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { boxArgs, checkSpec, fit, KINDS, legend } from "./annotate.mjs";
+import { boxArgs, checkSpec, fit, indexHtml, KINDS, legend } from "./annotate.mjs";
 
 test("a spec gets labels, numbers, and the look kind by default", () => {
   const spec = checkSpec({ pictures: [{ frame: "gm-accounts", boxes: [{ selector: ".task-tabs" }] }, { image: "x.png" }] });
@@ -57,4 +57,10 @@ test("every kind keeps its colour and word, and each colour is one kind's", () =
   }
   const colors = Object.values(KINDS).map((k) => k.color.toLowerCase());
   assert.equal(new Set(colors).size, colors.length, "two kinds share a colour");
+});
+
+test("the server's root sends the pane on to the newest sheet", () => {
+  const page = indexHtml("question sheet.html");
+  assert.match(page, /http-equiv="refresh" content="0; url=question%20sheet\.html"/);
+  assert.match(page, /<a href="question%20sheet\.html">/);
 });
