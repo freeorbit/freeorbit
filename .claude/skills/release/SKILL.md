@@ -32,7 +32,7 @@ pnpm release:check next
 Run `pnpm release:check check <version>`. It prints each fact as OK, WARN, or FAIL.
 
 - **FAIL** stops the release. Show each one with how to fix it, and stop.
-  - Notes that break the template fail here. Help Ken write them under `## Unreleased` in the template from `CHANGELOG.md`, in the user's words, on the prepare branch.
+  - The one exception is the notes. Their FAILs are expected here, because step 3 drafts them. Say so, and go on.
 - **WARN** goes to Ken, who accepts it or stops.
 - **Open questions.** Run `pnpm doc:find "Chunks 19c" docs/log/open-questions.md` and list each item that a release still waits on, such as the update host, a Windows run, or the rename. For a pre-release, Ken accepts each one or stops. For a stable version, each one stops the release until it is resolved.
 
@@ -44,12 +44,24 @@ Ask once, then on Ken's yes:
 
 1. Start `release/prepare-<version with hyphens>` from `main`, such as `release/prepare-0-2-0-rc-1`.
 2. Run `pnpm release:version set <version>`.
-3. Notes:
-   - **Pre-release.** Leave the notes under `## Unreleased`.
-   - **Stable.** Rename `## Unreleased` to `## <version> (YYYY-MM-DD)` with today's date, and start a new empty `## Unreleased` above it.
-4. Commit with the `commit` skill, as `release: prepare <version>`.
-5. Run `pnpm release:check check <version>` again. Every line but the branch must still pass.
-6. Propose the pull request with the `pull-request` skill. Its yes covers the push. Merging needs its own yes.
+3. Draft the notes, as in [Draft the notes](#draft-the-notes), and write them under `## Unreleased` once Ken accepts them.
+4. Stable only: rename `## Unreleased` to `## <version> (YYYY-MM-DD)` with today's date, and start a new empty `## Unreleased` above it. A pre-release leaves its notes under Unreleased.
+5. Commit with the `commit` skill, as `release: prepare <version>`.
+6. Run `pnpm release:check check <version>` again. Every line but the branch must still pass.
+7. Propose the pull request with the `pull-request` skill. Its yes covers the push. Merging needs its own yes.
+
+### Draft the notes
+
+The notes cover the whole line since the last stable version. Each pre-release of the line redrafts the same Unreleased section, so the stable version's notes are the line's notes.
+
+1. **Gather.** Find the last stable tag with `git tag --list 'v*' --sort=-v:refname` (one with no `-rc.`). Read `git log --format='%s%n%b' <that tag>..HEAD`, or the whole log when there is none. Keep the text under `## Unreleased` too.
+2. **Find what users see.** Each commit body names IDs. Look up each story ID (APP-, GM-, DR-, and the like) with `pnpm doc:find <ID>` in `docs/app/user-stories.md` or the plugin's `docs/plugins/<plugin-id>/user-stories.md`, and write from what the story says the user can do.
+   - Leave out work the user never sees: test data, docs, workflow, agent configuration, review findings with no visible effect, and the release tooling.
+   - A finding or E2E entry with a visible effect is a fix. Write what went wrong as the user saw it, from its entry in `review-findings.md`, or in `review-findings-closed.md` once it is closed.
+3. **Sort** each change under the template's headings in `CHANGELOG.md`. Start an entry with **Uplink:**, **Downlink:**, or another plugin's name when it belongs to one. Data that moves, a setting that resets, or anything that stops working goes under Before you update. An open finding or question users would meet goes under Known issues.
+4. **Merge** with what was under Unreleased. Keep Ken's own wording, and add only what it lacks.
+5. **Write** the summary last: a sentence or two on what the release is about.
+6. **Show** the draft to Ken whole, with the commits each entry came from listed below it. Change it as he says. Write it only on his yes. No internal ID goes into the notes.
 
 ## 4. Tag, and Build
 

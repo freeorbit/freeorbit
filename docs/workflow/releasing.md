@@ -72,6 +72,8 @@ The notes are written for users, in the template at the top of `CHANGELOG.md`. `
 - **Headings.** One with no entries is left out. At least one entry goes under New, Changed, or Fixed.
 - **Entries.** One may start with its area, such as `**Uplink:**`. Internal IDs and chunk names stay out.
 
+The `release` skill drafts them. It reads the commits since the last stable tag, looks up the stories they name, keeps only what users see, and shows Ken the draft before it writes it under `## Unreleased`. Each pre-release redrafts the same section, so the stable version's notes cover its whole line.
+
 The release page adds the pre-release banner and the footer. The updater shows the changelog text alone, so the summary comes first.
 
 ## The app key
