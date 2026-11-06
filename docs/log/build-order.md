@@ -14,7 +14,7 @@ Each area has a row in this table and its own file in [build-order/](build-order
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
 | [Uplink](build-order/uplink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | Done 2026-11-06 |
-| [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 33 waiting on a deep screen review |
+| [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-06 |
 
 ## Chunks
 
@@ -28,9 +28,7 @@ None.
 
 ### Waiting
 
-| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
-| --- | --- | --- | --- | --- | --- | --- |
-| 33. Downlink assistant | DR-18, DR-19, DR-20 | Downlink | Reading a reply, questions about rights, and a reworded letter checked against its required lines. | None | Waiting | Built 2026-11-06. Waits on the deep screen review of the screens ui-kit's ListDetail reaches, which Ken held back at chunk end. |
+None.
 
 ### Not started
 

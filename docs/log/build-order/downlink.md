@@ -40,3 +40,4 @@ flowchart TD
 - 2026-11-06: chunk 26 done: the deep screen review read 119 screens with nothing from the hand-over. Three older differences are in open-questions.
 - 2026-11-06: chunk 33 started, the assistant. Ken chose the reword path, the check rule, the rights Ask on every step, and the Send warning.
 - 2026-11-06: chunk 33 built: the reply reading, the rights Ask on every step, and the reword with its check, on a core draft that takes the user's words. Light review: MOD-085, CMT-020, and ERR-017 fixed in the chunk. Light screen review of the request screens read clean; the deep review of the screens ListDetail reaches waits.
+- 2026-11-06: chunk 33 done (#51), marked by Ken with the deep screen review of the ListDetail screens left to the next deep run. Downlink's build is done.
