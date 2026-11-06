@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { chunkStories, coverage, parseReach, parseScreens, placeOf } from "./screenList.mjs";
-import { why } from "./screens.mjs";
+import { migrate, shotsFor, why } from "./screens.mjs";
+import { afterDefer, afterRun } from "./state.mjs";
 
 const SCREENS = `# Screens
 
@@ -62,11 +63,40 @@ test("a chunk's stories come from its row, and chunk 3 is not chunk 30", () => {
   assert.equal(chunkStories("3", [order]), null);
 });
 
-test("a screen is read again when its app pictures or its frame changed", () => {
-  const kept = { wide: "a", narrow: "b", frame: "f" };
+test("a screen is read again when a picture taken now or its frame changed", () => {
+  const kept = { "wide-default": "a", "narrow-stress": "b", frame: "f" };
   assert.equal(why(kept, kept), null);
-  assert.equal(why({ ...kept, wide: "x" }, kept), "app changed");
+  assert.equal(why({ ...kept, "wide-default": "x" }, kept), "app changed");
   assert.equal(why({ ...kept, frame: "g" }, kept), "frame changed");
-  assert.equal(why({ wide: "x", narrow: "b", frame: "g" }, kept), "both");
+  assert.equal(why({ "wide-default": "x", "narrow-stress": "b", frame: "g" }, kept), "both");
+  assert.equal(why({ "wide-default": "a", frame: "f" }, kept), null, "a picture not taken now does not count");
+  assert.equal(why({ "wide-stress": "s", frame: "f" }, kept), "new", "a picture never taken before");
   assert.equal(why(kept, undefined), "new");
+});
+
+test("each ticked viewport is shot as a new install shows it, and stressed when ticked", () => {
+  assert.deepEqual(shotsFor([], "light"), ["wide-default"]);
+  assert.deepEqual(shotsFor([], "deep"), ["wide-default", "wide-stress", "narrow-default", "narrow-stress"]);
+  assert.deepEqual(shotsFor([], null), ["wide-default", "narrow-stress"]);
+  assert.deepEqual(shotsFor(["--wide"], "deep"), ["wide-default"], "no stress, only what a new install shows");
+  assert.deepEqual(shotsFor(["--narrow", "--stress"], "light"), ["narrow-default", "narrow-stress"]);
+  assert.deepEqual(shotsFor(["--wide", "--narrow", "--stress"], "light").length, 4);
+  assert.throws(() => shotsFor(["--stress"], "deep"), /needs a viewport/);
+});
+
+test("a light run adds its range, and a deep run clears the runs and any deferral", () => {
+  const start = { last: "aaaaaaa1", deep: "aaaaaaa1", lightRuns: [], deferred: { count: 0, at: null } };
+  const deferred = afterDefer(start, "bbbbbbb2");
+  assert.deepEqual(deferred.deferred, { count: 1, at: "bbbbbbb" });
+  assert.equal(deferred.last, "aaaaaaa1", "a deferral moves nothing else");
+  const light = afterRun(deferred, "light", "ccccccc3");
+  assert.deepEqual(light.lightRuns, ["aaaaaaa..ccccccc"]);
+  assert.equal(light.deep, "aaaaaaa1");
+  assert.deepEqual(light.deferred.count, 0);
+  const deep = afterRun(light, "deep", "ddddddd4");
+  assert.deepEqual(deep, { last: "ddddddd4", deep: "ddddddd4", lightRuns: [], deferred: { count: 0, at: null } });
+});
+
+test("older accepted pictures keep their meaning under the new names", () => {
+  assert.deepEqual(migrate({ a: { wide: "w", narrow: "n", frame: "f" } }), { a: { "wide-default": "w", "narrow-stress": "n", frame: "f" } });
 });

@@ -1,47 +1,81 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { screensFor, suggest } from "./scope.mjs";
+import { importGraph, importers, lists, reachOfFile, screenReach } from "./scope.mjs";
 
-const where = {
-  "app-catalog": "#/catalog",
-  "app-settings": "#/settings",
-  "gm-move": "uplink|move",
-  "gmail-move-paused": "uplink|move",
-  "gm-accounts": "uplink|accounts",
-  "dr-overview": "downlink|overview",
-};
-const PAGE = "plugins/uplink/ui/src/pages/move/Followup.tsx";
+// A small repo: a shell, two Uplink parts, an app route, and ui-kit behind a barrel.
+const files = new Map([
+  ["apps/desktop/src/shell/Shell.tsx", 'import { Icon } from "@freeorbit/ui-kit";\nimport { Panel } from "./Panel.tsx";'],
+  ["apps/desktop/src/shell/Panel.tsx", 'import { Guide } from "@freeorbit/ui-kit";\nimport { Card } from "./Card.tsx";\nimport styles from "./Panel.module.css";'],
+  ["apps/desktop/src/shell/Panel.module.css", ""],
+  ["apps/desktop/src/shell/Card.tsx", ""],
+  ["apps/desktop/src/router.tsx", 'import { Part } from "./routes/PluginPart.tsx";'],
+  ["apps/desktop/src/routes/PluginPart.tsx", ""],
+  ["apps/desktop/src/routes/settings/Settings.tsx", 'import { Switch } from "@freeorbit/ui-kit";'],
+  ["packages/ui-kit/src/index.ts", 'export { Icon } from "./Icon.tsx";\nexport { Guide } from "./Guide.tsx";\nexport { Switch } from "./Switch.tsx";\nexport { Pill, type PillTone } from "./Pill.tsx";'],
+  ["packages/ui-kit/src/Icon.tsx", ""],
+  ["packages/ui-kit/src/Guide.tsx", ""],
+  ["packages/ui-kit/src/Switch.tsx", ""],
+  ["packages/ui-kit/src/Pill.tsx", ""],
+  ["packages/ui-kit/src/tokens.css", ""],
+  ["plugins/uplink/ui/src/StepHelp.tsx", ""],
+  ["plugins/uplink/ui/src/index.ts", ""],
+  ["plugins/uplink/ui/src/pages/move/Move.tsx", 'import { StepHelp } from "../../StepHelp.tsx";\nimport { Pill } from "@freeorbit/ui-kit";\nimport type { PillTone } from "@freeorbit/ui-kit";'],
+  ["plugins/uplink/ui/src/pages/accounts/Accounts.tsx", 'import { StepHelp } from "../../StepHelp.tsx";\nimport { Guide } from "@freeorbit/ui-kit";\nimport { send } from "./send";'],
+  ["plugins/uplink/ui/src/pages/accounts/send.ts", ""],
+]);
+const packages = { "@freeorbit/ui-kit": "packages/ui-kit/src/index.ts" };
+const screens = [
+  { name: "gm-move", reach: "gmail-move-ready › go #/plugins/uplink/move" },
+  { name: "gmail-move-paused", reach: "gmail-move-paused › go #/plugins/uplink/move" },
+  { name: "gm-accounts", reach: "gmail-checklist-mixed › go #/plugins/uplink/accounts" },
+  { name: "app-settings", reach: "gmail-fresh › go #/settings" },
+];
+const graph = importGraph(files, packages);
+const reach = screenReach(screens, files, graph);
+const by = importers(graph);
+const of = (path) => reachOfFile(path, reach, by);
 
-test("no UI file and no frame means no screen", () => {
-  assert.deepEqual(suggest(["crates/core/src/lib.rs", "docs/x.md", "plugins/uplink/backend/src/lib.rs"], where).screens, []);
+test("a page's own file is light, for the screens that open on it", () => {
+  assert.deepEqual(of("plugins/uplink/ui/src/pages/move/Move.tsx"), { kind: "light", names: ["gm-move", "gmail-move-paused"] });
+  assert.deepEqual(of("plugins/uplink/ui/src/pages/accounts/send.ts").names, ["gm-accounts"], "an import with no extension");
 });
 
-test("a test file is not a UI change", () => {
-  assert.deepEqual(screensFor("apps/desktop/src/shell/panelNotes.test.ts", where), []);
+test("a ui-kit piece reaches only the pages that import it, through the barrel", () => {
+  assert.deepEqual(of("packages/ui-kit/src/Switch.tsx"), { kind: "light", names: ["app-settings"] });
+  assert.deepEqual(of("packages/ui-kit/src/Pill.tsx").names, ["gm-move", "gmail-move-paused"]);
 });
 
-test("a plugin part reaches the screens that open on it", () => {
-  assert.deepEqual(screensFor(PAGE, where), ["gm-move", "gmail-move-paused"]);
+test("a file shared by two places is deep", () => {
+  assert.deepEqual(of("plugins/uplink/ui/src/StepHelp.tsx"), { kind: "deep", names: ["gm-move", "gmail-move-paused", "gm-accounts"] });
 });
 
-test("an app route reaches its screen, by name", () => {
-  assert.deepEqual(screensFor("apps/desktop/src/routes/settings/Settings.tsx", where), ["app-settings"]);
-  assert.deepEqual(screensFor("apps/desktop/src/routes/Catalog.tsx", where), ["app-catalog"]);
+test("the shell, its direct imports, and the tokens reach every screen", () => {
+  for (const path of ["apps/desktop/src/shell/Shell.tsx", "packages/ui-kit/src/Icon.tsx", "apps/desktop/src/shell/Panel.module.css", "packages/ui-kit/src/tokens.css"]) {
+    assert.equal(of(path).names.length, 4, path);
+    assert.equal(of(path).kind, "deep", path);
+  }
 });
 
-test("a file a whole plugin shares reaches all of its screens", () => {
-  assert.equal(screensFor("plugins/uplink/ui/src/StepHelp.tsx", where).length, 3);
+test("what an overlay imports reaches its pages only, or every screen through its importer", () => {
+  assert.deepEqual(of("packages/ui-kit/src/Guide.tsx").names, ["gm-accounts"], "not every screen through the panel");
+  assert.equal(of("apps/desktop/src/shell/Card.tsx").names.length, 4, "a card in the panel takes the panel's reach");
 });
 
-test("a changed frame reaches its own screen, so a redrawn design is checked even when no code changed", () => {
-  assert.deepEqual(screensFor("docs/design/frames/downlink/dr-overview.html", where), ["dr-overview"]);
-  assert.deepEqual(screensFor("docs/design/review/downlink/dr-overview.png", where), ["dr-overview"]);
+test("an app file no page reaches, such as the part wrapper, reaches every screen", () => {
+  assert.equal(of("apps/desktop/src/routes/PluginPart.tsx").names.length, 4);
 });
 
-test("a shared file or the shared frame styles reach every screen, and say which file", () => {
-  const found = suggest(["packages/ui-kit/src/tokens.css", PAGE], where);
-  assert.equal(found.screens.length, Object.keys(where).length);
-  assert.match(found.why, /tokens\.css/);
-  assert.equal(screensFor("docs/design/frames/shared/frame.css", where), null);
+test("a frame reaches its own screen, and tests and bindings reach none", () => {
+  assert.deepEqual(of("docs/design/frames/uplink/gm-move.html"), { kind: "light", names: ["gm-move"] });
+  assert.equal(of("plugins/uplink/ui/src/pages/move/Move.test.ts"), null);
+  assert.equal(of("apps/desktop/src/permissionLines.test.ts"), null, "an app test file is not an app file");
+  assert.equal(of("packages/plugin-client/src/bindings.ts"), null);
+  assert.equal(of("crates/core/src/lib.rs"), null);
+});
+
+test("a screen on both lists is on the deep one only", () => {
+  const found = lists(["plugins/uplink/ui/src/pages/move/Move.tsx", "plugins/uplink/ui/src/StepHelp.tsx"], reach, by);
+  assert.deepEqual([...found.light.keys()], []);
+  assert.deepEqual([...found.deep.keys()].sort(), ["gm-accounts", "gm-move", "gmail-move-paused"]);
 });

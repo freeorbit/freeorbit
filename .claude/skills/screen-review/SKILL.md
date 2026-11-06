@@ -1,13 +1,14 @@
 ---
 name: screen-review
 description: >-
-  The one screen check. Every screen in the screens.md files gets two pictures:
-  wide beside its design frame, and narrow in the stress look as a whole page.
-  It lists only screens whose app pictures or frame changed since the last
-  accept, and the reader names each difference from the frame and each fault
-  (clipping, wrapping, things out of view). Use while building a screen, at
-  chunk end when UI files or frames changed, before the code review, and when
-  Ken reports a visual issue or asks whether a screen looks right.
+  The one screen check. A run is light (screens one change reaches on its
+  own), deep (also screens reached through shared code), or deferred, and
+  takes the pictures Ken ticks: Default (wide, beside the frame), Narrow (the
+  whole page), and the Stress look on top of either. The reader names each difference
+  from the frame and each fault (clipping, wrapping, things out of view). Use
+  while building a screen, at chunk end after the code review when UI files or
+  frames changed, and when Ken reports a visual issue or asks whether a screen
+  looks right.
 ---
 
 # Screen review
@@ -30,10 +31,13 @@ Every row in every `screens.md` is a screen, and each has a **Reach**: the test-
 - **"Screens with no frame"** holds test states that no frame draws. They are checked for faults and against their last accepted pictures.
 - `node $R/screens.mjs --check` runs in `pnpm check`. It fails on a frame row with no Reach, a Reach naming no scenario, or a scenario on no row. A new frame or scenario gets its row in the same change.
 
-## Two pictures a screen
+## The pictures
 
-1. **Wide**: 1280x800 in the default look, beside its frame. Name every difference in layout, structure, color, and the app's own wording.
-2. **Narrow**: 800x560 in the stress look (light, round corners, compact, large text), the whole page scrolled and joined. Look for anything cut off, squeezed onto extra lines, out of order, or out of view.
+Three boxes, two viewports and a look. Each ticked viewport is shot as a new install shows it; with Stress ticked, it is shot in the stress look too. So up to four pictures a screen.
+
+- **Default**: 1280x800, the viewport, as a new install shows it, beside its frame. Name every difference in layout, structure, color, and the app's own wording.
+- **Narrow**: 800x560, the whole page scrolled and joined.
+- **Stress look**: light, round corners, compact, large text, for each ticked viewport. Look for anything cut off, squeezed onto extra lines, out of order, or out of view.
 
 **Reading a pair.** The scenario is the closest one, not a copy of the frame's data.
 
@@ -47,9 +51,18 @@ A screen is listed to read when its app pictures **or its frame** changed since 
 - *Frame changed* means the design moved, so the code follows the frame, or the frame change goes to Ken.
 - The frames in scope are rendered from their HTML first, so a pair never shows a stale frame.
 
+## Light and deep
+
+`node $R/scope.mjs` gives two lists, and about how long each takes. It follows each screen's page through its imports.
+
+- **Light**: screens a changed file reaches in one place only, such as its own page, its route, or its frame. Quick to check. Counted from the last run, light or deep.
+- **Deep**: screens a changed file reaches in more than one place, such as a ui-kit piece two pages use, a file a whole plugin shares, the shell and what it imports directly, the tokens, or the shared frame styles. Counted from the last deep run, with that span's light screens too.
+- A screen on both is on the deep list only. A Rust change can still change words on a screen; if one did, name those screens.
+- The state lives on this computer in `.cache/screens/state.json`, as the code review keeps its ledger header: the last run, the last deep run, the light runs since, and deferrals.
+
 ## While building
 
-As soon as a screen renders, check it on its own, and fix what differs before building the next one:
+As soon as a screen renders, check it on its own, and fix what differs before building the next one. A named run does not move the state:
 
 ```bash
 node $R/screens.mjs dr-requests-wait
@@ -57,30 +70,40 @@ node $R/screens.mjs dr-requests-wait
 
 ## At chunk end
 
-Before the code review, when UI files or frames changed:
+After the code review, when UI files or frames changed:
 
-1. **Scope.** `node $R/scope.mjs` says which screens the changes since the last accept reach, and about how long. A shared file reaches every screen, and a changed frame reaches its own. No UI file and no frame changed: stop here. A Rust change can still change words on a screen; if this one did, name those screens.
-2. **Run.**
-   - `node $R/screens.mjs` checks the screens scope found.
-   - `--chunk N` checks the chunk's stories.
-   - `--all` checks everything.
-   - Names check just those screens.
-3. **Look.** With more than three screens to read, start with `node $R/screens.mjs --sheets`, then read each sheet. Read every pair in full that a sheet shows anything off on, and every *frame changed* pair. Enlarge a doubtful spot: crop and scale into `.cache/view/`, since the image reader caches by path.
+1. **Scope.** Run `node $R/scope.mjs`. Both lists empty: stop here.
+2. **Ask Ken, first question:** light, deep, or defer.
+   - Show both lists' counts and times, the light runs waiting, and any deferral.
+   - Recommend light. Recommend deep when the light list is empty and the deep one is not, or when two or more light runs are waiting.
+   - Defer runs `node $R/screens.mjs --defer` and shoots nothing. Both lists keep growing until a run.
+3. **Ask Ken, second question:** which pictures, as checkboxes: Default, Narrow, Stress look.
+   - Light starts from Default. Deep starts from all three.
+   - Say which are the defaults in the option labels, and that Stress adds to the ticked viewports. Stress with no viewport ticked needs asking again.
+4. **Run** `node $R/screens.mjs --light` or `--deep`, with the ticked boxes: `--wide` for Default, `--narrow`, and `--stress`.
+   - `--chunk N`, `--all`, and names still check just those screens, without moving the state.
+5. **Look.** With more than three screens to read, start with `node $R/screens.mjs --sheets`, then read each sheet. Read every pair in full that a sheet shows anything off on, and every *frame changed* pair. Enlarge a doubtful spot: crop and scale into `.cache/view/`, since the image reader caches by path.
 
    ```bash
    magick <picture> -crop 700x300+500+400 +repage -scale 300% .cache/view/crop-1.png
    ```
 
-4. **Fix or record.**
+6. **Fix or record.**
    - Fix a difference or fault now, and run those screens again.
    - A difference Ken accepts goes in the frame or in `decisions.md`, never only in the code.
    - To ask Ken about a difference, send him its pair first, labelled, and name where to look, as [AGENTS.md](../../../AGENTS.md) says.
    - A fault you do not fix goes in `docs/log/open-questions.md`.
-5. **Report.** Tell Ken each screen read, with a line on what you saw, and what you did not read at full size. A scenario keeps no passwords and no model, so states behind a sign-in or a model answer show "none" in the list.
-6. **Accept** only once every listed screen was read and its faults fixed: `node $R/screens.mjs --accept`. It accepts only the last run's screens. Accepted hashes stay on this computer, so on a new one every screen is new.
+7. **Report.** Tell Ken each screen read, with a line on what you saw, and what you did not read at full size. A scenario keeps no passwords and no model, so states behind a sign-in or a model answer show "none" in the list.
+8. **Accept** only once every listed screen was read and its faults fixed: `node $R/screens.mjs --accept`.
+   - It accepts only the last run's screens, and only the pictures taken in it.
+   - A light run moves the last run and adds its range. A deep run moves both and clears the light runs and any deferral. A run with a screen that did not shoot moves neither.
+   - Accepted hashes stay on this computer, so on a new one every screen is new.
+
+Ken can also ask for a review at any time. Ask the same two questions, without defer.
 
 ## Do not
 
 - Do not accept a run you have not read.
 - Do not run every screen for a change that cannot reach them.
+- Do not defer without Ken's answer to the first question.
 - Do not change a frame to match the code without Ken's yes.
