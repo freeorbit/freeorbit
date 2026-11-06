@@ -34,6 +34,7 @@ Claude Code exposes a project skill as `/<skill-name>`. OpenCode can load it wit
 
 - `/make-test-files <arguments>` forwards the exact arguments to the canonical skill.
 - `/handoff` writes a handoff.
+- `/release` makes a release. Its skill has `disable-model-invocation`, so the command is the way in.
 - `/handoff-resume` resumes one. The longer name avoids replacing either tool's built-in session-resume command.
 
 Other skills do not need command wrappers.

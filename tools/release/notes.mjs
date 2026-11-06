@@ -47,3 +47,46 @@ export function notesFooter(readme, updateSource) {
   if (!updateAddressSet(updateSource)) parts.push("## Updates", NO_UPDATES);
   return parts.join("\n\n");
 }
+
+// The notes template (decided 2026-11-06): a summary of a sentence or two, then
+// these headings in this order, each left out when it would be empty. The
+// headings are `###`, since `##` ends a changelog section.
+export const NOTE_HEADINGS = ["Before you update", "New", "Changed", "Fixed", "Known issues"];
+const CHANGE_HEADINGS = ["New", "Changed", "Fixed"];
+// Internal IDs such as APP-35 or E2E-022, and chunk names, mean nothing to a user.
+const INTERNAL_ID = /\b[A-Z][A-Z0-9]{1,4}-\d{2,}\b|\bchunk \d+[a-z]?\b/;
+
+/** Each way a changelog section breaks the notes template, as a sentence. Empty when it follows it. */
+export function notesProblems(section) {
+  const problems = [];
+  const counts = new Map();
+  let heading = null;
+  let summary = false;
+  for (const line of section.split("\n")) {
+    if (line.trim() === "") continue;
+    if (INTERNAL_ID.test(line)) problems.push(`Write for users, without internal IDs: "${line.trim()}".`);
+    if (/^#{1,6} /.test(line)) {
+      const name = line.slice(4);
+      const at = NOTE_HEADINGS.indexOf(name);
+      if (!line.startsWith("### ") || at < 0) problems.push(`"${line}" is not a notes heading. Use ### with one of: ${NOTE_HEADINGS.join(", ")}.`);
+      else if (heading !== null && at <= NOTE_HEADINGS.indexOf(heading)) problems.push(`"${line}" is out of order or repeated. The order is ${NOTE_HEADINGS.join(", ")}.`);
+      else {
+        heading = name;
+        counts.set(name, 0);
+      }
+    } else if (heading === null) {
+      if (line.startsWith("- ")) problems.push(`"${line.trim()}" comes before any heading. Start with a summary, and put entries under a heading.`);
+      else summary = true;
+    } else if (line.startsWith("- ")) counts.set(heading, counts.get(heading) + 1);
+    else if (!line.startsWith("  ")) problems.push(`Under ### ${heading}, "${line.trim()}" is not an entry. Start an entry with "- ".`);
+  }
+  if (!summary) problems.push("The notes start with no summary. Write a sentence or two on what this release is about.");
+  for (const [name, count] of counts) if (count === 0) problems.push(`### ${name} has no entries. Leave the heading out.`);
+  if (!CHANGE_HEADINGS.some((name) => counts.get(name) > 0)) problems.push(`The notes have no entry under ${CHANGE_HEADINGS.join(", ")}.`);
+  return problems;
+}
+
+/** The line a pre-release's notes start with, on its release page only. */
+export function preReleaseBanner(version) {
+  return `> Pre-release for testing. Install it by hand. It may change before ${version.split("-")[0]}.`;
+}

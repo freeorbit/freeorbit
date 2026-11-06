@@ -59,6 +59,7 @@ History:
 - 2026-11-04: chunk 19e started.
 - 2026-11-04: chunk 19e built and reviewed. It waits on its first real run, `v0.1.0-rc.2`.
 - 2026-11-04: chunk 19e done: `v0.1.0-rc.2` signed, staged, and published as a pre-release.
+- 2026-11-06: the `release` skill and `pnpm release:check` walk each release, and the notes have a template.
 
 Why this order:
 

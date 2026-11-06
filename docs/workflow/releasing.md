@@ -11,6 +11,8 @@ How a version is made, from the version bump to a published GitHub release. The 
 
 ## Make a release
 
+Run `/release`. The `release` skill walks the steps below and stops for Ken's yes before each push, tag, and workflow run. Only Ken starts it. The steps stay here for a release by hand.
+
 1. Start a branch, such as `release/prepare-0-2-0` (a branch name has no dots), and set the version. It goes into every copy and Cargo.lock:
 
    ```bash
@@ -18,7 +20,7 @@ How a version is made, from the version bump to a published GitHub release. The 
    ```
 
 2. Rename `## Unreleased` in `CHANGELOG.md` to `## 0.2.0 (YYYY-MM-DD)`, and write what changed for users. Start a new empty `## Unreleased` above it.
-3. Run `pnpm check --all`. It includes the version check.
+3. Run `pnpm release:check check 0.2.0` and `pnpm check --all`. The first checks the tree, the tag and its draft, the notes template, the repo secrets, the review ledger, and for a stable version, its pre-release. The second includes the version check.
 4. Commit, and land it through a pull request. Then tag the squashed commit on `main` and push the tag:
 
    ```bash
@@ -53,7 +55,26 @@ How a version is made, from the version bump to a published GitHub release. The 
 
    Then it publishes the draft. A release becomes GitHub's latest release, and a pre-release never does. Until the update host exists (chunk 19j), no copy updates itself.
 
-A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. Its notes are its own section if there is one, or else Unreleased. Its draft is marked pre-release and has no `latest.json`, so it never reaches the update feed. Publish makes it a GitHub pre-release, installed by hand.
+A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. Its notes are its own section if there is one, or else Unreleased, and its release page starts with a pre-release banner. Its draft is marked pre-release and has no `latest.json`, so it never reaches the update feed. Publish makes it a GitHub pre-release, installed by hand.
+
+## Versions
+
+`pnpm release:check next` lists the versions that may follow the newest tag.
+
+- **A pre-release line** starts at `X.Y.Z-rc.1` and counts up. The bump level is chosen when a line starts: below 1.0, minor for new features or anything that breaks, and patch for fixes only.
+- **A stable version** only promotes its own line. `0.2.0` needs a published `v0.2.0-rc.N`, and since that tag nothing a build reads may change but the version. Docs, agent files, root Markdown files, and `CHANGELOG.md` may change. Anything else needs another pre-release first.
+
+## Release notes
+
+The notes are written for users, in the template at the top of `CHANGELOG.md`. `pnpm release:check` fails notes that break it.
+
+- **Order.** A summary of a sentence or two, then `### Before you update`, `### New`, `### Changed`, `### Fixed`, and `### Known issues`.
+- **Headings.** One with no entries is left out. At least one entry goes under New, Changed, or Fixed.
+- **Entries.** One may start with its area, such as `**Uplink:**`. Internal IDs and chunk names stay out.
+
+The `release` skill drafts them. It reads the commits since the last stable tag, looks up the stories they name, keeps only what users see, and shows Ken the draft before it writes it under `## Unreleased`. Each pre-release redrafts the same section, so the stable version's notes cover its whole line.
+
+The release page adds the pre-release banner and the footer. The updater shows the changelog text alone, so the summary comes first.
 
 ## The app key
 
@@ -91,7 +112,7 @@ Each download the build relies on is checked against a hash (SEC-042).
 
 | Step | Where |
 | --- | --- |
-| `pnpm check --all` | This computer, before the tag |
+| `pnpm release:check` and `pnpm check --all` | This computer, before the tag |
 | Version and tag check | Build workflow, and `pnpm check` |
 | AppImage and Windows setup | Build: one `ubuntu-24.04` job. The setup is cross-built with `cargo-xwin` |
 | Signing, the signature check, and the draft | Sign and stage, started by hand |

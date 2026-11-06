@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { feed, installers, stage } from "./feed.mjs";
-import { changelogSection, NO_UPDATES, notesFooter, releaseNotes, supportedSystems, updateAddressSet } from "./notes.mjs";
+import { changelogSection, NO_UPDATES, notesFooter, notesProblems, releaseNotes, supportedSystems, updateAddressSet } from "./notes.mjs";
 import { verifyFile } from "./signature.mjs";
 import { signedFolder, testKey, testSignature } from "./test-keys.mjs";
 
@@ -73,7 +73,7 @@ test("a pre-release is staged with notes and never a feed", async () => {
   const result = await stage(dir, "v0.3.0-rc.1", key.pub, SOURCES);
   assert.equal(result.preRelease, true);
   assert.equal(existsSync(join(dir, "latest.json")), false);
-  assert.equal(readFileSync(join(dir, "notes.md"), "utf8"), `- Next.\n\n${FOOTER}\n`);
+  assert.equal(readFileSync(join(dir, "notes.md"), "utf8"), `> Pre-release for testing. Install it by hand. It may change before 0.3.0.\n\n- Next.\n\n${FOOTER}\n`);
 });
 
 test("a bad signature stages nothing", async () => {
@@ -97,4 +97,24 @@ test("the repo's own README and update.rs give a footer", async () => {
   const { readSources } = await import("./feed.mjs");
   const { readme, updateSource } = readSources();
   assert.match(notesFooter(readme, updateSource), /glibc 2\.39/);
+});
+
+test("notes that follow the template pass", () => {
+  const notes = "Faster scans.\n\n### New\n- **Uplink:** Watch a folder.\n  It keeps watching after sleep.\n\n### Fixed\n- The window keeps its size.";
+  assert.deepEqual(notesProblems(notes), []);
+});
+
+test("notes that break the template say which line", () => {
+  const found = (notes) => notesProblems(notes).join("\n");
+  assert.match(found("### New\n- A."), /no summary/);
+  assert.match(found("Sum.\n\n- Loose.\n\n### New\n- A."), /"- Loose." comes before any heading/);
+  assert.match(found("Sum.\n\n## New\n- A."), /"## New" is not a notes heading/);
+  assert.match(found("Sum.\n\n### Extras\n- A."), /"### Extras" is not a notes heading/);
+  assert.match(found("Sum.\n\n### Fixed\n- A.\n\n### New\n- B."), /"### New" is out of order/);
+  assert.match(found("Sum.\n\n### New\n- A.\n\n### Known issues\n"), /### Known issues has no entries/);
+  assert.match(found("Sum.\n\n### Known issues\n- A."), /no entry under New, Changed, Fixed/);
+  assert.match(found("Sum.\n\n### New\nNot a bullet."), /"Not a bullet." is not an entry/);
+  assert.match(found("Sum.\n\n### Fixed\n- E2E-022: a crash."), /without internal IDs/);
+  assert.match(found("Sum, from chunk 19j.\n\n### New\n- A."), /without internal IDs/);
+  assert.deepEqual(notesProblems("Uses UTF-8 and Windows 10.\n\n### New\n- A."), []);
 });
