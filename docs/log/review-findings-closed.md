@@ -8,6 +8,10 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [STD-011](#std-011) | Low | verified | SEC-PROMPT does not say a prompt never holds a secret | docs/workflow/code-standards.md:71 |
+| [STD-010](#std-010) | Low | verified | No rule covers how the webview shows untrusted text or where it can go | docs/workflow/code-standards.md:74 |
+| [STD-009](#std-009) | Low | verified | No rule asks that a check which fails refuses | docs/workflow/code-standards.md:74 |
+| [STD-008](#std-008) | Low | verified | No rule asks that a model or cloud service gets the least data a task needs | docs/workflow/code-standards.md:77 |
 | [DEP-012](#dep-012) | Low | accepted-risk | pin-utils is unmaintained, through async-imap | RUSTSEC-2026-0441 |
 | [MOD-065](#mod-065) | Low | verified | requests/ has 18 code files, and the Wait pieces form a group | plugins/downlink/ui/src/pages/requests |
 | [UI-009](#ui-009) | Medium | verified | An answer marked on a request kept by hand always reads "Answered in part" | plugins/downlink/backend/src/requests/view.rs:229 |
@@ -221,6 +225,74 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### STD-011
+
+**SEC-PROMPT does not say a prompt never holds a secret**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-PROMPT |
+| Note | From the security coverage research. |
+| Found | 2026-11-06 |
+| Evidence | OWASP LLM07, system prompt leakage. Our instructions are shown to the user, but no rule keeps a key or secret out of what a model is sent. |
+| Why it matters | A model can repeat its prompt, and a cloud service logs it. |
+| Suggestion | Widen SEC-PROMPT. |
+| Decision | Accept, rule added to code-standards.md, 2026-11-06. |
+
+### STD-010
+
+**No rule covers how the webview shows untrusted text or where it can go**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-CMD |
+| Note | From the security coverage research. |
+| Found | 2026-11-06 |
+| Evidence | SEC-CMD covers the CSP and capabilities. Rendering outside text as text only, and keeping the webview from navigating or opening a window, are under no rule (ASVS V3). The code holds today. |
+| Why it matters | A later change can add an HTML sink or a navigation and no rule names it. |
+| Suggestion | Add SEC-WEBVIEW. |
+| Decision | Accept, rule added to code-standards.md, 2026-11-06. |
+
+### STD-009
+
+**No rule asks that a check which fails refuses**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-CMD |
+| Note | From the security coverage research. |
+| Found | 2026-11-06 |
+| Evidence | No SEC- rule says a check that errors must refuse rather than allow. ASVS V15 asks for failing closed. ERR-017 read an error as nothing. |
+| Why it matters | A guard that errors open lets the action through. |
+| Suggestion | Add SEC-FAIL. |
+| Decision | Accept, rule added to code-standards.md, 2026-11-06. |
+
+### STD-008
+
+**No rule asks that a model or cloud service gets the least data a task needs**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-CLAIM |
+| Note | From the security coverage research, docs/research/security-review-coverage.md. |
+| Found | 2026-11-06 |
+| Evidence | SEC-CLAIM checks that the words match the code. The 2026-11-01 decision that the assistant sees only what a pressed control adds is under no SEC- rule. OWASP LLM02 and ASVS V14 ask for data minimisation. |
+| Why it matters | A topic or draft can carry more personal data than its task needs, and no review rule asks. |
+| Suggestion | Add SEC-MIN. |
+| Decision | Accept, rule added to code-standards.md, 2026-11-06. |
 
 ### DEP-012
 

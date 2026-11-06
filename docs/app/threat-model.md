@@ -36,12 +36,12 @@ Each row is a boundary. What crosses it is untrusted until the named check passe
 | Archive to parser | Takeout, mbox, vCard, iCal, filters, tar and zip records | Limits on size, count, and depth. Bad input does not panic. No path leaves its folder. | SEC-PARSE, SEC-PATH |
 | Backup to data folder | Every file and setting in a backup | A restored file is data. A setting from a backup decides nothing about where a secret goes, or what runs. | SEC-TRUST, SEC-PATH |
 | Server to app | Replies from mail servers, model servers, and tools | The same limits as a file. A reply cannot move a request to another host. | SEC-PARSE, SEC-NET |
-| App to server | Mail, questions, service names, and keys | Only to a host the user chose or the manifest lists, over TLS, or on this computer. | SEC-NET, SEC-CLAIM |
+| App to server | Mail, questions, service names, and keys | Only to a host the user chose or the manifest lists, over TLS, or on this computer, and only what the task needs. | SEC-NET, SEC-CLAIM, SEC-MIN |
 | App text to a protocol | IMAP and SMTP commands, CSV, Markdown, process arguments, SQL | Text from outside cannot change the structure it is put into. | SEC-INJECT |
-| Outside text to a model | Sender names, mail text, tool pages | Sent as marked data, with a limit. | SEC-PROMPT |
-| Model to app | A reply | Treated as untrusted text. It starts nothing, and is saved only by the user. | SEC-PROMPT, SEC-INJECT |
+| Outside text to a model | Sender names, mail text, tool pages, a pasted reply, a letter | Sent as marked data, with a limit. Only what the task needs, and no secret. | SEC-PROMPT, SEC-MIN |
+| Model to app | A reply | Treated as untrusted text. It starts nothing, shows as text, and is saved only by the user. | SEC-PROMPT, SEC-INJECT, SEC-WEBVIEW |
 | Web page to the catalog tool's model | What a page tells the model | The model holds web tools only, in an empty folder, with no settings, no saved session, and only our system prompt. The tool writes replies, for the ids in the batch, and a draft ships only after review. | SEC-MODEL, SEC-PROMPT |
-| Webview to core | Tauri commands | Each command checks the plugin and its manifest. The CSP and capabilities allow only what is used. | SEC-CMD |
+| Webview to core | Tauri commands | Each command checks the plugin and its manifest, and a check that fails refuses. The CSP and capabilities allow only what is used, and the webview cannot navigate away. | SEC-CMD, SEC-FAIL, SEC-WEBVIEW |
 | App to disk | Data folder, temp files, exports, logs | Readable only by the user. Credentials are never there, and personal data is not in logs. Delete really deletes. | SEC-STORE, SEC-SECRET |
 | Internet to program | App updates, the runner, models | Only signed or pinned bytes run. | SEC-SUPPLY |
 | Screen to user | What the app says about where data goes | The words match what the code does. | SEC-CLAIM |

@@ -53,6 +53,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 ## Not tied to a chunk yet
 
+- **Full deep security review.** Ken chose one, security pass only, with both fuzzers, on 2026-11-06, and stopped it before the scanners finished, to run later. Every review before was a diff run, and the fuzzers have not run since 2026-11-03. See [the research](../research/security-review-coverage.md).
 - **Deep screen review after chunk 33.** ui-kit's ListDetail now takes its list width from a variable, which Downlink narrows beside the assistant panel. The 169 screens it reaches were not shot at chunk 33 (Ken, 2026-11-06). The next deep run covers them.
 - **Rewording the other Downlink letters.** Chunk 33 rewords only the request letter (DR-20, decided 2026-11-06). The reminder, complaint, and ID reply each have their own required lines, and wait for a real need.
 - **Date fields in the US order.** On Downlink's send, mark, dates, and reminder steps the date field shows `05/14/2026`, while the frames write the day first. Found in the deep screen review of 2026-11-06, `dr-requests-mark` and others.

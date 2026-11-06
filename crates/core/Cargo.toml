@@ -35,3 +35,6 @@ fast-backup-tests = []
 [dev-dependencies]
 tempfile.workspace = true
 freeorbit-core = { path = ".", features = ["fast-backup-tests"] }
+
+[lints]
+workspace = true
