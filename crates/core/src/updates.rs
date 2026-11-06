@@ -3,8 +3,9 @@
 //!
 //! The check compares a plugin's manifest with what was approved, so it does
 //! not depend on where the plugin came from. Accounts and hosts count, since
-//! they reach outside this computer. A storage line or an optional AI action is
-//! not a reason to hold a plugin back.
+//! they reach outside this computer, and so do lists handed to or taken from
+//! another plugin. A storage line or an optional AI action is not a reason to
+//! hold a plugin back.
 
 use freeorbit_plugin_api::{AccountAccess, Manifest};
 use rusqlite::{params, Connection};
@@ -33,7 +34,30 @@ fn required_lines(manifest: &Manifest) -> Vec<(String, String)> {
             format!("Network: {}", host.reason),
         )
     });
-    accounts.chain(hosts).collect()
+    // A list handed to or taken from another plugin stays on this computer,
+    // but it is a new way for data to move, so it is asked about (APP-37, SEC-051).
+    let hands_over = manifest.hands_over.iter().map(|kind| {
+        (
+            format!("hands-over:{}:{}", kind.kind, kind.fields.join(",")),
+            format!("Hands over: {}", kind.label),
+        )
+    });
+    let takes = manifest.takes.iter().map(|kind| {
+        (
+            format!(
+                "takes:{}:{}:{}",
+                kind.kind,
+                kind.fields.join(","),
+                kind.from.join(",")
+            ),
+            format!("Takes: {}", kind.label),
+        )
+    });
+    accounts
+        .chain(hosts)
+        .chain(hands_over)
+        .chain(takes)
+        .collect()
 }
 
 /// Store every required line as approved.

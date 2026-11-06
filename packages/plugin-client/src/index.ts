@@ -16,6 +16,15 @@ export {
   openAssistantPanel,
   useAssistantActions,
 } from "./assistant";
+export {
+  notifyHandoverSent,
+  onHandoverSent,
+  onOpenHandover,
+  openHandover,
+  useHandoverTargets,
+  type HandoverDone,
+  type HandoverRequest,
+} from "./handover";
 export { useHiddenHelp } from "./help";
 export { errorText, formatBytes, isWebAddress, longDate, percent } from "./format";
 export { openPart, partHref } from "./parts";

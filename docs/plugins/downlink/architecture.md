@@ -113,9 +113,10 @@ The plugin never sends anything (DR-08).
 
 APP-37 is the app's piece. GM-33 sends and DR-05 receives. All three are built in one chunk (decided 2026-11-04).
 
-- **Declared.** A manifest declares what it sends and receives: a kind, here `services`, and its fields, here `name` and `domains`. Core refuses a kind or field outside both declarations.
+- **Declared.** A manifest declares what it `hands_over` and `takes`: a kind, here `services`, and its fields, here `name` and `domains`. A `takes` entry may name the plugins it takes from, here `uplink`.
+- **Pair rule.** Core offers and allows a hand-over only when the sender hands the kind over, the receiver takes it from that sender, and they share a field. An update that adds either line is held until the user accepts it (APP-05).
 - **Offer.** The sending plugin returns its items through a new plugin trait method. Core shows them in `app-handover`, item by item and field by field.
-- **Pass.** On approval, core drops any undeclared field, and gives the receiving plugin a copy through a second trait method, once. Neither plugin gets the other's context.
+- **Pass.** On approval, the dialog sends back each ticked item with the fields it showed. Core asks the sender again and refuses if any item changed, drops any undeclared field, and gives the receiving plugin a copy through a second trait method, once. Neither plugin gets the other's context.
 - **Receive.** Downlink adds each new service as a company, matched against the list, and records the hand-over. A service already on the list is not added twice.
 
 The two trait methods and the manifest lines are new in `crates/plugin-api` (decided 2026-11-04). They are the shape a sandboxed format would keep.

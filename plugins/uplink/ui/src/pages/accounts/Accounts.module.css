@@ -37,9 +37,18 @@
   min-height: 0;
 }
 
-.export {
+.tabActions {
+  display: flex;
+  flex-wrap: wrap;
   align-self: center;
+  gap: var(--space-2);
   margin-left: auto;
+}
+
+.export {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-small);
   background: var(--color-surface-raised);
@@ -70,4 +79,31 @@
 .tabs [aria-selected="true"] .tabStatus {
   color: var(--color-text);
   font-weight: 600;
+}
+
+/* app-handover-sent: the line under the tabs once a hand-over went. */
+.sentLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+  font-size: var(--font-size-small);
+}
+
+.sentLine > :last-child {
+  margin-left: auto;
+}
+
+.sentTitle {
+  font-weight: 600;
+}
+
+.sentDetail {
+  min-width: 0;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
 }

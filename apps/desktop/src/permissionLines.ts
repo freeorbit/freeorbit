@@ -1,6 +1,7 @@
 import type {
   AccountRequest,
   AiAction,
+  HandoverKind,
   HostRequest_Serialize,
   Manifest_Serialize,
   ToolUse,
@@ -8,7 +9,7 @@ import type {
 
 /** One line of "what it will use", built from any plugin manifest (APP-04). */
 export interface PermissionLine {
-  /** `account:<id>`, `host:<id>`, `storage:<index>`, `ai:<id>`, or `tool:<id>`. */
+  /** `account:<id>`, `host:<id>`, `storage:<index>`, `hands-over:<kind>`, `takes:<kind>`, `ai:<id>`, or `tool:<id>`. */
   id: string;
   title: string;
   detail?: string;
@@ -23,6 +24,8 @@ export function permissionLines(manifest: Manifest_Serialize): PermissionLine[] 
     ...manifest.accounts.map(accountLine),
     ...manifest.hosts.map(hostLine),
     ...manifest.storage.map(storageLine),
+    ...(manifest.hands_over ?? []).map((kind) => handoverLine("hands-over", kind)),
+    ...(manifest.takes ?? []).map((kind) => handoverLine("takes", kind)),
     ...manifest.ai_actions.map(aiLine),
     ...manifest.tool_uses.map(toolLine),
   ];
@@ -63,6 +66,20 @@ function storageLine(text: string, index: number): PermissionLine {
   return {
     id: `storage:${index}`,
     title: text,
+    trailing: "Local",
+    optional: false,
+  };
+}
+
+/** A list it can hand to, or take from, another plugin. Only what you approve goes (APP-37). */
+function handoverLine(way: "hands-over" | "takes", kind: HandoverKind): PermissionLine {
+  return {
+    id: `${way}:${kind.kind}`,
+    title: kind.label,
+    detail:
+      way === "hands-over"
+        ? "You see each item before it goes, and nothing goes until you approve. It stays on this computer."
+        : "Only what you approve in the other plugin arrives. It stays on this computer.",
     trailing: "Local",
     optional: false,
   };

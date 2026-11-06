@@ -64,6 +64,11 @@ kind = "read-page"
 label = "Read a web page"
 sends = "Sends up to 3 addresses from that search."
 
+[[hands_over]]
+kind = "services"
+label = "The services on your checklist, each with its name and domains, to a plugin you pick, when you send them"
+fields = ["name", "domains"]
+
 [recommended_model]
 id = "gemma-4-e4b"
 reason = "It suits this plugin's guides and drafts."

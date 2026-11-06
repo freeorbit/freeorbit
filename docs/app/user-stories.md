@@ -172,6 +172,7 @@ Acceptance:
 
 - A plugin can offer a hand-over to another installed plugin, such as Uplink's services to Downlink (GM-33, DR-05). The offer names the plugin it goes to. It is shown only when that plugin is installed and on.
 - Before anything goes, I see exactly what will be passed, item by item and field by field, and I can leave items out. Nothing is passed until I approve.
+- Once I approve, the app says how many items went and offers to open the receiving plugin. The receiving plugin says how many were new.
 - The app passes a copy. The receiving plugin gets only what I approved, once. Neither plugin can read the other's storage, then or later (APP-28).
 - Each plugin declares, at install, what it can send and what it can receive (APP-04). A hand-over outside what was declared is refused.
 - A hand-over is local. Nothing leaves the machine.

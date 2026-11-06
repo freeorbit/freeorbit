@@ -24,6 +24,7 @@ mod services {
     pub(crate) mod export;
     pub(crate) mod guide;
     pub(crate) mod guide_proposal;
+    pub(crate) mod handover;
     pub(crate) mod placement;
     pub(crate) mod scan;
 }
@@ -35,8 +36,8 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 use freeorbit_plugin_api::{
-    AssistantDraft, AssistantProposal, AssistantTopic, CoreStep, JobRun, JobSnapshot, Manifest,
-    Migration, Plugin, PluginContext, PluginError, ProposalAsk,
+    AssistantDraft, AssistantProposal, AssistantTopic, CoreStep, HandoverItem, JobRun, JobSnapshot,
+    Manifest, Migration, Plugin, PluginContext, PluginError, ProposalAsk,
 };
 
 pub use assistant::{
@@ -194,6 +195,14 @@ impl Plugin for Uplink {
         read: &[String],
     ) -> Result<(), PluginError> {
         services::guide_proposal::save(ctx, subject, reply, read)
+    }
+
+    fn handover_offer(
+        &self,
+        ctx: &PluginContext,
+        kind: &str,
+    ) -> Result<Vec<HandoverItem>, PluginError> {
+        services::handover::offer(ctx, kind)
     }
 
     fn run_step(&self, ctx: &PluginContext, step: &str) -> Result<(), PluginError> {

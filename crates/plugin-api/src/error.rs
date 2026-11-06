@@ -10,6 +10,8 @@ pub enum ManifestError {
     BadStoryPrefix(String),
     #[error("`{0}` is declared twice")]
     Duplicate(String),
+    #[error("hand-over `{0}` needs a lowercase kind and distinct lowercase fields")]
+    BadHandover(String),
 }
 
 #[derive(Debug, thiserror::Error)]

@@ -12,9 +12,9 @@ Each area has a row in this table and a section under [Area details](#area-detai
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 |
-| [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 |
-| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 26 next |
+| [App](#app) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: APP-37 waits on the screen review |
+| [Uplink](#uplink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | In progress: GM-33 waits on the screen review |
+| [Downlink](#downlink) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 26 waits on the screen review |
 
 ## Chunks
 
@@ -29,13 +29,14 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### Waiting
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Waiting | Built and deep reviewed 2026-11-06 on `app/chunk-26-handover`, with 13 findings fixed or in hand. Waits on the chunk-end screen review, which Ken paused to change the process. The seven hand-over screens were checked and accepted. |
 
 ### Not started
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 26. Hand-over | APP-37, GM-33, DR-05 | App, Uplink, Downlink | The app's hand-over between plugins, with Uplink sending its services and Downlink receiving them. | None | Not started | Last in Downlink's order (decided 2026-11-04). After chunk 32. |
 | 33. Downlink assistant | DR-18, DR-19, DR-20 | Downlink | Reading a reply, questions about rights, and a reworded letter checked against its required lines. | None | Not started | After chunk 26. |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 
@@ -60,6 +61,7 @@ History:
 - 2026-11-04: chunk 19e built and reviewed. It waits on its first real run, `v0.1.0-rc.2`.
 - 2026-11-04: chunk 19e done: `v0.1.0-rc.2` signed, staged, and published as a pre-release.
 - 2026-11-06: the `release` skill and `pnpm release:check` walk each release, and the notes have a template.
+- 2026-11-06: `app-handover` redrawn with every row in a scrolling list, and `app-handover-sent` accepted, with an after-send line in APP-37.
 
 Why this order:
 
@@ -148,6 +150,9 @@ History:
 - 2026-11-05: chunk 32 done: the CSV export of every request or what a removal takes, Remove on every request and company with its dialog, and secure delete for every database. Light review, with MOD-073 and ERR-014 fixed in the chunk.
 - 2026-11-05: chunk 34 done: every Uplink and app frame checked beside the app with the one screen check. The Uplink overview gained its state lines, Accounts progress, and named next steps; Move opens on the step waiting on you; tabs, group heads, the scan list, and part panels match their frames. The catalog, IMAP, and setup frames were redrawn from the app. Review deferred.
 - 2026-11-05: the second E2E run's 19 findings fixed (E2E-003 to E2E-021): letter autosave and date, late part answers, ID dates and a second ask, dated reminder and reply marks, the reference and refusal reason in later letters, the header counts, and Add a company checks. Four frames redrawn, and the test-data spec says D3 and D6 run on the shipped list.
+- 2026-11-06: chunk 26 started, the hand-over from Uplink.
+- 2026-11-06: `dr-prepare-from-uplink` redrawn and accepted: no skipped row arrives, and an added row has no domain.
+- 2026-11-06: chunk 26 built: the declared hand-over in core, Uplink's offer, Downlink's receiver with domain-then-name matching, the dialog and the sent line, and three scenarios. Deep review: twelve findings fixed in the chunk, DEP-012 accepted as risk, and MOD-081's Downlink part left as its own task. Waits on the screen review.
 
 Why this order: the plugin and where the user lives come first, because every deadline needs a law. Companies come next, then the letter, then the wait, because each needs the one before. The overview is whole once requests can be late. Follow-up and records reuse the request history. The hand-over waits until Downlink's journey works without it. The assistant is last, as an opt-in.
 

@@ -13,10 +13,13 @@ mod residence;
 
 use std::sync::OnceLock;
 
-use freeorbit_plugin_api::{Manifest, Migration, Plugin, PluginContext, PluginError};
+use freeorbit_plugin_api::{
+    HandoverFields, HandoverReceipt, Manifest, Migration, Plugin, PluginContext, PluginError,
+};
 use serde::Serialize;
 use specta::Type;
 
+pub use companies::handover::{last as last_handover, Handover};
 pub use companies::list::{
     parse as parse_company_list, shipped as shipped_companies, CompanyList, ListedCompany,
 };
@@ -78,6 +81,17 @@ impl Plugin for Downlink {
 
     fn migrations(&self) -> &'static [Migration] {
         migrations::MIGRATIONS
+    }
+
+    fn handover_receive(
+        &self,
+        ctx: &PluginContext,
+        kind: &str,
+        from: &str,
+        day: &str,
+        items: &[HandoverFields],
+    ) -> Result<HandoverReceipt, PluginError> {
+        companies::handover::receive(ctx, kind, from, day, items)
     }
 }
 

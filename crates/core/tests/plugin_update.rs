@@ -135,3 +135,20 @@ fn the_update_check_is_off_until_the_user_allows_it() {
     assert!(core.update_check_allowed().unwrap());
     assert!(core.last_update_check().unwrap().is_some());
 }
+
+#[test]
+fn a_new_hand_over_line_holds_the_plugin_until_it_is_accepted() {
+    let dir = tempfile::tempdir().unwrap();
+    open_with(dir.path(), BASE).install("sample", &[]).unwrap();
+
+    let takes = "\n[[takes]]\nkind = \"services\"\nlabel = \"Services from Uplink\"\nfields = [\"name\"]\nfrom = [\"uplink\"]\n";
+    let core = open_with(
+        dir.path(),
+        &format!("{BASE}{takes}").replace("0.1.0", "0.2.0"),
+    );
+    let plugin = summary(&core);
+    assert!(!plugin.enabled);
+    assert_eq!(plugin.new_lines, ["Takes: Services from Uplink"]);
+    core.accept_new_lines("sample").unwrap();
+    assert!(summary(&core).enabled);
+}

@@ -9,3 +9,9 @@ storage = [
   "The companies on your list, with their privacy contacts, and the name and account you use with each.",
   "Each request: what you asked, the letter as sent, its dates, its statuses, and your notes. Nothing is sent anywhere, and there is no telemetry.",
 ]
+
+[[takes]]
+kind = "services"
+label = "Services you send from Uplink, each with its name and domains, when you send them"
+fields = ["name", "domains"]
+from = ["uplink"]

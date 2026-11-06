@@ -247,8 +247,26 @@ label.row {
   min-height: 0;
 }
 
-.step > .rows {
+.step > .rows,
+.lists {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+}
+
+/* dr-prepare-from-uplink: the line saying what arrived from Uplink, and when. */
+.arrived {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+  font-size: var(--font-size-small);
+}
+
+.arrivedTitle {
+  font-weight: 600;
 }

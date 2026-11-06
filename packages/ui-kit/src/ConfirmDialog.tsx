@@ -18,6 +18,7 @@ export function ConfirmDialog({
   confirmDisabled = false,
   tone = "danger",
   extra,
+  head,
   onConfirm,
   onCancel,
   onDismiss = onCancel,
@@ -33,6 +34,8 @@ export function ConfirmDialog({
   tone?: "danger" | "primary";
   /** A quiet action before Cancel that leaves the dialog open, such as "Export first". */
   extra?: { label: string; onClick: () => void };
+  /** Shown above the title, such as two plugins' icons for a hand-over. */
+  head?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
   onDismiss?: () => void;
@@ -58,6 +61,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-title"
       >
+        {head}
         <h2 id="confirm-title" className={styles.title}>
           {title}
         </h2>

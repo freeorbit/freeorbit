@@ -1,0 +1,238 @@
+import { useEffect, useState } from "react";
+
+import { commands, errorText, type Handover, type ListSearch, type MyCompany, unwrap } from "@freeorbit/plugin-client";
+import { Button, Icon } from "@freeorbit/ui-kit";
+
+import { arrivedDetail, arrivedTitle, matchLine, mineLine, uplinkGroups, uplinkLine } from "../companyLines.ts";
+import styles from "./Companies.module.css";
+
+/** The shipped list's matches for what the user typed, read as they type (DR-03). */
+export function useListSearch(query: string, onError: (text: string) => void): ListSearch | null {
+  const [found, setFound] = useState<ListSearch | null>(null);
+  useEffect(() => {
+    if (!query.trim()) {
+      setFound(null);
+      return;
+    }
+    let gone = false;
+    unwrap(commands.downlinkSearchCompanies(query))
+      .then((next) => {
+        if (!gone) setFound(next);
+      })
+      .catch((err) => {
+        if (!gone) onError(errorText(err));
+      });
+    return () => {
+      gone = true;
+    };
+  }, [query]);
+  return found;
+}
+
+/**
+ * The lists while the search is empty: after a hand-over, the services from
+ * Uplink and then the rest, scrolling as one so none is squeezed (DR-03 to DR-05).
+ */
+export function CompanyLists({
+  companies,
+  handover,
+  busy,
+  onEdit,
+  onRemove,
+}: {
+  companies: MyCompany[];
+  handover: Handover | null;
+  busy: boolean;
+  onEdit: (company: MyCompany) => void;
+  onRemove: (company: MyCompany) => void;
+}) {
+  if (!handover) {
+    return <YourList companies={companies} hasUplink={false} busy={busy} onEdit={onEdit} onRemove={onRemove} />;
+  }
+  return (
+    <div className={styles.lists}>
+      <FromUplink handover={handover} companies={companies} busy={busy} onEdit={onEdit} />
+      <YourList companies={uplinkGroups(companies).rest} hasUplink busy={busy} onEdit={onEdit} onRemove={onRemove} />
+    </div>
+  );
+}
+
+/** Search results to pick from (DR-03). */
+export function Results({
+  found,
+  picked,
+  onPicked,
+  onListed,
+}: {
+  found: ListSearch | null;
+  picked: string[];
+  onPicked: (next: string[]) => void;
+  onListed: (name: string) => void;
+}) {
+  if (!found) return <p className={styles.empty}>Searching…</p>;
+  if (found.matches.length === 0) {
+    return <p className={styles.empty}>No company in the list matches. You can add it yourself.</p>;
+  }
+  return (
+    <>
+      <ul className={styles.rows}>
+        {found.matches.map((match) => {
+          const on = match.onList || picked.includes(match.slug);
+          return (
+            <li key={match.slug}>
+              <label className={match.onList ? `${styles.row} ${styles.off}` : styles.row}>
+                <input
+                  type="checkbox"
+                  checked={on}
+                  disabled={match.onList}
+                  onChange={() =>
+                    onPicked(on ? picked.filter((slug) => slug !== match.slug) : [...picked, match.slug])
+                  }
+                />
+                <span className={styles.grow}>
+                  <span className={styles.name}>{match.name}</span>
+                  <span className={styles.detail}>{matchLine(match)}</span>
+                </span>
+                {match.onList ? (
+                  <button type="button" className={styles.link} onClick={() => onListed(match.name)}>
+                    On your list
+                  </button>
+                ) : (
+                  <span className={styles.accent}>{picked.includes(match.slug) ? "Picked" : ""}</span>
+                )}
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      {found.more > 0 && (
+        <p className={styles.muted}>
+          {found.more} more match. Type more of the name to narrow the list.
+        </p>
+      )}
+    </>
+  );
+}
+
+/** How many matched rows show before "N more matched". */
+const MATCHED_SHOWN = 3;
+
+/**
+ * dr-prepare-from-uplink: the last hand-over, then the services from Uplink,
+ * matched or asking for a contact (DR-05). Downlink did not read Uplink.
+ */
+function FromUplink({
+  handover,
+  companies,
+  busy,
+  onEdit,
+}: {
+  handover: Handover;
+  companies: MyCompany[];
+  busy: boolean;
+  onEdit: (company: MyCompany) => void;
+}) {
+  const [allMatched, setAllMatched] = useState(false);
+  const { matched, needContact } = uplinkGroups(companies);
+  const shown = allMatched ? matched : matched.slice(0, MATCHED_SHOWN);
+  return (
+    <>
+      <div className={styles.arrived} role="status">
+        <Icon name="mail" />
+        <span className={styles.arrivedTitle}>{arrivedTitle(handover)}</span>
+        <span className={styles.detail}>{arrivedDetail(handover)}</span>
+      </div>
+      {matched.length > 0 && (
+        <>
+          <div className={styles.label}>Matched to the company list</div>
+          <ul className={styles.rows}>
+            {shown.map((company) => (
+              <li key={company.id} className={styles.row}>
+                <span className={styles.grow}>
+                  <span className={styles.name}>{company.name}</span>
+                  <span className={styles.detail}>{uplinkLine(company)}</span>
+                </span>
+                <span className={styles.muted}>From Uplink</span>
+              </li>
+            ))}
+            {matched.length > shown.length && (
+              <li className={styles.row}>
+                <button type="button" className={styles.link} onClick={() => setAllMatched(true)}>
+                  {matched.length - shown.length} more matched
+                </button>
+              </li>
+            )}
+          </ul>
+        </>
+      )}
+      {needContact.length > 0 && (
+        <>
+          <div className={styles.label}>No contact yet</div>
+          <ul className={styles.rows}>
+            {needContact.map((company) => (
+              <li key={company.id} className={styles.row}>
+                <span className={styles.grow}>
+                  <span className={styles.name}>{company.name}</span>
+                  <span className={styles.detail}>{uplinkLine(company)}</span>
+                </span>
+                <Button disabled={busy} onClick={() => onEdit(company)}>
+                  Add a contact
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.note}>
+            A letter can be written once a company has a contact. Downlink did not read Uplink: you sent this list from
+            there.
+          </p>
+        </>
+      )}
+    </>
+  );
+}
+
+/** The companies on the user's list, while the search is empty (DR-03, DR-04). */
+function YourList({
+  companies,
+  hasUplink,
+  busy,
+  onEdit,
+  onRemove,
+}: {
+  companies: MyCompany[];
+  /** The services from Uplink show above, so an empty rest says nothing. */
+  hasUplink: boolean;
+  busy: boolean;
+  onEdit: (company: MyCompany) => void;
+  onRemove: (company: MyCompany) => void;
+}) {
+  if (companies.length === 0) {
+    if (hasUplink) return null;
+    return <p className={styles.empty}>No companies yet. Search the list, or add one that is not listed.</p>;
+  }
+  return (
+    <>
+      <div className={styles.label}>Your list</div>
+      <ul className={styles.rows}>
+        {companies.map((company) => (
+          <li key={company.id} className={styles.row}>
+            <span className={styles.grow}>
+              <span className={styles.name}>{company.name}</span>
+              <span className={styles.detail}>{mineLine(company)}</span>
+            </span>
+            {company.editable && (
+              <span className={styles.buttons}>
+                <Button disabled={busy} onClick={() => onEdit(company)}>
+                  Edit
+                </Button>
+                <Button disabled={busy} onClick={() => onRemove(company)}>
+                  Remove
+                </Button>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

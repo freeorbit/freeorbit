@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ListMatch, MyCompany } from "@freeorbit/plugin-client";
+import type { Handover, ListMatch, MyCompany } from "@freeorbit/plugin-client";
 
-import { contactLine, countLine, matchLine, mineLine, monthYear } from "./companyLines.ts";
+import {
+  arrivedDetail,
+  arrivedTitle,
+  contactLine,
+  countLine,
+  matchLine,
+  mineLine,
+  monthYear,
+  uplinkGroups,
+  uplinkLine,
+} from "./companyLines.ts";
 import { today } from "./today.ts";
 
 const contact = (over: object) => ({ email: null, form: null, postal: null, ...over });
@@ -33,4 +43,26 @@ test("your list says where each company came from, and counts the ones you added
 
 test("today is the local calendar day", () => {
   assert.equal(today(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
+});
+
+test("companies from Uplink split into matched and needing a contact, with their domains (DR-05)", () => {
+  const company = (id: number, origin: string, checked: string | null, email: string | null, domains: string[]) =>
+    ({ id, name: `C${id}`, contact: contact({ email }), origin, checked, domains, matched: checked !== null, editable: checked === null }) as MyCompany;
+  const matched = company(1, "uplink", "2026-11-05", "privacy@brightcart.example", ["brightcart.example"]);
+  const lumen = company(2, "uplink", null, null, []);
+  const own = company(3, "own", null, "a@a.example", []);
+  const groups = uplinkGroups([matched, lumen, own]);
+  assert.deepEqual(
+    [groups.matched, groups.needContact, groups.rest].map((group) => group.map((c) => c.id)),
+    [[1], [2], [3]],
+  );
+  assert.equal(uplinkLine(matched), "brightcart.example · privacy@brightcart.example");
+  assert.equal(uplinkLine(lumen), "No domain · not in the company list");
+});
+
+test("the hand-over line says how many came, when, and how many were here already", () => {
+  const handover: Handover = { received: "2026-11-04", sent: 11, added: 9, already: 2 };
+  assert.equal(arrivedTitle(handover), "11 services arrived from Uplink");
+  assert.equal(arrivedDetail(handover), "4 Nov 2026 · names and domains only · 2 were already here");
+  assert.equal(arrivedDetail({ ...handover, already: 0 }), "4 Nov 2026 · names and domains only");
 });

@@ -81,6 +81,12 @@ pub fn all() -> Vec<Scenario> {
             states: &["residence-uncovered"],
             build: residence_uncovered,
         },
+        Scenario {
+            name: "downlink-handover-received",
+            about: "The UK, with Bright Kettle added by hand, then D5's payload 1 from Uplink: 16 services, some matched to the list and some asking for a contact (uplink-handover-received).",
+            states: &["uplink-handover-received"],
+            build: handover_received,
+        },
     ];
     list.extend(super::seeded::all());
     list
@@ -136,6 +142,63 @@ fn companies_picked(core: &Core) -> Result<(), CoreError> {
         postal: String::new(),
     };
     downlink::save_own(&ctx, None, &own, today)?;
+    Ok(())
+}
+
+/// D5's payload 1, as Downlink receives it. One service carries U-X's extra
+/// fields, which Downlink drops: core would drop them first.
+pub(super) fn payload_one() -> Vec<freeorbit_plugin_api::HandoverFields> {
+    let item = |name: &str, domains: &[&str]| {
+        std::collections::BTreeMap::from([
+            ("name".to_owned(), vec![name.to_owned()]),
+            (
+                "domains".to_owned(),
+                domains.iter().map(|d| d.to_string()).collect(),
+            ),
+        ])
+    };
+    let mut canary = item("Pebble Post", &["pebblepost.test"]);
+    for field in ["status", "count", "address", "guide"] {
+        canary.insert(field.to_owned(), vec!["DLCANARY-D5-1".to_owned()]);
+    }
+    vec![
+        item("Netflix", &["netflix.com"]),
+        item("SPOTIFY AB", &["Spotify.com"]),
+        item("GitHub", &["mail.github.com"]),
+        item("Bücherregal", &["xn--bcher-kva.test"]),
+        item("Bright Kettle", &["brightkettle.test"]),
+        item("Quillpost", &["quillpost.test"]),
+        item("Tallyho Tickets", &["tallyho-tickets.test"]),
+        item("Fernhollow Games", &["fernhollow.test"]),
+        item(
+            "Orbit Cinemas",
+            &["orbitcinemas.test", "tickets.orbitcinemas.test"],
+        ),
+        canary,
+        item("Nameless Lane", &[]),
+        item("Quillpost", &["quillpost.test"]),
+        item("Deliveroo", &["tesco.com"]),
+        item("Amazon UK", &["mail.amazon.co.uk"]),
+        item("eBay UK", &["ebay.co.uk"]),
+        item("Not Bright Kettle", &["notbrightkettle.test"]),
+    ]
+}
+
+/// D5: the hand-over from Uplink arrived, on top of residence-set-no-companies
+/// with Bright Kettle on the list. It goes straight to Downlink, as only the
+/// payload is under test here (APP-37 and GM-33 are tested in Uplink's D21).
+fn handover_received(core: &Core) -> Result<(), CoreError> {
+    use freeorbit_plugin_api::Plugin;
+
+    live_in(core, "GB", None)?;
+    own_company(core, "Bright Kettle", "privacy@brightkettle.test")?;
+    downlink::Downlink::new().handover_receive(
+        &core.context(DOWNLINK)?,
+        "services",
+        "uplink",
+        TODAY,
+        &payload_one(),
+    )?;
     Ok(())
 }
 
@@ -373,6 +436,29 @@ mod tests {
         let scenario = all().into_iter().find(|s| s.name == name).unwrap();
         (scenario.build)(&core).unwrap();
         (dir, core)
+    }
+
+    #[test]
+    fn the_hand_over_adds_each_new_service_once_and_keeps_no_canary() {
+        let (_dir, core) = build("downlink-handover-received");
+        let ctx = core.context(DOWNLINK).unwrap();
+        let mine = downlink::my_companies(&ctx).unwrap();
+        // Bright Kettle and the second Quillpost were already there.
+        assert_eq!(mine.len(), 15);
+        let from_uplink = mine
+            .iter()
+            .filter(|company| company.origin == downlink::Origin::Uplink)
+            .count();
+        assert_eq!(from_uplink, 14);
+        let last = downlink::last_handover(&ctx).unwrap().unwrap();
+        assert_eq!((last.sent, last.added, last.already), (16, 14, 2));
+        let has = |name: &str| mine.iter().find(|company| company.name == name).unwrap();
+        assert!(has("Netflix").contact.email.is_some() || has("Netflix").contact.form.is_some());
+        assert!(has("GitHub").checked.is_some());
+        assert!(has("Nameless Lane").domains.is_empty());
+        assert!(has("eBay UK").checked.is_none());
+        assert!(has("Not Bright Kettle").checked.is_none());
+        assert!(!format!("{mine:?}").contains("DLCANARY"));
     }
 
     #[test]

@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./format": "./src/format.ts",
-    "./parts": "./src/parts.ts"
+    "./parts": "./src/parts.ts",
+    "./today": "./src/today.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

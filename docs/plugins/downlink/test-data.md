@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [test-data-rules.md](test-data-rules.md) on 2026-11-04. Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-11-05
+Updated: 2026-11-06
 
 ## Sources
 
@@ -424,12 +424,12 @@ A passing run shows the following:
 | U1 | `netflix.com` against the list's `netflix.com`. Match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
 | U2 | `Spotify.com`, mixed case. Match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
 | U3 | `mail.github.com`, a subdomain of a list domain. Matches GitHub by registered domain. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
-| U4 | `xn--bcher-kva.test` against a list entry `bücher.test`. Match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U4 | `xn--bcher-kva.test` against a list entry `bücher.test`. Match. | DR-05 | unit |
 | U5 | "Netflix" with `netflix.test`. No domain matches, so the name matches Netflix. Run on its own. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
 | U6 | An empty domain list. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
 | U7 | A duplicate inside one payload. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
-| U8 | "Deliveroo" with `tesco.com`. The domain matches Tesco and the name matches Deliveroo. The domain wins. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
-| U9 | `mail.amazon.co.uk`, under a two-part public suffix. Matches Amazon (`amazon.co.uk`). | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
+| U8 | "Deliveroo" with `tesco.com`. The domain matches Tesco and the name matches Deliveroo. The domain wins. | DR-05 | unit |
+| U9 | `mail.amazon.co.uk`, under a two-part public suffix. Matches Amazon (`amazon.co.uk`). | DR-05 | unit |
 | U10 | `ebay.co.uk`. It shares only the public suffix `co.uk` with Amazon. No match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
 | U11 | `notbrightkettle.test`. It ends with `brightkettle.test` as a string, but its registered domain is different. No match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
 | U-X | Extra fields carrying `DLCANARY-D5-1`. Must not be kept. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |

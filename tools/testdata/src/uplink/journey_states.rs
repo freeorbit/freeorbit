@@ -152,6 +152,18 @@ pub fn all() -> Vec<Scenario> {
             build: checklist_ready_to_export,
         },
         Scenario {
+            name: "gmail-downlink-ready",
+            about: "The D19 checklist, with Downlink installed and on, living in the United Kingdom with no companies (D21). Set the to do filter and collapse Shopping on screen, then Send to Downlink.",
+            states: &["gmail-downlink-ready"],
+            build: downlink_ready,
+        },
+        Scenario {
+            name: "gmail-downlink-sent",
+            about: "From gmail-downlink-ready, the first send went: Bright Loom left out and City Permits ticked, so Downlink holds 21 services (D21). Send again from here.",
+            states: &["gmail-downlink-sent"],
+            build: downlink_sent,
+        },
+        Scenario {
             name: "gmail-guides-after-update",
             about: "From gmail-guides-before-update, Netflix has an own guide saved against an older shipped guide, so it shows Our guide was updated.",
             states: &["gmail-guides-after-update"],
@@ -440,6 +452,47 @@ fn checklist_ready_to_export(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// D21: the D19 checklist, with Downlink on and no services in it yet.
+fn downlink_ready(core: &Core) -> Result<(), CoreError> {
+    checklist_ready_to_export(core)?;
+    core.install(freeorbit_downlink::ID, &[])?;
+    freeorbit_downlink::set_residence(&core.context(freeorbit_downlink::ID)?, "GB", None)?;
+    core.set_journey_place(UPLINK, "accounts", "checklist")?;
+    Ok(())
+}
+
+/// D21's first send: every row but Spotify, which is skipped, and Bright
+/// Loom, which is left out. City Permits is skipped and ticked.
+fn downlink_sent(core: &Core) -> Result<(), CoreError> {
+    downlink_ready(core)?;
+    let approved = approve_except(core, &["spotify.com", "bright-loom.test"])?;
+    core.handover_send(
+        UPLINK,
+        freeorbit_downlink::ID,
+        "services",
+        &approved,
+        crate::downlink::scenarios::TODAY,
+    )?;
+    Ok(())
+}
+
+/// Every offered row but `left_out`, as the dialog shows it.
+pub(super) fn approve_except(
+    core: &Core,
+    left_out: &[&str],
+) -> Result<Vec<freeorbit_core::HandoverApproved>, CoreError> {
+    Ok(core
+        .handover_offer(UPLINK, freeorbit_downlink::ID, "services")?
+        .items
+        .into_iter()
+        .filter(|item| !left_out.contains(&item.key.as_str()))
+        .map(|item| freeorbit_core::HandoverApproved {
+            key: item.key,
+            fields: item.fields,
+        })
+        .collect())
+}
+
 const OLDER_NETFLIX: &str = "\
 id = \"netflix\"
 name = \"Netflix\"
@@ -625,6 +678,88 @@ mod tests {
         assert!(at("clock-shop.test") < at("key-locker.test"));
         let status = gmail::scan_status(&core.context(UPLINK).unwrap(), None).unwrap();
         assert_eq!(status.order, ListOrder::Yours);
+    }
+
+    /// What Downlink holds, by name.
+    fn downlink_names(core: &Core) -> Vec<String> {
+        let ctx = core.context(freeorbit_downlink::ID).unwrap();
+        freeorbit_downlink::my_companies(&ctx)
+            .unwrap()
+            .into_iter()
+            .map(|company| company.name)
+            .collect()
+    }
+
+    #[test]
+    fn the_downlink_ready_state_offers_every_row_with_the_skipped_unticked() {
+        let (_dir, core) = build("gmail-downlink-ready");
+        let targets = core.handover_targets(UPLINK).unwrap();
+        assert_eq!(targets.len(), 1);
+        let offer = core
+            .handover_offer(UPLINK, freeorbit_downlink::ID, "services")
+            .unwrap();
+        assert_eq!(offer.items.len(), 23);
+        let unticked: Vec<&str> = offer
+            .items
+            .iter()
+            .filter(|item| !item.ticked)
+            .map(|item| item.key.as_str())
+            .collect();
+        assert_eq!(unticked.len(), 2, "{unticked:?}");
+        assert!(unticked.contains(&"spotify.com"));
+        let mut seen = std::collections::HashSet::new();
+        for item in &offer.items {
+            assert_eq!(item.fields.len(), 2);
+            for domain in &item.fields["domains"] {
+                assert!(!domain.contains('@'), "{domain}");
+                assert!(
+                    !domain.ends_with("example.com")
+                        && !domain.ends_with("example.org")
+                        && !domain.ends_with("example.net"),
+                    "{domain}"
+                );
+                for platform in ["substack.com", "mailchimp.com", "sendgrid.net"] {
+                    assert!(!domain.ends_with(platform), "{domain}");
+                }
+                assert!(seen.insert(domain.clone()), "{domain} belongs to two rows");
+            }
+        }
+        assert!(downlink_names(&core).is_empty());
+    }
+
+    #[test]
+    fn the_first_send_leaves_the_checklist_and_gives_downlink_21() {
+        let (_dir, ready) = build("gmail-downlink-ready");
+        let (_dir2, core) = build("gmail-downlink-sent");
+        assert_eq!(services(&core), services(&ready));
+        let names = downlink_names(&core);
+        assert_eq!(names.len(), 21, "{names:?}");
+        assert!(names.iter().any(|name| name == "Café Nord"));
+        assert!(names.iter().any(|name| name == "@Pier 9 | \"North, Dock\""));
+        // Nothing changed, so sending again adds nothing.
+        let keys = approve_except(&core, &["spotify.com", "bright-loom.test"]).unwrap();
+        let again = core
+            .handover_send(
+                UPLINK,
+                freeorbit_downlink::ID,
+                "services",
+                &keys,
+                "2026-05-15",
+            )
+            .unwrap();
+        assert_eq!(again.receipt.added, 0);
+        let with_loom = approve_except(&core, &["spotify.com"]).unwrap();
+        let third = core
+            .handover_send(
+                UPLINK,
+                freeorbit_downlink::ID,
+                "services",
+                &with_loom,
+                "2026-05-15",
+            )
+            .unwrap();
+        assert_eq!(third.receipt.added, 1);
+        assert_eq!(downlink_names(&core).len(), 22);
     }
 
     #[test]

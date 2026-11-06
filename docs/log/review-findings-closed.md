@@ -8,6 +8,19 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-012](#dep-012) | Low | accepted-risk | pin-utils is unmaintained, through async-imap | RUSTSEC-2026-0441 |
+| [MOD-065](#mod-065) | Low | verified | requests/ has 18 code files, and the Wait pieces form a group | plugins/downlink/ui/src/pages/requests |
+| [UI-009](#ui-009) | Medium | verified | An answer marked on a request kept by hand always reads "Answered in part" | plugins/downlink/backend/src/requests/view.rs:229 |
+| [MOD-069](#mod-069) | Low | verified | The list and overview work out the reminder and complaint rules again, and disagree with Rust | plugins/downlink/ui/src/pages/requests/follow/followLines.ts:17 |
+| [ERR-013](#err-013) | Low | verified | The close dialog's default check has no error path, and its label repeats the six months | plugins/downlink/ui/src/pages/requests/follow/CloseDialog.tsx:36 |
+| [MOD-070](#mod-070) | Low | verified | view::request and mark are over the function limit | plugins/downlink/backend/src/requests/view.rs:343 |
+| [TEST-007](#test-007) | Low | verified | Where a sent request opens, and the path's statuses, have no test | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:28 |
+| [CMT-017](#cmt-017) | Low | verified | Store helpers and the downlink Overview lack their comment | plugins/downlink/backend/src/requests/store.rs:32 |
+| [ERR-015](#err-015) | Medium | verified | A failed letter save is marked as kept, so the next Back or Next skips the retry | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:43 |
+| [MOD-076](#mod-076) | Low | verified | The regulator's reference line is built by replacing "with you" in a law-file string | plugins/downlink/backend/src/requests/follow.rs:392 |
+| [MOD-077](#mod-077) | Info | verified | owes_answer and days_late now decide "owes an answer" in two places | plugins/downlink/backend/src/requests/progress.rs:266 |
+| [CMT-019](#cmt-019) | Info | verified | removeLines has no comment | plugins/downlink/ui/src/pages/records/removeLines.ts:18 |
+| [MOD-075](#mod-075) | Low | verified | follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes | plugins/downlink/backend/src/requests/follow.rs |
 | [ARCH-009](#arch-009) | Info | rejected | Target lives in export.rs though removal also uses it | plugins/downlink/backend/src/export.rs:26 |
 | [E2E-018](#e2e-018) | Low | verified | Nothing is ticked on Ask, though the frame ticks A copy | dr-requests-ask |
 | [E2E-017](#e2e-017) | Low | verified | A company already on the list cannot be opened from the search | dr-prepare-companies |
@@ -208,6 +221,226 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### DEP-012
+
+**pin-utils is unmaintained, through async-imap**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-DEP |
+| Found | 2026-11-06 |
+| Evidence | RUSTSEC-2026-0441 in cargo-audit, cargo deny (Cargo.lock:361), and osv, for Cargo.lock and fuzz/Cargo.lock. pin-utils 0.1.1 comes through async-imap 0.12.0 to freeorbit-uplink. No patched version exists. |
+| Why it matters | No vulnerability is known. It is an archived crate on the IMAP path, like DEP-005 and DEP-006, accepted as risk at Low. |
+| Suggestion | Track it with async-imap, and check again when async-imap moves to core::pin::pin! or pin-project-lite. |
+| Decision | Accept risk, track with async-imap, 2026-11-06. |
+
+### MOD-065
+
+**requests/ has 18 code files, and the Wait pieces form a group**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Note | 2026-11-05 at 4d59535: the move is done. requests/ has send/, wait/ and follow/, and 8 code files of its own. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | structure.txt: `plugins/downlink/ui/src/pages/requests: 18 code files`. Seven belong to Wait and five to Send; chunk 31 adds Follow up. |
+| Why it matters | The folder is past the line and still growing. |
+| Suggestion | Move them to `requests/wait/` and `requests/send/` in their own commit. |
+| Decision | Defer to chunk 31: move into wait/ and send/ in its own commit, 2026-11-05. |
+
+### UI-009
+
+**An answer marked on a request kept by hand always reads "Answered in part"**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-STATUS |
+| Note | Fixed in f8bf0e1. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | `view.rs:229-231` counts a full answer's items as `law.map(...).unwrap_or(1)`, so a request kept by hand has 1. `mod.rs:292-298` keeps ticks below `view.answer_items.len()`, 0 with no law, so it stores `""`. `progress.rs:216` compares 0 >= 1, so the status is AnsweredInPart. The Wait step still offers Answered (`dueLines.ts:66-67`). `progressLines.ts:63-65` compares 0 >= 0 and shows "Answered in full"; `:115-117` shows "Next: ask for the 0 missing things, or complain"; `rows.ts:59` puts the row in Follow up. No test marks an answer on a request kept by hand. |
+| Why it matters | Every request kept by hand that gets an answer shows the wrong status in the list, the panel and the overview, and the UI and Rust use two rules for full. |
+| Suggestion | Use 0 items for a request with no law in `progress_of`, or a plain full/part choice. Have the timeline take full or part from Rust. Add a test. |
+| Decision | Accept, 2026-11-05. |
+
+### MOD-069
+
+**The list and overview work out the reminder and complaint rules again, and disagree with Rust**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in f8bf0e1. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | `followLines.ts:17-23` (`followNext`) rebuilds `follow_view` (`follow.rs:155-163`) with its own 14 days (`:11`). `RequestRow` (`view.rs:63-87`) lacks `can_remind`, `can_complain`, `complain_from`. A request reminded 14+ days ago then answered in full: the overview says "Complain to the regulator." while Rust's `can_complain` is false. `RequestPanel.tsx:28-34` `openingFollow` is a third version. |
+| Why it matters | The overview tells the user to complain where the request offers nothing, and a rule change has to be made in two languages, as MOD-060. |
+| Suggestion | Put `can_remind`, `can_complain`, `complain_from` on `RequestRow` and have `followNext` read them. |
+| Decision | Accept, 2026-11-05. |
+
+### ERR-013
+
+**The close dialog's default check has no error path, and its label repeats the six months**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in f8bf0e1. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | `CloseDialog.tsx:36-39` calls `commands.downlinkDefaultCheck(today()).then(...)` with no `catch`. Until it returns, or if it fails, `suggested` is null, "In 6 months" is selected (`:28`), `checkOn` is null (`:42`), and the request closes with no check. The label (`:90`) is fixed text while `CHECK_AFTER_MONTHS` is in `follow.rs:21`. `ClosedStep.tsx:35` has the same `.then` with no error path. |
+| Why it matters | The user can choose a check, see it selected, and get none, with nothing said. |
+| Suggestion | Show `ErrorLine` on failure, keep Close disabled until `suggested` is known, and build the label from a months value the backend returns. |
+| Decision | Accept, 2026-11-05. |
+
+### MOD-070
+
+**view::request and mark are over the function limit**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed in f8bf0e1. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | `view.rs:343-482` `request` is 139 lines: load, template, letter and blanks (re-deriving blanks that `letter_ready` and `compose` also decide), ID reply, follow-up source, assembly. `mod.rs:226-339` `mark` is 113 lines with a 65-line guard-and-value match (`:250-315`). |
+| Why it matters | Changing how blanks are counted or what a mark accepts means reading the whole function, and the blanks rule is in three places. |
+| Suggestion | Split `request` into `letter_of(...)` and `id_reply_of(...)`. Move `mark`'s match into `mark_value(view, mark)`. |
+| Decision | Accept, 2026-11-05. |
+
+### TEST-007
+
+**Where a sent request opens, and the path's statuses, have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | MOD-new-2 in the text is MOD-069. Fixed in f8bf0e1. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | `openingFollow` (`:28-34`), `closedWait` (`:37-42`) and `stageStatus` (`:44-65`) in `RequestPanel.tsx` decide which follow-up opens (DR-12, DR-13) and what each stage says. No test imports them; tests import only `.ts` modules. |
+| Why it matters | This is UI logic with no test, where MOD-new-2's three versions of the rule meet. |
+| Suggestion | Move them to `follow/followLines.ts` or `requests/path.ts` and test them. |
+| Decision | Accept, 2026-11-05. |
+
+### CMT-017
+
+**Store helpers and the downlink Overview lack their comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in f8bf0e1. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | `store.rs:32` `rights_text`, `:71` `stored` and `:77` `details_for` have no comment. `Overview.tsx:32-33` has a `//` comment about the frames directly above `useOverviewData`'s JSDoc (`:34`), and `Overview` (`:64`) has none. |
+| Why it matters | The names do not say the rights are stored in `RightId::ALL` order, that `stored` gives the no-longer-here error, or that `details_for` falls back to empty details. |
+| Suggestion | Add one line to each store helper, and move the frames comment to `Overview`. |
+| Decision | Accept, 2026-11-05. |
+
+### ERR-015
+
+**A failed letter save is marked as kept, so the next Back or Next skips the retry**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in this change: keepLetter marks the letter kept only after the save works, and Back and Next stay on the step when it fails; keepLetter.test.ts covers a failed save then a retry. E2E-003 replayed again. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | keep() sets kept.current = next before awaiting downlinkSetLetter, and the catch only calls setError. Next sets kept.current = text before its own await too. After a failed save, debounce, blur, Back and Next see nothing to save, and Back calls onBack() even when the save failed. |
+| Why it matters | The edit E2E-003 set out to keep is lost, with only an error line shown. |
+| Suggestion | Set kept.current only after the save succeeds, or restore it in the catch, and let Back and Next stay on the step when the save fails. Add a test for a failed save followed by Next. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-076
+
+**The regulator's reference line is built by replacing "with you" in a law-file string**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in this change: both law files have reference_regulator, "My reference with {company}: {reference}", checked by the law-file test; replayed on Kestrel Bank's complaint. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | reference_line does line.replace("with you", ...) on the law file's letter.reference, "My reference with you: {reference}" in gdpr.toml:30 and uk-gdpr.toml:29. No law-file check holds that wording. |
+| Why it matters | A law file worded otherwise would put "with you" in a letter to the regulator, unflagged. |
+| Suggestion | Give the law file a placeholder the code fills per recipient, or a second field for the regulator, with a law-file check. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-077
+
+**owes_answer and days_late now decide "owes an answer" in two places**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in this change: owes_answer's comments in progress.rs and view.rs say it is no answer at all, and days_late also counts a late part answer. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | days_late adds \|\| status == AnsweredInPart on top of owes_answer, whose comment (progress.rs:253, view.rs:136) says it decides whether a request can be late. No wrong screen today: dueCount is used only by DueBox, which the answered-in-part panel does not render. |
+| Why it matters | The comment no longer holds, and the two rules can drift with the next status. |
+| Suggestion | Fix the comment, or fold AnsweredInPart into owes_answer after re-checking DueBox and the test at mod.rs:657. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### CMT-019
+
+**removeLines has no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in this change: removeLines has its comment. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | The exported removeLines has no comment above it; its interface on line 5 has one. |
+| Why it matters | It holds the remove dialog's wording, and CS-CMT asks an exported function to say what it is for. |
+| Suggestion | Add a one-line comment. |
+| Decision | Accept, fix now, 2026-11-05. |
+
+### MOD-075
+
+**follow.rs is over the 600-line limit and holds both the follow-up letters and the close writes**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-SIZE |
+| Note | Split on downlink/split-follow-letters: the reminder and complaint letters, history and attachments moved to requests/follow_letters.rs (319 lines); follow.rs keeps offers, FollowView, close, reopen and the check (331 lines). Pure move. Verified in the deep review of 2026-11-06. |
+| Found | 2026-11-05 |
+| Evidence | structure.txt reports 633 lines with no test module; this diff added about 40. The letter text runs from asked through attachments (about lines 230-513), the database writes from close through default_check (514-633). |
+| Why it matters | A wording change and a change to closing land in one file past the limit. |
+| Suggestion | Move the letter composition (Source, fill, problem, history, reminder_letter, complaint_letter, attachments) into its own module, and keep close, reopen and checks in follow.rs. |
+| Decision | Accept, split follow.rs as its own small change, 2026-11-05. |
 
 ### ARCH-009
 

@@ -33,3 +33,5 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 - **Accent values.** Ken accepted the Sage, Violet, and Amber values on 2026-11-03.
 - **Match this computer.** Ken decided on 2026-11-03 not to add it. Settings offers Light and Dark only.
 - **Tools per plugin (chunk 25).** Ken accepted the stories, the frames, and the defaults on 2026-11-03: see [decisions.md](decisions.md).
+- **Hand-over frames (chunk 26).** Ken settled four drifts on 2026-11-06: the skipped row and the added row's domain in `dr-prepare-from-uplink`, the folded rows in `app-handover`, and the notice after Send. See [decisions.md](decisions.md).
+- **Chunk 26 frame checks.** Ken settled the Send icon, the not-sent line, the companies page after a hand-over, and D5's unit fixtures on 2026-11-06. See [decisions.md](decisions.md).

@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::error::ManifestError;
+use crate::handover::{is_id, HandoverKind};
 
 /// Kept for the app's own jobs, so no plugin can be named this.
 pub const RESERVED_ID: &str = "app";
@@ -33,6 +34,12 @@ pub struct Manifest {
     /// A model from the app's own list to suggest. It cannot name anything else.
     #[serde(default)]
     pub recommended_model: Option<RecommendedModel>,
+    /// The lists it can hand to another plugin (APP-37).
+    #[serde(default)]
+    pub hands_over: Vec<HandoverKind>,
+    /// The lists it can take from another plugin (APP-37).
+    #[serde(default)]
+    pub takes: Vec<HandoverKind>,
 }
 
 /// The model a plugin suggests, by its id on the app's list (APP-30).
@@ -116,6 +123,16 @@ impl Manifest {
         Ok(manifest)
     }
 
+    /// What this plugin declares it hands over of `kind`.
+    pub fn hands_over(&self, kind: &str) -> Option<&HandoverKind> {
+        self.hands_over.iter().find(|k| k.kind == kind)
+    }
+
+    /// What this plugin declares it takes of `kind`.
+    pub fn takes(&self, kind: &str) -> Option<&HandoverKind> {
+        self.takes.iter().find(|k| k.kind == kind)
+    }
+
     /// True when the manifest lists this capability.
     pub fn declares(&self, capability: &Capability) -> bool {
         match capability {
@@ -154,10 +171,28 @@ impl Manifest {
                     .iter()
                     .map(|t| format!("AI action {}", t.id)),
             )
-            .chain(self.tool_uses.iter().map(|t| format!("tool use {}", t.id)));
+            .chain(self.tool_uses.iter().map(|t| format!("tool use {}", t.id)))
+            .chain(
+                self.hands_over
+                    .iter()
+                    .map(|k| format!("hands over {}", k.kind)),
+            )
+            .chain(self.takes.iter().map(|k| format!("takes {}", k.kind)));
         for id in ids {
             if !seen.insert(id.clone()) {
                 return Err(ManifestError::Duplicate(id));
+            }
+        }
+        for kind in self.hands_over.iter().chain(&self.takes) {
+            if !is_id(&kind.kind) || kind.fields.is_empty() || !kind.from.iter().all(|id| is_id(id))
+            {
+                return Err(ManifestError::BadHandover(kind.kind.clone()));
+            }
+            let mut fields = HashSet::new();
+            for field in &kind.fields {
+                if !is_id(field) || !fields.insert(field) {
+                    return Err(ManifestError::BadHandover(kind.kind.clone()));
+                }
             }
         }
         Ok(())
@@ -206,6 +241,38 @@ mod tests {
             Manifest::from_toml(&source),
             Err(ManifestError::BadId(_))
         ));
+    }
+
+    #[test]
+    fn reads_what_it_hands_over_and_takes() {
+        let source = format!(
+            "{MINIMAL}\n[[hands_over]]\nkind = \"services\"\nlabel = \"Services\"\nfields = [\"name\", \"domains\"]\n"
+        );
+        let manifest = Manifest::from_toml(&source).unwrap();
+        assert_eq!(
+            manifest.hands_over("services").unwrap().fields,
+            ["name", "domains"]
+        );
+        assert!(manifest.takes("services").is_none());
+    }
+
+    #[test]
+    fn rejects_a_bad_handover() {
+        for kind in [
+            "kind = \"Services\"\nlabel = \"S\"\nfields = [\"name\"]",
+            "kind = \"services\"\nlabel = \"S\"\nfields = []",
+            "kind = \"services\"\nlabel = \"S\"\nfields = [\"name\", \"name\"]",
+            "kind = \"services\"\nlabel = \"S\"\nfields = [\"name\"]\nfrom = [\"Up Link\"]",
+        ] {
+            let source = format!("{MINIMAL}\n[[takes]]\n{kind}\n");
+            assert!(
+                matches!(
+                    Manifest::from_toml(&source),
+                    Err(ManifestError::BadHandover(_))
+                ),
+                "{kind}"
+            );
+        }
     }
 
     #[test]

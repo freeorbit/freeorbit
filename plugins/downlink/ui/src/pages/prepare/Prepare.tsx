@@ -4,6 +4,7 @@ import {
   commands,
   type CountryChoice,
   errorText,
+  type Handover,
   type MyCompany,
   type Residence,
   unwrap,
@@ -12,6 +13,7 @@ import {
 import { PartHeader, PartLayout, Pill, type PartStep } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
+import { uplinkGroups } from "../companyLines.ts";
 import { residenceStep } from "../countries.ts";
 import { Companies } from "./Companies.tsx";
 import { WhereYouLive } from "./WhereYouLive.tsx";
@@ -31,10 +33,17 @@ function steps(residence: Residence | null, companies: MyCompany[]): PartStep<St
       id: "companies",
       title: "Companies",
       icon: "company",
-      note: residence ? (companies.length ? `${companies.length} on your list` : "None yet") : "Needs where you live.",
-      state: companies.length ? "done" : "none",
+      ...companiesStep(residence, companies),
     },
   ];
+}
+
+/** The Companies step's note: how many need a contact, else how many are on the list (DR-05). */
+function companiesStep(residence: Residence | null, companies: MyCompany[]): Pick<PartStep<StepId>, "note" | "state"> {
+  if (!residence) return { note: "Needs where you live.", state: "none" };
+  const needContact = uplinkGroups(companies).needContact.length;
+  if (needContact) return { note: `${needContact} need a contact`, state: "waiting" };
+  return companies.length ? { note: `${companies.length} on your list`, state: "done" } : { note: "None yet", state: "none" };
 }
 
 // dr-prepare, dr-prepare-germany, and dr-prepare-not-covered: where the
@@ -43,6 +52,7 @@ export function Prepare() {
   const [choices, setChoices] = useState<CountryChoice[] | null>(null);
   const [residence, setResidence] = useState<Residence | null>(null);
   const [companies, setCompanies] = useState<MyCompany[]>([]);
+  const [handover, setHandover] = useState<Handover | null>(null);
   const [step, setStep] = useState<StepId>("residence");
   const { busy, error, setError, run } = useAction();
 
@@ -51,12 +61,14 @@ export function Prepare() {
     void (async () => {
       try {
         await unwrap(commands.downlinkStartJourney());
-        const [nextChoices, saved, mine] = await Promise.all([
+        const [nextChoices, saved, mine, last] = await Promise.all([
           unwrap(commands.downlinkCountries()),
           unwrap(commands.downlinkResidence()),
           unwrap(commands.downlinkMyCompanies()),
+          unwrap(commands.downlinkLastHandover()),
         ]);
         if (gone) return;
+        setHandover(last);
         setChoices(nextChoices);
         setResidence(saved);
         setCompanies(mine);
@@ -98,7 +110,7 @@ export function Prepare() {
         )}
         {step === "companies" &&
           (residence ? (
-            <Companies companies={companies} onCompanies={setCompanies} />
+            <Companies companies={companies} handover={handover} onCompanies={setCompanies} />
           ) : (
             <section>
               <h2 className={styles.title}>Companies</h2>
