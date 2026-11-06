@@ -31,4 +31,24 @@ No internal IDs, such as APP-35 or E2E-022, and no chunk names.
 
 ## Unreleased
 
-- The first release. Nothing has shipped yet.
+The first release of Freeorbit, a desktop app that puts you in control of your data, one plugin at a time. It comes with two plugins: Uplink moves your email away from Gmail, and Downlink asks companies what they hold about you. The assistant is optional throughout.
+
+### Before you update
+- If you installed the first pre-release, its data stays in the old Dealphabet folder, and this version starts fresh.
+
+### New
+- Install, turn off, and uninstall plugins from the catalog, with what each one will use shown first. Uninstalling can delete everything the plugin saved.
+- Your progress is kept as you go, and the app offers to pick up where you left off.
+- **Uplink:** Choose a new email provider, set up the new mailbox, and move your mail, contacts, and calendar from a Google Takeout archive or straight from Gmail.
+- **Uplink:** Scan your mail for the services still tied to your Gmail address, sort them, and work through them as a checklist with a guide for each. Export the checklist to Markdown or CSV.
+- **Uplink:** Set up forwarding and filters, tell your contacts your new address, then watch for stragglers before you retire the old account.
+- **Downlink:** Pick a company, choose your rights, and get a filled request letter to send by email, web form, or post.
+- **Downlink:** Track each request's legal deadline, with reminders, complaints to the regulator, and an export of every request to CSV.
+- An optional assistant runs on this computer with Ollama or a model you download, or in the cloud if you opt in. It helps compare providers, explain a row, and draft notes and guides.
+- Encrypted backup and restore, and moving the data folder, from Settings.
+- Choose the look: light or dark, color scheme, density, font, text size, and corners. The window works down to 800 by 560.
+
+### Known issues
+- A Google Takeout made in a language other than English is read as having no mail.
+- Uplink cannot yet hand its services over to Downlink.
+- The Windows installer has not been tried on Windows yet.
