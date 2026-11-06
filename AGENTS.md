@@ -8,7 +8,9 @@ On this machine, decide what you can from the repo, these rules, and the chat. W
 - **Show what a visual question is about.** A question about a frame, a screen, or an image comes with its picture.
   - Send the picture to Ken just before the question, so it stays in view while the question is open.
   - A comparison is one labelled picture, such as the frame on the left and the app on the right. Several questions share one labelled sheet.
-  - Each question says where to look. Option previews hold text only, so a layout choice can add a rough text sketch.
+  - Make the pictures with `pnpm design:annotate <spec>`. Each one gets a bar with its letter and frame name, and numbered boxes around what to look at: blue to look, red for a bug, amber for drift, green for fine. A frame's boxes come from its elements. The usage is at the top of [annotate.mjs](tools/design/annotate.mjs).
+  - Each question says where to look, such as "sheet A, box 2". Option previews hold text only, so a layout choice can add a rough text sketch.
+  - Where a browser pane is open beside the chat, also open the sheet's `.html` there from the `question-pictures` server in `.claude/launch.json`, so Ken can read the question and the pictures together.
 - The full list of when to ask and when not is in [asking.md](docs/workflow/asking.md).
 - **Missing packages.** Never install a system package. Name what is missing, give the install command, and wait for Ken, or ask when it would only make the job easier. The steps are in [tools.md](docs/workflow/tools.md#missing-packages).
 
