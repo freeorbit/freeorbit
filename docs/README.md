@@ -44,7 +44,10 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 
 | Doc | What it holds |
 | --- | --- |
-| [log/build-order.md](log/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's step status table, history, reasons, and map, and the chunks not finished yet, by where they stand. |
+| [log/build-order.md](log/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's step status, and the chunks not finished yet, by where they stand. |
+| [log/build-order/app.md](log/build-order/app.md) | The app's build order: why its chunks come in this order, its map, and its History. |
+| [log/build-order/uplink.md](log/build-order/uplink.md) | Uplink's build order: why its chunks come in this order, its map, and its History. |
+| [log/build-order/downlink.md](log/build-order/downlink.md) | Downlink's build order: why its chunks come in this order, its map, and its History. |
 | [log/open-questions.md](log/open-questions.md) | Every question the app and its plugins have not settled, under the chunk it blocks. |
 | [log/questions-resolved.md](log/questions-resolved.md) | Open questions that are settled, with the date, kept so the reason behind a chunk is not lost. |
 | [log/chunks-done.md](log/chunks-done.md) | Every finished chunk, with what it delivered. |
@@ -103,4 +106,4 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 
 ## Adding something
 
-Follow [workflow/writing-docs.md](workflow/writing-docs.md) for a new plugin's files. Then add a row in this index and a section under Area details in the build order. Do not retell the change here.
+Follow [workflow/writing-docs.md](workflow/writing-docs.md) for a new plugin's files. Then add a row in this index, a row in the build order's Areas table, and the area's own file in `log/build-order/`. Do not retell the change here.

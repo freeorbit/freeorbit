@@ -1,0 +1,52 @@
+# Uplink build order
+
+Why the Uplink area's chunks come in this order, its map, and its History. The status tables are in [build-order.md](../build-order.md). Read the order and the map whole. History is a log: add a dated line at its end, and find an entry with `pnpm doc:find <date>` rather than reading it whole.
+
+## Why this order
+
+the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
+
+## Map
+
+```mermaid
+flowchart TD
+  c5[5 App: journey state and plugin overview] --> c7[7 Choose a provider]
+  c5 --> c8[8 Takeout archive and jobs]
+  c6[6 App: settings basics] --> c8
+  c8 --> c9[9 Scan]
+  c9 --> c10[10 Categories and order]
+  c10 --> c11[11 Checklist status]
+  c11 --> c12[12 Service guide]
+  c7 --> c13[13 New mailbox setup]
+  c13 --> c14[14 Move mail, contacts, calendar]
+  c8 --> c14
+  c14 --> c15[15 Forwarding and filters]
+  c11 --> c16[16 Notify contacts]
+  c13 --> c16
+  c12 --> c17[17 Monitor and retire]
+  c14 --> c17
+  c6 --> c18[18 Advanced doors]
+  c14 --> c18
+  c17 --> c20[20 App: AI setting and local runner]
+  c20 --> c20b[20b App: model download]
+  c20 --> c20c[20c App: panel and plugin helper]
+  c20b --> c20c
+  c20c --> c20d[20d Gmail questions and drafts]
+  c20c --> c20e[20e Guide proposals]
+  c20c --> c20f[20f App: cloud models]
+  c12 --> c22[22 Catalog tool]
+```
+
+## History
+
+- 2026-10-29: stories accepted, and [architecture](../../plugins/uplink/architecture.md) done.
+- 2026-10-30: [frames](../../design/frames/uplink) accepted.
+- 2026-11-01: the chunk 20d and 20e frames accepted.
+- 2026-11-02: the [test-data spec](../../plugins/uplink/test-data.md) accepted.
+- 2026-11-03: GM-29 and `gm-ai-tool-ask` accepted.
+- 2026-11-04: GM-33 and `gm-accounts-send` accepted.
+- 2026-11-05: test data refreshed for GM-24 and GM-26 before the first Uplink E2E run. Every journey has its `Starts from:` states and every fixture its Reach, each scenario names its state, and `gmail-notify-ready` and `gmail-imap-copied` were added. The D14 `rotated` server mode and the `imap-folder-count-changed` server step are not built yet.
+- 2026-11-06: the first E2E run's findings E2E-022 to E2E-045 and E2E-047 fixed or settled. GM-01, GM-13, and APP-30 changed. The test-data refresh for E2E-048 to E2E-051 and GM-33 is drafted and waits for Ken.
+- 2026-11-06: test data refreshed for GM-01, GM-13, GM-33, and E2E-048 to E2E-051, and its rules accepted. D19's and D20's shipped-guide lines moved to unit tests. A contact's preferred email is the one told (GM-20). Five fixtures added. D21's Downlink states wait for chunk 26, and the D09 provider move waits on a question.
+- 2026-11-06: E2E-050 fixed. D09's Monitor and finished states are at Fastmail, with a GreenMail watch mailbox that `greenmail start` fills, and a Proton variant.
+- 2026-11-06: chunk 26 done: GM-33, Send to Downlink. Every Uplink chunk is built.

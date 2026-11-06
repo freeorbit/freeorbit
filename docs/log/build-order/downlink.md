@@ -1,0 +1,40 @@
+# Downlink build order
+
+Why the Downlink area's chunks come in this order, its map, and its History. The status tables are in [build-order.md](../build-order.md). Read the order and the map whole. History is a log: add a dated line at its end, and find an entry with `pnpm doc:find <date>` rather than reading it whole.
+
+## Why this order
+
+the plugin and where the user lives come first, because every deadline needs a law. Companies come next, then the letter, then the wait, because each needs the one before. The overview is whole once requests can be late. Follow-up and records reuse the request history. The hand-over waits until Downlink's journey works without it. The assistant is last, as an opt-in.
+
+## Map
+
+```mermaid
+flowchart TD
+  c27[27 Downlink: plugin and where you live] --> c28[28 Company list and own companies]
+  c28 --> c29[29 Choose, letter, send]
+  c29 --> c30[30 Due dates, replies, ID check, overview]
+  c30 --> c31[31 Reminder, complaint, close, check later]
+  c31 --> c32[32 Export and remove]
+  c32 --> c26[26 App: hand-over, with Uplink and Downlink]
+  c26 --> c33[33 Downlink assistant]
+```
+
+## History
+
+- 2026-11-04: [stories](../../plugins/downlink/user-stories.md) and [flows](../../plugins/downlink/user-flows.md) accepted, with APP-37 and GM-33 for the hand-over from Uplink. [Frames](../../design/frames/downlink) accepted, with `app-handover` and `gm-accounts-send`.
+- 2026-11-04: Step 3, architecture, started on `downlink/architecture`.
+- 2026-11-04: [architecture](../../plugins/downlink/architecture.md), [test-data rules](../../plugins/downlink/test-data-rules.md), and [spec](../../plugins/downlink/test-data.md) accepted, with five acceptance lines in DR-03, DR-05, DR-08, DR-09, and DR-16, and chunks 27 to 33. Story coverage is recorded at chunk 27's start, once Downlink is in the test-data tool.
+- 2026-11-04: chunk 27 started. `dr-prepare-germany` accepted, with a State line in DR-02, and three test-data rules for German states.
+- 2026-11-05: chunk 27 done: the plugin, the law files, the deadline rule, Where you live, and the start overview. Deep review run, with ten findings fixed in the chunk.
+- 2026-11-05: chunk 28 done: the company importer and list, search with the user's country first, and adding, editing, and removing own companies. `dr-prepare-companies-list` accepted. Light review, three findings fixed in the chunk.
+- 2026-11-05: chunk 29 done: the Requests page with choosing what to ask, the letter from the law's template, the details offer, sending by draft, form, or saved letter, Mark sent, and requests kept by hand. `dr-requests-letter-offer` and `dr-requests-letter-by-hand` accepted. Light review, four findings fixed in the chunk.
+- 2026-11-05: chunk 30 done: due dates by the law's rule, the progress timeline, marks with their dates, part answers and their ticks, extensions capped by the law, the ID pause with the too-much reply, Change the dates, and the whole overview with late and due soon. The frame check (`frames.mjs`) and the fixed scenario day came out of it. Deep review: sixteen findings fixed in the chunk, MOD-065 deferred to chunk 31.
+- 2026-11-05: chunk 31 done: the reminder and the complaint from the law files' templates, marked sent with their letters and the regulator's reference, two weeks from reminder to complaint, close and reopen, the Closed filter, and the check after an erasure with "Ask for a copy now". The overview names the follow-up ("Remind Brightcart"), counts the closed, and lists a due check. MOD-065's folder split and DR-01's earliest-due suggestion came with it. Review deferred, now twice.
+- 2026-11-05: chunk 32 started. Export first in the remove dialog exports one request or company, Remove sits on every request panel, secure delete is on for every database, and the dialog says earlier backups keep what was removed.
+- 2026-11-05: chunk 32 done: the CSV export of every request or what a removal takes, Remove on every request and company with its dialog, and secure delete for every database. Light review, with MOD-073 and ERR-014 fixed in the chunk.
+- 2026-11-05: chunk 34 done: every Uplink and app frame checked beside the app with the one screen check. The Uplink overview gained its state lines, Accounts progress, and named next steps; Move opens on the step waiting on you; tabs, group heads, the scan list, and part panels match their frames. The catalog, IMAP, and setup frames were redrawn from the app. Review deferred.
+- 2026-11-05: the second E2E run's 19 findings fixed (E2E-003 to E2E-021): letter autosave and date, late part answers, ID dates and a second ask, dated reminder and reply marks, the reference and refusal reason in later letters, the header counts, and Add a company checks. Four frames redrawn, and the test-data spec says D3 and D6 run on the shipped list.
+- 2026-11-06: chunk 26 started, the hand-over from Uplink.
+- 2026-11-06: `dr-prepare-from-uplink` redrawn and accepted: no skipped row arrives, and an added row has no domain.
+- 2026-11-06: chunk 26 built: the declared hand-over in core, Uplink's offer, Downlink's receiver with domain-then-name matching, the dialog and the sent line, and three scenarios. Deep review: twelve findings fixed in the chunk, DEP-012 accepted as risk, and MOD-081's Downlink part left as its own task. Waits on the screen review.
+- 2026-11-06: chunk 26 done: the deep screen review read 119 screens with nothing from the hand-over. Three older differences are in open-questions.

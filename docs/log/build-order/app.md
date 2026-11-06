@@ -1,0 +1,46 @@
+# App build order
+
+Why the App area's chunks come in this order, its map, and its History. The status tables are in [build-order.md](../build-order.md). Read the order and the map whole. History is a log: add a dated line at its end, and find an entry with `pnpm doc:find <date>` rather than reading it whole.
+
+## Why this order
+
+- The shell, the catalog, and the plugin lifecycle come first, because every plugin stands on them.
+- Appearance came with the settings page in chunk 6, not in a later chunk that redraws every screen, since plugin screens use the shared color tokens.
+- Chunks 15b and 17b apply to every screen built so far, so they depend on no one chunk.
+- Chunks 20 to 20f come after a plugin's journey is complete, and are on that plugin's map. They run in order of outside dependencies: what is on this computer, then downloads, then the panel, then the cloud.
+
+## Map
+
+```mermaid
+flowchart TD
+  c1[1 Skeleton] --> c2[2 Shell and first run]
+  c2 --> c3[3 Catalog and install]
+  c3 --> c4[4 Turn off, uninstall, delete data]
+  c3 --> c5[5 Journey state and plugin overview]
+  c5 --> c6[6 Settings basics]
+  c4 --> c19[19 Backup, restore, storage move]
+  c4 --> c19b[19b Updates]
+  c19b --> c19c[19c Versions and build]
+  c19c --> c19d[19d Sign, stage, pre-release]
+  c19d --> c19e[19e Publish on GitHub]
+  c19e --> c19j[19j Update host]
+  c6 --> c21[21 Appearance customization]
+```
+
+## History
+
+- 2026-10-27: [architecture](../../app/architecture.md) done.
+- 2026-10-29: stories done, and [frames](../../design/frames/app) accepted.
+- 2026-10-30: APP-25 and APP-29 to APP-32 accepted, and the chunk 19, 19b, and 20 frames.
+- 2026-10-31: the chunk 20b frames accepted.
+- 2026-11-03: APP-32, APP-33, and the chunk 25 frames accepted. APP-27 split into APP-27 and APP-34 to APP-36, stories accepted, no frames, and the [release architecture](../../app/architecture.md#releases) done.
+- 2026-11-04: APP-37 and `app-handover` accepted.
+- 2026-11-04: chunk 19i done: the app icon, concept N, with its frames accepted.
+- 2026-11-04: 19e split: 19e publishes on GitHub (APP-27), and 19j sets up the update host (APP-38). Both stories accepted, no frames.
+- 2026-11-04: 19j moved to last in the build order, after Downlink's chunks.
+- 2026-11-04: chunk 19e started.
+- 2026-11-04: chunk 19e built and reviewed. It waits on its first real run, `v0.1.0-rc.2`.
+- 2026-11-04: chunk 19e done: `v0.1.0-rc.2` signed, staged, and published as a pre-release.
+- 2026-11-06: the `release` skill and `pnpm release:check` walk each release, and the notes have a template.
+- 2026-11-06: `app-handover` redrawn with every row in a scrolling list, and `app-handover-sent` accepted, with an after-send line in APP-37.
+- 2026-11-06: chunk 26 done: APP-37, the hand-over between plugins. 19j is next, and waits on the update host.
