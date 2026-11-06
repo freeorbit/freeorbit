@@ -199,6 +199,17 @@ ${items}
 `;
 }
 
+/** The picture server's root page: it sends the pane on to the newest sheet's page. */
+export function indexHtml(page) {
+  const href = escape(encodeURI(page));
+  return `<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=${href}">
+<title>Question pictures</title>
+<p><a href="${href}">The newest pictures</a></p>
+`;
+}
+
 export async function annotate(raw) {
   const spec = checkSpec(raw);
   await resolveBoxes(spec.pictures);
@@ -212,7 +223,10 @@ export async function annotate(raw) {
     for (let i = 0; i < parts.length; i += 2) rows.push(["(", ...parts.slice(i, i + 2), "-background", "#0b0f14", "-splice", `${GAP}x0`, "+append", "-chop", `${GAP}x0`, ")"]);
     execFileSync("magick", [...rows.flat(), "-background", "#0b0f14", "-splice", `0x${GAP}`, "-append", "-chop", `0x${GAP}`, "+repage", out]);
   }
-  writeFileSync(out.replace(/\.png$/, ".html"), viewerHtml(spec.pictures, parts));
+  const page = out.replace(/\.png$/, ".html");
+  writeFileSync(page, viewerHtml(spec.pictures, parts));
+  // The pane opens the server at its root, so the root goes to the newest sheet.
+  writeFileSync(join(dirname(out), "index.html"), indexHtml(basename(page)));
   return out;
 }
 
