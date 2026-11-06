@@ -13,7 +13,7 @@ Each area has a row in this table and its own file in [build-order/](build-order
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
-| [Uplink](build-order/uplink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | Done 2026-11-06 |
+| [Uplink](build-order/uplink.md) | Done 2026-11-06 | Done 2026-11-07 | Done 2026-11-02 | Not started: chunk 34 next |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-06 |
 
 ## Chunks
@@ -34,6 +34,7 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
+| 34. Guide tasks | APP-24, GM-16, GM-27, GM-29, GM-31, GM-34 | Uplink | Task tabs in a service's guide with the suggested task on the row, per-task own guides, proposals, and export, and the catalog tool asking for every task with categories from the mail kinds. | None | Not started | Frames accepted 2026-11-07. |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 
 ## Area details

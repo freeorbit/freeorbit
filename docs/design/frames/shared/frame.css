@@ -1054,6 +1054,42 @@ body:has(.ai-panel) .statusbar {
   background: var(--color-surface);
 }
 
+/* A guide's task tabs (APP-24, GM-16): each tab is a guide of its own. */
+.task-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-small);
+}
+
+.task-tabs .tab {
+  padding: var(--space-2) 0;
+}
+
+.task-tabs .tab .suggested {
+  margin-left: var(--space-1);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  padding: 0 var(--space-1);
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+}
+
+.task-tabs .add {
+  margin-left: auto;
+  color: var(--color-accent-text);
+}
+
+/* The suggested task on a checklist row (GM-34). */
+.row-tag {
+  margin-top: 1px;
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+}
+
 .guide-sec + .guide-sec {
   border-top: 1px solid var(--color-border);
 }

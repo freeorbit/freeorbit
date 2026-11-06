@@ -50,3 +50,5 @@ flowchart TD
 - 2026-11-06: test data refreshed for GM-01, GM-13, GM-33, and E2E-048 to E2E-051, and its rules accepted. D19's and D20's shipped-guide lines moved to unit tests. A contact's preferred email is the one told (GM-20). Five fixtures added. D21's Downlink states wait for chunk 26, and the D09 provider move waits on a question.
 - 2026-11-06: E2E-050 fixed. D09's Monitor and finished states are at Fastmail, with a GreenMail watch mailbox that `greenmail start` fills, and a Proton variant.
 - 2026-11-06: chunk 26 done: GM-33, Send to Downlink. Every Uplink chunk is built.
+- 2026-11-06: guide tasks. APP-24, GM-16, GM-27, GM-29, and GM-31 changed for task tabs, and GM-34 added for the suggested task. Chunk 34 added. The frames are next.
+- 2026-11-07: task tab frames accepted: gm-accounts, gm-accounts-no-guide, the new gm-accounts-task-gap, gm-accounts-own-guide, gm-accounts-edit-guide, and gm-accounts-ai-find.
