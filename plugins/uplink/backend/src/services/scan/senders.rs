@@ -22,6 +22,9 @@ pub struct SenderGroup {
     pub organization: String,
     pub name: String,
     pub count: u64,
+    /// The kinds the scan found, such as `receipt`, which decide a category
+    /// as GM-14 does. Labels only, never a subject.
+    pub kinds: BTreeSet<String>,
     pub domains: BTreeSet<String>,
     pub addresses: BTreeSet<String>,
 }
@@ -53,6 +56,7 @@ pub fn group_senders(path: &Path) -> Result<Vec<SenderGroup>, PluginError> {
             organization,
             name: org.name,
             count: org.count,
+            kinds: org.kinds,
             domains: org.domains,
             addresses: org.addresses,
         })

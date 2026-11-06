@@ -32,7 +32,7 @@ hash = "ff835a4aa113f95b"
 
 [service.github]
 state = "reviewed"
-rules = 1
+rules = 2
 flag = ""
 
 [[service.github.source]]

@@ -41,7 +41,43 @@ pub enum SignInEmail {
     NotInSources,
 }
 
-/// One service's answer.
+/// How a task stands in the pages read (GM-16).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Coverage {
+    /// Sections from pages that cover the task.
+    Covered,
+    /// The pages read do not cover it.
+    NotInSources,
+}
+
+/// One of the other three tasks: Other emails, Unsubscribe, Delete account.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WireTask {
+    pub task: String,
+    /// The task in the request's current_tasks still holds.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unchanged: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coverage: Option<Coverage>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sections: Vec<WireSection>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sources: Vec<WireLink>,
+}
+
+/// The task a guide names as suggested (GM-34).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Suggested {
+    ChangeEmail,
+    Unsubscribe,
+    None,
+}
+
+/// One service's answer. The top-level sections, sources, and sign-in line
+/// are its Change email task.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Response {
@@ -66,6 +102,12 @@ pub struct Response {
     /// Anything Ken should read in review.
     #[serde(default)]
     pub notes: String,
+    pub suggested: Suggested,
+    /// The service's help page, shown on a task the pages do not cover.
+    #[serde(default)]
+    pub help: Option<String>,
+    /// Each of the other three tasks, once.
+    pub other_tasks: Vec<WireTask>,
 }
 
 impl Response {
@@ -94,7 +136,19 @@ pub const RESPONSE_SHAPE: &str = r#"{
   "sources": [{ "label": "Help Center", "address": "https://help.service.test/email" }],
   "sign_in_email": "covered, no-setting, or not-in-sources",
   "off_domain_reason": "why no source is on the service's domains, only when none is",
-  "notes": "anything the reviewer should know"
+  "notes": "anything the reviewer should know",
+  "suggested": "change-email, unsubscribe, or none",
+  "help": "https://help.service.test/, only when a task is not covered",
+  "other_tasks": [
+    {
+      "task": "other-emails",
+      "coverage": "covered",
+      "sections": [{ "heading": "Alert and billing addresses", "steps": ["One action per step."] }],
+      "sources": [{ "label": "Alerts help", "address": "https://help.service.test/alerts" }]
+    },
+    { "task": "unsubscribe", "coverage": "not-in-sources" },
+    { "task": "delete-account", "unchanged": true, "sources": [{ "label": "Closing", "address": "https://help.service.test/close" }] }
+  ]
 }"#;
 
 /// A plugin section as JSON, so a request shows the same shape a response has.
@@ -148,24 +202,38 @@ pub fn guide_section(section: &WireSection) -> Option<GuideSection> {
 mod tests {
     use super::*;
 
+    /// The documented shape with its placeholder enums filled in.
+    fn parseable_shape() -> String {
+        RESPONSE_SHAPE
+            .replace("covered, no-setting, or not-in-sources", "covered")
+            .replace("change-email, unsubscribe, or none", "unsubscribe")
+            .replace(
+                "https://help.service.test/, only when a task is not covered",
+                "https://help.service.test/",
+            )
+    }
+
     #[test]
     fn the_documented_shape_parses_but_for_its_placeholder_enum() {
-        let shape = RESPONSE_SHAPE.replace("covered, no-setting, or not-in-sources", "covered");
+        let shape = parseable_shape();
         let response = Response::parse(&shape).unwrap();
         assert_eq!(response.sections.len(), 2);
         assert_eq!(response.sign_in_email, SignInEmail::Covered);
+        assert_eq!(response.suggested, Suggested::Unsubscribe);
+        assert_eq!(response.other_tasks.len(), 3);
+        assert!(response.other_tasks[2].unchanged);
     }
 
     #[test]
     fn an_empty_category_counts_as_left_out() {
-        let shape = RESPONSE_SHAPE.replace("covered, no-setting, or not-in-sources", "covered");
+        let shape = parseable_shape();
         let empty = shape.replace("one of categories, for a new service only", "");
         assert_eq!(Response::parse(&empty).unwrap().category, None);
     }
 
     #[test]
     fn an_extra_field_is_refused_at_every_level() {
-        let shape = RESPONSE_SHAPE.replace("covered, no-setting, or not-in-sources", "covered");
+        let shape = parseable_shape();
         for extra in [
             shape.replacen("\"id\":", "\"extra\": 1, \"id\":", 1),
             shape.replacen("\"heading\":", "\"extra\": 1, \"heading\":", 1),

@@ -4,7 +4,8 @@ id = "github"
 name = "GitHub"
 category = "work"
 domains = ["github.com"]
-checked = "2026-11-02"
+checked = "2026-11-06"
+suggested = "change-email"
 
 [[source]]
 label = "Changing your primary email address"
@@ -21,3 +22,47 @@ address = "https://docs.github.com/en/account-and-profile/how-tos/email-preferen
 [[section]]
 heading = "Good to know"
 text = "The new address must be added before it can be set as primary. Removing the old address is a separate step. Without a verified email address, you won't be able to use all of GitHub's features."
+
+[[task]]
+id = "other-emails"
+checked = "2026-11-06"
+
+[[task.source]]
+label = "Setting a backup email address"
+address = "https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-a-backup-email-address"
+
+[[task.section]]
+heading = "Set a backup email address"
+steps = ["Click your profile picture in the upper-right corner, then choose Settings.", "In the Access section of the sidebar, select Emails.", 'Under "Backup email address", pick an address from the dropdown.', "Click Save."]
+
+[[task.section]]
+heading = "Good to know"
+text = "The backup address receives security alerts for your account as a secondary recipient. It can also help you reset your password if you can't reach your primary email."
+
+[[task]]
+id = "unsubscribe"
+checked = "2026-11-06"
+
+[[task.source]]
+label = "Managing marketing emails from GitHub"
+address = "https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-marketing-emails-from-github"
+
+[[task.section]]
+heading = "Stop marketing emails"
+steps = ["Open your profile picture menu in the top-right corner and select Settings.", "In the sidebar's Access section, select Emails.", "Under Email preferences, choose Manage next to your email address.", 'Select "Unsubscribe from all topics".', 'Select "Save subscription preferences".']
+
+[[task]]
+id = "delete-account"
+checked = "2026-11-06"
+
+[[task.source]]
+label = "Deleting your personal account"
+address = "https://docs.github.com/en/account-and-profile/how-tos/account-management/deleting-your-personal-account"
+
+[[task.section]]
+heading = "Delete your personal account"
+steps = ["Back up your repositories, private forks, wikis, issues, and pull requests first, because GitHub cannot restore content after deletion.", "Click your profile picture in the upper-right corner, then click Settings.", "In the left sidebar, click Account.", 'At the bottom of the page, under the "Delete account" section, click the delete option.', "In the confirmation dialog, type your username or email in the first field.", "Type the phrase shown in the prompt in the second field."]
+
+[[task.section]]
+heading = "Good to know"
+text = "If your account is flagged, suspended, or restricted, the delete option may be unavailable or may send you to GitHub Support. Support will not delete the account for you. You must finish the steps yourself once access is restored."

@@ -112,7 +112,13 @@ fn unchanged_leaves_the_sections_and_their_fingerprint_alone() {
             "id": "lumen",
             "unchanged": true,
             "sources": [{ "label": "New help", "address": "https://help.lumen.test/new" }],
-            "sign_in_email": "covered"
+            "sign_in_email": "covered",
+            "suggested": "none",
+            "other_tasks": [
+                { "task": "other-emails", "coverage": "not-in-sources" },
+                { "task": "unsubscribe", "coverage": "not-in-sources" },
+                { "task": "delete-account", "coverage": "not-in-sources" }
+            ]
         }),
     );
     let report = apply(&test.repo, &server.pages(), TODAY).unwrap();
@@ -194,6 +200,48 @@ fn a_bad_response_changes_no_file_and_stays_in_the_queue() {
             "Say in notes",
         ),
         (with(|r| r["unchanged"] = json!(true)), "no sections"),
+        (
+            with(|r| r["suggested"] = json!("delete-account")),
+            "unknown variant",
+        ),
+        (
+            with(|r| {
+                r["other_tasks"]
+                    .as_array_mut()
+                    .unwrap()
+                    .pop()
+                    .map(|_| ())
+                    .unwrap()
+            }),
+            "needs `delete-account` once",
+        ),
+        (
+            with(|r| r["other_tasks"][1]["task"] = json!("other-emails")),
+            "needs `other-emails` once",
+        ),
+        (
+            with(|r| r["other_tasks"][2]["task"] = json!("change-email")),
+            "not one of the other tasks",
+        ),
+        (
+            with(|r| r["other_tasks"][1]["sources"] = r["sources"].clone()),
+            "not in the sources, so it has no sections",
+        ),
+        (
+            with(|r| {
+                r["other_tasks"][0]["sources"] =
+                    json!([{ "label": "Elsewhere", "address": "https://other.test/a" }])
+            }),
+            "No `other-emails` source is on a domain",
+        ),
+        (
+            with(|r| r["other_tasks"][0]["coverage"] = json!(null)),
+            "needs a coverage",
+        ),
+        (
+            with(|r| r["help"] = json!("https://other.test/")),
+            "not on a domain of the service",
+        ),
     ];
     for (response, reason) in cases {
         let test = planned();
@@ -291,4 +339,34 @@ fn accept_refuses_a_draft_edited_into_a_file_the_loader_rejects() {
     let report = accept(&test.repo, &["harbor".to_owned()], TODAY).unwrap();
     assert_eq!(report.failed.len(), 1);
     assert_eq!(fs::read(test.repo.service_file("harbor")).unwrap(), before);
+}
+
+#[test]
+fn a_draft_holds_every_task_the_suggestion_and_the_help_page() {
+    let test = planned();
+    let server = PageServer::start();
+    serve_guide_pages(&server, "harbor");
+    test.respond("harbor", &good_response("harbor"));
+    let report = apply(&test.repo, &server.pages(), TODAY).unwrap();
+    assert!(report.failed.is_empty(), "{report:?}");
+    accept_ids(&test, &["harbor"], TODAY);
+    let catalog = test.repo.catalog().unwrap();
+    let harbor = catalog.get("harbor").unwrap();
+    assert_eq!(
+        harbor.suggested,
+        Some(freeorbit_uplink::TaskId::ChangeEmail)
+    );
+    assert_eq!(harbor.help.as_deref(), Some("https://help.harbor.test/"));
+    let ids: Vec<&str> = harbor.tasks.iter().map(|(task, _)| task.id()).collect();
+    assert_eq!(ids, ["other-emails", "unsubscribe", "delete-account"]);
+    match &harbor.tasks[0].1 {
+        freeorbit_uplink::TaskGuide::Covered {
+            checked, sources, ..
+        } => {
+            assert_eq!(checked.as_deref(), Some(TODAY));
+            assert!(sources[0].address.ends_with("/alerts"));
+        }
+        other => panic!("other-emails should be covered: {other:?}"),
+    }
+    assert_eq!(harbor.tasks[1].1, freeorbit_uplink::TaskGuide::NotCovered);
 }

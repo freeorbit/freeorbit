@@ -78,6 +78,8 @@ pub struct Assessment {
     pub domains: Vec<String>,
     /// The role addresses a known service lacks.
     pub addresses: Vec<String>,
+    /// A new service's mail kinds, for its category (GM-14). Empty otherwise.
+    pub kinds: Vec<String>,
 }
 
 /// One row of `status`.
@@ -147,6 +149,7 @@ pub fn assess(
             reasons,
             domains: Vec::new(),
             addresses: Vec::new(),
+            kinds: Vec::new(),
         };
         rows.insert(service.id.clone(), row);
     }
@@ -278,6 +281,7 @@ fn new_service(id: String, candidate: &Candidate) -> Assessment {
         reasons: vec![Reason::NoFile],
         domains: candidate.domains.clone(),
         addresses: Vec::new(),
+        kinds: candidate.kinds.clone(),
     }
 }
 
@@ -290,6 +294,7 @@ fn draft_only(id: &str) -> Assessment {
         reasons: Vec::new(),
         domains: Vec::new(),
         addresses: Vec::new(),
+        kinds: Vec::new(),
     }
 }
 

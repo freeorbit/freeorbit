@@ -324,7 +324,7 @@ fn a_guide_scrolls_by_keys_and_stops_at_its_end() {
     app.key(KeyCode::End);
     let last = app.draft_scroll.at();
     assert!(last > 1);
-    assert!(shown(&app, 40, 20).contains("Sources"));
+    assert!(shown(&app, 40, 20).contains("Help page"));
     press(&mut app, &[KeyCode::PageDown, KeyCode::Down]);
     assert_eq!(app.draft_scroll.at(), last);
     app.key(KeyCode::Esc);

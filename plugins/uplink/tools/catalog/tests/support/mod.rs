@@ -206,13 +206,27 @@ pub fn good_response(id: &str) -> Value {
             "links": [{ "label": "Settings", "address": format!("https://help.{id}.test/settings") }]
         }],
         "sources": [{ "label": "Help", "address": format!("https://help.{id}.test/email") }],
-        "sign_in_email": "covered"
+        "sign_in_email": "covered",
+        "suggested": "change-email",
+        "help": format!("https://help.{id}.test/"),
+        "other_tasks": [
+            {
+                "task": "other-emails",
+                "coverage": "covered",
+                "sections": [{ "heading": "Alert addresses", "steps": ["Open Alerts.", "Change each address."] }],
+                "sources": [{ "label": "Alerts help", "address": format!("https://help.{id}.test/alerts") }]
+            },
+            { "task": "unsubscribe", "coverage": "not-in-sources" },
+            { "task": "delete-account", "coverage": "not-in-sources" }
+        ]
     })
 }
 
 /// Serve the pages `good_response` cites.
 pub fn serve_guide_pages(server: &PageServer, id: &str) {
     server.page(&format!("/help.{id}.test/settings"), "<p>Settings</p>");
+    server.page(&format!("/help.{id}.test/alerts"), "<p>Alerts</p>");
+    server.page(&format!("/help.{id}.test/"), "<p>Help</p>");
     server.page(
         &format!("/help.{id}.test/email"),
         "<p>Change your email</p>",

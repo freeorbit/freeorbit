@@ -205,13 +205,40 @@ Not measured: Haiku on a service with no guide yet.
 
 ## Guide tasks
 
-Planned for chunk 34, after the task tab frames (decided 2026-11-06, GM-16 and GM-34). Today a response is free sections, and only the sign-in email must be answered.
+Built in chunk 34b (decided 2026-11-06, GM-16 and GM-34). A response keeps its top-level sections, sources, and `sign_in_email` as the Change email task, and adds:
 
-- **Four tasks.** A response holds a guide for each of Change email, Other emails, Unsubscribe, and Delete account. Each is sections with its own sources, or a gap: `no-setting`, or `not-in-sources` with a note. The sign-in rule becomes the Change email task's rule, and Other emails takes the second addresses the real batches kept finding, such as alerts and billing.
-- **The suggested task.** A response names `change-email` or `unsubscribe`, or none, from what the pages and the service are. `apply` refuses `delete-account` and `other-emails`.
-- **Category from the mail kinds.** `scan` keeps each candidate's kinds, which are labels such as receipt and never subjects, and applies GM-14's rule. A new service's request carries the category list only when the kinds leave it Unsorted, and the model picks then. Ken still sees the category in review.
-- **Rules raised.** The change raises `rules`, so every reviewed guide is outdated once and asked again. A refresh that still matches answers `unchanged` per task.
-- **Export and the app** read the tasks from the service file. The file format and its loader change in the same chunk.
+- **`other_tasks`**: Other emails, Unsubscribe, and Delete account, once each. Each is `covered` with its own sections and sources, `not-in-sources` with none, or `unchanged` against the request's `current_tasks`. A covered task passes the Change email checks: sections, sources on the service's domains or a reason, and every page answering.
+- **`suggested`**: `change-email`, `unsubscribe`, or `none`. A guide naming another task is refused by the response shape, and the app falls back to the category for `none`.
+- **`help`**: the service's help page, on its domains, shown on a task not covered.
+- **The category from the mail kinds.** `scan` keeps each candidate's kinds, labels such as `receipt`, never subjects. A new service whose kinds settle a category under GM-14's rule gets it in the request, with no list, and a response that names another is refused. A candidate from a scan before chunk 34b has no kinds, so the model picks, until Ken scans again (decided 2026-11-07).
+- **Rules 2.** The change raised `rules`, so every reviewed guide is outdated once and asked again.
+
+## Task batch
+
+Run on 2026-11-07 with Sonnet through `claude -p`, on Chase, GitHub, and PayPal, after rules 2.
+
+| Services | Time | Answered | Passed `apply` |
+| --- | --- | --- | --- |
+| 3 | 60 s | 2 | 1 |
+
+- **Four tasks fit in one batch.** GitHub covered all four, each with its own sources, and passed. It named Unsubscribe as suggested, which Ken judges in review.
+- **Gaps are honest.** Chase covered Change email and Other emails, the alert addresses, and said Unsubscribe and Delete account were not in its sources. It named no suggestion, so the app falls back to Finance, Change email.
+- **The redirect rule held.** Chase failed `apply` on a link that redirects to another host, and stays in the queue.
+- **PayPal** answered 403 again, so the model left it out.
+
+## Thinking-off trial
+
+Run on 2026-11-07 with Sonnet through `claude -p`, on GitHub and Chase, as the model step runs it. Both runs used the same requests, from the guides before rules 2, and ran at the same time. One run each.
+
+| Thinking | Time | Cost | Sonnet output | Guides kept unchanged |
+| --- | --- | --- | --- | --- |
+| On, the default | 59 s | $0.135 | 3,013 tokens | 2 of 2 |
+| Off, `MAX_THINKING_TOKENS=0` | 51 s | $0.118 | 4,195 tokens | 0 of 2 |
+
+- **Off saved 8 seconds and 2 cents a batch.** That is within what one run to the next can vary, and most of the time is page reads.
+- **Off rewrote both guides that still matched.** For GitHub it dropped the "click Add" step. For Chase it swapped the alerts page for two older pages and wrote a new section. Each rewrite is another guide for Ken to read, as Haiku's were.
+- **The four tasks came back the same** either way, as did the suggestion, Change email for both.
+- The tool keeps thinking on.
 
 ## Tests that matter
 
