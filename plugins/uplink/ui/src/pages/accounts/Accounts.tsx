@@ -28,7 +28,7 @@ type Tab = "checklist" | "scan" | "contacts";
 const TABS: Tab[] = ["checklist", "scan", "contacts"];
 
 const CHECKLIST_HELP =
-  "Change the email on each service yourself, then mark what you did. Groups and the order are a suggestion: move or reorder anything.";
+  "Change the email on each service yourself, then mark what you did. Groups, the order, and the task tags are a suggestion: change any of them.";
 
 function defaultTab(status: ScanStatus): Tab {
   return status.phase === "done" && status.services.length > 0 ? "checklist" : "scan";

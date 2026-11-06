@@ -1,16 +1,16 @@
 //! Export the whole checklist (GM-27), in the user's order and whatever the
-//! list is filtered to. It holds the service, category, status, whether a
-//! shipped guide existed, the user's own guide marked as theirs, and whether
-//! the user added it. It never holds the addresses or domains seen in the
+//! list is filtered to. It holds the service, category, status, the suggested
+//! task, what our guide holds for each task, the user's own guides and tasks
+//! marked as theirs, and whether the user added it. It never holds the addresses or domains seen in the
 //! archive, message text, or secrets.
 
 use std::io::Write;
 
 use freeorbit_plugin_api::{PluginContext, PluginError};
 
-use crate::services::catalog::{GuideBody, GuideSection};
+use crate::services::catalog::{GuideBody, GuideSection, TaskGuide, TaskId};
 use crate::services::checklist::ServiceStatus;
-use crate::services::guide::OwnGuide;
+use crate::services::guide::{OwnGuide, OwnTab};
 use crate::services::scan::FoundService;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,9 +34,18 @@ struct Line {
     service: String,
     category: String,
     status: &'static str,
-    shipped_guide: bool,
-    own: Option<OwnGuide>,
+    suggested: &'static str,
+    /// What our guide holds for each task, in tab order.
+    shipped: String,
+    /// The user's guides, by tab. A task they added is here even with no guide.
+    own: Vec<OwnTab>,
     added: bool,
+}
+
+impl Line {
+    fn has_own(&self) -> bool {
+        self.own.iter().any(|tab| tab.guide.is_some())
+    }
 }
 
 /// The save target the user picked in the export dialog.
@@ -61,7 +70,7 @@ pub fn export_checklist(ctx: &PluginContext, format_id: &str) -> Result<String, 
     let mut own = crate::services::guide::own_guides(ctx)?;
     let lines: Vec<Line> = rows
         .iter()
-        .map(|row| line(row, own.remove(&row.organization)))
+        .map(|row| line(row, own.remove(&row.organization).unwrap_or_default()))
         .collect();
     Ok(match format {
         ExportFormat::Markdown => markdown(&lines),
@@ -69,14 +78,36 @@ pub fn export_checklist(ctx: &PluginContext, format_id: &str) -> Result<String, 
     })
 }
 
-fn line(row: &FoundService, own: Option<OwnGuide>) -> Line {
+fn line(row: &FoundService, own: Vec<OwnTab>) -> Line {
     let service = crate::services::guide::shipped_for(row, crate::services::catalog::shipped());
-    let shipped_guide = service.is_some_and(|service| !service.sections.is_empty());
+    let shipped = TaskId::ALL
+        .iter()
+        .map(|task| {
+            let held = match service {
+                Some(service) if *task == TaskId::ChangeEmail => {
+                    if service.sections.is_empty() {
+                        "No"
+                    } else {
+                        "Yes"
+                    }
+                }
+                Some(service) => match service.task(*task) {
+                    Some(TaskGuide::Covered { .. }) => "Yes",
+                    Some(TaskGuide::NotCovered) => "Not in our sources",
+                    None => "No",
+                },
+                None => "No",
+            };
+            format!("{}: {held}", task.label())
+        })
+        .collect::<Vec<_>>()
+        .join("; ");
     Line {
         service: row.name.clone(),
         category: row.category.clone(),
         status: status_label(row.status),
-        shipped_guide,
+        suggested: row.suggested.map_or("None", TaskId::label),
+        shipped,
         own,
         added: row.added,
     }
@@ -105,44 +136,31 @@ fn markdown(lines: &[Line]) -> String {
     let mut out = String::from(
         "# Gmail checklist\n\n\
          Exported from Freeorbit.\n\n\
-         | Service | Category | Status | Shipped guide | Your guide | Added by you |\n\
-         | --- | --- | --- | --- | --- | --- |\n",
+         | Service | Category | Status | Suggested | Shipped guide | Your guide | Added by you |\n\
+         | --- | --- | --- | --- | --- | --- | --- |\n",
     );
     for line in lines {
         out.push_str(&format!(
-            "| {} | {} | {} | {} | {} | {} |\n",
+            "| {} | {} | {} | {} | {} | {} | {} |\n",
             markdown_cell(&line.service),
             markdown_cell(&line.category),
             line.status,
-            yes_no(line.shipped_guide),
-            yes_no(line.own.is_some()),
+            line.suggested,
+            line.shipped,
+            yes_no(line.has_own()),
             yes_no(line.added),
         ));
     }
-    let written: Vec<_> = lines
-        .iter()
-        .filter_map(|line| line.own.as_ref().map(|own| (&line.service, own)))
-        .collect();
+    let written: Vec<_> = lines.iter().filter(|line| !line.own.is_empty()).collect();
     if !written.is_empty() {
         out.push_str("\n## Your guides\n\nYou wrote these in Freeorbit.\n");
-        for (service, own) in written {
-            out.push_str(&format!("\n### {}\n", markdown_text(service)));
-            match own {
-                OwnGuide::Note { note } => {
-                    out.push('\n');
-                    out.push_str(&markdown_lines(note));
-                    out.push('\n');
-                }
-                OwnGuide::Sections { sections, sources } => {
-                    for section in sections {
-                        markdown_section(&mut out, section);
-                    }
-                    if !sources.is_empty() {
-                        out.push_str("\n#### Sources for the first version\n\n");
-                    }
-                    for source in sources {
-                        markdown_link(&mut out, &source.label, &source.address);
-                    }
+        for line in written {
+            out.push_str(&format!("\n### {}\n", markdown_text(&line.service)));
+            for tab in &line.own {
+                let mark = if tab.added { " (a task you added)" } else { "" };
+                out.push_str(&format!("\n#### {}{mark}\n", markdown_text(&tab.label)));
+                if let Some(own) = &tab.guide {
+                    markdown_own(&mut out, own);
                 }
             }
         }
@@ -150,9 +168,30 @@ fn markdown(lines: &[Line]) -> String {
     out
 }
 
+fn markdown_own(out: &mut String, own: &OwnGuide) {
+    match own {
+        OwnGuide::Note { note } => {
+            out.push('\n');
+            out.push_str(&markdown_lines(note));
+            out.push('\n');
+        }
+        OwnGuide::Sections { sections, sources } => {
+            for section in sections {
+                markdown_section(out, section);
+            }
+            if !sources.is_empty() {
+                out.push_str("\n##### Sources for the first version\n\n");
+            }
+            for source in sources {
+                markdown_link(out, &source.label, &source.address);
+            }
+        }
+    }
+}
+
 fn markdown_section(out: &mut String, section: &GuideSection) {
     if !section.heading.is_empty() {
-        out.push_str(&format!("\n#### {}\n", markdown_text(&section.heading)));
+        out.push_str(&format!("\n##### {}\n", markdown_text(&section.heading)));
     }
     match &section.body {
         GuideBody::Paragraph { text } if !text.is_empty() => {
@@ -236,18 +275,29 @@ fn markdown_lines(value: &str) -> String {
 
 fn csv(lines: &[Line]) -> String {
     let mut out = String::from(
-        "Service,Category,Status,Shipped guide,Your guide,Added by you,Your guide text\r\n",
+        "Service,Category,Status,Suggested,Shipped guide,Your guide,Added by you,Your guide text\r\n",
     );
     for line in lines {
+        let text = line
+            .own
+            .iter()
+            .map(|tab| {
+                let mark = if tab.added { " (a task you added)" } else { "" };
+                let body = tab.guide.as_ref().map(plain_text).unwrap_or_default();
+                format!("{}{mark}\n{body}", tab.label).trim_end().to_owned()
+            })
+            .collect::<Vec<_>>()
+            .join("\n\n");
         out.push_str(&format!(
-            "{},{},{},{},{},{},{}\r\n",
+            "{},{},{},{},{},{},{},{}\r\n",
             csv_cell(&line.service),
             csv_cell(&line.category),
             line.status,
-            yes_no(line.shipped_guide),
-            yes_no(line.own.is_some()),
+            line.suggested,
+            csv_cell(&line.shipped),
+            yes_no(line.has_own()),
             yes_no(line.added),
-            csv_cell(&line.own.as_ref().map(plain_text).unwrap_or_default()),
+            csv_cell(&text),
         ));
     }
     out
@@ -353,15 +403,15 @@ mod tests {
         crate::services::checklist::add_service(&ctx, " spotify ").unwrap();
 
         let md = export_checklist(&ctx, "markdown").unwrap();
-        assert!(md.contains("| Netflix | Subscriptions | To do | Yes | No | No |"));
-        assert!(md.contains("| \\=Harbor, \"Co\" \\| Ltd | Finance | Done | No | No | No |"));
-        assert!(md.contains("| Lumen Ferry | Unsorted | To do | No | No | Yes |"));
-        assert!(md.contains("| spotify | Unsorted | To do | No | No | Yes |"));
+        assert!(md.contains("| Netflix | Subscriptions | To do | Change email | Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No | No | No |"));
+        assert!(md.contains("| \\=Harbor, \"Co\" \\| Ltd | Finance | Done | Change email | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | No |"));
+        assert!(md.contains("| Lumen Ferry | Unsorted | To do | None | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | Yes |"));
+        assert!(md.contains("| spotify | Unsorted | To do | None | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | Yes |"));
 
         let csv = export_checklist(&ctx, "csv").unwrap();
         assert_eq!(csv.lines().count(), 5);
-        assert!(csv.contains("\"'=Harbor, \"\"Co\"\" | Ltd\",Finance,Done,No,No,No,\r\n"));
-        assert!(csv.contains("Lumen Ferry,Unsorted,To do,No,No,Yes,\r\n"));
+        assert!(csv.contains("\"'=Harbor, \"\"Co\"\" | Ltd\",Finance,Done,Change email,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,No,No,\r\n"));
+        assert!(csv.contains("Lumen Ferry,Unsorted,To do,None,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,No,Yes,\r\n"));
 
         for text in [&md, &csv] {
             assert!(!text.contains("DLPH-CANARY"));
@@ -387,7 +437,7 @@ mod tests {
         let ctx = core.context(crate::ID).unwrap();
         crate::services::checklist::add_service(&ctx, " NETFLIX ").unwrap();
         let csv = export_checklist(&ctx, "csv").unwrap();
-        assert!(csv.contains("NETFLIX,Unsorted,To do,Yes,No,Yes,\r\n"));
+        assert!(csv.contains("NETFLIX,Unsorted,To do,None,Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No,No,Yes,\r\n"));
     }
 
     #[test]
@@ -426,10 +476,17 @@ mod tests {
             ],
             sources: Vec::new(),
         };
-        crate::services::guide::save_guide(&ctx, "first-harbor-bank.test", sections).unwrap();
+        crate::services::guide::save_guide(
+            &ctx,
+            "first-harbor-bank.test",
+            "change-email",
+            sections,
+        )
+        .unwrap();
         crate::services::guide::save_guide(
             &ctx,
             "added:bright loom",
+            "change-email",
             OwnGuide::Note {
                 note: "=Find \"login\", then change email.\n# Not a heading DLPH-OWN-GUIDE-2-NOTE"
                     .into(),
@@ -438,10 +495,12 @@ mod tests {
         .unwrap();
 
         let md = export_checklist(&ctx, "markdown").unwrap();
-        assert!(md.contains("| First Harbor | Finance | To do | No | Yes | No |"));
-        assert!(md.contains("| Bright Loom | Unsorted | To do | No | Yes | Yes |"));
+        assert!(md.contains("| First Harbor | Finance | To do | Change email | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | Yes | No |"));
+        assert!(md.contains("| Bright Loom | Unsorted | To do | None | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | Yes | Yes |"));
         assert!(md.contains("## Your guides\n\nYou wrote these in Freeorbit.\n"));
-        assert!(md.contains("\n#### \\-Where I changed it\n"));
+        assert!(
+            md.contains("\n### First Harbor\n\n#### Change email\n\n##### \\-Where I changed it\n")
+        );
         assert!(md.contains("Open \\*Profile\\*, then \\`Contact\\`. DLPH-OWN-GUIDE-4-S1"));
         assert!(md.contains("1. Sign in. DLPH-OWN-GUIDE-4-S2\n2. \\# Save.\n"));
         assert!(md.contains(
@@ -451,19 +510,20 @@ mod tests {
 
         let csv = export_checklist(&ctx, "csv").unwrap();
         assert!(csv.starts_with(
-            "Service,Category,Status,Shipped guide,Your guide,Added by you,Your guide text\r\n"
+            "Service,Category,Status,Suggested,Shipped guide,Your guide,Added by you,Your guide text\r\n"
         ));
         assert!(csv.contains(
-            "First Harbor,Finance,To do,No,Yes,No,\"'-Where I changed it\nOpen *Profile*, then `Contact`. DLPH-OWN-GUIDE-4-S1\n\
+            "First Harbor,Finance,To do,Change email,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,Yes,No,\"Change email\n-Where I changed it\nOpen *Profile*, then `Contact`. DLPH-OWN-GUIDE-4-S1\n\
              Help | *FAQ*, \"\"email\"\" DLPH-LINK-24: https://help.first-harbor-bank.test/profile/contact,email|new(1)#step%202\n\n\
              My steps\n1. Sign in. DLPH-OWN-GUIDE-4-S2\n2. # Save.\"\r\n"
         ));
         assert!(csv.contains(
-            "Bright Loom,Unsorted,To do,No,Yes,Yes,\"'=Find \"\"login\"\", then change email.\n# Not a heading DLPH-OWN-GUIDE-2-NOTE\"\r\n"
+            "Bright Loom,Unsorted,To do,None,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,Yes,Yes,\"Change email\n=Find \"\"login\"\", then change email.\n# Not a heading DLPH-OWN-GUIDE-2-NOTE\"\r\n"
         ));
 
         crate::services::checklist::remove_service(&ctx, "added:bright loom").unwrap();
-        crate::services::guide::clear_guide(&ctx, "first-harbor-bank.test").unwrap();
+        crate::services::guide::clear_guide(&ctx, "first-harbor-bank.test", "change-email")
+            .unwrap();
         let md = export_checklist(&ctx, "markdown").unwrap();
         assert!(!md.contains("DLPH-OWN-GUIDE") && !md.contains("Your guides"));
     }

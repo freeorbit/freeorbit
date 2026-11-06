@@ -85,8 +85,9 @@ fn status(core: &Core, organization: &str) -> ServiceStatus {
 
 fn own_text(core: &Core, organization: &str) -> String {
     let ctx = core.context(UPLINK).unwrap();
+    // A subject with no tab is about Change email, so that is where Save puts it.
     let guide = gmail::service_guide(&ctx, organization).unwrap();
-    serde_json::to_string(&guide.own).unwrap()
+    serde_json::to_string(&guide.tab("change-email").unwrap().own).unwrap()
 }
 
 #[test]
@@ -656,7 +657,7 @@ fn saved_with_source(core: &Core, organization: &str) {
             address: "https://help.first-harbor-bank.test/DLPH-SOURCE-101/a".into(),
         }],
     };
-    gmail::save_guide(&ctx, organization, guide).unwrap();
+    gmail::save_guide(&ctx, organization, "change-email", guide).unwrap();
 }
 
 #[test]

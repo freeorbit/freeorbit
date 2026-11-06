@@ -329,3 +329,21 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* A task the user added: its name and Remove, above the guide (GM-31). */
+.taskName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.taskName .field {
+  width: 220px;
+  max-width: 100%;
+}
+
+.taskName .add {
+  margin-left: auto;
+}

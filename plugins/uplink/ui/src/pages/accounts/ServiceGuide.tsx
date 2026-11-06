@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import {
   commands,
@@ -9,12 +9,13 @@ import {
   openWebAddress,
   SENDER_ACTION,
   type FoundService,
+  type GuideTab,
   type ServiceGuide as Loaded,
   unwrap,
   useAction,
   useAssistantActions,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Guide, GuideNote, GuideSources } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Guide, GuideNote, GuideSources, GuideTabs } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import type { EditMode } from "./GuideEditor.tsx";
@@ -91,26 +92,42 @@ export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
 
 export interface GuideState {
   loaded: Loaded | null;
+  /** The tab on screen. */
+  tab: GuideTab | null;
   viewingOurs: boolean;
   error: string | null;
   busy: boolean;
+  setTab: (id: string) => void;
   setViewingOurs: (on: boolean) => void;
-  /** Clear, or "Use our guide". */
+  /** Clear, or "Use our guide", on the tab on screen. */
   clear: () => Promise<void>;
-  /** The editor saved. */
+  /** Add a task of the user's own, and open it to write. Resolves to whether one was added. */
+  addTask: (name: string) => Promise<boolean>;
+  /** The editor saved, renamed, or removed. */
   saved: (guide: Loaded) => void;
 }
 
-/** The guide on the open service. Leaving the service forgets View and every collapse. */
+/**
+ * The guide on the open service (GM-16, GM-31, GM-34). It opens on the
+ * suggested tab. Leaving the service forgets the tab, View, and every collapse.
+ */
 export function useServiceGuide(row: FoundService, onChanged: () => void): GuideState {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [tabId, setTabId] = useState<string | null>(null);
   const [viewingOurs, setViewingOurs] = useState(false);
   const { busy, error, setError, run } = useAction();
 
+  // A new service starts on its suggested tab, with View off.
+  useEffect(() => {
+    setViewingOurs(false);
+    setTabId(null);
+    setError(null);
+  }, [row.organization, setError]);
+
+  // One load per service, guide, or category, since a category move can change
+  // the suggestion. A late answer for a service the user left is dropped (ERR-018).
   useEffect(() => {
     let gone = false;
-    setViewingOurs(false);
-    setError(null);
     void unwrap(commands.uplinkServiceGuide(row.organization))
       .then((guide) => {
         if (!gone) setLoaded(guide);
@@ -121,9 +138,9 @@ export function useServiceGuide(row: FoundService, onChanged: () => void): Guide
     return () => {
       gone = true;
     };
-  }, [row.organization, row.guide, setError]);
+  }, [row.organization, row.guide, row.categoryId, setError]);
 
-  // The panel saved a proposal as this service's guide (GM-29).
+  // The panel saved a proposal as one tab's guide (GM-29).
   useEffect(
     () =>
       onAssistantSaved(() => {
@@ -136,12 +153,31 @@ export function useServiceGuide(row: FoundService, onChanged: () => void): Guide
     [row.organization, onChanged, setError],
   );
 
+  const current = loaded?.organization === row.organization ? loaded : null;
+  const activeId = current?.tabs.some((t) => t.id === tabId) ? tabId : (current?.opens ?? null);
+  const tab = current?.tabs.find((t) => t.id === activeId) ?? null;
+
   async function clear() {
+    if (!tab) return;
     await run(async () => {
-      setLoaded(await unwrap(commands.uplinkClearGuide(row.organization)));
+      setLoaded(await unwrap(commands.uplinkClearGuide(row.organization, tab.id)));
       setViewingOurs(false);
       onChanged();
     });
+  }
+
+  async function addTask(name: string): Promise<boolean> {
+    let added = false;
+    await run(async () => {
+      const before = current?.tabs.length ?? 0;
+      const guide = await unwrap(commands.uplinkAddTask(row.organization, name));
+      setLoaded(guide);
+      if (guide.tabs.length > before) {
+        setTabId(guide.tabs[guide.tabs.length - 1]?.id ?? null);
+        added = true;
+      }
+    });
+    return added;
   }
 
   function saved(guide: Loaded) {
@@ -151,16 +187,48 @@ export function useServiceGuide(row: FoundService, onChanged: () => void): Guide
     onChanged();
   }
 
-  const current = loaded?.organization === row.organization ? loaded : null;
-  return { loaded: current, viewingOurs, error, busy, setViewingOurs, clear, saved };
+  return {
+    loaded: current,
+    tab,
+    viewingOurs,
+    error,
+    busy,
+    setTab: (id) => {
+      setTabId(id);
+      setViewingOurs(false);
+    },
+    setViewingOurs,
+    clear,
+    addTask,
+    saved,
+  };
 }
 
-/** Edit, Use our guide, or Clear, on the right of the detail header. */
+/** The task tabs above the guide, opening on the suggested one (GM-16, GM-34). */
+export function TaskTabs({ state, onAdded }: { state: GuideState; onAdded: () => void }) {
+  const { loaded, tab, busy } = state;
+  if (!loaded || !tab) return null;
+  return (
+    <GuideTabs
+      tabs={loaded.tabs.map((t) => ({ id: t.id, label: t.label, suggested: t.suggested }))}
+      active={tab.id}
+      busy={busy}
+      onSelect={state.setTab}
+      onAdd={(name) =>
+        void state.addTask(name).then((added) => {
+          if (added) onAdded();
+        })
+      }
+    />
+  );
+}
+
+/** Edit, Use our guide, or Clear, on the right of the detail header, for the tab on screen. */
 export function GuideActions({ state, onEdit }: { state: GuideState; onEdit?: (mode: EditMode) => void }) {
-  const { loaded, viewingOurs, busy } = state;
-  if (!loaded || viewingOurs) return null;
-  const own = loaded.own;
-  const ours = loaded.shipped.length > 0;
+  const { tab, viewingOurs, busy } = state;
+  if (!tab || viewingOurs) return null;
+  const own = tab.own;
+  const ours = tab.ours === "covered";
   if (!own) {
     if (!ours) return null;
     return (
@@ -193,8 +261,8 @@ export function GuideActions({ state, onEdit }: { state: GuideState; onEdit?: (m
   );
 }
 
-/** Find or Check, with the panel's topic ended when the user leaves the row (GM-29). */
-function useProposalAsk(organization: string) {
+/** Find or Check for the tab on screen, with the panel's topic ended when the user leaves the row (GM-29). */
+function useProposalAsk(organization: string, tab: string | null) {
   const canAsk = useAssistantActions(PLUGIN).includes(GUIDE_ACTION);
   const { busy, error, run } = useAction();
   useEffect(() => {
@@ -204,7 +272,9 @@ function useProposalAsk(organization: string) {
 
   const start = () =>
     void run(async () => {
-      await unwrap(commands.startAssistantProposal(PLUGIN, GUIDE_ACTION, organization));
+      if (!tab) return;
+      const subject = await commands.uplinkGuideSubject(organization, tab);
+      await unwrap(commands.startAssistantProposal(PLUGIN, GUIDE_ACTION, subject));
       openAssistantPanel();
     });
   const button = (label: string) =>
@@ -219,7 +289,10 @@ function useProposalAsk(organization: string) {
   return { find: button("Find a guide"), check: button("Check for newer steps") };
 }
 
-/** Our guide, theirs, their note, or the gap (GM-16, GM-31, APP-24). */
+/**
+ * Every tab's guide, with only the one on screen shown, so a collapse stays
+ * while the user moves between tabs and is forgotten when they leave (GM-16).
+ */
 export function GuideView({
   state,
   organization,
@@ -229,42 +302,71 @@ export function GuideView({
   organization: string;
   onEdit?: (mode: EditMode) => void;
 }) {
-  const { loaded, viewingOurs, busy, error } = state;
-  const ask = useProposalAsk(organization);
+  const { loaded, tab, error } = state;
+  // One Find and Check for the service, about the tab on screen (ERR-020).
+  const ask = useProposalAsk(organization, tab?.id ?? null);
   if (error) {
     return <ErrorLine text={error} className={styles.error} />;
   }
-  if (!loaded) return null;
-  const own = loaded.own;
-  const ours = loaded.shipped.length > 0;
+  if (!loaded || !tab) return null;
+  return (
+    <>
+      {loaded.tabs.map((each) => (
+        <div key={`${organization}:${each.id}`} hidden={each.id !== tab.id}>
+          <TabGuide state={state} tab={each} help={loaded.help ?? null} ask={ask} onEdit={onEdit} />
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** One tab: ours, theirs, their note, our sources' gap, or no guide (GM-16, GM-31, APP-24). */
+function TabGuide({
+  state,
+  tab,
+  help,
+  ask,
+  onEdit,
+}: {
+  state: GuideState;
+  tab: GuideTab;
+  help: string | null;
+  ask: { find: ReactNode; check: ReactNode };
+  onEdit?: (mode: EditMode) => void;
+}) {
+  const { viewingOurs, busy } = state;
+  const own = tab.own;
+  const ours = tab.ours === "covered";
+  const viewing = viewingOurs && state.tab?.id === tab.id;
   return (
     <div className={styles.guide}>
-      {own && loaded.oursUpdated && (
+      {own && tab.oursUpdated && (
         <div className={styles.updated} role="status">
-          <span>Our guide was updated. {viewingOurs ? "You are seeing ours." : "You are seeing yours."}</span>
-          <Button className={styles.small} onClick={() => state.setViewingOurs(!viewingOurs)} disabled={busy}>
-            {viewingOurs ? "Back to yours" : "View"}
+          <span>
+            Our {tab.label} guide was updated. {viewing ? "You are seeing ours." : "You are seeing yours."}
+          </span>
+          <Button className={styles.small} onClick={() => state.setViewingOurs(!viewing)} disabled={busy}>
+            {viewing ? "Back to yours" : "View"}
           </Button>
           <Button className={styles.small} onClick={() => void state.clear()} disabled={busy}>
             Use our guide
           </Button>
         </div>
       )}
-      {own && !viewingOurs ? (
+      {own && !viewing ? (
         own.kind === "note" ? (
           <>
-            <GuideNote key={organization} note={own.note} />
+            <GuideNote note={own.note} />
             {ask.check}
             <p className={styles.mine}>
               {ours
                 ? "This note is yours. It stays on this computer. Use our guide brings ours back."
-                : "We have no guide, so this note is yours. It stays on this computer. Use sections replaces it. Clear removes it."}
+                : "This note is yours. It stays on this computer. Use sections replaces it. Clear removes it."}
             </p>
           </>
         ) : (
           <>
             <Guide
-              key={organization}
               sections={own.sections}
               onOpenLink={openLink}
               stepsAction={ask.check}
@@ -279,12 +381,30 @@ export function GuideView({
         )
       ) : ours ? (
         <Guide
-          key={`${organization}:ours`}
-          sections={loaded.shipped}
+          sections={tab.shipped}
           onOpenLink={openLink}
           stepsAction={ask.check}
-          footer={<GuideSources sources={loaded.shippedSources} checked={loaded.checked} onOpen={openLink} />}
+          footer={<GuideSources sources={tab.shippedSources} checked={tab.checked} onOpen={openLink} />}
         />
+      ) : tab.ours === "not-covered" ? (
+        <div className={styles.none}>
+          <strong>Our sources do not cover this</strong>
+          <span>
+            The pages our guide came from say nothing about this task. Check your settings on the service, or write your own steps
+            for this tab.
+          </span>
+          <span>
+            {help && (
+              <Button className={styles.small} onClick={() => openLink(help)}>
+                Help on the service
+              </Button>
+            )}
+            <Button className={styles.small} onClick={() => onEdit?.("sections")} disabled={!onEdit || busy}>
+              Write my own
+            </Button>
+            {ask.find}
+          </span>
+        </div>
       ) : (
         <div className={styles.none}>
           <strong>No guide yet</strong>

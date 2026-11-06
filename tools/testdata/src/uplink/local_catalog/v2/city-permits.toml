@@ -34,3 +34,15 @@ address = "https://help.city-permits.gov.test/help"
 [[section.link]]
 label = "連絡先の変更 DLPH-LINK-6"
 address = "https://help.city-permits.gov.test/contact"
+
+[[task]]
+id = "other-emails"
+covered = false
+
+[[task]]
+id = "unsubscribe"
+covered = false
+
+[[task]]
+id = "delete-account"
+covered = false

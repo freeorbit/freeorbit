@@ -261,3 +261,23 @@ What must not appear in any test data for this plugin.
 - No seen domain list or service address in an export fixture that is meant to pass (GM-27).
 - No link on a section of the user's own guide that would act on a real account. Links point at `.test` pages or at a real service's public help pages (GM-27, GM-31).
 - No dataset that needs a model, an AI account, or a network connection to be generated.
+
+## Task tabs and the suggested task
+
+Accepted by Ken on 2026-11-07, from the chunk 34 refresh.
+
+- A dataset-local shipped guide has four tabs. The three-section rule applies to its Change email tab, and every other covered tab has at least one section (GM-16).
+- Every v1 guide has at least one uncovered tab. At least one guide has a help link, and at least one has none (GM-16).
+- Each covered tab has its own sources and checked date. Dates differ by tab, guide, and version, and a tab unchanged from v1 to v2 keeps its date (GM-16).
+- Shipped markers number across the catalog and its tabs, and the manifest records each marker's tab. `-1` to `-9` are Change email, and new tabs start at `10`. Shipped labels go on to `DLPH-LINK-10`, and shipped sources go on to `12` (GM-16, corrected 2026-11-07).
+- One own-guide number names one tab of one service. Existing markers are on Change email. D19 uses `5` to `9` for other tabs and added tasks, and D20 uses `18` to `29` (GM-31).
+- The manifest records each row's expected suggestion, whether it comes from the guide or the category, and the tab that opens first (GM-34).
+- The dataset-local catalog holds one guide whose named suggestion differs from its category default, and one guide that names none (GM-34).
+- A suggestion of Other emails or Delete account appears only in a separate catalog variant (GM-34).
+- A real-domain row's suggestion is not asserted, since it may come from the shipped catalog (GM-34, GM-27).
+- The update note is expected per tab, and the manifest records it per tab (GM-31).
+- On Find and Check, the prompt is the shown name, the seen domains, and the name of the task on the tab on screen (GM-29, tightened).
+- The search check compares rows with the same request and the same task (GM-29, tightened).
+- A shape check of the shipped catalog finds that every named suggestion is Change email or Unsubscribe, and that every tab with steps has a source and a date. It asserts no fact values (GM-16, GM-34).
+- A task name the user adds may reach the assistant and the tool stubs, so it never holds a `DLPH-OWN-GUIDE-` marker, a canary, or a mail address (GM-29, GM-31).
+- A named suggestion that changes from v1 to v2 appears only in a separate catalog variant, so the v1 and v2 that D19 and D20 use keep the same suggestions (GM-34).

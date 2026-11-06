@@ -6,6 +6,8 @@ category = "health"
 domains = ["greenleaf-clinic.test"]
 
 checked = "2026-09-23"
+suggested = "unsubscribe"
+help = "https://help.greenleaf-clinic.test/"
 
 [[source]]
 label = "Patient portal help"
@@ -30,3 +32,35 @@ steps = ["Sign in.", "Open Contact details.", "Save the new address. DLPH-OUR-GU
 [[section]]
 heading = "Afterwards"
 text = "Appointment mail goes to the new address. DLPH-OUR-GUIDE-v1-9"
+
+[[task]]
+id = "other-emails"
+covered = false
+
+[[task]]
+id = "unsubscribe"
+checked = "2026-09-26"
+
+[[task.source]]
+label = "Newsletter help"
+address = "https://help.greenleaf-clinic.test/DLPH-SOURCE-9/newsletter"
+
+[[task.section]]
+heading = "Stop the newsletter"
+steps = ["Open the newsletter settings.", "Turn the newsletter off. DLPH-OUR-GUIDE-v1-13"]
+
+[[task.section.link]]
+label = "Newsletter DLPH-LINK-10"
+address = "https://help.greenleaf-clinic.test/newsletter"
+
+[[task]]
+id = "delete-account"
+checked = "2026-09-27"
+
+[[task.source]]
+label = "Closing a patient account"
+address = "https://help.greenleaf-clinic.test/DLPH-SOURCE-10/close"
+
+[[task.section]]
+heading = "Close the patient account"
+text = "Ask the clinic to close it. DLPH-OUR-GUIDE-v1-14"

@@ -3,7 +3,9 @@
 
 use serde::Deserialize;
 
-use super::types::{Category, GuideBody, GuideLink, GuideSection, GuideSource, Service};
+use super::types::{
+    Category, GuideBody, GuideLink, GuideSection, GuideSource, Service, TaskGuide, TaskId,
+};
 use super::Catalog;
 
 #[derive(Debug, Deserialize)]
@@ -22,6 +24,34 @@ struct File {
     source: Vec<FileLink>,
     #[serde(default)]
     checked: Option<String>,
+    /// `change-email` or `unsubscribe` (GM-34).
+    #[serde(default)]
+    suggested: Option<String>,
+    /// The service's help page, shown on a task our sources do not cover.
+    #[serde(default)]
+    help: Option<String>,
+    #[serde(default)]
+    task: Vec<FileTask>,
+}
+
+/// One of the other three tasks. The top-level sections are Change email.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FileTask {
+    id: String,
+    /// False when the pages behind the guide do not cover the task.
+    #[serde(default = "covered_by_default")]
+    covered: bool,
+    #[serde(default)]
+    section: Vec<FileSection>,
+    #[serde(default)]
+    source: Vec<FileLink>,
+    #[serde(default)]
+    checked: Option<String>,
+}
+
+fn covered_by_default() -> bool {
+    true
 }
 
 #[derive(Debug, Deserialize)]
@@ -99,6 +129,35 @@ fn service_from(file_name: &str, file: File) -> Service {
         .map(|source| source_from(&id, source))
         .collect();
     let checked = file.checked.map(|day| checked_day(&id, day));
+    // A task that is never suggested is kept here and left out when the
+    // suggestion is worked out, which falls back to the category (GM-34).
+    let suggested = file.suggested.map(|value| {
+        TaskId::parse(value.trim())
+            .unwrap_or_else(|| panic!("service `{id}` suggests `{value}`, which is not a task"))
+    });
+    let help = file.help.map(|address| {
+        let address = address.trim().to_owned();
+        if !is_web_address(&address) {
+            panic!("service `{id}` has a help page that is not a web address");
+        }
+        address
+    });
+    let mut tasks: Vec<(TaskId, TaskGuide)> = Vec::new();
+    for task in file.task {
+        let task_id = TaskId::parse(task.id.trim())
+            .filter(|task| *task != TaskId::ChangeEmail)
+            .unwrap_or_else(|| {
+                panic!(
+                    "service `{id}` has a task `{}` that is not one of the other three",
+                    task.id
+                )
+            });
+        if tasks.iter().any(|(seen, _)| *seen == task_id) {
+            panic!("service `{id}` has the task `{}` twice", task_id.id());
+        }
+        tasks.push((task_id, task_from(&id, task_id, task)));
+    }
+    tasks.sort_by_key(|(task, _)| TaskId::ALL.iter().position(|t| t == task));
     Service {
         id,
         name,
@@ -108,6 +167,40 @@ fn service_from(file_name: &str, file: File) -> Service {
         sections,
         sources,
         checked,
+        tasks,
+        suggested,
+        help,
+    }
+}
+
+fn task_from(id: &str, task_id: TaskId, task: FileTask) -> TaskGuide {
+    if !task.covered {
+        if !task.section.is_empty() || !task.source.is_empty() || task.checked.is_some() {
+            panic!(
+                "service `{id}` task `{}` is not covered, so it has no sections or sources",
+                task_id.id()
+            );
+        }
+        return TaskGuide::NotCovered;
+    }
+    if task.section.is_empty() {
+        panic!(
+            "service `{id}` task `{}` needs a section, or covered = false",
+            task_id.id()
+        );
+    }
+    TaskGuide::Covered {
+        sections: task
+            .section
+            .into_iter()
+            .map(|section| section_from(id, section))
+            .collect(),
+        sources: task
+            .source
+            .into_iter()
+            .map(|source| source_from(id, source))
+            .collect(),
+        checked: task.checked.map(|day| checked_day(id, day)),
     }
 }
 

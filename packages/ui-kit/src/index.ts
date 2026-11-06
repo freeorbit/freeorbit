@@ -25,6 +25,7 @@ export { PartLayout, type PartStep } from "./PartLayout.tsx";
 export { OverviewBlock, type OverviewBlockProps, type OverviewStep } from "./OverviewBlock.tsx";
 export { FormRow } from "./FormRow.tsx";
 export { GroupBox } from "./GroupBox.tsx";
+export { GuideTabs, type GuideTabItem, type GuideTabsProps } from "./GuideTabs.tsx";
 export { HelpStrip, type HelpStripProps } from "./HelpStrip.tsx";
 export { Icon, type IconName } from "./Icon.tsx";
 export { PageHeader, type PageHeaderProps, type PathStep } from "./PageHeader.tsx";

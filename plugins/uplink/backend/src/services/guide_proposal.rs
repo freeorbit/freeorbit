@@ -1,5 +1,5 @@
-//! Asking for a guide (GM-29). This side gives the service name and its
-//! domains. Core adds what a search found and the pages a tool read, when the
+//! Asking for a guide (GM-29). This side gives the service name, its
+//! domains, and the task on the tab on screen. Core adds what a search found and the pages a tool read, when the
 //! user allows those. The reply is a proposal in the panel, and is stored only
 //! when the user saves it as their guide. It never marks the row done.
 
@@ -12,20 +12,47 @@ use freeorbit_plugin_api::{
 use psl::Psl;
 use serde::Deserialize;
 
+use crate::services::catalog::TaskId;
 use crate::services::catalog::{self, Catalog, GuideBody, GuideLink, GuideSection, GuideSource};
-use crate::services::guide::{label_or_address, save_guide_with, service_guide_with, OwnGuide};
+use crate::services::guide::{
+    label_or_address, save_guide_with, service_guide_with, GuideTab, OurTask, OwnGuide,
+};
 use crate::services::placement::{classify, BareRow};
 use crate::services::scan;
 
 pub const GUIDE_ACTION: &str = "guide-proposal";
 
-const INSTRUCTIONS: &str = r#"Write the steps to change the email address on the account at one service. Say only what you know or what the data shows. Reply with one JSON object and nothing else, in this shape: {"sections":[{"heading":"Where to change it","text":"One short paragraph.","steps":["One step."],"links":[{"label":"Short name","address":"https://example.test/page"}]}],"sources":[{"label":"Page title","address":"https://example.test/page"}]}. A section has text or steps, and links only if you were given the address. Write two to four sections. List in sources only the pages you were given that support the steps."#;
+const INSTRUCTIONS: &str = r#"Write the steps for one task on the account at one service, the task named in the data. Say only what you know or what the data shows. Reply with one JSON object and nothing else, in this shape: {"sections":[{"heading":"Where to change it","text":"One short paragraph.","steps":["One step."],"links":[{"label":"Short name","address":"https://example.test/page"}]}],"sources":[{"label":"Page title","address":"https://example.test/page"}]}. A section has text or steps, and links only if you were given the address. Write two to four sections. List in sources only the pages you were given that support the steps."#;
 
 /// Limits on a model's reply, far past a real guide (SEC-PARSE).
 const MAX_SECTIONS: usize = 20;
 const MAX_ITEMS: usize = 50;
-/// Added to a service's name for the search (GM-29).
-const SEARCH_WORDS: &str = "change account email address";
+/// Added to a service's name for the search, per task (GM-29). A task the
+/// user added searches for its own name.
+fn search_words(tab: &str) -> &'static str {
+    match TaskId::parse(tab) {
+        Some(TaskId::ChangeEmail) | None => "change account email address",
+        Some(TaskId::OtherEmails) => "account alert billing security email settings",
+        Some(TaskId::Unsubscribe) => "unsubscribe from marketing emails",
+        Some(TaskId::DeleteAccount) => "delete or close account",
+    }
+}
+
+/// What joins a row's key and a tab in a subject. It is a control character,
+/// so no service name or task name holds it.
+const SUBJECT_TAB: char = '\u{1f}';
+
+/// A subject for a row and a tab, as the page sends it.
+pub fn subject_for(organization: &str, tab: &str) -> String {
+    format!("{organization}{SUBJECT_TAB}{tab}")
+}
+
+/// A subject's row and tab. One with no tab is about Change email.
+pub(crate) fn split_subject(subject: &str) -> (&str, &str) {
+    subject
+        .split_once(SUBJECT_TAB)
+        .unwrap_or((subject, TaskId::ChangeEmail.id()))
+}
 /// Search results a tool may read for one proposal (GM-29).
 const READ_LIMIT: u32 = 3;
 /// Longest service name sent to a model or a tool.
@@ -60,20 +87,31 @@ struct ReplyLink {
     address: String,
 }
 
-/// What a request says about a row: the name the list shows, and its domains.
+/// What a request says about a row: the name the list shows, its domains,
+/// and the task on the tab on screen.
 pub(crate) struct GuideRow {
     name: String,
     domains: BTreeSet<String>,
+    tab: String,
+    task: String,
 }
 
 /// The row a request is about, without working out the whole list. None when
 /// it has gone. A shown proposal reads this on every poll.
 pub(crate) fn guide_row(
     ctx: &PluginContext,
-    organization: &str,
+    subject: &str,
 ) -> Result<Option<GuideRow>, PluginError> {
+    let (organization, tab) = split_subject(subject);
     let Some(row) = scan::visible_row(ctx, organization)? else {
         return Ok(None);
+    };
+    let task = match TaskId::parse(tab) {
+        Some(task) => task.label().to_owned(),
+        None => match own_tab(ctx, organization, tab)? {
+            Some(tab) => tab.label,
+            None => return Ok(None),
+        },
     };
     let bare = BareRow {
         organization: organization.to_owned(),
@@ -85,7 +123,31 @@ pub(crate) fn guide_row(
     Ok(Some(GuideRow {
         name: classify(&bare, catalog::shipped()).name,
         domains: bare.domains,
+        tab: tab.to_owned(),
+        task,
     }))
+}
+
+/// A task the user added to a row, when it is still there.
+fn own_tab(
+    ctx: &PluginContext,
+    organization: &str,
+    tab: &str,
+) -> Result<Option<GuideTab>, PluginError> {
+    let guide = service_guide_with(ctx, organization, catalog::shipped())?;
+    Ok(guide.tab(tab).filter(|tab| tab.added).cloned())
+}
+
+/// The tab a subject is about, against a catalog.
+fn tab_of(
+    ctx: &PluginContext,
+    subject: &str,
+    catalog: &Catalog,
+) -> Result<Option<GuideTab>, PluginError> {
+    let (organization, tab) = split_subject(subject);
+    Ok(service_guide_with(ctx, organization, catalog)?
+        .tab(tab)
+        .cloned())
 }
 
 /// A service's name for a prompt. It can come from a stranger's mail, so it
@@ -94,11 +156,13 @@ pub(crate) fn cut_name(name: &str) -> String {
     name.chars().take(MAX_PROMPT_NAME).collect()
 }
 
-/// The name and the seen domains, which is all this side tells the assistant.
+/// The name, the seen domains, and the task, which is all this side tells
+/// the assistant.
 fn row_facts(row: &GuideRow) -> String {
     let name = cut_name(&row.name);
+    let task = cut_name(&row.task);
     if row.domains.is_empty() {
-        format!("Service: {name}")
+        format!("Service: {name}\nTask: {task}")
     } else {
         let domains: Vec<&str> = row
             .domains
@@ -106,14 +170,17 @@ fn row_facts(row: &GuideRow) -> String {
             .take(MAX_PROMPT_DOMAINS)
             .map(String::as_str)
             .collect();
-        format!("Service: {name}\nDomains: {}", domains.join(", "))
+        format!(
+            "Service: {name}\nDomains: {}\nTask: {task}",
+            domains.join(", ")
+        )
     }
 }
 
 /// The panel's topic for a guide proposal.
 pub(crate) fn guide_topic(row: &GuideRow) -> AssistantTopic {
     AssistantTopic {
-        label: format!("{}, a proposal", row.name),
+        label: format!("{}, {}", row.name, row.task),
         placeholder: "Ask about this proposal".to_owned(),
         note: String::new(),
         prompts: Vec::new(),
@@ -123,14 +190,11 @@ pub(crate) fn guide_topic(row: &GuideRow) -> AssistantTopic {
     }
 }
 
-/// Whether the user sees a guide now, so the button is Check and not Find.
-fn shows_guide(
-    ctx: &PluginContext,
-    organization: &str,
-    catalog: &Catalog,
-) -> Result<bool, PluginError> {
-    let guide = service_guide_with(ctx, organization, catalog)?;
-    Ok(guide.own.is_some() || !guide.shipped.is_empty())
+/// Whether the user sees a guide on the tab now, so the button is Check and
+/// not Find.
+fn shows_guide(ctx: &PluginContext, subject: &str, catalog: &Catalog) -> Result<bool, PluginError> {
+    Ok(tab_of(ctx, subject, catalog)?
+        .is_some_and(|tab| tab.own.is_some() || tab.ours == OurTask::Covered))
 }
 
 /// What Find or Check asks for.
@@ -162,7 +226,10 @@ pub fn ask_with(
     };
     Ok(Some(ProposalAsk {
         asked: asked.to_owned(),
-        search: format!("{} {SEARCH_WORDS}", cut_name(&row.name)),
+        search: match TaskId::parse(&row.tab) {
+            Some(_) => format!("{} {}", cut_name(&row.name), search_words(&row.tab)),
+            None => format!("{} {}", cut_name(&row.name), cut_name(&row.task)),
+        },
         read_limit: READ_LIMIT,
         instructions: INSTRUCTIONS.to_owned(),
         request: row_facts(&row),
@@ -309,13 +376,13 @@ pub fn read(
                 .collect(),
         })
         .collect();
-    let guide = service_guide_with(ctx, organization, catalog::shipped())?;
+    let tab = tab_of(ctx, organization, catalog::shipped())?;
     Ok(Some(AssistantProposal {
-        subject: row.name,
+        subject: format!("{}, {}", row.name, row.task),
         sections,
         sources,
-        replaces_own: guide.own.is_some(),
-        has_ours: !guide.shipped.is_empty(),
+        replaces_own: tab.as_ref().is_some_and(|tab| tab.own.is_some()),
+        has_ours: tab.as_ref().is_some_and(|tab| tab.ours == OurTask::Covered),
     }))
 }
 
@@ -366,7 +433,8 @@ pub fn save(
         .collect();
     let sections = file.sections.into_iter().map(saved_section).collect();
     let guide = OwnGuide::Sections { sections, sources };
-    save_guide_with(ctx, organization, guide, catalog::shipped())?;
+    let (organization, tab) = split_subject(organization);
+    save_guide_with(ctx, organization, tab, guide, catalog::shipped())?;
     Ok(())
 }
 
@@ -489,9 +557,24 @@ mod tests {
             domains: (0..=MAX_PROMPT_DOMAINS)
                 .map(|n| format!("d{n:03}.test"))
                 .collect(),
+            tab: "unsubscribe".to_owned(),
+            task: "Unsubscribe".to_owned(),
         };
         let facts = row_facts(&row);
         assert_eq!(facts.matches(".test").count(), MAX_PROMPT_DOMAINS);
+        assert!(facts.ends_with("\nTask: Unsubscribe"));
+    }
+
+    #[test]
+    fn a_subject_names_a_row_and_a_tab_and_an_old_one_means_change_email() {
+        assert_eq!(
+            split_subject(&subject_for("@Pier 9 | x", "own-2")),
+            ("@Pier 9 | x", "own-2")
+        );
+        assert_eq!(
+            split_subject("netflix.com"),
+            ("netflix.com", "change-email")
+        );
     }
 
     #[test]

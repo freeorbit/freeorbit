@@ -77,10 +77,17 @@ pub fn catalog() -> Catalog {
 }
 
 pub fn catalog_v2() -> Catalog {
+    catalog_v2_with(&[])
+}
+
+/// Catalog v2 with some of its files swapped for a variant's, by file name.
+pub fn catalog_v2_with(swapped: &[(&str, &str)]) -> Catalog {
     let files: Vec<(&str, &str)> = FILES
         .iter()
         .map(|(name, text)| {
-            V2.iter()
+            swapped
+                .iter()
+                .chain(V2.iter())
                 .find(|(changed, _)| changed == name)
                 .copied()
                 .unwrap_or((name, text))

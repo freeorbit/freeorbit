@@ -125,6 +125,20 @@ pub fn suggest(kinds: &BTreeSet<String>) -> Option<Category> {
     }
 }
 
+/// A row's category as the list places it against a catalog: the user's move,
+/// then the catalog's, then a kind rule (GM-14). The list and the open
+/// service's suggested task both use this, so they agree (MOD-086).
+pub(crate) fn placed_category(
+    row: &BareRow,
+    catalog: &Catalog,
+    choices: &BTreeMap<String, Category>,
+) -> Category {
+    choices
+        .get(&row.organization)
+        .copied()
+        .unwrap_or_else(|| classify(row, catalog).category)
+}
+
 /// Catalog name and category, or the scan name and a kind suggestion.
 /// A category the user has not set follows the catalog on a later update.
 pub fn classify(row: &BareRow, catalog: &Catalog) -> Classified {
@@ -181,9 +195,7 @@ pub fn decorate(
         .iter()
         .map(|row| {
             let mut class = classify(row, catalog);
-            if let Some(category) = choices.get(&row.organization) {
-                class.category = *category;
-            }
+            class.category = placed_category(row, catalog, &choices);
             (row.organization.clone(), class)
         })
         .collect();
@@ -395,7 +407,8 @@ fn require_in(rows: &[BareRow], organization: &str) -> Result<(), PluginError> {
     }
 }
 
-fn choices(ctx: &PluginContext) -> Result<BTreeMap<String, Category>, PluginError> {
+/// The categories the user moved rows to, by row key (GM-14).
+pub(crate) fn choices(ctx: &PluginContext) -> Result<BTreeMap<String, Category>, PluginError> {
     ctx.with_db(|conn| {
         let mut stmt = conn.prepare("SELECT organization, category FROM service_placement")?;
         let rows = stmt.query_map([], |row| {

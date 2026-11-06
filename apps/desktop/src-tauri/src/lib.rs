@@ -189,6 +189,10 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::uplink::accounts::uplink_service_guide,
         commands::uplink::accounts::uplink_save_guide,
         commands::uplink::accounts::uplink_clear_guide,
+        commands::uplink::accounts::uplink_add_task,
+        commands::uplink::accounts::uplink_rename_task,
+        commands::uplink::accounts::uplink_remove_task,
+        commands::uplink::accounts::uplink_guide_subject,
     ])
 }
 

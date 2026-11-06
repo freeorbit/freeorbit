@@ -7,6 +7,8 @@ domains = ["first-harbor-bank.test", "first-harbor-online.test"]
 addresses = ["dlph-addr-90@first-harbor-bank.test"]
 
 checked = "2026-09-21"
+suggested = "change-email"
+help = "https://help.first-harbor-bank.test/"
 
 [[source]]
 label = "Contact help"
@@ -39,3 +41,39 @@ steps = ["Wait five minutes.", "Ask for a new code. DLPH-OUR-GUIDE-v1-3"]
 [[section.link]]
 label = "Open the page that explains what to do when the code does not arrive, including the wait, the spam folder, and asking for a new one and more and more and more and more and more and more and more and more and more and more and more and more and more and more and more and more and more and DLPH-LINK-3"
 address = "https://help.first-harbor-bank.test/codes"
+
+[[task]]
+id = "other-emails"
+checked = "2026-09-24"
+
+[[task.source]]
+label = "Alerts help"
+address = "https://help.first-harbor-bank.test/DLPH-SOURCE-7/alerts"
+
+[[task.section]]
+heading = "Other addresses on the account"
+text = "Alerts and security codes can go to another address. DLPH-OUR-GUIDE-v1-10"
+
+[[task.section]]
+heading = "Change them"
+steps = ["Open Alerts.", "Change each address. DLPH-OUR-GUIDE-v1-11"]
+
+[[task.section.link]]
+label = "Codes et alertes DLPH-LINK-9"
+address = "https://help.first-harbor-bank.test/alerts"
+
+[[task]]
+id = "unsubscribe"
+covered = false
+
+[[task]]
+id = "delete-account"
+checked = "2026-09-25"
+
+[[task.source]]
+label = "Closing an account"
+address = "https://help.first-harbor-bank.test/DLPH-SOURCE-8/close"
+
+[[task.section]]
+heading = "Close the account"
+steps = ["Move the balance out.", "Call the bank to close it. DLPH-OUR-GUIDE-v1-12"]
