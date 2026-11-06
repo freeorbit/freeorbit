@@ -38,5 +38,23 @@ test("each kind draws in its own colour, thin, with its number", () => {
 
 test("the legend lists only the kinds used, in a fixed order", () => {
   assert.deepEqual(legend([{ kind: "ok" }, { kind: "bug" }, { kind: "bug" }]), ["bug", "ok"]);
-  assert.deepEqual(Object.keys(KINDS), ["look", "bug", "drift", "ok"]);
+});
+
+// A kind keeps its colour and word for good. A new kind adds its line here.
+const FIXED = {
+  look: ["#3b82f6", "look here"],
+  bug: ["#ef4444", "bug"],
+  drift: ["#f59e0b", "drift"],
+  ok: ["#22c55e", "fine"],
+};
+
+test("every kind keeps its colour and word, and each colour is one kind's", () => {
+  assert.deepEqual(Object.keys(KINDS), Object.keys(FIXED), "a kind was added, removed, or moved; add new kinds at the end, and to FIXED");
+  for (const [kind, [color, word]] of Object.entries(FIXED)) {
+    assert.equal(KINDS[kind].color, color, kind);
+    assert.equal(KINDS[kind].word, word, kind);
+    assert.ok(KINDS[kind].use, `${kind} says when to use it`);
+  }
+  const colors = Object.values(KINDS).map((k) => k.color.toLowerCase());
+  assert.equal(new Set(colors).size, colors.length, "two kinds share a colour");
 });

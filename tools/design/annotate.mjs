@@ -33,13 +33,12 @@ const FRAMES = join(ROOT, "docs/design/frames");
 const REVIEW = join(ROOT, "docs/design/review");
 const FONT = "/usr/share/fonts/noto/NotoSans-Bold.ttf";
 
-/** Each kind of mark, its colour, and its word in the legend. */
-export const KINDS = {
-  look: { color: "#3b82f6", word: "look here" },
-  bug: { color: "#ef4444", word: "bug" },
-  drift: { color: "#f59e0b", word: "drift" },
-  ok: { color: "#22c55e", word: "fine" },
-};
+/**
+ * Each kind of mark, its colour, and its word in the legend, from
+ * annotate-kinds.json. A kind is added there when nothing fits, and never
+ * changed, so it looks the same in every run.
+ */
+export const KINDS = JSON.parse(readFileSync(join(import.meta.dirname, "annotate-kinds.json"), "utf8")).kinds;
 const STROKE = 2;
 const PAD = 4;
 const BAR = 34;
