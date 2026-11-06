@@ -1,7 +1,7 @@
 import type { RequestRow, RequestView } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
-import { shortDate } from "../../companyLines.ts";
+import { dayMonth } from "../../dates.ts";
 
 // The words of Follow up (DR-12 to DR-15), shared by the list, the panel, and
 // the overview, so they agree. What is offered is the backend's rule: these
@@ -33,7 +33,7 @@ export function openingFollow(view: RequestView, today: string): FollowMode | nu
 /** A closed row's status: "Done · check 12 Jan", "Done", or "Given up" (dr-requests-closed). */
 export function closedStatus(row: RequestRow): { text: string; state: StatusState } {
   if (row.closed === "given-up") return { text: "Given up", state: "skipped" };
-  return { text: row.checkOn ? `Done · check ${shortDate(row.checkOn)}` : "Done", state: "done" };
+  return { text: row.checkOn ? `Done · check ${dayMonth(row.checkOn)}` : "Done", state: "done" };
 }
 
 /** Closed rows whose check day has come, the earliest first (DR-15). */
@@ -54,7 +54,7 @@ export function closedLine(rows: RequestRow[]): { text: string; state: StatusSta
   const first = checks[0];
   if (!first) return { text: String(closed.length), state: "done" };
   const which = checks.length === 1 ? "one check due" : `${checks.length} checks, the next`;
-  return { text: `${closed.length}, ${which} ${shortDate(first)}`, state: "done" };
+  return { text: `${closed.length}, ${which} ${dayMonth(first)}`, state: "done" };
 }
 
 /** The overview's button on a request that needs a follow-up: "Remind X", "Complain about X", or "Open X". */

@@ -3,17 +3,7 @@ import { test } from "node:test";
 
 import type { Handover, ListMatch, MyCompany } from "@freeorbit/plugin-client";
 
-import {
-  arrivedDetail,
-  arrivedTitle,
-  contactLine,
-  countLine,
-  matchLine,
-  mineLine,
-  monthYear,
-  uplinkGroups,
-  uplinkLine,
-} from "./companyLines.ts";
+import { arrivedDetail, arrivedTitle, contactLine, countLine, matchLine, mineLine, uplinkGroups, uplinkLine } from "./companyLines.ts";
 import { today } from "./today.ts";
 
 const contact = (over: object) => ({ email: null, form: null, postal: null, ...over });
@@ -29,7 +19,6 @@ test("a search result gives its check date, and the reach note only when the lis
     ({ slug: "a", name: "A", contact: contact({ email: "a@a.example" }), checked: "2026-11-05", mayNotReach, onList: false }) as ListMatch;
   assert.equal(matchLine(match(false)), "a@a.example · checked Nov 2026");
   assert.match(matchLine(match(true)), /The law may not reach this company/);
-  assert.equal(monthYear("2026-01-31"), "Jan 2026");
 });
 
 test("your list says where each company came from, and counts the ones you added (DR-04)", () => {

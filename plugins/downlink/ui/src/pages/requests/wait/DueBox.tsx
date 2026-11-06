@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import type { RequestView } from "@freeorbit/plugin-client";
 
-import { mediumDate } from "../../companyLines.ts";
+import { shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
 import { ChangeDates } from "./ChangeDates.tsx";
 import { dueCount, dueRuleLine, gotLine } from "./dueLines.ts";
@@ -29,7 +29,7 @@ export function DueBox({
       <div className={styles.dueBox}>
         <div>
           <div className={styles.dueLabel}>Due</div>
-          <div className={styles.dueValue}>{line?.due ? mediumDate(line.due) : line ? "Paused" : "No due date"}</div>
+          <div className={styles.dueValue}>{line?.due ? shortDate(line.due) : line ? "Paused" : "No due date"}</div>
         </div>
         {count && (
           <div>

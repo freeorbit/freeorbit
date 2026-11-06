@@ -1,6 +1,6 @@
 import type { EventKind, Periods, RequestView, SentBy, Status } from "@freeorbit/plugin-client";
 
-import { mediumDate, shortDate } from "../../companyLines.ts";
+import { dayMonth, shortDate } from "../../dates.ts";
 
 // The words on the Wait screens, built from the law's own periods (DR-09 to
 // DR-11), so a law with other periods says its own numbers.
@@ -39,10 +39,10 @@ export function dueRuleLine(periods: Periods | null | undefined): string {
 export function gotLine(view: RequestView): string {
   const line = view.deadline;
   if (!line || !view.sentOn) return "";
-  const sent = `Sent ${shortDate(view.sentOn)} ${wayWords(view.sentBy)}`;
-  if (line.receivedIsGuess) return `${sent}. It should have arrived by ${shortDate(line.received)}, a guess.`;
+  const sent = `Sent ${dayMonth(view.sentOn)} ${wayWords(view.sentBy)}`;
+  if (line.receivedIsGuess) return `${sent}. It should have arrived by ${dayMonth(line.received)}, a guess.`;
   if (line.received === view.sentOn) return `${sent}, so they got it that day.`;
-  return `${sent}. They got it on ${shortDate(line.received)}.`;
+  return `${sent}. They got it on ${dayMonth(line.received)}.`;
 }
 
 /** The due box's second column, "Left 14 days" or "Late 6 days", while the company owes an answer. */
@@ -84,13 +84,13 @@ export function extensionHelp(periods: Periods | null | undefined): string {
 export function capLine(view: RequestView): string | undefined {
   const line = view.deadline;
   if (!line?.claimed || !line.due || line.claimed <= line.due || !view.periods) return undefined;
-  return `They said ${mediumDate(line.claimed)}. The law allows ${moreMonthWords(view.periods.extensionMonths)} at most, so the due date is ${mediumDate(line.due)}. Their date is kept in the progress.`;
+  return `They said ${shortDate(line.claimed)}. The law allows ${moreMonthWords(view.periods.extensionMonths)} at most, so the due date is ${shortDate(line.due)}. Their date is kept in the progress.`;
 }
 
 /** Under "Claimed more time": the latest the law allows. */
 export function extensionLimitLine(view: RequestView): string | undefined {
   if (!view.deadline || !view.periods) return undefined;
-  return `The law allows ${moreMonthWords(view.periods.extensionMonths)} at most: until ${mediumDate(view.deadline.cap)}. Their date is kept, and the due date stops there.`;
+  return `The law allows ${moreMonthWords(view.periods.extensionMonths)} at most: until ${shortDate(view.deadline.cap)}. Their date is kept, and the due date stops there.`;
 }
 
 /** The two lines of the ID box: the pause, and what proof starts. */

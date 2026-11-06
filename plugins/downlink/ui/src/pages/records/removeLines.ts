@@ -1,6 +1,6 @@
 import type { DownlinkRemoval } from "@freeorbit/plugin-client";
 
-import { shortDate } from "../companyLines.ts";
+import { dayMonth } from "../dates.ts";
 
 /** What the remove dialog says, as in dr-confirm-remove (DR-04, DR-17). */
 export interface RemoveLines {
@@ -18,7 +18,7 @@ const BACKUPS = "Backups made before today still hold them.";
 /** The remove dialog's title and lines: what goes, what stays, and what a sent letter still means (DR-17). */
 export function removeLines(removal: DownlinkRemoval): RemoveLines {
   const { company, companyGoes, requests, sent } = removal;
-  const check = removal.checkOn ? `, and the check on ${shortDate(removal.checkOn)}` : "";
+  const check = removal.checkOn ? `, and the check on ${dayMonth(removal.checkOn)}` : "";
   const letters = requests > 1 ? "Their letters, dates" : sent > 0 ? "The letter as sent, its dates" : "The letter, its dates";
   const contact = sent > 0 ? `A letter you already sent is not unsent, and this does not contact ${company}.` : `This does not contact ${company}.`;
   if (companyGoes && requests === 0) {

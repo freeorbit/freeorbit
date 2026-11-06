@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { commands, type CloseOutcome, type DefaultCheck, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
-import { mediumDate } from "../../companyLines.ts";
+import { shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
 import requestStyles from "../Requests.module.css";
 import styles from "./Follow.module.css";
@@ -104,7 +104,7 @@ export function CloseDialog({
                   </button>
                 ))}
               </span>
-              {check === "default" && suggested && <span className={styles.faint}>{mediumDate(suggested.on)}</span>}
+              {check === "default" && suggested && <span className={styles.faint}>{shortDate(suggested.on)}</span>}
               {check === "pick" && (
                 <input
                   type="date"

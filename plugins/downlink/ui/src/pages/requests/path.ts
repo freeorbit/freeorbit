@@ -1,7 +1,7 @@
 import type { RequestView } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
-import { shortDate } from "../companyLines.ts";
+import { dayMonth } from "../dates.ts";
 import type { FollowMode } from "./follow/followLines.ts";
 import { rowStatus } from "./wait/progressLines.ts";
 
@@ -24,7 +24,7 @@ export function stageStatus(id: string, view: RequestView | null, stage: Stage, 
   const sent = Boolean(view?.sentOn);
   if (id === "ask") return sent || stage === "send" ? { text: "Done", state: "done" } : { text: "In progress", state: "progress" };
   if (id === "send") {
-    if (sent && view?.sentOn) return { text: `Sent ${shortDate(view.sentOn)}`, state: "done" };
+    if (sent && view?.sentOn) return { text: `Sent ${dayMonth(view.sentOn)}`, state: "done" };
     return stage === "send" ? { text: "In progress", state: "progress" } : { text: "Not yet", state: "none" };
   }
   if (!sent || !view) return { text: "Not yet", state: "none" };
@@ -34,7 +34,7 @@ export function stageStatus(id: string, view: RequestView | null, stage: Stage, 
     return rowStatus(view.status, view.deadline?.due ?? null, view.lateDays);
   }
   const closed = view.follow.closed;
-  if (closed) return { text: `Closed ${shortDate(closed.on)}`, state: closed.outcome === "done" ? "done" : "skipped" };
+  if (closed) return { text: `Closed ${dayMonth(closed.on)}`, state: closed.outcome === "done" ? "done" : "skipped" };
   if (follow) return { text: follow === "reminder" ? "Reminder" : "Complaint", state: "progress" };
   if (view.follow.complainedOn) return { text: "Complaint sent", state: "progress" };
   if (view.follow.remindedOn) return { text: "Reminder sent", state: "progress" };

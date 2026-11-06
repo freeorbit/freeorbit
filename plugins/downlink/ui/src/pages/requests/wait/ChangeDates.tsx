@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine } from "@freeorbit/ui-kit";
 
-import { mediumDate } from "../../companyLines.ts";
+import { shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
 import styles from "../Requests.module.css";
 
@@ -34,7 +34,7 @@ export function ChangeDates({
     const by = ownReceived ? "email" : view.sentBy;
     unwrap(commands.downlinkDuePreview(view.id, from, by))
       .then((due) => {
-        if (!gone) setPreview(due ? `Then it is due ${mediumDate(due.due)}.` : null);
+        if (!gone) setPreview(due ? `Then it is due ${shortDate(due.due)}.` : null);
       })
       .catch(() => {
         // The preview is a help, so a failed one shows nothing; Save still reports its own error.

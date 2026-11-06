@@ -3,7 +3,7 @@ import { useState } from "react";
 import { openMailDraft, type RequestView } from "@freeorbit/plugin-client";
 import { Button } from "@freeorbit/ui-kit";
 
-import { shortDate } from "../../companyLines.ts";
+import { dayMonth } from "../../dates.ts";
 import { today } from "../../today.ts";
 import { copyText } from "../copy.ts";
 import { mailDraft } from "../mailDraft.ts";
@@ -103,7 +103,7 @@ export function ReplyBox({
           </div>
           <p className={styles.muted}>
             {replied
-              ? `Reply marked sent ${shortDate(replied)}. The deadline stays paused.`
+              ? `Reply marked sent ${dayMonth(replied)}. The deadline stays paused.`
               : "Marking it sent adds it to the progress, with this date. The deadline stays paused."}
           </p>
         </>

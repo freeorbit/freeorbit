@@ -2,7 +2,7 @@ import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin
 import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../../StepHelp.tsx";
-import { mediumDate, shortDate } from "../../companyLines.ts";
+import { dayMonth, shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
 import type { FollowMode } from "../follow/followLines.ts";
 import { DueBox } from "./DueBox.tsx";
@@ -22,7 +22,7 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
   let text: string;
   let action: { label: string; go: () => void } | null = null;
   if (follow.complainedOn) {
-    title = `Complaint sent ${shortDate(follow.complainedOn)}${follow.complaintReference ? `, reference ${follow.complaintReference}` : ""}`;
+    title = `Complaint sent ${dayMonth(follow.complainedOn)}${follow.complaintReference ? `, reference ${follow.complaintReference}` : ""}`;
     text = "The regulator may take months. Mark its reply when it comes.";
     action = {
       label: "The regulator replied",
@@ -34,10 +34,10 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
   } else if (follow.remindedOn) {
     if (!follow.canComplain) return null;
     const ready = follow.complainFrom != null && follow.complainFrom <= today();
-    title = `Reminder sent ${shortDate(follow.remindedOn)}`;
+    title = `Reminder sent ${dayMonth(follow.remindedOn)}`;
     text = ready
       ? "Two weeks have passed with nothing in full, so a complaint is the next step."
-      : `If nothing comes by ${mediumDate(follow.complainFrom ?? today())}, a complaint is the next step. You can complain now.`;
+      : `If nothing comes by ${shortDate(follow.complainFrom ?? today())}, a complaint is the next step. You can complain now.`;
     action = { label: ready ? "Write the complaint" : "Complain now", go: () => onFollow("complaint") };
   } else if (view.status === "refused" && follow.canComplain) {
     title = `${view.company.name} refused`;
@@ -141,7 +141,7 @@ export function WaitStep({
         )}
         <FollowBox view={view} onView={onView} onFollow={onFollow} />
         <Foot
-          text={`Status: ${STATUS_LABEL[view.status].toLowerCase()}, ${answered ? shortDate(answered.on) : ""}.`}
+          text={`Status: ${STATUS_LABEL[view.status].toLowerCase()}, ${answered ? dayMonth(answered.on) : ""}.`}
           close="Close as done"
           onClose={onClose}
         />
@@ -165,7 +165,7 @@ export function WaitStep({
           <Icon name="law" size="medium" />
           <span className={styles.noteText}>
             A busy period is not usually a reason the law accepts. You can say so in a reminder, or wait until{" "}
-            {line?.due ? mediumDate(line.due) : "the due date"}.
+            {line?.due ? shortDate(line.due) : "the due date"}.
           </span>
           {/* Once late, the box below offers the reminder, so it is not shown twice (E2E-019). */}
           {!view.follow.remindedOn && view.follow.canRemind && !view.lateDays && (

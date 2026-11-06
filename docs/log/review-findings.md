@@ -106,7 +106,7 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-MOD |
-| Note | SentLine uses ui-kit's shortDate (chunk 26). The Downlink dates.ts move is still to do. |
+| Note | SentLine uses ui-kit's shortDate (chunk 26). The Downlink dates.ts move is still to do. Done: Downlink's dates are in pages/dates.ts, built on ui-kit's shortDate ("4 Nov 2026"), with dayMonth ("4 Nov") and monthYear ("Nov 2026"). |
 | Found | 2026-11-06 |
 | Evidence | Accounts adds a dayLabel with its own MONTHS that matches ui-kit's shortDate. Uplink's format.ts has a different dayLabel. Downlink's companyLines.ts has a third MONTHS, and 14 Downlink files outside companies import its dates. The list join is in handoverLines.ts and LetterStep.tsx. |
 | Why it matters | One date format has three versions, names mean two formats, one helper is untested, and a shared piece sits in a feature file. |

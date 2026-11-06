@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { commands, type RequestView, unwrap } from "@freeorbit/plugin-client";
 import { Button } from "@freeorbit/ui-kit";
 
-import { mediumDate } from "../../companyLines.ts";
+import { shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
 import styles from "../Requests.module.css";
 
@@ -54,7 +54,7 @@ export function ProofBox({
           onChange={(event) => event.target.value && setProofOn(event.target.value)}
         />
       </div>
-      {thenDue && <p className={styles.muted}>Then it is due {mediumDate(thenDue)}.</p>}
+      {thenDue && <p className={styles.muted}>Then it is due {shortDate(thenDue)}.</p>}
       <div className={styles.buttons}>
         <Button variant="primary" disabled={busy} onClick={() => onMark(proofOn)}>
           Mark proof sent
