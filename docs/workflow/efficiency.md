@@ -47,6 +47,8 @@ The evidence is in [efficiency-log.md](../log/efficiency-log.md), with its rules
 
 Every 5 chunks, or when Ken asks, read the log against the signals, and run `pnpm doc:facts growth` for what the instructions and docs cost to load. Mark what held, drop what did not help, and update the hypothesis or the rule. Keep the check short, because it is held to the same standard.
 
+To shrink AGENTS.md, move out only what fails its Always on test. A rule moved out on 2026-11-05 to save size came back on 2026-11-06, after visual questions went out with no picture.
+
 `pnpm doc:facts status` says when the check is due.
 
 | Date | Result |

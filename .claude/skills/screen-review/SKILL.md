@@ -74,7 +74,7 @@ Before the code review, when UI files or frames changed:
 4. **Fix or record.**
    - Fix a difference or fault now, and run those screens again.
    - A difference Ken accepts goes in the frame or in `decisions.md`, never only in the code.
-   - To ask Ken about a difference, send him its pair first, labelled, and name where to look, as [asking.md](../../../docs/workflow/asking.md#how-to-ask) says.
+   - To ask Ken about a difference, send him its pair first, labelled, and name where to look, as [AGENTS.md](../../../AGENTS.md) says.
    - A fault you do not fix goes in `docs/log/open-questions.md`.
 5. **Report.** Tell Ken each screen read, with a line on what you saw, and what you did not read at full size. A scenario keeps no passwords and no model, so states behind a sign-in or a model answer show "none" in the list.
 6. **Accept** only once every listed screen was read and its faults fixed: `node $R/screens.mjs --accept`. It accepts only the last run's screens. Accepted hashes stay on this computer, so on a new one every screen is new.

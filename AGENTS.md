@@ -4,7 +4,12 @@ On this machine, decide what you can from the repo, these rules, and the chat. W
 
 - **When.** Look first. Ask before the plan or code that depends on it when plans diverge, a needed fact is missing, or design, architecture, approach, scope, an irreversible or expensive step, a new library or service, naming, security or data kept, or a conflict with a rule is unresolved.
 - **When not.** Take a sensible default that is cheap to change, and say what you assumed. Do not ask what the repo, the rules, or the chat already answers, or re-ask what Ken answered.
-- **How.** At the fork, in batches, with one recommended option and the picture for a visual question. Ken's answer is the decision. The full rules are in [asking.md](docs/workflow/asking.md).
+- **How.** Ask at the fork, in batches of about 5–6 questions, or the question tool's limit if that is fewer. Recommend one option and say why. Use the structured question tool when it is available. Stop only the work that depends on the answer. Ken's answer in a later message is the decision. An unstated assumption is not.
+- **Show what a visual question is about.** A question about a frame, a screen, or an image comes with its picture.
+  - Send the picture to Ken just before the question, so it stays in view while the question is open.
+  - A comparison is one labelled picture, such as the frame on the left and the app on the right. Several questions share one labelled sheet.
+  - Each question says where to look. Option previews hold text only, so a layout choice can add a rough text sketch.
+- The full list of when to ask and when not is in [asking.md](docs/workflow/asking.md).
 - **Missing packages.** Never install a system package. Name what is missing, give the install command, and wait for Ken, or ask when it would only make the job easier. The steps are in [tools.md](docs/workflow/tools.md#missing-packages).
 
 # Freeorbit
@@ -35,6 +40,11 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 - **Branches.** Nothing is committed or pushed to `main`. Work goes on an `<area>/<slug>` branch and lands by pull request, as in [branches.md](docs/workflow/branches.md).
 - **Commits** follow the `commit` skill, and pull requests the `pull-request` skill. Pushes, pull requests, and merges need their own yes.
 - **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/log/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Search the log before debugging a symptom that looks familiar.
+- **Always on.** A rule stays in full in this file, not behind a link, when all three hold:
+  - it applies in any chat;
+  - nothing loads its detail before the moment it applies, such as a skill or a step that reads the doc;
+  - missing it costs Ken's time or a wrong choice.
+  - The asking rules above pass. A rule that a skill or a check brings in at the right moment can live in its doc.
 - **Search before you read.** Find the entry, then read only that.
   - `pnpm doc:find <ID, date, or heading> [path]` prints each section, row, or bullet that starts with it. Grep for a word inside an entry.
   - A log in `docs/log/`: never read one whole.
