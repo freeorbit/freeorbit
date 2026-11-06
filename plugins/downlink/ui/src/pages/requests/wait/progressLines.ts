@@ -1,7 +1,7 @@
 import type { AnswerCount, Event, RequestView, Status } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
-import { mediumDate, shortDate } from "../../companyLines.ts";
+import { dayMonth, shortDate } from "../../dates.ts";
 import { daysBetween, wayWords } from "./dueLines.ts";
 
 /** A status in the words the page uses (DR-10). Late is shown, never chosen. */
@@ -39,9 +39,9 @@ export function rowStatus(
     case "answered-in-full":
       return { text: "Answered in full", state: "done" };
     case "extended":
-      return { text: due ? `Extended to ${shortDate(due)}` : "Extended", state: "progress" };
+      return { text: due ? `Extended to ${dayMonth(due)}` : "Extended", state: "progress" };
     default:
-      return { text: due ? `Due ${shortDate(due)}` : "Sent", state: "progress" };
+      return { text: due ? `Due ${dayMonth(due)}` : "Sent", state: "progress" };
   }
 }
 
@@ -58,7 +58,7 @@ export function eventLine(event: Event, answers: AnswerCount[]): string {
     case "id-reply-sent":
       return `Replied that the proof asked for is too much.${note}`;
     case "extended":
-      return `Claimed more time${event.value ? `, to ${mediumDate(event.value)}` : ""}.${note}`;
+      return `Claimed more time${event.value ? `, to ${shortDate(event.value)}` : ""}.${note}`;
     case "answered": {
       const count = answers.find((answer) => answer.event === event.id);
       return `${!count || count.full ? "Answered in full" : `Answered in part: ${count.came} of ${count.of}`}.${note}`;
@@ -89,15 +89,15 @@ export function timeline(view: RequestView): TimelineItem[] {
   const way = wayWords(view.sentBy);
   // Once they ask for proof, the first due date is no longer the deadline (E2E-012).
   const asked = view.events.some((event) => event.kind === "id-asked");
-  const first = view.deadline ? shortDate(view.deadline.firstDue) : null;
+  const first = view.deadline ? dayMonth(view.deadline.firstDue) : null;
   const due = !first
     ? ""
     : !asked
       ? ` Due ${first}.`
       : ` Was due ${first}${view.status === "waiting-on-id" ? ", paused" : ""}.`;
-  const items: TimelineItem[] = view.sentOn ? [{ when: shortDate(view.sentOn), what: `Sent ${way}.${due}` }] : [];
+  const items: TimelineItem[] = view.sentOn ? [{ when: dayMonth(view.sentOn), what: `Sent ${way}.${due}` }] : [];
   const events = [...view.events].sort((a, b) => (a.on === b.on ? a.id - b.id : a.on < b.on ? -1 : 1));
-  for (const event of events) items.push({ when: shortDate(event.on), what: eventLine(event, view.answers) });
+  for (const event of events) items.push({ when: dayMonth(event.on), what: eventLine(event, view.answers) });
   return items;
 }
 
@@ -106,18 +106,18 @@ export function nextStep(view: RequestView, today: string): { what: string; late
   const due = view.deadline?.due ?? null;
   const follow = view.follow;
   if (follow.closed) {
-    return { what: follow.checkOn ? `Next: check again on ${mediumDate(follow.checkOn)}` : "Closed. Nothing comes next.", late: false };
+    return { what: follow.checkOn ? `Next: check again on ${shortDate(follow.checkOn)}` : "Closed. Nothing comes next.", late: false };
   }
   if (follow.complainedOn) return { what: "Next: wait for the regulator, which may take months", late: false };
   if (follow.remindedOn && follow.complainFrom) {
     return daysBetween(today, follow.complainFrom) > 0
-      ? { what: `Next: if nothing comes by ${mediumDate(follow.complainFrom)}, complain`, late: Boolean(view.lateDays) }
+      ? { what: `Next: if nothing comes by ${shortDate(follow.complainFrom)}, complain`, late: Boolean(view.lateDays) }
       : { what: "Next: two weeks since the reminder, so complain", late: Boolean(view.lateDays) };
   }
   if (view.lateDays) {
     // A part answer that is late still owes the rest (E2E-004).
     const since = view.status === "answered-in-part" ? "the rest was due" : "no answer since";
-    return { what: `${lateLine(view.lateDays)} · ${since} ${mediumDate(due ?? today)}`, late: true };
+    return { what: `${lateLine(view.lateDays)} · ${since} ${shortDate(due ?? today)}`, late: true };
   }
   switch (view.status) {
     case "waiting-on-id":
@@ -132,7 +132,7 @@ export function nextStep(view: RequestView, today: string): { what: string; late
       return { what: "Next: close the request when you have what you need", late: false };
     default:
       if (!due) return { what: "Next: no due date is worked out for a request by hand", late: false };
-      return { what: `Next: answer due ${shortDate(due)} · ${daysLeftLine(due, today)}`, late: false };
+      return { what: `Next: answer due ${dayMonth(due)} · ${daysLeftLine(due, today)}`, late: false };
   }
 }
 

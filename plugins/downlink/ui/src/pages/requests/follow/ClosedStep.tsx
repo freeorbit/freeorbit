@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { commands, type DefaultCheck, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
-import { mediumDate } from "../../companyLines.ts";
+import { shortDate } from "../../dates.ts";
 import { monthWords } from "../wait/dueLines.ts";
 import { today } from "../../today.ts";
 import { Timeline } from "../wait/Timeline.tsx";
@@ -62,7 +62,7 @@ export function ClosedStep({
         <div className={styles.checkBox}>
           <div className={styles.checkHead}>
             <Icon name="calendar" size="medium" />
-            <span>{checkOn ? `Check again on ${mediumDate(checkOn)}` : "No check is set"}</span>
+            <span>{checkOn ? `Check again on ${shortDate(checkOn)}` : "No check is set"}</span>
             <button type="button" className={`${requestStyles.link} ${requestStyles.pushRight}`} disabled={busy} onClick={() => setChanging(!changing)}>
               {checkOn ? "Change" : "Set a day"}
             </button>

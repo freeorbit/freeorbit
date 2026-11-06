@@ -1,23 +1,6 @@
 import type { Contact, Handover, ListMatch, MyCompany } from "@freeorbit/plugin-client";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** "4 Nov" from "2026-11-04", as a list row shows a date. */
-export function shortDate(date: string): string {
-  const [, month, day] = date.split("-");
-  return `${Number(day)} ${MONTHS[Number(month) - 1] ?? month}`;
-}
-
-/** "4 Nov 2026" from "2026-11-04". */
-export function mediumDate(date: string): string {
-  return `${shortDate(date)} ${date.slice(0, 4)}`;
-}
-
-/** "Nov 2026" from "2026-11-05", as the list shows when an entry was checked. */
-export function monthYear(date: string): string {
-  const [year, month] = date.split("-");
-  return `${MONTHS[Number(month) - 1] ?? month} ${year}`;
-}
+import { monthYear, shortDate } from "./dates.ts";
 
 /** The ways to reach a company, in one short line (DR-03). */
 export function contactLine(contact: Contact): string {
@@ -83,7 +66,7 @@ export function arrivedTitle(handover: Handover): string {
 
 /** "4 Nov 2026 · names and domains only · 2 were already here". */
 export function arrivedDetail(handover: Handover): string {
-  const parts = [mediumDate(handover.received), "names and domains only"];
+  const parts = [shortDate(handover.received), "names and domains only"];
   if (handover.already) parts.push(`${handover.already} ${handover.already === 1 ? "was" : "were"} already here`);
   return parts.join(" · ");
 }
