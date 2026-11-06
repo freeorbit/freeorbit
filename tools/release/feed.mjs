@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Stages a signed release for the draft (APP-35, APP-36). It finds the AppImage
 // and the Windows setup in a folder, checks each signature against the public
-// key, and writes the notes with their footer. A final version also gets the
+// key, and writes the notes with their footer, after a banner for a
+// pre-release. A final version also gets the
 // updater's latest.json, whose notes are the changelog text only. A
 // pre-release never does, so it can never reach the feed. The feed names
 // each file without an address; publishing to the host adds it.
@@ -11,7 +12,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { notesFooter, releaseNotes } from "./notes.mjs";
+import { notesFooter, preReleaseBanner, releaseNotes } from "./notes.mjs";
 import { verifyFile } from "./signature.mjs";
 import { tagVersion } from "./version.mjs";
 
@@ -62,8 +63,9 @@ export async function stage(dir, tag, publicKey, { changelog, readme, updateSour
     if (problem) throw new Error(`the signature of ${name} is bad: ${problem}`);
     signed.push({ platform, name, signature });
   }
-  writeFileSync(join(dir, "notes.md"), `${notes}\n\n${footer}\n`);
   const preRelease = version.includes("-");
+  const banner = preRelease ? `${preReleaseBanner(version)}\n\n` : "";
+  writeFileSync(join(dir, "notes.md"), `${banner}${notes}\n\n${footer}\n`);
   if (!preRelease) {
     const pubDate = now.toISOString().replace(/\.\d{3}Z$/, "Z");
     writeFileSync(join(dir, "latest.json"), `${JSON.stringify(feed(version, notes, pubDate, signed), null, 2)}\n`);
