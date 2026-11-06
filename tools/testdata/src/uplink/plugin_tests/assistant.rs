@@ -1,15 +1,11 @@
 //! D16: what each Gmail tool shows the assistant (GM-05, GM-28, GM-30), with a
 //! stub model that echoes nothing and answers a fixed string.
 
-use std::io::{Read, Write};
-use std::net::TcpListener;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
-
 use freeorbit_core::Core;
 use freeorbit_plugin_api::{AssistantTopic, JobRun};
 use freeorbit_uplink::{self as gmail, DRAFT_ACTION, PROVIDERS_ACTION, SENDER_ACTION};
 
+pub(super) use crate::stub_model::{stub, wait_for};
 use crate::uplink::{providers, takeout};
 
 const UPLINK: &str = freeorbit_uplink::ID;
@@ -37,68 +33,10 @@ fn ready() -> (tempfile::TempDir, Core) {
     (dir, core)
 }
 
-/// A stub model that answers `reply` to every question, and keeps each request.
-pub(super) fn stub(reply: &'static str) -> (String, Arc<Mutex<Vec<String>>>) {
-    let seen: Arc<Mutex<Vec<String>>> = Arc::default();
-    let log = seen.clone();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let address = format!("http://{}", listener.local_addr().unwrap());
-    std::thread::spawn(move || {
-        for stream in listener.incoming().flatten() {
-            let mut stream = stream;
-            let mut bytes = vec![0u8; 64 * 1024];
-            let mut read = 0;
-            while let Ok(n) = stream.read(&mut bytes[read..]) {
-                read += n;
-                let text = String::from_utf8_lossy(&bytes[..read]);
-                let length = text.lines().find_map(|line| {
-                    let line = line.to_ascii_lowercase();
-                    line.strip_prefix("content-length:")?
-                        .trim()
-                        .parse::<usize>()
-                        .ok()
-                });
-                let body = text
-                    .split_once("\r\n\r\n")
-                    .map_or(0, |(_, body)| body.len());
-                if n == 0 || (text.contains("\r\n\r\n") && body >= length.unwrap_or(0)) {
-                    break;
-                }
-            }
-            let text = String::from_utf8_lossy(&bytes[..read]).into_owned();
-            let body = if text.starts_with("POST") {
-                log.lock().unwrap().push(text);
-                let chunk = serde_json::json!({ "choices": [{ "delta": { "content": reply } }] });
-                format!("data: {chunk}\n\ndata: [DONE]\n\n")
-            } else {
-                r#"{"models":[{"name":"stub:1b"}]}"#.to_owned()
-            };
-            let head = format!(
-                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                body.len()
-            );
-            let _ = stream.write_all(head.as_bytes());
-            let _ = stream.write_all(body.as_bytes());
-        }
-    });
-    (address, seen)
-}
-
 fn assistant_on(core: &Core, address: &str) {
     core.set_assistant_on(true).unwrap();
     core.set_ollama_address(address).unwrap();
     core.set_default_model("stub:1b").unwrap();
-}
-
-pub(super) fn wait_for(mut done: impl FnMut() -> bool) {
-    let started = Instant::now();
-    while !done() {
-        assert!(
-            started.elapsed() < Duration::from_secs(30),
-            "the stub did not answer"
-        );
-        std::thread::sleep(Duration::from_millis(20));
-    }
 }
 
 fn first_row(core: &Core) -> gmail::FoundService {
@@ -199,7 +137,7 @@ fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
     let template = gmail::tell_state(&ctx, &[]).unwrap();
     assert!(!template.drafted);
 
-    core.start_draft(UPLINK, DRAFT_ACTION).unwrap();
+    core.start_draft(UPLINK, DRAFT_ACTION, "", None).unwrap();
     wait_for(|| !core.draft_state(UPLINK).unwrap().running);
     let text = core.draft_state(UPLINK).unwrap().text.unwrap();
 

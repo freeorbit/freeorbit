@@ -84,7 +84,19 @@ pub fn start_assistant_draft(
     plugin_id: String,
     action_id: String,
 ) -> Result<(), CommandError> {
-    core.start_draft(&plugin_id, &action_id)?;
+    core.start_draft(&plugin_id, &action_id, "", None)?;
+    Ok(())
+}
+
+/// Ask for the topic's text rewritten in the user's words, from the panel's box.
+#[tauri::command]
+#[specta::specta]
+pub fn rewrite_assistant_topic(
+    core: State<'_, Core>,
+    plugin_id: String,
+    ask: String,
+) -> Result<(), CommandError> {
+    core.rewrite_topic(&plugin_id, &ask)?;
     Ok(())
 }
 

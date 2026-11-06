@@ -44,6 +44,8 @@ pub fn providers_topic_with(
         note: "Based on the list on screen. Your pick is not changed.".to_owned(),
         prompts: provider_prompts(&choice),
         context: provider_context(&choice),
+        warning: None,
+        rewrites: false,
     })
 }
 
@@ -86,6 +88,8 @@ fn sender_topic(
         note: "Based on this row. The category and status are not changed.".to_owned(),
         prompts: Vec::new(),
         context: sender_context(row),
+        warning: None,
+        rewrites: false,
     }))
 }
 

@@ -5,7 +5,7 @@
 use freeorbit_plugin_api::AssistantTopic;
 use serde_json::json;
 
-use crate::ai::chat::marked_data;
+use crate::ai::chat::{marked_data, MAX_QUESTION_CHARS};
 use crate::ai::types::DraftState;
 use crate::{Core, CoreError};
 
@@ -107,15 +107,51 @@ impl Core {
         Ok(context)
     }
 
+    /// Ask the model to rewrite the topic's text in the user's words, from the
+    /// panel's box. Only a topic that rewrites takes this.
+    pub fn rewrite_topic(&self, plugin_id: &str, ask: &str) -> Result<(), CoreError> {
+        self.require_on(plugin_id)?;
+        let source = self
+            .chats
+            .with(plugin_id, |held| held.topic_source.clone())?;
+        let Some((action_id, subject)) = source else {
+            return Err(CoreError::Refused("This helper cannot do that.".into()));
+        };
+        self.require_action(plugin_id, &action_id)?;
+        match self.read_topic(plugin_id, &action_id, &subject)? {
+            Some(topic) if topic.rewrites => {
+                self.start_draft(plugin_id, &action_id, &subject, Some(ask))
+            }
+            _ => Err(CoreError::Refused("This helper cannot do that.".into())),
+        }
+    }
+
     /// Ask the model to write an action's text. It sees only what the plugin
-    /// gives it for this, and no conversation.
-    pub fn start_draft(&self, plugin_id: &str, action_id: &str) -> Result<(), CoreError> {
+    /// gives it for this, the user's words in `ask` if any, and no conversation.
+    pub fn start_draft(
+        &self,
+        plugin_id: &str,
+        action_id: &str,
+        subject: &str,
+        ask: Option<&str>,
+    ) -> Result<(), CoreError> {
         self.require_action(plugin_id, action_id)?;
+        let ask = ask.map(str::trim);
+        match ask {
+            Some("") => return Err(CoreError::Refused("Say what to change first.".into())),
+            Some(text) if text.chars().count() > MAX_QUESTION_CHARS => {
+                return Err(CoreError::Refused("That request is too long.".into()))
+            }
+            _ => {}
+        }
         let Some(target) = self.chat_target(plugin_id)? else {
             return Err(CoreError::Refused("Pick a model first.".into()));
         };
         let ctx = self.context(plugin_id)?;
-        let Some(draft) = self.plugin(plugin_id)?.assistant_draft(&ctx, action_id)? else {
+        let Some(draft) = self
+            .plugin(plugin_id)?
+            .assistant_draft(&ctx, action_id, subject)?
+        else {
             return Err(CoreError::Refused("This helper cannot do that.".into()));
         };
         let started = self.chats.with(plugin_id, |held| {
@@ -124,6 +160,8 @@ impl Core {
             }
             held.draft = DraftState {
                 running: true,
+                subject: subject.to_owned(),
+                asked: ask.map(str::to_owned),
                 ..DraftState::default()
             };
             true
@@ -134,7 +172,7 @@ impl Core {
         let messages = vec![
             json!({ "role": "system", "content": draft.instructions }),
             json!({ "role": "system", "content": marked_data(&draft.request) }),
-            json!({ "role": "user", "content": "Write the text now." }),
+            json!({ "role": "user", "content": ask.unwrap_or("Write the text now.") }),
         ];
         self.model_request(plugin_id, target, messages, false)
             .start("freeorbit-draft", |ask| ask.run_draft())

@@ -4,6 +4,7 @@ import { commands, errorText, type NewChoices, type RequestRow, type RequestView
 import { Button, ErrorLine, SectionLabel } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
+import { RightsAsk } from "./assistant.tsx";
 import styles from "./Requests.module.css";
 
 /** Choose what to ask for, each with what it gets and what it does not (DR-06). */
@@ -62,6 +63,7 @@ export function AskStep({
           ? `Each choice rests on a right in the ${law}: ${articles.join(", ")}. They go in one letter. A copy first shows what the company holds before you ask for anything else.`
           : "Choose what you want from the company. They go in one letter. A copy first shows what the company holds before you ask for anything else."}
       </StepHelp>
+      {view && <RightsAsk id={view.id} step="ask" />}
       <div className={styles.sectionTop}>
         <SectionLabel>What do you want from {name}?</SectionLabel>
       </div>

@@ -3,6 +3,7 @@ import { Fragment, useEffect, useState } from "react";
 import { commands, errorText, type RequestRow, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, Pill, Status } from "@freeorbit/ui-kit";
 
+import { PLUGIN } from "../../plugin.ts";
 import { contactLine } from "../companyLines.ts";
 import { RemoveDialog } from "../records/RemoveDialog.tsx";
 import { today } from "../today.ts";
@@ -59,6 +60,14 @@ export function RequestPanel({
       gone = true;
     };
   }, [row.request]);
+
+  // Leaving a request ends what the assistant was pointed at on it (DR-18 to DR-20).
+  useEffect(
+    () => () => {
+      void commands.clearAssistantTopic(PLUGIN);
+    },
+    [row.request],
+  );
 
   // A request comes into being when the user chooses what to ask the first time.
   async function chooseRights(rights: RequestView["rights"], correction: string) {

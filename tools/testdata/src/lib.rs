@@ -12,6 +12,8 @@ pub mod journeys;
 pub mod rng;
 pub mod scenarios;
 pub mod stamp;
+#[cfg(test)]
+mod stub_model;
 pub mod uplink;
 
 use std::path::Path;

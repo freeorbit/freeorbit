@@ -19,6 +19,11 @@ pub struct AssistantTopic {
     pub prompts: Vec<String>,
     /// The data the assistant sees. The panel shows it under what the helper is told.
     pub context: String,
+    /// A fixed warning shown before anything is asked, in the plugin's words.
+    pub warning: Option<String>,
+    /// The question box asks for this action's text to be rewritten in the
+    /// user's words, through `assistant_draft`, instead of asking a question.
+    pub rewrites: bool,
 }
 
 /// A one-off piece of text to write, kept out of the conversation.

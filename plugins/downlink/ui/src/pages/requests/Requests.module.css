@@ -4,7 +4,9 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  container-type: inline-size;
 }
+
 
 .list {
   display: flex;
@@ -682,4 +684,65 @@ label.choice {
 
 .pathButton:hover .pathLabel {
   text-decoration: underline;
+}
+
+/* The assistant's controls (DR-18 to DR-20). None shows with the assistant off. */
+.assistantAsk {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.askRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.askRow:empty {
+  display: none;
+}
+
+.whatCameHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checkOk {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-status-done);
+  font-size: var(--font-size-small);
+}
+
+.checkMissing {
+  margin: 0;
+  color: var(--color-status-waiting);
+  font-size: var(--font-size-small);
+}
+
+/* Beside the assistant panel the list narrows and puts each status under its name (dr-requests-reply-ai). */
+@container (max-width: 800px) {
+  .page > * {
+    --list-detail-list: 240px;
+  }
+
+  .listRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* A way's buttons go under its address rather than squeeze it. */
+  .way > .grow {
+    min-width: 160px;
+  }
 }

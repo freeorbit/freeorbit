@@ -14,7 +14,7 @@ Each area has a row in this table and its own file in [build-order/](build-order
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
 | [Uplink](build-order/uplink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-02 | Done 2026-11-06 |
-| [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 33 next |
+| [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress: chunk 33 waiting on a deep screen review |
 
 ## Chunks
 
@@ -24,18 +24,18 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### In progress
 
-| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
-| --- | --- | --- | --- | --- | --- | --- |
+None.
 
 ### Waiting
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 33. Downlink assistant | DR-18, DR-19, DR-20 | Downlink | Reading a reply, questions about rights, and a reworded letter checked against its required lines. | None | Waiting | Built 2026-11-06. Waits on the deep screen review of the screens ui-kit's ListDetail reaches, which Ken held back at chunk end. |
 
 ### Not started
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 33. Downlink assistant | DR-18, DR-19, DR-20 | Downlink | Reading a reply, questions about rights, and a reworded letter checked against its required lines. | None | Not started | After chunk 26. |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 
 ## Area details

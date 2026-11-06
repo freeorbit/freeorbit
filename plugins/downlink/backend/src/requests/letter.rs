@@ -119,6 +119,56 @@ pub fn compose(
     }
 }
 
+/// What a letter in the user's or a model's words no longer names (DR-20).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct LetterCheck {
+    /// The chosen rights whose article the letter no longer names, by label.
+    pub missing: Vec<String>,
+    /// The due date the template gives, when the letter no longer names it.
+    pub no_deadline: Option<String>,
+}
+
+/// How far after "article" a number still belongs to it, as in "articles 15 and 16".
+const ARTICLE_REACH: usize = 40;
+
+/// Check `text` against the template's required lines: each chosen right's
+/// article number after "article", and the due date as the template writes it.
+pub fn check(law: &Law, rights: &[RightId], text: &str, written: Date) -> LetterCheck {
+    let named = article_numbers(text);
+    let missing = law
+        .rights
+        .iter()
+        .filter(|right| rights.contains(&right.id) && !named.contains(&right.article.as_str()))
+        .map(|right| right.label.clone())
+        .collect();
+    let due = long_date(due_date(written, law.rule.months));
+    LetterCheck {
+        missing,
+        no_deadline: (!text.contains(&due)).then_some(due),
+    }
+}
+
+/// Every number that follows the word "article", in any case.
+fn article_numbers(text: &str) -> Vec<&str> {
+    let lower = text.to_ascii_lowercase();
+    let mut numbers = Vec::new();
+    for (at, _) in lower.match_indices("article") {
+        let start = at + "article".len();
+        let mut end = (start + ARTICLE_REACH).min(text.len());
+        while !text.is_char_boundary(end) {
+            end -= 1;
+        }
+        let after = &text[start..end];
+        numbers.extend(
+            after
+                .split(|c: char| !c.is_ascii_digit())
+                .filter(|part| !part.is_empty()),
+        );
+    }
+    numbers
+}
+
 /// "4 December 2026", as a letter writes a date.
 pub fn long_date(date: Date) -> String {
     const MONTHS: [&str; 12] = [
@@ -227,6 +277,66 @@ mod tests {
         assert!(letter
             .text
             .contains("My reference with you: TEST-CUST-000417"));
+    }
+
+    fn streamly(written: &str) -> String {
+        let details = Details {
+            name: "Sam Rivera".into(),
+            account: "sam@example.org".into(),
+            reference: String::new(),
+        };
+        let rights = [RightId::Access, RightId::Erasure];
+        compose(gdpr(), "Streamly", &rights, "", &details, day(written)).text
+    }
+
+    #[test]
+    fn the_template_passes_its_own_check() {
+        let rights = [RightId::Access, RightId::Erasure];
+        let text = streamly("2026-11-04");
+        assert_eq!(
+            check(gdpr(), &rights, &text, day("2026-11-04")),
+            LetterCheck::default()
+        );
+    }
+
+    #[test]
+    fn a_reworded_letter_still_names_articles_however_it_puts_them() {
+        let rights = [RightId::Access, RightId::Erasure];
+        let written = day("2026-11-04");
+        for text in [
+            "Hi, under Articles 15 and 17 of the GDPR, by 4 December 2026.",
+            "As ARTICLE 15 allows, and article 17(1), by 4 December 2026.",
+        ] {
+            assert_eq!(
+                check(gdpr(), &rights, text, written),
+                LetterCheck::default(),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_letter_that_drops_a_right_or_the_deadline_says_which() {
+        let rights = [RightId::Access, RightId::Erasure];
+        let written = day("2026-11-04");
+        let text = streamly("2026-11-04");
+        let no_erasure = text.replace("article 17", "the law");
+        let check_one = check(gdpr(), &rights, &no_erasure, written);
+        assert_eq!(check_one.missing, ["Delete my data"]);
+        assert_eq!(check_one.no_deadline, None);
+
+        let no_date = text.replace("4 December 2026", "soon");
+        let check_two = check(gdpr(), &rights, &no_date, written);
+        assert!(check_two.missing.is_empty());
+        assert_eq!(check_two.no_deadline.as_deref(), Some("4 December 2026"));
+
+        // A number far from "article", or a bare number, does not count.
+        let far = format!("article {} 15 17 by 4 December 2026", "x".repeat(60));
+        assert_eq!(check(gdpr(), &rights, &far, written).missing.len(), 2);
+        // A letter that ends right after "article", or cuts a letter in two, is not a panic.
+        assert_eq!(check(gdpr(), &rights, "Article", written).missing.len(), 2);
+        let wide = format!("article {}15", "é".repeat(20));
+        assert_eq!(check(gdpr(), &rights, &wide, written).missing.len(), 2);
     }
 
     #[test]

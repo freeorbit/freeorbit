@@ -4,6 +4,7 @@ import type { RequestView } from "@freeorbit/plugin-client";
 
 import { shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
+import { RightsAsk } from "../assistant.tsx";
 import { ChangeDates } from "./ChangeDates.tsx";
 import { dueCount, dueRuleLine, gotLine } from "./dueLines.ts";
 import styles from "../Requests.module.css";
@@ -38,6 +39,7 @@ export function DueBox({
           </div>
         )}
         <div className={styles.dueWords}>{words ?? (line ? `${dueRuleLine(view.periods)} ${gotLine(view)}` : dueRuleLine(null))}</div>
+        <RightsAsk id={view.id} step="wait" inline />
         {!open && !words && (
           <button type="button" className={styles.link} onClick={() => setOpen(true)}>
             Change the dates

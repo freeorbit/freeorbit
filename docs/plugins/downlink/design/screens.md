@@ -81,6 +81,8 @@ The frames show one journey on 4 Nov 2026: Sam Rivera, living in the Netherlands
 | `dr-requests-rights-ai` | DR-19 | none: it needs a model answering, and no scenario has one | Northwind Air at Wait, with the assistant open. Two suggested prompts for the step. The user asked whether a fee is allowed. The answer uses the GDPR and this request, and says it is not legal advice. |
 | `dr-requests-letter-ai` | DR-20 | none: it needs a model answering, and no scenario has one | Streamly's letter, reworded. The panel shows the warning that rewording can change what the letter asks for in law, then the user's request. The reworded letter is above the user's own, with a line that it still names both requests and the deadline. "Use this", "Keep mine", and "Use the template". |
 
+The rights Ask is drawn only on Wait, in the due box. On Ask, the letter, Send, and Follow up it sits under the step's help, with that step's two prompts (decided 2026-11-06). The controls show on `downlink-ai-on`, which has the assistant on and no model, so the panel asks for one.
+
 ## Elsewhere
 
 Shown in other areas:
@@ -98,6 +100,8 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | --- | --- | --- |
 | `downlink-sent-waiting` | `downlink-sent-waiting › go #/plugins/downlink/requests` | The UK, with one access request sent by email on 20 Apr 2026, due 20 May 2026 (sent-waiting). |
 | `downlink-deadlines` | `downlink-deadlines › go #/plugins/downlink/requests` | Six deadline rows from D8, under GDPR (Bavaria) and one under UK GDPR (deadline-fixtures-loaded). |
+| `downlink-ai-on` | `downlink-ai-on › go #/plugins/downlink/requests › click "Kestrel Bank" › click "Go to Wait"` | Kestrel Bank answered in part, with the assistant on and no model: "Is it complete?" beside What came, and Ask under the step's help (D16). |
+| `downlink-ai-on-letter` | `downlink-ai-on › go #/plugins/downlink/requests › click "Streamly"` | Streamly's unsent letter for a copy and erasure, with Reword beside the letter and Ask under the help (D16). |
 | `downlink-history-paths` | `downlink-history-paths › go #/plugins/downlink/requests` | Nine requests from D9, each walked through one event path (history-paths-loaded). |
 | `downlink-mixed-overview` | `downlink-mixed-overview › go #/plugins/downlink` | The overview with twelve requests from D12: late, due within seven days, not sent, waiting on ID, and closed (due-within-seven-days). |
 | `downlink-export-ready` | `downlink-export-ready › go #/plugins/downlink/requests` | Thirteen export rows from D13, with quotes, formula prefixes, scripts, and long letters (export-ready). |

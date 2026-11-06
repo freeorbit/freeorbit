@@ -27,7 +27,7 @@ const MAX_SENT_CHARS: usize = 24_000;
 /// Most outside text sent with one request, however it is made up.
 const MAX_DATA_CHARS: usize = 8_000;
 /// Longest question the app takes.
-const MAX_QUESTION_CHARS: usize = 8_000;
+pub(crate) const MAX_QUESTION_CHARS: usize = 8_000;
 /// Longest line read from a reply, so a bad server cannot fill memory.
 const MAX_REPLY_LINE: u64 = 1024 * 1024;
 /// Longest reply kept, far past any real answer, for the same reason.
@@ -118,6 +118,8 @@ impl Chats {
             let text = text.trim();
             held.draft = DraftState {
                 running: false,
+                subject: std::mem::take(&mut held.draft.subject),
+                asked: held.draft.asked.take(),
                 text: (problem.is_none() && !text.is_empty()).then(|| text.to_owned()),
                 problem: problem.or_else(|| text.is_empty().then(|| SILENT.to_owned())),
             };

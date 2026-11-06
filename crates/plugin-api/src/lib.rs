@@ -89,14 +89,16 @@ pub trait Plugin: Send + Sync {
         Ok(None)
     }
 
-    /// The text one of this plugin's actions asks the model to write. None when
-    /// the action writes nothing, or cannot yet.
+    /// The text one of this plugin's actions asks the model to write, about
+    /// `subject` where the action takes one. None when the action writes
+    /// nothing, cannot yet, or the subject has gone.
     fn assistant_draft(
         &self,
         ctx: &PluginContext,
         action_id: &str,
+        subject: &str,
     ) -> Result<Option<AssistantDraft>, PluginError> {
-        let _ = (ctx, action_id);
+        let _ = (ctx, action_id, subject);
         Ok(None)
     }
 

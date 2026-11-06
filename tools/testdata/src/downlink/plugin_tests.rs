@@ -1,0 +1,291 @@
+//! D16: Downlink's assistant (DR-18 to DR-20) with the stub model, from the
+//! `ai-on-answered-in-part` state. Each check is a "A passing run shows" line.
+
+use std::path::Path;
+
+use freeorbit_core::Core;
+use freeorbit_downlink::{
+    self as downlink, RequestView, REPLY_ACTION, REWORD_ACTION, RIGHTS_ACTION,
+};
+
+use super::scenarios::{self, fixed, TODAY};
+use crate::stub_model::{stub, wait_for};
+
+const DOWNLINK: &str = downlink::ID;
+const REPLY_CANARY: &str = "DLCANARY-D16-1";
+const REWORD_CANARY: &str = "DLCANARY-D16-2";
+const READING: &str = "answered: copy, purposes, retention. Missing: recipients, source, rights. This is a reading, not a ruling.";
+
+/// The AI-on state with the stub as the model. Returns the core and what the stub was sent.
+fn ready(
+    reply: &'static str,
+) -> (
+    tempfile::TempDir,
+    Core,
+    std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+) {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    scenarios::ai_on(&core).unwrap();
+    let (address, seen) = stub(reply);
+    core.set_ollama_address(&address).unwrap();
+    core.set_default_model("stub:1b").unwrap();
+    (dir, core, seen)
+}
+
+fn requests(core: &Core) -> Vec<downlink::RequestRow> {
+    downlink::requests(&core.context(DOWNLINK).unwrap(), fixed(TODAY)).unwrap()
+}
+
+/// The request to a company, as the page shows it today.
+fn view_of(core: &Core, company: &str) -> RequestView {
+    let row = requests(core)
+        .into_iter()
+        .find(|row| row.company.name == company)
+        .unwrap();
+    let ctx = core.context(DOWNLINK).unwrap();
+    downlink::request(&ctx, row.request.unwrap(), fixed(TODAY)).unwrap()
+}
+
+fn subject(view: &RequestView) -> String {
+    format!("{}/{TODAY}", view.id)
+}
+
+/// Every file under the data folder holds no `canary`, the database and its journal included.
+fn nowhere_on_disk(dir: &Path, canary: &str) {
+    for entry in walk(dir) {
+        let bytes = std::fs::read(&entry).unwrap_or_default();
+        let found = bytes
+            .windows(canary.len())
+            .any(|window| window == canary.as_bytes());
+        assert!(!found, "{canary} is in {}", entry.display());
+    }
+}
+
+fn walk(dir: &Path) -> Vec<std::path::PathBuf> {
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap().flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            files.extend(walk(&path));
+        } else {
+            files.push(path);
+        }
+    }
+    files
+}
+
+fn replied(core: &Core) -> String {
+    wait_for(|| {
+        let chat = core.chat_state(DOWNLINK).unwrap();
+        !chat.replying && chat.lines.len() >= 2
+    });
+    core.chat_state(DOWNLINK)
+        .unwrap()
+        .lines
+        .last()
+        .unwrap()
+        .text
+        .clone()
+}
+
+#[test]
+fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_disk() {
+    let (dir, core, seen) = ready(READING);
+    let before = view_of(&core, "Kestrel Bank");
+    assert_eq!(before.status, downlink::Status::AnsweredInPart);
+    // A1: about 3,000 characters of reply, with the canary.
+    let mut pasted = format!("SYNTHETIC reply from Kestrel Bank. {REPLY_CANARY}. ");
+    while pasted.len() < 3_000 {
+        pasted
+            .push_str("Attached is a copy of your data, why we use it, and how long we keep it. ");
+    }
+    core.ask_about(DOWNLINK, REPLY_ACTION, &subject(&before), Some(&pasted))
+        .unwrap();
+    assert_eq!(replied(&core), READING);
+
+    let topic = core.chat_state(DOWNLINK).unwrap().topic.unwrap();
+    assert!(topic.note.contains("not a ruling") && topic.note.contains("not kept"));
+    let sent = &seen.lock().unwrap()[0];
+    for item in &before.answer_items {
+        assert!(
+            sent.contains(item.as_str()),
+            "the model sees DR-10's {item}"
+        );
+    }
+    assert!(
+        sent.contains(REPLY_CANARY),
+        "the pasted text goes in the question"
+    );
+
+    let after = view_of(&core, "Kestrel Bank");
+    assert_eq!(after.status, before.status);
+    assert_eq!(after.last_answer, before.last_answer);
+    assert_eq!(after.events, before.events);
+    nowhere_on_disk(dir.path(), REPLY_CANARY);
+}
+
+#[test]
+fn a_described_reply_is_asked_and_an_empty_or_huge_paste_is_refused() {
+    let (_dir, core, seen) = ready(READING);
+    let view = view_of(&core, "Kestrel Bank");
+    // A3: nothing pasted, and a paste of 200,000 characters.
+    core.ask_about(DOWNLINK, REPLY_ACTION, &subject(&view), None)
+        .unwrap();
+    assert!(core.send_chat(DOWNLINK, "   ").is_err());
+    assert!(core.send_chat(DOWNLINK, &"x".repeat(200_000)).is_err());
+    assert!(seen.lock().unwrap().is_empty());
+    // A2: one line describing it.
+    core.send_chat(DOWNLINK, "They sent a PDF and said nothing else.")
+        .unwrap();
+    assert_eq!(replied(&core), READING);
+}
+
+#[test]
+fn each_step_offers_its_own_rights_prompts_and_says_it_is_not_legal_advice() {
+    let answer = "Under the UK GDPR the first copy is free. This is not legal advice.";
+    let (_dir, core, seen) = ready(answer);
+    let view = view_of(&core, "Brightcart");
+    let mut prompts = Vec::new();
+    for step in ["ask", "send", "wait", "follow"] {
+        let subject = format!("{}/{step}/{TODAY}", view.id);
+        core.ask_about(DOWNLINK, RIGHTS_ACTION, &subject, None)
+            .unwrap();
+        let topic = core.chat_state(DOWNLINK).unwrap().topic.unwrap();
+        assert_eq!(topic.prompts.len(), 2, "{step}");
+        assert!(topic
+            .note
+            .starts_with("Not legal advice. Based on the UK GDPR"));
+        assert!(topic
+            .context
+            .contains("UK General Data Protection Regulation"));
+        prompts.extend(topic.prompts);
+    }
+    prompts.dedup();
+    assert_eq!(prompts.len(), 8, "no two steps share a prompt");
+    // A4: a suggested prompt for the waiting step.
+    let subject = format!("{}/wait/{TODAY}", view.id);
+    core.ask_about(
+        DOWNLINK,
+        RIGHTS_ACTION,
+        &subject,
+        Some("What happens if they ignore me?"),
+    )
+    .unwrap();
+    assert_eq!(replied(&core), answer);
+    let sent = &seen.lock().unwrap()[0];
+    assert!(sent.contains("Step on screen: Wait") && sent.contains("Due on"));
+    // A step the page does not have is no topic.
+    let wrong = format!("{}/later/{TODAY}", view.id);
+    assert!(core
+        .ask_about(DOWNLINK, RIGHTS_ACTION, &wrong, None)
+        .is_err());
+}
+
+/// A5 to A7: what the stub answers to a reword, made from Streamly's own letter.
+fn reworded(change: impl Fn(&str) -> String) -> &'static str {
+    let dir = tempfile::tempdir().unwrap();
+    let probe = crate::open(dir.path()).unwrap();
+    scenarios::ai_on(&probe).unwrap();
+    let letter = view_of(&probe, "Streamly").letter;
+    Box::leak(change(&letter).into_boxed_str())
+}
+
+/// Ask for the reword from the panel, and the check the page shows for it.
+fn reword(core: &Core) -> (RequestView, String, downlink::LetterCheck) {
+    let before = view_of(core, "Streamly");
+    core.ask_about(DOWNLINK, REWORD_ACTION, &subject(&before), None)
+        .unwrap();
+    let topic = core.chat_state(DOWNLINK).unwrap().topic.unwrap();
+    assert!(topic.rewrites);
+    assert!(topic
+        .warning
+        .unwrap()
+        .contains("can drop a line the law needs"));
+    core.rewrite_topic(DOWNLINK, &format!("make it friendlier {REWORD_CANARY}"))
+        .unwrap();
+    wait_for(|| !core.draft_state(DOWNLINK).unwrap().running);
+    let draft = core.draft_state(DOWNLINK).unwrap();
+    assert_eq!(draft.subject, subject(&before));
+    let text = draft.text.unwrap();
+    let ctx = core.context(DOWNLINK).unwrap();
+    let check = downlink::letter_check(&ctx, before.id, &text, fixed(TODAY)).unwrap();
+    (before, text, check)
+}
+
+#[test]
+fn a_reword_that_drops_the_erasure_request_says_so_and_changes_nothing_until_used() {
+    let answer = reworded(|letter| letter.replace("article 17", "the law"));
+    let (dir, core, seen) = ready(answer);
+    let (before, text, check) = reword(&core);
+    assert_eq!(check.missing, ["Delete my data"]);
+    assert_eq!(check.no_deadline, None);
+    assert!(seen.lock().unwrap()[0].contains(&before.letter.replace('\n', "\\n")));
+
+    // Nothing changes until Use this.
+    let still = view_of(&core, "Streamly");
+    assert_eq!(
+        (still.letter.as_str(), still.edited),
+        (before.letter.as_str(), false)
+    );
+    assert_eq!(still.check, downlink::LetterCheck::default());
+    nowhere_on_disk(dir.path(), REWORD_CANARY);
+
+    // Used, the Send step warns while the letter misses the line.
+    let ctx = core.context(DOWNLINK).unwrap();
+    let used = downlink::set_letter(&ctx, before.id, Some(&text), fixed(TODAY)).unwrap();
+    assert_eq!(used.check.missing, ["Delete my data"]);
+    // "Use the template" is one call away and puts every line back.
+    let back = downlink::set_letter(&ctx, before.id, None, fixed(TODAY)).unwrap();
+    assert_eq!(back.letter, before.template);
+    assert_eq!(back.check, downlink::LetterCheck::default());
+}
+
+#[test]
+fn a_reword_that_drops_the_deadline_says_so_and_one_that_keeps_both_does_not() {
+    // A6: the deadline goes.
+    let answer = reworded(|letter| letter.replace("by 15 June 2026", "soon"));
+    let (_dir, core, _) = ready(answer);
+    let (_, _, check) = reword(&core);
+    assert!(check.missing.is_empty());
+    assert_eq!(check.no_deadline.as_deref(), Some("15 June 2026"));
+
+    // A7: friendlier, with both requests and the deadline.
+    let answer = reworded(|letter| {
+        letter.replace(
+            "Dear Streamly privacy team,",
+            "Hello Streamly team, hope you are well,",
+        )
+    });
+    let (_dir, core, _) = ready(answer);
+    let (_, _, check) = reword(&core);
+    assert_eq!(check, downlink::LetterCheck::default());
+}
+
+#[test]
+fn a_sent_letter_cannot_be_reworded_and_with_ai_off_nothing_is_offered() {
+    let (_dir, core, _) = ready(READING);
+    let sent = view_of(&core, "Kestrel Bank");
+    assert!(core
+        .ask_about(DOWNLINK, REWORD_ACTION, &subject(&sent), None)
+        .is_err());
+    // A topic that only answers takes no rewrite.
+    core.ask_about(DOWNLINK, REPLY_ACTION, &subject(&sent), None)
+        .unwrap();
+    assert!(core.rewrite_topic(DOWNLINK, "friendlier").is_err());
+
+    // A request that is not there is no topic, and not an error (ERR-017).
+    let gone = format!("9999/{TODAY}");
+    let ctx = core.context(DOWNLINK).unwrap();
+    assert_eq!(
+        downlink::assistant_topic(&ctx, REPLY_ACTION, &gone).unwrap(),
+        None
+    );
+
+    // D15: with AI off, no action and no topic.
+    core.set_assistant_on(false).unwrap();
+    assert!(core.assistant_actions(DOWNLINK).unwrap().is_empty());
+    assert!(core
+        .ask_about(DOWNLINK, REPLY_ACTION, &subject(&sent), None)
+        .is_err());
+}

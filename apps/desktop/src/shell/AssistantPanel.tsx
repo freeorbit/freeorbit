@@ -8,6 +8,7 @@ import {
   usePolled,
   type AssistantPanel as PanelState,
   type ChatState,
+  type DraftState,
   type ModelTip,
 } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, Pill, Reply, Select } from "@freeorbit/ui-kit";
@@ -56,6 +57,34 @@ function TipCard({
   );
 }
 
+/**
+ * A topic that rewrites a plugin's text (DR-20): its fixed warning, then what the
+ * user asked and how it went. The new text shows on the plugin's page, not here.
+ */
+function Rewrite({ chat, draft }: { chat: ChatState; draft: DraftState | null }) {
+  const topic = chat.topic;
+  if (!topic) return null;
+  const asked = draft?.asked;
+  return (
+    <div className={styles.lines}>
+      {topic.warning && <RewriteWarning text={topic.warning} />}
+      {asked && <div className={styles.you}>{asked}</div>}
+      {draft?.running && <p className={styles.waiting}>Rewording…</p>}
+      {asked && !draft?.running && draft?.text && <p className={styles.faint}>{topic.note}</p>}
+      <ErrorLine text={draft?.problem ?? null} />
+    </div>
+  );
+}
+
+function RewriteWarning({ text }: { text: string }) {
+  return (
+    <div className={styles.warning} role="note">
+      <div className={styles.tipTitle}>Before you reword it</div>
+      <p className={styles.tipDetail}>{text}</p>
+    </div>
+  );
+}
+
 /** The conversation, keeping the latest words in view as they arrive. */
 function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatState }) {
   const end = useRef<HTMLDivElement>(null);
@@ -98,6 +127,7 @@ function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatState })
 export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
   const [panel, setPanel] = useState<PanelState | null>(null);
   const [chat, setChat] = useState<ChatState>(NO_CHAT);
+  const [draft, setDraft] = useState<DraftState | null>(null);
   const [question, setQuestion] = useState("");
   const [showInstructions, setShowInstructions] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -117,6 +147,15 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
   }, [load, setError]);
 
   usePolled(() => unwrap(commands.chatState(pluginId ?? "")), (last) => (last?.replying ? 200 : 1500), { onData: setChat }, pluginId !== null);
+
+  // A topic that rewrites follows its draft, as the plugin's page does.
+  const rewrites = Boolean(chat.topic?.rewrites);
+  usePolled(
+    () => unwrap(commands.assistantDraft(pluginId ?? "")),
+    (last) => (last?.running ? 300 : 1500),
+    { onData: setDraft },
+    pluginId !== null && rewrites,
+  );
 
   // A control on the page asked: show its topic now, not at the next poll.
   useEffect(
@@ -154,6 +193,12 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
 
   const send = (text: string) =>
     void run(async () => {
+      if (rewrites) {
+        await unwrap(commands.rewriteAssistantTopic(id, text));
+        setQuestion("");
+        setDraft(await unwrap(commands.assistantDraft(id)));
+        return;
+      }
       await unwrap(commands.sendChat(id, text));
       setQuestion("");
       setChat(await unwrap(commands.chatState(id)));
@@ -216,14 +261,14 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
           />
           {tip}
           {chat.topic && <div className={styles.topic}>About: {chat.topic.label}</div>}
-          <Conversation pluginId={id} chat={chat} />
+          {rewrites ? <Rewrite chat={chat} draft={draft} /> : <Conversation pluginId={id} chat={chat} />}
           {chat.topic && chat.topic.prompts.length > 0 && (
             <Prompts prompts={chat.topic.prompts} disabled={busy || chat.replying} onSend={send} />
           )}
           <AskForm
             question={question}
             placeholder={chat.topic?.placeholder ?? "Ask about this move"}
-            canAsk={!chat.replying}
+            canAsk={rewrites ? !draft?.running : !chat.replying}
             busy={busy}
             onQuestion={setQuestion}
             onSend={send}

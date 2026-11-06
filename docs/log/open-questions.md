@@ -53,6 +53,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 ## Not tied to a chunk yet
 
+- **Rewording the other Downlink letters.** Chunk 33 rewords only the request letter (DR-20, decided 2026-11-06). The reminder, complaint, and ID reply each have their own required lines, and wait for a real need.
 - **Date fields in the US order.** On Downlink's send, mark, dates, and reminder steps the date field shows `05/14/2026`, while the frames write the day first. Found in the deep screen review of 2026-11-06, `dr-requests-mark` and others.
 - **Settings Reach lands at the top.** `app-settings-tool-empty` and `app-settings-ai-none` open Settings at the top, where their frames show the Assistant group. The Reach needs a step that scrolls to it. Found 2026-11-06.
 - **Add field not open.** `gm-accounts-added`'s frame has the add field open with Harbor Pottery typed, and its Reach does not open it. Found 2026-11-06.

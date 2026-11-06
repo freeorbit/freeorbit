@@ -21,12 +21,12 @@ pub use follow::{
     check_again, close, default_check, reopen, set_check, Attachment, CloseOutcome, Closed,
     DefaultCheck, FollowView,
 };
-pub use letter::Details;
+pub use letter::{Details, LetterCheck};
 pub use progress::{Deadline, Event, EventKind, Status};
 use store::{insert_event, law_of, rights_text, stored, Stored};
 pub use view::{
-    due_for, new_choices, request, requests, ways, AnswerCount, Due, LastAnswer, NewChoices, Offer,
-    Periods, RequestRow, RequestView, RightChoice,
+    due_for, letter_check, new_choices, request, request_exists, requests, ways, AnswerCount, Due,
+    LastAnswer, NewChoices, Offer, Periods, RequestRow, RequestView, RightChoice,
 };
 
 /// How the user sent a letter, which decides the day the company got it (DR-09).

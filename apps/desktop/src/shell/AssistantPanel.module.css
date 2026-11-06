@@ -230,3 +230,11 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
+
+/* A plugin's fixed warning before a rewrite runs (DR-20). Its words, not a model's. */
+.warning {
+  flex: none;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}

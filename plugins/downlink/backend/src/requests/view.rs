@@ -9,7 +9,9 @@ use specta::Type;
 
 use super::follow::{closed_of, follow_view, offers, CloseOutcome, FollowView, Offers};
 use super::follow_letters::Source;
-use super::letter::{compose, details_blanks, long_date, name_or_blank, Details};
+use super::letter::{
+    check, compose, details_blanks, long_date, name_or_blank, Details, LetterCheck,
+};
 use super::progress::{
     answered_in_full, came, days_late, deadline, ordered, owes_answer, received, status, Deadline,
     Event, EventKind, Status,
@@ -114,6 +116,8 @@ pub struct RequestView {
     /// The template filled in, for "Use the template". Empty for a request by hand.
     pub template: String,
     pub edited: bool,
+    /// What the letter in use no longer names of the template's required lines (DR-20).
+    pub check: LetterCheck,
     /// Blanks the user was asked to fill and has not.
     pub blanks: Vec<String>,
     pub sent_on: Option<Date>,
@@ -401,6 +405,7 @@ pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, Plu
 struct Letter {
     text: String,
     template: String,
+    check: LetterCheck,
     blanks: Vec<String>,
 }
 
@@ -429,9 +434,13 @@ fn letter_of(
         _ if law.is_some() => details_blanks(details),
         _ => Vec::new(),
     };
+    let check = law
+        .map(|law| check(law, &row.rights, &text, written))
+        .unwrap_or_default();
     Letter {
         text,
         template,
+        check,
         blanks: blanks.into_iter().map(str::to_owned).collect(),
     }
 }
@@ -452,6 +461,36 @@ fn id_reply_of(law: Option<&Law>, company: &str, row: &Stored, details: &Details
 }
 
 /// A request, with its letter as the user sees it now.
+/// Check a letter the user has not taken yet, such as a reworded one, against
+/// this request's required lines (DR-20). A request by hand has none.
+pub fn letter_check(
+    ctx: &PluginContext,
+    id: u32,
+    text: &str,
+    today: Date,
+) -> Result<LetterCheck, PluginError> {
+    let row = ctx.with_db(|conn| stored(conn, id))?;
+    let written = row.sent_on.unwrap_or(today);
+    Ok(law_of(row.law_id.as_deref())
+        .map(|law| check(law, &row.rights, text, written))
+        .unwrap_or_default())
+}
+
+/// Whether the request is still here, with its company on the list. A caller
+/// that treats a gone request as nothing asks this first (ERR-017).
+pub fn request_exists(ctx: &PluginContext, id: u32) -> Result<bool, PluginError> {
+    ctx.with_db(|conn| {
+        Ok(conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM request JOIN company ON company.id = request.company_id WHERE request.id = ?1)",
+            [id],
+            |row| row.get(0),
+        )?)
+    })
+}
+
+/// One request as the page shows it on `today`: its letter, dates, status, and
+/// what happened. Fails with `PluginError::Other` when the request or its
+/// company has gone (CMT-020).
 pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView, PluginError> {
     let (row, details, offer, events) = ctx.with_db(|conn| {
         let row = stored(conn, id)?;
@@ -516,6 +555,7 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         offer,
         letter: letter.text,
         template: letter.template,
+        check: letter.check,
         edited: row.edited,
         blanks: letter.blanks,
         sent_on: row.sent_on,

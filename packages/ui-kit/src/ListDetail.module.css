@@ -1,7 +1,8 @@
 .split {
   display: grid;
   flex: 1;
-  grid-template-columns: 340px minmax(0, 1fr);
+  /* A page can narrow the list, as Downlink does beside the assistant panel. */
+  grid-template-columns: var(--list-detail-list, 340px) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: var(--space-5);
   align-items: stretch;

@@ -2,6 +2,7 @@ import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin
 import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../../StepHelp.tsx";
+import { RightsAsk } from "../assistant.tsx";
 import { dayMonth, shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
 import type { FollowMode } from "../follow/followLines.ts";
@@ -109,6 +110,7 @@ export function WaitStep({
           starts again. It should ask only for what it needs: for an online account, a reply from your account's address or
           a login is usually enough.
         </StepHelp>
+        <RightsAsk id={view.id} step="wait" />
         <Timeline view={view} />
         <IdBox view={view} onView={onView} />
       </div>
@@ -123,6 +125,7 @@ export function WaitStep({
         <StepHelp stepId="wait-answer" title="About checking an answer">
           {`A full answer has the things below. Tick what ${name} sent. Keep their files and reply yourself: Downlink keeps only what you tick and your note.`}
         </StepHelp>
+        <RightsAsk id={view.id} step="wait" />
         <Timeline view={view} />
         <WhatCame view={view} onView={onView} />
         {missing > 0 && !view.follow.remindedOn && !view.follow.complainedOn && (

@@ -2,6 +2,7 @@
 //! The plugin writes each request and keeps its dates. It never sends
 //! anything. See docs/plugins/downlink/architecture.md.
 
+mod assistant;
 mod companies;
 mod dates;
 mod export;
@@ -14,11 +15,15 @@ mod residence;
 use std::sync::OnceLock;
 
 use freeorbit_plugin_api::{
-    HandoverFields, HandoverReceipt, Manifest, Migration, Plugin, PluginContext, PluginError,
+    AssistantDraft, AssistantTopic, HandoverFields, HandoverReceipt, Manifest, Migration, Plugin,
+    PluginContext, PluginError,
 };
 use serde::Serialize;
 use specta::Type;
 
+pub use assistant::{
+    draft as assistant_draft, topic as assistant_topic, REPLY_ACTION, REWORD_ACTION, RIGHTS_ACTION,
+};
 pub use companies::handover::{last as last_handover, Handover};
 pub use companies::list::{
     parse as parse_company_list, shipped as shipped_companies, CompanyList, ListedCompany,
@@ -37,11 +42,12 @@ pub use laws::{
 };
 pub use remove::{removal, remove, Removal};
 pub use requests::{
-    check_again, close, default_check, due_preview, mark, mark_sent, new_choices, reopen, request,
-    requests, save_follow_file, save_letter_file, set_check, set_dates, set_details, set_letter,
-    set_rights, start_request, ways, AnswerCount, Attachment, CloseOutcome, Closed, Deadline,
-    DefaultCheck, Details, Due, Event, EventKind, FollowView, LastAnswer, NewChoices, Offer,
-    Periods, RequestMark, RequestRow, RequestView, RightChoice, SentBy, Status, LETTER_FILE,
+    check_again, close, default_check, due_preview, letter_check, mark, mark_sent, new_choices,
+    reopen, request, requests, save_follow_file, save_letter_file, set_check, set_dates,
+    set_details, set_letter, set_rights, start_request, ways, AnswerCount, Attachment,
+    CloseOutcome, Closed, Deadline, DefaultCheck, Details, Due, Event, EventKind, FollowView,
+    LastAnswer, LetterCheck, NewChoices, Offer, Periods, RequestMark, RequestRow, RequestView,
+    RightChoice, SentBy, Status, LETTER_FILE,
 };
 pub use residence::{
     country_choices, residence, set_residence, CountryChoice, LawView, RegulatorView, Residence,
@@ -81,6 +87,28 @@ impl Plugin for Downlink {
 
     fn migrations(&self) -> &'static [Migration] {
         migrations::MIGRATIONS
+    }
+
+    fn instructions(&self) -> Option<&str> {
+        Some(include_str!("../../data/assistant.md"))
+    }
+
+    fn assistant_topic(
+        &self,
+        ctx: &PluginContext,
+        action_id: &str,
+        subject: &str,
+    ) -> Result<Option<AssistantTopic>, PluginError> {
+        assistant::topic(ctx, action_id, subject)
+    }
+
+    fn assistant_draft(
+        &self,
+        ctx: &PluginContext,
+        action_id: &str,
+        subject: &str,
+    ) -> Result<Option<AssistantDraft>, PluginError> {
+        assistant::draft(ctx, action_id, subject)
     }
 
     fn handover_receive(

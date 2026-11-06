@@ -82,6 +82,8 @@ export const commands = {
 	clearAssistantTopic: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("clear_assistant_topic", { pluginId })),
 	/**  Ask the model to write an action's text. It arrives in `assistant_draft`. */
 	startAssistantDraft: (pluginId: string, actionId: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_assistant_draft", { pluginId, actionId })),
+	/**  Ask for the topic's text rewritten in the user's words, from the panel's box. */
+	rewriteAssistantTopic: (pluginId: string, ask: string) => typedError<null, CommandError>(__TAURI_INVOKE("rewrite_assistant_topic", { pluginId, ask })),
 	/**  How the plugin's draft stands. */
 	assistantDraft: (pluginId: string) => typedError<DraftState_Serialize, CommandError>(__TAURI_INVOKE("assistant_draft", { pluginId })),
 	/**  Forget a finished draft, once the page has it. */
@@ -179,6 +181,8 @@ export const commands = {
 	downlinkStartRequest: (company: number, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_start_request", { company, today })),
 	/**  One request, with its letter as it is now (DR-07). */
 	downlinkRequest: (id: number, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_request", { id, today })),
+	/**  What a letter not yet taken, such as a reworded one, no longer names (DR-20). */
+	downlinkCheckLetter: (id: number, text: string, today: Date) => typedError<LetterCheck_Serialize, CommandError>(__TAURI_INVOKE("downlink_check_letter", { id, text, today })),
 	/**  Choose what to ask for (DR-06). */
 	downlinkSetRights: (id: number, rights: RightId[], correction: string, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_rights", { id, rights, correction, today })),
 	/**  Keep the details the company needs to find the user (DR-07). */
@@ -365,6 +369,12 @@ export const GUIDE_ACTION = "guide-proposal" as const;
 
 export const PROVIDERS_ACTION = "ask-providers" as const;
 
+export const REPLY_ACTION = "read-reply" as const;
+
+export const REWORD_ACTION = "reword-letter" as const;
+
+export const RIGHTS_ACTION = "ask-rights" as const;
+
 export const SENDER_ACTION = "explain-sender" as const;
 
 export const UPLINK_ID = "uplink" as const;
@@ -513,7 +523,10 @@ export type AssistantSettings_Serialize = {
 };
 
 /**  What the panel is about, and the plugin data that goes with each question. */
-export type AssistantTopic = {
+export type AssistantTopic = AssistantTopic_Serialize | AssistantTopic_Deserialize;
+
+/**  What the panel is about, and the plugin data that goes with each question. */
+export type AssistantTopic_Deserialize = {
 	/**  Follows "About:", such as "the providers on screen". */
 	label: string,
 	/**  What the question box says. */
@@ -524,6 +537,34 @@ export type AssistantTopic = {
 	prompts: string[],
 	/**  The data the assistant sees. The panel shows it under what the helper is told. */
 	context: string,
+	/**  A fixed warning shown before anything is asked, in the plugin's words. */
+	warning?: string | null,
+	/**
+	 *  The question box asks for this action's text to be rewritten in the
+	 *  user's words, through `assistant_draft`, instead of asking a question.
+	 */
+	rewrites: boolean,
+};
+
+/**  What the panel is about, and the plugin data that goes with each question. */
+export type AssistantTopic_Serialize = {
+	/**  Follows "About:", such as "the providers on screen". */
+	label: string,
+	/**  What the question box says. */
+	placeholder: string,
+	/**  A fixed line under the answers, in the plugin's words and not a model's. */
+	note: string,
+	/**  Questions the user can send with one press. */
+	prompts: string[],
+	/**  The data the assistant sees. The panel shows it under what the helper is told. */
+	context: string,
+	/**  A fixed warning shown before anything is asked, in the plugin's words. */
+	warning: string | null,
+	/**
+	 *  The question box asks for this action's text to be rewritten in the
+	 *  user's words, through `assistant_draft`, instead of asking a question.
+	 */
+	rewrites: boolean,
 };
 
 /**  One thing a regulator usually wants with a complaint, and whether Downlink kept a copy (DR-13). */
@@ -556,7 +597,7 @@ export type ChatState_Deserialize = {
 	replying: boolean,
 	problem?: string | null,
 	/**  What the panel is about, set by a control in the plugin. */
-	topic?: AssistantTopic | null,
+	topic?: AssistantTopic_Deserialize | null,
 	proposal?: ProposalState_Deserialize | null,
 	/**
 	 *  How many lines stayed behind when the chat moved to a cloud model. They
@@ -571,7 +612,7 @@ export type ChatState_Serialize = {
 	replying: boolean,
 	problem: string | null,
 	/**  What the panel is about, set by a control in the plugin. */
-	topic: AssistantTopic | null,
+	topic: AssistantTopic_Serialize | null,
 	proposal: ProposalState_Serialize | null,
 	/**
 	 *  How many lines stayed behind when the chat moved to a cloud model. They
@@ -966,6 +1007,10 @@ export type DraftState = DraftState_Serialize | DraftState_Deserialize;
 /**  A piece of text being written, apart from the conversation. */
 export type DraftState_Deserialize = {
 	running: boolean,
+	/**  What the draft is about, as the page named it. Empty when it takes none. */
+	subject: string,
+	/**  What the user asked to change, when the draft came from the panel's box. */
+	asked?: string | null,
 	/**  The whole text, once it has finished. A reply cut short leaves none. */
 	text?: string | null,
 	problem?: string | null,
@@ -974,6 +1019,10 @@ export type DraftState_Deserialize = {
 /**  A piece of text being written, apart from the conversation. */
 export type DraftState_Serialize = {
 	running: boolean,
+	/**  What the draft is about, as the page named it. Empty when it takes none. */
+	subject: string,
+	/**  What the user asked to change, when the draft came from the panel's box. */
+	asked: string | null,
 	/**  The whole text, once it has finished. A reply cut short leaves none. */
 	text: string | null,
 	problem: string | null,
@@ -1538,6 +1587,25 @@ export type LawView = {
 	fullName: string,
 	ruleWords: string,
 	extensionWords: string,
+};
+
+/**  What a letter in the user's or a model's words no longer names (DR-20). */
+export type LetterCheck = LetterCheck_Serialize | LetterCheck_Deserialize;
+
+/**  What a letter in the user's or a model's words no longer names (DR-20). */
+export type LetterCheck_Deserialize = {
+	/**  The chosen rights whose article the letter no longer names, by label. */
+	missing: string[],
+	/**  The due date the template gives, when the letter no longer names it. */
+	noDeadline?: string | null,
+};
+
+/**  What a letter in the user's or a model's words no longer names (DR-20). */
+export type LetterCheck_Serialize = {
+	/**  The chosen rights whose article the letter no longer names, by label. */
+	missing: string[],
+	/**  The due date the template gives, when the letter no longer names it. */
+	noDeadline: string | null,
 };
 
 /**  A search result from the shipped list. */
@@ -2371,6 +2439,8 @@ export type RequestView_Deserialize = {
 	/**  The template filled in, for "Use the template". Empty for a request by hand. */
 	template: string,
 	edited: boolean,
+	/**  What the letter in use no longer names of the template's required lines (DR-20). */
+	check: LetterCheck_Deserialize,
 	/**  Blanks the user was asked to fill and has not. */
 	blanks: string[],
 	sentOn?: Date | null,
@@ -2424,6 +2494,8 @@ export type RequestView_Serialize = {
 	/**  The template filled in, for "Use the template". Empty for a request by hand. */
 	template: string,
 	edited: boolean,
+	/**  What the letter in use no longer names of the template's required lines (DR-20). */
+	check: LetterCheck_Serialize,
 	/**  Blanks the user was asked to fill and has not. */
 	blanks: string[],
 	sentOn: Date | null,

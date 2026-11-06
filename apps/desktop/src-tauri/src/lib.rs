@@ -29,7 +29,10 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         .constant("DRAFT_ACTION", freeorbit_uplink::DRAFT_ACTION)
         .constant("GUIDE_ACTION", freeorbit_uplink::GUIDE_ACTION)
         .constant("UPLINK_ID", freeorbit_uplink::ID)
-        .constant("DOWNLINK_ID", freeorbit_downlink::ID);
+        .constant("DOWNLINK_ID", freeorbit_downlink::ID)
+        .constant("REPLY_ACTION", freeorbit_downlink::REPLY_ACTION)
+        .constant("RIGHTS_ACTION", freeorbit_downlink::RIGHTS_ACTION)
+        .constant("REWORD_ACTION", freeorbit_downlink::REWORD_ACTION);
     builder.commands(tauri_specta::collect_commands![
         commands::app::app_info,
         commands::app::app_state,
@@ -67,6 +70,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::assistant::ask_assistant_about,
         commands::assistant::clear_assistant_topic,
         commands::assistant::start_assistant_draft,
+        commands::assistant::rewrite_assistant_topic,
         commands::assistant::assistant_draft,
         commands::assistant::clear_assistant_draft,
         commands::assistant::start_assistant_proposal,
@@ -110,6 +114,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::downlink::requests::downlink_requests,
         commands::downlink::requests::downlink_start_request,
         commands::downlink::requests::downlink_request,
+        commands::downlink::requests::downlink_check_letter,
         commands::downlink::requests::downlink_set_rights,
         commands::downlink::requests::downlink_set_details,
         commands::downlink::requests::downlink_set_letter,

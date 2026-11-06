@@ -74,6 +74,8 @@ impl Plugin for Sample {
             note: "Nothing changes.".to_owned(),
             prompts: vec!["A prompt".to_owned()],
             context: format!("{action_id} data about {subject}"),
+            warning: (action_id == "note").then(|| "Check it.".to_owned()),
+            rewrites: action_id == "note",
         }))
     }
 
@@ -81,6 +83,7 @@ impl Plugin for Sample {
         &self,
         _ctx: &PluginContext,
         action_id: &str,
+        _subject: &str,
     ) -> Result<Option<AssistantDraft>, PluginError> {
         Ok(self.tools.then(|| AssistantDraft {
             instructions: format!("{action_id} instructions"),
