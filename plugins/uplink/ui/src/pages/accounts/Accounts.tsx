@@ -14,13 +14,13 @@ import { Button, ErrorLine, HelpStrip, Icon, PageTabs, PartHeader, Pill, Status 
 import { PLUGIN } from "../../plugin.ts";
 import { checklistLabel } from "../../format.ts";
 import { accountsPart } from "../overviewParts.ts";
-import { Checklist } from "./Checklist.tsx";
+import { Checklist } from "./checklist/Checklist.tsx";
 import { ScanTab } from "./ScanTab.tsx";
 import { useSendTo } from "./SendTo.tsx";
 import { scanNote, tellNote, type TabNote } from "./tabLabels.ts";
 import { TellContacts } from "./tell/TellContacts.tsx";
 import { tellStatus } from "./tell/tellStatus.ts";
-import { useChecklistActions } from "./useChecklistActions.ts";
+import { useChecklistActions } from "./checklist/useChecklistActions.ts";
 import styles from "./Accounts.module.css";
 
 type Tab = "checklist" | "scan" | "contacts";

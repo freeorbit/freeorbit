@@ -20,7 +20,7 @@ import {
 import { Button, ErrorLine, Guide, GuideNote, GuideSources, GuideTabs, Icon, Inset } from "@freeorbit/ui-kit";
 import { shortDate } from "@freeorbit/ui-kit/format";
 
-import { PLUGIN } from "../../plugin.ts";
+import { PLUGIN } from "../../../plugin.ts";
 import { fromMailView, linkParts } from "./fromMail.ts";
 import type { EditMode } from "./GuideEditor.tsx";
 

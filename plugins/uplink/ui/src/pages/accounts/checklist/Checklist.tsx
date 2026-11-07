@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, Icon, ListDetail, SelectableRow, TextField } from "@freeorbit/ui-kit";
 
-import { rowLine } from "../../format.ts";
+import { rowLine } from "../../../format.ts";
 import { suggestedTag } from "./suggestedTag.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
 import { groupRows, leadGroup, matchesFilter, nextRow, sortRows, type RowGroup } from "./checklistRows.ts";
-import { OpenService } from "./OpenService.tsx";
+import { OpenService } from "../OpenService.tsx";
 import styles from "./Checklist.module.css";
 
 /** The checklist tab's list and the open service beside it, with filters, reorder mode, and adding or removing a service. */
