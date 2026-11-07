@@ -50,14 +50,13 @@ export function Setup({
           </span>
           <div className={styles.body}>
             <p className={styles.line}>Open the signup page in your browser.</p>
-            <button
-              type="button"
-              className={styles.link}
+            <Button
+              size="small"
               title={setup.signup}
               onClick={() => void openWebAddress(setup.signup)}
             >
-              Open {site}'s signup page<Icon name="external" />
-            </button>
+              Open {site}'s signup page<Icon name="external" size="small" />
+            </Button>
           </div>
         </li>
         <li className={styles.step}>

@@ -65,12 +65,12 @@ function FromMail({
         {parts.after}
       </span>
       <span className={styles.mailActions}>
-        <Button className={styles.small} variant="primary" onClick={open} disabled={busy}>
+        <Button size="small" variant="primary" onClick={open} disabled={busy}>
           <Icon name="external" />
           Unsubscribe
         </Button>
         {onWrite && (
-          <Button className={styles.small} onClick={onWrite} disabled={busy}>
+          <Button size="small" onClick={onWrite} disabled={busy}>
             Write my own
           </Button>
         )}
@@ -260,9 +260,9 @@ export function useServiceGuide(row: FoundService, onChanged: () => void): Guide
 }
 
 /** The task tabs above the guide, opening on the suggested one (GM-16, GM-34). */
-export function TaskTabs({ state, onAdded }: { state: GuideState; onAdded: () => void }) {
+export function TaskTabs({ state, onAdded, children }: { state: GuideState; onAdded: () => void; children: ReactNode }) {
   const { loaded, tab, busy } = state;
-  if (!loaded || !tab) return null;
+  if (!loaded || !tab) return <>{children}</>;
   return (
     <GuideTabs
       tabs={loaded.tabs.map((t) => ({ id: t.id, label: t.label, suggested: t.suggested }))}
@@ -274,7 +274,9 @@ export function TaskTabs({ state, onAdded }: { state: GuideState; onAdded: () =>
           if (added) onAdded();
         })
       }
-    />
+    >
+      {children}
+    </GuideTabs>
   );
 }
 
@@ -288,31 +290,47 @@ export function GuideActions({ state, onEdit }: { state: GuideState; onEdit?: (m
     if (!ours) return null;
     return (
       <span className={styles.actions}>
-        <button type="button" className={styles.action} disabled={!onEdit || busy} onClick={() => onEdit?.("sections")}>
+        <Button variant="text" size="small" disabled={!onEdit || busy} onClick={() => onEdit?.("sections")}>
+          <Icon name="edit" size="small" />
           Edit guide
-        </button>
+        </Button>
       </span>
     );
   }
   return (
     <span className={styles.actions}>
       {own.kind === "note" && (
-        <button type="button" className={styles.action} disabled={!onEdit || busy} onClick={() => onEdit?.("sections")}>
+        <Button variant="text" size="small" disabled={!onEdit || busy} onClick={() => onEdit?.("sections")}>
           Use sections
-        </button>
+        </Button>
       )}
-      <button
-        type="button"
-        className={styles.action}
-        disabled={!onEdit || busy}
-        onClick={() => onEdit?.(own.kind === "note" ? "note" : "sections")}
-      >
+      <Button variant="text" size="small" disabled={!onEdit || busy} onClick={() => onEdit?.(own.kind === "note" ? "note" : "sections")}>
+        <Icon name="edit" size="small" />
         Edit
-      </button>
-      <button type="button" className={styles.action} disabled={busy} onClick={() => void state.clear()}>
+      </Button>
+      <Button variant="text" size="small" disabled={busy} onClick={() => void state.clear()}>
         {ours ? "Use our guide" : "Clear"}
-      </button>
+      </Button>
     </span>
+  );
+}
+
+/** "Our guide was updated", above the task tabs, when the tab on screen holds the user's own guide (GM-31). */
+export function UpdatedNote({ state }: { state: GuideState }) {
+  const { tab, viewingOurs, busy } = state;
+  if (!tab?.own || !tab.oursUpdated) return null;
+  return (
+    <div className={styles.updated} role="status">
+      <span>
+        Our {tab.label} guide was updated. {viewingOurs ? "You are seeing ours." : "You are seeing yours."}
+      </span>
+      <Button size="small" onClick={() => state.setViewingOurs(!viewingOurs)} disabled={busy}>
+        {viewingOurs ? "Back to yours" : "View"}
+      </Button>
+      <Button size="small" onClick={() => void state.clear()} disabled={busy}>
+        Use our guide
+      </Button>
+    </div>
   );
 }
 
@@ -335,7 +353,7 @@ function useProposalAsk(organization: string, tab: string | null) {
   const button = (label: string) =>
     canAsk ? (
       <>
-        <Button className={styles.small} disabled={busy} onClick={start}>
+        <Button size="small" disabled={busy} onClick={start}>
           {label}
         </Button>
         <ErrorLine text={error} />
@@ -413,19 +431,6 @@ function TabGuide({
   const viewing = viewingOurs && state.tab?.id === tab.id;
   return (
     <div className={styles.guide}>
-      {own && tab.oursUpdated && (
-        <div className={styles.updated} role="status">
-          <span>
-            Our {tab.label} guide was updated. {viewing ? "You are seeing ours." : "You are seeing yours."}
-          </span>
-          <Button className={styles.small} onClick={() => state.setViewingOurs(!viewing)} disabled={busy}>
-            {viewing ? "Back to yours" : "View"}
-          </Button>
-          <Button className={styles.small} onClick={() => void state.clear()} disabled={busy}>
-            Use our guide
-          </Button>
-        </div>
-      )}
       {own && !viewing ? (
         own.kind === "note" ? (
           <>
@@ -468,11 +473,11 @@ function TabGuide({
           </span>
           <span>
             {help && (
-              <Button className={styles.small} onClick={() => openLink(help)}>
+              <Button size="small" onClick={() => openLink(help)}>
                 Help on the service
               </Button>
             )}
-            <Button className={styles.small} onClick={() => onEdit?.("sections")} disabled={!onEdit || busy}>
+            <Button size="small" onClick={() => onEdit?.("sections")} disabled={!onEdit || busy}>
               Write my own
             </Button>
             {ask.find}
@@ -483,7 +488,7 @@ function TabGuide({
           <strong>No guide yet</strong>
           <span>Write the steps as you go, so they are here next time. They stay on this computer.</span>
           <span>
-            <Button className={styles.small} onClick={() => onEdit?.("sections")} disabled={!onEdit || busy}>
+            <Button size="small" onClick={() => onEdit?.("sections")} disabled={!onEdit || busy}>
               Write a guide
             </Button>
             {ask.find}

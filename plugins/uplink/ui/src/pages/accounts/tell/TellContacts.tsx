@@ -374,9 +374,10 @@ function GuidedSteps({
     <ol className={styles.steps}>
       <li>
         <span className={styles.badge}>1</span>
-        <button type="button" className={styles.outbound} disabled={!tell.composeUrl} onClick={() => tell.composeUrl && void openWebAddress(tell.composeUrl)}>
-          Open {site}'s new message<Icon name="external" />
-        </button>
+        <Button size="small" disabled={!tell.composeUrl} onClick={() => tell.composeUrl && void openWebAddress(tell.composeUrl)}>
+          Open {site}'s new message
+          <Icon name="external" size="small" />
+        </Button>
         <span className={styles.hint}>at {site}</span>
       </li>
       <li>

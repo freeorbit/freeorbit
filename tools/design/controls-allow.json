@@ -1,0 +1,21 @@
+{
+  "_rules": "Deliberate exceptions to tools/design/controls.mjs. A code key is \"<file> <selector>\"; a frames key is a control's words as the check prints them. Each value says why, and the chunk that removes it if it is waiting on one.",
+  "code": {
+    "apps/desktop/src/routes/settings/DataDialogs.module.css .input, .value": "A text field, moved onto the ui-kit's field in chunk 35d.",
+    "apps/desktop/src/routes/settings/Settings.module.css .address": "A text field, moved onto the ui-kit's field in chunk 35d.",
+    "plugins/downlink/ui/src/pages/prepare/Companies.module.css .input": "A text field, moved onto the ui-kit's field in chunk 35d.",
+    "plugins/downlink/ui/src/pages/requests/Requests.module.css .correction, .input, .letter": "A text field, moved onto the ui-kit's field in chunk 35d.",
+    "plugins/uplink/ui/src/ConnectForm.module.css .input": "A text field, moved onto the ui-kit's field in chunk 35d.",
+    "plugins/uplink/ui/src/pages/accounts/Checklist.module.css .addInput": "A text field, moved onto the ui-kit's field in chunk 35d.",
+    "plugins/uplink/ui/src/pages/accounts/GuideEditor.module.css .field": "A text field, moved onto the ui-kit's field in chunk 35d.",
+    "plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css .input, .body": "A text field, moved onto the ui-kit's field in chunk 35d.",
+    "plugins/uplink/ui/src/pages/move/MoveSteps.module.css .count": "A text field, moved onto the ui-kit's field in chunk 35d.",
+    "plugins/uplink/ui/src/pages/move/MoveSteps.module.css .option": "A radio option card, moved onto the ui-kit's option card in chunk 35d.",
+    "apps/desktop/src/shell/AssistantPanel.module.css .prompt": "A suggested prompt in the assistant panel, moved onto the ui-kit in chunk 35d with the other choices.",
+    "apps/desktop/src/shell/Shell.module.css .toggle": "The shell's one assistant toggle, drawn as frame.css's .ai-toggle: a filled square when the panel is open. No page draws it."
+  },
+  "frames": {
+    "Install": "Two controls: installing a plugin in the Catalog, and installing an app update, which shows its download.",
+    "Ask": "Two controls: Ask in the assistant panel's text box, and the Ask that opens the assistant from a page, which shows its sparkle."
+  }
+}

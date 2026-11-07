@@ -2,7 +2,7 @@
 // with the stories that first use them. Import "@freeorbit/ui-kit/tokens.css"
 // once, in the shell entry.
 /// <reference path="./css.d.ts" />
-export { Button, type ButtonProps, type ButtonVariant } from "./Button.tsx";
+export { Button, Choices, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button.tsx";
 export { ConfirmDialog } from "./ConfirmDialog.tsx";
 export { ErrorLine } from "./ErrorLine.tsx";
 export { counted, grouped } from "./format.ts";
@@ -28,6 +28,7 @@ export { GroupBox } from "./GroupBox.tsx";
 export { GuideTabs, type GuideTabItem, type GuideTabsProps } from "./GuideTabs.tsx";
 export { HelpStrip, type HelpStripProps } from "./HelpStrip.tsx";
 export { Icon, type IconName } from "./Icon.tsx";
+export { PinnedFoot } from "./PinnedFoot.tsx";
 export { PageHeader, type PageHeaderProps, type PathStep } from "./PageHeader.tsx";
 export { PartHeader, type PartHeaderProps } from "./PartHeader.tsx";
 export { Reply } from "./Reply.tsx";

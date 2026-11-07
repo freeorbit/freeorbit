@@ -14,10 +14,11 @@
   </header>
 
   <nav class="tabs">
-    <span class="tab active">Checklist <span class="status">90 of 142</span></span>
     <span class="tab">Scan <span class="status s-done">Done</span></span>
+    <span class="tab active">Checklist <span class="status">90 of 142</span></span>
     <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
     <span class="small accent-text push" style="align-self: center">About this step</span>
+    <span class="btn small" style="align-self: center"><span class="i i-file-down"></span>Export</span>
   </nav>
 
   <div class="panel tight hstack mb-4" style="gap: var(--space-5)">
@@ -37,7 +38,7 @@
       </div>
       <div class="hstack mt-2">
         <span class="small secondary">Suggested order</span>
-        <span class="btn small push">Reorder</span>
+        <span class="btn small push"><span class="i i-arrow-up-down"></span>Reorder</span>
       </div>
 
       <div class="group-head"><span class="chev"></span>Finance · Suggested first<span class="count">3</span></div>
@@ -63,7 +64,7 @@
         <h2 class="h2">Chase</h2>
         <span class="pill">Finance</span>
         <span class="small accent-text caret">Change category </span>
-        <span class="small accent-text push">Edit guide</span>
+        <span class="small accent-text push hstack tight" style="gap: var(--space-1)"><span class="i i-pencil"></span>Edit guide</span>
       </div>
 
       <div class="inset hstack tight mt-3 small">
@@ -82,7 +83,11 @@
           <span class="add hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a task</span>
         </nav>
         <div class="guide-sec">
-          <div class="guide-head"><span class="chev closed"></span>Where to change it<span class="status">2 links</span></div>
+          <div class="guide-head"><span class="chev"></span>Where to change it</div>
+          <div class="guide-body">
+            <p>chase.com › Profile &amp; settings › Contact info</p>
+            <div class="hstack"><span class="btn small out">Contact info </span><span class="btn small out">Security settings </span></div>
+          </div>
         </div>
         <div class="guide-sec">
           <div class="guide-head"><span class="chev"></span>Steps</div>
@@ -93,11 +98,15 @@
           </ol>
         </div>
         <div class="guide-sec">
-          <div class="guide-head"><span class="chev closed"></span>If the code does not arrive<span class="status">2 steps</span></div>
+          <div class="guide-head"><span class="chev"></span>If the code does not arrive</div>
+          <ol class="guide-body">
+            <li class="hstack"><span class="badge">1</span>Look in Spam at the new address.</li>
+            <li class="hstack"><span class="badge">2</span>Wait ten minutes, then choose Send a new code.</li>
+          </ol>
         </div>
       </div>
 
-      <div class="label" style="margin-top: auto">What did you do?</div>
+      <div class="label pin">What did you do?</div>
       <div class="choices">
         <span class="btn selected">To do</span>
         <span class="btn">Changed the email</span>
@@ -108,7 +117,7 @@
 
       <div class="hstack divider mt-3" style="padding-top: var(--space-3)">
         <span class="small muted">Marking a status does not sign in to Chase or send mail.</span>
-        <span class="btn push">Next: Wise</span>
+        <span class="btn push">Next: Wise<span class="i i-chevron-right"></span></span>
       </div>
     </section>
   </div>

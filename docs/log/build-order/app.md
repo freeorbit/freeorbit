@@ -44,3 +44,5 @@ flowchart TD
 - 2026-11-06: the `release` skill and `pnpm release:check` walk each release, and the notes have a template.
 - 2026-11-06: `app-handover` redrawn with every row in a scrolling list, and `app-handover-sent` accepted, with an after-send line in APP-37.
 - 2026-11-06: chunk 26 done: APP-37, the hand-over between plugins. 19j is next, and waits on the update host.
+- 2026-11-08: chunk 35c started, Accounts and shared buttons, from Ken's review of the guide screens. Chunks 35d (shared controls) and 35e (Reaches and scenarios) follow. CS-SHARE added: shared controls live in the ui-kit.
+- 2026-11-08: chunk 35c done: the Accounts screen to its frames, the ui-kit Button's sizes and pressed look with every page on it, and the controls check (CS-SHARE). 35d, shared controls, is next.

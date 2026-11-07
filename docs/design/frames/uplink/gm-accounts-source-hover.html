@@ -14,9 +14,10 @@
   </header>
 
   <nav class="tabs">
-    <span class="tab active">Checklist <span class="status">90 of 142</span></span>
     <span class="tab">Scan <span class="status s-done">Done</span></span>
+    <span class="tab active">Checklist <span class="status">90 of 142</span></span>
     <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
+    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
   </nav>
 
   <div class="help">
@@ -96,7 +97,11 @@
           </ol>
         </div>
         <div class="guide-sec">
-          <div class="guide-head"><span class="chev closed"></span>If the code does not arrive<span class="status">2 steps</span></div>
+          <div class="guide-head"><span class="chev"></span>If the code does not arrive</div>
+          <ol class="guide-body">
+            <li class="hstack"><span class="badge">1</span>Look in Spam at the new address.</li>
+            <li class="hstack"><span class="badge">2</span>Wait ten minutes, then choose Send a new code.</li>
+          </ol>
         </div>
         <div class="guide-sources">
           <span class="sources-label">Sources</span>
@@ -106,7 +111,7 @@
         </div>
       </div>
 
-      <div class="label mt-2">What did you do?</div>
+      <div class="label pin">What did you do?</div>
       <div class="choices">
         <span class="btn selected">To do</span>
         <span class="btn">Changed the email</span>
@@ -115,7 +120,7 @@
         <span class="btn">Skip</span>
       </div>
 
-      <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-3)">
+      <div class="hstack divider" style="padding-top: var(--space-3)">
         <span class="small muted">Marking a status does not sign in to Chase or send mail.</span>
         <span class="btn push">Next: Wise<span class="i i-chevron-right"></span></span>
       </div>

@@ -3,7 +3,7 @@ import {
   openPart,
   percent,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Pill, SectionLabel } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Pill, SectionLabel } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { subtitle } from "../../format.ts";
@@ -81,6 +81,7 @@ export function ScanTab({
             </div>
             {phase === "running" && (
               <Button onClick={onPause} disabled={busy}>
+                <Icon name="pause" size="small" />
                 Pause
               </Button>
             )}

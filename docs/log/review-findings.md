@@ -1,14 +1,16 @@
 # Review findings
 
-Last reviewed: dbcbf31 on 2026-11-07, diff, plus uncommitted changes.
+Last reviewed: 6ab8513 on 2026-11-08, diff, plus uncommitted changes.
 Deep reviewed: dbcbf31 on 2026-11-07.
-Deferred: 1 times, last at da2a143 on 2026-11-07.
+Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `dbcbf31..6ab8513` and uncommitted | 2026-11-08 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +28,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-096](#mod-096) | Low | deferred | SectionEditor runs three parts in one 186-line component | plugins/uplink/ui/src/pages/accounts/GuideEditor.tsx:335 |
 | [MOD-044](#mod-044) | Low | deferred | The catalog TUI's app.rs is 898 lines and holds four jobs | tools/catalog/src/tui/app.rs:1 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
@@ -43,6 +46,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-056](#sec-056) | Low | fixed | A mailto's local part may carry percent-encoded extra recipients | plugins/uplink/backend/src/mail/headers.rs:92 |
+| [SEC-055](#sec-055) | Medium | fixed | A backslash in an unsubscribe link's host passes the own-site check | plugins/uplink/backend/src/mail/headers.rs:66 |
+| [SEC-052](#sec-052) | Medium | fixed | A stranger's List-Unsubscribe link is offered as the service's own | plugins/uplink/backend/src/mail/headers.rs:45 |
 | [MOD-071](#mod-071) | Low | fixed | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |
 | [MOD-081](#mod-081) | Low | fixed | Date and list wording helpers are rewritten per package | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:31 |
 | [NAME-008](#name-008) | Low | fixed | Task has no line in the word list | docs/app/project-structure.md:228 |
@@ -60,7 +66,6 @@ Three groups, by what is left to do:
 | [UI-011](#ui-011) | Low | fixed | The Unsubscribe tab calls a mail the newest when an older one gave the link | plugins/uplink/ui/src/pages/accounts/ServiceGuide.tsx:57 |
 | [SEC-054](#sec-054) | Low | fixed | A failed read of lines_recorded lets a plugin turn on without its new lines | crates/core/src/updates.rs:82 |
 | [SEC-053](#sec-053) | Low | fixed | A header's mailto link opens with the query the sender wrote | plugins/uplink/backend/src/mail/headers.rs:57 |
-| [SEC-052](#sec-052) | Medium | fixed | A stranger's List-Unsubscribe link is offered as the service's own | plugins/uplink/backend/src/mail/headers.rs:45 |
 | [E2E-050](#e2e-050) | Info | fixed | No late proposal on a finished Proton journey | uplink-finish-watch |
 | [E2E-051](#e2e-051) | Info | fixed | A contact with two emails shows one address in Tell your contacts | uplink-notify |
 | [E2E-049](#e2e-049) | Info | fixed | D19 and D20 test data disagree with the scenarios and the shipped catalog | uplink test data |
@@ -99,6 +104,22 @@ Three groups, by what is left to do:
 | [MOD-060](#mod-060) | Low | fixed | The UI works out a request's status rules again, and picks the last answer in a different order from Rust | plugins/downlink/ui/src/pages/requests/DueBox.tsx:59 |
 
 ## Open
+
+### MOD-096
+
+**SectionEditor runs three parts in one 186-line component**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Found | 2026-11-08 |
+| Evidence | `SectionEditor` (GuideEditor.tsx:335-521) holds the header row (368-424), the steps or paragraph body (428-472), and the link rows (474-516). Candidates to look at, not yet read: LetterStep (187 lines), Checklist (158), FinishRetire (144), RequestPanel (140). |
+| Why it matters | A change to one part means reading all three. |
+| Suggestion | Split SectionEditor into its header, body, and links. Look at the candidates when next edited. |
+| Decision | Defer to chunk 35d, which reworks GuideEditor's fields, 2026-11-08. |
 
 ### MOD-044
 
@@ -302,6 +323,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### SEC-056
+
+**A mailto's local part may carry percent-encoded extra recipients**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-INJECT |
+| Note | Fixed in chunk 35c: no % on either side of a mailto address; test added. |
+| Found | 2026-11-08 |
+| Evidence | `plain` (headers.rs:92-97) allows `%` in the local part; only the domain refuses it (line 98). `<mailto:b%40evil.test%2Ca@list.test>` passes with the domain `list.test`, and RFC 6068 decodes the `to` part and splits it on commas, giving `b@evil.test` and `a@list.test`. |
+| Why it matters | It breaks SEC-053's one-recipient guarantee. The user still reads and sends the draft. |
+| Suggestion | Drop `%` from the local part. Add `<mailto:b%40evil.test%2Ca@list.test>` to `a_mailto_keeps_one_address_and_only_its_subject_and_body`. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### SEC-055
+
+**A backslash in an unsubscribe link's host passes the own-site check**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-INJECT, SEC-CLAIM |
+| Note | Fixed in chunk 35c: web_link keeps only letters, digits, dots and hyphens in the host and digits in the port; the UI splits on backslash too; tests added. |
+| Found | 2026-11-08 |
+| Evidence | `web_link` cuts the authority at the first `/`, `?` or `#` and refuses only `@` (headers.rs:66-67). `https://evil.test\.list.test/u` gets the host `evil.test\.list.test`, which `own_link` (organizations.rs:158) accepts for `list.test`. The UI's `linkParts` (fromMail.ts:19) and `isWebAddress` split it the same way, and the browser's URL parser reads `\` as `/`, so it opens `evil.test`. |
+| Why it matters | A stranger who gets mail counted under a service can offer a link to their own host as the service's, with the service's host in bold. It gets past SEC-052's fix. |
+| Suggestion | Keep only hosts of letters, digits, `.` and `-` in `web_link`, and refuse any other character in the authority. Split the host the same way in the UI. Add the backslash case to `no_other_scheme_and_no_hidden_host_is_offered`. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### SEC-052
+
+**A stranger's List-Unsubscribe link is offered as the service's own**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-WEBVIEW |
+| Note | Fixed in chunk 35, on top of dbcbf31. 2026-11-08: a backslash in the host gets past the fix; see the new SEC finding from the chunk 35c review. |
+| Found | 2026-11-07 at dbcbf31 |
+| Evidence | The scan keys the link to an org from forgeable From/Reply-To (organizations.rs:159-167), keeps the newest sender-set Date (:100-110), and headers.rs accepts any https host, a user part included (https://bank.test@evil.test/), never compared with the org's domains. ServiceGuide.tsx presents it as the user's own newest mail, with no address shown. |
+| Why it matters | One spoofed mail can choose the link a bank's or clinic's Unsubscribe tab offers. |
+| Suggestion | Keep a link only when its registrable domain is the org or a seen domain, or mark it; refuse a user part; print the address with the host in bold; optionally skip Spam. |
+| Decision | Accept, fix now, 2026-11-07. |
 
 ### MOD-071
 
@@ -590,23 +662,6 @@ Three groups, by what is left to do:
 | Evidence | unsubscribe_link keeps everything after mailto:, cc, bcc, body and attach included; openMailDraft checks only the prefix (desktop.ts:70). |
 | Why it matters | The draft the user's mail app opens carries recipients and text a stranger chose; nothing is sent without the user. |
 | Suggestion | Rebuild the draft from the address and at most subject and body, re-encoded. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### SEC-052
-
-**A stranger's List-Unsubscribe link is offered as the service's own**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-WEBVIEW |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | The scan keys the link to an org from forgeable From/Reply-To (organizations.rs:159-167), keeps the newest sender-set Date (:100-110), and headers.rs accepts any https host, a user part included (https://bank.test@evil.test/), never compared with the org's domains. ServiceGuide.tsx presents it as the user's own newest mail, with no address shown. |
-| Why it matters | One spoofed mail can choose the link a bank's or clinic's Unsubscribe tab offers. |
-| Suggestion | Keep a link only when its registrable domain is the org or a seen domain, or mark it; refuse a user part; print the address with the host in bold; optionally skip Spam. |
 | Decision | Accept, fix now, 2026-11-07. |
 
 ### E2E-050

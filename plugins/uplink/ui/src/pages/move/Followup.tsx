@@ -228,10 +228,10 @@ function KeepCopy({
 
 function OpenGmail({ label, url }: { label: string; url: string }) {
   return (
-    <button type="button" className={styles.link} title={url} onClick={() => void openWebAddress(url)}>
+    <Button size="small" title={url} onClick={() => void openWebAddress(url)}>
       {label}
-      <Icon name="external" />
-    </button>
+      <Icon name="external" size="small" />
+    </Button>
   );
 }
 

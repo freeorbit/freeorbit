@@ -53,6 +53,11 @@ Nobody adds a rule here without a finding Ken accepted.
   - `panic`, `unwrap`, and `expect` are for a programmer's mistake, such as a bad shipped file, never for input.
 - **CS-STATE.** A piece of state has one owner (added 2026-11-02). Fields that change together are held together and reset in one place. A lock is not held across slow work: the network, a sweep of the disk, or a model starting.
 - **CS-UI.** A screen uses the design system's tokens and the ui-kit's pieces, as [design-system.md](../design/design-system.md) says (added 2026-11-02). No hard-coded color, and an inline style only for a computed value. A control has a name, can be reached by keyboard, and shows its busy, error, and empty states.
+- **CS-SHARE.** A control or a piece of layout that is not about one plugin's own rules lives in the ui-kit, and the app and every plugin use it from there (added 2026-11-08, Ken's call after the chunk 35c screen check).
+  - Buttons, fields, choices, menus, tabs, boxes, and row lists are the ui-kit's. A page does not draw its own frame, corner, or pressed look for one, and does not resize one with its own class.
+  - A plugin builds its own piece only for a use that is its alone, such as a business rule the piece shows. Its comment says why the ui-kit piece does not fit.
+  - A ui-kit piece that lacks a size or a state gets it in the ui-kit, not in the page.
+  - `pnpm check` fails on a page style that draws a framed control, and on a control drawn two ways in the frames.
 - **CS-STATUS.** A status on a screen comes from the state it names, and a placeholder has a comment and a chunk (added 2026-11-02).
 - **CS-DEAD.** No unused code or dependency (added 2026-11-02). A feature that is removed takes its helpers, styles, docs, and tests with it.
 - **CS-TYPES.** A guideline, not a hard rule (added 2026-11-02). Group types and constants by feature, not by kind.

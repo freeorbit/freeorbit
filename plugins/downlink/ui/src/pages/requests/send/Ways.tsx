@@ -90,7 +90,7 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
   const first = email ? "email" : form ? "form" : "post";
   const copyButton = (way: SentBy) =>
     first === way && (
-      <Button className={styles.compact} disabled={busy} onClick={() => void copy(way)}>
+      <Button size="small" disabled={busy} onClick={() => void copy(way)}>
         <Icon name="copy" />
         Copy the letter
       </Button>
@@ -105,7 +105,7 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
         {email && (
           <WayRow way="email" detail={email}>
             {copyButton("email")}
-            <Button className={styles.compact} disabled={busy} onClick={() => void draft(email)}>
+            <Button size="small" disabled={busy} onClick={() => void draft(email)}>
               <Icon name="mailDraft" />
               Open as a draft
             </Button>
@@ -115,7 +115,7 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
           <WayRow way="form" detail={`${form} · paste the letter into it`}>
             {copyButton("form")}
             <Button
-              className={styles.compact}
+              size="small"
               disabled={busy}
               onClick={() => {
                 onUsed("form");
@@ -130,7 +130,7 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
         {postal && (
           <WayRow way="post" detail={postal.replace(/\s*\n\s*/g, ", ")}>
             {copyButton("post")}
-            <Button className={styles.compact} disabled={busy} onClick={() => void save()}>
+            <Button size="small" disabled={busy} onClick={() => void save()}>
               Save the letter
             </Button>
           </WayRow>

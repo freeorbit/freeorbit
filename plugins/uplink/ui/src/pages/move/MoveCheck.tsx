@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { CheckRow, CopyView, MoveItem } from "@freeorbit/plugin-client";
-import { Button, Pill } from "@freeorbit/ui-kit";
+import { Button, Icon, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { CopyCheckRows } from "./Copy.tsx";
@@ -44,6 +44,7 @@ export function MoveCheck({
         {copy && (
           <span className={styles.headAction}>
             <Button onClick={onCountAgain} disabled={busy || copy.phase === "running"}>
+              <Icon name="retry" size="small" />
               Count again
             </Button>
           </span>

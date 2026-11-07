@@ -56,7 +56,7 @@ export function FinishWatch({
             <span className={styles.badge} aria-hidden="true">1</span>
             <div>
               <p>Ask Google for a new Takeout with Mail ticked. Google mails you a link when it is ready.</p>
-              <Button className={styles.small} onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
+              <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
                 Open Google Takeout
                 <Icon name="external" />
               </Button>
@@ -69,7 +69,7 @@ export function FinishWatch({
                 Pick the new archive.
                 {watch.archiveRead ? ` Last looked at ${watch.archive ?? "an archive"} on ${dayLabel(watch.archiveRead)}.` : ""}
               </p>
-              <Button className={styles.small} disabled={busy || watch.checking} onClick={onChooseArchive}>
+              <Button size="small" disabled={busy || watch.checking} onClick={onChooseArchive}>
                 {watch.checking ? "Looking for new senders…" : "Choose a newer archive"}
               </Button>
             </div>
@@ -108,7 +108,7 @@ export function FinishWatch({
 
       {mailbox && (
         <div className={styles.foot}>
-          <Button className={styles.small} disabled={busy} onClick={() => onStop(!watch.stopped)}>
+          <Button size="small" disabled={busy} onClick={() => onStop(!watch.stopped)}>
             {watch.stopped ? "Start watching" : "Stop watching"}
           </Button>
           <span className={styles.footNote}>
@@ -146,10 +146,10 @@ function SenderRow({
         <span className={styles.meta}>{parts.join(" · ")}</span>
       </span>
       <span className={styles.acts}>
-        <Button className={styles.small} disabled={busy} onClick={() => onDecide(sender.organization, false)}>
+        <Button size="small" disabled={busy} onClick={() => onDecide(sender.organization, false)}>
           Dismiss
         </Button>
-        <Button variant="primary" className={styles.small} disabled={busy} onClick={() => onDecide(sender.organization, true)}>
+        <Button variant="primary" size="small" disabled={busy} onClick={() => onDecide(sender.organization, true)}>
           Add to Accounts
         </Button>
       </span>

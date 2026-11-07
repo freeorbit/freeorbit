@@ -1,5 +1,7 @@
 .why {
   display: flex;
+  /* It keeps its height above the guide, which is what scrolls. */
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
@@ -57,34 +59,19 @@
   margin-left: auto;
 }
 
-.action {
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: var(--font-size-small);
-  padding: 0;
-  cursor: pointer;
-}
 
-.action:hover:not(:disabled) {
-  color: var(--color-accent-strong);
-}
 
-.action:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
 
+/* One tab's guide, inside the task tabs' box. */
 .guide {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: var(--space-4);
 }
 
 .updated {
   display: flex;
+  flex: none;
+  margin-bottom: 10px;
   align-items: center;
   gap: var(--space-2);
   padding: 6px 6px 6px 12px;
@@ -100,13 +87,10 @@
   min-width: 0;
 }
 
-.small {
-  padding: 3px 10px;
-  font-size: var(--font-size-small);
-}
 
 .mine {
   margin: 0;
+  padding: var(--space-2) 14px;
   color: var(--color-text-faint);
   font-size: var(--font-size-small);
   line-height: 1.4;
@@ -116,10 +100,9 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-shell);
+  padding: 12px 14px;
+  border: var(--guide-border, 1px solid var(--color-border));
+  border-radius: var(--guide-radius, var(--radius));
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
@@ -139,12 +122,10 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-shell);
+  padding: 12px 14px;
+  border: var(--guide-border, 1px solid var(--color-border));
+  border-radius: var(--guide-radius, var(--radius));
   color: var(--color-text-secondary);
-  margin-bottom: var(--space-2);
 }
 
 .fromMail span {

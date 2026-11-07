@@ -365,6 +365,19 @@ body:has(.ai-panel) .statusbar {
   overflow: hidden;
 }
 
+/* The open service (gm-accounts): the guide scrolls in its box, drawn clipped,
+   and What did you do stays at the bottom of the panel (decided 2026-11-08). */
+.panel.fill > .guide {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel.fill > .pin {
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
 .box {
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-large);

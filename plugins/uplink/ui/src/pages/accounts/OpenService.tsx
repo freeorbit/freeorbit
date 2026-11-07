@@ -1,12 +1,12 @@
 import { useState } from "react";
 
 import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
-import { Pill, SectionLabel } from "@freeorbit/ui-kit";
+import { Button, Choices, Icon, Pill, PinnedFoot, SectionLabel } from "@freeorbit/ui-kit";
 
 import { subtitle } from "../../format.ts";
 import { CategoryMenu } from "./ChecklistControls.tsx";
 import { GuideEditor, type EditMode } from "./GuideEditor.tsx";
-import { GuideActions, GuideView, TaskTabs, useServiceGuide, WhyLine } from "./ServiceGuide.tsx";
+import { GuideActions, GuideView, TaskTabs, UpdatedNote, useServiceGuide, WhyLine } from "./ServiceGuide.tsx";
 import styles from "./OpenService.module.css";
 
 const STATUS_BUTTONS: { id: FoundService["status"]; label: string }[] = [
@@ -64,7 +64,18 @@ export function OpenService({
     );
   }
   return (
-    <div>
+    <PinnedFoot
+      foot={
+        <StatusChoice
+          name={row.name}
+          current={row.status}
+          busy={busy}
+          next={next?.name}
+          onPick={(statusId) => onStatus(row.organization, statusId)}
+          onNext={onNext}
+        />
+      }
+    >
       <div className={styles.detailHead}>
         <h2 className={styles.detailTitle}>{row.name}</h2>
         <Pill>{row.category}</Pill>
@@ -76,25 +87,17 @@ export function OpenService({
         />
         <GuideActions state={guide} onEdit={setEditing} />
         {row.added && (
-          <button type="button" className={styles.remove} disabled={busy} onClick={onRemove}>
+          <Button size="small" className={styles.remove} disabled={busy} onClick={onRemove}>
             Remove
-          </button>
+          </Button>
         )}
       </div>
       <WhyLine row={row} facts={subtitle(row)} />
-      <div className={styles.taskGuide}>
-        <TaskTabs state={guide} onAdded={() => setEditing("sections")} />
+      <UpdatedNote state={guide} />
+      <TaskTabs state={guide} onAdded={() => setEditing("sections")}>
         <GuideView state={guide} organization={row.organization} name={row.name} onEdit={setEditing} />
-      </div>
-      <StatusChoice
-        name={row.name}
-        current={row.status}
-        busy={busy}
-        next={next?.name}
-        onPick={(statusId) => onStatus(row.organization, statusId)}
-        onNext={onNext}
-      />
-    </div>
+      </TaskTabs>
+    </PinnedFoot>
   );
 }
 
@@ -115,30 +118,29 @@ function StatusChoice({
   onNext: () => void;
 }) {
   return (
-    <div className={styles.statusBlock}>
+    <div>
       <SectionLabel>What did you do?</SectionLabel>
-      <div className={styles.statusActions} role="group" aria-label={`What did you do with ${name}?`}>
+      <Choices label={`What did you do with ${name}?`}>
         {STATUS_BUTTONS.map((status) => (
-          <button
+          <Button
             key={status.id}
-            type="button"
-            className={styles.statusButton}
-            aria-pressed={current === status.id}
+            pressed={current === status.id}
             disabled={busy}
             onClick={() => {
               if (current !== status.id) onPick(status.id);
             }}
           >
             {status.label}
-          </button>
+          </Button>
         ))}
-      </div>
+      </Choices>
       <div className={styles.statusFoot}>
         <p className={styles.statusNote}>Marking a status does not sign in to {name} or send mail.</p>
         {next && (
-          <button type="button" className={styles.next} onClick={onNext}>
+          <Button onClick={onNext}>
             Next: {next}
-          </button>
+            <Icon name="next" size="small" />
+          </Button>
         )}
       </div>
     </div>

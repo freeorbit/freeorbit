@@ -62,7 +62,7 @@ export function FinishRetire({
           {toDo}
           <div className={styles.foot}>
             {finish.retired === "deleted" && (
-              <Button className={styles.small} onClick={() => void openWebAddress(finish.deletePage)}>
+              <Button size="small" onClick={() => void openWebAddress(finish.deletePage)}>
                 Open Google's delete page
                 <Icon name="external" />
               </Button>

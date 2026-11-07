@@ -71,23 +71,6 @@
   font-weight: 600;
 }
 
-.link {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  padding: 5px 10px;
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.link:hover {
-  border-color: var(--color-line-input);
-}
-
 .approve {
   margin-top: var(--space-3);
   border: 1px solid var(--color-border-strong);

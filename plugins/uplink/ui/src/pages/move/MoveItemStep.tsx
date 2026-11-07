@@ -138,15 +138,14 @@ export function MoveItemStep(props: {
           </div>
         </NumberedStep>
         <NumberedStep number={2} line={props.openLine}>
-          <button
-            type="button"
-            className={styles.link}
+          <Button
+            size="small"
             title={props.openUrl}
             onClick={() => void openWebAddress(props.openUrl)}
           >
             {props.openLabel}
-            <Icon name="external" />
-          </button>
+            <Icon name="external" size="small" />
+          </Button>
         </NumberedStep>
         <NumberedStep number={3} line={props.doneLine}>
           <div className={styles.row}>
