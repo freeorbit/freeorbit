@@ -29,18 +29,3 @@
   font-size: var(--font-size-small);
 }
 
-.restore {
-  margin-left: auto;
-  border: none;
-  padding: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.restore:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 2px;
-}

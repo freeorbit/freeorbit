@@ -4,6 +4,7 @@ import { Checkbox, ErrorLine } from "@freeorbit/ui-kit";
 import { today } from "../../today.ts";
 import { ReplyAsk } from "../assistant.tsx";
 import styles from "../Requests.module.css";
+import stepStyles from "./Wait.module.css";
 
 /** "What came": the things a full answer has, ticked as they came. A change is kept as a new answer, today (DR-10). */
 export function WhatCame({ view, onView }: { view: RequestView; onView: (next: RequestView) => void }) {
@@ -22,11 +23,11 @@ export function WhatCame({ view, onView }: { view: RequestView; onView: (next: R
 
   return (
     <div>
-      <div className={styles.whatCameHead}>
+      <div className={stepStyles.whatCameHead}>
         <div className={styles.label}>What came</div>
         <ReplyAsk id={view.id} />
       </div>
-      <div className={styles.whatCame}>
+      <div className={stepStyles.whatCame}>
         {view.answerItems.map((item, index) => (
           <label key={item}>
             <Checkbox checked={ticks.includes(index)} disabled={busy} onChange={() => void toggle(index)} />

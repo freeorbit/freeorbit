@@ -52,18 +52,7 @@
 }
 
 /* Parts done, as a framed bar in the done color. */
-.track {
-  display: flex;
-  height: 8px;
-  margin-top: var(--space-2);
-  overflow: hidden;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-bg);
-}
-
-.track > span {
-  background: var(--color-status-done);
+.track {  margin-top: var(--space-2);
 }
 
 .running {

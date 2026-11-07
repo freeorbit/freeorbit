@@ -147,61 +147,23 @@ export function RequestPanel({
   const atFollow = sent && (follow !== null || closed !== null);
   return (
     <section className={styles.panel}>
-      <div className={styles.titleRow}>
-        <h2 className={styles.title}>{row.company.name}</h2>
-        <Pill tone="neutral">{view ? (view.law ?? "By hand") : row.byHand ? "By hand" : "Not started"}</Pill>
-        <span className={styles.muted}>{view?.rights.length ? row.asked.join(", ") : contactLine(row.company.contact)}</span>
-        {!closed && (
-          <span className={styles.pushRight}>
-            <Button variant="danger" disabled={busy} onClick={() => setRemoving(true)}>
-              Remove
-            </Button>
-          </span>
-        )}
-        {closed && (
-          <span className={styles.pushRight}>
-            <Pill tone={closed.outcome === "done" ? "done" : "skipped"}>{closed.outcome === "done" ? "Closed as done" : "Given up"}</Pill>
-          </span>
-        )}
-      </div>
+      <RequestTitle row={row} view={view} busy={busy} onRemove={() => setRemoving(true)} />
       <RequestPath view={view} stage={stage} follow={follow} atFollow={atFollow} onFollow={setFollow} />
 
-      {sent && view && closed ? (
-        <ClosedStep
-          view={view}
-          onView={(next) => {
-            changed(next);
-            setFollow(openingFollow(next, today()));
-          }}
-          onAsked={(next) => onChanged(next.id)}
-          onRemove={() => setRemoving(true)}
-        />
-      ) : sent && view && follow ? (
-        <FollowStep key={follow} view={view} mode={follow} onMode={setFollow} onView={changed} />
-      ) : sent && view ? (
-        <WaitStep view={view} onView={changed} onFollow={setFollow} onClose={() => setClosing(true)} />
-      ) : stage === "ask" ? (
-        <AskStep row={row} view={view} busy={busy} onNext={(rights, correction) => void chooseRights(rights, correction)} />
-      ) : stage === "letter" && view ? (
-        <LetterStep
-          view={view}
-          onView={(next) => {
-            setView(next);
-            onChanged(next.id);
-          }}
-          onBack={() => setStage("ask")}
-          onNext={() => setStage("send")}
-        />
-      ) : stage === "send" && view ? (
-        <SendStep
-          view={view}
-          onBack={() => setStage("letter")}
-          onSent={(next) => {
-            setView(next);
-            onChanged(next.id);
-          }}
-        />
-      ) : null}
+      <StageStep
+        row={row}
+        view={view}
+        stage={stage}
+        follow={follow}
+        busy={busy}
+        onStage={setStage}
+        onFollow={setFollow}
+        onView={changed}
+        onAsked={(next) => onChanged(next.id)}
+        onRights={(rights, correction) => void chooseRights(rights, correction)}
+        onRemove={() => setRemoving(true)}
+        onClose={() => setClosing(true)}
+      />
       {removing && (
         <RemoveDialog
           target={row.request == null ? { kind: "company", id: row.company.id } : { kind: "request", id: row.request }}
@@ -223,4 +185,78 @@ export function RequestPanel({
       <ErrorLine text={error} />
     </section>
   );
+}
+
+/** The open request's title row: its name, its law, what it asks, and Remove or how it closed. */
+function RequestTitle({ row, view, busy, onRemove }: { row: RequestRow; view: RequestView | null; busy: boolean; onRemove: () => void }) {
+  const closed = view?.follow.closed ?? null;
+  return (
+    <div className={styles.titleRow}>
+      <h2 className={styles.title}>{row.company.name}</h2>
+      <Pill tone="neutral">{view ? (view.law ?? "By hand") : row.byHand ? "By hand" : "Not started"}</Pill>
+      <span className={styles.muted}>{view?.rights.length ? row.asked.join(", ") : contactLine(row.company.contact)}</span>
+      {!closed && (
+        <span className={styles.pushRight}>
+          <Button variant="danger" disabled={busy} onClick={onRemove}>
+            Remove
+          </Button>
+        </span>
+      )}
+      {closed && (
+        <span className={styles.pushRight}>
+          <Pill tone={closed.outcome === "done" ? "done" : "skipped"}>{closed.outcome === "done" ? "Closed as done" : "Given up"}</Pill>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** The step the request is on: closed, a follow-up letter, waiting, or a step before sending (MOD-104). */
+function StageStep({
+  row,
+  view,
+  stage,
+  follow,
+  busy,
+  onStage,
+  onFollow,
+  onView,
+  onAsked,
+  onRights,
+  onRemove,
+  onClose,
+}: {
+  row: RequestRow;
+  view: RequestView | null;
+  stage: Stage;
+  follow: FollowMode | null;
+  busy: boolean;
+  onStage: (stage: Stage) => void;
+  onFollow: (mode: FollowMode | null) => void;
+  onView: (next: RequestView) => void;
+  onAsked: (next: RequestView) => void;
+  onRights: (rights: RequestView["rights"], correction: string) => void;
+  onRemove: () => void;
+  onClose: () => void;
+}) {
+  const sent = Boolean(view?.sentOn);
+  if (sent && view && view.follow.closed) {
+    return (
+      <ClosedStep
+        view={view}
+        onView={(next) => {
+          onView(next);
+          onFollow(openingFollow(next, today()));
+        }}
+        onAsked={onAsked}
+        onRemove={onRemove}
+      />
+    );
+  }
+  if (sent && view && follow) return <FollowStep key={follow} view={view} mode={follow} onMode={onFollow} onView={onView} />;
+  if (sent && view) return <WaitStep view={view} onView={onView} onFollow={onFollow} onClose={onClose} />;
+  if (stage === "ask") return <AskStep row={row} view={view} busy={busy} onNext={onRights} />;
+  if (stage === "letter" && view) return <LetterStep view={view} onView={onView} onBack={() => onStage("ask")} onNext={() => onStage("send")} />;
+  if (stage === "send" && view) return <SendStep view={view} onBack={() => onStage("letter")} onSent={onView} />;
+  return null;
 }

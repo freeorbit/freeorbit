@@ -17,14 +17,15 @@ type StoredItem = (String, u64, Option<String>);
 /// Left out of the mail file until the user ticks them.
 const OFF_BY_DEFAULT: &[&str] = &["Spam", "Trash"];
 
-/// The whole Move part: what is in the archive, each item, the check, and the provider.
-pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, PluginError> {
-    let summary = crate::takeout::summary(ctx)?;
-    let provider = crate::provider::setup::setup(ctx)?;
-    let address = provider
+/// The provider Move shows, and the new address, from the setup (MOD-105).
+fn move_provider(
+    ctx: &PluginContext,
+) -> Result<(Option<MoveProvider>, Option<String>), PluginError> {
+    let setup = crate::provider::setup::setup(ctx)?;
+    let address = setup
         .as_ref()
         .and_then(|setup| setup.address.as_ref().map(|a| a.address.clone()));
-    let provider = provider
+    let provider = setup
         .and_then(|setup| providers::get_in(providers::catalog(), &setup.provider_id))
         .map(|p| MoveProvider {
             name: p.name.clone(),
@@ -36,43 +37,47 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
             imap_host: p.imap_host.clone(),
             app_password_page: p.app_password_page.clone(),
         });
+    Ok((provider, address))
+}
+
+/// Each folder with its message count and whether it is in the mail file, Spam and Trash off until ticked (MOD-105).
+fn folder_choices(
+    sets: &BTreeMap<String, u64>,
+    choices: &BTreeMap<(String, String), bool>,
+) -> Vec<Choice> {
+    let mut folder_counts: BTreeMap<String, u64> = BTreeMap::new();
+    for (key, count) in sets {
+        for folder in mbox::folders_in_key(key) {
+            *folder_counts.entry(folder).or_default() += count;
+        }
+    }
+    order_folders(folder_counts)
+        .into_iter()
+        .map(|(name, count)| Choice {
+            included: choices
+                .get(&("folder".to_owned(), name.clone()))
+                .copied()
+                .unwrap_or(!OFF_BY_DEFAULT.contains(&name.as_str())),
+            name,
+            count,
+        })
+        .collect()
+}
+
+/// The whole Move part: what is in the archive, each item, the check, and the provider.
+pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, PluginError> {
+    let summary = crate::takeout::summary(ctx)?;
+    let (provider, address) = move_provider(ctx)?;
     let (sets, calendars_raw, choices, items, checks) = ctx.with_db(|conn| {
-        let sets = crate::takeout::load_folder_sets(conn)?;
-        let mut stmt = conn.prepare("SELECT name, events FROM takeout_calendar ORDER BY name")?;
-        let calendars = stmt
-            .query_map([], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)? as u64))
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
         Ok((
-            sets,
-            calendars,
+            crate::takeout::load_folder_sets(conn)?,
+            crate::takeout::load_calendars(conn)?,
             load_choices(conn)?,
             load_items(conn)?,
             load_checks(conn)?,
         ))
     })?;
-
-    let mut folder_counts: BTreeMap<String, u64> = BTreeMap::new();
-    for (key, count) in &sets {
-        for folder in mbox::folders_in_key(key) {
-            *folder_counts.entry(folder).or_default() += count;
-        }
-    }
-    let folder_on = |name: &str| {
-        choices
-            .get(&("folder".to_owned(), name.to_owned()))
-            .copied()
-            .unwrap_or(!OFF_BY_DEFAULT.contains(&name))
-    };
-    let folders: Vec<Choice> = order_folders(folder_counts)
-        .into_iter()
-        .map(|(name, count)| Choice {
-            included: folder_on(&name),
-            name,
-            count,
-        })
-        .collect();
+    let folders = folder_choices(&sets, &choices);
     let review = crate::moving::review::review(
         ctx,
         &folders
@@ -88,7 +93,11 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
     };
     let messages_in_file = sets
         .iter()
-        .filter(|(key, _)| mbox::folders_in_key(key).iter().any(|f| folder_on(f)))
+        .filter(|(key, _)| {
+            mbox::folders_in_key(key)
+                .iter()
+                .any(|f| folders.iter().any(|c| &c.name == f && c.included))
+        })
         .map(|(_, count)| count)
         .sum();
     let calendars = calendars_raw

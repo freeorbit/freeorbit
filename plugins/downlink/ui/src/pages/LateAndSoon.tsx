@@ -1,5 +1,5 @@
 import type { RequestRow } from "@freeorbit/plugin-client";
-import { Rows, SectionLabel, Status } from "@freeorbit/ui-kit";
+import { Button, Rows, SectionLabel, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../plugin.ts";
 import { dayMonth, shortDate } from "./dates.ts";
@@ -37,9 +37,9 @@ export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string
                   : `· ${row.asked.join(", ").toLowerCase()} · ${row.lateDays ? "was due" : "due"} ${dayMonth(row.due ?? today)}`}
               </span>
             </span>
-            <button type="button" className={styles.link} onClick={() => openRequests(PLUGIN, rowKey(row))}>
+            <Button variant="text" size="small" onClick={() => openRequests(PLUGIN, rowKey(row))}>
               Open
-            </button>
+            </Button>
           </div>
         ))}
       </Rows>

@@ -95,21 +95,6 @@
   line-height: var(--line-height-body);
 }
 
-.quiet {
-  flex-shrink: 0;
-  padding: 0 0 0 var(--space-1);
-  border: 0;
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.quiet:hover {
-  color: var(--color-text);
-}
-
 .body {
   display: flex;
   flex-direction: column;
@@ -155,37 +140,6 @@
   font-size: var(--font-size-small);
 }
 
-.cross {
-  flex-shrink: 0;
-  width: 18px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-body);
-  cursor: pointer;
-}
-
-.cross:hover {
-  color: var(--color-text);
-}
-
-.add {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.add:hover {
-  color: var(--color-accent-strong);
-}
-
 .error {
   margin: 0;
   font-size: var(--font-size-small);
@@ -227,15 +181,6 @@
   display: inline-flex;
   gap: var(--space-1);
   color: var(--color-accent);
-}
-
-.removeSource {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-secondary);
-  font: inherit;
-  cursor: pointer;
 }
 
 /* A task the user added: its name and Remove, above the guide (GM-31). */

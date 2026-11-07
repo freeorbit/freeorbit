@@ -45,9 +45,9 @@ export function FinishWatch({
       {mailbox && (
         <div className={styles.inset}>
           <span>{checkedLine(finish)}</span>
-          <button type="button" className={styles.link} disabled={busy || watch.checking || watch.stopped} onClick={onCheck}>
+          <Button variant="text" size="small" disabled={busy || watch.checking || watch.stopped} onClick={onCheck}>
             {watch.checking ? "Checking…" : "Check now"}
-          </button>
+          </Button>
         </div>
       )}
       {(!mailbox || watch.problem === "unreachable") && (
@@ -93,9 +93,9 @@ export function FinishWatch({
         An added service starts as To do in Accounts.
         {watch.dismissed.length > 0 && ` ${counted(watch.dismissed.length, "dismissed service stays", "dismissed services stay")} dismissed. `}
         {watch.dismissed.length > 0 && (
-          <button type="button" className={styles.link} onClick={() => setShowDismissed(!showDismissed)}>
+          <Button variant="text" size="small" onClick={() => setShowDismissed(!showDismissed)}>
             {showDismissed ? "Hide dismissed" : "Show dismissed"}
-          </button>
+          </Button>
         )}
       </p>
       {showDismissed && watch.dismissed.length > 0 && (

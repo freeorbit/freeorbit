@@ -7,6 +7,7 @@ import { dayMonth } from "../../dates.ts";
 import { today } from "../../today.ts";
 import { mailDraft } from "../mailDraft.ts";
 import styles from "../Requests.module.css";
+import stepStyles from "./Wait.module.css";
 
 /** "This asks for too much": the reply, folded or open, with copy, draft, and Mark reply sent (dr-requests-id-reply, DR-11). */
 export function ReplyBox({
@@ -43,7 +44,7 @@ export function ReplyBox({
       </p>
       {open ? (
         <>
-          <pre className={styles.sentLetter}>{view.idReply}</pre>
+          <pre className={stepStyles.sentLetter}>{view.idReply}</pre>
           <div className={styles.buttons}>
             <Button size="small"
               disabled={busy}

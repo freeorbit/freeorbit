@@ -43,21 +43,6 @@
   min-width: 0;
 }
 
-.link {
-  flex-shrink: 0;
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  cursor: pointer;
-}
-
-.link:disabled {
-  color: var(--color-text-muted);
-  cursor: default;
-}
-
 .list {
   display: flex;
   flex-direction: column;

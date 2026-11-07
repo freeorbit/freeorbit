@@ -2,7 +2,7 @@ import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { commands, errorText, onOpenAssistant, percent, unwrap, usePolled, type JobSnapshot } from "@freeorbit/plugin-client";
-import { ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { ErrorLine, Icon, Progress } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../appState.tsx";
 import { findPlugin } from "../plugins.ts";
@@ -159,9 +159,7 @@ function StatusBar() {
           {visible.length > 1 && <span className={styles.more}>and {visible.length - 1} more</span>}
           <span className={styles.percent}>{job.state === "paused" ? "Paused" : percent(job.done, job.total)}</span>
           {job.total > 0 && (
-            <span className={styles.bar} aria-hidden>
-              <span style={{ width: `${Math.min(100, (job.done / job.total) * 100)}%` }} />
-            </span>
+            <Progress className={styles.bar} label="How far it has run" value={job.done} max={job.total} decorative />
           )}
         </>
       )}

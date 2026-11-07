@@ -6,6 +6,7 @@ import { Button, DateField, ErrorLine, Panel, Radio } from "@freeorbit/ui-kit";
 import { today } from "../../today.ts";
 import { dueLine, WAY_LABEL } from "./sendLines.ts";
 import styles from "../Requests.module.css";
+import stepStyles from "./Send.module.css";
 
 /** "Did you send it?": the day, the way where the company has more than one, the due date, and Mark sent (DR-08). */
 export function SentOn({
@@ -47,7 +48,7 @@ export function SentOn({
 
   return (
     <Panel inner className={styles.sendBox}>
-      <div className={styles.sendTitle}>Did you send it?</div>
+      <div className={stepStyles.sendTitle}>Did you send it?</div>
       <div className={styles.formRow}>
         <label htmlFor="sent-on" className={styles.formLabel}>
           Sent on:
@@ -60,7 +61,7 @@ export function SentOn({
             onChange={(day) => setSentOn(day)}
           />
           {view.ways.length > 1 && (
-            <div className={styles.sentBy} role="radiogroup" aria-label="How you sent it">
+            <div className={stepStyles.sentBy} role="radiogroup" aria-label="How you sent it">
               {view.ways.map((way) => (
                 <label key={way}>
                   <Radio name="sent-by" checked={by === way} onChange={() => onBy(way)} />
@@ -72,7 +73,7 @@ export function SentOn({
           <p className={styles.muted}>{dueLine(view.law === null, due, by, sentOn === today())}</p>
         </div>
       </div>
-      <div className={styles.sendActions}>
+      <div className={stepStyles.sendActions}>
         <Button variant="primary" disabled={busy} onClick={() => void markSent()}>
           Mark sent
         </Button>

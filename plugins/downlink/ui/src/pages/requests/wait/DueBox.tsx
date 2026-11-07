@@ -7,8 +7,8 @@ import { today } from "../../today.ts";
 import { RightsAsk } from "../assistant.tsx";
 import { ChangeDates } from "./ChangeDates.tsx";
 import { dueCount, dueRuleLine, gotLine } from "./dueLines.ts";
-import styles from "../Requests.module.css";
-import { Inset } from "@freeorbit/ui-kit";
+import stepStyles from "./Wait.module.css";
+import { Button, Inset } from "@freeorbit/ui-kit";
 
 /** When the answer is due, the rule in words, and "Change the dates" (DR-08, DR-09). */
 export function DueBox({
@@ -28,23 +28,23 @@ export function DueBox({
 
   return (
     <div>
-      <Inset className={styles.dueBox}>
+      <Inset className={stepStyles.dueBox}>
         <div>
-          <div className={styles.dueLabel}>Due</div>
-          <div className={styles.dueValue}>{line?.due ? shortDate(line.due) : line ? "Paused" : "No due date"}</div>
+          <div className={stepStyles.dueLabel}>Due</div>
+          <div className={stepStyles.dueValue}>{line?.due ? shortDate(line.due) : line ? "Paused" : "No due date"}</div>
         </div>
         {count && (
           <div>
-            <div className={styles.dueLabel}>{count.label}</div>
-            <div className={count.label === "Late" ? styles.dueLate : styles.dueLeft}>{count.value}</div>
+            <div className={stepStyles.dueLabel}>{count.label}</div>
+            <div className={count.label === "Late" ? stepStyles.dueLate : stepStyles.dueLeft}>{count.value}</div>
           </div>
         )}
-        <div className={styles.dueWords}>{words ?? (line ? `${dueRuleLine(view.periods)} ${gotLine(view)}` : dueRuleLine(null))}</div>
+        <div className={stepStyles.dueWords}>{words ?? (line ? `${dueRuleLine(view.periods)} ${gotLine(view)}` : dueRuleLine(null))}</div>
         <RightsAsk id={view.id} step="wait" inline />
         {!open && !words && (
-          <button type="button" className={styles.link} onClick={() => setOpen(true)}>
+          <Button variant="text" size="small" onClick={() => setOpen(true)}>
             Change the dates
-          </button>
+          </Button>
         )}
       </Inset>
       {open && <ChangeDates view={view} onView={onView} onClose={() => setOpen(false)} />}

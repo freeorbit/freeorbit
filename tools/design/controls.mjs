@@ -82,6 +82,12 @@ export function ownControls(css, fields) {
     if (/cursor:\s*pointer/.test(rule.body)) hits.push({ selector: rule.selector, kind: "framed control" });
     else if (name && fields.has(name)) hits.push({ selector: rule.selector, kind: "text field" });
   }
+  // A button drawn as words: no frame, no fill, and a pointer, as Button's text and plain variants are (MOD-098).
+  for (const rule of cssRules(css)) {
+    const frameless = /(^|\s|;)border:\s*(0|none)\b/.test(rule.body);
+    const unfilled = /background:\s*(none|transparent)\b/.test(rule.body);
+    if (frameless && unfilled && /cursor:\s*pointer/.test(rule.body)) hits.push({ selector: rule.selector, kind: "text button" });
+  }
   return hits;
 }
 

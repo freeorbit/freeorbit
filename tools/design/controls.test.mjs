@@ -35,6 +35,11 @@ test("a frame written with the border token is still a frame", () => {
   assert.deepEqual(ownControls(css, new Set()).map((hit) => hit.selector), [".next"]);
 });
 
+test("a button drawn as words is a text button", () => {
+  const css = ".more { border: 0; padding: 0; background: none; color: var(--color-accent); cursor: pointer; } .plain { border: 0; background: none; }";
+  assert.deepEqual(ownControls(css, new Set()), [{ selector: ".more", kind: "text button" }]);
+});
+
 test("a framed class on an input is a text field", () => {
   const tsx = `<input className={styles.field} /> <textarea\n  className={styles.body} /> <div className={styles.box} />`;
   assert.deepEqual([...fieldClasses(tsx)].sort(), ["body", "field"]);

@@ -6,6 +6,7 @@ import { Button, Checkbox, DateField, ErrorLine, Panel, TextField } from "@freeo
 import { today } from "../../today.ts";
 import { extensionLimitLine } from "./dueLines.ts";
 import styles from "../Requests.module.css";
+import stepStyles from "./Wait.module.css";
 
 const MARKS: { kind: EventKind; label: string; title: (name: string) => string }[] = [
   { kind: "acknowledged", label: "Acknowledged", title: (name) => `${name} acknowledged your request` },
@@ -94,7 +95,7 @@ export function MarkForm({
           {kind === "refused" &&
             field("mark-value", "The reason they gave", <TextField id="mark-value" className={styles.input} value={value} onChange={(event) => setValue(event.target.value)} />)}
           {kind === "answered" && (
-            <fieldset className={styles.ticks}>
+            <fieldset className={stepStyles.ticks}>
               <legend className={styles.muted}>What came. A full answer has all of these.</legend>
               {view.answerItems.map((item, index) => (
                 <label key={item}>

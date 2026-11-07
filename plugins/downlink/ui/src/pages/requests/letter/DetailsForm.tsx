@@ -5,6 +5,7 @@ import { Button, ErrorLine, Panel, TextField } from "@freeorbit/ui-kit";
 
 import { today } from "../../today.ts";
 import styles from "../Requests.module.css";
+import stepStyles from "./Letter.module.css";
 
 /**
  * What the company needs to find the user: name, the address they use with
@@ -53,7 +54,7 @@ export function DetailsForm({ view, onSaved }: { view: RequestView; onSaved: (sa
   return (
     <div className={styles.form}>
       {offer && (
-        <Panel inner className={styles.offer}>
+        <Panel inner className={stepStyles.offer}>
           <span className={styles.grow}>
             Use your details from {offer.company}: {[offer.name, offer.account].filter(Boolean).join(", ")}
           </span>

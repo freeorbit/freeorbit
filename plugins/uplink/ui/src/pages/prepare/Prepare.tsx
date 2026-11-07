@@ -360,9 +360,9 @@ function ArchiveAside({ status, busy, onForget }: { status: PrepareStatus; busy:
   return (
     <>
       <p className={styles.archiveLine}>{archiveLine(status)}</p>
-      <button type="button" className={styles.forget} onClick={onForget} disabled={busy}>
+      <Button variant="text" size="small" onClick={onForget} disabled={busy}>
         Forget this archive
-      </button>
+      </Button>
     </>
   );
 }

@@ -64,17 +64,3 @@
   font-size: var(--font-size-small);
 }
 
-.link {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.link:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent-strong);
-  outline-offset: 2px;
-}

@@ -6,6 +6,7 @@ import { Button, DateField, ErrorLine, Panel } from "@freeorbit/ui-kit";
 import { shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
 import styles from "../Requests.module.css";
+import stepStyles from "./Wait.module.css";
 
 /** "Change the dates": the day it went and the day they got it, with the due date it gives (dr-requests-dates). */
 export function ChangeDates({
@@ -87,7 +88,7 @@ export function ChangeDates({
           <p className={styles.muted}>The same day for email and web forms. For post, the day it arrived, if you know it.</p>
         </div>
       </div>
-      {plain && preview && <p className={styles.duePreview}>{preview}</p>}
+      {plain && preview && <p className={stepStyles.duePreview}>{preview}</p>}
       <div className={styles.buttons}>
         <Button variant="primary" disabled={busy} onClick={() => void save()}>
           Save

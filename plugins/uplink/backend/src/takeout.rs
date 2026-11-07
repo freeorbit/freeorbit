@@ -451,6 +451,19 @@ pub(crate) fn load_folder_sets(
     Ok(rows)
 }
 
+/// Each calendar in the archive with its event count, by name (MOD-105).
+pub(crate) fn load_calendars(
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
+) -> Result<Vec<(String, u64)>, PluginError> {
+    let mut stmt = conn.prepare("SELECT name, events FROM takeout_calendar ORDER BY name")?;
+    let rows = stmt
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)? as u64))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(rows)
+}
+
 /// The one writer of the folder sets, for the archive read and Gmail's read.
 pub(crate) fn write_folder_sets(
     conn: &Connection,

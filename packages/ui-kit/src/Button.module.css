@@ -100,6 +100,9 @@
 
 /* The frames' `.btn.text`: accent words, no frame. */
 .text {
+  /* Words in a column sit at its start, as a link does. */
+  align-self: flex-start;
+  justify-content: flex-start;
   min-height: 0;
   border: 0;
   padding: 0;
@@ -124,4 +127,25 @@
   height: 22px;
   padding: 0;
   font-size: var(--font-size-small);
+}
+
+/* Muted words with no frame, such as Remove beside a row. */
+.plain {
+  /* Words in a column sit at its start, as a link does. */
+  align-self: flex-start;
+  justify-content: flex-start;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.plain:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.plain.small {
+  min-height: 0;
+  padding: 0;
 }

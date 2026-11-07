@@ -4,7 +4,7 @@
     "apps/desktop/src/routes/FirstRun.module.css .body margin": "Places the privacy screen in the window: layout.",
     "plugins/downlink/ui/src/pages/prepare/Companies.module.css .contactNeeded margin": "Lines up with the form label column: layout.",
     "plugins/downlink/ui/src/pages/prepare/Companies.module.css .form > .muted margin": "Lines up with the form label column: layout.",
-    "plugins/downlink/ui/src/pages/requests/Requests.module.css .offer margin-left": "Lines up with the form label column: layout.",
+    "plugins/downlink/ui/src/pages/requests/letter/Letter.module.css .offer margin-left": "Lines up with the form label column: layout.",
     "plugins/uplink/ui/src/pages/prepare/Prepare.module.css .sizeList padding-left": "A list indent in ems, which follows the text size: layout.",
     "docs/design/frames/shared/frame.css .box-check font-size": "The tick glyph inside the frames 14px box; the app draws its tick with borders."
   }

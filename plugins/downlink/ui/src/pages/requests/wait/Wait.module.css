@@ -1,0 +1,136 @@
+/* The wait step's own styles, split from Requests.module.css (MOD-106). */
+
+.sentLetter {
+  margin: 0;
+  max-height: 360px;
+  overflow: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  white-space: pre-wrap;
+  font: inherit;
+  line-height: var(--line-height-loose);
+}
+
+/* The line at the panel's foot, above a divider, as in the Wait frames. */
+.footNote {
+  margin-top: auto;
+  border-top: var(--border-width) solid var(--color-border);
+  padding-top: var(--space-3);
+}
+
+.dueBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.dueLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.dueValue,
+.dueLeft,
+.dueLate {
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-strong);
+}
+
+.dueLeft {
+  color: var(--color-status-progress);
+}
+
+.dueLate {
+  color: var(--color-status-waiting);
+}
+
+.dueWords {
+  flex: 1;
+  min-width: 200px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.ticks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.ticks label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.idBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.whatCame {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.whatCame label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A compact button, as the frames draw the marks. */
+
+.duePreview {
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+/* A one-line note in a box, with an icon or a title, as the frames' "box hstack". */
+.noteBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.noteBox > svg {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.noteTitle {
+  font-weight: var(--font-weight-strong);
+}
+
+.noteText {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.pausedNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pausedNote > svg {
+  flex: none;
+  color: var(--color-status-waiting);
+}
+
+.whatCameHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}

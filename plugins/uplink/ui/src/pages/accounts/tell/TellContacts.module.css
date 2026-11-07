@@ -114,16 +114,6 @@
   margin-left: auto;
 }
 
-.link {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
 .rows {
   display: flex;
   flex-direction: column;

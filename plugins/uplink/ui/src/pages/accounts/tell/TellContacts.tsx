@@ -165,12 +165,12 @@ function PickList({
         onChange={(event) => onSearch(event.target.value)}
       />
       <div className={styles.pickRow}>
-        <button type="button" className={styles.link} disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellPick([], true, true)))}>
+        <Button variant="text" size="small" disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellPick([], true, true)))}>
           Pick all
-        </button>
-        <button type="button" className={styles.link} disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellPick([], false, true)))}>
+        </Button>
+        <Button variant="text" size="small" disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellPick([], false, true)))}>
           Pick none
-        </button>
+        </Button>
         <span className={styles.hint}>From the contacts in your archive</span>
       </div>
       <Rows className={styles.rows}>
@@ -248,9 +248,9 @@ function MessageBox({
         </label>
         {canDraft &&
           (drafted ? (
-            <button type="button" className={styles.link} disabled={busy || drafting} onClick={onBackToTemplate}>
+            <Button variant="text" size="small" disabled={busy || drafting} onClick={onBackToTemplate}>
               Back to the template
-            </button>
+            </Button>
           ) : (
             <Button disabled={busy || drafting || !addresses} onClick={onDraft}>
               {drafting ? "Drafting…" : "Draft with the assistant"}
