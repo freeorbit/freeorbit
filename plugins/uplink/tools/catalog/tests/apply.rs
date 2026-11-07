@@ -206,14 +206,16 @@ fn a_bad_response_changes_no_file_and_stays_in_the_queue() {
         ),
         (
             with(|r| {
-                r["other_tasks"]
-                    .as_array_mut()
-                    .unwrap()
-                    .pop()
-                    .map(|_| ())
-                    .unwrap()
+                r["other_tasks"].as_array_mut().unwrap().remove(0);
             }),
-            "needs `delete-account` once",
+            "needs `other-emails` once",
+        ),
+        (
+            with(|r| {
+                r["other_tasks"][0]["sections"][0] =
+                    json!({ "heading": "Alerts", "steps": ["Open Alerts."] })
+            }),
+            "one line, not steps",
         ),
         (
             with(|r| r["other_tasks"][1]["task"] = json!("other-emails")),
@@ -224,7 +226,7 @@ fn a_bad_response_changes_no_file_and_stays_in_the_queue() {
             "not one of the other tasks",
         ),
         (
-            with(|r| r["other_tasks"][1]["sources"] = r["sources"].clone()),
+            with(|r| r["other_tasks"][0]["coverage"] = json!("not-in-sources")),
             "not in the sources, so it has no sections",
         ),
         (

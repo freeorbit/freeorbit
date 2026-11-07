@@ -313,7 +313,7 @@ fn run(frame: &mut Frame, app: &App, area: Rect) {
         )
     };
     let text = format!(
-        "1. p  Find what needs a guide: {chosen}. Each gets one question for the model.\n\
+        "1. p  Find what needs a guide: {chosen}. A small model first places services with no category. A newsletter needs no guide, and the rest get one question each, for the tasks their category needs.\n\
          2. m  Ask the model: {send}\n\
          3. a  Check its answers: a guide whose pages load, on the service's own site, with every task, is kept as a draft. The rest are logged with the reason.\n\
          4. Then go to step 4, Review drafts, read each draft beside the guide in the catalog now, and accept it.\n\n\

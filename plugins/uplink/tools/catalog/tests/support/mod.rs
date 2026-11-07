@@ -207,13 +207,12 @@ pub fn good_response(id: &str) -> Value {
         }],
         "sources": [{ "label": "Help", "address": format!("https://help.{id}.test/email") }],
         "sign_in_email": "covered",
-        "suggested": "change-email",
         "help": format!("https://help.{id}.test/"),
         "other_tasks": [
             {
                 "task": "other-emails",
                 "coverage": "covered",
-                "sections": [{ "heading": "Alert addresses", "steps": ["Open Alerts.", "Change each address."] }],
+                "sections": [{ "heading": "Alert addresses", "text": "Change each address under Alerts." }],
                 "sources": [{ "label": "Alerts help", "address": format!("https://help.{id}.test/alerts") }]
             },
             { "task": "unsubscribe", "coverage": "not-in-sources" },

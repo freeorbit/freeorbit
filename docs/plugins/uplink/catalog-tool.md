@@ -31,12 +31,43 @@ The tool is a Rust crate in the workspace, run with `cargo run -p freeorbit-cata
 | `status` | No | Lists every service as `current`, `missing`, `outdated` with its reasons, or `draft`. |
 | `check` | No | Hashes each cited page and flags the guides whose page changed or whose age passed the limit. |
 | `flag <id> <reason>` | No | Puts one guide back in the queue by hand. |
+| `categorise` | Yes | Haiku, with no tools, places each new service the mail kinds left with no category, from its name and domains, about 100 to a prompt. The picks go in `.cache/catalog/categories.toml`, and a service is asked once. |
 | `plan [--only <id>...] [--limit N] [--batch 5]` | No | Writes one request file for each missing or outdated service, grouped into batches. Skips the rest. |
-| `model [--only <id>...] [--limit N] [--batch 5]` | Yes | Plans, then runs each batch through `claude -p`, and writes what comes back. |
+| `model [--only <id>...] [--limit N] [--batch 5]` | Yes | Categorises, plans, then runs each batch through `claude -p`, and writes what comes back. |
 | `apply` | No | Validates the responses and writes each as a draft, outside `data/services/`, so a draft cannot ship. |
 | `accept <id>...` | No | After Ken reads a draft, moves it into `data/services/`, marks it reviewed, and records its date and sources. |
 
 The model runs only in `model`, between `plan` and `apply`. Its whole system prompt is [prompt.md](../../../plugins/uplink/tools/catalog/prompt.md), in place of Claude Code's own, so it knows this job and nothing about the project. It reads open web pages, so it holds web search and web fetch and nothing else: no file tool, no shell, no settings, no saved session, and an empty folder (SEC-MODEL). The requests go in the prompt and the replies come back as text, and the tool writes a response for each id in the batch. A different model can replace it later without changing the tool.
+
+## By category
+
+Built in chunk 35b (decided 2026-11-07). Each category asks only what fits it:
+
+| Category | Change email | Other emails | Unsubscribe and Delete account |
+| --- | --- | --- | --- |
+| Finance, Government, Health, Work, Social, Subscriptions | Full steps | One line, one link | Not asked |
+| Shopping, Unsorted | Full steps | Not asked | Not asked |
+| Newsletters | Not asked | Not asked | Not asked |
+
+- **A newsletter gets a file and no model.** `apply` writes its name, domains, and category, since its Unsubscribe link comes from the user's own mail (GM-16).
+- **Categories come first.** The mail kinds settle what they can, and `categorise` places the rest. A scan keeps the ticks of the list it replaces, so a re-scan only adds what the first missed.
+- **The queue runs by importance.** Categories go by weight, as GM-15 orders them, then by message count. A batch holds one category. The count only orders the queue and never reaches a request.
+- **The tool sets the suggested task** from the category, and the checks leave a task the request did not ask uncovered.
+- **Rules 3** put every reviewed guide back in the queue, so the 13 shipped guides are rewritten without a Delete account guide and with a one-line Other emails.
+
+## Category-first run
+
+Run on 2026-11-07 with Sonnet through `claude -p`, after Ken re-scanned, on the 9 outdated shipped guides and the next 11 by importance, mostly Finance.
+
+| Step | Services | Cost |
+| --- | --- | --- |
+| Categorise, Haiku, no tools | 390, then the 185 list headers called newsletters | about $0.02 |
+| Write guides | 20 asked, 12 answered, 10 passed `apply` | about $1.10 |
+
+- **Haiku called only 19 of the 185 newsletters.** List headers come with nearly any marketing mail, so a newsletter by the kinds alone now goes to `categorise`, and a newsletter's file is a draft Ken accepts.
+- **Blocked help sites are the main waste.** Eight services were left out because their pages refused the model's fetch, and two failed a domain check that was right to fail.
+- **About $0.05 for each service asked**, or $0.11 for each guide that passed.
+- **The New York Times moved to Subscriptions**, since it has paid accounts and a Change email guide.
 
 ## Two ways to run it
 

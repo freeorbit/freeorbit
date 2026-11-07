@@ -194,23 +194,39 @@ fn private_file(path: &Path) -> io::Result<fs::File> {
 #[derive(Debug, Serialize)]
 pub struct ScanReport {
     pub candidates: usize,
+    /// How many keep the tick an earlier scan's list gave them.
+    pub ticked: usize,
 }
 
 impl Report for ScanReport {
     fn plain(&self) -> String {
         format!(
-            "Found {} senders, none ticked yet. Tick the ones to send to the model, on step 1 or in {CANDIDATES_FILE}.\n",
-            self.candidates
+            "Found {} senders, {} still ticked from before. Tick the ones to send to the model, on step 1 or in {CANDIDATES_FILE}.\n",
+            self.candidates,
+            self.ticked
         )
     }
 }
 
-/// Read a file and write the candidate list, with every tick off.
+/// Read a file and write the candidate list. A sender ticked in the last list
+/// keeps its tick, and every other tick is off.
 pub fn scan_file(repo: &Repo, mail: &Path) -> Result<ScanReport> {
-    let list = scan(mail, &repo.catalog()?)?;
+    let mut list = scan(mail, &repo.catalog()?)?;
+    // A second scan keeps what Ken ticked, so it only adds what the first
+    // missed, such as the mail kinds (decided 2026-11-07).
+    let ticked: std::collections::BTreeSet<String> = read_candidates(&repo.candidates_file())
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|item| item.ticked)
+        .map(|item| item.organization)
+        .collect();
+    for item in &mut list {
+        item.ticked = ticked.contains(&item.organization);
+    }
     write_candidates(&repo.candidates_file(), &list)?;
     Ok(ScanReport {
         candidates: list.len(),
+        ticked: list.iter().filter(|item| item.ticked).count(),
     })
 }
 

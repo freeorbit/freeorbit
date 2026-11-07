@@ -4,7 +4,8 @@ id = "facebook"
 name = "Facebook"
 category = "social"
 domains = ["facebook.com", "facebookmail.com"]
-checked = "2026-11-02"
+checked = "2026-11-07"
+suggested = "change-email"
 
 [[source]]
 label = "Add or remove an email address from your Facebook profile"
@@ -21,3 +22,27 @@ steps = ["Click your profile picture at the top right of Facebook.", "Select Set
 [[section]]
 heading = "Good to know"
 text = "To change an email address, Facebook says you must remove the existing one first and then add the new one. Facebook is gradually moving people to Meta Accounts, so you may see Meta Account settings instead of Accounts Centre. If you no longer have access to your email address or mobile number, the page points to a separate account access article."
+
+[[task]]
+id = "other-emails"
+checked = "2026-11-07"
+
+[[task.source]]
+label = "Add or remove an email address from your Facebook profile"
+address = "https://www.facebook.com/help/162801153783275"
+
+[[task.section]]
+heading = "Other email addresses"
+text = "Other addresses on your account are added or removed in Accounts Centre under Personal details, then Contact info."
+
+[[task.section.link]]
+label = "Add or remove an email address"
+address = "https://www.facebook.com/help/162801153783275"
+
+[[task]]
+id = "unsubscribe"
+covered = false
+
+[[task]]
+id = "delete-account"
+covered = false

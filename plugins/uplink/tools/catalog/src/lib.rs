@@ -4,6 +4,7 @@
 
 pub mod accept;
 pub mod apply;
+pub mod categorise;
 pub mod check;
 pub mod checks;
 pub mod cli;

@@ -14,7 +14,7 @@ use crate::repo::{write_if_changed, Repo};
 
 /// The request format and guide rules in force. Raise it when a guide rule
 /// changes, and every guide made under a lower number goes back in the queue.
-pub const RULES: u32 = 2;
+pub const RULES: u32 = 3;
 
 /// Whether a person has read the guide this entry describes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

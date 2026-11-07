@@ -9,7 +9,7 @@ use reqwest::Url;
 use crate::error::{CatalogError, Result};
 use crate::pages::{PageAnswer, Pages};
 use crate::response::{
-    guide_section, Coverage, Response, SignInEmail, Suggested, WireLink, WireSection, WireTask,
+    guide_section, Coverage, Response, SignInEmail, WireLink, WireSection, WireTask,
 };
 use crate::service_file::GuideFile;
 use crate::state::SourceEntry;
@@ -19,6 +19,8 @@ const MAX_STEPS: usize = 20;
 const MAX_LINKS: usize = 6;
 const MAX_SOURCES: usize = 10;
 const MAX_TEXT: usize = 2_000;
+/// The longest Other emails line.
+const MAX_LINE: usize = 300;
 
 /// What a response is checked against.
 #[derive(Debug, Clone, Copy)]
@@ -29,6 +31,9 @@ pub struct Subject<'a> {
     pub current: Option<&'a GuideFile>,
     /// The category the mail kinds settled for a new service (GM-14).
     pub decided: Option<&'a str>,
+    /// The tasks the request asked, by id. A task it did not ask is not
+    /// covered, whatever the response says (decided 2026-11-07).
+    pub asked: &'a [String],
 }
 
 /// A response that passed: the guide it leaves, and its pages.
@@ -40,7 +45,6 @@ pub struct CheckedResponse {
     pub hashes: Vec<SourceEntry>,
     /// The other three tasks, in tab order (GM-16).
     pub tasks: Vec<(TaskId, TaskGuide)>,
-    pub suggested: Option<TaskId>,
     pub help: Option<String>,
 }
 
@@ -81,11 +85,6 @@ pub fn check_response(
         sources,
         hashes,
         tasks,
-        suggested: match response.suggested {
-            Suggested::ChangeEmail => Some(TaskId::ChangeEmail),
-            Suggested::Unsubscribe => Some(TaskId::Unsubscribe),
-            Suggested::None => None,
-        },
         help,
     })
 }
@@ -111,6 +110,12 @@ fn other_tasks(
         .into_iter()
         .filter(|t| *t != TaskId::ChangeEmail)
     {
+        // Delete account is never asked, and a task the request did not ask
+        // stays uncovered (decided 2026-11-07).
+        if !subject.asked.iter().any(|asked| asked == task.id()) {
+            tasks.push((task, TaskGuide::NotCovered));
+            continue;
+        }
         let answers: Vec<&WireTask> = response
             .other_tasks
             .iter()
@@ -185,6 +190,9 @@ fn one_task(
             }
             let sections: Vec<GuideSection> =
                 answer.sections.iter().map(section).collect::<Result<_>>()?;
+            if task == TaskId::OtherEmails {
+                one_line(&sections)?;
+            }
             let sources = sources_of(&answer.sources)?;
             hashes.extend(read_pages(&sources, &sections, pages)?);
             Ok(TaskGuide::Covered {
@@ -196,6 +204,25 @@ fn one_task(
         None => refuse(format!(
             "`{name}` needs a coverage: covered or not-in-sources."
         )),
+    }
+}
+
+/// Other emails is one line with at most one link (decided 2026-11-07): an
+/// extra a service may offer, not a guide of its own.
+fn one_line(sections: &[GuideSection]) -> Result<()> {
+    let [only] = sections else {
+        return refuse("`other-emails` is one section.");
+    };
+    match &only.body {
+        GuideBody::Paragraph { text }
+            if text.chars().count() <= MAX_LINE && only.links.len() <= 1 =>
+        {
+            Ok(())
+        }
+        GuideBody::Paragraph { .. } => refuse(format!(
+            "`other-emails` is one line of at most {MAX_LINE} characters, with at most one link."
+        )),
+        GuideBody::Steps { .. } => refuse("`other-emails` is one line, not steps."),
     }
 }
 

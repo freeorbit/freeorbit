@@ -113,3 +113,30 @@ fn another_kind_of_file_is_refused() {
     std::fs::write(&path, "not mail").unwrap();
     assert!(scan(&path, shipped_catalog()).is_err());
 }
+
+#[test]
+fn a_second_scan_keeps_the_ticks_and_adds_the_kinds() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(dir.path().join("plugins/uplink/data/services")).unwrap();
+    let repo = freeorbit_catalog::repo::Repo::at(dir.path());
+    let (zip, _) = archives(dir.path());
+    freeorbit_catalog::scan::scan_file(&repo, &zip).unwrap();
+    let mut first = read_candidates(&repo.candidates_file()).unwrap();
+    for item in &mut first {
+        item.ticked = item.organization == "harbor-weekly.test";
+        item.kinds.clear();
+    }
+    write_candidates(&repo.candidates_file(), &first).unwrap();
+    freeorbit_catalog::scan::scan_file(&repo, &zip).unwrap();
+    let second = read_candidates(&repo.candidates_file()).unwrap();
+    let ticked: Vec<&str> = second
+        .iter()
+        .filter(|c| c.ticked)
+        .map(|c| c.organization.as_str())
+        .collect();
+    assert_eq!(ticked, ["harbor-weekly.test"]);
+    assert!(
+        !row(&second, "harbor-weekly.test").kinds.is_empty(),
+        "the kinds come back"
+    );
+}

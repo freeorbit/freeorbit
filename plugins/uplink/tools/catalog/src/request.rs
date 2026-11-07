@@ -2,9 +2,7 @@
 //! only from this struct, so a new field cannot arrive by accident: there is
 //! nowhere for a subject, a body, a count, or a person's address to go.
 
-use std::collections::BTreeSet;
-
-use freeorbit_uplink::{suggest_category, Catalog, Category, TaskGuide, TaskId};
+use freeorbit_uplink::{Catalog, Category, TaskGuide, TaskId};
 use serde::{Deserialize, Serialize};
 
 use crate::response::{wire_section, Coverage, WireSection, WireTask, RESPONSE_SHAPE};
@@ -18,9 +16,9 @@ pub const GUIDE_RULES: &[&str] = &[
     "Say how to change the sign-in email. If the service has no such setting, say so in sign_in_email. If your sources do not cover it, say so in sign_in_email and notes.",
     "Cite at least one page on a domain of the service, or say why not in off_domain_reason.",
     "If current_sections still match the pages, answer \"unchanged\": true with your sources and no sections.",
-    "Answer each of the other tasks in other_tasks, once: other-emails (addresses kept apart from the sign-in, for alerts, security codes, or billing), unsubscribe (stopping marketing mail), and delete-account (closing the account). Give each its own sections and its own sources.",
+    "Write only the tasks in tasks. change-email is the top-level sections, sources, and sign_in_email. Answer each other task in tasks once in other_tasks.",
+    "other-emails (addresses kept apart from the sign-in, for alerts, security codes, or billing) is one section of one sentence, a paragraph, with at most one link, and its own sources.",
     "A task your pages do not cover is \"coverage\": \"not-in-sources\", with no sections or sources. A gap is a fine answer, and a guess is not. If a task in current_tasks still matches the pages, answer it \"unchanged\": true with its sources.",
-    "Name in suggested the task most worth doing at this service: change-email, unsubscribe, or none. Never delete-account or other-emails.",
     "Give help, the service's own help page, when a task is not covered and you read one.",
 ];
 
@@ -48,6 +46,10 @@ pub struct Request {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub current_tasks: Vec<WireTask>,
     pub outdated_reasons: Vec<String>,
+    /// The tasks to write, by id, from the category (decided 2026-11-07).
+    /// Change email comes first; the rest go in `other_tasks`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tasks: Vec<String>,
     pub guide_rules: Vec<String>,
     pub response_shape: String,
 }
@@ -60,11 +62,9 @@ impl Request {
             .into_iter()
             .filter(|category| *category != Category::Unsorted)
             .map(|category| category.id().to_owned());
-        // A new service takes its category from its mail kinds, as the app
-        // does, and the model picks only when they leave it Unsorted.
-        let kinds: BTreeSet<String> = row.kinds.iter().cloned().collect();
-        let from_kinds =
-            suggest_category(&kinds).filter(|category| *category != Category::Unsorted);
+        // A new service's category comes from its mail kinds or the
+        // categorise step, and the model picks only when neither settles it.
+        let from_kinds = row.category;
         Self {
             id: row.id.clone(),
             name: row.name.chars().take(MAX_NAME_CHARS).collect(),
@@ -86,6 +86,10 @@ impl Request {
                 .iter()
                 .filter(|reason| reason.needs_model())
                 .map(Reason::text)
+                .collect(),
+            tasks: crate::status::tasks_for(row.category)
+                .into_iter()
+                .map(str::to_owned)
                 .collect(),
             guide_rules: GUIDE_RULES.iter().map(|rule| (*rule).to_owned()).collect(),
             response_shape: RESPONSE_SHAPE.to_owned(),

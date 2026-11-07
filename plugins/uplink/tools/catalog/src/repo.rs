@@ -43,6 +43,20 @@ impl Repo {
         self.root.join(SERVICES)
     }
 
+    /// The categories the categorise step picked for new services (decided
+    /// 2026-11-07), as `id = "category"`.
+    pub fn categories_file(&self) -> PathBuf {
+        self.batch_dir().with_file_name("categories.toml")
+    }
+
+    /// The picked categories, by id. A missing or broken file is no picks.
+    pub fn picked_categories(&self) -> std::collections::BTreeMap<String, String> {
+        read_limited(&self.categories_file(), 1024 * 1024)
+            .ok()
+            .and_then(|text| toml::from_str(&text).ok())
+            .unwrap_or_default()
+    }
+
     pub fn candidates_file(&self) -> PathBuf {
         self.root.join(CANDIDATES_FILE)
     }

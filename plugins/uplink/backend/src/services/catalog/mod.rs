@@ -213,6 +213,49 @@ mod tests {
         }
     }
 
+    /// The shape each category's guide keeps (decided 2026-11-07): no Delete
+    /// account guide, no Change email steps for a newsletter, and Other emails
+    /// as one line with one link, on a guide in the six categories that keep
+    /// other addresses. It reads only the shape, never a fact.
+    #[test]
+    fn every_shipped_guide_keeps_its_categorys_shape() {
+        for service in &shipped().services {
+            let id = &service.id;
+            assert!(
+                !matches!(
+                    service.task(TaskId::DeleteAccount),
+                    Some(TaskGuide::Covered { .. })
+                ),
+                "{id} covers Delete account"
+            );
+            if service.category == Category::Newsletters {
+                assert!(
+                    service.sections.is_empty(),
+                    "{id} is a newsletter with Change email steps"
+                );
+            }
+            if let Some(TaskGuide::Covered { sections, .. }) = service.task(TaskId::OtherEmails) {
+                let keeps = matches!(
+                    service.category,
+                    Category::Finance
+                        | Category::Government
+                        | Category::Health
+                        | Category::Work
+                        | Category::Social
+                        | Category::Subscriptions
+                );
+                assert!(keeps, "{id} covers Other emails in {:?}", service.category);
+                let [only] = sections.as_slice() else {
+                    panic!("{id}'s Other emails is not one section");
+                };
+                assert!(
+                    matches!(only.body, GuideBody::Paragraph { .. }) && only.links.len() <= 1,
+                    "{id}'s Other emails is not one line with one link"
+                );
+            }
+        }
+    }
+
     #[test]
     fn netflix_ships_the_enumerated_guide() {
         let netflix = shipped().get("netflix").unwrap();

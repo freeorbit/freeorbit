@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use crate::accept::accept;
 use crate::apply::apply;
+use crate::categorise::categorise;
 use crate::check::check;
 use crate::dates::today;
 use crate::error::{CatalogError, Result};
@@ -30,10 +31,11 @@ Commands:
   status                   List every service as current, missing, outdated, or draft
   check                    Hash each cited page and report what changed or aged
   flag <id> <reason>       Put one guide back in the queue by hand
+  categorise               Place new services with no category, with a small model
   plan [--only <id>...] [--limit N] [--batch N]
                            Write one request per missing or outdated service
   model [--only <id>...] [--limit N] [--batch N]
-                           Plan, then ask the model, with web tools only
+                           Categorise, plan, then ask the model, with web tools only
   apply                    Check the responses and write each as a draft
   accept <id>...           Move reviewed drafts into data/services/
 
@@ -112,10 +114,16 @@ fn dispatch(repo: &Repo, command: &str, rest: &[&str], json: bool) -> Exit {
             plan_options(rest).and_then(|options| plan(repo, &options, &day)),
             json,
         ),
+        "categorise" => finish(
+            no_arguments().and_then(|()| categorise(repo, &ClaudeCode::SORT, &day)),
+            json,
+        ),
+        // Categories first, so each request asks the tasks its category gets.
         "model" => finish(
             plan_options(rest)
+                .and_then(|options| categorise(repo, &ClaudeCode::SORT, &day).map(|_| options))
                 .and_then(|options| plan(repo, &options, &day))
-                .and_then(|planned| run_plan(repo, &planned, &ClaudeCode)),
+                .and_then(|planned| run_plan(repo, &planned, &ClaudeCode::WRITE)),
             json,
         ),
         "apply" => {
