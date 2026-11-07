@@ -51,7 +51,16 @@ The one place for every question the app and its plugins have not settled: desig
 - **A model per task.** Using local for one control and cloud for another, on its own, is not designed (2026-11-02). A plugin uses one model until the user changes it. It waits for a real need.
 - **20e assumptions, for correction.** No sign-in token for the tool server. When the tool fails, the panel says so and no model is asked. A reply that cannot be read as a proposal shows an error line and no Save. A proposal stays through closing the panel and ends when the user leaves the row, like its topic.
 
+## Chunk 36: looks and themes
+
+- 2026-11-08: The Freeorbit look's direction. Ken's idea is the vision and a space theme, with no references yet. Comes back at its Step 2.
+- 2026-11-08: Where community looks and themes are hosted, and who reviews them, alongside the plugin catalog's open question. Step 3.
+- 2026-11-08: Whether frames should be drawn from the ui-kit, so there is one copy of each piece. For now `frame.css` reads the same tokens (decided 2026-11-08). Step 3, once 36a shows how much drift is left.
+- 2026-11-08: The file format for a look or theme, such as the W3C design tokens format or our own TOML, and whether a look may name an icon set. Step 3.
+
 ## Not tied to a chunk yet
+
+- 2026-11-08: Which plugins come after Downlink. The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012); [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
 
 - **Test-data slips the area split surfaced.** The placement check on 2026-11-07 found content faults the move kept as written, for the next refresh of each plugin:
   - Downlink `records.md` D13 names a D18 reply canary, which is D16's; `ask.md` D6 gives `p-uk` the address `core.md` gives `p-eu`.

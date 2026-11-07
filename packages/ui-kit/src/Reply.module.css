@@ -14,7 +14,7 @@
 .heading {
   margin: var(--space-1) 0 0;
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .bullets,
@@ -39,7 +39,7 @@
   left: var(--space-1);
   width: 4px;
   height: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--color-text-muted);
 }
 
@@ -48,30 +48,15 @@
   gap: var(--space-2);
 }
 
-.badge {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  font-weight: 600;
-}
-
 .tableWrap {
   overflow-x: auto;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);
 }
 
 .tableWrap:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 1px;
 }
 
@@ -90,10 +75,10 @@
 
 .table th {
   color: var(--color-text-muted);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .table tr + tr td,
 .table tbody tr:first-child td {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }

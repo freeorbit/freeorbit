@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { commands, errorText, type RequestView, REWORD_ACTION, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, Icon, ErrorLine, TextArea } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { today } from "../today.ts";
@@ -11,15 +11,7 @@ import { keepLetter } from "./keepLetter.ts";
 import { RewordChoice } from "./RewordChoice.tsx";
 import { useReword } from "./useReword.ts";
 import styles from "./Requests.module.css";
-import { joinAnd } from "@freeorbit/ui-kit/format";
-
-/** "your name" and "the address you use with them" as one sentence's subject. */
-function blanksLine(blanks: string[]): string {
-  const words = blanks.map((blank) => (blank.startsWith("your ") ? blank.replace("your ", "Your ") : blank));
-  const joined = joinAnd(words);
-  const subject = joined.charAt(0).toUpperCase() + joined.slice(1);
-  return `${subject} ${blanks.length > 1 ? "are" : "is"} still blank. You can send without ${blanks.length > 1 ? "them" : "it"}.`;
-}
+import { blanksLine } from "./letterLines.ts";
 
 /** The letter, filled in from the template, and the details it needs (DR-07). */
 export function LetterStep({
@@ -126,7 +118,7 @@ export function LetterStep({
       {reworded && (
         <div className={styles.compare}>
           <span className={styles.letterLabel}>Reworded</span>
-          <textarea className={styles.letter} aria-label="The reworded letter" value={reworded} readOnly />
+          <TextArea className={styles.letter} aria-label="The reworded letter" value={reworded} readOnly look="letter" />
         </div>
       )}
       <div className={styles.letterHead}>
@@ -151,7 +143,8 @@ export function LetterStep({
           </span>
         )}
       </div>
-      <textarea
+      <TextArea
+        look="letter"
         className={styles.letter}
         aria-label="The letter"
         value={text}

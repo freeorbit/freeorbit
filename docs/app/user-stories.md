@@ -379,7 +379,7 @@ Acceptance:
 - Color scheme: I pick one built-in scheme. Breeze, with neutral greys, is selected until I change it. Sage, with greys tinted green, is the other one. Each scheme has a light and a dark version, and Light or Dark from APP-22 picks which one I see. The accent stays my own choice on any scheme.
 - Density: Comfortable or Compact. Comfortable is selected until I change it. Compact puts more rows on a screen.
 - Font: the bundled Noto Sans or my system's font. Noto Sans is selected until I change it. A text size of Small, Normal, or Large. Normal is selected until I change it.
-- Corners: Square, Breeze, or Round. Breeze is selected until I change it.
+- Corners come from the look (APP-39, changed 2026-11-08). The Breeze look offers Square, Breeze, or Round. Breeze is selected until I change it.
 - Each choice is named in words, so it does not rely on a picture or a color alone.
 - A choice applies to the whole app as soon as I make it, with no Apply button. The shell and the open plugin both follow it.
 - "Reset to defaults" puts every appearance choice back, including Light or Dark and the accent.
@@ -387,7 +387,81 @@ Acceptance:
 - The choices are still in effect the next time I open the app.
 - Changing them does not change plugin data, a journey, or whether AI is on.
 - The step finishes with AI off.
-- Making, editing, or importing my own color scheme is not part of this step. Neither is picking any installed font, or setting spacing and corners with a slider.
+- Making, editing, or importing my own color scheme is not part of this step; community themes are APP-40 to APP-43. Neither is picking any installed font, or setting spacing and corners with a slider.
+
+## Looks and themes
+
+A **look** sets how every piece is drawn: corners, borders and shadows, the spacing rhythm, how each control is drawn, the icon set, and motion. A **theme** sets the colors a look uses: the greys, light and dark, and the status colors. **My preferences** sit on top of both: the accent, density, text size, and font. A look changes how pieces are drawn, never where they are or what a screen holds (decided 2026-11-08). Community looks and themes are data, never code (decided 2026-11-08).
+
+### APP-39. Choose a look
+
+As an everyday user, I want to choose how the whole app is drawn, so that it feels like my desktop now and can feel like something new later.
+
+Acceptance:
+
+- Settings, under Appearance, has a Look choice above the theme and my preferences.
+- Breeze, the look the app has now, is selected until I change it. A built-in Freeorbit look comes later. Looks I installed are listed after the built-in ones.
+- Each look is named in words, with a small picture of it, so the choice does not rely on the picture alone.
+- A look sets corners, borders and shadows, spacing, how each control is drawn, the icon set, and motion. A look may offer a few variants of its own, such as Breeze's Square, Breeze, and Round corners (APP-26).
+- A look never moves, hides, or adds anything on a screen. Every screen holds the same things in the same order in every look.
+- Each look offers its themes, with a light and a dark version each. Light or Dark (APP-22) picks which one I see.
+- My accent, density, text size, and font stay mine when I change the look or the theme. A look that cannot show one of them says so beside it.
+- The choice applies at once to the shell and every plugin, with no Apply button and no change to any plugin.
+- At every combination of look, theme, and my preferences, text keeps enough contrast to read, and every screen fits the window as APP-25 asks.
+- "Reset to defaults" puts back Breeze, its default theme, and the defaults of APP-22 and APP-26.
+- The choice is still in effect the next time I open the app. It does not change plugin data, a journey, or whether AI is on.
+- The step finishes with AI off.
+
+### APP-40. Find and install a community look or theme
+
+As an everyday user, I want to browse looks and themes other people made and install one, so that I can make the app my own without risk.
+
+Acceptance:
+
+- The catalog has Looks and themes beside Plugins, with the same list and detail layout (APP-03).
+- Each entry shows its name, its author, a picture of it, whether it is a look or a theme, which looks a theme is for, and the date it was last checked.
+- The detail says, in plain words, that a look or theme holds settings only: it cannot run code, reach the internet, or read my data. It asks for no permissions.
+- Install puts it in Settings, under Appearance, and does not switch to it. Using it is my choice there (APP-39).
+- A look or theme that is not well formed, or whose text would not keep enough contrast, is refused before install, with one plain sentence saying why.
+- Browsing and installing send nothing about me. Only the catalog's own address is reached, as for plugins.
+- The step finishes with AI off.
+
+### APP-41. Update or remove a community look or theme
+
+As an everyday user, I want installed looks and themes to stay current, and to remove one I no longer want, so that my list stays tidy.
+
+Acceptance:
+
+- An update to an installed look or theme shows in the catalog as for plugins (APP-05). It does not install until I say so.
+- An update that would fail the checks of APP-40 is not offered, and the version I have keeps working.
+- Removing the one I use puts back Breeze and its default theme, and says so. My accent, density, text size, and font stay.
+- Removing deletes nothing else: no plugin data, no journey, no other setting.
+- The step finishes with AI off.
+
+### APP-42. A look or theme cannot harm me
+
+As an everyday user, I want certainty that a look or theme from someone I do not know cannot spy on me or break the app, so that trying one is safe.
+
+Acceptance:
+
+- A look or theme is a file of named values that Freeorbit checks. It holds no code, no style rules of its own, and no addresses.
+- It cannot load anything from the internet: no pictures, no fonts, no style sheets. A font it names must be one Freeorbit bundles or one on my computer, and the app falls back to Noto Sans when it is not there.
+- A value outside what Freeorbit allows, such as a size that would push a screen past the window, is refused with the reason.
+- If a look or theme still makes a screen unreadable, I can always get back: Reset to defaults stays reachable, and starting the app with my appearance reset is in Advanced.
+- No look or theme can change what a screen says, hide a warning, or change a button's words.
+- The step finishes with AI off.
+
+### APP-43. Make my own look or theme
+
+As a person who likes to make things for others, I want a documented format and a way to try my look or theme before I share it, so that I can make one that works.
+
+Acceptance:
+
+- The format is documented in one place: every value a look or theme can set, its allowed range, and its default.
+- A check, run on my file, says each thing that is wrong in one plain sentence, including too little contrast, before I share it.
+- Marked Advanced, I can load a look or theme from a file on my computer to try it, and it shows as "Not from the catalog" until I remove it.
+- Sharing it through the catalog is reviewed as plugins are. The app itself never uploads anything.
+- The step finishes with AI off.
 
 ## Updates, backup, recovery
 

@@ -1,0 +1,57 @@
+/* The frames' `.tabs`: a page's tabs, and its actions at the end of the row. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+.tab {
+  margin-bottom: calc(-1 * var(--border-width));
+  border: 0;
+  border-bottom: var(--tab-indicator, var(--border-width-strong)) solid transparent;
+  padding: var(--space-2) 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-body);
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.tab:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.note {
+  display: inline-flex;
+  margin-left: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.tab[aria-selected="true"] .note {
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  padding-bottom: var(--space-1);
+}

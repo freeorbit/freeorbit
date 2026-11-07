@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, openPart, type RequestRow, unwrap } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, ListDetail, PartHeader, Select, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, ListDetail, PartHeader, Rows, Select, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { exportRequests } from "../records/exportRequests.ts";
@@ -114,7 +114,7 @@ export function Requests() {
                     <span className={styles.groupCount}>{group.rows.length}</span>
                   </button>
                   {!shut && (
-                    <div className={styles.rowsBox} role="listbox" aria-label={group.label}>
+                    <Rows className={styles.rowsBox} role="listbox" aria-label={group.label}>
                       {group.rows.map((item) => (
                         <button
                           key={item.key}
@@ -131,7 +131,7 @@ export function Requests() {
                           <Status state={item.state}>{item.status}</Status>
                         </button>
                       ))}
-                    </div>
+                    </Rows>
                   )}
                 </div>
               );

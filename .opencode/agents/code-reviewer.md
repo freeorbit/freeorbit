@@ -58,7 +58,7 @@ The prompt names:
 - Any code or config in the repo: `apps/`, `crates/`, `packages/`, `plugins/`, `tools/`, the root workspace files, and lockfiles.
 - `docs/workflow/code-standards.md`, the rubric. Every finding cites one of its rule IDs.
 - `docs/app/threat-model.md`, `docs/app/project-structure.md`, `docs/app/architecture.md`, and `docs/plugins/<plugin-id>/architecture.md`.
-- `docs/design/design-system.md`, for CS-UI. Search it for the piece you are checking.
+- `docs/design/design-system.md`, for CS-UI, and `docs/design/theming.md`, for CS-THEME. Search them for the piece you are checking. How the Breeze look draws a piece is in `docs/design/looks/breeze.md`.
 - `docs/log/decisions.md`. Search it for a draft finding's topic, and never read it in full.
 - `docs/log/review-findings.md`, the ledger. Read its Summary, which ends at the `## Open` heading. Search for one ID when you need a finding's details, and never read the file in full. Verify mode does not read the ledger.
 - `docs/log/review-findings-closed.md`, closed findings: a Summary table, one row per finding, then the details. Search it for a file path or a few title words, then for one ID, and never read it in full.

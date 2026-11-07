@@ -1,0 +1,117 @@
+/* The day field (decided 2026-11-08): a text field, and a calendar button inside its end. */
+.box {
+  position: relative;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.input {
+  width: 150px;
+  max-width: 100%;
+  padding-right: var(--space-6);
+}
+
+.open {
+  position: absolute;
+  right: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.open:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.calendar {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 10;
+  width: 240px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-menu);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-1);
+}
+
+.month {
+  font-weight: var(--font-weight-strong);
+  font-size: var(--font-size-small);
+}
+
+.step {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.step:hover {
+  background: var(--color-tint-strong);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-1);
+  outline: none;
+}
+
+.grid:focus-visible .active {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+}
+
+.weekday {
+  padding: var(--space-1) 0;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-small);
+  text-align: center;
+}
+
+.day {
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.day:hover:not(:disabled) {
+  background: var(--color-tint-strong);
+}
+
+.day[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
+}
+
+.day:disabled {
+  color: var(--color-text-faint);
+  cursor: default;
+}

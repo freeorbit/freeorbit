@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
-import { checkCode, checkFrames, controlKey, cssRules, fieldClasses, frameControls, ownControls } from "./controls.mjs";
+import { checkCode, checkFrames, controlKey, cssRules, fieldClasses, frameControls, ownControls, rawControls } from "./controls.mjs";
 
 /** A throwaway repo with the given files. */
 function repo(files) {
@@ -28,6 +28,11 @@ test("a framed rule with a pointer is a control, and one without is a box", () =
     [".next", ".wide"],
   );
   assert.equal(cssRules(".a,\n.b { color: red; }")[0].selector, ".a, .b");
+});
+
+test("a frame written with the border token is still a frame", () => {
+  const css = ".next { border: var(--border-width) solid var(--color-border); border-radius: var(--radius); cursor: pointer; }";
+  assert.deepEqual(ownControls(css, new Set()).map((hit) => hit.selector), [".next"]);
 });
 
 test("a framed class on an input is a text field", () => {
@@ -72,4 +77,11 @@ test("the frames check names a control drawn two ways", () => {
   });
   assert.deepEqual(checkFrames(root, {}), ['"Next:" is drawn 2 ways: i-chevron-right in a; no icon in b.']);
   assert.deepEqual(checkFrames(root, { "Next:": "two controls" }), []);
+});
+
+test("a raw form control in a page is named with its line", () => {
+  assert.deepEqual(rawControls(`<TextField />\n<input type="date" />\n<textarea />`), ["input:2", "textarea:3"]);
+  const root = repo({ "plugins/demo/ui/src/Page.tsx": `<div>\n  <input type="checkbox" />\n</div>` });
+  assert.deepEqual(checkCode(root, {}), ["plugins/demo/ui/src/Page.tsx:2: a raw <input>. Use TextField, TextArea, DateField, Checkbox, Radio, or Select (CS-SHARE)."]);
+  assert.deepEqual(checkCode(root, { "plugins/demo/ui/src/Page.tsx <input>": "why" }), []);
 });

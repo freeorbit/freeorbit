@@ -9,7 +9,7 @@ import {
   unwrap,
   useAction,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { today } from "../today.ts";
@@ -70,7 +70,7 @@ export function AddCompany({
         </label>
         <div className={styles.formField}>
           {key === "postal" ? (
-            <textarea
+            <TextArea
               id={id}
               className={styles.input}
               rows={3}
@@ -79,9 +79,10 @@ export function AddCompany({
               onChange={(event) => setInput({ ...input, [key]: event.target.value })}
             />
           ) : (
-            <input
+            <TextField
               id={id}
-              className={problem ? `${styles.input} ${styles.refused}` : styles.input}
+              className={styles.input}
+              invalid={Boolean(problem)}
               value={input[key]}
               placeholder={placeholder}
               aria-invalid={Boolean(problem)}

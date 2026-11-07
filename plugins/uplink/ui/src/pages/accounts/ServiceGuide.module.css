@@ -5,8 +5,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: 10px;
-  padding: 7px 12px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   min-height: 34px;
   box-sizing: border-box;
   background: var(--color-shell);
@@ -17,7 +17,7 @@
 
 .why strong {
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 /* Keeps room to stay on one line, so the chips and button wrap first. */
@@ -33,14 +33,14 @@
 }
 
 .chip {
-  padding: 3px 8px;
+  padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: var(--radius-small);
   background: var(--color-surface-raised);
   color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--font-size-small);
-  line-height: 14px;
+  line-height: var(--line-height-tight);
   overflow-wrap: anywhere;
 }
 
@@ -59,9 +59,6 @@
   margin-left: auto;
 }
 
-
-
-
 /* One tab's guide, inside the task tabs' box. */
 .guide {
   display: flex;
@@ -71,11 +68,11 @@
 .updated {
   display: flex;
   flex: none;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-3);
   align-items: center;
   gap: var(--space-2);
-  padding: 6px 6px 6px 12px;
-  border: 1px solid var(--color-accent-soft);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-accent-soft);
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--color-accent-soft) 35%, var(--color-shell));
   color: var(--color-text);
@@ -87,21 +84,20 @@
   min-width: 0;
 }
 
-
 .mine {
   margin: 0;
-  padding: var(--space-2) 14px;
+  padding: var(--space-2) var(--space-4);
   color: var(--color-text-faint);
   font-size: var(--font-size-small);
-  line-height: 1.4;
+  line-height: var(--line-height-body);
 }
 
 .none {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border: var(--guide-border, 1px solid var(--color-border));
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--guide-border, var(--border-width) solid var(--color-border));
   border-radius: var(--guide-radius, var(--radius));
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
@@ -110,7 +106,7 @@
 .none strong {
   color: var(--color-text);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .error {
@@ -121,9 +117,9 @@
 .fromMail {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border: var(--guide-border, 1px solid var(--color-border));
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--guide-border, var(--border-width) solid var(--color-border));
   border-radius: var(--guide-radius, var(--radius));
   color: var(--color-text-secondary);
 }
@@ -153,5 +149,5 @@
 .fromMail strong {
   color: var(--color-text);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }

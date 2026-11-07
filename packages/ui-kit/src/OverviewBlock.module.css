@@ -3,8 +3,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  margin-top: 9px;
-  border: 1px solid var(--color-border-strong);
+  margin-top: var(--space-2);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   padding: var(--space-5) var(--space-4) var(--space-3);
   background: var(--color-bg);
@@ -26,7 +26,7 @@
 /* Each piece on the frame line hides the line behind it. */
 .title,
 .onFrame {
-  padding: 0 6px;
+  padding: 0 var(--space-2);
   background: var(--color-bg);
 }
 
@@ -36,7 +36,7 @@
   gap: var(--space-2);
   margin: 0;
   font-size: var(--font-size-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .title svg {
@@ -47,7 +47,7 @@
   margin-left: auto;
   color: var(--color-accent);
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -74,7 +74,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   min-height: 30px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .step:first-child {

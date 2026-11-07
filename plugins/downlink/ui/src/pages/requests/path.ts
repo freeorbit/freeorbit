@@ -2,7 +2,7 @@ import type { RequestView } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
 import { dayMonth } from "../dates.ts";
-import type { FollowMode } from "./follow/followLines.ts";
+import { type FollowMode, openingFollow } from "./follow/followLines.ts";
 import { rowStatus } from "./wait/progressLines.ts";
 
 // The path along the top of an open request: what each stage says (DR-06 to DR-15).
@@ -41,4 +41,21 @@ export function stageStatus(id: string, view: RequestView | null, stage: Stage, 
   if (view.follow.canRemind) return { text: "Reminder offered", state: "none" };
   if (view.follow.canComplain) return { text: "Complaint offered", state: "none" };
   return { text: "If needed", state: "none" };
+}
+
+/**
+ * Where a stage on the path leads when pressed: Wait, or the follow-up letter
+ * a late request opens on. Null for a stage that cannot be opened, as before
+ * sending or once closed (TEST-009).
+ */
+export function pathTarget(id: string, view: RequestView | null, today: string): FollowMode | "wait" | null {
+  if (!view?.sentOn || view.follow.closed) return null;
+  if (id === "wait") return "wait";
+  if (id === "follow") return openingFollow(view, today) ?? (view.follow.canRemind ? "reminder" : view.follow.canComplain ? "complaint" : null);
+  return null;
+}
+
+/** The stage the path marks as open: Follow up, Wait once sent, else the step before sending (TEST-009). */
+export function openStage(stage: Stage, sent: boolean, atFollow: boolean): string {
+  return atFollow ? "follow" : sent ? "wait" : stage === "letter" ? "ask" : stage;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { onHandoverSent, openHandover, useHandoverTargets, type HandoverDone } from "@freeorbit/plugin-client";
-import { Button, Icon } from "@freeorbit/ui-kit";
+import { Button, Icon, Inset } from "@freeorbit/ui-kit";
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -43,7 +43,7 @@ export function useSendTo(busy: boolean) {
 function SentLine({ sent }: { sent: HandoverDone }) {
   const what = `${sent.sent} ${sent.sent === 1 ? "service" : "services"}`;
   return (
-    <div className={styles.sentLine} role="status">
+    <Inset className={styles.sentLine} role="status">
       <Icon name="done" />
       <span className={styles.sentTitle}>
         Sent {what} to {sent.toName}
@@ -59,6 +59,6 @@ function SentLine({ sent }: { sent: HandoverDone }) {
       >
         Open {sent.toName}
       </Button>
-    </div>
+    </Inset>
   );
 }

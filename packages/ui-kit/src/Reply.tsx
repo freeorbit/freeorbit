@@ -1,5 +1,6 @@
 import { replyBlocks, type ReplyBlock, type ReplySpan } from "./replyBlocks.ts";
 import styles from "./Reply.module.css";
+import { StepNumber } from "./StepNumber.tsx";
 
 /** Words, some of them bold. React draws them as text, never as markup. */
 function Spans({ spans }: { spans: ReplySpan[] }) {
@@ -40,7 +41,7 @@ function Block({ block }: { block: ReplyBlock }) {
         <ol className={styles.numbered}>
           {block.items.map((item, index) => (
             <li key={index}>
-              <span className={styles.badge}>{index + 1}</span>
+              <StepNumber>{index + 1}</StepNumber>
               <span>
                 <Spans spans={item} />
               </span>

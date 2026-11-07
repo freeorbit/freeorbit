@@ -32,7 +32,9 @@ impl From<io::Error> for Stop {
     }
 }
 
-/// Follows a few redirects, and never from https down to plain http.
+/// Follows a few redirects, and never from https down to plain http. It may
+/// reach another https host, which SEC-NET allows only because every file is
+/// pinned by size and SHA-256 and the request carries no user data (SEC-058).
 pub(crate) fn download_client() -> Result<Client, Stop> {
     let policy = Policy::custom(|attempt| {
         let dropped = attempt.previous().iter().any(|url| url.scheme() == "https")

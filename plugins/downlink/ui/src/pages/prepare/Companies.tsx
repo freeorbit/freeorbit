@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { commands, errorText, type Handover, type MyCompany, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, Icon, ErrorLine, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { countLine } from "../companyLines.ts";
@@ -69,7 +69,7 @@ export function Companies({
 
       <label className={styles.search}>
         <Icon name="search" />
-        <input
+        <TextField
           type="search"
           value={query}
           placeholder="Search the list of companies"

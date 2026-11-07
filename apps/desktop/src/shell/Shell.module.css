@@ -8,10 +8,10 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 1px;
+  gap: 0;
   box-sizing: border-box;
   width: var(--shell-width);
-  border-right: 1px solid var(--color-border-strong);
+  border-right: var(--border-width) solid var(--color-border-strong);
   padding: var(--space-3) var(--space-2);
   background: var(--color-shell);
 }
@@ -22,7 +22,7 @@
   gap: var(--space-2);
   margin: var(--space-1) var(--space-2) var(--space-4);
   font-size: var(--font-size-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 /* Section names as in Dolphin: grey, normal case. */
@@ -41,9 +41,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-small);
-  padding: 5px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   color: var(--color-text);
   text-decoration: none;
 }
@@ -57,7 +57,7 @@
 }
 
 .link:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 1px;
 }
 
@@ -92,16 +92,16 @@
   width: 32px;
   height: 32px;
   box-sizing: border-box;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius);
   padding: 0;
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  background: var(--assistant-toggle-fill, var(--color-surface-raised));
   color: var(--color-text-secondary);
   cursor: pointer;
 }
 
 .toggle:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 1px;
 }
 
@@ -138,7 +138,7 @@
   align-items: center;
   gap: var(--space-3);
   height: var(--statusbar-height);
-  border-top: 1px solid var(--color-border-strong);
+  border-top: var(--border-width) solid var(--color-border-strong);
   padding: 0 var(--space-4);
   background: var(--color-shell);
   color: var(--color-text-secondary);
@@ -184,7 +184,7 @@
   width: 160px;
   height: 8px;
   overflow: hidden;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-small);
   background: var(--color-bg);
 }

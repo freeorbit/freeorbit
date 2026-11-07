@@ -1,22 +1,7 @@
 import { useEffect, useState } from "react";
 
-import {
-  commands,
-  errorText,
-  openPart,
-  partHref,
-  unwrap,
-  usePolled,
-  type Finish as FinishState,
-  type JobSnapshot,
-  type MoveView,
-  type PrepareStatus,
-  type ProviderChoice,
-  type ScanStatus,
-  type Setup,
-  type Tell,
-} from "@freeorbit/plugin-client";
-import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader } from "@freeorbit/ui-kit";
+import { commands, errorText, unwrap, usePolled, type Finish as FinishState, type JobSnapshot, type MoveView, type PrepareStatus, type ProviderChoice, type ScanStatus, type Setup, type Tell, PartLink, openPart } from "@freeorbit/plugin-client";
+import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader, Panel } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../plugin.ts";
 import { jobMeta, watchState } from "../format.ts";
@@ -51,15 +36,9 @@ import styles from "./Overview.module.css";
 
 function partLink(part: string, label: string) {
   return (
-    <a
-      href={partHref(PLUGIN, part)}
-      onClick={(event) => {
-        event.preventDefault();
-        openPart(PLUGIN, part);
-      }}
-    >
+    <PartLink plugin={PLUGIN} part={part}>
       {label}
-    </a>
+    </PartLink>
   );
 }
 
@@ -135,7 +114,7 @@ export function Overview() {
   const overall = overallLine(partsDone, begun, focus);
 
   return (
-    <div>
+    <div className={styles.page}>
       <PageHeader
         path={[{ label: "Uplink" }]}
         title="Uplink"
@@ -145,7 +124,7 @@ export function Overview() {
         Each block is one part of the move. Suggested next is only a hint. The app does not change or delete anything
         in Gmail.
       </StepHelp>
-      <div className={styles.summary}>
+      <Panel inner className={styles.summary}>
         <div>
           <div className={styles.overallRow}>
             <span className={styles.summaryLabel}>Overall</span>
@@ -161,7 +140,7 @@ export function Overview() {
             {active ? `${active.title}. ${jobMeta(active)}` : "Nothing running"}
           </div>
         </div>
-      </div>
+      </Panel>
       <BlockGrid>
         <PrepareBlock status={status} picked={picked?.name} setup={setup} done={prepareDone} />
         <MoveBlock moveState={moveState} setup={setup} site={site} suggested={prepareDone && !moveState?.checkDone} />

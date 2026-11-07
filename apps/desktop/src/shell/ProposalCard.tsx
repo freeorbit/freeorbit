@@ -9,7 +9,7 @@ import {
   type ToolAsk,
   type ToolGap,
 } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, Guide, Icon, Status } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, Guide, Icon, Panel, Status } from "@freeorbit/ui-kit";
 
 import styles from "./ProposalCard.module.css";
 
@@ -68,7 +68,7 @@ function ToolQuestion({ pluginId, asking }: { pluginId: string; asking: ToolAsk 
       await unwrap(commands.answerToolAsk(pluginId, send));
     });
   return (
-    <div className={styles.question}>
+    <Panel inner className={styles.question}>
       <strong>{asking.label}?</strong>
       <p className={styles.note}>
         This goes to {asking.tool} on {new URL(asking.server).hostname}, and nothing else from your
@@ -89,7 +89,7 @@ function ToolQuestion({ pluginId, asking }: { pluginId: string; asking: ToolAsk 
       </div>
       <p className={styles.note}>You can change this for each plugin in the Catalog.</p>
       <ErrorLine text={error} />
-    </div>
+    </Panel>
   );
 }
 

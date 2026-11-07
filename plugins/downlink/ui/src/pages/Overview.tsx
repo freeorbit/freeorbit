@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-import { commands, errorText, openPart, type DownlinkOverview, type RequestRow, unwrap, usePolled } from "@freeorbit/plugin-client";
+import { commands, errorText, openPart, PartLink, type DownlinkOverview, type RequestRow, unwrap, usePolled } from "@freeorbit/plugin-client";
 import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../plugin.ts";
@@ -12,6 +12,7 @@ import { checksDue, closedLine } from "./requests/follow/followLines.ts";
 import { openRequests } from "./requests/opening.ts";
 import { companiesLine, dueSoon, lateRows, rowKey } from "./requests/rows.ts";
 import { today } from "./today.ts";
+import styles from "./Overview.module.css";
 
 /** A regulator's name after "and", such as "the Information Commissioner's Office". */
 function theName(name: string): string {
@@ -19,11 +20,11 @@ function theName(name: string): string {
 }
 
 /** A block's button: the suggested action on the suggested block, else Open, each on the request it names (MOD-062). */
-function blockAction(block: Suggestion["block"], next: Suggestion, first: RequestRow | undefined, disabled: boolean): ReactNode {
+function blockAction(block: Suggestion["block"], next: Suggestion, first: RequestRow | undefined): ReactNode {
   const suggested = next.block === block;
   const row = suggested ? (next.row ?? first) : first;
   return (
-    <Button variant={suggested ? "primary" : "quiet"} disabled={disabled} onClick={() => openRequests(PLUGIN, row ? rowKey(row) : null)}>
+    <Button variant={suggested ? "primary" : "quiet"} onClick={() => openRequests(PLUGIN, row ? rowKey(row) : null)}>
       {suggested ? next.action : "Open"}
     </Button>
   );
@@ -79,7 +80,7 @@ export function Overview() {
     : "Ask companies what they hold about you, and keep every deadline. Start with where you live.";
 
   return (
-    <div>
+    <div className={styles.page}>
       <PageHeader path={[{ label: "Downlink" }]} title="Downlink" lead={lead} />
       <StepHelp stepId="overview" title="About this plugin">
         Each block holds the requests at that stage. Downlink never sends anything for you: you send each letter and mark it
@@ -117,8 +118,19 @@ export function Overview() {
           suggested={next.block === "ask"}
           summary="Choose what to ask each company, read the letter, and send it yourself."
           steps={ask.length ? blockSteps(ask) : [{ label: "Requests", status: rows.length ? "All sent" : "Needs a company", state: rows.length ? "done" : "none" }]}
-          action={blockAction("ask", next, ask[0], rows.length === 0)}
-          note={rows.length === 0 ? "Needs a company first." : "Nothing is due until you send."}
+          action={blockAction("ask", next, ask[0])}
+          note={
+            rows.length === 0 ? (
+              <>
+                Needs a company first.{" "}
+                <PartLink plugin={PLUGIN} part="prepare">
+                  Go to Prepare
+                </PartLink>
+              </>
+            ) : (
+              "Nothing is due until you send."
+            )
+          }
         />
         <OverviewBlock
           title="Wait"
@@ -128,9 +140,9 @@ export function Overview() {
           suggested={next.block === "wait"}
           summary="Each company has until its due date to answer. Mark what they do as it happens."
           steps={wait.length ? blockSteps(wait) : [{ label: "Answers due", status: "Nothing sent yet", state: "none" }]}
-          action={blockAction("wait", next, wait[0], wait.length === 0)}
+          action={blockAction("wait", next, wait[0])}
           aside={more(wait, "due later")}
-          note="A late company moves to Follow up."
+          note={wait.length ? "A late company moves to Follow up." : "Starts when you mark a letter sent."}
         />
         <OverviewBlock
           title="Follow up"
@@ -140,7 +152,7 @@ export function Overview() {
           suggested={next.block === "follow"}
           summary="Remind a late company, complain to the regulator, or close a request."
           steps={[...followSteps(follow, now), { label: "Closed", status: closed.text, state: closed.state }]}
-          action={blockAction("follow", next, follow[0], follow.length === 0)}
+          action={blockAction("follow", next, follow[0])}
           aside={more(follow, "need you")}
           note={
             next.block === "follow" && next.action.startsWith("Remind")

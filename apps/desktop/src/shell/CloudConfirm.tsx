@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import { commands, errorText, unwrap } from "@freeorbit/plugin-client";
-import { ConfirmDialog } from "@freeorbit/ui-kit";
+import { ConfirmDialog, Inset } from "@freeorbit/ui-kit";
 
 import styles from "./CloudConfirm.module.css";
 
@@ -45,10 +45,10 @@ export function useCloudConfirm(onError: (text: string) => void): {
       onDismiss={() => setPending(null)}
     >
       <p>What you ask, and anything a button adds to your question, leaves this computer and goes to {pending.host}.</p>
-      <div className={styles.kept}>
+      <Inset className={styles.kept}>
         <p>Still stays here: everything you do not ask about or add.</p>
         <p>You can switch back to This computer at any time.</p>
-      </div>
+      </Inset>
     </ConfirmDialog>
   );
 

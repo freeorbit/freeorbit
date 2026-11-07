@@ -93,7 +93,21 @@ impl Gate {
                     .as_deref()
                     .is_some_and(|id| id.starts_with(&format!("{plugin_id}:")))
             })
-            .unwrap_or(false)
+            // A poisoned lock cannot say the job stopped, so it reads as busy (SEC-057).
+            .unwrap_or(true)
+    }
+
+    /// Wait until none of this plugin's jobs is running, for at most `limit`.
+    /// False when one still is, so a caller can refuse instead of going on.
+    pub fn wait_idle(&self, plugin_id: &str, limit: Duration) -> bool {
+        let started = std::time::Instant::now();
+        while self.busy_plugin(plugin_id) {
+            if started.elapsed() >= limit {
+                return false;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        true
     }
 
     fn wait(&self) {
@@ -418,4 +432,22 @@ pub fn flags_query(db: &Connection, plugin_id: &str) -> Result<PluginFlags, Core
         .optional()?;
     let (installed, enabled) = row.unwrap_or((false, false));
     Ok(PluginFlags { installed, enabled })
+}
+
+#[cfg(test)]
+mod gate_tests {
+    use super::*;
+
+    #[test]
+    fn a_plugin_still_running_is_waited_for_then_reported() {
+        let gate = Gate::new();
+        gate.set_busy(Some("sample:copy".to_owned()));
+        assert!(
+            !gate.wait_idle("sample", Duration::from_millis(30)),
+            "still running"
+        );
+        assert!(gate.wait_idle("other", Duration::from_millis(30)));
+        gate.set_busy(None);
+        assert!(gate.wait_idle("sample", Duration::from_millis(30)));
+    }
 }

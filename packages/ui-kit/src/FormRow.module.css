@@ -10,7 +10,7 @@
 }
 
 .label {
-  padding-top: 5px;
+  padding-top: var(--space-1);
   text-align: right;
 }
 
@@ -27,7 +27,7 @@
 }
 
 .note {
-  margin-top: 2px;
+  margin-top: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }

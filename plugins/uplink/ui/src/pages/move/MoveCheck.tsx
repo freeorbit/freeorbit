@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { CheckRow, CopyView, MoveItem } from "@freeorbit/plugin-client";
-import { Button, Icon, Pill } from "@freeorbit/ui-kit";
+import { Button, Icon, Panel, Pill, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { CopyCheckRows } from "./Copy.tsx";
@@ -162,7 +162,7 @@ function DifferenceRow({
   children: ReactNode;
 }) {
   return (
-    <div className={styles.diff}>
+    <Panel inner className={styles.diff}>
       <div className={styles.strong}>{title}</div>
       <p className={styles.quiet}>{help}</p>
       <div className={styles.row}>
@@ -171,7 +171,7 @@ function DifferenceRow({
           Accept and continue
         </Button>
       </div>
-    </div>
+    </Panel>
   );
 }
 
@@ -228,7 +228,7 @@ function CountField({
   }
   // The field stays usable while a count is saved, so typing keeps its focus.
   return (
-    <input
+    <TextField
       ref={field}
       className={styles.count}
       aria-label={label}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Inset } from "@freeorbit/ui-kit";
 
 import { today } from "../../today.ts";
 import { proofLines } from "./dueLines.ts";
@@ -49,10 +49,10 @@ export function IdBox({ view, onView }: { view: RequestView; onView: (next: Requ
 
   return (
     <div className={styles.idBox}>
-      <div className={styles.pausedNote}>
+      <Inset className={styles.pausedNote}>
         <Icon name="paused" size="medium" />
         <span>{lines.paused}</span>
-      </div>
+      </Inset>
       {replyOpen ? (
         <>
           <div className={styles.buttons}>

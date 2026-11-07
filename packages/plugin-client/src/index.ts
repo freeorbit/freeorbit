@@ -7,6 +7,7 @@ export {
   pickFolder,
   pickSaveTarget,
   type FileFilter,
+  copyText,
 } from "./desktop";
 export { useAction } from "./action";
 export {
@@ -28,6 +29,7 @@ export {
 export { useHiddenHelp } from "./help";
 export { errorText, formatBytes, isWebAddress, longDate, percent } from "./format";
 export { openPart, partHref } from "./parts";
+export { PartLink } from "./PartLink";
 export { usePolled, type PollHandlers } from "./polling";
 
 import type { CommandError } from "./bindings";

@@ -1,11 +1,11 @@
 /* A small framed tag, as Breeze draws one: a category, a version, a place. */
 .pill {
   display: inline-block;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-small);
-  padding: 0 6px;
+  padding: 0 var(--space-2);
   font-size: var(--font-size-small);
-  line-height: 18px;
+  line-height: var(--line-height-tight);
   white-space: nowrap;
 }
 

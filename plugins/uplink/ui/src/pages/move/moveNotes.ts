@@ -75,12 +75,12 @@ export function itemNote(status: ItemStatus, site: string, size: string): { note
   }
 }
 
-/** How a folder's count compares, in words. */
 /** Whether a copied folder's count at the provider matches the archive. */
 export function copyMatches(folder: CopyFolder) {
   return folder.state === "copied" && folder.counted !== null && folder.counted !== undefined && folder.counted === folder.count;
 }
 
+/** How a folder's count compares, in words. */
 export function copyResult(folder: CopyFolder, site: string) {
   if (folder.state !== "copied") return "Not copied yet.";
   if (folder.counted === null || folder.counted === undefined) return "Count again to check.";

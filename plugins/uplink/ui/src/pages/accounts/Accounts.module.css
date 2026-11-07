@@ -6,44 +6,11 @@
   min-height: 0;
 }
 
-.tabs {
-  display: flex;
-  gap: var(--space-5);
-  margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.tabs [role="tab"] {
-  margin-bottom: -1px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-body);
-  padding: var(--space-2) 0;
-  cursor: pointer;
-}
-
-.tabs [role="tab"][aria-selected="true"] {
-  color: var(--color-text);
-  border-bottom-color: var(--color-accent);
-}
-
 .checklist {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-}
-
-.tabActions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  align-self: center;
-  gap: var(--space-2);
-  margin-left: auto;
 }
 
 .saved {
@@ -53,17 +20,6 @@
   overflow-wrap: anywhere;
 }
 
-.tabStatus {
-  display: inline-flex;
-  margin-left: var(--space-1);
-  color: var(--color-text-muted);
-}
-
-.tabs [aria-selected="true"] .tabStatus {
-  color: var(--color-text);
-  font-weight: 600;
-}
-
 /* app-handover-sent: the line under the tabs once a hand-over went. */
 .sentLine {
   display: flex;
@@ -71,9 +27,6 @@
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-4);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface-raised);
   font-size: var(--font-size-small);
 }
 
@@ -82,7 +35,7 @@
 }
 
 .sentTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .sentDetail {

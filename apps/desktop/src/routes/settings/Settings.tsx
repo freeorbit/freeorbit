@@ -14,7 +14,7 @@ import {
   type DataFolder,
   type Look,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader, Segmented as SharedSegmented } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../appState.tsx";
 import { ToolServerRows } from "./ToolServerRows.tsx";
@@ -266,19 +266,12 @@ function Segmented({
   onChoose: (id: string) => void;
 }) {
   return (
-    <div className={styles.segment} role="radiogroup" aria-label={label}>
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          role="radio"
-          aria-checked={value === option.id}
-          disabled={busy}
-          onClick={() => onChoose(option.id)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <SharedSegmented
+      label={label}
+      options={options.map((option) => ({ value: option.id, label: option.label }))}
+      value={value}
+      disabled={busy}
+      onChange={onChoose}
+    />
   );
 }

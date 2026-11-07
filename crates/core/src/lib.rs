@@ -405,6 +405,19 @@ impl Core {
         Ok(())
     }
 
+    /// Pause a plugin's jobs and refuse unless they have stopped, before its
+    /// data or secrets go (SEC-057). A job stops at its next checkpoint, so a
+    /// long one is waited for, as for a backup.
+    pub(crate) fn stop_plugin_jobs(&self, plugin_id: &str) -> Result<(), CoreError> {
+        self.pause_plugin_jobs(plugin_id)?;
+        if !self.gate.wait_idle(plugin_id, IDLE_WAIT) {
+            return Err(CoreError::Refused(
+                "A job is still stopping. Try again in a moment.".into(),
+            ));
+        }
+        Ok(())
+    }
+
     /// Pause every plugin's jobs and wait until none is running.
     pub fn pause_all_jobs(&self) -> Result<(), CoreError> {
         let ids: Vec<String> = self

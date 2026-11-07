@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, type CloseOutcome, type DefaultCheck, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, Choices, ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, Choices, ConfirmDialog, DateField, ErrorLine, Icon, Panel, Segmented, TextArea } from "@freeorbit/ui-kit";
 
 import { shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
@@ -73,7 +73,7 @@ export function CloseDialog({
             ))}
           </Choices>
         </div>
-        <textarea
+        <TextArea
           className={requestStyles.correction}
           aria-label="A note"
           placeholder="A note, if you want one"
@@ -82,7 +82,7 @@ export function CloseDialog({
           onChange={(event) => setNote(event.target.value)}
         />
         {offersCheck && (
-          <div className={styles.checkBox}>
+          <Panel inner className={styles.checkBox}>
             <span className={styles.checkHead}>
               <Icon name="calendar" size="medium" />
               Check again later
@@ -91,32 +91,27 @@ export function CloseDialog({
               {`This was a deletion. Pick a day to ask ${name} what it still holds. The overview lists it from that day.`}
             </p>
             <div className={styles.checkRow}>
-              <span className={styles.seg} role="group" aria-label="Check again later">
-                {(
-                  [
-                    ["default", suggested ? `In ${suggested.months} months` : "The usual day"],
-                    ["pick", "Pick a date"],
-                    ["none", "No check"],
-                  ] as const
-                ).map(([value, label]) => (
-                  <button key={value} type="button" className={styles.segItem} aria-pressed={check === value} onClick={() => setCheck(value)}>
-                    {label}
-                  </button>
-                ))}
-              </span>
+              <Segmented
+                label="Check again later"
+                options={[
+                  { value: "default", label: suggested ? `In ${suggested.months} months` : "The usual day" },
+                  { value: "pick", label: "Pick a date" },
+                  { value: "none", label: "No check" },
+                ]}
+                value={check}
+                onChange={setCheck}
+              />
               {check === "default" && suggested && <span className={styles.faint}>{shortDate(suggested.on)}</span>}
               {check === "pick" && (
-                <input
-                  type="date"
-                  aria-label="The day to check again"
-                  className={requestStyles.input}
+                <DateField optional
+                  label="The day to check again"
                   min={today()}
                   value={picked}
-                  onChange={(event) => setPicked(event.target.value)}
+                  onChange={(day) => setPicked(day)}
                 />
               )}
             </div>
-          </div>
+          </Panel>
         )}
       </div>
       <ErrorLine text={error ?? (offersCheck ? suggestError : null)} />

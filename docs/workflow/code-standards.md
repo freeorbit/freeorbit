@@ -58,6 +58,11 @@ Nobody adds a rule here without a finding Ken accepted.
   - A plugin builds its own piece only for a use that is its alone, such as a business rule the piece shows. Its comment says why the ui-kit piece does not fit.
   - A ui-kit piece that lacks a size or a state gets it in the ui-kit, not in the page.
   - `pnpm check` fails on a page style that draws a framed control, and on a control drawn two ways in the frames.
+- **CS-THEME.** Look values are tokens, read by tier, as [theming.md](../design/theming.md) says (added 2026-11-08, Ken's call for looks and themes).
+  - A page or plugin style reads semantic tokens only. Raw values are for layout only: corners, borders, shadows, weights, letter spacing, line heights, small spacing, and motion are tokens.
+  - A ui-kit piece reads its own component tokens and semantic ones, never a primitive or another piece's.
+  - A plugin defines no color, radius, or border token of its own.
+  - No markup or behavior depends on which look is active.
 - **CS-STATUS.** A status on a screen comes from the state it names, and a placeholder has a comment and a chunk (added 2026-11-02).
 - **CS-DEAD.** No unused code or dependency (added 2026-11-02). A feature that is removed takes its helpers, styles, docs, and tests with it.
 - **CS-TYPES.** A guideline, not a hard rule (added 2026-11-02). Group types and constants by feature, not by kind.
@@ -73,6 +78,7 @@ Nobody adds a rule here without a finding Ken accepted.
 - **SEC-PATH.** A path built from input (an archive entry, a file name, a setting) cannot leave the folder it is meant for. Archive entries are checked for `..`, absolute paths, and links.
 - **SEC-PARSE.** Parsing untrusted input (mbox, zip, vCard, iCalendar, headers, server replies) has a limit on size, depth, and count, and does not panic on bad input.
 - **SEC-NET.** Network calls use TLS and verify certificates, and only reach a host the plugin's manifest lists or the user entered. Plain http is only for this computer or, where a decision allows it, the private network. A redirect cannot move a request to another host.
+  - The one exception is a public download pinned by size and SHA-256, such as a model or its runner. It may follow https redirects, since the file is checked before use and the request carries no user data (changed 2026-11-08, SEC-058).
 - **SEC-PROMPT.** Text that comes from outside the app and reaches a model is sent as marked data, never as the user's words, and has a length limit (added 2026-11-02). Nothing a model is sent holds a key, a password, or another secret (added 2026-11-06, STD-011).
 - **SEC-MODEL.** A model that reads outside text holds no file or shell tool, whether it runs in the app or in a tool of ours. What it returns is written by our code, for names our code chose (added 2026-11-03).
 - **SEC-SECRET.** Credentials live only in the OS keychain. They are not written to SQLite, logs, backups, exports, or error text. Personal data, such as mail text, addresses, and service names, is not written to logs or error text either. No secret is committed to the repo.

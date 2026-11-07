@@ -6,7 +6,7 @@ import {
   pickSaveTarget,
   unwrap,
   useAction,
-  type GmailServiceAdded,
+  type ServiceAdded,
   type ScanStatus,
 } from "@freeorbit/plugin-client";
 
@@ -41,8 +41,8 @@ export function useChecklistActions(setStatus: (status: ScanStatus) => void) {
     }
   }
 
-  async function addService(name: string): Promise<GmailServiceAdded | null> {
-    let added: GmailServiceAdded | null = null;
+  async function addService(name: string): Promise<ServiceAdded | null> {
+    let added: ServiceAdded | null = null;
     await run(async () => {
       const result = await unwrap(commands.uplinkAddService(name));
       setStatus(result.scan);

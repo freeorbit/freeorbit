@@ -9,7 +9,7 @@
 .title {
   margin: 0 0 var(--space-3);
   font-size: var(--font-size-lead);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .form {
@@ -17,7 +17,7 @@
 }
 
 .lawName {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
   margin-right: var(--space-2);
 }
 
@@ -48,17 +48,13 @@
 .notCovered {
   max-width: 640px;
   margin-top: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
 
 .notCoveredTitle {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .notCoveredTitle :global(svg) {

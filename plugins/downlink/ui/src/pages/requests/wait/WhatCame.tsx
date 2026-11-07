@@ -1,5 +1,5 @@
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { ErrorLine } from "@freeorbit/ui-kit";
+import { Checkbox, ErrorLine } from "@freeorbit/ui-kit";
 
 import { today } from "../../today.ts";
 import { ReplyAsk } from "../assistant.tsx";
@@ -29,7 +29,7 @@ export function WhatCame({ view, onView }: { view: RequestView; onView: (next: R
       <div className={styles.whatCame}>
         {view.answerItems.map((item, index) => (
           <label key={item}>
-            <input type="checkbox" checked={ticks.includes(index)} disabled={busy} onChange={() => void toggle(index)} />
+            <Checkbox checked={ticks.includes(index)} disabled={busy} onChange={() => void toggle(index)} />
             {item}
           </label>
         ))}

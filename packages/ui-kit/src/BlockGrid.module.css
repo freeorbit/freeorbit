@@ -1,11 +1,16 @@
 .grid {
   display: grid;
+  /* The blocks share the page's height, as the frames' `.blocks`. */
+  flex: 1 0 auto;
+  grid-auto-rows: 1fr;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-5) var(--space-4);
 }
 
 @media (max-width: 1100px) {
   .grid {
+    flex: none;
+    grid-auto-rows: auto;
     grid-template-columns: 1fr;
   }
 }

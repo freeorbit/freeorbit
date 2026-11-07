@@ -10,7 +10,7 @@ import {
   type OwnGuide,
   type ServiceGuide as Loaded,
 } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, guideHolds, Icon } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, guideHolds, Icon, Segmented, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { webAddress } from "./webAddress.ts";
 import styles from "./GuideEditor.module.css";
@@ -150,7 +150,7 @@ function TaskNameRow({
         <label className={styles.lead} htmlFor="task-name">
           Task name
         </label>
-        <input id="task-name" className={styles.field} value={name} onChange={(event) => onName(event.target.value)} />
+        <TextField id="task-name" className={styles.field} value={name} onChange={(event) => onName(event.target.value)} />
         <button type="button" className={styles.add} disabled={busy} onClick={() => setRemoving(true)}>
           Remove this task
         </button>
@@ -252,24 +252,20 @@ export function GuideEditor({
     <div className={styles.editor}>
       {tab.added && <TaskNameRow label={tab.label} name={name} busy={busy} onName={setName} onRemove={() => void remove()} />}
       <div className={styles.mode}>
-        <span className={styles.switch} role="group" aria-label="Kind of guide">
-          {(["sections", "note"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={mode === value ? `${styles.option} ${styles.on}` : styles.option}
-              aria-pressed={mode === value}
-              onClick={() => setMode(value)}
-            >
-              {value === "sections" ? "Sections" : "One note"}
-            </button>
-          ))}
-        </span>
+        <Segmented
+          label="Kind of guide"
+          options={[
+            { value: "sections", label: "Sections" },
+            { value: "note", label: "One note" },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
         <span className={styles.lead}>{lead}</span>
       </div>
 
       {mode === "note" ? (
-        <textarea
+        <TextArea
           className={`${styles.field} ${styles.note}`}
           aria-label="Your note"
           placeholder="Paste or write what you found"
@@ -331,7 +327,10 @@ export function GuideEditor({
   );
 }
 
-/** One section's fields in the editor. */
+/** How a section editor changes its section. */
+type SectionUpdate = (update: (section: DraftSection) => DraftSection) => void;
+
+/** One section being edited: its head row, then its text or steps and its link buttons while open (MOD-096). */
 function SectionEditor({
   section,
   first,
@@ -346,87 +345,18 @@ function SectionEditor({
   first: boolean;
   last: boolean;
   tried: boolean;
-  onChange: (update: (section: DraftSection) => DraftSection) => void;
+  onChange: SectionUpdate;
   onForm: (form: DraftSection["form"]) => void;
   onMove: (by: -1 | 1) => void;
   onRemove: () => void;
 }) {
-  const name = section.heading.trim() || "this section";
-  const links = section.links.filter((link) => !blankLink(link)).length;
-  const summary = guideHolds(section.form === "steps" ? section.steps.length : null, links);
-
-  function setStep(n: number, value: string) {
-    onChange((s) => ({ ...s, steps: s.steps.map((step, i) => (i === n ? value : step)) }));
-  }
-
-  function setLink(n: number, update: Partial<DraftLink>) {
-    onChange((s) => ({ ...s, links: s.links.map((link, i) => (i === n ? { ...link, ...update } : link)) }));
-  }
-
   return (
     <section className={styles.section}>
-      <div className={section.open ? `${styles.head} ${styles.headOpen}` : styles.head}>
-        <button
-          type="button"
-          className={styles.chevron}
-          aria-expanded={section.open}
-          aria-label={section.open ? `Close ${name}` : `Open ${name}`}
-          onClick={() => onChange((s) => ({ ...s, open: !s.open }))}
-        >
-          <Icon name={section.open ? "expanded" : "next"} />
-        </button>
-        {section.open ? (
-          <>
-            <input
-              className={`${styles.field} ${styles.heading}`}
-              aria-label="Heading"
-              placeholder="Heading"
-              value={section.heading}
-              autoFocus={section.heading === "" && section.text === "" && section.links.length === 0}
-              onChange={(event) => onChange((s) => ({ ...s, heading: event.target.value }))}
-            />
-            <span className={styles.switch} role="group" aria-label="How the text shows">
-              {(["paragraph", "steps"] as const).map((form) => (
-                <button
-                  key={form}
-                  type="button"
-                  className={section.form === form ? `${styles.option} ${styles.on}` : styles.option}
-                  aria-pressed={section.form === form}
-                  onClick={() => onForm(form)}
-                >
-                  {form === "paragraph" ? "Paragraph" : "Steps"}
-                </button>
-              ))}
-            </span>
-            <span className={styles.grow} />
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              className={styles.title}
-              onClick={() => onChange((s) => ({ ...s, open: true }))}
-            >
-              {section.heading.trim() || "No heading"}
-            </button>
-            {summary && <span className={styles.holds}>{summary}</span>}
-          </>
-        )}
-        <Button size="square" aria-label={`Move ${name} up`} disabled={first} onClick={() => onMove(-1)}>
-          ↑
-        </Button>
-        <Button size="square" aria-label={`Move ${name} down`} disabled={last} onClick={() => onMove(1)}>
-          ↓
-        </Button>
-        <button type="button" className={styles.quiet} onClick={onRemove}>
-          Remove
-        </button>
-      </div>
-
+      <SectionHead section={section} first={first} last={last} onChange={onChange} onForm={onForm} onMove={onMove} onRemove={onRemove} />
       {section.open && (
         <div className={styles.body}>
           {section.form === "paragraph" ? (
-            <textarea
+            <TextArea
               className={styles.field}
               aria-label="Text"
               placeholder="What to do here"
@@ -435,87 +365,173 @@ function SectionEditor({
               onChange={(event) => onChange((s) => ({ ...s, text: event.target.value }))}
             />
           ) : (
-            <>
-              <ol className={styles.steps}>
-                {section.steps.map((step, n) => (
-                  <li key={n} className={styles.step}>
-                    <span className={styles.badge} aria-hidden="true">
-                      {n + 1}
-                    </span>
-                    <input
-                      className={styles.field}
-                      aria-label={`Step ${n + 1}`}
-                      value={step}
-                      onChange={(event) => setStep(n, event.target.value)}
-                    />
-                    <button
-                      type="button"
-                      className={styles.cross}
-                      aria-label={`Remove step ${n + 1}`}
-                      onClick={() => onChange((s) => ({ ...s, steps: s.steps.filter((_, i) => i !== n) }))}
-                    >
-                      ×
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <span>
-                <button
-                  type="button"
-                  className={styles.add}
-                  onClick={() => onChange((s) => ({ ...s, steps: [...s.steps, ""] }))}
-                >
-                  + Add a step
-                </button>
-              </span>
-            </>
+            <StepRows steps={section.steps} onChange={onChange} />
           )}
-
-          {section.links.map((link, n) => {
-            const typed = link.address.trim() !== "";
-            const wrong = badAddress(link) && (typed || tried);
-            return (
-              <div key={link.key} className={styles.linkRow}>
-                <input
-                  className={`${styles.field} ${styles.label}`}
-                  aria-label="Button label"
-                  placeholder="Button label"
-                  value={link.label}
-                  onChange={(event) => setLink(n, { label: event.target.value })}
-                />
-                <span className={styles.address}>
-                  <input
-                    className={wrong ? `${styles.field} ${styles.wrong}` : styles.field}
-                    aria-label="Web address"
-                    aria-invalid={wrong}
-                    placeholder="https://"
-                    value={link.address}
-                    onChange={(event) => setLink(n, { address: event.target.value })}
-                  />
-                  {wrong && <span className={styles.fieldError}>Use a web address</span>}
-                </span>
-                <button
-                  type="button"
-                  className={styles.cross}
-                  aria-label={`Remove the button ${link.label.trim() || n + 1}`}
-                  onClick={() => onChange((s) => ({ ...s, links: s.links.filter((_, i) => i !== n) }))}
-                >
-                  ×
-                </button>
-              </div>
-            );
-          })}
-          <span>
-            <button
-              type="button"
-              className={styles.add}
-              onClick={() => onChange((s) => ({ ...s, links: [...s.links, { key: key(), label: "", address: "" }] }))}
-            >
-              + Add a link button
-            </button>
-          </span>
+          <LinkRows links={section.links} tried={tried} onChange={onChange} />
         </div>
       )}
     </section>
+  );
+}
+
+/** A section's head: open or closed, its heading and form while open, and moving or removing it. */
+function SectionHead({
+  section,
+  first,
+  last,
+  onChange,
+  onForm,
+  onMove,
+  onRemove,
+}: {
+  section: DraftSection;
+  first: boolean;
+  last: boolean;
+  onChange: SectionUpdate;
+  onForm: (form: DraftSection["form"]) => void;
+  onMove: (by: -1 | 1) => void;
+  onRemove: () => void;
+}) {
+  const name = section.heading.trim() || "this section";
+  const links = section.links.filter((link) => !blankLink(link)).length;
+  const summary = guideHolds(section.form === "steps" ? section.steps.length : null, links);
+  return (
+    <div className={section.open ? `${styles.head} ${styles.headOpen}` : styles.head}>
+      <button
+        type="button"
+        className={styles.chevron}
+        aria-expanded={section.open}
+        aria-label={section.open ? `Close ${name}` : `Open ${name}`}
+        onClick={() => onChange((s) => ({ ...s, open: !s.open }))}
+      >
+        <Icon name={section.open ? "expanded" : "next"} />
+      </button>
+      {section.open ? (
+        <>
+          <TextField
+            className={`${styles.field} ${styles.heading}`}
+            aria-label="Heading"
+            placeholder="Heading"
+            value={section.heading}
+            autoFocus={section.heading === "" && section.text === "" && section.links.length === 0}
+            onChange={(event) => onChange((s) => ({ ...s, heading: event.target.value }))}
+          />
+          <Segmented
+            label="How the text shows"
+            options={[
+              { value: "paragraph", label: "Paragraph" },
+              { value: "steps", label: "Steps" },
+            ]}
+            value={section.form}
+            onChange={onForm}
+          />
+          <span className={styles.grow} />
+        </>
+      ) : (
+        <>
+          <button type="button" className={styles.title} onClick={() => onChange((s) => ({ ...s, open: true }))}>
+            {section.heading.trim() || "No heading"}
+          </button>
+          {summary && <span className={styles.holds}>{summary}</span>}
+        </>
+      )}
+      <Button size="square" aria-label={`Move ${name} up`} disabled={first} onClick={() => onMove(-1)}>
+        ↑
+      </Button>
+      <Button size="square" aria-label={`Move ${name} down`} disabled={last} onClick={() => onMove(1)}>
+        ↓
+      </Button>
+      <button type="button" className={styles.quiet} onClick={onRemove}>
+        Remove
+      </button>
+    </div>
+  );
+}
+
+/** A section's numbered steps, each a field with a cross, and Add a step. */
+function StepRows({ steps, onChange }: { steps: string[]; onChange: SectionUpdate }) {
+  return (
+    <>
+      <ol className={styles.steps}>
+        {steps.map((step, n) => (
+          <li key={n} className={styles.step}>
+            <StepNumber>{n + 1}</StepNumber>
+            <TextField
+              className={styles.field}
+              aria-label={`Step ${n + 1}`}
+              value={step}
+              onChange={(event) => onChange((s) => ({ ...s, steps: s.steps.map((old, i) => (i === n ? event.target.value : old)) }))}
+            />
+            <button
+              type="button"
+              className={styles.cross}
+              aria-label={`Remove step ${n + 1}`}
+              onClick={() => onChange((s) => ({ ...s, steps: s.steps.filter((_, i) => i !== n) }))}
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ol>
+      <span>
+        <button type="button" className={styles.add} onClick={() => onChange((s) => ({ ...s, steps: [...s.steps, ""] }))}>
+          + Add a step
+        </button>
+      </span>
+    </>
+  );
+}
+
+/** A section's link buttons, each a label and a web address, and Add a link button. */
+function LinkRows({ links, tried, onChange }: { links: DraftLink[]; tried: boolean; onChange: SectionUpdate }) {
+  function setLink(n: number, update: Partial<DraftLink>) {
+    onChange((s) => ({ ...s, links: s.links.map((link, i) => (i === n ? { ...link, ...update } : link)) }));
+  }
+  return (
+    <>
+      {links.map((link, n) => {
+        const typed = link.address.trim() !== "";
+        const wrong = badAddress(link) && (typed || tried);
+        return (
+          <div key={link.key} className={styles.linkRow}>
+            <TextField
+              className={`${styles.field} ${styles.label}`}
+              aria-label="Button label"
+              placeholder="Button label"
+              value={link.label}
+              onChange={(event) => setLink(n, { label: event.target.value })}
+            />
+            <span className={styles.address}>
+              <TextField
+                className={styles.field}
+                invalid={Boolean(wrong)}
+                aria-label="Web address"
+                placeholder="https://"
+                value={link.address}
+                onChange={(event) => setLink(n, { address: event.target.value })}
+              />
+              {wrong && <span className={styles.fieldError}>Use a web address</span>}
+            </span>
+            <button
+              type="button"
+              className={styles.cross}
+              aria-label={`Remove the button ${link.label.trim() || n + 1}`}
+              onClick={() => onChange((s) => ({ ...s, links: s.links.filter((_, i) => i !== n) }))}
+            >
+              ×
+            </button>
+          </div>
+        );
+      })}
+      <span>
+        <button
+          type="button"
+          className={styles.add}
+          onClick={() => onChange((s) => ({ ...s, links: [...s.links, { key: key(), label: "", address: "" }] }))}
+        >
+          + Add a link button
+        </button>
+      </span>
+    </>
   );
 }

@@ -8,7 +8,7 @@ import {
   type Person as TellPerson,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ErrorLine, Icon, Rows, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../StepHelp.tsx";
@@ -157,7 +157,7 @@ function PickList({
           {picked} of {pickable} picked
         </span>
       </div>
-      <input
+      <TextField
         className={styles.input}
         aria-label="Search contacts"
         placeholder={`Search ${tell.people.length} contacts`}
@@ -173,7 +173,7 @@ function PickList({
         </button>
         <span className={styles.hint}>From the contacts in your archive</span>
       </div>
-      <div className={styles.rows}>
+      <Rows className={styles.rows}>
         {shown.length === 0 && <p className={styles.quiet}>No contacts match.</p>}
         {shown.map((person, n) => (
           <PersonRow
@@ -185,7 +185,7 @@ function PickList({
             }
           />
         ))}
-      </div>
+      </Rows>
       {noEmail > 0 && (
         <p className={styles.hint}>
           {noEmail} {noEmail === 1 ? "contact has" : "contacts have"} no email address and cannot be told.
@@ -235,7 +235,7 @@ function MessageBox({
       <label className={styles.fieldLabel} htmlFor="tell-subject">
         Subject
       </label>
-      <input
+      <TextField
         id="tell-subject"
         className={styles.input}
         value={subject}
@@ -257,7 +257,7 @@ function MessageBox({
             </Button>
           ))}
       </div>
-      <textarea
+      <TextArea
         id="tell-body"
         className={styles.body}
         value={body}
@@ -373,7 +373,7 @@ function GuidedSteps({
   return (
     <ol className={styles.steps}>
       <li>
-        <span className={styles.badge}>1</span>
+        <StepNumber>1</StepNumber>
         <Button size="small" disabled={!tell.composeUrl} onClick={() => tell.composeUrl && void openWebAddress(tell.composeUrl)}>
           Open {site}'s new message
           <Icon name="external" size="small" />
@@ -381,20 +381,20 @@ function GuidedSteps({
         <span className={styles.hint}>at {site}</span>
       </li>
       <li>
-        <span className={styles.badge}>2</span>
+        <StepNumber>2</StepNumber>
         <Button disabled={pending.length === 0} onClick={() => void onCopy("addresses", pending.map((p) => p.email).join(", "))}>
           {copied === "addresses" ? "Copied" : "Copy the addresses"}
         </Button>
         <span className={styles.hint}>paste all {pending.length} into Bcc, so people do not see each other</span>
       </li>
       <li>
-        <span className={styles.badge}>3</span>
+        <StepNumber>3</StepNumber>
         <Button onClick={() => void onCopy("subject", subject)}>{copied === "subject" ? "Copied" : "Copy the subject"}</Button>
         <Button onClick={() => void onCopy("message", body)}>{copied === "message" ? "Copied" : "Copy the message"}</Button>
         <span className={styles.hint}>paste them, then send at {site}</span>
       </li>
       <li>
-        <span className={styles.badge}>4</span>
+        <StepNumber>4</StepNumber>
         <Button variant="primary" disabled={busy || pending.length === 0} onClick={onTold}>
           I sent it to {pending.length} {pending.length === 1 ? "person" : "people"}
         </Button>
@@ -408,7 +408,7 @@ function PersonRow({ person, busy, onToggle }: { person: TellPerson; busy: boole
   const tag = person.outcome === "sent" ? "Sent" : person.outcome === "told" ? "Told" : person.outcome === "failed" ? "Failed" : null;
   return (
     <label className={person.email ? styles.person : `${styles.person} ${styles.off}`}>
-      <input type="checkbox" checked={person.picked} disabled={busy || !person.email} onChange={onToggle} />
+      <Checkbox checked={person.picked} disabled={busy || !person.email} onChange={onToggle} />
       <span className={styles.who}>
         <span className={styles.strong}>{person.name}</span>
         <span className={styles.hint}>{person.email ?? "No email address"}</span>

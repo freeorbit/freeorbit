@@ -31,14 +31,14 @@
   flex-wrap: wrap;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 
 .detailTitle {
   margin: 0;
   font-size: var(--font-size-lead);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .editing {

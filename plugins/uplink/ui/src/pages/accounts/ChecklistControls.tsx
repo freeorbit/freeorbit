@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
-
-import { Button, Icon, Status, useCloseOnOutside } from "@freeorbit/ui-kit";
+import { Button, Panel, Select, Status } from "@freeorbit/ui-kit";
 import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
 
 import styles from "./ChecklistControls.module.css";
@@ -28,7 +26,7 @@ export function Progress({ rows, active }: { rows: FoundService[]; active: strin
   for (const row of rows) counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
   const summary = STATUS_COUNTS.map((status) => `${status.label} ${counts.get(status.id) ?? 0}`).join(", ");
   return (
-    <div className={styles.progress}>
+    <Panel inner className={styles.progress}>
       <div className={styles.bar} role="img" aria-label={summary}>
         {STATUS_COUNTS.filter((status) => status.segment).map((status) => (
           <span
@@ -50,24 +48,11 @@ export function Progress({ rows, active }: { rows: FoundService[]; active: strin
           );
         })}
       </div>
-    </div>
+    </Panel>
   );
 }
 
-/** Close an open menu on a click outside its box or on Escape. */
-function useCloseOnAway(open: boolean, setOpen: (open: boolean) => void, box: RefObject<HTMLDivElement | null>) {
-  useCloseOnOutside(open, setOpen, box);
-  useEffect(() => {
-    if (!open) return;
-    function key(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
-  }, [open, setOpen]);
-}
-
-/** A filter button that opens a menu of choices, with a tick on the current one. */
+/** A filter for the checklist, as a small menu (CS-SHARE). */
 export function FilterMenu({
   label,
   value,
@@ -79,44 +64,14 @@ export function FilterMenu({
   options: { id: string; label: string }[];
   onChange: (id: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const current = options.find((option) => option.id === value)?.label ?? value;
-  useCloseOnAway(open, setOpen, box);
-
   return (
-    <div className={styles.menuBox} ref={box}>
-      <Button
-        size="small"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={label}
-        onClick={() => setOpen((shown) => !shown)}
-      >
-        {current}
-        <Icon name="expanded" size="small" />
-      </Button>
-      {open && (
-        <div role="menu" className={styles.menu} aria-label={label}>
-          {options.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              role="menuitemradio"
-              aria-checked={option.id === value}
-              className={option.id === value ? `${styles.menuItem} ${styles.menuCurrent}` : styles.menuItem}
-              onClick={() => {
-                setOpen(false);
-                onChange(option.id);
-              }}
-            >
-              <span>{option.label}</span>
-              {option.id === value && <span className={styles.tick}>✓</span>}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <Select
+      look="small"
+      label={label}
+      value={value}
+      options={options.map((option) => ({ value: option.id, label: option.label }))}
+      onChange={onChange}
+    />
   );
 }
 
@@ -158,43 +113,15 @@ export function CategoryMenu({
   busy: boolean;
   onPick: (categoryId: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useCloseOnAway(open, setOpen, box);
-
   return (
-    <div className={styles.menuBox} ref={box}>
-      <button
-        type="button"
-        className={styles.menuLink}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        disabled={busy}
-        onClick={() => setOpen((value) => !value)}
-      >
-        Change category
-        <Icon name="expanded" />
-      </button>
-      {open && (
-        <div role="menu" className={styles.menu}>
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              role="menuitemradio"
-              aria-checked={category.id === current}
-              className={category.id === current ? `${styles.menuItem} ${styles.menuCurrent}` : styles.menuItem}
-              onClick={() => {
-                setOpen(false);
-                if (category.id !== current) onPick(category.id);
-              }}
-            >
-              <span>{category.label}</span>
-              {category.id === current && <span className={styles.tick}>✓</span>}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <Select
+      look="text"
+      label="Change category"
+      shows="Change category"
+      value={current}
+      disabled={busy}
+      options={categories.map((category) => ({ value: category.id, label: category.label }))}
+      onChange={onPick}
+    />
   );
 }

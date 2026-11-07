@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { JourneyPlace, PluginCatalogCopy, PluginSummary_Serialize as PluginSummary } from "@freeorbit/plugin-client";
-import { Button, InfoList, InfoRow, Pill, SectionLabel } from "@freeorbit/ui-kit";
+import { Button, InfoList, InfoRow, Inset, Pill, SectionLabel } from "@freeorbit/ui-kit";
 
 import { permissionLines } from "../permissionLines.ts";
 import { ToolUses } from "./ToolUses.tsx";
@@ -67,7 +67,7 @@ export function PluginDetail({
         <Pill tone="accent">Works without AI</Pill>
       </div>
       {plugin.installed && (
-        <div className={styles.move}>
+        <Inset className={styles.move}>
           <div className={styles.moveText}>
             <div className={styles.moveTitle}>Your move</div>
             <p className={styles.moveDetail}>{moveDetail(place, plugin.manifest.id, partLabel)}</p>
@@ -75,7 +75,7 @@ export function PluginDetail({
           <Button variant="primary" onClick={onOpen} disabled={busy}>
             Open
           </Button>
-        </div>
+        </Inset>
       )}
       <WhatItUses plugin={plugin} declined={declined} onToggleLine={onToggleLine} />
       {plugin.installed && <ToolUses pluginId={plugin.manifest.id} />}
@@ -197,7 +197,7 @@ function TurnedOff({
       {asking ? (
         <NewLines name={name} lines={newLines} busy={busy} onAccept={onAccept} />
       ) : (
-        <div className={styles.kept}>
+        <Inset className={styles.kept}>
           <div>
             <div className={styles.keptTitle}>Your data is kept</div>
             <p className={styles.keptDetail}>{turnedOff}</p>
@@ -205,7 +205,7 @@ function TurnedOff({
           <Button variant="primary" onClick={onTurnOn} disabled={busy}>
             Turn on
           </Button>
-        </div>
+        </Inset>
       )}
       <div className={styles.uses}>
         <SectionLabel>While it is off</SectionLabel>

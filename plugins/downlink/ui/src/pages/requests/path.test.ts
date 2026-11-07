@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { RequestView } from "@freeorbit/plugin-client";
 
-import { closedWait, stageStatus } from "./path.ts";
+import { closedWait, openStage, pathTarget, stageStatus } from "./path.ts";
 
 const view = (over: object, follow: object = {}) =>
   ({
@@ -49,4 +49,21 @@ test("the Follow up stage says the letter open, what was sent, or what is offere
   assert.deepEqual(stageStatus("follow", view({}, { canRemind: true, canComplain: true }), "ask", null), { text: "Reminder offered", state: "none" });
   assert.deepEqual(stageStatus("follow", view({}, { canComplain: true }), "ask", null), { text: "Complaint offered", state: "none" });
   assert.deepEqual(stageStatus("follow", view({}), "ask", null), { text: "If needed", state: "none" });
+});
+
+test("a stage leads somewhere only once the letter is sent and the request is open (TEST-009)", () => {
+  const today = "2026-05-14";
+  assert.equal(pathTarget("wait", view({ sentOn: null }), today), null);
+  assert.equal(pathTarget("wait", view({}), today), "wait");
+  assert.equal(pathTarget("ask", view({}), today), null);
+  assert.equal(pathTarget("wait", view({}, { closed }), today), null);
+  assert.equal(pathTarget("follow", view({}, { canComplain: true }), today), "complaint");
+  assert.equal(pathTarget("follow", view({}), today), null);
+});
+
+test("the open stage is Follow up, then Wait once sent, then the step before (TEST-009)", () => {
+  assert.equal(openStage("letter", false, false), "ask");
+  assert.equal(openStage("send", false, false), "send");
+  assert.equal(openStage("send", true, false), "wait");
+  assert.equal(openStage("send", true, true), "follow");
 });

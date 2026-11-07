@@ -7,7 +7,7 @@ import {
   type MoveProvider,
   type MoveView,
 } from "@freeorbit/plugin-client";
-import { Button, Icon, Pill } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../ConnectForm.tsx";
@@ -144,8 +144,7 @@ function Ready({
         </div>
         {copy.folders.map((folder) => (
           <label key={folder.name} className={folder.included ? styles.choice : `${styles.choice} ${styles.off}`}>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={folder.included}
               disabled={busy}
               onChange={() =>

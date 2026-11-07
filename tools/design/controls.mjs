@@ -3,7 +3,8 @@
 // everywhere. Two checks, run in `pnpm check`:
 //
 //   code    a style in the app or a plugin that draws its own framed control
-//           (a frame, a corner, and a pointer), or frames a text field
+//           (a frame, a corner, and a pointer), or frames a text field, and
+//           a page that draws a raw <input>, <textarea>, or <select>
 //   frames  the same control, by its words, drawn with different icons in
 //           two frames, such as "Next:" with a chevron in one and not another
 //
@@ -74,7 +75,8 @@ function firstClass(selector) {
 export function ownControls(css, fields) {
   const hits = [];
   for (const rule of cssRules(css)) {
-    const framed = /(^|\s|;)border:\s*1px/.test(rule.body) && /border-radius/.test(rule.body);
+    // A frame is a 1px border, written raw or as the look's border-width token (MOD-097).
+    const framed = /(^|\s|;)border:\s*(1px|var\(--border-width\))/.test(rule.body) && /border-radius/.test(rule.body);
     if (!framed) continue;
     const name = firstClass(rule.selector);
     if (/cursor:\s*pointer/.test(rule.body)) hits.push({ selector: rule.selector, kind: "framed control" });
@@ -83,11 +85,28 @@ export function ownControls(css, fields) {
   return hits;
 }
 
-/** The code check: each page style that draws its own control, less the allowed ones. */
+/** The raw form controls a TSX file draws, each as its tag and line, such as `input:12`. */
+export function rawControls(tsx) {
+  const found = [];
+  for (const match of tsx.matchAll(/<(input|textarea|select)\b/g)) {
+    found.push(`${match[1]}:${tsx.slice(0, match.index).split("\n").length}`);
+  }
+  return found;
+}
+
+/** The code check: each page style that draws its own control, and each raw form control, less the allowed ones. */
 export function checkCode(root = ROOT, allow = ALLOW.code) {
   const problems = [];
   for (const folder of sourceFolders(root)) {
     const tsx = walk(folder, [".tsx"]);
+    for (const path of tsx) {
+      const file = relative(root, path);
+      for (const at of rawControls(readFileSync(path, "utf8"))) {
+        const [tag] = at.split(":");
+        if (allow[`${file} <${tag}>`]) continue;
+        problems.push(`${file}:${at.split(":")[1]}: a raw <${tag}>. Use TextField, TextArea, DateField, Checkbox, Radio, or Select (CS-SHARE).`);
+      }
+    }
     for (const cssPath of walk(folder, [".module.css"])) {
       const base = cssPath.split("/").pop();
       const users = tsx.filter((path) => readFileSync(path, "utf8").includes(base));

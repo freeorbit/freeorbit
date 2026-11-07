@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, unwrap, useAction, type ToolServer } from "@freeorbit/plugin-client";
-import { Button, counted, ErrorLine, FormRow, Status } from "@freeorbit/ui-kit";
+import { Button, counted, FormRow, ErrorLine, Status, TextField } from "@freeorbit/ui-kit";
 
 import styles from "./Settings.module.css";
 
@@ -71,7 +71,7 @@ export function ToolServerRows() {
             </div>
           ))}
           <div className={styles.buttons}>
-            <input
+            <TextField
               className={styles.address}
               aria-label="Tool server address"
               placeholder="http://127.0.0.1:8931/mcp"

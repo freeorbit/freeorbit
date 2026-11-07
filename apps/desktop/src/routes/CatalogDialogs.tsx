@@ -1,5 +1,5 @@
 import type { PluginCatalogCopy } from "@freeorbit/plugin-client";
-import { ConfirmDialog, ErrorLine } from "@freeorbit/ui-kit";
+import { ConfirmDialog, ErrorLine, OptionCard } from "@freeorbit/ui-kit";
 
 import styles from "./Catalog.module.css";
 
@@ -95,12 +95,8 @@ function Choice({
   onSelect: () => void;
 }) {
   return (
-    <label className={checked ? `${styles.choice} ${styles.choiceOn}` : styles.choice}>
-      <input type="radio" checked={checked} onChange={onSelect} />
-      <span>
-        <span className={styles.choiceTitle}>{title}</span>
-        <span className={styles.choiceDetail}>{detail}</span>
-      </span>
-    </label>
+    <OptionCard name="uninstall" value={title} checked={checked} title={title} onPick={onSelect}>
+      <span className={styles.choiceDetail}>{detail}</span>
+    </OptionCard>
   );
 }

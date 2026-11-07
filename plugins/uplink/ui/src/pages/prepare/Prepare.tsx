@@ -16,7 +16,7 @@ import {
   useAssistantActions,
   usePolled,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, OptionCard, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
@@ -230,12 +230,12 @@ function Size({
   const lines = summary ? sizeLines(summary, live) : null;
   return (
     <div>
+      <h2 className={styles.detailTitle}>Size of the job</h2>
       <StepHelp stepId="prepare.size">
         {live
           ? "These counts were read from Gmail when it was connected. The service count is an estimate."
           : "These counts are a snapshot of the archive. The service count is an estimate."}
       </StepHelp>
-      <h2 className={styles.detailTitle}>Size of the job</h2>
       {!summary && <p className={styles.intro}>This is shown after the archive is read.</p>}
       {lines && (
         <>
@@ -313,17 +313,15 @@ function Providers({
       <ErrorLine text={askError} />
       <div className={styles.list} role="radiogroup" aria-label="Providers">
         {choice.providers.map((row) => (
-          <label key={row.id} className={selected === row.id ? `${styles.row} ${styles.selected}` : styles.row}>
-            <span className={styles.rowName}>
-              <input
-                type="radio"
-                name="provider"
-                checked={selected === row.id}
-                onChange={() => onSelect(row.id)}
-              />
-              <span className={styles.name}>{row.name}</span>
-              <span className={styles.chosenFor}>{row.chosenFor}</span>
-            </span>
+          <OptionCard
+            key={row.id}
+            name="provider"
+            value={row.id}
+            checked={selected === row.id}
+            title={row.name}
+            detail={row.chosenFor}
+            onPick={onSelect}
+          >
             <dl className={styles.facts}>
               {FACTS.map((fact) => (
                 <div key={fact.key}>
@@ -332,7 +330,7 @@ function Providers({
                 </div>
               ))}
             </dl>
-          </label>
+          </OptionCard>
         ))}
       </div>
       <p className={styles.snapshot}>

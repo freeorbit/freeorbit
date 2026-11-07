@@ -1,5 +1,5 @@
 import { commands, unwrap, type AssistantSettings, type FoundModels, type ModelOption } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, FormRow, GroupBox, Icon, Pill, Select, Switch } from "@freeorbit/ui-kit";
+import { Button, FormRow, GroupBox, Icon, Pill, ErrorLine, Select, Switch, TextField } from "@freeorbit/ui-kit";
 
 import { modelNote, modelPlan, whereLabel, whereNote } from "./assistantNotes.ts";
 import { CloudGroup } from "./CloudGroup.tsx";
@@ -215,7 +215,7 @@ function OllamaRow({
       }
     >
       <div className={styles.buttons}>
-        <input
+        <TextField
           className={styles.address}
           aria-label="Ollama address"
           spellCheck={false}

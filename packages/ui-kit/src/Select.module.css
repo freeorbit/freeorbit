@@ -11,16 +11,32 @@
   box-sizing: border-box;
   max-width: 100%;
   min-height: var(--control-height);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  padding: 0 var(--space-2) 0 var(--space-3);
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  border: var(--select-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--select-radius, var(--radius));
+  padding: var(--select-padding, 0 var(--space-2) 0 var(--space-3));
+  background: var(--select-fill, var(--color-surface-raised));
   color: var(--color-text);
   font: inherit;
   font-size: var(--font-size-small);
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+
+.small {
+  min-height: 26px;
+}
+
+.text {
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.text svg {
+  color: inherit;
 }
 
 .trigger svg {
@@ -34,7 +50,7 @@
 }
 
 .trigger:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 1px;
 }
 
@@ -51,10 +67,10 @@
   min-width: 100%;
   width: max-content;
   max-width: min(420px, 80vw);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-menu);
+  border: var(--menu-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--menu-radius, var(--radius));
+  background: var(--menu-fill, var(--color-surface-raised));
+  box-shadow: var(--menu-shadow, var(--shadow-menu));
 }
 
 /* A long list: wide enough for its names, with the search field above it. */
@@ -67,7 +83,7 @@
   align-items: center;
   gap: var(--space-2);
   margin: var(--space-2);
-  border: 1px solid var(--color-line-input);
+  border: var(--border-width) solid var(--color-line-input);
   border-radius: var(--radius);
   padding: 0 var(--space-2);
   background: var(--color-surface);
@@ -103,27 +119,27 @@
 
 .searchable .list {
   max-height: 300px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .group {
   padding: var(--space-2) var(--space-2) var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
 .none {
-  padding: 4px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
 
 .option {
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-small);
-  padding: 4px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
   overflow-wrap: anywhere;

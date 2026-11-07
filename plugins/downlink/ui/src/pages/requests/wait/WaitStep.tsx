@@ -1,5 +1,5 @@
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../../StepHelp.tsx";
 import { RightsAsk } from "../assistant.tsx";
@@ -53,7 +53,7 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
     return null;
   }
   return (
-    <div className={styles.noteBox}>
+    <Panel inner className={styles.noteBox}>
       <div className={styles.grow}>
         <div className={styles.noteTitle}>{title}</div>
         <div className={styles.noteText}>{text}</div>
@@ -62,7 +62,7 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
       <Button variant="primary" disabled={busy} onClick={action.go}>
         {action.label}
       </Button>
-    </div>
+    </Panel>
   );
 }
 
@@ -129,7 +129,7 @@ export function WaitStep({
         <Timeline view={view} />
         <WhatCame view={view} onView={onView} />
         {missing > 0 && !view.follow.remindedOn && !view.follow.complainedOn && (
-          <div className={styles.noteBox}>
+          <Panel inner className={styles.noteBox}>
             <div className={styles.grow}>
               <div className={styles.noteTitle}>
                 {missing} {missing === 1 ? "thing is" : "things are"} missing
@@ -140,7 +140,7 @@ export function WaitStep({
               </div>
             </div>
             {remind}
-          </div>
+          </Panel>
         )}
         <FollowBox view={view} onView={onView} onFollow={onFollow} />
         <Foot
@@ -164,7 +164,7 @@ export function WaitStep({
           onView={onView}
           words={capLine(view)}
         />
-        <div className={styles.noteBox}>
+        <Panel inner className={styles.noteBox}>
           <Icon name="law" size="medium" />
           <span className={styles.noteText}>
             A busy period is not usually a reason the law accepts. You can say so in a reminder, or wait until{" "}
@@ -174,7 +174,7 @@ export function WaitStep({
           {!view.follow.remindedOn && view.follow.canRemind && !view.lateDays && (
             <Button onClick={() => onFollow("reminder")}>Write a reminder</Button>
           )}
-        </div>
+        </Panel>
         <FollowBox view={view} onView={onView} onFollow={onFollow} />
         <MarkForm view={view} onView={onView} kinds={marksFor(view.status)} />
         <Foot text="Each mark keeps its date, today unless you change it, and a note if you add one." close="Close the request" onClose={onClose} />

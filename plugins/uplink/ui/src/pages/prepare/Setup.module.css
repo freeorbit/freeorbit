@@ -16,7 +16,7 @@
   flex: 1;
   margin: 0;
   font-size: var(--font-size-lead);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .forProvider {
@@ -45,27 +45,13 @@
   gap: var(--space-3);
 }
 
-.badge {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  font-weight: 600;
-}
-
 .body {
   flex: 1;
   min-width: 0;
 }
 
 .line {
-  margin: 1px 0 0;
+  margin: 0 0 0;
 }
 
 .quiet {
@@ -76,23 +62,20 @@
 
 .ownDomain {
   margin-top: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3);
 }
 
 .ownDomainHead {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .ownDomain p {
   margin: var(--space-1) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-  line-height: 1.45;
+  line-height: var(--line-height-body);
 }
 
 .useRow {
@@ -105,27 +88,9 @@
 .field {
   width: 340px;
   max-width: 100%;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  padding: 7px var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.field::placeholder {
-  color: var(--color-text-faint);
-}
-
-.field:focus {
-  outline: none;
-  border-color: var(--color-accent);
 }
 
 /* A value the app will not take. Not the danger color: nothing is deleted. */
-.refused {
-  border-color: var(--color-text-secondary);
-}
 
 .refusedLine {
   display: flex;
@@ -142,15 +107,15 @@
   justify-content: center;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--color-text-secondary);
   color: var(--color-bg);
   font-size: var(--font-size-small);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .kept {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .error {
@@ -168,13 +133,13 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-  line-height: 1.45;
+  line-height: var(--line-height-body);
 }
 
 .afterLabel {
   margin-bottom: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
 }

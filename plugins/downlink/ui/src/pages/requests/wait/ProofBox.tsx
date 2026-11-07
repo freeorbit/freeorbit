@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, type RequestView, unwrap } from "@freeorbit/plugin-client";
-import { Button } from "@freeorbit/ui-kit";
+import { Button, DateField, Panel } from "@freeorbit/ui-kit";
 
 import { shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
@@ -40,18 +40,16 @@ export function ProofBox({
   }, [view.id, proofOn]);
 
   return (
-    <div className={styles.box}>
+    <Panel inner className={styles.box}>
       <div className={styles.boxTitle}>I sent proof</div>
       <div className={styles.inlineField}>
         <label htmlFor="proof-on">On:</label>
-        <input
+        <DateField
           id="proof-on"
-          type="date"
-          className={styles.input}
           value={proofOn}
           min={asked ?? view.sentOn ?? undefined}
           max={today()}
-          onChange={(event) => event.target.value && setProofOn(event.target.value)}
+          onChange={(day) => setProofOn(day)}
         />
       </div>
       {thenDue && <p className={styles.muted}>Then it is due {shortDate(thenDue)}.</p>}
@@ -60,6 +58,6 @@ export function ProofBox({
           Mark proof sent
         </Button>
       </div>
-    </div>
+    </Panel>
   );
 }

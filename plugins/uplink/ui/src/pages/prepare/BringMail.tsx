@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { commands, percent, unwrap, type PrepareStatus } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, GroupBox, grouped, Icon, Pill } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, GroupBox, grouped, Icon, Inset, Pill } from "@freeorbit/ui-kit";
 
 import { ConnectForm } from "../../ConnectForm.tsx";
 import { StepHelp } from "../../StepHelp.tsx";
@@ -63,11 +63,6 @@ export function BringMail({
 
   return (
     <div>
-      <StepHelp stepId="prepare.connect" title="About bringing in your mail">
-        The app reads your messages, contacts, and calendars to measure them, find the services tied to your mail, and
-        copy them. Over IMAP it reads messages only. Either way it is read-only: nothing in Gmail is changed, moved, or
-        deleted.
-      </StepHelp>
       <div className={styles.head}>
         <h2 className={styles.title}>Bring in your mail</h2>
         {status.mailFromGmail ? (
@@ -82,6 +77,11 @@ export function BringMail({
           </Pill>
         )}
       </div>
+      <StepHelp stepId="prepare.connect" title="About bringing in your mail">
+        The app reads your messages, contacts, and calendars to measure them, find the services tied to your mail, and
+        copy them. Over IMAP it reads messages only. Either way it is read-only: nothing in Gmail is changed, moved, or
+        deleted.
+      </StepHelp>
 
       {!status.mailFromGmail && (
         <div className={styles.boxes}>
@@ -125,13 +125,13 @@ export function BringMail({
           <GroupBox title="A Takeout archive, for contacts and calendars" icon="archive">
             <Extras status={status} busy={busy} onChoose={onChoose} onRead={onRead} onForget={onForget} />
           </GroupBox>
-          <div className={styles.after}>
+          <Inset className={styles.after}>
             <div className={styles.afterLabel}>After this step</div>
             <p className={styles.quiet}>
               The size of the job, the Accounts scan, and copying mail on Move read from Gmail. Contacts and calendars
               are not in IMAP: bring in a Takeout for them, or skip them on Move.
             </p>
-          </div>
+          </Inset>
         </div>
       )}
     </div>

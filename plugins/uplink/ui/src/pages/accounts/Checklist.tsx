@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { CategoryOption, FoundService, GmailServiceAdded, ListOrder } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, ListDetail, SelectableRow } from "@freeorbit/ui-kit";
+import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
+import { Button, ConfirmDialog, Icon, ListDetail, SelectableRow, TextField } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../format.ts";
 import { suggestedTag } from "./suggestedTag.ts";
@@ -34,7 +34,7 @@ export function Checklist({
   onMove: (organization: string, direction: "earlier" | "later") => void;
   onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
   onReset: () => void;
-  onAdd: (name: string) => Promise<GmailServiceAdded | null>;
+  onAdd: (name: string) => Promise<ServiceAdded | null>;
   onRemove: (organization: string) => Promise<boolean>;
   onGuideChanged: () => void;
 }) {
@@ -342,7 +342,7 @@ function AddService({
 }: {
   hidden: boolean;
   busy: boolean;
-  onAdd: (name: string) => Promise<GmailServiceAdded | null>;
+  onAdd: (name: string) => Promise<ServiceAdded | null>;
   onAdded: (row: FoundService) => void;
 }) {
   const [adding, setAdding] = useState(false);
@@ -371,7 +371,7 @@ function AddService({
             void add();
           }}
         >
-          <input
+          <TextField
             className={styles.addInput}
             aria-label="Name of the service"
             placeholder="Name of the service"

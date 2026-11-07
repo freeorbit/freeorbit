@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, type Handover, type ListSearch, type MyCompany, unwrap } from "@freeorbit/plugin-client";
-import { Button, Icon } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, Inset } from "@freeorbit/ui-kit";
 
 import { arrivedDetail, arrivedTitle, matchLine, mineLine, uplinkGroups, uplinkLine } from "../companyLines.ts";
 import styles from "./Companies.module.css";
@@ -81,8 +81,7 @@ export function Results({
           return (
             <li key={match.slug}>
               <label className={match.onList ? `${styles.row} ${styles.off}` : styles.row}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={on}
                   disabled={match.onList}
                   onChange={() =>
@@ -137,11 +136,11 @@ function FromUplink({
   const shown = allMatched ? matched : matched.slice(0, MATCHED_SHOWN);
   return (
     <>
-      <div className={styles.arrived} role="status">
+      <Inset className={styles.arrived} role="status">
         <Icon name="mail" />
         <span className={styles.arrivedTitle}>{arrivedTitle(handover)}</span>
         <span className={styles.detail}>{arrivedDetail(handover)}</span>
-      </div>
+      </Inset>
       {matched.length > 0 && (
         <>
           <div className={styles.label}>Matched to the company list</div>

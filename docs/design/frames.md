@@ -17,13 +17,15 @@ A later plugin gets its own folder, named with its plugin id (`docs/plugins/<plu
 
 `frame.css` imports the app's design tokens from `packages/ui-kit/src/tokens.css`. A frame and the app use the same colors, type sizes, and spacing. Changing a token in a redraw changes the app too.
 
+`frame.css` keeps its own copy of each piece, and each one reads the same tokens as the ui-kit piece it draws, its component tokens included (decided 2026-11-08). So a frame can be shown in any look or theme by its token values, and a look reaches the frames and the app alike. A raw look value in `frame.css`, such as a 1px border or a 600 weight, fails the look-value check, as in a page style (CS-THEME, [theming.md](theming.md)).
+
 The shell is drawn once, by `shell.js`. The body's attributes, and how to draw a frame, are in the `design-frames` skill. Default screens have the assistant off, so no assistant button shows. Frames whose name ends in `-ai` add an assistant panel to a screen that already works without it.
 
 ## Frames
 
-The frames are a first pass. They are expected to be redrawn as the requirements and the understanding grow. They follow the [design system](design-system.md).
+The frames are a first pass. They are expected to be redrawn as the requirements and the understanding grow. They follow the [design system](design-system.md), drawn in the [Breeze look](looks/breeze.md).
 
-Desktop frames are drawn for 1280 by 800, dark, with one muted accent and a separate danger color for delete. Each one must also work in the smallest window, 800 by 560 (APP-25). The narrow rules live once, at the end of `frame.css`. Light is not a second copy of every frame. The shell is 220 wide on the left. The content starts 40 to the right of it. Confirmations are 540-wide dialogs over a dimmed screen. The page behind a dialog is drawn as plain placeholder blocks.
+Desktop frames are drawn for 1280 by 800, dark, in the Breeze look, with one muted accent and a separate danger color for delete. Each one must also work in the smallest window, 800 by 560 (APP-25). The narrow rules live once, at the end of `frame.css`. Light is not a second copy of every frame. The shell is 220 wide on the left. The content starts 40 to the right of it. Confirmations are 540-wide dialogs over a dimmed screen. The page behind a dialog is drawn as plain placeholder blocks.
 
 Screen lists:
 
@@ -41,4 +43,4 @@ Each area's review folder has a `storyboard.md`: every PNG in the order a user m
 - [docs/design/review/uplink](review/uplink), [storyboard](review/uplink/storyboard.md)
 - [docs/design/review/downlink](review/downlink), [storyboard](review/downlink/storyboard.md)
 
-How a frame looks and the icon sizes are in the [design system](design-system.md). A status is `class="pill s-done"` or `class="status s-done"` (also `s-progress`, `s-waiting`, `s-failed`, `s-none`, `s-skipped`). An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.
+How a frame looks and the icon sizes are in the [Breeze look](looks/breeze.md). A status is `class="pill s-done"` or `class="status s-done"` (also `s-progress`, `s-waiting`, `s-failed`, `s-none`, `s-skipped`). An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.

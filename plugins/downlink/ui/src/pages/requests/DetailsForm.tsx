@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { commands, type Details, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Panel, TextField } from "@freeorbit/ui-kit";
 
 import { today } from "../today.ts";
 import styles from "./Requests.module.css";
@@ -36,7 +36,7 @@ export function DetailsForm({ view, onSaved }: { view: RequestView; onSaved: (sa
           {label}:
         </label>
         <div className={styles.formField}>
-          <input
+          <TextField
             id={id}
             className={styles.input}
             value={details[key]}
@@ -53,14 +53,14 @@ export function DetailsForm({ view, onSaved }: { view: RequestView; onSaved: (sa
   return (
     <div className={styles.form}>
       {offer && (
-        <div className={styles.offer}>
+        <Panel inner className={styles.offer}>
           <span className={styles.grow}>
             Use your details from {offer.company}: {[offer.name, offer.account].filter(Boolean).join(", ")}
           </span>
           <Button disabled={busy} onClick={() => setDetails({ ...details, name: offer.name, account: offer.account })}>
             Use them
           </Button>
-        </div>
+        </Panel>
       )}
       {field("name", "Your name", "Your full name")}
       {field("account", "Address you use with them", `The email or account ${name} knows you by`)}

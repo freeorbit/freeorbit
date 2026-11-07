@@ -1,8 +1,16 @@
+/* The overview fills the window, so its blocks share the height, as gm-overview draws them. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .summary {
   display: flex;
   gap: var(--space-6);
   margin-bottom: var(--space-2);
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
@@ -16,13 +24,13 @@
 .summaryLabel {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
 .summaryValue {
   margin-top: var(--space-1);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 /* The Overall label and its words on one line, as gm-overview draws them. */
@@ -40,7 +48,7 @@
 .running .summaryValue {
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
 }
 
 /* Parts done, as a framed bar in the done color. */
@@ -49,7 +57,7 @@
   height: 8px;
   margin-top: var(--space-2);
   overflow: hidden;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-small);
   background: var(--color-bg);
 }

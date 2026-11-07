@@ -11,7 +11,7 @@ import {
   type Review,
   type ReviewRow,
 } from "@freeorbit/plugin-client";
-import { Button, Icon, Pill } from "@freeorbit/ui-kit";
+import { Button, Icon, OptionCard, Panel, Pill, Rows, Segmented, StepNumber } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./MoveSteps.module.css";
@@ -56,7 +56,7 @@ export function ForwardMail({
         {`You turn forwarding on in Gmail yourself. This app does not change Gmail. Google sends a confirmation to ${address} first, and forwarding starts once you confirm it.`}
       </StepHelp>
       {turningOff && (
-        <div className={styles.approve}>
+        <Panel inner className={styles.approve}>
           <div className={styles.strong}>Turning forwarding off in Gmail</div>
           <p className={styles.quiet}>
             In Gmail's forwarding settings, pick "Disable forwarding" and save. This app does not change Gmail, so come
@@ -68,13 +68,11 @@ export function ForwardMail({
               I turned it off
             </Button>
           </div>
-        </div>
+        </Panel>
       )}
       <ol className={styles.steps}>
         <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">
-            1
-          </span>
+          <StepNumber>1</StepNumber>
           <div className={styles.body}>
             <p className={styles.line}>
               In Gmail, open Settings, then Forwarding and POP/IMAP, and add {address} as a forwarding address.
@@ -100,9 +98,7 @@ export function ForwardMail({
           </div>
         </li>
         <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">
-            2
-          </span>
+          <StepNumber>2</StepNumber>
           <div className={styles.body}>
             <p className={forward.added ? styles.line : `${styles.line} ${styles.waiting}`}>
               Google sends a confirmation to {address}. Open it in {site} and follow its link.
@@ -124,9 +120,7 @@ export function ForwardMail({
           </div>
         </li>
         <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">
-            3
-          </span>
+          <StepNumber>3</StepNumber>
           <div className={styles.body}>
             <p className={forward.confirmed ? styles.line : `${styles.line} ${styles.waiting}`}>
               {forward.confirmed
@@ -175,7 +169,7 @@ function KeepCopy({
   onStep: (next: ForwardStep) => void;
 }) {
   return (
-    <div className={styles.approve}>
+    <Panel inner className={styles.approve}>
       <div className={styles.strong}>Which did you pick in Gmail?</div>
       <p className={styles.quiet}>
         This app does not change Gmail. It only remembers what you set there, so the next steps know.
@@ -191,23 +185,20 @@ function KeepCopy({
         ].map((option) => {
           const picked = forward.turnedOn ? forward.keepCopy === option.value : keep === option.value;
           return (
-            <label key={String(option.value)} className={picked ? `${styles.option} ${styles.optionOn}` : styles.option}>
-              <input
-                type="radio"
-                name="keep-copy"
-                checked={picked}
-                disabled={busy}
-                onChange={() => {
-                  onKeep(option.value);
-                  if (forward.turnedOn) onStep(option.value ? "on-keeping-copy" : "on-not-keeping");
-                }}
-              />
-              <span>
-                <span className={styles.strong}>{option.title}</span>
-                <br />
-                <span className={styles.hint}>{option.hint}</span>
-              </span>
-            </label>
+            <OptionCard
+              key={String(option.value)}
+              name="keep-copy"
+              value={String(option.value)}
+              checked={picked}
+              disabled={busy}
+              title={option.title}
+              onPick={() => {
+                onKeep(option.value);
+                if (forward.turnedOn) onStep(option.value ? "on-keeping-copy" : "on-not-keeping");
+              }}
+            >
+              <span className={styles.hint}>{option.hint}</span>
+            </OptionCard>
           );
         })}
       </div>
@@ -222,7 +213,7 @@ function KeepCopy({
           </Button>
         </div>
       )}
-    </div>
+    </Panel>
   );
 }
 
@@ -270,7 +261,7 @@ export function FiltersAndLabels({
           onMark={(row, next) => mark("filter", row, next)}
         />
       ) : (
-        <div className={styles.approve}>
+        <Panel inner className={styles.approve}>
           <div className={styles.strong}>This archive has no filters file</div>
           <p className={styles.quiet}>
             Read them in Gmail instead: Settings, then Filters and Blocked Addresses. Labels are below, from your mail.
@@ -278,7 +269,7 @@ export function FiltersAndLabels({
           <div className={styles.row}>
             <OpenGmail label="Open Gmail's filter settings" url={GMAIL_FILTERS} />
           </div>
-        </div>
+        </Panel>
       )}
       <MarkList
         label="Labels"
@@ -321,7 +312,7 @@ function MarkList({
       {rows.length === 0 ? (
         <p className={styles.quiet}>{empty}</p>
       ) : (
-        <div className={styles.markRows}>
+        <Rows className={styles.markRows}>
           {shown.map((row) => (
             <div key={row.key} className={styles.markRow}>
               <span>
@@ -335,20 +326,16 @@ function MarkList({
                   </>
                 )}
               </span>
-              <span className={styles.seg} role="group" aria-label={`Mark ${row.title}`}>
-                {(["recreate", "ignore"] as const).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={row.mark === value}
-                    className={row.mark === value ? `${styles.segItem} ${styles.segOn}` : styles.segItem}
-                    disabled={busy}
-                    onClick={() => onMark(row, value)}
-                  >
-                    {value === "recreate" ? "Recreate myself" : "Ignore"}
-                  </button>
-                ))}
-              </span>
+              <Segmented
+                label={`Mark ${row.title}`}
+                options={[
+                  { value: "recreate", label: "Recreate myself" },
+                  { value: "ignore", label: "Ignore" },
+                ]}
+                value={row.mark === "recreate" || row.mark === "ignore" ? row.mark : null}
+                disabled={busy}
+                onChange={(value) => onMark(row, value)}
+              />
             </div>
           ))}
           {rows.length > first && (
@@ -359,7 +346,7 @@ function MarkList({
               </button>
             </div>
           )}
-        </div>
+        </Rows>
       )}
     </>
   );
