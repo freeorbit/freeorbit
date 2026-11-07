@@ -10,8 +10,8 @@ import {
   type ScanStatus,
 } from "@freeorbit/plugin-client";
 
-import { savedWhere } from "../../format.ts";
-import { PLUGIN } from "../../plugin.ts";
+import { savedWhere } from "../../../format.ts";
+import { PLUGIN } from "../../../plugin.ts";
 
 type Direction = "earlier" | "later";
 

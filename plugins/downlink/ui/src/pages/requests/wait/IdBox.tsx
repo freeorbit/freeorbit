@@ -9,6 +9,7 @@ import { MarkForm } from "./MarkForm.tsx";
 import { ProofBox } from "./ProofBox.tsx";
 import { ReplyBox } from "./ReplyBox.tsx";
 import styles from "../Requests.module.css";
+import stepStyles from "./Wait.module.css";
 
 /** The day of the latest request for proof, which proof and a reply cannot come before (E2E-005). */
 export function pausedOn(view: RequestView): string | null {
@@ -48,8 +49,8 @@ export function IdBox({ view, onView }: { view: RequestView; onView: (next: Requ
   );
 
   return (
-    <div className={styles.idBox}>
-      <Inset className={styles.pausedNote}>
+    <div className={stepStyles.idBox}>
+      <Inset className={stepStyles.pausedNote}>
         <Icon name="paused" size="medium" />
         <span>{lines.paused}</span>
       </Inset>

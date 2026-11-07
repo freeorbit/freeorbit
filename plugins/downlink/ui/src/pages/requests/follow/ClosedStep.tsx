@@ -63,13 +63,13 @@ export function ClosedStep({
           <div className={styles.checkHead}>
             <Icon name="calendar" size="medium" />
             <span>{checkOn ? `Check again on ${shortDate(checkOn)}` : "No check is set"}</span>
-            <button type="button" className={`${requestStyles.link} ${requestStyles.pushRight}`} disabled={busy} onClick={() => setChanging(!changing)}>
+            <Button variant="text" size="small" className={requestStyles.pushRight} disabled={busy} onClick={() => setChanging(!changing)}>
               {checkOn ? "Change" : "Set a day"}
-            </button>
+            </Button>
             {checkOn && (
-              <button type="button" className={requestStyles.link} disabled={busy} onClick={() => void setCheck(null)}>
+              <Button variant="text" size="small" disabled={busy} onClick={() => void setCheck(null)}>
                 Drop it
-              </button>
+              </Button>
             )}
           </div>
           {changing && (

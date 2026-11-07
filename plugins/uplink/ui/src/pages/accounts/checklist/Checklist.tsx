@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, ListDetail, SelectableRow, TextField } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SelectableRow, TextField } from "@freeorbit/ui-kit";
 
-import { rowLine } from "../../format.ts";
+import { rowLine } from "../../../format.ts";
 import { suggestedTag } from "./suggestedTag.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
-import { groupRows, leadGroup, matchesFilter, nextRow, sortRows, type RowGroup } from "./checklistRows.ts";
-import { OpenService } from "./OpenService.tsx";
+import { type RowGroup } from "./checklistRows.ts";
+import { useChecklistView } from "./useChecklistView.ts";
+import { OpenService } from "../OpenService.tsx";
 import styles from "./Checklist.module.css";
 
 /** The checklist tab's list and the open service beside it, with filters, reorder mode, and adding or removing a service. */
@@ -38,57 +39,28 @@ export function Checklist({
   onRemove: (organization: string) => Promise<boolean>;
   onGuideChanged: () => void;
 }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [reordering, setReordering] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("todo");
-  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
-  const [removing, setRemoving] = useState<FoundService | null>(null);
-  const ordered = sortRows(rows);
-  const usedCategories = categories.filter((category) => rows.some((row) => row.categoryId === category.id));
-  const category = usedCategories.some((option) => option.id === categoryFilter) ? categoryFilter : "all";
-  const shown = reordering ? ordered : ordered.filter((row) => matchesFilter(row, category, statusFilter));
-  const groups = groupRows(shown);
-  const lead = leadGroup(groups, order);
-  const selected = shown.find((row) => row.organization === selectedId) ?? shown[0];
-  const selectedAt = shown.findIndex((row) => row.organization === selected?.organization);
-  const next = nextRow(shown, selectedAt);
-  useEffect(() => {
-    if (selected && selected.organization !== selectedId) setSelectedId(selected.organization);
-  }, [selected, selectedId]);
-  const panel = useRef<HTMLDivElement>(null);
-  const openId = selected?.organization;
-  const openCollapsed = selected ? collapsed.has(selected.categoryId) : false;
-  useEffect(() => {
-    panel.current?.querySelector('[role="option"][aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
-  }, [openId, openCollapsed]);
-
-  function open(row: FoundService) {
-    setSelectedId(row.organization);
-    if (collapsed.has(row.categoryId)) {
-      setCollapsed((before) => {
-        const after = new Set(before);
-        after.delete(row.categoryId);
-        return after;
-      });
-    }
-  }
-
-  function toggle(groupId: string) {
-    setCollapsed((before) => {
-      const after = new Set(before);
-      if (after.has(groupId)) after.delete(groupId);
-      else after.add(groupId);
-      return after;
-    });
-  }
-
-  // A service just added may be hidden by a filter, so the filter gives way.
-  function reveal(row: FoundService) {
-    if (category !== "all" && row.categoryId !== category) setCategoryFilter("all");
-    if (statusFilter !== "all" && row.status !== statusFilter) setStatusFilter("all");
-    open(row);
-  }
+  const {
+    reordering,
+    setReordering,
+    category,
+    setCategoryFilter,
+    statusFilter,
+    setStatusFilter,
+    collapsed,
+    removing,
+    setRemoving,
+    usedCategories,
+    shown,
+    groups,
+    lead,
+    selected,
+    setSelectedId,
+    next,
+    panel,
+    open,
+    toggle,
+    reveal,
+  } = useChecklistView(rows, order, categories);
 
   return (
     <>
@@ -148,10 +120,8 @@ export function Checklist({
         }
       />
       {removing && (
-        <ConfirmDialog
-          title={`Remove ${removing.name}?`}
-          confirmLabel="Remove"
-          cancelLabel="Keep it"
+        <RemoveServiceDialog
+          row={removing}
           busy={busy}
           onConfirm={() => {
             void onRemove(removing.organization).then((gone) => {
@@ -159,15 +129,21 @@ export function Checklist({
             });
           }}
           onCancel={() => setRemoving(null)}
-        >
-          <p className={styles.dialogLead}>
-            {removing.name} comes off your checklist. Its status, and any guide you wrote for it, are deleted from
-            this computer.
-          </p>
-          <p className={styles.dialogNote}>This does not contact {removing.name} or change your account there.</p>
-        </ConfirmDialog>
+        />
       )}
     </>
+  );
+}
+
+/** Removing a service the user added: what goes, and what does not (GM-14). */
+function RemoveServiceDialog({ row, busy, onConfirm, onCancel }: { row: FoundService; busy: boolean; onConfirm: () => void; onCancel: () => void }) {
+  return (
+    <ConfirmDialog title={`Remove ${row.name}?`} confirmLabel="Remove" cancelLabel="Keep it" busy={busy} onConfirm={onConfirm} onCancel={onCancel}>
+      <p className={styles.dialogLead}>
+        {row.name} comes off your checklist. Its status, and any guide you wrote for it, are deleted from this computer.
+      </p>
+      <p className={styles.dialogNote}>This does not contact {row.name} or change your account there.</p>
+    </ConfirmDialog>
   );
 }
 
@@ -273,62 +249,57 @@ function ServiceGroup({
 }) {
   const label = isLead ? `${group.label} · Suggested first` : group.label;
   return (
-    <div className={styles.group}>
-      {reordering ? (
-        <div className={styles.groupHead}>
-          <span className={styles.reorderLabel}>{label}</span>
-          <Arrows
-            what={`the ${group.label} group`}
-            busy={busy}
-            canEarlier={position > 0}
-            canLater={position < groupCount - 1}
-            onMove={(direction) => onMoveGroup(group.id, direction)}
+    <ListGroup
+      label={label}
+      count={group.rows.length}
+      collapsed={!reordering && isCollapsed}
+      onToggle={onToggle}
+      head={
+        reordering ? (
+          <div className={styles.groupHead}>
+            <span className={styles.reorderLabel}>{label}</span>
+            <Arrows
+              what={`the ${group.label} group`}
+              busy={busy}
+              canEarlier={position > 0}
+              canLater={position < groupCount - 1}
+              onMove={(direction) => onMoveGroup(group.id, direction)}
+            />
+          </div>
+        ) : undefined
+      }
+    >
+      {group.rows.map((row, rowIndex) => {
+        const isSelected = row.organization === selected;
+        const item = (
+          <SelectableRow
+            key={row.organization}
+            flat
+            title={row.name}
+            detail={<RowDetail line={row.added ? "You added this" : rowLine(row)} tag={suggestedTag(row)} />}
+            trailing={reordering ? undefined : <span className={styles.rowStatus}>{row.statusLabel}</span>}
+            selected={isSelected}
+            onSelect={() => onSelect(row.organization)}
           />
-        </div>
-      ) : (
-        <button type="button" className={styles.groupToggle} aria-expanded={!isCollapsed} onClick={onToggle}>
-          <span className={styles.chevron} aria-hidden="true">
-            <Icon name={isCollapsed ? "next" : "expanded"} />
-          </span>
-          <span className={styles.groupLabel}>{label}</span>
-          <span className={styles.groupCount}>{group.rows.length}</span>
-        </button>
-      )}
-      {!isCollapsed && (
-        <div role="listbox" aria-label={group.label} className={styles.rows}>
-          {group.rows.map((row, rowIndex) => {
-            const isSelected = row.organization === selected;
-            const item = (
-              <SelectableRow
-                key={row.organization}
-                flat
-                title={row.name}
-                detail={<RowDetail line={row.added ? "You added this" : rowLine(row)} tag={suggestedTag(row)} />}
-                trailing={reordering ? undefined : <span className={styles.rowStatus}>{row.statusLabel}</span>}
-                selected={isSelected}
-                onSelect={() => onSelect(row.organization)}
-              />
-            );
-            if (!reordering) return item;
-            return (
-              <div
-                key={row.organization}
-                className={isSelected ? `${styles.reorderRow} ${styles.reorderSelected}` : styles.reorderRow}
-              >
-                {item}
-                <Arrows
-                  what={row.name}
-                  busy={busy}
-                  canEarlier={rowIndex > 0}
-                  canLater={rowIndex < group.rows.length - 1}
-                  onMove={(direction) => onMove(row.organization, direction)}
-                />
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+        );
+        if (!reordering) return item;
+        return (
+          <div
+            key={row.organization}
+            className={isSelected ? `${styles.reorderRow} ${styles.reorderSelected}` : styles.reorderRow}
+          >
+            {item}
+            <Arrows
+              what={row.name}
+              busy={busy}
+              canEarlier={rowIndex > 0}
+              canLater={rowIndex < group.rows.length - 1}
+              onMove={(direction) => onMove(row.organization, direction)}
+            />
+          </div>
+        );
+      })}
+    </ListGroup>
   );
 }
 
@@ -385,28 +356,24 @@ function AddService({
           <Button type="submit" variant="primary" disabled={busy || draft.trim() === ""}>
             Add
           </Button>
-          <button
-            type="button"
-            className={styles.cancel}
+          <Button variant="plain" size="small"
             onClick={() => {
               setAdding(false);
               setDraft("");
             }}
           >
             Cancel
-          </button>
+          </Button>
         </form>
       ) : (
-        <button
-          type="button"
-          className={styles.addLink}
+        <Button variant="text"
           onClick={() => {
             setAdding(true);
             setListed(null);
           }}
         >
           + Add a service
-        </button>
+        </Button>
       )}
     </>
   );

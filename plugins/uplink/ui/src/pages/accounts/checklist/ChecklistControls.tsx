@@ -1,4 +1,4 @@
-import { Button, Panel, Select, Status } from "@freeorbit/ui-kit";
+import { Button, Panel, Progress as ProgressBar, type ProgressTone, Select, Status } from "@freeorbit/ui-kit";
 import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
 
 import styles from "./ChecklistControls.module.css";
@@ -12,12 +12,8 @@ export const STATUS_COUNTS: { id: FoundService["status"]; label: string; segment
   { id: "todo", label: "To do" },
 ];
 
-function segmentClass(segment: string): string {
-  if (segment === "done") return styles.segDone ?? "";
-  if (segment === "unsubscribe") return styles.segUnsubscribe ?? "";
-  if (segment === "delete") return styles.segDelete ?? "";
-  return styles.segSkipped ?? "";
-}
+/** Each status's share of the bar, as the frames' done steps (MOD-099). */
+const SEGMENT_TONE: Record<string, ProgressTone> = { done: "done", unsubscribe: "done-mid", delete: "done-light", skipped: "muted" };
 
 /** The bar and counts above the checklist. The active status filter's count is bold. */
 export function Progress({ rows, active }: { rows: FoundService[]; active: string }) {
@@ -27,15 +23,15 @@ export function Progress({ rows, active }: { rows: FoundService[]; active: strin
   const summary = STATUS_COUNTS.map((status) => `${status.label} ${counts.get(status.id) ?? 0}`).join(", ");
   return (
     <Panel inner className={styles.progress}>
-      <div className={styles.bar} role="img" aria-label={summary}>
-        {STATUS_COUNTS.filter((status) => status.segment).map((status) => (
-          <span
-            key={status.id}
-            className={segmentClass(status.segment ?? "")}
-            style={{ width: total === 0 ? 0 : `${((counts.get(status.id) ?? 0) / total) * 100}%` }}
-          />
-        ))}
-      </div>
+      <ProgressBar
+        className={styles.bar}
+        label={summary}
+        max={total}
+        segments={STATUS_COUNTS.filter((status) => status.segment).map((status) => ({
+          value: counts.get(status.id) ?? 0,
+          tone: SEGMENT_TONE[status.segment ?? ""] ?? "muted",
+        }))}
+      />
       <div className={styles.counts}>
         {STATUS_COUNTS.map((status) => {
           const text = `${status.label} ${counts.get(status.id) ?? 0}`;

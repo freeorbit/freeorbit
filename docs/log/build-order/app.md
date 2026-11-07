@@ -53,3 +53,4 @@ flowchart TD
 - 2026-11-08: chunk 36a done: Breeze as its own look file, the token tiers in place, and the look-value check. Its code review folds into 36b, and its screen review into 35e.
 - 2026-11-08: chunk 36b started, the full deep review of the whole app.
 - 2026-11-08: chunk 36b done: the full deep review. Eight findings fixed in the chunk; the shared-piece and structure ones go to chunk 36c, added before 35e.
+- 2026-11-08: chunk 36c done: Button's plain variant, ListGroup, and Progress, with every copy moved onto them; the long bodies split, and the request styles and three folders regrouped. 35e is next.

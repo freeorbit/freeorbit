@@ -178,19 +178,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.bar {
-  display: flex;
-  flex: none;
+.bar {  flex: none;
   width: 160px;
-  height: 8px;
-  overflow: hidden;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-bg);
-}
-
-.bar > span {
-  background: var(--color-status-progress);
 }
 
 /* Below the breakpoint the sidebar is narrower and the page has less padding

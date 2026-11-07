@@ -34,9 +34,9 @@ export function FinishRetire({
         {finish.toDo === 0 ? "No services are left to do in Accounts." : `${counted(finish.toDo, "service is", "services are")} still to do in Accounts.`}
         {finish.retired === "deleted" && finish.toDo > 0 ? ` Mail sent to ${gmail} no longer reaches you once it is deleted.` : ""}
       </span>
-      <button type="button" className={styles.link} onClick={onOpenAccounts}>
+      <Button variant="text" size="small" onClick={onOpenAccounts}>
         Go to Accounts
-      </button>
+      </Button>
     </div>
   );
 
@@ -77,9 +77,9 @@ export function FinishRetire({
           {waiting ? (
             <div className={styles.inset}>
               <span>Retire waits for the final Takeout backup. Take it, or skip it on purpose.</span>
-              <button type="button" className={styles.link} onClick={onOpenBackup}>
+              <Button variant="text" size="small" onClick={onOpenBackup}>
                 Go to the backup
-              </button>
+              </Button>
             </div>
           ) : (
             <p className={styles.faint}>Choose what happens to {gmail}.</p>

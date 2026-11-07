@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, unwrap, usePolled, type Finish as FinishState, type JobSnapshot, type MoveView, type PrepareStatus, type ProviderChoice, type ScanStatus, type Setup, type Tell, PartLink, openPart } from "@freeorbit/plugin-client";
-import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader, Panel } from "@freeorbit/ui-kit";
+import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader, Panel, Progress } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../plugin.ts";
 import { jobMeta, watchState } from "../format.ts";
@@ -130,9 +130,7 @@ export function Overview() {
             <span className={styles.summaryLabel}>Overall</span>
             <span className={styles.summaryValue}>{overall}</span>
           </div>
-          <div className={styles.track}>
-            <span style={{ width: `${(partsDone / PARTS) * 100}%` }} />
-          </div>
+          <Progress className={styles.track} label="Parts done" value={partsDone} max={PARTS} tone="done" />
         </div>
         <div className={styles.running}>
           <div className={styles.summaryLabel}>Running</div>
@@ -310,9 +308,7 @@ function AccountsBlock({
           <div className={styles.progressLine}>
             <span>{progress.line}</span>
             <span className={styles.progressShare}>{Math.round(progress.share * 100)}%</span>
-            <div className={styles.track}>
-              <span style={{ width: `${progress.share * 100}%` }} />
-            </div>
+            <Progress className={styles.track} label={progress.line} value={progress.share} max={1} tone="progress" />
           </div>
         ) : (
           "Find the services tied to your Gmail, change the email on each one, and tell the people you choose."

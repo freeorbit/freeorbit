@@ -26,63 +26,6 @@
   font-size: var(--font-size-small);
 }
 
-.groupHead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  margin: var(--space-2) 0 var(--space-1);
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
-  cursor: pointer;
-}
-
-.groupHead:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.groupCount {
-  margin-left: auto;
-}
-
-.listRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  border: 0;
-  padding: var(--space-1) var(--space-3);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.listRow + .listRow {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-.listRowOpen {
-  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
-  background: var(--color-accent-soft);
-}
-
-.listRow:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: -2px;
-}
-
-.rowTitle {
-  font-weight: var(--font-weight-strong);
-}
-
 .panel {
   display: flex;
   flex: 1;
@@ -202,35 +145,12 @@
   gap: var(--space-2);
 }
 
-.way {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
 .ways {
   gap: 0;
   overflow: hidden;
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);
-}
-
-.way {
-  align-items: center;
-  flex-wrap: wrap;
-  border: 0;
-  border-radius: 0;
-  padding: var(--space-1) var(--space-3);
-}
-
-.way + .way {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-.wayIcon {
-  display: inline-flex;
-  color: var(--color-text-secondary);
 }
 
 .sectionTop {
@@ -244,22 +164,12 @@
   margin-top: var(--space-4);
 }
 
-.sendTitle {
-  font-weight: var(--font-weight-strong);
-}
-
 .sendBox .formRow {
   max-width: 560px;
 }
 
 .sendBox .input {
   max-width: 200px;
-}
-
-.sendActions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
 }
 
 .pushRight {
@@ -327,15 +237,6 @@ label.choice {
   gap: var(--space-1);
 }
 
-.offer {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-left: 192px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
-
 .letterHead {
   display: flex;
   flex-wrap: wrap;
@@ -354,34 +255,9 @@ label.choice {
   resize: vertical;
 }
 
-.sentLetter {
-  margin: 0;
-  max-height: 360px;
-  overflow: auto;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  white-space: pre-wrap;
-  font: inherit;
-  line-height: var(--line-height-loose);
-}
-
 .lead {
   margin: 0;
   color: var(--color-text-secondary);
-}
-
-.sentBy {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  font-size: var(--font-size-small);
-}
-
-.sentBy label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
 }
 
 .note {
@@ -404,26 +280,8 @@ label.choice {
   margin-right: auto;
 }
 
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
 .letterHead .link {
   margin-left: auto;
-}
-
-.link:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 .panelBody {
@@ -433,54 +291,11 @@ label.choice {
   gap: var(--space-3);
 }
 
-/* The line at the panel's foot, above a divider, as in the Wait frames. */
-.footNote {
-  margin-top: auto;
-  border-top: var(--border-width) solid var(--color-border);
-  padding-top: var(--space-3);
-}
-
 .label {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
   letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
-}
-
-.dueBox {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-5);
-}
-
-.dueLabel {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-.dueValue,
-.dueLeft,
-.dueLate {
-  font-size: var(--font-size-lead);
-  font-weight: var(--font-weight-strong);
-}
-
-.dueLeft {
-  color: var(--color-status-progress);
-}
-
-.dueLate {
-  color: var(--color-status-waiting);
-}
-
-.dueWords {
-  flex: 1;
-  min-width: 200px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
 }
 
 .box {
@@ -510,27 +325,6 @@ label.choice {
   font-size: var(--font-size-small);
 }
 
-.ticks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-  border: 0;
-  padding: 0;
-}
-
-.ticks label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.idBox {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
 .cols {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -545,58 +339,6 @@ label.choice {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.whatCame {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-2) var(--space-4);
-  margin-top: var(--space-2);
-}
-
-.whatCame label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-/* A compact button, as the frames draw the marks. */
-
-.duePreview {
-  margin: 0;
-  font-size: var(--font-size-small);
-}
-
-/* A one-line note in a box, with an icon or a title, as the frames' "box hstack". */
-.noteBox {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.noteBox > svg {
-  flex: none;
-  color: var(--color-text-secondary);
-}
-
-.noteTitle {
-  font-weight: var(--font-weight-strong);
-}
-
-.noteText {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
-
-.pausedNote {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.pausedNote > svg {
-  flex: none;
-  color: var(--color-status-waiting);
 }
 
 .box > p {
@@ -649,27 +391,6 @@ label.choice {
 
 .askRow:empty {
   display: none;
-}
-
-.whatCameHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.compare {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.checkOk {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--color-status-done);
-  font-size: var(--font-size-small);
 }
 
 .checkMissing {

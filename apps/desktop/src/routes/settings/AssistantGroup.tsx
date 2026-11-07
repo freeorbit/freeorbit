@@ -1,5 +1,5 @@
 import { commands, unwrap, type AssistantSettings, type FoundModels, type ModelOption } from "@freeorbit/plugin-client";
-import { Button, FormRow, GroupBox, Icon, Pill, ErrorLine, Select, Switch, TextField } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, FormRow, GroupBox, Icon, Pill, Progress, Select, Switch, TextField } from "@freeorbit/ui-kit";
 
 import { modelNote, modelPlan, whereLabel, whereNote } from "./assistantNotes.ts";
 import { CloudGroup } from "./CloudGroup.tsx";
@@ -58,9 +58,7 @@ export function AssistantGroup() {
               <Pill>Downloading</Pill>
               <Button onClick={() => void act(() => unwrap(commands.cancelModelDownload()))}>Cancel</Button>
             </div>
-            <div className={styles.progress} role="progressbar" aria-valuenow={download.percent}>
-              <span style={{ width: `${download.percent}%` }} />
-            </div>
+            <Progress className={styles.progress} label="Downloaded so far" value={download.percent} max={100} tone="accent" />
           </div>
         </FormRow>
       ) : (

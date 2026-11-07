@@ -5,9 +5,10 @@ import styles from "./Button.module.css";
 /**
  * One primary button for the expected action. Danger is only for delete.
  * Outline frames a secondary action in the accent. Text is an action drawn as
- * accent words with no frame, such as Edit guide.
+ * accent words with no frame, such as Edit guide. Plain is a muted one with no
+ * frame, such as Remove beside a row (MOD-098).
  */
-export type ButtonVariant = "primary" | "quiet" | "outline" | "text" | "danger" | "dangerSolid";
+export type ButtonVariant = "primary" | "quiet" | "outline" | "text" | "plain" | "danger" | "dangerSolid";
 
 /**
  * Normal is the frames' `.btn`, small is `.btn.small`, and square is the

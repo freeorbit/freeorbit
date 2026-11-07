@@ -9,7 +9,7 @@ import {
   type ItemStatus,
   type MoveItem,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, Icon, Pill, StepNumber, type StatusState } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, Icon, Pill, type StatusState, StepNumber } from "@freeorbit/ui-kit";
 
 import { savedWhere } from "../../format.ts";
 import { PLUGIN } from "../../plugin.ts";
@@ -80,9 +80,9 @@ export function MoveItemStep(props: {
         <h2 className={styles.title}>{NAMES[props.item]}</h2>
         <Pill tone={TONE[state]}>{PILL[state]}</Pill>
         {props.canSkip && state !== "imported" && !saving && (
-          <button type="button" className={styles.quietAction} onClick={() => props.onMark("skipped")} disabled={props.busy}>
+          <Button variant="plain" size="small" onClick={() => props.onMark("skipped")} disabled={props.busy}>
             Skip {props.item === "contacts" ? "contacts" : "calendars"}
-          </button>
+          </Button>
         )}
       </div>
       <StepHelp stepId={`move.${props.item}`} title={props.helpTitle}>

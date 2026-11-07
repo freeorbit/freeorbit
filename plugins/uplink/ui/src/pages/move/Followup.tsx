@@ -341,9 +341,9 @@ function MarkList({
           {rows.length > first && (
             <div className={styles.markRow}>
               <span className={styles.hint}>{all ? "" : `${rows.length - first} more`}</span>
-              <button type="button" className={styles.inlineLink} onClick={() => setAll(!all)}>
+              <Button variant="text" size="small" className={styles.inlineLink} onClick={() => setAll(!all)}>
                 {all ? "Show fewer" : "Show all"}
-              </button>
+              </Button>
             </div>
           )}
         </Rows>

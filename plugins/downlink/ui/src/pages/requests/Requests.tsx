@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, openPart, type RequestRow, unwrap } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, ListDetail, PartHeader, Rows, Select, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, ListDetail, ListGroup, PartHeader, Select, SelectableRow, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { exportRequests } from "../records/exportRequests.ts";
@@ -78,75 +78,22 @@ export function Requests() {
       <ListDetail
         tight
         list={
-          <div className={styles.list}>
-            <div className={styles.listHead}>
-              <Select
-                label="Which requests"
-                options={[
-                  { value: "open", label: "All open" },
-                  { value: "closed", label: "Closed" },
-                ]}
-                value={filter}
-                onChange={(value) => {
-                  setFilter(value as ListFilter);
-                  const first = groupRows(rows ?? [], value as ListFilter)[0]?.rows[0];
-                  setOpen(first ? first.key : null);
-                }}
-              />
-              <span className={styles.muted}>{rows ? companiesLine(new Set(rows.map((row) => row.company.id)).size) : ""}</span>
-            </div>
-            {rows?.length === 0 && <p className={styles.empty}>No companies yet. Pick them in Prepare.</p>}
-            {rows && rows.length > 0 && groups.length === 0 && (
-              <p className={styles.empty}>{filter === "closed" ? "No closed requests yet." : "Every request is closed."}</p>
-            )}
-            {groups.map((group) => {
-              const shut = collapsed.includes(group.id);
-              return (
-                <div key={group.id}>
-                  <button
-                    type="button"
-                    className={styles.groupHead}
-                    aria-expanded={!shut}
-                    onClick={() => setCollapsed(shut ? collapsed.filter((id) => id !== group.id) : [...collapsed, group.id])}
-                  >
-                    <Icon name={shut ? "next" : "expanded"} size="small" />
-                    <span>{group.label}</span>
-                    <span className={styles.groupCount}>{group.rows.length}</span>
-                  </button>
-                  {!shut && (
-                    <Rows className={styles.rowsBox} role="listbox" aria-label={group.label}>
-                      {group.rows.map((item) => (
-                        <button
-                          key={item.key}
-                          type="button"
-                          role="option"
-                          aria-selected={item.key === open}
-                          className={item.key === open ? `${styles.listRow} ${styles.listRowOpen}` : styles.listRow}
-                          onClick={() => setOpen(item.key)}
-                        >
-                          <span className={styles.grow}>
-                            <span className={styles.rowTitle}>{item.row.company.name}</span>
-                            <span className={styles.detail}>{item.detail}</span>
-                          </span>
-                          <Status state={item.state}>{item.status}</Status>
-                        </button>
-                      ))}
-                    </Rows>
-                  )}
-                </div>
-              );
-            })}
-            <button type="button" className={styles.link} onClick={() => openPart(PLUGIN, "prepare")}>
-              <Icon name="add" />
-              Add a company
-            </button>
-            {saved && (
-              <p className={styles.note} role="status">
-                {saved}
-              </p>
-            )}
-            <ErrorLine text={error} />
-          </div>
+          <RequestList
+            rows={rows}
+            groups={groups}
+            filter={filter}
+            open={open}
+            collapsed={collapsed}
+            saved={saved}
+            error={error}
+            onFilter={(value) => {
+              setFilter(value);
+              const first = groupRows(rows ?? [], value)[0]?.rows[0];
+              setOpen(first ? first.key : null);
+            }}
+            onOpen={setOpen}
+            onCollapsed={setCollapsed}
+          />
         }
         detail={
           selected && (
@@ -162,6 +109,86 @@ export function Requests() {
           )
         }
       />
+    </div>
+  );
+}
+
+/** The list beside the open request: the filter, each group of requests, Add a company, and what was saved (MOD-104). */
+function RequestList({
+  rows,
+  groups,
+  filter,
+  open,
+  collapsed,
+  saved,
+  error,
+  onFilter,
+  onOpen,
+  onCollapsed,
+}: {
+  rows: RequestRow[] | null;
+  groups: ReturnType<typeof groupRows>;
+  filter: ListFilter;
+  open: string | null;
+  collapsed: string[];
+  saved: string | null;
+  error: string | null;
+  onFilter: (filter: ListFilter) => void;
+  onOpen: (key: string) => void;
+  onCollapsed: (groups: string[]) => void;
+}) {
+  return (
+    <div className={styles.list}>
+      <div className={styles.listHead}>
+        <Select
+          label="Which requests"
+          options={[
+            { value: "open", label: "All open" },
+            { value: "closed", label: "Closed" },
+          ]}
+          value={filter}
+          onChange={(value) => onFilter(value as ListFilter)}
+        />
+        <span className={styles.muted}>{rows ? companiesLine(new Set(rows.map((row) => row.company.id)).size) : ""}</span>
+      </div>
+      {rows?.length === 0 && <p className={styles.empty}>No companies yet. Pick them in Prepare.</p>}
+      {rows && rows.length > 0 && groups.length === 0 && (
+        <p className={styles.empty}>{filter === "closed" ? "No closed requests yet." : "Every request is closed."}</p>
+      )}
+      {groups.map((group) => {
+        const shut = collapsed.includes(group.id);
+        return (
+          <ListGroup
+            key={group.id}
+            label={group.label}
+            count={group.rows.length}
+            collapsed={shut}
+            onToggle={() => onCollapsed(shut ? collapsed.filter((id) => id !== group.id) : [...collapsed, group.id])}
+          >
+            {group.rows.map((item) => (
+              <SelectableRow
+                key={item.key}
+                flat
+                title={item.row.company.name}
+                detail={item.detail}
+                trailing={<Status state={item.state}>{item.status}</Status>}
+                selected={item.key === open}
+                onSelect={() => onOpen(item.key)}
+              />
+            ))}
+          </ListGroup>
+        );
+      })}
+      <Button variant="text" size="small" onClick={() => openPart(PLUGIN, "prepare")}>
+        <Icon name="add" />
+        Add a company
+      </Button>
+      {saved && (
+        <p className={styles.note} role="status">
+          {saved}
+        </p>
+      )}
+      <ErrorLine text={error} />
     </div>
   );
 }

@@ -26,17 +26,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-108](#mod-108) | Low | accepted | Uplink accounts/ has 14 code files in two groups | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:1 |
-| [MOD-107](#mod-107) | Low | accepted | The letter step's files sit loose in requests/ | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:1 |
-| [MOD-106](#mod-106) | Low | accepted | Requests.module.css is 696 lines for 21 components in four folders | plugins/downlink/ui/src/pages/requests/Requests.module.css:1 |
-| [MOD-105](#mod-105) | Low | accepted | moving::view::state is 132 lines and queries Takeout's table itself | plugins/uplink/backend/src/moving/view.rs:41 |
-| [MOD-104](#mod-104) | Low | accepted | Requests is 150 lines and RequestPanel 140 | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:93 |
-| [MOD-103](#mod-103) | Low | accepted | Checklist is 158 lines | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:14 |
-| [MOD-102](#mod-102) | Low | accepted | Catalog is 174 lines, and five handlers repeat one shape | apps/desktop/src/routes/Catalog.tsx:34 |
-| [MOD-101](#mod-101) | Low | accepted | LetterStep is 188 lines and holds the letter-keeping logic | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:25 |
-| [MOD-100](#mod-100) | Medium | accepted | Requests draws its own list rows and group heads | plugins/downlink/ui/src/pages/requests/Requests.tsx:106 |
-| [MOD-099](#mod-099) | Medium | accepted | The progress bar is drawn five ways, with no ui-kit piece | apps/desktop/src/shell/Shell.module.css:181 |
-| [MOD-098](#mod-098) | Medium | accepted | Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button | plugins/uplink/ui/src/pages/accounts/Checklist.module.css:192 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
 | [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
@@ -53,6 +42,17 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-108](#mod-108) | Low | fixed | Uplink accounts/ has 14 code files in two groups | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:1 |
+| [MOD-107](#mod-107) | Low | fixed | The letter step's files sit loose in requests/ | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:1 |
+| [MOD-106](#mod-106) | Low | fixed | Requests.module.css is 696 lines for 21 components in four folders | plugins/downlink/ui/src/pages/requests/Requests.module.css:1 |
+| [MOD-105](#mod-105) | Low | fixed | moving::view::state is 132 lines and queries Takeout's table itself | plugins/uplink/backend/src/moving/view.rs:41 |
+| [MOD-104](#mod-104) | Low | fixed | Requests is 150 lines and RequestPanel 140 | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:93 |
+| [MOD-103](#mod-103) | Low | fixed | Checklist is 158 lines | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:14 |
+| [MOD-102](#mod-102) | Low | fixed | Catalog is 174 lines, and five handlers repeat one shape | apps/desktop/src/routes/Catalog.tsx:34 |
+| [MOD-101](#mod-101) | Low | fixed | LetterStep is 188 lines and holds the letter-keeping logic | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:25 |
+| [MOD-100](#mod-100) | Medium | fixed | Requests draws its own list rows and group heads | plugins/downlink/ui/src/pages/requests/Requests.tsx:106 |
+| [MOD-099](#mod-099) | Medium | fixed | The progress bar is drawn five ways, with no ui-kit piece | apps/desktop/src/shell/Shell.module.css:181 |
+| [MOD-098](#mod-098) | Medium | fixed | Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button | plugins/uplink/ui/src/pages/accounts/Checklist.module.css:192 |
 | [UI-012](#ui-012) | Low | fixed | The Catalog's Coming later rows name no chunk | apps/desktop/src/routes/Catalog.tsx:15 |
 | [TEST-009](#test-009) | Low | fixed | Two Downlink UI rules have no test | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:48 |
 | [CMT-023](#cmt-023) | Low | fixed | Two comments sit on the wrong piece | plugins/uplink/ui/src/pages/move/moveNotes.ts:78 |
@@ -98,182 +98,6 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
-
-### MOD-108
-
-**Uplink accounts/ has 14 code files in two groups**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FOLDER |
-| Found | 2026-11-08 |
-| Evidence | The checklist files (Checklist, ChecklistControls, checklistRows, useChecklistActions) and the guide files (ServiceGuide, GuideEditor, fromMail, tabLabels, webAddress) sit together; tell/ is already a subfolder. |
-| Why it matters | Four files share a prefix, and CS-FOLDER groups three or more. |
-| Suggestion | Move them to accounts/checklist/ and accounts/guide/, as their own commit. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-107
-
-**The letter step's files sit loose in requests/**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FOLDER |
-| Found | 2026-11-08 |
-| Evidence | requests/ has about 15 code files; LetterStep, DetailsForm, keepLetter with its test, RewordChoice, useReword, and reword with its test belong together, beside wait/, send/, and follow/. |
-| Why it matters | A reader cannot tell the letter step's pieces from the list and the panel. |
-| Suggestion | Move them into requests/letter/, as their own commit. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-106
-
-**Requests.module.css is 696 lines for 21 components in four folders**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-SIZE |
-| Found | 2026-11-08 |
-| Evidence | The stylesheet has 112 top-level classes and is imported from requests/, wait/, send/, and follow/. |
-| Why it matters | A change to one Wait box means searching one large sheet. |
-| Suggestion | Give wait/, send/, and follow/ their own stylesheets. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-105
-
-**moving::view::state is 132 lines and queries Takeout's table itself**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-08 |
-| Evidence | view.rs:21-153 runs its own `SELECT name, events FROM takeout_calendar` (:41) beside a call to takeout's `load_folder_sets` (:40); takeout.rs owns the table. |
-| Why it matters | Two modules to keep in step when the table changes, as MOD-092 fixed for the guide. |
-| Suggestion | Add takeout::load_calendars, and split out move_provider() and folder_choices(). |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-104
-
-**Requests is 150 lines and RequestPanel 140**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-08 |
-| Evidence | Requests.tsx:17-167 holds loading, export, the list head, and the inline rows. RequestPanel.tsx:93-233 holds the load, the topic clear, the title row, and a six-way ternary for the step (:176-211). |
-| Why it matters | Each body mixes loading, state, and every branch. |
-| Suggestion | A RequestList (with the group piece), a RequestTitle, and a StageStep. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-103
-
-**Checklist is 158 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-08 |
-| Evidence | Checklist.tsx:14-172: props, filter and selection state with two effects (:41-64), three handlers (:66-91), the list-detail render, and the remove dialog (:150-169). |
-| Why it matters | Changing the dialog or the filters means reading the whole body. |
-| Suggestion | Move :41-91 into a useChecklistView hook, and the dialog into RemoveServiceDialog. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-102
-
-**Catalog is 174 lines, and five handlers repeat one shape**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-08 |
-| Evidence | Catalog.tsx:34-208; install, setEnabled, acceptLines, uninstall, and deleteData (:84-107) each check the selection, then run one command. |
-| Why it matters | A new plugin action adds another copy, and a reader holds the state and the render together. |
-| Suggestion | Move the state and actions into useCatalogActions(selected). |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-101
-
-**LetterStep is 188 lines and holds the letter-keeping logic**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-08 |
-| Evidence | LetterStep.tsx:25-213 holds the keeping logic (:43-79, refs, a debounce, the keep on unmount), handlers, the help and details form, the reword view, the text area, and the footer. |
-| Why it matters | Changing the footer or the reword view means holding the keeping logic too. |
-| Suggestion | Move :43-79 into a useKeptLetter hook beside keepLetter.ts, and the footer into LetterActions. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-100
-
-**Requests draws its own list rows and group heads**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-SHARE |
-| Found | 2026-11-08 |
-| Evidence | Requests.tsx:106-133 hand-writes a collapsing group head and `<button role="option">` rows (.listRow, .listRowOpen), where Checklist.tsx:302 uses `SelectableRow flat`. Checklist.tsx:289-295 draws the group head a second way. |
-| Why it matters | Row lists are the ui-kit's (CS-SHARE). Uplink's and Downlink's selected rows can drift, and a third list would copy one. |
-| Suggestion | Use `SelectableRow flat` in Requests, and add a collapsible group piece used by both lists. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-099
-
-**The progress bar is drawn five ways, with no ui-kit piece**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | Medium |
-| Rule | CS-SHARE |
-| Found | 2026-11-08 |
-| Evidence | design-system.md lists Progress as a piece, but the ui-kit has none. Copies: Shell `.bar`, Uplink Overview `.track`, ChecklistControls `.bar`, MoveSteps `.track`, Settings `.progress`. Only AssistantGroup.tsx:61 sets role=progressbar. |
-| Why it matters | A look must restyle five sheets, and most bars are not read out as progress. |
-| Suggestion | Add a ui-kit Progress (value, max, tone, label) and use it at all five. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-098
-
-**Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-SHARE |
-| Found | 2026-11-08 |
-| Evidence | Button's `.text` (Button.module.css:102) is copied as page classes: GuideEditor `.add`, Checklist `.addLink`, Downlink Requests `.link`, Companies `.link`, Downlink Overview `.link`, TellContacts `.link`, Finish `.link`, Prepare `.forget`, and MoveSteps `.inlineLink` (underlined). Quiet frameless copies: GuideEditor `.quiet`, `.cross`, `.removeSource`, Checklist `.cancel`. |
-| Why it matters | A look reaches the Button's tokens, not these copies, and they have no frame, so the controls check cannot catch them. |
-| Suggestion | Use `Button variant="text"`, with an icon slot and a quiet frameless variant if needed, and remove the page classes. Let the controls check flag a button class that resets its border and sets a pointer. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
 
 ### DEP-010
 
@@ -461,6 +285,193 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-108
+
+**Uplink accounts/ has 14 code files in two groups**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Note | Fixed in chunk 36c, as its own move commit. |
+| Found | 2026-11-08 |
+| Evidence | The checklist files (Checklist, ChecklistControls, checklistRows, useChecklistActions) and the guide files (ServiceGuide, GuideEditor, fromMail, tabLabels, webAddress) sit together; tell/ is already a subfolder. |
+| Why it matters | Four files share a prefix, and CS-FOLDER groups three or more. |
+| Suggestion | Move them to accounts/checklist/ and accounts/guide/, as their own commit. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-107
+
+**The letter step's files sit loose in requests/**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Note | Fixed in chunk 36c, as its own move commit. |
+| Found | 2026-11-08 |
+| Evidence | requests/ has about 15 code files; LetterStep, DetailsForm, keepLetter with its test, RewordChoice, useReword, and reword with its test belong together, beside wait/, send/, and follow/. |
+| Why it matters | A reader cannot tell the letter step's pieces from the list and the panel. |
+| Suggestion | Move them into requests/letter/, as their own commit. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-106
+
+**Requests.module.css is 696 lines for 21 components in four folders**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-SIZE |
+| Note | Fixed in chunk 36c. |
+| Found | 2026-11-08 |
+| Evidence | The stylesheet has 112 top-level classes and is imported from requests/, wait/, send/, and follow/. |
+| Why it matters | A change to one Wait box means searching one large sheet. |
+| Suggestion | Give wait/, send/, and follow/ their own stylesheets. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-105
+
+**moving::view::state is 132 lines and queries Takeout's table itself**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 36c. |
+| Found | 2026-11-08 |
+| Evidence | view.rs:21-153 runs its own `SELECT name, events FROM takeout_calendar` (:41) beside a call to takeout's `load_folder_sets` (:40); takeout.rs owns the table. |
+| Why it matters | Two modules to keep in step when the table changes, as MOD-092 fixed for the guide. |
+| Suggestion | Add takeout::load_calendars, and split out move_provider() and folder_choices(). |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-104
+
+**Requests is 150 lines and RequestPanel 140**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 36c. |
+| Found | 2026-11-08 |
+| Evidence | Requests.tsx:17-167 holds loading, export, the list head, and the inline rows. RequestPanel.tsx:93-233 holds the load, the topic clear, the title row, and a six-way ternary for the step (:176-211). |
+| Why it matters | Each body mixes loading, state, and every branch. |
+| Suggestion | A RequestList (with the group piece), a RequestTitle, and a StageStep. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-103
+
+**Checklist is 158 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 36c. |
+| Found | 2026-11-08 |
+| Evidence | Checklist.tsx:14-172: props, filter and selection state with two effects (:41-64), three handlers (:66-91), the list-detail render, and the remove dialog (:150-169). |
+| Why it matters | Changing the dialog or the filters means reading the whole body. |
+| Suggestion | Move :41-91 into a useChecklistView hook, and the dialog into RemoveServiceDialog. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-102
+
+**Catalog is 174 lines, and five handlers repeat one shape**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 36c. |
+| Found | 2026-11-08 |
+| Evidence | Catalog.tsx:34-208; install, setEnabled, acceptLines, uninstall, and deleteData (:84-107) each check the selection, then run one command. |
+| Why it matters | A new plugin action adds another copy, and a reader holds the state and the render together. |
+| Suggestion | Move the state and actions into useCatalogActions(selected). |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-101
+
+**LetterStep is 188 lines and holds the letter-keeping logic**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 36c. |
+| Found | 2026-11-08 |
+| Evidence | LetterStep.tsx:25-213 holds the keeping logic (:43-79, refs, a debounce, the keep on unmount), handlers, the help and details form, the reword view, the text area, and the footer. |
+| Why it matters | Changing the footer or the reword view means holding the keeping logic too. |
+| Suggestion | Move :43-79 into a useKeptLetter hook beside keepLetter.ts, and the footer into LetterActions. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-100
+
+**Requests draws its own list rows and group heads**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-SHARE |
+| Note | Fixed in chunk 36c. |
+| Found | 2026-11-08 |
+| Evidence | Requests.tsx:106-133 hand-writes a collapsing group head and `<button role="option">` rows (.listRow, .listRowOpen), where Checklist.tsx:302 uses `SelectableRow flat`. Checklist.tsx:289-295 draws the group head a second way. |
+| Why it matters | Row lists are the ui-kit's (CS-SHARE). Uplink's and Downlink's selected rows can drift, and a third list would copy one. |
+| Suggestion | Use `SelectableRow flat` in Requests, and add a collapsible group piece used by both lists. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-099
+
+**The progress bar is drawn five ways, with no ui-kit piece**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | CS-SHARE |
+| Note | Fixed in chunk 36c. |
+| Found | 2026-11-08 |
+| Evidence | design-system.md lists Progress as a piece, but the ui-kit has none. Copies: Shell `.bar`, Uplink Overview `.track`, ChecklistControls `.bar`, MoveSteps `.track`, Settings `.progress`. Only AssistantGroup.tsx:61 sets role=progressbar. |
+| Why it matters | A look must restyle five sheets, and most bars are not read out as progress. |
+| Suggestion | Add a ui-kit Progress (value, max, tone, label) and use it at all five. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-098
+
+**Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-SHARE |
+| Note | Fixed in chunk 36c. |
+| Found | 2026-11-08 |
+| Evidence | Button's `.text` (Button.module.css:102) is copied as page classes: GuideEditor `.add`, Checklist `.addLink`, Downlink Requests `.link`, Companies `.link`, Downlink Overview `.link`, TellContacts `.link`, Finish `.link`, Prepare `.forget`, and MoveSteps `.inlineLink` (underlined). Quiet frameless copies: GuideEditor `.quiet`, `.cross`, `.removeSource`, Checklist `.cancel`. |
+| Why it matters | A look reaches the Button's tokens, not these copies, and they have no frame, so the controls check cannot catch them. |
+| Suggestion | Use `Button variant="text"`, with an icon slot and a quiet frameless variant if needed, and remove the page classes. Let the controls check flag a button class that resets its border and sets a pointer. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
 
 ### UI-012
 

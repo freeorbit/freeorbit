@@ -14,6 +14,7 @@ import { STATUS_LABEL } from "./progressLines.ts";
 import { Timeline } from "./Timeline.tsx";
 import { WhatCame } from "./WhatCame.tsx";
 import styles from "../Requests.module.css";
+import stepStyles from "./Wait.module.css";
 
 /** Where the reminder and the complaint stand, with the button to the next one (DR-12, DR-13). */
 function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (next: RequestView) => void; onFollow: (mode: FollowMode) => void }) {
@@ -53,10 +54,10 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
     return null;
   }
   return (
-    <Panel inner className={styles.noteBox}>
+    <Panel inner className={stepStyles.noteBox}>
       <div className={styles.grow}>
-        <div className={styles.noteTitle}>{title}</div>
-        <div className={styles.noteText}>{text}</div>
+        <div className={stepStyles.noteTitle}>{title}</div>
+        <div className={stepStyles.noteText}>{text}</div>
         <ErrorLine text={error} />
       </div>
       <Button variant="primary" disabled={busy} onClick={action.go}>
@@ -69,7 +70,7 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
 /** The foot of a sent request: a line, and the button that closes it (DR-14). */
 function Foot({ text, close, onClose }: { text: string; close: string; onClose: () => void }) {
   return (
-    <div className={`${styles.actions} ${styles.footNote}`}>
+    <div className={`${styles.actions} ${stepStyles.footNote}`}>
       <span className={styles.faint}>{text}</span>
       <Button className={styles.pushRight} onClick={onClose}>
         {close}
@@ -129,12 +130,12 @@ export function WaitStep({
         <Timeline view={view} />
         <WhatCame view={view} onView={onView} />
         {missing > 0 && !view.follow.remindedOn && !view.follow.complainedOn && (
-          <Panel inner className={styles.noteBox}>
+          <Panel inner className={stepStyles.noteBox}>
             <div className={styles.grow}>
-              <div className={styles.noteTitle}>
+              <div className={stepStyles.noteTitle}>
                 {missing} {missing === 1 ? "thing is" : "things are"} missing
               </div>
-              <div className={styles.noteText}>
+              <div className={stepStyles.noteText}>
                 A reminder can name {missing === 1 ? "it" : "them"}.
                 {canComplain(view) ? " The deadline has passed, so you can also complain." : ""}
               </div>
@@ -164,9 +165,9 @@ export function WaitStep({
           onView={onView}
           words={capLine(view)}
         />
-        <Panel inner className={styles.noteBox}>
+        <Panel inner className={stepStyles.noteBox}>
           <Icon name="law" size="medium" />
-          <span className={styles.noteText}>
+          <span className={stepStyles.noteText}>
             A busy period is not usually a reason the law accepts. You can say so in a reminder, or wait until{" "}
             {line?.due ? shortDate(line.due) : "the due date"}.
           </span>

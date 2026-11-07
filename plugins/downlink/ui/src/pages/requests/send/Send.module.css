@@ -1,0 +1,47 @@
+/* The send step's own styles, split from Requests.module.css (MOD-106). */
+
+.way {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.way {
+  align-items: center;
+  flex-wrap: wrap;
+  border: 0;
+  border-radius: 0;
+  padding: var(--space-1) var(--space-3);
+}
+
+.way + .way {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.wayIcon {
+  display: inline-flex;
+  color: var(--color-text-secondary);
+}
+
+.sendTitle {
+  font-weight: var(--font-weight-strong);
+}
+
+.sendActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sentBy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: var(--font-size-small);
+}
+
+.sentBy label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

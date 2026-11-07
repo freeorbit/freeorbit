@@ -1,0 +1,37 @@
+/* The frames' `.progress`: a framed bar, filled in a status color (MOD-099). */
+.bar {
+  display: flex;
+  height: var(--progress-height, 8px);
+  overflow: hidden;
+  border: var(--progress-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--progress-radius, var(--radius-small));
+  background: var(--progress-fill, var(--color-bg));
+}
+
+.bar > span {
+  flex: none;
+}
+
+.done {
+  background: var(--color-status-done);
+}
+
+.done-mid {
+  background: color-mix(in srgb, var(--color-status-done) 60%, var(--color-bg));
+}
+
+.done-light {
+  background: color-mix(in srgb, var(--color-status-done) 35%, var(--color-bg));
+}
+
+.progress {
+  background: var(--color-status-progress);
+}
+
+.accent {
+  background: var(--color-accent);
+}
+
+.muted {
+  background: var(--color-border-strong);
+}

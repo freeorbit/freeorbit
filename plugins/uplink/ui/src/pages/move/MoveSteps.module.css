@@ -26,17 +26,6 @@
   font-weight: var(--font-weight-strong);
 }
 
-.quietAction {
-  margin-left: auto;
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
 .note {
   margin: var(--space-2) 0 var(--space-3);
   border-left: var(--border-width-strong) solid var(--color-border-strong);
@@ -232,14 +221,9 @@
   font-size: var(--font-size-small);
 }
 
+/* A text button inside a sentence keeps its underline. */
 .inlineLink {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
   text-decoration: underline;
-  cursor: pointer;
 }
 
 .headAction {
@@ -308,18 +292,7 @@
   justify-content: space-between;
 }
 
-.track {
-  height: 6px;
-  margin-top: var(--space-2);
-  overflow: hidden;
-  border-radius: var(--radius-small);
-  background: var(--color-border);
-}
-
-.track span {
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
+.track {  margin-top: var(--space-2);
 }
 
 .folderRows {

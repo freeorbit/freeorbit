@@ -7,7 +7,7 @@ import {
   type MoveProvider,
   type MoveView,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, Icon, Pill } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, Pill, Progress as ProgressBar } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../ConnectForm.tsx";
@@ -46,14 +46,12 @@ export function CopyMail({
         {copy.connected && copy.phase !== "running" && (
           <span className={styles.connected}>
             Connected as {copy.user} ·{" "}
-            <button
-              type="button"
-              className={styles.inlineLink}
+            <Button variant="text" size="small" className={styles.inlineLink}
               onClick={() => void run(() => unwrap(commands.uplinkCopyDisconnect()))}
               disabled={busy}
             >
               Change
-            </button>
+            </Button>
           </span>
         )}
         {copy.phase === "running" && (
@@ -212,9 +210,7 @@ function Progress({
           </span>
           {copy.phase === "running" && <span className={styles.done}>{percent(copy.done, total)}</span>}
         </div>
-        <div className={styles.track}>
-          <span style={{ width: `${Math.min(100, copy.copies ? (copied / copy.copies) * 100 : 0)}%` }} />
-        </div>
+        <ProgressBar className={styles.track} label="Copied so far" value={copied} max={copy.copies} tone="progress" />
       </div>
       <div className={styles.folderRows}>
         <div className={`${styles.folderRow} ${styles.choiceHead}`}>

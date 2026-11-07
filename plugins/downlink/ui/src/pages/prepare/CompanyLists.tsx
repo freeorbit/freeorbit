@@ -93,9 +93,9 @@ export function Results({
                   <span className={styles.detail}>{matchLine(match)}</span>
                 </span>
                 {match.onList ? (
-                  <button type="button" className={styles.link} onClick={() => onListed(match.name)}>
+                  <Button variant="text" size="small" onClick={() => onListed(match.name)}>
                     On your list
-                  </button>
+                  </Button>
                 ) : (
                   <span className={styles.accent}>{picked.includes(match.slug) ? "Picked" : ""}</span>
                 )}
@@ -156,9 +156,9 @@ function FromUplink({
             ))}
             {matched.length > shown.length && (
               <li className={styles.row}>
-                <button type="button" className={styles.link} onClick={() => setAllMatched(true)}>
+                <Button variant="text" size="small" onClick={() => setAllMatched(true)}>
                   {matched.length - shown.length} more matched
-                </button>
+                </Button>
               </li>
             )}
           </ul>

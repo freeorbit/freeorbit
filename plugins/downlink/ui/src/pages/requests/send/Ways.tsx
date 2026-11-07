@@ -7,14 +7,15 @@ import { today } from "../../today.ts";
 import { draftSubject, mailDraft } from "../mailDraft.ts";
 import { WAY_LABEL } from "./sendLines.ts";
 import styles from "../Requests.module.css";
+import stepStyles from "./Send.module.css";
 
 const WAY_ICON: Record<SentBy, IconName> = { email: "mail", form: "external", post: "print" };
 
 /** One way the company takes requests, with its buttons. */
 function WayRow({ way, detail, children }: { way: SentBy; detail: string; children: ReactNode }) {
   return (
-    <li className={styles.way}>
-      <span className={styles.wayIcon}>
+    <li className={stepStyles.way}>
+      <span className={stepStyles.wayIcon}>
         <Icon name={WAY_ICON[way]} size="medium" />
       </span>
       <span className={styles.grow}>

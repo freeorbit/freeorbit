@@ -115,14 +115,12 @@ function LetterBox({ view, mode, letter }: { view: RequestView; mode: FollowMode
     <>
       <div className={styles.letterHead}>
         <span className={styles.letterLabel}>{mode === "reminder" ? "The reminder" : `To the ${regulatorName(view)}`}</span>
-        <button
-          type="button"
-          className={`${styles.link} ${styles.pushRight}`}
+        <Button variant="text" size="small" className={styles.pushRight}
           disabled={letter.busy || letter.text === letter.template}
           onClick={() => letter.setText(letter.template)}
         >
           Use the template
-        </button>
+        </Button>
       </div>
       <TextArea
         look="letter"
@@ -190,9 +188,9 @@ function ReminderStep({ view, letter, onMode }: { view: RequestView; letter: Let
           Mark reminder sent
         </Button>
         {view.follow.canComplain && (
-          <button type="button" className={`${styles.link} ${styles.pushRight}`} disabled={busy} onClick={() => onMode("complaint")}>
+          <Button variant="text" size="small" className={styles.pushRight} disabled={busy} onClick={() => onMode("complaint")}>
             Complain now instead
-          </button>
+          </Button>
         )}
       </div>
       {note && <p className={styles.muted}>{note}</p>}

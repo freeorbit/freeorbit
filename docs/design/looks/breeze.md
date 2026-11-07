@@ -106,6 +106,7 @@ What each piece holds is in [the design system](../design-system.md#pieces). Thi
 | Why it is on your list | Small chips. |
 | List row | About 32px tall, split by thin dividers. |
 | List-detail split | Selection as a tinted fill with an accent border. |
+| List group | Its name in small strong grey with a chevron and count, its rows framed with thin dividers. |
 | Request path | Like the part layout's steps, laid in a row. |
 | History | Small text, tabular dates. |
 | Button | Framed, with a faint top-to-bottom gradient. The default (accent) button has an accent border and tint, as Breeze marks the default button. Danger is a framed button with danger text. |
@@ -113,7 +114,7 @@ What each piece holds is in [the design system](../design-system.md#pieces). Thi
 | Refused value | Does not use the danger color. |
 | Error line | Danger text, with no box or icon. |
 | Status | An icon and a word in the status color. No filled pill. |
-| Progress | A 6px bar with a frame, filled in the status color. |
+| Progress | An 8px bar with a frame, filled in the status color. The checklist's share stacks done in three steps of the done color. |
 | Dialog | 540 wide, 8px corners, the one shadowed surface, over a dimmed page. |
 
 ## States and motion

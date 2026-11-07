@@ -67,9 +67,9 @@ export function FirstRun() {
           </Button>
           {!again && <span className={styles.hint}>You can read this again in Settings.</span>}
           {!again && (
-            <button type="button" className={styles.restore} onClick={() => setRestoring(true)}>
+            <Button variant="text" size="small" onClick={() => setRestoring(true)}>
               Restore from a backup
-            </button>
+            </Button>
           )}
         </div>
         <ErrorLine text={error} />

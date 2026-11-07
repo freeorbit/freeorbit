@@ -151,9 +151,9 @@ function TaskNameRow({
           Task name
         </label>
         <TextField id="task-name" className={styles.field} value={name} onChange={(event) => onName(event.target.value)} />
-        <button type="button" className={styles.add} disabled={busy} onClick={() => setRemoving(true)}>
+        <Button variant="text" size="small" disabled={busy} onClick={() => setRemoving(true)}>
           Remove this task
-        </button>
+        </Button>
       </div>
       {removing && (
         <ConfirmDialog
@@ -181,14 +181,12 @@ function SourceChips({ sources, onRemove }: { sources: GuideSource[]; onRemove: 
       {sources.map((source) => (
         <span key={source.address} className={styles.source} title={source.address}>
           {source.label}
-          <button
-            type="button"
-            className={styles.removeSource}
+          <Button variant="plain" size="small"
             aria-label={`Remove ${source.label}`}
             onClick={() => onRemove(source)}
           >
             ×
-          </button>
+          </Button>
         </span>
       ))}
     </span>
@@ -294,13 +292,11 @@ export function GuideEditor({
             </div>
           )}
           <span className={styles.addRow}>
-            <button
-              type="button"
-              className={styles.add}
+            <Button variant="text" size="small"
               onClick={() => setSections((before) => [...before, emptySection()])}
             >
               + Add a section
-            </button>
+            </Button>
             <SourceChips sources={sources} onRemove={(source) => setSources((before) => before.filter((kept) => kept !== source))} />
           </span>
         </>
@@ -441,9 +437,9 @@ function SectionHead({
       <Button size="square" aria-label={`Move ${name} down`} disabled={last} onClick={() => onMove(1)}>
         ↓
       </Button>
-      <button type="button" className={styles.quiet} onClick={onRemove}>
+      <Button variant="plain" size="small" onClick={onRemove}>
         Remove
-      </button>
+      </Button>
     </div>
   );
 }
@@ -462,21 +458,19 @@ function StepRows({ steps, onChange }: { steps: string[]; onChange: SectionUpdat
               value={step}
               onChange={(event) => onChange((s) => ({ ...s, steps: s.steps.map((old, i) => (i === n ? event.target.value : old)) }))}
             />
-            <button
-              type="button"
-              className={styles.cross}
+            <Button variant="plain" size="small"
               aria-label={`Remove step ${n + 1}`}
               onClick={() => onChange((s) => ({ ...s, steps: s.steps.filter((_, i) => i !== n) }))}
             >
               ×
-            </button>
+            </Button>
           </li>
         ))}
       </ol>
       <span>
-        <button type="button" className={styles.add} onClick={() => onChange((s) => ({ ...s, steps: [...s.steps, ""] }))}>
+        <Button variant="text" size="small" onClick={() => onChange((s) => ({ ...s, steps: [...s.steps, ""] }))}>
           + Add a step
-        </button>
+        </Button>
       </span>
     </>
   );
@@ -512,25 +506,21 @@ function LinkRows({ links, tried, onChange }: { links: DraftLink[]; tried: boole
               />
               {wrong && <span className={styles.fieldError}>Use a web address</span>}
             </span>
-            <button
-              type="button"
-              className={styles.cross}
+            <Button variant="plain" size="small"
               aria-label={`Remove the button ${link.label.trim() || n + 1}`}
               onClick={() => onChange((s) => ({ ...s, links: s.links.filter((_, i) => i !== n) }))}
             >
               ×
-            </button>
+            </Button>
           </div>
         );
       })}
       <span>
-        <button
-          type="button"
-          className={styles.add}
+        <Button variant="text" size="small"
           onClick={() => onChange((s) => ({ ...s, links: [...s.links, { key: key(), label: "", address: "" }] }))}
         >
           + Add a link button
-        </button>
+        </Button>
       </span>
     </>
   );

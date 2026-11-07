@@ -1,0 +1,68 @@
+/* A list group (MOD-100): its head, and its rows in the frames' `.rows`. */
+.group {
+  margin-bottom: var(--space-2);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin: var(--space-2) 0 var(--space-1);
+  border: 0;
+  padding: 0 var(--space-2);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.head:hover .label {
+  color: var(--color-text-secondary);
+}
+
+.head:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.count {
+  color: var(--color-text-faint);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--list-group-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--list-group-radius, var(--radius-large));
+  background: var(--list-group-fill, var(--color-surface));
+}
+
+.rows > * {
+  border-radius: 0;
+}
+
+/* The first and last rows follow the group's corners, so a selected row's
+   frame is not cut off. One less than the group, for its border. */
+.rows > :first-child {
+  border-top-left-radius: calc(var(--list-group-radius, var(--radius-large)) - var(--border-width));
+  border-top-right-radius: calc(var(--list-group-radius, var(--radius-large)) - var(--border-width));
+}
+
+.rows > :last-child {
+  border-bottom-left-radius: calc(var(--list-group-radius, var(--radius-large)) - var(--border-width));
+  border-bottom-right-radius: calc(var(--list-group-radius, var(--radius-large)) - var(--border-width));
+}
+
+.rows > * + * {
+  border-top: var(--border-width) solid var(--color-border);
+}

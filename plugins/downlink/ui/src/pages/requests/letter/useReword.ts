@@ -12,8 +12,8 @@ import {
   usePolled,
 } from "@freeorbit/plugin-client";
 
-import { PLUGIN } from "../../plugin.ts";
-import { today } from "../today.ts";
+import { PLUGIN } from "../../../plugin.ts";
+import { today } from "../../today.ts";
 import { draftFor } from "./reword.ts";
 
 /** What the letter step needs to show and settle a reword (DR-20). */

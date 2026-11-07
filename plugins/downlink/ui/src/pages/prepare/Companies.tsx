@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { commands, errorText, type Handover, type MyCompany, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, Icon, ErrorLine, TextField } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { countLine } from "../companyLines.ts";
@@ -108,10 +108,10 @@ export function Companies({
             {picked.length > 1 ? `Add ${picked.length} companies` : picked.length === 1 ? "Add 1 company" : "Add companies"}
           </Button>
         )}
-        <button type="button" className={styles.link} onClick={() => setEditing("new")}>
+        <Button variant="text" size="small" onClick={() => setEditing("new")}>
           <Icon name="add" />
           Add one that is not listed
-        </button>
+        </Button>
       </div>
       {note && <p className={styles.note} role="status">{note}</p>}
       <ErrorLine text={error} />

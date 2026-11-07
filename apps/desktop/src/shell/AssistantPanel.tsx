@@ -46,9 +46,9 @@ function TipCard({
           <Icon name="download" />
           Download
         </Button>
-        <button type="button" className={styles.quiet} onClick={onDismiss}>
+        <Button variant="plain" size="small" onClick={onDismiss}>
           Not now
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -271,9 +271,9 @@ function Instructions({
   return (
     <>
       {panel.instructions && (
-        <button type="button" className={styles.quiet} onClick={onToggle}>
+        <Button variant="plain" size="small" onClick={onToggle}>
           {shown ? "Hide what this helper is told" : "What this helper is told"}
-        </button>
+        </Button>
       )}
       {shown && (
         <Panel inner className={styles.instructions}>

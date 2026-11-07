@@ -138,6 +138,7 @@ What each piece holds is the same in every look. How a look draws it is in that 
 | Why it is on your list | A small block above a service's guide: the message count and years, then the domains and addresses seen in the archive. |
 | List row | Name, one supporting line, trailing status or quiet action. |
 | List-detail split | A grouped list on the left, the selected item on the right. Below the breakpoint the list sits above the item. |
+| List group | One group of a list-detail list: a head that opens and closes it, with its name and count, and its rows in one framed box. |
 | Part layout | A part page's steps on the left with their status, the open step on the right. Below the breakpoint the steps wrap into rows above the open step. |
 | Request path | A Downlink request's stages in a row (Ask, Send, Wait, Follow up), each with its status, the open one selected. It wraps in a narrow pane. |
 | History | Dated lines of what happened, the date in a narrow column. |
@@ -148,7 +149,7 @@ What each piece holds is the same in every look. How a look draws it is in that 
 | Refused value | The field gets a stronger border, and a line under it with a small "!" badge says what is wrong and gives an example. |
 | Error line | What went wrong, in one line, near the action that failed. Pages and dialogs use the same piece. |
 | Status | Not started, in progress, waiting on you, done, failed, skipped. |
-| Progress | How far a job has run. |
+| Progress | How far a job has run, or a share of a list by status, as stacked fills. It is read out as progress unless its words sit beside it. |
 | Dialog | A confirmation with its consequence. |
 
 ## States

@@ -10,30 +10,7 @@
 
 /* Each status is a share of one framed bar: done in its color, the other
    handled ones in quieter steps of it. */
-.bar {
-  display: flex;
-  flex: 1 1 160px;
-  height: 8px;
-  overflow: hidden;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-bg);
-}
-
-.segDone {
-  background: var(--color-status-done);
-}
-
-.segUnsubscribe {
-  background: color-mix(in srgb, var(--color-status-done) 60%, var(--color-bg));
-}
-
-.segDelete {
-  background: color-mix(in srgb, var(--color-status-done) 35%, var(--color-bg));
-}
-
-.segSkipped {
-  background: var(--color-border-strong);
+.bar {  flex: 1 1 160px;
 }
 
 .counts {

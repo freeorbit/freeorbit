@@ -4,9 +4,9 @@ import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
 import { Button, Choices, Icon, Pill, PinnedFoot, SectionLabel } from "@freeorbit/ui-kit";
 
 import { subtitle } from "../../format.ts";
-import { CategoryMenu } from "./ChecklistControls.tsx";
-import { GuideEditor, type EditMode } from "./GuideEditor.tsx";
-import { GuideActions, GuideView, TaskTabs, UpdatedNote, useServiceGuide, WhyLine } from "./ServiceGuide.tsx";
+import { CategoryMenu } from "./checklist/ChecklistControls.tsx";
+import { GuideEditor, type EditMode } from "./guide/GuideEditor.tsx";
+import { GuideActions, GuideView, TaskTabs, UpdatedNote, useServiceGuide, WhyLine } from "./guide/ServiceGuide.tsx";
 import styles from "./OpenService.module.css";
 
 const STATUS_BUTTONS: { id: FoundService["status"]; label: string }[] = [
