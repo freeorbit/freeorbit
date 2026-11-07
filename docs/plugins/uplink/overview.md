@@ -53,6 +53,8 @@ The plugin's overview groups these phases into four blocks:
 | Accounts | Discover, guided updates, notify contacts |
 | Finish | Monitor stragglers, Takeout backup, retire Gmail |
 
+The blocks run in any order. A block that needs another says so, and the rest stay open, so Accounts can be in progress while Move still waits on an import (added 2026-11-09).
+
 ## In scope
 
 - One Gmail mailbox per journey. A second address is a second run, not a batch.

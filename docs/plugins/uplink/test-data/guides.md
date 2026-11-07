@@ -35,6 +35,8 @@ Flows: Guided account updates (the service guides and their tasks). Shared rules
 - The shipped catalog shape check also finds no covered Delete account tab, no Newsletters guide with Change email steps, and every covered Other emails tab as one section with one link on a guide in those six categories. It asserts no fact values (GM-16; 2026-11-07).
 - The unsubscribe link comes from the newest mail that has one, by its Date header. A message with no Date is never the newest. An https value comes before a mailto value, and no other scheme is offered (GM-16; 2026-11-07).
 - The Unsubscribe tab's archive link is checked against the List-Unsubscribe values in the D17 manifest. No `javascript:` or `http:` value reaches the link stub (GM-16; 2026-11-07).
+- "Our guide was updated" is staged as a second shipped version of the same service's guide, made from the seed, with a later checked date and a new source number from 1 to 19 (GM-16, GM-31; 2026-11-09).
+- A task the user added has a plain invented name, and its sections take their own `DLPH-OWN-GUIDE-<n>` number, apart from the Change email tab's (GM-31; 2026-11-09).
 
 ## Datasets
 
@@ -162,6 +164,8 @@ Catalog v2 changes:
 | --- | --- |
 | `gmail-guides-before-update` | Mara. D20's dataset-local catalog v1 is loaded beside the shipped catalog, and the D20 before-update script is done. Unit tests only (E2E-049). |
 | `gmail-guides-after-update` | `gmail-guides-before-update`, then the update to catalog v2. First Harbor Bank's note is pending. |
+| `gmail-guide-own-updated` | `gmail-scan-complete` (D17), with the open service a D17 catalog hit outside Newsletters, such as Finance. Its Change email tab holds the user's own guide in 3 sections, `DLPH-OWN-GUIDE-1-S1` to `-S3`: a paragraph, steps, and one with a link button to a `.test` page. The shipped guide for it was since replaced by a newer version, with a later checked date and a new `DLPH-SOURCE-<n>`, so the tab shows mine with the updated note, View, and Use our guide. An added task tab after our four, "Move saved addresses", holds `DLPH-OWN-GUIDE-2-S1` and `-S2`, not suggested. The other tabs show the shipped guide unchanged (GM-16, GM-31; 2026-11-09). |
+| `gmail-guide-own-note` | `gmail-scan-complete` (D17), with the open service a D17 catalog miss. Its Change email tab holds one pasted note, `DLPH-OWN-GUIDE-3-NOTE`, of 4 lines with a `.test` address, a `|`, and a `#`, and no sections. The other tabs say we have no guide yet. Status to do. A passing run never shows sections and the note together for this service (GM-16, GM-31; 2026-11-09). |
 
 ## Gaps
 

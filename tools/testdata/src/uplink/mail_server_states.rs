@@ -41,6 +41,12 @@ pub fn all() -> Vec<Scenario> {
             build: move_folder_failed,
         },
         Scenario {
+            name: "gmail-overview-folder-failed",
+            about: "Travel failed to copy, forwarding waits on its confirmation code, and Accounts is in progress with three services handled. Needs Podman to build.",
+            states: &["gmail-overview-folder-failed"],
+            build: overview_folder_failed,
+        },
+        Scenario {
             name: "gmail-notify-partial-fail",
             about: "12 people with the message edited: 8 were sent, and the connection dropped for the rest. Needs Podman to build.",
             states: &["gmail-notify-partial-fail"],
@@ -153,6 +159,20 @@ fn move_folder_failed(core: &Core) -> Result<(), CoreError> {
     proxy.start_dropping();
     begin(core, [FAILING_FOLDER.to_owned()].into())?;
     gmail::run_copy_job(&ctx, &mut || false)?;
+    Ok(())
+}
+
+/// `gmail-overview-folder-failed` (core.md): the failed folder, forwarding added, and three services handled.
+fn overview_folder_failed(core: &Core) -> Result<(), CoreError> {
+    move_folder_failed(core)?;
+    let ctx = core.context(UPLINK)?;
+    gmail::forward_step(&ctx, gmail::ForwardStep::Added)?;
+    gmail::read_scan(&ctx, &mut || false)?;
+    let status = gmail::scan_status(&ctx, None)?;
+    for (row, mark) in status.services.iter().zip(["done", "done", "unsubscribe"]) {
+        gmail::set_status(&ctx, &row.organization, mark)?;
+    }
+    core.set_journey_place(UPLINK, "", "")?;
     Ok(())
 }
 

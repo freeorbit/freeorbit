@@ -7,12 +7,13 @@
 //! of the spec folder without its rules, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-07";
-pub const GENERATOR_UPDATED: &str = "2026-11-07";
-pub const SPEC_FINGERPRINT: &str = "7a5e6af786a9e864";
+pub const SPEC_UPDATED: &str = "2026-11-09";
+pub const GENERATOR_UPDATED: &str = "2026-11-09";
+pub const SPEC_FINGERPRINT: &str = "e037ffe086594af9";
 
 pub mod addresses;
 pub mod fixtures;
+mod frame_states;
 pub mod gmail_mailbox;
 pub mod guides;
 mod journey_states;

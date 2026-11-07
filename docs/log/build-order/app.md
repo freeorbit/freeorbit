@@ -54,3 +54,5 @@ flowchart TD
 - 2026-11-08: chunk 36b started, the full deep review of the whole app.
 - 2026-11-08: chunk 36b done: the full deep review. Eight findings fixed in the chunk; the shared-piece and structure ones go to chunk 36c, added before 35e.
 - 2026-11-08: chunk 36c done: Button's plain variant, ListGroup, and Progress, with every copy moved onto them; the long bodies split, and the request styles and three folders regrouped. 35e is next.
+- 2026-11-09: chunk 35e started, Reaches and scenarios. Ken chose to reach every screen, cut into 35e (Reach steps and journey states), 35f (a stand-in model), and 35g (live and system states).
+- 2026-11-09: chunk 35e done: the frame Reaches land on their states, seven new journey states, and the deep screen review in all three pictures read and accepted (127 screens, no faults). Code review deferred. 35h is next.
