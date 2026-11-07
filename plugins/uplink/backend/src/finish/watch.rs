@@ -234,13 +234,13 @@ pub(crate) fn accepted(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, Plu
                 row.get::<_, String>(0)?,
                 Org {
                     name: row.get(1)?,
-                    name_rank: 0,
                     count: row.get::<_, i64>(2)? as u64,
                     earliest: row.get(3)?,
                     latest: row.get(4)?,
                     kinds: crate::services::placement::split_list(&row.get::<_, String>(5)?),
                     domains: crate::services::placement::split_list(&row.get::<_, String>(6)?),
                     addresses: crate::services::placement::split_list(&row.get::<_, String>(7)?),
+                    ..Org::named(String::new())
                 },
             ))
         })?;

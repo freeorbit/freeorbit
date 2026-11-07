@@ -8,6 +8,27 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-078](#mod-078) | Low | verified | Downlink accepts a hand-over only from Uplink, while its manifest and core offer it to any sender | plugins/downlink/backend/src/companies/handover.rs:25 |
+| [MOD-079](#mod-079) | Low | verified | handover_targets offers a target that handover_offer then refuses | crates/core/src/handover.rs:91 |
+| [ERR-016](#err-016) | Low | verified | The hand-over dialog mixes the page's request with an offer that may be stale | apps/desktop/src/shell/HandoverDialog.tsx:45 |
+| [UI-010](#ui-010) | Low | verified | The hand-over dialog shows no loading state | apps/desktop/src/shell/HandoverDialog.tsx:102 |
+| [MOD-080](#mod-080) | Low | verified | The shell copies Downlink's tested today() without its test | apps/desktop/src/shell/HandoverDialog.tsx:19 |
+| [MOD-082](#mod-082) | Low | verified | Whether an Uplink company can be edited is decided in SQL and again in the UI | plugins/downlink/backend/src/companies/mine.rs:219 |
+| [MOD-083](#mod-083) | Low | verified | The already-on-the-list sets are built twice in Downlink | plugins/downlink/backend/src/companies/handover.rs:85 |
+| [MOD-084](#mod-084) | Low | verified | Companies and Accounts grew past 100 lines with the hand-over | plugins/downlink/ui/src/pages/prepare/Companies.tsx:24 |
+| [NAME-007](#name-007) | Low | verified | sends means two things in the manifest | crates/plugin-api/src/manifest.rs:39 |
+| [MOD-085](#mod-085) | Low | verified | LetterStep holds the reword flow beside the letter form | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:35 |
+| [CMT-020](#cmt-020) | Low | verified | `requests::view::request` has no comment | plugins/downlink/backend/src/requests/view.rs:479 |
+| [ERR-017](#err-017) | Low | verified | The assistant reads every `PluginError::Other` from `request()` as gone | plugins/downlink/backend/src/assistant.rs:94 |
+| [MOD-086](#mod-086) | Low | verified | The row's suggested task and the tab a service opens on come from two category rules | plugins/uplink/backend/src/services/guide.rs:659 |
+| [MOD-087](#mod-087) | Low | verified | guide.rs holds six jobs in 718 lines | plugins/uplink/backend/src/services/guide.rs:1 |
+| [ERR-018](#err-018) | Low | verified | The guide loads twice, and a late answer can blank the open service | plugins/uplink/ui/src/pages/accounts/ServiceGuide.tsx:138 |
+| [ERR-019](#err-019) | Low | verified | A refused task rename looks like success, and a failed save leaves the rename done | plugins/uplink/ui/src/pages/accounts/GuideEditor.tsx:166 |
+| [ERR-020](#err-020) | Info | verified | Every tab mounts its own Find and Check, so leaving a service clears the topic once per tab | plugins/uplink/ui/src/pages/accounts/ServiceGuide.tsx:335 |
+| [MOD-089](#mod-089) | Info | verified | The task names are copied into the checklist tag | plugins/uplink/ui/src/pages/accounts/suggestedTag.ts:3 |
+| [SEC-051](#sec-051) | Low | verified | A plugin update that adds sends or receives is never shown to an existing install | crates/core/src/updates.rs:15 |
+| [SEC-050](#sec-050) | Low | verified | The hand-over dialog names the receiver from the page's event, not from core | apps/desktop/src/shell/HandoverDialog.tsx:80 |
+| [SEC-049](#sec-049) | Low | verified | Send re-reads the items, so the copy can hold fields the user never saw | crates/core/src/handover.rs:143 |
 | [MOD-088](#mod-088) | Info | rejected | Every guide command has a one-line twin that only passes the shipped catalog | plugins/uplink/backend/src/services/guide.rs:176 |
 | [STD-011](#std-011) | Low | verified | SEC-PROMPT does not say a prompt never holds a secret | docs/workflow/code-standards.md:71 |
 | [STD-010](#std-010) | Low | verified | No rule covers how the webview shows untrusted text or where it can go | docs/workflow/code-standards.md:74 |
@@ -226,6 +247,363 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-078
+
+**Downlink accepts a hand-over only from Uplink, while its manifest and core offer it to any sender**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | FROM = "uplink" refuses any other sender at :73. The manifest says "Services you send from another plugin", and core's handover_targets lists Downlink for any plugin that sends services. |
+| Why it matters | Two places decide who may send. A second sender would get a button that always fails, and the approved line says something the code does not do. |
+| Suggestion | Pick one owner: drop the from check, or let receives name its senders and have core filter on it. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-079
+
+**handover_targets offers a target that handover_offer then refuses**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | handover_targets adds a target when the receiver declares the kind. handover_fields also refuses when the pair shares no field. tests/handover.rs has no such case. |
+| Why it matters | The rule is written twice and the copies disagree. A pair with no shared field gets a button whose dialog only shows an error. |
+| Suggestion | Have handover_targets call shared_fields and skip a pair with none, and add the test. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### ERR-016
+
+**The hand-over dialog mixes the page's request with an offer that may be stale**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | The offer is set when handoverOffer resolves, with no check that the request is still the same or open. The title uses request.toName, and Send goes to offer.to (:66). |
+| Why it matters | Open for one target, cancel, open another: a late first offer names the second plugin but sends to the first. It needs two targets, and today there is one. |
+| Suggestion | Ignore a reply for an older request, with an id or a gone flag, and show only the offer's names. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### UI-010
+
+**The hand-over dialog shows no loading state**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-UI |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | The list renders only once offer is set. Until then there is a disabled Send and no line saying the list is loading. |
+| Why it matters | With a long checklist the dialog looks empty and Send looks broken. |
+| Suggestion | Show a short "Loading the list" line while offer and error are both null. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-080
+
+**The shell copies Downlink's tested today() without its test**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | It repeats plugins/downlink/ui/src/pages/today.ts. Only the Downlink copy has today.test.ts. |
+| Why it matters | Two packages read the test-day hook, and the shell copy is unchecked. |
+| Suggestion | Move today() to a pure plugin-client subpath, import it in both, and keep one test. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-082
+
+**Whether an Uplink company can be edited is decided in SQL and again in the UI**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | SQL allows an edit on origin = 'own' OR (origin = 'uplink' AND slug IS NULL). Companies.tsx:332 uses checked === null, and companyLines.ts groups on checked. |
+| Why it matters | The UI works the rule out again, as MOD-060 and MOD-069 fixed elsewhere. It agrees only because slug and checked are written together. |
+| Suggestion | Add editable, and matched, to MyCompany from Rust, and read them in the UI. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-083
+
+**The already-on-the-list sets are built twice in Downlink**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | mine.rs pick and handover.rs receive both build slug and folded-name sets from the company table. |
+| Why it matters | The duplicate rule (DR-03, DR-05) lives in two copies. |
+| Suggestion | Add one existing(tx) helper in companies/, used by pick and receive. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-084
+
+**Companies and Accounts grew past 100 lines with the hand-over**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | The scanner gives Companies 143 lines and Accounts.tsx:124 127 lines. The hand-over added targets, sent state, a listener, and buttons. |
+| Why it matters | Each body mixes jobs that change for different reasons. |
+| Suggestion | Split Companies into SearchPanel and CompanyLists, and move Accounts' hand-over into a SendTo component. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### NAME-007
+
+**sends means two things in the manifest**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-NAME |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | Manifest.sends is the lists handed to a plugin, and ToolUse.sends (:98) is plain words about what goes to a tool server. Both sit in plugins/uplink/manifest.toml. |
+| Why it matters | Two meanings in one hand-edited file and in permissionLines.ts. |
+| Suggestion | Rename one, such as hands_over and takes for the hand-over, or ToolUse.what_goes. |
+| Decision | Accept, rename the hand-over keys to hands_over and takes, 2026-11-06. |
+
+### MOD-085
+
+**LetterStep holds the reword flow beside the letter form**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | Fixed in the chunk 33 commit: the reword flow moved to useReword.ts and RewordChoice.tsx. LetterStep is 186 lines, the letter form it had before the chunk. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | `LetterStep` runs from line 35 to 249. Lines 49-59, 109-135 and 164-169 hold the reword job: the `canReword` gate, the draft poll, the check effect, `endReword`, `useReworded`, and the reworded textarea, next to the letter form and its actions. |
+| Why it matters | The reword is a separate job from the letter form, so a change to either means reading about 200 lines. |
+| Suggestion | Move the reword state, the check effect, and the reworded view into a `useReword` hook or `RewordLetter` component next to `reword.ts`. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### CMT-020
+
+**`requests::view::request` has no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in the chunk 33 commit: request() says what it returns and when it fails. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | `pub fn request` has no comment above it, while `letter_check` above it does. `assistant.rs:92` now depends on its failure when a request or company has gone. |
+| Why it matters | The contract the assistant relies on, which errors mean gone, is written nowhere. |
+| Suggestion | Add a one-line comment saying what it returns and when it fails. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### ERR-017
+
+**The assistant reads every `PluginError::Other` from `request()` as gone**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed in the chunk 33 commit: the assistant asks request_exists first and passes every other error on. A D16 test covers a request that is not there. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | `assistant.rs:94` maps any `PluginError::Other(_)` to `Ok(None)`. Today the `Other` errors `request()` can reach are both gone cases: `store.rs:76` (request) and `companies/mine.rs:133` (company). `Other` is built from any `String` (`crates/plugin-api/src/error.rs:32`). |
+| Why it matters | A new `Other` added inside `request()` would be swallowed, and the panel would show no topic instead of the error. |
+| Suggestion | Return a distinct not-found error, or an Option, for a missing request or company, and match on that. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### MOD-086
+
+**The row's suggested task and the tab a service opens on come from two category rules**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 34 commit: placement::placed_category and one service lookup serve the list and the open service; a test compares each row's tag with its opening tab. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-07 |
+| Evidence | The list places a row with `placement::classify` and the user's choice (`placement.rs:130-138`, `:183-186`), and `mark_rows` reads that `category_id`. `shipped_service` (`guide.rs:659-680`) settles the category again its own way, and forces Unsorted for an added row. For an added row, `FoundService.suggested` and `ServiceGuide.opens` can already disagree. No test compares them. |
+| Why it matters | GM-34 says the row tag and the tab that opens first name the same task. |
+| Suggestion | Settle a row's category in one placement function that both use, and test that the two values agree. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### MOD-087
+
+**guide.rs holds six jobs in 718 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Note | Fixed in the chunk 34 commit: guide/ holds mod.rs (406 lines before tests), tasks.rs, stored.rs, and tidy.rs. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-07 |
+| Evidence | Tests start at line 719. It holds the tab view (100-227), save and clear (229-299), own tasks (301-465), row marking (467-490), export reads (492-557), and link and section tidying (559-654). |
+| Why it matters | A change to own tasks and a change to link rules land in one file past the size line. |
+| Suggestion | Split into guide/mod.rs for the view and save, tasks.rs for own tasks, tidy.rs for web_address and tidying, and put the export reads beside the export. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### ERR-018
+
+**The guide loads twice, and a late answer can blank the open service**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in the chunk 34 commit: one guarded load keyed on organization, guide, and category, with errors shown. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-07 |
+| Evidence | Lines 120-135 load with a `gone` guard. Lines 138-140 load again on organization, guide, and category, with no guard and the error swallowed (`() => undefined`). Both fire on every row change. |
+| Why it matters | A late answer for the last service leaves `current` null and the detail blank, silently. |
+| Suggestion | One effect with the guard and a key of organization, guide, and category, reporting errors through setError. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### ERR-019
+
+**A refused task rename looks like success, and a failed save leaves the rename done**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | Fixed in the chunk 34 commit: the guide saves first, then the rename, and a refused name returns a message. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-07 |
+| Evidence | `GuideEditor.tsx:166-169` awaits `uplinkRenameTask`, then `uplinkSaveGuide`. `rename_task_with` (`guide.rs:362-371`) skips a blank or taken name and still returns Ok. |
+| Why it matters | The user sees Save succeed while the name stayed, and a save refused on a link address keeps the new name. |
+| Suggestion | Save the guide first, then rename, and return a message when a name is refused. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### ERR-020
+
+**Every tab mounts its own Find and Check, so leaving a service clears the topic once per tab**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in the chunk 34 commit: GuideView sets up Find and Check once and passes them to each tab. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-07 |
+| Evidence | `GuideView` mounts a `TabGuide` per tab (`:311-315`). Each calls `useProposalAsk`, whose cleanup calls `commands.clearAssistantTopic` (`:267-270`). `WhyLine` adds one more. |
+| Why it matters | Extra calls, and a separate busy and error state per tab for one panel topic. |
+| Suggestion | Call useProposalAsk once and pass its buttons down. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### MOD-089
+
+**The task names are copied into the checklist tag**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in the chunk 34 commit: FoundService carries suggestedLabel from TaskId::label. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-07 |
+| Evidence | `suggestedTag.ts:3-8` repeats `TaskId::label()` from `catalog/types.rs:142-149`. Rust sends labels on `GuideTab` but not on `FoundService`. |
+| Why it matters | A renamed task drifts on the checklist tag. |
+| Suggestion | Send the suggested task's label on the row from Rust. |
+| Decision | Accept, fix now, 2026-11-07. |
+
+### SEC-051
+
+**A plugin update that adds sends or receives is never shown to an existing install**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-CMD |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | required_lines holds only accounts and hosts, so new_lines never reports a new [[sends]] or [[receives]]. This chunk adds both. The install prompt shows them as required (permissionLines.ts, optional: false). |
+| Why it matters | An existing install gets a new way for data to move between plugins without the line a new install shows. Each send still needs approval, and nothing leaves the computer. The module header says only lines reaching outside the computer count, so this may be intended. |
+| Suggestion | Add sends:<kind> and receives:<kind> to required_lines, or record in decisions.md that hand-over lines, like storage, do not hold an update back. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### SEC-050
+
+**The hand-over dialog names the receiver from the page's event, not from core**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-CLAIM |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | const toName = request.toName comes from the CustomEvent a plugin page sends (plugin-client/src/handover.ts). It builds the title, the lead, and the list's label. Core's HandoverOffer.toName is loaded but not used for them. |
+| Why it matters | The words naming where the data goes come from the sending page, while core picks the receiver from to. A sandboxed plugin would control this line. |
+| Suggestion | Use offer.toName and offer.kind once the offer loads. Trust only to and kind from the event. |
+| Decision | Accept, fix now, 2026-11-06. |
+
+### SEC-049
+
+**Send re-reads the items, so the copy can hold fields the user never saw**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-CLAIM |
+| Note | Fixed in chunk 26, uncommitted on app/chunk-26-handover. Verified by the deep review of 2026-11-07. |
+| Found | 2026-11-06 |
+| Evidence | handover_send calls handover_offer again and keeps a ticked item by its key only. It refuses only when a key is gone, and never compares the fields with what the dialog showed. The dialog says "Only what is shown goes" (HandoverDialog.tsx:126). |
+| Why it matters | If the checklist changes while the dialog is open, Downlink gets the new name or domains, not the ones the user approved. |
+| Suggestion | Have the dialog send back the field values it showed, or a hash per key, and refuse with "The list changed since you opened it" when they differ. |
+| Decision | Accept, fix now, 2026-11-06. |
 
 ### MOD-088
 

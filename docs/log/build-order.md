@@ -13,7 +13,7 @@ Each area has a row in this table and its own file in [build-order/](build-order
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
-| [Uplink](build-order/uplink.md) | Done 2026-11-07 | Done 2026-11-07 | Done 2026-11-02 | In progress: chunk 35 |
+| [Uplink](build-order/uplink.md) | Done 2026-11-07 | Done 2026-11-07 | Done 2026-11-02 | In progress: chunk 35b next |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-06 |
 
 ## Chunks
@@ -24,9 +24,7 @@ Status is one of the words below, and `pnpm doc:check` holds a row to its group.
 
 ### In progress
 
-| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
-| --- | --- | --- | --- | --- | --- | --- |
-| 35. Category-first guides | GM-15, GM-16 | Uplink | The Accounts list puts the services with the most mail first within a category. The Unsubscribe tab offers the link from the user's newest mail from that service. A tab our guide does not cover says so. | None | In progress | Started 2026-11-07. Ken accepted the GM-15 and GM-16 edits: any service whose newest mail has an unsubscribe link offers it, kept on this computer. A new frame and the test-data refresh follow. |
+None.
 
 ### Waiting
 
@@ -36,7 +34,7 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 35b. Catalog tool by category | GM-14, GM-16, GM-34 | Uplink | The catalog tool categorises each service first, orders the queue by category and then mail, and asks only the tasks a category gets, with Other emails as one line. | None | Not started | After chunk 35 (decided 2026-11-07). |
+| 35b. Catalog tool by category | GM-14, GM-16, GM-34 | Uplink | The catalog tool categorises each service first, orders the queue by category and then mail, and asks only the tasks a category gets, with Other emails as one line. | None | Not started | After chunk 35 (decided 2026-11-07). The D20 check that the shipped catalog covers no Delete account and keeps Other emails to one line waits for this chunk, which rewrites the shipped guides. |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 
 ## Area details

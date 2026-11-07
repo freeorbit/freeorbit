@@ -482,7 +482,9 @@ fn checklist_ready_to_export(core: &Core) -> Result<(), CoreError> {
         "change-email",
         guides::first_harbor_own("DLPH-OWN-GUIDE-4-S2"),
     )?;
-    gmail::move_service(&ctx, "clock-shop.test", "earlier")?;
+    // Step 5: Clock Shop has the more mail, so the suggestion puts it first,
+    // and the user moves Key Locker above it (GM-15).
+    gmail::move_service(&ctx, "key-locker.test", "earlier")?;
     core.set_journey_place(UPLINK, "accounts", "checklist")?;
     Ok(())
 }
@@ -710,8 +712,16 @@ mod tests {
         let (_dir, core) = build("gmail-checklist-ready-to-export");
         let rows = services(&core);
         assert_eq!(rows.len(), 23);
-        let at = |name: &str| rows.iter().position(|r| r.organization == name).unwrap();
-        assert!(at("clock-shop.test") < at("key-locker.test"));
+        // The list's place, not the order rows come back in (GM-15, D19 step 5).
+        let at = |name: &str| {
+            let row = rows.iter().find(|r| r.organization == name).unwrap();
+            (row.group_position, row.position)
+        };
+        assert!(at("key-locker.test") < at("clock-shop.test"));
+        assert!(
+            at("clock-shop.test") < at("added:lumen ferry"),
+            "added rows stay last"
+        );
         let status = gmail::scan_status(&core.context(UPLINK).unwrap(), None).unwrap();
         assert_eq!(status.order, ListOrder::Yours);
     }

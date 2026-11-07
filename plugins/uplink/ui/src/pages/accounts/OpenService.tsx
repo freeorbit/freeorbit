@@ -84,7 +84,7 @@ export function OpenService({
       <WhyLine row={row} facts={subtitle(row)} />
       <div className={styles.taskGuide}>
         <TaskTabs state={guide} onAdded={() => setEditing("sections")} />
-        <GuideView state={guide} organization={row.organization} onEdit={setEditing} />
+        <GuideView state={guide} organization={row.organization} name={row.name} onEdit={setEditing} />
       </div>
       <StatusChoice
         name={row.name}

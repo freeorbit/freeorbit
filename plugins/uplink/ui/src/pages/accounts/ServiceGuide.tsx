@@ -6,18 +6,22 @@ import {
   GUIDE_ACTION,
   onAssistantSaved,
   openAssistantPanel,
+  openMailDraft,
   openWebAddress,
   SENDER_ACTION,
   type FoundService,
   type GuideTab,
+  type MailUnsubscribe,
   type ServiceGuide as Loaded,
   unwrap,
   useAction,
   useAssistantActions,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Guide, GuideNote, GuideSources, GuideTabs } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Guide, GuideNote, GuideSources, GuideTabs, Icon } from "@freeorbit/ui-kit";
+import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../plugin.ts";
+import { fromMailView, linkParts } from "./fromMail.ts";
 import type { EditMode } from "./GuideEditor.tsx";
 
 import styles from "./ServiceGuide.module.css";
@@ -27,6 +31,56 @@ const EXPLAIN_LABEL = "Explain why it was flagged";
 /** Open a guide link. openWebAddress lets only http and https leave the app. */
 function openLink(address: string) {
   void openWebAddress(address);
+}
+
+/**
+ * The unsubscribe link from the user's own newest mail that has one (GM-16).
+ * A web link opens in the browser; a mailto opens a draft the user sends.
+ */
+function FromMail({
+  name,
+  mail,
+  busy,
+  onWrite,
+}: {
+  name: string;
+  mail: MailUnsubscribe;
+  busy: boolean;
+  /** Write my own, when the tab has no guide of ours or the user's yet. */
+  onWrite?: () => void;
+}) {
+  const parts = linkParts(mail.link);
+  const web = parts.web;
+  const open = () => void (web ? openWebAddress(mail.link) : openMailDraft(mail.link));
+  return (
+    <div className={styles.fromMail}>
+      <strong>From your mail</strong>
+      <span>
+        Your latest mail from {name} with an unsubscribe link came on {shortDate(mail.date)}.
+      </span>
+      {/* The whole address, its host in bold, so the user sees where it goes (SEC-052). */}
+      <span className={styles.mailLink}>
+        {parts.before}
+        <strong>{parts.host}</strong>
+        {parts.after}
+      </span>
+      <span className={styles.mailActions}>
+        <Button className={styles.small} variant="primary" onClick={open} disabled={busy}>
+          <Icon name="external" />
+          Unsubscribe
+        </Button>
+        {onWrite && (
+          <Button className={styles.small} onClick={onWrite} disabled={busy}>
+            Write my own
+          </Button>
+        )}
+      </span>
+      <span className={styles.mine}>
+        {web ? "It opens in your browser." : "It opens a draft in your mail app, for you to send."} The link came from your own
+        mail, stays on this computer, and is not in an export.
+      </span>
+    </div>
+  );
 }
 
 /** The facts, on one line with the domains and addresses seen in this archive (GM-16). */
@@ -196,6 +250,7 @@ export function useServiceGuide(row: FoundService, onChanged: () => void): Guide
     setTab: (id) => {
       setTabId(id);
       setViewingOurs(false);
+      setError(null);
     },
     setViewingOurs,
     clear,
@@ -296,24 +351,42 @@ function useProposalAsk(organization: string, tab: string | null) {
 export function GuideView({
   state,
   organization,
+  name,
   onEdit,
 }: {
   state: GuideState;
   organization: string;
+  /** The service's name, as the row shows it. */
+  name: string;
   onEdit?: (mode: EditMode) => void;
 }) {
   const { loaded, tab, error } = state;
   // One Find and Check for the service, about the tab on screen (ERR-020).
   const ask = useProposalAsk(organization, tab?.id ?? null);
-  if (error) {
-    return <ErrorLine text={error} className={styles.error} />;
-  }
-  if (!loaded || !tab) return null;
+  // A failed load replaces the guide; a failed Clear or Add a task shows above
+  // it, and the guide stays (ERR-022).
+  if (!loaded || !tab) return error ? <ErrorLine text={error} className={styles.error} /> : null;
   return (
     <>
+      {error && <ErrorLine text={error} className={styles.error} />}
       {loaded.tabs.map((each) => (
         <div key={`${organization}:${each.id}`} hidden={each.id !== tab.id}>
-          <TabGuide state={state} tab={each} help={loaded.help ?? null} ask={ask} onEdit={onEdit} />
+          {each.id === "unsubscribe" && loaded.fromMail ? (
+            <>
+              <FromMail
+                name={name}
+                mail={loaded.fromMail}
+                busy={state.busy}
+                onWrite={fromMailView(each).offerWrite ? () => onEdit?.("sections") : undefined}
+              />
+              {/* The link stands in for "no guide"; a guide of ours or the user's shows under it (GM-16). */}
+              {fromMailView(each).showGuide && (
+                <TabGuide state={state} tab={each} help={loaded.help ?? null} ask={ask} onEdit={onEdit} />
+              )}
+            </>
+          ) : (
+            <TabGuide state={state} tab={each} help={loaded.help ?? null} ask={ask} onEdit={onEdit} />
+          )}
         </div>
       ))}
     </>

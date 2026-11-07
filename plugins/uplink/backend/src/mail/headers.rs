@@ -20,6 +20,107 @@ pub fn headers_named<'a>(
         .map(|(_, value)| value.as_str())
 }
 
+/// The longest unsubscribe link kept. It comes from a stranger's header.
+const MAX_LINK: usize = 2048;
+
+/// One unsubscribe link from a List-Unsubscribe header, cleaned, with the
+/// host it leads to: the web host, or the mail domain of a mailto.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnsubscribeLink {
+    pub link: String,
+    pub host: String,
+    pub web: bool,
+}
+
+/// The links a message's List-Unsubscribe headers hold (RFC 2369, GM-16),
+/// in order. Only `https` and `mailto` are kept, so a `javascript:` or `http:`
+/// value is dropped. A web link with a user part, which hides the real host
+/// (SEC-052), is refused. A mailto keeps one address and at most its subject
+/// and body, so a sender cannot add recipients or an attachment (SEC-053).
+pub fn unsubscribe_links(headers: &[(String, String)]) -> Vec<UnsubscribeLink> {
+    let mut out = Vec::new();
+    for value in headers_named(headers, "list-unsubscribe") {
+        let mut rest = value;
+        while let Some(start) = rest.find('<') {
+            let after = &rest[start + 1..];
+            let Some(end) = after.find('>') else { break };
+            let link: String = after[..end]
+                .chars()
+                .filter(|c| !c.is_whitespace())
+                .collect();
+            rest = &after[end + 1..];
+            if link.len() > MAX_LINK || link.chars().any(char::is_control) {
+                continue;
+            }
+            if let Some(found) = web_link(&link).or_else(|| mail_link(&link)) {
+                out.push(found);
+            }
+        }
+    }
+    out
+}
+
+fn web_link(link: &str) -> Option<UnsubscribeLink> {
+    let lower = link.to_ascii_lowercase();
+    let rest = lower.strip_prefix("https://")?;
+    let authority = rest.split(['/', '?', '#']).next()?;
+    if authority.is_empty() || authority.contains('@') {
+        return None;
+    }
+    let host = authority
+        .split(':')
+        .next()?
+        .trim_end_matches('.')
+        .to_owned();
+    if host.is_empty() {
+        return None;
+    }
+    Some(UnsubscribeLink {
+        link: format!("https://{}", &link["https://".len()..]),
+        host,
+        web: true,
+    })
+}
+
+fn mail_link(link: &str) -> Option<UnsubscribeLink> {
+    if !link.to_ascii_lowercase().starts_with("mailto:") {
+        return None;
+    }
+    let body = &link["mailto:".len()..];
+    let (address, query) = body.split_once('?').unwrap_or((body, ""));
+    let (local, domain) = address.split_once('@')?;
+    let plain = |part: &str| {
+        !part.is_empty()
+            && part
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || "._+-%".contains(c))
+    };
+    if !plain(local) || !plain(domain) || domain.contains('%') {
+        return None;
+    }
+    // Only subject and body, and only already-encoded safe characters.
+    let kept: Vec<&str> = query
+        .split('&')
+        .filter(|pair| {
+            let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+            matches!(key.to_ascii_lowercase().as_str(), "subject" | "body")
+                && value
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "%._~+-".contains(c))
+        })
+        .collect();
+    let mut cleaned = format!("mailto:{local}@{domain}");
+    if !kept.is_empty() {
+        cleaned.push('?');
+        cleaned.push_str(&kept.join("&"));
+    }
+    Some(UnsubscribeLink {
+        link: cleaned,
+        host: domain.to_ascii_lowercase(),
+        web: false,
+    })
+}
+
 /// Each address in a header value, with its host.
 pub fn mailboxes(value: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
@@ -325,6 +426,61 @@ pub fn sender_domain(from: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    fn list(value: &str) -> Vec<(String, String)> {
+        vec![("list-unsubscribe".to_owned(), value.to_owned())]
+    }
+
+    fn links(value: &str) -> Vec<String> {
+        super::unsubscribe_links(&list(value))
+            .into_iter()
+            .map(|l| l.link)
+            .collect()
+    }
+
+    #[test]
+    fn both_kinds_of_unsubscribe_link_are_read_in_order() {
+        let both = super::unsubscribe_links(&list(
+            "<mailto:leave@list.test?subject=stop>, <https://list.test/u/abc>",
+        ));
+        assert_eq!(both.len(), 2);
+        assert_eq!((both[0].web, both[0].host.as_str()), (false, "list.test"));
+        assert_eq!((both[1].web, both[1].host.as_str()), (true, "list.test"));
+        assert_eq!(both[1].link, "https://list.test/u/abc");
+    }
+
+    #[test]
+    fn no_other_scheme_and_no_hidden_host_is_offered() {
+        for value in [
+            "<javascript:void(0)>",
+            "<http://list.test/u>",
+            "<https://>",
+            "https://list.test/no-brackets",
+            "<https://bank.test@evil.test/u>",
+            "<https://list.test/u/\u{7}abc>",
+        ] {
+            assert!(links(value).is_empty(), "{value}");
+        }
+        assert_eq!(
+            links("< https://list.test/u/abc >"),
+            ["https://list.test/u/abc"]
+        );
+        let long = format!("<https://list.test/{}>", "a".repeat(2049));
+        assert!(links(&long).is_empty(), "past MAX_LINK");
+    }
+
+    #[test]
+    fn a_mailto_keeps_one_address_and_only_its_subject_and_body() {
+        assert_eq!(
+            links("<mailto:leave@list.test?subject=stop%20please&cc=boss@evil.test&bcc=x@evil.test&attach=/etc/passwd&body=bye>"),
+            ["mailto:leave@list.test?subject=stop%20please&body=bye"]
+        );
+        assert!(
+            links("<mailto:a@list.test,b@evil.test>").is_empty(),
+            "one recipient only"
+        );
+        assert!(links("<mailto:nobody>").is_empty());
+    }
+
     use super::*;
 
     #[test]

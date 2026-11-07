@@ -57,3 +57,4 @@ flowchart TD
 - 2026-11-07: chunk 34b started, the catalog tool asking for every task.
 - 2026-11-07: chunk 34b done: four tasks per response, the suggested task, the help page, and the category from the mail kinds, at rules 2. The real batch passed GitHub, accepted with Change email suggested; Chase stays queued. Review deferred.
 - 2026-11-07: chunk 35 started, category-first guides. GM-15 and GM-16 changed for the list order by mail and the Unsubscribe link from the user's own mail; chunk 35b, the catalog tool by category, added after it.
+- 2026-11-07: chunk 35 done: the list ordered by mail within a category, and the Unsubscribe tab's link from the user's own mail, kept on this computer. The deep review's security findings were fixed in the chunk, and its structure findings with them. Chunk 35b, the catalog tool by category, is next.

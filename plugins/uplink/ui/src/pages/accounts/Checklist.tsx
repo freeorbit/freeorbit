@@ -10,14 +10,6 @@ import { groupRows, leadGroup, matchesFilter, nextRow, sortRows, type RowGroup }
 import { OpenService } from "./OpenService.tsx";
 import styles from "./Checklist.module.css";
 
-const ROW_STATUS: Record<FoundService["status"], string> = {
-  todo: "To do",
-  done: "Done",
-  unsubscribe: "Unsubscribe",
-  "delete-account": "Delete account",
-  skipped: "Skipped",
-};
-
 /** The checklist tab's list and the open service beside it, with filters, reorder mode, and adding or removing a service. */
 export function Checklist({
   rows,
@@ -310,7 +302,7 @@ function ServiceGroup({
                 flat
                 title={row.name}
                 detail={<RowDetail line={row.added ? "You added this" : rowLine(row)} tag={suggestedTag(row)} />}
-                trailing={reordering ? undefined : <span className={styles.rowStatus}>{ROW_STATUS[row.status]}</span>}
+                trailing={reordering ? undefined : <span className={styles.rowStatus}>{row.statusLabel}</span>}
                 selected={isSelected}
                 onSelect={() => onSelect(row.organization)}
               />

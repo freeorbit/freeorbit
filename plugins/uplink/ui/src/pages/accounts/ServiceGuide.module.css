@@ -133,3 +133,44 @@
 .error {
   font-size: var(--font-size-small);
 }
+
+/* The unsubscribe link from the user's own mail, above any guide (GM-16). */
+.fromMail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-shell);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+.fromMail span {
+  font-size: var(--font-size-small);
+}
+
+/* The link's whole address, wrapped anywhere, with its host in bold. */
+.fromMail .mailLink {
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.fromMail .mailLink strong {
+  font-size: inherit;
+}
+
+/* The link's button and Write my own, side by side. */
+.fromMail .mailActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.fromMail strong {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+}

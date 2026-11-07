@@ -424,3 +424,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** `app.mjs` clicks with `element.click()` and types by setting the value, so the page sees no trusted user gesture and no focus change. WebKitGTK's clipboard refuses a write without a gesture, and a field that never had focus never fires `blur`.
 - **Fix.** Check the copy now checks a count shortly after typing stops, so it no longer depends on blur. The clipboard has no fix from the tool: a real click is needed to see "Copied".
 - **Check.** By hand, press Copy the addresses on `gmail-notify-guided`, and the button says Copied.
+
+### A new row of buttons sits at the right of its box
+
+2026-11-07. Fixed in chunk 35.
+
+- **Symptom.** On the Unsubscribe tab, the Unsubscribe and Write my own buttons in "From your mail" sat at the right edge, not under the text as the frame draws them.
+- **Cause.** The new style was named `.actions`, a class `ServiceGuide.module.css` already had for the header's actions, with `margin-left: auto`. A CSS module scopes names per file, not per rule, so both rules applied.
+- **Fix.** The new class is `.mailActions`. Search the module for a class name before adding one.
+- **Check.** `node .claude/skills/screen-review/scripts/screens.mjs gm-accounts-unsubscribe` shows the buttons on the left, beside each other.

@@ -62,10 +62,6 @@ address = "https://help.first-harbor-bank.test/DLPH-SOURCE-11/alerts"
 heading = "Other addresses on the account"
 text = "Alerts and security codes can go to another address. DLPH-OUR-GUIDE-v2-10"
 
-[[task.section]]
-heading = "Change them"
-steps = ["Open Alerts.", "Change each address. DLPH-OUR-GUIDE-v2-11"]
-
 [[task.section.link]]
 label = "Codes et alertes DLPH-LINK-9"
 address = "https://help.first-harbor-bank.test/alerts"
@@ -76,12 +72,4 @@ covered = false
 
 [[task]]
 id = "delete-account"
-checked = "2026-09-25"
-
-[[task.source]]
-label = "Closing an account"
-address = "https://help.first-harbor-bank.test/DLPH-SOURCE-8/close"
-
-[[task.section]]
-heading = "Close the account"
-steps = ["Move the balance out.", "Call the bank to close it. DLPH-OUR-GUIDE-v1-12"]
+covered = false

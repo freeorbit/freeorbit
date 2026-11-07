@@ -73,6 +73,8 @@ pub struct FoundService {
     pub suggested: Option<crate::services::catalog::TaskId>,
     /// The suggested task's name, as the tabs show it (MOD-089).
     pub suggested_label: Option<String>,
+    /// The status's name, as the row shows it (MOD-093).
+    pub status_label: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -100,9 +102,35 @@ pub(crate) struct Org {
     pub(crate) kinds: BTreeSet<String>,
     pub(crate) domains: BTreeSet<String>,
     pub(crate) addresses: BTreeSet<String>,
+    /// The unsubscribe link from the newest mail that has one, with that
+    /// mail's date (GM-16). It can carry the user's own token, so it stays in
+    /// this plugin's storage and is never exported or handed over.
+    pub(crate) unsubscribe: Option<Unsubscribe>,
+}
+
+/// An unsubscribe link from a List-Unsubscribe header, and its mail's date.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Unsubscribe {
+    pub(crate) link: String,
+    pub(crate) date: String,
 }
 
 impl Org {
+    /// An organization with this name and nothing seen yet (MOD-091).
+    pub(crate) fn named(name: String) -> Self {
+        Self {
+            name,
+            name_rank: 0,
+            count: 0,
+            earliest: None,
+            latest: None,
+            kinds: BTreeSet::new(),
+            domains: BTreeSet::new(),
+            addresses: BTreeSet::new(),
+            unsubscribe: None,
+        }
+    }
+
     /// This organization as a row to place.
     pub(crate) fn bare(&self, organization: &str) -> crate::services::placement::BareRow {
         crate::services::placement::BareRow {
@@ -111,6 +139,7 @@ impl Org {
             kinds: self.kinds.clone(),
             domains: self.domains.clone(),
             addresses: self.addresses.clone(),
+            count: self.count,
         }
     }
 }
@@ -271,8 +300,9 @@ fn save(
             let kinds = crate::services::placement::join_list(&org.kinds);
             tx.execute(
                 "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
+                     unsubscribe, unsubscribe_date)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
                 params![
                     organization,
                     org.name,
@@ -283,6 +313,8 @@ fn save(
                     kinds,
                     crate::services::placement::join_list(&org.domains),
                     crate::services::placement::join_list(&org.addresses),
+                    org.unsubscribe.as_ref().map(|u| u.link.as_str()),
+                    org.unsubscribe.as_ref().map(|u| u.date.as_str()),
                 ],
             )?;
         }
@@ -291,10 +323,37 @@ fn save(
     })
 }
 
+/// The unsubscribe link the scan kept for one organization, if any (GM-16).
+/// The scan owns `found_service`, so this is its one reader for the guide.
+pub(crate) fn unsubscribe_for(
+    ctx: &PluginContext,
+    organization: &str,
+) -> Result<Option<Unsubscribe>, PluginError> {
+    ctx.with_db(|conn| {
+        let found = conn
+            .query_row(
+                "SELECT unsubscribe, unsubscribe_date FROM found_service WHERE organization = ?1",
+                [organization],
+                |row| Ok(kept_link(row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        Ok(found.flatten())
+    })
+}
+
+/// A stored link and its date, kept only together.
+fn kept_link(link: Option<String>, date: Option<String>) -> Option<Unsubscribe> {
+    match (link, date) {
+        (Some(link), Some(date)) => Some(Unsubscribe { link, date }),
+        _ => None,
+    }
+}
+
 fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
     ctx.with_db(|conn| {
         let mut stmt = conn.prepare(
-            "SELECT organization, name, name_rank, count, earliest, latest, kinds, domains, addresses
+            "SELECT organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
+                    unsubscribe, unsubscribe_date
              FROM found_service",
         )?;
         let rows = stmt.query_map([], |row| {
@@ -309,6 +368,7 @@ fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
                     kinds: crate::services::placement::split_list(&row.get::<_, String>(6)?),
                     domains: crate::services::placement::split_list(&row.get::<_, String>(7)?),
                     addresses: crate::services::placement::split_list(&row.get::<_, String>(8)?),
+                    unsubscribe: kept_link(row.get(9)?, row.get(10)?),
                 },
             ))
         })?;
@@ -354,19 +414,7 @@ pub(crate) fn visible_orgs(ctx: &PluginContext) -> Result<VisibleOrgs, PluginErr
     }
     let added = crate::services::checklist::added(ctx)?;
     for (organization, name) in &added {
-        map.insert(
-            organization.clone(),
-            Org {
-                name: name.clone(),
-                name_rank: 0,
-                count: 0,
-                earliest: None,
-                latest: None,
-                kinds: BTreeSet::new(),
-                domains: BTreeSet::new(),
-                addresses: BTreeSet::new(),
-            },
-        );
+        map.insert(organization.clone(), Org::named(name.clone()));
     }
     Ok((map, added))
 }
@@ -428,6 +476,7 @@ pub(crate) fn load_visible(
                 position: decoration.position,
                 domains: org.domains.iter().cloned().collect(),
                 addresses: org.addresses.iter().cloned().collect(),
+                status_label: status.label().to_owned(),
                 status,
                 added: is_added,
                 guide: crate::services::guide::GuideState::None,

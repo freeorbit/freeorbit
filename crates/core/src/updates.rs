@@ -8,7 +8,7 @@
 //! hold a plugin back.
 
 use freeorbit_plugin_api::{AccountAccess, Manifest};
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::{settings, Core, CoreError, PermissionError};
 
@@ -85,6 +85,9 @@ impl Core {
                 params![manifest.id],
                 |row| row.get(0),
             )
+            // Only a missing row means not recorded; a failed read is an error,
+            // so a plugin is never let on past lines it has not shown (SEC-054).
+            .optional()?
             .unwrap_or(false);
         if !recorded {
             return Ok(Vec::new());

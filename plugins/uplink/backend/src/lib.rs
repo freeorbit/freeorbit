@@ -431,6 +431,8 @@ mod released_migrations {
         "fe948456abad6389",
         "8513b136174b0f25",
         "16de6f259bcb8f85",
+        // Chunk 35: the unsubscribe link from the newest mail (GM-16).
+        "b3c6dd59aba583de",
     ];
 
     fn fingerprint(text: &str) -> String {
