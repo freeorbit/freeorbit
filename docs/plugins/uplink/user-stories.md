@@ -102,6 +102,7 @@ Acceptance:
 - A folder that fails is marked failed, and the folders that succeeded stay copied. I can retry the failed folder.
 - The copy does not delete mail from Gmail.
 - The step's help says Gmail is not changed, that I can leave the page while it copies, and that finished folders stay copied.
+- For a provider the app cannot write to, such as Proton, the app saves my mail as one file, and I import it on the provider's own page, then say it is done (decided 2026-10-29, added 2026-11-09).
 - The step finishes with AI off.
 
 ### GM-08. Move contacts
@@ -137,6 +138,7 @@ Acceptance:
 - For mail, contacts, and calendars I chose to copy, I see a count on the Gmail side and a count on the new side, and a plain statement when they differ.
 - A mismatch does not block me forever. I can retry, or acknowledge and continue.
 - The step's help says what is counted on each side and why the counts can differ.
+- After a file I imported at a provider the app cannot read, I type the count the provider shows, and the app compares it with the Gmail side (added 2026-11-09).
 - The step finishes with AI off.
 
 ## Forwarding and filters
@@ -151,6 +153,7 @@ Acceptance:
 - I can choose to keep a copy in Gmail or not. The default is to keep a copy.
 - I can turn forwarding off again from this phase.
 - The step's help says that I turn forwarding on in Gmail myself, and what Google sends to the new address.
+- When the app cannot see Gmail's settings, as with a Takeout archive, whether forwarding is on is my own mark, and the step says so (added 2026-11-09).
 - The step finishes with AI off.
 
 ### GM-12. Review filters and labels

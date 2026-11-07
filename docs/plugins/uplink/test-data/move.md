@@ -2,6 +2,10 @@
 
 Flows: Move mail, contacts, and calendar. Shared rules and personas are in [core.md](core.md).
 
+## Rules
+
+- A provider the app cannot write to is an invented `.test` provider with no fake IMAP server, so every write to it is a file the user imports (GM-07, GM-08; 2026-11-09).
+
 ## Datasets
 
 ### D06. Contacts
@@ -128,6 +132,8 @@ A matching fake CardDAV and CalDAV endpoint covers contacts and calendars. It ha
 | `gmail-move-paused` | The mail copy is paused partway through the third folder, against D08 (APP-10, APP-11). |
 | `gmail-move-folder-failed` | One folder is marked failed after the D08 drop. The other folders are copied. |
 | `gmail-move-mismatch` | The GM-10 counts differ because of `mbox-duplicates`. The user has not acknowledged yet. |
+| `gmail-move-contacts-import-waiting` | `gmail-provider-picked`, with an invented `.test` provider the app cannot write to, and `mara.lindqvist@newmail.example.net` accepted. Mail: all 600 messages saved as one file, and marked imported. Contacts: 60 in 3 groups saved as a vCard 3.0 file, waiting for the user's import. Calendar: 2 calendars, not started. Gmail is unchanged (GM-07, GM-08, GM-09; 2026-11-09). |
+| `gmail-move-filters-step` | `gmail-move-contacts-import-waiting`, then contacts marked imported and the calendar skipped. The check is done: mail 600 and 600, contacts 60 and 60, the calendar not counted. Forwarding is added and confirmed, keep a copy on. The open step is filters and labels: 5 filters and 12 user labels, none marked (GM-10, GM-11, GM-12; 2026-11-09). |
 
 ## Gaps
 

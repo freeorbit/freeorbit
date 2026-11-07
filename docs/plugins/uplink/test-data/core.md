@@ -115,6 +115,7 @@ What must not appear in any test data for this plugin.
 - No dataset that needs a model, an AI account, or a network connection to be generated. (2026-10-28)
 - Opening a `mailto:` address in tests goes to the link stub, which records it. No mail app opens and no mail is sent (GM-16; 2026-11-07).
 - Nothing is ever posted to a List-Unsubscribe address. RFC 8058 one-click is never acted on in tests (GM-16; 2026-11-07).
+- A journey state that crosses blocks takes its archive and every count from one dataset's manifest, never mixing D01 and D17 (GM-07, GM-16; 2026-11-09).
 
 ## Sources
 
@@ -209,6 +210,8 @@ Every state starts from an empty data folder. Unless a row says otherwise, the u
 | `gmail-finished-dormant` | The backup is marked done, dormant is chosen, and the journey is finished. Watching is still on. The provider and mailbox are those of `gmail-monitor-proposals`. One variant is at Proton, which the app cannot read. |
 | `gmail-finished-deleted` | The backup is skipped with confirmation. Delete is confirmed and the user continues to Google's delete page (link stub). The journey is finished. Watching is still on. The provider and mailbox are those of `gmail-monitor-proposals`. |
 | `gmail-scan-complete` | All 20 D17 rows. AI off. Explanation visible. Mailbox unchanged. |
+| `gmail-overview-import-waiting` | D01 `small`, read and scanned, so Move and Accounts take their counts from one dataset. Prepare is done with a provider the app cannot write to and the new address. Move waits: mail is saved as a file and not yet marked imported, and contacts and calendar are not started. Accounts is in progress: 6 handled (3 done, 1 skipped, 1 unsubscribe, 1 delete account instead). Finish not started (GM-07, GM-13, GM-16; 2026-11-09). |
+| `gmail-overview-folder-failed` | `gmail-move-folder-failed` (D01 `small` against D08), then scanned. Prepare is done with a provider behind the fake IMAP server. Move: every folder copied except one user-label folder, failed when the fake server drops halfway; contacts and calendar copied; no check yet. Forwarding is added, with Google's confirmation mail and its seeded code at the new address, not yet confirmed. Accounts is in progress: 3 handled (2 done, 1 unsubscribe). Gmail is unchanged, and the fake Gmail side logged no writes (GM-07, GM-11, GM-16; 2026-11-09). |
 
 ## Proposed rules
 

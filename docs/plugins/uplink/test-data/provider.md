@@ -120,6 +120,7 @@ Tomás has picked Kestrel Mail and enters the `addr-own-*` fixtures. Both `tomas
 | `gmail-provider-empty-account` | Ines, with the `empty` profile, on the provider list with nothing picked. |
 | `gmail-setup-paused` | Kestrel Mail is picked, and its setup guide is shown with its `DLPH-SETUP-GUIDE-<n>` marker. No new address is entered. The own-domain note shows with its Advanced tag (GM-06 pause and resume, GM-24). |
 | `gmail-advanced-own-domain` | Tomás, with a provider picked, at setup with `tomas@okafor.example.org` entered. |
+| `gmail-provider-picked` | `gmail-assessed` (D01 `small`), continued: the summary showed 600 messages, 60 contacts, 2 calendars, and about 40 services. One provider from the D12 snapshot is picked, still on Choose a provider. No address is entered and no mail is copied (GM-02, GM-03, GM-04; 2026-11-09). |
 
 ## Gaps
 

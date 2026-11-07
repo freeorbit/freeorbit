@@ -182,7 +182,7 @@ fn refused(message: impl Into<String>) -> CoreError {
     PluginError::Other(message.into()).into()
 }
 
-fn read_profile(core: &Core, profile: Profile) -> Result<(), CoreError> {
+pub(super) fn read_profile(core: &Core, profile: Profile) -> Result<(), CoreError> {
     note_archive(core, profile)?;
     gmail::read_takeout(&core.context(UPLINK)?, &mut || false)?;
     Ok(())
@@ -530,7 +530,7 @@ pub(super) fn approve_except(
         .collect())
 }
 
-const OLDER_NETFLIX: &str = "\
+pub(super) const OLDER_NETFLIX: &str = "\
 id = \"netflix\"
 name = \"Netflix\"
 category = \"subscriptions\"

@@ -2,9 +2,9 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-10-28. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-07
+Updated: 2026-11-09
 
-Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-07, for the order by mail and the unsubscribe link from the user's mail. Each refresh is under [Refresh history](#refresh-history).
+Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-09, for the journey states the frames show. Each refresh is under [Refresh history](#refresh-history).
 
 ## Inputs
 
@@ -46,6 +46,8 @@ The generator writes the manifest from the seed. Passing runs compare against it
 ## Refresh history
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
+
+- **2026-11-09.** Seven journey states the frames show and no scenario held: an own guide updated with an added task, an own note, a provider picked, two Move steps, and two Overview states, with four rules. Chunk 35e (GM-02 to GM-04, GM-07 to GM-13, GM-16, GM-31).
 
 - **2026-11-07, later.** For GM-15 and GM-16. Ken accepted its 11 proposed rules.
   - The order by mail inside a category in D04, D17, D18, and D19, with step 5 of the export script reversed.
