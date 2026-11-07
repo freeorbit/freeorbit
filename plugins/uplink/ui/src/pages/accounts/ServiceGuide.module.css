@@ -59,9 +59,6 @@
   margin-left: auto;
 }
 
-
-
-
 /* One tab's guide, inside the task tabs' box. */
 .guide {
   display: flex;
@@ -86,7 +83,6 @@
   flex: 1;
   min-width: 0;
 }
-
 
 .mine {
   margin: 0;

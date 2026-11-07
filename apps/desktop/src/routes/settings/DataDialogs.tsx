@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, longDate, pickFile, pickSaveTarget, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, FormRow, Icon } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, FormRow, Icon, ErrorLine, TextField } from "@freeorbit/ui-kit";
 
 import styles from "./DataDialogs.module.css";
 import text from "./DialogText.module.css";
@@ -19,7 +19,7 @@ function PassphraseRow({
 }) {
   return (
     <FormRow label={label}>
-      <input
+      <TextField
         className={styles.input}
         type="password"
         aria-label={label}

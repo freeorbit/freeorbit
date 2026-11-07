@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, type NewChoices, type RequestRow, type RequestView, type RightId, unwrap } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, SectionLabel } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ErrorLine, SectionLabel, TextArea } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { RightsAsk } from "./assistant.tsx";
@@ -73,7 +73,7 @@ export function AskStep({
         {choices.map((choice) => (
           <li key={choice.id}>
             <label className={styles.choice}>
-              <input type="checkbox" checked={rights.includes(choice.id)} disabled={busy} onChange={() => toggle(choice.id)} />
+              <Checkbox checked={rights.includes(choice.id)} disabled={busy} onChange={() => toggle(choice.id)} />
               <span className={styles.grow}>
                 <span className={styles.choiceTitle}>
                   {choice.label}
@@ -85,7 +85,7 @@ export function AskStep({
               </span>
             </label>
             {choice.id === "correction" && correcting && (
-              <textarea
+              <TextArea
                 className={styles.correction}
                 rows={2}
                 value={correction}

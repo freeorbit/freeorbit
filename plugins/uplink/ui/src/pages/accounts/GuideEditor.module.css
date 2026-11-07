@@ -15,37 +15,6 @@
   font-size: var(--font-size-small);
 }
 
-.switch {
-  display: inline-flex;
-  flex-shrink: 0;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-small);
-  background: var(--color-shell);
-}
-
-.option {
-  padding: 4px 10px;
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-small);
-  line-height: 15px;
-  cursor: pointer;
-}
-
-.option:hover {
-  color: var(--color-text);
-}
-
-.on {
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-}
-
 .box {
   background: var(--color-shell);
   border: 1px solid var(--color-border);
@@ -112,27 +81,9 @@
 }
 
 .field {
-  box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 6px 10px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-body);
-  line-height: 16px;
   resize: vertical;
-}
-
-.field:focus {
-  outline: none;
-  border-color: var(--color-accent);
-}
-
-.field::placeholder {
-  color: var(--color-text-faint);
 }
 
 .heading {
@@ -142,11 +93,6 @@
 .note {
   min-height: 200px;
   line-height: 1.45;
-}
-
-.wrong,
-.wrong:focus {
-  border-color: var(--color-danger);
 }
 
 .quiet {
@@ -184,20 +130,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.badge {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  font-weight: 600;
 }
 
 .linkRow {

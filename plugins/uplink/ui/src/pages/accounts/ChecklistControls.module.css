@@ -6,10 +6,6 @@
   flex-wrap: wrap;
   gap: var(--space-4);
   margin-bottom: var(--space-3);
-  padding: 10px 14px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-large);
 }
 
 /* Each status is a share of one framed bar: done in its color, the other
@@ -57,63 +53,4 @@
   display: flex;
   flex: none;
   gap: var(--space-1);
-}
-
-.menuBox {
-  position: relative;
-}
-
-.menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  width: 200px;
-  box-sizing: border-box;
-  padding: var(--space-2);
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-menu);
-}
-
-.menuItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border: 0;
-  border-radius: var(--radius-small);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--font-size-body);
-  text-align: left;
-  padding: 6px 10px;
-  cursor: pointer;
-}
-
-.menuItem:hover,
-.menuCurrent {
-  background: var(--color-border);
-  color: var(--color-text);
-}
-
-.tick {
-  color: var(--color-accent);
-}
-
-.menuLink {
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: var(--font-size-small);
-  padding: 0;
-  cursor: pointer;
-}
-
-.menuLink:hover {
-  color: var(--color-accent-strong);
 }

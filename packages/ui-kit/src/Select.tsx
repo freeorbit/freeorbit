@@ -24,6 +24,8 @@ export function Select({
   placeholder = "Choose",
   search,
   disabled = false,
+  look = "field",
+  shows,
   onChange,
 }: {
   /** Read out for the control. The row beside it can say the same thing. */
@@ -34,6 +36,10 @@ export function Select({
   /** The search field's placeholder, such as "Search countries". Leave out for a short list. */
   search?: string;
   disabled?: boolean;
+  /** Field is a form's pick; small is a toolbar filter, as a small Button; text is accent words, such as Change category. */
+  look?: "field" | "small" | "text";
+  /** Words the button shows in place of the pick, such as "Change category". */
+  shows?: string;
   onChange: (value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -114,7 +120,7 @@ export function Select({
       <button
         ref={trigger}
         type="button"
-        className={styles.trigger}
+        className={look === "field" ? styles.trigger : `${styles.trigger} ${styles[look]}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={label}
@@ -122,7 +128,7 @@ export function Select({
         onClick={() => (open ? close() : show())}
         onKeyDown={onTriggerKey}
       >
-        <span className={current ? undefined : styles.placeholder}>{current?.label ?? placeholder}</span>
+        <span className={current || shows ? undefined : styles.placeholder}>{shows ?? current?.label ?? placeholder}</span>
         <Icon name="expanded" />
       </button>
       {open && (

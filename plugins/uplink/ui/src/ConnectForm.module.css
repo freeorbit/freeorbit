@@ -24,29 +24,7 @@
   grid-column: 2;
 }
 
-.input {
-  min-height: var(--control-height);
-  border: 1px solid var(--color-line-input);
-  border-radius: var(--radius);
-  padding: 5px var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.input::placeholder {
-  color: var(--color-text-faint);
-}
-
-.input:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-
 /* A value the app will not take. Not the danger color: nothing is deleted. */
-.refused {
-  border-color: var(--color-text-secondary);
-}
 
 .refusedLine {
   display: flex;
@@ -73,10 +51,6 @@
 
 .approve {
   margin-top: var(--space-3);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-tint);
 }
 
 .strong {

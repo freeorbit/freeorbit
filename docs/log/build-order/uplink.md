@@ -62,3 +62,5 @@ flowchart TD
 - 2026-11-07: chunk 35b done: categories first, the queue by importance, only the tasks each category gets, and a newsletter as a draft with no guide. A re-scan keeps the ticks. The real run passed 10 of 20 guides; the rest of the drafts wait in Review. Review deferred.
 - 2026-11-08: chunk 35c started, Accounts and shared buttons, from Ken's review of the guide screens. Chunks 35d (shared controls) and 35e (Reaches and scenarios) follow. CS-SHARE added: shared controls live in the ui-kit.
 - 2026-11-08: chunk 35c done: the Accounts screen to its frames, the ui-kit Button's sizes and pressed look with every page on it, and the controls check (CS-SHARE). 35d, shared controls, is next.
+- 2026-11-08: chunk 35d started, shared controls: a day-first date field, Checkbox, Radio, OptionCard, Panel, Inset, Rows, Select menus, and PageTabs in the ui-kit.
+- 2026-11-08: chunk 35d done: shared fields, choices, boxes, menus, tabs, and step numbers in the ui-kit, with every page on them; reviews deferred to 35e.

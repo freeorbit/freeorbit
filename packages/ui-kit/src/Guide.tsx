@@ -4,6 +4,7 @@ import { counted, shortDate } from "./format.ts";
 import { Button } from "./Button.tsx";
 import { Icon } from "./Icon.tsx";
 import styles from "./Guide.module.css";
+import { StepNumber } from "./StepNumber.tsx";
 
 export interface GuideLinkItem {
   label: string;
@@ -83,9 +84,7 @@ export function Guide({ sections, onOpenLink, renderLink, stepsAction, footer }:
                   <ol className={styles.stepList}>
                     {section.body.steps.map((step, n) => (
                       <li key={n} className={styles.step}>
-                        <span className={styles.badge} aria-hidden="true">
-                          {n + 1}
-                        </span>
+                        <StepNumber>{n + 1}</StepNumber>
                         <span className={styles.text}>{step}</span>
                       </li>
                     ))}

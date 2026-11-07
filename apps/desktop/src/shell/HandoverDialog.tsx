@@ -10,7 +10,7 @@ import {
   type HandoverRequest,
 } from "@freeorbit/plugin-client";
 import { today } from "@freeorbit/plugin-client/today";
-import { ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Checkbox, ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { findPlugin } from "../plugins.ts";
 import { approvedItems, fieldsLine, itemDetail, itemName, sendLabel, startTicked } from "./handoverLines.ts";
@@ -120,7 +120,7 @@ export function HandoverDialog() {
         {offer.items.map((item) => (
           <li key={item.key}>
             <label className={styles.row}>
-              <input type="checkbox" checked={ticked.includes(item.key)} onChange={() => toggle(item.key)} />
+              <Checkbox checked={ticked.includes(item.key)} onChange={() => toggle(item.key)} />
               <span className={styles.grow}>
                 <span className={styles.name}>{itemName(item)}</span>
                 <span className={styles.detail}>{itemDetail(item, offer.fields)}</span>

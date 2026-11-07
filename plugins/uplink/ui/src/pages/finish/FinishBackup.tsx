@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, Pill } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, Icon, Pill, StepNumber } from "@freeorbit/ui-kit";
 
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import { StepHelp } from "../../StepHelp.tsx";
@@ -39,7 +39,7 @@ export function FinishBackup({
 
       <ol className={styles.steps}>
         <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">1</span>
+          <StepNumber>1</StepNumber>
           <div>
             <p>Open Google Takeout and keep every product ticked.</p>
             <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
@@ -49,11 +49,11 @@ export function FinishBackup({
           </div>
         </li>
         <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">2</span>
+          <StepNumber>2</StepNumber>
           <p>Google mails a download link when the archive is ready. It can take hours or days.</p>
         </li>
         <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">3</span>
+          <StepNumber>3</StepNumber>
           <p>Download every part, and keep them somewhere safe that is not this computer.</p>
         </li>
       </ol>

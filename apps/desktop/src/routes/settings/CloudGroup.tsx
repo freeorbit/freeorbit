@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { commands, errorText, unwrap, useAction, type CloudService } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, FormRow, GroupBox, Pill, Status } from "@freeorbit/ui-kit";
+import { Button, FormRow, GroupBox, Pill, ErrorLine, Status, TextField } from "@freeorbit/ui-kit";
 
 import styles from "./Settings.module.css";
 
@@ -81,7 +81,7 @@ export function CloudGroup({ isDefault, onChange }: { isDefault: boolean; onChan
   return (
     <GroupBox title="Cloud service" icon="provider" tag={tag}>
       <FormRow label="Service address" note="An https address for a service with an OpenAI-compatible API. A ChatGPT or Claude subscription is not an API key.">
-        <input
+        <TextField
           className={styles.address}
           aria-label="Service address"
           placeholder="https://api.example.com"
@@ -91,7 +91,7 @@ export function CloudGroup({ isDefault, onChange }: { isDefault: boolean; onChan
         />
       </FormRow>
       <FormRow label="Model" note="The model name your service gives you.">
-        <input
+        <TextField
           className={styles.address}
           aria-label="Cloud model"
           spellCheck={false}
@@ -104,7 +104,7 @@ export function CloudGroup({ isDefault, onChange }: { isDefault: boolean; onChan
         note="Kept in your system keychain, and never shown again. Connecting sends one short test message, nothing you asked, and your local models stay as they are."
       >
         <div className={styles.buttons}>
-          <input
+          <TextField
             className={styles.address}
             aria-label="API key"
             type="password"

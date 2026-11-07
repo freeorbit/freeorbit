@@ -1,3 +1,11 @@
+/* The overview fills the window, so its blocks share the height, as gm-overview draws them. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .summary {
   display: flex;
   gap: var(--space-6);

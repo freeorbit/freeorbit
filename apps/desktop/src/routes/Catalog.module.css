@@ -64,9 +64,6 @@
   align-items: center;
   gap: var(--space-4);
   margin-top: var(--space-4);
-  border-radius: var(--radius);
-  padding: var(--space-4);
-  background: var(--color-shell);
 }
 
 .moveText {
@@ -141,9 +138,6 @@
   align-items: center;
   gap: var(--space-4);
   margin-top: var(--space-5);
-  border-radius: var(--radius);
-  padding: var(--space-4);
-  background: var(--color-surface-raised);
 }
 
 .kept button {
@@ -186,25 +180,6 @@
   flex-direction: column;
   gap: var(--space-3);
   margin-top: var(--space-4);
-}
-
-.choice {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface-raised);
-}
-
-.choiceOn {
-  border-color: var(--color-accent);
-}
-
-.choice input {
-  margin-top: 4px;
-  accent-color: var(--color-accent);
 }
 
 .choiceTitle,

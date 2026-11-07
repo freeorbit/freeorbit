@@ -3,7 +3,7 @@ import {
   openPart,
   percent,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Pill, SectionLabel } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel, Pill, SectionLabel } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { subtitle } from "../../format.ts";
@@ -40,7 +40,7 @@ export function ScanTab({
         {SCAN_HELP}
       </StepHelp>
       {phase === "need-archive" && (
-        <div className={styles.panel}>
+        <Panel inner className={styles.panel}>
           <p>
             {fromGmail
               ? "The scan reads your mail once Prepare has read it."
@@ -49,18 +49,18 @@ export function ScanTab({
           <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
             {fromGmail ? "Go to Prepare" : "Bring in a Takeout"}
           </Button>
-        </div>
+        </Panel>
       )}
       {phase === "idle" && (
-        <div className={styles.panel}>
+        <Panel inner className={styles.panel}>
           <p>This reads headers only. It does not send mail or change Gmail.</p>
           <Button variant="primary" onClick={onStart} disabled={busy}>
             Start the scan
           </Button>
-        </div>
+        </Panel>
       )}
       {(phase === "running" || phase === "paused" || phase === "failed") && status && (
-        <div className={styles.panel}>
+        <Panel inner className={styles.panel}>
           <div className={styles.progressHead}>
             <div>
               <div className={styles.progressTitle}>
@@ -97,7 +97,7 @@ export function ScanTab({
             )}
           </div>
           {phase === "failed" && <ErrorLine text={status.message} />}
-        </div>
+        </Panel>
       )}
       {services.length > 0 && (
         <section className={styles.found}>

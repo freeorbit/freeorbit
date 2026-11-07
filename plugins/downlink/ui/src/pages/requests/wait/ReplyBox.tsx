@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openMailDraft, type RequestView } from "@freeorbit/plugin-client";
-import { Button, Icon } from "@freeorbit/ui-kit";
+import { Button, DateField, Icon, Panel } from "@freeorbit/ui-kit";
 
 import { dayMonth } from "../../dates.ts";
 import { today } from "../../today.ts";
@@ -36,7 +36,7 @@ export function ReplyBox({
   const email = view.company.contact.email;
 
   return (
-    <div className={styles.box}>
+    <Panel inner className={styles.box}>
       <div className={styles.boxTitle}>This asks for too much</div>
       <p className={styles.muted}>
         A passport is rarely needed for an online account. Downlink can write a reply that offers a reply from your
@@ -46,7 +46,7 @@ export function ReplyBox({
         <>
           <pre className={styles.sentLetter}>{view.idReply}</pre>
           <div className={styles.buttons}>
-            <Button
+            <Button size="small"
               disabled={busy}
               onClick={() =>
                 void run(async () => {
@@ -61,7 +61,7 @@ export function ReplyBox({
               Copy the reply
             </Button>
             {email && (
-              <Button
+              <Button size="small"
                 disabled={busy}
                 onClick={() =>
                   void run(async () => {
@@ -85,19 +85,17 @@ export function ReplyBox({
             {!replied && (
               <span className={styles.inlineField}>
                 <label htmlFor="reply-on">On:</label>
-                <input
+                <DateField
                   id="reply-on"
-                  type="date"
-                  className={styles.input}
                   value={sentOn}
                   min={asked ?? view.sentOn ?? undefined}
                   max={today()}
-                  onChange={(event) => event.target.value && setSentOn(event.target.value)}
+                  onChange={(day) => setSentOn(day)}
                 />
               </span>
             )}
             {!replied && (
-              <Button variant="primary" disabled={busy} onClick={() => onMarkSent(sentOn)}>
+              <Button size="small" variant="primary" disabled={busy} onClick={() => onMarkSent(sentOn)}>
                 Mark reply sent
               </Button>
             )}
@@ -120,6 +118,6 @@ export function ReplyBox({
           {note}
         </p>
       )}
-    </div>
+    </Panel>
   );
 }

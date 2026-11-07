@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import type { CountryChoice, Residence } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, FormRow, Icon, Select } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, FormRow, Icon, Panel, Select } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { readPick } from "../countries.ts";
@@ -89,7 +89,7 @@ export function WhereYouLive({
       </div>
 
       {place && !place.law && (
-        <div className={styles.notCovered} role="status">
+        <Panel inner className={styles.notCovered} role="status">
           <div className={styles.notCoveredTitle}>
             <Icon name="failed" />
             <span>{place.name} is not covered in this version</span>
@@ -102,7 +102,7 @@ export function WhereYouLive({
             You can still keep a record of a request by hand. You write the letter yourself, and Downlink keeps the
             dates and notes, but works out no due date and offers no complaint.
           </p>
-        </div>
+        </Panel>
       )}
 
       <div className={styles.actions}>

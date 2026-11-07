@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { commands, openWebAddress, unwrap, useAction, type Setup as SetupState } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Pill } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel, Pill, StepNumber, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import styles from "./Setup.module.css";
@@ -45,9 +45,7 @@ export function Setup({
 
       <ol className={styles.steps}>
         <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">
-            1
-          </span>
+          <StepNumber>1</StepNumber>
           <div className={styles.body}>
             <p className={styles.line}>Open the signup page in your browser.</p>
             <Button
@@ -60,13 +58,11 @@ export function Setup({
           </div>
         </li>
         <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">
-            2
-          </span>
+          <StepNumber>2</StepNumber>
           <div className={styles.body}>
             <p className={styles.line}>Pick an address and a plan, and create the account.</p>
             <p className={styles.quiet}>{setup.signupNote}</p>
-            <div className={styles.ownDomain}>
+            <Panel inner className={styles.ownDomain}>
               <div className={styles.ownDomainHead}>
                 <span>Using your own domain</span>
                 <Pill>Advanced</Pill>
@@ -75,13 +71,11 @@ export function Setup({
                 Add the domain in {site}'s settings, and change its DNS records at your registrar. Registering the
                 domain and changing DNS happen there. This app does not do either.
               </p>
-            </div>
+            </Panel>
           </div>
         </li>
         <li className={styles.step}>
-          <span className={styles.badge} aria-hidden="true">
-            3
-          </span>
+          <StepNumber>3</StepNumber>
           <div className={styles.body}>
             <AddressStep setup={setup} busy={busy} run={run} onChange={onChange} />
           </div>
@@ -162,8 +156,9 @@ function AddressStep({
           if (draft.trim() && !busy && !refused) void use();
         }}
       >
-        <input
-          className={refused ? `${styles.field} ${styles.refused}` : styles.field}
+        <TextField
+          className={styles.field}
+          invalid={Boolean(refused)}
           type="text"
           inputMode="email"
           autoComplete="off"

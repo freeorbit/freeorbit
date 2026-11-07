@@ -23,6 +23,22 @@
   cursor: pointer;
 }
 
+.small {
+  min-height: 26px;
+}
+
+.text {
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.text svg {
+  color: inherit;
+}
+
 .trigger svg {
   flex: none;
   color: var(--color-text-muted);

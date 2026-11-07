@@ -51,13 +51,6 @@
   margin-left: auto;
 }
 
-.rowsBox {
-  overflow: hidden;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-}
-
 .listRow {
   display: flex;
   align-items: center;
@@ -249,9 +242,6 @@
   flex-direction: column;
   gap: var(--space-2);
   margin-top: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-4);
 }
 
 .sendTitle {
@@ -299,15 +289,6 @@ label.choice {
 
 .correction,
 .input,
-.letter {
-  box-sizing: border-box;
-  border: 1px solid var(--color-line-input);
-  border-radius: var(--radius);
-  padding: 5px var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: inherit;
-}
 
 .correction {
   width: 100%;
@@ -315,22 +296,11 @@ label.choice {
   resize: vertical;
 }
 
-.input {
-  min-height: var(--control-height);
-}
-
 .input::placeholder,
 .letter::placeholder,
-.correction::placeholder {
-  color: var(--color-text-faint);
-}
 
 .correction:focus-visible,
 .input:focus-visible,
-.letter:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
 
 .form {
   display: flex;
@@ -362,9 +332,6 @@ label.choice {
   align-items: center;
   gap: var(--space-3);
   margin-left: 192px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
@@ -385,7 +352,6 @@ label.choice {
   width: 100%;
   min-height: 200px;
   resize: vertical;
-  line-height: 1.5;
 }
 
 .sentLetter {
@@ -486,9 +452,6 @@ label.choice {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-5);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface-raised);
 }
 
 .dueLabel {
@@ -526,9 +489,6 @@ label.choice {
   gap: var(--space-2);
   max-width: 640px;
   margin-top: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-4);
 }
 
 .boxTitle {
@@ -612,9 +572,6 @@ label.choice {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
 }
 
 .noteBox > svg {
@@ -635,9 +592,6 @@ label.choice {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-surface-raised);
 }
 
 .pausedNote > svg {

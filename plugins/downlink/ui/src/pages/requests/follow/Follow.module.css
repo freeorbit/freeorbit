@@ -25,41 +25,10 @@
   color: var(--color-status-done);
 }
 
-.seg {
-  display: inline-flex;
-  flex: none;
-  overflow: hidden;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-}
-
-.segItem {
-  border: 0;
-  padding: 4px var(--space-3);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.segItem + .segItem {
-  border-left: 1px solid var(--color-border-strong);
-}
-
-.segItem[aria-pressed="true"] {
-  background: var(--color-accent-soft);
-  color: var(--color-text);
-}
-
 .checkBox {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
 }
 
 .checkHead {

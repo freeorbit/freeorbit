@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, type DefaultCheck, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, DateField, ErrorLine, Icon, Panel } from "@freeorbit/ui-kit";
 
 import { shortDate } from "../../dates.ts";
 import { monthWords } from "../wait/dueLines.ts";
@@ -59,7 +59,7 @@ export function ClosedStep({
     <div className={requestStyles.panelBody}>
       <Timeline view={view} />
       {done && erasure && (
-        <div className={styles.checkBox}>
+        <Panel inner className={styles.checkBox}>
           <div className={styles.checkHead}>
             <Icon name="calendar" size="medium" />
             <span>{checkOn ? `Check again on ${shortDate(checkOn)}` : "No check is set"}</span>
@@ -74,13 +74,11 @@ export function ClosedStep({
           </div>
           {changing && (
             <div className={styles.checkRow}>
-              <input
-                type="date"
-                aria-label="The day to check again"
-                className={requestStyles.input}
+              <DateField optional
+                label="The day to check again"
                 min={today()}
                 value={picked}
-                onChange={(event) => setPicked(event.target.value)}
+                onChange={(day) => setPicked(day)}
               />
               <Button disabled={busy || !picked} onClick={() => void setCheck(picked)}>
                 Save
@@ -98,7 +96,7 @@ export function ClosedStep({
               Ask for a copy now
             </Button>
           </div>
-        </div>
+        </Panel>
       )}
       <div className={styles.foot}>
         <span className={styles.faint}>The history stays until you remove it.</span>

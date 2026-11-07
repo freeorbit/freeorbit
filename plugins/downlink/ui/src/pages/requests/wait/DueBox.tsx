@@ -8,6 +8,7 @@ import { RightsAsk } from "../assistant.tsx";
 import { ChangeDates } from "./ChangeDates.tsx";
 import { dueCount, dueRuleLine, gotLine } from "./dueLines.ts";
 import styles from "../Requests.module.css";
+import { Inset } from "@freeorbit/ui-kit";
 
 /** When the answer is due, the rule in words, and "Change the dates" (DR-08, DR-09). */
 export function DueBox({
@@ -27,7 +28,7 @@ export function DueBox({
 
   return (
     <div>
-      <div className={styles.dueBox}>
+      <Inset className={styles.dueBox}>
         <div>
           <div className={styles.dueLabel}>Due</div>
           <div className={styles.dueValue}>{line?.due ? shortDate(line.due) : line ? "Paused" : "No due date"}</div>
@@ -45,7 +46,7 @@ export function DueBox({
             Change the dates
           </button>
         )}
-      </div>
+      </Inset>
       {open && <ChangeDates view={view} onView={onView} onClose={() => setOpen(false)} />}
     </div>
   );

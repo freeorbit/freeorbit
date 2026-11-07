@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import { commands, type EventKind, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine } from "@freeorbit/ui-kit";
+import { Button, Checkbox, DateField, ErrorLine, Panel, TextField } from "@freeorbit/ui-kit";
 
 import { today } from "../../today.ts";
 import { extensionLimitLine } from "./dueLines.ts";
@@ -79,27 +79,26 @@ export function MarkForm({
         ))}
       </div>
       {open && kind && (
-        <div className={styles.box}>
+        <Panel inner className={styles.box}>
           <div className={styles.boxTitle}>{open.title(name)}</div>
-          {field("mark-on", "On", <input id="mark-on" type="date" className={styles.input} value={on} min={view.sentOn ?? undefined} max={today()} onChange={(event) => event.target.value && setOn(event.target.value)} />)}
+          {field("mark-on", "On", <DateField id="mark-on" value={on} min={view.sentOn ?? undefined} max={today()} onChange={(day) => setOn(day)} />)}
           {kind === "acknowledged" &&
-            field("mark-value", "Their reference", <input id="mark-value" className={styles.input} value={value} placeholder="Optional, such as a case number" onChange={(event) => setValue(event.target.value)} />, "Later letters to them include it.")}
+            field("mark-value", "Their reference", <TextField id="mark-value" className={styles.input} value={value} placeholder="Optional, such as a case number" onChange={(event) => setValue(event.target.value)} />, "Later letters to them include it.")}
           {kind === "extended" &&
             field(
               "mark-value",
               "New due date they gave",
-              <input id="mark-value" type="date" className={styles.input} value={value} min={on} onChange={(event) => setValue(event.target.value)} />,
+              <DateField optional id="mark-value" value={value} min={on} onChange={(day) => setValue(day)} />,
               extensionLimitLine(view),
             )}
           {kind === "refused" &&
-            field("mark-value", "The reason they gave", <input id="mark-value" className={styles.input} value={value} onChange={(event) => setValue(event.target.value)} />)}
+            field("mark-value", "The reason they gave", <TextField id="mark-value" className={styles.input} value={value} onChange={(event) => setValue(event.target.value)} />)}
           {kind === "answered" && (
             <fieldset className={styles.ticks}>
               <legend className={styles.muted}>What came. A full answer has all of these.</legend>
               {view.answerItems.map((item, index) => (
                 <label key={item}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={ticks.includes(index)}
                     onChange={() => setTicks(ticks.includes(index) ? ticks.filter((tick) => tick !== index) : [...ticks, index])}
                   />
@@ -108,7 +107,7 @@ export function MarkForm({
               ))}
             </fieldset>
           )}
-          {field("mark-note", kind === "id-asked" ? "What they asked for" : "A note", <input id="mark-note" className={styles.input} value={note} placeholder="Optional" onChange={(event) => setNote(event.target.value)} />)}
+          {field("mark-note", kind === "id-asked" ? "What they asked for" : "A note", <TextField id="mark-note" className={styles.input} value={note} placeholder="Optional" onChange={(event) => setNote(event.target.value)} />)}
           <div className={styles.buttons}>
             <Button variant="primary" disabled={busy || (kind === "extended" && !value)} onClick={() => void save()}>
               Save
@@ -118,7 +117,7 @@ export function MarkForm({
             </Button>
           </div>
           <ErrorLine text={error} />
-        </div>
+        </Panel>
       )}
     </div>
   );

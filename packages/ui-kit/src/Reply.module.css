@@ -48,21 +48,6 @@
   gap: var(--space-2);
 }
 
-.badge {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  font-weight: 600;
-}
-
 .tableWrap {
   overflow-x: auto;
   border: 1px solid var(--color-border-strong);

@@ -9,7 +9,7 @@ import {
   type ScanStatus,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, HelpStrip, Icon, PartHeader, Pill, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, HelpStrip, Icon, PageTabs, PartHeader, Pill, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { checklistLabel } from "../../format.ts";
@@ -82,7 +82,7 @@ function useSavedTab() {
 /** A tab's note: a status with its icon, or a plain count that is bold on the open tab. */
 function Note({ note }: { note: TabNote }) {
   if (!note) return null;
-  return <span className={styles.tabStatus}>{note.state ? <Status state={note.state}>{note.text}</Status> : note.text}</span>;
+  return note.state ? <Status state={note.state}>{note.text}</Status> : <>{note.text}</>;
 }
 
 // gm-accounts. Three tabs: the scan, the checklist, and telling contacts, in that order (GM-13 to GM-20, GM-27, GM-31, GM-32).
@@ -119,37 +119,38 @@ export function Accounts() {
         title="Accounts"
         pill={<Pill tone={part.state}>{part.status}</Pill>}
       />
-      <div className={styles.tabs} role="tablist">
-        <button type="button" role="tab" aria-selected={tab === "scan"} onClick={() => setTab("scan")}>
-          Scan
-          <Note note={status ? scanNote(phase, status.done, status.total) : null} />
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "checklist"} onClick={() => setTab("checklist")}>
-          Checklist
-          <Note note={checklistLabel(services) ? { text: checklistLabel(services).trim() } : null} />
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "contacts"} onClick={() => setTab("contacts")}>
-          Tell your contacts
-          <Note note={tellNote(tellSummary)} />
-        </button>
-        <span className={styles.tabActions}>
-          {/* A hidden help strip comes back from the end of the tab row, as gm-accounts-help-hidden draws it. */}
-          {tab === "checklist" && help.hidden && (
-            <Button variant="text" size="small" onClick={() => void help.set(false)}>
-              About this step
-            </Button>
-          )}
-          {services.length > 0 && (
-            <>
-              {sendTo.buttons}
-              <Button size="small" onClick={() => void actions.exportChecklist()} disabled={busy}>
-                <Icon name="export" size="small" />
-                Export
+      <PageTabs
+        tabs={[
+          { id: "scan", label: "Scan", note: <Note note={status ? scanNote(phase, status.done, status.total) : null} /> },
+          {
+            id: "checklist",
+            label: "Checklist",
+            note: <Note note={checklistLabel(services) ? { text: checklistLabel(services).trim() } : null} />,
+          },
+          { id: "contacts", label: "Tell your contacts", note: <Note note={tellNote(tellSummary)} /> },
+        ]}
+        active={tab}
+        onSelect={setTab}
+        actions={
+          <>
+            {/* A hidden help strip comes back from the end of the tab row, as gm-accounts-help-hidden draws it. */}
+            {tab === "checklist" && help.hidden && (
+              <Button variant="text" size="small" onClick={() => void help.set(false)}>
+                About this step
               </Button>
-            </>
-          )}
-        </span>
-      </div>
+            )}
+            {services.length > 0 && (
+              <>
+                {sendTo.buttons}
+                <Button size="small" onClick={() => void actions.exportChecklist()} disabled={busy}>
+                  <Icon name="export" size="small" />
+                  Export
+                </Button>
+              </>
+            )}
+          </>
+        }
+      />
       {sendTo.line}
       {actions.saved && (
         <p className={styles.saved} role="status">

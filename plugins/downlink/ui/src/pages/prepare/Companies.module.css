@@ -183,29 +183,10 @@ label.row {
 }
 
 .input {
-  min-height: var(--control-height);
-  border: 1px solid var(--color-line-input);
-  border-radius: var(--radius);
-  padding: 5px var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: inherit;
   resize: vertical;
 }
 
-.input::placeholder {
-  color: var(--color-text-faint);
-}
-
-.input:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-
 /* A value the app will not take. Not the danger color: nothing is deleted. */
-.refused {
-  border-color: var(--color-text-secondary);
-}
 
 .refusedLine {
   display: flex;
@@ -261,9 +242,6 @@ label.row {
   align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-4);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface-raised);
   font-size: var(--font-size-small);
 }
 

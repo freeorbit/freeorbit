@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { boxArgs, checkSpec, fit, indexHtml, KINDS, legend } from "./annotate.mjs";
+import { boxArgs, checkSpec, fit, indexHtml, KINDS, legend, viewerHtml } from "./annotate.mjs";
 
 test("a spec gets labels, numbers, and the look kind by default", () => {
   const spec = checkSpec({ pictures: [{ frame: "gm-accounts", boxes: [{ selector: ".task-tabs" }] }, { image: "x.png" }] });
@@ -64,4 +64,14 @@ test("the server's root sends the pane on to the newest sheet", () => {
   const page = indexHtml("question sheet.html");
   assert.match(page, /http-equiv="refresh" content="0; url=question%20sheet\.html"/);
   assert.match(page, /<a href="question%20sheet\.html">/);
+});
+
+test("the pane's page puts the pictures two to a row, in order", () => {
+  const page = viewerHtml(
+    [{ label: "A", name: "gm-accounts" }, { label: "B", name: "the app" }],
+    ["/x/sheet-A.png", "/x/sheet-B.png"],
+  );
+  assert.match(page, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.ok(page.indexOf("sheet-A.png") < page.indexOf("sheet-B.png"));
+  assert.match(page, /alt="A gm-accounts"/);
 });

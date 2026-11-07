@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine } from "@freeorbit/ui-kit";
+import { Button, DateField, ErrorLine, Panel } from "@freeorbit/ui-kit";
 
 import { shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
@@ -53,22 +53,19 @@ export function ChangeDates({
   }
 
   return (
-    <div className={styles.box}>
+    <Panel inner className={styles.box}>
       <div className={styles.boxTitle}>Change the dates</div>
       <div className={styles.formRow}>
         <label htmlFor="dates-sent" className={styles.formLabel}>
           Sent on:
         </label>
-        <input
+        <DateField
           id="dates-sent"
-          type="date"
-          className={styles.input}
           value={sent}
           max={today()}
-          onChange={(event) => {
-            if (!event.target.value) return;
-            setSent(event.target.value);
-            if (!ownReceived) setReceived(event.target.value);
+          onChange={(day) => {
+            setSent(day);
+            if (!ownReceived) setReceived(day);
           }}
         />
       </div>
@@ -77,16 +74,13 @@ export function ChangeDates({
           They got it on:
         </label>
         <div className={styles.formField}>
-          <input
+          <DateField
             id="dates-received"
-            type="date"
-            className={styles.input}
             value={received}
             min={sent}
             max={today()}
-            onChange={(event) => {
-              if (!event.target.value) return;
-              setReceived(event.target.value);
+            onChange={(day) => {
+              setReceived(day);
               setOwnReceived(true);
             }}
           />
@@ -103,6 +97,6 @@ export function ChangeDates({
         </Button>
       </div>
       <ErrorLine text={error} />
-    </div>
+    </Panel>
   );
 }

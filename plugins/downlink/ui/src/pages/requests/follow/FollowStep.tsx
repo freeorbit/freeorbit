@@ -9,7 +9,7 @@ import {
   unwrap,
   useAction,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, DateField, ErrorLine, Icon, Panel, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../../StepHelp.tsx";
 import { RightsAsk } from "../assistant.tsx";
@@ -102,19 +102,17 @@ function useFollowLetter(
 type Letter = ReturnType<typeof useFollowLetter>;
 
 /** The day the letter went. */
-function DateField({ view, letter }: { view: RequestView; letter: Letter }) {
+function SentOnRow({ view, letter }: { view: RequestView; letter: Letter }) {
   return (
     <div className={styles.inlineField}>
       <label htmlFor="follow-on">On:</label>
-      <input
+      <DateField
         id="follow-on"
-        type="date"
-        className={styles.input}
         value={letter.sentOn}
         min={view.sentOn ?? undefined}
         max={today()}
         disabled={letter.busy}
-        onChange={(event) => event.target.value && letter.setSentOn(event.target.value)}
+        onChange={(day) => letter.setSentOn(day)}
       />
     </div>
   );
@@ -135,7 +133,8 @@ function LetterBox({ view, mode, letter }: { view: RequestView; mode: FollowMode
           Use the template
         </button>
       </div>
-      <textarea
+      <TextArea
+        look="letter"
         className={`${styles.letter} ${followStyles.letter}`}
         aria-label={mode === "reminder" ? "The reminder" : "The complaint"}
         value={letter.text}
@@ -195,7 +194,7 @@ function ReminderStep({ view, letter, onMode }: { view: RequestView; letter: Let
             Open as a draft
           </Button>
         )}
-        <DateField view={view} letter={letter} />
+        <SentOnRow view={view} letter={letter} />
         <Button variant="primary" disabled={busy || !text.trim()} onClick={() => void letter.mark()}>
           Mark reminder sent
         </Button>
@@ -235,18 +234,18 @@ function ComplaintStep({ view, letter }: { view: RequestView; letter: Letter }) 
         ))}
       </ul>
       {marking ? (
-        <div className={styles.box}>
+        <Panel inner className={styles.box}>
           <label className={styles.boxTitle} htmlFor="complaint-reference">
             The regulator's reference, if it gave one
           </label>
-          <input
+          <TextField
             id="complaint-reference"
             className={styles.input}
             value={letter.reference}
             disabled={busy}
             onChange={(event) => letter.setReference(event.target.value)}
           />
-          <DateField view={view} letter={letter} />
+          <SentOnRow view={view} letter={letter} />
           <div className={styles.buttons}>
             <Button variant="primary" disabled={busy || !text.trim()} onClick={() => void letter.mark()}>
               Save
@@ -255,7 +254,7 @@ function ComplaintStep({ view, letter }: { view: RequestView; letter: Letter }) 
               Cancel
             </Button>
           </div>
-        </div>
+        </Panel>
       ) : (
         <div className={styles.buttons}>
           <Button disabled={busy} onClick={() => void letter.copy()}>

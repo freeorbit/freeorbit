@@ -17,7 +17,7 @@ import {
   useAction,
   useAssistantActions,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Guide, GuideNote, GuideSources, GuideTabs, Icon } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Guide, GuideNote, GuideSources, GuideTabs, Icon, Inset } from "@freeorbit/ui-kit";
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -102,17 +102,17 @@ export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
 
   if (row.added) {
     return (
-      <div className={styles.why}>
+      <Inset className={styles.why}>
         <strong>Why it is on your list</strong>
         <span>You added this. There is no mail behind it.</span>
-      </div>
+      </Inset>
     );
   }
   const seen = [...row.domains, ...row.addresses];
   const shown = all ? seen : seen.slice(0, 1);
   const more = seen.length - shown.length;
   return (
-    <div className={styles.why}>
+    <Inset className={styles.why}>
       <strong>Why it is on your list</strong>
       <span className={styles.facts}>{facts}</span>
       {seen.length > 0 && (
@@ -140,7 +140,7 @@ export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
         </Button>
       )}
       <ErrorLine text={error} />
-    </div>
+    </Inset>
   );
 }
 

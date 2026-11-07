@@ -1,0 +1,50 @@
+/* The frames' `.field`: a text field, a text box, and a letter. */
+.field {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-line-input);
+  border-radius: var(--radius);
+  padding: 5px var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-body);
+}
+
+.field::placeholder {
+  color: var(--color-text-faint);
+}
+
+.field:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.field:disabled {
+  color: var(--color-text-muted);
+  opacity: 0.7;
+}
+
+.small {
+  min-height: 26px;
+  padding: 2px var(--space-2);
+  font-size: var(--font-size-small);
+}
+
+.area {
+  min-height: 64px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.letter {
+  min-height: 160px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.invalid {
+  border-color: var(--color-danger);
+}

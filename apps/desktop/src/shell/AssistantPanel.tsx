@@ -9,7 +9,7 @@ import {
   type DraftState,
   type ModelTip,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Pill, Reply, Select } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel, Pill, Reply, Select } from "@freeorbit/ui-kit";
 
 import { useCloudConfirm } from "./CloudConfirm.tsx";
 import { useAssistantPanel } from "./useAssistantPanel.ts";
@@ -75,10 +75,10 @@ function Rewrite({ chat, draft }: { chat: ChatState; draft: DraftState | null })
 
 function RewriteWarning({ text }: { text: string }) {
   return (
-    <div className={styles.warning} role="note">
+    <Panel inner className={styles.warning} role="note">
       <div className={styles.tipTitle}>Before you reword it</div>
       <p className={styles.tipDetail}>{text}</p>
-    </div>
+    </Panel>
   );
 }
 
@@ -276,7 +276,7 @@ function Instructions({
         </button>
       )}
       {shown && (
-        <div className={styles.instructions}>
+        <Panel inner className={styles.instructions}>
           <p>{panel.instructions}</p>
           <p className={styles.faint}>Written by {panel.pluginName}. You can read this here, and not change it.</p>
           {topic && (
@@ -285,7 +285,7 @@ function Instructions({
               <p className={styles.faint}>Added from the screen by the button you pressed.</p>
             </>
           )}
-        </div>
+        </Panel>
       )}
     </>
   );
@@ -305,9 +305,9 @@ function Prompts({
     <div className={styles.prompts}>
       <div className={styles.topic}>Suggested</div>
       {prompts.map((prompt) => (
-        <button key={prompt} type="button" className={styles.prompt} disabled={disabled} onClick={() => onSend(prompt)}>
+        <Button key={prompt} wrap className={styles.prompt} disabled={disabled} onClick={() => onSend(prompt)}>
           {prompt}
-        </button>
+        </Button>
       ))}
     </div>
   );

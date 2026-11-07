@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { CategoryOption, FoundService, GmailServiceAdded, ListOrder } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, ListDetail, SelectableRow } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, Icon, ListDetail, SelectableRow, TextField } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../format.ts";
 import { suggestedTag } from "./suggestedTag.ts";
@@ -371,7 +371,7 @@ function AddService({
             void add();
           }}
         >
-          <input
+          <TextField
             className={styles.addInput}
             aria-label="Name of the service"
             placeholder="Name of the service"

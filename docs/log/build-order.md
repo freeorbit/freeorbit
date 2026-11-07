@@ -34,7 +34,6 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 35d. Shared controls | APP-24, APP-25 | App | Fields (text, area, date), choices (checkbox, option card, segmented), menus and tabs, and boxes and rows as ui-kit pieces, with every page in the app, Uplink, and Downlink moved onto them. Prepare's help under its title, Downlink's overview blocks filling the grid, and the Catalog and Downlink frames brought up to the app. | None | Not started | After 35c (2026-11-08). |
 | 35e. Reaches and scenarios | APP-24 | App | Each screen's Reach lands on its frame's state: Settings' assistant, the Move steps, the overviews, the scan, and the Accounts guides, with the scenarios they need. Then a deep screen review. | None | Not started | After 35d (2026-11-08). |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 

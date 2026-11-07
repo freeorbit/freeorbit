@@ -1,5 +1,5 @@
 import type { RequestRow } from "@freeorbit/plugin-client";
-import { SectionLabel, Status } from "@freeorbit/ui-kit";
+import { Rows, SectionLabel, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../plugin.ts";
 import { dayMonth, shortDate } from "./dates.ts";
@@ -17,7 +17,7 @@ export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string
         <SectionLabel>Late and due soon</SectionLabel>
         <span className={styles.muted}>Today, {shortDate(today)}</span>
       </div>
-      <div className={styles.soonRows}>
+      <Rows className={styles.soonRows}>
         {rows.map((row) => (
           <div key={row.request} className={styles.soonRow}>
             <span className={styles.soonWhen}>
@@ -42,7 +42,7 @@ export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string
             </button>
           </div>
         ))}
-      </div>
+      </Rows>
     </section>
   );
 }

@@ -2,7 +2,7 @@
 
 Last reviewed: 6ab8513 on 2026-11-08, diff, plus uncommitted changes.
 Deep reviewed: dbcbf31 on 2026-11-07.
-Deferred: none.
+Deferred: 1 times, last at bcdf1a8 on 2026-11-08.
 
 ## Light runs
 
@@ -28,7 +28,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-096](#mod-096) | Low | deferred | SectionEditor runs three parts in one 186-line component | plugins/uplink/ui/src/pages/accounts/GuideEditor.tsx:335 |
 | [MOD-044](#mod-044) | Low | deferred | The catalog TUI's app.rs is 898 lines and holds four jobs | tools/catalog/src/tui/app.rs:1 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
@@ -46,6 +45,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-096](#mod-096) | Low | fixed | SectionEditor runs three parts in one 186-line component | plugins/uplink/ui/src/pages/accounts/GuideEditor.tsx:335 |
 | [SEC-056](#sec-056) | Low | fixed | A mailto's local part may carry percent-encoded extra recipients | plugins/uplink/backend/src/mail/headers.rs:92 |
 | [SEC-055](#sec-055) | Medium | fixed | A backslash in an unsubscribe link's host passes the own-site check | plugins/uplink/backend/src/mail/headers.rs:66 |
 | [SEC-052](#sec-052) | Medium | fixed | A stranger's List-Unsubscribe link is offered as the service's own | plugins/uplink/backend/src/mail/headers.rs:45 |
@@ -104,22 +104,6 @@ Three groups, by what is left to do:
 | [MOD-060](#mod-060) | Low | fixed | The UI works out a request's status rules again, and picks the last answer in a different order from Rust | plugins/downlink/ui/src/pages/requests/DueBox.tsx:59 |
 
 ## Open
-
-### MOD-096
-
-**SectionEditor runs three parts in one 186-line component**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Found | 2026-11-08 |
-| Evidence | `SectionEditor` (GuideEditor.tsx:335-521) holds the header row (368-424), the steps or paragraph body (428-472), and the link rows (474-516). Candidates to look at, not yet read: LetterStep (187 lines), Checklist (158), FinishRetire (144), RequestPanel (140). |
-| Why it matters | A change to one part means reading all three. |
-| Suggestion | Split SectionEditor into its header, body, and links. Look at the candidates when next edited. |
-| Decision | Defer to chunk 35d, which reworks GuideEditor's fields, 2026-11-08. |
 
 ### MOD-044
 
@@ -323,6 +307,23 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-096
+
+**SectionEditor runs three parts in one 186-line component**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 35d: SectionEditor is split into SectionHead, StepRows, and LinkRows; its form switches use Segmented. |
+| Found | 2026-11-08 |
+| Evidence | `SectionEditor` (GuideEditor.tsx:335-521) holds the header row (368-424), the steps or paragraph body (428-472), and the link rows (474-516). Candidates to look at, not yet read: LetterStep (187 lines), Checklist (158), FinishRetire (144), RequestPanel (140). |
+| Why it matters | A change to one part means reading all three. |
+| Suggestion | Split SectionEditor into its header, body, and links. Look at the candidates when next edited. |
+| Decision | Defer to chunk 35d, which reworks GuideEditor's fields, 2026-11-08. |
 
 ### SEC-056
 

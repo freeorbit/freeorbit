@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish, type RetireChoice } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, counted, Icon, Pill } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, counted, Icon, OptionCard, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { dayLabel } from "../../format.ts";
@@ -169,14 +169,9 @@ function Option({
   body: string;
   onPick: () => void;
 }) {
-  const cls = [styles.option, checked ? styles.optionOn : "", disabled ? styles.optionOff : ""].join(" ");
   return (
-    <label className={cls}>
-      <input type="radio" name="retire" checked={checked} disabled={disabled} onChange={onPick} />
-      <span>
-        <span className={styles.name}>{title}</span>
-        <p className={styles.optionBody}>{body}</p>
-      </span>
-    </label>
+    <OptionCard name="retire" value={title} checked={checked} disabled={disabled} title={title} onPick={onPick}>
+      <span className={styles.optionBody}>{body}</span>
+    </OptionCard>
   );
 }

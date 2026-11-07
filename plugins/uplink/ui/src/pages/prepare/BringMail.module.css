@@ -79,12 +79,6 @@
   width: 120px;
 }
 
-.after {
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-tint);
-}
-
 .afterLabel {
   margin-bottom: var(--space-1);
   color: var(--color-text-muted);

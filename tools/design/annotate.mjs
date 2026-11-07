@@ -179,10 +179,19 @@ function drawPicture(pic, out) {
 
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-/** A page that stacks the pictures, each as wide as the window, for the browser pane. It links them by name, so the pane opens it from the `question-pictures` server in .claude/launch.json, which serves .cache/view on this computer. A click shows one at full size. */
+/**
+ * A page for the browser pane that puts the pictures two to a row, as the
+ * sheet does, so a frame sits beside its app picture (A beside B). It links
+ * them by name, so the pane opens it from the `question-pictures` server in
+ * .claude/launch.json, which serves .cache/view on this computer. A click
+ * opens one picture at full size, and a second click or Escape closes it.
+ */
 export function viewerHtml(pictures, files) {
   const items = pictures
-    .map((pic, i) => `<figure><img src="${escape(basename(files[i]))}" alt="${escape(pic.label)} ${escape(pic.name)}" onclick="this.classList.toggle('full')"></figure>`)
+    .map((pic, i) => {
+      const alt = `${escape(pic.label)} ${escape(pic.name)}`;
+      return `<figure><img src="${escape(basename(files[i]))}" alt="${alt}" onclick="show(this)"></figure>`;
+    })
     .join("\n");
   return `<!doctype html>
 <meta charset="utf-8">
@@ -190,12 +199,24 @@ export function viewerHtml(pictures, files) {
 <style>
 body { margin: 0; padding: 8px; background: #0b0f14; color: #e5e7eb; font: 13px sans-serif; }
 p { margin: 0 0 8px; color: #9ca3af; }
-figure { margin: 0 0 12px; overflow: auto; }
-img { display: block; width: 100%; cursor: zoom-in; }
-img.full { width: auto; max-width: none; cursor: zoom-out; }
+.pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+figure { margin: 0; min-width: 0; }
+img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+#full { position: fixed; inset: 0; display: none; overflow: auto; background: #0b0f14; cursor: zoom-out; }
+#full.on { display: block; }
+#full img { width: auto; max-width: none; cursor: zoom-out; }
 </style>
-<p>Click a picture to see it at full size.</p>
+<p>Two to a row, as the sheet. Click a picture for full size; click again or press Escape to close.</p>
+<div class="pairs">
 ${items}
+</div>
+<div id="full" onclick="hide()"><img alt=""></div>
+<script>
+const full = document.getElementById("full");
+function show(img) { full.querySelector("img").src = img.src; full.classList.add("on"); }
+function hide() { full.classList.remove("on"); }
+addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+</script>
 `;
 }
 

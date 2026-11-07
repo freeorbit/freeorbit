@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, type Due, errorText, type RequestView, type SentBy, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine } from "@freeorbit/ui-kit";
+import { Button, DateField, ErrorLine, Panel, Radio } from "@freeorbit/ui-kit";
 
 import { today } from "../../today.ts";
 import { dueLine, WAY_LABEL } from "./sendLines.ts";
@@ -46,26 +46,24 @@ export function SentOn({
   }
 
   return (
-    <div className={styles.sendBox}>
+    <Panel inner className={styles.sendBox}>
       <div className={styles.sendTitle}>Did you send it?</div>
       <div className={styles.formRow}>
         <label htmlFor="sent-on" className={styles.formLabel}>
           Sent on:
         </label>
         <div className={styles.formField}>
-          <input
+          <DateField
             id="sent-on"
-            type="date"
-            className={styles.input}
             value={sentOn}
             max={today()}
-            onChange={(event) => event.target.value && setSentOn(event.target.value)}
+            onChange={(day) => setSentOn(day)}
           />
           {view.ways.length > 1 && (
             <div className={styles.sentBy} role="radiogroup" aria-label="How you sent it">
               {view.ways.map((way) => (
                 <label key={way}>
-                  <input type="radio" name="sent-by" checked={by === way} onChange={() => onBy(way)} />
+                  <Radio name="sent-by" checked={by === way} onChange={() => onBy(way)} />
                   {WAY_LABEL[way]}
                 </label>
               ))}
@@ -84,6 +82,6 @@ export function SentOn({
         </Button>
       </div>
       <ErrorLine text={error} />
-    </div>
+    </Panel>
   );
 }

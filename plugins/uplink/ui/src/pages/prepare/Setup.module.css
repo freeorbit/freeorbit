@@ -45,20 +45,6 @@
   gap: var(--space-3);
 }
 
-.badge {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  font-weight: 600;
-}
-
 .body {
   flex: 1;
   min-width: 0;
@@ -76,9 +62,6 @@
 
 .ownDomain {
   margin-top: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3);
 }
 
 .ownDomainHead {
@@ -105,27 +88,9 @@
 .field {
   width: 340px;
   max-width: 100%;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  padding: 7px var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.field::placeholder {
-  color: var(--color-text-faint);
-}
-
-.field:focus {
-  outline: none;
-  border-color: var(--color-accent);
 }
 
 /* A value the app will not take. Not the danger color: nothing is deleted. */
-.refused {
-  border-color: var(--color-text-secondary);
-}
 
 .refusedLine {
   display: flex;

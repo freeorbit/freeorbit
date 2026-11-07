@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress } from "@freeorbit/plugin-client";
-import { Button, Icon } from "@freeorbit/ui-kit";
+import { Button, Icon, Panel, TextField } from "@freeorbit/ui-kit";
 
 import { splitServer } from "./format.ts";
 import styles from "./ConnectForm.module.css";
@@ -58,7 +58,7 @@ export function ConnectForm({
       {label && <div className={styles.label}>{label}</div>}
       <div className={styles.form}>
         <span className={styles.formLabel}>Server</span>
-        <input
+        <TextField
           className={styles.input}
           aria-label="Server"
           value={server}
@@ -70,7 +70,7 @@ export function ConnectForm({
           }}
         />
         <span className={styles.formLabel}>Sign in as</span>
-        <input
+        <TextField
           className={styles.input}
           aria-label="Sign in as"
           value={user}
@@ -81,8 +81,9 @@ export function ConnectForm({
           }}
         />
         <span className={styles.formLabel}>App password</span>
-        <input
-          className={refused ? `${styles.input} ${styles.refused}` : styles.input}
+        <TextField
+          className={styles.input}
+          invalid={Boolean(refused)}
           aria-label="App password"
           type="password"
           value={password}
@@ -114,7 +115,7 @@ export function ConnectForm({
           </div>
         )}
       </div>
-      <div className={styles.approve}>
+      <Panel inner className={styles.approve}>
         <div className={styles.strong}>
           This app will connect to {host || "the server above"}
           {example}
@@ -126,7 +127,7 @@ export function ConnectForm({
           </Button>
           <span className={styles.quiet}>{after}</span>
         </div>
-      </div>
+      </Panel>
     </form>
   );
 }

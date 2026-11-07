@@ -9,7 +9,7 @@ import {
   type ItemStatus,
   type MoveItem,
 } from "@freeorbit/plugin-client";
-import { Button, counted, Icon, Pill, type StatusState } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, Icon, Pill, StepNumber, type StatusState } from "@freeorbit/ui-kit";
 
 import { savedWhere } from "../../format.ts";
 import { PLUGIN } from "../../plugin.ts";
@@ -193,9 +193,7 @@ function SkippedItem({ item, busy, onMoveAnyway }: { item: MoveItem; busy: boole
 function NumberedStep({ number, line, children }: { number: number; line: string; children: ReactNode }) {
   return (
     <li className={styles.step}>
-      <span className={styles.badge} aria-hidden="true">
-        {number}
-      </span>
+      <StepNumber>{number}</StepNumber>
       <div className={styles.body}>
         <p className={styles.line}>{line}</p>
         {children}
@@ -247,7 +245,7 @@ export function Choices({
         </div>
         {rows.map((row) => (
           <label key={row.name} className={row.included ? styles.choice : `${styles.choice} ${styles.off}`}>
-            <input type="checkbox" checked={row.included} disabled={busy} onChange={() => onToggle(row)} />
+            <Checkbox checked={row.included} disabled={busy} onChange={() => onToggle(row)} />
             <span className={styles.choiceName}>{row.name}</span>
             <span>
               {row.count.toLocaleString()}

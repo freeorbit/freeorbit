@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish, type WatchSender } from "@freeorbit/plugin-client";
-import { Button, counted, ErrorLine, Icon, Pill } from "@freeorbit/ui-kit";
+import { Button, counted, ErrorLine, Icon, Pill, Rows, StepNumber } from "@freeorbit/ui-kit";
 
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import { StepHelp } from "../../StepHelp.tsx";
@@ -53,7 +53,7 @@ export function FinishWatch({
       {(!mailbox || watch.problem === "unreachable") && (
         <ol className={styles.steps}>
           <li className={styles.step}>
-            <span className={styles.badge} aria-hidden="true">1</span>
+            <StepNumber>1</StepNumber>
             <div>
               <p>Ask Google for a new Takeout with Mail ticked. Google mails you a link when it is ready.</p>
               <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
@@ -63,7 +63,7 @@ export function FinishWatch({
             </div>
           </li>
           <li className={styles.step}>
-            <span className={styles.badge} aria-hidden="true">2</span>
+            <StepNumber>2</StepNumber>
             <div>
               <p>
                 Pick the new archive.
@@ -83,11 +83,11 @@ export function FinishWatch({
         <span>{reviewLine(watch, mailbox)}</span>
       </p>
       {watch.pending.length > 0 && (
-        <div className={styles.rows}>
+        <Rows className={styles.rows}>
           {watch.pending.map((sender) => (
             <SenderRow key={sender.organization} sender={sender} busy={busy} onDecide={onDecide} />
           ))}
-        </div>
+        </Rows>
       )}
       <p className={styles.faint}>
         An added service starts as To do in Accounts.

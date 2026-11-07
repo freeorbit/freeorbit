@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { commands, errorText, type RequestView, REWORD_ACTION, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, Icon, ErrorLine, TextArea } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { today } from "../today.ts";
@@ -126,7 +126,7 @@ export function LetterStep({
       {reworded && (
         <div className={styles.compare}>
           <span className={styles.letterLabel}>Reworded</span>
-          <textarea className={styles.letter} aria-label="The reworded letter" value={reworded} readOnly />
+          <TextArea className={styles.letter} aria-label="The reworded letter" value={reworded} readOnly look="letter" />
         </div>
       )}
       <div className={styles.letterHead}>
@@ -151,7 +151,8 @@ export function LetterStep({
           </span>
         )}
       </div>
-      <textarea
+      <TextArea
+        look="letter"
         className={styles.letter}
         aria-label="The letter"
         value={text}

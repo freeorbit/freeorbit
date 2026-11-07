@@ -126,20 +126,6 @@
   gap: var(--space-3);
 }
 
-.badge {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  font-weight: 600;
-}
-
 .body {
   flex: 1;
   min-width: 0;
@@ -234,24 +220,10 @@
 
 .count {
   width: 120px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  padding: 6px var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.count:focus {
-  outline: none;
-  border-color: var(--color-accent);
 }
 
 .diff {
   margin-top: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3);
 }
 
 .connected {
@@ -314,9 +286,6 @@
 
 .approve {
   margin-top: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3);
 }
 
 .total {
@@ -383,25 +352,6 @@
   margin-top: var(--space-2);
 }
 
-.option {
-  display: flex;
-  gap: var(--space-2);
-  align-items: flex-start;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-  cursor: pointer;
-}
-
-.option input {
-  margin-top: 3px;
-  accent-color: var(--color-accent);
-}
-
-.optionOn {
-  border-color: var(--color-accent);
-}
-
 .hint {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
@@ -417,8 +367,6 @@
 .markRows {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
 }
 
 .markRow {
@@ -433,31 +381,6 @@
   border-top: 1px solid var(--color-border);
 }
 
-.seg {
-  display: inline-flex;
-  overflow: hidden;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-}
-
-.segItem {
-  border: 0;
-  padding: 3px 10px;
-  background: transparent;
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.segItem + .segItem {
-  border-left: 1px solid var(--color-border-strong);
-}
-
-.segOn {
-  background: var(--color-accent-soft);
-  color: var(--color-text);
-}
 .after {
   margin-top: auto;
   border-radius: var(--radius);
