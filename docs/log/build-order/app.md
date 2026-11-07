@@ -48,3 +48,5 @@ flowchart TD
 - 2026-11-08: chunk 35c done: the Accounts screen to its frames, the ui-kit Button's sizes and pressed look with every page on it, and the controls check (CS-SHARE). 35d, shared controls, is next.
 - 2026-11-08: chunk 35d started, shared controls: a day-first date field, Checkbox, Radio, OptionCard, Panel, Inset, Rows, Select menus, and PageTabs in the ui-kit.
 - 2026-11-08: chunk 35d done: shared fields, choices, boxes, menus, tabs, and step numbers in the ui-kit, with every page on them; reviews deferred to 35e.
+- 2026-11-08: Step 1 reopened for looks and themes: APP-39 to APP-43 added, APP-26's corners moved into the look. Chunk 36 added, waiting on Step 2 and Step 3.
+- 2026-11-08: theming analysis and conventions adopted (theming.md, CS-THEME). Chunks 36a (theming prep) and 36b (whole-app structure review) added, before 35e.

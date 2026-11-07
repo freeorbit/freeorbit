@@ -58,6 +58,11 @@ Nobody adds a rule here without a finding Ken accepted.
   - A plugin builds its own piece only for a use that is its alone, such as a business rule the piece shows. Its comment says why the ui-kit piece does not fit.
   - A ui-kit piece that lacks a size or a state gets it in the ui-kit, not in the page.
   - `pnpm check` fails on a page style that draws a framed control, and on a control drawn two ways in the frames.
+- **CS-THEME.** Look values are tokens, read by tier, as [theming.md](../design/theming.md) says (added 2026-11-08, Ken's call for looks and themes).
+  - A page or plugin style reads semantic tokens only. Raw values are for layout only: corners, borders, shadows, weights, letter spacing, line heights, small spacing, and motion are tokens.
+  - A ui-kit piece reads its own component tokens and semantic ones, never a primitive or another piece's.
+  - A plugin defines no color, radius, or border token of its own.
+  - No markup or behavior depends on which look is active.
 - **CS-STATUS.** A status on a screen comes from the state it names, and a placeholder has a comment and a chunk (added 2026-11-02).
 - **CS-DEAD.** No unused code or dependency (added 2026-11-02). A feature that is removed takes its helpers, styles, docs, and tests with it.
 - **CS-TYPES.** A guideline, not a hard rule (added 2026-11-02). Group types and constants by feature, not by kind.

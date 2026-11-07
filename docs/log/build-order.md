@@ -34,7 +34,10 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 35e. Reaches and scenarios | APP-24 | App | Each screen's Reach lands on its frame's state: Settings' assistant, the Move steps, the overviews, the scan, and the Accounts guides, with the scenarios they need. Then a deep screen review. | None | Not started | After 35d (2026-11-08). |
+| 35e. Reaches and scenarios | APP-24 | App | Each screen's Reach lands on its frame's state: Settings' assistant, the Move steps, the overviews, the scan, and the Accounts guides, with the scenarios they need. Then a deep screen review. | None | Not started | After 36a and 36b, so its deep screen review covers the looks (2026-11-08). |
+| 36a. Theming prep | APP-26, APP-39 | App | The token tiers of theming.md: new semantic tokens for border width, weights, label spacing, line height, circles, and icon stroke; component tokens for each ui-kit piece, with Breeze's fill and frames on them; every page style and frame.css moved onto them; and the look-value check (CS-THEME). | None | Not started | Before 35e, added 2026-11-08. Ken adopted the conventions in theming.md. |
+| 36b. Whole-app structure review | APP-39 | App | A deep structure review of the whole app against CS-SHARE and CS-THEME, after 36a. | None | Not started | After 36a, before 35e (2026-11-08). |
+| 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over the themes and preferences, Breeze as the first look, community looks and themes as checked data in the catalog, and the theme author's format and check. | None | Not started | Waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43, added 2026-11-08. The analysis and conventions are done (theming.md); 36a and 36b come first. |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 
 ## Area details

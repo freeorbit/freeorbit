@@ -160,6 +160,44 @@ flowchart TD
 
 Changing appearance does not turn AI on, and does not change plugin data or a journey. Importing a theme is not this path.
 
+## Choose a look and theme
+
+Covers APP-39, with APP-22 and APP-26.
+
+```mermaid
+flowchart TD
+  openSettings[Open Settings, Appearance] --> look[Choose a look]
+  look --> theme[Choose one of its themes]
+  theme --> mode[Light or Dark picks its version]
+  mode --> prefs[My accent, density, text size, and font stay]
+  prefs --> applied[Shell and every plugin drawn in it at once]
+  applied --> nextLaunch[Still in effect next launch]
+  applied --> reset{Reset to defaults?}
+  reset -->|yes| breeze[Breeze, its default theme, default preferences]
+```
+
+A look changes how pieces are drawn, never what a screen holds. No plugin changes.
+
+## Install a community look or theme
+
+Covers APP-40 to APP-42.
+
+```mermaid
+flowchart TD
+  browse[Catalog, Looks and themes] --> pick[Open one: picture, author, what it is]
+  pick --> install[Install]
+  install --> check{Well formed, values allowed, contrast kept?}
+  check -->|no| refused[Refused, one sentence why]
+  check -->|yes| listed[Listed in Settings, Appearance]
+  listed --> use[I choose it there, APP-39]
+  listed --> remove[Remove later]
+  remove --> back{It was in use?}
+  back -->|yes| breeze[Breeze and its default theme]
+  back -->|no| gone[Removed, nothing else changes]
+```
+
+A look or theme holds values only. It runs no code, reaches no address, and asks for no permissions.
+
 ## Back up and restore
 
 Covers APP-21.

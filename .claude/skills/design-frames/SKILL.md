@@ -10,13 +10,13 @@ description: >-
 
 # Design frames
 
-The design is plain files in the repo. The HTML is the source. The PNG is what Ken reviews and what the app is compared against. Frame names and their stories are in `docs/app/design/screens.md` and each plugin's `design/screens.md`. The rules are in `docs/design/frames.md`, and the layout and the look are in `docs/design/design-system.md`.
+The design is plain files in the repo. The HTML is the source. The PNG is what Ken reviews and what the app is compared against. Frame names and their stories are in `docs/app/design/screens.md` and each plugin's `design/screens.md`. The rules are in `docs/design/frames.md`, the layout and the rules for every look are in `docs/design/design-system.md`, and the Breeze look the frames are drawn in is `docs/design/looks/breeze.md`.
 
 ## Files
 
 Folders, size, tokens, and the shell are in `docs/design/frames.md`. A frame is `docs/design/frames/<area>/<frame>.html`. Its PNG is `docs/design/review/<area>/<frame>.png`.
 
-Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a color. The look follows `docs/design/design-system.md`: a page starts with `<header class="toolbar">`, statuses use the `s-` classes, and icons are `<span class="i i-<name>"></span>` from `icons.css` (see `docs/design/frames.md`). A piece used by more than one frame goes in `frame.css`, and a change to a shared piece is checked on every frame that uses it. A one-off may use a small `<style>` in the frame's head.
+Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a color. The layout follows `docs/design/design-system.md`, and the drawing follows `docs/design/looks/breeze.md`: a page starts with `<header class="toolbar">`, statuses use the `s-` classes, and icons are `<span class="i i-<name>"></span>` from `icons.css` (see `docs/design/frames.md`). A piece used by more than one frame goes in `frame.css`, and a change to a shared piece is checked on every frame that uses it. A one-off may use a small `<style>` in the frame's head.
 
 ## Draw or change a frame
 
