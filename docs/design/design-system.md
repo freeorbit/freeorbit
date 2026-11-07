@@ -61,7 +61,7 @@ flowchart LR
 
 ## Tokens first
 
-Every value a screen uses is a token in `packages/ui-kit/src/tokens.css`. Frames read the same file through `frame.css`. Tokens come in three tiers, primitive, semantic, and component, and who reads which is in [theming.md](theming.md) (CS-THEME).
+Every value a screen uses is a token: the layout scale and preferences in `packages/ui-kit/src/tokens.css`, and each look's values in `packages/ui-kit/src/looks/`. Frames read the same files through `frame.css`. Tokens come in three tiers, primitive, semantic, and component, and who reads which is in [theming.md](theming.md) (CS-THEME).
 
 - A page uses semantic tokens (`--color-text-muted`, `--color-status-done`), never a palette value or a raw hex. A ui-kit piece also reads its own component tokens, so a look can change one piece.
 - No raw look value in a component: font size and weight, letter spacing, line height, corner, border width, shadow, small spacing, or motion. Raw sizes are for layout only. If a value is missing from the scale, add a token or use the nearest step. Do not add an 11px or 13px one-off.

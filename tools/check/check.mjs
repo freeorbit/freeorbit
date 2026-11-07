@@ -25,6 +25,7 @@ const STEPS = [
   { name: "tools", command: "pnpm tools:test" },
   { name: "screen list", command: "node .claude/skills/screen-review/scripts/screens.mjs --check" },
   { name: "controls", command: "pnpm --silent design:controls" },
+  { name: "look values", command: "pnpm --silent design:looks" },
 ];
 
 /** The steps to run: all of them with `--all`, or else the quick ones. */

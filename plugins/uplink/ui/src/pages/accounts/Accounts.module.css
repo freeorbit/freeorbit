@@ -35,7 +35,7 @@
 }
 
 .sentTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .sentDetail {

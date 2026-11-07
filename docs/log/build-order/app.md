@@ -50,3 +50,4 @@ flowchart TD
 - 2026-11-08: chunk 35d done: shared fields, choices, boxes, menus, tabs, and step numbers in the ui-kit, with every page on them; reviews deferred to 35e.
 - 2026-11-08: Step 1 reopened for looks and themes: APP-39 to APP-43 added, APP-26's corners moved into the look. Chunk 36 added, waiting on Step 2 and Step 3.
 - 2026-11-08: theming analysis and conventions adopted (theming.md, CS-THEME). Chunks 36a (theming prep) and 36b (whole-app structure review) added, before 35e.
+- 2026-11-08: chunk 36a done: Breeze as its own look file, the token tiers in place, and the look-value check. Its code review folds into 36b, and its screen review into 35e.

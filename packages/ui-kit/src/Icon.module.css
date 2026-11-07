@@ -1,3 +1,5 @@
 .icon {
   flex: none;
+  /* The look sets the stroke (CS-THEME). */
+  stroke-width: var(--icon-stroke);
 }

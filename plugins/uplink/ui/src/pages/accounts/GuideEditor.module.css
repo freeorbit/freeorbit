@@ -17,12 +17,12 @@
 
 .box {
   background: var(--color-shell);
-  border: 1px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
 }
 
 .section + .section {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .head {
@@ -30,7 +30,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 38px;
-  padding: 0 14px;
+  padding: 0 var(--space-4);
   box-sizing: border-box;
 }
 
@@ -59,8 +59,8 @@
   color: var(--color-text);
   font: inherit;
   font-size: var(--font-size-body);
-  font-weight: 600;
-  line-height: 16px;
+  font-weight: var(--font-weight-strong);
+  line-height: var(--line-height-tight);
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -92,12 +92,12 @@
 
 .note {
   min-height: 200px;
-  line-height: 1.45;
+  line-height: var(--line-height-body);
 }
 
 .quiet {
   flex-shrink: 0;
-  padding: 0 0 0 2px;
+  padding: 0 0 0 var(--space-1);
   border: 0;
   background: transparent;
   color: var(--color-text-muted);
@@ -114,13 +114,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: 0 14px 14px 36px;
+  padding: 0 var(--space-4) var(--space-4) var(--space-7);
 }
 
 .steps {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -146,7 +146,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -197,7 +197,7 @@
   gap: var(--space-2);
   margin-top: var(--space-2);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .footnote {

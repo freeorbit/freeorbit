@@ -433,3 +433,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The new style was named `.actions`, a class `ServiceGuide.module.css` already had for the header's actions, with `margin-left: auto`. A CSS module scopes names per file, not per rule, so both rules applied.
 - **Fix.** The new class is `.mailActions`. Search the module for a class name before adding one.
 - **Check.** `node .claude/skills/screen-review/scripts/screens.mjs gm-accounts-unsubscribe` shows the buttons on the left, beside each other.
+
+### A page loses its padding after a style value is changed
+
+2026-11-08. Fixed in chunk 36a.
+
+- **Symptom.** In the app, every page header sat flush against the sidebar and the top of the window, while the frames looked right.
+- **Cause.** Snapping spacing to tokens turned `var(--header-end-gap, 0px)` into `var(--header-end-gap, 0)` inside a `calc()`. A unitless `0` cannot be added to a length, so the whole `padding` declaration was dropped as invalid, with no error.
+- **Fix.** The fallback is `0px` again. A zero that is added or taken away inside `calc()` keeps its unit.
+- **Check.** `node .claude/skills/screen-review/scripts/screens.mjs app-settings` shows the page title indented from the sidebar.

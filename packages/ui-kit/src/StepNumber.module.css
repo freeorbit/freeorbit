@@ -6,10 +6,10 @@
   justify-content: center;
   width: 20px;
   height: 20px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 50%;
-  background: var(--color-surface-raised);
+  border: var(--step-number-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--step-number-radius, var(--radius-round));
+  background: var(--step-number-fill, var(--color-surface-raised));
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }

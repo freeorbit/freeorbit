@@ -11,7 +11,7 @@
 .input {
   width: 150px;
   max-width: 100%;
-  padding-right: 30px;
+  padding-right: var(--space-6);
 }
 
 .open {
@@ -39,7 +39,7 @@
   left: 0;
   z-index: 10;
   width: 240px;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius);
   padding: var(--space-2);
   background: var(--color-surface-raised);
@@ -54,7 +54,7 @@
 }
 
 .month {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
   font-size: var(--font-size-small);
 }
 
@@ -76,16 +76,16 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+  gap: var(--space-1);
   outline: none;
 }
 
 .grid:focus-visible .active {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
 }
 
 .weekday {
-  padding: 2px 0;
+  padding: var(--space-1) 0;
   color: var(--color-text-faint);
   font-size: var(--font-size-small);
   text-align: center;
@@ -108,7 +108,7 @@
 
 .day[aria-pressed="true"] {
   background: var(--color-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--color-accent-strong);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
 }
 
 .day:disabled {

@@ -2,7 +2,7 @@
 
 The first look, and the default (APP-39). It holds the values that [the design system](../design-system.md) leaves to a look: the typeface and its sizes, the colors of its themes, corners, depth, icons, how each piece is drawn, and each state and motion.
 
-A look sets these as token values in `packages/ui-kit/src/tokens.css`, by the tiers in [theming.md](../theming.md). It never changes what a screen holds or where.
+Its values are in `packages/ui-kit/src/looks/breeze.css`, by the tiers in [theming.md](../theming.md): its themes' colors, the shape and type values, and the component tokens where Breeze differs from a flat default, such as its gradient button fill. It never changes what a screen holds or where.
 
 ## In one paragraph
 

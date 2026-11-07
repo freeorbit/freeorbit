@@ -8,7 +8,7 @@
 
 .soon {
   margin-bottom: var(--space-2);
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
@@ -36,7 +36,7 @@
 }
 
 .soonRow + .soonRow {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .soonWhen {
@@ -51,7 +51,7 @@
 }
 
 .soonName {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .secondary {
@@ -75,6 +75,6 @@
 }
 
 .link:focus-visible {
-  outline: 2px solid var(--color-accent-strong);
+  outline: var(--focus-ring-width) solid var(--color-accent-strong);
   outline-offset: 2px;
 }

@@ -35,10 +35,10 @@
   box-sizing: border-box;
   width: 14px;
   height: 14px;
-  margin-top: 3px;
-  border: 1px solid var(--color-line-input);
-  border-radius: var(--radius-small);
-  background: var(--color-bg);
+  margin-top: var(--space-1);
+  border: var(--check-border, var(--border-width) solid var(--color-line-input));
+  border-radius: var(--check-radius, var(--radius-small));
+  background: var(--check-fill, var(--color-bg));
 }
 
 .native:checked + .box {
@@ -54,7 +54,7 @@
   width: 4px;
   height: 7px;
   border: solid var(--color-on-accent);
-  border-width: 0 1.5px 1.5px 0;
+  border-width: 0 var(--border-width-mark) var(--border-width-mark) 0;
   transform: rotate(45deg);
 }
 
@@ -65,9 +65,9 @@
   box-sizing: border-box;
   width: 16px;
   height: 16px;
-  margin-top: 2px;
-  border: 1.5px solid var(--color-line-input);
-  border-radius: 50%;
+  margin-top: 0;
+  border: var(--radio-border, var(--border-width-mark) solid var(--color-line-input));
+  border-radius: var(--radio-radius, var(--radius-round));
 }
 
 .native:checked + .dot {
@@ -78,13 +78,13 @@
   content: "";
   position: absolute;
   inset: 3px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--color-accent);
 }
 
 .native:focus-visible + .box,
 .native:focus-visible + .dot {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -94,10 +94,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
+  border: var(--card-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--card-radius, var(--radius-large));
+  padding: var(--card-padding, var(--space-3) var(--space-4));
+  background: var(--card-fill, var(--color-surface));
   cursor: pointer;
 }
 
@@ -112,7 +112,7 @@
 }
 
 .card:has(.native:focus-visible) {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 1px;
 }
 
@@ -128,7 +128,7 @@
 }
 
 .cardTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .cardDetail {
@@ -138,7 +138,7 @@
 
 .cardBody {
   display: block;
-  padding-left: 24px;
+  padding-left: var(--space-5);
 }
 
 /* The frames' `.seg`. */
@@ -147,14 +147,14 @@
   flex: none;
   max-width: 100%;
   overflow: hidden;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  border: var(--segmented-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--segmented-radius, var(--radius));
+  background: var(--segmented-fill, var(--color-surface));
 }
 
 .segItem {
   border: 0;
-  padding: 4px var(--space-3);
+  padding: var(--space-1) var(--space-3);
   background: transparent;
   color: var(--color-text-secondary);
   font: inherit;
@@ -163,7 +163,7 @@
 }
 
 .segItem + .segItem {
-  border-left: 1px solid var(--color-border-strong);
+  border-left: var(--border-width) solid var(--color-border-strong);
 }
 
 .segItem[aria-pressed="true"] {
@@ -172,7 +172,7 @@
 }
 
 .segItem:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: -2px;
 }
 

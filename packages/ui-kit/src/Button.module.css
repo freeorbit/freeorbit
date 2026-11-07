@@ -6,10 +6,10 @@
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--control-height);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  padding: 0 var(--space-4);
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  border: var(--button-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--button-radius, var(--radius));
+  padding: var(--button-padding, 0 var(--space-4));
+  background: var(--button-fill, var(--color-surface-raised));
   color: var(--color-text);
   font: inherit;
   font-size: var(--font-size-body);
@@ -23,7 +23,7 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 1px;
 }
 
@@ -34,11 +34,7 @@
 
 .primary {
   border-color: var(--color-accent);
-  background: linear-gradient(
-    180deg,
-    var(--color-accent-soft),
-    color-mix(in srgb, var(--color-accent-soft) 70%, var(--color-surface))
-  );
+  background: var(--button-fill-primary, var(--color-accent-soft));
 }
 
 .primary:hover:not(:disabled) {
@@ -57,7 +53,7 @@
 }
 
 .dangerSolid:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-danger) 85%, black);
+  background: color-mix(in srgb, var(--color-danger) 85%, var(--color-shade));
 }
 
 .outline {
@@ -98,7 +94,7 @@
 
 .choices.tight .button {
   min-height: 24px;
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   font-size: var(--font-size-small);
 }
 

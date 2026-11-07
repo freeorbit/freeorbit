@@ -9,7 +9,7 @@
 .title {
   margin: 0 0 var(--space-3);
   font-size: var(--font-size-lead);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .form {
@@ -17,7 +17,7 @@
 }
 
 .lawName {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
   margin-right: var(--space-2);
 }
 
@@ -54,7 +54,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .notCoveredTitle :global(svg) {

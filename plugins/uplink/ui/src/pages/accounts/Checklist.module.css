@@ -3,7 +3,7 @@
   box-sizing: border-box;
   height: 100%;
   overflow: auto;
-  padding: 10px;
+  padding: var(--space-3);
   background: var(--color-surface);
   border-radius: var(--radius-large);
 }
@@ -14,7 +14,7 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
-  padding: 2px 2px 2px var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
 }
 
 .toolbar {
@@ -22,7 +22,7 @@
   flex-direction: column;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
-  padding: 2px 2px 2px var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
 }
 
 /* gm-accounts: the order's name, with Reorder at the end of its row. */
@@ -36,7 +36,7 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .emptyFilter {
@@ -59,13 +59,13 @@
 .orderStrong {
   color: var(--color-text-secondary);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .barActions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   margin-left: auto;
 }
 
@@ -80,7 +80,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-1);
-  margin: var(--space-1) 2px 0 0;
+  margin: var(--space-1) 0 0 0;
 }
 
 .group > .groupHead > :first-child {
@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  padding-right: 9px;
+  padding-right: var(--space-2);
   border-radius: var(--radius);
 }
 
@@ -117,7 +117,7 @@
   flex-direction: column;
   overflow: hidden;
   background: var(--color-shell);
-  border: 1px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
 }
 
@@ -128,32 +128,32 @@
 /* The first and last rows follow the group's corners, so a selected row's
    outline is not cut off. One less than the group, for its border. */
 .rows > :first-child {
-  border-top-left-radius: calc(var(--radius) - 1px);
-  border-top-right-radius: calc(var(--radius) - 1px);
+  border-top-left-radius: calc(var(--radius) - var(--border-width));
+  border-top-right-radius: calc(var(--radius) - var(--border-width));
 }
 
 .rows > :last-child {
-  border-bottom-left-radius: calc(var(--radius) - 1px);
-  border-bottom-right-radius: calc(var(--radius) - 1px);
+  border-bottom-left-radius: calc(var(--radius) - var(--border-width));
+  border-bottom-right-radius: calc(var(--radius) - var(--border-width));
 }
 
 .rows > * + * {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .groupToggle {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   width: calc(100% - var(--space-2));
   border: 0;
   background: transparent;
   color: var(--color-text-muted);
   font: inherit;
   font-size: var(--font-size-small);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
   text-align: left;
-  padding: 2px 0;
+  padding: var(--space-1) 0;
   cursor: pointer;
 }
 
@@ -162,7 +162,7 @@
   min-width: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .groupLabel {
@@ -222,14 +222,14 @@
   color: var(--color-text-secondary);
   font: inherit;
   font-size: var(--font-size-body);
-  padding: 6px 4px;
+  padding: var(--space-2) var(--space-1);
   cursor: pointer;
 }
 
 .dialogLead {
   margin: var(--space-3) 0 var(--space-2);
   color: var(--color-text-secondary);
-  line-height: 1.5;
+  line-height: var(--line-height-loose);
 }
 
 .dialogNote {
@@ -241,7 +241,7 @@
 /* The suggested task on a to do row (GM-34), as `.row-tag` in gm-accounts. */
 .rowTag {
   display: block;
-  margin-top: 1px;
+  margin-top: 0;
   color: var(--color-accent);
   font-size: var(--font-size-small);
 }

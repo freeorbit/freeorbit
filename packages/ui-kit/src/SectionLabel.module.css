@@ -2,6 +2,6 @@
   margin-bottom: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }

@@ -12,7 +12,7 @@
   flex: 1;
   flex-direction: column;
   gap: var(--space-2);
-  border: 1px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
@@ -38,12 +38,12 @@
   color: var(--color-text-muted);
   font: inherit;
   font-size: var(--font-size-small);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
   cursor: pointer;
 }
 
 .groupHead:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -66,21 +66,21 @@
 }
 
 .listRow + .listRow {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .listRowOpen {
-  box-shadow: inset 0 0 0 1px var(--color-accent-strong);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
   background: var(--color-accent-soft);
 }
 
 .listRow:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: -2px;
 }
 
 .rowTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .panel {
@@ -114,7 +114,7 @@
   margin: 0;
   min-width: 0;
   font-size: var(--font-size-lead);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
   overflow-wrap: anywhere;
 }
 
@@ -132,7 +132,7 @@
 .accent {
   color: var(--color-accent);
   font-size: var(--font-size-small);
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
 }
 
 .empty {
@@ -156,9 +156,9 @@
 .path > li {
   display: flex;
   flex-direction: column;
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-small);
-  padding: 3px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   font-size: var(--font-size-small);
   white-space: nowrap;
 }
@@ -176,13 +176,13 @@
 .pathLabel {
   color: var(--color-text);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .question {
   margin: var(--space-2) 0 0;
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .choices,
@@ -211,7 +211,7 @@
 .ways {
   gap: 0;
   overflow: hidden;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);
 }
@@ -225,7 +225,7 @@
 }
 
 .way + .way {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .wayIcon {
@@ -245,7 +245,7 @@
 }
 
 .sendTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .sendBox .formRow {
@@ -278,7 +278,7 @@ label.choice {
 }
 
 .choiceTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .detail {
@@ -317,7 +317,7 @@ label.choice {
 }
 
 .formLabel {
-  padding-top: 6px;
+  padding-top: var(--space-2);
   text-align: right;
 }
 
@@ -358,12 +358,12 @@ label.choice {
   margin: 0;
   max-height: 360px;
   overflow: auto;
-  border: 1px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   padding: var(--space-3);
   white-space: pre-wrap;
   font: inherit;
-  line-height: 1.5;
+  line-height: var(--line-height-loose);
 }
 
 .lead {
@@ -396,7 +396,7 @@ label.choice {
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
   padding-top: var(--space-3);
 }
 
@@ -422,7 +422,7 @@ label.choice {
 }
 
 .link:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -436,14 +436,14 @@ label.choice {
 /* The line at the panel's foot, above a divider, as in the Wait frames. */
 .footNote {
   margin-top: auto;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
   padding-top: var(--space-3);
 }
 
 .label {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -457,7 +457,7 @@ label.choice {
 .dueLabel {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -465,7 +465,7 @@ label.choice {
 .dueLeft,
 .dueLate {
   font-size: var(--font-size-lead);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .dueLeft {
@@ -492,7 +492,7 @@ label.choice {
 }
 
 .boxTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .buttons {
@@ -580,7 +580,7 @@ label.choice {
 }
 
 .noteTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .noteText {
@@ -608,7 +608,7 @@ label.choice {
   flex: none;
   width: 16px;
   height: 16px;
-  margin: 2px 0 0;
+  margin: 0 0 0;
   accent-color: var(--color-accent-strong);
 }
 

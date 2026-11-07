@@ -5,7 +5,7 @@
   align-items: center;
   gap: var(--space-2) var(--space-5);
   margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .tabs {
@@ -15,9 +15,9 @@
 }
 
 .tab {
-  margin-bottom: -1px;
+  margin-bottom: calc(-1 * var(--border-width));
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: var(--tab-indicator, var(--border-width-strong)) solid transparent;
   padding: var(--space-2) 0;
   background: transparent;
   color: var(--color-text-muted);
@@ -32,7 +32,7 @@
 }
 
 .tab:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -44,7 +44,7 @@
 
 .tab[aria-selected="true"] .note {
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .actions {

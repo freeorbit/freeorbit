@@ -1,0 +1,156 @@
+/*
+ * The Breeze look (docs/design/looks/breeze.md): the default look, and its
+ * themes, Breeze and Sage, each dark and light. It sets the primitive and
+ * semantic values a look owns: greys, status colors, shadows, the typeface,
+ * corners and their variants, border widths, weights, letter spacing, line
+ * heights, icon stroke, and motion (docs/design/theming.md).
+ *
+ * Its rules sit on :root, so Breeze is what the app draws until another look
+ * is chosen. Another look is a file beside this one whose rules sit on
+ * :root[data-look="<id>"], and it changes values only.
+ */
+:root {
+  color-scheme: dark;
+
+  --color-bg: #17191b;
+  --color-shell: #202326;
+  --color-surface: #1c1f22;
+  --color-surface-raised: #292c30;
+  --color-border: #2c3034;
+  --color-border-strong: #3d4248;
+  --color-line-input: #6b7178;
+  --color-overlay: rgb(8 9 10 / 72%);
+  --color-tint: rgb(255 255 255 / 4%);
+  --color-tint-strong: rgb(255 255 255 / 7%);
+
+  --color-text: #e8eaec;
+  --color-text-secondary: #c5c9cd;
+  --color-text-muted: #969ca2;
+  --color-text-faint: #6b7178;
+
+  --color-danger: #e08b7f;
+  --color-status-done: #8fc7a0;
+  --color-status-progress: #b3a2e0;
+  --color-status-waiting: #dfb874;
+  --color-status-failed: #e08b7f;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 22%);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 45%);
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 50%);
+
+  --font-sans: "Noto Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-strong: 600;
+  /* Small section labels and the uppercase ones. */
+  --letter-spacing-label: 0.04em;
+  --letter-spacing-caps: 0.08em;
+  --line-height-body: 1.45;
+  --line-height-loose: 1.5;
+  --line-height-tight: 1.25;
+  --line-height-none: 1;
+
+  --radius-small: 3px;
+  --radius: 4px;
+  --radius-large: 5px;
+  --radius-dialog: 8px;
+  /* Fully round ends, for a switch track or a bar. */
+  --radius-pill: 999px;
+  /* A dot, a radio, or a step number. */
+  --radius-round: 50%;
+
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  /* A radio's ring. */
+  --border-width-mark: 1.5px;
+  --focus-ring-width: 2px;
+
+  --icon-stroke: 1.75;
+
+  /* What a hover darkens toward, as on the danger button. */
+  --color-shade: black;
+
+  --motion-fast: 150ms;
+  --motion-ease: ease-out;
+
+  /* How Breeze draws its pieces: framed buttons and combo boxes with a faint
+     top-to-bottom gradient, the default button tinted (component tokens). */
+  --button-fill: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  --button-fill-primary: linear-gradient(180deg, var(--color-accent-soft), color-mix(in srgb, var(--color-accent-soft) 70%, var(--color-surface)));
+  --select-fill: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  --assistant-toggle-fill: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+}
+
+/* Light: Breeze Light greys. */
+:root[data-appearance="light"] {
+  color-scheme: light;
+
+  --color-bg: #eff0f1;
+  --color-shell: #e3e5e7;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f7f8f8;
+  --color-border: #dfe1e3;
+  --color-border-strong: #c3c7cb;
+  --color-line-input: #84898e;
+  --color-overlay: rgb(24 26 28 / 45%);
+  --color-tint: rgb(0 0 0 / 3%);
+  --color-tint-strong: rgb(0 0 0 / 5%);
+
+  --color-text: #232629;
+  --color-text-secondary: #3b4045;
+  --color-text-muted: #62686e;
+  --color-text-faint: #8c9196;
+
+  --color-danger: #b04a3c;
+  --color-status-done: #2a7448;
+  --color-status-progress: #6b4fb8;
+  --color-status-waiting: #8d5c0e;
+  --color-status-failed: #b04a3c;
+
+  --shadow-card: 0 1px 2px rgb(30 25 15 / 8%);
+  --shadow-dialog: 0 12px 40px rgb(30 25 15 / 18%);
+  --shadow-menu: 0 8px 24px rgb(30 25 15 / 18%);
+}
+
+/* The Sage theme: the greys tinted toward green (APP-26). Breeze is the default above. */
+:root:not([data-appearance="light"])[data-scheme="sage"] {
+  --color-bg: #111614;
+  --color-shell: #151b19;
+  --color-surface: #1a211f;
+  --color-surface-raised: #212a27;
+  --color-border: #27312e;
+  --color-border-strong: #34403c;
+  --color-line-input: #66716c;
+  --color-text: #e6e9e5;
+  --color-text-secondary: #c3cac5;
+  --color-text-muted: #929c97;
+  --color-text-faint: #67716d;
+}
+
+:root[data-appearance="light"][data-scheme="sage"] {
+  --color-bg: #f2f0ea;
+  --color-shell: #e8e5dd;
+  --color-surface: #fcfbf8;
+  --color-surface-raised: #f4f2ed;
+  --color-border: #e1ddd3;
+  --color-border-strong: #cbc5b8;
+  --color-line-input: #858178;
+  --color-text: #1b1d1b;
+  --color-text-secondary: #3c403d;
+  --color-text-muted: #6a706b;
+  --color-text-faint: #8b908b;
+}
+
+/* Breeze's corner variants (APP-26): Breeze is the default above. */
+:root[data-corners="square"] {
+  --radius-small: 0;
+  --radius: 1px;
+  --radius-large: 2px;
+  --radius-dialog: 3px;
+}
+
+:root[data-corners="round"] {
+  --radius-small: 6px;
+  --radius: 8px;
+  --radius-large: 12px;
+  --radius-dialog: 14px;
+}

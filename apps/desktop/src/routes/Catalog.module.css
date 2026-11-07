@@ -32,7 +32,7 @@
 }
 
 .laterDetail {
-  margin-top: 2px;
+  margin-top: 0;
   color: var(--color-text-faint);
   font-size: var(--font-size-small);
 }
@@ -43,8 +43,8 @@
   gap: var(--space-2);
   margin: 0;
   font-size: var(--font-size-title);
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: var(--font-weight-strong);
+  line-height: var(--line-height-tight);
 }
 
 .about {
@@ -71,7 +71,7 @@
 }
 
 .moveTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .moveDetail {
@@ -94,7 +94,7 @@
 }
 
 .decline {
-  padding: 2px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   font-size: var(--font-size-small);
 }
 
@@ -146,7 +146,7 @@
 }
 
 .keptTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .keptDetail {
@@ -157,7 +157,7 @@
 
 .newLines {
   margin-top: var(--space-5);
-  border: 1px solid var(--color-accent-soft);
+  border: var(--border-width) solid var(--color-accent-soft);
   border-radius: var(--radius);
   padding: var(--space-4);
 }
@@ -188,7 +188,7 @@
 }
 
 .choiceDetail {
-  margin-top: 2px;
+  margin-top: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
@@ -197,7 +197,7 @@
 .keptLabel {
   margin: var(--space-4) 0 var(--space-2);
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 

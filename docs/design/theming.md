@@ -14,11 +14,13 @@ Preferences are applied last and always win. A look never changes layout: what a
 
 ## Token tiers
 
-Every value a look or theme may change is a CSS custom property in `packages/ui-kit/src/tokens.css`, in one of three tiers.
+Every value a look or theme may change is a CSS custom property, in one of three tiers. `packages/ui-kit/src/tokens.css` holds the space and layout scale and the user's preferences, and imports the default look, `packages/ui-kit/src/looks/breeze.css`, which holds Breeze's values. Another look is one more file in `looks/`, whose rules sit on `:root[data-look="<id>"]` (chunk 36a).
 
 1. **Primitive.** The raw scales: the greys, the space steps, the radius steps, the type sizes and weights. Themes and looks set these.
 2. **Semantic.** What a value is for: `--color-surface`, `--color-text-muted`, `--space-3`, `--radius`, `--border-width`, `--font-weight-strong`. Pages and plugins read only these.
-3. **Component.** One ui-kit piece's own knobs, named after the piece: `--button-fill`, `--button-border`, `--field-border`, `--tab-indicator`, `--focus-ring`. Only that piece reads them, and each defaults to semantic tokens, so a look sets only the ones it changes.
+3. **Component.** One ui-kit piece's own knobs, named after the piece. Only that piece reads them, as `var(--button-fill, <semantic default>)`, so a look sets only the ones it changes. Each control has its fill, border, corner, and padding, and a few have a shadow (decided 2026-11-08):
+   - `--button-*` (and `--button-fill-primary`), `--field-*`, `--select-*`, `--menu-*`, `--check-*`, `--radio-*`, `--card-*`, `--segmented-*`, `--panel-*`, `--inset-*`, `--rows-*`, `--dialog-*`, `--help-*`, `--step-number-*`, `--assistant-toggle-fill`, and `--tab-indicator` and `--task-tab-indicator`.
+   - More knobs are added when a look needs them, not before.
 
 ## Who reads what
 
@@ -38,5 +40,5 @@ Icons go through the ui-kit `Icon` by concept. An icon set is code, so looks cho
 ## Checks
 
 - `pnpm design:controls` keeps controls in the ui-kit and drawn one way in the frames (CS-SHARE).
-- The look-value check fails on a raw look value in a page style or in `frame.css`, with an allowlist that says why (chunk 36a).
+- `pnpm design:looks` fails on a raw look value in the ui-kit, a page style, or `frame.css`, with `tools/design/theme-allow.json` saying why for each exception. Layout sizes are not checked, and a value inside a token's fallback does not count.
 - Each built-in look is checked for contrast of text and focus on every surface, and the screen review shoots each one.

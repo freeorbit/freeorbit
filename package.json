@@ -19,6 +19,7 @@
     "design:storyboard": "node tools/design/storyboard.mjs",
     "design:annotate": "node tools/design/annotate.mjs",
     "design:controls": "node tools/design/controls.mjs",
+    "design:looks": "node tools/design/theme-audit.mjs --check",
     "check:tools": "node tools/check/doctor.mjs",
     "release:version": "node tools/release/version.mjs",
     "release:check": "node tools/release/preflight.mjs",

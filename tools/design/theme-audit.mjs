@@ -7,6 +7,11 @@
 //   node tools/design/theme-audit.mjs            the summary and the worst files
 //   node tools/design/theme-audit.mjs --all      every value, file by file
 //   node tools/design/theme-audit.mjs --json     the same as data
+//   node tools/design/theme-audit.mjs --check    fail on a raw look value (CS-THEME), less theme-allow.json
+//
+// The check, in pnpm check, covers the ui-kit, the app, every plugin, and
+// frame.css. Layout sizes are never checked. A value inside a token's
+// fallback, such as var(--button-fill, ...), does not count.
 
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -56,13 +61,37 @@ export function declarations(css) {
  * none, and values made of tokens only do not count.
  */
 export function rawPart(property, value) {
-  const bare = value.replace(/var\(--[\w-]+(?:,[^)]*)?\)/g, "").replace(/calc\(|\)/g, " ");
+  const tokens = withoutCalls(value, "var");
+  const bare = withoutCalls(tokens, "color-mix").replace(/calc\(|\)/g, " ");
   if (/^(colors)$/.test(kindOf(property) ?? "")) {
-    return /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|\b(white|black)\b/i.test(value) ? value : null;
+    return /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|\b(white|black)\b/i.test(tokens) ? value : null;
   }
   if (property === "font-weight") return /\b[1-9]00\b/.test(bare) ? value : null;
   if (property === "line-height") return /\b\d*\.?\d+(px)?\b/.test(bare) && !/^(normal|inherit)$/.test(value) ? value : null;
-  return /(^|[\s(,-])(\d*\.?\d+)(px|rem|em|%|ms|s)(?![\w-])/.test(bare) && !/(^|\s)0(px)?(\s|$)/.test(bare.trim() + " ") ? value : null;
+  // A percent inside color-mix, dropped above, is a color weight, not a size.
+  const sized = bare;
+  return /(^|[\s(,-])(\d*\.?\d+)(px|rem|em|%|ms|s)(?![\w-])/.test(sized) ? value : null;
+}
+
+/** A value with every call of one function taken out, nested ones included, such as a token with a fallback. */
+function withoutCalls(value, name) {
+  let out = "";
+  let i = 0;
+  while (i < value.length) {
+    if (value.startsWith(`${name}(`, i) && !/[\w-]/.test(value[i - 1] ?? "")) {
+      let depth = 0;
+      let j = i + name.length;
+      for (; j < value.length; j++) {
+        if (value[j] === "(") depth++;
+        else if (value[j] === ")" && --depth === 0) break;
+      }
+      i = j + 1;
+      out += " ";
+    } else {
+      out += value[i++];
+    }
+  }
+  return out;
 }
 
 export function kindOf(property) {
@@ -109,6 +138,13 @@ export function audit(root = ROOT) {
   return { found, tokens: { defined: defined.length, unused: [...used].filter(([, n]) => n === 0).map(([t]) => t) }, inline };
 }
 
+/** The raw look values the check fails on: every kind but layout sizes, less the allowed ones. */
+export function checkLooks(result, allow) {
+  return result.found
+    .filter((f) => f.kind !== "sizes" && !allow[`${f.file} ${f.selector} ${f.property}`])
+    .map((f) => `${f.file}: ${f.selector} { ${f.property}: ${f.value} } is a raw ${f.kind} value. Use a token (CS-THEME, docs/design/theming.md).`);
+}
+
 function count(list, key) {
   const out = {};
   for (const item of list) out[item[key]] = (out[item[key]] ?? 0) + 1;
@@ -117,6 +153,13 @@ function count(list, key) {
 
 function main() {
   const result = audit();
+  if (process.argv.includes("--check")) {
+    const allow = JSON.parse(readFileSync(join(import.meta.dirname, "theme-allow.json"), "utf8")).values;
+    const problems = checkLooks(result, allow);
+    for (const problem of problems) console.log(problem);
+    console.log(problems.length === 0 ? "Every look value is a token." : `${problems.length} to fix, or to allow in tools/design/theme-allow.json with a reason.`);
+    process.exit(problems.length === 0 ? 0 : 1);
+  }
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify(result, null, 1));
     return;

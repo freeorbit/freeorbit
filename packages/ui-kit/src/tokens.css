@@ -1,58 +1,26 @@
 /*
- * Design tokens. One list, read by the shell and every plugin.
- * The look and the rules behind each value are in docs/design/design-system.md.
- * :root is Dark with Blue, which is what the frames use: classic KDE Breeze,
- * with neutral Breeze Dark greys that suit every accent.
- * Light, and the other accents, are other values of the same names.
+ * Design tokens, read by the shell, every plugin, and the frames.
+ * The rules are in docs/design/theming.md. The look sets most values, and
+ * the default look, Breeze, is looks/breeze.css. This file holds what is not
+ * the look's: the space and layout scale, and the user's preferences, which
+ * apply on top of every look (APP-22, APP-26, APP-39): the accent, density,
+ * text size, and font.
  */
+@import "./looks/breeze.css";
+
 :root {
-  color-scheme: dark;
-
-  --color-bg: #17191b;
-  --color-shell: #202326;
-  --color-surface: #1c1f22;
-  --color-surface-raised: #292c30;
-  --color-border: #2c3034;
-  --color-border-strong: #3d4248;
-  --color-line-input: #6b7178;
-  --color-overlay: rgb(8 9 10 / 72%);
-  --color-tint: rgb(255 255 255 / 4%);
-  --color-tint-strong: rgb(255 255 255 / 7%);
-
-  --color-text: #e8eaec;
-  --color-text-secondary: #c5c9cd;
-  --color-text-muted: #969ca2;
-  --color-text-faint: #6b7178;
-
+  /* Blue, the default accent, as it shows on dark. */
   --color-accent: #6cb4e8;
   --color-accent-strong: #3d8fc9;
   --color-accent-soft: #1f3a50;
   --color-on-accent: #0f1418;
-  --color-danger: #e08b7f;
-
-  --color-status-done: #8fc7a0;
-  --color-status-progress: #b3a2e0;
-  --color-status-waiting: #dfb874;
-  --color-status-failed: #e08b7f;
   --color-info: #6cb4e8;
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 22%);
-  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 45%);
-  --shadow-menu: 0 8px 24px rgb(0 0 0 / 50%);
-
-  --font-sans: "Noto Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-size-small: 12px;
   --font-size-body: 14px;
   --font-size-heading: 15px;
   --font-size-lead: 16px;
   --font-size-title: 20px;
-
-  --radius-small: 3px;
-  --radius: 4px;
-  --radius-large: 5px;
-  --radius-dialog: 8px;
-  /* Fully round ends, for a switch track or a bar. */
-  --radius-pill: 999px;
 
   /* Each accent as it shows in this appearance, for the accent picker. */
   --swatch-blue: #6cb4e8;
@@ -86,26 +54,8 @@
   }
 }
 
-/* Light: Breeze Light greys. Accents are darker so text on them still holds. */
+/* The accents on light are darker, so text on them still holds. */
 :root[data-appearance="light"] {
-  color-scheme: light;
-
-  --color-bg: #eff0f1;
-  --color-shell: #e3e5e7;
-  --color-surface: #ffffff;
-  --color-surface-raised: #f7f8f8;
-  --color-border: #dfe1e3;
-  --color-border-strong: #c3c7cb;
-  --color-line-input: #84898e;
-  --color-overlay: rgb(24 26 28 / 45%);
-  --color-tint: rgb(0 0 0 / 3%);
-  --color-tint-strong: rgb(0 0 0 / 5%);
-
-  --color-text: #232629;
-  --color-text-secondary: #3b4045;
-  --color-text-muted: #62686e;
-  --color-text-faint: #8c9196;
-
   --swatch-blue: #1f6fb2;
   --swatch-sage: #1f6b5c;
   --swatch-violet: #5c4a86;
@@ -115,17 +65,7 @@
   --color-accent-strong: #185a91;
   --color-accent-soft: #d8e8f6;
   --color-on-accent: #ffffff;
-  --color-danger: #b04a3c;
-
-  --color-status-done: #2a7448;
-  --color-status-progress: #6b4fb8;
-  --color-status-waiting: #8d5c0e;
-  --color-status-failed: #b04a3c;
   --color-info: #1f6fb2;
-
-  --shadow-card: 0 1px 2px rgb(30 25 15 / 8%);
-  --shadow-dialog: 0 12px 40px rgb(30 25 15 / 18%);
-  --shadow-menu: 0 8px 24px rgb(30 25 15 / 18%);
 }
 
 :root[data-accent="sage"] {
@@ -174,42 +114,6 @@
   --color-on-accent: #f3f0e8;
 }
 
-/*
- * APP-26: the user's own look, on top of Light or Dark and the accent. Each
- * choice is an attribute on the root that swaps a set of these values. The
- * defaults (Breeze, Comfortable, Noto Sans, Normal, Breeze corners) are the
- * values above, so the attributes are only set for another choice.
- */
-
-/* Scheme: Sage, the greys tinted toward green. Breeze is the default above. */
-:root:not([data-appearance="light"])[data-scheme="sage"] {
-  --color-bg: #111614;
-  --color-shell: #151b19;
-  --color-surface: #1a211f;
-  --color-surface-raised: #212a27;
-  --color-border: #27312e;
-  --color-border-strong: #34403c;
-  --color-line-input: #66716c;
-  --color-text: #e6e9e5;
-  --color-text-secondary: #c3cac5;
-  --color-text-muted: #929c97;
-  --color-text-faint: #67716d;
-}
-
-:root[data-appearance="light"][data-scheme="sage"] {
-  --color-bg: #f2f0ea;
-  --color-shell: #e8e5dd;
-  --color-surface: #fcfbf8;
-  --color-surface-raised: #f4f2ed;
-  --color-border: #e1ddd3;
-  --color-border-strong: #cbc5b8;
-  --color-line-input: #858178;
-  --color-text: #1b1d1b;
-  --color-text-secondary: #3c403d;
-  --color-text-muted: #6a706b;
-  --color-text-faint: #8b908b;
-}
-
 /* Density: Compact puts more rows on a screen. Comfortable is the default. */
 :root[data-density="compact"] {
   --control-height: 28px;
@@ -237,21 +141,6 @@
   --font-size-title: 22px;
 }
 
-/* Corners. Breeze is the default. */
-:root[data-corners="square"] {
-  --radius-small: 0;
-  --radius: 1px;
-  --radius-large: 2px;
-  --radius-dialog: 3px;
-}
-
-:root[data-corners="round"] {
-  --radius-small: 6px;
-  --radius: 8px;
-  --radius-large: 12px;
-  --radius-dialog: 14px;
-}
-
 /* Font: the system's own UI font. The bundled Noto Sans is the default. */
 :root[data-font="system"] {
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -269,7 +158,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--font-size-body);
-  line-height: 1.45;
+  line-height: var(--line-height-body);
 }
 
 /* An "opens outside" icon after a link or button label keeps a small gap. */

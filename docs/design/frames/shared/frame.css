@@ -49,10 +49,10 @@ a {
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 1px;
+  gap: 0;
   width: var(--shell-width);
   height: 100vh;
-  border-right: 1px solid var(--color-border-strong);
+  border-right: var(--border-width) solid var(--color-border-strong);
   padding: var(--space-3) var(--space-2) var(--space-3);
   background: var(--color-shell);
 }
@@ -63,7 +63,7 @@ a {
   gap: var(--space-2);
   margin: var(--space-1) var(--space-2) var(--space-4);
   font-size: var(--font-size-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .shell-logo {
@@ -89,9 +89,9 @@ a {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-small);
-  padding: 5px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   color: var(--color-text);
 }
 
@@ -128,7 +128,7 @@ a {
   align-items: center;
   gap: var(--space-3);
   height: var(--statusbar-height);
-  border-top: 1px solid var(--color-border-strong);
+  border-top: var(--border-width) solid var(--color-border-strong);
   padding: 0 var(--space-4);
   background: var(--color-shell);
   color: var(--color-text-secondary);
@@ -189,8 +189,8 @@ body:has(.ai-panel) .statusbar {
   align-items: center;
   gap: var(--space-1) var(--space-3);
   margin: 0 calc(-1 * var(--space-6)) var(--space-4) calc(-1 * var(--space-7));
-  border-bottom: 1px solid var(--color-border-strong);
-  padding: 10px var(--space-6) 10px var(--space-7);
+  border-bottom: var(--border-width) solid var(--color-border-strong);
+  padding: var(--space-3) var(--space-6) var(--space-3) var(--space-7);
   background: var(--color-surface);
 }
 
@@ -216,19 +216,19 @@ body:has(.ai-panel) .statusbar {
 
 .title {
   font-size: var(--font-size-title);
-  font-weight: 600;
-  line-height: 1.3;
+  font-weight: var(--font-weight-strong);
+  line-height: var(--line-height-tight);
 }
 
 .h2 {
   font-size: var(--font-size-lead);
-  font-weight: 600;
-  line-height: 1.3;
+  font-weight: var(--font-weight-strong);
+  line-height: var(--line-height-tight);
 }
 
 .h3 {
   font-size: var(--font-size-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .lead {
@@ -240,7 +240,7 @@ body:has(.ai-panel) .statusbar {
   margin-bottom: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -347,11 +347,11 @@ body:has(.ai-panel) .statusbar {
 /* Panels and surfaces */
 
 .panel {
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  padding: var(--space-4) var(--space-5);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--panel-radius, var(--radius-large));
+  padding: var(--panel-padding, var(--space-4) var(--space-5));
+  background: var(--panel-fill, var(--color-surface));
+  box-shadow: var(--panel-shadow, var(--shadow-card));
 }
 
 .panel.tight {
@@ -379,19 +379,19 @@ body:has(.ai-panel) .statusbar {
 }
 
 .box {
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);
 }
 
 .inset {
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-tint);
+  border-radius: var(--inset-radius, var(--radius));
+  padding: var(--inset-padding, var(--space-3));
+  background: var(--inset-fill, var(--color-tint));
 }
 
 .divider {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 /* Buttons */
@@ -402,13 +402,13 @@ body:has(.ai-panel) .statusbar {
   align-items: center;
   gap: var(--space-2);
   min-height: var(--control-height);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  padding: 0 var(--space-4);
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  border: var(--button-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--button-radius, var(--radius));
+  padding: var(--button-padding, 0 var(--space-4));
+  background: var(--button-fill, var(--color-surface-raised));
   color: var(--color-text);
   font-size: var(--font-size-body);
-  line-height: 1.45;
+  line-height: var(--line-height-body);
   white-space: nowrap;
 }
 
@@ -416,7 +416,7 @@ body:has(.ai-panel) .statusbar {
 
 .btn.primary {
   border-color: var(--color-accent);
-  background: linear-gradient(180deg, var(--color-accent-soft), color-mix(in srgb, var(--color-accent-soft) 70%, var(--color-surface)));
+  background: var(--button-fill-primary, var(--color-accent-soft));
   color: var(--color-text);
 }
 
@@ -485,13 +485,13 @@ body:has(.ai-panel) .statusbar {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 5px;
-  border: 1px solid var(--color-border-strong);
+  gap: var(--space-1);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-small);
-  padding: 0 6px;
+  padding: 0 var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-  line-height: 18px;
+  line-height: var(--line-height-tight);
   white-space: nowrap;
 }
 
@@ -501,7 +501,7 @@ body:has(.ai-panel) .statusbar {
 .status:is(.s-done, .s-progress, .s-waiting, .s-failed, .s-none, .s-skipped) {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);
   border: 0;
   padding: 0;
 }
@@ -545,12 +545,12 @@ body:has(.ai-panel) .statusbar {
 
 .chip {
   display: inline-block;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-small);
   padding: 0 var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-  line-height: 20px;
+  line-height: var(--line-height-tight);
   white-space: nowrap;
 }
 
@@ -561,12 +561,12 @@ body:has(.ai-panel) .statusbar {
   justify-content: center;
   width: 20px;
   height: 20px;
-  border-radius: 50%;
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-surface-raised);
+  border-radius: var(--step-number-radius, var(--radius-round));
+  border: var(--step-number-border, var(--border-width) solid var(--color-border-strong));
+  background: var(--step-number-fill, var(--color-surface-raised));
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .status {
@@ -589,7 +589,7 @@ body:has(.ai-panel) .statusbar {
   display: flex;
   height: 8px;
   overflow: hidden;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-small);
   background: var(--color-bg);
 }
@@ -617,10 +617,10 @@ body:has(.ai-panel) .statusbar {
   align-items: flex-start;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--color-info) 45%, var(--color-surface));
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-  background: color-mix(in srgb, var(--color-info) 12%, var(--color-surface));
+  border: var(--help-border, var(--border-width) solid color-mix(in srgb, var(--color-info) 45%, var(--color-surface)));
+  border-radius: var(--help-radius, var(--radius));
+  padding: var(--help-padding, var(--space-2) var(--space-3));
+  background: var(--help-fill, color-mix(in srgb, var(--color-info) 12%, var(--color-surface)));
 }
 
 .help::before {
@@ -628,14 +628,14 @@ body:has(.ai-panel) .statusbar {
   flex: none;
   width: 18px;
   height: 18px;
-  margin-top: 1px;
+  margin-top: 0;
   background: var(--color-info);
   -webkit-mask: var(--i-info) center / contain no-repeat;
   mask: var(--i-info) center / contain no-repeat;
 }
 
 .help-title {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .help-body {
@@ -654,9 +654,9 @@ body:has(.ai-panel) .statusbar {
 
 .rows {
   overflow: hidden;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
+  border: var(--rows-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--rows-radius, var(--radius-large));
+  background: var(--rows-fill, var(--color-surface));
 }
 
 .rows.bordered {
@@ -676,7 +676,7 @@ body:has(.ai-panel) .statusbar {
 }
 
 .rows > .row + .row {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .rows.bordered > .row + .row {
@@ -684,7 +684,7 @@ body:has(.ai-panel) .statusbar {
 }
 
 .row.open {
-  box-shadow: inset 0 0 0 1px var(--color-accent-strong);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
   background: var(--color-accent-soft);
 }
 
@@ -693,11 +693,11 @@ body:has(.ai-panel) .statusbar {
 }
 
 .row-title {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .row-detail {
-  margin-top: 1px;
+  margin-top: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
@@ -712,7 +712,7 @@ body:has(.ai-panel) .statusbar {
 
 /* A selectable card, used for the catalog list and step lists. */
 .card {
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
@@ -735,8 +735,8 @@ body:has(.ai-panel) .statusbar {
   position: relative;
   display: flex;
   flex-direction: column;
-  margin-top: 9px;
-  border: 1px solid var(--color-border-strong);
+  margin-top: var(--space-2);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   padding: var(--space-5) var(--space-4) var(--space-3);
   background: var(--legend-bg);
@@ -760,7 +760,7 @@ body:has(.ai-panel) .statusbar {
 }
 
 .block > .hstack:first-child > * {
-  padding: 0 6px;
+  padding: 0 var(--space-2);
   background: var(--legend-bg);
 }
 
@@ -791,7 +791,7 @@ body:has(.ai-panel) .statusbar {
 }
 
 .form-label {
-  padding-top: 4px;
+  padding-top: var(--space-1);
   text-align: right;
 }
 
@@ -800,7 +800,7 @@ body:has(.ai-panel) .statusbar {
 }
 
 .form-note {
-  margin-top: 2px;
+  margin-top: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
@@ -832,7 +832,7 @@ body:has(.ai-panel) .statusbar {
   justify-content: space-between;
   gap: var(--space-3);
   min-height: 30px;
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .block-steps li:first-child {
@@ -862,12 +862,12 @@ body:has(.ai-panel) .statusbar {
   display: flex;
   gap: var(--space-5);
   margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .tab {
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
+  margin-bottom: calc(-1 * var(--border-width));
+  border-bottom: var(--tab-indicator, var(--border-width-strong)) solid transparent;
   padding: var(--space-2) 0;
   color: var(--color-text-secondary);
 }
@@ -884,7 +884,7 @@ body:has(.ai-panel) .statusbar {
 
 .tab.active .status {
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 /* Switch, segmented control, radio, select */
@@ -894,7 +894,7 @@ body:has(.ai-panel) .statusbar {
   flex: none;
   width: 36px;
   height: 20px;
-  border: 1px solid var(--color-line-input);
+  border: var(--border-width) solid var(--color-line-input);
   border-radius: var(--radius-pill);
   background: var(--color-bg);
 }
@@ -906,7 +906,7 @@ body:has(.ai-panel) .statusbar {
   left: 2px;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--color-text-secondary);
 }
 
@@ -924,19 +924,19 @@ body:has(.ai-panel) .statusbar {
   display: inline-flex;
   flex: none;
   overflow: hidden;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  border: var(--segmented-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--segmented-radius, var(--radius));
+  background: var(--segmented-fill, var(--color-surface));
 }
 
 .seg > span {
-  padding: 4px var(--space-3);
+  padding: var(--space-1) var(--space-3);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
 
 .seg > span + span {
-  border-left: 1px solid var(--color-border-strong);
+  border-left: var(--border-width) solid var(--color-border-strong);
 }
 
 .seg > span.on {
@@ -949,8 +949,8 @@ body:has(.ai-panel) .statusbar {
   flex: none;
   width: 16px;
   height: 16px;
-  border: 1.5px solid var(--color-line-input);
-  border-radius: 50%;
+  border: var(--radio-border, var(--border-width-mark) solid var(--color-line-input));
+  border-radius: var(--radio-radius, var(--radius-round));
 }
 
 .radio.on {
@@ -961,7 +961,7 @@ body:has(.ai-panel) .statusbar {
   content: "";
   position: absolute;
   inset: 3px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--color-accent);
 }
 
@@ -971,10 +971,10 @@ body:has(.ai-panel) .statusbar {
   align-items: center;
   gap: var(--space-2);
   min-height: 28px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  padding: 0 var(--space-2) 0 var(--space-3);
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  border: var(--select-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--select-radius, var(--radius));
+  padding: var(--select-padding, 0 var(--space-2) 0 var(--space-3));
+  background: var(--select-fill, var(--color-surface-raised));
   font-size: var(--font-size-small);
 }
 
@@ -991,10 +991,10 @@ body:has(.ai-panel) .statusbar {
 .field {
   max-width: 100%;
   min-height: var(--control-height);
-  border: 1px solid var(--color-line-input);
-  border-radius: var(--radius);
-  padding: 5px var(--space-3);
-  background: var(--color-bg);
+  border: var(--field-border, var(--border-width) solid var(--color-line-input));
+  border-radius: var(--field-radius, var(--radius));
+  padding: var(--field-padding, var(--space-1) var(--space-3));
+  background: var(--field-fill, var(--color-bg));
   color: var(--color-text);
 }
 
@@ -1035,7 +1035,7 @@ body:has(.ai-panel) .statusbar {
   margin: var(--space-3) 0 var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .group-head .count {
@@ -1062,7 +1062,7 @@ body:has(.ai-panel) .statusbar {
 /* Guide document (APP-24): sections in one bordered box. */
 
 .guide {
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);
 }
@@ -1074,17 +1074,18 @@ body:has(.ai-panel) .statusbar {
   align-items: center;
   gap: 0 var(--space-4);
   padding: 0 var(--space-3);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-border);
   font-size: var(--font-size-small);
 }
 
 .task-tabs .tab {
+  border-bottom-width: var(--task-tab-indicator, var(--border-width-strong));
   padding: var(--space-2) 0;
 }
 
 .task-tabs .tab .suggested {
   margin-left: var(--space-1);
-  border: 1px solid var(--color-accent);
+  border: var(--border-width) solid var(--color-accent);
   border-radius: var(--radius);
   padding: 0 var(--space-1);
   color: var(--color-accent);
@@ -1098,13 +1099,13 @@ body:has(.ai-panel) .statusbar {
 
 /* The suggested task on a checklist row (GM-34). */
 .row-tag {
-  margin-top: 1px;
+  margin-top: 0;
   color: var(--color-accent);
   font-size: var(--font-size-small);
 }
 
 .guide-sec + .guide-sec {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .guide-head {
@@ -1112,19 +1113,19 @@ body:has(.ai-panel) .statusbar {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .guide-head .status {
   margin-left: auto;
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
 }
 
 .guide-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: 0 var(--space-3) var(--space-3) 30px;
+  padding: 0 var(--space-3) var(--space-3) var(--space-6);
   color: var(--color-text-secondary);
 }
 
@@ -1139,13 +1140,13 @@ body:has(.ai-panel) .statusbar {
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
   padding: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
   font-size: var(--font-size-small);
   color: var(--color-text-secondary);
 }
 
 .guide-sources .sources-label {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .guide-sources .checked {
@@ -1165,7 +1166,7 @@ body:has(.ai-panel) .statusbar {
   width: max-content;
   max-width: 320px;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-small);
   background: var(--color-surface);
   color: var(--color-text);
@@ -1191,11 +1192,11 @@ body:has(.ai-panel) .statusbar {
 
 .dialog {
   width: var(--dialog-width);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-dialog);
-  padding: var(--space-5);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-dialog);
+  border: var(--dialog-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--dialog-radius, var(--radius-dialog));
+  padding: var(--dialog-padding, var(--space-5));
+  background: var(--dialog-fill, var(--color-surface));
+  box-shadow: var(--dialog-shadow, var(--shadow-dialog));
 }
 
 .dialog .h2 {
@@ -1211,7 +1212,7 @@ body:has(.ai-panel) .statusbar {
 
 /* Placeholder shapes behind a dialog, standing in for the page under the dim. */
 .ghost {
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);
 }
@@ -1232,9 +1233,9 @@ body:has(.ai-panel) .statusbar {
   width: 32px;
   height: 32px;
   box-sizing: border-box;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  background: var(--assistant-toggle-fill, var(--color-surface-raised));
   color: var(--color-text-secondary);
 }
 
@@ -1246,7 +1247,7 @@ body:has(.ai-panel) .statusbar {
 
 /* A page's header keeps clear of the button. */
 body:has(.ai-toggle:not(.on)) .toolbar {
-  padding-right: calc(var(--space-6) + 40px);
+  padding-right: calc(var(--space-6) + var(--space-7));
 }
 
 .ai-panel {
@@ -1255,7 +1256,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   flex-direction: column;
   width: 340px;
   height: 100vh;
-  border-left: 1px solid var(--color-border);
+  border-left: var(--border-width) solid var(--color-border);
   padding: var(--space-5) var(--space-4);
   background: var(--color-shell);
 }
@@ -1284,7 +1285,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 .reply h3 {
   margin-top: var(--space-1);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .reply ul,
@@ -1309,13 +1310,13 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   left: var(--space-1);
   width: 4px;
   height: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--color-text-muted);
 }
 
 .reply .table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);
 }
@@ -1353,7 +1354,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 
 .link-row .host {
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 /* Menu, opened from a select or a button */
@@ -1362,17 +1363,17 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   position: absolute;
   z-index: 5;
   min-width: 200px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  padding: var(--space-1) 0;
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-dialog);
+  border: var(--menu-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--menu-radius, var(--radius));
+  padding: var(--menu-padding, var(--space-1) 0);
+  background: var(--menu-fill, var(--color-surface-raised));
+  box-shadow: var(--menu-shadow, var(--shadow-dialog));
 }
 
 .menu > div {
   display: flex;
   justify-content: space-between;
-  padding: 5px var(--space-3);
+  padding: var(--space-1) var(--space-3);
 }
 
 .menu > div.on {
@@ -1392,8 +1393,8 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   align-items: center;
   gap: var(--space-2);
   margin: var(--space-2);
-  padding: 5px var(--space-2);
-  border: 1px solid var(--color-accent);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-accent);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: var(--color-text-faint);
@@ -1408,18 +1409,18 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   max-height: 300px;
   overflow-y: auto;
   padding-bottom: var(--space-1);
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .menu .menu-scroll > div {
-  padding: 5px var(--space-3);
+  padding: var(--space-1) var(--space-3);
 }
 
 .menu .menu-scroll > div.menu-group {
   padding: var(--space-2) var(--space-3) var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -1438,27 +1439,27 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   padding: var(--space-2) var(--space-3);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  font-weight: 400;
-  letter-spacing: 0.04em;
+  font-weight: var(--font-weight-normal);
+  letter-spacing: var(--letter-spacing-label);
   text-align: left;
   text-transform: uppercase;
 }
 
 .table td {
-  border-top: 1px solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border);
   padding: var(--space-2) var(--space-3);
 }
 
 /* Part pages: a tighter top, and the step list on the left. */
 
 .content.compact {
-  padding-top: 26px;
+  padding-top: var(--space-5);
 }
 
 .step {
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-small);
-  padding: 7px var(--space-3);
+  padding: var(--space-2) var(--space-3);
 }
 
 .step.open {
@@ -1480,7 +1481,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 .block-desc {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  line-height: 1.45;
+  line-height: var(--line-height-body);
 }
 
 .blocks .block-steps {
@@ -1510,7 +1511,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 
 .choices.tight .btn {
   min-height: 24px;
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   font-size: var(--font-size-small);
 }
 
@@ -1538,7 +1539,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   justify-content: center;
   width: 22px;
   height: 22px;
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius);
   background: var(--color-surface-raised);
   color: var(--color-text);
@@ -1559,10 +1560,10 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 }
 
 .provider {
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
+  border: var(--card-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--card-radius, var(--radius-large));
+  padding: var(--card-padding, var(--space-3) var(--space-4));
+  background: var(--card-fill, var(--color-surface));
 }
 
 .provider.selected {
@@ -1578,14 +1579,14 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: var(--space-1) var(--space-4);
-  margin: var(--space-2) 0 0 28px;
+  margin: var(--space-2) 0 0 var(--space-6);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-  line-height: 1.3;
+  line-height: var(--line-height-tight);
 }
 
 .facts .label {
-  margin: 0 0 2px;
+  margin: 0 0 0;
   font-size: var(--font-size-small);
   letter-spacing: 0;
 }
@@ -1593,17 +1594,17 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 /* Assistant panel: suggested prompts and the text box with Ask inside. */
 
 .prompt {
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-small);
-  padding: 6px var(--space-3);
+  padding: var(--space-2) var(--space-3);
 }
 
 .ask {
   display: flex;
   align-items: center;
-  border: 1px solid var(--color-line-input);
+  border: var(--border-width) solid var(--color-line-input);
   border-radius: var(--radius);
-  padding: 4px 4px 4px var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
   background: var(--color-surface);
 }
 
@@ -1639,11 +1640,11 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 }
 
 .medium {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .strong {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 /* A checkbox drawn in a frame. */
@@ -1654,10 +1655,10 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   justify-content: center;
   width: 14px;
   height: 14px;
-  border: 1px solid var(--color-line-input);
-  border-radius: var(--radius-small);
+  border: var(--check-border, var(--border-width) solid var(--color-line-input));
+  border-radius: var(--check-radius, var(--radius-small));
   font-size: 10px;
-  line-height: 1;
+  line-height: var(--line-height-none);
 }
 .box-check.on {
   border-color: var(--color-accent);
@@ -1679,9 +1680,9 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 .path > li {
   display: flex;
   flex-direction: column;
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-small);
-  padding: 3px var(--space-2);
+  padding: var(--space-1) var(--space-2);
 }
 .path > li.open {
   border-color: var(--color-accent-strong);
@@ -1712,7 +1713,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
    that happened, then one hollow dot for what comes next (decided 2026-11-05). */
 .timeline {
   margin: 0;
-  padding: 0 0 0 22px;
+  padding: 0 0 0 var(--space-5);
   list-style: none;
   font-size: var(--font-size-small);
 }
@@ -1731,7 +1732,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   box-sizing: border-box;
   width: 11px;
   height: 11px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--color-accent);
 }
 .timeline > li::after {
@@ -1747,7 +1748,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   display: none;
 }
 .timeline > li.next::before {
-  border: 2px solid var(--color-border-strong);
+  border: var(--border-width-strong) solid var(--color-border-strong);
   background: transparent;
 }
 .timeline > li.next.late::before {
@@ -1773,7 +1774,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   min-height: 160px;
   max-height: 300px;
   overflow: auto;
-  line-height: 1.5;
+  line-height: var(--line-height-loose);
   white-space: pre-line;
 }
 
@@ -1841,7 +1842,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
     flex: none;
     width: 190px;
     margin-top: 0 !important;
-    border: 1px solid var(--color-border);
+    border: var(--border-width) solid var(--color-border);
   }
 
   .split > :first-child:has(> .step) > .step.open {

@@ -1,6 +1,6 @@
 .timeline {
   margin: 0;
-  padding: 0 0 0 22px;
+  padding: 0 0 0 var(--space-5);
   list-style: none;
   font-size: var(--font-size-small);
 }
@@ -22,7 +22,7 @@
   box-sizing: border-box;
   width: 11px;
   height: 11px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--color-accent);
 }
 
@@ -41,7 +41,7 @@
 }
 
 .timeline > li.next::before {
-  border: 2px solid var(--color-border-strong);
+  border: var(--border-width-strong) solid var(--color-border-strong);
   background: transparent;
 }
 

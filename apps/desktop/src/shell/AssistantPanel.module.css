@@ -9,7 +9,7 @@
   width: 340px;
   height: 100%;
   overflow: hidden;
-  border-left: 1px solid var(--color-border);
+  border-left: var(--border-width) solid var(--color-border);
   padding: var(--space-4);
   background: var(--color-shell);
 }
@@ -20,7 +20,7 @@
   min-height: 32px;
   margin: 0 0 var(--space-1);
   font-size: var(--font-size-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .row {
@@ -73,7 +73,7 @@
 }
 
 .quiet:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -96,13 +96,13 @@
 
 .tip {
   flex: none;
-  border: 1px solid var(--color-accent-soft);
+  border: var(--border-width) solid var(--color-accent-soft);
   border-radius: var(--radius);
   padding: var(--space-3);
 }
 
 .tipTitle {
-  font-weight: 600;
+  font-weight: var(--font-weight-strong);
 }
 
 .tipDetail {
@@ -140,7 +140,7 @@
   display: flex;
   flex: none;
   gap: var(--space-2);
-  border: 1px solid var(--color-line-input);
+  border: var(--border-width) solid var(--color-line-input);
   border-radius: var(--radius);
   padding: var(--space-1);
   background: var(--color-bg);
@@ -179,7 +179,7 @@
 .topic {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
