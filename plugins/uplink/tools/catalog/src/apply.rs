@@ -4,7 +4,7 @@
 
 use serde::Serialize;
 
-use freeorbit_uplink::{Catalog, TaskGuide};
+use freeorbit_uplink::{Catalog, Category, TaskGuide};
 
 use crate::checks::{check_response, CheckedResponse, Subject};
 use crate::cli::Report;
@@ -46,13 +46,19 @@ impl Report for ApplyReport {
     fn plain(&self) -> String {
         let mut out = String::new();
         for id in &self.domains_added {
-            out.push_str(&format!("{id}: domains added\n"));
+            out.push_str(&format!("{id}: new domains added to its file\n"));
         }
         for draft in &self.drafts {
-            out.push_str(&format!("{}: draft written\n", draft.id));
+            out.push_str(&format!(
+                "{}: passed its checks, kept as a draft for step 4\n",
+                draft.id
+            ));
         }
         for failure in &self.failed {
-            out.push_str(&format!("{}: failed: {}\n", failure.id, failure.reason));
+            out.push_str(&format!(
+                "{}: failed its checks: {}\n",
+                failure.id, failure.reason
+            ));
         }
         out
     }
@@ -60,7 +66,7 @@ impl Report for ApplyReport {
     fn failure(&self) -> Option<String> {
         (!self.failed.is_empty()).then(|| {
             format!(
-                "{} responses failed and stay in the queue. Fix or delete each file, then run apply or plan.",
+                "{} answers failed their checks and wait in the queue. Ask again with x on step 2, or fix or delete each file, then run apply or plan.",
                 self.failed.len()
             )
         })
@@ -186,7 +192,10 @@ fn draft_guide(
             (*task, dated)
         })
         .collect();
-    guide.suggested = passed.suggested;
+    // The suggestion comes from the category, as the app's fallback does
+    // (decided 2026-11-07). Ken can change it in review.
+    guide.suggested = Category::parse(&guide.category)
+        .and_then(|category| freeorbit_uplink::suggested_task(None, category));
     guide.help = passed.help.clone().or(guide.help.take());
     guide
 }

@@ -131,7 +131,7 @@ fn check_agrees() {
         test.service("lumen", &file);
         test
     };
-    same_with_and_without_json(&local, &["check"], &["changed", "aged"], 0);
+    same_with_and_without_json(&local, &["check"], &["changed"], 0);
 }
 
 #[test]

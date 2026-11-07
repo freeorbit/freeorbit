@@ -199,7 +199,7 @@ pub struct ScanReport {
 impl Report for ScanReport {
     fn plain(&self) -> String {
         format!(
-            "{} candidates, with every tick off. Tick the services to send in {CANDIDATES_FILE}.\n",
+            "Found {} senders, none ticked yet. Tick the ones to send to the model, on step 1 or in {CANDIDATES_FILE}.\n",
             self.candidates
         )
     }

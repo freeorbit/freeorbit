@@ -19,6 +19,19 @@ const LOG_LINES: u16 = 7;
 const DETAIL_LINES: u16 = 4;
 
 const HELP: &str = "\
+This tool writes the service guides Uplink ships, with a model, and you
+review each one before it goes in.
+
+1 Find senders  Read a mail file and list who sends you mail. Tick the
+                ones to send. Only their names and domains reach the model.
+2 Choose        See every service and why it needs a guide. Space picks
+                some; with none picked, step 3 takes all that need one.
+3 Write guides  p finds what needs a guide, m asks the model, a checks
+                the answers and keeps those that pass as drafts.
+                c reloads every cited page and marks changed guides.
+4 Review        Read each draft beside the current guide, and accept it.
+
+Keys
 1 to 4       Go to a step
 Tab          Next step (Shift+Tab goes back)
 Up, Down     Move in what holds the keys (j and k too)
@@ -40,17 +53,19 @@ Esc closes this.";
 fn keys(app: &App) -> &'static str {
     match (app.screen, app.pane) {
         (Screen::Services, _) => {
-            "Space choose  a whole group  f flag  x ask again  / filter  l log  ? help  q quit"
+            "Space choose  a choose the group  f flag a wrong guide  x ask again  / filter  l log  ? help  q quit"
         }
         (Screen::Candidates, _) => {
-            "s choose a file  Space tick  a tick all shown  / filter  l log  ? help  q quit"
+            "s choose a mail file  Space tick to send  a tick all shown  / filter  l log  ? help  q quit"
         }
-        (Screen::Run, _) => "p plan  m model  a apply  c check  l log  ? help  q quit",
+        (Screen::Run, _) => {
+            "p find what needs a guide  m ask the model  a check its answers  c recheck source pages  l log  ? help  q quit"
+        }
         (Screen::Review, Pane::Drafts) => {
-            "Enter read guide  PgDn scroll it  a accept  A accept all  f flag to redo  ? help  q quit"
+            "Enter read the draft  PgDn scroll it  a accept into the catalog  A accept all  f flag to redo  ? help  q quit"
         }
         (Screen::Review, _) => {
-            "Up Down PgUp PgDn scroll  Left Right pane  Esc back to list  a accept  ? help  q quit"
+            "Up Down PgUp PgDn scroll  Left Right switch pane  Esc back to the list  a accept  ? help  q quit"
         }
     }
 }
@@ -102,7 +117,7 @@ pub fn screen(frame: &mut Frame, app: &App) {
     app.places.set(places);
     let block = Block::new()
         .borders(Borders::TOP)
-        .title("Log, l shows it all");
+        .title("What happened, l shows it all");
     text_pane(frame, log, block, app.log.join("\n"), &app.log_scroll);
     frame.render_widget(Paragraph::new(footer(app)), foot);
 }
@@ -244,7 +259,7 @@ fn services(frame: &mut Frame, app: &App, area: Rect) {
     if rows.is_empty() {
         rows.push("Nothing matches.".to_owned());
     }
-    let title = format!("Services, {} chosen", app.chosen.len());
+    let title = format!("Services, {} chosen for step 3", app.chosen.len());
     let area = with_detail(frame, app, area);
     list(frame, area, framed(title, false), rows, selected);
 }
@@ -266,11 +281,17 @@ fn candidates(frame: &mut Frame, app: &App, area: Rect) {
         })
         .collect();
     if app.candidates.is_empty() {
-        rows.push("Nothing scanned yet. Press s to choose a mail file.".to_owned());
+        rows.push(
+            "No mail read yet. Press s to choose a mail file, such as an mbox from Google Takeout."
+                .to_owned(),
+        );
     } else if rows.is_empty() {
         rows.push("Nothing matches.".to_owned());
     }
-    let title = format!("Candidates, {ticked} of {} ticked", app.candidates.len());
+    let title = format!(
+        "Senders in your mail, {ticked} of {} ticked to send",
+        app.candidates.len()
+    );
     let area = with_detail(frame, app, area);
     list(frame, area, framed(title, false), rows, app.cursor);
 }
@@ -283,18 +304,25 @@ fn run(frame: &mut Frame, app: &App, area: Rect) {
     };
     let waiting: usize = app.batches.iter().map(Vec::len).sum();
     let cost = waiting as f64 * COST_PER_SERVICE;
+    let send = if waiting == 0 {
+        "nothing to send yet, so press p first.".to_owned()
+    } else {
+        format!(
+            "{waiting} services in {} batches, about ${cost:.2}. Each batch is one prompt. The model reads each service's help pages and writes its guide.",
+            app.batches.len()
+        )
+    };
     let text = format!(
-        "1. p  Plan: write requests for {chosen}.\n\
-         2. m  Model: {} batches for {waiting} services, about ${cost:.2}.\n\
-         3. a  Apply: check what came back, and keep it as drafts.\n\
-         4. Then go to Review.\n\n\
-         Any time: c  Check the cited pages, with no model.",
-        app.batches.len()
+        "1. p  Find what needs a guide: {chosen}. Each gets one question for the model.\n\
+         2. m  Ask the model: {send}\n\
+         3. a  Check its answers: a guide whose pages load, on the service's own site, with every task, is kept as a draft. The rest are logged with the reason.\n\
+         4. Then go to step 4, Review drafts, read each draft beside the guide in the catalog now, and accept it.\n\n\
+         Any time: c  Recheck source pages: load every cited page again, with no model, and mark the guides whose pages changed."
     );
     text_pane(
         frame,
         area,
-        framed("Run".to_owned(), false),
+        framed("Write guides".to_owned(), false),
         text,
         &app.run_scroll,
     );
@@ -310,14 +338,17 @@ fn review(frame: &mut Frame, app: &App, area: Rect, places: &mut Places) {
     let [drafts, draft, current] =
         Layout::horizontal(widths.map(Constraint::Percentage)).areas(area);
     let rows = app.drafts().iter().map(|row| row.id.clone()).collect();
-    let block = framed("Drafts".to_owned(), app.pane == Pane::Drafts);
+    let block = framed("Drafts to review".to_owned(), app.pane == Pane::Drafts);
     list(frame, drafts, block, rows, app.cursor);
-    let block = framed("Draft".to_owned(), app.pane == Pane::Draft);
+    let block = framed("Draft guide".to_owned(), app.pane == Pane::Draft);
     text_pane(frame, draft, block, app.draft_text(), &app.draft_scroll);
     places.drafts = drafts;
     places.draft = draft;
     if app.has_guide() {
-        let block = framed("Current".to_owned(), app.pane == Pane::Current);
+        let block = framed(
+            "Guide in the catalog now".to_owned(),
+            app.pane == Pane::Current,
+        );
         text_pane(
             frame,
             current,

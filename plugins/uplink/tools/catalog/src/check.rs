@@ -23,12 +23,20 @@ pub struct CheckReport {
 
 impl Report for CheckReport {
     fn plain(&self) -> String {
-        format!(
-            "changed: {}\naged: {}\nunreadable: {}\n",
-            self.changed.join(" "),
-            self.aged.join(" "),
-            self.unreadable.join(" ")
-        )
+        let line = |label: &str, ids: &[String]| {
+            let ids = if ids.is_empty() {
+                "none".to_owned()
+            } else {
+                ids.join(" ")
+            };
+            format!("{label}: {ids}\n")
+        };
+        [
+            line("Pages changed, guide asked again", &self.changed),
+            line("Checked more than 12 months ago", &self.aged),
+            line("Pages that did not load", &self.unreadable),
+        ]
+        .concat()
     }
 }
 
