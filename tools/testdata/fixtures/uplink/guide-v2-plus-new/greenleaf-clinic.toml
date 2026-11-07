@@ -55,12 +55,4 @@ address = "https://help.greenleaf-clinic.test/newsletter"
 
 [[task]]
 id = "delete-account"
-checked = "2026-09-27"
-
-[[task.source]]
-label = "Closing a patient account"
-address = "https://help.greenleaf-clinic.test/DLPH-SOURCE-10/close"
-
-[[task.section]]
-heading = "Close the patient account"
-text = "Ask the clinic to close it. DLPH-OUR-GUIDE-v1-14"
+covered = false

@@ -21,7 +21,7 @@ use crate::model_step::ModelStep;
 use crate::pages::Pages;
 use crate::repo::{remove_file, Repo};
 use crate::scan::{read_candidates, scan_file, write_candidates, Candidate};
-use crate::status::{status, ServiceState, StatusRow};
+use crate::status::{for_people, status, ServiceState, StatusRow};
 
 use super::scroll::{Move, Scroll};
 
@@ -40,18 +40,18 @@ pub enum Screen {
 
 /// In the order a run goes, so the tabs read as its steps.
 pub const SCREENS: [(Screen, &str); 4] = [
-    (Screen::Candidates, "1 Scan mail"),
+    (Screen::Candidates, "1 Find senders in your mail"),
     (Screen::Services, "2 Choose services"),
-    (Screen::Run, "3 Run"),
-    (Screen::Review, "4 Review"),
+    (Screen::Run, "3 Write guides"),
+    (Screen::Review, "4 Review drafts"),
 ];
 
 /// Services in the order a person works through them.
 pub const GROUPS: [(ServiceState, &str); 4] = [
-    (ServiceState::Draft, "Drafts to review"),
+    (ServiceState::Draft, "Drafts to review on step 4"),
     (ServiceState::Missing, "No guide yet"),
-    (ServiceState::Outdated, "Outdated"),
-    (ServiceState::Current, "Current"),
+    (ServiceState::Outdated, "Guide may be out of date"),
+    (ServiceState::Current, "Guide up to date"),
 ];
 
 /// What a page key moves in a list.
@@ -206,7 +206,7 @@ impl<'a> App<'a> {
     pub fn question(&self) -> Option<String> {
         self.confirm
             .as_ref()
-            .map(|ids| format!("Accept all {} drafts? y or n", ids.len()))
+            .map(|ids| format!("Accept all {} drafts into the catalog? y or n", ids.len()))
     }
 
     fn note_failure(&mut self, err: Option<&crate::error::CatalogError>) {
@@ -226,33 +226,37 @@ impl<'a> App<'a> {
         if self.work.is_some() {
             "Working…"
         } else if !self.failed.is_empty() {
-            "Next: a response failed. Step 2 shows why, and x there asks the model again."
+            "Next: an answer from the model failed its checks. Step 2 says why. Press x there to ask again."
         } else if !self.drafts().is_empty() {
-            "Next: step 4, read the drafts on Review, and accept what is right."
+            "Next: go to step 4, Review drafts, and accept the guides that are right."
         } else if !self.batches.is_empty() {
-            "Next: step 3, press m to ask the model."
+            "Next: on step 3, press m to ask the model to write the guides."
         } else if self.repo.response_ids().is_ok_and(|ids| !ids.is_empty()) {
-            "Next: step 3, press a to check what came back."
+            "Next: on step 3, press a to check the model's answers."
         } else if self
             .services
             .iter()
             .any(|row| row.state != ServiceState::Current)
         {
-            "Next: step 2 to choose services, or step 3 and press p for all that need a guide."
+            "Next: choose services on step 2, or press p on step 3 to find every service that needs a guide."
         } else {
-            "Every guide is current. Step 3, press c to check the pages."
+            "Every guide is up to date. To make sure, press c on step 3 to recheck their source pages."
         }
     }
 
     /// What a service's row says beyond its id.
     pub fn service_note(&self, row: &StatusRow) -> String {
         if let Some(failed) = self.failed.iter().find(|failed| failed.id == row.id) {
-            return format!("failed: {}", failed.reason);
+            return format!("failed its checks: {}", failed.reason);
         }
         if self.waiting.contains(&row.id) {
-            return "answered, waiting for Apply".to_owned();
+            return "the model answered. Press a on step 3 to check it".to_owned();
         }
-        row.reasons.join("; ")
+        row.reasons
+            .iter()
+            .map(|reason| for_people(reason))
+            .collect::<Vec<_>>()
+            .join("; ")
     }
 
     /// The whole of the row under the cursor, which a long row cannot show.
@@ -506,7 +510,9 @@ impl<'a> App<'a> {
         if !self.chosen.contains(&id) {
             self.chosen.push(id.clone());
         }
-        self.say(&format!("{id}: the next plan asks again."));
+        self.say(&format!(
+            "{id}: it will be asked again the next time you press p."
+        ));
         self.refresh();
     }
 

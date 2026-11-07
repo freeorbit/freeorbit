@@ -67,6 +67,24 @@ impl Reason {
     }
 }
 
+/// A reason as a first-time reader of the tool would follow it. `text` stays
+/// the same, since requests carry it to the model.
+pub fn for_people(reason: &str) -> String {
+    let said = match reason {
+        "no file" => "not in the catalog yet",
+        "no guide" => "in the catalog, with no guide yet",
+        "checked more than 12 months ago" => "its sources were checked more than 12 months ago",
+        "a source page changed" => "a page its guide cites has changed",
+        "the guide rules changed" => "written under older guide rules, so it is asked again",
+        "new domain" => "mail came from a domain its file does not list. Press a on step 3 to add it, with no model",
+        _ => return match reason.strip_prefix("flagged: ") {
+            Some(why) => format!("you flagged it: {why}"),
+            None => reason.to_owned(),
+        },
+    };
+    said.to_owned()
+}
+
 /// One service's standing, with what an approved candidate adds to it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Assessment {

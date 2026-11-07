@@ -81,9 +81,15 @@ pub struct ModelReport {
 
 impl Report for ModelReport {
     fn plain(&self) -> String {
-        let mut out = format!("answered: {}\n", self.answered.join(" "));
+        let mut out = String::new();
+        if !self.answered.is_empty() {
+            out.push_str(&format!(
+                "The model answered: {}\n",
+                self.answered.join(" ")
+            ));
+        }
         for failure in &self.failed {
-            out.push_str(&format!("{}: {}\n", failure.id, failure.reason));
+            out.push_str(&format!("{}: no answer: {}\n", failure.id, failure.reason));
         }
         out
     }
@@ -154,8 +160,11 @@ impl ModelStep for ClaudeCode {
             .output();
         let _ = folder.close();
         match ran {
-            Ok(done) if done.status.success() => claude_result(&done.stdout)
-                .ok_or_else(|| CatalogError::new("The model step gave no reply.")),
+            Ok(done) if done.status.success() => {
+                log_cost(&done.stdout);
+                claude_result(&done.stdout)
+                    .ok_or_else(|| CatalogError::new("The model step gave no reply."))
+            }
             Ok(done) => Err(CatalogError::new(format!(
                 "The model step stopped: {}",
                 plain_line(&claude_result(&done.stdout).unwrap_or_else(|| {
@@ -173,6 +182,36 @@ impl ModelStep for ClaudeCode {
 }
 
 /// The reply inside `claude`'s JSON, if it holds one.
+/// Add one line to `.cache/catalog/costs.log`: the time, the model, the
+/// cost `claude` counted, and the tokens it wrote, so estimates can be
+/// measured against what runs cost. A line that cannot be written is skipped.
+fn log_cost(stdout: &[u8]) {
+    use std::io::Write;
+    let Ok(value) = serde_json::from_slice::<Value>(stdout) else {
+        return;
+    };
+    let cost = value
+        .get("total_cost_usd")
+        .and_then(Value::as_f64)
+        .unwrap_or(0.0);
+    let written = value
+        .pointer("/usage/output_tokens")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let seconds = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs());
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../.cache/catalog/costs.log");
+    let line = format!("{seconds}\t{MODEL}\t{cost:.4}\t{written}\n");
+    let _ = std::fs::create_dir_all(path.parent().unwrap_or(&path));
+    let _ = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+        .and_then(|mut file| file.write_all(line.as_bytes()));
+}
+
 fn claude_result(stdout: &[u8]) -> Option<String> {
     serde_json::from_slice::<Value>(stdout)
         .ok()

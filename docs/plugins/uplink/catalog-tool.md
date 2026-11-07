@@ -240,6 +240,66 @@ Run on 2026-11-07 with Sonnet through `claude -p`, on GitHub and Chase, as the m
 - **The four tasks came back the same** either way, as did the suggestion, Change email for both.
 - The tool keeps thinking on.
 
+## Rendering trial
+
+Run on 2026-11-07, with no model: headless Chromium loaded 12 help pages, waited for scripts, and read the visible text of the main part of each page. It tests the pipeline Ken proposed the same day: the model finds the page links, our Chromium renders the pages, and the model writes every guide in one turn with no tools, from the pages' text, with a screenshot only for a page with almost no text.
+
+| Page | Loaded | Text, in tokens |
+| --- | --- | --- |
+| Chase alerts, and a Chase link that redirects | Yes, at its final address | 286, 202 |
+| GitHub, Netflix, Etsy, Facebook, LinkedIn | Yes | 231 to 597 |
+| Amazon help home, Spotify change email | Yes, with menus around the article | 1,258, 1,906 |
+| Zendesk help home | Yes | 327 |
+| ZipRecruiter | Only after 9 seconds of scripts | 89 |
+| PayPal, two pages | No: a blank page, as for the model's own fetch | 0 |
+
+- **11 of 12 load,** in 3 to 7 seconds, and the redirect is followed, so a cited address is the one that loaded.
+- **Pages are small.** Most are under 600 tokens, against the 1,700 a screenshot of one screen takes.
+- **A fixed wait is not enough.** A page that builds itself late needs reading until its text stops changing.
+- **PayPal blocks a headless browser too.** Such a service is left out with the reason, as now.
+- **The cost goes down.** Today a guide costs about $0.07, of which 39% is the model's own page reads and much of the rest is resending the session over 11 turns. One turn with about 2,500 tokens of page text a service would cost about $0.02 to write, plus the search for its links. Not yet measured.
+
+## Pipeline trial
+
+Run on 2026-11-07 with Sonnet through `claude -p`, on GitHub, Netflix, Etsy, Facebook, and LinkedIn, as new guides. Step 1 found the links, our Chromium rendered them, and step 3 wrote the guides from the pages' text in one turn, with no tools.
+
+| Step | Turns | Time | Cost | Per service |
+| --- | --- | --- | --- | --- |
+| 1. Find links, web search only | 18 | 21 s | $0.34 | $0.067 |
+| 2. Render 13 pages | none | 35 s | none | none |
+| 3. Write from 10,000 tokens of text | 1 | 44 s | $0.16 | $0.031 |
+
+- **Writing from text works.** Every step comes from a page, each task cites only its pages, and the gaps are honest: Facebook's unsubscribe and delete, LinkedIn's unsubscribe, Netflix's delete. The model noticed that two GitHub pages were for an old Enterprise Server.
+- **Finding links is the expensive step, and the weak one.** Search runs through Haiku, which read 234,500 tokens for 17 searches, and the model took 18 turns although the prompt asked for one. It found no Facebook page and gave LinkedIn pages from its billing and Learning help.
+- **About 4,400 of the 7,376 tokens written in step 3 were thinking.** Thinking off rewrote matching guides in the thinking-off trial, but a refresh whose pages have the same hash no longer reaches the model.
+- **GitHub, a Work service, was again suggested Unsubscribe.**
+
+## Crawl trial
+
+Run on 2026-11-07 on the same five services, after the pipeline trial. Step 1 changed: our Chromium found each help home (`help.`, `support.`, `/help`, `docs.`), typed each task into the site's own search box, and kept every link on the service's domains. A model with no tools then picked one link per task.
+
+| Step | Time | Cost | Per service |
+| --- | --- | --- | --- |
+| 1a. Crawl 5 help homes and 20 searches | 98 s | none | none |
+| 1b. Pick from 521 links, Haiku, thinking off | 33 s | $0.015 | $0.003 |
+| 1b. The same, Sonnet | 16 s | $0.24 | $0.047 |
+| 3. Write from 16 pages, Sonnet, thinking off | 64 s | $0.22 | $0.043 |
+
+- **The crawl found better pages than web search.** All five help homes and all 20 searches worked. The guides cover 19 of 20 tasks, against 15 from the search links, and Netflix's closing is the only gap.
+- **Haiku picked what Sonnet picked**, for a sixteenth of the price.
+- **Thinking off wrote the same guides as thinking on**, on the pipeline trial's pages: the same coverage and suggestions, the steps nearly word for word, for $0.086 against $0.156.
+- **Addresses are 30% of the reply.** Sources and links name pages the tool loaded, so they can be page numbers the tool fills in.
+- **Links carry tracking.** Search results add parameters such as `hcppcid` and `search_session_id`, and Etsy's go through a redirect. The canonical address, or the address with those parameters taken out, names the page once.
+- **The model suggested Unsubscribe for all five**, including GitHub, a Work service.
+
+## Pipeline run, and dropped
+
+Run on 2026-11-07 on 20 queued services of every category, after the pipeline was built from the trials: the browser found each help site from its homepage, Haiku picked the links, the browser rendered them, and Sonnet wrote the guides.
+
+- **It took 503 seconds for 20 services,** about 25 seconds a service, so all 626 would take more than 4 hours.
+- **Only 2 of 20 gave a guide.** 7 had no help site the homepage or the usual addresses led to, and the picker found no article among the rest of the links, Etsy's 144 included.
+- **Ken dropped it the same day** for an approach that does less: categories first, the most important services first, and one full guide per service for the task its category suggests. The trials' findings still hold: thinking off halves the writing, and the model's own web search is the dearest step.
+
 ## Tests that matter
 
 - A second `plan` with nothing changed writes no requests.

@@ -13,6 +13,9 @@ Flows: Discover and categorize. Shared rules and personas are in [core.md](core.
 - An added service has no domains, no addresses, and no messages in the manifest. It is Unsorted and to do, even when its name matches a catalog service (GM-32; 2026-10-29).
 - The Remove fixture is an added service with a status other than to do and its own guide. After Remove, neither its marker nor its row remains (GM-32; 2026-10-29).
 - The manifest keeps each message's full date. Each row's first and last year come from it, and a year near midnight on 31 December is not asserted until its zone is decided (GM-13; 2026-11-06).
+- A row's place in its category follows the message count the scan shows, sent mail included. The order between equal counts is not asserted (GM-15; 2026-11-07).
+- A service added by name sits below every scanned row in its category, including after a move (GM-15, GM-32; 2026-11-07).
+- A moved row takes its place in its new category by count (GM-14, GM-15; 2026-11-07).
 
 ## Datasets
 
@@ -83,12 +86,12 @@ Bodies hold account details only in placeholder form:
 - A row appears for a known kind of subject, for list headers, for mail the user sent to a domain that is not a personal mailbox, or for more than one message from the same organization. A single message from a person does not become a row. The message body is not a signal.
 - Each row shows the count, the first and last year, and the kinds found, which GM-28 depends on with AI off. No row shows a domain, an address, a subject, or a body.
 - D17 is the enumerated mailbox that pins those rules. The shares above still feed GM-14, GM-15, and GM-21.
-- The suggested order puts Finance, Government, and Health ahead of Newsletters and Shopping, and is labeled as a suggestion.
+- The suggested order puts Finance, Government, and Health ahead of Newsletters and Shopping, and is labeled as a suggestion. Within each category, rows run from the most messages to the fewest, by the manifest count. The order between rows with the same count is not asserted. A service added by name sits last in its category.
 - Pausing the scan halfway keeps every service found so far.
 
 ### D17. Header scan, enumerated
 
-Covers: GM-13. D19 and the GM-28 row reuse this mailbox. Seed `20261028`. The Takeout door and the read-only IMAP door carry the same 35 messages. Every message has the synthetic seed header and a body canary. Subjects use the story's kind words as whole words. The manifest lists every organization, count, date range, and kind. No header states that expected kind.
+Covers: GM-13. D19 and the GM-28 row reuse this mailbox. Seed `20261028`. The Takeout door and the read-only IMAP door carry the same 35 messages. Every message has the synthetic seed header and a body canary. Subjects use the story's kind words as whole words. The manifest lists every organization, count, date range, and kind. No header states that expected kind. The manifest also records each message's List-Unsubscribe values, mailto and https, exactly as written.
 
 Starts from: `gmail-scan-not-started`, `gmail-scan-paused-early`, `gmail-scan-paused-mid`, `gmail-scan-complete`, `gmail-scan-help-hidden`, `gmail-scan-empty`.
 
@@ -129,6 +132,7 @@ Messages that leave no row:
 Takeout writes the category as `Category Promotions`, `Category Updates`, `Category Social`, and `Category Personal` in `X-Gmail-Labels`. GitHub is in Spam and PayPal is in Trash, and both still count. `mailchimp.com`, `sendgrid.net`, and `substack.com` are not rows of their own.
 
 **A passing run shows** the 20 rows with the counts, first and last years, and kinds above, progress against 35 messages, and an unchanged archive. No row shows a full date, a domain, an address, a subject, or a body. The step explanation is on screen with AI off.
+- Suggested order: among the `.test` rows in Unsorted, `clock-shop.test` (5) is above `bright-loom.test` (2), which is above every one-message Unsorted `.test` row. The order among those one-message rows is not asserted. Real-domain rows are not placed, because their category comes from the shipped catalog.
 
 ### D18. Services added by name
 
@@ -149,6 +153,7 @@ Starts from: `gmail-scan-complete`, `gmail-service-just-added`, `gmail-service-a
 - `<TAB><SP>Lumen Ferry<NBSP>`, typed with the surrounding blanks, on a fresh `gmail-scan-complete`.
 
 **A passing run shows** each name adds one row, shown as typed with leading and trailing blanks trimmed. The row says Mara added it. It is to do and Unsorted, including `Quay Lockers`. The open service shows no domains and no addresses, and says there is no mail behind it. Each add raises the to do count by one. A scanned row has no Remove. Every added row has Remove.
+- Each added row sits below every scanned row in Unsorted, including `Quay Lockers`. In `gmail-service-added-edited`, after the move, Lumen Ferry sits last in Shopping.
 
 ## Edge-case fixtures
 
@@ -201,7 +206,7 @@ Starts from: `gmail-scan-complete`, `gmail-service-just-added`, `gmail-service-a
 - **One message twice.** A duplicated Message-ID has no stated count. `scan-duplicate-message-id` has no expected count yet.
 - **A public suffix.** D17 uses two-label domains. A suffix such as `co.uk` is not covered.
 - **Category label spelling.** Takeout samples use `Category Promotions`. The Gmail API uses `CATEGORY_PROMOTIONS`. D17 uses the Takeout spelling on the archive until a shape check says otherwise.
-- **Order inside the suggestion.** GM-15 ranks Finance, Government, and Health ahead of Newsletters and Shopping. It does not set the order among those three, the place of Subscriptions, Social, Work, and Unsorted, or the order inside a category.
+- **Order inside the suggestion.** GM-15 now orders a category by mail, with added services last. It still does not set the order among Finance, Government, and Health, the place of Subscriptions, Social, Work, and Unsorted, the order between rows with the same count, whether mail I sent counts as mail from the service (Spotify: 1 in, 1 sent), the order among several added services, or whether a move after a reorder by the user re-sorts the row.
 - **A category the user did not move.** The stories do not say whether a service the user left alone follows a newer catalog category.
 - **An added service on the scan list.** GM-32 puts an added service on the checklist. It does not say whether the scan list gains that row too.
 - **An added name that is in the catalog.** Resolved 2026-10-29. `Quay Lockers` stays Unsorted and to do, and shows the catalog's shipped guide.

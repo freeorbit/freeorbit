@@ -73,7 +73,7 @@ impl App<'_> {
     /// One batch a pass, so the screen shows each as it goes.
     fn run_model(&mut self) -> String {
         if self.batches.is_empty() {
-            return "No batches wait. Plan first.".to_owned();
+            return "Nothing to send yet. Press p first to find what needs a guide.".to_owned();
         }
         let batch = self.batches.remove(0);
         let mut report = ModelReport::default();
@@ -87,7 +87,7 @@ impl App<'_> {
         let mut line = report.plain();
         if !self.batches.is_empty() {
             self.work = Some(Work::Model);
-            line.push_str(&format!("\n{} batches left.", self.batches.len()));
+            line.push_str(&format!("\n{} more batches to send.", self.batches.len()));
         }
         line
     }

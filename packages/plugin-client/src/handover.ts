@@ -10,12 +10,13 @@ const SENT_EVENT = "freeorbit:handover-sent";
 export interface HandoverRequest {
   from: string;
   to: string;
-  toName: string;
   kind: string;
 }
 
 /** What one approved hand-over sent, for the sending page's line. */
 export interface HandoverDone extends HandoverRequest {
+  /** The receiver's name, from core's offer. */
+  toName: string;
   sent: number;
   /** The page's today, `YYYY-MM-DD`. */
   day: string;

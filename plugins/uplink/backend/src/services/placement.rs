@@ -69,6 +69,9 @@ pub struct BareRow {
     pub kinds: BTreeSet<String>,
     pub domains: BTreeSet<String>,
     pub addresses: BTreeSet<String>,
+    /// Messages from it, which orders it in its category (GM-15). A service
+    /// added by name has none, so it comes last.
+    pub count: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -174,6 +177,7 @@ pub fn place(
         kinds: tokens_from_labels(kind_labels),
         domains: domains.iter().cloned().collect(),
         addresses: addresses.iter().cloned().collect(),
+        count: 0,
     };
     classify(&row, catalog)
 }
@@ -199,7 +203,11 @@ pub fn decorate(
             (row.organization.clone(), class)
         })
         .collect();
-    let positions = layout(&classified, &stored.categories, &stored.services);
+    let counts: BTreeMap<&str, u64> = rows
+        .iter()
+        .map(|row| (row.organization.as_str(), row.count))
+        .collect();
+    let positions = layout(&classified, &counts, &stored.categories, &stored.services);
     let decorations = classified
         .into_iter()
         .map(|(organization, class)| {
@@ -217,8 +225,11 @@ pub fn decorate(
     Ok((decorations, order))
 }
 
+/// Each row's group and place. A place the user gave comes first; then, as
+/// GM-15 suggests, the service with the most mail; then the name.
 fn layout(
     classified: &[(String, Classified)],
+    counts: &BTreeMap<&str, u64>,
     category_ranks: &BTreeMap<String, i64>,
     service_ranks: &BTreeMap<String, i64>,
 ) -> BTreeMap<String, (u32, u32)> {
@@ -241,8 +252,9 @@ fn layout(
             .unwrap_or(i64::from(category.position())) as u32;
         orgs.sort_by_cached_key(|org| {
             let rank = service_ranks.get(org).copied().unwrap_or(i64::MAX);
+            let mail = counts.get(org.as_str()).copied().unwrap_or(0);
             let name = names.get(org.as_str()).copied().unwrap_or("");
-            (rank, name.to_owned(), org.clone())
+            (rank, std::cmp::Reverse(mail), name.to_owned(), org.clone())
         });
         for (position, organization) in orgs.into_iter().enumerate() {
             out.insert(organization, (group_position, position as u32));
@@ -720,6 +732,34 @@ mod tests {
         assert_eq!(
             Category::Unsorted.position(),
             (Category::SUGGESTED.len() - 1) as u32
+        );
+    }
+
+    #[test]
+    fn within_a_category_the_most_mail_comes_first_and_a_move_wins() {
+        let row = |org: &str| {
+            (
+                org.to_owned(),
+                Classified {
+                    name: org.to_owned(),
+                    category: Category::Unsorted,
+                },
+            )
+        };
+        let classified = vec![row("a.test"), row("b.test"), row("added")];
+        let counts: BTreeMap<&str, u64> = [("a.test", 1), ("b.test", 5), ("added", 0)].into();
+        let order = |ranks: &BTreeMap<String, i64>| {
+            let places = layout(&classified, &counts, &BTreeMap::new(), ranks);
+            let mut orgs: Vec<_> = places.into_iter().collect();
+            orgs.sort_by_key(|(_, place)| *place);
+            orgs.into_iter().map(|(org, _)| org).collect::<Vec<_>>()
+        };
+        assert_eq!(order(&BTreeMap::new()), ["b.test", "a.test", "added"]);
+        let moved: BTreeMap<String, i64> = [("added".to_owned(), 0)].into();
+        assert_eq!(
+            order(&moved)[0],
+            "added",
+            "a place the user gave comes first"
         );
     }
 }

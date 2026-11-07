@@ -205,7 +205,7 @@ As an everyday user, I want a suggested order, so that banks and government come
 
 Acceptance:
 
-- The suggestion ranks Finance, Government, and Health ahead of Newsletters and Shopping, and says that it is a suggestion.
+- The suggestion orders services by importance, and says that it is a suggestion (changed 2026-11-07). Categories go by weight: Finance, Government, and Health ahead of Newsletters and Shopping. Within a category, the service I have the most mail from comes first. A service I added by name (GM-32) has no mail and comes last in its category.
 - I can reorder, or ignore the suggestion and sort my own way.
 - The same explanation as GM-14 says that the order is a suggestion I can change.
 - The step finishes with AI off.
@@ -223,7 +223,10 @@ Acceptance:
 - Each tab is a guide of its own. It shows sections, each with a heading and text. The guide may put one or more link buttons on a section, or none. Each button's label and address come from the guide. I can collapse a section. That collapse is forgotten when I leave the service.
 - The suggested task's tab opens first and says it is suggested (GM-34). With no suggestion, Change email opens first, and no tab says it is suggested.
 - A section I collapse stays collapsed when I switch tabs, until I leave the service.
-- When the pages behind our guide do not cover a task, that tab says our sources do not cover it, with the service's help link where the guide has one.
+- Our guide covers only the tasks that fit the service's category (changed 2026-11-07). Change email has full steps for every category but Newsletters. Other emails is one line with its link, for Finance, Government, Health, Work, Social, and Subscriptions. Delete account is never covered.
+- When our guide does not cover a task, that tab says our sources do not cover it, with the service's help link where the guide has one.
+- The Unsubscribe tab offers the unsubscribe link from the newest mail I have from that service that has one, and says that mail's date (changed 2026-11-07). A web page link comes first. An email address is offered only when the mail has no web page link, and opens a draft in my mail app for me to send. No other kind of link is offered. The link stays above any guide I wrote for that tab (GM-31).
+- The unsubscribe link comes from my own archive, stays on this computer, and is never in an export (GM-27) or a hand-over (GM-33).
 - The open service also shows how many messages, the earliest and latest date, and the kinds, on one line with the domains and service addresses actually seen in this archive. It does not list every address in the catalog, and it does not show subjects or message bodies.
 - Each tab of a shipped guide lists the pages it came from and the date they were checked (APP-24). Every tab with steps has at least one.
 - When we have no guide for the service, every tab says so. I can still mark a status (GM-17). It does not block the rest of the list. I can write my own for any tab (GM-31).

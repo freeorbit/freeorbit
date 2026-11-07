@@ -251,4 +251,7 @@ pub(crate) const MIGRATIONS: &[Migration] = &[
         position INTEGER NOT NULL,
         PRIMARY KEY (organization, id)
     );",
+    // Chunk 35: the unsubscribe link from the newest mail that has one (GM-16).
+    "ALTER TABLE found_service ADD COLUMN unsubscribe TEXT;
+    ALTER TABLE found_service ADD COLUMN unsubscribe_date TEXT;",
 ];

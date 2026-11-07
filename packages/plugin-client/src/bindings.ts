@@ -1231,6 +1231,8 @@ export type FoundService_Deserialize = {
 	suggested?: TaskId | null,
 	/**  The suggested task's name, as the tabs show it (MOD-089). */
 	suggestedLabel?: string | null,
+	/**  The status's name, as the row shows it (MOD-093). */
+	statusLabel: string,
 };
 
 export type FoundService_Serialize = {
@@ -1259,6 +1261,8 @@ export type FoundService_Serialize = {
 	suggested: TaskId | null,
 	/**  The suggested task's name, as the tabs show it (MOD-089). */
 	suggestedLabel: string | null,
+	/**  The status's name, as the row shows it (MOD-093). */
+	statusLabel: string,
 };
 
 /**  One Gmail folder and its message count, read live. */
@@ -1736,6 +1740,14 @@ export type MailCopy =
 "import" | 
 /**  This app copies mail over IMAP (chunk 14b). */
 "imap";
+
+/**  An unsubscribe link the scan kept from the user's own mail. */
+export type MailUnsubscribe = {
+	/**  An `https` address, or a `mailto` address when the mail had no web link. */
+	link: string,
+	/**  The date of the mail it came from, as the scan read it. */
+	date: string,
+};
 
 /**  What a plugin declares in `manifest.toml`. The user approves it at install. */
 export type Manifest = Manifest_Serialize | Manifest_Deserialize;
@@ -2748,6 +2760,12 @@ export type ServiceGuide_Deserialize = {
 	opens: string,
 	/**  The service's help page, for a tab our sources do not cover. */
 	help?: string | null,
+	/**
+	 *  The unsubscribe link from the user's own newest mail that has one,
+	 *  shown on the Unsubscribe tab above any guide (GM-16). It never leaves
+	 *  this computer.
+	 */
+	fromMail?: MailUnsubscribe | null,
 };
 
 export type ServiceGuide_Serialize = {
@@ -2758,6 +2776,12 @@ export type ServiceGuide_Serialize = {
 	opens: string,
 	/**  The service's help page, for a tab our sources do not cover. */
 	help: string | null,
+	/**
+	 *  The unsubscribe link from the user's own newest mail that has one,
+	 *  shown on the Unsubscribe tab above any guide (GM-16). It never leaves
+	 *  this computer.
+	 */
+	fromMail: MailUnsubscribe | null,
 };
 
 /**  The five statuses in GM-17. A service with no row is to do. */

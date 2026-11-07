@@ -429,7 +429,7 @@ fn run_scrolls_when_the_terminal_is_short() {
     shown(&app, 40, 16);
     app.key(KeyCode::End);
     assert!(app.run_scroll.at() > 0);
-    assert!(shown(&app, 40, 16).contains("Check the cited"));
+    assert!(shown(&app, 40, 16).contains("pages changed."));
 }
 
 #[test]

@@ -4,19 +4,19 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::Org;
+use super::{Org, Unsubscribe};
 use crate::mail::headers::{
     decode_subject, domains_in, header, headers_named, list_host, list_phrase, mailboxes,
-    parse_date,
+    parse_date, unsubscribe_links, UnsubscribeLink,
 };
 use crate::mail::limits::{keep, MAX_DISTINCT};
+
+/// Longest name kept for a row. It comes from a stranger's header.
+const MAX_NAME: usize = 200;
 
 /// Hosts that are a person's mailbox, not an organization.
 /// `example.com`, `example.org`, and `example.net` are the accepted rule.
 /// The rest are freemail hosts, so one person's address is not a service.
-/// Longest name kept for a row. It comes from a stranger's header.
-const MAX_NAME: usize = 200;
-
 const PERSONAL: &[&str] = &[
     "example.com",
     "example.org",
@@ -49,6 +49,9 @@ const PLATFORM: &[&str] = &[
     "substack.com",
 ];
 
+/// Hosts that serve unsubscribe pages for the bulk senders above.
+const UNSUBSCRIBE_PLATFORMS: &[&str] = &["list-manage.com", "mailchimpapp.com", "substackcdn.com"];
+
 const KIND_WORDS: &[(&[&str], &str)] = &[
     (&["sign-up", "signup"], "signup"),
     (&["welcome"], "welcome"),
@@ -73,21 +76,36 @@ pub(crate) fn absorb(orgs: &mut BTreeMap<String, Org>, headers: &[(String, Strin
     let mut kinds = BTreeSet::new();
     add_kinds(&mut kinds, headers, wrote);
     let seen = seen_mailboxes(headers);
+    // Mail the user sent has no list to leave, and mail in Spam is not trusted
+    // to give the service's link (SEC-052).
+    let links = if wrote || in_spam(headers) {
+        Vec::new()
+    } else {
+        unsubscribe_links(headers)
+    };
     for key in keys {
         if orgs.len() >= MAX_DISTINCT && !orgs.contains_key(&key) {
             continue;
         }
-        let org = orgs.entry(key.clone()).or_insert_with(|| Org {
-            name: domain_name(&key),
-            name_rank: 0,
-            count: 0,
-            earliest: None,
-            latest: None,
-            kinds: BTreeSet::new(),
-            domains: BTreeSet::new(),
-            addresses: BTreeSet::new(),
-        });
+        let org = orgs
+            .entry(key.clone())
+            .or_insert_with(|| Org::named(domain_name(&key)));
         org.count += 1;
+        // The newest dated mail with a link gives it (GM-16). Mail with no
+        // Date is never the newest.
+        let unsubscribe = own_link(&links, &key);
+        if let (Some(link), Some(date)) = (unsubscribe.as_ref(), date.as_ref()) {
+            let newer = org
+                .unsubscribe
+                .as_ref()
+                .is_none_or(|kept| date.as_str() > kept.date.as_str());
+            if newer {
+                org.unsubscribe = Some(Unsubscribe {
+                    link: link.clone(),
+                    date: date.clone(),
+                });
+            }
+        }
         org.kinds.extend(kinds.iter().cloned());
         for (address, host) in &seen {
             if org_key(host).as_deref() != Some(key.as_str()) {
@@ -121,6 +139,37 @@ pub(crate) fn absorb(orgs: &mut BTreeMap<String, Org>, headers: &[(String, Strin
             }
         }
     }
+}
+
+/// True when Gmail filed the message in Spam.
+fn in_spam(headers: &[(String, String)]) -> bool {
+    header(headers, "x-gmail-labels").is_some_and(|labels| {
+        labels
+            .split(',')
+            .any(|label| label.trim().eq_ignore_ascii_case("spam"))
+    })
+}
+
+/// The link to keep for this organization: an https link first, then a
+/// mailto, and only one that leads to the organization's own site or to a
+/// mailing platform that sends for it (SEC-052). A link a stranger put on
+/// another host is not offered as the service's own.
+fn own_link(links: &[UnsubscribeLink], key: &str) -> Option<String> {
+    let under = |host: &str, site: &str| host == site || host.ends_with(&format!(".{site}"));
+    let on_site = |host: &str| {
+        under(host, key)
+            || PLATFORM
+                .iter()
+                .chain(UNSUBSCRIBE_PLATFORMS)
+                .any(|platform| under(host, platform))
+    };
+    let pick = |web: bool| {
+        links
+            .iter()
+            .find(|link| link.web == web && on_site(&link.host))
+            .map(|link| link.link.clone())
+    };
+    pick(true).or_else(|| pick(false))
 }
 
 fn organizations(headers: &[(String, String)]) -> (BTreeSet<String>, bool) {
@@ -303,6 +352,72 @@ mod tests {
 
     fn from(host: &str) -> Vec<(String, String)> {
         vec![("from".to_owned(), format!("Sender <news@{host}>"))]
+    }
+
+    fn listed(date: Option<&str>, link: Option<&str>) -> Vec<(String, String)> {
+        let mut headers = from("list.test");
+        headers.push(("subject".to_owned(), "Weekly news".to_owned()));
+        if let Some(date) = date {
+            headers.push(("date".to_owned(), date.to_owned()));
+        }
+        if let Some(link) = link {
+            headers.push(("list-unsubscribe".to_owned(), format!("<{link}>")));
+        }
+        headers
+    }
+
+    #[test]
+    fn the_newest_dated_mail_with_a_link_gives_the_unsubscribe_link() {
+        let mut orgs = BTreeMap::new();
+        absorb(
+            &mut orgs,
+            &listed(Some("2030-01-01"), Some("https://list.test/u/new")),
+        );
+        absorb(
+            &mut orgs,
+            &listed(Some("1970-01-01"), Some("https://list.test/u/old")),
+        );
+        absorb(
+            &mut orgs,
+            &listed(None, Some("https://list.test/u/undated")),
+        );
+        absorb(&mut orgs, &listed(Some("2031-01-01"), None));
+        let kept = orgs["list.test"].unsubscribe.clone().unwrap();
+        assert_eq!(kept.link, "https://list.test/u/new");
+        assert_eq!(kept.date, "2030-01-01");
+    }
+
+    #[test]
+    fn a_link_to_another_site_or_from_spam_is_not_the_services_own() {
+        let mut orgs = BTreeMap::new();
+        absorb(
+            &mut orgs,
+            &listed(Some("2030-01-01"), Some("https://evil.test/u")),
+        );
+        assert!(orgs["list.test"].unsubscribe.is_none(), "another host");
+        let mut spam = listed(Some("2030-01-02"), Some("https://list.test/u/spam"));
+        spam.push(("x-gmail-labels".to_owned(), "All Mail,Spam".to_owned()));
+        absorb(&mut orgs, &spam);
+        assert!(
+            orgs["list.test"].unsubscribe.is_none(),
+            "Spam is not trusted"
+        );
+        absorb(
+            &mut orgs,
+            &listed(Some("2030-01-03"), Some("https://news.list.test/u")),
+        );
+        let kept =
+            |orgs: &BTreeMap<String, Org>| orgs["list.test"].unsubscribe.clone().unwrap().link;
+        assert_eq!(kept(&orgs), "https://news.list.test/u");
+        absorb(
+            &mut orgs,
+            &listed(Some("2030-01-04"), Some("https://us1.list-manage.com/u")),
+        );
+        assert_eq!(
+            kept(&orgs),
+            "https://us1.list-manage.com/u",
+            "a mailing platform"
+        );
     }
 
     #[test]

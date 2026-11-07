@@ -1,4 +1,5 @@
 import type { DraftState, LetterCheck } from "@freeorbit/plugin-client";
+import { joinAnd } from "@freeorbit/ui-kit/format";
 
 // DR-20: the words for a reworded letter's check, and which draft belongs to the letter on screen.
 
@@ -7,7 +8,7 @@ export function checkLine(check: LetterCheck): { ok: boolean; text: string } {
   const parts: string[] = [];
   if (check.missing.length) {
     const named = check.missing.map((label) => `“${label}”`);
-    const list = named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named.at(-1)}` : named[0];
+    const list = joinAnd(named);
     parts.push(`It no longer names what you chose: ${list}.`);
   }
   if (check.noDeadline) parts.push(`It no longer names the deadline, ${check.noDeadline}.`);

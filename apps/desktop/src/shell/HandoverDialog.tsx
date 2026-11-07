@@ -20,7 +20,8 @@ import styles from "./HandoverDialog.module.css";
  * app-handover (APP-37). A plugin's page asks for it, and the app shows every
  * item with the fields that go, each with a tick. Nothing goes until Send,
  * and the receiving plugin gets one copy of what is ticked, as it was shown.
- * Only `to` and `kind` come from the page. Every name shown comes from core.
+ * `from`, `to`, and `kind` come from the page, and core checks the pair
+ * before it offers anything. Every name shown comes from core (SEC-050).
  */
 export function HandoverDialog() {
   const [request, setRequest] = useState<HandoverRequest | null>(null);

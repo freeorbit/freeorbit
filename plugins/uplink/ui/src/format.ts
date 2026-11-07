@@ -8,7 +8,7 @@ import type {
   TakeoutSummary,
 } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
-import { counted } from "@freeorbit/ui-kit/format";
+import { counted, joinAnd } from "@freeorbit/ui-kit/format";
 
 /** A file's size, and how many parts it came in. */
 export function fileSizeLabel(bytes: number, parts: number): string {
@@ -125,11 +125,6 @@ export function subtitle(row: FoundService): string {
 const WROTE = "you wrote to them";
 
 /** A list in words: "a, b and c". */
-function joinAnd(words: string[]): string {
-  if (words.length <= 1) return words.join("");
-  return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
-}
-
 /** The text with its first letter in capitals. */
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);

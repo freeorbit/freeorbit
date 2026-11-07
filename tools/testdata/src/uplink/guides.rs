@@ -570,6 +570,17 @@ mod tests {
             tab(&core, GREENLEAF, "other-emails", &v1).ours,
             gmail::OurTask::NotCovered
         );
+        // GM-16: no guide covers Delete account, and Other emails is one line.
+        for org in [FIRST_HARBOR, GREENLEAF] {
+            assert_eq!(
+                tab(&core, org, "delete-account", &v1).ours,
+                gmail::OurTask::NotCovered,
+                "{org}"
+            );
+        }
+        let alerts = harbor.tab("other-emails").unwrap();
+        assert_eq!(alerts.shipped.len(), 1);
+        assert_eq!(alerts.shipped[0].links.len(), 1);
         let city = full(&core, &permits, &v1);
         assert!(city.help.is_none());
         assert!(city.tabs[1..4]

@@ -9,7 +9,6 @@ use std::io::Write;
 use freeorbit_plugin_api::{PluginContext, PluginError};
 
 use crate::services::catalog::{GuideBody, GuideSection, TaskGuide, TaskId};
-use crate::services::checklist::ServiceStatus;
 use crate::services::guide::{OwnGuide, OwnTab};
 use crate::services::scan::FoundService;
 
@@ -105,22 +104,11 @@ fn line(row: &FoundService, own: Vec<OwnTab>) -> Line {
     Line {
         service: row.name.clone(),
         category: row.category.clone(),
-        status: status_label(row.status),
+        status: row.status.label(),
         suggested: row.suggested.map_or("None", TaskId::label),
         shipped,
         own,
         added: row.added,
-    }
-}
-
-/// The count labels on the checklist.
-fn status_label(status: ServiceStatus) -> &'static str {
-    match status {
-        ServiceStatus::Todo => "To do",
-        ServiceStatus::Done => "Done",
-        ServiceStatus::Unsubscribe => "Unsubscribe",
-        ServiceStatus::DeleteAccount => "Delete account",
-        ServiceStatus::Skipped => "Skipped",
     }
 }
 
@@ -370,9 +358,13 @@ mod tests {
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
             conn.execute(
+                // The unsubscribe link carries a canary, so the checks below
+                // show it is never exported (GM-16, GM-27).
                 "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
-                 VALUES (?1, ?2, 0, 3, NULL, NULL, ?3, ?1, ?4)",
+                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
+                     unsubscribe, unsubscribe_date)
+                 VALUES (?1, ?2, 0, 3, NULL, NULL, ?3, ?1, ?4,
+                     'https://list.test/u/DLPH-CANARY-unsub', '2026-11-03')",
                 params![organization, name, kinds, addresses],
             )?;
             Ok(())

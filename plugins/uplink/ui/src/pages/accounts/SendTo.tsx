@@ -30,7 +30,7 @@ export function useSendTo(busy: boolean) {
       disabled={busy}
       onClick={() => {
         setSent(null);
-        openHandover({ from: PLUGIN, to: target.to, toName: target.toName, kind: target.kind });
+        openHandover({ from: PLUGIN, to: target.to, kind: target.kind });
       }}
     >
       <Icon name="forward" />

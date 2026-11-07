@@ -80,9 +80,13 @@ mod tests {
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
             conn.execute(
+                // The unsubscribe link carries a canary, so the check below
+                // shows it is never handed over (GM-16, GM-33).
                 "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
-                 VALUES (?1, ?2, 0, 3, NULL, NULL, 'invoice', ?3, 'DLPH-CANARY-a@harbor.test')",
+                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
+                     unsubscribe, unsubscribe_date)
+                 VALUES (?1, ?2, 0, 3, NULL, NULL, 'invoice', ?3, 'DLPH-CANARY-a@harbor.test',
+                     'https://list.test/u/DLPH-CANARY-unsub', '2026-11-03')",
                 params![organization, name, domains],
             )?;
             Ok(())

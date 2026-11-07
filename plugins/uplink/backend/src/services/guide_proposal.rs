@@ -119,6 +119,7 @@ pub(crate) fn guide_row(
         kinds: BTreeSet::new(),
         domains: row.domains,
         addresses: row.addresses,
+        count: 0,
     };
     Ok(Some(GuideRow {
         name: classify(&bare, catalog::shipped()).name,

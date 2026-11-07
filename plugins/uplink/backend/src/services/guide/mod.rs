@@ -111,6 +111,33 @@ pub struct ServiceGuide {
     pub opens: String,
     /// The service's help page, for a tab our sources do not cover.
     pub help: Option<String>,
+    /// The unsubscribe link from the user's own newest mail that has one,
+    /// shown on the Unsubscribe tab above any guide (GM-16). It never leaves
+    /// this computer.
+    pub from_mail: Option<MailUnsubscribe>,
+}
+
+/// An unsubscribe link the scan kept from the user's own mail.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MailUnsubscribe {
+    /// An `https` address, or a `mailto` address when the mail had no web link.
+    pub link: String,
+    /// The date of the mail it came from, as the scan read it.
+    pub date: String,
+}
+
+/// The kept unsubscribe link for one organization, as the guide shows it.
+fn mail_unsubscribe(
+    ctx: &PluginContext,
+    organization: &str,
+) -> Result<Option<MailUnsubscribe>, PluginError> {
+    Ok(
+        crate::services::scan::unsubscribe_for(ctx, organization)?.map(|kept| MailUnsubscribe {
+            link: kept.link,
+            date: kept.date,
+        }),
+    )
 }
 
 impl ServiceGuide {
@@ -259,6 +286,7 @@ pub fn service_guide_with(
         tabs,
         opens: suggested.unwrap_or(TaskId::ChangeEmail).id().to_owned(),
         help: service.and_then(|s| s.help.clone()),
+        from_mail: mail_unsubscribe(ctx, organization)?,
     })
 }
 
@@ -388,6 +416,7 @@ fn shipped_service<'a>(
         },
         domains: row.domains,
         addresses: row.addresses,
+        count: 0,
     };
     let choices = crate::services::placement::choices(ctx)?;
     let category = crate::services::placement::placed_category(&bare, catalog, &choices);

@@ -92,38 +92,9 @@ function rows(text: string): number {
   return Math.max(1, text.split("\n").length);
 }
 
-/** Edit guide, Write a guide, Edit, and Use sections (GM-31, `gm-accounts-edit-guide`). */
-export function GuideEditor({
-  organization,
-  tab,
-  start,
-  onSaved,
-  onCancel,
-}: {
-  organization: string;
-  /** The tab whose guide this edits. Only this tab changes (GM-31). */
-  tab: GuideTab;
-  start: EditMode;
-  onSaved: (guide: Loaded) => void;
-  onCancel: () => void;
-}) {
-  const [mode, setMode] = useState<EditMode>(start);
+/** The draft's sections and the edits on them: change, move, and switch form (MOD-094). */
+function useDraftSections(tab: GuideTab) {
   const [sections, setSections] = useState<DraftSection[]>(() => startSections(tab));
-  const [sources, setSources] = useState<GuideSource[]>(tab.own?.kind === "sections" ? (tab.own.sources ?? []) : []);
-  const [note, setNote] = useState(tab.own?.kind === "note" ? tab.own.note : "");
-  const [name, setName] = useState(tab.label);
-  const [removing, setRemoving] = useState(false);
-  const [tried, setTried] = useState(false);
-  const { busy, error, run } = useAction();
-
-  const ours = tab.ours === "covered";
-  const fromOurs = ours && tab.own?.kind !== "sections";
-  const lead =
-    mode === "note"
-      ? "One note in place of sections, kept as you write it."
-      : fromOurs
-        ? "Starts from our guide. Change, add, move, or remove sections."
-        : "Change, add, move, or remove sections.";
 
   function change(index: number, update: (section: DraftSection) => DraftSection) {
     setSections((before) => before.map((section, n) => (n === index ? update(section) : section)));
@@ -155,6 +126,107 @@ export function GuideEditor({
     });
   }
 
+  return { sections, setSections, change, move, setForm };
+}
+
+/** An added task's name, and removing it after a confirm (GM-31). */
+function TaskNameRow({
+  label,
+  name,
+  busy,
+  onName,
+  onRemove,
+}: {
+  label: string;
+  name: string;
+  busy: boolean;
+  onName: (name: string) => void;
+  onRemove: () => void;
+}) {
+  const [removing, setRemoving] = useState(false);
+  return (
+    <>
+      <div className={styles.taskName}>
+        <label className={styles.lead} htmlFor="task-name">
+          Task name
+        </label>
+        <input id="task-name" className={styles.field} value={name} onChange={(event) => onName(event.target.value)} />
+        <button type="button" className={styles.add} disabled={busy} onClick={() => setRemoving(true)}>
+          Remove this task
+        </button>
+      </div>
+      {removing && (
+        <ConfirmDialog
+          title={`Remove ${label}?`}
+          confirmLabel="Remove"
+          onConfirm={() => {
+            setRemoving(false);
+            onRemove();
+          }}
+          onCancel={() => setRemoving(false)}
+        >
+          The task and the guide you wrote for it are removed. Our tabs stay as they are.
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}
+
+/** The first version's sources, each with a remove (GM-29, GM-31). */
+function SourceChips({ sources, onRemove }: { sources: GuideSource[]; onRemove: (source: GuideSource) => void }) {
+  if (sources.length === 0) return null;
+  return (
+    <span className={styles.sources}>
+      <span>Sources for the first version</span>
+      {sources.map((source) => (
+        <span key={source.address} className={styles.source} title={source.address}>
+          {source.label}
+          <button
+            type="button"
+            className={styles.removeSource}
+            aria-label={`Remove ${source.label}`}
+            onClick={() => onRemove(source)}
+          >
+            ×
+          </button>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Edit guide, Write a guide, Edit, and Use sections (GM-31, `gm-accounts-edit-guide`). */
+export function GuideEditor({
+  organization,
+  tab,
+  start,
+  onSaved,
+  onCancel,
+}: {
+  organization: string;
+  /** The tab whose guide this edits. Only this tab changes (GM-31). */
+  tab: GuideTab;
+  start: EditMode;
+  onSaved: (guide: Loaded) => void;
+  onCancel: () => void;
+}) {
+  const [mode, setMode] = useState<EditMode>(start);
+  const { sections, setSections, change, move, setForm } = useDraftSections(tab);
+  const [sources, setSources] = useState<GuideSource[]>(tab.own?.kind === "sections" ? (tab.own.sources ?? []) : []);
+  const [note, setNote] = useState(tab.own?.kind === "note" ? tab.own.note : "");
+  const [name, setName] = useState(tab.label);
+  const [tried, setTried] = useState(false);
+  const { busy, error, run } = useAction();
+
+  const ours = tab.ours === "covered";
+  const fromOurs = ours && tab.own?.kind !== "sections";
+  const lead =
+    mode === "note"
+      ? "One note in place of sections, kept as you write it."
+      : fromOurs
+        ? "Starts from our guide. Change, add, move, or remove sections."
+        : "Change, add, move, or remove sections.";
+
   async function save() {
     if (mode === "sections" && sections.some((section) => section.links.some(badAddress))) {
       setTried(true);
@@ -178,30 +250,7 @@ export function GuideEditor({
 
   return (
     <div className={styles.editor}>
-      {tab.added && (
-        <div className={styles.taskName}>
-          <label className={styles.lead} htmlFor="task-name">
-            Task name
-          </label>
-          <input id="task-name" className={styles.field} value={name} onChange={(event) => setName(event.target.value)} />
-          <button type="button" className={styles.add} disabled={busy} onClick={() => setRemoving(true)}>
-            Remove this task
-          </button>
-        </div>
-      )}
-      {removing && (
-        <ConfirmDialog
-          title={`Remove ${tab.label}?`}
-          confirmLabel="Remove"
-          onConfirm={() => {
-            setRemoving(false);
-            void remove();
-          }}
-          onCancel={() => setRemoving(false)}
-        >
-          The task and the guide you wrote for it are removed. Our tabs stay as they are.
-        </ConfirmDialog>
-      )}
+      {tab.added && <TaskNameRow label={tab.label} name={name} busy={busy} onName={setName} onRemove={() => void remove()} />}
       <div className={styles.mode}>
         <span className={styles.switch} role="group" aria-label="Kind of guide">
           {(["sections", "note"] as const).map((value) => (
@@ -256,24 +305,7 @@ export function GuideEditor({
             >
               + Add a section
             </button>
-            {sources.length > 0 && (
-              <span className={styles.sources}>
-                <span>Sources for the first version</span>
-                {sources.map((source) => (
-                  <span key={source.address} className={styles.source} title={source.address}>
-                    {source.label}
-                    <button
-                      type="button"
-                      className={styles.removeSource}
-                      aria-label={`Remove ${source.label}`}
-                      onClick={() => setSources((before) => before.filter((kept) => kept !== source))}
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </span>
-            )}
+            <SourceChips sources={sources} onRemove={(source) => setSources((before) => before.filter((kept) => kept !== source))} />
           </span>
         </>
       )}

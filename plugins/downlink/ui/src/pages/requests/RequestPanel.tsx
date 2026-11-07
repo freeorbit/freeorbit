@@ -25,6 +25,70 @@ const STAGES: { id: Stage | "wait" | "follow"; label: string }[] = [
   { id: "follow", label: "Follow up" },
 ];
 
+/**
+ * Where the request is: Ask, Send, Wait, Follow up, each with its state. On
+ * an open, sent request the user can move between Wait and the letter Follow
+ * up offers (MOD-071).
+ */
+function RequestPath({
+  view,
+  stage,
+  follow,
+  atFollow,
+  onFollow,
+}: {
+  view: RequestView | null;
+  stage: Stage;
+  follow: FollowMode | null;
+  atFollow: boolean;
+  onFollow: (mode: FollowMode | null) => void;
+}) {
+  const sent = Boolean(view?.sentOn);
+  const closed = view?.follow.closed ?? null;
+  const pathTarget = (id: string): FollowMode | "wait" | null => {
+    if (!view || !sent || closed) return null;
+    if (id === "wait") return "wait";
+    if (id === "follow") return openingFollow(view, today()) ?? (view.follow.canRemind ? "reminder" : view.follow.canComplain ? "complaint" : null);
+    return null;
+  };
+  return (
+    <ol className={styles.path} aria-label="Where this request is">
+      {STAGES.map((item, index) => {
+        const { text, state } = stageStatus(item.id, view, stage, follow);
+        const open = item.id === (atFollow ? "follow" : sent ? "wait" : stage === "letter" ? "ask" : stage);
+        const target = pathTarget(item.id);
+        return (
+          <Fragment key={item.id}>
+            {index > 0 && (
+              <li className={styles.pathSep} aria-hidden>
+                <Icon name="next" size="small" />
+              </li>
+            )}
+            <li className={open ? styles.pathOpen : undefined} aria-current={open ? "step" : undefined}>
+              {target && !open ? (
+                <button
+                  type="button"
+                  className={styles.pathButton}
+                  aria-label={`Go to ${item.label}`}
+                  onClick={() => onFollow(target === "wait" ? null : target)}
+                >
+                  <span className={styles.pathLabel}>{item.label}</span>
+                  <Status state={state}>{text}</Status>
+                </button>
+              ) : (
+                <>
+                  <span className={styles.pathLabel}>{item.label}</span>
+                  <Status state={state}>{text}</Status>
+                </>
+              )}
+            </li>
+          </Fragment>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** The open request: its path, then the step it is on (DR-06 to DR-08), and Remove (DR-17). */
 export function RequestPanel({
   row,
@@ -88,13 +152,6 @@ export function RequestPanel({
   };
   // The Wait stage is open while the company owes the next move; Follow up while the user does, or once closed.
   const atFollow = sent && (follow !== null || closed !== null);
-  // On an open, sent request the user can move between Wait and the letter Follow up offers.
-  const pathTarget = (id: string): FollowMode | "wait" | null => {
-    if (!view || !sent || closed) return null;
-    if (id === "wait") return "wait";
-    if (id === "follow") return openingFollow(view, today()) ?? (view.follow.canRemind ? "reminder" : view.follow.canComplain ? "complaint" : null);
-    return null;
-  };
   return (
     <section className={styles.panel}>
       <div className={styles.titleRow}>
@@ -114,37 +171,7 @@ export function RequestPanel({
           </span>
         )}
       </div>
-      <ol className={styles.path} aria-label="Where this request is">
-        {STAGES.map((item, index) => {
-          const { text, state } = stageStatus(item.id, view, stage, follow);
-          const open = item.id === (atFollow ? "follow" : sent ? "wait" : stage === "letter" ? "ask" : stage);
-          return (
-            <Fragment key={item.id}>
-              {index > 0 && (
-                <li className={styles.pathSep} aria-hidden>
-                  <Icon name="next" size="small" />
-                </li>
-              )}
-              <li className={open ? styles.pathOpen : undefined} aria-current={open ? "step" : undefined}>
-                {pathTarget(item.id) && !open ? (
-                  <button type="button" className={styles.pathButton} aria-label={`Go to ${item.label}`} onClick={() => {
-                      const target = pathTarget(item.id);
-                      setFollow(target === "wait" ? null : target);
-                    }}>
-                    <span className={styles.pathLabel}>{item.label}</span>
-                    <Status state={state}>{text}</Status>
-                  </button>
-                ) : (
-                  <>
-                    <span className={styles.pathLabel}>{item.label}</span>
-                    <Status state={state}>{text}</Status>
-                  </>
-                )}
-              </li>
-            </Fragment>
-          );
-        })}
-      </ol>
+      <RequestPath view={view} stage={stage} follow={follow} atFollow={atFollow} onFollow={setFollow} />
 
       {sent && view && closed ? (
         <ClosedStep

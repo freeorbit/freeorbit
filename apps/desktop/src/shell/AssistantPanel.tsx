@@ -2,10 +2,8 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import {
   commands,
-  onOpenAssistant,
   unwrap,
   useAction,
-  usePolled,
   type AssistantPanel as PanelState,
   type ChatState,
   type DraftState,
@@ -14,11 +12,10 @@ import {
 import { Button, ErrorLine, Icon, Pill, Reply, Select } from "@freeorbit/ui-kit";
 
 import { useCloudConfirm } from "./CloudConfirm.tsx";
+import { useAssistantPanel } from "./useAssistantPanel.ts";
 import { modelPlace, whereItGoes } from "./panelNotes.ts";
 import { ProposalCard } from "./ProposalCard.tsx";
 import styles from "./AssistantPanel.module.css";
-
-const NO_CHAT: ChatState = { lines: [], replying: false, problem: null, topic: null, proposal: null, freshFrom: null };
 
 /** The fixed card for a plugin's suggested model. No model's words reach it. */
 function TipCard({
@@ -125,60 +122,19 @@ function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatState })
 // card. APP-31: the model for this plugin. A reply is laid out by the ui-kit's
 // Reply, which draws text as text, so it cannot add links, images, or controls. The toggle is in the shell.
 export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
-  const [panel, setPanel] = useState<PanelState | null>(null);
-  const [chat, setChat] = useState<ChatState>(NO_CHAT);
-  const [draft, setDraft] = useState<DraftState | null>(null);
   const [question, setQuestion] = useState("");
   const [showInstructions, setShowInstructions] = useState(false);
-  const [downloading, setDownloading] = useState(false);
   const { busy, error, setError, run } = useAction();
   const { choose, dialog } = useCloudConfirm(setError);
-
-  const load = useCallback(async () => {
-    if (!pluginId) return;
-    setPanel(await unwrap(commands.assistantPanel(pluginId)));
-  }, [pluginId]);
-
-  useEffect(() => {
-    setPanel(null);
-    setChat(NO_CHAT);
+  // A new plugin starts clean: nothing of the last one's draft or question shows (ERR-021).
+  const reset = useCallback(() => {
+    setQuestion("");
     setShowInstructions(false);
-    load().catch(() => setError("The assistant could not be reached."));
-  }, [load, setError]);
-
-  usePolled(() => unwrap(commands.chatState(pluginId ?? "")), (last) => (last?.replying ? 200 : 1500), { onData: setChat }, pluginId !== null);
-
-  // A topic that rewrites follows its draft, as the plugin's page does.
-  const rewrites = Boolean(chat.topic?.rewrites);
-  usePolled(
-    () => unwrap(commands.assistantDraft(pluginId ?? "")),
-    (last) => (last?.running ? 300 : 1500),
-    { onData: setDraft },
-    pluginId !== null && rewrites,
-  );
-
-  // A control on the page asked: show its topic now, not at the next poll.
-  useEffect(
-    () =>
-      onOpenAssistant(() => {
-        if (pluginId) void unwrap(commands.chatState(pluginId)).then(setChat, () => undefined);
-      }),
-    [pluginId],
-  );
-
-  // A download started here ends with a model to choose.
-  usePolled(
-    () => unwrap(commands.modelStatus()),
-    1000,
-    {
-      onData: (status) => {
-        if (status.download === null || status.download.failed) {
-          setDownloading(false);
-          void load();
-        }
-      },
-    },
-    downloading,
+  }, []);
+  const { panel, chat, setChat, draft, setDraft, rewrites, downloading, setDownloading, load } = useAssistantPanel(
+    pluginId,
+    setError,
+    reset,
   );
 
   if (!pluginId) {

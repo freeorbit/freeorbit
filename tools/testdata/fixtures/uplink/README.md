@@ -21,6 +21,10 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `takeout-split-two-exports/` | Two 3-part exports of the `tiny` profile, told apart by their seeded timestamps. Each part reads on its own export. GM-01. |
 | `takeout-split-last-missing/` | Parts 1 and 2 of 3. Asserts nothing until the shape check confirms Takeout's part names. GM-01. |
 | `scan-year-edge-tz.zip` | The D17 mailbox with Amazon's message dated `Wed, 31 Dec 2025 23:30:00 -0500`, 2026 in UTC. One year shows. GM-13. |
+| `unsub-newest-lacks-link.zip` | D17 with an https unsubscribe link on Bright Loom's older message only. The link from 2022-01-01 is offered. GM-16. |
+| `unsub-newest-by-date.zip` | D17 with a link on each Clock Shop message, then an undated one and an older one after them. The 2030 link is offered. GM-16. |
+| `unsub-bad-scheme-javascript.zip`, `unsub-bad-scheme-http.zip` | D17 with a dated Blue Kettle message whose only link is `javascript:` or `http:`. Neither is offered. GM-16. |
+| `scan-list-unsubscribe-only.zip` | D17 plus one `list-only.test` message with only a mailto List-Unsubscribe. The mailto is offered. GM-13, GM-16. |
 | `vcard-two-emails-pref.zip` | The `tiny` profile whose contacts are two cards, each with a work email first and a preferred one second, in vCard 3.0 and 4.0. GM-19, GM-20. |
 | `guide-v2-plus-new/` | D20 catalog v2, plus a shipped guide for `harbor-weekly.test`. Asserts nothing yet. GM-16, GM-31. |
 | `guide-empty-heading.toml` | A service file whose section has an empty heading. Asserts nothing yet. APP-24, GM-16. |

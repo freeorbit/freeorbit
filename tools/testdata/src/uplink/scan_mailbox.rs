@@ -24,6 +24,105 @@ pub fn build() -> Built {
     }
 }
 
+/// D17 with headers added to some messages, and messages added at the end,
+/// for the unsubscribe-link fixtures (GM-16). Each `(n, header)` goes after
+/// message `n`'s Message-ID.
+pub(crate) fn variant(added: &[(u32, &str)], appended: &str) -> Result<Built, String> {
+    let mut text = String::from_utf8(mailbox()).map_err(|err| err.to_string())?;
+    for (n, header) in added {
+        let id = format!("Message-ID: <{n}@gmail.test>\n");
+        if text.matches(&id).count() != 1 {
+            return Err(format!("D17 has no single message {n}"));
+        }
+        text = text.replacen(&id, &format!("{id}{header}\n"), 1);
+    }
+    let mut out = text;
+    out.push_str(appended);
+    let mut built = build();
+    built.files = vec![(MBOX.to_owned(), out.into_bytes())];
+    Ok(built)
+}
+
+/// One more message from a sender, for a variant's tail.
+pub(crate) fn extra_message(n: u32, host: &str, from: &str, date: &str, header: &str) -> String {
+    let mut out = String::new();
+    push(
+        &mut out,
+        n,
+        host,
+        from,
+        MARA,
+        "Hello",
+        date,
+        "All Mail,Inbox",
+        &format!("{header}\n"),
+        "",
+    );
+    out
+}
+
+/// Each unsubscribe-link variant: its fixture name and its archive (GM-16).
+pub(crate) fn unsubscribe_variants() -> Result<Vec<(&'static str, Built)>, String> {
+    let clock = |n: u32| format!("List-Unsubscribe: <https://clock-shop.test/unsub/{n}>");
+    let clock_headers: Vec<(u32, String)> = (25..=29).map(|n| (n, clock(n))).collect();
+    let clock_refs: Vec<(u32, &str)> = clock_headers
+        .iter()
+        .map(|(n, h)| (*n, h.as_str()))
+        .collect();
+    let clock_tail = extra_message(
+        36,
+        "clock-shop.test",
+        "Clock Shop <clock@clock-shop.test>",
+        "",
+        "List-Unsubscribe: <https://clock-shop.test/unsub/undated>",
+    ) + &extra_message(
+        37,
+        "clock-shop.test",
+        "Clock Shop <clock@clock-shop.test>",
+        "Mon, 02 Nov 2026 00:00:00 +0000",
+        "List-Unsubscribe: <https://clock-shop.test/unsub/later-in-file>",
+    );
+    let kettle =
+        |link: &str| format!("Date: Mon, 01 Jun 2026 00:00:00 +0000\nList-Unsubscribe: <{link}>");
+    Ok(vec![
+        (
+            "unsub-newest-lacks-link.zip",
+            variant(
+                &[(
+                    5,
+                    "List-Unsubscribe: <https://bright-loom.test/unsub/2022-01-01>",
+                )],
+                "",
+            )?,
+        ),
+        (
+            "unsub-newest-by-date.zip",
+            variant(&clock_refs, &clock_tail)?,
+        ),
+        (
+            "unsub-bad-scheme-javascript.zip",
+            variant(&[(20, &kettle("javascript:void(0)"))], "")?,
+        ),
+        (
+            "unsub-bad-scheme-http.zip",
+            variant(&[(20, &kettle("http://blue-kettle.test/unsub"))], "")?,
+        ),
+        (
+            "scan-list-unsubscribe-only.zip",
+            variant(
+                &[],
+                &extra_message(
+                    38,
+                    "list-only.test",
+                    "List Only <hello@list-only.test>",
+                    "Tue, 03 Nov 2026 00:00:00 +0000",
+                    "List-Unsubscribe: <mailto:leave@list-only.test>",
+                ),
+            )?,
+        ),
+    ])
+}
+
 fn mailbox() -> Vec<u8> {
     let mut out = String::new();
     // 1–2. Netflix, welcome then receipt. 3. Amazon. 4. Ada, no row.
@@ -236,7 +335,7 @@ fn mailbox() -> Vec<u8> {
         "All Mail,Inbox,Category Promotions",
         "Return-Path: <bounce@substack.com>\n\
          List-Id: \"Harbor Weekly\" <weekly.harbor-weekly.test>\n\
-         List-Unsubscribe: <mailto:unsub@harbor-weekly.test>\n\
+         List-Unsubscribe: <https://harbor-weekly.test/unsubscribe>\n\
          List-Unsubscribe-Post: List-Unsubscribe=One-Click\n",
         "",
     );
@@ -522,6 +621,105 @@ mod tests {
         }
         assert_eq!(std::fs::read(&path).unwrap(), before);
         (dir, core)
+    }
+
+    /// Scan this archive, as `scanned` scans D17.
+    fn scanned_built(built: &Built) -> (tempfile::TempDir, freeorbit_core::Core) {
+        let dir = tempfile::tempdir().unwrap();
+        let core = open(dir.path()).unwrap();
+        core.install(freeorbit_uplink::ID, &[]).unwrap();
+        let path = dir.path().join("Takeout-variant.zip");
+        crate::uplink::takeout::write_zip(built, &path).unwrap();
+        core.note_file(freeorbit_uplink::ID, FILE_KEY, &path)
+            .unwrap();
+        let ctx = core.context(freeorbit_uplink::ID).unwrap();
+        read_takeout(&ctx, &mut || false).unwrap();
+        assert_eq!(read_scan(&ctx, &mut || false).unwrap(), JobRun::Finished);
+        (dir, core)
+    }
+
+    fn from_mail(core: &freeorbit_core::Core, org: &str) -> Option<(String, String)> {
+        let ctx = core.context(freeorbit_uplink::ID).unwrap();
+        freeorbit_uplink::service_guide(&ctx, org)
+            .unwrap()
+            .from_mail
+            .map(|mail| (mail.link, mail.date))
+    }
+
+    #[test]
+    fn the_scan_keeps_each_services_unsubscribe_link_https_first() {
+        // GM-16: unsub-https-with-post, unsub-mailto-and-https, unsub-none-in-mail.
+        let (_dir, core) = scanned(None);
+        let link = |org: &str| from_mail(&core, org).map(|(link, _)| link);
+        assert_eq!(
+            from_mail(&core, "harbor-weekly.test"),
+            Some((
+                "https://harbor-weekly.test/unsubscribe".to_owned(),
+                "2025-06-01".to_owned()
+            ))
+        );
+        assert_eq!(
+            link("greenleaf-clinic.test").as_deref(),
+            Some("https://greenleaf-clinic.test/unsub")
+        );
+        assert_eq!(link("first-harbor-bank.test"), None);
+        assert_eq!(link("city-permits.gov.test"), None);
+    }
+
+    #[test]
+    fn the_suggestion_puts_the_most_mail_first_in_a_category() {
+        // GM-15, D17: Clock Shop (5) above Bright Loom (2) in Unsorted.
+        let (_dir, core) = scanned(None);
+        let ctx = core.context(freeorbit_uplink::ID).unwrap();
+        let status = scan_status(&ctx, None).unwrap();
+        let place = |org: &str| {
+            let row = status
+                .services
+                .iter()
+                .find(|row| row.organization == org)
+                .unwrap();
+            (row.group_position, row.position)
+        };
+        assert_eq!(place("clock-shop.test").0, place("bright-loom.test").0);
+        assert!(place("clock-shop.test") < place("bright-loom.test"));
+    }
+
+    #[test]
+    fn each_unsubscribe_variant_offers_what_its_fixture_says() {
+        let variants: std::collections::BTreeMap<_, _> =
+            unsubscribe_variants().unwrap().into_iter().collect();
+        let scan = |name: &str| scanned_built(&variants[name]);
+        let (_d, core) = scan("unsub-newest-lacks-link.zip");
+        assert_eq!(
+            from_mail(&core, "bright-loom.test"),
+            Some((
+                "https://bright-loom.test/unsub/2022-01-01".to_owned(),
+                "2022-01-01".to_owned()
+            )),
+            "the newest mail that has a link gives it"
+        );
+        let (_d, core) = scan("unsub-newest-by-date.zip");
+        assert_eq!(
+            from_mail(&core, "clock-shop.test")
+                .map(|(link, _)| link)
+                .as_deref(),
+            Some("https://clock-shop.test/unsub/29"),
+            "by Date, not by place in the file; no Date is never the newest"
+        );
+        for name in [
+            "unsub-bad-scheme-javascript.zip",
+            "unsub-bad-scheme-http.zip",
+        ] {
+            let (_d, core) = scan(name);
+            assert_eq!(from_mail(&core, "blue-kettle.test"), None, "{name}");
+        }
+        let (_d, core) = scan("scan-list-unsubscribe-only.zip");
+        assert_eq!(
+            from_mail(&core, "list-only.test")
+                .map(|(link, _)| link)
+                .as_deref(),
+            Some("mailto:leave@list-only.test")
+        );
     }
 
     fn kinds(core: &freeorbit_core::Core, org: &str) -> Vec<String> {

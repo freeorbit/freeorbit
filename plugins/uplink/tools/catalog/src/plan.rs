@@ -48,11 +48,29 @@ pub struct PlanReport {
 
 impl Report for PlanReport {
     fn plain(&self) -> String {
-        let mut out = format!("written: {}\n", self.written.join(" "));
-        for (at, batch) in self.batches.iter().enumerate() {
-            out.push_str(&format!("batch {}: {}\n", at + 1, batch.join(" ")));
+        let mut out = String::new();
+        if self.batches.is_empty() && self.answered.is_empty() {
+            out.push_str("Every chosen service has a current guide, so there is nothing to ask.\n");
         }
-        out.push_str(&format!("answered: {}\n", self.answered.join(" ")));
+        if !self.written.is_empty() {
+            out.push_str(&format!(
+                "New questions for the model: {}\n",
+                self.written.join(" ")
+            ));
+        }
+        for (at, batch) in self.batches.iter().enumerate() {
+            out.push_str(&format!(
+                "Batch {}, one prompt: {}\n",
+                at + 1,
+                batch.join(" ")
+            ));
+        }
+        if !self.answered.is_empty() {
+            out.push_str(&format!(
+                "Already answered, waiting for a: {}\n",
+                self.answered.join(" ")
+            ));
+        }
         out
     }
 }

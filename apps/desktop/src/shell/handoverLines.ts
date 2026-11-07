@@ -1,4 +1,5 @@
 import type { HandoverApproved, HandoverItem, HandoverOffer } from "@freeorbit/plugin-client";
+import { joinAnd } from "@freeorbit/ui-kit/format";
 
 /** An item's name, the first value of its `name` field. */
 export function itemName(item: HandoverItem): string {
@@ -20,7 +21,7 @@ export function itemDetail(item: HandoverItem, fields: string[]): string {
 /** "Name and domains only", from the fields that go. */
 export function fieldsLine(fields: string[]): string {
   const words = fields.map((field) => field.replace(/-/g, " "));
-  const joined = words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : (words[0] ?? "");
+  const joined = joinAnd(words);
   return `${joined.charAt(0).toUpperCase()}${joined.slice(1)} only`;
 }
 

@@ -24,6 +24,18 @@ pub enum ServiceStatus {
 }
 
 impl ServiceStatus {
+    /// The status's name, as the checklist rows and the export show it
+    /// (MOD-093). The one place it is written.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Todo => "To do",
+            Self::Done => "Done",
+            Self::Unsubscribe => "Unsubscribe",
+            Self::DeleteAccount => "Delete account",
+            Self::Skipped => "Skipped",
+        }
+    }
+
     /// The status with this id.
     pub fn parse(value: &str) -> Option<Self> {
         match value {
