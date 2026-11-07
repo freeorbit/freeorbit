@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { commands, percent, unwrap, type PrepareStatus } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, GroupBox, grouped, Pill } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, GroupBox, grouped, Icon, Pill } from "@freeorbit/ui-kit";
 
 import { ConnectForm } from "../../ConnectForm.tsx";
 import { StepHelp } from "../../StepHelp.tsx";
@@ -194,6 +194,7 @@ function Connected({
             })
           }
         >
+          <Icon name="retry" size="small" />
           Count again
         </Button>
         <Button

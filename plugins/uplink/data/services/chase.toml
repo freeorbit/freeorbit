@@ -4,16 +4,41 @@ id = "chase"
 name = "Chase"
 category = "finance"
 domains = ["chase.com"]
-checked = "2026-11-02"
+checked = "2026-11-07"
+suggested = "change-email"
 
 [[source]]
-label = "Account Alerts"
-address = "https://www.chase.com/personal/mobile-online-banking/login-alerts"
+label = "Manage Account Alerts"
+address = "https://www.chase.com/digital/alerts"
 
 [[section]]
 heading = "Change the email for all Chase communications"
-steps = ["Sign in to your Chase account.", 'Choose "Profile & settings".', 'Choose "Email".', "Change or delete your email address there."]
+steps = ["Log in to your Chase account and click the person icon.", 'Open "Profile & settings".', 'Choose "Email".', "Update your email address there."]
 
 [[section]]
 heading = "Change only the email that receives alerts"
-steps = ["Sign in to your Chase account.", 'Choose "Profile & settings".', 'Choose "Alerts".', 'Choose "Alerts delivery".', 'Find your email address and choose "Edit" next to it.']
+steps = ["Log in to your Chase account and click the person icon.", 'Open "Profile & settings".', 'Click "Alerts", then "Alerts delivery".', 'Find your email address and click "Edit" next to it.']
+
+[[task]]
+id = "other-emails"
+checked = "2026-11-07"
+
+[[task.source]]
+label = "Manage Account Alerts"
+address = "https://www.chase.com/digital/alerts"
+
+[[task.section]]
+heading = "Alert addresses"
+text = "The email that receives your account alerts is changed under Profile & settings, then Alerts, then Alerts delivery."
+
+[[task.section.link]]
+label = "Manage Account Alerts"
+address = "https://www.chase.com/digital/alerts"
+
+[[task]]
+id = "unsubscribe"
+covered = false
+
+[[task]]
+id = "delete-account"
+covered = false

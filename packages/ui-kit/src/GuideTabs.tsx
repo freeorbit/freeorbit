@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Icon } from "./Icon.tsx";
 import styles from "./GuideTabs.module.css";
@@ -17,13 +17,15 @@ export interface GuideTabsProps {
   /** Given when the user may add a task of their own. A blank name is the plugin's to refuse. */
   onAdd?: (name: string) => void;
   busy?: boolean;
+  /** The open tab's guide. Given, the tabs and the guide are one bordered box, and the guide scrolls under the tabs above the breakpoint. */
+  children?: ReactNode;
 }
 
 /**
  * A guide's task tabs (APP-24): each tab is a guide of its own, which the
  * plugin draws below. "Add a task" opens a name field in the row.
  */
-export function GuideTabs({ tabs, active, onSelect, onAdd, busy = false }: GuideTabsProps) {
+export function GuideTabs({ tabs, active, onSelect, onAdd, busy = false, children }: GuideTabsProps) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
 
@@ -33,7 +35,7 @@ export function GuideTabs({ tabs, active, onSelect, onAdd, busy = false }: Guide
     setAdding(false);
   }
 
-  return (
+  const row = (
     <div className={styles.row}>
       <div className={styles.tabs} role="tablist" aria-label="Tasks">
         {tabs.map((tab) => (
@@ -80,6 +82,15 @@ export function GuideTabs({ tabs, active, onSelect, onAdd, busy = false }: Guide
             Add a task
           </button>
         ))}
+    </div>
+  );
+  if (children === undefined) return row;
+  return (
+    <div className={styles.box}>
+      {row}
+      <div className={styles.body} role="tabpanel">
+        {children}
+      </div>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use freeorbit_uplink::{Catalog, GuideSection};
+use freeorbit_uplink::{suggest_category, Catalog, Category, GuideSection};
 use serde::Serialize;
 
 use crate::cli::Report;
@@ -98,6 +98,25 @@ pub struct Assessment {
     pub addresses: Vec<String>,
     /// A new service's mail kinds, for its category (GM-14). Empty otherwise.
     pub kinds: Vec<String>,
+    /// The category, when it is known before the model: the catalog's, the
+    /// one the mail kinds settle, or the one the categorise step picked.
+    pub category: Option<Category>,
+    /// Messages from it in the approved list. It only orders the queue, and
+    /// never reaches a request, the state file, or a service file.
+    pub messages: u64,
+}
+
+/// The tasks the model is asked for a service in this category (decided
+/// 2026-11-07): Change email in full for all but Newsletters, Other emails as
+/// one line where a service keeps other addresses, and nothing for a
+/// newsletter, whose Unsubscribe link comes from the user's own mail. With no
+/// category yet, the model picks it and writes Change email.
+pub fn tasks_for(category: Option<Category>) -> Vec<&'static str> {
+    match category {
+        Some(Category::Newsletters) => Vec::new(),
+        Some(Category::Shopping | Category::Unsorted) | None => vec!["change-email"],
+        Some(_) => vec!["change-email", "other-emails"],
+    }
 }
 
 /// One row of `status`.
@@ -154,12 +173,16 @@ pub fn assess(
 ) -> Vec<Assessment> {
     let mut rows: BTreeMap<String, Assessment> = BTreeMap::new();
     for service in catalog.services() {
-        let reasons = guide_reasons(
+        let mut reasons = guide_reasons(
             &service.sections,
             service.checked.as_deref(),
             state.service.get(&service.id),
             today,
         );
+        // A newsletter needs a file and no guide (decided 2026-11-07).
+        if service.category == Category::Newsletters {
+            reasons.retain(|reason| *reason != Reason::NoGuide);
+        }
         let row = Assessment {
             id: service.id.clone(),
             name: service.name.clone(),
@@ -168,17 +191,26 @@ pub fn assess(
             domains: Vec::new(),
             addresses: Vec::new(),
             kinds: Vec::new(),
+            category: Some(service.category),
+            messages: 0,
         };
         rows.insert(service.id.clone(), row);
     }
     let mut taken: BTreeSet<String> = rows.keys().cloned().collect();
+    let picked = repo.picked_categories();
     for candidate in candidates {
         match known_service(catalog, candidate) {
-            Some(id) => add_lacking(rows.get_mut(&id), catalog, &id, candidate),
+            Some(id) => {
+                if let Some(row) = rows.get_mut(&id) {
+                    row.messages += candidate.messages;
+                }
+                add_lacking(rows.get_mut(&id), catalog, &id, candidate)
+            }
             None => {
                 if let Some(id) = new_service_id(&candidate.organization, &taken) {
                     taken.insert(id.clone());
-                    rows.insert(id.clone(), new_service(id, candidate));
+                    let chosen = picked.get(&id).and_then(|name| Category::parse(name));
+                    rows.insert(id.clone(), new_service(id, candidate, chosen));
                 }
             }
         }
@@ -291,7 +323,13 @@ fn add_lacking(row: Option<&mut Assessment>, catalog: &Catalog, id: &str, candid
     }
 }
 
-fn new_service(id: String, candidate: &Candidate) -> Assessment {
+fn new_service(id: String, candidate: &Candidate, picked: Option<Category>) -> Assessment {
+    let kinds: BTreeSet<String> = candidate.kinds.iter().cloned().collect();
+    // List headers come with nearly any marketing mail, so a newsletter by
+    // the kinds alone goes to the categorise step to be sure (decided
+    // 2026-11-07). The app keeps GM-14's rule.
+    let from_kinds = suggest_category(&kinds)
+        .filter(|category| !matches!(category, Category::Unsorted | Category::Newsletters));
     Assessment {
         id,
         name: candidate.name.clone(),
@@ -300,6 +338,8 @@ fn new_service(id: String, candidate: &Candidate) -> Assessment {
         domains: candidate.domains.clone(),
         addresses: Vec::new(),
         kinds: candidate.kinds.clone(),
+        category: from_kinds.or(picked),
+        messages: candidate.messages,
     }
 }
 
@@ -313,6 +353,8 @@ fn draft_only(id: &str) -> Assessment {
         domains: Vec::new(),
         addresses: Vec::new(),
         kinds: Vec::new(),
+        category: None,
+        messages: 0,
     }
 }
 

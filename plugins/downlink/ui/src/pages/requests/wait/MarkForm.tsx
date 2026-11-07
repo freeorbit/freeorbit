@@ -73,7 +73,7 @@ export function MarkForm({
       <div className={styles.label}>Mark what {name} did</div>
       <div className={styles.buttons}>
         {shown.map((mark) => (
-          <Button key={mark.kind} className={styles.compact} variant={kind === mark.kind ? "primary" : "quiet"} disabled={busy} onClick={() => choose(mark.kind)}>
+          <Button key={mark.kind} size="small" variant={kind === mark.kind ? "primary" : "quiet"} disabled={busy} onClick={() => choose(mark.kind)}>
             {mark.label}
           </Button>
         ))}

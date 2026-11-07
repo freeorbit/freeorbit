@@ -412,12 +412,12 @@ function SectionEditor({
             {summary && <span className={styles.holds}>{summary}</span>}
           </>
         )}
-        <button type="button" className={styles.arrow} aria-label={`Move ${name} up`} disabled={first} onClick={() => onMove(-1)}>
+        <Button size="square" aria-label={`Move ${name} up`} disabled={first} onClick={() => onMove(-1)}>
           ↑
-        </button>
-        <button type="button" className={styles.arrow} aria-label={`Move ${name} down`} disabled={last} onClick={() => onMove(1)}>
+        </Button>
+        <Button size="square" aria-label={`Move ${name} down`} disabled={last} onClick={() => onMove(1)}>
           ↓
-        </button>
+        </Button>
         <button type="button" className={styles.quiet} onClick={onRemove}>
           Remove
         </button>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-import { Icon, Status, useCloseOnOutside } from "@freeorbit/ui-kit";
+import { Button, Icon, Status, useCloseOnOutside } from "@freeorbit/ui-kit";
 import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
 
 import styles from "./ChecklistControls.module.css";
@@ -86,17 +86,16 @@ export function FilterMenu({
 
   return (
     <div className={styles.menuBox} ref={box}>
-      <button
-        type="button"
-        className={styles.filterButton}
+      <Button
+        size="small"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={label}
         onClick={() => setOpen((shown) => !shown)}
       >
-        <span>{current}</span>
-        <span className={styles.caret} aria-hidden="true" />
-      </button>
+        {current}
+        <Icon name="expanded" size="small" />
+      </Button>
       {open && (
         <div role="menu" className={styles.menu} aria-label={label}>
           {options.map((option) => (
@@ -137,24 +136,12 @@ export function Arrows({
 }) {
   return (
     <span className={styles.arrows}>
-      <button
-        type="button"
-        className={styles.arrow}
-        aria-label={`Move ${what} earlier`}
-        disabled={busy || !canEarlier}
-        onClick={() => onMove("earlier")}
-      >
+      <Button size="square" aria-label={`Move ${what} earlier`} disabled={busy || !canEarlier} onClick={() => onMove("earlier")}>
         ↑
-      </button>
-      <button
-        type="button"
-        className={styles.arrow}
-        aria-label={`Move ${what} later`}
-        disabled={busy || !canLater}
-        onClick={() => onMove("later")}
-      >
+      </Button>
+      <Button size="square" aria-label={`Move ${what} later`} disabled={busy || !canLater} onClick={() => onMove("later")}>
         ↓
-      </button>
+      </Button>
     </span>
   );
 }

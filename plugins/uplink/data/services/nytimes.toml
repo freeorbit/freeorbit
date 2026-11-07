@@ -1,8 +1,8 @@
-# Newsletters. Matched on the sender domain.
+# Subscriptions. Matched on the sender domain.
 
 id = "nytimes"
 name = "The New York Times"
-category = "newsletters"
+category = "subscriptions"
 domains = ["nytimes.com"]
 checked = "2026-11-02"
 

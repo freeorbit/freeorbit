@@ -20,9 +20,8 @@ use crate::response::MAX_RESPONSE_BYTES;
 /// The model's system prompt, in place of the agent's own, so it knows only
 /// this job.
 pub const INSTRUCTIONS: &str = include_str!("../prompt.md");
-/// All it may use. There is no file tool and no shell.
-const TOOLS: &str = "WebSearch,WebFetch";
-const MODEL: &str = "sonnet";
+/// The categorise step's system prompt (decided 2026-11-07).
+pub const SORT_INSTRUCTIONS: &str = include_str!("../categorise.md");
 /// A stop for a batch that goes wrong. A batch of 5 cost $0.39.
 const BUDGET: &str = "1";
 /// How much of a model's explanation the log shows.
@@ -138,10 +137,36 @@ pub fn run_plan(repo: &Repo, plan: &PlanReport, step: &dyn ModelStep) -> Result<
     Ok(report)
 }
 
-/// The model step through the `claude` command, in a new empty folder only
-/// this account can open, with no settings, skills, servers, or saved session,
-/// and no system prompt but ours.
-pub struct ClaudeCode;
+/// One model through the `claude` command, in a new empty folder only this
+/// account can open, with no settings, skills, servers, or saved session, and
+/// no system prompt but ours.
+#[derive(Debug, Clone, Copy)]
+pub struct ClaudeCode {
+    pub model: &'static str,
+    pub system: &'static str,
+    /// What it may use: web search and fetch for the guides, nothing for
+    /// sorting. It never has a file tool or a shell.
+    pub tools: &'static str,
+    /// Thinking off, for a step where it adds nothing but cost.
+    pub quick: bool,
+}
+
+impl ClaudeCode {
+    /// Sonnet writes the guides from the service's own pages.
+    pub const WRITE: Self = Self {
+        model: "sonnet",
+        system: INSTRUCTIONS,
+        tools: "WebSearch,WebFetch",
+        quick: false,
+    };
+    /// Haiku places services in a category from name and domain alone.
+    pub const SORT: Self = Self {
+        model: "haiku",
+        system: SORT_INSTRUCTIONS,
+        tools: "",
+        quick: true,
+    };
+}
 
 impl ModelStep for ClaudeCode {
     fn ask(&self, prompt: &str) -> Result<String> {
@@ -149,11 +174,26 @@ impl ModelStep for ClaudeCode {
             .prefix("freeorbit-catalog-")
             .tempdir()
             .map_err(|_| CatalogError::new("The model's folder could not be made."))?;
-        let ran = Command::new("claude")
+        let mut command = Command::new("claude");
+        if self.quick {
+            command.env("MAX_THINKING_TOKENS", "0");
+        }
+        command
             .current_dir(folder.path())
-            .args(["-p", prompt, "--model", MODEL, "--output-format", "json"])
-            .args(["--system-prompt", INSTRUCTIONS.trim()])
-            .args(["--tools", TOOLS, "--allowedTools", TOOLS])
+            .args([
+                "-p",
+                prompt,
+                "--model",
+                self.model,
+                "--output-format",
+                "json",
+            ])
+            .args(["--system-prompt", self.system.trim()])
+            .args(["--tools", self.tools]);
+        if !self.tools.is_empty() {
+            command.args(["--allowedTools", self.tools]);
+        }
+        let ran = command
             .args(["--setting-sources", "", "--strict-mcp-config"])
             .args(["--disable-slash-commands", "--no-session-persistence"])
             .args(["--max-budget-usd", BUDGET])
@@ -161,7 +201,7 @@ impl ModelStep for ClaudeCode {
         let _ = folder.close();
         match ran {
             Ok(done) if done.status.success() => {
-                log_cost(&done.stdout);
+                log_cost(self.model, &done.stdout);
                 claude_result(&done.stdout)
                     .ok_or_else(|| CatalogError::new("The model step gave no reply."))
             }
@@ -185,7 +225,7 @@ impl ModelStep for ClaudeCode {
 /// Add one line to `.cache/catalog/costs.log`: the time, the model, the
 /// cost `claude` counted, and the tokens it wrote, so estimates can be
 /// measured against what runs cost. A line that cannot be written is skipped.
-fn log_cost(stdout: &[u8]) {
+fn log_cost(model: &str, stdout: &[u8]) {
     use std::io::Write;
     let Ok(value) = serde_json::from_slice::<Value>(stdout) else {
         return;
@@ -203,7 +243,7 @@ fn log_cost(stdout: &[u8]) {
         .map_or(0, |since| since.as_secs());
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../../../.cache/catalog/costs.log");
-    let line = format!("{seconds}\t{MODEL}\t{cost:.4}\t{written}\n");
+    let line = format!("{seconds}\t{model}\t{cost:.4}\t{written}\n");
     let _ = std::fs::create_dir_all(path.parent().unwrap_or(&path));
     let _ = std::fs::OpenOptions::new()
         .create(true)

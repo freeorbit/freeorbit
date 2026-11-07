@@ -64,7 +64,14 @@ fn web_link(link: &str) -> Option<UnsubscribeLink> {
     let lower = link.to_ascii_lowercase();
     let rest = lower.strip_prefix("https://")?;
     let authority = rest.split(['/', '?', '#']).next()?;
-    if authority.is_empty() || authority.contains('@') {
+    // A host of letters, digits, dots and hyphens, and an optional port: a
+    // browser reads `\`, `%`, or a user part in a way this split does not
+    // (SEC-052, SEC-055).
+    let (name, port) = authority.split_once(':').unwrap_or((authority, ""));
+    let plain_name = name
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || ".-".contains(c));
+    if name.is_empty() || !plain_name || !port.chars().all(|c| c.is_ascii_digit()) {
         return None;
     }
     let host = authority
@@ -89,13 +96,15 @@ fn mail_link(link: &str) -> Option<UnsubscribeLink> {
     let body = &link["mailto:".len()..];
     let (address, query) = body.split_once('?').unwrap_or((body, ""));
     let (local, domain) = address.split_once('@')?;
+    // No `%` on either side: a mail app decodes `%40` and `%2C` into more
+    // recipients (SEC-053, SEC-056).
     let plain = |part: &str| {
         !part.is_empty()
             && part
                 .chars()
-                .all(|c| c.is_ascii_alphanumeric() || "._+-%".contains(c))
+                .all(|c| c.is_ascii_alphanumeric() || "._+-".contains(c))
     };
-    if !plain(local) || !plain(domain) || domain.contains('%') {
+    if !plain(local) || !plain(domain) {
         return None;
     }
     // Only subject and body, and only already-encoded safe characters.
@@ -457,12 +466,19 @@ mod tests {
             "https://list.test/no-brackets",
             "<https://bank.test@evil.test/u>",
             "<https://list.test/u/\u{7}abc>",
+            "<https://evil.test\\.list.test/u>",
+            "<https://evil.test%2F.list.test/u>",
+            "<https://list.test:80x/u>",
         ] {
             assert!(links(value).is_empty(), "{value}");
         }
         assert_eq!(
             links("< https://list.test/u/abc >"),
             ["https://list.test/u/abc"]
+        );
+        assert_eq!(
+            links("<https://list.test:443/u>"),
+            ["https://list.test:443/u"]
         );
         let long = format!("<https://list.test/{}>", "a".repeat(2049));
         assert!(links(&long).is_empty(), "past MAX_LINK");
@@ -477,6 +493,10 @@ mod tests {
         assert!(
             links("<mailto:a@list.test,b@evil.test>").is_empty(),
             "one recipient only"
+        );
+        assert!(
+            links("<mailto:b%40evil.test%2Ca@list.test>").is_empty(),
+            "no encoded extra recipient"
         );
         assert!(links("<mailto:nobody>").is_empty());
     }

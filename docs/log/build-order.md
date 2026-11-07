@@ -13,7 +13,7 @@ Each area has a row in this table and its own file in [build-order/](build-order
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
-| [Uplink](build-order/uplink.md) | Done 2026-11-07 | Done 2026-11-07 | Done 2026-11-02 | In progress: chunk 35b next |
+| [Uplink](build-order/uplink.md) | Done 2026-11-07 | Done 2026-11-07 | Done 2026-11-02 | Done 2026-11-07 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-06 |
 
 ## Chunks
@@ -34,7 +34,8 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 35b. Catalog tool by category | GM-14, GM-16, GM-34 | Uplink | The catalog tool categorises each service first, orders the queue by category and then mail, and asks only the tasks a category gets, with Other emails as one line. | None | Not started | After chunk 35 (decided 2026-11-07). The D20 check that the shipped catalog covers no Delete account and keeps Other emails to one line waits for this chunk, which rewrites the shipped guides. |
+| 35d. Shared controls | APP-24, APP-25 | App | Fields (text, area, date), choices (checkbox, option card, segmented), menus and tabs, and boxes and rows as ui-kit pieces, with every page in the app, Uplink, and Downlink moved onto them. Prepare's help under its title, Downlink's overview blocks filling the grid, and the Catalog and Downlink frames brought up to the app. | None | Not started | After 35c (2026-11-08). |
+| 35e. Reaches and scenarios | APP-24 | App | Each screen's Reach lands on its frame's state: Settings' assistant, the Move steps, the overviews, the scan, and the Accounts guides, with the scenarios they need. Then a deep screen review. | None | Not started | After 35d (2026-11-08). |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 
 ## Area details

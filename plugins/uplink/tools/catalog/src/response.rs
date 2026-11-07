@@ -102,11 +102,15 @@ pub struct Response {
     /// Anything Ken should read in review.
     #[serde(default)]
     pub notes: String,
-    pub suggested: Suggested,
+    /// Set by the tool from the category, so a response leaves it out.
+    #[serde(default)]
+    pub suggested: Option<Suggested>,
     /// The service's help page, shown on a task the pages do not cover.
     #[serde(default)]
     pub help: Option<String>,
-    /// Each of the other three tasks, once.
+    /// Each other task the request asked, once. A request that asked only
+    /// Change email may leave it out.
+    #[serde(default)]
     pub other_tasks: Vec<WireTask>,
 }
 
@@ -137,17 +141,14 @@ pub const RESPONSE_SHAPE: &str = r#"{
   "sign_in_email": "covered, no-setting, or not-in-sources",
   "off_domain_reason": "why no source is on the service's domains, only when none is",
   "notes": "anything the reviewer should know",
-  "suggested": "change-email, unsubscribe, or none",
   "help": "https://help.service.test/, only when a task is not covered",
   "other_tasks": [
     {
       "task": "other-emails",
       "coverage": "covered",
-      "sections": [{ "heading": "Alert and billing addresses", "steps": ["One action per step."] }],
+      "sections": [{ "heading": "Alert addresses", "text": "One sentence on where to change them.", "links": [{ "label": "Alerts", "address": "https://help.service.test/alerts" }] }],
       "sources": [{ "label": "Alerts help", "address": "https://help.service.test/alerts" }]
-    },
-    { "task": "unsubscribe", "coverage": "not-in-sources" },
-    { "task": "delete-account", "unchanged": true, "sources": [{ "label": "Closing", "address": "https://help.service.test/close" }] }
+    }
   ]
 }"#;
 
@@ -219,9 +220,8 @@ mod tests {
         let response = Response::parse(&shape).unwrap();
         assert_eq!(response.sections.len(), 2);
         assert_eq!(response.sign_in_email, SignInEmail::Covered);
-        assert_eq!(response.suggested, Suggested::Unsubscribe);
-        assert_eq!(response.other_tasks.len(), 3);
-        assert!(response.other_tasks[2].unchanged);
+        assert_eq!(response.suggested, None);
+        assert_eq!(response.other_tasks.len(), 1);
     }
 
     #[test]

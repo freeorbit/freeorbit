@@ -7,7 +7,7 @@ import {
   type MoveProvider,
   type MoveView,
 } from "@freeorbit/plugin-client";
-import { Button, Pill } from "@freeorbit/ui-kit";
+import { Button, Icon, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../ConnectForm.tsx";
@@ -59,6 +59,7 @@ export function CopyMail({
         {copy.phase === "running" && (
           <span className={styles.headAction}>
             <Button onClick={() => void run(async () => (await unwrap(commands.pauseJobs(PLUGIN)), unwrap(commands.uplinkMoveState())))}>
+              <Icon name="pause" size="small" />
               Pause
             </Button>
           </span>

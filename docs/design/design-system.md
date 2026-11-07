@@ -166,6 +166,10 @@ Lucide (`lucide-react`), line icons with a 1.75 stroke.
 
 A screen is built from these. A dashboard is these pieces on one screen. A new piece needs a reason.
 
+- Each piece is drawn once, in the ui-kit, and the app and every plugin use it from there (CS-SHARE, 2026-11-08). A page does not draw its own button, field, choice, menu, tab, or box, or resize one with its own class. A size or a state a piece lacks is added to the piece.
+- In the frames, one control is drawn one way: the same words carry the same icons in every frame.
+- `pnpm check` runs `pnpm design:controls`, which fails on a page style that draws its own framed control and on a control drawn two ways in the frames. A deliberate exception goes in `tools/design/controls-allow.json` with its reason.
+
 | Piece | What it holds | Breeze form |
 | --- | --- | --- |
 | Shell sidebar | Installed plugins, Catalog, and Settings. | Places panel: 22px icons, the selection as a tinted fill with an accent border, section names in grey and normal case. |

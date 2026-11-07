@@ -4,15 +4,15 @@ import {
   commands,
   errorText,
   unwrap,
+  useHiddenHelp,
   usePolled,
   type ScanStatus,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { ErrorLine, PartHeader, Pill, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, HelpStrip, Icon, PartHeader, Pill, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { checklistLabel } from "../../format.ts";
-import { StepHelp } from "../../StepHelp.tsx";
 import { accountsPart } from "../overviewParts.ts";
 import { Checklist } from "./Checklist.tsx";
 import { ScanTab } from "./ScanTab.tsx";
@@ -25,7 +25,8 @@ import styles from "./Accounts.module.css";
 
 type Tab = "checklist" | "scan" | "contacts";
 
-const TABS: Tab[] = ["checklist", "scan", "contacts"];
+// Scan comes first, as the move does: the checklist fills from it (decided 2026-11-08).
+const TABS: Tab[] = ["scan", "checklist", "contacts"];
 
 const CHECKLIST_HELP =
   "Change the email on each service yourself, then mark what you did. Groups, the order, and the task tags are a suggestion: change any of them.";
@@ -84,7 +85,7 @@ function Note({ note }: { note: TabNote }) {
   return <span className={styles.tabStatus}>{note.state ? <Status state={note.state}>{note.text}</Status> : note.text}</span>;
 }
 
-// gm-accounts. Three tabs: the scan, the checklist, and telling contacts (GM-13 to GM-20, GM-27, GM-31, GM-32).
+// gm-accounts. Three tabs: the scan, the checklist, and telling contacts, in that order (GM-13 to GM-20, GM-27, GM-31, GM-32).
 export function Accounts() {
   const [tab, setTab] = useSavedTab();
   const [status, setStatus] = useState<ScanStatus | null>(null);
@@ -108,6 +109,7 @@ export function Accounts() {
   const services = status?.services ?? [];
   const part = accountsPart(services, status?.phase, tell);
   const tellSummary = tellStatus(tell);
+  const help = useHiddenHelp(PLUGIN, "accounts.checklist");
 
   return (
     <div className={styles.page}>
@@ -118,26 +120,35 @@ export function Accounts() {
         pill={<Pill tone={part.state}>{part.status}</Pill>}
       />
       <div className={styles.tabs} role="tablist">
-        <button type="button" role="tab" aria-selected={tab === "checklist"} onClick={() => setTab("checklist")}>
-          Checklist
-          <Note note={checklistLabel(services) ? { text: checklistLabel(services).trim() } : null} />
-        </button>
         <button type="button" role="tab" aria-selected={tab === "scan"} onClick={() => setTab("scan")}>
           Scan
           <Note note={status ? scanNote(phase, status.done, status.total) : null} />
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "checklist"} onClick={() => setTab("checklist")}>
+          Checklist
+          <Note note={checklistLabel(services) ? { text: checklistLabel(services).trim() } : null} />
         </button>
         <button type="button" role="tab" aria-selected={tab === "contacts"} onClick={() => setTab("contacts")}>
           Tell your contacts
           <Note note={tellNote(tellSummary)} />
         </button>
-        {services.length > 0 && (
-          <span className={styles.tabActions}>
-            {sendTo.buttons}
-            <button type="button" className={styles.export} onClick={() => void actions.exportChecklist()} disabled={busy}>
-              Export
-            </button>
-          </span>
-        )}
+        <span className={styles.tabActions}>
+          {/* A hidden help strip comes back from the end of the tab row, as gm-accounts-help-hidden draws it. */}
+          {tab === "checklist" && help.hidden && (
+            <Button variant="text" size="small" onClick={() => void help.set(false)}>
+              About this step
+            </Button>
+          )}
+          {services.length > 0 && (
+            <>
+              {sendTo.buttons}
+              <Button size="small" onClick={() => void actions.exportChecklist()} disabled={busy}>
+                <Icon name="export" size="small" />
+                Export
+              </Button>
+            </>
+          )}
+        </span>
       </div>
       {sendTo.line}
       {actions.saved && (
@@ -160,9 +171,11 @@ export function Accounts() {
 
       {tab === "checklist" && (
         <section className={styles.checklist}>
-          <StepHelp stepId="accounts.checklist" title="About the checklist">
-            {CHECKLIST_HELP}
-          </StepHelp>
+          {help.hidden === false && (
+            <HelpStrip title="About the checklist" hidden={false} onHide={() => void help.set(true)} onShow={() => void help.set(false)}>
+              {CHECKLIST_HELP}
+            </HelpStrip>
+          )}
           {services.length === 0 ? (
             <p>The checklist fills in as the scan goes.</p>
           ) : (

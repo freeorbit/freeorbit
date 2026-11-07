@@ -3,6 +3,7 @@
 
 use crate::accept::accept;
 use crate::apply::apply;
+use crate::categorise::categorise;
 use crate::check::check;
 use crate::cli::Report;
 use crate::dates::today;
@@ -45,6 +46,14 @@ impl App<'_> {
     }
 
     fn plan(&mut self, day: &str) -> String {
+        // Categories first, so each request asks the tasks its category gets.
+        let mut said = String::new();
+        if let Some(sorter) = self.sorter {
+            match categorise(&self.repo, sorter, day) {
+                Ok(report) => said.push_str(&report.plain()),
+                Err(err) => return err.to_string(),
+            }
+        }
         let options = PlanOptions {
             only: self.chosen.clone(),
             ..PlanOptions::default()
@@ -52,9 +61,9 @@ impl App<'_> {
         match plan(&self.repo, &options, day) {
             Ok(report) => {
                 self.batches = report.batches.clone();
-                report.plain()
+                said + &report.plain()
             }
-            Err(err) => err.to_string(),
+            Err(err) => said + &err.to_string(),
         }
     }
 

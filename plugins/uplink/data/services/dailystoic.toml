@@ -1,0 +1,5 @@
+id = "dailystoic"
+name = "Dailystoic"
+category = "newsletters"
+domains = ["dailystoic.com"]
+checked = "2026-11-07"

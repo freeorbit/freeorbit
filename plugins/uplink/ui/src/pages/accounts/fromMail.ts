@@ -16,7 +16,8 @@ export function linkParts(link: string): LinkParts {
   const web = link.toLowerCase().startsWith("https://");
   if (web) {
     const rest = link.slice("https://".length);
-    const end = rest.search(/[/?#]/);
+    // `\` ends the host as a browser reads it; the backend refuses such a link anyway (SEC-055).
+    const end = rest.search(/[/?#\\]/);
     const host = end === -1 ? rest : rest.slice(0, end);
     return { web, before: "https://", host, after: end === -1 ? "" : rest.slice(end) };
   }

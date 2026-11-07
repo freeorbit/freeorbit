@@ -103,15 +103,14 @@ export function ConnectForm({
         )}
         {appPasswordPage && (
           <div className={styles.formWide}>
-            <button
-              type="button"
-              className={styles.link}
+            <Button
+              size="small"
               title={appPasswordPage}
               onClick={() => void openWebAddress(appPasswordPage)}
             >
               Make an app password at {site}
-              <Icon name="external" />
-            </button>
+              <Icon name="external" size="small" />
+            </Button>
           </div>
         )}
       </div>

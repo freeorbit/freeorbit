@@ -19,19 +19,18 @@
 
 .toolbar {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-2);
   margin-bottom: var(--space-2);
   padding: 2px 2px 2px var(--space-2);
 }
 
-.toolbarMain {
+/* gm-accounts: the order's name, with Reorder at the end of its row. */
+.orderRow {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
 .filters {
@@ -70,34 +69,6 @@
   margin-left: auto;
 }
 
-.quiet {
-  margin-left: auto;
-}
-
-.quiet,
-.done {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-small);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-small);
-  padding: 4px 10px;
-  cursor: pointer;
-}
-
-.quiet:hover {
-  border-color: var(--color-border-strong);
-}
-
-.done {
-  border-color: var(--color-accent);
-  border-radius: var(--radius);
-  background: var(--color-border);
-  font-size: var(--font-size-body);
-  padding: 6px 14px;
-}
-
 .reorderNote {
   margin: 0 0 var(--space-1) var(--space-2);
   color: var(--color-text-muted);
@@ -131,20 +102,6 @@
 
 .reorderSelected {
   background: var(--color-surface-raised);
-}
-
-.link {
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: var(--font-size-small);
-  padding: 0;
-  cursor: pointer;
-}
-
-.link:hover {
-  color: var(--color-accent-strong);
 }
 
 .group {
@@ -200,7 +157,15 @@
   cursor: pointer;
 }
 
-.groupToggle:hover .groupLabel {
+.groupToggle:hover .reorderLabel {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.groupLabel {
   color: var(--color-text-secondary);
 }
 

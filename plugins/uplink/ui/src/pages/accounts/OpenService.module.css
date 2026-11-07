@@ -1,33 +1,11 @@
 /* The open service beside the checklist: its head and the status buttons. */
-.statusBlock {
-  margin-top: var(--space-5);
-}
 
-.statusActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 
-.statusButton {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface-raised);
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--font-size-body);
-  padding: 6px 12px;
-  cursor: pointer;
-}
 
-.statusButton[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  color: var(--color-text);
-}
 
-.statusButton:disabled {
-  cursor: default;
-  opacity: 0.7;
+
+.remove {
+  margin-left: auto;
 }
 
 .statusFoot {
@@ -44,39 +22,12 @@
   font-size: var(--font-size-small);
 }
 
-.next {
-  flex: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-body);
-  padding: 6px 12px;
-  cursor: pointer;
-}
 
-.next:hover {
-  border-color: var(--color-border-strong);
-}
 
-.remove {
-  margin-left: auto;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-small);
-  padding: 4px 10px;
-  cursor: pointer;
-}
 
-.remove:hover {
-  border-color: var(--color-accent);
-}
 
 .detailHead {
+  flex: none;
   flex-wrap: wrap;
   display: flex;
   align-items: center;
@@ -86,7 +37,7 @@
 
 .detailTitle {
   margin: 0;
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-lead);
   font-weight: 600;
 }
 

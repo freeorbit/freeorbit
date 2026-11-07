@@ -4,7 +4,7 @@
 
 use serde::Serialize;
 
-use freeorbit_uplink::{Catalog, Category, TaskGuide};
+use freeorbit_uplink::{Catalog, Category, TaskGuide, TaskId};
 
 use crate::checks::{check_response, CheckedResponse, Subject};
 use crate::cli::Report;
@@ -16,7 +16,7 @@ use crate::request::Request;
 use crate::response::{Response, MAX_RESPONSE_BYTES};
 use crate::service_file::GuideFile;
 use crate::state::{CatalogState, EntryState, ServiceEntry};
-use crate::status::{assess, Assessment};
+use crate::status::{assess, Assessment, Reason};
 
 /// One id that did not pass, and why.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -38,6 +38,9 @@ pub struct DraftWritten {
 pub struct ApplyReport {
     /// Services whose file gained a domain or address, with no model.
     pub domains_added: Vec<String>,
+    /// New newsletters given a draft file with no guide, and no model, for
+    /// Ken to accept in Review (decided 2026-11-07).
+    pub filed: Vec<String>,
     pub drafts: Vec<DraftWritten>,
     pub failed: Vec<Failure>,
 }
@@ -45,6 +48,11 @@ pub struct ApplyReport {
 impl Report for ApplyReport {
     fn plain(&self) -> String {
         let mut out = String::new();
+        for id in &self.filed {
+            out.push_str(&format!(
+                "{id}: a newsletter, kept as a draft with no guide for step 4\n"
+            ));
+        }
         for id in &self.domains_added {
             out.push_str(&format!("{id}: new domains added to its file\n"));
         }
@@ -77,6 +85,7 @@ impl Report for ApplyReport {
 pub fn apply(repo: &Repo, pages: &dyn Pages, today: &str) -> Result<ApplyReport> {
     let mut report = ApplyReport::default();
     add_domains(repo, today, &mut report)?;
+    file_newsletters(repo, today, &mut report)?;
     let catalog = repo.catalog()?;
     let mut state = CatalogState::load(repo, &catalog)?;
     let files = repo.service_files()?;
@@ -133,6 +142,15 @@ fn draft_one(
     let response = Response::parse(&text)
         .map_err(|err| CatalogError::new(format!("It does not fit the response shape: {err}.")))?;
     let current = GuideFile::from_catalog(catalog, id);
+    // An old request names no tasks: it asked all four.
+    let asked: Vec<String> = if request.tasks.is_empty() {
+        TaskId::ALL
+            .iter()
+            .map(|task| task.id().to_owned())
+            .collect()
+    } else {
+        request.tasks.clone()
+    };
     let subject = Subject {
         id,
         domains: current
@@ -140,6 +158,7 @@ fn draft_one(
             .map_or(&request.domains, |guide| &guide.domains),
         current: current.as_ref(),
         decided: request.category.as_deref(),
+        asked: &asked,
     };
     let passed = check_response(&response, subject, pages)?;
     let guide = draft_guide(id, current, &request, &passed, today);
@@ -247,6 +266,61 @@ fn add_domains(repo: &Repo, today: &str, report: &mut ApplyReport) -> Result<()>
             }
         }
     }
+    Ok(())
+}
+
+/// Give each new newsletter a draft service file: its name, domains, and
+/// category, with no guide, since its Unsubscribe link comes from the user's
+/// own mail (GM-16). It needs no model, and Ken accepts it in Review.
+fn file_newsletters(repo: &Repo, today: &str, report: &mut ApplyReport) -> Result<()> {
+    let candidates = repo.approved_candidates()?;
+    if candidates.is_empty() {
+        return Ok(());
+    }
+    let catalog = repo.catalog()?;
+    let state = CatalogState::load(repo, &catalog)?;
+    let rows = assess(repo, &catalog, &state, &candidates, today);
+    let new_newsletters = rows.iter().filter(|row| {
+        row.category == Some(Category::Newsletters)
+            && row.reasons.contains(&Reason::NoFile)
+            && row.state != crate::status::ServiceState::Draft
+    });
+    let mut state = state;
+    for row in new_newsletters {
+        let guide = GuideFile {
+            id: row.id.clone(),
+            name: row.name.trim().to_owned(),
+            category: Category::Newsletters.id().to_owned(),
+            domains: row.domains.clone(),
+            addresses: Vec::new(),
+            checked: None,
+            sources: Vec::new(),
+            sections: Vec::new(),
+            tasks: Vec::new(),
+            suggested: None,
+            help: None,
+        };
+        let filed = guide.render(None).and_then(|text| {
+            guide.prove_loads(&text, &repo.service_files()?)?;
+            write_file(&repo.draft_file(&guide.id), &text)?;
+            DraftRecord {
+                sources: Vec::new(),
+                notes: "A newsletter: its file has no guide, and its Unsubscribe link comes from the user's mail.".to_owned(),
+            }
+            .write(repo, &guide.id)?;
+            state
+                .service
+                .entry(guide.id.clone())
+                .or_insert_with(|| ServiceEntry::new(EntryState::Draft))
+                .state = EntryState::Draft;
+            Ok(())
+        });
+        match filed {
+            Ok(()) => report.filed.push(row.id.clone()),
+            Err(reason) => report.failed.push(failure(row.id.clone(), &reason)),
+        }
+    }
+    state.save(repo)?;
     Ok(())
 }
 

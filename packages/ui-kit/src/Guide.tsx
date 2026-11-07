@@ -1,6 +1,7 @@
 import { Fragment, useState, type ReactNode } from "react";
 
 import { counted, shortDate } from "./format.ts";
+import { Button } from "./Button.tsx";
 import { Icon } from "./Icon.tsx";
 import styles from "./Guide.module.css";
 
@@ -100,16 +101,10 @@ export function Guide({ sections, onOpenLink, renderLink, stepsAction, footer }:
                 {section.links.length > 0 && !renderLink && (
                   <div className={styles.links}>
                     {section.links.map((link, n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        className={styles.link}
-                        title={link.address}
-                        onClick={() => onOpenLink?.(link.address)}
-                      >
+                      <Button key={n} size="small" wrap title={link.address} onClick={() => onOpenLink?.(link.address)}>
                         {link.label}
-                        <Icon name="external" />
-                      </button>
+                        <Icon name="external" size="small" />
+                      </Button>
                     ))}
                   </div>
                 )}

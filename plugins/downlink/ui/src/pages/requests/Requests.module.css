@@ -7,7 +7,6 @@
   container-type: inline-size;
 }
 
-
 .list {
   display: flex;
   flex: 1;
@@ -602,11 +601,6 @@ label.choice {
 }
 
 /* A compact button, as the frames draw the marks. */
-.compact {
-  min-height: 28px;
-  padding: 0 var(--space-2);
-  font-size: var(--font-size-small);
-}
 
 .duePreview {
   margin: 0;

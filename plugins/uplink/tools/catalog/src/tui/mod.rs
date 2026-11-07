@@ -46,8 +46,9 @@ pub fn can_open() -> bool {
 /// Draw and answer keys until the person quits.
 pub fn open(repo: Repo) -> Result<()> {
     let pages = HttpPages::default();
-    let model = ClaudeCode;
-    let mut app = App::new(repo, &pages, &model);
+    let model = ClaudeCode::WRITE;
+    let sorter = ClaudeCode::SORT;
+    let mut app = App::new(repo, &pages, &model).with_sorter(&sorter);
     let mut terminal = ratatui::init();
     let mouse = MouseCapture::start();
     let failed = |_| CatalogError::new("The terminal stopped answering.");

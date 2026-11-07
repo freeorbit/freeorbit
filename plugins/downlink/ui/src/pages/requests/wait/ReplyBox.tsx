@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openMailDraft, type RequestView } from "@freeorbit/plugin-client";
-import { Button } from "@freeorbit/ui-kit";
+import { Button, Icon } from "@freeorbit/ui-kit";
 
 import { dayMonth } from "../../dates.ts";
 import { today } from "../../today.ts";
@@ -78,6 +78,7 @@ export function ReplyBox({
                   })
                 }
               >
+                <Icon name="mailDraft" />
                 Open as a draft
               </Button>
             )}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { CategoryOption, FoundService, GmailServiceAdded, ListOrder } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, ListDetail, SectionLabel, SelectableRow } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, Icon, ListDetail, SelectableRow } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../format.ts";
 import { suggestedTag } from "./suggestedTag.ts";
@@ -94,6 +94,7 @@ export function Checklist({
     <>
       <Progress rows={rows} active={statusFilter} />
       <ListDetail
+        tight
         list={
           <div className={styles.listPanel} ref={panel}>
             <ChecklistToolbar
@@ -202,13 +203,13 @@ function ChecklistToolbar({
           <span className={styles.orderStrong}>{orderLabel}</span>
           <span className={styles.barActions}>
             {order === "yours" && (
-              <button type="button" className={styles.link} onClick={onReset} disabled={busy}>
+              <Button variant="text" size="small" onClick={onReset} disabled={busy}>
                 Use the suggested order
-              </button>
+              </Button>
             )}
-            <button type="button" className={styles.done} onClick={() => onReordering(false)}>
+            <Button size="small" onClick={() => onReordering(false)}>
               Done
-            </button>
+            </Button>
           </span>
         </div>
         <p className={styles.reorderNote}>Move a service, or a whole group.</p>
@@ -217,26 +218,27 @@ function ChecklistToolbar({
   }
   return (
     <div className={styles.toolbar}>
-      <div className={styles.toolbarMain}>
-        <div className={styles.filters}>
-          <FilterMenu
-            label="Category"
-            value={category}
-            options={[{ id: "all", label: "All categories" }, ...categories]}
-            onChange={onCategory}
-          />
-          <FilterMenu
-            label="Status"
-            value={status}
-            options={[{ id: "all", label: "All statuses" }, ...STATUS_COUNTS]}
-            onChange={onStatus}
-          />
-        </div>
-        <span className={styles.orderLabel}>{orderLabel}</span>
+      <div className={styles.filters}>
+        <FilterMenu
+          label="Category"
+          value={category}
+          options={[{ id: "all", label: "All categories" }, ...categories]}
+          onChange={onCategory}
+        />
+        <FilterMenu
+          label="Status"
+          value={status}
+          options={[{ id: "all", label: "All statuses" }, ...STATUS_COUNTS]}
+          onChange={onStatus}
+        />
       </div>
-      <button type="button" className={styles.quiet} onClick={() => onReordering(true)}>
-        Reorder
-      </button>
+      <div className={styles.orderRow}>
+        <span className={styles.orderLabel}>{orderLabel}</span>
+        <Button size="small" onClick={() => onReordering(true)}>
+          <Icon name="reorder" size="small" />
+          Reorder
+        </Button>
+      </div>
     </div>
   );
 }
@@ -274,7 +276,7 @@ function ServiceGroup({
     <div className={styles.group}>
       {reordering ? (
         <div className={styles.groupHead}>
-          <SectionLabel>{label}</SectionLabel>
+          <span className={styles.reorderLabel}>{label}</span>
           <Arrows
             what={`the ${group.label} group`}
             busy={busy}

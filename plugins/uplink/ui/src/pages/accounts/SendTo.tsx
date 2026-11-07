@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { onHandoverSent, openHandover, useHandoverTargets, type HandoverDone } from "@freeorbit/plugin-client";
-import { Icon } from "@freeorbit/ui-kit";
+import { Button, Icon } from "@freeorbit/ui-kit";
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -23,19 +23,18 @@ export function useSendTo(busy: boolean) {
     [],
   );
   const buttons = targets.map((target) => (
-    <button
+    <Button
       key={target.to}
-      type="button"
-      className={styles.export}
+      size="small"
       disabled={busy}
       onClick={() => {
         setSent(null);
         openHandover({ from: PLUGIN, to: target.to, kind: target.kind });
       }}
     >
-      <Icon name="forward" />
+      <Icon name="forward" size="small" />
       Send to {target.toName}
-    </button>
+    </Button>
   ));
   return { buttons, line: sent && <SentLine sent={sent} /> };
 }
@@ -52,15 +51,14 @@ function SentLine({ sent }: { sent: HandoverDone }) {
       <span className={styles.sentDetail}>
         {shortDate(sent.day)} · names and domains only. {sent.toName} shows which were new.
       </span>
-      <button
-        type="button"
-        className={styles.export}
+      <Button
+        size="small"
         onClick={() => {
           window.location.hash = `#/plugins/${sent.to}`;
         }}
       >
         Open {sent.toName}
-      </button>
+      </Button>
     </div>
   );
 }

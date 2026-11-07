@@ -39,24 +39,11 @@
 
 .tabActions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   align-self: center;
   gap: var(--space-2);
   margin-left: auto;
-}
-
-.export {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-small);
-  padding: 4px 10px;
-  cursor: pointer;
 }
 
 .saved {
@@ -64,10 +51,6 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
   overflow-wrap: anywhere;
-}
-
-.export:hover {
-  border-color: var(--color-accent);
 }
 
 .tabStatus {

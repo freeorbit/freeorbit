@@ -203,6 +203,7 @@ export function LetterStep({
           }
         >
           Next: send it
+          <Icon name="next" size="small" />
         </Button>
       </div>}
       <ErrorLine text={error} />

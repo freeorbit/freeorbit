@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, type CloseOutcome, type DefaultCheck, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
-import { ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Button, Choices, ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { shortDate } from "../../dates.ts";
 import { today } from "../../today.ts";
@@ -65,13 +65,13 @@ export function CloseDialog({
         <p className={styles.small}>It leaves the open list and the late list. Its history stays, and you can reopen it.</p>
         <div>
           <div className={requestStyles.label}>How did it end?</div>
-          <div className={styles.picks} role="group" aria-label="How did it end?">
+          <Choices label="How did it end?" tight>
             {(["done", "given-up"] as const).map((value) => (
-              <button key={value} type="button" className={styles.pick} aria-pressed={outcome === value} onClick={() => setOutcome(value)}>
+              <Button key={value} pressed={outcome === value} onClick={() => setOutcome(value)}>
                 {value === "done" ? "Done" : "Given up"}
-              </button>
+              </Button>
             ))}
-          </div>
+          </Choices>
         </div>
         <textarea
           className={requestStyles.correction}

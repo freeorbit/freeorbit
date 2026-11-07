@@ -10,7 +10,8 @@ use crate::error::{CatalogError, Result};
 use crate::repo::{write_if_changed, Repo};
 use crate::request::Request;
 use crate::state::CatalogState;
-use crate::status::{assess, ServiceState};
+use crate::status::{assess, Assessment, ServiceState};
+use freeorbit_uplink::Category;
 
 /// The batch size until a real batch measures it.
 pub const DEFAULT_BATCH: usize = 5;
@@ -100,8 +101,10 @@ pub fn plan(repo: &Repo, options: &PlanOptions, today: &str) -> Result<PlanRepor
     let mut waiting = Vec::new();
     for row in &rows {
         let wanted = only.is_empty() || only.contains(&row.id);
+        // A newsletter gets its file at apply, with no model (decided 2026-11-07).
         let needs_model = row.state != ServiceState::Draft
-            && row.reasons.iter().any(|reason| reason.needs_model());
+            && row.reasons.iter().any(|reason| reason.needs_model())
+            && !crate::status::tasks_for(row.category).is_empty();
         if !wanted || !needs_model {
             continue;
         }
@@ -111,6 +114,15 @@ pub fn plan(repo: &Repo, options: &PlanOptions, today: &str) -> Result<PlanRepor
             waiting.push(row);
         }
     }
+    // The most important first: categories by weight, then the most mail
+    // (GM-15).
+    waiting.sort_by_key(|row| {
+        (
+            weight(row.category),
+            std::cmp::Reverse(row.messages),
+            row.id.clone(),
+        )
+    });
     waiting.truncate(options.limit.unwrap_or(usize::MAX));
     let mut written = Vec::new();
     for row in &waiting {
@@ -122,10 +134,22 @@ pub fn plan(repo: &Repo, options: &PlanOptions, today: &str) -> Result<PlanRepor
             written.push(row.id.clone());
         }
     }
-    let ids: Vec<String> = waiting.iter().map(|row| row.id.clone()).collect();
     Ok(PlanReport {
         written,
-        batches: ids.chunks(options.batch).map(<[String]>::to_vec).collect(),
+        batches: batches(&waiting, options.batch),
         answered,
     })
+}
+
+/// A category's place in the suggested order. With none known yet, last.
+fn weight(category: Option<Category>) -> u32 {
+    category.map_or(u32::MAX, Category::position)
+}
+
+/// Batches of at most `size`, in the queue's order. A batch may hold more
+/// than one category, since each request names its own tasks.
+fn batches(rows: &[&Assessment], size: usize) -> Vec<Vec<String>> {
+    rows.chunks(size)
+        .map(|chunk| chunk.iter().map(|row| row.id.clone()).collect())
+        .collect()
 }

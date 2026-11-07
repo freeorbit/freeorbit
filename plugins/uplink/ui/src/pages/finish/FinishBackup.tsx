@@ -42,7 +42,7 @@ export function FinishBackup({
           <span className={styles.badge} aria-hidden="true">1</span>
           <div>
             <p>Open Google Takeout and keep every product ticked.</p>
-            <Button className={styles.small} onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
+            <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
               Open Google Takeout
                 <Icon name="external" />
             </Button>
@@ -84,7 +84,7 @@ export function FinishBackup({
               {finish.backupOn ? ` on ${dayLabel(finish.backupOn)}.` : "."}
             </span>
             {!finish.retired && (
-              <Button className={styles.small} disabled={busy} onClick={() => onSet("not-started")}>
+              <Button size="small" disabled={busy} onClick={() => onSet("not-started")}>
                 Undo
               </Button>
             )}
