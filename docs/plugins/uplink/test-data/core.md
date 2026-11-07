@@ -113,6 +113,8 @@ What must not appear in any test data for this plugin.
 - No seen domain list or service address in an export fixture that is meant to pass (GM-27; 2026-10-28).
 - No link on a section of the user's own guide that would act on a real account. Links point at `.test` pages or at a real service's public help pages (GM-27, GM-31; 2026-10-28).
 - No dataset that needs a model, an AI account, or a network connection to be generated. (2026-10-28)
+- Opening a `mailto:` address in tests goes to the link stub, which records it. No mail app opens and no mail is sent (GM-16; 2026-11-07).
+- Nothing is ever posted to a List-Unsubscribe address. RFC 8058 one-click is never acted on in tests (GM-16; 2026-11-07).
 
 ## Sources
 

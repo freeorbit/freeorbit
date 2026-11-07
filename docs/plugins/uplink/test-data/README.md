@@ -4,7 +4,7 @@ Written blind from the overview, stories, flows, and [the rules](core.md) on 202
 
 Updated: 2026-11-07
 
-Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-07, for task tabs and the suggested task. Each refresh is under [Refresh history](#refresh-history).
+Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-07, for the order by mail and the unsubscribe link from the user's mail. Each refresh is under [Refresh history](#refresh-history).
 
 ## Inputs
 
@@ -27,7 +27,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [checklist.md](checklist.md) | Guided account updates (the checklist, its export, and Send to Downlink) | D19, D21, D10 | GM-16, GM-17, GM-18, GM-26, GM-27, GM-31, GM-32, GM-33, GM-34 |
 | [contacts.md](contacts.md) | Notify contacts | D11 | GM-19, GM-20, GM-30 |
 | [forwarding.md](forwarding.md) | Forwarding and filters, Monitor stragglers | D05, D09 | GM-07, GM-11, GM-12, GM-21 |
-| [guides.md](guides.md) | Guided account updates (the service guides and their tasks) | D20 | APP-24, GM-16, GM-18, GM-27, GM-31, GM-34 |
+| [guides.md](guides.md) | Guided account updates (the service guides and their tasks) | D20 | APP-24, GM-16, GM-18, GM-27, GM-31, GM-32, GM-34 |
 | [move.md](move.md) | Move mail, contacts, and calendar | D06, D07, D08 | GM-07, GM-08, GM-09, GM-10, GM-12, GM-13, GM-19 |
 | [provider.md](provider.md) | Choose a provider, Set up the new account | D12, D13 | GM-03, GM-04, GM-06, GM-24 |
 | [retire.md](retire.md) | Retire Gmail | D15 | GM-22, GM-23 |
@@ -47,6 +47,10 @@ The generator writes the manifest from the seed. Passing runs compare against it
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-07, later.** For GM-15 and GM-16. Ken accepted its 11 proposed rules.
+  - The order by mail inside a category in D04, D17, D18, and D19, with step 5 of the export script reversed.
+  - D20's guides follow the category rules, with one-line Other emails and no Delete guide.
+  - 8 `unsub-` fixtures for the unsubscribe link from the user's mail, kept out of the export and the hand-over.
 - **2026-11-07.** D10, D16, D19, D20, their fixtures, two journey states, and the gaps, for task tabs and the suggested task (GM-16, GM-27, GM-29, GM-31, GM-34). Ken accepted its proposed rules.
 - **2026-11-06.** D02, D17, and the scan fixtures, for the changed GM-01 and GM-13. D21 was added for GM-33. Ken accepted its proposed rules.
   - The advanced-mode halves were removed (E2E-048), and D19's and D20's guide lines moved to unit tests on their own catalog (E2E-049).

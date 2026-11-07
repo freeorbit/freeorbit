@@ -29,6 +29,12 @@ Flows: Guided account updates (the service guides and their tasks). Shared rules
 - A real-domain row's suggestion is not asserted, since it may come from the shipped catalog (GM-34, GM-27; 2026-11-07).
 - The update note is expected per tab, and the manifest records it per tab (GM-31; 2026-11-07).
 - A shape check of the shipped catalog finds that every named suggestion is Change email or Unsubscribe, and that every tab with steps has a source and a date. It asserts no fact values (GM-16, GM-34; 2026-11-07).
+- No dataset-local guide covers Delete account (GM-16; 2026-11-07).
+- A covered Other emails tab is one section of one line with one link button, and only on a Finance, Government, Health, Work, Social, or Subscriptions guide (GM-16; 2026-11-07).
+- The three-section rule applies to a Change email tab outside Newsletters. A Newsletters guide has no Change email steps (GM-16; 2026-11-07).
+- The shipped catalog shape check also finds no covered Delete account tab, no Newsletters guide with Change email steps, and every covered Other emails tab as one section with one link on a guide in those six categories. It asserts no fact values (GM-16; 2026-11-07).
+- The unsubscribe link comes from the newest mail that has one, by its Date header. A message with no Date is never the newest. An https value comes before a mailto value, and no other scheme is offered (GM-16; 2026-11-07).
+- The Unsubscribe tab's archive link is checked against the List-Unsubscribe values in the D17 manifest. No `javascript:` or `http:` value reaches the link stub (GM-16; 2026-11-07).
 
 ## Datasets
 
@@ -40,7 +46,7 @@ Starts from: `gmail-scan-complete`, `gmail-guides-before-update`, `gmail-guides-
 
 **Where it is checked.** D20 is checked in unit tests, which load its dataset-local catalog beside the shipped catalog. The update swaps v1 for v2 and leaves the shipped catalog as it was. The app's E2E walk runs on the shipped catalog only, so it does not walk D20, and it asserts nothing about a real domain's guide (decided 2026-11-06, E2E-049).
 
-**Catalog v1** is dataset-local, seed `20261028`, dated 2026-10-01. **Catalog v2** has the same seed and is dated 2026-10-20. Neither depends on the clock. Each guide has four tabs: Change email, Other emails, Unsubscribe, and Delete account. The sections listed below for each service are its Change email tab. Every section's text holds `DLPH-OUR-GUIDE-<version>-<n>`. Markers number across the catalog and its tabs, and the manifest records the tab of each marker. Each covered tab lists its own sources and one checked date. Every v1 guide has at least one tab its sources do not cover. Each address holds `DLPH-SOURCE-<n>`.
+**Catalog v1** is dataset-local, seed `20261028`, dated 2026-10-01. **Catalog v2** has the same seed and is dated 2026-10-20. Neither depends on the clock. Each guide has four tabs: Change email, Other emails, Unsubscribe, and Delete account. The sections listed below for each service are its Change email tab. Every section's text holds `DLPH-OUR-GUIDE-<version>-<n>`. Markers number across the catalog and its tabs, and the manifest records the tab of each marker. Each covered tab lists its own sources and one checked date. Every v1 guide has at least one tab its sources do not cover. Each address holds `DLPH-SOURCE-<n>`. No guide covers Delete account. Markers `-v1-11`, `-v1-12`, and `-v1-14`, and sources `8` and `10`, are retired and not reused.
 
 - `first-harbor-bank.test`:
   - S1 is a paragraph (`-v1-1`) with two buttons. "Contact info DLPH-LINK-1" goes to `https://help.first-harbor-bank.test/profile/contact`. "Sécurité et accès DLPH-LINK-2" goes to `https://help.first-harbor-bank.test/security`.
@@ -49,9 +55,9 @@ Starts from: `gmail-scan-complete`, `gmail-guides-before-update`, `gmail-guides-
   - The catalog entry also names one domain and one `dlph-addr-90@first-harbor-bank.test` address that D17 never uses.
   - Its sources are `https://help.first-harbor-bank.test/DLPH-SOURCE-1/contact` and `https://help.first-harbor-bank.test/DLPH-SOURCE-2/security`, checked 2026-09-21.
   - The guide names Change email as suggested.
-  - Other emails has a paragraph `-v1-10` and steps `-v1-11` with the button "Codes et alertes DLPH-LINK-9". Its source is `https://help.first-harbor-bank.test/DLPH-SOURCE-7/alerts`, checked 2026-09-24.
+  - Other emails is one section, the one line `-v1-10`, with the button "Codes et alertes DLPH-LINK-9". Its source is `https://help.first-harbor-bank.test/DLPH-SOURCE-7/alerts`, checked 2026-09-24.
   - Unsubscribe is not covered. The guide's help link is `https://help.first-harbor-bank.test/`.
-  - Delete account is steps `-v1-12`, with source `https://help.first-harbor-bank.test/DLPH-SOURCE-8/close`, checked 2026-09-25.
+  - Delete account is not covered, and shows the help link.
 - `city-permits.gov.test`:
   - S1 is a paragraph (`-v1-4`) with no buttons.
   - S2 is four steps (`-v1-5`) with the button ``Portal | *Sign in*, "now" `here` DLPH-LINK-4``.
@@ -67,7 +73,7 @@ Starts from: `gmail-scan-complete`, `gmail-guides-before-update`, `gmail-guides-
   - The guide names Unsubscribe as suggested, which is not the Health default.
   - Unsubscribe is steps `-v1-13` with "Newsletter DLPH-LINK-10", and source `https://help.greenleaf-clinic.test/DLPH-SOURCE-9/newsletter`, checked 2026-09-26.
   - Other emails is not covered. The help link is `https://help.greenleaf-clinic.test/`.
-  - Delete account is a paragraph `-v1-14`, with source `https://help.greenleaf-clinic.test/DLPH-SOURCE-10/close`, checked 2026-09-27.
+  - Delete account is not covered, and shows the help link.
 - `harbor-weekly.test` has no guide in v1 or v2, so no tab is covered.
 
 Catalog v2 changes:
@@ -75,7 +81,7 @@ Catalog v2 changes:
 - First Harbor Bank's S2 gains a fourth step, and all three of its sections carry `-v2-` markers. It adds `https://help.first-harbor-bank.test/DLPH-SOURCE-5/email`, and its date becomes 2026-10-14.
 - City Permits' S3 text changes, and its markers become `-v2-`. Its date becomes 2026-10-15.
 - Greenleaf is byte-for-byte unchanged and keeps its `-v1-` markers.
-- First Harbor Bank's Other emails tab changes to `-v2-10` and `-v2-11`. It adds `https://help.first-harbor-bank.test/DLPH-SOURCE-11/alerts`, and its date becomes 2026-10-16. Every other new tab is unchanged and keeps its `-v1-` markers and date. Named suggestions are the same as in v1.
+- First Harbor Bank's Other emails tab changes to `-v2-10`, still one line with its button. It adds `https://help.first-harbor-bank.test/DLPH-SOURCE-11/alerts`, and its date becomes 2026-10-16. Every other new tab is unchanged and keeps its `-v1-` markers and date. Named suggestions are the same as in v1.
 
 **Script before the update** (`gmail-guides-before-update`), in order. Every own guide is on the Change email tab unless the step names another tab.
 
@@ -102,7 +108,8 @@ Catalog v2 changes:
 - **Shipped sections.** The Change email tab shows the three shipped sections in order. Each has its heading and text, steps are numbered, and every `DLPH-LINK-` label sits on its section. S2 of First Harbor Bank has no button. Each guide lists its manifest sources and its checked date. The date's format is not asserted.
 - **Collapse.** After the tab switch in step 2, S2 is still collapsed and S1 and S3 are open. After leaving for City Permits and returning, all three sections are open again.
 - **Tabs.** Every service shows the four tabs in this order. First Harbor Bank and City Permits open on Change email, and Greenleaf and Harbor Weekly open on Unsubscribe. The tab that opens first is marked suggested, and no other tab is. Harbor Weekly says on every tab that we have no guide. Our four tabs have no rename or remove control.
-- **Uncovered tabs.** First Harbor Bank's Unsubscribe tab and Greenleaf's Other emails tab say our sources do not cover the task, and each shows its help link. Pressing First Harbor Bank's help link records exactly `https://help.first-harbor-bank.test/` at the link stub. City Permits' uncovered tabs say the same, with no help link. The wording is not asserted.
+- **Uncovered tabs.** First Harbor Bank's Unsubscribe tab and Greenleaf's Other emails tab say our sources do not cover the task, and each shows its help link. Pressing First Harbor Bank's help link records exactly `https://help.first-harbor-bank.test/` at the link stub. City Permits' uncovered tabs say the same, with no help link. The wording is not asserted. Every service's Delete account tab says our sources do not cover it. First Harbor Bank and Greenleaf show their help link there, and City Permits shows none. Harbor Weekly says we have no guide.
+- **Other emails.** First Harbor Bank's Other emails tab is one section of one line and one button, `DLPH-LINK-9`.
 - **Sources per tab.** Each covered tab lists only its own manifest sources and date. For example, First Harbor Bank's Other emails tab shows `DLPH-SOURCE-7` and 2026-09-24, and neither `-1` nor `-2`.
 - **Tabs are separate.** After step 8, First Harbor Bank's Unsubscribe tab shows only `18-S1` and says the guide is the user's. Its Change email tab still shows `11-S1` and `11-S2`. Greenleaf's Unsubscribe tab shows `-v1-13` with no `20` marker, and its Change email tab still shows `12-S1`.
 - **Added task.** After step 9, one tab follows our four. It is named `Cerrar cuenta | "conjunta"` and shows `19-S1` and `DLPH-LINK-32`. The three refused names added nothing. It is never marked suggested.
@@ -110,17 +117,17 @@ Catalog v2 changes:
 - **Opening a link.** Pressing DLPH-LINK-1 records exactly `https://help.first-harbor-bank.test/profile/contact` in the link stub. Coming back, the Finance filter is still applied and First Harbor Bank is still open. No browser opens and no network is used.
 - **Facts line.** The open service shows the D17 manifest message count, the earliest and latest dates, and the kinds in rule order, with the seen domains and `dlph-addr-` addresses. It shows no subject, no body canary, and neither unseen catalog value. The list rows hold no `dlph-addr-` address.
 - **Own guides.** After step 4, First Harbor Bank shows only `11-S1` and `11-S2`, says the guide is the user's, and shows no `DLPH-OUR-GUIDE-` marker and no `DLPH-SOURCE-` address, and has no sources label. After step 5, only `12-S1` shows, never together with `12-NOTE`. After step 6, Harbor Weekly shows the gap again with no `13` marker, and its status is still done. After step 7, City Permits shows `-v1-4` to `-v1-6` and `DLPH-SOURCE-3`, and no `14` marker. `11`, `12`, `18`, `19`, `DLPH-LINK-32`, and the task name `Cerrar cuenta | "conjunta"` survive the restart.
-- **After the update.** Statuses are unchanged. First Harbor Bank shows `11-S1` and `11-S2`, and the note is present. City Permits shows `-v2-` markers and the date 2026-10-15, with no note. Greenleaf shows `12-S1` and no source, with no note. Harbor Weekly shows the gap. No real-domain row shows the update note, because none has an own guide. The note shows on First Harbor Bank's Change email tab only. Its Other emails tab shows `-v2-10`, `-v2-11`, `DLPH-SOURCE-11`, and 2026-10-16, with no note. `18-S1` stays on Unsubscribe, with no note. The added task keeps its name, `19-S1`, and `DLPH-LINK-32`, with no note. In Branch A, "Use our guide" on Change email leaves `18` and `19` in place.
+- **After the update.** Statuses are unchanged. First Harbor Bank shows `11-S1` and `11-S2`, and the note is present. City Permits shows `-v2-` markers and the date 2026-10-15, with no note. Greenleaf shows `12-S1` and no source, with no note. Harbor Weekly shows the gap. No real-domain row shows the update note, because none has an own guide. The note shows on First Harbor Bank's Change email tab only. Its Other emails tab shows `-v2-10`, `DLPH-SOURCE-11`, and 2026-10-16, with no note. `18-S1` stays on Unsubscribe, with no note. The added task keeps its name, `19-S1`, and `DLPH-LINK-32`, with no note. In Branch A, "Use our guide" on Change email leaves `18` and `19` in place.
 - **Update note script.** The note is present after each action in the script, and status stays done throughout. View shows only `-v2-` First Harbor Bank markers, with `DLPH-SOURCE-1`, `-2`, and `-5` and the date 2026-10-14, and cannot be edited. Back to yours shows `11` again with no source. In Branch A, `-v2-` shows with those sources, `11` is gone, and the note is gone. In Branch B, the edited `11-S2` shows, and the note stays gone after the restart.
-- **Shipped catalog.** A shape check of the shipped catalog finds at least one source, with an address and a date, on every guide with steps. It asserts no fact values.
-- **Not sent.** No fake SMTP or IMAP server, link stub, or assistant stub receives any `DLPH-OWN-GUIDE-` marker, `18`, `19`, and `20` included.
+- **Shipped catalog.** A shape check of the shipped catalog finds at least one source, with an address and a date, on every guide with steps. It also finds that no guide covers Delete account, that no Newsletters guide has Change email steps, and that every covered Other emails tab is one section with one line and one link, on a Finance, Government, Health, Work, Social, or Subscriptions guide. It asserts no fact values.
+- **Not sent.** No fake SMTP or IMAP server, link stub, or assistant stub receives any `DLPH-OWN-GUIDE-` marker, `18`, `19`, and `20` included. No fake SMTP or IMAP server, and no assistant stub, receives a List-Unsubscribe value. Only the link stub does, and only for the link pressed.
 
 ## Edge-case fixtures
 
 | Fixture | What is wrong or unusual | Covers | Reach |
 | --- | --- | --- | --- |
 | `checklist-empty` | A scan found no services | GM-16, GM-18, GM-27 | stored in `gmail-scan-empty` |
-| `guide-v2-plus-new` | Catalog v2, plus a shipped guide for `harbor-weekly.test`. Asserts nothing yet. Its guide lists one source, `DLPH-SOURCE-6`. | GM-16, GM-31 | unit |
+| `guide-v2-plus-new` | Catalog v2, plus a shipped guide for `harbor-weekly.test`. Asserts nothing yet. Its guide lists one source, `DLPH-SOURCE-6`. As a Newsletters guide, it has no Change email steps and no Other emails tab. | GM-16, GM-31 | unit |
 | `guide-empty-heading` | A section with an empty heading. Asserts nothing yet. | APP-24, GM-16 | unit |
 | `guide-empty-text` | A section with empty text. Asserts nothing yet. | APP-24, GM-16 | unit |
 | `guide-link-not-https` | Buttons on `http://`, `mailto:`, and `javascript:` addresses. Asserts nothing yet. | GM-16, GM-31 | unit |
@@ -140,6 +147,14 @@ Catalog v2 changes:
 | `own-task-names` | On First Harbor Bank, add tasks named `連絡先`, a 300-character name, `<SP>Kontakt<NBSP>`, `<TAB>close joint account<SP>`, `<SP>Other Emails`, a name of only spaces, then only a tab and two no-break spaces, then only an ideographic space (U+3000). `連絡先`, the long name, and `Kontakt` each add one tab, and the last is named `Kontakt` with nothing at either end. Every other try adds nothing, and the tab count is unchanged after each one. A rename follows the same rules | GM-31 | typed at `gmail-guides-before-update`, on First Harbor Bank |
 | `own-task-remove` | Remove on the added task asks first. Keep leaves it. Remove deletes the tab, and `19` and `DLPH-LINK-32` are nowhere. Other tabs, `11`, `18`, and status unchanged | GM-31 | typed at `gmail-guides-after-update`, on First Harbor Bank |
 | `own-tab-clear` | On First Harbor Bank's Unsubscribe tab, Clear. The not-covered message and help link return. `11` and the added task are unchanged | GM-31 | typed at `gmail-guides-before-update`, on First Harbor Bank's Unsubscribe tab |
+| `unsub-https-with-post` | Harbor Weekly's one message has an https List-Unsubscribe and List-Unsubscribe-Post. Its Unsubscribe tab says we have no guide, and it offers that https value from the D17 manifest, with the mail's date. Pressing it records exactly that value at the link stub. Nothing is posted to it, and no network is used. | GM-16 | stored in `gmail-scan-complete`, open Harbor Weekly's Unsubscribe tab and press the link |
+| `unsub-mailto-and-https` | Greenleaf's one List-Unsubscribe header holds a mailto value and an https value. The tab offers the https value only. Pressing it records exactly that value at the link stub, and the fake SMTP server receives nothing. | GM-16 | stored in `gmail-scan-complete`, open Greenleaf's Unsubscribe tab and press the link |
+| `unsub-mailto-only` | In the `scan-list-unsubscribe-only` variant, List Only's header has only a mailto value. The tab offers it. Pressing it records exactly that value at the link stub, and no mail is sent. | GM-16 | typed at `gmail-prepare-started`, pick the `scan-list-unsubscribe-only` variant, run the scan, then open List Only's Unsubscribe tab |
+| `unsub-none-in-mail` | First Harbor Bank's mail has no list headers, and City Permits has only mail Mara sent. Neither Unsubscribe tab offers a link from the archive. | GM-16 | stored in `gmail-scan-complete`, open each one's Unsubscribe tab |
+| `unsub-added-service` | Lumen Ferry has no mail, so its Unsubscribe tab offers no link. | GM-16, GM-32 | stored in `gmail-service-just-added`, open Lumen Ferry's Unsubscribe tab |
+| `unsub-newest-lacks-link` | A D17 variant in which Bright Loom's 2022-01-01 message carries an https List-Unsubscribe on `bright-loom.test` and its newest, 2022-12-31, has none. The tab offers the 2022-01-01 link and says that date. | GM-16 | typed at `gmail-prepare-started`, pick the D17 variant, run the scan, then open Bright Loom's Unsubscribe tab |
+| `unsub-newest-by-date` | A D17 variant in which each of Clock Shop's five messages carries its own https List-Unsubscribe, the mbox holds them in reverse date order, and a sixth message with no Date header and its own link comes last. The 2030-01-01 message's link is offered, and the 1970 and no-Date links never are. | GM-16 | typed at `gmail-prepare-started`, pick the D17 variant, run the scan, then open Clock Shop's Unsubscribe tab |
+| `unsub-bad-scheme` | A D17 variant in which Blue Kettle's message has `List-Unsubscribe: <javascript:void(0)>` and, in a second variant, only an `http://` value on `blue-kettle.test`. Neither is offered, and nothing reaches the link stub. | GM-16 | typed at `gmail-prepare-started`, pick the D17 variant, run the scan, then open Blue Kettle's Unsubscribe tab |
 
 ## Journey states
 
@@ -163,3 +178,5 @@ Catalog v2 changes:
 - **A paragraphs-only guide.** GM-16 lets it have no source. The stories do not say what the service shows then.
 - **D20's persona.** Resolved 2026-11-06. D20 is Mara, as `gmail-scan-complete` is.
 - **Help strip wording.** GM-34 says the help calls the suggestion only a suggestion. Data checks that the strip is there, not its words.
+- **Coverage by category.** GM-16 lists which tasks fit a category. It does not say whether a Finance, Government, or Health guide must cover Other emails or may leave it uncovered (City Permits and Greenleaf do). It does not say whether a guide may cover Unsubscribe, or for which categories (Greenleaf, `guide-v2-new-suggestion`). It does not say whether coverage follows the shipped category or the user's move.
+- **The assistant area.** Not read in the 2026-11-07 refresh. The area file that holds the GM-28 row (it reuses D17) may need a line saying the assistant stub receives no List-Unsubscribe value (GM-16, "stays on this computer").
