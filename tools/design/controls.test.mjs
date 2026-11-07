@@ -30,6 +30,11 @@ test("a framed rule with a pointer is a control, and one without is a box", () =
   assert.equal(cssRules(".a,\n.b { color: red; }")[0].selector, ".a, .b");
 });
 
+test("a frame written with the border token is still a frame", () => {
+  const css = ".next { border: var(--border-width) solid var(--color-border); border-radius: var(--radius); cursor: pointer; }";
+  assert.deepEqual(ownControls(css, new Set()).map((hit) => hit.selector), [".next"]);
+});
+
 test("a framed class on an input is a text field", () => {
   const tsx = `<input className={styles.field} /> <textarea\n  className={styles.body} /> <div className={styles.box} />`;
   assert.deepEqual([...fieldClasses(tsx)].sort(), ["body", "field"]);

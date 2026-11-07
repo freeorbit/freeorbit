@@ -60,6 +60,8 @@ The one place for every question the app and its plugins have not settled: desig
 
 ## Not tied to a chunk yet
 
+- 2026-11-08: Which plugins come after Downlink. The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012); [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
+
 - **Test-data slips the area split surfaced.** The placement check on 2026-11-07 found content faults the move kept as written, for the next refresh of each plugin:
   - Downlink `records.md` D13 names a D18 reply canary, which is D16's; `ask.md` D6 gives `p-uk` the address `core.md` gives `p-eu`.
   - Downlink `wait.md` D12 leans on a four-block table no test-data file holds, and "law row" wording reads like table talk.

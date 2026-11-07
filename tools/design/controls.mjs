@@ -75,7 +75,8 @@ function firstClass(selector) {
 export function ownControls(css, fields) {
   const hits = [];
   for (const rule of cssRules(css)) {
-    const framed = /(^|\s|;)border:\s*1px/.test(rule.body) && /border-radius/.test(rule.body);
+    // A frame is a 1px border, written raw or as the look's border-width token (MOD-097).
+    const framed = /(^|\s|;)border:\s*(1px|var\(--border-width\))/.test(rule.body) && /border-radius/.test(rule.body);
     if (!framed) continue;
     const name = firstClass(rule.selector);
     if (/cursor:\s*pointer/.test(rule.body)) hits.push({ selector: rule.selector, kind: "framed control" });

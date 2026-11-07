@@ -95,7 +95,7 @@ pub fn uplink_set_service_status(
 
 #[derive(Debug, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-pub struct GmailServiceAdded {
+pub struct ServiceAdded {
     /// The row to open: the new one, or the one already on the list.
     pub organization: String,
     pub already_listed: bool,
@@ -108,10 +108,10 @@ pub struct GmailServiceAdded {
 pub fn uplink_add_service(
     core: State<'_, Core>,
     name: String,
-) -> Result<GmailServiceAdded, CommandError> {
+) -> Result<ServiceAdded, CommandError> {
     let ctx = core.context(UPLINK)?;
     let added = freeorbit_uplink::add_service(&ctx, &name)?;
-    Ok(GmailServiceAdded {
+    Ok(ServiceAdded {
         organization: added.organization,
         already_listed: added.already_listed,
         scan: scan_view(&core)?,

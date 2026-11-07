@@ -1,19 +1,9 @@
 import { useState, type ReactNode } from "react";
 
-import {
-  commands,
-  openMailDraft,
-  openWebAddress,
-  pickSaveTarget,
-  type RequestView,
-  type SentBy,
-  unwrap,
-  useAction,
-} from "@freeorbit/plugin-client";
+import { commands, openMailDraft, openWebAddress, pickSaveTarget, type RequestView, type SentBy, unwrap, useAction, copyText } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, type IconName, SectionLabel } from "@freeorbit/ui-kit";
 
 import { today } from "../../today.ts";
-import { copyText } from "../copy.ts";
 import { draftSubject, mailDraft } from "../mailDraft.ts";
 import { WAY_LABEL } from "./sendLines.ts";
 import styles from "../Requests.module.css";

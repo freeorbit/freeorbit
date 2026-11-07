@@ -7,6 +7,7 @@ export {
   pickFolder,
   pickSaveTarget,
   type FileFilter,
+  copyText,
 } from "./desktop";
 export { useAction } from "./action";
 export {

@@ -13,7 +13,7 @@ import { ClosedStep } from "./follow/ClosedStep.tsx";
 import { type FollowMode, openingFollow } from "./follow/followLines.ts";
 import { FollowStep } from "./follow/FollowStep.tsx";
 import { LetterStep } from "./LetterStep.tsx";
-import { type Stage, stageStatus } from "./path.ts";
+import { openStage, pathTarget, type Stage, stageStatus } from "./path.ts";
 import { SendStep } from "./send/SendStep.tsx";
 import { WaitStep } from "./wait/WaitStep.tsx";
 import styles from "./Requests.module.css";
@@ -44,19 +44,12 @@ function RequestPath({
   onFollow: (mode: FollowMode | null) => void;
 }) {
   const sent = Boolean(view?.sentOn);
-  const closed = view?.follow.closed ?? null;
-  const pathTarget = (id: string): FollowMode | "wait" | null => {
-    if (!view || !sent || closed) return null;
-    if (id === "wait") return "wait";
-    if (id === "follow") return openingFollow(view, today()) ?? (view.follow.canRemind ? "reminder" : view.follow.canComplain ? "complaint" : null);
-    return null;
-  };
   return (
     <ol className={styles.path} aria-label="Where this request is">
       {STAGES.map((item, index) => {
         const { text, state } = stageStatus(item.id, view, stage, follow);
-        const open = item.id === (atFollow ? "follow" : sent ? "wait" : stage === "letter" ? "ask" : stage);
-        const target = pathTarget(item.id);
+        const open = item.id === openStage(stage, sent, atFollow);
+        const target = pathTarget(item.id, view, today());
         return (
           <Fragment key={item.id}>
             {index > 0 && (

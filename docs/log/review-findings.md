@@ -1,16 +1,14 @@
 # Review findings
 
-Last reviewed: 6ab8513 on 2026-11-08, diff, plus uncommitted changes.
-Deep reviewed: dbcbf31 on 2026-11-07.
-Deferred: 2 times, last at ff32125 on 2026-11-08.
+Last reviewed: 42c017c on 2026-11-08, full, plus uncommitted changes.
+Deep reviewed: 42c017c on 2026-11-08.
+Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `dbcbf31..6ab8513` and uncommitted | 2026-11-08 | diff |
+None.
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -28,16 +26,26 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-044](#mod-044) | Low | deferred | The catalog TUI's app.rs is 898 lines and holds four jobs | tools/catalog/src/tui/app.rs:1 |
-| [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
+| [MOD-108](#mod-108) | Low | accepted | Uplink accounts/ has 14 code files in two groups | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:1 |
+| [MOD-107](#mod-107) | Low | accepted | The letter step's files sit loose in requests/ | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:1 |
+| [MOD-106](#mod-106) | Low | accepted | Requests.module.css is 696 lines for 21 components in four folders | plugins/downlink/ui/src/pages/requests/Requests.module.css:1 |
+| [MOD-105](#mod-105) | Low | accepted | moving::view::state is 132 lines and queries Takeout's table itself | plugins/uplink/backend/src/moving/view.rs:41 |
+| [MOD-104](#mod-104) | Low | accepted | Requests is 150 lines and RequestPanel 140 | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:93 |
+| [MOD-103](#mod-103) | Low | accepted | Checklist is 158 lines | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:14 |
+| [MOD-102](#mod-102) | Low | accepted | Catalog is 174 lines, and five handlers repeat one shape | apps/desktop/src/routes/Catalog.tsx:34 |
+| [MOD-101](#mod-101) | Low | accepted | LetterStep is 188 lines and holds the letter-keeping logic | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:25 |
+| [MOD-100](#mod-100) | Medium | accepted | Requests draws its own list rows and group heads | plugins/downlink/ui/src/pages/requests/Requests.tsx:106 |
+| [MOD-099](#mod-099) | Medium | accepted | The progress bar is drawn five ways, with no ui-kit piece | apps/desktop/src/shell/Shell.module.css:181 |
+| [MOD-098](#mod-098) | Medium | accepted | Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button | plugins/uplink/ui/src/pages/accounts/Checklist.module.css:192 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
-| [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
-| [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
-| [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
+| [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
+| [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
+| [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
+| [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
+| [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
 | [MOD-046](#mod-046) | Low | deferred | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
 | [MOD-041](#mod-041) | Low | deferred | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
-| [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
 | [ARCH-008](#arch-008) | Medium | deferred | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 
@@ -45,27 +53,14 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-096](#mod-096) | Low | fixed | SectionEditor runs three parts in one 186-line component | plugins/uplink/ui/src/pages/accounts/GuideEditor.tsx:335 |
-| [SEC-056](#sec-056) | Low | fixed | A mailto's local part may carry percent-encoded extra recipients | plugins/uplink/backend/src/mail/headers.rs:92 |
-| [SEC-055](#sec-055) | Medium | fixed | A backslash in an unsubscribe link's host passes the own-site check | plugins/uplink/backend/src/mail/headers.rs:66 |
-| [SEC-052](#sec-052) | Medium | fixed | A stranger's List-Unsubscribe link is offered as the service's own | plugins/uplink/backend/src/mail/headers.rs:45 |
-| [MOD-071](#mod-071) | Low | fixed | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |
-| [MOD-081](#mod-081) | Low | fixed | Date and list wording helpers are rewritten per package | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:31 |
-| [NAME-008](#name-008) | Low | fixed | Task has no line in the word list | docs/app/project-structure.md:228 |
-| [MOD-095](#mod-095) | Low | fixed | AssistantPanel is 156 lines with three pollers | apps/desktop/src/shell/AssistantPanel.tsx:127 |
-| [MOD-094](#mod-094) | Low | fixed | GuideEditor grew to 204 lines | plugins/uplink/ui/src/pages/accounts/GuideEditor.tsx:96 |
-| [MOD-093](#mod-093) | Low | fixed | The five status names are written three times | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:13 |
-| [ERR-022](#err-022) | Low | fixed | A failed Clear or Add a task hides every tab's guide until the user leaves | plugins/uplink/ui/src/pages/accounts/ServiceGuide.tsx:181 |
-| [ERR-021](#err-021) | Low | fixed | Switching plugin resets panel and chat but not draft or question | apps/desktop/src/shell/AssistantPanel.tsx:142 |
-| [MOD-090](#mod-090) | Low | fixed | HandoverRequest.toName is set by the page and never read | packages/plugin-client/src/handover.ts:13 |
-| [CMT-022](#cmt-022) | Low | fixed | The hand-over dialog says only to and kind come from the page, but it also uses from | apps/desktop/src/shell/HandoverDialog.tsx:23 |
-| [CMT-021](#cmt-021) | Low | fixed | PERSONAL's comment sits on MAX_NAME | plugins/uplink/backend/src/services/scan/organizations.rs:14 |
-| [MOD-092](#mod-092) | Low | fixed | The guide reads the scan's table and repeats its link-and-date pairing | plugins/uplink/backend/src/services/guide/mod.rs:131 |
-| [MOD-091](#mod-091) | Low | fixed | Org is built field by field in four places | plugins/uplink/backend/src/services/scan.rs:319 |
-| [TEST-008](#test-008) | Low | fixed | The unsubscribe link's length limit and its tab rules have no test | plugins/uplink/backend/src/mail/headers.rs:24 |
-| [UI-011](#ui-011) | Low | fixed | The Unsubscribe tab calls a mail the newest when an older one gave the link | plugins/uplink/ui/src/pages/accounts/ServiceGuide.tsx:57 |
-| [SEC-054](#sec-054) | Low | fixed | A failed read of lines_recorded lets a plugin turn on without its new lines | crates/core/src/updates.rs:82 |
-| [SEC-053](#sec-053) | Low | fixed | A header's mailto link opens with the query the sender wrote | plugins/uplink/backend/src/mail/headers.rs:57 |
+| [UI-012](#ui-012) | Low | fixed | The Catalog's Coming later rows name no chunk | apps/desktop/src/routes/Catalog.tsx:15 |
+| [TEST-009](#test-009) | Low | fixed | Two Downlink UI rules have no test | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:48 |
+| [CMT-023](#cmt-023) | Low | fixed | Two comments sit on the wrong piece | plugins/uplink/ui/src/pages/move/moveNotes.ts:78 |
+| [NAME-009](#name-009) | Info | fixed | GmailServiceAdded names an Uplink checklist result after Gmail | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:98 |
+| [MOD-109](#mod-109) | Info | fixed | Copy to the clipboard is written twice | plugins/downlink/ui/src/pages/requests/copy.ts:5 |
+| [MOD-097](#mod-097) | Low | fixed | The controls check can no longer see a framed control | tools/design/controls.mjs:78 |
+| [SEC-058](#sec-058) | Info | fixed | The model and runner download follows redirects to any https host | crates/core/src/ai/fetch.rs:36 |
+| [SEC-057](#sec-057) | Low | fixed | Uninstall with delete and Delete data go ahead while a job is still running | crates/core/src/lib.rs:482 |
 | [E2E-050](#e2e-050) | Info | fixed | No late proposal on a finished Proton journey | uplink-finish-watch |
 | [E2E-051](#e2e-051) | Info | fixed | A contact with two emails shows one address in Tell your contacts | uplink-notify |
 | [E2E-049](#e2e-049) | Info | fixed | D19 and D20 test data disagree with the scenarios and the shipped catalog | uplink test data |
@@ -101,26 +96,269 @@ Three groups, by what is left to do:
 | [E2E-019](#e2e-019) | Low | fixed | A double full stop, and Write a reminder shown twice | dr-requests-letter, dr-requests-extended |
 | [E2E-013](#e2e-013) | Low | fixed | The Requests header says "Nothing needs you" while a check is due | Requests header |
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
-| [MOD-060](#mod-060) | Low | fixed | The UI works out a request's status rules again, and picks the last answer in a different order from Rust | plugins/downlink/ui/src/pages/requests/DueBox.tsx:59 |
 
 ## Open
 
-### MOD-044
+### MOD-108
 
-**The catalog TUI's app.rs is 898 lines and holds four jobs**
+**Uplink accounts/ has 14 code files in two groups**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Found | 2026-11-08 |
+| Evidence | The checklist files (Checklist, ChecklistControls, checklistRows, useChecklistActions) and the guide files (ServiceGuide, GuideEditor, fromMail, tabLabels, webAddress) sit together; tell/ is already a subfolder. |
+| Why it matters | Four files share a prefix, and CS-FOLDER groups three or more. |
+| Suggestion | Move them to accounts/checklist/ and accounts/guide/, as their own commit. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-107
+
+**The letter step's files sit loose in requests/**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Found | 2026-11-08 |
+| Evidence | requests/ has about 15 code files; LetterStep, DetailsForm, keepLetter with its test, RewordChoice, useReword, and reword with its test belong together, beside wait/, send/, and follow/. |
+| Why it matters | A reader cannot tell the letter step's pieces from the list and the panel. |
+| Suggestion | Move them into requests/letter/, as their own commit. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-106
+
+**Requests.module.css is 696 lines for 21 components in four folders**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-SIZE |
+| Found | 2026-11-08 |
+| Evidence | The stylesheet has 112 top-level classes and is imported from requests/, wait/, send/, and follow/. |
+| Why it matters | A change to one Wait box means searching one large sheet. |
+| Suggestion | Give wait/, send/, and follow/ their own stylesheets. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-105
+
+**moving::view::state is 132 lines and queries Takeout's table itself**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-08 |
+| Evidence | view.rs:21-153 runs its own `SELECT name, events FROM takeout_calendar` (:41) beside a call to takeout's `load_folder_sets` (:40); takeout.rs owns the table. |
+| Why it matters | Two modules to keep in step when the table changes, as MOD-092 fixed for the guide. |
+| Suggestion | Add takeout::load_calendars, and split out move_provider() and folder_choices(). |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-104
+
+**Requests is 150 lines and RequestPanel 140**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-08 |
+| Evidence | Requests.tsx:17-167 holds loading, export, the list head, and the inline rows. RequestPanel.tsx:93-233 holds the load, the topic clear, the title row, and a six-way ternary for the step (:176-211). |
+| Why it matters | Each body mixes loading, state, and every branch. |
+| Suggestion | A RequestList (with the group piece), a RequestTitle, and a StageStep. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-103
+
+**Checklist is 158 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-08 |
+| Evidence | Checklist.tsx:14-172: props, filter and selection state with two effects (:41-64), three handlers (:66-91), the list-detail render, and the remove dialog (:150-169). |
+| Why it matters | Changing the dialog or the filters means reading the whole body. |
+| Suggestion | Move :41-91 into a useChecklistView hook, and the dialog into RemoveServiceDialog. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-102
+
+**Catalog is 174 lines, and five handlers repeat one shape**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-08 |
+| Evidence | Catalog.tsx:34-208; install, setEnabled, acceptLines, uninstall, and deleteData (:84-107) each check the selection, then run one command. |
+| Why it matters | A new plugin action adds another copy, and a reader holds the state and the render together. |
+| Suggestion | Move the state and actions into useCatalogActions(selected). |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-101
+
+**LetterStep is 188 lines and holds the letter-keeping logic**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-08 |
+| Evidence | LetterStep.tsx:25-213 holds the keeping logic (:43-79, refs, a debounce, the keep on unmount), handlers, the help and details form, the reword view, the text area, and the footer. |
+| Why it matters | Changing the footer or the reword view means holding the keeping logic too. |
+| Suggestion | Move :43-79 into a useKeptLetter hook beside keepLetter.ts, and the footer into LetterActions. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-100
+
+**Requests draws its own list rows and group heads**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-SHARE |
+| Found | 2026-11-08 |
+| Evidence | Requests.tsx:106-133 hand-writes a collapsing group head and `<button role="option">` rows (.listRow, .listRowOpen), where Checklist.tsx:302 uses `SelectableRow flat`. Checklist.tsx:289-295 draws the group head a second way. |
+| Why it matters | Row lists are the ui-kit's (CS-SHARE). Uplink's and Downlink's selected rows can drift, and a third list would copy one. |
+| Suggestion | Use `SelectableRow flat` in Requests, and add a collapsible group piece used by both lists. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-099
+
+**The progress bar is drawn five ways, with no ui-kit piece**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | CS-SHARE |
+| Found | 2026-11-08 |
+| Evidence | design-system.md lists Progress as a piece, but the ui-kit has none. Copies: Shell `.bar`, Uplink Overview `.track`, ChecklistControls `.bar`, MoveSteps `.track`, Settings `.progress`. Only AssistantGroup.tsx:61 sets role=progressbar. |
+| Why it matters | A look must restyle five sheets, and most bars are not read out as progress. |
+| Suggestion | Add a ui-kit Progress (value, max, tone, label) and use it at all five. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-098
+
+**Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-SHARE |
+| Found | 2026-11-08 |
+| Evidence | Button's `.text` (Button.module.css:102) is copied as page classes: GuideEditor `.add`, Checklist `.addLink`, Downlink Requests `.link`, Companies `.link`, Downlink Overview `.link`, TellContacts `.link`, Finish `.link`, Prepare `.forget`, and MoveSteps `.inlineLink` (underlined). Quiet frameless copies: GuideEditor `.quiet`, `.cross`, `.removeSource`, Checklist `.cancel`. |
+| Why it matters | A look reaches the Button's tokens, not these copies, and they have no frame, so the controls check cannot catch them. |
+| Suggestion | Use `Button variant="text"`, with an icon slot and a quiet frameless variant if needed, and remove the page classes. Let the controls check flag a button class that resets its border and sets a pointer. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### DEP-010
+
+**More packages behind their newest release, beyond DEP-007's list**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-DEP |
+| Note | 2026-11-03: zip is locked at 9.1.3 with 9.3.0 out (was 9.2.2), and rustls 0.23.46 sits beside 0.24.0-dev.2, a dev release that does not count. No advisory. direct-outdated.txt:5, :14. 2026-11-05 at 4d59535: psl locked at 2.1.245 with 2.1.247 out; @vitejs/plugin-react 6.1.2 to 6.2.1; zip 9.1.3 to 9.3.0 and quick-xml 0.41.0 to 0.42.0 still behind. No advisory. 2026-11-08, 36b: more direct dependencies are behind (flate2, psl, rmcp, specta, toml, zip, quick-xml, vite, plugin-react, plugin-dialog, lucide-react); no advisory. |
+| Found | 2026-11-02 at fa95b45 |
+| Evidence | `direct-outdated.txt`: quick-xml 0.41.0 to 0.42.0, zip 9.1.3 to 9.2.2, psl 2.1.245 to 2.1.246, sha2 0.10.9 to 0.11.1. `pnpm-outdated.json`: @tauri-apps/plugin-dialog and lucide-react. None has an advisory. |
+| Why it matters | No fix asked for. quick-xml and zip parse untrusted archives, and both had advisories before. |
+| Suggestion | None required. Take them at the next dependency pass. |
+| Decision | Defer to the next dependency pass, 2026-11-02. |
+
+### MOD-054
+
+**FinishRetire holds three screens in one 142-line body**
 
 | Field | Value |
 | --- | --- |
 | Status | deferred |
 | Severity | Low |
-| Confidence | High |
-| Rule | CS-SIZE |
-| Note | Fixed 2026-11-03 at chunk 25 end, in the commit after 07595ee. 2026-11-03: split into picker.rs, mouse.rs, review.rs and work.rs, but tui/app.rs is 602 lines, just over the 600 flag. The ticks (:520-543) and typing (:544-595) could go into one more impl App file. 2026-11-05: now plugins/uplink/tools/catalog/src/tui/app.rs, 602 lines, still over 600. 2026-11-07: tui/app.rs is 608 lines. |
-| Found | 2026-11-03 |
-| Evidence | `tools/catalog/src/tui/app.rs` is 898 lines, over the 600 flag. It holds the file picker (`:61-117`, `picker_key` at `:847-882`), the mouse (`:525-592`), the model and apply steps (`:418-481`), and the screen state with its keys. `tools/catalog/tests/tui.rs` tests it through `App::new`. |
-| Why it matters | A change to the picker, the mouse, or the work steps means reading the whole file. |
-| Suggestion | Move the picker to `picker.rs` and the mouse to `mouse.rs`, each as its own `impl App` block, since `picker_key` changes `App`. Keep the state and keys in `app.rs`. |
-| Decision | Fix in chunk 35b, which rewrites the catalog tool, 2026-11-07. |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-08, 36b: FinishRetire is now 144 lines. |
+| Found | 2026-11-04 |
+| Evidence | `FinishRetire.tsx:12-154` renders the finished summary, the choice, and the delete confirmation. |
+| Why it matters | A reader has to hold three states at once to change one. |
+| Suggestion | Split into `Retired`, `RetireChoice`, and `RetireDialog`. |
+| Decision | Defer, 2026-11-05 |
+
+### NAME-004
+
+**Ask has four meanings in the assistant code**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-NAME |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: the type is ModelRequest (chat.rs:129), but proposal.rs:71, :86 and :107 still name the value ask, against the word list (project-structure.md:179). Fixed in chunk 19g, 2026-11-03. 2026-11-04: still present at crates/core/src/ai/chat.rs:421, fn ask for a model request. The proposal.rs lines are gone. Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. 2026-11-05: still present. actions.rs:140 names a ModelRequest closure `ask` (chat.rs:144), also in the test at chat.rs:469. 2026-11-08, 36b: actions.rs:112,136,139 and chat.rs:471 name the typed words ask. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | Ask (chat.rs:118), ProposalAsk (assistant.rs:31), ToolAsk and asking (types.rs:56, :65), PlannedTool.ask and ToolPermission::Ask. |
+| Why it matters | A reader works out from context which is meant, in code that decides what is sent where. |
+| Suggestion | Name the request ModelRequest, and add a line to the word list. |
+| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+
+### MOD-043
+
+**tools/catalog/src has 20 files of three kinds**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Note | 2026-11-05: now plugins/uplink/tools/catalog/src, 21 code files. 2026-11-08, 36b: the catalog tool's src has 22 code files. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | 20 direct code files. check.rs next to checks.rs is a real trap for a reader. |
+| Why it matters | A reader cannot tell a command from shared plumbing. |
+| Suggestion | Group the commands in a commands folder. |
+| Decision | Defer, 2026-11-03: do when those files next change. |
+
+### MOD-042
+
+**Prepare and Move are over the line**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. Prepare.tsx:43-209 and Move.tsx:28-142 still over the line. 2026-11-08, 36b: Prepare is now 173 lines and Move 123. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | Prepare.tsx:44-208 is 165 lines, and Move.tsx:29-141 is 113. |
+| Why it matters | Prepare holds loading, polling, five handlers, and the render. |
+| Suggestion | Split Prepare by its sections, and move status logic into a pure helper. |
+| Decision | Defer, 2026-11-03: do when those files next change. |
 
 ### E2E-046
 
@@ -139,23 +377,6 @@ Three groups, by what is left to do:
 | Suggestion | Settle when the shape check is done. |
 | Decision | Defer until the shape check of a real export, 2026-11-06. |
 
-### DEP-010
-
-**More packages behind their newest release, beyond DEP-007's list**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Info |
-| Confidence | High |
-| Rule | SEC-DEP |
-| Note | 2026-11-03: zip is locked at 9.1.3 with 9.3.0 out (was 9.2.2), and rustls 0.23.46 sits beside 0.24.0-dev.2, a dev release that does not count. No advisory. direct-outdated.txt:5, :14. 2026-11-05 at 4d59535: psl locked at 2.1.245 with 2.1.247 out; @vitejs/plugin-react 6.1.2 to 6.2.1; zip 9.1.3 to 9.3.0 and quick-xml 0.41.0 to 0.42.0 still behind. No advisory. |
-| Found | 2026-11-02 at fa95b45 |
-| Evidence | `direct-outdated.txt`: quick-xml 0.41.0 to 0.42.0, zip 9.1.3 to 9.2.2, psl 2.1.245 to 2.1.246, sha2 0.10.9 to 0.11.1. `pnpm-outdated.json`: @tauri-apps/plugin-dialog and lucide-react. None has an advisory. |
-| Why it matters | No fix asked for. quick-xml and zip parse untrusted archives, and both had advisories before. |
-| Suggestion | None required. Take them at the next dependency pass. |
-| Decision | Defer to the next dependency pass, 2026-11-02. |
-
 ### MOD-051
 
 **A new plugin in test data also touches the stamp list and writes four stub entry points**
@@ -171,56 +392,6 @@ Three groups, by what is left to do:
 | Evidence | `stamp.rs` keeps its own plugin list apart from the registry. `downlink/mod.rs` writes `generate`, `write_fixtures`, `shape_check`, and `choose_archive` only to return `Err`, because `TestDataPlugin` requires them. |
 | Why it matters | `project-structure.md` says a new plugin adds one registry row. |
 | Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
-| Decision | Defer, 2026-11-05 |
-
-### MOD-043
-
-**tools/catalog/src has 20 files of three kinds**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FOLDER |
-| Note | 2026-11-05: now plugins/uplink/tools/catalog/src, 21 code files. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | 20 direct code files. check.rs next to checks.rs is a real trap for a reader. |
-| Why it matters | A reader cannot tell a command from shared plumbing. |
-| Suggestion | Group the commands in a commands folder. |
-| Decision | Defer, 2026-11-03: do when those files next change. |
-
-### NAME-004
-
-**Ask has four meanings in the assistant code**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-NAME |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: the type is ModelRequest (chat.rs:129), but proposal.rs:71, :86 and :107 still name the value ask, against the word list (project-structure.md:179). Fixed in chunk 19g, 2026-11-03. 2026-11-04: still present at crates/core/src/ai/chat.rs:421, fn ask for a model request. The proposal.rs lines are gone. Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. 2026-11-05: still present. actions.rs:140 names a ModelRequest closure `ask` (chat.rs:144), also in the test at chat.rs:469. |
-| Found | 2026-11-03 at 14fa2e9 |
-| Evidence | Ask (chat.rs:118), ProposalAsk (assistant.rs:31), ToolAsk and asking (types.rs:56, :65), PlannedTool.ask and ToolPermission::Ask. |
-| Why it matters | A reader works out from context which is meant, in code that decides what is sent where. |
-| Suggestion | Name the request ModelRequest, and add a line to the word list. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
-
-### MOD-054
-
-**FinishRetire holds three screens in one 142-line body**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-04 |
-| Evidence | `FinishRetire.tsx:12-154` renders the finished summary, the choice, and the delete confirmation. |
-| Why it matters | A reader has to hold three states at once to change one. |
-| Suggestion | Split into `Retired`, `RetireChoice`, and `RetireDialog`. |
 | Decision | Defer, 2026-11-05 |
 
 ### MOD-046
@@ -254,23 +425,6 @@ Three groups, by what is left to do:
 | Evidence | run.rs:41-176 holds setup, a save closure, a 50-line copy_one closure, two source arms, and the finish. The ? at :142, :147, :161, and :164 skips a best-effort sign out. |
 | Why it matters | A reader has to hold every closure capture at once. |
 | Suggestion | Move copy_one into a small struct with a method for a message and one for a checkpoint. |
-| Decision | Defer, 2026-11-03: do when those files next change. |
-
-### MOD-042
-
-**Prepare and Move are over the line**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. Prepare.tsx:43-209 and Move.tsx:28-142 still over the line. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | Prepare.tsx:44-208 is 165 lines, and Move.tsx:29-141 is 113. |
-| Why it matters | Prepare holds loading, polling, five handlers, and the render. |
-| Suggestion | Split Prepare by its sections, and move status logic into a pure helper. |
 | Decision | Defer, 2026-11-03: do when those files next change. |
 
 ### ARCH-008
@@ -308,362 +462,141 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-096
+### UI-012
 
-**SectionEditor runs three parts in one 186-line component**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | Fixed in chunk 35d: SectionEditor is split into SectionHead, StepRows, and LinkRows; its form switches use Segmented. |
-| Found | 2026-11-08 |
-| Evidence | `SectionEditor` (GuideEditor.tsx:335-521) holds the header row (368-424), the steps or paragraph body (428-472), and the link rows (474-516). Candidates to look at, not yet read: LetterStep (187 lines), Checklist (158), FinishRetire (144), RequestPanel (140). |
-| Why it matters | A change to one part means reading all three. |
-| Suggestion | Split SectionEditor into its header, body, and links. Look at the candidates when next edited. |
-| Decision | Defer to chunk 35d, which reworks GuideEditor's fields, 2026-11-08. |
-
-### SEC-056
-
-**A mailto's local part may carry percent-encoded extra recipients**
+**The Catalog's Coming later rows name no chunk**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | SEC-INJECT |
-| Note | Fixed in chunk 35c: no % on either side of a mailto address; test added. |
-| Found | 2026-11-08 |
-| Evidence | `plain` (headers.rs:92-97) allows `%` in the local part; only the domain refuses it (line 98). `<mailto:b%40evil.test%2Ca@list.test>` passes with the domain `list.test`, and RFC 6068 decodes the `to` part and splits it on commas, giving `b@evil.test` and `a@list.test`. |
-| Why it matters | It breaks SEC-053's one-recipient guarantee. The user still reads and sends the draft. |
-| Suggestion | Drop `%` from the local part. Add `<mailto:b%40evil.test%2Ca@list.test>` to `a_mailto_keeps_one_address_and_only_its_subject_and_body`. |
-| Decision | Accept, fix now, 2026-11-08. |
-
-### SEC-055
-
-**A backslash in an unsubscribe link's host passes the own-site check**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | SEC-INJECT, SEC-CLAIM |
-| Note | Fixed in chunk 35c: web_link keeps only letters, digits, dots and hyphens in the host and digits in the port; the UI splits on backslash too; tests added. |
-| Found | 2026-11-08 |
-| Evidence | `web_link` cuts the authority at the first `/`, `?` or `#` and refuses only `@` (headers.rs:66-67). `https://evil.test\.list.test/u` gets the host `evil.test\.list.test`, which `own_link` (organizations.rs:158) accepts for `list.test`. The UI's `linkParts` (fromMail.ts:19) and `isWebAddress` split it the same way, and the browser's URL parser reads `\` as `/`, so it opens `evil.test`. |
-| Why it matters | A stranger who gets mail counted under a service can offer a link to their own host as the service's, with the service's host in bold. It gets past SEC-052's fix. |
-| Suggestion | Keep only hosts of letters, digits, `.` and `-` in `web_link`, and refuse any other character in the authority. Split the host the same way in the UI. Add the backslash case to `no_other_scheme_and_no_hidden_host_is_offered`. |
-| Decision | Accept, fix now, 2026-11-08. |
-
-### SEC-052
-
-**A stranger's List-Unsubscribe link is offered as the service's own**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-WEBVIEW |
-| Note | Fixed in chunk 35, on top of dbcbf31. 2026-11-08: a backslash in the host gets past the fix; see the new SEC finding from the chunk 35c review. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | The scan keys the link to an org from forgeable From/Reply-To (organizations.rs:159-167), keeps the newest sender-set Date (:100-110), and headers.rs accepts any https host, a user part included (https://bank.test@evil.test/), never compared with the org's domains. ServiceGuide.tsx presents it as the user's own newest mail, with no address shown. |
-| Why it matters | One spoofed mail can choose the link a bank's or clinic's Unsubscribe tab offers. |
-| Suggestion | Keep a link only when its registrable domain is the org or a seen domain, or mark it; refuse a user part; print the address with the host in bold; optionally skip Spam. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### MOD-071
-
-**FollowStep holds two screens, and RequestPanel holds the path**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Note | Confidence would be settled by Ken's view on two modes in one component, as ForwardMail was. 2026-11-07: both grew, FollowStep.tsx 213 lines and RequestPanel.tsx 177, and both changed, the time the deferral named to split. Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-05 |
-| Evidence | `FollowStep.tsx:35-218` is 183 lines: shared state, four handlers, the reminder screen (`:116-151`) and the complaint screen (`:153-217`), sharing only `letter` and `copy`. `RequestPanel.tsx:68-213` is 145 lines, and the path `<ol>` (`:132-162`) has its own target logic (`:112-119`). |
-| Why it matters | To change the complaint screen a reader has to hold the reminder's draft and mail state too. |
-| Suggestion | Split into `ReminderStep` and `ComplaintStep` around a shared letter editor, and move the path to `RequestPath`. |
-| Decision | Split now, 2026-11-07. |
-
-### MOD-081
-
-**Date and list wording helpers are rewritten per package**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | SentLine uses ui-kit's shortDate (chunk 26). The Downlink dates.ts move is still to do. Done: Downlink's dates are in pages/dates.ts, built on ui-kit's shortDate ("4 Nov 2026"), with dayMonth ("4 Nov") and monthYear ("Nov 2026"). 2026-11-07: the dates part is done; the list join now has four copies (handoverLines.ts:23, LetterStep.tsx:18, reword.ts:10, uplink format.ts:130). Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-06 |
-| Evidence | Accounts adds a dayLabel with its own MONTHS that matches ui-kit's shortDate. Uplink's format.ts has a different dayLabel. Downlink's companyLines.ts has a third MONTHS, and 14 Downlink files outside companies import its dates. The list join is in handoverLines.ts and LetterStep.tsx. |
-| Why it matters | One date format has three versions, names mean two formats, one helper is untested, and a shared piece sits in a feature file. |
-| Suggestion | Use ui-kit's shortDate in SentLine, and move Downlink's date helpers into a dates.ts built on ui-kit's. |
-| Decision | Fix now, 2026-11-07. |
-
-### NAME-008
-
-**Task has no line in the word list**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-NAME |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | The word list defines no Task, and says a Job is not a task; code uses Task for a guide tab (TaskId, own_task, Add a task). |
-| Why it matters | The word list is the one place a word's meaning is settled. |
-| Suggestion | Add a Task row: one thing to do at a service, a tab of its guide. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### MOD-095
-
-**AssistantPanel is 156 lines with three pollers**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | It polls chat, the rewrite draft, and the download, with load, the open listener, two actions, and the render. |
-| Why it matters | The DR-20 rewrite added state to a body already at the line. |
-| Suggestion | Move loading and the pollers into useAssistantPanel. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### MOD-094
-
-**GuideEditor grew to 204 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | The body runs 96-300 with the task name and remove, the mode switch, the note, the sections and their handlers, and the source chips. |
-| Why it matters | A change to own tasks means reading the section editor's state. |
-| Suggestion | Move the name row, the source chips, and the section handlers out. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### MOD-093
-
-**The five status names are written three times**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | ROW_STATUS (Checklist.tsx:13), STATUS_COUNTS (ChecklistControls.tsx:9), and status_label (services/export.rs:117) hold the same five strings. |
-| Why it matters | The drift MOD-089 fixed for task names. |
-| Suggestion | Send a status label from Rust, or build ROW_STATUS from STATUS_COUNTS. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### ERR-022
-
-**A failed Clear or Add a task hides every tab's guide until the user leaves**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ERR |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | One error serves load, clear, and addTask; GuideView shows only the ErrorLine while it is set, cleared only on a new org or a save. |
-| Why it matters | After a failed action the guide stays empty on every tab. |
-| Suggestion | Keep an action error apart from the load error, or clear it on a tab change. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### ERR-021
-
-**Switching plugin resets panel and chat but not draft or question**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | The reset on pluginId sets panel, chat, and showInstructions, not draft (:130) or question (:131). |
-| Why it matters | The last plugin's request, error, and typed question can show for the new one. |
-| Suggestion | Add setDraft(null) and setQuestion('') to the reset. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### MOD-090
-
-**HandoverRequest.toName is set by the page and never read**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | SendTo.tsx:33 fills it; since SEC-050 the dialog reads only offer.toName from core. |
-| Why it matters | A leftover field invites showing the page's name again. |
-| Suggestion | Remove toName from HandoverRequest; declare it on HandoverDone only. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### CMT-022
-
-**The hand-over dialog says only to and kind come from the page, but it also uses from**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | Line 23 says only to and kind come from the page; :41 passes next.from from the page event. |
-| Why it matters | The comment records a trust boundary (SEC-050) and misstates it. |
-| Suggestion | Say from, to, and kind come from the page and core checks the pair. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### CMT-021
-
-**PERSONAL's comment sits on MAX_NAME**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | The three lines about personal hosts sit directly above the MAX_NAME comment and const; PERSONAL has none. |
-| Why it matters | rustdoc and a reader attach the host-list explanation to the name limit. |
-| Suggestion | Move the three lines above const PERSONAL. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### MOD-092
-
-**The guide reads the scan's table and repeats its link-and-date pairing**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | mail_unsubscribe runs its own SELECT on found_service.unsubscribe and (Some, Some) match; scan.rs owns every other read. |
-| Why it matters | Two readers to keep in step when the storage changes. |
-| Suggestion | Add scan::unsubscribe_for and map it in the guide. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### MOD-091
-
-**Org is built field by field in four places**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-ADD |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | Org literals at organizations.rs:86, scan.rs:319 and :379, and finish/watch.rs:235; three only spell out empty defaults. |
-| Why it matters | Each new per-organization fact needs four edits. |
-| Suggestion | Add Org::named(name) with empty defaults and use it. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### TEST-008
-
-**The unsubscribe link's length limit and its tab rules have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | MAX_LINK = 2048 has no test; ServiceGuide.tsx's choice of browser or draft, and when the guide shows under the link, have no TS test. |
-| Why it matters | A limit and UI logic with no test can change unseen. |
-| Suggestion | Add a 2049-character headers test; move the tab rule into a small tested helper. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### UI-011
-
-**The Unsubscribe tab calls a mail the newest when an older one gave the link**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
 | Rule | CS-STATUS |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | It says 'Your newest mail ... has an unsubscribe link', while the link is from the newest mail that has one (organizations.rs:98); unsub-newest-lacks-link shows a 2022-01-01 link with a 2022-12-31 newest mail. |
-| Why it matters | The screen names the wrong mail as the newest. |
-| Suggestion | Word it from the state, such as 'Your latest mail from {name} with an unsubscribe link, on {date}', in the frame too. |
-| Decision | Accept, fix now, 2026-11-07. |
+| Note | Fixed in chunk 36b. |
+| Found | 2026-11-08 |
+| Evidence | Catalog.tsx:15-19 LATER shows Leave Google Drive and Leave Google Photos, "Not built yet.", with a comment that names no chunk or decision. |
+| Why it matters | CS-STATUS asks that a placeholder have a comment and a chunk. |
+| Suggestion | Name the open question in the comment, or drop the rows from the frame and the screen. |
+| Decision | Accept, point the comment at an open question for later plugins, 2026-11-08. |
 
-### SEC-054
+### TEST-009
 
-**A failed read of lines_recorded lets a plugin turn on without its new lines**
+**Two Downlink UI rules have no test**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | medium |
+| Confidence | Medium |
+| Rule | CS-TEST |
+| Note | Fixed in chunk 36b. |
+| Found | 2026-11-08 |
+| Evidence | LetterStep.tsx:17-22 blanksLine builds a sentence with its own plural rules; RequestPanel.tsx:48-58 decides which stages can be clicked and where each leads (pathTarget). Neither is in path.test.ts or any test. |
+| Why it matters | CS-TEST counts UI logic with no test as a gap. |
+| Suggestion | Move blanksLine and pathTarget into path.ts or letterLines.ts, with tests. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### CMT-023
+
+**Two comments sit on the wrong piece**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in chunk 36b. |
+| Found | 2026-11-08 |
+| Evidence | moveNotes.ts:78-79 stacks two doc comments above copyMatches; the first belongs to copyResult (:84). GuideEditor.tsx:330 "One section's fields in the editor." sits on type SectionUpdate, a callback type. |
+| Why it matters | Readers and tooling attach each comment to the wrong item. |
+| Suggestion | Move line 78 above copyResult, and reword line 330 to "How a section editor changes its section." |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### NAME-009
+
+**GmailServiceAdded names an Uplink checklist result after Gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-NAME |
+| Note | Verify downgraded it from Low. Fixed in chunk 36b. |
+| Found | 2026-11-08 |
+| Evidence | `pub struct GmailServiceAdded` (accounts.rs:98) is returned by uplink_add_service and reaches bindings.ts and Checklist.tsx. The word list says Gmail is only the mail Uplink moves from. |
+| Why it matters | The name gives Gmail the second meaning NAME-005 removed. |
+| Suggestion | Rename it ServiceAdded. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### MOD-109
+
+**Copy to the clipboard is written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Verify downgraded it from Low: the overlap is three lines. Fixed in chunk 36b. |
+| Found | 2026-11-08 |
+| Evidence | useTell.ts:105-113 and copy.ts:5-11 each wrap navigator.clipboard.writeText in a try; they differ in what they return. |
+| Why it matters | A small shared helper kept in two plugins. |
+| Suggestion | Put copyText in plugin-client's desktop.ts, and have both use it. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### MOD-097
+
+**The controls check can no longer see a framed control**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-SHARE |
+| Note | Verify downgraded it from Medium, as no missed control was named. Fixed in chunk 36b. |
+| Found | 2026-11-08 |
+| Evidence | `controls.mjs:78` counts a frame only for a literal `border: 1px`. Chunk 36a moved every border onto `var(--border-width…)`, and the tests use only literal `1px`. No missed control was found yet. |
+| Why it matters | The code half of `pnpm design:controls` now passes whatever a page draws, so CS-SHARE's check is silently gone. |
+| Suggestion | Count a `var(--border-width…)` border as a frame, and add a test in the token form. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### SEC-058
+
+**The model and runner download follows redirects to any https host**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-NET |
+| Note | Fixed in chunk 36b. |
+| Found | 2026-11-08 |
+| Evidence | `download_client` (fetch.rs:35-49) stops only on a drop to http or after 5 hops, while every other client uses `Policy::none()` (net.rs:30, 48). The files are size- and SHA-256-checked before use (fetch.rs:124-145). |
+| Why it matters | SEC-NET says a redirect cannot move a request to another host. A third host learns only the IP and which model is fetched, but the code and the rule disagree with no decision. |
+| Suggestion | Allow only the two sites' CDN hosts, or write the exception into SEC-NET: a hash-pinned public download may follow https redirects. |
+| Decision | Accept, write the exception into SEC-NET: a hash-pinned public download may follow https redirects, 2026-11-08. |
+
+### SEC-057
+
+**Uninstall with delete and Delete data go ahead while a job is still running**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
 | Rule | SEC-FAIL |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | query_row(...).unwrap_or(false) reads any SQLite error as not recorded, so new_lines returns empty and set_enabled (lifecycle.rs:69-77) and updates.rs:120 skip the hold. |
-| Why it matters | A transient error lets an updated plugin on without the user accepting its new lines (SEC-051). |
-| Suggestion | Use .optional()? so only a missing row means false. |
-| Decision | Accept, fix now, 2026-11-07. |
-
-### SEC-053
-
-**A header's mailto link opens with the query the sender wrote**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | low |
-| Rule | SEC-INJECT |
-| Note | Fixed in chunk 35, on top of dbcbf31. |
-| Found | 2026-11-07 at dbcbf31 |
-| Evidence | unsubscribe_link keeps everything after mailto:, cc, bcc, body and attach included; openMailDraft checks only the prefix (desktop.ts:70). |
-| Why it matters | The draft the user's mail app opens carries recipients and text a stranger chose; nothing is sent without the user. |
-| Suggestion | Rebuild the draft from the address and at most subject and body, re-encoded. |
-| Decision | Accept, fix now, 2026-11-07. |
+| Note | Fixed in chunk 36b. |
+| Found | 2026-11-08 |
+| Evidence | `wait_until_idle` (lib.rs:482-489) polls `busy_plugin` 200 times at 10 ms, then returns with no result, and `pause_plugin_jobs` (lib.rs:404-405) returns Ok. `uninstall` with delete and `delete_data` (lifecycle.rs:97-101, 124-127) then close the plugin's database entry, clear its secrets, and remove its folder, while a job that has not reached a checkpoint keeps its connection. `pause_all_jobs` (lib.rs:419-425) waits up to 30 s and refuses instead. |
+| Why it matters | A slow job can keep writing after Delete, and `open_plugin_db`'s `create_dir_all` can bring the folder back, which breaks SEC-STORE's "Delete leaves nothing behind". On Windows the open files stop the folder removal after the keychain entries are gone. |
+| Suggestion | Have `wait_until_idle` return a Result and refuse as `pause_all_jobs` does for uninstall and delete, and read a poisoned gate lock as busy. Add a test with a job that blocks past 2 s. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### E2E-050
 
@@ -1259,21 +1192,4 @@ Three groups, by what is left to do:
 | Why it matters | A person may read a passed date as the live deadline. |
 | Suggestion | Qualify it once ID is asked, such as "was due 2 Apr, paused". |
 | Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
-
-### MOD-060
-
-**The UI works out a request's status rules again, and picks the last answer in a different order from Rust**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in the chunk 30 commit, 2026-11-05. 2026-11-05 at 4d59535: mostly fixed. RequestView carries owes_answer and last_answer (view.rs:130-133, :242-259). Left: eventLine (progressLines.ts:62-65) still decides full or part itself and disagrees with Rust, see UI-009. Fixed in f8bf0e1. |
-| Found | 2026-11-05 |
-| Evidence | `DueBox.tsx:59` repeats `owes_answer` (`progress.rs:203-208`). `WhatCame.tsx:8-10`, `progressLines.ts:123-124`, and `WaitStep.tsx:53` take the last answer by entry order; Rust `status()` uses `ordered()`, date order. `eventLine` decides full or part again. |
-| Why it matters | An older-dated answer entered after a newer one would make the status and the missing box disagree. |
-| Suggestion | Have `RequestView` carry `owesAnswer`, the last answer's ticks, and `missing`, worked out in Rust from `ordered()`. |
-| Decision | Accept, fix now, 2026-11-05. |
 

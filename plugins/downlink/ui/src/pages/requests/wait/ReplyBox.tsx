@@ -1,11 +1,10 @@
 import { useState } from "react";
 
-import { openMailDraft, type RequestView } from "@freeorbit/plugin-client";
+import { openMailDraft, type RequestView, copyText } from "@freeorbit/plugin-client";
 import { Button, DateField, Icon, Panel } from "@freeorbit/ui-kit";
 
 import { dayMonth } from "../../dates.ts";
 import { today } from "../../today.ts";
-import { copyText } from "../copy.ts";
 import { mailDraft } from "../mailDraft.ts";
 import styles from "../Requests.module.css";
 

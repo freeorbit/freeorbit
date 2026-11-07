@@ -1,15 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import {
-  commands,
-  DRAFT_ACTION,
-  errorText,
-  unwrap,
-  useAction,
-  useAssistantActions,
-  usePolled,
-  type Tell,
-} from "@freeorbit/plugin-client";
+import { commands, DRAFT_ACTION, errorText, unwrap, useAction, useAssistantActions, usePolled, type Tell, copyText } from "@freeorbit/plugin-client";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { draftLine } from "./tellParts.ts";
@@ -103,11 +94,10 @@ export function useTell(onChange: (tell: Tell) => void) {
     });
 
   async function copy(label: string, text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
+    if (await copyText(text)) {
       setCopied(label);
       window.setTimeout(() => setCopied(null), 2000);
-    } catch {
+    } else {
       setError("Could not copy. Select the text and copy it yourself.");
     }
   }

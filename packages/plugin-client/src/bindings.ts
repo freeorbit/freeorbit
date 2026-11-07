@@ -341,7 +341,7 @@ export const commands = {
 	/**  Record what the user did with one service. This does not log in or send mail (GM-17). */
 	uplinkSetServiceStatus: (organization: string, status: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_set_service_status", { organization, status })),
 	/**  Add a service the scan missed, by name (GM-32). */
-	uplinkAddService: (name: string) => typedError<GmailServiceAdded_Serialize, CommandError>(__TAURI_INVOKE("uplink_add_service", { name })),
+	uplinkAddService: (name: string) => typedError<ServiceAdded_Serialize, CommandError>(__TAURI_INVOKE("uplink_add_service", { name })),
 	/**  Remove a service the user added, with its status (GM-32). */
 	uplinkRemoveService: (organization: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_remove_service", { organization })),
 	/**
@@ -1314,22 +1314,6 @@ export type GmailImap_Serialize = {
 	user: string | null,
 	connected: boolean,
 	folders: GmailFolder[],
-};
-
-export type GmailServiceAdded = GmailServiceAdded_Serialize | GmailServiceAdded_Deserialize;
-
-export type GmailServiceAdded_Deserialize = {
-	/**  The row to open: the new one, or the one already on the list. */
-	organization: string,
-	alreadyListed: boolean,
-	scan: ScanStatus_Deserialize,
-};
-
-export type GmailServiceAdded_Serialize = {
-	/**  The row to open: the new one, or the one already on the list. */
-	organization: string,
-	alreadyListed: boolean,
-	scan: ScanStatus_Serialize,
 };
 
 /**  A section's text: one paragraph, or steps shown numbered (APP-24). */
@@ -2749,6 +2733,22 @@ export type Scheme = "breeze" | "sage";
 
 /**  How the user sent a letter, which decides the day the company got it (DR-09). */
 export type SentBy = "email" | "form" | "post";
+
+export type ServiceAdded = ServiceAdded_Serialize | ServiceAdded_Deserialize;
+
+export type ServiceAdded_Deserialize = {
+	/**  The row to open: the new one, or the one already on the list. */
+	organization: string,
+	alreadyListed: boolean,
+	scan: ScanStatus_Deserialize,
+};
+
+export type ServiceAdded_Serialize = {
+	/**  The row to open: the new one, or the one already on the list. */
+	organization: string,
+	alreadyListed: boolean,
+	scan: ScanStatus_Serialize,
+};
 
 export type ServiceGuide = ServiceGuide_Serialize | ServiceGuide_Deserialize;
 

@@ -327,7 +327,7 @@ export function GuideEditor({
   );
 }
 
-/** One section's fields in the editor. */
+/** How a section editor changes its section. */
 type SectionUpdate = (update: (section: DraftSection) => DraftSection) => void;
 
 /** One section being edited: its head row, then its text or steps and its link buttons while open (MOD-096). */

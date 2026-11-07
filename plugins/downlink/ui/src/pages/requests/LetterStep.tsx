@@ -11,15 +11,7 @@ import { keepLetter } from "./keepLetter.ts";
 import { RewordChoice } from "./RewordChoice.tsx";
 import { useReword } from "./useReword.ts";
 import styles from "./Requests.module.css";
-import { joinAnd } from "@freeorbit/ui-kit/format";
-
-/** "your name" and "the address you use with them" as one sentence's subject. */
-function blanksLine(blanks: string[]): string {
-  const words = blanks.map((blank) => (blank.startsWith("your ") ? blank.replace("your ", "Your ") : blank));
-  const joined = joinAnd(words);
-  const subject = joined.charAt(0).toUpperCase() + joined.slice(1);
-  return `${subject} ${blanks.length > 1 ? "are" : "is"} still blank. You can send without ${blanks.length > 1 ? "them" : "it"}.`;
-}
+import { blanksLine } from "./letterLines.ts";
 
 /** The letter, filled in from the template, and the details it needs (DR-07). */
 export function LetterStep({
