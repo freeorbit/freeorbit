@@ -3,14 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { commands, errorText, type RequestView, REWORD_ACTION, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, Icon, ErrorLine, TextArea } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
-import { today } from "../today.ts";
-import { askAbout, requestSubject, RightsAsk } from "./assistant.tsx";
+import { StepHelp } from "../../../StepHelp.tsx";
+import { today } from "../../today.ts";
+import { askAbout, requestSubject, RightsAsk } from "../assistant.tsx";
 import { DetailsForm } from "./DetailsForm.tsx";
 import { keepLetter } from "./keepLetter.ts";
 import { RewordChoice } from "./RewordChoice.tsx";
 import { useReword } from "./useReword.ts";
-import styles from "./Requests.module.css";
+import styles from "../Requests.module.css";
 import { blanksLine } from "./letterLines.ts";
 
 /** The letter, filled in from the template, and the details it needs (DR-07). */

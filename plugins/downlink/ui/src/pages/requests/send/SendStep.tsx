@@ -4,7 +4,7 @@ import type { RequestView, SentBy } from "@freeorbit/plugin-client";
 
 import { StepHelp } from "../../../StepHelp.tsx";
 import { RightsAsk } from "../assistant.tsx";
-import { checkLine } from "../reword.ts";
+import { checkLine } from "../letter/reword.ts";
 import styles from "../Requests.module.css";
 import { SentOn } from "./SentOn.tsx";
 import { Ways } from "./Ways.tsx";

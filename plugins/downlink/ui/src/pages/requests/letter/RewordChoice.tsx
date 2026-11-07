@@ -2,7 +2,7 @@ import type { LetterCheck } from "@freeorbit/plugin-client";
 import { Button, Icon } from "@freeorbit/ui-kit";
 
 import { checkLine } from "./reword.ts";
-import styles from "./Requests.module.css";
+import styles from "../Requests.module.css";
 
 /** The check, then "Use this", "Keep mine", and "Use the template" (DR-20). Nothing changes before a choice. */
 export function RewordChoice({

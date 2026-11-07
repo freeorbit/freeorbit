@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { commands, type Details, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Panel, TextField } from "@freeorbit/ui-kit";
 
-import { today } from "../today.ts";
-import styles from "./Requests.module.css";
+import { today } from "../../today.ts";
+import styles from "../Requests.module.css";
 
 /**
  * What the company needs to find the user: name, the address they use with

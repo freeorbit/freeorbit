@@ -12,7 +12,7 @@ import { CloseDialog } from "./follow/CloseDialog.tsx";
 import { ClosedStep } from "./follow/ClosedStep.tsx";
 import { type FollowMode, openingFollow } from "./follow/followLines.ts";
 import { FollowStep } from "./follow/FollowStep.tsx";
-import { LetterStep } from "./LetterStep.tsx";
+import { LetterStep } from "./letter/LetterStep.tsx";
 import { openStage, pathTarget, type Stage, stageStatus } from "./path.ts";
 import { SendStep } from "./send/SendStep.tsx";
 import { WaitStep } from "./wait/WaitStep.tsx";
