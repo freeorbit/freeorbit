@@ -1,7 +1,7 @@
 # Review findings
 
-Last reviewed: 86afb78 on 2026-11-09, diff, plus uncommitted changes.
-Deep reviewed: 86afb78 on 2026-11-09.
+Last reviewed: 86afb78 on 2026-11-08, diff, plus uncommitted changes.
+Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
 ## Light runs
@@ -111,7 +111,7 @@ Three groups, by what is left to do:
 | Evidence | Over 100 lines and not in the ledger: useTell.ts:9-138, Followup.tsx:26-155 ForwardMail, MoveItemStep.tsx:42-171, GuideEditor.tsx:197-324, FinishWatch.tsx:13-123. useTell has 9 useState calls, a useAction, a useRef, two pollers (32-51, 58-64), and returns 24 names, mixing the draft hand-off, message edits, copy feedback, and send. |
 | Why it matters | A change to the draft flow edits the same body as send and copy, and a reader cannot hold the whole hook at once. |
 | Suggestion | Split useTell into useTellDraft and the message and send part. Look at ForwardMail, MoveItemStep, and GuideEditor the same way when they next change. |
-| Decision | Defer: split useTell when the Tell tab next changes, 2026-11-09. |
+| Decision | Defer: split useTell when the Tell tab next changes, 2026-11-08. |
 
 ### DEP-010
 
@@ -310,12 +310,12 @@ Three groups, by what is left to do:
 | Severity | Medium |
 | Confidence | High |
 | Rule | CS-SHARE |
-| Note | Fixed in chunk 36c. 2026-11-09, 35j deep review: one restyle is left, .inlineLink in MoveSteps.module.css on the ui-kit text Button at Copy.tsx and Followup.tsx. Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 36c. 2026-11-08, 35j deep review: one restyle is left, .inlineLink in MoveSteps.module.css on the ui-kit text Button at Copy.tsx and Followup.tsx. Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | Button's `.text` (Button.module.css:102) is copied as page classes: GuideEditor `.add`, Checklist `.addLink`, Downlink Requests `.link`, Companies `.link`, Downlink Overview `.link`, TellContacts `.link`, Finish `.link`, Prepare `.forget`, and MoveSteps `.inlineLink` (underlined). Quiet frameless copies: GuideEditor `.quiet`, `.cross`, `.removeSource`, Checklist `.cancel`. |
 | Why it matters | A look reaches the Button's tokens, not these copies, and they have no frame, so the controls check cannot catch them. |
 | Suggestion | Use `Button variant="text"`, with an icon slot and a quiet frameless variant if needed, and remove the page classes. Let the controls check flag a button class that resets its border and sets a pointer. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### NAME-010
 
@@ -327,12 +327,12 @@ Three groups, by what is left to do:
 | Severity | Info |
 | Confidence | High |
 | Rule | CS-NAME |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | let gmail = plugin().id; passed as the plugin id. |
 | Why it matters | Gmail names the mail Uplink moves from, as NAME-009 kept it. |
 | Suggestion | Rename it uplink. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-120
 
@@ -344,12 +344,12 @@ Three groups, by what is left to do:
 | Severity | Info |
 | Confidence | High |
 | Rule | CS-MOD |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | Two .address rules, at 18 and 22. |
 | Why it matters | Two places to change one field. |
 | Suggestion | Merge them. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-119
 
@@ -361,12 +361,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-MOD |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | checkFrames walks docs/design/frames with its own walk; frameFiles.mjs is the one reader of the section layout. Its test fixtures use the old flat layout. |
 | Why it matters | The frame layout is known in two places. |
 | Suggestion | Use frameFiles(root) in checkFrames, and move the fixtures to the section layout. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-118
 
@@ -378,12 +378,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-MOD |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | fn build(name) -> (TempDir, Core) is in scenarios.rs, uplink/scenarios.rs, frame_states.rs, mail_server_states.rs, journey_states.rs, downlink/scenarios.rs, and likely takeout.rs and scan_mailbox.rs; scenarios::find already finds one by name. |
 | Why it matters | Each new state file copies it again. |
 | Suggestion | One #[cfg(test)] pub fn build in scenarios.rs on find, used by each module. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-116
 
@@ -395,12 +395,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-BOIL |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | models.rs reads Value field by field; tools/testdata/src/stand_in.rs writes the same keys with json!. |
 | Why it matters | Each new catalog field touches both hand-written lists. |
 | Suggestion | Derive Deserialize, and Serialize for testdata, on the catalog structs. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### CMT-024
 
@@ -412,12 +412,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-CMT |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | The comment describes a framed bar the .bar rule no longer draws; in stand_in.rs one doc comment covers LOCAL_MODEL and HELD_MODEL, so HELD_MODEL has none. |
 | Why it matters | A reader trusts a comment that is wrong. |
 | Suggestion | Cut the first to the layout it sets, and give each constant its own line. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-117
 
@@ -429,12 +429,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-MOD |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | catalog_json names held.gguf, local.gguf, and runner.tar.gz, and serve_model_file matches them again; start() computes cli and then repeats the file_stem test. |
 | Why it matters | A name changed in one place serves a 404 for a file its own catalog lists. |
 | Suggestion | One table of files that both read, and reuse cli. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-112
 
@@ -446,12 +446,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-SIZE |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | 727 lines, tests from 631, holding model and runner files, the slow IMAP pass-through, scripts, HTTP and the tool server, the update feed and test-env, and the unit lifecycle. structure.txt lists no file under tools/. |
 | Why it matters | Each stand-in chunk added to this one file, and the scan does not report it. |
 | Suggestion | Make a stand_in/ folder (script, server, files, slow_imap), and check whether the structure scan skips tools/. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-115
 
@@ -463,12 +463,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-MOD |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | catalog_for uses the FREEORBIT_TEST_CATALOG file; shipped_catalog itself returns the test model when FREEORBIT_TEST_MODEL is set. |
 | Why it matters | Which list wins is split across two functions, and shipped_catalog is not the shipped list in a debug build. |
 | Suggestion | Let catalog_for choose every override in order, and keep shipped_catalog to the shipped list. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-111
 
@@ -480,12 +480,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-SIZE |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | 622 lines in four parts: the catalog (25-217), the screen types, the download thread, and the Core methods. |
 | Why it matters | The catalog grew this chunk and is data and parsing the download thread does not need. |
 | Suggestion | Move the catalog to ai/catalog.rs. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-114
 
@@ -497,12 +497,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-MOD |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | The same check is at models.rs:122 and apps/desktop/src-tauri/src/lib.rs:370. Neither has a test. |
 | Why it matters | A fix to one, such as refusing a NUL, would miss the other. |
 | Suggestion | One plain_file_name in core, used by both, with a test of the refused names. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-113
 
@@ -514,12 +514,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-MOD |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | The stand-in starts only when a value matches 127.0.0.1:11435 or .lan, or the key is FREEORBIT_TEST_SLOW_IMAP. FREEORBIT_TEST_CATALOG=test-catalog.json matches neither. |
 | Why it matters | After stop, a cached gmail-model-download-ready fetches its model from a closed port. |
 | Suggestion | Have the scenario write one explicit key, such as FREEORBIT_TEST_STAND_IN, and match on it. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### ERR-023
 
@@ -531,12 +531,12 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-ERR |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | begin_download sets download.running true, then self.catalog()? (547) and spawn(...)? (553) can return early with no reset; run() returns at 370 before running.store(false) at 392. |
 | Why it matters | Until a restart, Download refuses with A download is already running and Remove with Wait for the download to finish. |
 | Suggestion | Read the catalog before setting the flag, reset it if spawn fails, and clear it on every path of run(), such as with a drop guard. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### SEC-060
 
@@ -548,12 +548,12 @@ Three groups, by what is left to do:
 | Severity | Info |
 | Confidence | High |
 | Rule | SEC-PATH |
-| Note | Fixed in chunk 35j, 2026-11-09. |
+| Note | Fixed in chunk 35j, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | catalog_from_json takes id, file_name, build, and url as given. model_path, runner_dir, the runner archive name, and remove_model's remove_dir_all join them. Debug-only, when FREEORBIT_TEST_CATALOG names a file; the file name itself is checked at :122. |
 | Why it matters | An id of .. or a file_name holding a path sends the download, the unpack, and Remove's delete outside models/, in a debug build. |
 | Suggestion | Refuse an id, file_name, or build that is not a plain name, with the same test as the catalog file name. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### E2E-050
 

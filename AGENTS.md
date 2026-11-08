@@ -42,7 +42,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 - **Code** follows [code-standards.md](docs/workflow/code-standards.md).
 - **Design.** Frames and UI code follow [design-system.md](docs/design/design-system.md), the look's file in [looks/](docs/design/looks), and [theming.md](docs/design/theming.md). Draw and render frames with the `design-frames` skill.
 - **Branches.** Nothing is committed or pushed to `main`. Work goes on an `<area>/<slug>` branch and lands by pull request, as in [branches.md](docs/workflow/branches.md).
-- **Commits** follow the `commit` skill, and pull requests the `pull-request` skill. Pushes, pull requests, and merges need their own yes.
+- **Commits** follow the `commit` skill, and pull requests the `pull-request` skill. One yes covers a pull request and the push it needs; a merge needs its own yes.
 - **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/log/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Search the log before debugging a symptom that looks familiar.
 - **Always on.** A rule stays in full in this file, not behind a link, when all three hold:
   - it applies in any chat;
@@ -51,7 +51,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
   - The asking rules above pass. A rule that a skill or a check brings in at the right moment can live in its doc.
 - **Search before you read.** Find the entry, then read only that.
   - `pnpm doc:find <ID, date, or heading> [path]` prints each section, row, or bullet that starts with it. Grep for a word inside an entry.
-  - A log in `docs/log/`: never read one whole.
+  - A log in `docs/log/`: never read one whole. The one exception is the efficiency log, read whole at its check.
   - Any other doc: read it whole when you need how it fits together (a review, a design change, a debug that crosses sections), or you would search it three or more times. Above about 50 KB, read by section.
   - For where the work stands, run `pnpm doc:facts`.
 - **Docs.** One topic per file. [writing-docs.md](docs/workflow/writing-docs.md) has the formats. After adding a doc, add its row to `docs/README.md`. When a step starts or finishes, update the area's row in the Areas table in `build-order.md`, and add a line to the History in its file in `docs/log/build-order/`.

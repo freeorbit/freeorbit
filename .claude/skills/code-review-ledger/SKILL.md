@@ -118,7 +118,7 @@ git diff <commit> -- . ':!docs' ':!*bindings.ts' ':!tools/testdata/fixtures' ':!
 | Deep | `opus` | `sonnet` |
 | Light | `sonnet` | `opus` |
 
-In Claude Code, pass that `model` to each subagent. In OpenCode, use the session model for both passes and treat the run as light.
+In Claude Code, pass that `model` to each subagent. In OpenCode, run security and structure on the session model, and verify on an available fully qualified `provider/model` different from it. If none is available, ask Ken rather than verifying with the same model. Record an OpenCode run as light.
 
 Run the `code-reviewer` agent twice, and the two runs may go in parallel. The prompt holds only these lines. Name each scanner file, because search tools can skip a gitignored folder. Do not add your own view of the code, this chat's reasoning, or what you expect it to find:
 

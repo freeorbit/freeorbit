@@ -43,7 +43,7 @@ Other skills do not need command wrappers.
 
 Canonical agents inherit the active model, so switching tools does not leave a Claude model ID in OpenCode or an OpenCode provider ID in Claude Code. When a workflow requires a particular or different model, keep that choice at the native invocation point.
 
-For a review, Claude Code passes the models for a deep or light run, from the table in the `code-review-ledger` skill. OpenCode uses the session model for both passes, and looks up an available fully qualified `provider/model` different from the session model for verify. If no different model is available, ask Ken rather than silently verifying with the same model.
+For a review, the models for each tool are in step 3 of the `code-review-ledger` skill.
 
 ## Switch mid-task
 

@@ -118,7 +118,7 @@ The generator is the `freeorbit-testdata` crate in `tools/testdata/`.
 
 - **Scenario** (a journey point to start the app from): add it in `src/<plugin-id>/scenarios.rs` and include that plugin's list from `src/scenarios.rs`. A shell state, with no plugin, goes in `src/scenarios.rs` itself. Hyphens in the plugin id are underscores in the folder name. Build it with core and plugin calls, from a generated archive when the point needs one, never raw SQL. Add a test that opens it.
 - **Generated dataset**: add a module under `src/<plugin-id>/` that writes the format from a `Rng` seed, or the spec's enumerated mailbox. The same seed gives the same bytes. Test that two runs match. The test lives in this crate.
-- **Fixture**: code in this crate writes it. Run `cargo run -p freeorbit-testdata -- fixtures <plugin-id> --out tools/testdata/fixtures/<plugin-id>` and commit the result. One line in that folder's `README.md` says what is wrong with it and which story it covers.
+- **Fixture**: code in this crate writes it. Write the files with the `make-test-files` script, `.claude/skills/make-test-files/scripts/generate.sh <plugin-id> none all`, and commit the result. One line in that folder's `README.md` says what is wrong with it and which story it covers.
 
 Plugin tests open those fixture files. They do not assemble their own mail. A very small parser string may stay inline, as `docs/app/project-structure.md` says. Data for a later chunk waits for that chunk.
 
