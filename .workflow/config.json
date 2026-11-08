@@ -27,7 +27,6 @@
     ],
     "loose": [
       ".claude/skills/app-testing/SKILL.md",
-      ".claude/skills/design-frames/SKILL.md",
       "docs/app/user-stories.md",
       "docs/design/design-system.md",
       "docs/design/frames.md",

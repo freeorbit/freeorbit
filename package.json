@@ -16,17 +16,19 @@
     "doc:facts": "wf doc:facts",
     "doc:find": "wf doc:find",
     "design:app-icon": "node tools/design/app-icon.mjs",
-    "design:storyboard": "node tools/design/storyboard.mjs",
-    "design:annotate": "node tools/design/annotate.mjs",
+    "design:render": "wf design render",
+    "design:check": "wf design check",
+    "design:storyboard": "wf design storyboard",
+    "design:annotate": "wf design annotate",
     "design:controls": "node tools/design/controls.mjs",
     "design:looks": "node tools/design/theme-audit.mjs --check",
     "check:tools": "node tools/check/doctor.mjs",
     "release:version": "node tools/release/version.mjs",
     "release:check": "node tools/release/preflight.mjs",
     "fuzz": "cd fuzz && RUSTC_BOOTSTRAP=1 cargo fuzz run --fuzz-dir .",
-    "tools:test": "node --test tools/check/check.test.mjs tools/check/doctor.test.mjs tools/git/branch-rules.test.mjs tools/design/storyboard.test.mjs tools/docs/freeorbit-docs.test.mjs tools/design/annotate.test.mjs tools/design/app-icon.test.mjs tools/design/controls.test.mjs tools/design/theme-audit.test.mjs tools/release/version.test.mjs tools/release/feed.test.mjs tools/release/publish.test.mjs tools/release/preflight.test.mjs .claude/skills/screen-review/scripts/scope.test.mjs .claude/skills/screen-review/scripts/screens.test.mjs .claude/skills/app-testing/scripts/clickTarget.test.mjs tools/testdata/picker.test.mjs"
+    "tools:test": "node --test tools/check/check.test.mjs tools/check/doctor.test.mjs tools/git/branch-rules.test.mjs tools/docs/freeorbit-docs.test.mjs tools/design/app-icon.test.mjs tools/design/controls.test.mjs tools/design/theme-audit.test.mjs tools/release/version.test.mjs tools/release/feed.test.mjs tools/release/publish.test.mjs tools/release/preflight.test.mjs .claude/skills/screen-review/scripts/scope.test.mjs .claude/skills/screen-review/scripts/screens.test.mjs .claude/skills/app-testing/scripts/clickTarget.test.mjs tools/testdata/picker.test.mjs"
   },
   "devDependencies": {
-    "freeorbit-workflow": "git+https://github.com/freeorbit/freeorbit-workflow.git#v0.6.1"
+    "freeorbit-workflow": "git+https://github.com/freeorbit/freeorbit-workflow.git#v0.7.0"
   }
 }

@@ -3,6 +3,7 @@
   "skills": [
     "node_modules/freeorbit-workflow/plugins/core/skills",
     "node_modules/freeorbit-workflow/plugins/review/skills",
-    "node_modules/freeorbit-workflow/plugins/testdata/skills"
+    "node_modules/freeorbit-workflow/plugins/testdata/skills",
+    "node_modules/freeorbit-workflow/plugins/design/skills"
   ]
 }

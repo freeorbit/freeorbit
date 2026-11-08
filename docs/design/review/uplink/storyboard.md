@@ -1,6 +1,6 @@
 # Uplink screens: storyboard
 
-Written by `pnpm design:storyboard` from [the screen list](../../../plugins/uplink/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
+Written by `wf design storyboard` from [the screen list](../../../plugins/uplink/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
 Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) (14) · [Accounts](#accounts) (18) · [Finish](#finish) (8) · [Assistant](#assistant) (14)
 

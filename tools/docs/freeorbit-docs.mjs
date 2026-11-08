@@ -7,13 +7,13 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { parseScreens, reachCounts, reachLine } from "../../.claude/skills/screen-review/scripts/screenList.mjs";
-import { sectionFolder } from "../design/frameFiles.mjs";
-import { frames as framesIn, screenLists, storyboard, storyboardPath } from "../design/storyboard.mjs";
+import { sectionFolder } from "freeorbit-workflow/lib/design/frames.mjs";
+import { frames as framesIn, screenLists, storyboard, storyboardPath } from "freeorbit-workflow/lib/design/storyboard.mjs";
 
 /** Frames with no row in their area's screen list, rows with no frame, and a stale storyboard. */
-export function checks({ root, tracked, files }) {
+export function checks({ root, config, tracked, files }) {
   const problems = [];
-  for (const [area, list] of screenLists(tracked)) {
+  for (const [area, list] of screenLists(config, tracked)) {
     const paths = tracked.filter((path) => path.startsWith(`docs/design/frames/${area}/`) && path.endsWith(".html"));
     const frames = paths.map((path) => path.split("/").pop().replace(".html", ""));
     // Only Frame tables name frames; a "Screen" table lists test states with no frame.
@@ -25,12 +25,12 @@ export function checks({ root, tracked, files }) {
       const path = paths.find((each) => each.endsWith(`/${row.frame}.html`));
       if (path && !path.startsWith(folder)) problems.push(`${path}: belongs in ${folder}, under its section "${row.section}"`);
       const png = `docs/design/review/${area}/${sectionFolder(row.section)}/${row.frame}.png`;
-      if (path && !tracked.includes(png)) problems.push(`${png}: missing, run python3 tools/design/render.py ${row.frame}`);
+      if (path && !tracked.includes(png)) problems.push(`${png}: missing, run pnpm design:render ${row.frame}`);
     }
     for (const frame of frames) if (!rows.includes(frame)) problems.push(`${list}: no row for ${frame}`);
     for (const row of rows) if (!frames.includes(row)) problems.push(`${list}: no frame ${row}`);
-    const board = storyboardPath(area);
-    if (!existsSync(join(root, board)) || files(board) !== storyboard(area, list, files(list))) {
+    const board = storyboardPath(config, area);
+    if (!existsSync(join(root, board)) || files(board) !== storyboard(config, area, list, files(list))) {
       problems.push(`${board}: out of date, run pnpm design:storyboard`);
     }
   }
@@ -38,7 +38,7 @@ export function checks({ root, tracked, files }) {
 }
 
 /** How many frames a run reaches. Unreached frames are a debt each open chunk owns, so it shows at every chunk start. */
-export function status({ tracked, files }) {
-  const screens = screenLists(tracked).flatMap(([, path]) => parseScreens(files(path), path));
+export function status({ config, tracked, files }) {
+  const screens = screenLists(config, tracked).flatMap(([, path]) => parseScreens(files(path), path));
   return screens.length ? [`  Screens: ${reachLine(reachCounts(screens))}`] : [];
 }

@@ -41,7 +41,7 @@ import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { findFrame } from "../../../../tools/design/frameFiles.mjs";
+import { designPaths, findFrame } from "freeorbit-workflow/lib/design/frames.mjs";
 import { currentLists } from "./scope.mjs";
 import { allScreens, chunkStories, coverage, gateProblems, parseReach, reachCounts, reachLine, REPO } from "./screenList.mjs";
 import { afterDefer, afterRun, headCommit, readState, writeState } from "./state.mjs";
@@ -132,7 +132,7 @@ export function scenarioNames() {
 
 /** The rendered PNG for a framed screen, by its name. */
 function framePicture(name) {
-  const frame = findFrame(name);
+  const frame = findFrame(name, designPaths(REPO));
   return frame && existsSync(frame.png) ? frame.png : null;
 }
 
@@ -348,7 +348,7 @@ async function run(args) {
   // Render the frames in scope, so a pair never shows a stale frame.
   const framed = picked.filter((screen) => screen.framed && parseReach(screen.reach)).map((screen) => screen.name);
   if (framed.length) {
-    const rendered = spawnSync("python3", [join(REPO, "tools/design/render.py"), ...framed], { cwd: REPO, encoding: "utf8" });
+    const rendered = spawnSync("pnpm", ["-s", "design:render", ...framed], { cwd: REPO, encoding: "utf8" });
     if (rendered.status !== 0) console.log(`FAILED render: ${rendered.stdout}${rendered.stderr}`.trim());
   }
 
