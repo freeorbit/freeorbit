@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: ae44f19 on 2026-11-08, diff, plus uncommitted changes.
+Last reviewed: adfff12 on 2026-11-08, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
-Deferred: 1 times, last at feddd02 on 2026-11-08.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `ae44f19..adfff12` and uncommitted, with the kit since v0.1.0 | 2026-11-08 | diff |
 | `e7c48ca..ae44f19` and uncommitted | 2026-11-08 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -45,6 +46,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-025](#cmt-025) | Info | fixed | Three exported functions in the kit's ai.mjs have no doc comment | freeorbit-workflow lib/ai.mjs:39 |
+| [MOD-121](#mod-121) | Info | fixed | wf.mjs spells the Who decides start marker by hand | freeorbit-workflow bin/wf.mjs:81 |
 | [TEST-010](#test-010) | Low | fixed | Freeorbit's frame checks moved into a kit extension with no test | tools/docs/freeorbit-docs.mjs:14 |
 | [SEC-063](#sec-063) | Low | fixed | The kit deploy key stays configured for the rest of each job, and the build header says the job holds no secrets | .github/workflows/build.yml:87 |
 | [MOD-098](#mod-098) | Medium | fixed | Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button | plugins/uplink/ui/src/pages/accounts/Checklist.module.css:192 |
@@ -303,6 +306,40 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### CMT-025
+
+**Three exported functions in the kit's ai.mjs have no doc comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in K3a before its commit (kit v0.3.0). |
+| Found | 2026-11-08 at adfff12 |
+| Evidence | parseAgent (line 39), renderAgent (79), and renderCommand (110) have no comment, while parseSkill, kitFrom, plan, and reconcile have one-line /** */ comments. |
+| Why it matters | parseAgent returns a shape (name, raw description lines, tools, body) that nothing states. |
+| Suggestion | Add one-line comments in the style of the others. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### MOD-121
+
+**wf.mjs spells the Who decides start marker by hand**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in K3a before its commit (kit v0.3.0). |
+| Found | 2026-11-08 at adfff12 |
+| Evidence | The kit's bin/wf.mjs:81 writes ${"<!-- wf:roles -->"} in its no-markers message, while lib/roles.mjs:6 exports the same string as BLOCK_START and wf.mjs already imports from roles.mjs. The message also says markers but names only the start one. |
+| Why it matters | Changing the marker in roles.mjs would leave this message naming the old one. |
+| Suggestion | Import BLOCK_START and BLOCK_END in wf.mjs and name both. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### TEST-010
 
