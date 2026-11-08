@@ -21,9 +21,9 @@ Each entry has a short title, the date, and a status (Fixed, Workaround, Open, H
 
 2026-11-08. Harmless, found in K1 of the workflow kit.
 
-- **Symptom.** A `git+ssh://` dev dependency on the private kit failed with `git ls-remote failed: remote: Repository not found` for `https://github.com/freeorbit/freeorbit-workflow.git/`.
+- **Symptom.** A `git+ssh://` dev dependency on the kit, then private, failed with `git ls-remote failed: remote: Repository not found` for `https://github.com/freeorbit/freeorbit-workflow.git/`.
 - **Cause.** pnpm 12 resolves a GitHub git dependency over HTTPS, so the URL in the lockfile works on every machine. The repo did not exist yet.
-- **Fix.** The dependency is written as `git+https://`, and locally `gh` answers for the credentials. It is optional, so a CI job that cannot read the repo leaves it out with a warning and still installs.
+- **Fix.** The dependency is written as `git+https://`. The kit repo is public, so any machine and CI fetch it with no credentials.
 - **Check.** `pnpm install` adds `freeorbit-workflow 0.1.0`, and `npx wf config` prints the settings.
 
 ## Assistant

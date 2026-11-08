@@ -28,16 +28,16 @@ Canonical agents use `name`, `description`, `model: inherit`, and a comma-separa
 
 ## The workflow kit
 
-The generic workflow is moving into the `freeorbit-workflow` kit, a private repo installed as an optional dependency pinned to a tag. The plan is [workflow-kit.md](../research/workflow-kit.md).
+The generic workflow is moving into the `freeorbit-workflow` kit, a public MIT repo installed as a dev dependency pinned to a tag. The plan is [workflow-kit.md](../research/workflow-kit.md).
 
 | Who | Gets the kit from |
 | --- | --- |
-| `pnpm` scripts and git hooks | `node_modules/freeorbit-workflow`, through the `wf` command |
+| `pnpm` scripts, git hooks, CI | `node_modules/freeorbit-workflow`, through the `wf` command |
 | Claude Code | The `core` plugin, from the marketplace in the committed `.claude/settings.json`, at the same tag |
 | OpenCode | The `skills` path in the committed `opencode.json` |
 
 - **Settings.** `.workflow/config.json` holds Freeorbit's paths, story prefixes, loose docs, and extensions. `npx wf config` prints every setting with the reason for its default.
-- **CI.** No job uses the kit yet. The build and release jobs cannot read the private repo, so `pnpm install` leaves the optional kit out with a warning, and they hold no key for it (SEC-061). The first job that needs it gets a read-only deploy key then.
+- **CI.** The repo is public, so `pnpm install` fetches the kit with no key. No CI job runs a kit command yet.
 - **A new version** is a new tag in the kit. Change the tag in `package.json` and `.claude/settings.json` together, then run `pnpm install`.
 
 ## Skills and commands

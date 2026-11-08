@@ -47,7 +47,6 @@ Three groups, by what is left to do:
 | --- | --- | --- | --- | --- |
 | [TEST-010](#test-010) | Low | fixed | Freeorbit's frame checks moved into a kit extension with no test | tools/docs/freeorbit-docs.mjs:14 |
 | [SEC-063](#sec-063) | Low | fixed | The kit deploy key stays configured for the rest of each job, and the build header says the job holds no secrets | .github/workflows/build.yml:87 |
-| [SEC-061](#sec-061) | Low | fixed | The release job installs the kit it never uses, and keeps the deploy key through signing | .github/workflows/release.yml:54 |
 | [MOD-098](#mod-098) | Medium | fixed | Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button | plugins/uplink/ui/src/pages/accounts/Checklist.module.css:192 |
 | [NAME-010](#name-010) | Info | fixed | The Uplink plugin id is held in a variable named gmail | tools/testdata/src/uplink/mod.rs:150 |
 | [MOD-120](#mod-120) | Info | fixed | Settings styles .address in two blocks | apps/desktop/src/routes/settings/Settings.module.css:18 |
@@ -338,23 +337,6 @@ Three groups, by what is left to do:
 | Why it matters | Every later step can read a key that reads the kit repo. The damage is small, but the header now misdescribes the job. |
 | Suggestion | Remove the key and both git config entries right after pnpm install, in an always-run step, and fix the header. |
 | Decision | Accept, fix now, 2026-11-08. |
-
-### SEC-061
-
-**The release job installs the kit it never uses, and keeps the deploy key through signing**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | SEC-SUPPLY |
-| Note | Verify downgraded it from Medium to Low: the kit has no lifecycle scripts or dependencies at the pinned commit. Fixed in K1 before its commit: the kit is optional and the deploy-key steps are gone from build.yml and release.yml. |
-| Found | 2026-11-08 at ae44f19 |
-| Evidence | release.yml:54-65 writes the kit deploy key and sets core.sshCommand and url.insteadOf globally, then runs pnpm install, which fetches freeorbit-workflow (pnpm-lock.yaml pins 1445550a). Nothing in release.yml calls wf. The Sign step (100-111) gets TAURI_SIGNING_PRIVATE_KEY with the key and config still in place. At the pinned commit the kit has no install scripts and no dependencies, so no kit code runs today. |
-| Why it matters | The signing key is the asset whose loss signs anyone's code. A later kit commit that adds an install script or dependency would run in this job with less review than release.yml itself gets. |
-| Suggestion | Leave the kit out of the release job's install and drop its deploy-key step, or at least remove the key and git config before Sign. |
-| Decision | Accept, fix now: the kit becomes an optional dependency, so CI leaves it out and holds no key for it, 2026-11-08. |
 
 ### MOD-098
 

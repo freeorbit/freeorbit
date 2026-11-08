@@ -82,8 +82,6 @@ jobs:
           path: .cache/xwin
           key: xwin-${{ env.CARGO_XWIN_VERSION }}-${{ env.XWIN_SDK_VERSION }}-${{ env.XWIN_CRT_VERSION }}
 
-      # The workflow kit is an optional dependency in a private repo. This job
-      # cannot read it and does not use it, so pnpm leaves it out with a warning.
       - run: pnpm install --frozen-lockfile
 
       # Tauri's AppImage bundler downloads these tools unless they are already

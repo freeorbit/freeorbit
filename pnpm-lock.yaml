@@ -165,7 +165,7 @@ settings:
 importers:
 
   .:
-    optionalDependencies:
+    devDependencies:
       freeorbit-workflow:
         specifier: git+https://github.com/freeorbit/freeorbit-workflow.git#v0.1.0
         version: git+https://github.com/freeorbit/freeorbit-workflow.git#1445550aa801339592dd3470bf947a562be8b9d0
@@ -1093,8 +1093,7 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
-  freeorbit-workflow@git+https://github.com/freeorbit/freeorbit-workflow.git#1445550aa801339592dd3470bf947a562be8b9d0:
-    optional: true
+  freeorbit-workflow@git+https://github.com/freeorbit/freeorbit-workflow.git#1445550aa801339592dd3470bf947a562be8b9d0: {}
 
   fsevents@2.3.3:
     optional: true
