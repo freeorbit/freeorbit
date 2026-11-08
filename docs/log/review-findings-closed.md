@@ -300,7 +300,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-SHARE |
-| Note | Verify downgraded it from Medium, as no missed control was named. Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Note | Verify downgraded it from Medium, as no missed control was named. Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | `controls.mjs:78` counts a frame only for a literal `border: 1px`. Chunk 36a moved every border onto `var(--border-width…)`, and the tests use only literal `1px`. No missed control was found yet. |
 | Why it matters | The code half of `pnpm design:controls` now passes whatever a page draws, so CS-SHARE's check is silently gone. |
@@ -317,7 +317,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Info |
 | Confidence | Medium |
 | Rule | CS-MOD |
-| Note | Verify downgraded it from Low: the overlap is three lines. Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Note | Verify downgraded it from Low: the overlap is three lines. Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | useTell.ts:105-113 and copy.ts:5-11 each wrap navigator.clipboard.writeText in a try; they differ in what they return. |
 | Why it matters | A small shared helper kept in two plugins. |
@@ -334,7 +334,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Info |
 | Confidence | High |
 | Rule | CS-NAME |
-| Note | Verify downgraded it from Low. Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Note | Verify downgraded it from Low. Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | `pub struct GmailServiceAdded` (accounts.rs:98) is returned by uplink_add_service and reaches bindings.ts and Checklist.tsx. The word list says Gmail is only the mail Uplink moves from. |
 | Why it matters | The name gives Gmail the second meaning NAME-005 removed. |
@@ -351,7 +351,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-CMT |
-| Note | Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Note | Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | moveNotes.ts:78-79 stacks two doc comments above copyMatches; the first belongs to copyResult (:84). GuideEditor.tsx:330 "One section's fields in the editor." sits on type SectionUpdate, a callback type. |
 | Why it matters | Readers and tooling attach each comment to the wrong item. |
@@ -368,7 +368,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-TEST |
-| Note | Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Note | Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | LetterStep.tsx:17-22 blanksLine builds a sentence with its own plural rules; RequestPanel.tsx:48-58 decides which stages can be clicked and where each leads (pathTarget). Neither is in path.test.ts or any test. |
 | Why it matters | CS-TEST counts UI logic with no test as a gap. |
@@ -385,7 +385,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-STATUS |
-| Note | Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Note | Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | Catalog.tsx:15-19 LATER shows Leave Google Drive and Leave Google Photos, "Not built yet.", with a comment that names no chunk or decision. |
 | Why it matters | CS-STATUS asks that a placeholder have a comment and a chunk. |
@@ -402,7 +402,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Medium |
 | Confidence | Medium |
 | Rule | CS-SHARE |
-| Note | Fixed in chunk 36c. Verified in the 35j deep review, 2026-11-09. |
+| Note | Fixed in chunk 36c. Verified in the 35j deep review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | design-system.md lists Progress as a piece, but the ui-kit has none. Copies: Shell `.bar`, Uplink Overview `.track`, ChecklistControls `.bar`, MoveSteps `.track`, Settings `.progress`. Only AssistantGroup.tsx:61 sets role=progressbar. |
 | Why it matters | A look must restyle five sheets, and most bars are not read out as progress. |
@@ -419,7 +419,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Medium |
 | Confidence | High |
 | Rule | CS-SHARE |
-| Note | Fixed in chunk 36c. Verified in the 35j deep review, 2026-11-09. |
+| Note | Fixed in chunk 36c. Verified in the 35j deep review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | Requests.tsx:106-133 hand-writes a collapsing group head and `<button role="option">` rows (.listRow, .listRowOpen), where Checklist.tsx:302 uses `SelectableRow flat`. Checklist.tsx:289-295 draws the group head a second way. |
 | Why it matters | Row lists are the ui-kit's (CS-SHARE). Uplink's and Downlink's selected rows can drift, and a third list would copy one. |
@@ -436,12 +436,12 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Info |
 | Confidence | High |
 | Rule | SEC-STORE |
-| Note | Verify downgraded it from Low to Info. Fixed in chunk 35f: the draft is written in a new 0700 folder. Verified in the 35j deep review, 2026-11-09. |
+| Note | Verify downgraded it from Low to Info. Fixed in chunk 35f: the draft is written in a new 0700 folder. Verified in the 35j deep review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | A debug build's export_bindings writes std::env::temp_dir()/freeorbit-bindings-<pid>.ts (line 205), exports to it (207), reads it back (213), and deletes it (214). run() calls it only under #[cfg(debug_assertions)] (224-225). |
 | Why it matters | The file is generated type definitions, not user data. macOS and Windows temp folders are per user, and Linux's protected_symlinks and protected_regular block a planted link or file in /tmp by default. What is left is a race to swap the text between write and read, on a shared developer machine with those settings off. |
 | Suggestion | Draft in a private folder, such as tempfile::tempdir() or one under target/, or export to memory and compare. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-104
 
@@ -453,7 +453,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
-| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-09. |
+| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | Requests.tsx:17-167 holds loading, export, the list head, and the inline rows. RequestPanel.tsx:93-233 holds the load, the topic clear, the title row, and a six-way ternary for the step (:176-211). |
 | Why it matters | Each body mixes loading, state, and every branch. |
@@ -470,7 +470,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
-| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-09. |
+| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | Checklist.tsx:14-172: props, filter and selection state with two effects (:41-64), three handlers (:66-91), the list-detail render, and the remove dialog (:150-169). |
 | Why it matters | Changing the dialog or the filters means reading the whole body. |
@@ -487,7 +487,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
-| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-09. |
+| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | Catalog.tsx:34-208; install, setEnabled, acceptLines, uninstall, and deleteData (:84-107) each check the selection, then run one command. |
 | Why it matters | A new plugin action adds another copy, and a reader holds the state and the render together. |
@@ -504,7 +504,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
-| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-09. |
+| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | LetterStep.tsx:25-213 holds the keeping logic (:43-79, refs, a debounce, the keep on unmount), handlers, the help and details form, the reword view, the text area, and the footer. |
 | Why it matters | Changing the footer or the reword view means holding the keeping logic too. |
@@ -521,7 +521,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FOLDER |
-| Note | Fixed in chunk 36c, as its own move commit. Verified in the 35f light review, 2026-11-09. |
+| Note | Fixed in chunk 36c, as its own move commit. Verified in the 35f light review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | The checklist files (Checklist, ChecklistControls, checklistRows, useChecklistActions) and the guide files (ServiceGuide, GuideEditor, fromMail, tabLabels, webAddress) sit together; tell/ is already a subfolder. |
 | Why it matters | Four files share a prefix, and CS-FOLDER groups three or more. |
@@ -538,7 +538,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FOLDER |
-| Note | Fixed in chunk 36c, as its own move commit. Verified in the 35f light review, 2026-11-09. |
+| Note | Fixed in chunk 36c, as its own move commit. Verified in the 35f light review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | requests/ has about 15 code files; LetterStep, DetailsForm, keepLetter with its test, RewordChoice, useReword, and reword with its test belong together, beside wait/, send/, and follow/. |
 | Why it matters | A reader cannot tell the letter step's pieces from the list and the panel. |
@@ -555,7 +555,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-SIZE |
-| Note | Fixed in chunk 36c. Verified in the 35f light review, 2026-11-09. |
+| Note | Fixed in chunk 36c. Verified in the 35f light review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | The stylesheet has 112 top-level classes and is imported from requests/, wait/, send/, and follow/. |
 | Why it matters | A change to one Wait box means searching one large sheet. |
@@ -572,7 +572,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
-| Note | Fixed in chunk 36c. Verified in the 35f light review, 2026-11-09. |
+| Note | Fixed in chunk 36c. Verified in the 35f light review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | view.rs:21-153 runs its own `SELECT name, events FROM takeout_calendar` (:41) beside a call to takeout's `load_folder_sets` (:40); takeout.rs owns the table. |
 | Why it matters | Two modules to keep in step when the table changes, as MOD-092 fixed for the guide. |
@@ -589,7 +589,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Info |
 | Confidence | High |
 | Rule | SEC-NET |
-| Note | Fixed in chunk 36b. Verified in the 35f light review, 2026-11-09. |
+| Note | Fixed in chunk 36b. Verified in the 35f light review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | `download_client` (fetch.rs:35-49) stops only on a drop to http or after 5 hops, while every other client uses `Policy::none()` (net.rs:30, 48). The files are size- and SHA-256-checked before use (fetch.rs:124-145). |
 | Why it matters | SEC-NET says a redirect cannot move a request to another host. A third host learns only the IP and which model is fetched, but the code and the rule disagree with no decision. |
@@ -606,7 +606,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Severity | Low |
 | Confidence | Medium |
 | Rule | SEC-FAIL |
-| Note | Fixed in chunk 36b. Verified in the 35f light review, 2026-11-09. |
+| Note | Fixed in chunk 36b. Verified in the 35f light review, 2026-11-08. |
 | Found | 2026-11-08 |
 | Evidence | `wait_until_idle` (lib.rs:482-489) polls `busy_plugin` 200 times at 10 ms, then returns with no result, and `pause_plugin_jobs` (lib.rs:404-405) returns Ok. `uninstall` with delete and `delete_data` (lifecycle.rs:97-101, 124-127) then close the plugin's database entry, clear its secrets, and remove its folder, while a job that has not reached a checkpoint keeps its connection. `pause_all_jobs` (lib.rs:419-425) waits up to 30 s and refuses instead. |
 | Why it matters | A slow job can keep writing after Delete, and `open_plugin_db`'s `create_dir_all` can bring the folder back, which breaks SEC-STORE's "Delete leaves nothing behind". On Windows the open files stop the folder removal after the keychain entries are gone. |

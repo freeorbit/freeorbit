@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { anchor, anchors, areaRows, chunkRows, links, longBlocks, storyIds, strayRows } from "./doc-check.mjs";
+import { anchor, anchors, areaRows, chunkRows, futureDates, links, longBlocks, storyIds, strayRows } from "./doc-check.mjs";
 
 test("links in code are not links", () => {
   const text = "See [a](a.md) and `[b](b.md)`.\n\n```\n[c](c.md)\n```\n";
@@ -82,4 +82,9 @@ test("a row with no chunk header above it is stray", () => {
   assert.deepEqual(strayRows(`# Done\n\n${table}`), []);
   assert.deepEqual(strayRows("| 2. B | Done |\n\n| 3. C | Done |\n"), ["| 2. B | Done |", "| 3. C | Done |"]);
   assert.deepEqual(strayRows(`${table}\n| 4. D | Done |\n`), ["| 4. D | Done |"]);
+});
+
+test("a date after today is found, and today or earlier is not", () => {
+  const text = "| 2026-11-08 | ok |\n| 2026-11-09 | slip |\nOn 2025-12-31 and 2026-11-07.";
+  assert.deepEqual(futureDates(text, "2026-11-08"), [{ line: 2, date: "2026-11-09" }]);
 });

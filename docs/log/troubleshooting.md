@@ -445,7 +445,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ### Parallel screen-review apps shoot blank or half-loaded pages
 
-2026-11-09. Fixed in chunk 35h.
+2026-11-08. Fixed in chunk 35h.
 
 - **Symptom.** With four apps shooting at once, some pictures were blank white, and some `page` steps failed with `window.__pageBox` undefined. One app alone never did this.
 - **Cause.** Each debug launch rewrote `bindings.ts`, even when nothing in it changed, and Vite reloaded every window it serves. Another app's start landed a reload in the middle of a shot.
@@ -454,7 +454,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ### A mail-server scenario fails inside a private mount
 
-2026-11-09. Fixed in chunk 35h.
+2026-11-08. Fixed in chunk 35h.
 
 - **Symptom.** In a parallel screen review, ten scenarios that start GreenMail failed with `cannot set up namespace using "/usr/bin/newuidmap"`.
 - **Cause.** A second app sees its data at the first app's path through `PrivateUsers=yes` and `BindPaths`. Podman cannot make its own user namespace inside that one.
@@ -463,7 +463,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ### A model's answer is missing from a screen picture
 
-2026-11-09. Fixed in chunk 35f.
+2026-11-08. Fixed in chunk 35f.
 
 - **Symptom.** With eight apps shooting at once, most assistant screens showed "Thinking…" instead of the stand-in model's answer, though one app alone showed it after `wait 500`.
 - **Cause.** The answer reaches the panel some time after the request, and under load that took longer than the fixed wait. An answer put into a text box, such as a draft or a reworded letter, is also not in the page text, so waiting for its words never ends.
@@ -472,7 +472,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ### The stand-in model answers with an old script
 
-2026-11-09. Fixed in chunk 35g.
+2026-11-08. Fixed in chunk 35g.
 
 - **Symptom.** After adding the update feed to the stand-in and rebuilding, the app said "Could not reach the update server", and `curl 127.0.0.1:11435/update/latest.json` answered "Ollama is running".
 - **Cause.** The stand-in runs as a user unit until stopped, from the binary that started it. A start found the port answering and left the old build in place.
@@ -481,7 +481,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ### Live mail screens show failures from an earlier scenario build
 
-2026-11-09. Fixed in chunk 35j.
+2026-11-08. Fixed in chunk 35j.
 
 - **Symptom.** In the deep screen review, finished and watch screens showed "This app could not reach your new mailbox", and the running-copy overview showed "5 folders failed" in its Narrow picture only.
 - **Cause.** Every scenario kept its sign-ins for the app, even ones made against a GreenMail started for the build alone, which was gone when the app opened. And a copy started in one app session made its new folders, so the next session's copy into the same user failed on them.

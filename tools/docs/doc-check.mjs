@@ -198,6 +198,28 @@ function checkLinks(path, text, files) {
   return problems;
 }
 
+// Where a date says when something was written, so one after today is a slip.
+// Plugin docs and test data hold future dates on purpose, as sample data.
+const WRITTEN = /^docs\/(log|workflow)\//;
+
+/** Each date in a text later than `today` (YYYY-MM-DD), as `{ line, date }`. */
+export function futureDates(text, today) {
+  return text.split("\n").flatMap((row, index) =>
+    [...row.matchAll(/\b(\d{4}-\d{2}-\d{2})\b/g)]
+      .filter((match) => match[1] > today)
+      .map((match) => ({ line: index + 1, date: match[1] })),
+  );
+}
+
+/** Dates after today in the logs and workflow docs. */
+function checkDates(docs, files, today) {
+  return docs
+    .filter((path) => WRITTEN.test(path))
+    .flatMap((path) =>
+      futureDates(files(path), today).map((hit) => `${path}:${hit.line}: ${hit.date} is after today, ${today}`),
+    );
+}
+
 /** A doc the index leaves out. */
 function checkIndex(docs, files) {
   const listed = links(files(INDEX)).map((target) => relative(ROOT, resolve(ROOT, "docs", target.split("#")[0])));
@@ -258,6 +280,12 @@ function checkFrames(tracked, files) {
   return problems;
 }
 
+/** Today in this computer's time zone, as YYYY-MM-DD. */
+function localToday() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 function main() {
   const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
     cwd: ROOT,
@@ -280,6 +308,7 @@ function main() {
     ...checkAreas(files),
     ...checkBuildStories(files),
     ...checkBlocks(tracked, files),
+    ...checkDates(docs, files, localToday()),
   ];
   for (const problem of problems) console.log(problem);
   console.log(problems.length === 0 ? "Docs are in step." : `${problems.length} to look at.`);
