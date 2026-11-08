@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 7da5ea4 on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: 77ad32c on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `7da5ea4..77ad32c` and uncommitted, with kit `511fc63..ad8a9b7` | 2026-11-09 | diff |
 | `bec12b1..7da5ea4` and uncommitted, with the kit v0.5.0..v0.6.0 | 2026-11-09 | diff |
 | `ed13b03..bec12b1` and uncommitted, with the kit since v0.4.1 | 2026-11-09 | diff |
 | `adfff12..ed13b03` and uncommitted, with the kit v0.3.0..v0.4.0 | 2026-11-08 | diff |
@@ -32,6 +33,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-129](#mod-129) | Info | deferred | freeorbit.code-workspace is gitignored but still tracked | .gitignore:48, freeorbit.code-workspace:7 |
 | [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
@@ -118,6 +120,22 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-129
+
+**freeorbit.code-workspace is gitignored but still tracked**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-09 |
+| Evidence | .gitignore lists freeorbit.code-workspace under Editor scratch, yet the file is tracked (git status ` M`) and its uncommitted edit adds the folder ../freeorbit-workflow. |
+| Why it matters | Ignoring a tracked file has no effect, so it keeps showing in diffs; the sibling folder exists on one machine only. |
+| Suggestion | Either git rm --cached the file and keep the ignore line, or keep it tracked and drop the ignore line and the machine-specific folder. |
+| Decision | Defer, Ken's own uncommitted edit outside K3e1, 2026-11-09. |
 
 ### MOD-110
 

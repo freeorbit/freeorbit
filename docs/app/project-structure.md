@@ -153,7 +153,7 @@ Synthetic test data, so development never uses real personal data. The process i
 
 ### `tools/design`
 
-Scripts for the design frames: `render.py` writes the review PNGs, `check.mjs` finds anything past the window, and `icons.mjs` writes the icon sheet. The app does not use them.
+Freeorbit's own design scripts: `icons.mjs` writes the icon sheet, `app-icon.mjs` the app icons, `controls.mjs` and `theme-audit.mjs` the control and look-value checks. Rendering, the frame checker, storyboards, and question sheets are the workflow kit's `wf design` commands, run as `pnpm design:render`, `design:check`, `design:storyboard`, and `design:annotate`. The app does not use them.
 
 ### `tools/check` and `tools/docs`
 

@@ -1,6 +1,6 @@
 # Downlink screens: storyboard
 
-Written by `pnpm design:storyboard` from [the screen list](../../../plugins/downlink/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
+Written by `wf design storyboard` from [the screen list](../../../plugins/downlink/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
 Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send](#ask-and-send) (5) · [Wait](#wait) (7) · [Follow up](#follow-up) (2) · [Close and remove](#close-and-remove) (3) · [With the assistant](#with-the-assistant) (3)
 

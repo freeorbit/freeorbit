@@ -4,9 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { storyboard } from "../design/storyboard.mjs";
+import { merge } from "freeorbit-workflow/lib/config.mjs";
+import { DEFAULTS } from "freeorbit-workflow/lib/defaults.mjs";
+import { storyboard } from "freeorbit-workflow/lib/design/storyboard.mjs";
 import { checks, status } from "./freeorbit-docs.mjs";
 
+const CONFIG = merge(DEFAULTS, { areas: [{ id: "app", prefix: "APP", docs: "docs/app" }] });
 const LIST = "docs/app/design/screens.md";
 const BOARD = "docs/design/review/app/storyboard.md";
 const SCREENS = [
@@ -28,14 +31,14 @@ function fake(tracked, texts, board) {
     mkdirSync(join(root, "docs/design/review/app"), { recursive: true });
     writeFileSync(join(root, BOARD), board);
   }
-  return { root, tracked, files: (path) => texts[path] ?? (path === BOARD ? board : "") };
+  return { root, config: CONFIG, tracked, files: (path) => texts[path] ?? (path === BOARD ? board : "") };
 }
 
 test("each frame problem is named: missing picture, wrong folder, no row, no frame, stale storyboard", () => {
   const tracked = [LIST, "docs/design/frames/app/other/home.html", "docs/design/frames/app/home/stray.html"];
   assert.deepEqual(checks(fake(tracked, { [LIST]: SCREENS })), [
     'docs/design/frames/app/other/home.html: belongs in docs/design/frames/app/home/, under its section "Home"',
-    "docs/design/review/app/home/home.png: missing, run python3 tools/design/render.py home",
+    "docs/design/review/app/home/home.png: missing, run pnpm design:render home",
     `${LIST}: no row for stray`,
     `${LIST}: no frame ghost`,
     `${BOARD}: out of date, run pnpm design:storyboard`,
@@ -44,7 +47,7 @@ test("each frame problem is named: missing picture, wrong folder, no row, no fra
 
 test("a frame in its folder, with its picture and an up-to-date storyboard, leaves only the row with no frame", () => {
   const tracked = [LIST, "docs/design/frames/app/home/home.html", "docs/design/review/app/home/home.png"];
-  const board = storyboard("app", LIST, SCREENS);
+  const board = storyboard(CONFIG, "app", LIST, SCREENS);
   assert.deepEqual(checks(fake(tracked, { [LIST]: SCREENS }, board)), [`${LIST}: no frame ghost`]);
 });
 

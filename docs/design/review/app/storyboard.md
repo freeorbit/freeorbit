@@ -1,6 +1,6 @@
 # App screens: storyboard
 
-Written by `pnpm design:storyboard` from [the screen list](../../../app/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
+Written by `wf design storyboard` from [the screen list](../../../app/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
 Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#assistant) (11) · [Data and updates](#data-and-updates) (7) · [Hand-over](#hand-over) (2)
 

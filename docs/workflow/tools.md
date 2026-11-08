@@ -70,7 +70,7 @@ These work on Linux and have not been tried elsewhere. The app itself is meant t
 
 - **Agent app testing.** `.claude/skills/app-testing/scripts/app.mjs` uses `systemd-run` for its memory cap, and `/tmp`. Without systemd, an agent can run every check but cannot drive the app.
 - **The screen review.** `.claude/skills/screen-review/scripts/screens.mjs` drives the app through `app.mjs`, so it needs the same, plus `magick` and Chromium to render frames.
-- **`chromium` by name.** `tools/design/render.py` and `tools/design/check.mjs` call `chromium`, so it has to be on the path under that name.
+- **`chromium` by name.** `pnpm design:render` and `pnpm design:check` (the kit's `wf design`) call `chromium`, so it has to be on the path under that name.
 - **The disk check.** `.claude/skills/disk-check/scripts/check.sh` uses GNU `df`.
 - **`pnpm fuzz`.** It sets `RUSTC_BOOTSTRAP` in the shell's Unix form.
 

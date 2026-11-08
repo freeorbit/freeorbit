@@ -241,12 +241,18 @@ Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every s
 | K0. Spike | Move `commit` and `doc-find` into a plugin. Install it in Freeorbit. Load it in Claude Code and in OpenCode. | Both tools find the skill, or we know what OpenCode needs. |
 | K1. Core | Kit repo, marketplace, `config.mjs`, the doc and log scripts reading config, their tests moved. | Freeorbit's `doc:facts` output is identical through the kit. |
 | K2. Roles | Replace "Ken" with roles in every rule, skill, and agent. Add the solo preset and specialties. Freeorbit's config is solo. | No "Ken" left in the kit; Freeorbit asks exactly as before. |
-| K3. Modules | Split into sub-chunks, one module each, in this order: K3a core (commit, pull request, handoff, `ai:sync`), K3b review, K3c steps docs, K3d testdata, K3e design with the `stack-tauri-rust` adapter, K3f e2e, K3g release. Each skill gets its roles and is shortened as it moves. | Freeorbit runs one chunk start and end through the kit. |
+| K3. Modules | Split into sub-chunks, one module each, in this order: K3a core (commit, pull request, handoff, `ai:sync`), K3b review, K3c the workflow docs, K3d testdata, K3e1 design, K3e2 the `stack-tauri-rust` adapter (app-testing, disk-check), K3e3 screen review with a screen-reader agent (W-17), K3f e2e, K3g release. Each skill gets its roles and is shortened as it moves. | Freeorbit runs one chunk start and end through the kit. |
 | K4. Team | Hooks, `merge=union`, `wf:signoffs`, the CI template. | A test merge of two branches' log rows passes the checks. |
 | K5. Lanes | Lane and waits-on in the build order, the contract lane, adapter hooks for the format, mock, and breaking-change check. | A scratch chunk runs contract, then fe and be in two worktrees at once, then integration. |
 | K6. Slots | Tracker and design slots with their fallbacks. | A finding round-trips to an issue and back to the mirror line. |
 | K7. Init | `/workflow-init`, `/workflow-doctor`, templates. | A scratch project on a different stack, such as a Node web app, is set up and runs a quick-track change. |
 | K8. Switch | Freeorbit installs the kit and drops its local copies. | `pnpm check --all` and one real chunk pass. |
+
+## Progress
+
+- **Done:** K0, K1, K2, K3a, K3b, K3c, K3d (kit v0.1.0 to v0.6.1, Freeorbit PRs #75 to #82).
+- **In progress:** K3e1 design.
+- **Not started:** K3e2 to K8.
 
 ## K0 result
 

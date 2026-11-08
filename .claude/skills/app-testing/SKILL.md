@@ -112,7 +112,7 @@ To look over screens rather than test a flow, use the `screen-review` skill.
 
 ## 4. Compare with the design
 
-Follow the `design-frames` skill. Render the frame with `python3 tools/design/render.py <frame>`, screenshot the same state of the app, and read both images. Report differences in layout, text, and color. Frames and the app share the ui-kit tokens and the same font, Noto Sans, so a difference is real. Frame names are in `docs/app/design/screens.md` and each plugin's `design/screens.md`.
+Follow the `design-frames` skill. Render the frame with `pnpm design:render <frame>`, screenshot the same state of the app, and read both images. Report differences in layout, text, and color. Frames and the app share the ui-kit tokens and the same font, Noto Sans, so a difference is real. Frame names are in `docs/app/design/screens.md` and each plugin's `design/screens.md`.
 
 ## 5. When something is wrong
 
