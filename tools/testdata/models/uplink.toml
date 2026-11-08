@@ -1,0 +1,82 @@
+# What the stand-in model answers on uplink screens (chunk 35f).
+# Each [[answer]] replies when every text in contains is in the
+# user's last message; the first match wins. [[search]] and [[page]] are
+# what the tool server returns, by query and by page address.
+
+# gm-prepare-ai: a question about the providers on screen.
+[[answer]]
+contains = ["Which free plan has the most space?"]
+reply = "Tuta lists 1 GB on its free plan. Proton Mail lists 500 MB, up to 1 GB. Mailfence does not show a storage figure on this list."
+
+# gm-ai-reply: the compare prompt, laid out with a table, a heading, and a list.
+[[answer]]
+contains = ["Compare Proton Mail and Tuta"]
+reply = """
+Both have a free plan and no ads. **Tuta** encrypts more of each mail. **Proton Mail** comes with more apps around it.
+
+| | Proton Mail | Tuta |
+| --- | --- | --- |
+| Free storage | 500 MB, up to 1 GB | 1 GB |
+| Own domain | Paid plans | Paid plans |
+
+### Worth checking
+
+- Proton Mail limits the free plan to 150 mails a day.
+- Tuta encrypts subjects too.
+"""
+
+# gm-ai-panel: a question about the move, from the overview.
+[[answer]]
+contains = ["How long does a Takeout take?"]
+reply = "Google builds it in the background. A small mailbox can take minutes, and a large one can take a day or more. Google emails you when it is ready."
+
+# gm-accounts-ai: what the search finds for PayPal, and the pages it reads.
+[[search]]
+contains = ["PayPal"]
+text = "PayPal Help: change your email address. https://www.paypal.test/help/change-email\nPayPal: Login and security. https://www.paypal.com/myaccount/security\nPayPal community: updating your login email. https://community.paypal-help.test/login-email"
+
+# gm-confirm-replace-guide: Netflix, where the user already wrote a guide.
+[[search]]
+contains = ["Netflix"]
+text = "Netflix Help: change your email. https://help.netflix.test/change-email"
+
+[[page]]
+contains = ["netflix"]
+text = "Open Account, then Membership, then Email. Enter the new address and confirm it."
+
+[[page]]
+contains = ["paypal"]
+text = "Settings, then Login and security, then Email. Add the new address, confirm it from the mail PayPal sends, then make it primary."
+
+# gm-accounts-ai and gm-confirm-replace-guide: a guide proposal from the pages read.
+[[answer]]
+contains = ["Reply with one JSON object", "Service: PayPal"]
+reply = '''
+{"sections":[
+ {"heading":"Where to change it","text":"Settings, then Login and security.","links":[
+  {"label":"Login and security","address":"https://www.paypal.com/myaccount/security"},
+  {"label":"Help with your email","address":"https://community.paypal-help.test/login-email"}]},
+ {"heading":"Steps","steps":["Sign in and open Settings.","Choose Login and security, then Email.","Add the new address and confirm it from the mail sent there.","Make the new address primary."]},
+ {"heading":"If the mail does not arrive","steps":["Look in Spam at the new address.","Wait ten minutes, then send it again."]}],
+ "sources":[{"label":"PayPal Help: change your email address","address":"https://www.paypal.test/help/change-email"}]}
+'''
+
+# gm-accounts-ai-why: Explain why it was flagged, on one row.
+[[answer]]
+contains = ["Explain why it was flagged"]
+reply = "This service is here because mail came from it to this address, and it looks like a sign-up. That usually means an account tied to this address.\n\nIf you no longer use it, you can mark it Skipped or Delete. If it is in the wrong group, use Change category."
+
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Netflix"]
+reply = '''
+{"sections":[
+ {"heading":"Where to change it","text":"Account, then Membership.","links":[
+  {"label":"Change your email","address":"https://help.netflix.test/change-email"}]},
+ {"heading":"Steps","steps":["Sign in and open Account.","Open Membership, then Email.","Enter the new address and confirm it."]}],
+ "sources":[{"label":"Netflix Help: change your email","address":"https://help.netflix.test/change-email"}]}
+'''
+
+# gm-accounts-tell-draft: the note to contacts, with both addresses kept.
+[[answer]]
+contains = ["Write the text now.", "moved to a new email address"]
+reply = "Hi,\n\nJust a quick note to say I have a new email address. I am leaving mara.lindqvist@gmail.test and moving to mara.lindqvist@newmail.example.net, so please update your contacts and write to me there.\n\nAnything sent to the old address will reach me for a while, but the new one is best from now on.\n\nThanks,"

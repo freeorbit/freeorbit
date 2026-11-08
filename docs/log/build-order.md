@@ -34,8 +34,7 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 35f. A stand-in model for screens | APP-12 to APP-17, GM-29 | App | The plugin tests' stub model as a `freeorbit-testdata model start` command, as GreenMail's, with scripted answers, and the scenarios that point the assistant at it, so the 12 assistant screens are reached. | None | Not started | After 35e (2026-11-09). |
-| 35g. Live and system states | APP-18, APP-20, APP-21, GM-07, GM-10, GM-26 | App | The screens a live server or the system holds: GreenMail-backed mail states, a local update feed, the file pickers through their stubs, and a missing data folder. | None | Not started | After 35f (2026-11-09). |
+| 35g. Live and system states | APP-13, APP-14, APP-18, APP-20, APP-21, GM-07, GM-10, GM-26 | App | The screens a live server or the system holds: GreenMail-backed mail states, a local update feed, the file pickers through their stubs, a missing data folder, the six cloud and local-model Settings screens (a test key in the keychain, a downloaded model, a download held at 42%), `gm-ai-cloud`, and `gm-ai-instructions` (a model on another computer). | None | Not started | After 35f (2026-11-09). |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over the themes and preferences, Breeze as the first look, community looks and themes as checked data in the catalog, and the theme author's format and check. | None | Not started | Waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43, added 2026-11-08. The analysis and conventions are done (theming.md); 36a and 36b come first. |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 

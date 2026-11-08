@@ -109,7 +109,7 @@ fn own_sections() -> OwnGuide {
     }
 }
 
-fn guide_own_updated(core: &Core) -> Result<(), CoreError> {
+pub(super) fn guide_own_updated(core: &Core) -> Result<(), CoreError> {
     guides::before_update(core)?;
     let ctx = core.context(UPLINK)?;
     let older =
@@ -163,7 +163,7 @@ fn guide_own_note(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn provider_picked(core: &Core) -> Result<(), CoreError> {
+pub(super) fn provider_picked(core: &Core) -> Result<(), CoreError> {
     super::journey_states::read_profile(core, super::takeout::Profile::Small)?;
     gmail::pick_provider(&core.context(UPLINK)?, FILE_PROVIDER)?;
     core.set_journey_place(UPLINK, "prepare", "provider")?;

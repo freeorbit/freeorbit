@@ -55,6 +55,7 @@ Check a flow with one `run`, not one command per action. Plan the steps up front
 | `click <label> [in <group>]` | Clicks the button, link, list option, or field with that text, aria-label, or placeholder. `in <group>` picks the one beside that group's label, such as `click Sage in Scheme`, when two share a name. |
 | `type <label> <value>` | Fills a field so React sees it. A field is found by its aria-label, its `<label>`, or its placeholder, not by what is typed in it. |
 | `expect <text>` / `absent <text>` | Fails unless the text is, or is not, on the page. |
+| `until <text>` | Waits up to 10 s for the text, such as a model's answer, then for the page to settle. |
 | `lines <text>` | Prints the page lines that contain the text. Cheaper than `text`. |
 | `text` / `url` / `eval <js>` | Prints the whole page text, the URL, or a value. |
 | `wait <ms>` | Waits, for a job that takes a while. |
@@ -76,6 +77,8 @@ Put a label or script with spaces in quotes: `'click "I added it"'`. A step wait
 | `db [app\|<plugin-id>] ["sql"]` | Queries the throwaway `app.sqlite` or a plugin's `plugin.sqlite`. Without SQL it lists the tables. |
 | `reset` | Stops the app and deletes the throwaway data folder. |
 | `status` | Which units run, page memory, and the saved state. |
+
+To test the assistant, start from a scenario that points it at the stand-in model, such as `gmail-model-providers` or `downlink-model`. Building one starts the stand-in, a scripted server at `127.0.0.1:11435` that every app shares, and `stop` stops it. It answers from `tools/testdata/models/<plugin-id>.toml`, by what the request says, and serves a search and a page reader at `/mcp`. `journalctl --user -u freeorbit-agent-model` shows each request whole, so a new line can be written from it; an unscripted request gets a reply saying so. Wait for an answer with `until <text>`.
 
 To test the IMAP copy, start GreenMail first: `cargo run -p freeorbit-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Put `expect This app will connect to 127.0.0.1` before you press "Allow and connect", so no test password goes to a real server:
 

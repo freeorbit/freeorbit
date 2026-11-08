@@ -68,6 +68,8 @@
 .updated {
   display: flex;
   flex: none;
+  /* With the panel open the box is narrow, so the buttons go under the words. */
+  flex-wrap: wrap;
   margin-bottom: var(--space-3);
   align-items: center;
   gap: var(--space-2);
@@ -80,7 +82,7 @@
 }
 
 .updated > span {
-  flex: 1;
+  flex: 1 1 14em;
   min-width: 0;
 }
 

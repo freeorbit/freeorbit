@@ -108,7 +108,7 @@ Written by `pnpm design:storyboard` from [the screen list](../../../plugins/upli
 <td width="50%" valign="top"><a href="gm-ai-closed.png"><img src="gm-ai-closed.png" alt="gm-ai-closed" width="100%"></a><br><b>52. gm-ai-closed</b><br>APP-15</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gm-ai-panel.png"><img src="gm-ai-panel.png" alt="gm-ai-panel" width="100%"></a><br><b>53. gm-ai-panel</b><br>APP-15, APP-29, APP-30, APP-31</td>
+<td width="50%" valign="top"><a href="gm-ai-panel.png"><img src="gm-ai-panel.png" alt="gm-ai-panel" width="100%"></a><br><b>53. gm-ai-panel</b><br>APP-15, APP-29, APP-31</td>
 <td width="50%" valign="top"><a href="gm-ai-instructions.png"><img src="gm-ai-instructions.png" alt="gm-ai-instructions" width="100%"></a><br><b>54. gm-ai-instructions</b><br>APP-29, APP-31</td>
 </tr>
 <tr>
@@ -188,7 +188,7 @@ Written by `pnpm design:storyboard` from [the screen list](../../../plugins/upli
 50. **gm-finish-retire-waiting** (GM-22, GM-23). Chunk 17. Retire open before the backup is done or skipped. A line says Retire waits for the backup, with Go to the backup. The still-to-do count with Go to Accounts. Both choices are dimmed, and Finish is disabled.
 51. **gm-finish-done** (GM-21, GM-23). Chunk 17. Finished after Continue to Google. The pill says Done. The move is finished, the deletion was started on Google's page on a date, and the app cannot see whether Google finished it. The still-to-do count with Go to Accounts. Open Google's delete page again, and a line that watching goes on until stopped.
 52. **gm-ai-closed** (APP-15). The assistant is on and the panel closed. The button sits in the window's top right corner, outlined.
-53. **gm-ai-panel** (APP-15, APP-29, APP-30, APP-31). The panel open, with the button filled in the same corner. The model list and where it runs, "What this helper is told", the recommendation card with Download and Not now, and a conversation. Says the model runs on this computer.
+53. **gm-ai-panel** (APP-15, APP-29, APP-31). The panel open, with the button filled in the same corner. The model list and where it runs, "What this helper is told", and a conversation. The recommendation card shows only before a model is picked (APP-30), as in `gm-ai-no-model`. Says the model runs on this computer.
 54. **gm-ai-instructions** (APP-29, APP-31). The plugin's instructions opened, read only. An Ollama model on another computer, so the chip and the footer say where text goes.
 55. **gm-ai-cloud** (APP-14, APP-31). The model changed to a cloud one in the same chat. The earlier reply stays on screen, a note says it is not sent and the model starts from here, and the foot names the address.
 56. **gm-ai-no-model** (APP-13, APP-30). No model yet. Says the helper cannot answer and the plugin still works, with the recommendation card and a pointer to Settings.

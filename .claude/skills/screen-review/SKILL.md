@@ -88,6 +88,7 @@ After the code review and the fixes for its findings, when UI files or frames ch
    - Say which are the defaults in the option labels, and that Stress adds to the ticked viewports. Stress with no viewport ticked needs asking again.
 4. **Run** `node $R/screens.mjs --light` or `--deep`, with the ticked boxes: `--wide` for Default, `--narrow`, and `--stress`.
    - `--chunk N`, `--all`, and names still check just those screens, without moving the state.
+   - `--light` and `--deep` refuse until the code review ledger has reviewed or deferred at HEAD, so the run shoots the code the review left. `--force` is for a run Ken asks for outside chunk end.
 5. **Look.** With more than three screens to read, start with `node $R/screens.mjs --sheets`, then read each sheet. Read every pair in full that a sheet shows anything off on, and every *frame changed* pair. Enlarge a doubtful spot: crop and scale into `.cache/view/`, since the image reader caches by path.
 
    ```bash

@@ -19,6 +19,7 @@ pub mod guides;
 mod journey_states;
 pub mod local;
 mod mail_server_states;
+mod model_states;
 #[cfg(test)]
 mod plugin_tests;
 pub mod proposals;
@@ -90,6 +91,7 @@ pub fn plugin() -> TestDataPlugin {
             users: &[GMAIL_USER, WATCH_USER],
             fill: fill_mail_server,
         }),
+        model_script: Some(include_str!("../../models/uplink.toml")),
     }
 }
 

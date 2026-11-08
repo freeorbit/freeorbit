@@ -2,7 +2,7 @@
 //! a page reader. They return fixed text, keep what they receive, and reach no
 //! network.
 
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 
@@ -27,7 +27,7 @@ pub fn tool_stub(answer: Answer) -> (String, Arc<Mutex<Vec<String>>>) {
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let mut stream = stream;
-            let request = read_request(&mut stream);
+            let request = crate::stand_in::read_request(&mut stream);
             let (status, body) = respond(&request, &answer, &log);
             let head = format!(
                 "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
@@ -38,29 +38,6 @@ pub fn tool_stub(answer: Answer) -> (String, Arc<Mutex<Vec<String>>>) {
         }
     });
     (address, seen)
-}
-
-fn read_request(stream: &mut impl Read) -> String {
-    let mut bytes = vec![0u8; 64 * 1024];
-    let mut read = 0;
-    while let Ok(n) = stream.read(&mut bytes[read..]) {
-        read += n;
-        let text = String::from_utf8_lossy(&bytes[..read]);
-        let length = text.lines().find_map(|line| {
-            let line = line.to_ascii_lowercase();
-            line.strip_prefix("content-length:")?
-                .trim()
-                .parse::<usize>()
-                .ok()
-        });
-        let body = text
-            .split_once("\r\n\r\n")
-            .map_or(0, |(_, body)| body.len());
-        if n == 0 || (text.contains("\r\n\r\n") && body >= length.unwrap_or(0)) {
-            break;
-        }
-    }
-    String::from_utf8_lossy(&bytes[..read]).into_owned()
 }
 
 fn respond(request: &str, answer: &Answer, log: &Mutex<Vec<String>>) -> (&'static str, String) {
