@@ -73,7 +73,7 @@ Before anything in a chunk is built, run `npx wf doc:facts status` for where thi
 - If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told. The chunk that first uses an outside thing also builds its stand-in, so a scenario can reach the screens behind it. A test-only stub is not enough.
 
 <!-- wf:local chunk-start -->
-- Run `cargo run -p freeorbit-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta. Then run `journeys <plugin-id> --chunks <this>,<next>`: a journey state or a stored fixture with no scenario is built in this chunk. Ask about each spec edit and each proposed test-data rule with the questions below.
+- Run `npx wf testdata stale <area> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta. Then run `npx wf testdata journeys <area> --chunks <this>,<next>`: a journey state or a stored fixture with no scenario is built in this chunk. Ask about each spec edit and each proposed test-data rule with the questions below.
 - Freeorbit's stand-ins are in `tools/testdata`, as GreenMail and the stand-in model are.
 - Run `node .claude/skills/screen-review/scripts/screens.mjs --gate <this>`: it lists each frame showing this chunk's stories that no Reach opens. Each one is reached in this chunk, or, with the designer's yes in the questions below, waits on a later chunk named in its Reach.
 

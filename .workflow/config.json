@@ -28,7 +28,6 @@
     "loose": [
       ".claude/skills/app-testing/SKILL.md",
       ".claude/skills/design-frames/SKILL.md",
-      ".claude/skills/design-test-data/SKILL.md",
       "docs/app/user-stories.md",
       "docs/design/design-system.md",
       "docs/design/frames.md",
@@ -146,15 +145,31 @@
   "areas": [
     {
       "id": "app",
-      "prefix": "APP"
+      "prefix": "APP",
+      "docs": "docs/app"
     },
     {
       "id": "uplink",
-      "prefix": "GM"
+      "prefix": "GM",
+      "docs": "docs/plugins/uplink"
     },
     {
       "id": "downlink",
-      "prefix": "DR"
+      "prefix": "DR",
+      "docs": "docs/plugins/downlink"
     }
-  ]
+  ],
+  "testdata": {
+    "reads": [
+      "docs/app/personas.md"
+    ],
+    "mustCover": "the path with the AI assistant off and no model downloaded; AI stories get data only for what the assistant would be shown",
+    "commands": {
+      "route": "cargo run -q -p freeorbit-testdata -- route",
+      "stale": "cargo run -q -p freeorbit-testdata -- stale",
+      "covered": "cargo run -q -p freeorbit-testdata -- covered",
+      "index": "sh -c 'cargo run -q -p freeorbit-testdata -- index \"$1\" --write' index",
+      "journeys": "cargo run -q -p freeorbit-testdata -- journeys"
+    }
+  }
 }
