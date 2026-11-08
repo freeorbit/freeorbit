@@ -159,6 +159,7 @@ pub fn all() -> Vec<Scenario> {
     list.extend(super::journey_states::all());
     list.extend(super::frame_states::all());
     list.extend(super::model_states::all());
+    list.extend(super::live_states::all());
     list.extend(super::mail_server_states::all());
     list
 }
@@ -210,7 +211,7 @@ pub(crate) fn gmail_move_ready(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn gmail_move_imap_ready(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_move_imap_ready(core: &Core) -> Result<(), CoreError> {
     gmail_archive_read(core)?;
     let ctx = core.context(UPLINK)?;
     gmail::pick_provider(&ctx, "fastmail")?;
@@ -248,7 +249,7 @@ pub fn mail_server(name: &str) -> Option<&'static str> {
     }
 }
 
-fn gmail_imap_ready(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_imap_ready(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let ctx = core.context(UPLINK)?;
     gmail::pick_provider(&ctx, "fastmail")?;

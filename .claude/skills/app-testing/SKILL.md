@@ -56,6 +56,7 @@ Check a flow with one `run`, not one command per action. Plan the steps up front
 | `type <label> <value>` | Fills a field so React sees it. A field is found by its aria-label, its `<label>`, or its placeholder, not by what is typed in it. |
 | `expect <text>` / `absent <text>` | Fails unless the text is, or is not, on the page. |
 | `until <text>` | Waits up to 10 s for the text, such as a model's answer, then for the page to settle. |
+| `show <text>` | Scrolls the element that reads exactly that, such as a group's heading, to the top, for a frame that shows a lower part of a page. |
 | `lines <text>` | Prints the page lines that contain the text. Cheaper than `text`. |
 | `text` / `url` / `eval <js>` | Prints the whole page text, the URL, or a value. |
 | `wait <ms>` | Waits, for a job that takes a while. |
@@ -81,6 +82,8 @@ Put a label or script with spaces in quotes: `'click "I added it"'`. A step wait
 To test the assistant, start from a scenario that points it at the stand-in model, such as `gmail-model-providers` or `downlink-model`. Building one starts the stand-in, a scripted server at `127.0.0.1:11435` that every app shares, and `stop` stops it. It answers from `tools/testdata/models/<plugin-id>.toml`, by what the request says, and serves a search and a page reader at `/mcp`. `journalctl --user -u freeorbit-agent-model` shows each request whole, so a new line can be written from it; an unscripted request gets a reply saying so. Wait for an answer with `until <text>`. A stand-in left from an older build is restarted on the next start, so a rebuilt script is always the one answering.
 
 A scenario can name test settings for the app's start in `test-env.json` in its data folder, such as `update-ready`, which points the update check at the stand-in's feed. `start` passes each `FREEORBIT_` setting in it to the app.
+
+A scenario that signs in keeps the sign-in in `test-secrets.json` in its data folder, which a debug app reads in place of the keychain. One that reads mail live signs in to the screens' GreenMail on fixed ports (IMAP 11143, SMTP 11025), as its own mailbox user; `start` brings it up and `stop` removes it. `FREEORBIT_TEST_HOSTS` sends `models.lan` and `tools.lan` to this computer, so the stand-in can be a model or tool server on another computer, and the stand-in's port 11144 passes slowly through to GreenMail, to hold a copy partway.
 
 To test the IMAP copy, start GreenMail first: `cargo run -p freeorbit-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Put `expect This app will connect to 127.0.0.1` before you press "Allow and connect", so no test password goes to a real server:
 

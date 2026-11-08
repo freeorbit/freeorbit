@@ -23,10 +23,15 @@ const USAGE: &str = "usage:
   freeorbit-testdata covered <plugin> <story ids, comma-separated>
   freeorbit-testdata route <plugin> <story ids, comma-separated>
   freeorbit-testdata index <plugin> [--write]
-  freeorbit-testdata greenmail start|stop
+  freeorbit-testdata greenmail start|stop|screen-start|screen-stop
   freeorbit-testdata model start|stop|serve";
 
 fn main() -> ExitCode {
+    // A scenario on "another computer" reaches the stand-in by these names, as the app will.
+    std::env::set_var(
+        "FREEORBIT_TEST_HOSTS",
+        freeorbit_testdata::stand_in::TEST_HOSTS,
+    );
     let args: Vec<String> = std::env::args().skip(1).collect();
     match run(&args) {
         Ok(()) => ExitCode::SUCCESS,
@@ -154,6 +159,8 @@ fn run(args: &[String]) -> Result<(), String> {
                 Ok(())
             }
             Some("stop") => freeorbit_testdata::greenmail::Greenmail::stop_shared(),
+            Some("screen-start") => freeorbit_testdata::greenmail::Greenmail::start_screen(),
+            Some("screen-stop") => freeorbit_testdata::greenmail::Greenmail::stop_screen(),
             _ => Err(USAGE.to_owned()),
         },
         Some("model") => match args.get(1).map(String::as_str) {
@@ -226,8 +233,17 @@ fn scenario(name: &str, data: PathBuf) -> Result<(), String> {
         ));
     }
     std::fs::create_dir_all(&data).map_err(|e| e.to_string())?;
-    let core = open(&data).map_err(|e| e.to_string())?;
+    let core = freeorbit_testdata::open_for_app(&data).map_err(|e| e.to_string())?;
     (found.build)(&core).map_err(|e| e.to_string())?;
+    // A sign-in the scenario made is kept for the app, in place of the keychain.
+    if data.join(freeorbit_testdata::TEST_SECRETS_FILE).exists() {
+        freeorbit_testdata::stand_in::set_test_env(
+            &data,
+            "FREEORBIT_TEST_SECRETS",
+            freeorbit_testdata::TEST_SECRETS_FILE,
+        )
+        .map_err(|e| e.to_string())?;
+    }
     println!("built scenario {name} in {}", data.display());
     // app-testing reads this line and opens the app on that day.
     if let Some(day) = scenarios::today_for(name) {

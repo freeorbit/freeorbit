@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { CheckRow, CopyView, MoveItem } from "@freeorbit/plugin-client";
-import { Button, Icon, Panel, Pill, TextField } from "@freeorbit/ui-kit";
+import { Button, Icon, Panel, Pill, Status, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../StepHelp.tsx";
 import { CopyCheckRows } from "./Copy.tsx";
@@ -136,8 +136,8 @@ function CheckTable({
                   />
                 )}
               </td>
-              <td className={row.result === "same" ? styles.same : undefined}>
-                {result(row, row.providerName ?? site)}
+              <td>
+                {row.result === "same" ? <Status state="done">Same.</Status> : result(row, row.providerName ?? site)}
               </td>
             </tr>
           );

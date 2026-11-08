@@ -101,3 +101,14 @@ pub fn plugins() -> Vec<Arc<dyn Plugin>> {
 pub fn open(data_dir: &Path) -> Result<Core, CoreError> {
     Core::open(data_dir, plugins(), Arc::new(MemorySecrets::default()))
 }
+
+/// The file a scenario keeps its test sign-ins in, inside its data folder.
+pub const TEST_SECRETS_FILE: &str = "test-secrets.json";
+
+/// Open a data folder for a scenario the app will start from: secrets go to
+/// `TEST_SECRETS_FILE` in the folder, which a debug app reads in place of the
+/// keychain, so a test sign-in a scenario makes is still there.
+pub fn open_for_app(data_dir: &Path) -> Result<Core, CoreError> {
+    let secrets = freeorbit_core::FileSecrets::new(data_dir.join(TEST_SECRETS_FILE));
+    Core::open(data_dir, plugins(), Arc::new(secrets))
+}

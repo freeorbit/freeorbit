@@ -7,7 +7,7 @@ import {
   type MoveProvider,
   type MoveView,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, Icon, Pill, Progress as ProgressBar } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, Pill, Progress as ProgressBar, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../ConnectForm.tsx";
@@ -293,7 +293,7 @@ export function CopyCheckRows({ copy, site }: { copy: CopyView; site: string }) 
             <td className={styles.strong}>{folder.name}</td>
             <td>{folder.count.toLocaleString()}</td>
             <td>{folder.counted === null || folder.counted === undefined ? "Not counted" : folder.counted.toLocaleString()}</td>
-            <td className={copyMatches(folder) ? styles.same : undefined}>{copyResult(folder, site)}</td>
+            <td>{copyMatches(folder) ? <Status state="done">{copyResult(folder, site)}</Status> : copyResult(folder, site)}</td>
           </tr>
         ))}
     </>
