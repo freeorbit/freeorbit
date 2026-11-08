@@ -29,8 +29,8 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | Frame | Stories | Reach | What it shows |
 | --- | --- | --- | --- |
 | `app-settings-ai-none` | APP-12, APP-13, APP-17 | `gmail-ai-on-checklist › go #/settings` | Assistant on, and no model found. Says Ollama is not answering at the address, with Check again. The Download row picks a size, and says the memory it needs and where the files come from. |
-| `app-settings-ai-download` | APP-13 | none, 35j: it needs a model download running | Assistant turned on, model download at 42% with Cancel. The status bar shows the download. |
-| `app-settings-ai-local` | APP-13, APP-17 | none, 35j: it needs a downloaded model | The downloaded model in the Model list, answering on this computer, with Remove. |
+| `app-settings-ai-download` | APP-13 | `gmail-model-download-ready › go #/settings › show Assistant › click Download › until 42%` | Assistant turned on, model download at 42% with Cancel. The status bar shows the download. |
+| `app-settings-ai-local` | APP-13, APP-17 | `gmail-model-local › go #/settings › show Assistant` | The downloaded model in the Model list, answering on this computer, with Remove. |
 | `app-settings-ai-ollama` | APP-12, APP-17 | `gmail-model-providers › go #/settings` | Assistant on, with Ollama found on this computer. The Model list shows its models, and the choice is the default for every plugin. Check again, and the Ollama address marked Advanced. |
 | `app-settings-ai-remote` | APP-17 | `gmail-model-remote › go #/settings › show Assistant` | Ollama at another address. Where it runs says Another computer, and says what goes there. |
 | `app-settings-ai-cloud-setup` | APP-14 | `gmail-model-providers › go #/settings › show Assistant` | The local assistant as it was, and a Cloud service group with the address, model, API key, and Connect. Other groups are left out, so the two show. |

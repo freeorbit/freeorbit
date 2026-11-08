@@ -8,7 +8,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use freeorbit_core::ai::models::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
+use freeorbit_core::ai::catalog::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
 use freeorbit_core::ai::types::{ChatState, Speaker};
 use freeorbit_core::{settings, storage, Core, CoreError, MemorySecrets};
 use freeorbit_plugin_api::Plugin;

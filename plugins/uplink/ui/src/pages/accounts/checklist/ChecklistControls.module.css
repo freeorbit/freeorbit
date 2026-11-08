@@ -8,9 +8,9 @@
   margin-bottom: var(--space-3);
 }
 
-/* Each status is a share of one framed bar: done in its color, the other
-   handled ones in quieter steps of it. */
-.bar {  flex: 1 1 160px;
+/* The progress bar takes the room the counts leave. */
+.bar {
+  flex: 1 1 160px;
 }
 
 .counts {

@@ -3,6 +3,7 @@
 
 pub mod actions;
 pub mod assistant;
+pub mod catalog;
 pub mod chat;
 pub mod cloud;
 mod fetch;

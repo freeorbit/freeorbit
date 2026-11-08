@@ -478,3 +478,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The stand-in runs as a user unit until stopped, from the binary that started it. A start found the port answering and left the old build in place.
 - **Fix.** The stand-in answers `/stand-in/build` with its binary's size and time. `model start` compares that with its own and restarts a stand-in from another build.
 - **Check.** Rebuild `freeorbit-testdata`, run `target/debug/freeorbit-testdata model start`, and `curl -s 127.0.0.1:11435/stand-in/build` names the new binary.
+
+### Live mail screens show failures from an earlier scenario build
+
+2026-11-09. Fixed in chunk 35j.
+
+- **Symptom.** In the deep screen review, finished and watch screens showed "This app could not reach your new mailbox", and the running-copy overview showed "5 folders failed" in its Narrow picture only.
+- **Cause.** Every scenario kept its sign-ins for the app, even ones made against a GreenMail started for the build alone, which was gone when the app opened. And a copy started in one app session made its new folders, so the next session's copy into the same user failed on them.
+- **Fix.** A scenario keeps its sign-ins only when it names a server that lasts, the screens' GreenMail or the stand-in. The running-copy scenarios copy Inbox only, which every session adds to, and each has its own mailbox user.
+- **Check.** `node .claude/skills/screen-review/scripts/screens.mjs gm-overview-running gm-finish-done --wide --narrow` shows a copy running and no failure line.

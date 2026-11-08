@@ -16,11 +16,8 @@
 }
 
 .address {
-  max-width: 100%;
-}
-
-.address {
   width: 260px;
+  max-width: 100%;
 }
 
 .progress {

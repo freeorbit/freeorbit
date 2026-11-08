@@ -58,6 +58,18 @@ pub fn all() -> Vec<Scenario> {
             build: model_remote,
         },
         Scenario {
+            name: "gmail-model-download-ready",
+            about: "As gmail-provider-picked, with the assistant on and the app's model list from the stand-in, whose recommended model download stops at 42%.",
+            states: &[],
+            build: model_download_ready,
+        },
+        Scenario {
+            name: "gmail-model-local",
+            about: "As gmail-provider-picked, with the assistant on and the stand-in's one model downloaded, checked, and in use through its runner.",
+            states: &[],
+            build: model_local,
+        },
+        Scenario {
             name: "gmail-model-notify",
             about: "As gmail-notify-ready, with the stand-in model answering.",
             states: &[],
@@ -112,6 +124,43 @@ fn model_remote(core: &Core) -> Result<(), CoreError> {
     stand_in::use_test_hosts(core)
 }
 
+fn model_download_ready(core: &Core) -> Result<(), CoreError> {
+    provider_picked(core)?;
+    core.set_assistant_on(true)?;
+    stand_in::use_test_catalog(core, true)
+}
+
+/// Download the small model through the app's own download, check, and runner start.
+fn model_local(core: &Core) -> Result<(), CoreError> {
+    provider_picked(core)?;
+    core.set_assistant_on(true)?;
+    stand_in::use_test_catalog(core, false)?;
+    core.start_model_download(stand_in::LOCAL_MODEL)?;
+    let started = std::time::Instant::now();
+    loop {
+        let status = core.model_status()?;
+        if status
+            .options
+            .iter()
+            .any(|model| model.id == stand_in::LOCAL_MODEL && model.downloaded)
+        {
+            break;
+        }
+        if let Some(problem) = status.download.as_ref().filter(|download| download.failed) {
+            return Err(freeorbit_plugin_api::PluginError::Other(problem.message.clone()).into());
+        }
+        if started.elapsed() > std::time::Duration::from_secs(60) {
+            return Err(freeorbit_plugin_api::PluginError::Other(
+                "the stand-in model did not download".into(),
+            )
+            .into());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    core.stop_model_runner();
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -119,6 +168,11 @@ mod tests {
         // As the scenario command sets for itself, so the remote names reach the stand-in.
         std::env::set_var("FREEORBIT_TEST_HOSTS", crate::stand_in::TEST_HOSTS);
         for scenario in super::all() {
+            // Its runner script starts this tool's CLI, which a test binary is not.
+            // The screen run builds it through the CLI.
+            if scenario.name == "gmail-model-local" {
+                continue;
+            }
             let dir = tempfile::tempdir().unwrap();
             let core = crate::open(dir.path()).unwrap();
             (scenario.build)(&core).unwrap_or_else(|err| panic!("{}: {err}", scenario.name));

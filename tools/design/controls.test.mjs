@@ -77,8 +77,8 @@ test("a frame control's words and icons are read through nested spans", () => {
 
 test("the frames check names a control drawn two ways", () => {
   const root = repo({
-    "docs/design/frames/demo/a.html": `<span class="btn">Next: A<span class="i i-chevron-right"></span></span>`,
-    "docs/design/frames/demo/b.html": `<span class="btn">Next: B</span>`,
+    "docs/design/frames/demo/start/a.html": `<span class="btn">Next: A<span class="i i-chevron-right"></span></span>`,
+    "docs/design/frames/demo/start/b.html": `<span class="btn">Next: B</span>`,
   });
   assert.deepEqual(checkFrames(root, {}), ['"Next:" is drawn 2 ways: i-chevron-right in a; no icon in b.']);
   assert.deepEqual(checkFrames(root, { "Next:": "two controls" }), []);

@@ -1,16 +1,14 @@
 # Review findings
 
-Last reviewed: 3a25687 on 2026-11-09, diff, plus uncommitted changes.
-Deep reviewed: 42c017c on 2026-11-08.
-Deferred: 2 times, last at 16fa5f8 on 2026-11-08.
+Last reviewed: 86afb78 on 2026-11-09, diff, plus uncommitted changes.
+Deep reviewed: 86afb78 on 2026-11-09.
+Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `42c017c..3a25687` and uncommitted | 2026-11-09 | diff |
+None.
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -45,16 +43,21 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [SEC-059](#sec-059) | Info | fixed | The debug bindings export drafts in the shared temp folder under a guessable name | apps/desktop/src-tauri/src/lib.rs:205 |
-| [MOD-100](#mod-100) | Medium | fixed | Requests draws its own list rows and group heads | plugins/downlink/ui/src/pages/requests/Requests.tsx:106 |
-| [MOD-099](#mod-099) | Medium | fixed | The progress bar is drawn five ways, with no ui-kit piece | apps/desktop/src/shell/Shell.module.css:181 |
 | [MOD-098](#mod-098) | Medium | fixed | Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button | plugins/uplink/ui/src/pages/accounts/Checklist.module.css:192 |
-| [UI-012](#ui-012) | Low | fixed | The Catalog's Coming later rows name no chunk | apps/desktop/src/routes/Catalog.tsx:15 |
-| [TEST-009](#test-009) | Low | fixed | Two Downlink UI rules have no test | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:48 |
-| [CMT-023](#cmt-023) | Low | fixed | Two comments sit on the wrong piece | plugins/uplink/ui/src/pages/move/moveNotes.ts:78 |
-| [NAME-009](#name-009) | Info | fixed | GmailServiceAdded names an Uplink checklist result after Gmail | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:98 |
-| [MOD-109](#mod-109) | Info | fixed | Copy to the clipboard is written twice | plugins/downlink/ui/src/pages/requests/copy.ts:5 |
-| [MOD-097](#mod-097) | Low | fixed | The controls check can no longer see a framed control | tools/design/controls.mjs:78 |
+| [NAME-010](#name-010) | Info | fixed | The Uplink plugin id is held in a variable named gmail | tools/testdata/src/uplink/mod.rs:150 |
+| [MOD-120](#mod-120) | Info | fixed | Settings styles .address in two blocks | apps/desktop/src/routes/settings/Settings.module.css:18 |
+| [MOD-119](#mod-119) | Low | fixed | The controls check walks the frames folder itself | tools/design/controls.mjs:183 |
+| [MOD-118](#mod-118) | Low | fixed | The scenario test helper is copied into eight test modules | tools/testdata/src/scenarios.rs:158 |
+| [MOD-116](#mod-116) | Low | fixed | The catalog JSON shape is read and written by hand | crates/core/src/ai/models.rs:131 |
+| [CMT-024](#cmt-024) | Low | fixed | Two comments describe the wrong thing | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.module.css:11 |
+| [MOD-117](#mod-117) | Low | fixed | stand_in.rs repeats its own file names and its CLI check | tools/testdata/src/stand_in.rs:75 |
+| [MOD-112](#mod-112) | Low | fixed | stand_in.rs is 630 lines above its tests, and the scanner does not list tools/ | tools/testdata/src/stand_in.rs:1 |
+| [MOD-115](#mod-115) | Low | fixed | The debug model list is replaced in two places | crates/core/src/ai/models.rs:113 |
+| [MOD-111](#mod-111) | Low | fixed | models.rs is over 600 lines | crates/core/src/ai/models.rs:25 |
+| [MOD-114](#mod-114) | Low | fixed | The plain-file-name check is written twice, with no test | crates/core/src/ai/models.rs:122 |
+| [MOD-113](#mod-113) | Low | fixed | app-testing guesses from test-env values when to start the stand-in, and misses the catalog key | .claude/skills/app-testing/scripts/app.mjs:379 |
+| [ERR-023](#err-023) | Low | fixed | The download can stay running after a failed start | crates/core/src/ai/models.rs:543 |
+| [SEC-060](#sec-060) | Info | fixed | A debug test catalog puts its model id, file name, and runner build into paths unchecked | crates/core/src/ai/models.rs:131 |
 | [E2E-050](#e2e-050) | Info | fixed | No late proposal on a finished Proton journey | uplink-finish-watch |
 | [E2E-051](#e2e-051) | Info | fixed | A contact with two emails shows one address in Tell your contacts | uplink-notify |
 | [E2E-049](#e2e-049) | Info | fixed | D19 and D20 test data disagree with the scenarios and the shipped catalog | uplink test data |
@@ -297,57 +300,6 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### SEC-059
-
-**The debug bindings export drafts in the shared temp folder under a guessable name**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | SEC-STORE |
-| Note | Verify downgraded it from Low to Info. Fixed in chunk 35f: the draft is written in a new 0700 folder. |
-| Found | 2026-11-08 |
-| Evidence | A debug build's export_bindings writes std::env::temp_dir()/freeorbit-bindings-<pid>.ts (line 205), exports to it (207), reads it back (213), and deletes it (214). run() calls it only under #[cfg(debug_assertions)] (224-225). |
-| Why it matters | The file is generated type definitions, not user data. macOS and Windows temp folders are per user, and Linux's protected_symlinks and protected_regular block a planted link or file in /tmp by default. What is left is a race to swap the text between write and read, on a shared developer machine with those settings off. |
-| Suggestion | Draft in a private folder, such as tempfile::tempdir() or one under target/, or export to memory and compare. |
-| Decision | Accept, fix now, 2026-11-09. |
-
-### MOD-100
-
-**Requests draws its own list rows and group heads**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-SHARE |
-| Note | Fixed in chunk 36c. |
-| Found | 2026-11-08 |
-| Evidence | Requests.tsx:106-133 hand-writes a collapsing group head and `<button role="option">` rows (.listRow, .listRowOpen), where Checklist.tsx:302 uses `SelectableRow flat`. Checklist.tsx:289-295 draws the group head a second way. |
-| Why it matters | Row lists are the ui-kit's (CS-SHARE). Uplink's and Downlink's selected rows can drift, and a third list would copy one. |
-| Suggestion | Use `SelectableRow flat` in Requests, and add a collapsible group piece used by both lists. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
-### MOD-099
-
-**The progress bar is drawn five ways, with no ui-kit piece**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | Medium |
-| Rule | CS-SHARE |
-| Note | Fixed in chunk 36c. |
-| Found | 2026-11-08 |
-| Evidence | design-system.md lists Progress as a piece, but the ui-kit has none. Copies: Shell `.bar`, Uplink Overview `.track`, ChecklistControls `.bar`, MoveSteps `.track`, Settings `.progress`. Only AssistantGroup.tsx:61 sets role=progressbar. |
-| Why it matters | A look must restyle five sheets, and most bars are not read out as progress. |
-| Suggestion | Add a ui-kit Progress (value, max, tone, label) and use it at all five. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
-
 ### MOD-098
 
 **Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button**
@@ -358,67 +310,16 @@ Three groups, by what is left to do:
 | Severity | Medium |
 | Confidence | High |
 | Rule | CS-SHARE |
-| Note | Fixed in chunk 36c. |
+| Note | Fixed in chunk 36c. 2026-11-09, 35j deep review: one restyle is left, .inlineLink in MoveSteps.module.css on the ui-kit text Button at Copy.tsx and Followup.tsx. Fixed in chunk 35j, 2026-11-09. |
 | Found | 2026-11-08 |
 | Evidence | Button's `.text` (Button.module.css:102) is copied as page classes: GuideEditor `.add`, Checklist `.addLink`, Downlink Requests `.link`, Companies `.link`, Downlink Overview `.link`, TellContacts `.link`, Finish `.link`, Prepare `.forget`, and MoveSteps `.inlineLink` (underlined). Quiet frameless copies: GuideEditor `.quiet`, `.cross`, `.removeSource`, Checklist `.cancel`. |
 | Why it matters | A look reaches the Button's tokens, not these copies, and they have no frame, so the controls check cannot catch them. |
 | Suggestion | Use `Button variant="text"`, with an icon slot and a quiet frameless variant if needed, and remove the page classes. Let the controls check flag a button class that resets its border and sets a pointer. |
-| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+| Decision | Accept, fix now, 2026-11-09. |
 
-### UI-012
+### NAME-010
 
-**The Catalog's Coming later rows name no chunk**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-STATUS |
-| Note | Fixed in chunk 36b. |
-| Found | 2026-11-08 |
-| Evidence | Catalog.tsx:15-19 LATER shows Leave Google Drive and Leave Google Photos, "Not built yet.", with a comment that names no chunk or decision. |
-| Why it matters | CS-STATUS asks that a placeholder have a comment and a chunk. |
-| Suggestion | Name the open question in the comment, or drop the rows from the frame and the screen. |
-| Decision | Accept, point the comment at an open question for later plugins, 2026-11-08. |
-
-### TEST-009
-
-**Two Downlink UI rules have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-TEST |
-| Note | Fixed in chunk 36b. |
-| Found | 2026-11-08 |
-| Evidence | LetterStep.tsx:17-22 blanksLine builds a sentence with its own plural rules; RequestPanel.tsx:48-58 decides which stages can be clicked and where each leads (pathTarget). Neither is in path.test.ts or any test. |
-| Why it matters | CS-TEST counts UI logic with no test as a gap. |
-| Suggestion | Move blanksLine and pathTarget into path.ts or letterLines.ts, with tests. |
-| Decision | Accept, fix now, 2026-11-08. |
-
-### CMT-023
-
-**Two comments sit on the wrong piece**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in chunk 36b. |
-| Found | 2026-11-08 |
-| Evidence | moveNotes.ts:78-79 stacks two doc comments above copyMatches; the first belongs to copyResult (:84). GuideEditor.tsx:330 "One section's fields in the editor." sits on type SectionUpdate, a callback type. |
-| Why it matters | Readers and tooling attach each comment to the wrong item. |
-| Suggestion | Move line 78 above copyResult, and reword line 330 to "How a section editor changes its section." |
-| Decision | Accept, fix now, 2026-11-08. |
-
-### NAME-009
-
-**GmailServiceAdded names an Uplink checklist result after Gmail**
+**The Uplink plugin id is held in a variable named gmail**
 
 | Field | Value |
 | --- | --- |
@@ -426,46 +327,233 @@ Three groups, by what is left to do:
 | Severity | Info |
 | Confidence | High |
 | Rule | CS-NAME |
-| Note | Verify downgraded it from Low. Fixed in chunk 36b. |
+| Note | Fixed in chunk 35j, 2026-11-09. |
 | Found | 2026-11-08 |
-| Evidence | `pub struct GmailServiceAdded` (accounts.rs:98) is returned by uplink_add_service and reaches bindings.ts and Checklist.tsx. The word list says Gmail is only the mail Uplink moves from. |
-| Why it matters | The name gives Gmail the second meaning NAME-005 removed. |
-| Suggestion | Rename it ServiceAdded. |
-| Decision | Accept, fix now, 2026-11-08. |
+| Evidence | let gmail = plugin().id; passed as the plugin id. |
+| Why it matters | Gmail names the mail Uplink moves from, as NAME-009 kept it. |
+| Suggestion | Rename it uplink. |
+| Decision | Accept, fix now, 2026-11-09. |
 
-### MOD-109
+### MOD-120
 
-**Copy to the clipboard is written twice**
+**Settings styles .address in two blocks**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | Two .address rules, at 18 and 22. |
+| Why it matters | Two places to change one field. |
+| Suggestion | Merge them. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-119
+
+**The controls check walks the frames folder itself**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
 | Confidence | Medium |
 | Rule | CS-MOD |
-| Note | Verify downgraded it from Low: the overlap is three lines. Fixed in chunk 36b. |
+| Note | Fixed in chunk 35j, 2026-11-09. |
 | Found | 2026-11-08 |
-| Evidence | useTell.ts:105-113 and copy.ts:5-11 each wrap navigator.clipboard.writeText in a try; they differ in what they return. |
-| Why it matters | A small shared helper kept in two plugins. |
-| Suggestion | Put copyText in plugin-client's desktop.ts, and have both use it. |
-| Decision | Accept, fix now, 2026-11-08. |
+| Evidence | checkFrames walks docs/design/frames with its own walk; frameFiles.mjs is the one reader of the section layout. Its test fixtures use the old flat layout. |
+| Why it matters | The frame layout is known in two places. |
+| Suggestion | Use frameFiles(root) in checkFrames, and move the fixtures to the section layout. |
+| Decision | Accept, fix now, 2026-11-09. |
 
-### MOD-097
+### MOD-118
 
-**The controls check can no longer see a framed control**
+**The scenario test helper is copied into eight test modules**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | High |
-| Rule | CS-SHARE |
-| Note | Verify downgraded it from Medium, as no missed control was named. Fixed in chunk 36b. |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 35j, 2026-11-09. |
 | Found | 2026-11-08 |
-| Evidence | `controls.mjs:78` counts a frame only for a literal `border: 1px`. Chunk 36a moved every border onto `var(--border-width…)`, and the tests use only literal `1px`. No missed control was found yet. |
-| Why it matters | The code half of `pnpm design:controls` now passes whatever a page draws, so CS-SHARE's check is silently gone. |
-| Suggestion | Count a `var(--border-width…)` border as a frame, and add a test in the token form. |
-| Decision | Accept, fix now, 2026-11-08. |
+| Evidence | fn build(name) -> (TempDir, Core) is in scenarios.rs, uplink/scenarios.rs, frame_states.rs, mail_server_states.rs, journey_states.rs, downlink/scenarios.rs, and likely takeout.rs and scan_mailbox.rs; scenarios::find already finds one by name. |
+| Why it matters | Each new state file copies it again. |
+| Suggestion | One #[cfg(test)] pub fn build in scenarios.rs on find, used by each module. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-116
+
+**The catalog JSON shape is read and written by hand**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-BOIL |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | models.rs reads Value field by field; tools/testdata/src/stand_in.rs writes the same keys with json!. |
+| Why it matters | Each new catalog field touches both hand-written lists. |
+| Suggestion | Derive Deserialize, and Serialize for testdata, on the catalog structs. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### CMT-024
+
+**Two comments describe the wrong thing**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | The comment describes a framed bar the .bar rule no longer draws; in stand_in.rs one doc comment covers LOCAL_MODEL and HELD_MODEL, so HELD_MODEL has none. |
+| Why it matters | A reader trusts a comment that is wrong. |
+| Suggestion | Cut the first to the layout it sets, and give each constant its own line. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-117
+
+**stand_in.rs repeats its own file names and its CLI check**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | catalog_json names held.gguf, local.gguf, and runner.tar.gz, and serve_model_file matches them again; start() computes cli and then repeats the file_stem test. |
+| Why it matters | A name changed in one place serves a 404 for a file its own catalog lists. |
+| Suggestion | One table of files that both read, and reuse cli. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-112
+
+**stand_in.rs is 630 lines above its tests, and the scanner does not list tools/**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-SIZE |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | 727 lines, tests from 631, holding model and runner files, the slow IMAP pass-through, scripts, HTTP and the tool server, the update feed and test-env, and the unit lifecycle. structure.txt lists no file under tools/. |
+| Why it matters | Each stand-in chunk added to this one file, and the scan does not report it. |
+| Suggestion | Make a stand_in/ folder (script, server, files, slow_imap), and check whether the structure scan skips tools/. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-115
+
+**The debug model list is replaced in two places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | catalog_for uses the FREEORBIT_TEST_CATALOG file; shipped_catalog itself returns the test model when FREEORBIT_TEST_MODEL is set. |
+| Why it matters | Which list wins is split across two functions, and shipped_catalog is not the shipped list in a debug build. |
+| Suggestion | Let catalog_for choose every override in order, and keep shipped_catalog to the shipped list. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-111
+
+**models.rs is over 600 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-SIZE |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | 622 lines in four parts: the catalog (25-217), the screen types, the download thread, and the Core methods. |
+| Why it matters | The catalog grew this chunk and is data and parsing the download thread does not need. |
+| Suggestion | Move the catalog to ai/catalog.rs. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-114
+
+**The plain-file-name check is written twice, with no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | The same check is at models.rs:122 and apps/desktop/src-tauri/src/lib.rs:370. Neither has a test. |
+| Why it matters | A fix to one, such as refusing a NUL, would miss the other. |
+| Suggestion | One plain_file_name in core, used by both, with a test of the refused names. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-113
+
+**app-testing guesses from test-env values when to start the stand-in, and misses the catalog key**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | The stand-in starts only when a value matches 127.0.0.1:11435 or .lan, or the key is FREEORBIT_TEST_SLOW_IMAP. FREEORBIT_TEST_CATALOG=test-catalog.json matches neither. |
+| Why it matters | After stop, a cached gmail-model-download-ready fetches its model from a closed port. |
+| Suggestion | Have the scenario write one explicit key, such as FREEORBIT_TEST_STAND_IN, and match on it. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### ERR-023
+
+**The download can stay running after a failed start**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | begin_download sets download.running true, then self.catalog()? (547) and spawn(...)? (553) can return early with no reset; run() returns at 370 before running.store(false) at 392. |
+| Why it matters | Until a restart, Download refuses with A download is already running and Remove with Wait for the download to finish. |
+| Suggestion | Read the catalog before setting the flag, reset it if spawn fails, and clear it on every path of run(), such as with a drop guard. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### SEC-060
+
+**A debug test catalog puts its model id, file name, and runner build into paths unchecked**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-PATH |
+| Note | Fixed in chunk 35j, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | catalog_from_json takes id, file_name, build, and url as given. model_path, runner_dir, the runner archive name, and remove_model's remove_dir_all join them. Debug-only, when FREEORBIT_TEST_CATALOG names a file; the file name itself is checked at :122. |
+| Why it matters | An id of .. or a file_name holding a path sends the download, the unpack, and Remove's delete outside models/, in a debug build. |
+| Suggestion | Refuse an id, file_name, or build that is not a plain name, with the same test as the catalog file name. |
+| Decision | Accept, fix now, 2026-11-09. |
 
 ### E2E-050
 

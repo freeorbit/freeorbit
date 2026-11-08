@@ -376,7 +376,8 @@ const commands = {
       for (const [key, value] of Object.entries(wanted)) if (/^FREEORBIT_[A-Z_]+$/.test(key)) env[key] = String(value);
       // A cached copy was built in an earlier start, so the stand-in may have stopped since.
       const tool = existsSync(join(REPO, "target/debug/freeorbit-testdata")) ? [join(REPO, "target/debug/freeorbit-testdata"), []] : ["cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--"]];
-      if (wanted.FREEORBIT_TEST_SLOW_IMAP || Object.values(wanted).some((value) => /127\.0\.0\.1:11435|\.lan\b/.test(String(value)))) {
+      // The scenario says it needs the stand-in, so a cached copy starts it too (MOD-113).
+      if (wanted.FREEORBIT_TEST_STAND_IN) {
         execFileSync(tool[0], [...tool[1], "model", "start"], { cwd: REPO, stdio: "ignore" });
       }
       // A screen that reads mail live needs the screens' GreenMail up (chunk 35i).

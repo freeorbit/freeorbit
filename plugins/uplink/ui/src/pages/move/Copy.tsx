@@ -46,7 +46,7 @@ export function CopyMail({
         {copy.connected && copy.phase !== "running" && (
           <span className={styles.connected}>
             Connected as {copy.user} ·{" "}
-            <Button variant="text" size="small" className={styles.inlineLink}
+            <Button variant="text" size="small" inline
               onClick={() => void run(() => unwrap(commands.uplinkCopyDisconnect()))}
               disabled={busy}
             >

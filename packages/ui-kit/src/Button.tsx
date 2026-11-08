@@ -24,6 +24,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   pressed?: boolean;
   /** A long label, such as a link's, wraps inside the frame instead of running past it. */
   wrap?: boolean;
+  /** A text button inside a sentence keeps an underline, as a link does (MOD-098). */
+  inline?: boolean;
 }
 
 /** The app's button, in its plain, primary, outline, or danger look. An icon goes in its children, before or after the words. */
@@ -32,6 +34,7 @@ export function Button({
   size = "normal",
   pressed,
   wrap,
+  inline,
   className,
   type = "button",
   ...rest
@@ -42,6 +45,7 @@ export function Button({
     size !== "normal" && styles[size],
     pressed && styles.pressed,
     wrap && styles.wrap,
+    inline && styles.inline,
     className,
   ]
     .filter(Boolean)

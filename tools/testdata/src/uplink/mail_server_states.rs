@@ -296,15 +296,8 @@ fn monitor_stopped(core: &Core) -> Result<(), CoreError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::scenarios::build;
     use gmail::{FolderState, TellOutcome};
-
-    fn build(name: &str) -> (tempfile::TempDir, Core) {
-        let dir = tempfile::tempdir().unwrap();
-        let core = crate::open(dir.path()).unwrap();
-        let scenario = all().into_iter().find(|s| s.name == name).unwrap();
-        (scenario.build)(&core).unwrap_or_else(|err| panic!("{name}: {err}"));
-        (dir, core)
-    }
 
     fn states(core: &Core) -> Vec<(String, FolderState)> {
         folders(core)

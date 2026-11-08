@@ -64,3 +64,5 @@ flowchart TD
 - 2026-11-09: chunk 35g done: nine scenarios reach 14 screens, with updates on a local feed. Code and screen reviews deferred. 35i is next.
 - 2026-11-09: chunk 35i started. Ken chose a debug-only file store for test sign-ins, a debug-only name map for another computer, and a slow GreenMail proxy, all named in a scenario's test-env.json.
 - 2026-11-09: chunk 35i done: 18 more screens reached with live sign-ins, the cloud, and another computer; 123 of 126 frames reached. Reviews deferred to 35j, where Ken wants a deep diff review. 35j is next.
+- 2026-11-09: chunk 35j started. Ken chose a debug-only catalog file the stand-in serves, with a held download and a runner script that answers as llama-server.
+- 2026-11-09: chunk 35j done: the two model screens reached, 125 of 126 frames. Deep diff code review with 15 findings fixed, and the deep screen review accepted. 36 is next, waiting on its Step 2 and Step 3.

@@ -337,14 +337,7 @@ fn overview_import_waiting(core: &Core) -> Result<(), CoreError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn build(name: &str) -> (tempfile::TempDir, Core) {
-        let dir = tempfile::tempdir().unwrap();
-        let core = crate::open(dir.path()).unwrap();
-        let scenario = all().into_iter().find(|s| s.name == name).unwrap();
-        (scenario.build)(&core).unwrap_or_else(|err| panic!("{name}: {err}"));
-        (dir, core)
-    }
+    use crate::scenarios::build;
 
     #[test]
     fn every_frame_state_builds() {
