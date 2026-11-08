@@ -16,6 +16,10 @@ use std::time::{Duration, Instant};
 pub const IMAGE: &str = "docker.io/greenmail/standalone:2.1.3";
 pub const USER: &str = "mara.lindqvist@newmail.example.net";
 pub const PASSWORD: &str = "dlph-app-password-1";
+/// The screens' GreenMail: its container and fixed ports (IMAP, SMTP).
+pub const SCREEN_NAME: &str = "freeorbit-greenmail-screen";
+pub const SCREEN_IMAP: u16 = 11143;
+pub const SCREEN_SMTP: u16 = 11025;
 /// The name `greenmail start` gives its container, so `stop` can find it.
 pub const SHARED_NAME: &str = "freeorbit-greenmail";
 /// Mailbox users the test container has besides `USER`, one per test, so tests
@@ -120,6 +124,52 @@ impl Greenmail {
         while smtp_port == port {
             smtp_port = free_port()?;
         }
+        Self::run_at(name, port, smtp_port, keep)
+    }
+
+    /// The GreenMail screens read live (chunk 35i), on fixed ports so a
+    /// scenario built before a run still finds it. Started by a scenario that
+    /// needs it, kept up through a screen review, and stopped with the app.
+    /// Each such scenario signs in as its own user, so parallel apps keep apart.
+    pub fn start_screen() -> Result<(), String> {
+        if TcpStream::connect(("127.0.0.1", SCREEN_IMAP)).is_ok() {
+            return Ok(());
+        }
+        if !podman_available() {
+            return Err("Podman is not installed. See docs/workflow/tools.md.".into());
+        }
+        let _ = Command::new("podman")
+            .args(["rm", "-f", "-t", "0", SCREEN_NAME])
+            .output();
+        let server = Self::run_at(SCREEN_NAME, SCREEN_IMAP, SCREEN_SMTP, true)?;
+        for seed in crate::test_data_plugins()
+            .into_iter()
+            .filter_map(|plugin| plugin.mail_server_seed)
+        {
+            (seed.fill)(server.port)?;
+        }
+        Ok(())
+    }
+
+    /// Have the app's start bring up the screens' GreenMail, and start it now.
+    pub fn use_screen(data_dir: &std::path::Path) -> Result<(), String> {
+        Self::start_screen()?;
+        crate::stand_in::set_test_env(
+            data_dir,
+            "FREEORBIT_TEST_GREENMAIL",
+            &SCREEN_IMAP.to_string(),
+        )
+        .map_err(|err| err.to_string())
+    }
+
+    pub fn stop_screen() -> Result<(), String> {
+        let _ = Command::new("podman")
+            .args(["rm", "-f", "-t", "0", SCREEN_NAME])
+            .output();
+        Ok(())
+    }
+
+    fn run_at(name: &str, port: u16, smtp_port: u16, keep: bool) -> Result<Self, String> {
         let plugin_users = crate::test_data_plugins()
             .into_iter()
             .filter_map(|plugin| plugin.mail_server_seed)

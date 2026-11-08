@@ -94,6 +94,71 @@ impl SecretStore for MemorySecrets {
     }
 }
 
+/// Secrets in one JSON file, for a test data folder only. A debug build uses
+/// it when a scenario names the file, so a test sign-in is kept without the
+/// keychain, and apps run side by side keep apart. A release build never
+/// makes one.
+pub struct FileSecrets {
+    path: std::path::PathBuf,
+    lock: Mutex<()>,
+}
+
+impl FileSecrets {
+    pub fn new(path: std::path::PathBuf) -> Self {
+        Self {
+            path,
+            lock: Mutex::new(()),
+        }
+    }
+
+    fn read(&self) -> Result<std::collections::BTreeMap<String, String>, SecretError> {
+        match std::fs::read_to_string(&self.path) {
+            Ok(text) => {
+                serde_json::from_str(&text).map_err(|err| SecretError::Store(err.to_string()))
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(Default::default()),
+            Err(err) => Err(SecretError::Store(err.to_string())),
+        }
+    }
+
+    fn change(
+        &self,
+        edit: impl FnOnce(&mut std::collections::BTreeMap<String, String>),
+    ) -> Result<(), SecretError> {
+        let _held = self
+            .lock
+            .lock()
+            .map_err(|_| SecretError::Store("file store lock poisoned".into()))?;
+        let mut values = self.read()?;
+        edit(&mut values);
+        let text = serde_json::to_string_pretty(&values)
+            .map_err(|err| SecretError::Store(err.to_string()))?;
+        std::fs::write(&self.path, text).map_err(|err| SecretError::Store(err.to_string()))
+    }
+
+    fn name(service: &str, key: &str) -> String {
+        format!("{service}/{key}")
+    }
+}
+
+impl SecretStore for FileSecrets {
+    fn get(&self, service: &str, key: &str) -> Result<Option<String>, SecretError> {
+        Ok(self.read()?.get(&Self::name(service, key)).cloned())
+    }
+
+    fn set(&self, service: &str, key: &str, value: &str) -> Result<(), SecretError> {
+        self.change(|values| {
+            values.insert(Self::name(service, key), value.to_owned());
+        })
+    }
+
+    fn delete(&self, service: &str, key: &str) -> Result<(), SecretError> {
+        self.change(|values| {
+            values.remove(&Self::name(service, key));
+        })
+    }
+}
+
 /// Records `(plugin id, key)` in the app database around another store.
 pub struct TrackedSecrets {
     inner: Arc<dyn SecretStore>,
@@ -182,5 +247,29 @@ impl SecretStore for TestFolderSecrets {
 
     fn delete(&self, service: &str, key: &str) -> Result<(), SecretError> {
         self.inner.delete(&self.service(service), key)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_file_store_keeps_secrets_between_opens_and_forgets_a_deleted_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("test-secrets.json");
+        FileSecrets::new(path.clone())
+            .set("freeorbit.uplink", "password", "dlph-1")
+            .unwrap();
+        let again = FileSecrets::new(path);
+        assert_eq!(
+            again
+                .get("freeorbit.uplink", "password")
+                .unwrap()
+                .as_deref(),
+            Some("dlph-1")
+        );
+        again.delete("freeorbit.uplink", "password").unwrap();
+        assert_eq!(again.get("freeorbit.uplink", "password").unwrap(), None);
     }
 }

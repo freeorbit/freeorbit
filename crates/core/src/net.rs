@@ -35,6 +35,9 @@ pub(crate) fn no_redirect_client(
     if on_this_computer(address) {
         builder = builder.no_proxy();
     }
+    for host in test_hosts() {
+        builder = builder.no_proxy().resolve(&host, LOOPBACK);
+    }
     builder.build().ok()
 }
 
@@ -50,7 +53,30 @@ pub(crate) fn no_redirect_async_client(
     if on_this_computer(address) {
         builder = builder.no_proxy();
     }
+    for host in test_hosts() {
+        builder = builder.no_proxy().resolve(&host, LOOPBACK);
+    }
     builder.build().ok()
+}
+
+/// Where a test name goes. The port is the address's own.
+const LOOPBACK: std::net::SocketAddr =
+    std::net::SocketAddr::new(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST), 0);
+
+/// In a debug build, `FREEORBIT_TEST_HOSTS=models.lan,tools.lan` sends those
+/// names to this computer, so a screen can show a model or tool server on
+/// another computer with the stand-in answering. A release build has none.
+fn test_hosts() -> Vec<String> {
+    if !cfg!(debug_assertions) {
+        return Vec::new();
+    }
+    std::env::var("FREEORBIT_TEST_HOSTS")
+        .unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .filter(|host| !host.is_empty() && !host.contains(['/', ':', '@']))
+        .map(str::to_owned)
+        .collect()
 }
 
 /// True for an address on this computer, which no proxy should ever see.

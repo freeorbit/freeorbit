@@ -375,10 +375,12 @@ const commands = {
       const wanted = JSON.parse(readFileSync(testEnv, "utf8"));
       for (const [key, value] of Object.entries(wanted)) if (/^FREEORBIT_[A-Z_]+$/.test(key)) env[key] = String(value);
       // A cached copy was built in an earlier start, so the stand-in may have stopped since.
-      if (Object.values(wanted).some((value) => String(value).includes("127.0.0.1:11435"))) {
-        const tool = existsSync(join(REPO, "target/debug/freeorbit-testdata")) ? [join(REPO, "target/debug/freeorbit-testdata"), []] : ["cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--"]];
+      const tool = existsSync(join(REPO, "target/debug/freeorbit-testdata")) ? [join(REPO, "target/debug/freeorbit-testdata"), []] : ["cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--"]];
+      if (wanted.FREEORBIT_TEST_SLOW_IMAP || Object.values(wanted).some((value) => /127\.0\.0\.1:11435|\.lan\b/.test(String(value)))) {
         execFileSync(tool[0], [...tool[1], "model", "start"], { cwd: REPO, stdio: "ignore" });
       }
+      // A screen that reads mail live needs the screens' GreenMail up (chunk 35i).
+      if (wanted.FREEORBIT_TEST_GREENMAIL) execFileSync(tool[0], [...tool[1], "greenmail", "screen-start"], { cwd: REPO, stdio: "ignore" });
     }
     for (const key of ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR"]) if (process.env[key]) env[key] = process.env[key];
     if (!env.DISPLAY && !env.WAYLAND_DISPLAY) {
@@ -420,6 +422,7 @@ const commands = {
     if (!INSTANCE) {
       stopUnit(UNITS.vite);
       stopUnit(UNITS.model);
+      spawnSync("podman", ["rm", "-f", "-t", "0", "freeorbit-greenmail-screen"], { stdio: "ignore" });
     }
     console.log("stopped");
   },
@@ -468,7 +471,7 @@ const commands = {
   // text for context. Nothing else is printed unless a step asks for it.
   async run(steps) {
     if (steps.length === 0) throw new Error(`usage: run 'go #/catalog' 'click Install' 'expect Installed'
-steps: go <#hash> · click <label> [in <group>] · type <label> <value> · expect <text> · until <text> · absent <text>
+steps: go <#hash> · click <label> [in <group>] · type <label> <value> · expect <text> · until <text> · show <text> · absent <text>
        lines <text> · text · url · eval <js> · wait <ms> · shot [file] · page <file> · fits`);
     await withPage(async (p) => {
       let page = null;
@@ -508,6 +511,23 @@ steps: go <#hash> · click <label> [in <group>] · type <label> <value> · expec
                 if (Date.now() > end) throw new Error(`"${want}" did not show in 10 s`);
                 await sleep(100);
               }
+              page = await settle(p);
+              break;
+            }
+            case "show": {
+              // Scrolls the first element whose own text is this to the top of its scrolling box.
+              const want = rest.join(" ");
+              const found = await p.evaluate(`(() => {
+                const want = ${JSON.stringify(want)}.toLowerCase();
+                const reads = (e) => e.textContent.trim().toLowerCase() === want;
+                // The innermost element that reads it, in the page before the sidebar and the panel.
+                const scope = document.querySelector("main") ?? document.body;
+                const hit = [...scope.querySelectorAll("*")].find((e) => reads(e) && ![...e.children].some(reads));
+                if (!hit) return false;
+                hit.scrollIntoView({ block: "start" });
+                return true;
+              })()`);
+              if (!found) throw new Error(`nothing reads "${want}"`);
               page = await settle(p);
               break;
             }

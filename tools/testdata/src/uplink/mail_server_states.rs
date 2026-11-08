@@ -102,7 +102,7 @@ fn server() -> Result<Greenmail, CoreError> {
 }
 
 /// The tiny archive read, Fastmail picked, and signed in at `port`.
-fn copy_ready(core: &Core, port: u16) -> Result<(), CoreError> {
+pub(super) fn copy_ready(core: &Core, port: u16) -> Result<(), CoreError> {
     note_archive(core, Profile::Tiny)?;
     let ctx = core.context(UPLINK)?;
     gmail::read_takeout(&ctx, &mut || false)?;
@@ -117,17 +117,17 @@ fn copy_ready(core: &Core, port: u16) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn folders(core: &Core) -> Result<Vec<gmail::CopyFolder>, CoreError> {
+pub(super) fn folders(core: &Core) -> Result<Vec<gmail::CopyFolder>, CoreError> {
     let state = gmail::move_state(&core.context(UPLINK)?, &core.jobs()?)?;
     Ok(state.copy.map(|copy| copy.folders).unwrap_or_default())
 }
 
-fn begin(core: &Core, included: BTreeSet<String>) -> Result<(), CoreError> {
+pub(super) fn begin(core: &Core, included: BTreeSet<String>) -> Result<(), CoreError> {
     gmail::copy_begin(&core.context(UPLINK)?, &included)?;
     Ok(())
 }
 
-fn every_folder(core: &Core) -> Result<BTreeSet<String>, CoreError> {
+pub(super) fn every_folder(core: &Core) -> Result<BTreeSet<String>, CoreError> {
     let state = gmail::move_state(&core.context(UPLINK)?, &core.jobs()?)?;
     Ok(state
         .folders

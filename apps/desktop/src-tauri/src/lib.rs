@@ -3,7 +3,7 @@ mod commands;
 use std::sync::Arc;
 
 use freeorbit_core::data_folder::location::{self, Located};
-use freeorbit_core::{Core, KeyringSecrets, SecretStore, TestFolderSecrets};
+use freeorbit_core::{Core, FileSecrets, KeyringSecrets, SecretStore, TestFolderSecrets};
 use freeorbit_plugin_api::Plugin;
 use tauri::Manager;
 
@@ -351,12 +351,29 @@ fn secrets_for(app: &tauri::App, default_dir: &std::path::Path) -> Arc<dyn Secre
     let real = real_data_dir(app);
     if real.as_deref() == Some(default_dir) {
         Arc::new(KeyringSecrets)
+    } else if let Some(file) = test_secrets_file(default_dir) {
+        Arc::new(FileSecrets::new(file))
     } else {
         Arc::new(TestFolderSecrets::new(
             Arc::new(KeyringSecrets),
             default_dir,
         ))
     }
+}
+
+/// In a debug build, `FREEORBIT_TEST_SECRETS=test-secrets.json` keeps a test
+/// folder's secrets in that file in the folder instead of the keychain, as a
+/// scenario wrote them. Only a plain file name is taken, so it stays inside.
+#[cfg(debug_assertions)]
+fn test_secrets_file(default_dir: &std::path::Path) -> Option<std::path::PathBuf> {
+    let name = std::env::var("FREEORBIT_TEST_SECRETS").ok()?;
+    let plain = !name.is_empty() && !name.contains(['/', '\\']) && name != "." && name != "..";
+    plain.then(|| default_dir.join(name))
+}
+
+#[cfg(not(debug_assertions))]
+fn test_secrets_file(_default_dir: &std::path::Path) -> Option<std::path::PathBuf> {
+    None
 }
 
 fn real_data_dir(app: &tauri::App) -> Option<std::path::PathBuf> {

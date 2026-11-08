@@ -19,6 +19,23 @@ use serde_json::{json, Value};
 pub const PORT: u16 = 11435;
 pub const ADDRESS: &str = "http://127.0.0.1:11435";
 pub const TOOLS: &str = "http://127.0.0.1:11435/mcp";
+/// A slow pass-through to the screens' GreenMail, so a copy started on
+/// screen is still running when its picture is taken (gm-overview-running).
+pub const SLOW_IMAP: u16 = 11144;
+/// How much the slow pass-through lets through, each way, per tenth of a second.
+const SLOW_BYTES: usize = 512;
+
+/// Names a debug app sends to this computer, so a screen shows a model or a
+/// tool server on another computer with the stand-in answering.
+pub const TEST_HOSTS: &str = "models.lan,tools.lan";
+/// The stand-in as Ollama on another computer.
+pub const REMOTE_ADDRESS: &str = "http://models.lan:11435";
+/// The stand-in's tool server on another computer.
+pub const REMOTE_TOOLS: &str = "http://tools.lan:11435/mcp";
+/// The stand-in as a cloud service: its OpenAI-shaped chat, any key.
+pub const CLOUD_MODEL: &str = "stand-in-cloud";
+/// A test key for the stand-in's cloud service. Test data only.
+pub const CLOUD_KEY: &str = "dlph-test-cloud-key";
 /// The one model the stand-in lists, as Ollama names it.
 pub const MODEL: &str = "gemma3:4b";
 const UNIT: &str = "freeorbit-agent-model";
@@ -301,16 +318,55 @@ fn update_feed() -> String {
 /// and key in the data folder for the app's start.
 pub fn use_update_feed(core: &Core) -> Result<(), CoreError> {
     start().map_err(refused)?;
-    let env = json!({
-        "FREEORBIT_UPDATE_ADDRESS": UPDATE_FEED,
-        "FREEORBIT_UPDATE_PUBLIC_KEY": UPDATE_KEY,
-    });
-    std::fs::write(core.data_dir().join(TEST_ENV_FILE), env.to_string())?;
+    set_test_env(core.data_dir(), "FREEORBIT_UPDATE_ADDRESS", UPDATE_FEED)?;
+    set_test_env(core.data_dir(), "FREEORBIT_UPDATE_PUBLIC_KEY", UPDATE_KEY)?;
     Ok(())
+}
+
+/// Add one setting to the data folder's `test-env.json`, keeping the others.
+pub fn set_test_env(data_dir: &std::path::Path, key: &str, value: &str) -> Result<(), CoreError> {
+    let path = data_dir.join(TEST_ENV_FILE);
+    let mut env: serde_json::Map<String, Value> = std::fs::read_to_string(&path)
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or_default();
+    env.insert(key.to_owned(), Value::String(value.to_owned()));
+    std::fs::write(&path, Value::Object(env).to_string())?;
+    Ok(())
+}
+
+/// Copy one way, at most `SLOW_BYTES` each tenth of a second, until either side closes.
+fn slow_pipe(mut from: TcpStream, mut to: TcpStream) {
+    let mut buffer = [0u8; SLOW_BYTES];
+    while let Ok(n) = from.read(&mut buffer) {
+        if n == 0 || to.write_all(&buffer[..n]).is_err() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    let _ = to.shutdown(std::net::Shutdown::Both);
+}
+
+/// Pass each connection on `SLOW_IMAP` through to the screens' GreenMail, slowly.
+fn serve_slow_imap() {
+    let Ok(listener) = TcpListener::bind(("127.0.0.1", SLOW_IMAP)) else {
+        return;
+    };
+    for client in listener.incoming().flatten() {
+        let Ok(server) = TcpStream::connect(("127.0.0.1", crate::greenmail::SCREEN_IMAP)) else {
+            continue;
+        };
+        let (Ok(client_back), Ok(server_back)) = (client.try_clone(), server.try_clone()) else {
+            continue;
+        };
+        std::thread::spawn(move || slow_pipe(client, server));
+        std::thread::spawn(move || slow_pipe(server_back, client_back));
+    }
 }
 
 /// Serve the stand-in on `PORT` until killed.
 pub fn serve() -> Result<(), String> {
+    std::thread::spawn(serve_slow_imap);
     let script = std::sync::Arc::new(Script::all()?);
     let listener =
         TcpListener::bind(("127.0.0.1", PORT)).map_err(|err| format!("port {PORT}: {err}"))?;
@@ -431,6 +487,11 @@ pub fn point_at(core: &Core) -> Result<(), CoreError> {
     core.set_ollama_address(ADDRESS)?;
     core.set_default_model(MODEL)?;
     Ok(())
+}
+
+/// Name the test hosts for the app's start, so it reaches the stand-in by them.
+pub fn use_test_hosts(core: &Core) -> Result<(), CoreError> {
+    set_test_env(core.data_dir(), "FREEORBIT_TEST_HOSTS", TEST_HOSTS)
 }
 
 /// Connect the stand-in's tool server as well.

@@ -46,7 +46,9 @@ use secrets::TrackedSecrets;
 
 /// How long a pause waits for a job to reach its next checkpoint.
 const IDLE_WAIT: Duration = Duration::from_secs(30);
-pub use secrets::{service_name, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets};
+pub use secrets::{
+    service_name, FileSecrets, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets,
+};
 pub use settings::{Accent, AppState, Appearance};
 
 /// Where plugin data is stored (APP-18), and when it was last backed up (APP-21).

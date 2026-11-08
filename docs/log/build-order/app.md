@@ -62,3 +62,5 @@ flowchart TD
 - 2026-11-09: chunk 35f done: a scripted stand-in model reaches 13 assistant screens; two panel-open faults fixed and five frames redrawn. Light code review and deep screen review run; the efficiency check added a guard that holds the screen review for the code review. 35g is next.
 - 2026-11-09: chunk 35g started. Ken split it in three: 35g for missing scenarios and system states, 35i for live sign-ins, and 35j for model files. The hover tip stays unreached, and app-privacy gets a first-run scenario.
 - 2026-11-09: chunk 35g done: nine scenarios reach 14 screens, with updates on a local feed. Code and screen reviews deferred. 35i is next.
+- 2026-11-09: chunk 35i started. Ken chose a debug-only file store for test sign-ins, a debug-only name map for another computer, and a slow GreenMail proxy, all named in a scenario's test-env.json.
+- 2026-11-09: chunk 35i done: 18 more screens reached with live sign-ins, the cloud, and another computer; 123 of 126 frames reached. Reviews deferred to 35j, where Ken wants a deep diff review. 35j is next.
