@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { chunkStories, coverage, parseReach, parseScreens, placeOf } from "./screenList.mjs";
-import { migrate, shotsFor, why } from "./screens.mjs";
+import { jobsOf, lookStep, migrate, sessionSteps, shotsFor, splitScreens, STRESS, why } from "./screens.mjs";
 import { afterDefer, afterRun } from "./state.mjs";
 
 const SCREENS = `# Screens
@@ -99,4 +99,30 @@ test("a light run adds its range, and a deep run clears the runs and any deferra
 
 test("older accepted pictures keep their meaning under the new names", () => {
   assert.deepEqual(migrate({ a: { wide: "w", narrow: "n", frame: "f" } }), { a: { "wide-default": "w", "narrow-stress": "n", frame: "f" } });
+});
+
+test("one session walks the Reach once and shoots each look", () => {
+  const reach = { scenario: "s", steps: ["go #/a", "click B"] };
+  assert.deepEqual(sessionSteps(reach, [null, STRESS], "shot", ["d.png", "s.png"]), [
+    "go #/a",
+    "click B",
+    "shot d.png",
+    lookStep(STRESS),
+    "wait 300",
+    "shot s.png",
+  ]);
+  assert.deepEqual(sessionSteps(reach, [STRESS], "page", ["s.png"]), ["go #/a", "click B", lookStep(STRESS), "wait 300", "page s.png"]);
+});
+
+test("screens split across apps in even lists, in order of scenario", () => {
+  const screen = (name, scenario) => ({ name, reach: `\`${scenario} › go #/a\`` });
+  const lists = splitScreens([screen("a", "s1"), screen("b", "s1"), screen("c", "s2"), screen("d", "s3"), screen("e", "s1")], 2);
+  assert.deepEqual(lists.map((list) => list.map((each) => each.name)), [["a", "b", "e"], ["c", "d"]]);
+  assert.deepEqual(splitScreens([screen("a", "s1"), screen("b", "s1"), screen("c", "s1"), screen("d", "s1")], 2).map((list) => list.length), [2, 2]);
+  assert.equal(splitScreens([screen("a", "s1")], 4).length, 1);
+  assert.equal(jobsOf(["--jobs", "3"]), 3);
+  assert.equal(jobsOf([], 8, true), 8);
+  assert.equal(jobsOf([], 16, true), 8);
+  assert.equal(jobsOf([], 8, false), 1);
+  assert.throws(() => jobsOf(["--jobs", "0"]));
 });

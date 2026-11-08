@@ -4,20 +4,29 @@
 // Run from anywhere; it finds the repo from its own path. See ../SKILL.md.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, statSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { clickTarget, groupName } from "./clickTarget.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const STATE = "/tmp/freeorbit-agent";
+// FREEORBIT_AGENT_INSTANCE=N runs a second app beside the first, for a screen
+// review in parallel: its own state, data, unit, and inspector port. Vite is shared.
+const INSTANCE = Number(process.env.FREEORBIT_AGENT_INSTANCE ?? 0);
+if (!Number.isInteger(INSTANCE) || INSTANCE < 0 || INSTANCE > 32) throw new Error("FREEORBIT_AGENT_INSTANCE is a number from 0 to 32");
+const STATE = INSTANCE ? `/tmp/freeorbit-agent-${INSTANCE}` : "/tmp/freeorbit-agent";
 const DATA = join(STATE, "data");
+// A second instance keeps its data in its own folder, but the app and the
+// test-data tool see it at the first instance's path, through a private
+// mount, so a screen shows the same path whichever app shot it.
+const SEEN_DATA = "/tmp/freeorbit-agent/data";
+const MOUNT = INSTANCE ? ["-p", "PrivateUsers=yes", "-p", `BindPaths=${DATA}:${SEEN_DATA}`] : [];
 const APP_DATA = (base) => join(base, "org.freeorbit.desktop");
 const BINARY = join(REPO, "target/debug/freeorbit-desktop");
-const INSPECTOR = "127.0.0.1:9333";
+const INSPECTOR = `127.0.0.1:${9333 + INSTANCE}`;
 const VITE_URL = "http://localhost:1420/";
-const UNITS = { vite: "freeorbit-agent-vite", app: "freeorbit-agent-app" };
+const UNITS = { vite: "freeorbit-agent-vite", app: INSTANCE ? `freeorbit-agent-app-${INSTANCE}` : "freeorbit-agent-app" };
 const MEMORY_MAX = "1500M";
 const RUNTIME_MAX_SEC = "900";
 
@@ -262,9 +271,39 @@ function printPage(page) {
   console.log(`url: ${page.url}\n---\n${page.text}`);
 }
 
+/** Hold the shared data path while a second instance builds a scenario there. Returns the release. */
+async function lockSeenData() {
+  const lock = `${SEEN_DATA}.lock`;
+  for (let i = 0; i < 1200; i++) {
+    try {
+      mkdirSync(lock);
+      return () => rmSync(lock, { recursive: true, force: true });
+    } catch {
+      // A lock older than two minutes is left from a stopped run.
+      try {
+        if (Date.now() - statSync(lock).mtimeMs > 120_000) rmSync(lock, { recursive: true, force: true });
+      } catch {}
+      await sleep(100);
+    }
+  }
+  throw new Error(`the shared data path stayed locked; remove ${lock} if no run is going`);
+}
+
 // --- Commands -----------------------------------------------------------
 
 const commands = {
+  /** Start the shared Vite if it is not up, so parallel instances do not each start it. */
+  async vite() {
+    if (!(await viteUp())) {
+      runUnit(UNITS.vite, ["pnpm", "vite", "--port", "1420", "--strictPort"], {
+        cwd: join(REPO, "apps/desktop"),
+        env: { PATH: process.env.PATH },
+      });
+      for (let i = 0; i < 40 && !(await viteUp()); i++) await sleep(250);
+      if (!(await viteUp())) throw new Error(`Vite did not start:\n${journal(UNITS.vite)}`);
+    }
+  },
+
   async start(args) {
     const fresh = args.includes("--fresh");
     const real = args.includes("--real");
@@ -279,23 +318,44 @@ const commands = {
     const dataHome = real ? null : DATA;
     if (fresh && dataHome) rmSync(dataHome, { recursive: true, force: true });
     if (dataHome) mkdirSync(dataHome, { recursive: true });
+
     let scenarioToday = null;
     if (scenario) {
-      const res = sh("cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--", "scenario", scenario, "--data", APP_DATA(dataHome)], { cwd: REPO });
-      if (!res.ok) throw new Error(`scenario ${scenario} failed:\n${res.out.trim()}`);
-      console.log(res.out.trim());
+      // --cache <dir> builds each scenario once into <dir>/<name> and copies it after, for a run of many starts.
+      const cacheAt = args.indexOf("--cache");
+      const cached = cacheAt >= 0 ? join(resolve(args[cacheAt + 1]), scenario) : null;
+      let out;
+      if (cached && existsSync(join(cached, "built.txt"))) {
+        out = readFileSync(join(cached, "built.txt"), "utf8");
+      } else {
+        // Built where the app reads it, since a scenario can keep its own paths, then kept.
+        // A run with a cache calls the built tool, since cargo run locks the build folder and parallel apps would wait in turn.
+        const tool = cached ? [join(REPO, "target/debug/freeorbit-testdata"), []] : ["cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--"]];
+        // A second instance builds at the shared path, one at a time, and keeps a copy.
+        // Not through the private mount: a mail-server scenario runs Podman, which cannot nest in it.
+        const where = INSTANCE ? SEEN_DATA : dataHome;
+        const unlock = INSTANCE ? await lockSeenData() : () => {};
+        try {
+          if (INSTANCE) rmSync(APP_DATA(SEEN_DATA), { recursive: true, force: true });
+          const res = sh(tool[0], [...tool[1], "scenario", scenario, "--data", APP_DATA(where)], { cwd: REPO });
+          if (!res.ok) throw new Error(`scenario ${scenario} failed:\n${res.out.trim()}`);
+          out = res.out;
+          if (cached) {
+            cpSync(APP_DATA(where), join(cached, "data"), { recursive: true });
+            writeFileSync(join(cached, "built.txt"), out);
+          } else if (INSTANCE) cpSync(APP_DATA(where), APP_DATA(dataHome), { recursive: true });
+          if (INSTANCE) rmSync(APP_DATA(SEEN_DATA), { recursive: true, force: true });
+        } finally {
+          unlock();
+        }
+      }
+      if (cached && !existsSync(APP_DATA(dataHome))) cpSync(join(cached, "data"), APP_DATA(dataHome), { recursive: true });
+      console.log(out.trim());
       // A scenario built around a day opens the app on that day, so due dates read as the spec means.
-      scenarioToday = res.out.match(/^today: (\d{4}-\d{2}-\d{2})$/m)?.[1] ?? null;
+      scenarioToday = out.match(/^today: (\d{4}-\d{2}-\d{2})$/m)?.[1] ?? null;
     }
 
-    if (!(await viteUp())) {
-      runUnit(UNITS.vite, ["pnpm", "vite", "--port", "1420", "--strictPort"], {
-        cwd: join(REPO, "apps/desktop"),
-        env: { PATH: process.env.PATH },
-      });
-      for (let i = 0; i < 40 && !(await viteUp()); i++) await sleep(250);
-      if (!(await viteUp())) throw new Error(`Vite did not start:\n${journal(UNITS.vite)}`);
-    }
+    await commands.vite();
 
     const env = { WEBKIT_INSPECTOR_HTTP_SERVER: INSPECTOR, RUST_BACKTRACE: "1" };
     const sizeAt = args.indexOf("--size");
@@ -304,7 +364,7 @@ const commands = {
       if (!/^\d+x\d+$/.test(size ?? "")) throw new Error("usage: start --size 800x560");
       env.FREEORBIT_WINDOW_SIZE = size;
     }
-    if (dataHome) env.XDG_DATA_HOME = dataHome;
+    if (dataHome) env.XDG_DATA_HOME = INSTANCE ? SEEN_DATA : dataHome;
     if (scenarioToday) env.FREEORBIT_TODAY = scenarioToday;
     if (process.env.FREEORBIT_TEST_MODEL) env.FREEORBIT_TEST_MODEL = "1";
     for (const key of ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR"]) if (process.env[key]) env[key] = process.env[key];
@@ -312,9 +372,11 @@ const commands = {
       throw new Error("no DISPLAY or WAYLAND_DISPLAY in the environment; open a desktop session first");
     }
 
+    // The private mount needs its mount point to exist.
+    if (INSTANCE) mkdirSync(SEEN_DATA, { recursive: true });
     runUnit(UNITS.app, [BINARY], {
       env,
-      limits: ["-p", `MemoryMax=${MEMORY_MAX}`, "-p", "MemorySwapMax=0", "-p", `RuntimeMaxSec=${RUNTIME_MAX_SEC}`],
+      limits: ["-p", `MemoryMax=${MEMORY_MAX}`, "-p", "MemorySwapMax=0", "-p", `RuntimeMaxSec=${RUNTIME_MAX_SEC}`, ...MOUNT],
     });
     saveState({ dataHome, scenario, today: scenarioToday, startedAt: new Date().toISOString() });
 
@@ -341,7 +403,8 @@ const commands = {
 
   async stop() {
     stopUnit(UNITS.app);
-    stopUnit(UNITS.vite);
+    // Another instance may still use Vite, so only the first one stops it.
+    if (!INSTANCE) stopUnit(UNITS.vite);
     console.log("stopped");
   },
 
@@ -488,7 +551,8 @@ steps: go <#hash> · click <label> [in <group>] · type <label> <value> · expec
                 const chop = i === parts.length - 2 ? Math.round(overlap * scale) : 0;
                 args.push("(", part, "-gravity", "northwest", "-crop", `${w}x${h - chop}+${x}+${y + chop}`, "+repage", ")");
               }
-              const joined = sh("magick", [...args, "-background", "#000", "-gravity", "east", "-append", out]);
+              // No date chunks, so the same page always gives the same bytes and the same hash.
+              const joined = sh("magick", [...args, "-background", "#000", "-gravity", "east", "-append", "-define", "png:exclude-chunks=date,time", out]);
               for (const part of parts) rmSync(part, { force: true });
               if (!joined.ok) throw new Error(`magick could not join the shots:\n${joined.out}`);
               console.log(`${tag}: saved ${out} (${parts.length} windows)`);

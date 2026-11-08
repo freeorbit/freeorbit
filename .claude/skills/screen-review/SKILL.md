@@ -13,7 +13,13 @@ description: >-
 
 # Screen review
 
-This looks at screens against their frames. It does not test flows; for that, use the `app-testing` skill. The app opens on Ken's screen for every picture, so he can watch.
+This looks at screens against their frames. It does not test flows; for that, use the `app-testing` skill.
+
+A run shoots on one app a core, up to 8, each on its own virtual display (`kwin_wayland --virtual`), off Ken's screen, so he need not wait at it. A whole deep run takes about 2.5 minutes. `--jobs 1` shoots on Ken's screen instead, to watch, and so does a machine without `kwin_wayland`.
+
+- Each screen takes one app session a viewport: the Reach is walked once, the default picture taken, then the stress look put on the same page and taken again.
+- Each app builds a scenario once for the run, and copies it for every start.
+- A second app keeps its data in its own folder, seen at the first app's path through a private mount, so a picture shows the same path whichever app took it.
 
 ```bash
 R=.claude/skills/screen-review/scripts
