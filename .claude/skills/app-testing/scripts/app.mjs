@@ -368,6 +368,18 @@ const commands = {
     if (dataHome) env.XDG_DATA_HOME = INSTANCE ? SEEN_DATA : dataHome;
     if (scenarioToday) env.FREEORBIT_TODAY = scenarioToday;
     if (process.env.FREEORBIT_TEST_MODEL) env.FREEORBIT_TEST_MODEL = "1";
+    // A scenario can name test settings for the app's start, such as the
+    // stand-in's update feed, in its data folder (chunk 35g).
+    const testEnv = dataHome ? join(APP_DATA(dataHome), "test-env.json") : null;
+    if (testEnv && existsSync(testEnv)) {
+      const wanted = JSON.parse(readFileSync(testEnv, "utf8"));
+      for (const [key, value] of Object.entries(wanted)) if (/^FREEORBIT_[A-Z_]+$/.test(key)) env[key] = String(value);
+      // A cached copy was built in an earlier start, so the stand-in may have stopped since.
+      if (Object.values(wanted).some((value) => String(value).includes("127.0.0.1:11435"))) {
+        const tool = existsSync(join(REPO, "target/debug/freeorbit-testdata")) ? [join(REPO, "target/debug/freeorbit-testdata"), []] : ["cargo", ["run", "--quiet", "-p", "freeorbit-testdata", "--"]];
+        execFileSync(tool[0], [...tool[1], "model", "start"], { cwd: REPO, stdio: "ignore" });
+      }
+    }
     for (const key of ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR"]) if (process.env[key]) env[key] = process.env[key];
     if (!env.DISPLAY && !env.WAYLAND_DISPLAY) {
       throw new Error("no DISPLAY or WAYLAND_DISPLAY in the environment; open a desktop session first");

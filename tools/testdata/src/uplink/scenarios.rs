@@ -167,7 +167,7 @@ pub fn fresh(core: &Core) -> Result<(), CoreError> {
     crate::scenarios::fresh(core)
 }
 
-fn gmail_fresh(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_fresh(core: &Core) -> Result<(), CoreError> {
     fresh(core)?;
     core.install(UPLINK, &[])
 }
@@ -406,7 +406,7 @@ pub(crate) fn gmail_checklist_mixed(core: &Core) -> Result<(), CoreError> {
 }
 
 /// D15: the D10 checklist with Proton picked, on Finish's backup step.
-fn gmail_retire_ready(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn gmail_retire_ready(core: &Core) -> Result<(), CoreError> {
     gmail_checklist_mixed(core)?;
     let ctx = core.context(UPLINK)?;
     gmail::pick_provider(&ctx, "proton")?;

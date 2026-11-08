@@ -16,13 +16,48 @@ pub struct Scenario {
 
 /// The app on its own, with no plugin.
 fn shell() -> Vec<Scenario> {
-    vec![Scenario {
-        name: "fresh",
-        about:
-            "First run finished, privacy promise accepted, nothing installed. Opens on the catalog.",
-        states: &[],
-        build: fresh,
-    }]
+    vec![
+        Scenario {
+            name: "first-run",
+            about: "A new data folder: nothing accepted or installed. Opens on the privacy promise.",
+            states: &[],
+            build: |_| Ok(()),
+        },
+        Scenario {
+            name: "backup-to-restore",
+            about: "As gmail-checklist-mixed, with a backup of it saved as test-backup.age in the data folder, passphrase dlph-test-passphrase, for Restore in Settings.",
+            states: &[],
+            build: backup_to_restore,
+        },
+        Scenario {
+            name: "restored",
+            about: "A restore of a gmail-fresh backup is staged, so the next launch applies it and shows what came back over the catalog.",
+            states: &[],
+            build: restored,
+        },
+        Scenario {
+            name: "folder-missing",
+            about: "The app was pointed at a moved data folder that is no longer there, so it opens on the missing-folder screen.",
+            states: &[],
+            build: folder_missing,
+        },
+        Scenario {
+            name: "update-ready",
+            about: "As gmail-fresh, with the app pointed at the stand-in's update feed, which offers a newer version.",
+            states: &[],
+            build: |core| {
+                crate::uplink::scenarios::gmail_fresh(core)?;
+                crate::stand_in::use_update_feed(core)
+            },
+        },
+        Scenario {
+            name: "fresh",
+            about:
+                "First run finished, privacy promise accepted, nothing installed. Opens on the catalog.",
+            states: &[],
+            build: fresh,
+        },
+    ]
 }
 
 pub fn all() -> Vec<Scenario> {
@@ -85,6 +120,37 @@ pub fn fresh(core: &Core) -> Result<(), CoreError> {
     core.accept_privacy()
 }
 
+/// The passphrase of the test backups. Test data only.
+pub const BACKUP_PASSPHRASE: &str = "dlph-test-passphrase";
+/// The test backup's name in the data folder, which a Reach picks through the file stub.
+pub const BACKUP_FILE: &str = "test-backup.age";
+
+fn backup_to_restore(core: &Core) -> Result<(), CoreError> {
+    crate::uplink::scenarios::gmail_checklist_mixed(core)?;
+    let file = core.data_dir().join(BACKUP_FILE);
+    core.back_up(BACKUP_PASSPHRASE, &file)
+}
+
+/// A restore staged as Restore leaves it, for the dialog after the restart (APP-21).
+fn restored(core: &Core) -> Result<(), CoreError> {
+    let file = tempfile::tempdir()?;
+    let backup = file.path().join(BACKUP_FILE);
+    crate::uplink::scenarios::gmail_fresh(core)?;
+    core.back_up(BACKUP_PASSPHRASE, &backup)?;
+    core.stage_restore(&backup, BACKUP_PASSPHRASE)
+}
+
+/// Point the app at a data folder beside this one, then take that folder away (APP-18).
+fn folder_missing(core: &Core) -> Result<(), CoreError> {
+    fresh(core)?;
+    let gone = core.data_dir().with_file_name("freeorbit-moved-away");
+    std::fs::create_dir_all(&gone)?;
+    drop(freeorbit_core::storage::open_app_db(&gone)?);
+    freeorbit_core::data_folder::location::use_folder(core.data_dir(), &gone)?;
+    std::fs::remove_dir_all(&gone)?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -94,6 +160,26 @@ mod tests {
         let core = crate::open(dir.path()).unwrap();
         (find(name).unwrap().build)(&core).unwrap();
         (dir, core)
+    }
+
+    #[test]
+    fn the_missing_folder_is_named_and_gone() {
+        let (dir, _core) = build("folder-missing");
+        match freeorbit_core::data_folder::location::locate(dir.path()).unwrap() {
+            freeorbit_core::data_folder::location::Located::Missing(path) => {
+                assert!(!path.exists())
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_staged_restore_is_applied_at_the_next_open() {
+        let (dir, core) = build("restored");
+        drop(core);
+        freeorbit_core::data_folder::location::locate(dir.path()).unwrap();
+        let core = crate::open(dir.path()).unwrap();
+        assert!(core.take_restored_from().unwrap().is_some());
     }
 
     #[test]

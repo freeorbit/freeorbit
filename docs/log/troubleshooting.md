@@ -469,3 +469,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The answer reaches the panel some time after the request, and under load that took longer than the fixed wait. An answer put into a text box, such as a draft or a reworded letter, is also not in the page text, so waiting for its words never ends.
 - **Fix.** A Reach waits with `until <text>`, up to 10 seconds, for words the answer brings: the answer's own words in the panel, or a button that comes with it, such as "Back to the template" or "Keep mine".
 - **Check.** `node .claude/skills/screen-review/scripts/screens.mjs gm-prepare-ai dr-requests-letter-ai gm-accounts-tell-draft --wide` shows each answer.
+
+### The stand-in model answers with an old script
+
+2026-11-09. Fixed in chunk 35g.
+
+- **Symptom.** After adding the update feed to the stand-in and rebuilding, the app said "Could not reach the update server", and `curl 127.0.0.1:11435/update/latest.json` answered "Ollama is running".
+- **Cause.** The stand-in runs as a user unit until stopped, from the binary that started it. A start found the port answering and left the old build in place.
+- **Fix.** The stand-in answers `/stand-in/build` with its binary's size and time. `model start` compares that with its own and restarts a stand-in from another build.
+- **Check.** Rebuild `freeorbit-testdata`, run `target/debug/freeorbit-testdata model start`, and `curl -s 127.0.0.1:11435/stand-in/build` names the new binary.

@@ -22,6 +22,17 @@ pub const TOOLS: &str = "http://127.0.0.1:11435/mcp";
 /// The one model the stand-in lists, as Ollama names it.
 pub const MODEL: &str = "gemma3:4b";
 const UNIT: &str = "freeorbit-agent-model";
+/// The update feed's address, served by the stand-in (APP-20).
+pub const UPDATE_FEED: &str = "http://127.0.0.1:11435/update/latest.json";
+/// A throwaway minisign public key, whose private half was never kept. The
+/// check reads only the feed; a download would fail its signature, as it should.
+pub const UPDATE_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXkKUldRTHJjRC83aEkwVm9YNFU2cHpWQzBCV1lSbmZrYXh2L09ORFN5YXFtWVFER1RZbnZFcEZQaE0K";
+/// The version the feed offers, newer than any build here.
+pub const UPDATE_VERSION: &str = "9.0.0";
+/// A file in the data folder holding environment for the app's start. The
+/// app-testing script reads it, so a scenario can name a test feed.
+pub const TEST_ENV_FILE: &str = "test-env.json";
+
 /// What the stand-in says when no script line matches, so a missing line shows on screen.
 pub const UNSCRIPTED: &str = "The stand-in model has no answer scripted for this question.";
 const UNSCRIPTED_SEARCH: &str = "No results.";
@@ -226,6 +237,8 @@ pub fn respond(script: &Script, request: &str) -> (&'static str, &'static str, S
     let path = head.split_whitespace().nth(1).unwrap_or("/");
     let json_body = || serde_json::from_str::<Value>(body).ok();
     match (head.starts_with("POST"), path) {
+        (false, "/stand-in/build") => ("200 OK", "text/plain", build_id()),
+        (false, "/update/latest.json") => ("200 OK", "application/json", update_feed()),
         (false, "/api/tags") => (
             "200 OK",
             "application/json",
@@ -266,6 +279,36 @@ pub fn respond(script: &Script, request: &str) -> (&'static str, &'static str, S
     }
 }
 
+/// The update feed: one newer version for every desktop platform, with notes.
+fn update_feed() -> String {
+    let platform =
+        json!({ "signature": "dW5zaWduZWQ=", "url": format!("{ADDRESS}/update/unsigned") });
+    json!({
+        "version": UPDATE_VERSION,
+        "notes": "Faster scans, and a clearer Move step. Test notes from the stand-in feed.",
+        "pub_date": "2026-11-01T00:00:00Z",
+        "platforms": {
+            "linux-x86_64": platform,
+            "windows-x86_64": platform,
+            "darwin-x86_64": platform,
+            "darwin-aarch64": platform,
+        },
+    })
+    .to_string()
+}
+
+/// Have the app check the stand-in's update feed: start it, and name the feed
+/// and key in the data folder for the app's start.
+pub fn use_update_feed(core: &Core) -> Result<(), CoreError> {
+    start().map_err(refused)?;
+    let env = json!({
+        "FREEORBIT_UPDATE_ADDRESS": UPDATE_FEED,
+        "FREEORBIT_UPDATE_PUBLIC_KEY": UPDATE_KEY,
+    });
+    std::fs::write(core.data_dir().join(TEST_ENV_FILE), env.to_string())?;
+    Ok(())
+}
+
 /// Serve the stand-in on `PORT` until killed.
 pub fn serve() -> Result<(), String> {
     let script = std::sync::Arc::new(Script::all()?);
@@ -294,12 +337,52 @@ fn answering() -> bool {
     TcpStream::connect_timeout(&address, Duration::from_millis(200)).is_ok()
 }
 
-/// Start the stand-in as a user unit, unless it already answers.
+/// Which build of this tool is running: its size and time, so a stand-in
+/// left running from before a rebuild is told apart.
+fn build_id() -> String {
+    std::env::current_exe()
+        .and_then(std::fs::metadata)
+        .map(|meta| {
+            let at = meta
+                .modified()
+                .ok()
+                .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+                .map_or(0, |since| since.as_secs());
+            format!("{}-{at}", meta.len())
+        })
+        .unwrap_or_default()
+}
+
+/// The build id the running stand-in answers with, if it answers.
+fn running_build() -> Option<String> {
+    let address = SocketAddr::from(([127, 0, 0, 1], PORT));
+    let mut stream = TcpStream::connect_timeout(&address, Duration::from_millis(200)).ok()?;
+    stream.set_read_timeout(Some(Duration::from_secs(2))).ok()?;
+    stream
+        .write_all(b"GET /stand-in/build HTTP/1.1\r\nConnection: close\r\n\r\n")
+        .ok()?;
+    let mut text = String::new();
+    stream.read_to_string(&mut text).ok()?;
+    Some(text.split_once("\r\n\r\n")?.1.to_owned())
+}
+
+/// Start the stand-in as a user unit, unless this build already answers.
 pub fn start() -> Result<(), String> {
-    if answering() {
-        return Ok(());
-    }
     let exe = std::env::current_exe().map_err(|err| err.to_string())?;
+    let cli = exe
+        .file_stem()
+        .is_some_and(|stem| stem == "freeorbit-testdata");
+    if answering() {
+        if !cli || running_build().as_deref() == Some(build_id().as_str()) {
+            return Ok(());
+        }
+        // One from before a rebuild serves the old scripts, so it goes.
+        stop()?;
+        let started = Instant::now();
+        while answering() && started.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
     if exe
         .file_stem()
         .is_some_and(|stem| stem == "freeorbit-testdata")
@@ -426,6 +509,18 @@ text = "https://help.lumen-ferry.test/email"
             found["result"]["content"][0]["text"],
             "https://help.lumen-ferry.test/email"
         );
+    }
+
+    #[test]
+    fn the_update_feed_offers_a_newer_version_for_linux() {
+        let body = respond(
+            &Script::default(),
+            "GET /update/latest.json HTTP/1.1\r\n\r\n",
+        )
+        .2;
+        let feed: Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(feed["version"], UPDATE_VERSION);
+        assert!(feed["platforms"]["linux-x86_64"]["url"].is_string());
     }
 
     #[test]

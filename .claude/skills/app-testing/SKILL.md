@@ -78,7 +78,9 @@ Put a label or script with spaces in quotes: `'click "I added it"'`. A step wait
 | `reset` | Stops the app and deletes the throwaway data folder. |
 | `status` | Which units run, page memory, and the saved state. |
 
-To test the assistant, start from a scenario that points it at the stand-in model, such as `gmail-model-providers` or `downlink-model`. Building one starts the stand-in, a scripted server at `127.0.0.1:11435` that every app shares, and `stop` stops it. It answers from `tools/testdata/models/<plugin-id>.toml`, by what the request says, and serves a search and a page reader at `/mcp`. `journalctl --user -u freeorbit-agent-model` shows each request whole, so a new line can be written from it; an unscripted request gets a reply saying so. Wait for an answer with `until <text>`.
+To test the assistant, start from a scenario that points it at the stand-in model, such as `gmail-model-providers` or `downlink-model`. Building one starts the stand-in, a scripted server at `127.0.0.1:11435` that every app shares, and `stop` stops it. It answers from `tools/testdata/models/<plugin-id>.toml`, by what the request says, and serves a search and a page reader at `/mcp`. `journalctl --user -u freeorbit-agent-model` shows each request whole, so a new line can be written from it; an unscripted request gets a reply saying so. Wait for an answer with `until <text>`. A stand-in left from an older build is restarted on the next start, so a rebuilt script is always the one answering.
+
+A scenario can name test settings for the app's start in `test-env.json` in its data folder, such as `update-ready`, which points the update check at the stand-in's feed. `start` passes each `FREEORBIT_` setting in it to the app.
 
 To test the IMAP copy, start GreenMail first: `cargo run -p freeorbit-testdata -- greenmail start` prints the port, the sign-in, and the password. Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`. Stop it with `greenmail stop` when done. Put `expect This app will connect to 127.0.0.1` before you press "Allow and connect", so no test password goes to a real server:
 
