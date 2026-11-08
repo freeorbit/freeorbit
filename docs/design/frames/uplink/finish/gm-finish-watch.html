@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-finish-watch</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  .rows2 { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: var(--radius); }
+  .rows2 > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: 8px var(--space-3); }
+  .rows2 > div + div { border-top: 1px solid var(--color-border); }
+  .acts { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content compact">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Finish</div>
+    <h1 class="title">Finish</h1>
+    <span class="pill s-progress">In progress</span>
+    <p class="lead">Catch services you missed, take a final Google backup, then decide what happens to Gmail.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 260px 1fr">
+    <div class="steps vstack tight" style="gap: 2px">
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-eye"></span>Watch for services you missed</div><div class="row-detail status s-progress">Watching. 2 new to review.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-archive"></span>Final Takeout backup</div><div class="row-detail secondary">Not done yet.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-mail-x"></span>Retire Gmail</div><div class="row-detail muted">Waits for the backup.</div></div>
+    </div>
+
+    <section class="panel fill" style="padding-top: var(--space-5)">
+      <div class="hstack tight">
+        <h2 class="h2">Watch for services you missed</h2>
+        <span class="pill s-progress">Watching</span>
+      </div>
+
+      <div class="help mt-3" style="background: var(--color-bg)">
+        <div class="grow">
+          <div class="help-title">About watching</div>
+          <p class="help-body">Your Takeout is a snapshot. This app reads the senders of mail that Gmail forwards to mara.lindqvist@newmail.example.net, when it starts and while it is open. Nothing is added to Accounts until you accept it.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+
+      <div class="inset hstack small">
+        <span class="secondary">Checked today at 09:14. 214 forwarded messages since your Takeout of 28 October.</span>
+        <a class="push">Check now</a>
+      </div>
+
+      <div class="hstack mt-4"><span class="label" style="margin: 0">New services</span><span class="small muted push">2 to review</span></div>
+      <div class="rows2 mt-2">
+        <div>
+          <span><span class="medium">Lumen Energy</span><br><span class="small muted">billing@lumen-energy.test · 3 messages, first on 4 November · Statement</span></span>
+          <span class="acts"><span class="btn small">Dismiss</span><span class="btn small primary">Add to Accounts</span></span>
+        </div>
+        <div>
+          <span><span class="medium">Strava</span><br><span class="small muted">no-reply@strava.com · 1 message on 5 November · Sign-up</span></span>
+          <span class="acts"><span class="btn small">Dismiss</span><span class="btn small primary">Add to Accounts</span></span>
+        </div>
+      </div>
+      <p class="small faint mt-2">An added service starts as To do in Accounts. 1 dismissed earlier stays dismissed. <a>Show dismissed</a></p>
+
+      <div class="hstack" style="margin-top: auto">
+        <span class="btn small">Stop watching</span>
+        <span class="small muted">Watching goes on after you finish, until you stop it here.</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

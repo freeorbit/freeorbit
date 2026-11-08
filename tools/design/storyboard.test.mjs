@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { changed, frames, grid, screenLists, storyboard } from "./storyboard.mjs";
+import { sectionFolder } from "./frameFiles.mjs";
+import { changed, frames, grid, picture, screenLists, storyboard } from "./storyboard.mjs";
 
 const LIST = [
   "# Demo screens",
@@ -51,13 +52,14 @@ test("a storyboard numbers the frames under their headings", () => {
   const text = storyboard("demo", "docs/plugins/demo/design/screens.md", LIST);
   assert.match(text, /^# Demo screens: storyboard$/m);
   assert.match(text, /\(\.\.\/\.\.\/\.\.\/plugins\/demo\/design\/screens\.md\)/);
-  assert.match(text, /## Start\n\n<table>\n<tr>\n<td [^>]*><a href="d-start\.png"><img src="d-start\.png" alt="d-start" width="100%"><\/a><br><b>1\. d-start<\/b><br>D-01<\/td>\n<\/tr>\n<\/table>/);
+  assert.match(text, /## Start\n\n<table>\n<tr>\n<td [^>]*><a href="start\/d-start\.png"><img src="start\/d-start\.png" alt="d-start" width="100%"><\/a><br><b>1\. d-start<\/b><br>D-01<\/td>\n<\/tr>\n<\/table>/);
   assert.match(text, /^1\. \*\*d-start\*\* \(D-01\)\. Nothing yet\.$/m);
+  assert.match(text, /^Contents: \[Start\]\(#start\) \(1\) · \[Later\]\(#later\) \(1\)$/m);
   assert.match(text, /## Later\n\n<table>[\s\S]*<b>2\. d-later<\/b>/);
 });
 
 test("frames to review follow the story order, from HTML or PNG changes", () => {
-  const paths = ["docs/design/review/demo/d-later.png", "docs/design/frames/demo/d-start.html", "docs/design/frames/other/d-start.html"];
+  const paths = ["docs/design/review/demo/later/d-later.png", "docs/design/frames/demo/start/d-start.html", "docs/design/frames/other/start/d-start.html"];
   assert.deepEqual(changed("demo", frames(LIST), paths), ["d-start", "d-later"]);
   assert.deepEqual(changed("demo", frames(LIST), ["docs/design/frames/shared/frame.css"]), []);
 });
@@ -67,4 +69,26 @@ test("the grid puts two frames in a row", () => {
   const lines = grid(rows);
   assert.equal(lines.filter((line) => line === "<tr>").length, 3);
   assert.equal(lines.filter((line) => line.startsWith("<td")).length, 5);
+});
+
+test("a section heading becomes its folder name", () => {
+  assert.equal(sectionFolder("Ask and send"), "ask-and-send");
+  assert.equal(sectionFolder("Hand-over"), "hand-over");
+  assert.equal(picture({ frame: "d-start", section: "With the assistant" }), "with-the-assistant/d-start.png");
+  assert.equal(picture({ frame: "d-start", section: "" }), "d-start.png");
+});
+
+test("frames are found by name in their area's section folders", async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { findFrame, frameFiles } = await import("./frameFiles.mjs");
+  const root = mkdtempSync(join(tmpdir(), "frames-"));
+  for (const path of ["docs/design/frames/demo/start/d-start.html", "docs/design/frames/shared/frame.css"]) {
+    mkdirSync(join(root, path, ".."), { recursive: true });
+    writeFileSync(join(root, path), "");
+  }
+  assert.deepEqual(frameFiles(root).map((frame) => [frame.area, frame.section, frame.name]), [["demo", "start", "d-start"]]);
+  assert.equal(findFrame("d-start", root).png, join(root, "docs/design/review/demo/start/d-start.png"));
+  assert.equal(findFrame("d-none", root), null);
 });

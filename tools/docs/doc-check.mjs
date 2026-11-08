@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { sectionFolder } from "../design/frameFiles.mjs";
 import { frames as framesIn, screenLists, storyboard, storyboardPath } from "../design/storyboard.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -234,11 +235,19 @@ function checkStories(docs, files) {
 function checkFrames(tracked, files) {
   const problems = [];
   for (const [area, list] of screenLists(tracked)) {
-    const frames = tracked
-      .filter((path) => path.startsWith(`docs/design/frames/${area}/`) && path.endsWith(".html"))
-      .map((path) => path.split("/").pop().replace(".html", ""));
+    const paths = tracked.filter((path) => path.startsWith(`docs/design/frames/${area}/`) && path.endsWith(".html"));
+    const frames = paths.map((path) => path.split("/").pop().replace(".html", ""));
     // Only Frame tables name frames; a "Screen" table lists test states with no frame.
-    const rows = framesIn(files(list)).map((row) => row.frame);
+    const listed = framesIn(files(list));
+    const rows = listed.map((row) => row.frame);
+    // A frame and its picture sit in the folder of their screen-list section.
+    for (const row of listed) {
+      const folder = `docs/design/frames/${area}/${sectionFolder(row.section)}/`;
+      const path = paths.find((each) => each.endsWith(`/${row.frame}.html`));
+      if (path && !path.startsWith(folder)) problems.push(`${path}: belongs in ${folder}, under its section "${row.section}"`);
+      const png = `docs/design/review/${area}/${sectionFolder(row.section)}/${row.frame}.png`;
+      if (path && !tracked.includes(png)) problems.push(`${png}: missing, run python3 tools/design/render.py ${row.frame}`);
+    }
     for (const frame of frames) if (!rows.includes(frame)) problems.push(`${list}: no row for ${frame}`);
     for (const row of rows) if (!frames.includes(row)) problems.push(`${list}: no frame ${row}`);
     const board = storyboardPath(area);

@@ -2,12 +2,14 @@
 
 Written by `pnpm design:storyboard` from [the screen list](../../../plugins/downlink/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
+Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send](#ask-and-send) (5) · [Wait](#wait) (7) · [Follow up](#follow-up) (2) · [Close and remove](#close-and-remove) (3) · [With the assistant](#with-the-assistant) (3)
+
 ## Overview
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="dr-overview-start.png"><img src="dr-overview-start.png" alt="dr-overview-start" width="100%"></a><br><b>1. dr-overview-start</b><br>DR-01, APP-09</td>
-<td width="50%" valign="top"><a href="dr-overview.png"><img src="dr-overview.png" alt="dr-overview" width="100%"></a><br><b>2. dr-overview</b><br>DR-01</td>
+<td width="50%" valign="top"><a href="overview/dr-overview-start.png"><img src="overview/dr-overview-start.png" alt="dr-overview-start" width="100%"></a><br><b>1. dr-overview-start</b><br>DR-01, APP-09</td>
+<td width="50%" valign="top"><a href="overview/dr-overview.png"><img src="overview/dr-overview.png" alt="dr-overview" width="100%"></a><br><b>2. dr-overview</b><br>DR-01</td>
 </tr>
 </table>
 
@@ -18,23 +20,23 @@ Written by `pnpm design:storyboard` from [the screen list](../../../plugins/down
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="dr-prepare.png"><img src="dr-prepare.png" alt="dr-prepare" width="100%"></a><br><b>3. dr-prepare</b><br>DR-02</td>
-<td width="50%" valign="top"><a href="dr-prepare-germany.png"><img src="dr-prepare-germany.png" alt="dr-prepare-germany" width="100%"></a><br><b>4. dr-prepare-germany</b><br>DR-02</td>
+<td width="50%" valign="top"><a href="prepare/dr-prepare.png"><img src="prepare/dr-prepare.png" alt="dr-prepare" width="100%"></a><br><b>3. dr-prepare</b><br>DR-02</td>
+<td width="50%" valign="top"><a href="prepare/dr-prepare-germany.png"><img src="prepare/dr-prepare-germany.png" alt="dr-prepare-germany" width="100%"></a><br><b>4. dr-prepare-germany</b><br>DR-02</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-prepare-country-open.png"><img src="dr-prepare-country-open.png" alt="dr-prepare-country-open" width="100%"></a><br><b>5. dr-prepare-country-open</b><br>DR-02</td>
-<td width="50%" valign="top"><a href="dr-prepare-country-search.png"><img src="dr-prepare-country-search.png" alt="dr-prepare-country-search" width="100%"></a><br><b>6. dr-prepare-country-search</b><br>DR-02</td>
+<td width="50%" valign="top"><a href="prepare/dr-prepare-country-open.png"><img src="prepare/dr-prepare-country-open.png" alt="dr-prepare-country-open" width="100%"></a><br><b>5. dr-prepare-country-open</b><br>DR-02</td>
+<td width="50%" valign="top"><a href="prepare/dr-prepare-country-search.png"><img src="prepare/dr-prepare-country-search.png" alt="dr-prepare-country-search" width="100%"></a><br><b>6. dr-prepare-country-search</b><br>DR-02</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-prepare-not-covered.png"><img src="dr-prepare-not-covered.png" alt="dr-prepare-not-covered" width="100%"></a><br><b>7. dr-prepare-not-covered</b><br>DR-02</td>
-<td width="50%" valign="top"><a href="dr-prepare-companies.png"><img src="dr-prepare-companies.png" alt="dr-prepare-companies" width="100%"></a><br><b>8. dr-prepare-companies</b><br>DR-03, DR-05</td>
+<td width="50%" valign="top"><a href="prepare/dr-prepare-not-covered.png"><img src="prepare/dr-prepare-not-covered.png" alt="dr-prepare-not-covered" width="100%"></a><br><b>7. dr-prepare-not-covered</b><br>DR-02</td>
+<td width="50%" valign="top"><a href="prepare/dr-prepare-companies.png"><img src="prepare/dr-prepare-companies.png" alt="dr-prepare-companies" width="100%"></a><br><b>8. dr-prepare-companies</b><br>DR-03, DR-05</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-prepare-companies-list.png"><img src="dr-prepare-companies-list.png" alt="dr-prepare-companies-list" width="100%"></a><br><b>9. dr-prepare-companies-list</b><br>DR-03, DR-04</td>
-<td width="50%" valign="top"><a href="dr-prepare-add.png"><img src="dr-prepare-add.png" alt="dr-prepare-add" width="100%"></a><br><b>10. dr-prepare-add</b><br>DR-04</td>
+<td width="50%" valign="top"><a href="prepare/dr-prepare-companies-list.png"><img src="prepare/dr-prepare-companies-list.png" alt="dr-prepare-companies-list" width="100%"></a><br><b>9. dr-prepare-companies-list</b><br>DR-03, DR-04</td>
+<td width="50%" valign="top"><a href="prepare/dr-prepare-add.png"><img src="prepare/dr-prepare-add.png" alt="dr-prepare-add" width="100%"></a><br><b>10. dr-prepare-add</b><br>DR-04</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-prepare-from-uplink.png"><img src="dr-prepare-from-uplink.png" alt="dr-prepare-from-uplink" width="100%"></a><br><b>11. dr-prepare-from-uplink</b><br>DR-05</td>
+<td width="50%" valign="top"><a href="prepare/dr-prepare-from-uplink.png"><img src="prepare/dr-prepare-from-uplink.png" alt="dr-prepare-from-uplink" width="100%"></a><br><b>11. dr-prepare-from-uplink</b><br>DR-05</td>
 </tr>
 </table>
 
@@ -52,15 +54,15 @@ Written by `pnpm design:storyboard` from [the screen list](../../../plugins/down
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-ask.png"><img src="dr-requests-ask.png" alt="dr-requests-ask" width="100%"></a><br><b>12. dr-requests-ask</b><br>DR-06</td>
-<td width="50%" valign="top"><a href="dr-requests-letter.png"><img src="dr-requests-letter.png" alt="dr-requests-letter" width="100%"></a><br><b>13. dr-requests-letter</b><br>DR-07</td>
+<td width="50%" valign="top"><a href="ask-and-send/dr-requests-ask.png"><img src="ask-and-send/dr-requests-ask.png" alt="dr-requests-ask" width="100%"></a><br><b>12. dr-requests-ask</b><br>DR-06</td>
+<td width="50%" valign="top"><a href="ask-and-send/dr-requests-letter.png"><img src="ask-and-send/dr-requests-letter.png" alt="dr-requests-letter" width="100%"></a><br><b>13. dr-requests-letter</b><br>DR-07</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-letter-offer.png"><img src="dr-requests-letter-offer.png" alt="dr-requests-letter-offer" width="100%"></a><br><b>14. dr-requests-letter-offer</b><br>DR-07</td>
-<td width="50%" valign="top"><a href="dr-requests-letter-by-hand.png"><img src="dr-requests-letter-by-hand.png" alt="dr-requests-letter-by-hand" width="100%"></a><br><b>15. dr-requests-letter-by-hand</b><br>DR-02, DR-07</td>
+<td width="50%" valign="top"><a href="ask-and-send/dr-requests-letter-offer.png"><img src="ask-and-send/dr-requests-letter-offer.png" alt="dr-requests-letter-offer" width="100%"></a><br><b>14. dr-requests-letter-offer</b><br>DR-07</td>
+<td width="50%" valign="top"><a href="ask-and-send/dr-requests-letter-by-hand.png"><img src="ask-and-send/dr-requests-letter-by-hand.png" alt="dr-requests-letter-by-hand" width="100%"></a><br><b>15. dr-requests-letter-by-hand</b><br>DR-02, DR-07</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-send.png"><img src="dr-requests-send.png" alt="dr-requests-send" width="100%"></a><br><b>16. dr-requests-send</b><br>DR-08</td>
+<td width="50%" valign="top"><a href="ask-and-send/dr-requests-send.png"><img src="ask-and-send/dr-requests-send.png" alt="dr-requests-send" width="100%"></a><br><b>16. dr-requests-send</b><br>DR-08</td>
 </tr>
 </table>
 
@@ -74,19 +76,19 @@ Written by `pnpm design:storyboard` from [the screen list](../../../plugins/down
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-wait.png"><img src="dr-requests-wait.png" alt="dr-requests-wait" width="100%"></a><br><b>17. dr-requests-wait</b><br>DR-09, DR-10</td>
-<td width="50%" valign="top"><a href="dr-requests-mark.png"><img src="dr-requests-mark.png" alt="dr-requests-mark" width="100%"></a><br><b>18. dr-requests-mark</b><br>DR-10</td>
+<td width="50%" valign="top"><a href="wait/dr-requests-wait.png"><img src="wait/dr-requests-wait.png" alt="dr-requests-wait" width="100%"></a><br><b>17. dr-requests-wait</b><br>DR-09, DR-10</td>
+<td width="50%" valign="top"><a href="wait/dr-requests-mark.png"><img src="wait/dr-requests-mark.png" alt="dr-requests-mark" width="100%"></a><br><b>18. dr-requests-mark</b><br>DR-10</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-dates.png"><img src="dr-requests-dates.png" alt="dr-requests-dates" width="100%"></a><br><b>19. dr-requests-dates</b><br>DR-08, DR-09</td>
-<td width="50%" valign="top"><a href="dr-requests-answered.png"><img src="dr-requests-answered.png" alt="dr-requests-answered" width="100%"></a><br><b>20. dr-requests-answered</b><br>DR-10</td>
+<td width="50%" valign="top"><a href="wait/dr-requests-dates.png"><img src="wait/dr-requests-dates.png" alt="dr-requests-dates" width="100%"></a><br><b>19. dr-requests-dates</b><br>DR-08, DR-09</td>
+<td width="50%" valign="top"><a href="wait/dr-requests-answered.png"><img src="wait/dr-requests-answered.png" alt="dr-requests-answered" width="100%"></a><br><b>20. dr-requests-answered</b><br>DR-10</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-id.png"><img src="dr-requests-id.png" alt="dr-requests-id" width="100%"></a><br><b>21. dr-requests-id</b><br>DR-11</td>
-<td width="50%" valign="top"><a href="dr-requests-id-reply.png"><img src="dr-requests-id-reply.png" alt="dr-requests-id-reply" width="100%"></a><br><b>22. dr-requests-id-reply</b><br>DR-11</td>
+<td width="50%" valign="top"><a href="wait/dr-requests-id.png"><img src="wait/dr-requests-id.png" alt="dr-requests-id" width="100%"></a><br><b>21. dr-requests-id</b><br>DR-11</td>
+<td width="50%" valign="top"><a href="wait/dr-requests-id-reply.png"><img src="wait/dr-requests-id-reply.png" alt="dr-requests-id-reply" width="100%"></a><br><b>22. dr-requests-id-reply</b><br>DR-11</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-extended.png"><img src="dr-requests-extended.png" alt="dr-requests-extended" width="100%"></a><br><b>23. dr-requests-extended</b><br>DR-10</td>
+<td width="50%" valign="top"><a href="wait/dr-requests-extended.png"><img src="wait/dr-requests-extended.png" alt="dr-requests-extended" width="100%"></a><br><b>23. dr-requests-extended</b><br>DR-10</td>
 </tr>
 </table>
 
@@ -102,8 +104,8 @@ Written by `pnpm design:storyboard` from [the screen list](../../../plugins/down
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-reminder.png"><img src="dr-requests-reminder.png" alt="dr-requests-reminder" width="100%"></a><br><b>24. dr-requests-reminder</b><br>DR-12</td>
-<td width="50%" valign="top"><a href="dr-requests-complaint.png"><img src="dr-requests-complaint.png" alt="dr-requests-complaint" width="100%"></a><br><b>25. dr-requests-complaint</b><br>DR-13</td>
+<td width="50%" valign="top"><a href="follow-up/dr-requests-reminder.png"><img src="follow-up/dr-requests-reminder.png" alt="dr-requests-reminder" width="100%"></a><br><b>24. dr-requests-reminder</b><br>DR-12</td>
+<td width="50%" valign="top"><a href="follow-up/dr-requests-complaint.png"><img src="follow-up/dr-requests-complaint.png" alt="dr-requests-complaint" width="100%"></a><br><b>25. dr-requests-complaint</b><br>DR-13</td>
 </tr>
 </table>
 
@@ -114,11 +116,11 @@ Written by `pnpm design:storyboard` from [the screen list](../../../plugins/down
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="dr-close.png"><img src="dr-close.png" alt="dr-close" width="100%"></a><br><b>26. dr-close</b><br>DR-14, DR-15</td>
-<td width="50%" valign="top"><a href="dr-requests-closed.png"><img src="dr-requests-closed.png" alt="dr-requests-closed" width="100%"></a><br><b>27. dr-requests-closed</b><br>DR-14, DR-15, DR-17</td>
+<td width="50%" valign="top"><a href="close-and-remove/dr-close.png"><img src="close-and-remove/dr-close.png" alt="dr-close" width="100%"></a><br><b>26. dr-close</b><br>DR-14, DR-15</td>
+<td width="50%" valign="top"><a href="close-and-remove/dr-requests-closed.png"><img src="close-and-remove/dr-requests-closed.png" alt="dr-requests-closed" width="100%"></a><br><b>27. dr-requests-closed</b><br>DR-14, DR-15, DR-17</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-confirm-remove.png"><img src="dr-confirm-remove.png" alt="dr-confirm-remove" width="100%"></a><br><b>28. dr-confirm-remove</b><br>DR-17</td>
+<td width="50%" valign="top"><a href="close-and-remove/dr-confirm-remove.png"><img src="close-and-remove/dr-confirm-remove.png" alt="dr-confirm-remove" width="100%"></a><br><b>28. dr-confirm-remove</b><br>DR-17</td>
 </tr>
 </table>
 
@@ -130,11 +132,11 @@ Written by `pnpm design:storyboard` from [the screen list](../../../plugins/down
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-reply-ai.png"><img src="dr-requests-reply-ai.png" alt="dr-requests-reply-ai" width="100%"></a><br><b>29. dr-requests-reply-ai</b><br>DR-18</td>
-<td width="50%" valign="top"><a href="dr-requests-rights-ai.png"><img src="dr-requests-rights-ai.png" alt="dr-requests-rights-ai" width="100%"></a><br><b>30. dr-requests-rights-ai</b><br>DR-19</td>
+<td width="50%" valign="top"><a href="with-the-assistant/dr-requests-reply-ai.png"><img src="with-the-assistant/dr-requests-reply-ai.png" alt="dr-requests-reply-ai" width="100%"></a><br><b>29. dr-requests-reply-ai</b><br>DR-18</td>
+<td width="50%" valign="top"><a href="with-the-assistant/dr-requests-rights-ai.png"><img src="with-the-assistant/dr-requests-rights-ai.png" alt="dr-requests-rights-ai" width="100%"></a><br><b>30. dr-requests-rights-ai</b><br>DR-19</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="dr-requests-letter-ai.png"><img src="dr-requests-letter-ai.png" alt="dr-requests-letter-ai" width="100%"></a><br><b>31. dr-requests-letter-ai</b><br>DR-20</td>
+<td width="50%" valign="top"><a href="with-the-assistant/dr-requests-letter-ai.png"><img src="with-the-assistant/dr-requests-letter-ai.png" alt="dr-requests-letter-ai" width="100%"></a><br><b>31. dr-requests-letter-ai</b><br>DR-20</td>
 </tr>
 </table>
 

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-catalog-new-permission</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="catalog" data-plugins="off">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Catalog</div>
+    <h1 class="title">Catalog</h1>
+    <p class="lead">Plugins that help you leave a service. Installed plugins also show here, with the option to turn them off.</p>
+  </header>
+
+  <div class="split">
+    <div>
+      <div class="label">Installed</div>
+      <div class="card selected hstack">
+        <span class="i md i-mail" style="align-self: flex-start"></span>
+        <div class="grow">
+          <div class="row-title">Uplink</div>
+          <div class="row-detail">Needs your OK. Your data is kept.</div>
+        </div>
+        <span class="pill accent">Your OK</span>
+      </div>
+
+      <div class="label mt-5">Coming later</div>
+      <div class="vstack tight">
+        <div class="card disabled"><div class="row-title">Leave Google Drive</div><div class="row-detail">Not built yet.</div></div>
+        <div class="card disabled"><div class="row-title">Leave Google Photos</div><div class="row-detail">Not built yet.</div></div>
+      </div>
+    </div>
+
+    <section class="panel fill">
+      <h2 class="h2 hstack tight"><span class="i md i-mail"></span>Uplink</h2>
+      <div class="hstack tight mt-2">
+        <span class="pill s-skipped">Off until you accept</span>
+        <span class="pill">Version 0.2.0</span>
+      </div>
+
+      <div class="box mt-4" style="border-color: var(--color-accent-soft); padding: var(--space-4)">
+        <div class="row-title">This version asks for one more thing</div>
+        <div class="row-detail">The app updated, and Uplink stays off until you decide. Your data is kept either way.</div>
+        <div class="label accent mt-3">New</div>
+        <ul class="inset vstack tight">
+          <li>Network: read your calendar server, to check the calendar move.</li>
+        </ul>
+        <div class="hstack tight mt-3">
+          <span class="btn primary">Accept and turn on</span>
+          <span class="btn">Keep it off</span>
+        </div>
+      </div>
+
+      <div class="label mt-4">While it is off</div>
+      <div class="rows">
+        <div class="row"><span class="medium">Connects to Gmail</span><span class="row-trail">No</span></div>
+        <div class="row"><span class="medium">Shows in the sidebar</span><span class="row-trail">No</span></div>
+        <div class="row"><span class="medium">Saved on this computer</span><span class="row-trail accent-text">38 MB, kept</span></div>
+      </div>
+
+      <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-4)">
+        <span class="small muted">Deleting data does not touch your Gmail.</span>
+        <span class="btn danger push">Delete data</span>
+        <span class="btn danger">Uninstall</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

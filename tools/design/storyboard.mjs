@@ -12,6 +12,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { sectionFolder } from "./frameFiles.mjs";
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 /** Each area's screen list, found by the repo's shape: `[area, path]`. */
@@ -49,6 +51,9 @@ export function frames(text) {
 // Frames in a row of the grid. Two stay readable at GitHub's page width.
 const COLUMNS = 2;
 
+/** A frame's picture, beside the storyboard in its section's folder. */
+export const picture = (row) => `${row.section ? `${sectionFolder(row.section)}/` : ""}${row.frame}.png`;
+
 /** An HTML table of thumbnails, COLUMNS to a row, each linking to its PNG. */
 export function grid(rows) {
   const out = ["<table>"];
@@ -56,7 +61,7 @@ export function grid(rows) {
     out.push("<tr>");
     for (const row of rows.slice(i, i + COLUMNS)) {
       out.push(
-        `<td width="50%" valign="top"><a href="${row.frame}.png"><img src="${row.frame}.png" alt="${row.frame}" width="100%"></a><br><b>${row.n}. ${row.frame}</b><br>${row.stories}</td>`,
+        `<td width="50%" valign="top"><a href="${picture(row)}"><img src="${picture(row)}" alt="${row.frame}" width="100%"></a><br><b>${row.n}. ${row.frame}</b><br>${row.stories}</td>`,
       );
     }
     out.push("</tr>");
@@ -81,6 +86,10 @@ export function storyboard(area, list, text) {
     if (!sections.length || sections.at(-1).name !== row.section) sections.push({ name: row.section, rows: [] });
     sections.at(-1).rows.push(row);
   }
+  const named = sections.filter((section) => section.name);
+  if (named.length > 1) {
+    out.push(`Contents: ${named.map(({ name, rows }) => `[${name}](#${sectionFolder(name)}) (${rows.length})`).join(" · ")}`, "");
+  }
   for (const { name, rows } of sections) {
     if (name) out.push(`## ${name}`, "");
     out.push(...grid(rows), "");
@@ -94,7 +103,7 @@ export function storyboard(area, list, text) {
 export function changed(area, rows, paths) {
   const touched = new Set(
     paths
-      .map((path) => path.match(new RegExp(`^docs/design/(?:frames|review)/${area}/([a-z0-9-]+)\\.(?:html|png)$`))?.[1])
+      .map((path) => path.match(new RegExp(`^docs/design/(?:frames|review)/${area}/(?:[a-z0-9-]+/)?([a-z0-9-]+)\\.(?:html|png)$`))?.[1])
       .filter(Boolean),
   );
   return rows.filter((row) => touched.has(row.frame)).map((row) => row.frame);

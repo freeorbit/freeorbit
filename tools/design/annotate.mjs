@@ -24,13 +24,13 @@
 // amber, ok green. The name bar names the picture and the kinds it uses.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { findFrame } from "./frameFiles.mjs";
+
 const ROOT = resolve(import.meta.dirname, "../..");
-const FRAMES = join(ROOT, "docs/design/frames");
-const REVIEW = join(ROOT, "docs/design/review");
 const FONT = "/usr/share/fonts/noto/NotoSans-Bold.ttf";
 
 /**
@@ -105,12 +105,9 @@ export function legend(boxes) {
 }
 
 function framePath(name) {
-  for (const area of readdirSync(FRAMES, { withFileTypes: true })) {
-    if (!area.isDirectory() || area.name === "shared") continue;
-    const html = join(FRAMES, area.name, `${name}.html`);
-    if (existsSync(html)) return { html, png: join(REVIEW, area.name, `${name}.png`) };
-  }
-  throw new Error(`No frame named ${name}.`);
+  const frame = findFrame(name);
+  if (!frame) throw new Error(`No frame named ${name}.`);
+  return { html: frame.html, png: frame.png };
 }
 
 // Runs in the page: the box of the nth element that matches, and holds the text if one is given.

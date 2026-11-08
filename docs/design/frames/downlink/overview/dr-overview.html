@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dr-overview</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="downlink" data-plugins="both">
+<main class="content compact">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Downlink</div>
+    <h1 class="title">Downlink</h1>
+    <p class="lead">Ask companies what they hold about you. 14 companies, under the GDPR, from the Netherlands.</p>
+  </header>
+
+  <div class="help mb-3">
+    <div class="grow">
+      <div class="help-title">About this plugin</div>
+      <p class="help-body">Each block holds the requests at that stage. Downlink never sends anything for you: you send each letter and mark it sent. What you enter stays on this computer.</p>
+    </div>
+    <span class="help-hide">Hide</span>
+  </div>
+
+  <div class="panel tight mb-2">
+    <div class="hstack">
+      <span class="label" style="margin: 0">Late and due soon</span>
+      <span class="small muted push">Today, 4 Nov 2026</span>
+    </div>
+    <div class="rows mt-1">
+      <div class="row compact"><span class="status s-waiting" style="width: 110px">Late 6 days</span><div class="grow"><span class="medium">Brightcart</span> <span class="small secondary">· a copy of my data · was due 29 Oct</span></div><a class="small">Open</a></div>
+      <div class="row compact"><span class="status s-progress" style="width: 110px">In 5 days</span><div class="grow"><span class="medium">Halcyon Gym</span> <span class="small secondary">· delete my data · due 9 Nov</span></div><a class="small">Open</a></div>
+    </div>
+  </div>
+
+  <div class="blocks">
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-clipboard-list"></span>Prepare</h2><span class="pill s-done">Done</span></div>
+      <p class="block-desc">You live in the Netherlands, so the GDPR applies and the Autoriteit Persoonsgegevens takes complaints.</p>
+      <ul class="block-steps">
+        <li>Where you live<span class="status s-done">Netherlands</span></li>
+        <li>Companies<span class="status s-done">14, 11 from Uplink</span></li>
+      </ul>
+      <div class="block-foot"><span class="btn">Open</span><span class="small muted">Add a company or change where you live.</span></div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-file-text"></span>Ask</h2><span class="pill s-waiting">3 not sent</span></div>
+      <p class="block-desc">Choose what to ask each company, read the letter, and send it yourself.</p>
+      <ul class="block-steps">
+        <li>Streamly<span class="status s-none">Not started</span></li>
+        <li>Hearthome Insurance<span class="status s-waiting">Letter ready</span></li>
+        <li>Riverside Climbing<span class="status s-waiting">Needs a contact</span></li>
+      </ul>
+      <div class="block-foot"><span class="btn">Open</span><span class="small muted">Nothing is due until you send.</span></div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-hourglass"></span>Wait</h2><span class="pill s-progress">5 waiting</span><span class="small muted push">2 more due later</span></div>
+      <p class="block-desc">Each company has until its due date to answer. Mark what they do as it happens.</p>
+      <ul class="block-steps">
+        <li>Halcyon Gym<span class="status s-progress">Due 9 Nov</span></li>
+        <li>Northwind Air<span class="status s-progress">Due 18 Nov</span></li>
+        <li>Lumen Ferry<span class="status s-waiting">Waiting on your ID</span></li>
+      </ul>
+      <div class="block-foot"><span class="btn">Open</span><span class="small muted">A late company moves to Follow up.</span></div>
+    </section>
+
+    <section class="block suggested">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-send"></span>Follow up</h2><span class="pill s-waiting">2 need you</span><span class="label accent push" style="margin-bottom: 0">Suggested next</span></div>
+      <p class="block-desc">Remind a late company, complain to the regulator, or close a request.</p>
+      <ul class="block-steps">
+        <li>Brightcart<span class="status s-waiting">Late. Send a reminder.</span></li>
+        <li>Kestrel Bank<span class="status s-waiting">Answered in part</span></li>
+        <li>Closed<span class="status s-done">4, one check due 12 Jan</span></li>
+      </ul>
+      <div class="block-foot"><span class="btn primary">Remind Brightcart</span><span class="small muted">You send the reminder yourself.</span></div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

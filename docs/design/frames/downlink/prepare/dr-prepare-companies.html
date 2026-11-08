@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dr-prepare-companies</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="downlink" data-plugins="both">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Prepare</div>
+    <h1 class="title">Prepare</h1>
+    <span class="pill s-done">Done</span>
+    <p class="lead">Say where you live, then pick the companies to ask.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 260px 1fr">
+    <div class="vstack" style="gap: 0">
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-globe"></span>Where you live</div><div class="small status s-done">Netherlands, GDPR</div></div>
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-building-2"></span>Companies</div><div class="small status s-done">14 on your list</div></div>
+    </div>
+
+    <section class="panel fill">
+      <div class="hstack"><h2 class="h2">Companies</h2><span class="small muted push">14 on your list · 11 from Uplink · 1 added by you</span></div>
+
+      <div class="help mt-3 mb-3">
+        <div class="grow">
+          <div class="help-title">About the company list</div>
+          <p class="help-body">The list comes from an open database of privacy contacts, checked before it ships. It can be out of date, and the company's own privacy policy has the last word.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+
+      <div class="field hstack tight"><span class="i i-search"></span>stream</div>
+
+      <div class="rows bordered mt-2">
+        <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Streamly</div><div class="row-detail">privacy@streamly.example · web form · checked Sep 2026</div></div><span class="row-trail">On your list</span></div>
+        <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Streamwell Energy</div><div class="row-detail">dpo@streamwell.example · checked Aug 2026</div></div><span class="row-trail accent-text">Picked</span></div>
+        <div class="row compact"><span class="box-check"></span><div class="grow"><div class="row-title">Streamfold Games</div><div class="row-detail">Web form only · checked Jul 2026 · The law may not reach this company: it says it has no presence in the EU.</div></div><span class="row-trail"></span></div>
+        <div class="row compact"><span class="box-check"></span><div class="grow"><div class="row-title">Upstream Books</div><div class="row-detail">Post only: Upstream Books, Data Protection, 12 Mill Lane, Leeds · checked Jun 2026</div></div><span class="row-trail"></span></div>
+      </div>
+
+      <div class="hstack mt-3">
+        <span class="btn primary">Add 1 company</span>
+        <a class="small hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add one that is not listed</a>
+        <span class="small muted push">From Uplink: 11 services, 4 Nov 2026</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

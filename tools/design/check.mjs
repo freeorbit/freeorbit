@@ -10,30 +10,22 @@
 // (overflow: auto or scroll) is not a problem, and neither is text cut with an
 // ellipsis.
 
-import { readdirSync } from "node:fs";
-import { join, resolve, basename } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { openChromium } from "./chromium.mjs";
+import { frameFiles } from "./frameFiles.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
-const FRAMES = join(ROOT, "docs/design/frames");
 const SIZES = [
   [1280, 800],
   [800, 560],
 ];
 
 function frames(args) {
-  const all = readdirSync(FRAMES, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && d.name !== "shared")
-    .flatMap((d) =>
-      readdirSync(join(FRAMES, d.name))
-        .filter((f) => f.endsWith(".html"))
-        .map((f) => ({ area: d.name, name: basename(f, ".html"), path: join(FRAMES, d.name, f) })),
-    )
-    .sort((a, b) => a.path.localeCompare(b.path));
+  const all = frameFiles().map((frame) => ({ ...frame, path: frame.html }));
   if (args.length === 0) return all;
-  return all.filter((f) => args.includes(f.name) || args.includes(f.area));
+  return all.filter((f) => args.includes(f.name) || args.includes(f.area) || args.includes(`${f.area}/${f.section}`));
 }
 
 // Runs in the page. Returns one string per problem.

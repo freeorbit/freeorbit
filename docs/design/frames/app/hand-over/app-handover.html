@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-handover</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-shell="none">
+<aside class="shell"></aside>
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
+    <h1 class="title">Accounts</h1>
+  </header>
+
+  <div class="ghost" style="height: 40px; margin-top: 16px"></div>
+  <div class="ghost mt-3" style="height: 54px"></div>
+  <div class="split mt-3">
+    <div class="ghost"></div>
+    <div class="ghost"></div>
+  </div>
+</main>
+
+<div class="overlay">
+  <div class="dialog">
+    <div class="hstack tight"><span class="i md i-mail"></span><span class="i i-chevron-right faint"></span><span class="i md i-satellite-dish"></span></div>
+    <h2 class="h2 mt-2">Send services to Downlink?</h2>
+    <p class="secondary">Downlink gets a copy of what you tick, once. It cannot read Uplink, and Uplink cannot read Downlink.</p>
+
+    <div class="hstack mt-3"><span class="label" style="margin: 0">What goes</span><span class="small muted push">Name and domains only · 11 of 13 ticked</span></div>
+    <div class="rows bordered" style="max-height: 222px; overflow: auto">
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Brightcart</div><div class="row-detail">brightcart.example</div></div></div>
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Northwind Air</div><div class="row-detail">northwind-air.example, mail.northwind-air.example</div></div></div>
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Kestrel Bank</div><div class="row-detail">kestrelbank.example</div></div></div>
+      <div class="row compact"><span class="box-check"></span><div class="grow"><div class="row-title">Riverside Climbing</div><div class="row-detail">riverside-climbing.example · skipped in Uplink</div></div></div>
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Copperleaf Books</div><div class="row-detail">copperleaf-books.example</div></div></div>
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Lumen Ferry</div><div class="row-detail">No domain · you added this</div></div></div>
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Quiet Pages</div><div class="row-detail">quietpages.example</div></div></div>
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Fern &amp; Field</div><div class="row-detail">fernandfield.example</div></div></div>
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Orbit Cinemas</div><div class="row-detail">orbitcinemas.example, tickets.orbitcinemas.example</div></div></div>
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Pebble Post</div><div class="row-detail">pebblepost.example</div></div></div>
+      <div class="row compact"><span class="box-check"></span><div class="grow"><div class="row-title">Tidewater Gym</div><div class="row-detail">tidewatergym.example · skipped in Uplink</div></div></div>
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Saltmarsh Energy</div><div class="row-detail">saltmarsh-energy.example</div></div></div>
+      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Juniper Rail</div><div class="row-detail">juniperrail.example</div></div></div>
+    </div>
+    <p class="small muted mt-2">Only what is shown goes. Nothing else Uplink keeps is sent, and nothing leaves this computer.</p>
+
+    <div class="dialog-actions" style="margin-top: var(--space-5)">
+      <span class="btn">Cancel</span>
+      <span class="btn primary">Send 11 services</span>
+    </div>
+  </div>
+</div>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

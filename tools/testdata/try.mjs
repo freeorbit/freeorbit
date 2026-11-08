@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Open the app at a test scenario, by hand. Run it from the repo:
 //
-//   pnpm try                          ask which plugin, which scenario, and which test archive
+//   pnpm try                          pick a plugin and a scenario (arrows, type to filter), then ask about an archive
 //   pnpm try uplink           that plugin's scenarios, then ask
 //   pnpm try gmail-prepare-started    that scenario, then ask about an archive
 //   pnpm try gmail-prepare-started --archive small --read    no questions
@@ -24,6 +24,9 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
+
+import { allScreens, parseReach, placeOf } from "../../.claude/skills/screen-review/scripts/screenList.mjs";
+import { groupScenarios, pick } from "./picker.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const HOME = join(homedir(), ".cache", "freeorbit-try");
@@ -166,19 +169,6 @@ function printCommands(chosen, archive, archiveId, read) {
   for (const step of steps) console.log(`  ${step}`);
 }
 
-/** Ask for one of `items` by number or by `key`. */
-async function choose(rl, title, items, key, line) {
-  console.log(`\n${title}\n`);
-  items.forEach((item, i) => console.log(`  ${String(i + 1).padStart(2)}. ${line(item)}`));
-  const pick = await ask(rl, "\nNumber or name: ");
-  const found = items[Number(pick) - 1] ?? items.find((item) => item[key] === pick);
-  if (!found) {
-    console.error(`No ${pick}.`);
-    process.exit(1);
-  }
-  return found;
-}
-
 /** Start GreenMail, which each plugin fills with its own mail, and return its IMAP port. */
 function startMailServer() {
   console.log("\nStarting the GreenMail mail server (Podman) ...");
@@ -214,20 +204,41 @@ async function main() {
   let rl = null;
 
   if (!chosen) {
+    const screens = allScreens();
+    // A plugin's own screen list names its groups first; another list only fills in.
+    const own = (id) => (screen) => screen.file.includes(id === NO_PLUGIN ? "/docs/app/" : `/docs/plugins/${id}/`);
+    const groupsOf = (id) =>
+      groupScenarios(
+        all.filter((s) => s.plugin === id),
+        [...screens.filter(own(id)), ...screens.filter((screen) => !own(id)(screen))],
+        placeOf,
+        parseReach,
+      );
+    const row = (s) => `${s.id.padEnd(34)} ${s.mail ? "[mail server] " : ""}${s.about}`;
     if (!interactive) {
       for (const p of plugins.filter((p) => !plugin || p.plugin === plugin)) {
         console.log(`\n${p.pluginName} (pnpm try ${p.plugin})`);
-        for (const s of all.filter((s) => s.plugin === p.plugin)) console.log(`  ${s.id.padEnd(28)} ${s.about}`);
+        for (const group of groupsOf(p.plugin)) {
+          console.log(`\n  ${group.name}`);
+          for (const s of group.items) console.log(`    ${row(s)}`);
+        }
       }
       console.log("\nOpen one with: pnpm try <scenario>");
       return;
     }
-    rl = createInterface({ input: process.stdin, output: process.stdout });
     if (!plugin) {
-      plugin = (await choose(rl, "Which plugin?", plugins, "plugin", (p) => `${p.pluginName.padEnd(22)} ${p.plugin}`)).plugin;
+      const picked = await pick({
+        title: "Which plugin?",
+        groups: [{ name: "Plugins", items: plugins }],
+        text: (p) => `${p.pluginName} ${p.plugin}`,
+        line: (p) => `${p.pluginName.padEnd(22)} ${all.filter((s) => s.plugin === p.plugin).length} scenarios`,
+      });
+      if (!picked) return;
+      plugin = picked.plugin;
     }
-    const mine = all.filter((s) => s.plugin === plugin);
-    chosen = await choose(rl, "Which scenario?", mine, "id", (s) => `${s.id.padEnd(28)} ${s.mail ? "[mail server] " : ""}${s.about}`);
+    chosen = await pick({ title: "Which scenario?", groups: groupsOf(plugin), text: (s) => `${s.id} ${s.about}`, line: row });
+    if (!chosen) return;
+    console.log(`${chosen.id}: ${chosen.about}`);
   }
 
   if (archiveArg) {

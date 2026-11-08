@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dr-prepare-not-covered</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="downlink" data-plugins="both">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Prepare</div>
+    <h1 class="title">Prepare</h1>
+    <span class="pill s-progress">In progress</span>
+    <p class="lead">Say where you live, then pick the companies to ask.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 260px 1fr">
+    <div class="vstack" style="gap: 0">
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-globe"></span>Where you live</div><div class="small status s-waiting">Not covered yet</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-building-2"></span>Companies</div><div class="small status s-none">Needs where you live.</div></div>
+    </div>
+
+    <section class="panel fill">
+      <h2 class="h2">Where you live</h2>
+
+      <div class="form mt-4" style="max-width: 640px">
+        <div class="form-row">
+          <span class="form-label">Country:</span>
+          <div><span class="select">Canada</span></div>
+        </div>
+      </div>
+
+      <div class="box mt-4" style="padding: var(--space-4); max-width: 640px">
+        <div class="hstack tight"><span class="i md i-circle-alert" style="color: var(--color-status-waiting)"></span><span class="medium">Canada is not covered in this version</span></div>
+        <p class="secondary mt-2">This version covers only the EU, the EEA, and the UK. Canada's law gives different rights and deadlines, and Downlink does not pretend they are the same.</p>
+        <p class="secondary mt-2">You can still keep a record of a request by hand. You write the letter yourself, and Downlink keeps the dates and notes, but works out no due date and offers no complaint.</p>
+      </div>
+
+      <div class="hstack mt-5">
+        <span class="btn primary">Keep records by hand</span>
+        <span class="btn">Pick another country</span>
+      </div>
+      <p class="small faint mt-3">Other countries' laws are planned, one at a time.</p>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>
