@@ -60,3 +60,5 @@ flowchart TD
 - 2026-11-09: chunk 35h done: a screen review shoots on 8 apps at once on virtual displays, one session a viewport, each scenario built once; a whole deep run takes about 2.5 minutes, against 34. Code review deferred. 35f is next.
 - 2026-11-09: chunk 35f started, a stand-in model. Ken chose all 15 assistant screens, DR-18 to DR-20 included; the cloud and local-model Settings screens move to 35g.
 - 2026-11-09: chunk 35f done: a scripted stand-in model reaches 13 assistant screens; two panel-open faults fixed and five frames redrawn. Light code review and deep screen review run; the efficiency check added a guard that holds the screen review for the code review. 35g is next.
+- 2026-11-09: chunk 35g started. Ken split it in three: 35g for missing scenarios and system states, 35i for live sign-ins, and 35j for model files. The hover tip stays unreached, and app-privacy gets a first-run scenario.
+- 2026-11-09: chunk 35g done: nine scenarios reach 14 screens, with updates on a local feed. Code and screen reviews deferred. 35i is next.

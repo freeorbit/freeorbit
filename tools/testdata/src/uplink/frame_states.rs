@@ -53,6 +53,30 @@ pub fn all() -> Vec<Scenario> {
             build: move_filters_step,
         },
         Scenario {
+            name: "gmail-forwarding-on",
+            about: "Proton, forwarding added, confirmed, and recorded on keeping a copy in Gmail. Move is open.",
+            states: &[],
+            build: forwarding_on,
+        },
+        Scenario {
+            name: "gmail-filters-none",
+            about: "Proton, from a tiny Takeout with no filters file, ready to move. Labels still come from the mail.",
+            states: &[],
+            build: filters_none,
+        },
+        Scenario {
+            name: "gmail-backup-done",
+            about: "Proton, the final Takeout backup marked done and Gmail not yet retired. Finish is open on Retire.",
+            states: &[],
+            build: backup_done,
+        },
+        Scenario {
+            name: "gmail-update-asks-more",
+            about: "Uplink was installed when it asked for one network line less. After this update it asks for that line, so it starts off until the user decides.",
+            states: &[],
+            build: update_asks_more,
+        },
+        Scenario {
             name: "gmail-overview-import-waiting",
             about: "Move waits on the user's mail import at Proton, and Accounts is in progress with part of the checklist handled.",
             states: &["gmail-overview-import-waiting"],
@@ -209,6 +233,85 @@ fn move_filters_step(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// Forwarding on in Gmail, keeping a copy there (GM-11).
+fn forwarding_on(core: &Core) -> Result<(), CoreError> {
+    super::scenarios::gmail_move_ready(core)?;
+    let ctx = core.context(UPLINK)?;
+    for step in [
+        gmail::ForwardStep::Added,
+        gmail::ForwardStep::Confirmed,
+        gmail::ForwardStep::OnKeepingCopy,
+    ] {
+        gmail::forward_step(&ctx, step)?;
+    }
+    Ok(())
+}
+
+/// A Takeout with no filters file, so Filters and labels sends the user to Gmail's settings (GM-12).
+fn filters_none(core: &Core) -> Result<(), CoreError> {
+    super::scenarios::gmail_prepare_started(core)?;
+    let path = core.data_dir().join("Takeout-no-filters.zip");
+    let mut built = super::takeout::build(super::takeout::Profile::Tiny, crate::DEFAULT_SEED);
+    built
+        .files
+        .retain(|(name, _)| name != super::takeout::FILTERS);
+    super::takeout::write_zip(&built, &path)
+        .map_err(|err| CoreError::Io(std::io::Error::other(err)))?;
+    core.note_file(UPLINK, gmail::FILE_KEY, &path)?;
+    let ctx = core.context(UPLINK)?;
+    gmail::read_takeout(&ctx, &mut || false)?;
+    gmail::pick_provider(&ctx, "proton")?;
+    if let Some(message) = gmail::use_address(&ctx, "you@proton.example.net")?.refused {
+        return Err(refused(message));
+    }
+    core.set_journey_place(UPLINK, "move", "")?;
+    Ok(())
+}
+
+/// The backup done and Gmail not yet retired, so Retire offers dormant or delete (GM-22, GM-23).
+fn backup_done(core: &Core) -> Result<(), CoreError> {
+    super::scenarios::gmail_retire_ready(core)?;
+    gmail::set_backup(&core.context(UPLINK)?, gmail::BackupState::Done)?;
+    core.set_journey_place(UPLINK, "finish", "retire")?;
+    Ok(())
+}
+
+/// Uplink as an older version: the same plugin, asking for its last network line less.
+struct OlderUplink {
+    inner: gmail::Uplink,
+    manifest: freeorbit_plugin_api::Manifest,
+}
+
+impl freeorbit_plugin_api::Plugin for OlderUplink {
+    fn manifest(&self) -> &freeorbit_plugin_api::Manifest {
+        &self.manifest
+    }
+
+    fn migrations(&self) -> &'static [freeorbit_plugin_api::Migration] {
+        self.inner.migrations()
+    }
+}
+
+/// Installed through the older version, so this one shows its new line in the catalog (APP-05).
+fn update_asks_more(core: &Core) -> Result<(), CoreError> {
+    core.accept_privacy()?;
+    let inner = gmail::Uplink::new();
+    let mut manifest = freeorbit_plugin_api::Plugin::manifest(&inner).clone();
+    manifest
+        .hosts
+        .pop()
+        .ok_or_else(|| refused("Uplink asks for a network line"))?;
+    let older: std::sync::Arc<dyn freeorbit_plugin_api::Plugin> =
+        std::sync::Arc::new(OlderUplink { inner, manifest });
+    let then = Core::open(
+        core.data_dir(),
+        vec![older],
+        std::sync::Arc::new(freeorbit_core::MemorySecrets::default()),
+    )?;
+    then.install(UPLINK, &[])?;
+    Ok(())
+}
+
 fn overview_import_waiting(core: &Core) -> Result<(), CoreError> {
     small_with_provider(core, FILE_PROVIDER, NEW_ADDRESS)?;
     save(core, MoveItem::Mail, "mail.mbox")?;
@@ -248,6 +351,17 @@ mod tests {
         for scenario in all() {
             build(scenario.name);
         }
+    }
+
+    #[test]
+    fn the_update_holds_uplink_off_until_its_new_line_is_accepted() {
+        let (dir, core) = build("gmail-update-asks-more");
+        drop(core);
+        let core = crate::open(dir.path()).unwrap();
+        let plugins = core.plugins().unwrap();
+        let uplink = plugins.iter().find(|p| p.manifest.id == UPLINK).unwrap();
+        assert!(uplink.installed && !uplink.enabled);
+        assert_eq!(uplink.new_lines.len(), 1);
     }
 
     #[test]

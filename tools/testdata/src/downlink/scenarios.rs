@@ -97,6 +97,18 @@ pub fn all() -> Vec<Scenario> {
             build: residence_uncovered,
         },
         Scenario {
+            name: "downlink-letter-offered",
+            about: "The UK. Brightcart was sent with Rhea's details, and Streamly's first letter is started with no details, so its letter offers Brightcart's.",
+            states: &[],
+            build: letter_offered,
+        },
+        Scenario {
+            name: "downlink-by-hand",
+            about: "Lives in Switzerland, which is not covered, and a request to Streamly is kept by hand: no template and no due date.",
+            states: &[],
+            build: by_hand,
+        },
+        Scenario {
             name: "downlink-handover-received",
             about: "The UK, with Bright Kettle added by hand, then D5's payload 1 from Uplink: 16 services, some matched to the list and some asking for a contact (uplink-handover-received).",
             states: &["uplink-handover-received"],
@@ -446,6 +458,36 @@ pub(super) fn ai_on(core: &Core) -> Result<(), CoreError> {
     wait_mixed(core)?;
     streamly_letter(core)?;
     core.set_assistant_on(true)?;
+    core.set_journey_place(DOWNLINK, "requests", "")?;
+    Ok(())
+}
+
+/// Streamly's first letter, with rights and no details, after Brightcart was sent with some (DR-07).
+fn letter_offered(core: &Core) -> Result<(), CoreError> {
+    live_in(core, "GB", None)?;
+    sent_with(core, "Brightcart", "2026-03-30", &[])?;
+    let company = own_company(core, "Streamly", "privacy@streamly.test")?;
+    let ctx = core.context(DOWNLINK)?;
+    let today = fixed(TODAY);
+    let id = downlink::start_request(&ctx, company, today)?;
+    downlink::set_rights(
+        &ctx,
+        id,
+        &[downlink::RightId::Access, downlink::RightId::Erasure],
+        "",
+        today,
+    )?;
+    core.set_journey_place(DOWNLINK, "requests", "")?;
+    Ok(())
+}
+
+/// A request in a country no law here covers, so it is kept by hand (DR-02).
+fn by_hand(core: &Core) -> Result<(), CoreError> {
+    residence_uncovered(core)?;
+    let company = own_company(core, "Streamly", "privacy@streamly.test")?;
+    let ctx = core.context(DOWNLINK)?;
+    let id = downlink::start_request(&ctx, company, fixed(TODAY))?;
+    downlink::set_rights(&ctx, id, &[downlink::RightId::Access], "", fixed(TODAY))?;
     core.set_journey_place(DOWNLINK, "requests", "")?;
     Ok(())
 }
