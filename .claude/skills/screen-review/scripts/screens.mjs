@@ -24,10 +24,15 @@
 //   node screens.mjs --check              the list covers every frame and scenario (no app; in pnpm check)
 //
 // pictures: --wide --narrow --stress
+//
+//   --jobs N   shoot on N apps at once, each on its own virtual display
+//              (kwin_wayland --virtual), off the user's screen. The default is
+//              one a core, up to 8. --jobs 1 shoots on the user's screen.
 
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -98,8 +103,11 @@ function readAccepted() {
   return existsSync(ACCEPTED) ? migrate(JSON.parse(readFileSync(ACCEPTED, "utf8"))) : {};
 }
 
+let instance = 0;
+
 function app(...args) {
-  const res = spawnSync("node", [APP, ...args], { cwd: REPO, encoding: "utf8" });
+  const env = { ...process.env, FREEORBIT_AGENT_INSTANCE: String(instance) };
+  const res = spawnSync("node", [APP, ...args], { cwd: REPO, encoding: "utf8", env });
   return { ok: res.status === 0, out: `${res.stdout ?? ""}${res.stderr ?? ""}` };
 }
 
@@ -126,17 +134,37 @@ function framePicture(name) {
   return null;
 }
 
-/** Start the app on the scenario at a size, walk the steps, and save the last picture. */
-function shoot(reach, size, look, last, out) {
-  app("stop");
-  const start = ["start", "--fresh", "--scenario", reach.scenario];
+/** The steps that put a look on the open page. */
+export function lookStep(look) {
+  return `eval Object.assign(document.documentElement.dataset,${JSON.stringify(look)}) && 1`;
+}
+
+/**
+ * One session's steps: walk the Reach once, take the default picture, then put
+ * the stress look on the same page and take it again. A look is drawing only,
+ * so the page needs no second walk (pictures matched the old way, 2026-11-09).
+ */
+export function sessionSteps(reach, looks, last, outs) {
+  const steps = [...reach.steps];
+  looks.forEach((look, at) => {
+    // The look's colors and corners ease in, so the picture waits for them to finish.
+    if (look) steps.push(lookStep(look), "wait 300");
+    steps.push(`${last} ${outs[at]}`);
+  });
+  return steps;
+}
+
+/**
+ * Start the app on the scenario at a size, walk the steps once, and save a
+ * picture for each look. The app restarts on each start, but Vite stays up for
+ * the run, and the scenario is built once into the run's cache.
+ */
+function shoot(reach, size, looks, last, outs, cache) {
+  const start = ["start", "--fresh", "--scenario", reach.scenario, "--cache", cache];
   if (size) start.push("--size", size);
   const started = app(...start);
   if (!started.ok) return `could not start: ${started.out.trim().split("\n").pop()}`;
-  const steps = [...reach.steps];
-  // The look goes on after the first step, once the page that the steps start from is open.
-  if (look) steps.splice(1, 0, `eval Object.assign(document.documentElement.dataset,${JSON.stringify(look)}) && 1`);
-  const ran = app("run", ...steps, `${last} ${out}`);
+  const ran = app("run", ...sessionSteps(reach, looks, last, outs));
   if (!ran.ok) {
     const lines = ran.out.trim().split("\n");
     return `a step failed: ${lines.find((line) => line.startsWith("FAIL")) ?? lines.pop()}`;
@@ -163,7 +191,7 @@ function pick(args, screens) {
     if (!stories) throw new Error(`no chunk ${args[at + 1]} in the build order or the done list`);
     return screens.filter((screen) => screen.stories.some((story) => stories.includes(story)));
   }
-  const names = args.filter((arg) => !arg.startsWith("--"));
+  const names = args.filter((arg, at) => !arg.startsWith("--") && args[at - 1] !== "--jobs");
   if (names.length > 0) {
     const unknown = names.filter((name) => !screens.some((screen) => screen.name === name));
     if (unknown.length) throw new Error(`no screen called ${unknown.join(", ")} in any screens.md`);
@@ -172,7 +200,125 @@ function pick(args, screens) {
   return null;
 }
 
-function run(args) {
+/** Where a screen's pictures go in this run. */
+function picturePaths(name, shots) {
+  return Object.fromEntries(shots.map((shot) => [shot, join(LATEST, `${name}-${shot}.png`)]));
+}
+
+/** Shoot one screen's pictures, one session per size. The problem, or null. */
+function shootScreen(screen, shots, cache) {
+  const reach = parseReach(screen.reach);
+  const paths = picturePaths(screen.name, shots);
+  for (const old of [...Object.values(paths), join(LATEST, `${screen.name}-pair.png`)]) rmSync(old, { force: true });
+  for (const size of SIZES) {
+    const mine = shots.filter((shot) => shot.startsWith(`${size}-`));
+    if (mine.length === 0) continue;
+    const looks = mine.map((shot) => (shot.endsWith("-stress") ? STRESS : null));
+    const problem = shoot(reach, size === "narrow" ? "800x560" : null, looks, size === "narrow" ? "page" : "shot", mine.map((shot) => paths[shot]), cache);
+    if (problem) return problem;
+  }
+  return null;
+}
+
+/** Whether kwin_wayland is on the PATH, for the virtual displays. */
+function kwinFound() {
+  return spawnSync("sh", ["-c", "command -v kwin_wayland"]).status === 0;
+}
+
+/**
+ * --jobs N, the apps that shoot at once, each on its own virtual display.
+ * Without it, one app a core up to 8, which measured fastest on 8 cores
+ * (2026-11-09: 8 and 10 tied), or 1 on the user's screen when kwin_wayland is
+ * missing. --jobs 1 shoots on the user's screen, to watch.
+ */
+export function jobsOf(args, cores = availableParallelism(), hasKwin = kwinFound()) {
+  const at = args.indexOf("--jobs");
+  if (at < 0) return hasKwin ? Math.max(1, Math.min(8, cores)) : 1;
+  const jobs = Number(args[at + 1]);
+  if (!Number.isInteger(jobs) || jobs < 1 || jobs > 16) throw new Error("usage: --jobs N, from 1 to 16");
+  return jobs;
+}
+
+/**
+ * The screens split into N lists of about the same length, for N apps. The
+ * list is cut in order of scenario, so screens on one scenario stay together
+ * and each app builds a scenario at most once in its own cache.
+ */
+export function splitScreens(screens, jobs) {
+  const sorted = [...screens].sort((a, b) => parseReach(a.reach).scenario.localeCompare(parseReach(b.reach).scenario));
+  const size = Math.ceil(sorted.length / jobs);
+  const lists = [];
+  for (let at = 0; at < sorted.length; at += size) lists.push(sorted.slice(at, at + size));
+  return lists;
+}
+
+/**
+ * A virtual KWin display for one parallel app, off the user's screen, as a
+ * user unit with a memory cap. Its socket, its unit, or the problem.
+ */
+function virtualDisplay(id) {
+  const unit = `freeorbit-agent-display-${id}`;
+  const socket = `freeorbit-shot-${id}`;
+  spawnSync("systemctl", ["--user", "stop", unit]);
+  const started = spawnSync("systemd-run", [
+    "--user", `--unit=${unit}`, "--collect", "--quiet", "-p", "MemoryMax=1G",
+    "kwin_wayland", "--virtual", "--socket", socket, "--width", "1300", "--height", "820", "--no-lockscreen", "--no-global-shortcuts",
+  ], { encoding: "utf8" });
+  if (started.status !== 0) return { problem: `no virtual display: ${started.stderr.trim()} (needs kwin_wayland)` };
+  const path = join(process.env.XDG_RUNTIME_DIR ?? "/run/user/1000", socket);
+  for (let i = 0; i < 50 && !existsSync(path); i++) spawnSync("sleep", ["0.1"]);
+  if (!existsSync(path)) return { problem: `the virtual display ${socket} did not start` };
+  return { socket, unit };
+}
+
+/** Shoot every screen, on N apps at once, each its own worker process. Each screen's problem, or null. */
+async function shootAll(screens, shots, cache, jobs) {
+  if (jobs === 1) return Object.fromEntries(screens.map((screen) => [screen.name, shootScreen(screen, shots, cache)]));
+  const lists = splitScreens(screens, jobs);
+  // Vite is shared, so it is up before the apps start, or each would start its own.
+  const vite = app("vite");
+  if (!vite.ok) return Object.fromEntries(screens.map((screen) => [screen.name, `Vite did not start: ${vite.out.trim()}`]));
+  const results = await Promise.all(
+    lists.map((list, at) => {
+      const job = join(OUT, `job-${at + 1}.json`);
+      writeFileSync(job, JSON.stringify({ names: list.map((screen) => screen.name), shots, cache: join(cache, String(at + 1)) }));
+      // Each app gets its own virtual display, since a window another covers is not painted.
+      const display = virtualDisplay(at + 1);
+      if (display.problem) return Object.fromEntries(list.map((screen) => [screen.name, display.problem]));
+      return new Promise((done) => {
+        const child = spawn("node", [fileURLToPath(import.meta.url), "--worker", job], {
+          cwd: REPO,
+          env: { ...process.env, FREEORBIT_AGENT_INSTANCE: String(at + 1), WAYLAND_DISPLAY: display.socket },
+          stdio: ["ignore", "pipe", "inherit"],
+        });
+        let out = "";
+        child.stdout.on("data", (chunk) => (out += chunk));
+        child.on("close", () => {
+          rmSync(job, { force: true });
+          spawnSync("systemctl", ["--user", "stop", display.unit]);
+          try {
+            done(JSON.parse(out));
+          } catch {
+            done(Object.fromEntries(list.map((screen) => [screen.name, `worker ${at + 1} stopped: ${out.trim().split("\n").pop()}`])));
+          }
+        });
+      });
+    }),
+  );
+  return Object.assign({}, ...results);
+}
+
+/** A worker: shoot its list on its own app, and print each screen's problem as JSON. */
+function worker(file) {
+  instance = Number(process.env.FREEORBIT_AGENT_INSTANCE ?? 0);
+  const { names, shots, cache } = JSON.parse(readFileSync(file, "utf8"));
+  const screens = allScreens().filter((screen) => names.includes(screen.name));
+  const problems = Object.fromEntries(screens.map((screen) => [screen.name, shootScreen(screen, shots, cache)]));
+  app("stop");
+  process.stdout.write(JSON.stringify(problems));
+}
+
+async function run(args) {
   const screens = allScreens();
   const mode = args.includes("--deep") ? "deep" : args.includes("--light") ? "light" : null;
   const picked = pick(args, screens);
@@ -194,20 +340,23 @@ function run(args) {
   const toRead = [];
   const failed = [];
   const notReached = [];
+  // The test-data tool is built once, so each start calls it without cargo.
+  const built = spawnSync("cargo", ["build", "--quiet", "-p", "freeorbit-testdata"], { cwd: REPO, encoding: "utf8" });
+  if (built.status !== 0) throw new Error(`could not build freeorbit-testdata:\n${built.stderr}`);
+  // Each scenario is built once for the run, and copied for each start.
+  const cache = join(OUT, "scenarios");
+  rmSync(cache, { recursive: true, force: true });
+  mkdirSync(cache, { recursive: true });
+  app("stop");
+  const reached = [];
   for (const screen of picked) {
-    const reach = parseReach(screen.reach);
-    if (!reach) {
-      notReached.push(`${screen.name} (${screen.reach})`);
-      continue;
-    }
-    const paths = Object.fromEntries(shots.map((shot) => [shot, join(LATEST, `${screen.name}-${shot}.png`)]));
-    for (const old of [...Object.values(paths), join(LATEST, `${screen.name}-pair.png`)]) rmSync(old, { force: true });
-    let problem = null;
-    for (const shot of shots) {
-      const [size, look] = shot.split("-");
-      problem = shoot(reach, size === "narrow" ? "800x560" : null, look === "stress" ? STRESS : null, size === "narrow" ? "page" : "shot", paths[shot]);
-      if (problem) break;
-    }
+    if (parseReach(screen.reach)) reached.push(screen);
+    else notReached.push(`${screen.name} (${screen.reach})`);
+  }
+  const problems = await shootAll(reached, shots, cache, jobsOf(args));
+  for (const screen of reached) {
+    const paths = picturePaths(screen.name, shots);
+    const problem = problems[screen.name];
     if (problem) {
       failed.push(`${screen.name}: ${problem}`);
       continue;
@@ -227,6 +376,7 @@ function run(args) {
     toRead.push({ name: screen.name, why: reason, pictures, framed: Boolean(frame) });
   }
   app("stop");
+  rmSync(cache, { recursive: true, force: true });
   writeFileSync(join(LATEST, "hashes.json"), JSON.stringify(latest, null, 1));
   writeFileSync(TO_READ, JSON.stringify(toRead, null, 1));
   writeFileSync(RUN, JSON.stringify({ mode, shots, failed: failed.length }, null, 1));
@@ -305,14 +455,15 @@ function main() {
   if (args.includes("--accept")) return accept();
   if (args.includes("--defer")) return defer();
   if (args.includes("--sheets")) return sheets();
-  run(args);
+  if (args.includes("--worker")) return worker(args[args.indexOf("--worker") + 1]);
+  return run(args);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  try {
-    main();
-  } catch (err) {
-    console.error(err.message);
-    process.exit(1);
-  }
+  Promise.resolve()
+    .then(main)
+    .catch((err) => {
+      console.error(err.message);
+      process.exit(1);
+    });
 }

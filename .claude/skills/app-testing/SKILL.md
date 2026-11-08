@@ -36,7 +36,7 @@ A Rust command change shows up in the TypeScript only after `cargo test --worksp
 
 ## 2. Run and look
 
-The window always opens on the user's screen, so they can watch every run, scan, and screen check. There is no hidden display.
+The window opens on the user's screen, so they can watch every run and scan. The one exception is a screen review's parallel apps, which `screen-review` puts on virtual displays: `FREEORBIT_AGENT_INSTANCE=N` gives an app its own state, data folder, unit, and inspector port (9333 + N), with Vite shared, and `start --cache <dir>` builds each scenario once into that folder for a run of many starts.
 
 ```bash
 env -u CARGO_TARGET_DIR cargo build -p freeorbit-desktop   # all permission; must land in target/

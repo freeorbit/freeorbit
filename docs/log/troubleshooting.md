@@ -442,3 +442,21 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** Snapping spacing to tokens turned `var(--header-end-gap, 0px)` into `var(--header-end-gap, 0)` inside a `calc()`. A unitless `0` cannot be added to a length, so the whole `padding` declaration was dropped as invalid, with no error.
 - **Fix.** The fallback is `0px` again. A zero that is added or taken away inside `calc()` keeps its unit.
 - **Check.** `node .claude/skills/screen-review/scripts/screens.mjs app-settings` shows the page title indented from the sidebar.
+
+### Parallel screen-review apps shoot blank or half-loaded pages
+
+2026-11-09. Fixed in chunk 35h.
+
+- **Symptom.** With four apps shooting at once, some pictures were blank white, and some `page` steps failed with `window.__pageBox` undefined. One app alone never did this.
+- **Cause.** Each debug launch rewrote `bindings.ts`, even when nothing in it changed, and Vite reloaded every window it serves. Another app's start landed a reload in the middle of a shot.
+- **Fix.** The app writes the bindings only when they differ. Each parallel app also runs on its own `kwin_wayland --virtual` display, so no window covers another.
+- **Check.** `node .claude/skills/screen-review/scripts/screens.mjs --all --jobs 8` ends with no FAILED lines, and its default pictures match a `--jobs 1` run.
+
+### A mail-server scenario fails inside a private mount
+
+2026-11-09. Fixed in chunk 35h.
+
+- **Symptom.** In a parallel screen review, ten scenarios that start GreenMail failed with `cannot set up namespace using "/usr/bin/newuidmap"`.
+- **Cause.** A second app sees its data at the first app's path through `PrivateUsers=yes` and `BindPaths`. Podman cannot make its own user namespace inside that one.
+- **Fix.** Scenarios are built outside the mount, at the shared path, one app at a time under a lock, then copied to the app's own folder. Only the app itself runs in the mount.
+- **Check.** The same `--all --jobs 8` run shoots `gm-overview-waiting` and `gmail-move-folder-failed`.

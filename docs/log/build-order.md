@@ -34,7 +34,6 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 35h. Faster screen review | None (tooling) | App | Measure where a deep screen review's time goes, then build each scenario once and reuse a session across a screen's pictures, and run several app instances at once only if the numbers still call for it. | None | Not started | After 35e, before 35f (2026-11-09). Ken asked after the 35e deep run took about 34 minutes. |
 | 35f. A stand-in model for screens | APP-12 to APP-17, GM-29 | App | The plugin tests' stub model as a `freeorbit-testdata model start` command, as GreenMail's, with scripted answers, and the scenarios that point the assistant at it, so the 12 assistant screens are reached. | None | Not started | After 35e (2026-11-09). |
 | 35g. Live and system states | APP-18, APP-20, APP-21, GM-07, GM-10, GM-26 | App | The screens a live server or the system holds: GreenMail-backed mail states, a local update feed, the file pickers through their stubs, and a missing data folder. | None | Not started | After 35f (2026-11-09). |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over the themes and preferences, Breeze as the first look, community looks and themes as checked data in the catalog, and the theme author's format and check. | None | Not started | Waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43, added 2026-11-08. The analysis and conventions are done (theming.md); 36a and 36b come first. |
