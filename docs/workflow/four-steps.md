@@ -1,6 +1,11 @@
+<!-- From the freeorbit-workflow kit's docs/workflow/four-steps.md. Change this project's parts in place, between their wf:local lines; change the rest in the kit, then run wf docs sync. -->
 # Four steps
 
-Freeorbit is built in four steps. The same four steps apply to the app as a whole and again to each plugin. Finish a step before starting the next one for that area.
+The project is built in four steps, and each area goes through them on its own. The areas are listed in `areas` in `.workflow/config.json`. Finish a step before starting the next one for that area.
+
+<!-- wf:local areas -->
+Freeorbit's areas are the app as a whole and each plugin.
+<!-- /wf:local areas -->
 
 ## The four steps
 
@@ -10,60 +15,83 @@ Who the user is, what they are trying to finish, and the path they take. Written
 
 ### Step 2. Design frames
 
-Screens and interaction for the stories from Step 1. Each screen is an HTML frame in [docs/design/frames](../design/frames), rendered to a PNG that the designer reviews. See [frames.md](../design/frames.md). Design follows the stories. It does not invent a new journey.
+Screens and interaction for the stories from Step 1, drawn as frames that the designer reviews. Design follows the stories. It does not invent a new journey.
+
+<!-- wf:local step-2 -->
+Each screen is an HTML frame in [docs/design/frames](../design/frames), rendered to a PNG. See [frames.md](../design/frames.md).
 
 Every screen works at every window size from 800 by 560 up (APP-25). Each frame renders at 1280 by 800, and the checker opens it at both sizes before the frame is handed over. The rules are in [design-system.md](../design/design-system.md#every-size-of-window-app-25).
+<!-- /wf:local step-2 -->
 
 ### Step 3. Architecture
 
-Where code lives, how a plugin is loaded, how the frontend and backend of a plugin talk, and the tech stack. Open questions from Step 1 get answered here, or get an explicit "still open" with a reason. Step 3 ends by adding the area's chunks to [build-order.md](../log/build-order.md), following its checklist. It also lists each outside thing the stories need, such as a mail server, a model, a tool server, an update feed, a sign-in, a file picker, or another computer, and the chunk whose stand-in in `tools/testdata` lets a scenario reach those screens.
+Where code lives, how the parts talk, and the tech stack. Open questions from Step 1 get answered here, or get an explicit "still open" with a reason. Step 3 ends by adding the area's chunks to [build-order.md](../log/build-order.md), following its checklist. It also lists each outside thing the stories need, such as a server, a model, a sign-in, a file picker, or another computer, and the chunk whose stand-in lets a scenario reach those screens.
+
+<!-- wf:local step-3 -->
+In Freeorbit, Step 3 also says how a plugin is loaded and how the frontend and backend of a plugin talk, and the stand-ins live in `tools/testdata`.
+<!-- /wf:local step-3 -->
 
 ### Step 4. Implementation
 
 Build what Step 2 and Step 3 describe, in the order from [build-order.md](../log/build-order.md). Stories are the acceptance check. Each chunk opens with the [chunk-start check](#chunk-start), and checks the stories against the frames again while it builds.
 
-## Per plugin
+## Per area
 
-Each plugin repeats the four steps on its own:
+Each area repeats the four steps on its own. An area is not started at Step 3 because another area reached Step 3; it has its own Step 1.
+
+<!-- wf:local per-area -->
+For a plugin:
 
 1. Stories and flows for that plugin's journey.
 2. Design frames for that plugin's UI.
 3. Plugin architecture: frontend, backend, and how it uses app services (storage, accounts, permissions, optional AI). Step 3 also adds the plugin's `test-data/` folder, one file per flow area with its rules and datasets, drafted by the blind data agent from the stories and flows only. See [test-data-process.md](test-data-process.md). It ends by adding the plugin's chunks to [build-order.md](../log/build-order.md).
 4. Implementation. Each chunk builds the test data its stories need in `tools/testdata`, from that spec, and tests against what the tool writes.
-
-A plugin is not started at Step 3 because the app reached Step 3. The plugin has its own Step 1.
+<!-- /wf:local per-area -->
 
 ## Steps can be revisited
 
-The frames in [docs/design/frames](../design/frames) are a first pass. They are simpler than the product will be, and they change as the requirements and the understanding grow. How a redraw is judged is in the [design system](../design/design-system.md#how-a-design-changes).
+The frames are a first pass. They are simpler than the product will be, and they change as the requirements and the understanding grow.
 
 Step 2 can be reopened after Step 3 or Step 4. A return to Step 2 is followed by updating Step 3 and Step 4 for what changed. The old frames and the old architecture are not final.
 
-The same loop applies to the app and to each plugin on its own. Revising one plugin does not reopen another plugin's steps.
+The same loop applies to each area on its own. Revising one area does not reopen another area's steps.
 
 A story added to an area past its Step 3 gets a chunk row in the same pass, as in [the build order](../log/build-order.md#making-or-updating-an-areas-order). It does not wait for the next chunk start.
 
-When a frame, story, or architecture note changes, update the matching doc in the same pass. That is the screen list, [frames.md](../design/frames.md) if the file layout changes, and [decisions.md](../log/decisions.md) only when something is actually agreed.
+When a frame, story, or architecture note changes, update the matching doc in the same pass: the area's screen list, the frames doc if the file layout changes, and [decisions.md](../log/decisions.md) only when something is actually agreed.
+
+<!-- wf:local revisit -->
+The frames live in [docs/design/frames](../design/frames), and how a redraw is judged is in the [design system](../design/design-system.md#how-a-design-changes). The screen list is the area's `design/screens.md`, and the frames doc is [frames.md](../design/frames.md).
+<!-- /wf:local revisit -->
 
 ## Chunk start
 
-Before anything in a chunk is built, run `pnpm doc:facts status` for where things stand, and start the chunk's branch, such as `uplink/chunk-21-scan`, as in [branches.md](branches.md). Then:
+Before anything in a chunk is built, run `npx wf doc:facts status` for where things stand, and start the chunk's branch, as in [branches.md](branches.md). Then, in order:
 
-1. Check the stories against the frames, below.
-2. Run `cargo run -p freeorbit-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta. Then run `journeys <plugin-id> --chunks <this>,<next>`: a journey state or a stored fixture with no scenario is built in this chunk.
-3. Put any story added or changed since the last chunk start into the [build order](../log/build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
-4. If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told. The chunk that first uses an outside thing also builds its stand-in in `tools/testdata`, so the app can reach the screens behind it, as GreenMail and the stand-in model do. A test-only stub is not enough.
-5. Run `node .claude/skills/screen-review/scripts/screens.mjs --gate <this>`: it lists each frame showing this chunk's stories that no Reach opens. Each one is reached in this chunk, or, with the designer's yes in the questions below, waits on a later chunk named in its Reach.
-6. Before building a guard, a check, a tool, or test data to make a check easier, say what it protects, what it costs, and what would show it is not worth keeping. Put it to the owner with the questions below.
-7. Ask once, in one set of questions, each to the role that owns it: each drift with its suggested fix, each frame to leave for a later chunk, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
+- Check the stories against the frames, below.
+- Put any story added or changed since the last chunk start into the [build order](../log/build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
+- If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told. The chunk that first uses an outside thing also builds its stand-in, so a scenario can reach the screens behind it. A test-only stub is not enough.
+
+<!-- wf:local chunk-start -->
+- Run `cargo run -p freeorbit-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta. Then run `journeys <plugin-id> --chunks <this>,<next>`: a journey state or a stored fixture with no scenario is built in this chunk. Ask about each spec edit and each proposed test-data rule with the questions below.
+- Freeorbit's stand-ins are in `tools/testdata`, as GreenMail and the stand-in model are.
+- Run `node .claude/skills/screen-review/scripts/screens.mjs --gate <this>`: it lists each frame showing this chunk's stories that no Reach opens. Each one is reached in this chunk, or, with the designer's yes in the questions below, waits on a later chunk named in its Reach.
 
 Story edits during Steps 1 and 2 only make stories stale. They do not start the test-data designer.
+<!-- /wf:local chunk-start -->
+
+- Before building a guard, a check, a tool, or test data to make a check easier, say what it protects, what it costs, and what would show it is not worth keeping. Put it to the owner with the questions below.
+- Ask once, in one set of questions, each to the role that owns it: each drift with its suggested fix, each change to the build order, and each question the steps above raised. Work that depends on none of the answers can go on.
 
 ## Chunk end
 
-Before the commit proposal, run `pnpm check --all` once. Then run the `code-review-ledger` skill in diff mode, and once its accepted findings are fixed, if UI files or frames changed, the `screen-review` skill, never at the same time. The reviewer picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review-findings.md), and asks the reviewer once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). The reviewer can also ask for a full review at any time.
+Before the commit proposal, run the project's full check once. Then run the `code-review-ledger` skill in diff mode. The reviewer picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the scans and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review-findings.md), and asks the reviewer once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). The reviewer can also ask for a full review at any time.
+
+<!-- wf:local chunk-end -->
+In Freeorbit the full check is `pnpm check --all`. Once the code review's accepted findings are fixed, if UI files or frames changed, run the `screen-review` skill, never at the same time as the code review.
 
 The screen review asks the designer for a light run, a deep run, or a deferral, and then which pictures to take: Default (wide), Narrow (the whole page), and the Stress look on top of either. A light run reads the screens a change reaches on its own; a deep run also reads those reached through shared code. Read every listed screen, and fix or record each difference before the commit. A difference the designer accepts goes in the frame or in `decisions.md`, never only in the code. A new frame or scenario gets its Reach row in `screens.md` in the same change, and `pnpm check` fails without it. A frame nothing reaches yet says which chunk will: `none, <chunk>: <reason>`, or `cannot: <reason>` for a state run steps cannot hold, such as a hover. `pnpm check` fails a `none` with no chunk, or one whose chunk is done. Before the code review, `screens.mjs --gate <chunk>` must pass: every frame showing the chunk's stories is reached, or waits on a later chunk the designer agreed to. A frame shared by two chunks is reached by the first to end, or handed to the later one. While building, check each screen on its own as soon as it renders.
+<!-- /wf:local chunk-end -->
 
 Then move the chunk's row in [build-order.md](../log/build-order.md#chunks): to Waiting if something about the chunk is left to check, or to [chunks-done.md](../log/chunks-done.md) if not.
 
@@ -75,11 +103,14 @@ If the chunk wasted real effort, add a row to [efficiency-log.md](../log/efficie
 
 Stories and frames drift apart as both grow. Each chunk checks them in both directions, at its start and again while the screen is built and compared to its frame:
 
-- A story or acceptance line with no frame showing it. For example, GM-15 lets the user reorder, but no frame showed how.
+- A story or acceptance line with no frame showing it. For example, a story lets the user reorder, but no frame shows how.
 - A frame element with no story behind it. For example, a button, filter, count, or state that no acceptance line asks for.
 - A frame and a story that disagree, in wording, order, or behavior.
 - A flow step with no screen, or a screen no flow reaches.
+
+<!-- wf:local drift -->
 - The AI-off path. Every story works with the assistant off, so its frame has to show that state too.
+<!-- /wf:local drift -->
 
 When the check finds a drift, stop the part of the chunk that depends on it. Tell the designer what drifted, with the story ID and the frame name, and ask how to close it. Suggest one fix and say why: draw a frame, change the story, or drop the element. Do not settle it by building a guess. Work that does not depend on it can go on.
 

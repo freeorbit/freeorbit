@@ -1,3 +1,4 @@
+<!-- From the freeorbit-workflow kit's docs/workflow/ai-tools.md. Change this project's parts in place, between their wf:local lines; change the rest in the kit, then run wf docs sync. -->
 # Claude Code and OpenCode
 
 Claude Code and OpenCode use the same project instructions, skills, and agent prompts. Both stay configured all the time; there is no mode switch and no need to rewrite files when changing tools.
@@ -7,17 +8,17 @@ Claude Code and OpenCode use the same project instructions, skills, and agent pr
 | What | Canonical source | Compatibility layer |
 | --- | --- | --- |
 | Project instructions | `AGENTS.md` | `CLAUDE.md` imports it with `@AGENTS.md`. OpenCode discovers it directly. |
-| Skills and supporting scripts | The kit's plugins, and `.claude/skills/` for Freeorbit's own | Claude Code loads the kit as plugins and `.claude/skills/` directly. OpenCode reads both through the `skills` paths in `opencode.json`. Do not copy skills to `.opencode/skills/`. |
-| Subagents | The kit's plugins, and `.claude/agents/` for Freeorbit's own | `pnpm ai:sync` generates native OpenCode agents in `.opencode/agents/` from both. |
-| Slash commands | A skill with `disable-model-invocation: true` | `pnpm ai:sync` generates a wrapper in `.opencode/commands/` that loads it. A hand-written wrapper, such as `make-test-files.md`, stays as it is. |
+| Skills and supporting scripts | The kit's plugins, and `.claude/skills/` for the project's own | Claude Code loads the kit as plugins and `.claude/skills/` directly. OpenCode reads both through the `skills` paths in `opencode.json`. Do not copy skills to `.opencode/skills/`. |
+| Subagents | The kit's plugins, and `.claude/agents/` for the project's own | `npx wf ai:sync` generates native OpenCode agents in `.opencode/agents/` from both. |
+| Slash commands | A skill with `disable-model-invocation: true` | `npx wf ai:sync` generates a wrapper in `.opencode/commands/` that loads it. A hand-written wrapper, such as `make-test-files.md`, stays as it is. |
 | Settings, permissions, hooks, and model providers | Tool-specific configuration | Keep these native; their schemas and behavior are not interchangeable. |
 | Current task handoff | Written from the current conversation | `.cache/agent-handoff.md` is local and gitignored. |
 
 The generated files under `.opencode/agents/` are committed so a fresh checkout or worktree works without a setup step. Never edit them directly. After changing a canonical agent, run:
 
 ```sh
-pnpm ai:sync
-pnpm ai:check
+npx wf ai:sync
+npx wf ai:check
 ```
 
 `ai:sync` is the kit's `wf ai:sync`. It also removes a generated file whose source is gone, and stops on a hand-written file it would replace. It refuses an agent defined both in `.claude/agents/` and in the kit, because Claude Code would quietly prefer the project copy. `ai:check` fails on any of these without writing.
@@ -36,9 +37,12 @@ The generic workflow is moving into the `freeorbit-workflow` kit, a public MIT r
 | Claude Code | The `core` plugin, from the marketplace in the committed `.claude/settings.json`, at the same tag |
 | OpenCode | The `skills` path in the committed `opencode.json` |
 
-- **Settings.** `.workflow/config.json` holds Freeorbit's paths, story prefixes, loose docs, and extensions. `npx wf config` prints every setting with the reason for its default.
+- **Settings.** `.workflow/config.json` holds the project's paths, areas, scopes, loose docs, scans, and extensions. `npx wf config` prints every setting with the reason for its default.
+- **Workflow docs.** Each doc in `docs/workflow/` that starts with a "From the freeorbit-workflow kit" line is written by `npx wf docs sync`. The project's own parts sit between a `wf:local` pair and are edited in place; the rest changes in the kit. `doc:check` fails an edit outside the parts.
 - **Who decides.** The block in `AGENTS.md` is written from `people` and `decisions` in `.workflow/config.json`. After changing either, run `npx wf roles --write`; `doc:check` fails a stale block.
+<!-- wf:local ci -->
 - **CI.** The repo is public, so `pnpm install` fetches the kit with no key. No CI job runs a kit command yet.
+<!-- /wf:local ci -->
 - **A new version** is a new tag in the kit. Change the tag in `package.json` and `.claude/settings.json` together, then run `pnpm install`.
   - Claude Code keeps the old plugin until the marketplace is added again at the new tag: `claude plugin marketplace add "freeorbit/freeorbit-workflow#<tag>" --scope project`, then `claude plugin update core@freeorbit-workflow --scope project`. Changing the `ref` alone does not update it.
 
