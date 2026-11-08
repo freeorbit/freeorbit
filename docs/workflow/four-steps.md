@@ -71,11 +71,11 @@ Before anything in a chunk is built, run `npx wf doc:facts status` for where thi
 - Check the stories against the frames, below.
 - Put any story added or changed since the last chunk start into the [build order](../log/build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
 - If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told. The chunk that first uses an outside thing also builds its stand-in, so a scenario can reach the screens behind it. A test-only stub is not enough.
+- With the design plugin's screen review, run `npx wf screens --gate <this>`. It lists each frame showing this chunk's stories that no Reach opens. Each one is reached in this chunk, or, with the designer's yes in the questions below, waits on a later chunk named in its Reach.
 
 <!-- wf:local chunk-start -->
 - Run `npx wf testdata stale <area> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta. Then run `npx wf testdata journeys <area> --chunks <this>,<next>`: a journey state or a stored fixture with no scenario is built in this chunk. Ask about each spec edit and each proposed test-data rule with the questions below.
 - Freeorbit's stand-ins are in `tools/testdata`, as GreenMail and the stand-in model are.
-- Run `node .claude/skills/screen-review/scripts/screens.mjs --gate <this>`: it lists each frame showing this chunk's stories that no Reach opens. Each one is reached in this chunk, or, with the designer's yes in the questions below, waits on a later chunk named in its Reach.
 
 Story edits during Steps 1 and 2 only make stories stale. They do not start the test-data designer.
 <!-- /wf:local chunk-start -->
@@ -87,10 +87,14 @@ Story edits during Steps 1 and 2 only make stories stale. They do not start the 
 
 Before the commit proposal, run the project's full check once. Then run the `code-review-ledger` skill in diff mode. The reviewer picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the scans and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review-findings.md), and asks the reviewer once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). The reviewer can also ask for a full review at any time.
 
-<!-- wf:local chunk-end -->
-In Freeorbit the full check is `pnpm check --all`. Once the code review's accepted findings are fixed, if UI files or frames changed, run the `screen-review` skill, never at the same time as the code review.
+With the design plugin's screen review, a chunk that changed UI files or frames also checks its screens:
 
-The screen review asks the designer for a light run, a deep run, or a deferral, and then which pictures to take: Default (wide), Narrow (the whole page), and the Stress look on top of either. A light run reads the screens a change reaches on its own; a deep run also reads those reached through shared code. Read every listed screen, and fix or record each difference before the commit. A difference the designer accepts goes in the frame or in `decisions.md`, never only in the code. A new frame or scenario gets its Reach row in `screens.md` in the same change, and `pnpm check` fails without it. A frame nothing reaches yet says which chunk will: `none, <chunk>: <reason>`, or `cannot: <reason>` for a state run steps cannot hold, such as a hover. `pnpm check` fails a `none` with no chunk, or one whose chunk is done. Before the code review, `screens.mjs --gate <chunk>` must pass: every frame showing the chunk's stories is reached, or waits on a later chunk the designer agreed to. A frame shared by two chunks is reached by the first to end, or handed to the later one. While building, check each screen on its own as soon as it renders.
+- Before the code review, `npx wf screens --gate <chunk>` passes: every frame showing the chunk's stories is reached, or waits on a later chunk the designer agreed to. A frame shared by two chunks is reached by the first to end, or handed to the later one.
+- Once the code review's accepted findings are fixed, run the `screen-review` skill, never at the same time as the code review, since a fix can change a screen.
+- Fix or record each difference it finds before the commit. A difference the designer accepts goes in the frame or the decisions log, never only in the code.
+
+<!-- wf:local chunk-end -->
+In Freeorbit the full check is `pnpm check --all`, which runs `pnpm screens --check`, and the gate is `pnpm -s screens --gate <chunk>`. While building, check each screen on its own as soon as it renders.
 <!-- /wf:local chunk-end -->
 
 Then move the chunk's row in [build-order.md](../log/build-order.md#chunks): to Waiting if something about the chunk is left to check, or to [chunks-done.md](../log/chunks-done.md) if not.

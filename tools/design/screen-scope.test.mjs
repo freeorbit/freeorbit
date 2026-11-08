@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { importGraph, importers, lists, reachOfFile, screenReach } from "./scope.mjs";
+import { changedLists as lists, importGraph, importers, placeOf, reachOfFile, screenReach } from "./screen-scope.mjs";
+import { parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
 
 // A small repo: a shell, two Uplink parts, an app route, and ui-kit behind a barrel.
 const files = new Map([
@@ -79,4 +80,11 @@ test("a screen on both lists is on the deep one only", () => {
   const found = lists(["plugins/uplink/ui/src/pages/move/Move.tsx", "plugins/uplink/ui/src/StepHelp.tsx"], reach, by);
   assert.deepEqual([...found.light.keys()], []);
   assert.deepEqual([...found.deep.keys()].sort(), ["gm-accounts", "gm-move", "gmail-move-paused"]);
+});
+
+test("a screen opens where its Reach's first go goes", () => {
+  assert.equal(placeOf(parseReach("downlink-wait-mixed › go #/plugins/downlink/requests › click Lumen")), "downlink|requests");
+  assert.equal(placeOf(parseReach("downlink-wait-mixed › go #/plugins/downlink")), "downlink|overview");
+  assert.equal(placeOf(parseReach("fresh › go #/settings")), "#/settings");
+  assert.equal(placeOf(parseReach("fresh › click Next")), null);
 });

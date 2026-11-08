@@ -507,3 +507,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** Every scenario kept its sign-ins for the app, even ones made against a GreenMail started for the build alone, which was gone when the app opened. And a copy started in one app session made its new folders, so the next session's copy into the same user failed on them.
 - **Fix.** A scenario keeps its sign-ins only when it names a server that lasts, the screens' GreenMail or the stand-in. The running-copy scenarios copy Inbox only, which every session adds to, and each has its own mailbox user.
 - **Check.** `node .claude/skills/screen-review/scripts/screens.mjs gm-overview-running gm-finish-done --wide --narrow` shows a copy running and no failure line.
+
+### A parallel screen review fails with "the shared data path stayed locked"
+
+2026-11-09. Fixed in K3e3, kit v0.9.0.
+
+- **Symptom.** `pnpm screens <names> --jobs 2` waited two minutes, then failed every screen with "the shared data path stayed locked; remove /tmp/freeorbit-agent/data.lock if no run is going". No lock file was there.
+- **Cause.** A second instance takes its lock by making `/tmp/freeorbit-agent/data.lock`. After a reboot `/tmp/freeorbit-agent` did not exist, since only instance 0 makes it, and a parallel run starts instances 1 and up only. Each make failed for the missing parent, not for a held lock, so it retried until the timeout.
+- **Fix.** The kit's `wf app` makes the lock's parent folder before taking the lock.
+- **Check.** With `/tmp/freeorbit-agent` removed, `pnpm screens gm-accounts app-settings dr-overview --wide --jobs 2` shoots all three.

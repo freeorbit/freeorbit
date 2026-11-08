@@ -193,5 +193,16 @@
       "target/ai-real",
       "target/tmp"
     ]
+  },
+  "screens": {
+    "scope": "tools/design/screen-scope.mjs",
+    "scenarios": "cargo run --quiet -p freeorbit-testdata -- list --tsv | cut -f3",
+    "build": "cargo build --quiet -p freeorbit-testdata",
+    "stress": {
+      "appearance": "light",
+      "corners": "round",
+      "density": "compact",
+      "textSize": "large"
+    }
   }
 }

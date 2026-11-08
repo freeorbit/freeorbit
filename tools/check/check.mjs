@@ -23,7 +23,7 @@ const STEPS = [
   { name: "docs", command: "pnpm doc:check" },
   { name: "version", command: "pnpm release:version check" },
   { name: "tools", command: "pnpm tools:test" },
-  { name: "screen list", command: "node .claude/skills/screen-review/scripts/screens.mjs --check" },
+  { name: "screen list", command: "pnpm --silent screens --check" },
   { name: "controls", command: "pnpm --silent design:controls" },
   { name: "look values", command: "pnpm --silent design:looks" },
 ];

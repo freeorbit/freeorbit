@@ -154,7 +154,12 @@ Synthetic test data, so development never uses real personal data. The process i
 
 ### `tools/design`
 
-Freeorbit's own design scripts: `icons.mjs` writes the icon sheet, `app-icon.mjs` the app icons, `controls.mjs` and `theme-audit.mjs` the control and look-value checks. Rendering, the frame checker, storyboards, and question sheets are the workflow kit's `wf design` commands, run as `pnpm design:render`, `design:check`, `design:storyboard`, and `design:annotate`. The app does not use them.
+Freeorbit's own design scripts. The app does not use them.
+
+- `icons.mjs` writes the icon sheet, and `app-icon.mjs` the app icons.
+- `controls.mjs` and `theme-audit.mjs` are the control and look-value checks.
+- `screen-scope.mjs` gives the screen review's light and deep lists from Freeorbit's import graph.
+- Rendering, the frame checker, storyboards, and question sheets are the workflow kit's `wf design` commands, run as `pnpm design:render`, `design:check`, `design:storyboard`, and `design:annotate`. The screen review is its `wf screens`, run as `pnpm screens`.
 
 ### `tools/check` and `tools/docs`
 

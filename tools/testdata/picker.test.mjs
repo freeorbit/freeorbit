@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { parseReach, placeOf } from "../../.claude/skills/screen-review/scripts/screenList.mjs";
+import { parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
+import { placeOf } from "../design/screen-scope.mjs";
 import { filterGroups, flatten, groupScenarios, partName, view } from "./picker.mjs";
 
 const screens = [

@@ -1,6 +1,6 @@
-#!/usr/bin/env node
-// Which screens a change reaches, split into a light list and a deep list.
-// See ../SKILL.md.
+// Freeorbit's screen scope for the kit's screen review (`screens.scope` in
+// .workflow/config.json, run by `wf screens scope`): which screens a change
+// reaches, split into a light list and a deep list.
 //
 // A changed file reaches a screen when the screen's page imports it, directly
 // or through others. A frame's HTML or PNG reaches that frame. The shell, the
@@ -11,21 +11,17 @@
 //   deep   a file that reaches screens in more than one place
 //
 // It reads the repo's folders, imports, and each screen's Reach, so it knows
-// no feature.
-//
-//   node scope.mjs           both lists since the last light and deep runs, and how long each takes
-//   node scope.mjs --names light|deep   only the names, one a line, for screens.mjs
+// no feature. The layout it reads is Freeorbit's: the app in apps/desktop, the
+// ui-kit and other packages in packages, and each plugin's UI in
+// plugins/<id>/ui.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
 
-import { allScreens, parseReach, placeOf, REPO } from "./screenList.mjs";
-import { readState } from "./state.mjs";
+import { parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
 
-/** One app start and its steps, at about three seconds. */
-export const SECONDS_A_SHOT = 3;
+const REPO = join(import.meta.dirname, "../..");
 const NOT_UI = /(\.test\.(ts|tsx|mjs)$|\/bindings\.ts$|\.d\.ts$)/;
 /** Files that every screen shows, whatever imports them. */
 const EVERY = /^(packages\/ui-kit\/src\/tokens\.css|apps\/desktop\/src\/[^/]+\.css|docs\/design\/frames\/shared\/)/;
@@ -247,7 +243,7 @@ function directReach(path, reach) {
 }
 
 /** The light and deep lists for these changed files, with the files that put each screen there. */
-export function lists(changed, reach, by = new Map()) {
+export function changedLists(changed, reach, by = new Map()) {
   const light = new Map();
   const deep = new Map();
   for (const path of changed) {
@@ -262,44 +258,34 @@ export function lists(changed, reach, by = new Map()) {
 
 // --- Git ----------------------------------------------------------------
 
-function git(...args) {
-  return execFileSync("git", args, { cwd: REPO, encoding: "utf8" }).split("\n").filter(Boolean);
+function git(root, ...args) {
+  return execFileSync("git", args, { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
 }
 
 /** Files changed since a commit, plus uncommitted and untracked ones. */
-export function changedSince(base) {
-  return [...new Set([...git("diff", "--name-only", base), ...git("ls-files", "--others", "--exclude-standard")])];
+export function changedSince(base, root = REPO) {
+  return [...new Set([...git(root, "diff", "--name-only", base), ...git(root, "ls-files", "--others", "--exclude-standard")])];
 }
 
-/** The light list since the last run, and the deep list since the last deep run. */
-export function currentLists() {
-  const state = readState();
-  const files = readSources();
-  const graph = importGraph(files, readPackages());
-  const reach = screenReach(allScreens(), files, graph);
+/** Where a screen opens, as "plugin|part" or an app route such as "#/settings", from its first `go`. */
+export function placeOf(reach) {
+  const go = reach?.steps.find((step) => step.startsWith("go "))?.slice(3).trim();
+  if (!go) return null;
+  const part = go.match(/^#\/plugins\/([^/?]+)\/([^/?]+)/);
+  if (part) return `${part[1]}|${part[2]}`;
+  const plugin = go.match(/^#\/plugins\/([^/?]+)$/);
+  if (plugin) return `${plugin[1]}|overview`;
+  return go;
+}
+
+/** The kit's hook: the light list since the last run, and the deep list since the last deep run. */
+export function lists({ root, state, screens }) {
+  const files = readSources(root);
+  const graph = importGraph(files, readPackages(root));
+  const reach = screenReach(screens, files, graph);
   const by = importers(graph);
-  const light = lists(changedSince(state.last), reach, by).light;
-  const sinceDeep = lists(changedSince(state.deep), reach, by);
+  const light = changedLists(changedSince(state.last, root), reach, by).light;
+  const sinceDeep = changedLists(changedSince(state.deep, root), reach, by);
   const deep = new Map([...sinceDeep.deep, ...sinceDeep.light]);
-  return { state, light, deep };
+  return { light, deep };
 }
-
-function main() {
-  const { state, light, deep } = currentLists();
-  const at = process.argv.indexOf("--names");
-  if (at >= 0) {
-    const list = process.argv[at + 1] === "deep" ? deep : light;
-    for (const name of [...list.keys()].sort()) console.log(name);
-    return;
-  }
-  const minutes = (list, shots) => (list.size ? Math.max(1, Math.round((list.size * shots * SECONDS_A_SHOT) / 60)) : 0);
-  console.log(`Light, since ${state.last.slice(0, 7)}: ${light.size} screens, about ${minutes(light, 1)} min for Default.`);
-  for (const [name, why] of [...light].sort()) console.log(`  ${name}  (${why.join(", ")})`);
-  console.log(`Deep, since ${state.deep.slice(0, 7)}: ${deep.size} screens, about ${minutes(deep, 4)} min for Default, Narrow, and Stress.`);
-  const shared = [...new Set([...deep.values()].flat())].filter((path) => ![...light.values()].flat().includes(path));
-  if (shared.length) console.log(`  reached through: ${shared.join(", ")}`);
-  if (state.lightRuns.length) console.log(`Light runs waiting: ${state.lightRuns.join("; ")}`);
-  if (state.deferred.count) console.log(`Deferred: ${state.deferred.count} times, last at ${state.deferred.at}`);
-}
-
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

@@ -25,7 +25,10 @@ import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
-import { allScreens, parseReach, placeOf } from "../../.claude/skills/screen-review/scripts/screenList.mjs";
+import { loadConfig } from "freeorbit-workflow/lib/config.mjs";
+import { allScreens, parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
+
+import { placeOf } from "../design/screen-scope.mjs";
 import { groupScenarios, pick } from "./picker.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -204,7 +207,7 @@ async function main() {
   let rl = null;
 
   if (!chosen) {
-    const screens = allScreens();
+    const screens = allScreens(REPO, loadConfig(REPO));
     // A plugin's own screen list names its groups first; another list only fills in.
     const own = (id) => (screen) => screen.file.includes(id === NO_PLUGIN ? "/docs/app/" : `/docs/plugins/${id}/`);
     const groupsOf = (id) =>

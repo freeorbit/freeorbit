@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 0d8109b on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: bddb2fc on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `bddb2fc` and uncommitted, with kit `eb4e7ef..865a2c4` and the reader tuning | 2026-11-09 | diff |
 | `0d8109b` and uncommitted, with kit `ad8a9b7..eb4e7ef` | 2026-11-09 | diff |
 | `7da5ea4..77ad32c` and uncommitted, with kit `511fc63..ad8a9b7` | 2026-11-09 | diff |
 | `bec12b1..7da5ea4` and uncommitted, with the kit v0.5.0..v0.6.0 | 2026-11-09 | diff |
@@ -34,7 +35,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-131](#mod-131) | Info | deferred | The hooks' prepare builds, caches, and starts services in one untested body | tools/testdata/app-hooks.mjs:36-92 |
 | [MOD-129](#mod-129) | Info | deferred | freeorbit.code-workspace is gitignored but still tracked | .gitignore:48, freeorbit.code-workspace:7 |
 | [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
@@ -53,11 +53,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-130](#mod-130) | Low | fixed | docs.loose still lists the deleted app-testing SKILL.md | .workflow/config.json:29 |
+| [MOD-131](#mod-131) | Info | fixed | The hooks' prepare builds, caches, and starts services in one untested body | tools/testdata/app-hooks.mjs:36-92 |
 | [CMT-027](#cmt-027) | Low | fixed | Both e2e-tester agents point at the deleted app-testing skill | .claude/agents/e2e-tester.md:24, .opencode/agents/e2e-tester.md:48 |
 | [NAME-011](#name-011) | Info | fixed | The kit's test-data-designer template still says plugin in one line | freeorbit-workflow plugins/testdata/agents/test-data-designer.md:77 |
 | [MOD-128](#mod-128) | Low | fixed | four-steps' chunk-start part runs the generator directly instead of through wf testdata | docs/workflow/four-steps.md:76 |
-| [MOD-127](#mod-127) | Low | fixed | Freeorbit's config lists the moved design-test-data skill as a loose doc | .workflow/config.json:31 |
 | [MOD-126](#mod-126) | Info | fixed | A helper sits between two imports in the kit's check.mjs | freeorbit-workflow lib/docs/check.mjs:17 |
 | [MOD-125](#mod-125) | Info | fixed | docProblems reads the project's copy two ways | freeorbit-workflow lib/docsync.mjs:57 |
 | [MOD-124](#mod-124) | Info | fixed | A bad docs.synced entry stops doc:check instead of being listed with the other problems | freeorbit-workflow lib/docsync.mjs:53 |
@@ -124,22 +123,6 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
-
-### MOD-131
-
-**The hooks' prepare builds, caches, and starts services in one untested body**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Info |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-09 |
-| Evidence | prepare holds the cache lookup, the locked build and copy, the day parse, the test-env read, and the stand-in and GreenMail starts; app-hooks.test.mjs covers only scenarioArgs and testEnv. |
-| Why it matters | The cache and second-instance copy path has several branches and no test; it moved from app.mjs with the same gap. |
-| Suggestion | Split out buildScenario and startServices, and test the cached path with a stub sh. |
-| Decision | Defer to K3e3, which touches the parallel screen review that uses the cache path, 2026-11-09. |
 
 ### MOD-129
 
@@ -361,22 +344,22 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-130
+### MOD-131
 
-**docs.loose still lists the deleted app-testing SKILL.md**
+**The hooks' prepare builds, caches, and starts services in one untested body**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Note | Fixed in K3e2 before its commit. |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Note | Fixed in K3e3: buildScenario and startServices split out, with four tests (2026-11-09). |
 | Found | 2026-11-09 |
-| Evidence | `.claude/skills/app-testing/SKILL.md` is under docs.loose; K3e2 deletes the file. |
-| Why it matters | The docs check carries an entry for a doc that does not exist, as MOD-123 and MOD-127 did. |
-| Suggestion | Remove the line. |
-| Decision | Accept, fix now, 2026-11-09. |
+| Evidence | prepare holds the cache lookup, the locked build and copy, the day parse, the test-env read, and the stand-in and GreenMail starts; app-hooks.test.mjs covers only scenarioArgs and testEnv. |
+| Why it matters | The cache and second-instance copy path has several branches and no test; it moved from app.mjs with the same gap. |
+| Suggestion | Split out buildScenario and startServices, and test the cached path with a stub sh. |
+| Decision | Defer to K3e3, which touches the parallel screen review that uses the cache path, 2026-11-09. |
 
 ### CMT-027
 
@@ -427,23 +410,6 @@ Three groups, by what is left to do:
 | Evidence | The chunk-start wf:local part runs cargo run -p freeorbit-testdata -- stale and journeys, which testdata.commands in .workflow/config.json now defines, while test-data-process.md goes through npx wf testdata. |
 | Why it matters | A change to a command in the config would not reach four-steps. |
 | Suggestion | Use npx wf testdata stale and journeys with <area>. |
-| Decision | Accept, fix now, 2026-11-09. |
-
-### MOD-127
-
-**Freeorbit's config lists the moved design-test-data skill as a loose doc**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-DEAD |
-| Note | Fixed in K3d before its commit (kit v0.6.1 for NAME-011). |
-| Found | 2026-11-09 at 7da5ea4 |
-| Evidence | docs.loose lists .claude/skills/design-test-data/SKILL.md, which this change deletes; the skill now ships from the kit's testdata plugin. |
-| Why it matters | Dead config that doc:facts growth reports on every run. |
-| Suggestion | Remove the entry. |
 | Decision | Accept, fix now, 2026-11-09. |
 
 ### MOD-126

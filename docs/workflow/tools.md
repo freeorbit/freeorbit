@@ -69,7 +69,7 @@ cargo install --locked cargo-audit cargo-deny cargo-machete cargo-fuzz
 These work on Linux and have not been tried elsewhere. The app itself is meant to run on Windows too, and [open-questions.md](../log/open-questions.md) says what is untested there.
 
 - **Agent app testing.** `pnpm app` (the kit's `wf app`) uses `systemd-run` for its memory cap, and `/tmp`. Without systemd, an agent can run every check but cannot drive the app.
-- **The screen review.** `.claude/skills/screen-review/scripts/screens.mjs` drives the app through `wf app`, so it needs the same, plus `magick` and Chromium to render frames.
+- **The screen review.** `pnpm screens` (the kit's `wf screens`) drives the app through `wf app`, so it needs the same, plus `magick` and Chromium to render frames.
 - **`chromium` by name.** `pnpm design:render` and `pnpm design:check` (the kit's `wf design`) call `chromium`, so it has to be on the path under that name.
 - **The disk check.** `pnpm disk` (the kit's `wf disk`) uses `pgrep` and `systemctl` to see a running build and test app.
 - **`pnpm fuzz`.** It sets `RUSTC_BOOTSTRAP` in the shell's Unix form.
