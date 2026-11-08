@@ -73,7 +73,7 @@ Render again after changing a frame or `frame.css`, and commit the HTML and PNG 
 
 ## Compare the app with a frame
 
-Render the frame, then screenshot the same state of the app with the `app-testing` skill. Read both images and report differences in layout, text, and color. Both use the same tokens and the same font, Noto Sans, so a difference is real. The `screen-review` skill does this: `node .claude/skills/screen-review/scripts/screens.mjs <frame>` puts the app beside the frame, from the frame's Reach in `screens.md`. Run it as soon as a screen renders, not only at chunk end: a screen built from a frame's words alone drifts from its picture. A new frame gets its Reach row in the same change.
+Render the frame, then screenshot the same state of the app with the `app-testing` skill. Read both images and report differences in layout, text, and color. Both use the same tokens and the same font, Noto Sans, so a difference is real. The `screen-review` skill does this: `node .claude/skills/screen-review/scripts/screens.mjs <frame>` puts the app beside the frame, from the frame's Reach in `screens.md`. Run it as soon as a screen renders, not only at chunk end: a screen built from a frame's words alone drifts from its picture. A new frame gets its Reach row in the same change: its scenario and steps, or `none, <chunk>: <reason>` naming the chunk that will reach it.
 
 A question to Ken about a frame comes with the rendered PNG, or the frame and app side by side, sent just before it, as [AGENTS.md](../../../AGENTS.md) says. Label and mark it with `pnpm design:annotate`.
 
