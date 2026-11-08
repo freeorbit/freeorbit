@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: bec12b1 on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: 7da5ea4 on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `bec12b1..7da5ea4` and uncommitted, with the kit v0.5.0..v0.6.0 | 2026-11-09 | diff |
 | `ed13b03..bec12b1` and uncommitted, with the kit since v0.4.1 | 2026-11-09 | diff |
 | `adfff12..ed13b03` and uncommitted, with the kit v0.3.0..v0.4.0 | 2026-11-08 | diff |
 | `ae44f19..adfff12` and uncommitted, with the kit since v0.1.0 | 2026-11-08 | diff |
@@ -48,6 +49,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-011](#name-011) | Info | fixed | The kit's test-data-designer template still says plugin in one line | freeorbit-workflow plugins/testdata/agents/test-data-designer.md:77 |
+| [MOD-128](#mod-128) | Low | fixed | four-steps' chunk-start part runs the generator directly instead of through wf testdata | docs/workflow/four-steps.md:76 |
+| [MOD-127](#mod-127) | Low | fixed | Freeorbit's config lists the moved design-test-data skill as a loose doc | .workflow/config.json:31 |
 | [MOD-126](#mod-126) | Info | fixed | A helper sits between two imports in the kit's check.mjs | freeorbit-workflow lib/docs/check.mjs:17 |
 | [MOD-125](#mod-125) | Info | fixed | docProblems reads the project's copy two ways | freeorbit-workflow lib/docsync.mjs:57 |
 | [MOD-124](#mod-124) | Info | fixed | A bad docs.synced entry stops doc:check instead of being listed with the other problems | freeorbit-workflow lib/docsync.mjs:53 |
@@ -318,6 +322,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### NAME-011
+
+**The kit's test-data-designer template still says plugin in one line**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-NAME |
+| Note | Fixed in K3d before its commit (kit v0.6.1 for NAME-011). |
+| Found | 2026-11-09 at 7da5ea4 |
+| Evidence | Under 'Personal data this area touches' it says 'The kinds of real data the plugin handles in use'; everything around it says area, and the app is an area too. |
+| Why it matters | One concept under two words in the agent's prompt. |
+| Suggestion | Say the area, then run ai:sync. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-128
+
+**four-steps' chunk-start part runs the generator directly instead of through wf testdata**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in K3d before its commit (kit v0.6.1 for NAME-011). |
+| Found | 2026-11-09 at 7da5ea4 |
+| Evidence | The chunk-start wf:local part runs cargo run -p freeorbit-testdata -- stale and journeys, which testdata.commands in .workflow/config.json now defines, while test-data-process.md goes through npx wf testdata. |
+| Why it matters | A change to a command in the config would not reach four-steps. |
+| Suggestion | Use npx wf testdata stale and journeys with <area>. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-127
+
+**Freeorbit's config lists the moved design-test-data skill as a loose doc**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | Fixed in K3d before its commit (kit v0.6.1 for NAME-011). |
+| Found | 2026-11-09 at 7da5ea4 |
+| Evidence | docs.loose lists .claude/skills/design-test-data/SKILL.md, which this change deletes; the skill now ships from the kit's testdata plugin. |
+| Why it matters | Dead config that doc:facts growth reports on every run. |
+| Suggestion | Remove the entry. |
+| Decision | Accept, fix now, 2026-11-09. |
 
 ### MOD-126
 
