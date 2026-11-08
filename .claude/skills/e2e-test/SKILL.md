@@ -103,7 +103,7 @@ Read each kept draft against its story before it goes on. A draft that the story
 Write the kept drafts to `.cache/e2e/findings.json` and add them with the review ledger's tool, so they live with every other finding:
 
 ```bash
-L="python3 -I .claude/skills/code-review-ledger/scripts/ledger.py"
+L="npx wf ledger"
 $L add .cache/e2e/findings.json        # prints each new E2E- ID
 $L check
 ```

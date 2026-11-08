@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: adfff12 on 2026-11-08, diff, plus uncommitted changes.
+Last reviewed: ed13b03 on 2026-11-08, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `adfff12..ed13b03` and uncommitted, with the kit v0.3.0..v0.4.0 | 2026-11-08 | diff |
 | `ae44f19..adfff12` and uncommitted, with the kit since v0.1.0 | 2026-11-08 | diff |
 | `e7c48ca..ae44f19` and uncommitted | 2026-11-08 | diff |
 
@@ -46,6 +47,12 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-026](#cmt-026) | Info | fixed | ledger_test.py's usage line names its old path | freeorbit-workflow plugins/review/scripts/ledger_test.py:4 |
+| [MOD-122](#mod-122) | Info | fixed | structure-scan.py assumes Freeorbit's Rust and TypeScript layout and does not say so | freeorbit-workflow plugins/review/scripts/structure-scan.py:26 |
+| [TEST-011](#test-011) | Info | fixed | The kit's scan failure paths, full mode, and the wf scan arguments have no test | freeorbit-workflow test/review.test.mjs:23 |
+| [ERR-025](#err-025) | Info | fixed | wf scan diff --light with no commit wipes the scan folder, then fails in git | freeorbit-workflow bin/wf.mjs:112 |
+| [MOD-123](#mod-123) | Info | fixed | Freeorbit's config lists the deleted code-reviewer agent as a loose doc | .workflow/config.json:29 |
+| [ERR-024](#err-024) | Low | fixed | wf scan reports a scanner that never ran as one that found something, and always exits 0 | freeorbit-workflow lib/review.mjs:54 |
 | [CMT-025](#cmt-025) | Info | fixed | Three exported functions in the kit's ai.mjs have no doc comment | freeorbit-workflow lib/ai.mjs:39 |
 | [MOD-121](#mod-121) | Info | fixed | wf.mjs spells the Who decides start marker by hand | freeorbit-workflow bin/wf.mjs:81 |
 | [TEST-010](#test-010) | Low | fixed | Freeorbit's frame checks moved into a kit extension with no test | tools/docs/freeorbit-docs.mjs:14 |
@@ -306,6 +313,108 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### CMT-026
+
+**ledger_test.py's usage line names its old path**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in K3b before its commit (kit v0.4.1). |
+| Found | 2026-11-08 at ed13b03 |
+| Evidence | Line 4 says python3 -I .claude/skills/code-review-ledger/ledger_test.py; the file is now plugins/review/scripts/ledger_test.py. |
+| Why it matters | The documented command fails. |
+| Suggestion | Update the line. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### MOD-122
+
+**structure-scan.py assumes Freeorbit's Rust and TypeScript layout and does not say so**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Verify downgraded it from Low to Info: the kit runs no scans by default. Fixed in K3b before its commit (kit v0.4.1). |
+| Found | 2026-11-08 at ed13b03 |
+| Evidence | Lines 26-27 set CODE to .rs, .ts, .tsx and GENERATED to bindings.ts; 40 skips docs/ and tools/testdata/fixtures/, 49 checks /plugin_tests/, 112 checks tokens.css. A project runs it only by listing it under review.scans.structure. |
+| Why it matters | A second project that lists it gets output shaped for Freeorbit with nothing telling it so. |
+| Suggestion | Say in its header and in the kit README that it is the Rust and TypeScript default, and take the extensions and skips as arguments when a second stack needs them. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### TEST-011
+
+**The kit's scan failure paths, full mode, and the wf scan arguments have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in K3b before its commit (kit v0.4.1). |
+| Found | 2026-11-08 at ed13b03 |
+| Evidence | test/review.test.mjs has inScope, touchesDeps, and one diff run where every scan exits 0; nothing covers ledger(), a missing or failing scanner, full mode, or wf scan argument handling. |
+| Why it matters | ERR findings above sit in these untested paths. |
+| Suggestion | Add a scan that exits 127, a full-mode run, and a wf scan diff --light case. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### ERR-025
+
+**wf scan diff --light with no commit wipes the scan folder, then fails in git**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in K3b before its commit (kit v0.4.1). |
+| Found | 2026-11-08 at ed13b03 |
+| Evidence | The usage check is mode === 'diff' && !since, and light is also true when since is '--light'; review.mjs:68 then empties .cache/review-scan before git is handed '--light..HEAD' and throws. |
+| Why it matters | The run fails loudly, but only after the earlier scan output is gone. |
+| Suggestion | Reject a since that starts with '-', and check it resolves before emptying the folder. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### MOD-123
+
+**Freeorbit's config lists the deleted code-reviewer agent as a loose doc**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | Fixed in K3b before its commit (kit v0.4.1). |
+| Found | 2026-11-08 at ed13b03 |
+| Evidence | .workflow/config.json lists .claude/agents/code-reviewer.md under docs.loose; this change deletes that file. |
+| Why it matters | A stale exemption, and a recreated file there would skip the doc checks. |
+| Suggestion | Remove the entry. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### ERR-024
+
+**wf scan reports a scanner that never ran as one that found something, and always exits 0**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in K3b before its commit (kit v0.4.1). |
+| Found | 2026-11-08 at ed13b03 |
+| Evidence | The kit's lib/review.mjs:54-55 spawns each scan with stdio ignored and resolves its raw code (127 for a missing command, null on a signal); bin/wf.mjs prints every non-zero code with the same 'non-zero often means found something' hint and returns 0. |
+| Why it matters | A scan that never ran can be read as one that ran and found something, and the review can go on as if it had its output. |
+| Suggestion | Report 127 and null as 'did not run' and exit non-zero. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### CMT-025
 

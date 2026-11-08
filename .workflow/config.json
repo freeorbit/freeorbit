@@ -26,7 +26,6 @@
       "docs/design/review/**"
     ],
     "loose": [
-      ".claude/agents/code-reviewer.md",
       ".claude/skills/app-testing/SKILL.md",
       ".claude/skills/design-frames/SKILL.md",
       ".claude/skills/design-test-data/SKILL.md",
@@ -66,5 +65,89 @@
     "design",
     "testdata",
     "workflow"
-  ]
+  ],
+  "review": {
+    "threatModel": "docs/app/threat-model.md",
+    "reads": [
+      "docs/app/project-structure.md",
+      "docs/app/architecture.md",
+      "docs/plugins/*/architecture.md",
+      "docs/design/design-system.md",
+      "docs/design/theming.md",
+      "docs/design/looks/breeze.md"
+    ],
+    "web": "advisory and official sources only: RustSec, OSV, GitHub advisories, NVD, crate and npm package pages, and the Tauri, Rust, and React docs",
+    "depFiles": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "package.json",
+      "pnpm-lock.yaml"
+    ],
+    "diffExclude": [
+      "docs/**",
+      "**/bindings.ts",
+      "tools/testdata/fixtures/**",
+      "Cargo.lock",
+      "fuzz/Cargo.lock",
+      "pnpm-lock.yaml"
+    ],
+    "scans": {
+      "every": [
+        {
+          "name": "cargo-audit",
+          "run": "cargo audit --json > $SCAN/cargo-audit.json 2> $SCAN/cargo-audit.err"
+        },
+        {
+          "name": "deny-advisories",
+          "run": "cargo deny check advisories > $SCAN/deny-advisories.txt 2>&1"
+        },
+        {
+          "name": "osv",
+          "run": "osv-scanner scan source -L Cargo.lock -L pnpm-lock.yaml -L fuzz/Cargo.lock --format json > $SCAN/osv.json 2> $SCAN/osv.err"
+        },
+        {
+          "name": "pnpm-audit",
+          "run": "pnpm audit --json > $SCAN/pnpm-audit.json 2> $SCAN/pnpm-audit.err"
+        },
+        {
+          "name": "gitleaks",
+          "run": "gitleaks detect --source . --redact --no-banner --report-format json --report-path $SCAN/gitleaks.json > $SCAN/gitleaks.err 2>&1"
+        }
+      ],
+      "deps": [
+        {
+          "name": "direct-outdated",
+          "run": "cargo metadata --format-version 1 --locked | python3 -I \"$KIT/plugins/review/scripts/direct-outdated.py\" $SCAN"
+        },
+        {
+          "name": "pnpm-outdated",
+          "run": "pnpm outdated -r --format json > $SCAN/pnpm-outdated.json 2> $SCAN/pnpm-outdated.err"
+        },
+        {
+          "name": "deny-policy",
+          "run": "cargo deny check bans licenses sources > $SCAN/deny-policy.txt 2>&1"
+        }
+      ],
+      "full": [
+        {
+          "name": "fuzz-mbox",
+          "run": "pnpm --silent fuzz mbox -- -max_total_time=60 > $SCAN/fuzz-mbox.txt 2>&1"
+        },
+        {
+          "name": "fuzz-archive",
+          "run": "pnpm --silent fuzz archive -- -max_total_time=60 > $SCAN/fuzz-archive.txt 2>&1"
+        }
+      ],
+      "structure": [
+        {
+          "name": "structure",
+          "run": "python3 -I \"$KIT/plugins/review/scripts/structure-scan.py\" $SCAN $FILES"
+        },
+        {
+          "name": "machete",
+          "run": "cargo machete > $SCAN/machete.txt 2>&1"
+        }
+      ]
+    }
+  }
 }
