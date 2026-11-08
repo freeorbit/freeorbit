@@ -60,7 +60,7 @@ Desktop frames are drawn for 1280 by 800, dark, in the Breeze look, with one mut
 
 Each frame sits in its section's folder: `frames/<area>/<section>/<frame>.html`, where the section is its `##` heading in the screen list as a slug, such as `ask-and-send` for "Ask and send". `pnpm doc:check` fails a frame or PNG outside its section's folder, so moving a row to another section means moving its files too. Tools find a frame by name, so nothing else needs its folder.
 
-A new frame gets its Reach row in the screen list in the same change: its scenario and steps, or `none, <chunk>: <reason>` naming the chunk that will reach it. The `screen-review` skill puts the app beside the frame from that row.
+Each row's Reach, which the kit's `design-frames` and `screen-review` skills cover, is how the screen review puts the app beside the frame.
 
 Screen lists:
 

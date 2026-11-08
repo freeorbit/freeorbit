@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-127](#mod-127) | Low | verified | Freeorbit's config lists the moved design-test-data skill as a loose doc | .workflow/config.json:31 |
+| [MOD-130](#mod-130) | Low | verified | docs.loose still lists the deleted app-testing SKILL.md | .workflow/config.json:29 |
 | [STD-012](#std-012) | Info | accepted-risk | No boundary row for the test driver's inspector and /tmp state | kit lib/app/driver.mjs:35,52,91,232-235,540; docs/app/threat-model.md:24,45 |
 | [SEC-061](#sec-061) | Low | accepted-risk | The release job installs the kit it never uses, and keeps the deploy key through signing | .github/workflows/release.yml:54 |
 | [SEC-062](#sec-062) | Info | accepted-risk | The Claude plugin pin is a tag, while the lockfile pins a commit | .claude/settings.json:10 |
@@ -292,6 +294,40 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-127
+
+**Freeorbit's config lists the moved design-test-data skill as a loose doc**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | Fixed in K3d before its commit (kit v0.6.1 for NAME-011). Verified in the K3e3 light run (2026-11-09). |
+| Found | 2026-11-09 at 7da5ea4 |
+| Evidence | docs.loose lists .claude/skills/design-test-data/SKILL.md, which this change deletes; the skill now ships from the kit's testdata plugin. |
+| Why it matters | Dead config that doc:facts growth reports on every run. |
+| Suggestion | Remove the entry. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-130
+
+**docs.loose still lists the deleted app-testing SKILL.md**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Note | Fixed in K3e2 before its commit. Verified in the K3e3 light run (2026-11-09). |
+| Found | 2026-11-09 |
+| Evidence | `.claude/skills/app-testing/SKILL.md` is under docs.loose; K3e2 deletes the file. |
+| Why it matters | The docs check carries an entry for a doc that does not exist, as MOD-123 and MOD-127 did. |
+| Suggestion | Remove the line. |
+| Decision | Accept, fix now, 2026-11-09. |
 
 ### STD-012
 

@@ -6,7 +6,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { parseScreens, reachCounts, reachLine } from "../../.claude/skills/screen-review/scripts/screenList.mjs";
+import { parseScreens, reachCounts, reachLine } from "freeorbit-workflow/lib/screens/list.mjs";
 import { sectionFolder } from "freeorbit-workflow/lib/design/frames.mjs";
 import { frames as framesIn, screenLists, storyboard, storyboardPath } from "freeorbit-workflow/lib/design/storyboard.mjs";
 
