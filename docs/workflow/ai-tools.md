@@ -26,6 +26,20 @@ Generated agents deny every action they do not list, and OpenCode applies the la
 
 Canonical agents use `name`, `description`, `model: inherit`, and a comma-separated `tools` list. The generator requires the filename and `name` to match. It rejects unknown frontmatter fields, fixed models, and unmapped tools rather than silently dropping behavior. Add an explicit mapping in `tools/ai/adapters.mjs` when a new field or tool is needed.
 
+## The workflow kit
+
+The generic workflow is moving into the `freeorbit-workflow` kit, a private repo installed as an optional dependency pinned to a tag. The plan is [workflow-kit.md](../research/workflow-kit.md).
+
+| Who | Gets the kit from |
+| --- | --- |
+| `pnpm` scripts and git hooks | `node_modules/freeorbit-workflow`, through the `wf` command |
+| Claude Code | The `core` plugin, from the marketplace in the committed `.claude/settings.json`, at the same tag |
+| OpenCode | The `skills` path in the committed `opencode.json` |
+
+- **Settings.** `.workflow/config.json` holds Freeorbit's paths, story prefixes, loose docs, and extensions. `npx wf config` prints every setting with the reason for its default.
+- **CI.** No job uses the kit yet. The build and release jobs cannot read the private repo, so `pnpm install` leaves the optional kit out with a warning, and they hold no key for it (SEC-061). The first job that needs it gets a read-only deploy key then.
+- **A new version** is a new tag in the kit. Change the tag in `package.json` and `.claude/settings.json` together, then run `pnpm install`.
+
 ## Skills and commands
 
 Keep skill instructions portable. Both tools load `name`, `description`, and `disable-model-invocation`; Claude-specific frontmatter or behavior needs an explicit compatibility check before it is relied on.

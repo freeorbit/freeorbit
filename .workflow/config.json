@@ -1,0 +1,68 @@
+{
+  "project": "Freeorbit",
+  "team": "solo",
+  "people": [
+    {
+      "name": "Ken",
+      "handle": "ordinarylinuxuser",
+      "roles": [
+        "owner",
+        "designer",
+        "developer",
+        "reviewer"
+      ]
+    }
+  ],
+  "docs": {
+    "notHeld": [
+      "docs/log/**",
+      "docs/research/**",
+      "docs/design/frames/**",
+      "docs/design/review/**"
+    ],
+    "notIndexed": [
+      "docs/design/frames/**",
+      "docs/design/review/**"
+    ],
+    "loose": [
+      ".claude/agents/code-reviewer.md",
+      ".claude/skills/app-testing/SKILL.md",
+      ".claude/skills/design-frames/SKILL.md",
+      ".claude/skills/design-test-data/SKILL.md",
+      "docs/app/user-stories.md",
+      "docs/design/design-system.md",
+      "docs/design/frames.md",
+      "docs/plugins/downlink/overview.md",
+      "docs/plugins/uplink/catalog-tool.md",
+      "docs/plugins/uplink/test-data/assistant.md",
+      "docs/plugins/uplink/test-data/catalog.md",
+      "docs/plugins/uplink/test-data/checklist.md",
+      "docs/plugins/uplink/test-data/core.md",
+      "docs/plugins/uplink/test-data/formats.md",
+      "docs/plugins/uplink/test-data/forwarding.md",
+      "docs/plugins/uplink/test-data/guides.md",
+      "docs/plugins/uplink/test-data/provider.md",
+      "docs/plugins/uplink/user-flows.md",
+      "docs/plugins/uplink/user-stories.md",
+      "docs/workflow/four-steps.md"
+    ]
+  },
+  "stories": {
+    "prefixes": [
+      "GM",
+      "DR",
+      "APP"
+    ]
+  },
+  "buildOrder": {
+    "stepWords": [
+      "Done",
+      "Waiting on Ken",
+      "In progress",
+      "Not started"
+    ]
+  },
+  "extensions": [
+    "tools/docs/freeorbit-docs.mjs"
+  ]
+}

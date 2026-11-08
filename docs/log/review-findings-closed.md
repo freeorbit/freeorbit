@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-062](#sec-062) | Info | accepted-risk | The Claude plugin pin is a tag, while the lockfile pins a commit | .claude/settings.json:10 |
 | [MOD-097](#mod-097) | Low | verified | The controls check can no longer see a framed control | tools/design/controls.mjs:78 |
 | [MOD-109](#mod-109) | Info | verified | Copy to the clipboard is written twice | plugins/downlink/ui/src/pages/requests/copy.ts:5 |
 | [NAME-009](#name-009) | Info | verified | GmailServiceAdded names an Uplink checklist result after Gmail | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:98 |
@@ -289,6 +290,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### SEC-062
+
+**The Claude plugin pin is a tag, while the lockfile pins a commit**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-SUPPLY |
+| Note | Conflicts with decision 2026-11-08 (pinned to a tag so every machine is on one version). Verify downgraded it from Low to Info. |
+| Found | 2026-11-08 at ae44f19 |
+| Evidence | .claude/settings.json pins the freeorbit-workflow marketplace with "ref": "v0.1.0"; pnpm-lock.yaml pins the same kit to commit 1445550a. A git tag can be moved. |
+| Why it matters | The plugin's skills load into each developer's session. Only someone with write access to the kit repo could move the tag. |
+| Suggestion | Use the commit SHA as ref if the marketplace allows it, kept equal to the lockfile commit. |
+| Decision | Accept risk: keep the tag, as decided, 2026-11-08. |
 
 ### MOD-097
 

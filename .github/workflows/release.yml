@@ -49,6 +49,8 @@ jobs:
           node-version: 24
           cache: pnpm
 
+      # The workflow kit is an optional dependency in a private repo. This job
+      # cannot read it and does not use it, so pnpm leaves it out with a warning.
       - run: pnpm install --frozen-lockfile
 
       - name: Check the version against the tag
