@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: ed13b03 on 2026-11-08, diff, plus uncommitted changes.
+Last reviewed: bec12b1 on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `ed13b03..bec12b1` and uncommitted, with the kit since v0.4.1 | 2026-11-09 | diff |
 | `adfff12..ed13b03` and uncommitted, with the kit v0.3.0..v0.4.0 | 2026-11-08 | diff |
 | `ae44f19..adfff12` and uncommitted, with the kit since v0.1.0 | 2026-11-08 | diff |
 | `e7c48ca..ae44f19` and uncommitted | 2026-11-08 | diff |
@@ -47,6 +48,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-126](#mod-126) | Info | fixed | A helper sits between two imports in the kit's check.mjs | freeorbit-workflow lib/docs/check.mjs:17 |
+| [MOD-125](#mod-125) | Info | fixed | docProblems reads the project's copy two ways | freeorbit-workflow lib/docsync.mjs:57 |
+| [MOD-124](#mod-124) | Info | fixed | A bad docs.synced entry stops doc:check instead of being listed with the other problems | freeorbit-workflow lib/docsync.mjs:53 |
+| [TEST-012](#test-012) | Low | fixed | The kit's docs check has no test for a synced doc that is missing | freeorbit-workflow lib/docsync.mjs:85 |
 | [CMT-026](#cmt-026) | Info | fixed | ledger_test.py's usage line names its old path | freeorbit-workflow plugins/review/scripts/ledger_test.py:4 |
 | [MOD-122](#mod-122) | Info | fixed | structure-scan.py assumes Freeorbit's Rust and TypeScript layout and does not say so | freeorbit-workflow plugins/review/scripts/structure-scan.py:26 |
 | [TEST-011](#test-011) | Info | fixed | The kit's scan failure paths, full mode, and the wf scan arguments have no test | freeorbit-workflow test/review.test.mjs:23 |
@@ -313,6 +318,74 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-126
+
+**A helper sits between two imports in the kit's check.mjs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in K3c before its commit (kit v0.5.0). |
+| Found | 2026-11-09 at bec12b1 |
+| Evidence | storyPrefixes is declared between the ../roles.mjs and ./shape.mjs imports. |
+| Why it matters | The file head is harder to scan. |
+| Suggestion | Move it below the imports. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-125
+
+**docProblems reads the project's copy two ways**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in K3c before its commit (kit v0.5.0). |
+| Found | 2026-11-09 at bec12b1 |
+| Evidence | planDocs reads the copy from disk with existsSync and readFileSync, while docProblems compares through the doc-check context's files and has, which come from git ls-files. A git-ignored copy is read for its parts but reported missing. |
+| Why it matters | Two routes to one file can disagree, and the tests must fake has. |
+| Suggestion | Have planDocs take a reader, and pass the context's files and has from docProblems. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-124
+
+**A bad docs.synced entry stops doc:check instead of being listed with the other problems**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Verify downgraded it from Low to Info: wf.mjs turns the throw into one clear line. Fixed in K3c before its commit (kit v0.5.0). |
+| Found | 2026-11-09 at bec12b1 |
+| Evidence | planDocs throws 'docs.synced names X, which the kit does not ship', and docProblems does not catch it, so wf doc:check prints that one line and exits 1 without the other problems. |
+| Why it matters | The message names the fix, but the rest of the run's problems are not shown. |
+| Suggestion | Return it as a problem in docProblems; keep the throw in syncDocs. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### TEST-012
+
+**The kit's docs check has no test for a synced doc that is missing**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in K3c before its commit (kit v0.5.0). |
+| Found | 2026-11-09 at bec12b1 |
+| Evidence | test/docsync.test.mjs calls docProblems only with has = () => true, so the 'missing, run wf docs sync' branch never runs. Nothing tests bin/wf.mjs either. |
+| Why it matters | A new project's first doc:check fails on exactly that branch. |
+| Suggestion | Add a test with a doc not yet written. |
+| Decision | Accept, fix now, 2026-11-09. |
 
 ### CMT-026
 

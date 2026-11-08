@@ -47,24 +47,8 @@
       "docs/workflow/four-steps.md"
     ]
   },
-  "stories": {
-    "prefixes": [
-      "GM",
-      "DR",
-      "APP"
-    ]
-  },
   "extensions": [
     "tools/docs/freeorbit-docs.mjs"
-  ],
-  "areas": [
-    "app",
-    "uplink",
-    "downlink",
-    "release",
-    "design",
-    "testdata",
-    "workflow"
   ],
   "review": {
     "threatModel": "docs/app/threat-model.md",
@@ -149,5 +133,28 @@
         }
       ]
     }
-  }
+  },
+  "scopes": [
+    "app",
+    "uplink",
+    "downlink",
+    "release",
+    "design",
+    "testdata",
+    "workflow"
+  ],
+  "areas": [
+    {
+      "id": "app",
+      "prefix": "APP"
+    },
+    {
+      "id": "uplink",
+      "prefix": "GM"
+    },
+    {
+      "id": "downlink",
+      "prefix": "DR"
+    }
+  ]
 }

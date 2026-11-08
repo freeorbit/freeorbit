@@ -1,6 +1,11 @@
+<!-- From the freeorbit-workflow kit's docs/workflow/code-standards.md. Change this project's parts in place, between their wf:local lines; change the rest in the kit, then run wf docs sync. -->
 # Code standards
 
-The rules the `code-reviewer` agent checks, and that people and agents follow when they write code here. Each rule has an ID that a finding cites. The repo layout and its dependency rules are in [project-structure.md](../app/project-structure.md). This file does not repeat them.
+The rules the `code-reviewer` agent checks, and that people and agents follow when they write code here. Each rule has an ID that a finding cites.
+
+<!-- wf:local layout -->
+The repo layout and its dependency rules are in [project-structure.md](../app/project-structure.md). This file does not repeat them.
+<!-- /wf:local layout -->
 
 The code is written by people and by agents. A rule here serves both: a person can read a file top to bottom, and an agent can find the right file from its name.
 
@@ -17,7 +22,7 @@ Nobody adds a rule here without a finding the reviewer accepted, or a dated owne
 | Severity | Meaning |
 | --- | --- |
 | Critical | Exploitable now, or leaks credentials or personal data. Fix before the next commit. |
-| High | Exploitable with a crafted input or a known advisory, or breaks a dependency rule in project-structure.md. Fix this chunk. |
+| High | Exploitable with a crafted input or a known advisory, or breaks a dependency rule in the project's structure doc. Fix this chunk. |
 | Medium | A real weakness or a structure problem that makes the next feature harder. Plan a fix. |
 | Low | Readability, naming, or a comment that is missing or wrong. |
 | Info | An observation with no fix asked for, such as an outdated package with no advisory. |
@@ -38,7 +43,7 @@ Nobody adds a rule here without a finding the reviewer accepted, or a dated owne
   - A folder of like items stays flat, such as one component or one data record per file.
   - A group's name says what it holds (CS-NAME), and a move adds no re-export layer (CS-BOIL).
   - It applies in review, and when a change adds a file to a folder past the line. A move is its own commit.
-- **CS-NAME.** A file name says what is in it, and a function name says what it does. No `utils`, `helpers`, `misc`, or `common` without a word that says which. One word means one thing across the code, and the [word list](../app/project-structure.md#words) says which (changed 2026-11-02).
+- **CS-NAME.** A file name says what is in it, and a function name says what it does. No `utils`, `helpers`, `misc`, or `common` without a word that says which. One word means one thing across the code, and the project's word list says which (changed 2026-11-02).
 - **CS-CMT.** A public function or component has a one-line comment that says what it is for (changed 2026-11-02).
   - So does a private one whose purpose its name does not make plain.
   - Tests and their helpers, plain getters, and one-line trait methods are exempt.
@@ -47,11 +52,18 @@ Nobody adds a rule here without a finding the reviewer accepted, or a dated owne
 - **CS-BOIL.** A simple feature does not need many files, wrappers, or registrations. A pattern that makes every new command or screen touch several layers for nothing is flagged.
 - **CS-ADD.** Adding a feature or a plugin touches few files. When a finding is about this, it lists the files a new feature had to touch.
 - **CS-TEST.** A test proves an acceptance line, a bug fix, or a limit (added 2026-11-01). A test that repeats what another test already proves is flagged. Keep the one closest to the behavior. A fix, a limit, or logic in the UI with no test is a gap (changed 2026-11-02).
+<!-- wf:local structure-tests -->
 - **CS-TEST-IMPORT.** UI logic that a node test runs imports plugin-client's pure subpaths (`/format`, `/parts`), never its root, which loads the desktop bridge. A test is not dropped because its import fails (added 2026-11-05).
+<!-- /wf:local structure-tests -->
+
 - **CS-ERR.** A failure reaches the user as one plain sentence that says what to do, and a job ends in a state it can leave (added 2026-11-02).
+<!-- wf:local errors -->
   - Across a module's public functions, an error is the crate's error type, not a bare `String`.
   - `panic`, `unwrap`, and `expect` are for a programmer's mistake, such as a bad shipped file, never for input.
+<!-- /wf:local errors -->
+
 - **CS-STATE.** A piece of state has one owner (added 2026-11-02). Fields that change together are held together and reset in one place. A lock is not held across slow work: the network, a sweep of the disk, or a model starting.
+<!-- wf:local structure-ui -->
 - **CS-UI.** A screen uses the design system's tokens and the ui-kit's pieces, as [design-system.md](../design/design-system.md) says (added 2026-11-02). No hard-coded color, and an inline style only for a computed value. A control has a name, can be reached by keyboard, and shows its busy, error, and empty states.
 - **CS-SHARE.** A control or a piece of layout that is not about one plugin's own rules lives in the ui-kit, and the app and every plugin use it from there (added 2026-11-08, Ken's call after the chunk 35c screen check).
   - Buttons, fields, choices, menus, tabs, boxes, and row lists are the ui-kit's. A page does not draw its own frame, corner, or pressed look for one, and does not resize one with its own class.
@@ -63,6 +75,8 @@ Nobody adds a rule here without a finding the reviewer accepted, or a dated owne
   - A ui-kit piece reads its own component tokens and semantic ones, never a primitive or another piece's.
   - A plugin defines no color, radius, or border token of its own.
   - No markup or behavior depends on which look is active.
+<!-- /wf:local structure-ui -->
+
 - **CS-STATUS.** A status on a screen comes from the state it names, and a placeholder has a comment and a chunk (added 2026-11-02).
 - **CS-DEAD.** No unused code or dependency (added 2026-11-02). A feature that is removed takes its helpers, styles, docs, and tests with it.
 - **CS-TYPES.** A guideline, not a hard rule (added 2026-11-02). Group types and constants by feature, not by kind.
@@ -74,6 +88,7 @@ Nobody adds a rule here without a finding the reviewer accepted, or a dated owne
 
 ## Security
 
+<!-- wf:local security -->
 - **SEC-DEP.** No dependency with a known advisory (RustSec, GHSA, OSV) at the version in a lockfile. A yanked or unmaintained crate is reported too. Every committed lockfile is scanned, and `fuzz/Cargo.lock` keeps the parser versions the app ships (added 2026-11-03).
 - **SEC-PATH.** A path built from input (an archive entry, a file name, a setting) cannot leave the folder it is meant for. Archive entries are checked for `..`, absolute paths, and links.
 - **SEC-PARSE.** Parsing untrusted input (mbox, zip, vCard, iCalendar, headers, server replies) has a limit on size, depth, and count, and does not panic on bad input.
@@ -92,3 +107,4 @@ Nobody adds a rule here without a finding the reviewer accepted, or a dated owne
 - **SEC-STORE.** The data folder, temp files, and staged files can be read only by the user (added 2026-11-02). A partial or staged copy of a user's data is removed when its job ends. Delete leaves nothing behind that the story says is gone.
 - **SEC-SUPPLY.** Only signed or pinned bytes run (added 2026-11-02). A download is checked against its hash or signature before use, and an update's key is never in the repo. A build script does no network access.
 - **SEC-DATA.** No real personal data in the repo, in tests, or in fixtures. Test data follows [test-data-process.md](test-data-process.md).
+<!-- /wf:local security -->

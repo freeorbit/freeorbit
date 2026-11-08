@@ -1,10 +1,11 @@
+<!-- From the freeorbit-workflow kit's docs/workflow/writing-docs.md. Change this project's parts in place, between their wf:local lines; change the rest in the kit, then run wf docs sync. -->
 # Doc conventions
 
-How to write Freeorbit docs so later steps can rely on them.
+How to write the project's docs so later steps can rely on them.
 
 ## One topic per file
 
-Put new material in the file that already owns that topic. The index is [docs/README.md](../README.md). Do not append notes to raw research exports under `docs/research/`. Add a new research file, or summarize into `landscape.md` and say what you added.
+Put new material in the file that already owns that topic. The index is [docs/README.md](../README.md). Do not append notes to raw research exports under `docs/research/`. Add a new research file, or summarize into an existing one and say what you added.
 
 ## At a glance
 
@@ -12,7 +13,7 @@ A person reads a doc by skimming. An agent reads it by searching. Both need shor
 
 - **Lead.** The first line under a heading says what the section is for, in one sentence.
 - **Short blocks.** A paragraph is three sentences or fewer. A bullet is one idea, about 40 words.
-- **Limit.** `pnpm doc:check` fails a paragraph or bullet over 60 words. Code, tables, and headings do not count.
+- **Limit.** `npx wf doc:check` fails a paragraph or bullet over 60 words. Code, tables, and headings do not count.
 - **Split a long bullet.** Keep the bold name and the rule on the first line. Put each detail in a sub-bullet under it.
 - **Tables** hold anything compared across the same columns, such as options, tools, or states.
 - **Steps** are a numbered list, one action per step.
@@ -33,16 +34,21 @@ One sentence: what this part decides.
   - A detail, an exception, or the reason.
 ```
 
-Some docs predate the limit. `docs.loose` in `.workflow/config.json` lists them, and `pnpm doc:facts growth` counts their long blocks. Take a doc off the list when it is tightened. A new doc is never added to it.
+Some docs predate the limit. `docs.loose` in `.workflow/config.json` lists them, and `npx wf doc:facts growth` counts their long blocks. Take a doc off the list when it is tightened. A new doc is never added to it.
 
 ## IDs
 
 Stories use stable IDs that are never reused.
 
+Each area's prefix is in `areas` in `.workflow/config.json`.
+
+<!-- wf:local ids -->
 - App stories: `APP-01`, `APP-02`, …
 - Uplink stories: `GM-01`, `GM-02`, …
 - Downlink stories: `DR-01`, `DR-02`, …
 - A future plugin picks its own short prefix and records it in that plugin's `overview.md`.
+<!-- /wf:local ids -->
+
 
 If a story is dropped, leave the ID in place with a one-line "Removed" note and the date. Do not renumber.
 
@@ -61,7 +67,10 @@ Acceptance:
 
 - Role, want, and reason, in that order.
 - Acceptance is testable. "Given / when / then" or a plain checklist both work.
+<!-- wf:local story-rules -->
 - Every plugin story says the step finishes with AI off, unless the story is itself an optional AI add-on. Optional AI stories say what the user can already do with AI off, and that turning AI off returns them to that path.
+<!-- /wf:local story-rules -->
+
 
 ## Flows
 
@@ -77,7 +86,7 @@ The append-only records live in `docs/log/`. They grow every chunk, so nobody re
 - A script that cuts a log matches a heading as a whole line (`^## Open$`), because `## Open` is also inside `### Open`.
 - What is settled moves to its own file, as closed findings and resolved questions do, so the live file stays the size of what is left to do.
 
-`pnpm doc:find` prints an entry by what it starts with, and `pnpm doc:facts` reports a log that has outgrown its line.
+`npx wf doc:find` prints an entry by what it starts with, and `npx wf doc:facts` reports a log that has outgrown its line.
 
 ## Decisions and open questions
 
@@ -91,18 +100,25 @@ Where each note goes is the table in [AGENTS.md](../../AGENTS.md).
 
 A library named in these docs is a candidate. It is agreed before it is added in Step 4.
 
+<!-- wf:local area-rules -->
 ## Plugins and AI
 
 A plugin's journey is complete with the AI assistant off and no model downloaded. AI stories are extra help on top of a path that already works. Flows draw the no-AI path as the main path.
+<!-- /wf:local area-rules -->
 
+<!-- wf:local design -->
 ## Design
 
 Where frames live, and what a frame is, is in [docs/design/frames.md](../design/frames.md).
 
 Each area also has `design/screens.md`, listing the frame name and the story IDs. A row says what the frame shows now. Frame names are kebab-case. A frame that needs the assistant ends in `-ai` and sits on top of a frame that already works with AI off.
+<!-- /wf:local design -->
 
-## New plugin folder
+## New area folder
 
+A new area gets its stories and flows, its screen list, and a row in the docs index and in the build order's Areas table, with its own file in the build order folder.
+
+<!-- wf:local area-folder -->
 ```
 docs/plugins/<plugin-id>/
   overview.md
@@ -117,3 +133,4 @@ docs/plugins/<plugin-id>/
 - **Step 3.** Add `architecture.md` and the `test-data/` folder. How the test-data files are written is in [test-data-process.md](test-data-process.md).
 - **Code** goes in `plugins/<plugin-id>/`, as in [project-structure.md](../app/project-structure.md).
 - **Index.** Add a row in [docs/README.md](../README.md) and a row under [Areas in the build order](../log/build-order.md#areas), with the area's own file in [log/build-order/](../log/build-order).
+<!-- /wf:local area-folder -->
