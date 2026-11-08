@@ -234,7 +234,7 @@ It then writes the config, AGENTS.md from the template with every always-on rule
 
 ## Migration plan
 
-Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every step.
+Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every step. The accepted audit themes in [workflow-audit.md](workflow-audit.md#what-changes-in-the-plan) add to K1 to K4, and W-01 and W-02 come first, in Freeorbit.
 
 | Chunk | What | Done when |
 | --- | --- | --- |

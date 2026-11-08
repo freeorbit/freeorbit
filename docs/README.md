@@ -72,6 +72,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [research/data-requests.md](research/data-requests.md) | The rights, deadlines, and existing tools behind the Data requests plugin, and the questions they raise for its Step 1. |
 | [research/security-review-coverage.md](research/security-review-coverage.md) | Why the security pass went quiet, the SEC- rules against OWASP ASVS 5.0 and the LLM Top 10, and options to close the gaps. |
 | [research/workflow-kit.md](research/workflow-kit.md) | Proposal: the agent workflow as installable plugin modules with a project config, roles, tracks, MCP slots, hooks, an init interview, and a migration plan. |
+| [research/workflow-audit.md](research/workflow-audit.md) | Audit of every workflow rule, skill, and agent before the kit: duplicates, conflicts, solo-only parts, missing standard practice, grouped into themes for verdicts. |
 
 ## App
 
