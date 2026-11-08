@@ -250,9 +250,9 @@ Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every s
 
 ## Progress
 
-- **Done:** K0, K1, K2, K3a, K3b, K3c, K3d (kit v0.1.0 to v0.6.1, Freeorbit PRs #75 to #82).
-- **In progress:** K3e1 design.
-- **Not started:** K3e2 to K8.
+- **Done:** K0, K1, K2, K3a, K3b, K3c, K3d, K3e1 (kit v0.1.0 to v0.7.0, Freeorbit PRs #75 to #83).
+- **In progress:** K3e2 the `stack-tauri-rust` adapter.
+- **Not started:** K3e3 to K8.
 
 ## K0 result
 

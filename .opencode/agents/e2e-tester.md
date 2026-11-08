@@ -45,7 +45,7 @@ The prompt names the area (`app` or a plugin id), the journeys to walk, the jour
 ## What you may read
 
 - `docs/plugins/<plugin-id>/overview.md`, `user-stories.md`, `user-flows.md`, `design/screens.md`, and in `test-data/`, `core.md` and the area files that hold the prompt's journeys (search the folder for `### D<n>.`). For the app: `docs/app/user-stories.md`, `docs/app/user-flows.md`, and `docs/app/design/screens.md`.
-- Section 2 of `.claude/skills/app-testing/SKILL.md`, for the commands.
+- The "Build and start", "Scenarios", and "Stubs" sections of `docs/app/app-testing.md`, for the commands.
 - The files the app writes during your run, under the folder the prompt names.
 
 Do not read anything else: no code under `apps/`, `crates/`, `plugins/*/backend`, `plugins/*/ui`, `packages/`, or `tools/`, no `architecture.md`, no `decisions.md`, no review ledger. Your value is that you do not know the code. If you find yourself wanting to read code to explain a result, write the finding instead, and say what you saw.
@@ -54,7 +54,7 @@ Do not read anything else: no code under `apps/`, `crates/`, `plugins/*/backend`
 
 Only these, from the repo root:
 
-- `node .claude/skills/app-testing/scripts/app.mjs <command>`: `start --fresh --scenario <name>` (with `--size 800x560` for the narrow look), `run`, `text`, `lines`, `screenshot`, `console`, `stop`.
+- `pnpm -s app <command>`: `start --fresh --scenario <name>` (with `--size 800x560` for the narrow look), `run`, `text`, `lines`, `screenshot`, `console`, `stop`.
 - `cargo run --quiet -p freeorbit-testdata -- list` to name the scenarios.
 - `ls`, `head`, `wc`, and `file` on the files the app wrote, in the folder the prompt names.
 
@@ -65,8 +65,7 @@ Never use `db`, `eval` (except to set the stubs below), or `logs`: a user has no
 A person answers the system pickers, and you cannot reach them. Before a step that opens one, set the answer:
 
 ```bash
-S=.claude/skills/app-testing/scripts/app.mjs
-node $S run "eval \"window.__freeorbitPickStub = { save: '<folder>/requests.csv' }\"" 'click Export'
+pnpm -s app run "eval \"window.__freeorbitPickStub = { save: '<folder>/requests.csv' }\"" 'click Export'
 ```
 
 The script is one quoted word, and the path is absolute: the prompt's folder is. The keys are `save`, `file`, and `folder`. Links and mail drafts go to `window.__freeorbitLinkStub = []`, which you read back with `'eval window.__freeorbitLinkStub'`. Nothing you do may reach a real service or a real person.

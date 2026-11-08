@@ -46,7 +46,7 @@ There is no general JavaScript lint or app test runner yet. Pure logic in the ui
 
 Known issues, with their causes and fixes, are in [troubleshooting.md](../log/troubleshooting.md). This VM's display is the passed-through Quadro K620, so `pnpm dev` uses that GPU. A machine with no GPU still needs `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 
-Low on disk? Run `.claude/skills/disk-check/scripts/check.sh`. It cleans only leftovers, and nothing needs downloading again. A worktree has its own build folder, so set `CARGO_TARGET_DIR` to the main checkout's `target` when working in one. See the `disk-check` skill.
+Low on disk? Run `pnpm disk`. It cleans only leftovers, and nothing needs downloading again. A worktree has its own build folder, so set `CARGO_TARGET_DIR` to the main checkout's `target` when working in one. See the `disk-check` skill.
 
 ## Testing by the agent
 
@@ -61,7 +61,7 @@ pnpm try                         # pick a plugin, then a scenario
 pnpm try gmail-prepare-started   # open the app there, on a throwaway data folder
 ```
 
-More, including where the test archives and fixtures are, is in [testing-by-hand.md](testing-by-hand.md). The agent uses the app-testing script instead: `node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-prepare-started`.
+More, including where the test archives and fixtures are, is in [testing-by-hand.md](testing-by-hand.md). The agent uses the app-testing script instead: `pnpm -s app start --fresh --scenario gmail-prepare-started`.
 
 ## Generated TypeScript bindings
 

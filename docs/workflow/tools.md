@@ -17,11 +17,11 @@ Need is `required` for building and checking the app, `review` for the code revi
 | `python3` | Renders the design frames, and runs the ledger and its tests. | required | all | `pnpm check` fails at tools, and no frame renders. |
 | `chromium` | Draws frames to PNG, and checks them for overflow. | required | all | No frame renders. The app itself does not use it. |
 | `podman` | Runs GreenMail, the fake mail server for tests. | optional | all | Tests that need mail say so and pass, and the mail-server scenarios cannot be built. |
-| `sqlite3` | `app.mjs db`. | optional | all | It stops. |
+| `sqlite3` | `pnpm app db`. | optional | all | It stops. |
 | `magick` | ImageMagick: the screen review's contact sheets and crops. | optional | all | Read the pictures one at a time. |
 | `gh` | Pull requests, squash merges, and GitHub from the command line. | optional | all | Open and merge pull requests on the website. |
 | `opencode` | The second agent tool, in [ai-tools.md](ai-tools.md). | optional | all | Use Claude Code. |
-| `systemd-run` | Starts the app for agent testing, under a memory cap. | optional | linux | `app.mjs` cannot start the app. See [Linux only](#linux-only). |
+| `systemd-run` | Starts the app for agent testing, under a memory cap. | optional | linux | `pnpm app` cannot start the app. See [Linux only](#linux-only). |
 | `cargo-audit` | Known advisories in Rust crates. | review | all | The review stops and asks for it. |
 | `cargo-deny` | Advisories, licenses, and where crates come from. | review | all | The review stops and asks for it. |
 | `osv-scanner` | Advisories across both lockfiles. | review | all | The review stops and asks for it. |
@@ -68,10 +68,10 @@ cargo install --locked cargo-audit cargo-deny cargo-machete cargo-fuzz
 
 These work on Linux and have not been tried elsewhere. The app itself is meant to run on Windows too, and [open-questions.md](../log/open-questions.md) says what is untested there.
 
-- **Agent app testing.** `.claude/skills/app-testing/scripts/app.mjs` uses `systemd-run` for its memory cap, and `/tmp`. Without systemd, an agent can run every check but cannot drive the app.
-- **The screen review.** `.claude/skills/screen-review/scripts/screens.mjs` drives the app through `app.mjs`, so it needs the same, plus `magick` and Chromium to render frames.
+- **Agent app testing.** `pnpm app` (the kit's `wf app`) uses `systemd-run` for its memory cap, and `/tmp`. Without systemd, an agent can run every check but cannot drive the app.
+- **The screen review.** `.claude/skills/screen-review/scripts/screens.mjs` drives the app through `wf app`, so it needs the same, plus `magick` and Chromium to render frames.
 - **`chromium` by name.** `pnpm design:render` and `pnpm design:check` (the kit's `wf design`) call `chromium`, so it has to be on the path under that name.
-- **The disk check.** `.claude/skills/disk-check/scripts/check.sh` uses GNU `df`.
+- **The disk check.** `pnpm disk` (the kit's `wf disk`) uses `pgrep` and `systemctl` to see a running build and test app.
 - **`pnpm fuzz`.** It sets `RUSTC_BOOTSTRAP` in the shell's Unix form.
 
 ## Why not something else
