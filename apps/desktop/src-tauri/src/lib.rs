@@ -201,8 +201,11 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
 /// and a screen review runs several apps on one Vite.
 pub fn export_bindings(builder: &tauri_specta::Builder<tauri::Wry>) {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(BINDINGS);
-    // Outside the watched folder, so the draft itself does not wake Vite.
-    let fresh = std::env::temp_dir().join(format!("freeorbit-bindings-{}.ts", std::process::id()));
+    // Outside the watched folder, so the draft itself does not wake Vite, and
+    // in a new folder only this user can open, so nothing planted in the shared
+    // temp folder is followed (SEC-059).
+    let dir = private_dir().expect("make a folder for the TypeScript bindings draft");
+    let fresh = dir.join("bindings.ts");
     builder
         .export(
             specta_typescript::Typescript::default()
@@ -211,10 +214,28 @@ pub fn export_bindings(builder: &tauri_specta::Builder<tauri::Wry>) {
         )
         .expect("export TypeScript bindings");
     let text = std::fs::read(&fresh).expect("read the exported TypeScript bindings");
-    let _ = std::fs::remove_file(&fresh);
+    let _ = std::fs::remove_dir_all(&dir);
     if std::fs::read(&path).ok().as_deref() != Some(text.as_slice()) {
         std::fs::write(&path, text).expect("write the TypeScript bindings");
     }
+}
+
+/// A new folder in the temp folder that only this user can open. Creating it
+/// fails on a name that already exists, so the next name is tried instead.
+fn private_dir() -> std::io::Result<std::path::PathBuf> {
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    for n in 0..100 {
+        let dir =
+            std::env::temp_dir().join(format!("freeorbit-bindings-{}-{n}", std::process::id()));
+        match builder.create(&dir) {
+            Ok(()) => return Ok(dir),
+            Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(err) => return Err(err),
+        }
+    }
+    Err(std::io::ErrorKind::AlreadyExists.into())
 }
 
 /// Start the app: core, the window, the ticks, and the quit handling.

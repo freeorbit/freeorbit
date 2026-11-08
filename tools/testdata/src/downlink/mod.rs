@@ -31,6 +31,7 @@ pub fn plugin() -> TestDataPlugin {
         scenario_hint: |_| None,
         scenario_today: Some(scenarios::TODAY),
         mail_server_seed: None,
+        model_script: Some(include_str!("../../models/downlink.toml")),
     }
 }
 

@@ -8,6 +8,16 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-104](#mod-104) | Low | verified | Requests is 150 lines and RequestPanel 140 | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:93 |
+| [MOD-103](#mod-103) | Low | verified | Checklist is 158 lines | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:14 |
+| [MOD-102](#mod-102) | Low | verified | Catalog is 174 lines, and five handlers repeat one shape | apps/desktop/src/routes/Catalog.tsx:34 |
+| [MOD-101](#mod-101) | Low | verified | LetterStep is 188 lines and holds the letter-keeping logic | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:25 |
+| [MOD-108](#mod-108) | Low | verified | Uplink accounts/ has 14 code files in two groups | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:1 |
+| [MOD-107](#mod-107) | Low | verified | The letter step's files sit loose in requests/ | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:1 |
+| [MOD-106](#mod-106) | Low | verified | Requests.module.css is 696 lines for 21 components in four folders | plugins/downlink/ui/src/pages/requests/Requests.module.css:1 |
+| [MOD-105](#mod-105) | Low | verified | moving::view::state is 132 lines and queries Takeout's table itself | plugins/uplink/backend/src/moving/view.rs:41 |
+| [SEC-058](#sec-058) | Info | verified | The model and runner download follows redirects to any https host | crates/core/src/ai/fetch.rs:36 |
+| [SEC-057](#sec-057) | Low | verified | Uninstall with delete and Delete data go ahead while a job is still running | crates/core/src/lib.rs:482 |
 | [DEP-003](#dep-003) | High | accepted-risk | block-buffer 0.10.4 can corrupt its cursor after a caught panic, with no fix on Tauri 2 | `GHSA-qwgh-2vcv-g2f7` |
 | [NAME-008](#name-008) | Low | verified | Task has no line in the word list | docs/app/project-structure.md:228 |
 | [MOD-060](#mod-060) | Low | verified | The UI works out a request's status rules again, and picks the last answer in a different order from Rust | plugins/downlink/ui/src/pages/requests/DueBox.tsx:59 |
@@ -270,6 +280,176 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-104
+
+**Requests is 150 lines and RequestPanel 140**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | Requests.tsx:17-167 holds loading, export, the list head, and the inline rows. RequestPanel.tsx:93-233 holds the load, the topic clear, the title row, and a six-way ternary for the step (:176-211). |
+| Why it matters | Each body mixes loading, state, and every branch. |
+| Suggestion | A RequestList (with the group piece), a RequestTitle, and a StageStep. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-103
+
+**Checklist is 158 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | Checklist.tsx:14-172: props, filter and selection state with two effects (:41-64), three handlers (:66-91), the list-detail render, and the remove dialog (:150-169). |
+| Why it matters | Changing the dialog or the filters means reading the whole body. |
+| Suggestion | Move :41-91 into a useChecklistView hook, and the dialog into RemoveServiceDialog. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-102
+
+**Catalog is 174 lines, and five handlers repeat one shape**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | Catalog.tsx:34-208; install, setEnabled, acceptLines, uninstall, and deleteData (:84-107) each check the selection, then run one command. |
+| Why it matters | A new plugin action adds another copy, and a reader holds the state and the render together. |
+| Suggestion | Move the state and actions into useCatalogActions(selected). |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-101
+
+**LetterStep is 188 lines and holds the letter-keeping logic**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 36c. Verified in the 35f light review: the mixed logic is gone, and what is left just over 100 lines is mostly JSX, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | LetterStep.tsx:25-213 holds the keeping logic (:43-79, refs, a debounce, the keep on unmount), handlers, the help and details form, the reword view, the text area, and the footer. |
+| Why it matters | Changing the footer or the reword view means holding the keeping logic too. |
+| Suggestion | Move :43-79 into a useKeptLetter hook beside keepLetter.ts, and the footer into LetterActions. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-108
+
+**Uplink accounts/ has 14 code files in two groups**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Note | Fixed in chunk 36c, as its own move commit. Verified in the 35f light review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | The checklist files (Checklist, ChecklistControls, checklistRows, useChecklistActions) and the guide files (ServiceGuide, GuideEditor, fromMail, tabLabels, webAddress) sit together; tell/ is already a subfolder. |
+| Why it matters | Four files share a prefix, and CS-FOLDER groups three or more. |
+| Suggestion | Move them to accounts/checklist/ and accounts/guide/, as their own commit. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-107
+
+**The letter step's files sit loose in requests/**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Note | Fixed in chunk 36c, as its own move commit. Verified in the 35f light review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | requests/ has about 15 code files; LetterStep, DetailsForm, keepLetter with its test, RewordChoice, useReword, and reword with its test belong together, beside wait/, send/, and follow/. |
+| Why it matters | A reader cannot tell the letter step's pieces from the list and the panel. |
+| Suggestion | Move them into requests/letter/, as their own commit. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-106
+
+**Requests.module.css is 696 lines for 21 components in four folders**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-SIZE |
+| Note | Fixed in chunk 36c. Verified in the 35f light review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | The stylesheet has 112 top-level classes and is imported from requests/, wait/, send/, and follow/. |
+| Why it matters | A change to one Wait box means searching one large sheet. |
+| Suggestion | Give wait/, send/, and follow/ their own stylesheets. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-105
+
+**moving::view::state is 132 lines and queries Takeout's table itself**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in chunk 36c. Verified in the 35f light review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | view.rs:21-153 runs its own `SELECT name, events FROM takeout_calendar` (:41) beside a call to takeout's `load_folder_sets` (:40); takeout.rs owns the table. |
+| Why it matters | Two modules to keep in step when the table changes, as MOD-092 fixed for the guide. |
+| Suggestion | Add takeout::load_calendars, and split out move_provider() and folder_choices(). |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### SEC-058
+
+**The model and runner download follows redirects to any https host**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-NET |
+| Note | Fixed in chunk 36b. Verified in the 35f light review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | `download_client` (fetch.rs:35-49) stops only on a drop to http or after 5 hops, while every other client uses `Policy::none()` (net.rs:30, 48). The files are size- and SHA-256-checked before use (fetch.rs:124-145). |
+| Why it matters | SEC-NET says a redirect cannot move a request to another host. A third host learns only the IP and which model is fetched, but the code and the rule disagree with no decision. |
+| Suggestion | Allow only the two sites' CDN hosts, or write the exception into SEC-NET: a hash-pinned public download may follow https redirects. |
+| Decision | Accept, write the exception into SEC-NET: a hash-pinned public download may follow https redirects, 2026-11-08. |
+
+### SEC-057
+
+**Uninstall with delete and Delete data go ahead while a job is still running**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-FAIL |
+| Note | Fixed in chunk 36b. Verified in the 35f light review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | `wait_until_idle` (lib.rs:482-489) polls `busy_plugin` 200 times at 10 ms, then returns with no result, and `pause_plugin_jobs` (lib.rs:404-405) returns Ok. `uninstall` with delete and `delete_data` (lifecycle.rs:97-101, 124-127) then close the plugin's database entry, clear its secrets, and remove its folder, while a job that has not reached a checkpoint keeps its connection. `pause_all_jobs` (lib.rs:419-425) waits up to 30 s and refuses instead. |
+| Why it matters | A slow job can keep writing after Delete, and `open_plugin_db`'s `create_dir_all` can bring the folder back, which breaks SEC-STORE's "Delete leaves nothing behind". On Windows the open files stop the folder removal after the keychain entries are gone. |
+| Suggestion | Have `wait_until_idle` return a Result and refuse as `pause_all_jobs` does for uninstall and delete, and read a poisoned gate lock as busy. Add a test with a job that blocks past 2 s. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### DEP-003
 

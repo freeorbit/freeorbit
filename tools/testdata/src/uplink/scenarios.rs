@@ -158,6 +158,7 @@ pub fn all() -> Vec<Scenario> {
     ];
     list.extend(super::journey_states::all());
     list.extend(super::frame_states::all());
+    list.extend(super::model_states::all());
     list.extend(super::mail_server_states::all());
     list
 }

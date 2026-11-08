@@ -25,6 +25,9 @@
 //
 // pictures: --wide --narrow --stress
 //
+//   --force    run --light or --deep before the code review has run or been
+//              deferred at this commit; a chunk end waits for it otherwise
+//
 //   --jobs N   shoot on N apps at once, each on its own virtual display
 //              (kwin_wayland --virtual), off the user's screen. The default is
 //              one a core, up to 8. --jobs 1 shoots on the user's screen.
@@ -318,9 +321,27 @@ function worker(file) {
   process.stdout.write(JSON.stringify(problems));
 }
 
+/**
+ * Whether the code review ledger has reviewed or deferred at this commit, so a
+ * chunk-end screen review shoots the code the review left. Both are short
+ * hashes, of any length.
+ */
+export function reviewCovers(ledger, head) {
+  const at = (pattern) => ledger.match(pattern)?.[1] ?? "";
+  const same = (commit) => commit.length >= 7 && (head.startsWith(commit) || commit.startsWith(head));
+  return same(at(/^Last reviewed: ([0-9a-f]+)/m)) || same(at(/^Deferred: .*last at ([0-9a-f]+)/m));
+}
+
 async function run(args) {
   const screens = allScreens();
   const mode = args.includes("--deep") ? "deep" : args.includes("--light") ? "light" : null;
+  if (mode && !args.includes("--force")) {
+    const head = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: REPO, encoding: "utf8" }).trim();
+    const ledger = readFileSync(join(REPO, "docs/log/review-findings.md"), "utf8");
+    if (!reviewCovers(ledger, head)) {
+      throw new Error(`a chunk-end screen review waits for the code review: the ledger has not reviewed or deferred at ${head}. Run or defer it first, or pass --force.`);
+    }
+  }
   const picked = pick(args, screens);
   if (!picked) throw new Error("say --light, --deep, --defer, --chunk N, --all, or screen names; node scope.mjs shows both lists");
   const shots = shotsFor(args, mode);

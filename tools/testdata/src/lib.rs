@@ -13,6 +13,7 @@ pub mod journeys;
 pub mod rng;
 pub mod scenarios;
 pub mod stamp;
+pub mod stand_in;
 #[cfg(test)]
 mod stub_model;
 pub mod uplink;
@@ -71,6 +72,9 @@ pub struct TestDataPlugin {
     pub scenario_today: Option<&'static str>,
     /// None when this plugin puts nothing on the mail server.
     pub mail_server_seed: Option<MailServerSeed>,
+    /// What the stand-in model answers for this plugin's screens, as TOML
+    /// (`stand_in::Script`). None when no screen of it needs an answer.
+    pub model_script: Option<&'static str>,
 }
 
 pub fn test_data_plugins() -> Vec<TestDataPlugin> {

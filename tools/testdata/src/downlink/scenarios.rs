@@ -63,6 +63,15 @@ pub fn all() -> Vec<Scenario> {
             build: ai_on,
         },
         Scenario {
+            name: "downlink-model",
+            about: "As downlink-ai-on, with the stand-in model answering.",
+            states: &[],
+            build: |core| {
+                ai_on(core)?;
+                crate::stand_in::point_at(core)
+            },
+        },
+        Scenario {
             name: "downlink-reminder-sent",
             about: "The UK, Brightcart answered in part, with a reminder sent 17 days ago, so a complaint is suggested (reminder-sent-two-weeks).",
             states: &["reminder-sent-two-weeks"],

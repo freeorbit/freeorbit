@@ -217,7 +217,7 @@ fn empty_account(core: &Core) -> Result<(), CoreError> {
     read_profile(core, Profile::Empty)
 }
 
-fn ai_on_providers(core: &Core) -> Result<(), CoreError> {
+pub(super) fn ai_on_providers(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     core.set_assistant_on(true)?;
     Ok(())
@@ -299,7 +299,7 @@ fn scan_partial(core: &Core) -> Result<(), CoreError> {
     scan_until(core, messages / 2)
 }
 
-fn notify_ready(core: &Core) -> Result<(), CoreError> {
+pub(super) fn notify_ready(core: &Core) -> Result<(), CoreError> {
     gmail_checklist_mixed(core)?;
     let ctx = core.context(UPLINK)?;
     gmail::pick_provider(&ctx, "fastmail")?;
@@ -342,7 +342,7 @@ pub(super) fn tick_people(core: &Core, skip: usize, count: usize) -> Result<(), 
     Ok(())
 }
 
-fn ai_on_checklist(core: &Core) -> Result<(), CoreError> {
+pub(super) fn ai_on_checklist(core: &Core) -> Result<(), CoreError> {
     gmail_checklist_mixed(core)?;
     core.set_assistant_on(true)?;
     Ok(())

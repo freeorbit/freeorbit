@@ -460,3 +460,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** A second app sees its data at the first app's path through `PrivateUsers=yes` and `BindPaths`. Podman cannot make its own user namespace inside that one.
 - **Fix.** Scenarios are built outside the mount, at the shared path, one app at a time under a lock, then copied to the app's own folder. Only the app itself runs in the mount.
 - **Check.** The same `--all --jobs 8` run shoots `gm-overview-waiting` and `gmail-move-folder-failed`.
+
+### A model's answer is missing from a screen picture
+
+2026-11-09. Fixed in chunk 35f.
+
+- **Symptom.** With eight apps shooting at once, most assistant screens showed "Thinking…" instead of the stand-in model's answer, though one app alone showed it after `wait 500`.
+- **Cause.** The answer reaches the panel some time after the request, and under load that took longer than the fixed wait. An answer put into a text box, such as a draft or a reworded letter, is also not in the page text, so waiting for its words never ends.
+- **Fix.** A Reach waits with `until <text>`, up to 10 seconds, for words the answer brings: the answer's own words in the panel, or a button that comes with it, such as "Back to the template" or "Keep mine".
+- **Check.** `node .claude/skills/screen-review/scripts/screens.mjs gm-prepare-ai dr-requests-letter-ai gm-accounts-tell-draft --wide` shows each answer.

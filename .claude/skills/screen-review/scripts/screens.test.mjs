@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { chunkStories, coverage, parseReach, parseScreens, placeOf } from "./screenList.mjs";
-import { jobsOf, lookStep, migrate, sessionSteps, shotsFor, splitScreens, STRESS, why } from "./screens.mjs";
+import { jobsOf, lookStep, migrate, reviewCovers, sessionSteps, shotsFor, splitScreens, STRESS, why } from "./screens.mjs";
 import { afterDefer, afterRun } from "./state.mjs";
 
 const SCREENS = `# Screens
@@ -125,4 +125,12 @@ test("screens split across apps in even lists, in order of scenario", () => {
   assert.equal(jobsOf([], 16, true), 8);
   assert.equal(jobsOf([], 8, false), 1);
   assert.throws(() => jobsOf(["--jobs", "0"]));
+});
+
+test("a chunk-end run waits until the code review has run or been deferred at HEAD", () => {
+  const ledger = (last, deferred) => `Last reviewed: ${last} on 2026-11-09, diff.\nDeep reviewed: 42c017c on 2026-11-08.\nDeferred: ${deferred}\n`;
+  assert.equal(reviewCovers(ledger("3a25687", "none."), "3a25687"), true);
+  assert.equal(reviewCovers(ledger("42c017c", "2 times, last at 3a25687 on 2026-11-09."), "3a256870"), true);
+  assert.equal(reviewCovers(ledger("42c017c", "2 times, last at f9399b9 on 2026-11-08."), "3a25687"), false);
+  assert.equal(reviewCovers(ledger("none", "none."), "3a25687"), false);
 });

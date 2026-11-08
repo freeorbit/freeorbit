@@ -1,7 +1,7 @@
 //! A stub model for the plugin tests (D16): an Ollama-shaped server on a local
 //! port that answers one fixed string to every question and keeps each request.
 
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -15,26 +15,7 @@ pub fn stub(reply: &'static str) -> (String, Arc<Mutex<Vec<String>>>) {
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let mut stream = stream;
-            let mut bytes = vec![0u8; 64 * 1024];
-            let mut read = 0;
-            while let Ok(n) = stream.read(&mut bytes[read..]) {
-                read += n;
-                let text = String::from_utf8_lossy(&bytes[..read]);
-                let length = text.lines().find_map(|line| {
-                    let line = line.to_ascii_lowercase();
-                    line.strip_prefix("content-length:")?
-                        .trim()
-                        .parse::<usize>()
-                        .ok()
-                });
-                let body = text
-                    .split_once("\r\n\r\n")
-                    .map_or(0, |(_, body)| body.len());
-                if n == 0 || (text.contains("\r\n\r\n") && body >= length.unwrap_or(0)) {
-                    break;
-                }
-            }
-            let text = String::from_utf8_lossy(&bytes[..read]).into_owned();
+            let text = crate::stand_in::read_request(&mut stream);
             let body = if text.starts_with("POST") {
                 log.lock().unwrap().push(text);
                 let chunk = serde_json::json!({ "choices": [{ "delta": { "content": reply } }] });

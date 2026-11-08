@@ -58,3 +58,5 @@ flowchart TD
 - 2026-11-09: chunk 35e done: the frame Reaches land on their states, seven new journey states, and the deep screen review in all three pictures read and accepted (127 screens, no faults). Code review deferred. 35h is next.
 - 2026-11-09: chunk 35h started, a faster screen review.
 - 2026-11-09: chunk 35h done: a screen review shoots on 8 apps at once on virtual displays, one session a viewport, each scenario built once; a whole deep run takes about 2.5 minutes, against 34. Code review deferred. 35f is next.
+- 2026-11-09: chunk 35f started, a stand-in model. Ken chose all 15 assistant screens, DR-18 to DR-20 included; the cloud and local-model Settings screens move to 35g.
+- 2026-11-09: chunk 35f done: a scripted stand-in model reaches 13 assistant screens; two panel-open faults fixed and five frames redrawn. Light code review and deep screen review run; the efficiency check added a guard that holds the screen review for the code review. 35g is next.

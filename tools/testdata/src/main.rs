@@ -23,7 +23,8 @@ const USAGE: &str = "usage:
   freeorbit-testdata covered <plugin> <story ids, comma-separated>
   freeorbit-testdata route <plugin> <story ids, comma-separated>
   freeorbit-testdata index <plugin> [--write]
-  freeorbit-testdata greenmail start|stop";
+  freeorbit-testdata greenmail start|stop
+  freeorbit-testdata model start|stop|serve";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -153,6 +154,20 @@ fn run(args: &[String]) -> Result<(), String> {
                 Ok(())
             }
             Some("stop") => freeorbit_testdata::greenmail::Greenmail::stop_shared(),
+            _ => Err(USAGE.to_owned()),
+        },
+        Some("model") => match args.get(1).map(String::as_str) {
+            Some("start") => {
+                freeorbit_testdata::stand_in::start()?;
+                println!(
+                    "The stand-in model is answering at {}.",
+                    freeorbit_testdata::stand_in::ADDRESS
+                );
+                println!("Stop it with: cargo run -p freeorbit-testdata -- model stop");
+                Ok(())
+            }
+            Some("stop") => freeorbit_testdata::stand_in::stop(),
+            Some("serve") => freeorbit_testdata::stand_in::serve(),
             _ => Err(USAGE.to_owned()),
         },
         Some("route") => {

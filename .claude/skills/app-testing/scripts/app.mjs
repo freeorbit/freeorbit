@@ -26,7 +26,8 @@ const APP_DATA = (base) => join(base, "org.freeorbit.desktop");
 const BINARY = join(REPO, "target/debug/freeorbit-desktop");
 const INSPECTOR = `127.0.0.1:${9333 + INSTANCE}`;
 const VITE_URL = "http://localhost:1420/";
-const UNITS = { vite: "freeorbit-agent-vite", app: INSTANCE ? `freeorbit-agent-app-${INSTANCE}` : "freeorbit-agent-app" };
+// The stand-in model is started by the scenarios that point the assistant at it (chunk 35f).
+const UNITS = { vite: "freeorbit-agent-vite", app: INSTANCE ? `freeorbit-agent-app-${INSTANCE}` : "freeorbit-agent-app", model: "freeorbit-agent-model" };
 const MEMORY_MAX = "1500M";
 const RUNTIME_MAX_SEC = "900";
 
@@ -403,8 +404,11 @@ const commands = {
 
   async stop() {
     stopUnit(UNITS.app);
-    // Another instance may still use Vite, so only the first one stops it.
-    if (!INSTANCE) stopUnit(UNITS.vite);
+    // Other instances may still use Vite and the stand-in model, so only the first one stops them.
+    if (!INSTANCE) {
+      stopUnit(UNITS.vite);
+      stopUnit(UNITS.model);
+    }
     console.log("stopped");
   },
 
@@ -452,7 +456,7 @@ const commands = {
   // text for context. Nothing else is printed unless a step asks for it.
   async run(steps) {
     if (steps.length === 0) throw new Error(`usage: run 'go #/catalog' 'click Install' 'expect Installed'
-steps: go <#hash> · click <label> [in <group>] · type <label> <value> · expect <text> · absent <text>
+steps: go <#hash> · click <label> [in <group>] · type <label> <value> · expect <text> · until <text> · absent <text>
        lines <text> · text · url · eval <js> · wait <ms> · shot [file] · page <file> · fits`);
     await withPage(async (p) => {
       let page = null;
@@ -482,6 +486,17 @@ steps: go <#hash> · click <label> [in <group>] · type <label> <value> · expec
             case "expect": {
               const want = rest.join(" ");
               if (!(await current()).text.includes(want)) throw new Error(`"${want}" is not on the page`);
+              break;
+            }
+            case "until": {
+              // Waits up to 10 s for text that comes later, such as a model's answer.
+              const want = rest.join(" ");
+              const end = Date.now() + 10_000;
+              while (!(page = JSON.parse(await p.evaluate(PAGE_TEXT))).text.includes(want)) {
+                if (Date.now() > end) throw new Error(`"${want}" did not show in 10 s`);
+                await sleep(100);
+              }
+              page = await settle(p);
               break;
             }
             case "absent": {
