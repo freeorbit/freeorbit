@@ -1,10 +1,10 @@
 ---
 name: commit
 description: >-
-  Commits Freeorbit changes. When Ken asks to commit and the git identity is
-  ordinarylinuxuser <kentparker666@gmail.com>, commits without asking. When the
-  agent wants to commit on its own, or the identity differs, proposes the
-  commit and waits for Ken's yes. The subject is the area and what changed, in
+  Commits Freeorbit changes. When a person asks to commit and the git identity
+  is theirs, as Who decides in AGENTS.md gives it, commits without asking.
+  When the agent wants to commit on its own, or the identity differs, proposes
+  the commit and waits for a yes. The subject is the area and what changed, in
   72 characters or fewer. The body gives one short ID-first line per topic. In
   chat, shows only the message. Do not list the files. Use when Ken mentions a
   commit, committing, or a commit message, and whenever the agent is about to
@@ -19,9 +19,9 @@ This skill lives only in this project.
 
 Read the identity with `git config user.name` and `git config user.email`.
 
-- **Ken asked.** He ran this skill, or said in chat to commit. If the identity is `ordinarylinuxuser` and `kentparker666@gmail.com`, commit without asking. His request is the yes. If either differs, show both and ask once before committing.
+- **A person asked.** They ran this skill, said in chat to commit, or said yes to a question that said it would commit. If the identity matches theirs in Who decides in `AGENTS.md`, commit without asking. Their request is the yes. If either part differs, show both and ask once before committing.
 - **The agent wants to commit.** Ken did not ask in this turn. Propose it and wait.
-  - This covers a chunk end, a plan step, a task that mentions committing, or a commit you think is due.
+  - This covers a chunk start or end, a small doc-only edit, a plan step, a task that mentions committing, or a commit you think is due.
   - Do not run `git commit` until Ken agrees in a later message. Do not ask again after he agrees.
   - A plan or a todo is not a yes. His reply to the proposal is.
 

@@ -10,7 +10,8 @@
         "designer",
         "developer",
         "reviewer"
-      ]
+      ],
+      "email": "kentparker666@gmail.com"
     }
   ],
   "docs": {
@@ -52,14 +53,6 @@
       "GM",
       "DR",
       "APP"
-    ]
-  },
-  "buildOrder": {
-    "stepWords": [
-      "Done",
-      "Waiting on Ken",
-      "In progress",
-      "Not started"
     ]
   },
   "extensions": [

@@ -1,6 +1,6 @@
 # Design frames
 
-The Freeorbit design is one HTML file per frame, under [docs/design/frames](frames). Each one renders to a PNG under [docs/design/review](review), which is what Ken reviews and what the app is compared against. The HTML is the source. Do not keep a second copy of a frame anywhere else.
+The Freeorbit design is one HTML file per frame, under [docs/design/frames](frames). Each one renders to a PNG under [docs/design/review](review), which is what the designer reviews and what the app is compared against. The HTML is the source. Do not keep a second copy of a frame anywhere else.
 
 How to draw, render, and compare a frame is in the `design-frames` skill.
 
@@ -37,7 +37,7 @@ Screen lists:
 
 ## Review PNGs
 
-The `design-frames` skill renders each frame to a 1280 by 800 PNG at the same path under `review/`, which Ken reviews. `node tools/design/check.mjs` opens every frame at both 1280 by 800 and 800 by 560 and lists anything that runs past the window or is cut off inside its box. No narrow PNG is kept. A layout change to the narrow window is checked in the app, with a screenshot at 800 by 560. A PNG is never edited by hand. The HTML and its PNG are committed together.
+The `design-frames` skill renders each frame to a 1280 by 800 PNG at the same path under `review/`, which the designer reviews. `node tools/design/check.mjs` opens every frame at both 1280 by 800 and 800 by 560 and lists anything that runs past the window or is cut off inside its box. No narrow PNG is kept. A layout change to the narrow window is checked in the app, with a screenshot at 800 by 560. A PNG is never edited by hand. The HTML and its PNG are committed together.
 
 Each area's review folder has a `storyboard.md`: a contents line with each section and its count, then every PNG in the order a user meets it, two to a row under each heading, with its stories, and what it shows in a numbered list under the grid. `pnpm design:storyboard` writes it from the screen list, in the list's order and under its `##` headings, so the order lives in one place. It also prints the frames changed since `main`, in that order, which is the order to review them in. `pnpm doc:check` fails when a storyboard is out of date.
 

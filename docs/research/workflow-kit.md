@@ -269,7 +269,6 @@ What the proposal does not settle yet. Each blocks the chunk named.
 
 - **K1: how OpenCode finds the kit on another machine.** K0 used an absolute path, which only works on this computer. OpenCode also takes `~/` paths and HTTP skill catalogs. Options are a fixed checkout path such as `~/.local/share/freeorbit-workflow`, Claude Code's plugin cache, or a catalog the kit publishes.
 - **K1: kit repo licence and visibility.** Its name is `freeorbit-workflow` (Ken, 2026-11-08). Public or private is open. Private on the free plan cannot protect a branch.
-- **K2: role names.** Owner, designer, developer, reviewer, or the team's own words, set in the config.
 - **K5: first contract format.** GraphQL, OpenAPI, or typed bindings, chosen by the next project's stack. Only that one gets a mock and a check first.
 - **K6: which tracker first.** GitHub Issues fits the existing `gh` use. Linear or Jira would come from a team's choice at init.
 - **K7: second stack adapter.** Which stack the first other project uses, so its adapter is the one built and tested.

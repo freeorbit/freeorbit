@@ -11,7 +11,7 @@ How a version is made, from the version bump to a published GitHub release. The 
 
 ## Make a release
 
-Run `/release`. The `release` skill walks the steps below and stops for Ken's yes before each push, tag, and workflow run. Only Ken starts it. The steps stay here for a release by hand.
+Run `/release`. The `release` skill walks the steps below and stops for the owner's yes before each push, tag, and workflow run. Only the owner starts it. The steps stay here for a release by hand.
 
 1. Start a branch, such as `release/prepare-0-2-0` (a branch name has no dots), and set the version. It goes into every copy and Cargo.lock:
 
@@ -72,7 +72,7 @@ The notes are written for users, in the template at the top of `CHANGELOG.md`. `
 - **Headings.** One with no entries is left out. At least one entry goes under New, Changed, or Fixed.
 - **Entries.** One may start with its area, such as `**Uplink:**`. Internal IDs and chunk names stay out.
 
-The `release` skill drafts them. It reads the commits since the last stable tag, looks up the stories they name, keeps only what users see, and shows Ken the draft before it writes it under `## Unreleased`. Each pre-release redrafts the same section, so the stable version's notes cover its whole line.
+The `release` skill drafts them. It reads the commits since the last stable tag, looks up the stories they name, keeps only what users see, and shows the owner the draft before it writes it under `## Unreleased`. Each pre-release redrafts the same section, so the stable version's notes cover its whole line.
 
 The release page adds the pre-release banner and the footer. The updater shows the changelog text alone, so the summary comes first.
 
@@ -89,7 +89,7 @@ pnpm tauri signer generate -w ~/.tauri/dealphabet-app.key
 | Repo secret `TAURI_SIGNING_PRIVATE_KEY` | The private key file's text |
 | Repo secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Its password |
 | Repo variable `UPDATE_PUBLIC_KEY` | The `.pub` file's text. Not secret |
-| An offline backup Ken keeps | The key file and its password. Losing either strands every installed copy |
+| An offline backup the owner keeps | The key file and its password. Losing either strands every installed copy |
 
 Only the Sign step of Sign and stage reads the secrets.
 

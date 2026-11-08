@@ -26,7 +26,7 @@ flowchart LR
   fix --> tests
   gen --> scen["Seeded app states"]
   scen --> appTesting["app-testing start --scenario"]
-  shape["Shape-only report of a real export, run by Ken"] -.->|"checks layout only"| gen
+  shape["Shape-only report of a real export, run by the data owner"] -.->|"checks layout only"| gen
 ```
 
 An AI does not write the data files itself. Data written by a model cannot be reproduced, goes wrong at scale (an mbox with 20,000 messages), and costs a model call every run. The agent writes the spec. Code writes the data.
@@ -51,7 +51,7 @@ A plugin's test data is `docs/plugins/<plugin-id>/test-data/`, one file per flow
 | `<area>.md` | The `user-flows.md` sections on its `Flows:` line: its rules, datasets, fixtures, journey states, gaps, and proposed rules. |
 | `coverage.toml` | Each story's acceptance hash when the spec last covered it. |
 
-- **Rules sit beside their data.** A rule about one area is in that area's `## Rules`, and a rule two areas need is in `core.md`. Each rule line ends with its stories and the day Ken accepted it, `(GM-16, GM-34; 2026-11-07)`.
+- **Rules sit beside their data.** A rule about one area is in that area's `## Rules`, and a rule two areas need is in `core.md`. Each rule line ends with its stories and the day the reviewer accepted it, `(GM-16, GM-34; 2026-11-07)`.
 - **A story reaches the files that name it.** `cargo run -p freeorbit-testdata -- route <plugin-id> <ids>` lists them, from their `Covers` lines, rule tags, and other mentions. A refresh reads `core.md`, `formats.md`, and only those.
 - **Areas follow the flows**, which change less than the stories. A story in two flows reaches two files. Dataset ids, fixtures, and states are unique across the folder, so one file can name another's.
 - **An area stays reviewable.** `route` names an area past 40 KB, and the refresh that touches it proposes a split by dataset group.
@@ -59,8 +59,8 @@ A plugin's test data is `docs/plugins/<plugin-id>/test-data/`, one file per flow
 
 The rules are never written from scratch by hand:
 
-1. The designer drafts `core.md` and `formats.md` once, in rules mode, from the overview and stories. Ken reviews them.
-2. When the designer writes or refreshes the spec, any rule it had to assume goes in the area's `## Proposed rules`. At review, Ken accepts or drops each one. Accepted rules move into that file's `## Rules`, or `core.md`. There is no separate rules refresh.
+1. The data designer drafts `core.md` and `formats.md` once, in rules mode, from the overview and stories. The reviewer reviews them.
+2. When the data designer writes or refreshes the spec, any rule it had to assume goes in the area's `## Proposed rules`. At review, the reviewer accepts or drops each one. Accepted rules move into that file's `## Rules`, or `core.md`. There is no separate rules refresh.
 
 Where a plugin rule is stricter or more specific than a generic one, the plugin rule wins.
 
@@ -76,23 +76,23 @@ Where a plugin rule is stricter or more specific than a generic one, the plugin 
 ## Guardrails
 
 - **Reserved domains for people.** Every person, including the user, uses a reserved domain: `example.com`, `example.org`, `example.net`, or a `.test` or `.invalid` name (RFC 2606, RFC 6761). Service senders may use real public service domains, such as `netflix.com`, so sender-grouping rules can be tested. No real person's address, name, or message appears anywhere.
-- **No real data folder.** Agents and tests use the throwaway folder. The app-testing skill already defaults to it. `--real` is only used when Ken asks.
+- **No real data folder.** Agents and tests use the throwaway folder. The app-testing skill already defaults to it. `--real` is only used when the owner asks.
 - **No generated output in git.** Generated datasets go under `target/` or `/tmp`, which are ignored.
 - **No real keychain entries.** Test runs use `MemorySecrets`, or a separate keychain service name. Which one the running app uses in a test run is decided when the first secret is stored (Gmail chunk 14).
-- **Shape check of a real export.** Some formats, such as the Takeout folder layout, are not fully documented. Ken may run `cargo run -p freeorbit-testdata -- shape-check <plugin-id> <archive>` on his own export.
+- **Shape check of a real export.** Some formats, such as the Takeout folder layout, are not fully documented. The owner may run `cargo run -p freeorbit-testdata -- shape-check <plugin-id> <archive>` on their own export.
   - It prints folder paths, file names, counts, header names, charsets, encodings, and line endings. It never prints a header value.
-  - Ken reads the output before sharing it. It corrects the generator's layout, and is never committed as data.
+  - The owner reads the output before sharing it. It corrects the generator's layout, and is never committed as data.
 
 ## Per plugin
 
 1. **At Step 3**, run the blind agent for the plugin. How to run it is in the `design-test-data` skill, `.claude/skills/design-test-data/SKILL.md`.
    - First in rules mode for `core.md` and `formats.md`, then in spec mode for the rest of `docs/plugins/<plugin-id>/test-data/`.
-   - Ken reviews both like a story file, and accepts or drops the spec's proposed rules.
+   - The reviewer reviews both like a story file, and accepts or drops the spec's proposed rules.
    - The same day, `covered` records every story's acceptance hash in `docs/plugins/<plugin-id>/test-data/coverage.toml`.
 
    A later story edit does not start the agent. It makes the story stale: its Acceptance block no longer has the hash the coverage file holds.
 
-   - **When.** Stale stories are refreshed in one run, at the start of the chunk that builds them or the chunk before. A change to a story the current chunk builds is refreshed before the work that depends on it. Ken can ask for a refresh at any time.
+   - **When.** Stale stories are refreshed in one run, at the start of the chunk that builds them or the chunk before. A change to a story the current chunk builds is refreshed before the work that depends on it. The reviewer can ask for a refresh at any time.
    - **How.** `route` names the area files those stories reach. The agent reads `core.md`, `formats.md`, and those files, and returns a delta. The main agent applies it and marks the stories covered.
    - **No change.** The spec, its `Updated` line, and the stamp stay as they are. Only the coverage file changes.
    - **Review.** The refresh is reviewed in the chunk-start question in [four-steps.md](four-steps.md#chunk-start), not in a separate round.

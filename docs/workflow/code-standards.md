@@ -6,10 +6,10 @@ The code is written by people and by agents. A rule here serves both: a person c
 
 ## How this file grows
 
-Nobody adds a rule here without a finding Ken accepted.
+Nobody adds a rule here without a finding the reviewer accepted, or a dated owner decision in decisions.md.
 
 1. The reviewer proposes a new rule or a change, as an `STD-` finding in [the ledger](../log/review-findings.md).
-2. Ken accepts, rejects, or defers it like any other finding.
+2. The reviewer accepts, rejects, or defers it like any other finding.
 3. An accepted rule is added here with its date. A rejected one stays closed in the ledger, so it is not proposed again.
 
 ## Severity

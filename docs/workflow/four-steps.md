@@ -10,7 +10,7 @@ Who the user is, what they are trying to finish, and the path they take. Written
 
 ### Step 2. Design frames
 
-Screens and interaction for the stories from Step 1. Each screen is an HTML frame in [docs/design/frames](../design/frames), rendered to a PNG that Ken reviews. See [frames.md](../design/frames.md). Design follows the stories. It does not invent a new journey.
+Screens and interaction for the stories from Step 1. Each screen is an HTML frame in [docs/design/frames](../design/frames), rendered to a PNG that the designer reviews. See [frames.md](../design/frames.md). Design follows the stories. It does not invent a new journey.
 
 Every screen works at every window size from 800 by 560 up (APP-25). Each frame renders at 1280 by 800, and the checker opens it at both sizes before the frame is handed over. The rules are in [design-system.md](../design/design-system.md#every-size-of-window-app-25).
 
@@ -53,21 +53,21 @@ Before anything in a chunk is built, run `pnpm doc:facts status` for where thing
 2. Run `cargo run -p freeorbit-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta. Then run `journeys <plugin-id> --chunks <this>,<next>`: a journey state or a stored fixture with no scenario is built in this chunk.
 3. Put any story added or changed since the last chunk start into the [build order](../log/build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
 4. If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told. The chunk that first uses an outside thing also builds its stand-in in `tools/testdata`, so the app can reach the screens behind it, as GreenMail and the stand-in model do. A test-only stub is not enough.
-5. Run `node .claude/skills/screen-review/scripts/screens.mjs --gate <this>`: it lists each frame showing this chunk's stories that no Reach opens. Each one is reached in this chunk, or, with Ken's yes in the questions below, waits on a later chunk named in its Reach.
-6. Before building a guard, a check, a tool, or test data to make a check easier, say what it protects, what it costs, and what would show it is not worth keeping. Put it to Ken with the questions below.
-7. Ask Ken once, in one set of questions: each drift with its suggested fix, each frame to leave for a later chunk, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
+5. Run `node .claude/skills/screen-review/scripts/screens.mjs --gate <this>`: it lists each frame showing this chunk's stories that no Reach opens. Each one is reached in this chunk, or, with the designer's yes in the questions below, waits on a later chunk named in its Reach.
+6. Before building a guard, a check, a tool, or test data to make a check easier, say what it protects, what it costs, and what would show it is not worth keeping. Put it to the owner with the questions below.
+7. Ask once, in one set of questions, each to the role that owns it: each drift with its suggested fix, each frame to leave for a later chunk, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
 
 Story edits during Steps 1 and 2 only make stories stale. They do not start the test-data designer.
 
 ## Chunk end
 
-Before the commit proposal, run `pnpm check --all` once. Then run the `code-review-ledger` skill in diff mode, and once its accepted findings are fixed, if UI files or frames changed, the `screen-review` skill, never at the same time. Ken picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
+Before the commit proposal, run `pnpm check --all` once. Then run the `code-review-ledger` skill in diff mode, and once its accepted findings are fixed, if UI files or frames changed, the `screen-review` skill, never at the same time. The reviewer picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review-findings.md), and asks the reviewer once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). The reviewer can also ask for a full review at any time.
 
-The screen review asks Ken for a light run, a deep run, or a deferral, and then which pictures to take: Default (wide), Narrow (the whole page), and the Stress look on top of either. A light run reads the screens a change reaches on its own; a deep run also reads those reached through shared code. Read every listed screen, and fix or record each difference before the commit. A difference Ken accepts goes in the frame or in `decisions.md`, never only in the code. A new frame or scenario gets its Reach row in `screens.md` in the same change, and `pnpm check` fails without it. A frame nothing reaches yet says which chunk will: `none, <chunk>: <reason>`, or `cannot: <reason>` for a state run steps cannot hold, such as a hover. `pnpm check` fails a `none` with no chunk, or one whose chunk is done. Before the code review, `screens.mjs --gate <chunk>` must pass: every frame showing the chunk's stories is reached, or waits on a later chunk Ken agreed to. A frame shared by two chunks is reached by the first to end, or handed to the later one. While building, check each screen on its own as soon as it renders.
+The screen review asks the designer for a light run, a deep run, or a deferral, and then which pictures to take: Default (wide), Narrow (the whole page), and the Stress look on top of either. A light run reads the screens a change reaches on its own; a deep run also reads those reached through shared code. Read every listed screen, and fix or record each difference before the commit. A difference the designer accepts goes in the frame or in `decisions.md`, never only in the code. A new frame or scenario gets its Reach row in `screens.md` in the same change, and `pnpm check` fails without it. A frame nothing reaches yet says which chunk will: `none, <chunk>: <reason>`, or `cannot: <reason>` for a state run steps cannot hold, such as a hover. `pnpm check` fails a `none` with no chunk, or one whose chunk is done. Before the code review, `screens.mjs --gate <chunk>` must pass: every frame showing the chunk's stories is reached, or waits on a later chunk the designer agreed to. A frame shared by two chunks is reached by the first to end, or handed to the later one. While building, check each screen on its own as soon as it renders.
 
 Then move the chunk's row in [build-order.md](../log/build-order.md#chunks): to Waiting if something about the chunk is left to check, or to [chunks-done.md](../log/chunks-done.md) if not.
 
-After the commit, propose the chunk's pull request with the `pull-request` skill. It is squash-merged on Ken's yes, as in [branches.md](branches.md).
+After the commit, propose the chunk's pull request with the `pull-request` skill. It is squash-merged on the owner's yes, as in [branches.md](branches.md).
 
 If the chunk wasted real effort, add a row to [efficiency-log.md](../log/efficiency-log.md). No waste, no row.
 
@@ -81,9 +81,9 @@ Stories and frames drift apart as both grow. Each chunk checks them in both dire
 - A flow step with no screen, or a screen no flow reaches.
 - The AI-off path. Every story works with the assistant off, so its frame has to show that state too.
 
-When the check finds a drift, stop the part of the chunk that depends on it. Tell Ken what drifted, with the story ID and the frame name, and ask how to close it. Suggest one fix and say why: draw a frame, change the story, or drop the element. Do not settle it by building a guess. Work that does not depend on it can go on.
+When the check finds a drift, stop the part of the chunk that depends on it. Tell the designer what drifted, with the story ID and the frame name, and ask how to close it. Suggest one fix and say why: draw a frame, change the story, or drop the element. Do not settle it by building a guess. Work that does not depend on it can go on.
 
-Log the open drift in [open-questions.md](../log/open-questions.md) until Ken answers. Once he answers, the fix goes back through Step 1 or Step 2, then the chunk continues.
+Log the open drift in [open-questions.md](../log/open-questions.md) until it is answered. Once it is, the fix goes back through Step 1 or Step 2, then the chunk continues.
 
 ## What to do with an idea that arrives early
 

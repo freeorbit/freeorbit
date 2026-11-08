@@ -4,7 +4,7 @@ Efficiency that leads to our outcome is how we work. It is a hypothesis, so we t
 
 ## Hypothesis
 
-We may not start out efficient. If Ken and the model correct each other and themselves, and weigh efficiency across the whole of the work, the work reaches its outcome with less total waste over time.
+We may not start out efficient. If the people and the model correct each other and themselves, and weigh efficiency across the whole of the work, the work reaches its outcome with less total waste over time.
 
 The whole of the work means our ways of working, test cases, code, process, design, user stories, and thinking. A saving in one area that costs more in another is not a saving.
 
@@ -26,7 +26,7 @@ Use what the work already leaves behind. Do not add tracking for its own sake.
 
 ## Parallel work
 
-Run independent work at once when it saves more than it costs. Before you split the work, tell Ken what runs at once, the approach, and its cost, then ask. A guideline, not a rule, and part of the hypothesis: drop what does not pay.
+Run independent work at once when it saves more than it costs. Before you split the work, say what runs at once, the approach, and its cost, then ask. A guideline, not a rule, and part of the hypothesis: drop what does not pay.
 
 | Approach | When | Cost here |
 | --- | --- | --- |
@@ -35,9 +35,9 @@ Run independent work at once when it saves more than it costs. Before you split 
 | Sessions, each in its own worktree | Tasks that touch different files and wait on nothing from each other. Docs and tools work suits it best | A cold Rust build: `target/` was 26 GB with 19 GB free (2026-11-04). Run `disk-check` first, or let a Rust task wait its turn |
 
 - **Never two writers in one checkout.** A session can commit another's uncommitted work.
-- **Not in parallel:** chained steps such as a release, work that waits on Ken's answer, and CI waits.
+- **Not in parallel:** chained steps such as a release, work that waits on someone's answer, and CI waits.
 - **Not before what it reads is settled.** A step that reads what another may still change waits for it. The screen review starts only once the code review's findings are fixed and the app is rebuilt, because a fix can change a screen (decided 2026-11-07).
-- **Ken's attention.** Each session asks its own questions, so two sessions double them.
+- **Each role's attention.** Each session asks its own questions, so two sessions double them for whoever holds the role.
 - **Measured 2026-11-04:** two review passes at once took 87 s, not 108 s. Two Cargo builds on 8 cores mostly slow each other.
 
 ## Log
@@ -46,7 +46,7 @@ The evidence is in [efficiency-log.md](../log/efficiency-log.md), with its rules
 
 ## Check
 
-Every 5 chunks, or when Ken asks, read the log against the signals, and run `pnpm doc:facts growth` for what the instructions and docs cost to load. Mark what held, drop what did not help, and update the hypothesis or the rule. Keep the check short, because it is held to the same standard.
+Every 5 chunks, or when the owner asks, read the log against the signals, and run `pnpm doc:facts growth` for what the instructions and docs cost to load. Mark what held, drop what did not help, and update the hypothesis or the rule. Keep the check short, because it is held to the same standard.
 
 To shrink AGENTS.md, move out only what fails its Always on test. A rule moved out on 2026-11-05 to save size came back on 2026-11-06, after visual questions went out with no picture.
 

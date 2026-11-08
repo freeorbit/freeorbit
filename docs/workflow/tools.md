@@ -33,7 +33,7 @@ The Tauri system libraries are not programs, so `pnpm check:tools` cannot see th
 
 ## Missing packages
 
-What an agent does when a program is missing. The person at this computer installs system packages themself. Do not install them. Ken's computer runs Arch Linux.
+What an agent does when a program is missing. The person at this computer installs system packages themself. Do not install them. The owner's computer runs Arch Linux; a teammate on another system gets the install line for theirs.
 
 - **Not allowed:** sudo, a system package manager, npm -g, pip outside a project, cargo install, or a download-and-unpack into a system folder or the home directory. A temporary install under `/tmp` is not a substitute for asking.
 - **Allowed:** checking whether a tool exists (`which`, `--version`, `pnpm check:tools`).

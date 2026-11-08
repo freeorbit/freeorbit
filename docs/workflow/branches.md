@@ -23,8 +23,8 @@ A branch is `<area>/<slug>`, such as `uplink/chunk-21-scan`, `app/app-37-handove
 
 1. **Start.** From an up-to-date `main`: `git switch main && git pull --ff-only && git switch -c <area>/<slug>`.
 2. **Commit** on the branch, following the `commit` skill.
-3. **Propose the pull request** with the `pull-request` skill, once `pnpm check --all` passes. Ken's yes covers the push and opening it.
-4. **Merge** on Ken's own yes in chat, a second one after the yes to open. The steps are in the `pull-request` skill. They run from the main checkout, because `gh` cannot delete a branch checked out in a worktree.
+3. **Propose the pull request** with the `pull-request` skill, once `pnpm check --all` passes. One yes covers the push and opening it.
+4. **Merge** on the owner's own yes in chat, a second one after the yes to open. The steps are in the `pull-request` skill. They run from the main checkout, because `gh` cannot delete a branch checked out in a worktree.
 
 A branch that needs work from another unmerged branch starts from that branch. After the first one merges, move it onto `main` with `git rebase --onto main <first branch>`, because the squash left the first branch's commits behind.
 
