@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-061](#sec-061) | Low | accepted-risk | The release job installs the kit it never uses, and keeps the deploy key through signing | .github/workflows/release.yml:54 |
+| [SEC-062](#sec-062) | Info | accepted-risk | The Claude plugin pin is a tag, while the lockfile pins a commit | .claude/settings.json:10 |
 | [MOD-097](#mod-097) | Low | verified | The controls check can no longer see a framed control | tools/design/controls.mjs:78 |
 | [MOD-109](#mod-109) | Info | verified | Copy to the clipboard is written twice | plugins/downlink/ui/src/pages/requests/copy.ts:5 |
 | [NAME-009](#name-009) | Info | verified | GmailServiceAdded names an Uplink checklist result after Gmail | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:98 |
@@ -289,6 +291,40 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### SEC-061
+
+**The release job installs the kit it never uses, and keeps the deploy key through signing**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-SUPPLY |
+| Note | Verify downgraded it from Medium to Low: the kit has no lifecycle scripts or dependencies at the pinned commit. Fixed in K1 before its commit: the kit is optional and the deploy-key steps are gone from build.yml and release.yml. Was fixed by making the kit optional; superseded the same day when the repo went public. |
+| Found | 2026-11-08 at ae44f19 |
+| Evidence | release.yml:54-65 writes the kit deploy key and sets core.sshCommand and url.insteadOf globally, then runs pnpm install, which fetches freeorbit-workflow (pnpm-lock.yaml pins 1445550a). Nothing in release.yml calls wf. The Sign step (100-111) gets TAURI_SIGNING_PRIVATE_KEY with the key and config still in place. At the pinned commit the kit has no install scripts and no dependencies, so no kit code runs today. |
+| Why it matters | The signing key is the asset whose loss signs anyone's code. A later kit commit that adds an install script or dependency would run in this job with less review than release.yml itself gets. |
+| Suggestion | Leave the kit out of the release job's install and drop its deploy-key step, or at least remove the key and git config before Sign. |
+| Decision | Accept risk: Ken made the kit repo public for simplicity, so the release job installs it again; at the pinned commit it has no install scripts or dependencies, 2026-11-08. |
+
+### SEC-062
+
+**The Claude plugin pin is a tag, while the lockfile pins a commit**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-SUPPLY |
+| Note | Conflicts with decision 2026-11-08 (pinned to a tag so every machine is on one version). Verify downgraded it from Low to Info. |
+| Found | 2026-11-08 at ae44f19 |
+| Evidence | .claude/settings.json pins the freeorbit-workflow marketplace with "ref": "v0.1.0"; pnpm-lock.yaml pins the same kit to commit 1445550a. A git tag can be moved. |
+| Why it matters | The plugin's skills load into each developer's session. Only someone with write access to the kit repo could move the tag. |
+| Suggestion | Use the commit SHA as ref if the marketplace allows it, kept equal to the lockfile commit. |
+| Decision | Accept risk: keep the tag, as decided, 2026-11-08. |
 
 ### MOD-097
 

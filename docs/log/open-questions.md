@@ -60,6 +60,7 @@ The one place for every question the app and its plugins have not settled: desig
 
 ## Not tied to a chunk yet
 
+- **Kit evals.** Paused by Ken on 2026-11-08: one eval exists, and nothing runs it. Turning them back on means choosing when they run (by hand before a kit release, or in CI with an Anthropic API key and a budget per run).
 - 2026-11-08: Which plugins come after Downlink. The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012); [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
 
 - **Test-data slips the area split surfaced.** The placement check on 2026-11-07 found content faults the move kept as written, for the next refresh of each plugin:

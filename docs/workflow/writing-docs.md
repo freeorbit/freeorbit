@@ -33,7 +33,7 @@ One sentence: what this part decides.
   - A detail, an exception, or the reason.
 ```
 
-Some docs predate the limit. `LOOSE` in `tools/docs/doc-check.mjs` lists them, and `pnpm doc:facts growth` counts their long blocks. Take a doc off the list when it is tightened. A new doc is never added to it.
+Some docs predate the limit. `docs.loose` in `.workflow/config.json` lists them, and `pnpm doc:facts growth` counts their long blocks. Take a doc off the list when it is tightened. A new doc is never added to it.
 
 ## IDs
 

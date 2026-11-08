@@ -160,9 +160,8 @@ Scripts for the design frames: `render.py` writes the review PNGs, `check.mjs` f
 None of these knows any feature.
 
 - `pnpm check` runs every check but the Rust tests, with one line each. `pnpm check --all` adds them.
-- `pnpm doc:check` checks the docs' links, index, story IDs, frames, and block length.
-- `pnpm doc:facts` prints where the work stands and how the docs are growing, as facts to judge. `status` or `growth` prints one half.
-- `pnpm doc:find` prints each doc entry that starts with an ID, a date, or a heading.
+- `pnpm doc:check`, `doc:facts`, and `doc:find` run the workflow kit's `wf` commands, as in [ai-tools.md](../workflow/ai-tools.md#the-workflow-kit). The kit reads `.workflow/config.json`.
+- `docs/freeorbit-docs.mjs` is the kit extension for Freeorbit's frames: each frame's row, picture, and storyboard, and the Screens status line.
 
 ### `tools/git`
 

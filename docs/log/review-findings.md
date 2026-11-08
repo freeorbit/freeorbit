@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 86afb78 on 2026-11-08, diff, plus uncommitted changes.
+Last reviewed: ae44f19 on 2026-11-08, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `e7c48ca..ae44f19` and uncommitted | 2026-11-08 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -43,6 +45,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-010](#test-010) | Low | fixed | Freeorbit's frame checks moved into a kit extension with no test | tools/docs/freeorbit-docs.mjs:14 |
+| [SEC-063](#sec-063) | Low | fixed | The kit deploy key stays configured for the rest of each job, and the build header says the job holds no secrets | .github/workflows/build.yml:87 |
 | [MOD-098](#mod-098) | Medium | fixed | Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button | plugins/uplink/ui/src/pages/accounts/Checklist.module.css:192 |
 | [NAME-010](#name-010) | Info | fixed | The Uplink plugin id is held in a variable named gmail | tools/testdata/src/uplink/mod.rs:150 |
 | [MOD-120](#mod-120) | Info | fixed | Settings styles .address in two blocks | apps/desktop/src/routes/settings/Settings.module.css:18 |
@@ -299,6 +303,40 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-010
+
+**Freeorbit's frame checks moved into a kit extension with no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-TEST |
+| Note | Fixed in K1 before its commit: tools/docs/freeorbit-docs.test.mjs, in tools:test. |
+| Found | 2026-11-08 at ae44f19 |
+| Evidence | checks() holds the four frame problems (row in screen list, section folder, PNG, stale storyboard) and status() the reach line. tools:test lists no test for the module. sectionFolder and screens.mjs have their own tests; the messages these two functions build do not. The deleted doc-check tests never covered checkFrames either. |
+| Why it matters | These rules now run only through the kit's wf doc:check, so a change in the storyboard or screen-list helpers could break them with nothing failing. |
+| Suggestion | Add tools/docs/freeorbit-docs.test.mjs with a fake { root, tracked, files } per problem and the reach line, and list it in tools:test. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### SEC-063
+
+**The kit deploy key stays configured for the rest of each job, and the build header says the job holds no secrets**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-SECRET |
+| Note | Fixed in K1 before its commit: no workflow writes the deploy key now (SEC-061), and build.yml's no-secrets header is true again. |
+| Found | 2026-11-08 at ae44f19 |
+| Evidence | build.yml:87-96 and release.yml:54-65 write ~/.ssh/workflow_kit and set core.sshCommand and url.insteadOf globally; no later step removes them. build.yml's two pnpm tauri build steps (115, 145) run crate build scripts afterwards. build.yml:3-4 still says the job holds no secrets. |
+| Why it matters | Every later step can read a key that reads the kit repo. The damage is small, but the header now misdescribes the job. |
+| Suggestion | Remove the key and both git config entries right after pnpm install, in an always-run step, and fix the header. |
+| Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-098
 

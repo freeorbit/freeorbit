@@ -1,0 +1,14 @@
+{
+  "enabledPlugins": {
+    "core@freeorbit-workflow": true
+  },
+  "extraKnownMarketplaces": {
+    "freeorbit-workflow": {
+      "source": {
+        "source": "github",
+        "repo": "freeorbit/freeorbit-workflow",
+        "ref": "v0.1.0"
+      }
+    }
+  }
+}

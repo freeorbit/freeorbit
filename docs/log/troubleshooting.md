@@ -6,6 +6,26 @@ Add an entry in the same change that fixes an issue that took real debugging: a 
 
 Each entry has a short title, the date, and a status (Fixed, Workaround, Open, Harmless, or Avoid). Then the symptom as the user or the agent saw it, with the exact error text, the cause, and the fix or workaround. Put it under the matching group, or start a new group. Do not renumber or delete old entries. Mark an outdated one instead.
 
+## Workflow kit
+
+### The kit's plugin does not install from the committed settings
+
+2026-11-08. Workaround, found in K1 of the workflow kit.
+
+- **Symptom.** With the marketplace and plugin in `.claude/settings.json`, `claude plugin install core@freeorbit-workflow --scope project` said `Plugin "core" not found in marketplace "freeorbit-workflow"`, and `marketplace update` said the marketplace was not found.
+- **Cause.** On a machine that has not added it, a marketplace in the settings is only declared. The CLI does not fetch it until it is added. Separately, `claude plugin marketplace remove` also emptied that marketplace and its plugins from the committed settings.
+- **Fix.** Run `claude plugin marketplace add "freeorbit/freeorbit-workflow#v0.1.0" --scope project`, then the install. The add writes the same settings shape, with the tag as `ref`. Never run `marketplace remove` on a project marketplace without checking `git diff .claude/settings.json` after.
+- **Check.** `claude plugin list` shows `core@freeorbit-workflow`, version 0.1.0, scope project.
+
+### pnpm records the kit as an HTTPS dependency
+
+2026-11-08. Harmless, found in K1 of the workflow kit.
+
+- **Symptom.** A `git+ssh://` dev dependency on the kit, then private, failed with `git ls-remote failed: remote: Repository not found` for `https://github.com/freeorbit/freeorbit-workflow.git/`.
+- **Cause.** pnpm 12 resolves a GitHub git dependency over HTTPS, so the URL in the lockfile works on every machine. The repo did not exist yet.
+- **Fix.** The dependency is written as `git+https://`. The kit repo is public, so any machine and CI fetch it with no credentials.
+- **Check.** `pnpm install` adds `freeorbit-workflow 0.1.0`, and `npx wf config` prints the settings.
+
 ## Assistant
 
 ### OpenCode Go connects, then every chat fails
