@@ -57,5 +57,14 @@
   },
   "extensions": [
     "tools/docs/freeorbit-docs.mjs"
+  ],
+  "areas": [
+    "app",
+    "uplink",
+    "downlink",
+    "release",
+    "design",
+    "testdata",
+    "workflow"
   ]
 }
