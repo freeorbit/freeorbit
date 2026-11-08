@@ -8,7 +8,7 @@ What a look sets is not here (split 2026-11-08, APP-39). Each look has its own f
 | --- | --- |
 | Breeze, the default | [looks/breeze.md](looks/breeze.md) |
 
-Ken is not a designer. The agent proposes the layout, and Ken judges whether the screen is understandable, not its type, spacing, or color.
+Freeorbit's designer role is held by someone who is not a designer. The agent proposes the layout, and the designer judges whether the screen is understandable, not its type, spacing, or color.
 
 ## How a screen is organized
 
@@ -48,9 +48,9 @@ flowchart LR
   - A list beside its detail, a part page's step list beside the open step, and Tell's people beside the message each scroll alone.
   - Inside a container, what you act on stays in place while a long list under it scrolls, such as the Companies search above its results.
   - A single column, such as Settings, scrolls as one page. Below the breakpoint, stacked containers scroll as one page.
-  - When a new design leaves it unclear which part should scroll, ask Ken.
+  - When a new design leaves it unclear which part should scroll, ask the designer.
 - The rules live once, in the ui-kit and in `frame.css`. A plugin page uses those pieces and does not add its own breakpoints.
-- Every frame is rendered at both sizes. Ken reviews the wide one. The agent reads both and fixes anything that clips or overflows before handing it over.
+- Every frame is rendered at both sizes. The designer reviews the wide one. The agent reads both and fixes anything that clips or overflows before handing it over.
 
 ## How a design changes
 

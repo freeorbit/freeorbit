@@ -8,7 +8,7 @@ The order every area's stories are built in, chunk by chunk. The status tables c
 
 ## Areas
 
-Each area has a row in this table and its own file in [build-order/](build-order) from its Step 1. A cell starts with one of four words: Done, Waiting on Ken, In progress, or Not started. Then comes the date, and what it waits on, if anything. `pnpm doc:check` holds each cell to those words. Update the cell when a step starts or finishes, and add a dated line to the History in the area's file. Build is Step 4: its chunks are in [Chunks](#chunks), and then in [chunks-done.md](chunks-done.md).
+Each area has a row in this table and its own file in [build-order/](build-order) from its Step 1. A cell starts with one of four words: Done, Waiting on the owner, In progress, or Not started. Then comes the date, and what it waits on, if anything. `pnpm doc:check` holds each cell to those words. Update the cell when a step starts or finishes, and add a dated line to the History in the area's file. Build is Step 4: its chunks are in [Chunks](#chunks), and then in [chunks-done.md](chunks-done.md).
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
@@ -60,6 +60,6 @@ Each area's History, its "Why this order", and its map are in its own file in [b
 2. Group whole stories into chunks, and order them by the rules above.
 3. Add the rows to [Chunks](#chunks) with the area and the next free numbers, counting those in [chunks-done.md](chunks-done.md). Numbers name a chunk and are not always the build sequence: chunk 21 was built before 19. A row that goes ahead of a not-started chunk says so.
 4. In the area's file in [build-order/](build-order), add a short "Why this order" and a map. An app chunk the area needs is a node in its map.
-5. Ask Ken once about the order, along with any app chunks it adds.
+5. Ask the owner once about the order, along with any app chunks it adds.
 6. At each [chunk start](../workflow/four-steps.md#chunk-start), put a new or changed story into a chunk or a new row, and ask in the same set of questions.
 7. When Step 1 or Step 2 is reopened for an area past its Step 3, the change that accepts a new story also puts it in a chunk: an existing row, or a new Not started row. Ask about its place in the same set of questions as the story. `pnpm doc:check` flags a story a Build cell names that no chunk row lists.

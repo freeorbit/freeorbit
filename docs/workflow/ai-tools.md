@@ -37,8 +37,10 @@ The generic workflow is moving into the `freeorbit-workflow` kit, a public MIT r
 | OpenCode | The `skills` path in the committed `opencode.json` |
 
 - **Settings.** `.workflow/config.json` holds Freeorbit's paths, story prefixes, loose docs, and extensions. `npx wf config` prints every setting with the reason for its default.
+- **Who decides.** The block in `AGENTS.md` is written from `people` and `decisions` in `.workflow/config.json`. After changing either, run `npx wf roles --write`; `doc:check` fails a stale block.
 - **CI.** The repo is public, so `pnpm install` fetches the kit with no key. No CI job runs a kit command yet.
 - **A new version** is a new tag in the kit. Change the tag in `package.json` and `.claude/settings.json` together, then run `pnpm install`.
+  - Claude Code keeps the old plugin until the marketplace is added again at the new tag: `claude plugin marketplace add "freeorbit/freeorbit-workflow#<tag>" --scope project`, then `claude plugin update core@freeorbit-workflow --scope project`. Changing the `ref` alone does not update it.
 
 ## Skills and commands
 

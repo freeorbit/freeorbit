@@ -1,20 +1,26 @@
-# Ask when the choice is Ken's
+# Ask when the choice is not yours
 
-On this machine, decide what you can from the repo, these rules, and the chat. When you cannot, ask Ken before you commit to the choice, in every chat, including planning and implementation.
+On this machine, decide what you can from the repo, these rules, and the chat. When you cannot, ask the person whose role owns that choice, as Who decides below says, before you commit to it, in every chat, including planning and implementation.
 
 - **When.** Look first. Ask before the plan or code that depends on it when plans diverge, a needed fact is missing, or design, architecture, approach, scope, an irreversible or expensive step, a new library or service, naming, security or data kept, or a conflict with a rule is unresolved.
-- **When not.** Take a sensible default that is cheap to change, and say what you assumed. Do not ask what the repo, the rules, or the chat already answers, or re-ask what Ken answered.
-- **How.** Ask at the fork, in batches of about 5–6 questions, or the question tool's limit if that is fewer. Recommend one option and say why. Use the structured question tool when it is available. Stop only the work that depends on the answer. Ken's answer in a later message is the decision. An unstated assumption is not.
+- **When not.** Take a sensible default that is cheap to change, and say what you assumed. Do not ask what the repo, the rules, or the chat already answers, or re-ask what was already answered.
+- **How.** Ask at the fork, in batches of about 5–6 questions, or the question tool's limit if that is fewer. Recommend one option and say why. Use the structured question tool when it is available. Stop only the work that depends on the answer. Their answer in a later message is the decision. An unstated assumption is not.
 - **Show what a visual question is about.** A question about a frame, a screen, or an image comes with its picture. So does a picture sent for review, such as a new or redrawn frame.
-  - Send the picture to Ken just before the question, so it stays in view while the question is open.
+  - Send the picture just before the question, so it stays in view while the question is open.
   - A comparison is one labelled picture, such as the frame on the left and the app on the right. Several questions share one labelled sheet.
-  - Make every picture sent to Ken with `pnpm design:annotate <spec>`. Each one gets a bar with its letter and frame name, and numbered boxes around what to look at: blue to look, red for a bug, amber for drift, green for fine, purple for new or changed.
+  - Make every picture you send with `pnpm design:annotate <spec>`. Each one gets a bar with its letter and frame name, and numbered boxes around what to look at: blue to look, red for a bug, amber for drift, green for fine, purple for new or changed.
     - When nothing fits, add a kind to [annotate-kinds.json](tools/design/annotate-kinds.json), never changing an existing one.
     - A frame's boxes come from its elements. The usage is at the top of [annotate.mjs](tools/design/annotate.mjs).
   - Each question says where to look, such as "sheet A, box 2". Option previews hold text only, so a layout choice can add a rough text sketch.
-  - Where a browser pane is open beside the chat, also open the sheet's `.html` there from the `question-pictures` server in `.claude/launch.json`, so Ken can read the question and the pictures together.
+  - Where a browser pane is open beside the chat, also open the sheet's `.html` there from the `question-pictures` server in `.claude/launch.json`, so they can read the question and the pictures together.
 - The full list of when to ask and when not is in [asking.md](docs/workflow/asking.md).
-- **Missing packages.** Never install a system package. Name what is missing, give the install command, and wait for Ken, or ask when it would only make the job easier. The steps are in [tools.md](docs/workflow/tools.md#missing-packages).
+- **Missing packages.** Never install a system package. Name what is missing, give the install command, and wait for the person at this computer, or ask when it would only make the job easier. The steps are in [tools.md](docs/workflow/tools.md#missing-packages).
+
+<!-- wf:roles -->
+## Who decides
+
+Solo: Ken holds every role (owner, designer, developer, reviewer), so every question, verdict, and yes goes to Ken. Their git identity is `ordinarylinuxuser <kentparker666@gmail.com>`. Rules name the role, and this block says who holds it.
+<!-- /wf:roles -->
 
 # Freeorbit
 
@@ -26,18 +32,18 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 
 - **Outcome first.** The goal is the outcome for the least total waste, not the fewest tokens or steps. It never overrides a rule here, such as test data, security, or review.
 - **Weigh the whole.** Consider ways of working, test cases, code, process, design, user stories, and thinking together. A saving in one area that costs more in another is not a saving.
-- **Correct each other.** When a request or plan looks wasteful, tell Ken, with the cost and a cheaper way to the same outcome. Then do what he decides. When Ken corrects you, fix the cause, not just the instance.
+- **Correct each other.** When a request or plan looks wasteful, tell the person you are working with, with the cost and a cheaper way to the same outcome. Then do what they decide. When they correct you, fix the cause, not just the instance.
 - **Script what repeats.** On the third time, make a small script.
   - It reads the repo's shape and no one feature, needs no new dependency, and reports facts for a person or model to judge.
   - A script others rely on has a test. One that needs changing with each feature does not belong, and the efficiency check removes one nobody uses.
-- **Parallel work.** When parts of the work are independent, propose running them at once, and ask Ken first. A guideline, not a rule. The approaches and their costs are in [efficiency.md](docs/workflow/efficiency.md#parallel-work).
+- **Parallel work.** When parts of the work are independent, propose running them at once, and ask first. A guideline, not a rule. The approaches and their costs are in [efficiency.md](docs/workflow/efficiency.md#parallel-work).
   - Never put two writers in one checkout. Each writing session gets its own worktree.
 - **Correct yourself.** Measure before you optimize, test the riskiest assumption small before building on it, and stop when the evidence turns, whatever has already been spent.
 
 ## Rules
 
 - **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for the app and for each plugin. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea in [open-questions.md](docs/log/open-questions.md).
-- **Chunks.** Run the [chunk-start](docs/workflow/four-steps.md#chunk-start) and [chunk-end](docs/workflow/four-steps.md#chunk-end) steps. Ask Ken once at the start, and do not build the part that depends on an answer. Chunk end runs the `code-review-ledger` skill before the commit proposal.
+- **Chunks.** Run the [chunk-start](docs/workflow/four-steps.md#chunk-start) and [chunk-end](docs/workflow/four-steps.md#chunk-end) steps. Ask once at the start, each question to the role that owns it, and do not build the part that depends on an answer. Chunk end runs the `code-review-ledger` skill before the commit proposal.
 - **No real personal data.** Development and tests use only the synthetic data from `tools/testdata`, following [test-data-process.md](docs/workflow/test-data-process.md).
 - **Code** follows [code-standards.md](docs/workflow/code-standards.md).
 - **Design.** Frames and UI code follow [design-system.md](docs/design/design-system.md), the look's file in [looks/](docs/design/looks), and [theming.md](docs/design/theming.md). Draw and render frames with the `design-frames` skill.
@@ -47,7 +53,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 - **Always on.** A rule stays in full in this file, not behind a link, when all three hold:
   - it applies in any chat;
   - nothing loads its detail before the moment it applies, such as a skill or a step that reads the doc;
-  - missing it costs Ken's time or a wrong choice.
+  - missing it costs someone's time or a wrong choice.
   - The asking rules above pass. A rule that a skill or a check brings in at the right moment can live in its doc.
 - **Search before you read.** Find the entry, then read only that.
   - `pnpm doc:find <ID, date, or heading> [path]` prints each section, row, or bullet that starts with it. Grep for a word inside an entry.
