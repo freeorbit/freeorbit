@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-confirm-delete-data</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="catalog" data-plugins="off">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Catalog</div>
+    <h1 class="title">Catalog</h1>
+  </header>
+  <div class="split" style="margin-top: 60px">
+    <div class="vstack tight">
+      <div class="ghost" style="height: 60px"></div>
+      <div class="ghost mt-3" style="height: 56px"></div>
+      <div class="ghost" style="height: 56px"></div>
+    </div>
+    <div class="ghost"></div>
+  </div>
+</main>
+
+<div class="overlay">
+  <div class="dialog">
+    <h2 class="h2">Delete Uplink data?</h2>
+    <p class="secondary">This cannot be undone. If you want to come back to this move later, back it up first in Settings.</p>
+
+    <div class="label danger mt-3">Deleted from this computer</div>
+    <ul class="inset vstack tight">
+      <li>Your checklist of 142 services and their status</li>
+      <li>Your move progress and choices</li>
+      <li>38 MB of saved mail headers</li>
+    </ul>
+
+    <div class="label accent mt-4">Not deleted</div>
+    <ul class="inset vstack tight">
+      <li>Your Gmail account, and any mail in it</li>
+      <li>Anything already copied to your new provider</li>
+      <li>Backup files you saved</li>
+    </ul>
+
+    <div class="dialog-actions">
+      <span class="btn">Cancel</span>
+      <span class="btn danger-solid">Delete data</span>
+    </div>
+  </div>
+</div>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

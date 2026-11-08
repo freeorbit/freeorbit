@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-confirm-update</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="settings" data-jobs='[["Reading your Takeout", "62%", 62]]'>
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Settings</div>
+    <h1 class="title">Settings</h1>
+  </header>
+  <div class="vstack" style="width: 100%; max-width: 760px; margin: 0 auto">
+    <div class="ghost" style="height: 96px"></div>
+    <div class="ghost" style="height: 140px"></div>
+    <div class="ghost" style="height: 240px"></div>
+  </div>
+</main>
+
+<div class="overlay">
+  <div class="dialog">
+    <h2 class="h2">Install version 0.2.0?</h2>
+    <p class="secondary">Your progress and settings are kept.</p>
+
+    <div class="label mt-4">What happens</div>
+    <ul class="inset vstack tight">
+      <li>Anything running pauses at a safe point, and offers to resume afterward. Running now: Reading your Takeout.</li>
+      <li>The update is checked against our signature.</li>
+      <li>The app restarts.</li>
+      <li>A plugin that asks for something new stays off until you accept it.</li>
+    </ul>
+
+    <div class="dialog-actions">
+      <span class="btn">Not now</span>
+      <span class="btn primary">Pause and install</span>
+    </div>
+  </div>
+</div>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

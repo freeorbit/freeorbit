@@ -31,7 +31,7 @@ const NOT_UI = /(\.test\.(ts|tsx|mjs)$|\/bindings\.ts$|\.d\.ts$)/;
 const EVERY = /^(packages\/ui-kit\/src\/tokens\.css|apps\/desktop\/src\/[^/]+\.css|docs\/design\/frames\/shared\/)/;
 /** The shell, mounted on every screen. Its imports reach every screen too. */
 const SHELL = "apps/desktop/src/shell/Shell.tsx";
-const FRAME = /^docs\/design\/(?:frames\/[^/]+\/([^/]+)\.html|review\/[^/]+\/([^/]+)\.png)$/;
+const FRAME = /^docs\/design\/(?:frames\/(?!shared\/)[^/]+\/(?:[^/]+\/)?([^/]+)\.html|review\/[^/]+\/(?:[^/]+\/)?([^/]+)\.png)$/;
 const PLUGIN_UI = /^plugins\/([^/]+)\/ui\/src\//;
 const PLUGIN_ENTRY = /^plugins\/[^/]+\/ui\/src\/index\.ts$/;
 const APP_FILE = /^apps\/desktop\/src\/.+\.(tsx?|css)$/;

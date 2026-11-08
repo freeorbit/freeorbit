@@ -15,10 +15,10 @@ pnpm try --files                                       # every test archive and 
 pnpm try --dry-run                                     # ask the questions, then only say what it would do
 ```
 
-`pnpm try` asks up to three questions, each by number or name:
+`pnpm try` asks up to three questions. The first two are a live picker: arrow keys move, typing filters by name or description, Enter picks, and Esc clears the filter, then quits.
 
 1. **Which plugin.** "The app, no plugin" holds the app's own scenarios. Each plugin holds its own.
-2. **Which scenario** in that plugin. One marked `[mail server]` needs GreenMail; see below.
+2. **Which scenario** in that plugin, grouped like the storyboard: under the screen-list section of the first frame it reaches, or else the part its screen opens, such as Prepare or Requests. One marked `[mail server]` needs GreenMail; see below. Outside a terminal, `pnpm try` prints the same groups and stops.
 3. **Which test archive**, for a Gmail scenario that reads one. It is loaded as if you had chosen it with "Choose a Takeout archive" on Prepare: a profile (tiny to huge) or an edge-case fixture, and whether to read it now. Press Enter to keep the scenario as it is. A missing profile is made for you.
 
 After the questions it prints the command that opens the same thing again with no questions (such as `pnpm try gmail-prepare-started --archive small --read`), the `--keep` one that reopens it as you left it, and each step it runs, so you can repeat it or do it by hand. Then it runs:

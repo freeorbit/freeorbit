@@ -67,7 +67,8 @@ test("an app file no page reaches, such as the part wrapper, reaches every scree
 });
 
 test("a frame reaches its own screen, and tests and bindings reach none", () => {
-  assert.deepEqual(of("docs/design/frames/uplink/gm-move.html"), { kind: "light", names: ["gm-move"] });
+  assert.deepEqual(of("docs/design/frames/uplink/move/gm-move.html"), { kind: "light", names: ["gm-move"] });
+  assert.deepEqual(of("docs/design/review/uplink/move/gm-move.png"), { kind: "light", names: ["gm-move"] });
   assert.equal(of("plugins/uplink/ui/src/pages/move/Move.test.ts"), null);
   assert.equal(of("apps/desktop/src/permissionLines.test.ts"), null, "an app test file is not an app file");
   assert.equal(of("packages/plugin-client/src/bindings.ts"), null);

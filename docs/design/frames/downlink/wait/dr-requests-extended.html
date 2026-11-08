@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>dr-requests-extended</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="downlink" data-plugins="both">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Requests</div>
+    <h1 class="title">Requests</h1>
+    <span class="small muted">1 late · 1 to follow up · 1 due in 7 days · 3 not sent</span>
+    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  </header>
+
+  <div class="split">
+    <section class="panel tight fill">
+      <div class="hstack tight"><span class="select">All open</span><span class="small muted push">14 companies</span></div>
+      <div class="group-head"><span class="chev"></span>Follow up<span class="count">2</span></div>
+      <div class="rows bordered">
+        <div class="row compact"><div class="grow"><div class="row-title">Brightcart</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-waiting">Late 6 days</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Kestrel Bank</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-waiting">Answered in part</span></div>
+      </div>
+      <div class="group-head"><span class="chev"></span>Wait<span class="count">5</span></div>
+      <div class="rows bordered">
+        <div class="row compact"><div class="grow"><div class="row-title">Halcyon Gym</div><div class="row-detail">Delete my data</div></div><span class="row-trail status s-progress">Due 9 Nov</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Northwind Air</div><div class="row-detail">A copy, delete my data</div></div><span class="row-trail status s-progress">Due 18 Nov</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Lumen Ferry</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-waiting">Waiting on your ID</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Quillfeed</div><div class="row-detail">Stop marketing</div></div><span class="row-trail status s-progress">Due 2 Dec</span></div>
+        <div class="row compact open"><div class="grow"><div class="row-title">Parcelwise</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-progress">Extended to 5 Jan</span></div>
+      </div>
+      <div class="group-head"><span class="chev"></span>Ask<span class="count">3</span></div>
+      <div class="rows bordered">
+        <div class="row compact"><div class="grow"><div class="row-title">Streamly</div><div class="row-detail">Not started</div></div><span class="row-trail status s-none">Not sent</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Hearthome Insurance</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-waiting">Letter ready</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Riverside Climbing</div><div class="row-detail">No contact yet</div></div><span class="row-trail status s-waiting">Needs a contact</span></div>
+      </div>
+      <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
+    </section>
+
+    <section class="panel tight fill">
+      <div class="hstack tight">
+        <h2 class="h2">Parcelwise</h2>
+        <span class="pill">GDPR</span>
+        <span class="small muted">A copy of my data</span>
+        <span class="btn small danger push">Remove</span>
+      </div>
+      <ol class="path mt-3"><li><span class="medium">Ask</span><span class="small status s-done">Done</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="small status s-done">Sent 5 Oct</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Wait</span><span class="small status s-progress">Extended</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="small status s-none">If needed</span></li></ol>
+      <div class="help mt-3">
+        <div class="grow">
+          <div class="help-title">About an extension</div>
+          <p class="help-body">A company can take up to two more months for a complex request. It must tell you why within the first month. The due date moves only as far as the law allows.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+      <ol class="timeline mt-3" aria-label="Progress">
+        <li><span class="when">5 Oct</span><span class="what">Sent by email. Due 5 Nov.</span></li>
+        <li><span class="when">28 Oct</span><span class="what">Claimed more time, to 15 Feb: "a high volume of requests".</span></li>
+        <li class="next"><span class="what">Next: answer due 5 Jan 2027</span></li>
+      </ol>
+      <div class="inset hstack mt-3" style="gap: var(--space-5)">
+        <div><div class="label" style="margin: 0">Due</div><div class="h3">5 Jan 2027</div></div>
+        <div class="grow small secondary">They said 15 Feb. The law allows two more months at most, so the due date is 5 Jan. Their date is kept in the history.</div>
+      </div>
+      <div class="box mt-3 hstack" style="padding: var(--space-3) var(--space-4)">
+        <span class="i md i-scale"></span>
+        <div class="grow small">A busy period is not usually a reason the law accepts. You can say so in a reminder, or wait until 5 Jan.</div>
+        <span class="btn">Write a reminder</span>
+      </div>
+      <div class="label mt-4">Mark what Parcelwise did</div>
+      <div class="choices tight">
+        <span class="btn">Answered</span>
+        <span class="btn">Refused</span>
+        <span class="btn">Asked for my ID</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

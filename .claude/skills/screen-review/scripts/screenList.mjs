@@ -26,12 +26,15 @@ export function screensFiles(repo = REPO) {
 /**
  * The rows of a screens.md. A table headed "Frame" holds design frames; one
  * headed "Screen" holds scenarios with no frame. Each row gives its name,
- * stories, and reach (undefined when the table has no Reach column).
+ * stories, reach (undefined when the table has no Reach column), and the
+ * heading it sits under.
  */
 export function parseScreens(text, file = "") {
   const rows = [];
   let columns = null;
+  let section = "";
   for (const line of text.split("\n")) {
+    section = line.match(/^#{2,3} (.+)$/)?.[1].trim() ?? section;
     if (!line.startsWith("|")) {
       columns = null;
       continue;
@@ -50,7 +53,7 @@ export function parseScreens(text, file = "") {
     const at = (title) => columns.indexOf(title);
     const stories = (cells[at("Stories")] ?? "").split(",").map((story) => story.trim()).filter(Boolean);
     const reach = at("Reach") >= 0 ? cells[at("Reach")].replace(/^`|`$/g, "") : undefined;
-    rows.push({ name, framed: columns[0] === "Frame", stories, reach, file });
+    rows.push({ name, framed: columns[0] === "Frame", stories, reach, file, section });
   }
   return rows;
 }

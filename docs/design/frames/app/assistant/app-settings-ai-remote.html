@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-settings-ai-remote</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="settings" data-ai-on>
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Settings</div>
+    <h1 class="title">Settings</h1>
+    <p class="lead">Change any of this at any time. Your moves are not reset.</p>
+  </header>
+
+  <div class="vstack" style="gap: var(--space-4); width: 100%; max-width: 760px; margin: 0 auto">
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-shield-check"></span>Privacy</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Privacy promise:</span><div><div class="hstack tight"><span class="btn small">Read again</span></div><div class="form-note">What Freeorbit does with your data.</div></div></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-hard-drive"></span>Storage and backup</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Data folder:</span><div><div class="hstack tight"><span class="field" style="min-width: 260px">~/Freeorbit</span><span class="btn small"><span class="i i-folder"></span>Change</span></div><div class="form-note">38 MB used.</div></div></div>
+        <div class="form-row"><span class="form-label">Backup:</span><div><div class="hstack tight"><span class="btn small"><span class="i i-archive"></span>Back up now</span><span class="btn small">Restore</span></div><div class="form-note">Not backed up yet. Saves what your plugins stored, to a file you pick.</div></div></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-sparkles"></span>Assistant</h2></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Assistant:</span><div><div class="hstack tight"><span class="switch on"></span><span class="small secondary">On</span></div><div class="form-note">Plugins work the same without it. Your progress is not reset.</div></div></div>
+        <div class="form-row"><span class="form-label">Where it runs:</span><div><div class="hstack tight"><span class="select">Another computer</span></div><div class="form-note">What you ask goes to the address below.</div></div></div>
+        <div class="form-row"><span class="form-label">Model:</span><div><div class="hstack tight"><span class="select">gemma3:4b</span><span class="btn small">Check again</span></div><div class="form-note">3 models found in Ollama at that address. Every plugin uses this one unless you pick another.</div></div></div>
+        <div class="form-row"><span class="form-label">Ollama address:</span><div><div class="hstack tight"><span class="field" style="min-width: 260px">http://192.168.1.20:11434</span><span class="pill">Advanced</span></div><div class="form-note">This is another computer. The app sends it what you ask, only while the assistant is on.</div></div></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-wrench"></span>Advanced</h2></div>
+      <div class="form">
+        <p class="small muted">No advanced settings yet. The app's own technical settings will go here. A plugin shows its advanced options where they belong, marked Advanced.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

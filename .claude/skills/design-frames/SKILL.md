@@ -2,8 +2,8 @@
 name: design-frames
 description: >-
   Draw, change, render, and read Freeorbit design frames. A frame is one
-  HTML file under docs/design/frames/<area>/, rendered by headless Chromium
-  to a 1280 by 800 PNG under docs/design/review/<area>/. Use when drawing or
+  HTML file under docs/design/frames/<area>/<section>/, rendered by headless Chromium
+  to a 1280 by 800 PNG under docs/design/review/<area>/<section>/. Use when drawing or
   redrawing a screen (Step 2), implementing or comparing a screen that has a
   frame, refreshing review PNGs, or adding a plugin's frames.
 ---
@@ -14,7 +14,7 @@ The design is plain files in the repo. The HTML is the source. The PNG is what K
 
 ## Files
 
-Folders, size, tokens, and the shell are in `docs/design/frames.md`. A frame is `docs/design/frames/<area>/<frame>.html`. Its PNG is `docs/design/review/<area>/<frame>.png`.
+Folders, size, tokens, and the shell are in `docs/design/frames.md`. A frame is `docs/design/frames/<area>/<section>/<frame>.html`, in the folder of its `##` section in `screens.md`. Its PNG is the same path under `docs/design/review/` with `.png`. A new frame goes under its section's folder.
 
 Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a color. The layout follows `docs/design/design-system.md`, and the drawing follows `docs/design/looks/breeze.md`: a page starts with `<header class="toolbar">`, statuses use the `s-` classes, and icons are `<span class="i i-<name>"></span>` from `icons.css` (see `docs/design/frames.md`). A piece used by more than one frame goes in `frame.css`, and a change to a shared piece is checked on every frame that uses it. A one-off may use a small `<style>` in the frame's head.
 
@@ -30,11 +30,11 @@ Use `var(--color-...)` and the shared classes in `frame.css`. Do not hard-code a
    <head>
    <meta charset="utf-8">
    <title>gm-accounts</title>
-   <link rel="stylesheet" href="../shared/frame.css">
+   <link rel="stylesheet" href="../../shared/frame.css">
    </head>
    <body data-nav="gmail">
    <main class="content"> ... </main>
-   <script src="../shared/shell.js"></script>
+   <script src="../../shared/shell.js"></script>
    </body>
    </html>
    ```
@@ -64,10 +64,10 @@ Render only the frames you changed, unless a shared file changed. Each frame ren
 
 ```bash
 node tools/design/check.mjs                       # every frame
-node tools/design/check.mjs gm-accounts           # named frames or an area
+node tools/design/check.mjs gm-accounts           # named frames, an area, or area/section such as uplink/move
 ```
 
-A frame renders in under a second, inside the sandbox. Then read the PNG. No narrow PNG is kept. When a change affects the narrow layout, take an app screenshot at 800 by 560 with the `app-testing` skill and read it. The image reader caches by path, so copy the PNG to a new name first, such as `cp docs/design/review/app/app-catalog.png .cache/view/app-catalog-2.png`, and read the copy. Look for clipped or overflowing text, missing pieces, and a layout that does not match the story. Fix and render again. Two or three passes should be enough. Then run `pnpm design:storyboard`, which rewrites each area's `docs/design/review/<area>/storyboard.md` and prints the frames to review in story order. Ken then reviews the PNGs in that order, from the storyboard. Send them through `pnpm design:annotate`, each named and with a purple `new` box on what is new or changed, as [AGENTS.md](../../../AGENTS.md) says.
+A frame renders in under a second, inside the sandbox. Then read the PNG. No narrow PNG is kept. When a change affects the narrow layout, take an app screenshot at 800 by 560 with the `app-testing` skill and read it. The image reader caches by path, so copy the PNG to a new name first, such as `cp docs/design/review/app/catalog/app-catalog.png .cache/view/app-catalog-2.png`, and read the copy. Look for clipped or overflowing text, missing pieces, and a layout that does not match the story. Fix and render again. Two or three passes should be enough. Then run `pnpm design:storyboard`, which rewrites each area's `docs/design/review/<area>/storyboard.md` and prints the frames to review in story order. Ken then reviews the PNGs in that order, from the storyboard. Send them through `pnpm design:annotate`, each named and with a purple `new` box on what is new or changed, as [AGENTS.md](../../../AGENTS.md) says.
 
 Render again after changing a frame or `frame.css`, and commit the HTML and PNG together. A PNG that is older than its HTML is out of date. Render it rather than trusting it.
 

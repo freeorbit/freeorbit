@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-overview</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="gmail">
+<main class="content compact">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Uplink</div>
+    <h1 class="title">Uplink</h1>
+    <p class="lead">Move mara.lindqvist@gmail.test to a new provider. Do the parts in any order. A part that needs another one first says so.</p>
+  </header>
+
+  <div class="help mb-3">
+    <div class="grow">
+      <div class="help-title">About this plugin</div>
+      <p class="help-body">Each block is one part of the move. Suggested next is only a hint. The app does not change or delete anything in Gmail.</p>
+    </div>
+    <span class="help-hide">Hide</span>
+  </div>
+
+  <div class="panel tight hstack mb-4" style="gap: var(--space-6)">
+    <div class="grow">
+      <div class="hstack tight"><span class="label" style="margin: 0">Overall</span><span class="medium">Not started. 0 of 4 parts done.</span></div>
+      <div class="progress mt-2"><span class="s-done" style="width: 0%"></span></div>
+    </div>
+    <div style="width: 300px">
+      <div class="label" style="margin-bottom: var(--space-1)">Running</div>
+      <div class="small secondary">Nothing running</div>
+    </div>
+  </div>
+
+  <div class="blocks">
+    <section class="block suggested">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-clipboard-list"></span>Prepare</h2><span class="pill s-none">Not started</span><span class="label accent push" style="margin-bottom: 0">Suggested next</span></div>
+      <p class="block-desc">Bring in your mail, see the size of the job, pick a provider, and set up the new account.</p>
+      <ul class="block-steps">
+        <li>Bring in your mail<span class="status s-none">Not started</span></li>
+        <li>See the size of the job<span class="status s-none">Not started</span></li>
+        <li>Choose a provider<span class="status s-none">Not started</span></li>
+        <li>Set up the new account<span class="status s-none">Not started</span></li>
+      </ul>
+      <div class="block-foot"><span class="btn primary">Start Prepare</span><span class="small muted">About 30 minutes, with breaks allowed.</span></div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-arrow-right-left"></span>Move</h2><span class="pill s-none">Not started</span></div>
+      <p class="block-desc">Copy mail, contacts and calendar, check the copy landed, then forward new mail.</p>
+      <ul class="block-steps">
+        <li>Mail, contacts and calendar<span class="status s-none">Not started</span></li>
+        <li>Check the copy<span class="status s-none">Not started</span></li>
+        <li>Forward new mail<span class="status s-none">Not started</span></li>
+        <li>Filters and labels<span class="status s-none">Not started</span></li>
+      </ul>
+      <div class="block-foot"><span class="btn">Open</span><span class="small muted">Needs the new account.</span><a class="small" style="margin-left: calc(-1 * var(--space-1))">Set it up in Prepare</a></div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-users"></span>Accounts</h2><span class="pill s-none">Not started</span></div>
+      <p class="block-desc">Find the services tied to your Gmail, change the email on each one, and tell the people you choose.</p>
+      <ul class="block-steps">
+        <li>Scan for services<span class="status s-none">Not started</span></li>
+        <li>Change the email on each service<span class="status s-none">Not started</span></li>
+        <li>Tell your contacts<span class="status s-none">Not started</span></li>
+      </ul>
+      <div class="block-foot"><span class="btn">Open</span><span class="small muted">Needs a Takeout archive.</span><a class="small" style="margin-left: calc(-1 * var(--space-1))">Bring it in from Prepare</a></div>
+    </section>
+
+    <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-flag"></span>Finish</h2><span class="pill s-none">Not started</span></div>
+      <p class="block-desc">Catch services you missed, take a final Google backup, then keep Gmail dormant or delete it.</p>
+      <ul class="block-steps">
+        <li>Watch for services you missed<span class="status s-none">Not started</span></li>
+        <li>Final Takeout backup<span class="status s-none">Can start any time</span></li>
+        <li>Retire Gmail<span class="status s-none">Not started</span></li>
+      </ul>
+      <div class="block-foot"><span class="btn">Open</span><span class="small muted">Retiring needs the move first.</span><a class="small" style="margin-left: calc(-1 * var(--space-1))">Go to Move</a></div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

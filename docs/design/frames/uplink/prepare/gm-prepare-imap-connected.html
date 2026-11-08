@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-prepare-imap-connected</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  .connect { display: grid; grid-template-columns: 120px minmax(0, 340px); gap: var(--space-2) var(--space-3); align-items: center; }
+  .connect .form-label { padding: 0; }
+  .approve { margin-top: var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius); padding: var(--space-3); background: var(--color-tint); }
+  .choice + .choice { margin-top: var(--space-4); }
+  .folders { display: flex; flex-direction: column; border: 1px solid var(--color-border-strong); border-radius: var(--radius-large); }
+  .frow { display: grid; grid-template-columns: minmax(120px, 1fr) 110px; align-items: center; min-height: 32px; padding: 2px var(--space-3); }
+  .frow + .frow { border-top: 1px solid var(--color-border); }
+  .frow.head { min-height: 0; padding-block: var(--space-2) var(--space-1); background: var(--color-tint); color: var(--color-text-muted); font-size: var(--font-size-small); letter-spacing: 0.04em; text-transform: uppercase; }
+  .after { margin-top: auto; }
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Prepare</div>
+    <h1 class="title">Prepare</h1>
+    <span class="pill s-progress">In progress</span>
+    <p class="lead">Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 260px 1fr">
+    <div class="vstack" style="gap: 0">
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-archive"></span>Bring in your mail</div><div class="small status s-done">Connected with IMAP. Read-only.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-gauge"></span>Size of the job</div><div class="small muted">19,102 messages, live. About 140 services, an estimate.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-server"></span>Choose a provider</div><div class="small status s-done">Fastmail</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-user-plus"></span>Set up the new account</div><div class="small status s-done">mara.lindqvist@newmail.example.net</div></div>
+      <div class="panel tight" style="margin-top: auto">
+        <p class="small muted">Read-only. Connected to imap.gmail.com as mara.lindqvist@gmail.test. Gmail is unchanged.</p>
+        <a class="small mt-2" style="display: block">Disconnect</a>
+      </div>
+    </div>
+
+    <section class="panel fill">
+      <div class="hstack"><h2 class="h2 grow">Bring in your mail</h2><span class="pill s-done">Connected</span></div>
+      <div class="help mt-3">
+        <div class="grow">
+          <div class="help-title">About bringing in your mail</div>
+          <p class="help-body">The app reads your messages, contacts, and calendars to measure them, find the services tied to your mail, and copy them. Over IMAP it reads messages only. Either way it is read-only: nothing in Gmail is changed, moved, or deleted.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+      <section class="block mt-2">
+        <div class="hstack tight"><h2 class="h3"><span class="i md i-mail"></span>Gmail over IMAP</h2><span class="pill s-done">Connected, read-only</span></div>
+        <p class="small secondary">Signed in as mara.lindqvist@gmail.test at imap.gmail.com. Counted just now. The app password is in this computer's keychain.</p>
+        <div class="folders mt-3">
+          <div class="frow head"><span>Folder</span><span>Messages</span></div>
+          <div class="frow"><span class="medium">Inbox</span><span class="secondary">8,201</span></div>
+          <div class="frow"><span class="medium">Sent Mail</span><span class="secondary">2,310</span></div>
+          <div class="frow"><span class="medium">All Mail</span><span class="secondary">19,102</span></div>
+          <div class="frow"><span class="medium">Receipts (label)</span><span class="secondary">1,651</span></div>
+          <div class="frow"><span class="muted">Spam</span><span class="faint">312</span></div>
+        </div>
+        <div class="hstack mt-3"><span class="btn small"><span class="i i-rotate-cw"></span>Count again</span><span class="btn small">Disconnect</span><span class="small muted">Disconnecting forgets the app password. What was already scanned or copied stays.</span></div>
+      </section>
+      <div class="inset after">
+        <div class="label">After this step</div>
+        <p class="small secondary">The size of the job, the Accounts scan, and copying mail on Move read from this connection. Contacts and calendars are not in IMAP: bring in a Takeout for them, or skip them on Move.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

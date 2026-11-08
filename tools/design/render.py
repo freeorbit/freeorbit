@@ -5,8 +5,8 @@
     python3 tools/design/render.py app              every frame in one area
     python3 tools/design/render.py gm-accounts ...  named frames
 
-Frames are docs/design/frames/<area>/<frame>.html.
-PNGs go to docs/design/review/<area>/<frame>.png.
+Frames are docs/design/frames/<area>/<section>/<frame>.html.
+PNGs go to docs/design/review/<area>/<section>/<frame>.png.
 """
 
 import shutil
@@ -24,9 +24,12 @@ WIDTH, HEIGHT = 1280, 800
 
 
 def all_frames():
-    return sorted(
-        p for p in FRAMES.glob("*/*.html") if p.parent.name != "shared"
-    )
+    # <area>/<section>/<frame>.html; shared/ holds the styles, not frames.
+    return sorted(p for p in FRAMES.glob("*/*/*.html") if p.parts[-3] != "shared")
+
+
+def area_of(frame):
+    return frame.relative_to(FRAMES).parts[0]
 
 
 def pick(args):
@@ -35,7 +38,11 @@ def pick(args):
         return frames
     picked = []
     for arg in args:
-        match = [p for p in frames if p.stem == arg or p.parent.name == arg]
+        match = [
+            p
+            for p in frames
+            if arg in (p.stem, area_of(p), f"{area_of(p)}/{p.parent.name}")
+        ]
         if not match:
             sys.exit(f"No frame or area named {arg!r} under {FRAMES}")
         picked += match
@@ -43,7 +50,7 @@ def pick(args):
 
 
 def render(frame):
-    out = REVIEW / frame.parent.name / f"{frame.stem}.png"
+    out = REVIEW / frame.relative_to(FRAMES).with_suffix(".png")
     out.parent.mkdir(parents=True, exist_ok=True)
     profile = PROFILES / frame.stem
     result = subprocess.run(

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-finish</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  .option { display: flex; align-items: flex-start; gap: var(--space-3); border: 1px solid transparent; border-radius: var(--radius); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3); background: var(--color-bg); }
+  .option.selected { border-color: var(--color-accent); }
+  .option .radio { margin-top: 2px; }
+  .option-body { margin-top: 3px; color: var(--color-text-muted); font-size: 13px; line-height: 1.45; }
+
+</style>
+</head>
+<body data-nav="gmail">
+<main class="content compact">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Finish</div>
+    <h1 class="title">Finish</h1>
+    <span class="pill s-progress">In progress</span>
+    <p class="lead">Catch services you missed, take a final Google backup, then decide what happens to Gmail.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 260px 1fr">
+    <div class="steps vstack tight" style="gap: 2px">
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-eye"></span>Watch for services you missed</div><div class="row-detail status s-progress">Watching. 2 new to review.</div></div>
+      <div class="step"><div class="row-title hstack tight"><span class="i md i-archive"></span>Final Takeout backup</div><div class="row-detail status s-done">Done on 2 November.</div></div>
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-mail-x"></span>Retire Gmail</div><div class="row-detail status s-waiting">Ready. Your choice.</div></div>
+    </div>
+
+    <section class="panel fill" style="padding-top: var(--space-5)">
+      <h2 class="h2">Retire Gmail</h2>
+
+      <div class="help mt-3" style="background: var(--color-bg)">
+        <div class="grow">
+          <div class="help-title">About retiring Gmail</div>
+          <p class="help-body">Either choice finishes the move. Keeping Gmail dormant leaves forwarding on. To delete, you confirm here, then delete on Google's own page.</p>
+        </div>
+        <span class="help-hide">Hide</span>
+      </div>
+
+      <p class="small secondary">Choose what happens to mara.lindqvist@gmail.test.</p>
+
+      <div class="inset hstack mt-3 small">
+        <span class="secondary">Final Takeout backup done on 2 November. 52 services are still to do in Accounts.</span>
+        <a class="push">Go to Accounts</a>
+      </div>
+
+      <div class="vstack mt-3">
+        <div class="option selected">
+          <span class="radio on"></span>
+          <div class="grow">
+            <div class="medium">Keep Gmail dormant</div>
+            <p class="option-body">Gmail stays open with forwarding on, so late mail still reaches you@proton.example.net. You can delete it later.</p>
+          </div>
+        </div>
+        <div class="option">
+          <span class="radio"></span>
+          <div class="grow">
+            <div class="medium">Delete the mailbox</div>
+            <p class="option-body">You delete Gmail on Google's own page. Mail copied to Proton stays. The rest of the Google account is not removed.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hstack" style="margin-top: auto">
+        <span class="btn primary">Keep dormant and finish</span>
+        <span class="small muted">Forwarding and watching stay on.</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

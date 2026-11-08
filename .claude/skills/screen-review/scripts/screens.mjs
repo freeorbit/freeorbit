@@ -34,11 +34,12 @@
 
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { findFrame } from "../../../../tools/design/frameFiles.mjs";
 import { currentLists } from "./scope.mjs";
 import { allScreens, chunkStories, coverage, parseReach, REPO } from "./screenList.mjs";
 import { afterDefer, afterRun, headCommit, readState, writeState } from "./state.mjs";
@@ -49,7 +50,6 @@ const LATEST = join(OUT, "latest");
 const ACCEPTED = join(OUT, "accepted.json");
 const RUN = join(LATEST, "run.json");
 const TO_READ = join(OUT, "to-read.json");
-const REVIEW = join(REPO, "docs/design/review");
 const ON_A_SHEET = 6;
 
 /** The stress look: the choices most likely to break, together. */
@@ -130,11 +130,8 @@ export function scenarioNames() {
 
 /** The rendered PNG for a framed screen, by its name. */
 function framePicture(name) {
-  for (const area of readdirSync(REVIEW)) {
-    const path = join(REVIEW, area, `${name}.png`);
-    if (existsSync(path)) return path;
-  }
-  return null;
+  const frame = findFrame(name);
+  return frame && existsSync(frame.png) ? frame.png : null;
 }
 
 /** The steps that put a look on the open page. */

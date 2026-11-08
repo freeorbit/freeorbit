@@ -27,6 +27,8 @@ The frames are a first pass. They are expected to be redrawn as the requirements
 
 Desktop frames are drawn for 1280 by 800, dark, in the Breeze look, with one muted accent and a separate danger color for delete. Each one must also work in the smallest window, 800 by 560 (APP-25). The narrow rules live once, at the end of `frame.css`. Light is not a second copy of every frame. The shell is 220 wide on the left. The content starts 40 to the right of it. Confirmations are 540-wide dialogs over a dimmed screen. The page behind a dialog is drawn as plain placeholder blocks.
 
+Each frame sits in its section's folder: `frames/<area>/<section>/<frame>.html`, where the section is its `##` heading in the screen list as a slug, such as `ask-and-send` for "Ask and send". `pnpm doc:check` fails a frame or PNG outside its section's folder, so moving a row to another section means moving its files too. Tools find a frame by name (`tools/design/frameFiles.mjs`), so nothing else needs its folder.
+
 Screen lists:
 
 - [App screens](../app/design/screens.md)
@@ -35,9 +37,9 @@ Screen lists:
 
 ## Review PNGs
 
-The `design-frames` skill renders each frame to a 1280 by 800 PNG in `review/<area>/`, which Ken reviews. `node tools/design/check.mjs` opens every frame at both 1280 by 800 and 800 by 560 and lists anything that runs past the window or is cut off inside its box. No narrow PNG is kept. A layout change to the narrow window is checked in the app, with a screenshot at 800 by 560. A PNG is never edited by hand. The HTML and its PNG are committed together.
+The `design-frames` skill renders each frame to a 1280 by 800 PNG at the same path under `review/`, which Ken reviews. `node tools/design/check.mjs` opens every frame at both 1280 by 800 and 800 by 560 and lists anything that runs past the window or is cut off inside its box. No narrow PNG is kept. A layout change to the narrow window is checked in the app, with a screenshot at 800 by 560. A PNG is never edited by hand. The HTML and its PNG are committed together.
 
-Each area's review folder has a `storyboard.md`: every PNG in the order a user meets it, two to a row under each heading, with its stories, and what it shows in a numbered list under the grid. `pnpm design:storyboard` writes it from the screen list, in the list's order and under its `##` headings, so the order lives in one place. It also prints the frames changed since `main`, in that order, which is the order to review them in. `pnpm doc:check` fails when a storyboard is out of date.
+Each area's review folder has a `storyboard.md`: a contents line with each section and its count, then every PNG in the order a user meets it, two to a row under each heading, with its stories, and what it shows in a numbered list under the grid. `pnpm design:storyboard` writes it from the screen list, in the list's order and under its `##` headings, so the order lives in one place. It also prints the frames changed since `main`, in that order, which is the order to review them in. `pnpm doc:check` fails when a storyboard is out of date.
 
 - [docs/design/review/app](review/app), [storyboard](review/app/storyboard.md)
 - [docs/design/review/uplink](review/uplink), [storyboard](review/uplink/storyboard.md)
