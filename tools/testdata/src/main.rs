@@ -175,6 +175,7 @@ fn run(args: &[String]) -> Result<(), String> {
             }
             Some("stop") => freeorbit_testdata::stand_in::stop(),
             Some("serve") => freeorbit_testdata::stand_in::serve(),
+            Some("runner") => freeorbit_testdata::stand_in::serve_runner(&args[2..]),
             _ => Err(USAGE.to_owned()),
         },
         Some("route") => {
@@ -235,8 +236,15 @@ fn scenario(name: &str, data: PathBuf) -> Result<(), String> {
     std::fs::create_dir_all(&data).map_err(|e| e.to_string())?;
     let core = freeorbit_testdata::open_for_app(&data).map_err(|e| e.to_string())?;
     (found.build)(&core).map_err(|e| e.to_string())?;
-    // A sign-in the scenario made is kept for the app, in place of the keychain.
-    if data.join(freeorbit_testdata::TEST_SECRETS_FILE).exists() {
+    // A sign-in is kept for the app, in place of the keychain, only when the
+    // scenario names a server that is still up when the app opens: the
+    // screens' GreenMail or the stand-in. One made against a short-lived
+    // server would only show the app failing to reach it.
+    let env = std::fs::read_to_string(data.join(freeorbit_testdata::stand_in::TEST_ENV_FILE))
+        .unwrap_or_default();
+    let lasting =
+        env.contains("FREEORBIT_TEST_GREENMAIL") || env.contains("FREEORBIT_TEST_STAND_IN");
+    if lasting && data.join(freeorbit_testdata::TEST_SECRETS_FILE).exists() {
         freeorbit_testdata::stand_in::set_test_env(
             &data,
             "FREEORBIT_TEST_SECRETS",

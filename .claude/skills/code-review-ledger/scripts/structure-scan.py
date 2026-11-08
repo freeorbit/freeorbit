@@ -47,7 +47,6 @@ def is_test_file(path):
     return (
         "/tests/" in path
         or "/plugin_tests/" in path
-        or path.startswith("tools/testdata/")
         or path.endswith((".test.ts", ".test.tsx"))
     )
 

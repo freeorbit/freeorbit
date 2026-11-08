@@ -8,6 +8,15 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-097](#mod-097) | Low | verified | The controls check can no longer see a framed control | tools/design/controls.mjs:78 |
+| [MOD-109](#mod-109) | Info | verified | Copy to the clipboard is written twice | plugins/downlink/ui/src/pages/requests/copy.ts:5 |
+| [NAME-009](#name-009) | Info | verified | GmailServiceAdded names an Uplink checklist result after Gmail | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:98 |
+| [CMT-023](#cmt-023) | Low | verified | Two comments sit on the wrong piece | plugins/uplink/ui/src/pages/move/moveNotes.ts:78 |
+| [TEST-009](#test-009) | Low | verified | Two Downlink UI rules have no test | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:48 |
+| [UI-012](#ui-012) | Low | verified | The Catalog's Coming later rows name no chunk | apps/desktop/src/routes/Catalog.tsx:15 |
+| [MOD-099](#mod-099) | Medium | verified | The progress bar is drawn five ways, with no ui-kit piece | apps/desktop/src/shell/Shell.module.css:181 |
+| [MOD-100](#mod-100) | Medium | verified | Requests draws its own list rows and group heads | plugins/downlink/ui/src/pages/requests/Requests.tsx:106 |
+| [SEC-059](#sec-059) | Info | verified | The debug bindings export drafts in the shared temp folder under a guessable name | apps/desktop/src-tauri/src/lib.rs:205 |
 | [MOD-104](#mod-104) | Low | verified | Requests is 150 lines and RequestPanel 140 | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:93 |
 | [MOD-103](#mod-103) | Low | verified | Checklist is 158 lines | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:14 |
 | [MOD-102](#mod-102) | Low | verified | Catalog is 174 lines, and five handlers repeat one shape | apps/desktop/src/routes/Catalog.tsx:34 |
@@ -280,6 +289,159 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-097
+
+**The controls check can no longer see a framed control**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-SHARE |
+| Note | Verify downgraded it from Medium, as no missed control was named. Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | `controls.mjs:78` counts a frame only for a literal `border: 1px`. Chunk 36a moved every border onto `var(--border-width…)`, and the tests use only literal `1px`. No missed control was found yet. |
+| Why it matters | The code half of `pnpm design:controls` now passes whatever a page draws, so CS-SHARE's check is silently gone. |
+| Suggestion | Count a `var(--border-width…)` border as a frame, and add a test in the token form. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### MOD-109
+
+**Copy to the clipboard is written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Verify downgraded it from Low: the overlap is three lines. Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | useTell.ts:105-113 and copy.ts:5-11 each wrap navigator.clipboard.writeText in a try; they differ in what they return. |
+| Why it matters | A small shared helper kept in two plugins. |
+| Suggestion | Put copyText in plugin-client's desktop.ts, and have both use it. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### NAME-009
+
+**GmailServiceAdded names an Uplink checklist result after Gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-NAME |
+| Note | Verify downgraded it from Low. Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | `pub struct GmailServiceAdded` (accounts.rs:98) is returned by uplink_add_service and reaches bindings.ts and Checklist.tsx. The word list says Gmail is only the mail Uplink moves from. |
+| Why it matters | The name gives Gmail the second meaning NAME-005 removed. |
+| Suggestion | Rename it ServiceAdded. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### CMT-023
+
+**Two comments sit on the wrong piece**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | moveNotes.ts:78-79 stacks two doc comments above copyMatches; the first belongs to copyResult (:84). GuideEditor.tsx:330 "One section's fields in the editor." sits on type SectionUpdate, a callback type. |
+| Why it matters | Readers and tooling attach each comment to the wrong item. |
+| Suggestion | Move line 78 above copyResult, and reword line 330 to "How a section editor changes its section." |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### TEST-009
+
+**Two Downlink UI rules have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-TEST |
+| Note | Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | LetterStep.tsx:17-22 blanksLine builds a sentence with its own plural rules; RequestPanel.tsx:48-58 decides which stages can be clicked and where each leads (pathTarget). Neither is in path.test.ts or any test. |
+| Why it matters | CS-TEST counts UI logic with no test as a gap. |
+| Suggestion | Move blanksLine and pathTarget into path.ts or letterLines.ts, with tests. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### UI-012
+
+**The Catalog's Coming later rows name no chunk**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-STATUS |
+| Note | Fixed in chunk 36b. Verified in the 35j deep review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | Catalog.tsx:15-19 LATER shows Leave Google Drive and Leave Google Photos, "Not built yet.", with a comment that names no chunk or decision. |
+| Why it matters | CS-STATUS asks that a placeholder have a comment and a chunk. |
+| Suggestion | Name the open question in the comment, or drop the rows from the frame and the screen. |
+| Decision | Accept, point the comment at an open question for later plugins, 2026-11-08. |
+
+### MOD-099
+
+**The progress bar is drawn five ways, with no ui-kit piece**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | CS-SHARE |
+| Note | Fixed in chunk 36c. Verified in the 35j deep review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | design-system.md lists Progress as a piece, but the ui-kit has none. Copies: Shell `.bar`, Uplink Overview `.track`, ChecklistControls `.bar`, MoveSteps `.track`, Settings `.progress`. Only AssistantGroup.tsx:61 sets role=progressbar. |
+| Why it matters | A look must restyle five sheets, and most bars are not read out as progress. |
+| Suggestion | Add a ui-kit Progress (value, max, tone, label) and use it at all five. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### MOD-100
+
+**Requests draws its own list rows and group heads**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-SHARE |
+| Note | Fixed in chunk 36c. Verified in the 35j deep review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | Requests.tsx:106-133 hand-writes a collapsing group head and `<button role="option">` rows (.listRow, .listRowOpen), where Checklist.tsx:302 uses `SelectableRow flat`. Checklist.tsx:289-295 draws the group head a second way. |
+| Why it matters | Row lists are the ui-kit's (CS-SHARE). Uplink's and Downlink's selected rows can drift, and a third list would copy one. |
+| Suggestion | Use `SelectableRow flat` in Requests, and add a collapsible group piece used by both lists. |
+| Decision | Accept, fix in chunk 36c, 2026-11-08. |
+
+### SEC-059
+
+**The debug bindings export drafts in the shared temp folder under a guessable name**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-STORE |
+| Note | Verify downgraded it from Low to Info. Fixed in chunk 35f: the draft is written in a new 0700 folder. Verified in the 35j deep review, 2026-11-09. |
+| Found | 2026-11-08 |
+| Evidence | A debug build's export_bindings writes std::env::temp_dir()/freeorbit-bindings-<pid>.ts (line 205), exports to it (207), reads it back (213), and deletes it (214). run() calls it only under #[cfg(debug_assertions)] (224-225). |
+| Why it matters | The file is generated type definitions, not user data. macOS and Windows temp folders are per user, and Linux's protected_symlinks and protected_regular block a planted link or file in /tmp by default. What is left is a race to swap the text between write and read, on a shared developer machine with those settings off. |
+| Suggestion | Draft in a private folder, such as tempfile::tempdir() or one under target/, or export to memory and compare. |
+| Decision | Accept, fix now, 2026-11-09. |
 
 ### MOD-104
 

@@ -512,14 +512,7 @@ pub(super) fn streamly_letter(core: &Core) -> Result<u32, CoreError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn build(name: &str) -> (tempfile::TempDir, Core) {
-        let dir = tempfile::tempdir().unwrap();
-        let core = crate::open(dir.path()).unwrap();
-        let scenario = all().into_iter().find(|s| s.name == name).unwrap();
-        (scenario.build)(&core).unwrap();
-        (dir, core)
-    }
+    use crate::scenarios::build;
 
     #[test]
     fn the_hand_over_adds_each_new_service_once_and_keeps_no_canary() {

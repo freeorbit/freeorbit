@@ -119,6 +119,11 @@
   padding: 0;
 }
 
+/* A text button inside a sentence keeps its underline, as a link does. */
+.inline {
+  text-decoration: underline;
+}
+
 /* The frames' `.arrow`: one glyph in a small square. */
 .square {
   justify-content: center;

@@ -151,16 +151,19 @@ fn folder_missing(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// Build one scenario in a new folder, for a test, naming it if it fails.
+#[cfg(test)]
+pub(crate) fn build(name: &str) -> (tempfile::TempDir, Core) {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let scenario = find(name).unwrap_or_else(|| panic!("no scenario {name}"));
+    (scenario.build)(&core).unwrap_or_else(|err| panic!("{name}: {err}"));
+    (dir, core)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn build(name: &str) -> (tempfile::TempDir, Core) {
-        let dir = tempfile::tempdir().unwrap();
-        let core = crate::open(dir.path()).unwrap();
-        (find(name).unwrap().build)(&core).unwrap();
-        (dir, core)
-    }
 
     #[test]
     fn the_missing_folder_is_named_and_gone() {

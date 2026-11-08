@@ -46,6 +46,11 @@
   .layout .rows {
     max-height: 46vh;
   }
+
+  /* In one column nothing stretches the message, so it keeps room for the whole note. */
+  .body {
+    min-height: 16em;
+  }
 }
 
 .people,

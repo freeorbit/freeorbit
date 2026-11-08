@@ -147,10 +147,10 @@ fn fill_mail_server(port: u16) -> Result<String, String> {
 
 /// Choose a Takeout archive as on Prepare, and read it with `read_it`.
 fn choose_archive(core: &Core, path: &Path, read_it: bool) -> Result<String, String> {
-    let gmail = plugin().id;
-    core.note_file(gmail, freeorbit_uplink::FILE_KEY, path)
+    let uplink = plugin().id;
+    core.note_file(uplink, freeorbit_uplink::FILE_KEY, path)
         .map_err(|e| e.to_string())?;
-    let ctx = core.context(gmail).map_err(|e| e.to_string())?;
+    let ctx = core.context(uplink).map_err(|e| e.to_string())?;
     freeorbit_uplink::clear_takeout(&ctx).map_err(|e| e.to_string())?;
     if !read_it {
         return Ok(format!("chose {}", path.display()));

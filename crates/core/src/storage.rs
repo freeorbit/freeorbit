@@ -226,6 +226,23 @@ fn open_with(path: &Path, migrations: &'static [Migration]) -> Result<Connection
     Ok(conn)
 }
 
+/// Whether a name is one plain file name, so joining it to a folder stays
+/// inside it: not empty, no folder separator, not `.` or `..`, and no NUL.
+pub fn plain_file_name(name: &str) -> bool {
+    !name.is_empty() && !name.contains(['/', '\\', '\0']) && name != "." && name != ".."
+}
+
+#[cfg(test)]
+mod names {
+    #[test]
+    fn a_plain_file_name_stays_inside_its_folder() {
+        assert!(super::plain_file_name("test-secrets.json"));
+        for bad in ["", ".", "..", "a/b", "a\\b", "../x", "a\0b"] {
+            assert!(!super::plain_file_name(bad), "{bad:?}");
+        }
+    }
+}
+
 #[cfg(test)]
 mod released_migrations {
     /// One fingerprint per migration already in someone's database. A

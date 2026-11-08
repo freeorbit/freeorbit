@@ -17,6 +17,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { frameFiles } from "./frameFiles.mjs";
+
 const ROOT = resolve(import.meta.dirname, "../..");
 const ALLOW = JSON.parse(readFileSync(join(import.meta.dirname, "controls-allow.json"), "utf8"));
 
@@ -180,8 +182,7 @@ export function controlKey(text) {
 /** The frames check: each control drawn with different icons across frames, less the allowed ones. */
 export function checkFrames(root = ROOT, allow = ALLOW.frames) {
   const seen = new Map();
-  for (const path of walk(join(root, "docs/design/frames"), [".html"])) {
-    const frame = path.split("/").pop().replace(/\.html$/, "");
+  for (const { html: path, name: frame } of frameFiles(root)) {
     for (const control of frameControls(readFileSync(path, "utf8"))) {
       if (!seen.has(control.key)) seen.set(control.key, new Map());
       const looks = seen.get(control.key);

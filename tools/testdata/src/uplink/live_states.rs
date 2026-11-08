@@ -19,6 +19,7 @@ const UPLINK: &str = freeorbit_uplink::ID;
 const COPIED_USER: usize = 28;
 const WATCH_USER: usize = 29;
 const RUNNING_USER: usize = 30;
+const OVERVIEW_RUNNING_USER: usize = 31;
 
 pub fn all() -> Vec<Scenario> {
     vec![
@@ -51,6 +52,12 @@ pub fn all() -> Vec<Scenario> {
             about: "Signed in through the stand-in's slow pass-through, so a copy started on screen is still running for the picture. Needs Podman.",
             states: &[],
             build: copy_running_live,
+        },
+        Scenario {
+            name: "gmail-overview-running-live",
+            about: "As gmail-copy-running-live, as its own GreenMail user, so the overview's copy runs apart from Move's. Needs Podman.",
+            states: &[],
+            build: |core| running_as(core, OVERVIEW_RUNNING_USER),
         },
         Scenario {
             name: "gmail-tell-live",
@@ -118,15 +125,26 @@ fn copied_live(core: &Core) -> Result<(), CoreError> {
 }
 
 fn copy_running_live(core: &Core) -> Result<(), CoreError> {
+    running_as(core, RUNNING_USER)
+}
+
+/// Signed in through the stand-in's slow pass-through as test user `user`,
+/// so a copy started on screen is still running for the picture.
+fn running_as(core: &Core, user: usize) -> Result<(), CoreError> {
     screen(core)?;
     crate::stand_in::start().map_err(other)?;
-    signed_in_as(core, &test_user(RUNNING_USER), crate::stand_in::SLOW_IMAP)?;
+    signed_in_as(core, &test_user(user), crate::stand_in::SLOW_IMAP)?;
+    // Inbox only: it is always there, so each new app session adds to it. A
+    // folder the sign-in planned as new would exist after the first session
+    // and fail in the next.
+    let ctx = core.context(UPLINK)?;
+    for folder in super::mail_server_states::folders(core)? {
+        if folder.name != "Inbox" {
+            gmail::move_choose(&ctx, "folder", &folder.name, false)?;
+        }
+    }
     // The stand-in must be up when the app opens, to carry the copy.
-    crate::stand_in::set_test_env(
-        core.data_dir(),
-        "FREEORBIT_TEST_SLOW_IMAP",
-        &crate::stand_in::SLOW_IMAP.to_string(),
-    )
+    crate::stand_in::use_stand_in(core)
 }
 
 fn tell_live(core: &Core) -> Result<(), CoreError> {
