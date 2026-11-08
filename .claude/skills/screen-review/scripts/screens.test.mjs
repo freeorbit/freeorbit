@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { chunkStories, coverage, parseReach, parseScreens, placeOf } from "./screenList.mjs";
+import { chunkStatus, chunkStories, coverage, gateProblems, parseReach, parseScreens, placeOf, reachCounts, reachLine, storyRange, unreached } from "./screenList.mjs";
 import { jobsOf, lookStep, migrate, reviewCovers, sessionSteps, shotsFor, splitScreens, STRESS, why } from "./screens.mjs";
 import { afterDefer, afterRun } from "./state.mjs";
 
@@ -11,7 +11,7 @@ const SCREENS = `# Screens
 | --- | --- | --- | --- |
 | \`dr-overview\` | DR-01 | \`downlink-wait-mixed › go #/plugins/downlink\` | The overview. |
 | \`dr-requests-wait\` | DR-09, DR-10 | \`downlink-wait-mixed › go #/plugins/downlink/requests › click "Lumen Ferry"\` | Waiting, a \\| b. |
-| \`dr-requests-reply-ai\` | DR-11 | none: needs a model | The AI reply. |
+| \`dr-requests-reply-ai\` | DR-11 | none, 35i: needs a model | The AI reply. |
 
 | Frame | Stories | What it shows |
 | --- | --- | --- |
@@ -133,4 +133,50 @@ test("a chunk-end run waits until the code review has run or been deferred at HE
   assert.equal(reviewCovers(ledger("42c017c", "2 times, last at 3a25687 on 2026-11-09."), "3a256870"), true);
   assert.equal(reviewCovers(ledger("42c017c", "2 times, last at f9399b9 on 2026-11-08."), "3a25687"), false);
   assert.equal(reviewCovers(ledger("none", "none."), "3a25687"), false);
+});
+
+test("an unreached frame names its chunk, or says it cannot be reached", () => {
+  assert.deepEqual(unreached("none, 35i: needs a sign-in"), { kind: "waiting", chunk: "35i", reason: "needs a sign-in" });
+  assert.deepEqual(unreached("cannot: a hover tip"), { kind: "cannot", reason: "a hover tip" });
+  assert.deepEqual(unreached("none: old style"), { kind: "unowned" });
+  assert.equal(unreached("gmail-fresh › go #/catalog"), null);
+  assert.equal(parseReach("cannot: a hover tip"), null);
+});
+
+test("a chunk is open in the build order or done in the done list", () => {
+  const buildOrder = "| 35i. Live sign-ins | APP-13 |";
+  const done = "| 35g. Missing | APP-01 |";
+  assert.equal(chunkStatus("35i", buildOrder, done), "open");
+  assert.equal(chunkStatus("35g", buildOrder, done), "done");
+  assert.equal(chunkStatus("99", buildOrder, done), null);
+});
+
+test("the list fails a none with no chunk, or one waiting on a done chunk", () => {
+  const rows = [
+    { name: "a", framed: true, stories: [], reach: "none: old" },
+    { name: "b", framed: true, stories: [], reach: "none, 35g: done already" },
+    { name: "c", framed: true, stories: [], reach: "none, 35i: later" },
+  ];
+  const problems = coverage(rows, [], { buildOrder: "| 35i. x |", done: "| 35g. y |" });
+  assert.equal(problems.length, 2);
+  assert.match(problems[0], /a is not reached and names no chunk/);
+  assert.match(problems[1], /b waits on chunk 35g, which is done/);
+});
+
+test("the counts and the gate see frames only, and a later chunk passes the gate", () => {
+  const rows = [
+    { name: "reached", framed: true, stories: ["GM-01"], reach: "s › go #/x" },
+    { name: "mine", framed: true, stories: ["GM-01", "GM-09"], reach: "none, 35i: later here" },
+    { name: "later", framed: true, stories: ["GM-02"], reach: "none, 35j: needs files" },
+    { name: "hover", framed: true, stories: ["GM-01"], reach: "cannot: a hover" },
+    { name: "state", framed: false, stories: [], reach: "s" },
+  ];
+  assert.equal(reachLine(reachCounts(rows)), "1 of 4 frames reached; waiting: 1 on 35i, 1 on 35j; 1 cannot be.");
+  assert.deepEqual(gateProblems(rows, "35i", ["GM-01", "GM-02"]).length, 1);
+  assert.deepEqual(gateProblems(rows, "35h", ["GM-01", "GM-02"]), []);
+});
+
+test("a story range in a chunk row is each story in it", () => {
+  assert.deepEqual(storyRange("GM-19 to GM-21"), ["GM-19", "GM-20", "GM-21"]);
+  assert.deepEqual(storyRange("APP-05"), ["APP-05"]);
 });

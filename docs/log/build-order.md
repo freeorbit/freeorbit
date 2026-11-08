@@ -47,6 +47,7 @@ Each area's History, its "Why this order", and its map are in its own file in [b
 
 - **Shared before specific.** App pieces come before the plugins that need them. Every plugin needs the shell, the catalog, and the plugin lifecycle, and they produce the first ui-kit pieces.
 - **A service is built with its first user.** A shared service arrives with the first story that needs it, not in a chunk of its own.
+- **A stand-in comes with its first user.** A story that needs something outside the app, such as a mail server, a model, a tool server, an update feed, a sign-in, a file picker, or another computer, gets an app-usable stand-in in `tools/testdata` in the same chunk, so a scenario reaches its screens. A stub only plugin tests can use is not enough.
 - **Fewest outside dependencies first.** A part that needs only local data comes before one that needs the network, an account, or a new library.
 - **Whole stories.** A chunk ships whole stories, and leaves pieces the next chunks reuse.
 - **Opt-in extras last.** Every story works with AI off, so the opt-in and a plugin's AI tools come after its journey is complete.

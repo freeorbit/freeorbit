@@ -21,7 +21,9 @@
 //   node screens.mjs --sheets             the listed pictures, six to a sheet
 //   node screens.mjs --accept             the run's pictures become the accepted ones; a light
 //                                         or deep run also moves the state
-//   node screens.mjs --check              the list covers every frame and scenario (no app; in pnpm check)
+//   node screens.mjs --check              the list covers every frame and scenario, and each
+//                                         unreached frame names an open chunk (no app; in pnpm check)
+//   node screens.mjs --gate 35i           chunk end: the chunk's frames are reached or wait on a later chunk
 //
 // pictures: --wide --narrow --stress
 //
@@ -41,7 +43,7 @@ import { fileURLToPath } from "node:url";
 
 import { findFrame } from "../../../../tools/design/frameFiles.mjs";
 import { currentLists } from "./scope.mjs";
-import { allScreens, chunkStories, coverage, parseReach, REPO } from "./screenList.mjs";
+import { allScreens, chunkStories, coverage, gateProblems, parseReach, reachCounts, reachLine, REPO } from "./screenList.mjs";
 import { afterDefer, afterRun, headCommit, readState, writeState } from "./state.mjs";
 
 const APP = join(REPO, ".claude/skills/app-testing/scripts/app.mjs");
@@ -400,6 +402,7 @@ async function run(args) {
   writeFileSync(RUN, JSON.stringify({ mode, shots, failed: failed.length }, null, 1));
 
   console.log(`${picked.length} screens: ${toRead.length} to read, ${picked.length - toRead.length - failed.length - notReached.length} unchanged.`);
+  console.log(reachLine(reachCounts(screens)));
   for (const item of toRead) {
     console.log(`  ${item.name} (${item.why}${item.framed ? "" : ", no frame"})`);
     for (const path of item.pictures) console.log(`    ${path}`);
@@ -458,18 +461,40 @@ function defer() {
 }
 
 /** The list covers every frame row and every scenario. No app, so it runs in pnpm check. */
+/** The build order and the done list, for a chunk's stories and status. */
+function chunkTexts() {
+  const read = (file) => (existsSync(join(REPO, file)) ? readFileSync(join(REPO, file), "utf8") : "");
+  return { buildOrder: read("docs/log/build-order.md"), done: read("docs/log/chunks-done.md") };
+}
+
 function check() {
-  const problems = coverage(allScreens(), scenarioNames());
+  const screens = allScreens();
+  const problems = coverage(screens, scenarioNames(), chunkTexts());
   for (const line of problems) console.log(line);
   if (problems.length) {
     console.log(`${problems.length} to fix. See .claude/skills/screen-review/SKILL.md, "The screen list".`);
     process.exitCode = 1;
   } else console.log("Every frame and scenario is on the screen list.");
+  console.log(reachLine(reachCounts(screens)));
+}
+
+/** Chunk end: every frame showing the chunk's stories is reached, or waits on a later chunk. */
+function gate(chunk) {
+  const texts = chunkTexts();
+  const stories = chunkStories(chunk, [texts.buildOrder, texts.done]);
+  if (!stories) throw new Error(`no chunk ${chunk} in the build order or the done list`);
+  const problems = gateProblems(allScreens(), chunk, stories);
+  for (const line of problems) console.log(line);
+  if (problems.length) {
+    console.log(`${problems.length} of chunk ${chunk}'s frames are not reached. Reach each, or with Ken's yes name a later chunk: "none, <chunk>: <reason>".`);
+    process.exitCode = 1;
+  } else console.log(`Every frame showing chunk ${chunk}'s stories is reached or waits on a later chunk.`);
 }
 
 function main() {
   const args = process.argv.slice(2);
   if (args.includes("--check")) return check();
+  if (args.includes("--gate")) return gate(args[args.indexOf("--gate") + 1]);
   if (args.includes("--accept")) return accept();
   if (args.includes("--defer")) return defer();
   if (args.includes("--sheets")) return sheets();

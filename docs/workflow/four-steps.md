@@ -16,7 +16,7 @@ Every screen works at every window size from 800 by 560 up (APP-25). Each frame 
 
 ### Step 3. Architecture
 
-Where code lives, how a plugin is loaded, how the frontend and backend of a plugin talk, and the tech stack. Open questions from Step 1 get answered here, or get an explicit "still open" with a reason. Step 3 ends by adding the area's chunks to [build-order.md](../log/build-order.md), following its checklist.
+Where code lives, how a plugin is loaded, how the frontend and backend of a plugin talk, and the tech stack. Open questions from Step 1 get answered here, or get an explicit "still open" with a reason. Step 3 ends by adding the area's chunks to [build-order.md](../log/build-order.md), following its checklist. It also lists each outside thing the stories need, such as a mail server, a model, a tool server, an update feed, a sign-in, a file picker, or another computer, and the chunk whose stand-in in `tools/testdata` lets a scenario reach those screens.
 
 ### Step 4. Implementation
 
@@ -52,9 +52,10 @@ Before anything in a chunk is built, run `pnpm doc:facts status` for where thing
 1. Check the stories against the frames, below.
 2. Run `cargo run -p freeorbit-testdata -- stale <plugin-id> --chunks <this>,<next>`. If it lists stories, run one test-data refresh for them, following the `design-test-data` skill, and apply the delta. Then run `journeys <plugin-id> --chunks <this>,<next>`: a journey state or a stored fixture with no scenario is built in this chunk.
 3. Put any story added or changed since the last chunk start into the [build order](../log/build-order.md#making-or-updating-an-areas-order): an existing chunk or a new row. Move this chunk's row to In progress.
-4. If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told.
-5. Before building a guard, a check, a tool, or test data to make a check easier, say what it protects, what it costs, and what would show it is not worth keeping. Put it to Ken with the questions below.
-6. Ask Ken once, in one set of questions: each drift with its suggested fix, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
+4. If the chunk builds on an outside service, make one real call first and read that service's rules for clients. A stand-in proves only what it was told. The chunk that first uses an outside thing also builds its stand-in in `tools/testdata`, so the app can reach the screens behind it, as GreenMail and the stand-in model do. A test-only stub is not enough.
+5. Run `node .claude/skills/screen-review/scripts/screens.mjs --gate <this>`: it lists each frame showing this chunk's stories that no Reach opens. Each one is reached in this chunk, or, with Ken's yes in the questions below, waits on a later chunk named in its Reach.
+6. Before building a guard, a check, a tool, or test data to make a check easier, say what it protects, what it costs, and what would show it is not worth keeping. Put it to Ken with the questions below.
+7. Ask Ken once, in one set of questions: each drift with its suggested fix, each frame to leave for a later chunk, each spec edit in a line, each proposed test-data rule to accept or drop, and each change to the build order. Work that depends on none of the answers can go on.
 
 Story edits during Steps 1 and 2 only make stories stale. They do not start the test-data designer.
 
@@ -62,7 +63,7 @@ Story edits during Steps 1 and 2 only make stories stale. They do not start the 
 
 Before the commit proposal, run `pnpm check --all` once. Then run the `code-review-ledger` skill in diff mode, and once its accepted findings are fixed, if UI files or frames changed, the `screen-review` skill, never at the same time. Ken picks a deep or light run, or defers it to a later run, which then reviews every deferred chunk at once. A light run is logged in the ledger, and the next deep run covers it. It runs the dependency scanners and the read-only `code-reviewer` agent, writes its findings to [the ledger](../log/review-findings.md), and asks Ken once to accept, defer, or reject each new one. The rubric is [code-standards.md](code-standards.md). Ken can also ask for a full review at any time.
 
-The screen review asks Ken for a light run, a deep run, or a deferral, and then which pictures to take: Default (wide), Narrow (the whole page), and the Stress look on top of either. A light run reads the screens a change reaches on its own; a deep run also reads those reached through shared code. Read every listed screen, and fix or record each difference before the commit. A difference Ken accepts goes in the frame or in `decisions.md`, never only in the code. A new frame or scenario gets its Reach row in `screens.md` in the same change, and `pnpm check` fails without it. While building, check each screen on its own as soon as it renders.
+The screen review asks Ken for a light run, a deep run, or a deferral, and then which pictures to take: Default (wide), Narrow (the whole page), and the Stress look on top of either. A light run reads the screens a change reaches on its own; a deep run also reads those reached through shared code. Read every listed screen, and fix or record each difference before the commit. A difference Ken accepts goes in the frame or in `decisions.md`, never only in the code. A new frame or scenario gets its Reach row in `screens.md` in the same change, and `pnpm check` fails without it. A frame nothing reaches yet says which chunk will: `none, <chunk>: <reason>`, or `cannot: <reason>` for a state run steps cannot hold, such as a hover. `pnpm check` fails a `none` with no chunk, or one whose chunk is done. Before the code review, `screens.mjs --gate <chunk>` must pass: every frame showing the chunk's stories is reached, or waits on a later chunk Ken agreed to. A frame shared by two chunks is reached by the first to end, or handed to the later one. While building, check each screen on its own as soon as it renders.
 
 Then move the chunk's row in [build-order.md](../log/build-order.md#chunks): to Waiting if something about the chunk is left to check, or to [chunks-done.md](../log/chunks-done.md) if not.
 

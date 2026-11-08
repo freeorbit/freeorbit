@@ -29,16 +29,16 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | Frame | Stories | Reach | What it shows |
 | --- | --- | --- | --- |
 | `app-settings-ai-none` | APP-12, APP-13, APP-17 | `gmail-ai-on-checklist › go #/settings` | Assistant on, and no model found. Says Ollama is not answering at the address, with Check again. The Download row picks a size, and says the memory it needs and where the files come from. |
-| `app-settings-ai-download` | APP-13 | none: it needs a model download running | Assistant turned on, model download at 42% with Cancel. The status bar shows the download. |
-| `app-settings-ai-local` | APP-13, APP-17 | none: it needs a downloaded model | The downloaded model in the Model list, answering on this computer, with Remove. |
+| `app-settings-ai-download` | APP-13 | none, 35j: it needs a model download running | Assistant turned on, model download at 42% with Cancel. The status bar shows the download. |
+| `app-settings-ai-local` | APP-13, APP-17 | none, 35j: it needs a downloaded model | The downloaded model in the Model list, answering on this computer, with Remove. |
 | `app-settings-ai-ollama` | APP-12, APP-17 | `gmail-model-providers › go #/settings` | Assistant on, with Ollama found on this computer. The Model list shows its models, and the choice is the default for every plugin. Check again, and the Ollama address marked Advanced. |
-| `app-settings-ai-remote` | APP-17 | none: it needs Ollama at another address | Ollama at another address. Where it runs says Another computer, and says what goes there. |
-| `app-settings-ai-cloud-setup` | APP-14 | none: it needs a cloud service set up | The local assistant as it was, and a Cloud service group with the address, model, API key, and Connect. Other groups are left out, so the two show. |
-| `app-settings-ai-cloud` | APP-14 | none: it needs a cloud service connected | Connected beside local. The local model is still in use, and the key is in the keychain, with Remove. |
-| `app-settings-ai-cloud-default` | APP-14, APP-17 | none: it needs a cloud service connected | The cloud model chosen as the default. Where it runs says In the cloud, and says what goes there. |
-| `app-confirm-cloud` | APP-14 | none: it needs a model at an address to choose | Dialog over settings or the panel, the first time a model at an address is chosen. What is asked, and what a button adds, leaves this computer for that address. Stay on this computer is the main action. |
+| `app-settings-ai-remote` | APP-17 | none, 35i: it needs Ollama at another address | Ollama at another address. Where it runs says Another computer, and says what goes there. |
+| `app-settings-ai-cloud-setup` | APP-14 | none, 35i: it needs a cloud service set up | The local assistant as it was, and a Cloud service group with the address, model, API key, and Connect. Other groups are left out, so the two show. |
+| `app-settings-ai-cloud` | APP-14 | none, 35i: it needs a cloud service connected | Connected beside local. The local model is still in use, and the key is in the keychain, with Remove. |
+| `app-settings-ai-cloud-default` | APP-14, APP-17 | none, 35i: it needs a cloud service connected | The cloud model chosen as the default. Where it runs says In the cloud, and says what goes there. |
+| `app-confirm-cloud` | APP-14 | none, 35i: it needs a model at an address to choose | Dialog over settings or the panel, the first time a model at an address is chosen. What is asked, and what a button adds, leaves this computer for that address. Stay on this computer is the main action. |
 | `app-settings-tool-empty` | APP-32 | `gmail-fresh › go #/settings` | Advanced with nothing connected, and Connect. |
-| `app-settings-tool` | APP-32 | none: it needs a tool server on another computer, which chunk 35i sets up | Chunk 25. Advanced with two tool servers connected, one on another computer, and a field to add another. Each has its address, how many tools it has, Check again, and Remove. Other groups are left out, so the group shows. |
+| `app-settings-tool` | APP-32 | none, 35i: it needs a tool server on another computer | Chunk 25. Advanced with two tool servers connected, one on another computer, and a field to add another. Each has its address, how many tools it has, Check again, and Remove. Other groups are left out, so the group shows. |
 
 ## Data and updates
 

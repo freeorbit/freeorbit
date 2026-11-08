@@ -11,6 +11,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { parseScreens, reachCounts, reachLine } from "../../.claude/skills/screen-review/scripts/screenList.mjs";
+import { screenLists } from "../design/storyboard.mjs";
 import { areaRows, chunkRows, LOOSE, longBlocks } from "./doc-check.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -79,7 +81,7 @@ export function wholeReads(text, large) {
     .flatMap((line) => large.filter((path) => line.includes(path.split("/").pop())).map((path) => ({ line, path })));
 }
 
-function status(_tracked, files) {
+function status(tracked, files) {
   const out = ["Status"];
   for (const row of areaRows(files(BUILD_ORDER))) {
     out.push(`  ${row.area}: ${Object.entries(row.steps).map(([step, cell]) => `${step} ${cell}`).join("; ")}`);
@@ -93,6 +95,9 @@ function status(_tracked, files) {
   out.push(`  Next not started: ${next?.chunk ?? "none"}`);
   const done = chunkRows(files(CHUNKS_DONE));
   out.push(`  Last done: ${done.at(-1)?.chunk ?? "none"} (${done.length} done)`);
+  // Unreached frames are a debt each open chunk owns, so it shows at every chunk start.
+  const screens = screenLists(tracked).flatMap(([, path]) => parseScreens(files(path), path));
+  if (screens.length) out.push(`  Screens: ${reachLine(reachCounts(screens))}`);
   const check = efficiencyDue(files(EFFICIENCY), files(CHUNKS_DONE).split("\n").filter((line) => line.startsWith("| ")));
   out.push(`  Efficiency check: last ${check.last}, ${check.since} chunks built since${check.due ? ", due" : ""}`);
   const ledger = files(LEDGER);

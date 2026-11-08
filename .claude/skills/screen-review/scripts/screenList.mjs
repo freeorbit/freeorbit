@@ -4,8 +4,9 @@
 //
 //   `downlink-wait-mixed › go #/plugins/downlink/requests › click Brightcart`
 //
-// "none: <reason>" means nothing reaches it yet. It reads the repo's shape and
-// no one feature. See ../SKILL.md.
+// "none, <chunk>: <reason>" means nothing reaches it yet, and names the chunk
+// that will. "cannot: <reason>" means run steps cannot hold that state at all,
+// such as a hover. It reads the repo's shape and no one feature. See ../SKILL.md.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -65,9 +66,68 @@ export function allScreens(repo = REPO) {
 
 /** A Reach as its scenario and steps, or null when nothing reaches it. */
 export function parseReach(reach) {
-  if (!reach || /^none\b/i.test(reach)) return null;
+  if (!reach || unreached(reach)) return null;
   const [scenario, ...steps] = reach.split("›").map((part) => part.trim()).filter(Boolean);
   return { scenario, steps };
+}
+
+/**
+ * A Reach that opens nothing: waiting on the chunk it names, cannot be held by
+ * run steps, or an old "none" with no chunk. Null for a Reach that opens a screen.
+ */
+export function unreached(reach) {
+  const waiting = reach?.match(/^none, ([0-9a-z]+): (.+)$/i);
+  if (waiting) return { kind: "waiting", chunk: waiting[1], reason: waiting[2] };
+  const cannot = reach?.match(/^cannot: (.+)$/i);
+  if (cannot) return { kind: "cannot", reason: cannot[1] };
+  if (/^none\b/i.test(reach ?? "")) return { kind: "unowned" };
+  return null;
+}
+
+/** Whether a chunk is still to come, done, or unknown, from the build order and the done list. */
+export function chunkStatus(chunk, buildOrder, done) {
+  const row = (text) => text.split("\n").some((line) => line.startsWith(`| ${chunk}. `));
+  if (row(done)) return "done";
+  if (row(buildOrder)) return "open";
+  return null;
+}
+
+/** How many frames are reached, how many wait on each chunk, and how many cannot be. */
+export function reachCounts(screens) {
+  const frames = screens.filter((screen) => screen.framed);
+  const waiting = new Map();
+  let cannot = 0;
+  for (const screen of frames) {
+    const gap = unreached(screen.reach);
+    if (gap?.kind === "cannot") cannot += 1;
+    else if (gap) waiting.set(gap.chunk ?? "no chunk", (waiting.get(gap.chunk ?? "no chunk") ?? 0) + 1);
+  }
+  const open = [...waiting.values()].reduce((sum, n) => sum + n, 0);
+  return { frames: frames.length, reached: frames.length - open - cannot, waiting, cannot };
+}
+
+/** The counts as one line, such as "105 of 126 frames reached; 19 wait on 35i, 1 cannot be." */
+export function reachLine(counts) {
+  const parts = [...counts.waiting].map(([chunk, n]) => `${n} on ${chunk}`);
+  const waits = parts.length ? `; waiting: ${parts.join(", ")}` : "";
+  const cannot = counts.cannot ? `; ${counts.cannot} cannot be` : "";
+  return `${counts.reached} of ${counts.frames} frames reached${waits}${cannot}.`;
+}
+
+/**
+ * The chunk-end gate: frames showing one of the chunk's stories that are not
+ * reached and do not wait on a later chunk. A frame shared with a later chunk
+ * passes when it names that chunk.
+ */
+export function gateProblems(screens, chunk, stories) {
+  const mine = new Set(stories);
+  return screens
+    .filter((screen) => screen.framed && screen.stories.some((story) => mine.has(story)))
+    .filter((screen) => {
+      const gap = unreached(screen.reach);
+      return gap && gap.kind !== "cannot" && (gap.kind === "unowned" || gap.chunk === chunk);
+    })
+    .map((screen) => `${screen.name} shows ${screen.stories.filter((story) => mine.has(story)).join(", ")} and is not reached: ${screen.reach}`);
 }
 
 /** Where a screen opens, as "plugin|part" or an app route such as "#/settings", from its first `go`. */
@@ -81,11 +141,20 @@ export function placeOf(reach) {
   return go;
 }
 
+/** One story, or a range such as "GM-19 to GM-23" as each story in it. */
+export function storyRange(text) {
+  const range = text.match(/^([A-Z]+)-(\d+) to \1-(\d+)$/);
+  if (!range) return [text];
+  const [, prefix, from, to] = range;
+  const width = from.length;
+  return Array.from({ length: Number(to) - Number(from) + 1 }, (_, i) => `${prefix}-${String(Number(from) + i).padStart(width, "0")}`);
+}
+
 /** The stories of a chunk, from its row in the build order or the done list. */
 export function chunkStories(chunk, texts) {
   for (const text of texts) {
     for (const line of text.split("\n")) {
-      if (line.startsWith(`| ${chunk}. `)) return line.split("|")[2].split(",").map((story) => story.trim()).filter(Boolean);
+      if (line.startsWith(`| ${chunk}. `)) return line.split("|")[2].split(",").flatMap((story) => storyRange(story.trim())).filter(Boolean);
     }
   }
   return null;
@@ -95,7 +164,7 @@ export function chunkStories(chunk, texts) {
  * What the list is missing: a row with no Reach, a Reach naming no scenario,
  * and a scenario no row reaches. Each is one line for a person to fix.
  */
-export function coverage(screens, scenarios) {
+export function coverage(screens, scenarios, chunks = null) {
   const problems = [];
   const reached = new Set();
   for (const screen of screens) {
@@ -103,6 +172,13 @@ export function coverage(screens, scenarios) {
     if (screen.reach === undefined || screen.reach === "") {
       problems.push(`${where}${screen.name} has no Reach`);
       continue;
+    }
+    const gap = unreached(screen.reach);
+    if (gap?.kind === "unowned") problems.push(`${where}${screen.name} is not reached and names no chunk; write "none, <chunk>: <reason>"`);
+    if (gap?.kind === "waiting" && chunks) {
+      const status = chunkStatus(gap.chunk, chunks.buildOrder, chunks.done);
+      if (status === null) problems.push(`${where}${screen.name} waits on chunk ${gap.chunk}, which the build order does not have`);
+      if (status === "done") problems.push(`${where}${screen.name} waits on chunk ${gap.chunk}, which is done; reach it or name the chunk that will`);
     }
     const reach = parseReach(screen.reach);
     if (!reach) continue;

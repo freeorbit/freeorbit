@@ -33,7 +33,10 @@ Every row in every `screens.md` is a screen, and each has a **Reach**: the test-
 `downlink-wait-mixed › go #/plugins/downlink/requests › click Brightcart`
 ```
 
-- **Frame tables** hold design frames. A Reach opens the closest scenario on the frame's state. "none: <reason>" means no scenario reaches that state yet, and the reason says what would.
+- **Frame tables** hold design frames. A Reach opens the closest scenario on the frame's state.
+- **Unreached frames.** `none, <chunk>: <reason>` means no scenario reaches that state yet, names the open chunk that will, and says what it needs. `cannot: <reason>` is a state run steps cannot hold at all, such as a hover.
+- **The count.** `--check` fails a `none` with no chunk or a done one. It, every run, and `pnpm doc:facts status` print how many frames are reached and how many wait on each chunk.
+- **The gate.** `node $R/screens.mjs --gate <chunk>` lists each frame showing the chunk's stories that is not reached and does not wait on a later chunk. It runs at chunk start, to ask Ken, and at chunk end, before the code review.
 - **"Screens with no frame"** holds test states that no frame draws. They are checked for faults and against their last accepted pictures.
 - `node $R/screens.mjs --check` runs in `pnpm check`. It fails on a frame row with no Reach, a Reach naming no scenario, or a scenario on no row. A new frame or scenario gets its row in the same change.
 
@@ -100,7 +103,7 @@ After the code review and the fixes for its findings, when UI files or frames ch
    - A difference Ken accepts goes in the frame or in `decisions.md`, never only in the code.
    - To ask Ken about a difference, send him its pair first, made with `pnpm design:annotate` with an amber `drift` or red `bug` box on it, and name where to look, as [AGENTS.md](../../../AGENTS.md) says.
    - A fault you do not fix goes in `docs/log/open-questions.md`.
-7. **Report.** Tell Ken each screen read, with a line on what you saw, and what you did not read at full size. A scenario keeps no passwords and no model, so states behind a sign-in or a model answer show "none" in the list.
+7. **Report.** Tell Ken each screen read, with a line on what you saw, and what you did not read at full size. Give the reached count from the run's last line, and name any frame still waiting on this chunk.
 8. **Accept** only once every listed screen was read and its faults fixed: `node $R/screens.mjs --accept`.
    - It accepts only the last run's screens, and only the pictures taken in it.
    - A light run moves the last run and adds its range. A deep run moves both and clears the light runs and any deferral. A run with a screen that did not shoot moves neither.
