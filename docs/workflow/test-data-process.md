@@ -157,7 +157,7 @@ The generator is the `freeorbit-testdata` crate in `tools/testdata/`. The `desig
 - **Fixture**: code in this crate writes it, through the `make-test-files` script: `.claude/skills/make-test-files/scripts/generate.sh <plugin-id> none all`. Commit the result.
   - One line in that folder's `README.md` says what is wrong with it and which story it covers.
 - **Plugin tests** open those fixture files. They do not assemble their own mail. A very small parser string may stay inline, as `docs/app/project-structure.md` says.
-- **Try it**: `cargo run -p freeorbit-testdata -- list`, then `node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh` (`--scenario` needs `--fresh`), and the `app-testing` skill for the rest.
+- **Try it**: `cargo run -p freeorbit-testdata -- list`, then `pnpm -s app start --fresh --scenario gmail-fresh` (`--scenario` needs `--fresh`), and the `app-testing` skill for the rest.
 
 ## Using it
 
@@ -167,7 +167,7 @@ cargo run -p freeorbit-testdata -- scenario gmail-fresh --data /tmp/freeorbit-te
 cargo run -p freeorbit-testdata -- generate uplink tiny --format zip --out /tmp/takeout-tiny.zip
 cargo run -p freeorbit-testdata -- archive uplink /tmp/takeout-tiny.zip --data /tmp/freeorbit-test/org.freeorbit.desktop --read
 cargo run -p freeorbit-testdata -- shape-check uplink /tmp/takeout-tiny.zip
-node .claude/skills/app-testing/scripts/app.mjs start --fresh --scenario gmail-fresh
+pnpm -s app start --fresh --scenario gmail-fresh
 ```
 
 `scenario` refuses a folder that already holds an `app.sqlite`. A scenario always starts from an empty folder. Tests call the same scenario functions directly, with `MemorySecrets`.

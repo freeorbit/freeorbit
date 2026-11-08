@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [STD-012](#std-012) | Info | accepted-risk | No boundary row for the test driver's inspector and /tmp state | kit lib/app/driver.mjs:35,52,91,232-235,540; docs/app/threat-model.md:24,45 |
 | [SEC-061](#sec-061) | Low | accepted-risk | The release job installs the kit it never uses, and keeps the deploy key through signing | .github/workflows/release.yml:54 |
 | [SEC-062](#sec-062) | Info | accepted-risk | The Claude plugin pin is a tag, while the lockfile pins a commit | .claude/settings.json:10 |
 | [MOD-097](#mod-097) | Low | verified | The controls check can no longer see a framed control | tools/design/controls.mjs:78 |
@@ -291,6 +292,22 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### STD-012
+
+**No boundary row for the test driver's inspector and /tmp state**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Info |
+| Confidence | medium |
+| Rule | none (proposes a test-driver rule) |
+| Found | 2026-11-09 |
+| Evidence | The kit driver opens an unauthenticated WebKit inspector on 127.0.0.1:9333+N and keeps state under fixed /tmp/<name>-agent paths, made without a mode or symlink check and removed with rmSync force. The threat model lists another account on the computer, but no boundary row or out-of-scope line covers the dev and test driver. |
+| Why it matters | On a shared machine another account could script the test window or plant a symlink at the state path. Debug build, synthetic data, 15-minute life. |
+| Suggestion | Create the state folder 0700 and refuse a symlink (or use XDG_RUNTIME_DIR) in the kit, and add a threat-model line that the test driver assumes a single-user machine. |
+| Decision | Accept risk: single-user machine; out-of-scope line in the threat model, 2026-11-09. |
 
 ### SEC-061
 

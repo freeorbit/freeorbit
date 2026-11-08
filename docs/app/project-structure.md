@@ -145,6 +145,7 @@ Synthetic test data, so development never uses real personal data. The process i
   - The registry in `src/lib.rs` lists the plugin id and name, its profiles, those three entry points, its scenarios and their mail-server hints, and what it seeds on the mail server.
   - A new plugin adds one registry row, so the CLI, `greenmail.rs`, `scenarios.rs`, and `try.mjs` stay free of plugin names.
   - `try.mjs` reads plugin ids from `list --tsv`, and each plugin's profiles from `profiles <plugin> --tsv`.
+  - `app-hooks.mjs` is the workflow kit's `wf app` hooks: it builds a scenario before a start and stops the stand-in and GreenMail after, as in [app-testing.md](app-testing.md).
 - Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill. Shell states are in `scenarios.rs`. Plugin states are in that plugin's folder, and the list in `scenarios.rs` takes them from the registry.
 
 - **Dependencies.** The app never depends on this crate. This crate depends on `core` and on the plugin backends, like `src-tauri` does, so a plugin does not depend on it.

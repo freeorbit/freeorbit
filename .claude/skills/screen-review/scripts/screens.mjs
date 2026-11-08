@@ -46,7 +46,8 @@ import { currentLists } from "./scope.mjs";
 import { allScreens, chunkStories, coverage, gateProblems, parseReach, reachCounts, reachLine, REPO } from "./screenList.mjs";
 import { afterDefer, afterRun, headCommit, readState, writeState } from "./state.mjs";
 
-const APP = join(REPO, ".claude/skills/app-testing/scripts/app.mjs");
+// The kit's app driver, `wf app`, run by its path so no shell or npx sits between.
+const WF = join(REPO, "node_modules/freeorbit-workflow/bin/wf.mjs");
 const OUT = join(REPO, ".cache/screens");
 const LATEST = join(OUT, "latest");
 const ACCEPTED = join(OUT, "accepted.json");
@@ -112,7 +113,7 @@ let instance = 0;
 
 function app(...args) {
   const env = { ...process.env, FREEORBIT_AGENT_INSTANCE: String(instance) };
-  const res = spawnSync("node", [APP, ...args], { cwd: REPO, encoding: "utf8", env });
+  const res = spawnSync("node", [WF, "app", ...args], { cwd: REPO, encoding: "utf8", env });
   return { ok: res.status === 0, out: `${res.stdout ?? ""}${res.stderr ?? ""}` };
 }
 

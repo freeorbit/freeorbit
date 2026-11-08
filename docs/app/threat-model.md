@@ -52,6 +52,7 @@ Each row is a boundary. What crosses it is untrusted until the named check passe
 - Someone using the user's unlocked computer.
 - A weakness in the OS keychain, the OS, or the webview itself.
 - What Google or a new provider does with mail once it is theirs.
+- The agent test driver (`wf app`) on a computer shared with other accounts. It opens an unauthenticated WebKit inspector on localhost and keeps a debug app's synthetic data in fixed `/tmp` folders, so it assumes a single-user development machine (STD-012, 2026-11-09).
 
 ## Known gaps
 

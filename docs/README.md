@@ -85,6 +85,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [app/user-flows.md](app/user-flows.md) | Mermaid flows for the app shell. |
 | [app/architecture.md](app/architecture.md) | Step 3: stack, plugin API and manifest, commands and permissions, jobs, data, backup, updates, the optional assistant. |
 | [app/threat-model.md](app/threat-model.md) | What is protected, from whom, where trust changes, what is out of scope, and known gaps. |
+| [app/app-testing.md](app/app-testing.md) | Freeorbit's part of agent app testing: checks, build, scenarios, test services, and stubs, read by the kit's `app-testing` skill. |
 | [app/project-structure.md](app/project-structure.md) | Step 3: the repo layout level by level, and the dependency rules between levels. |
 | [app/design/screens.md](app/design/screens.md) | App frames, mapped to `APP-` stories. |
 

@@ -26,7 +26,6 @@
       "docs/design/review/**"
     ],
     "loose": [
-      ".claude/skills/app-testing/SKILL.md",
       "docs/app/user-stories.md",
       "docs/design/design-system.md",
       "docs/design/frames.md",
@@ -170,5 +169,29 @@
       "index": "sh -c 'cargo run -q -p freeorbit-testdata -- index \"$1\" --write' index",
       "journeys": "cargo run -q -p freeorbit-testdata -- journeys"
     }
+  },
+  "app": {
+    "doc": "docs/app/app-testing.md",
+    "name": "freeorbit",
+    "binary": "target/debug/freeorbit-desktop",
+    "bundleId": "org.freeorbit.desktop",
+    "vite": {
+      "cwd": "apps/desktop"
+    },
+    "instanceEnv": "FREEORBIT_AGENT_INSTANCE",
+    "sizeEnv": "FREEORBIT_WINDOW_SIZE",
+    "hooks": "tools/testdata/app-hooks.mjs",
+    "databases": {
+      "app": "app.sqlite",
+      "*": "plugins/*/plugin.sqlite"
+    }
+  },
+  "disk": {
+    "leftovers": [
+      ".cache/view",
+      "target/testdata",
+      "target/ai-real",
+      "target/tmp"
+    ]
   }
 }

@@ -86,10 +86,9 @@ One app window runs at a time, so journeys run in one agent, one after another. 
 Each draft must reproduce before it counts. Replay its `Replay:` steps yourself:
 
 ```bash
-S=.claude/skills/app-testing/scripts/app.mjs
-node $S start --fresh --scenario <scenario>
-node $S run '<step>' '<step>' 'lines <text from the evidence>'
-node $S stop
+pnpm -s app start --fresh --scenario <scenario>
+pnpm -s app run '<step>' '<step>' 'lines <text from the evidence>'
+pnpm -s app stop
 ```
 
 - **Reproduces:** keep it.
