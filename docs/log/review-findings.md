@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 0ebf9a4 on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: 9b066fb on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `9b066fb` and uncommitted, with the kit's OpenCode skills fix | 2026-11-09 | diff |
 | `0ebf9a4` and uncommitted, with the kit's stack-web adapter | 2026-11-09 | diff |
 | `9270de3` and uncommitted, with the kit's init fixes | 2026-11-09 | diff |
 | `041d46f` and uncommitted, with the kit's K7b1 init | 2026-11-09 | diff |
@@ -67,6 +68,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-032](#cmt-032) | Info | fixed | plan()'s doc comment omitted what it now returns | kit lib/ai.mjs plan |
+| [MOD-141](#mod-141) | Low | fixed | ai:sync dropped any opencode.json path under the kit's plugins folder | kit lib/ai.mjs reconcile |
+| [ERR-039](#err-039) | Low | fixed | A malformed .claude/settings.json made ai:sync turn every kit plugin on | kit lib/ai.mjs enabledPlugins |
+| [TEST-021](#test-021) | Low | fixed | The OpenCode filter had no test for the fallback, a disabled plugin's agent, or a project path | kit test/ai.test.mjs |
 | [TEST-020](#test-020) | Low | fixed | The page picker and db had no test, and phone rendering was lost across commands | kit lib/app/driver.mjs connectChromium, test/app.test.mjs |
 | [ERR-038](#err-038) | Low | fixed | A failed web start left units running, and go swallowed page errors | kit lib/app/driver.mjs startWeb, navigate, webProcessRssMb |
 | [SEC-073](#sec-073) | Low | fixed | The page picker matched an origin by prefix and fell back to any http page | kit lib/app/driver.mjs connectChromium |
@@ -385,6 +390,74 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### CMT-032
+
+**plan()'s doc comment omitted what it now returns**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in kit core/opencode-enabled-skills before its commit. |
+| Found | 2026-11-09 |
+| Evidence | It still said { agents, commands, skillPaths }. |
+| Why it matters | A reader would miss kitSkills. |
+| Suggestion | Name every field. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### MOD-141
+
+**ai:sync dropped any opencode.json path under the kit's plugins folder**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Low |
+| Rule | CS-MOD |
+| Note | Fixed in kit core/opencode-enabled-skills before its commit. |
+| Found | 2026-11-09 |
+| Evidence | The stale test was a prefix match on the plugins folder. |
+| Why it matters | A project's own path there could be dropped. |
+| Suggestion | Drop only <kit>/plugins/<kit plugin>/skills. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-039
+
+**A malformed .claude/settings.json made ai:sync turn every kit plugin on**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/opencode-enabled-skills before its commit. |
+| Found | 2026-11-09 |
+| Evidence | A bare catch returned all plugins on any error. |
+| Why it matters | A typo would silently re-enable plugins the project turned off. |
+| Suggestion | Stop sync with the parse error; only a missing file means all. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### TEST-021
+
+**The OpenCode filter had no test for the fallback, a disabled plugin's agent, or a project path**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit core/opencode-enabled-skills before its commit. |
+| Found | 2026-11-09 |
+| Evidence | Only the plugin-off skill path was tested. |
+| Why it matters | A regression in the other paths would pass. |
+| Suggestion | Test each. |
+| Decision | accepted 2026-11-09 (Ken) |
 
 ### TEST-020
 
