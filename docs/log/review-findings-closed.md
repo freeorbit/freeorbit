@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-145](#mod-145) | Low | rejected | An area id that prefixes another could mix their frames | kit lib/design/docchecks.mjs |
 | [STD-013](#std-013) | Info | rejected | The question-pictures port is fixed at 8765 with no conflict handling | kit lib/design/view.mjs |
 | [DEP-014](#dep-014) | Info | rejected | workflow-init runs the kit from a tag, which can move | kit plugins/core/skills/workflow-init/SKILL.md |
 | [MOD-140](#mod-140) | Medium | rejected | The kit's AGENTS.md data slot has no closing marker | kit docs/root/AGENTS.md |
@@ -299,6 +300,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-145
+
+**An area id that prefixes another could mix their frames**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Low |
+| Confidence | Low |
+| Rule | CS-MOD |
+| Note | Area ids are lowercase words joined by hyphens, checked at init, so one cannot hold a slash. |
+| Found | 2026-11-10 |
+| Evidence | startsWith(top + '/') with ids like app and app/sub. |
+| Why it matters | Frames from two areas could mix. |
+| Suggestion | Guard the prefix. |
+| Decision | rejected 2026-11-10 (Ken) |
 
 ### STD-013
 

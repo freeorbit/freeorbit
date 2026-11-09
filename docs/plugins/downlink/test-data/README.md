@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-11-04. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-06
+Updated: 2026-11-09
 
 ## Areas
 

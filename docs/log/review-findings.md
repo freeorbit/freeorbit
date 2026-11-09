@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 5845981 on 2026-11-10, diff, plus uncommitted changes.
+Last reviewed: e637245 on 2026-11-10, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `e637245` and uncommitted, with the kit's K8 frame checks | 2026-11-10 | diff |
 | `5845981` and uncommitted, with the kit's K5b lanes | 2026-11-10 | diff |
 | `acefd68` and uncommitted, with the kit's question-pictures patch | 2026-11-10 | diff |
 | `657aef2` and uncommitted, with the kit's config reference | 2026-11-10 | diff |
@@ -71,6 +72,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-034](#cmt-034) | Info | fixed | Why an empty screen list skips the storyboard was not said | kit lib/design/docchecks.mjs |
+| [TEST-027](#test-027) | Low | fixed | The frame checks had no test for a png in the wrong section, a name in two folders, or a storyboard on disk | kit test/docchecks.test.mjs |
+| [MOD-144](#mod-144) | Low | fixed | A frame in the wrong folder was also reported as missing its picture | kit lib/design/docchecks.mjs |
+| [ERR-046](#err-046) | Medium | fixed | The kit's storyboard check read only tracked files, where the old extension read the disk | kit lib/design/docchecks.mjs |
 | [TEST-026](#test-026) | Low | fixed | The lane checks had no test through doc:check, nor for the waits skip or a missing contract row | kit test/lanes.test.mjs |
 | [CMT-033](#cmt-033) | Info | fixed | steps()'s doc comment sat above LANE_ASKS | kit lib/tracks.mjs |
 | [SEC-074](#sec-074) | Low | fixed | --agreed was accepted outside a lane's wf done | kit lib/tracks.mjs runTrack |
@@ -408,6 +413,74 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### CMT-034
+
+**Why an empty screen list skips the storyboard was not said**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in kit design/k8-frame-checks before its commit. |
+| Found | 2026-11-10 |
+| Evidence | if (!rows.length) continue, with a short comment. |
+| Why it matters | A leftover storyboard is kept on purpose. |
+| Suggestion | Say so in the comment. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### TEST-027
+
+**The frame checks had no test for a png in the wrong section, a name in two folders, or a storyboard on disk**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit design/k8-frame-checks before its commit. |
+| Found | 2026-11-10 |
+| Evidence | paths.find took the first of two same-named frames, unreported. |
+| Why it matters | A duplicate frame went unseen. |
+| Suggestion | Report a name in two folders, and test each case. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### MOD-144
+
+**A frame in the wrong folder was also reported as missing its picture**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in kit design/k8-frame-checks before its commit. |
+| Found | 2026-11-10 |
+| Evidence | The picture path came from the row's section, not the frame's folder. |
+| Why it matters | Two problems for one cause. |
+| Suggestion | Report the folder only. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-046
+
+**The kit's storyboard check read only tracked files, where the old extension read the disk**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit design/k8-frame-checks before its commit. |
+| Found | 2026-11-10 |
+| Evidence | tracked.includes(board) failed a storyboard just written and not yet committed. |
+| Why it matters | Running wf design storyboard did not clear the problem until git add. |
+| Suggestion | Count a storyboard on disk too. |
+| Decision | accepted 2026-11-10 (Ken) |
 
 ### TEST-026
 

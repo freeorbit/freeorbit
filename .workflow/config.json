@@ -50,10 +50,6 @@
       "Phase": "One stage of a plugin's journey, such as Assess in Uplink or Wait in Downlink."
     }
   },
-  "extensions": [
-    "tools/docs/freeorbit-docs.mjs"
-  ],
-  
   "review": {
     "threatModel": "docs/app/threat-model.md",
     "reads": [

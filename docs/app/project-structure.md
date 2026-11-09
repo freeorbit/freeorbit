@@ -161,13 +161,13 @@ Freeorbit's own design scripts. The app does not use them.
 - `screen-scope.mjs` gives the screen review's light and deep lists from Freeorbit's import graph.
 - Rendering, the frame checker, storyboards, and question sheets are the workflow kit's `wf design` commands, run as `pnpm design:render`, `design:check`, `design:storyboard`, and `design:annotate`. The screen review is its `wf screens`, run as `pnpm screens`.
 
-### `tools/docs`
+### The checks
 
 None of these knows any feature.
 
 - `pnpm check` is the kit's `wf check`, running the steps in `check.steps` in `.workflow/config.json`: every check but the Rust tests, with one line each. `pnpm check --all` adds them. `pnpm check:tools` is `wf tools`, and the branch hooks are the kit's `wf hooks`, installed by `prepare`.
 - `pnpm doc:check`, `doc:facts`, and `doc:find` run the workflow kit's `wf` commands, as in [ai-tools.md](../workflow/ai-tools.md#the-workflow-kit). The kit reads `.workflow/config.json`.
-- `docs/freeorbit-docs.mjs` is the kit extension for Freeorbit's frames: each frame's row, picture, and storyboard, and the Screens status line.
+- The frame checks (each frame's row, picture, and storyboard) and the Screens status line are the kit's design plugin's, inside `wf doc:check` and `wf doc:facts`.
 
 ### `tools/release`
 
