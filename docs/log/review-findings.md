@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 9b066fb on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: 657aef2 on 2026-11-10, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `657aef2` and uncommitted, with the kit's config reference | 2026-11-10 | diff |
 | `9b066fb` and uncommitted, with the kit's OpenCode skills fix | 2026-11-09 | diff |
 | `0ebf9a4` and uncommitted, with the kit's stack-web adapter | 2026-11-09 | diff |
 | `9270de3` and uncommitted, with the kit's init fixes | 2026-11-09 | diff |
@@ -68,6 +69,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-024](#test-024) | Info | fixed | A top-level $schema had no unknownKeys test | kit lib/config.mjs unknownKeys |
+| [TEST-023](#test-023) | Low | fixed | Nothing checked that real configs pass the schema | kit lib/configdoc.mjs, test/settings.test.mjs |
+| [ERR-041](#err-041) | Low | fixed | wf design check passed with no pictures, and read whole files or threw on a folder | kit lib/design/index.mjs checkPictures |
+| [ERR-040](#err-040) | Low | fixed | The PNG check read only 'PNG' at bytes 1 to 3 | kit lib/design/index.mjs pngSize |
+| [TEST-022](#test-022) | Low | fixed | A short, empty, or non-PNG picture had no test in the PNG frame check | kit lib/design/index.mjs, test/design.test.mjs |
 | [CMT-032](#cmt-032) | Info | fixed | plan()'s doc comment omitted what it now returns | kit lib/ai.mjs plan |
 | [MOD-141](#mod-141) | Low | fixed | ai:sync dropped any opencode.json path under the kit's plugins folder | kit lib/ai.mjs reconcile |
 | [ERR-039](#err-039) | Low | fixed | A malformed .claude/settings.json made ai:sync turn every kit plugin on | kit lib/ai.mjs enabledPlugins |
@@ -390,6 +396,91 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-024
+
+**A top-level $schema had no unknownKeys test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit core/config-schema before its commit. |
+| Found | 2026-11-10 |
+| Evidence | The skip was untested. |
+| Why it matters | A refactor could make every config fail with an unknown $schema. |
+| Suggestion | Test it, with a nested $schema still unknown. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### TEST-023
+
+**Nothing checked that real configs pass the schema**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-TEST |
+| Note | Fixed in kit core/config-schema before its commit. |
+| Found | 2026-11-10 |
+| Evidence | An empty {} default not in OPEN would reject every key. |
+| Why it matters | A schema that rejects a valid config would show errors in every editor. |
+| Suggestion | Validate the defaults and a sample config, and fail on an empty default not in OPEN. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-041
+
+**wf design check passed with no pictures, and read whole files or threw on a folder**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/config-schema before its commit. |
+| Found | 2026-11-10 |
+| Evidence | No match printed All 0 frames and exited 0; readFileSync read the file whole, and a folder named .png threw. |
+| Why it matters | An empty import or a typo in a frame name looked like a pass. |
+| Suggestion | Fail when nothing matches, and read 24 bytes, a folder reading as no picture. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-040
+
+**The PNG check read only 'PNG' at bytes 1 to 3**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/config-schema before its commit. |
+| Found | 2026-11-10 |
+| Evidence | Byte 0 and the IHDR tag were not checked. |
+| Why it matters | A file starting xPNG passed as a picture. |
+| Suggestion | Check the 8-byte signature and IHDR. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### TEST-022
+
+**A short, empty, or non-PNG picture had no test in the PNG frame check**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit core/config-schema before its commit. |
+| Found | 2026-11-10 |
+| Evidence | Only a valid header and a wrong size were tested. |
+| Why it matters | A regression in the null path would pass. |
+| Suggestion | Test each, and a non-PNG file through wf design check. |
+| Decision | accepted 2026-11-10 (Ken) |
 
 ### CMT-032
 
