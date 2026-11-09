@@ -45,3 +45,4 @@ venv/
 *.swp
 *.swo
 *~
+freeorbit.code-workspace
