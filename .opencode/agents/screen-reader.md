@@ -16,13 +16,31 @@ permissions:
     effect: allow
   - action: read
     resource: "*.env"
-    effect: ask
+    effect: deny
   - action: read
     resource: "*.env.*"
-    effect: ask
+    effect: deny
   - action: read
-    resource: "*.env.example"
-    effect: allow
+    resource: "*.pem"
+    effect: deny
+  - action: read
+    resource: "*.key"
+    effect: deny
+  - action: read
+    resource: "*.p12"
+    effect: deny
+  - action: read
+    resource: "*.pfx"
+    effect: deny
+  - action: read
+    resource: "*id_rsa*"
+    effect: deny
+  - action: read
+    resource: "*id_ed25519*"
+    effect: deny
+  - action: read
+    resource: "*id_ecdsa*"
+    effect: deny
 ---
 
 # Screen reader
