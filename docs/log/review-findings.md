@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: e4b1fa7 on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: b48c55d on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `b48c55d` and uncommitted, with kit `b6fbe9c..7bcd253` | 2026-11-09 | diff |
 | `e4b1fa7` and uncommitted, with kit `ad0d591..159b638` | 2026-11-09 | diff |
 | `bddb2fc` and uncommitted, with kit `eb4e7ef..865a2c4` and the reader tuning | 2026-11-09 | diff |
 | `0d8109b` and uncommitted, with kit `ad8a9b7..eb4e7ef` | 2026-11-09 | diff |
@@ -54,6 +55,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-132](#mod-132) | Info | fixed | release.commands repeat the paths the pnpm release scripts hold | .workflow/config.json:217-220, package.json:29-30 |
 | [MOD-131](#mod-131) | Info | fixed | The hooks' prepare builds, caches, and starts services in one untested body | tools/testdata/app-hooks.mjs:36-92 |
 | [CMT-027](#cmt-027) | Low | fixed | Both e2e-tester agents point at the deleted app-testing skill | .claude/agents/e2e-tester.md:24, .opencode/agents/e2e-tester.md:48 |
 | [NAME-011](#name-011) | Info | fixed | The kit's test-data-designer template still says plugin in one line | freeorbit-workflow plugins/testdata/agents/test-data-designer.md:77 |
@@ -344,6 +346,23 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-132
+
+**release.commands repeat the paths the pnpm release scripts hold**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in K3g before its commit: release.commands call the pnpm scripts. |
+| Found | 2026-11-09 |
+| Evidence | release.commands next, check, set, and verify call tools/release/preflight.mjs and version.mjs directly; package.json's release:check and release:version call the same scripts, and pnpm check and the runbook still use those scripts. |
+| Why it matters | A moved script must be changed in two places. |
+| Suggestion | Point release.commands at the pnpm scripts (pnpm -s release:check next, and so on), so package.json alone holds each path. |
+| Decision | Accept, fix now, 2026-11-09. |
 
 ### MOD-131
 

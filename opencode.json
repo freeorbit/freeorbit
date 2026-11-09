@@ -6,6 +6,7 @@
     "node_modules/freeorbit-workflow/plugins/testdata/skills",
     "node_modules/freeorbit-workflow/plugins/design/skills",
     "node_modules/freeorbit-workflow/plugins/stack-tauri-rust/skills",
-    "node_modules/freeorbit-workflow/plugins/e2e/skills"
+    "node_modules/freeorbit-workflow/plugins/e2e/skills",
+    "node_modules/freeorbit-workflow/plugins/release/skills"
   ]
 }

@@ -210,5 +210,19 @@
     "reads": [
       "docs/app/app-testing.md"
     ]
+  },
+  "release": {
+    "doc": "docs/workflow/releasing.md",
+    "commands": {
+      "next": "pnpm -s release:check next",
+      "check": "pnpm -s release:check check",
+      "set": "pnpm -s release:version set",
+      "verify": "pnpm -s release:version check"
+    },
+    "workflows": {
+      "build": "build.yml",
+      "sign": "release.yml",
+      "publish": "publish.yml"
+    }
   }
 }
