@@ -238,5 +238,62 @@
   "tracks": {
     "check": "pnpm check",
     "fullCheck": "pnpm check --all"
+  },
+  "check": {
+    "steps": [
+      {
+        "name": "format",
+        "command": "cargo fmt --check"
+      },
+      {
+        "name": "lint",
+        "command": "cargo clippy --workspace --all-targets -- -D warnings"
+      },
+      {
+        "name": "rust tests",
+        "command": "cargo test --workspace",
+        "slow": true
+      },
+      {
+        "name": "build",
+        "command": "pnpm -r build"
+      },
+      {
+        "name": "ui tests",
+        "command": "pnpm ui:test"
+      },
+      {
+        "name": "agents",
+        "command": "pnpm ai:check"
+      },
+      {
+        "name": "docs",
+        "command": "pnpm doc:check"
+      },
+      {
+        "name": "version",
+        "command": "pnpm release:version check"
+      },
+      {
+        "name": "tools",
+        "command": "pnpm tools:test"
+      },
+      {
+        "name": "screen list",
+        "command": "pnpm --silent screens --check"
+      },
+      {
+        "name": "github files",
+        "command": "npx wf github check"
+      },
+      {
+        "name": "controls",
+        "command": "pnpm --silent design:controls"
+      },
+      {
+        "name": "look values",
+        "command": "pnpm --silent design:looks"
+      }
+    ]
   }
 }

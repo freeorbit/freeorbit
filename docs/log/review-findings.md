@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: dd48acb on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: 9df6044 on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `9df6044` and uncommitted, with the kit's K7a3 scripts | 2026-11-09 | diff |
 | `dd48acb` and uncommitted, with the kit's K7a2 security docs | 2026-11-09 | diff |
 | `5a639b4` and uncommitted, with the kit's K7a1 docs | 2026-11-09 | diff |
 | `a777023` and uncommitted, with the kit's K5a tracks | 2026-11-09 | diff |
@@ -63,6 +64,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-017](#test-017) | Low | fixed | The shim, wf tools, the hooks command, and a bad protected pattern had no test | kit test/scripts.test.mjs |
+| [CMT-030](#cmt-030) | Info | fixed | branches.md did not say a new scope must be in the config before its branch | kit docs/workflow/branches.md |
+| [SEC-067](#sec-067) | Low | fixed | check.logs could point outside the project | kit lib/checks.mjs runChecks |
+| [ERR-033](#err-033) | Low | fixed | A failing git config in wf hooks install failed the package install | kit lib/hooks.mjs install |
+| [ERR-032](#err-032) | Low | fixed | wf tools passed with a list that yielded no tools | kit lib/tools.mjs runTools |
 | [CMT-029](#cmt-029) | Info | fixed | A synced doc with no parts said to edit its wf:local parts | kit lib/docsync.mjs render |
 | [MOD-139](#mod-139) | Info | fixed | The threat-model template's link only works one folder below docs | kit templates/threat-model.md |
 | [ERR-030](#err-030) | Low | fixed | The threat-model check passed silently with no Architecture column | kit lib/docs/check.mjs checkThreatModel |
@@ -361,6 +367,91 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-017
+
+**The shim, wf tools, the hooks command, and a bad protected pattern had no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit core/k7a3-scripts before its commit. |
+| Found | 2026-11-09 |
+| Evidence | The shim never ran in a test, nor did runTools or the hooks dispatch. |
+| Why it matters | A broken shim or exit code would pass the tests. |
+| Suggestion | Run the shim from a path with spaces with and without wf, and test each path. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### CMT-030
+
+**branches.md did not say a new scope must be in the config before its branch**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in kit core/k7a3-scripts before its commit. |
+| Found | 2026-11-09 |
+| Evidence | The old hooks read plugin folders as scopes; the kit reads only scopes and area ids. |
+| Why it matters | A new plugin's first push would be refused without a reason in the docs. |
+| Suggestion | Say a new area or scope goes in the config first. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### SEC-067
+
+**check.logs could point outside the project**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-PATH |
+| Note | Fixed in kit core/k7a3-scripts before its commit. |
+| Found | 2026-11-09 |
+| Evidence | join(root, config.check.logs) accepted ../x or an absolute path. |
+| Why it matters | Check output could be written anywhere the user can write. |
+| Suggestion | Refuse a logs folder that resolves outside the project. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-033
+
+**A failing git config in wf hooks install failed the package install**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k7a3-scripts before its commit. |
+| Found | 2026-11-09 |
+| Evidence | git config core.hooksPath ran outside the try, and prepare runs it. |
+| Why it matters | A read-only git config would stop pnpm install. |
+| Suggestion | Catch it, say the hooks are off, and let wf tools report it. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-032
+
+**wf tools passed with a list that yielded no tools**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k7a3-scripts before its commit. |
+| Found | 2026-11-09 |
+| Evidence | The old doctor threw on no rows; the new code printed All 0 tools found and exited 0. |
+| Why it matters | A drifted table would stop the required-tool check unseen. |
+| Suggestion | Fail when the list yields no rows. |
+| Decision | accepted 2026-11-09 (Ken) |
 
 ### CMT-029
 
