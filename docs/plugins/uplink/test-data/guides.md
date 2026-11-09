@@ -46,7 +46,7 @@ Covers: APP-24 (sections as GM-16 and GM-31 use them), GM-16, GM-31, GM-34. Seed
 
 Starts from: `gmail-scan-complete`, `gmail-guides-before-update`, `gmail-guides-after-update`.
 
-**Where it is checked.** D20 is checked in unit tests, which load its dataset-local catalog beside the shipped catalog. The update swaps v1 for v2 and leaves the shipped catalog as it was. The app's E2E walk runs on the shipped catalog only, so it does not walk D20, and it asserts nothing about a real domain's guide (decided 2026-11-06, E2E-049).
+**Where it is checked.** D20 is checked in unit tests, which load its dataset-local catalog beside the shipped catalog. The update swaps v1 for v2 and leaves the shipped catalog as it was. The app's E2E walk runs on the shipped catalog only, so it does not walk D20, and it asserts nothing about a real domain's guide (E2E-049).
 
 **Catalog v1** is dataset-local, seed `20261028`, dated 2026-10-01. **Catalog v2** has the same seed and is dated 2026-10-20. Neither depends on the clock. Each guide has four tabs: Change email, Other emails, Unsubscribe, and Delete account. The sections listed below for each service are its Change email tab. Every section's text holds `DLPH-OUR-GUIDE-<version>-<n>`. Markers number across the catalog and its tabs, and the manifest records the tab of each marker. Each covered tab lists its own sources and one checked date. Every v1 guide has at least one tab its sources do not cover. Each address holds `DLPH-SOURCE-<n>`. No guide covers Delete account. Markers `-v1-11`, `-v1-12`, and `-v1-14`, and sources `8` and `10`, are retired and not reused.
 

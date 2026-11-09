@@ -391,7 +391,7 @@ Acceptance:
 
 ## Looks and themes
 
-A **look** sets how every piece is drawn: corners, borders and shadows, the spacing rhythm, how each control is drawn, the icon set, and motion. A **theme** sets the colors a look uses: the greys, light and dark, and the status colors. **My preferences** sit on top of both: the accent, density, text size, and font. A look changes how pieces are drawn, never where they are or what a screen holds (decided 2026-11-08). Community looks and themes are data, never code (decided 2026-11-08).
+A **look** sets how every piece is drawn: corners, borders and shadows, the spacing rhythm, how each control is drawn, the icon set, and motion. A **theme** sets the colors a look uses: the greys, light and dark, and the status colors. **My preferences** sit on top of both: the accent, density, text size, and font. A look changes how pieces are drawn, never where they are or what a screen holds (D-DS-030). Community looks and themes are data, never code (D-DS-030).
 
 ### APP-39. Choose a look
 

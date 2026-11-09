@@ -54,7 +54,7 @@ Starts from: `gmail-forwarding-pending`, `gmail-monitor-proposals`, `gmail-monit
   - a second message from a service the user already dismissed;
   - personal mail.
 - **A newer Takeout of the same mailbox.** D01 `small` from seed `20261028`, with the archive timestamp 30 simulated days after the Prepare archive. The same straggler mix is stored as mail received at Gmail, so it has no forwarding headers. Part names follow the Takeout shape, with the later seeded timestamp.
-- **Provider.** Every Monitor and finished state is at Fastmail, which the app can read. The new mailbox is the GreenMail user `watch@newmail.example.net`, apart from the D08 copy target. The state is built after the straggler mix was forwarded and checked. `greenmail start` fills that mailbox with the mix and the late batch, and the user connects it on Move again, since scenarios keep no password (decided 2026-11-06, E2E-050).
+- **Provider.** Every Monitor and finished state is at Fastmail, which the app can read. The new mailbox is the GreenMail user `watch@newmail.example.net`, apart from the D08 copy target. The state is built after the straggler mix was forwarded and checked. `greenmail start` fills that mailbox with the mix and the late batch, and the user connects it on Move again, since scenarios keep no password (E2E-050).
 - **Late batch.** In the GreenMail watch mailbox. One message from a third new `.test` service arrives after the journey is finished. One message from a fourth new `.test` service arrives after watching is stopped.
 - **Unreadable new mailbox.** Two variants of the fake new mailbox: one refuses login, and one has no listener.
 

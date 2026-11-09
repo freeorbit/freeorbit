@@ -33,7 +33,7 @@ Covers: GM-18 (enumerated progress, filters, collapse, Next), GM-27, GM-34, the 
 
 Starts from: `gmail-checklist-ready-to-export`.
 
-**Where it is checked.** The app runs on its shipped catalog, which holds no guide for the `.test` services. So D19's shipped-guide lines are checked in unit tests, with D20's dataset-local catalog v1, then v2, loaded beside the shipped catalog. An E2E walk checks the rest and asserts nothing about a shipped guide (decided 2026-11-06, E2E-049). The lines checked only in unit tests are marked *(unit)*.
+**Where it is checked.** The app runs on its shipped catalog, which holds no guide for the `.test` services. So D19's shipped-guide lines are checked in unit tests, with D20's dataset-local catalog v1, then v2, loaded beside the shipped catalog. An E2E walk checks the rest and asserts nothing about a shipped guide (E2E-049). The lines checked only in unit tests are marked *(unit)*.
 
 | Service | Category | Status | Instructions existed | His own guide | Added by him | Suggested |
 | --- | --- | --- | --- | --- | --- | --- |

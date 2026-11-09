@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The checks before a release, for the `release` skill (decided 2026-11-06).
+// The checks before a release, for the `release` skill (D-WF-064).
 // `next` lists the versions that may come next, from the tags. `check <version>`
 // reports each fact as OK, WARN, or FAIL, and fails when any FAIL is found:
 // the tree, main, the tag and its draft, the notes template, the repo secrets,

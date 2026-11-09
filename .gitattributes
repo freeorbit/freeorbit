@@ -1,5 +1,4 @@
 # wf:union: the append-only logs merge by union (wf docs sync writes this block)
-docs/log/decisions.md merge=union
 docs/log/decisions/** merge=union
 docs/log/efficiency-log.md merge=union
 docs/log/troubleshooting.md merge=union

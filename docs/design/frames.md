@@ -17,7 +17,7 @@ A later plugin gets its own folder, named with its plugin id (`docs/plugins/<plu
 
 `frame.css` imports the app's design tokens from `packages/ui-kit/src/tokens.css`. A frame and the app use the same colors, type sizes, and spacing. Changing a token in a redraw changes the app too.
 
-`frame.css` keeps its own copy of each piece, and each one reads the same tokens as the ui-kit piece it draws, its component tokens included (decided 2026-11-08). So a frame can be shown in any look or theme by its token values, and a look reaches the frames and the app alike. A raw look value in `frame.css`, such as a 1px border or a 600 weight, fails the look-value check, as in a page style (CS-THEME, [theming.md](theming.md)).
+`frame.css` keeps its own copy of each piece, and each one reads the same tokens as the ui-kit piece it draws, its component tokens included (D-DS-031). So a frame can be shown in any look or theme by its token values, and a look reaches the frames and the app alike. A raw look value in `frame.css`, such as a 1px border or a 600 weight, fails the look-value check, as in a page style (CS-THEME, [theming.md](theming.md)).
 
 The shell is drawn once, by `shell.js`. Default screens have the assistant off, so no assistant button shows. Frames whose name ends in `-ai` add `<aside class="ai-panel">` after `<main class="content with-panel">`, to a screen that already works without it.
 

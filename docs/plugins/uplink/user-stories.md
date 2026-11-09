@@ -102,7 +102,7 @@ Acceptance:
 - A folder that fails is marked failed, and the folders that succeeded stay copied. I can retry the failed folder.
 - The copy does not delete mail from Gmail.
 - The step's help says Gmail is not changed, that I can leave the page while it copies, and that finished folders stay copied.
-- For a provider the app cannot write to, such as Proton, the app saves my mail as one file, and I import it on the provider's own page, then say it is done (decided 2026-10-29, added 2026-11-09).
+- For a provider the app cannot write to, such as Proton, the app saves my mail as one file, and I import it on the provider's own page, then say it is done (D-GM-025, added 2026-11-09).
 - The step finishes with AI off.
 
 ### GM-08. Move contacts

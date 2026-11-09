@@ -67,7 +67,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 
 | Kind | File |
 | --- | --- |
-| Agreed decision | `docs/log/decisions.md` |
+| Agreed decision | `docs/log/decisions/<area or topic>.md`, added with `npx wf decision add`, cited by its ID |
 | Unresolved question | `docs/log/open-questions.md`, under the chunk it blocks |
 | App story or flow | `docs/app/user-stories.md`, `docs/app/user-flows.md` |
 | Plugin work | `docs/plugins/<plugin-id>/` |

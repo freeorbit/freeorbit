@@ -50,7 +50,7 @@ test("a stable version may differ from its pre-release only in its version, the 
     { path: "apps/desktop/package.json", before: json("0.2.0-rc.1"), after: json("0.2.0") },
     { path: "Cargo.lock", before: LOCK("0.2.0-rc.1", "1.0.0"), after: LOCK("0.2.0", "1.0.0") },
     { path: "CHANGELOG.md", before: "a", after: "b" },
-    { path: "docs/log/decisions.md", before: "a", after: "b" },
+    { path: "docs/log/decisions/workflow.md", before: "a", after: "b" },
     { path: "README.md", before: "a", after: "b" },
   ];
   assert.deepEqual(changesSince(fine, kinds, "0.2.0-rc.1", "0.2.0"), []);

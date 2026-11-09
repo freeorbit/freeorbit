@@ -23,7 +23,8 @@
     ],
     "notIndexed": [
       "docs/design/frames/**",
-      "docs/design/review/**"
+      "docs/design/review/**",
+      "docs/log/decisions-closed/**"
     ],
     "loose": [
       "docs/app/user-stories.md",
@@ -42,6 +43,13 @@
       "docs/plugins/uplink/user-flows.md",
       "docs/plugins/uplink/user-stories.md",
       "docs/workflow/four-steps.md"
+    ],
+    "longDecisions": [
+      "app",
+      "uplink",
+      "downlink",
+      "stack",
+      "design"
     ]
   },
   "extensions": [

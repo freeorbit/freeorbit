@@ -1,6 +1,6 @@
 # Design system
 
-How every screen is organized and works, in every look: layout, window sizes, tokens, type, color rules, spacing, shape, icons, pieces, states, motion, and accessibility. Frames and UI code follow it. Dated choices and their reasons are in [decisions.md](../log/decisions.md).
+How every screen is organized and works, in every look: layout, window sizes, tokens, type, color rules, spacing, shape, icons, pieces, states, motion, and accessibility. Frames and UI code follow it. Dated choices and their reasons are in [decisions.md](../log/decisions/).
 
 What a look sets is not here (split 2026-11-08, APP-39). Each look has its own file in [looks/](looks), with its typeface and sizes, the colors of its themes, corners, depth, icons, and how it draws each piece. A new look adds one file there and changes nothing in this one. How looks, themes, preferences, and tokens fit together is in [theming.md](theming.md).
 

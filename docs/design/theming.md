@@ -18,7 +18,7 @@ Every value a look or theme may change is a CSS custom property, in one of three
 
 1. **Primitive.** The raw scales: the greys, the space steps, the radius steps, the type sizes and weights. Themes and looks set these.
 2. **Semantic.** What a value is for: `--color-surface`, `--color-text-muted`, `--space-3`, `--radius`, `--border-width`, `--font-weight-strong`. Pages and plugins read only these.
-3. **Component.** One ui-kit piece's own knobs, named after the piece. Only that piece reads them, as `var(--button-fill, <semantic default>)`, so a look sets only the ones it changes. Each control has its fill, border, corner, and padding, and a few have a shadow (decided 2026-11-08):
+3. **Component.** One ui-kit piece's own knobs, named after the piece. Only that piece reads them, as `var(--button-fill, <semantic default>)`, so a look sets only the ones it changes. Each control has its fill, border, corner, and padding, and a few have a shadow (D-DS-032):
    - `--button-*` (and `--button-fill-primary`), `--field-*`, `--select-*`, `--menu-*`, `--check-*`, `--radio-*`, `--card-*`, `--segmented-*`, `--panel-*`, `--inset-*`, `--rows-*`, `--dialog-*`, `--help-*`, `--step-number-*`, `--assistant-toggle-fill`, and `--tab-indicator` and `--task-tab-indicator`.
    - More knobs are added when a look needs them, not before.
 
@@ -26,7 +26,7 @@ Every value a look or theme may change is a CSS custom property, in one of three
 
 - **A plugin or app page** reads semantic tokens only, and uses ui-kit pieces for every control (CS-SHARE). It may use raw sizes for layout, such as a list's width or `100%`, and nothing else.
 - **A ui-kit piece** reads its own component tokens and semantic tokens. It never reads a primitive or another piece's tokens.
-- **A frame** in `frame.css` reads the same tokens as the piece it draws, so a frame can be shown in any look. The frames keep their own copy of each piece (decided 2026-11-08).
+- **A frame** in `frame.css` reads the same tokens as the piece it draws, so a frame can be shown in any look. The frames keep their own copy of each piece (D-DS-031).
 - **A plugin** may define tokens for its own use, built from semantic ones. It never defines a color, a radius, or a border of its own.
 
 ## What has a token

@@ -48,7 +48,7 @@ export function notesFooter(readme, updateSource) {
   return parts.join("\n\n");
 }
 
-// The notes template (decided 2026-11-06): a summary of a sentence or two, then
+// The notes template (D-WF-064): a summary of a sentence or two, then
 // these headings in this order, each left out when it would be empty. The
 // headings are `###`, since `##` ends a changelog section.
 export const NOTE_HEADINGS = ["Before you update", "New", "Changed", "Fixed", "Known issues"];
