@@ -50,7 +50,7 @@ Low on disk? Run `pnpm disk`. It cleans only leftovers, and nothing needs downlo
 
 ## Testing by the agent
 
-The `app-testing` skill in `.claude/skills/app-testing/` lets the agent run the checks, start the app on your screen under a memory cap, read and click through screens, take screenshots, and read the app's data.
+The kit's `app-testing` skill (the `stack-tauri-rust` plugin) lets the agent run the checks, start the app on your screen under a memory cap, read and click through screens, take screenshots, and read the app's data.
 
 ## Test data
 

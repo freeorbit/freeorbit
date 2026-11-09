@@ -1,27 +1,43 @@
+<!-- From the freeorbit-workflow kit's docs/workflow/tools.md. Change this project's parts in place, between their wf:local lines; change the rest in the kit, then run wf docs sync. -->
 # Tools
 
-Every program this project needs outside its own lockfiles, why it is here, and what happens without it. `pnpm check:tools` reads the table under [The list](#the-list) and says what is missing on this computer. To add a tool, add its row in the same change as the code that calls it.
+Every program the workflow and this project need outside their own lockfiles, why each is here, and what happens without it. To add a tool, add its row in the same change as the code that calls it.
+
+<!-- wf:local intro -->
+`pnpm check:tools` reads both tables under [The list](#the-list) and says what is missing on this computer.
 
 Everything here was run on Arch Linux. The install lines for other systems are written from each project's own instructions and have not been run. A contributor who runs one corrects it here.
+<!-- /wf:local intro -->
 
 ## The list
 
-Need is `required` for building and checking the app, `review` for the code review, or `optional`. Runs on is `all`, or `linux` for a tool that exists only there.
+Need is `required` for building and checking, `review` for the code review, or `optional`. Runs on is `all`, or `linux` for a tool that exists only there.
+
+### The kit's
+
+What the workflow kit's own commands call. A plugin the project does not use needs none of its tools.
 
 | Tool | What it is for | Need | Runs on | Without it |
 | --- | --- | --- | --- | --- |
+| `node` | Node 24 or later: every `wf` command. | required | all | Nothing in the kit runs. |
+| `git` | The repo. `wf doc:check` reads its file list, and the hooks and reviews read its history. | required | all | The docs check stops. |
+| `python3` | The review ledger and its tests, and the design plugin's frame renderer. | required | all | `wf ledger` and `wf design render` stop. |
+| `gh` | Pull requests, squash merges, `wf github`, and `wf signoffs` reading a pull request. | optional | all | Open and merge pull requests on the website. |
+| `chromium` | The design plugin: draws frames to PNG, and checks them for overflow. | required | all | No frame renders. |
+| `magick` | ImageMagick: the design plugin's question sheets, and the screen review's contact sheets and crops. | optional | all | No sheet is made; read the pictures one at a time. |
+| `systemd-run` | The Tauri adapter's `wf app`: starts the app for agent testing, under a memory cap. | optional | linux | `wf app` cannot start the app. See [Linux only](#linux-only). |
+| `kwin_wayland` | The screen review's parallel apps, each on a virtual display (`screens.display`). | optional | linux | One app at a time, on the user's screen. |
+| `opencode` | The second agent tool, in [ai-tools.md](ai-tools.md). | optional | all | Use Claude Code. |
+
+### This project's
+
+<!-- wf:local list -->
+| Tool | What it is for | Need | Runs on | Without it |
+| --- | --- | --- | --- | --- |
 | `cargo` | Rust 1.99 or later: builds and tests the app. | required | all | Nothing builds. |
-| `node` | Node 24: the shell's build, and the scripts in `tools/`. | required | all | Nothing builds. |
 | `pnpm` | The JavaScript packages, and every `pnpm` command here. | required | all | Nothing builds. |
-| `git` | The repo. `pnpm doc:check` reads its file list. | required | all | The docs check stops. |
-| `python3` | Renders the design frames, and runs the ledger and its tests. | required | all | `pnpm check` fails at tools, and no frame renders. |
-| `chromium` | Draws frames to PNG, and checks them for overflow. | required | all | No frame renders. The app itself does not use it. |
 | `podman` | Runs GreenMail, the fake mail server for tests. | optional | all | Tests that need mail say so and pass, and the mail-server scenarios cannot be built. |
 | `sqlite3` | `pnpm app db`. | optional | all | It stops. |
-| `magick` | ImageMagick: the screen review's contact sheets and crops. | optional | all | Read the pictures one at a time. |
-| `gh` | Pull requests, squash merges, and GitHub from the command line. | optional | all | Open and merge pull requests on the website. |
-| `opencode` | The second agent tool, in [ai-tools.md](ai-tools.md). | optional | all | Use Claude Code. |
-| `systemd-run` | Starts the app for agent testing, under a memory cap. | optional | linux | `pnpm app` cannot start the app. See [Linux only](#linux-only). |
 | `cargo-audit` | Known advisories in Rust crates. | review | all | The review stops and asks for it. |
 | `cargo-deny` | Advisories, licenses, and where crates come from. | review | all | The review stops and asks for it. |
 | `osv-scanner` | Advisories across both lockfiles. | review | all | The review stops and asks for it. |
@@ -30,26 +46,32 @@ Need is `required` for building and checking the app, `review` for the code revi
 | `cargo-fuzz` | Fuzzes the mbox and archive readers, in full reviews. | review | all | The review stops and asks for it. |
 
 The Tauri system libraries are not programs, so `pnpm check:tools` cannot see them. A build says when one is missing.
+<!-- /wf:local list -->
 
 ## Missing packages
 
-What an agent does when a program is missing. The person at this computer installs system packages themself. Do not install them. The owner's computer runs Arch Linux; a teammate on another system gets the install line for theirs.
+What an agent does when a program is missing. The person at this computer installs system packages themself. Do not install them.
 
 - **Not allowed:** sudo, a system package manager, npm -g, pip outside a project, cargo install, or a download-and-unpack into a system folder or the home directory. A temporary install under `/tmp` is not a substitute for asking.
-- **Allowed:** checking whether a tool exists (`which`, `--version`, `pnpm check:tools`).
+- **Allowed:** checking whether a tool exists (`which`, `--version`, the project's tools check).
 - **Where:** what the project uses, and how to install it on each system, is in [The list](#the-list) and [Installing](#installing).
 
 - **Required.** The task cannot be done without a missing program (a CLI, a library, a browser, a font, a language runtime). Stop.
-  - Name what is missing and why, and give the exact install command. On Arch, prefer `sudo pacman -S <pkg>`.
-  - If it is not in the official repos, say so and give the AUR or `npm install -g` command.
+  - Name what is missing and why, and give the exact install command for this computer's system.
+  - If it is not in the system's own packages, say so and give the command for where it comes from.
   - Wait until they say it is installed, then continue.
 - **Easier, not required.** The job can be done without it, but a missing dependency would make it clearly easier. Ask if it can be installed, even though the job can proceed without it.
   - Name the package, why it helps, and the install command. Recommend it when the gain is real.
   - If no, continue without it. If yes, wait until it is installed. Do not install it either way.
   - A tool the project keeps gets a row in [The list](#the-list).
 
+<!-- wf:local system -->
+The owner's computer runs Arch Linux; a teammate on another system gets the install line for theirs. On Arch, prefer `sudo pacman -S <pkg>`, and say when a package is only in the AUR.
+<!-- /wf:local system -->
+
 ## Installing
 
+<!-- wf:local installing -->
 Install Rust and Node first. On any system, these need only Rust:
 
 ```sh
@@ -63,17 +85,24 @@ cargo install --locked cargo-audit cargo-deny cargo-machete cargo-fuzz
 | Fedora | `sudo dnf install git python3 chromium podman sqlite gh`, then the libraries in Tauri's prerequisites. |
 | macOS | `brew install git python chromium podman sqlite gh pnpm osv-scanner gitleaks`, and Xcode's command line tools. |
 | Windows | `winget install Git.Git Python.Python.3 Chromium Podman GitHub.cli pnpm.pnpm`, and the WebView2 and Visual Studio parts in Tauri's prerequisites. Get `osv-scanner` and `gitleaks` from their release pages. |
+<!-- /wf:local installing -->
 
 ## Linux only
 
-These work on Linux and have not been tried elsewhere. The app itself is meant to run on Windows too, and [open-questions.md](../log/open-questions.md) says what is untested there.
+The kit's commands below work on Linux and have not been tried elsewhere.
 
-- **Agent app testing.** `pnpm app` (the kit's `wf app`) uses `systemd-run` for its memory cap, and `/tmp`. Without systemd, an agent can run every check but cannot drive the app.
-- **The screen review.** `pnpm screens` (the kit's `wf screens`) drives the app through `wf app`, so it needs the same, plus `magick` and Chromium to render frames.
-- **`chromium` by name.** `pnpm design:render` and `pnpm design:check` (the kit's `wf design`) call `chromium`, so it has to be on the path under that name.
-- **The disk check.** `pnpm disk` (the kit's `wf disk`) uses `pgrep` and `systemctl` to see a running build and test app.
+- **Agent app testing.** `npx wf app` uses `systemd-run` for its memory cap, and `/tmp`. Without systemd, an agent can run every check but cannot drive the app.
+- **The screen review.** `npx wf screens` drives the app through `wf app`, so it needs the same, plus `magick` and Chromium to render frames.
+- **`chromium` by name.** `npx wf design render` and `npx wf design check` call `chromium`, so it has to be on the path under that name.
+- **The disk check.** `npx wf disk` uses `pgrep` and `systemctl` to see a running build and test app.
+
+<!-- wf:local linux -->
 - **`pnpm fuzz`.** It sets `RUSTC_BOOTSTRAP` in the shell's Unix form.
 
+The app itself is meant to run on Windows too, and [open-questions.md](../log/open-questions.md) says what is untested there.
+<!-- /wf:local linux -->
+
+<!-- wf:local more -->
 ## Why not something else
 
 Checked on 2026-11-03, on 8 cores and 21 GB, from 63 session logs holding 3,256 shell commands. Measure again before adding one of these.
@@ -85,3 +114,4 @@ Checked on 2026-11-03, on 8 cores and 21 GB, from 63 session logs holding 3,256 
 | `jq` | Agents read JSON with `python3`, which is already required. | Not needed. |
 | `rg`, `fd`, `bat`, `eza`, `fzf` | Run 1 or 2 times each. The agent's own search tool does this work. | Not needed here. Keep them for yourself if you like. |
 | `cargo-outdated` | It reports everything up to date here, as [troubleshooting.md](../log/troubleshooting.md) says. `direct-outdated.py` does the job. | Not used. |
+<!-- /wf:local more -->

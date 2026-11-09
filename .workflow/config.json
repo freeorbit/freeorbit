@@ -43,7 +43,11 @@
       "docs/plugins/uplink/user-flows.md",
       "docs/plugins/uplink/user-stories.md",
       "docs/workflow/four-steps.md"
-    ]
+    ],
+    "words": {
+      "Journey": "One user's path through a plugin, which can be paused for days.",
+      "Phase": "One stage of a plugin's journey, such as Assess in Uplink or Wait in Downlink."
+    }
   },
   "extensions": [
     "tools/docs/freeorbit-docs.mjs"

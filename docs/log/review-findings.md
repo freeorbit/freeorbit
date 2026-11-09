@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: a777023 on 2026-11-09, diff, plus uncommitted changes
+Last reviewed: 5a639b4 on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `5a639b4` and uncommitted, with the kit's K7a1 docs | 2026-11-09 | diff |
 | `a777023` and uncommitted, with the kit's K5a tracks | 2026-11-09 | diff |
 | `0be72f4` and uncommitted, with the kit's table-cell changes | 2026-11-09 | diff |
 | `fe6f068` and uncommitted | 2026-11-09 | diff |
@@ -61,6 +62,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-028](#cmt-028) | Info | fixed | The kit's tools table lost the Linux only link on systemd-run, and the picture rule assumed the design plugin | kit docs/workflow/tools.md, docs/root/AGENTS.md |
+| [NAME-012](#name-012) | Low | fixed | The index's decisions rows gave the closed folder as a repo path | kit lib/index.mjs logRows |
+| [MOD-137](#mod-137) | Info | fixed | The roles block was cut with a regex built from unescaped constants | kit lib/docsync.mjs planDocs |
+| [TEST-016](#test-016) | Low | fixed | Several sync and index paths had no test | kit test/docsync.test.mjs |
+| [ERR-029](#err-029) | Info | fixed | A config value with a line break could write marker lines into a synced doc | kit lib/docsync.mjs fill, lib/index.mjs |
+| [ERR-028](#err-028) | Low | fixed | A {{key}} with a digit or dash was left unfilled without an error | kit lib/docsync.mjs fill |
+| [MOD-136](#mod-136) | Low | fixed | The kit's AGENTS.md hard-coded log paths the config sets | kit docs/root/AGENTS.md |
 | [MOD-135](#mod-135) | Low | fixed | steps() holds about 70 lines with chained ternaries | kit lib/tracks.mjs:54-122 |
 | [ERR-027](#err-027) | Info | fixed | quickPaths' *.md matched only top-level Markdown | kit lib/defaults.mjs tracks.quickPaths |
 | [TEST-015](#test-015) | Low | fixed | changedFiles, the area track, and a hostile chunk had no test | kit test/tracks.test.mjs |
@@ -348,6 +356,125 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### CMT-028
+
+**The kit's tools table lost the Linux only link on systemd-run, and the picture rule assumed the design plugin**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in kit core/k7a1-docs before its commit. |
+| Found | 2026-11-09 |
+| Evidence | The row's 'See Linux only' was dropped; AGENTS.md told every project to use wf design annotate. |
+| Why it matters | A reader lost the pointer, and a project without the design plugin got a rule it cannot follow. |
+| Suggestion | Restore the link, and say 'With the design plugin'. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### NAME-012
+
+**The index's decisions rows gave the closed folder as a repo path**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-NAME |
+| Note | Fixed in kit core/k7a1-docs before its commit. |
+| Found | 2026-11-09 |
+| Evidence | Rows said docs/log/decisions-closed/ inside docs/README.md. |
+| Why it matters | The path read wrong from the file it sits in. |
+| Suggestion | Write it relative to the index. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### MOD-137
+
+**The roles block was cut with a regex built from unescaped constants**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in kit core/k7a1-docs before its commit. |
+| Found | 2026-11-09 |
+| Evidence | new RegExp interpolated the marker strings. |
+| Why it matters | Safe only while the markers hold no regex characters. |
+| Suggestion | Cut it with indexOf and slice, and refuse a start with no end. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### TEST-016
+
+**Several sync and index paths had no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit core/k7a1-docs before its commit. |
+| Found | 2026-11-09 |
+| Evidence | An unset value, a missing root doc, the other log rows, an unclosed index block, and a roles block with no end were untested. |
+| Why it matters | They could break unseen, and an unclosed block passed doc:check. |
+| Suggestion | Test each, and flag an index line with no matching end. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-029
+
+**A config value with a line break could write marker lines into a synced doc**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k7a1-docs before its commit. |
+| Found | 2026-11-09 |
+| Evidence | fill ran before slot detection, and a word in docs.words was not escaped. |
+| Why it matters | A value could open a wf:local part or close an index table. |
+| Suggestion | Refuse a line break in a filled value, and escape both cells of a word row. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-028
+
+**A {{key}} with a digit or dash was left unfilled without an error**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k7a1-docs before its commit. |
+| Found | 2026-11-09 |
+| Evidence | The value pattern took only letters and dots, so other braces passed through. |
+| Why it matters | A typo in a kit doc would ship as literal braces. |
+| Suggestion | Match any {{...}}, and fail on a key that is not a plain config path. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### MOD-136
+
+**The kit's AGENTS.md hard-coded log paths the config sets**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in kit core/k7a1-docs before its commit. |
+| Found | 2026-11-09 |
+| Evidence | open-questions, troubleshooting, decisions, and efficiency-log paths were literal while index.mjs reads them from config.logs. |
+| Why it matters | A project that moves a log would get stale links. |
+| Suggestion | Fill them with {{logs.*}}; docs/research and the build-order folder stay literal, as no key holds them. |
+| Decision | accepted 2026-11-09 (Ken) |
 
 ### MOD-135
 

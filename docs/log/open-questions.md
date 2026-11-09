@@ -1,6 +1,6 @@
 # Open questions
 
-The one place for every question the app and its plugins have not settled: design, product, test data, and things to check. Do not treat one as a decision. When Ken answers, the answer goes in [decisions](decisions/), and the item moves to [questions-resolved.md](questions-resolved.md) with the date. A question that blocks a chunk sits under that chunk, whose row is in [build-order.md](build-order.md#chunks). A question for an area with no chunks yet sits under "Not tied to a chunk yet", named for that area, until its Step 3. Search for a chunk number or a bold short name, and read only that section.
+The one place for every question the app and its plugins have not settled: design, product, test data, and things to check. Do not treat one as a decision. When the owner answers, the answer goes in [decisions](decisions/), and the item moves to [questions-resolved.md](questions-resolved.md) with the date. A question that blocks a chunk sits under that chunk, whose row is in [build-order.md](build-order.md#chunks). A question for an area with no chunks yet sits under "Not tied to a chunk yet", named for that area, until its Step 3. Search for a chunk number or a bold short name, and read only that section.
 
 ## Chunk 7: choose a provider
 
