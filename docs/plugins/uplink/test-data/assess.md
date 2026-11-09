@@ -120,7 +120,7 @@ The app password is `fake fake test pass`, and the rotation value is `zzzz yyyy 
 | --- | --- | --- | --- |
 | `takeout-truncated` | Zip cut off halfway through the mbox, like a download that stopped | GM-01 | typed at `gmail-prepare-started`, pick it as the archive |
 | `takeout-split-missing-part` | Part 2 of 3 is missing. Whether part 1 or part 3 is picked, the step names part 2 as missing. There is no checklist and no copied mail | GM-01 | typed at `gmail-prepare-started`, pick part 1, then part 3 |
-| `takeout-split-part-elsewhere` | Parts 1 and 3 are in one folder, and part 2 is in another. Picking part 1 names part 2 as missing. Nothing is read, and there is no checklist and no copied mail | GM-01 | typed at `gmail-prepare-started`, pick part 1 |
+| `takeout-split-part-elsewhere` | Parts 1 and 3 in one folder, part 2 in another.<br>• Picking part 1 names part 2 as missing<br>• Nothing is read: no checklist and no copied mail | GM-01 | typed at `gmail-prepare-started`, pick part 1 |
 | `takeout-split-two-exports` | The folder also holds a 3-part export with a different seeded timestamp. Picking part 2 of the first export reads only its own parts, and the counts match its manifest | GM-01 | typed at `gmail-prepare-started`, pick part 2 of the first export |
 | `takeout-split-last-missing` | Part 3 of 3 is missing. Asserts nothing yet (see Gaps) | GM-01 | typed at `gmail-prepare-started`, pick part 1 |
 | `takeout-not-takeout` | A valid zip of unrelated files with no Takeout folder | GM-01 | typed at `gmail-prepare-started`, pick it as the archive |

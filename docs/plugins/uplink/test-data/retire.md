@@ -41,7 +41,7 @@ Starts from: `gmail-retire-ready`, `gmail-finished-dormant`, `gmail-finished-del
 
 | State | What is already done |
 | --- | --- |
-| `gmail-retire-ready` | Monitor is left. The user is on the Takeout backup step. One variant has no row to do, as in `retire-none-to-do`. One has only `Lumen Ferry`, added by name, to do, as in `retire-added-name-to-do`. |
+| `gmail-retire-ready` | Monitor is left, and the user is on the Takeout backup step.<br>• One variant has no row to do, as `retire-none-to-do`<br>• One has only `Lumen Ferry`, added by name, to do |
 
 ## Gaps
 

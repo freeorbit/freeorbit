@@ -81,9 +81,9 @@ Fixtures are small committed files for the edge cases the spec names. Generated 
 <!-- wf:local kinds -->
 | Kind | What it is | Where it lives | Committed |
 | --- | --- | --- | --- |
-| Fixture | A small archive the generator writes for a malformed or edge case the spec names, such as a cut-off zip, a path that leaves the archive, or an archive with no mail. | `tools/testdata/fixtures/<plugin-id>/`, rewritten by `cargo run -p freeorbit-testdata -- fixtures <plugin-id> --out <that folder>` | Yes. A generator change rewrites them in the same change. |
+| Fixture | A small archive the generator writes for an edge case the spec names.<br>• Such as a cut-off zip, a path leaving the archive, or no mail | `tools/testdata/fixtures/<plugin-id>/`, rewritten by `cargo run -p freeorbit-testdata -- fixtures <plugin-id> --out <that folder>` | Yes. A generator change rewrites them in the same change. |
 | Generated dataset | A profile or a named mailbox from the spec, such as `tiny` or the enumerated scan mailbox. | Written when a test or scenario builds it. `cargo run -p freeorbit-testdata -- generate <plugin-id> <profile>` writes one to a folder the caller picks. | No. Only the generator is. |
-| Seeded app state (scenario) | A throwaway data folder set to a journey point, such as "Gmail installed, Prepare opened". Built through core and plugin calls, from a generated archive when the point needs one, never raw SQL. | Shell states in `tools/testdata/src/scenarios.rs`. A plugin's states in `tools/testdata/src/<plugin-id>/scenarios.rs`. | The code is |
+| Seeded app state (scenario) | A throwaway data folder set to a journey point, such as "Gmail installed, Prepare opened".<br>• Built through core and plugin calls, never raw SQL<br>• From a generated archive when the point needs one | Shell states in `tools/testdata/src/scenarios.rs`. A plugin's states in `tools/testdata/src/<plugin-id>/scenarios.rs`. | The code is |
 | Fake service | A local server that stands in for a real one, such as IMAP and SMTP for the new mailbox. | Chosen in the chunk that first needs it | Its setup is |
 <!-- /wf:local kinds -->
 

@@ -103,7 +103,7 @@ A matching fake CardDAV and CalDAV endpoint covers contacts and calendars. It ha
 | `mbox-duplicates` | The same message twice, byte for byte, and two different messages sharing one Message-ID | GM-10 | stored in `gmail-move-mismatch` |
 | `msg-no-labels` | A message with no `X-Gmail-Labels` header | GM-07 | typed at `gmail-prepare-started`, pick the archive, then open the folder list |
 | `msg-spam-trash-only` | Messages only in Spam or only in Trash | GM-07, GM-13 | typed at `gmail-prepare-started`, pick the archive, then open the folder list and run the scan |
-| `labels-tricky` | A quoted label with a comma, `a/b/c` nesting, an emoji, Arabic, a 225-character label, a user label named like a system label with a trailing space, and an empty label entry | GM-07, GM-12 | typed at `gmail-prepare-started`, pick the archive, then open the folder list and the filters |
+| `labels-tricky` | Labels that are easy to mishandle.<br>• A quoted label with a comma, `a/b/c` nesting, an emoji, Arabic<br>• A 225-character label, and an empty label entry<br>• A user label named like a system label, with a trailing space | GM-07, GM-12 | typed at `gmail-prepare-started`, pick the archive, then open the folder list and the filters |
 | `thread-across-folders` | One `X-GM-THRID` spread over Inbox, Sent, a user label, and Trash | GM-07, GM-10 | typed at `gmail-prepare-started`, pick the archive, then copy the mail |
 | `hdr-encoded-words` | RFC 2047 words with an unknown charset, a broken base64 encoded word, mixed B and Q encodings, and raw 8-bit bytes in Subject | GM-07, GM-13 | typed at `gmail-prepare-started`, pick the archive, then run the scan |
 | `charset-mislabeled` | Declared UTF-8, but the bytes are Windows-1252 | GM-07, GM-13 | typed at `gmail-prepare-started`, pick the archive, then run the scan |
@@ -132,8 +132,8 @@ A matching fake CardDAV and CalDAV endpoint covers contacts and calendars. It ha
 | `gmail-move-paused` | The mail copy is paused partway through the third folder, against D08 (APP-10, APP-11). |
 | `gmail-move-folder-failed` | One folder is marked failed after the D08 drop. The other folders are copied. |
 | `gmail-move-mismatch` | The GM-10 counts differ because of `mbox-duplicates`. The user has not acknowledged yet. |
-| `gmail-move-contacts-import-waiting` | `gmail-provider-picked`, with an invented `.test` provider the app cannot write to, and `mara.lindqvist@newmail.example.net` accepted. Mail: all 600 messages saved as one file, and marked imported. Contacts: 60 in 3 groups saved as a vCard 3.0 file, waiting for the user's import. Calendar: 2 calendars, not started. Gmail is unchanged (GM-07, GM-08, GM-09; 2026-11-09). |
-| `gmail-move-filters-step` | `gmail-move-contacts-import-waiting`, then contacts marked imported and the calendar skipped. The check is done: mail 600 and 600, contacts 60 and 60, the calendar not counted. Forwarding is added and confirmed, keep a copy on. The open step is filters and labels: 5 filters and 12 user labels, none marked (GM-10, GM-11, GM-12; 2026-11-09). |
+| `gmail-move-contacts-import-waiting` | `gmail-provider-picked` at a `.test` provider the app cannot write to.<br>• `mara.lindqvist@newmail.example.net` accepted<br>• Mail: all 600 saved as one file, marked imported<br>• Contacts: 60 in 3 groups as vCard 3.0, waiting for import<br>• Calendar: 2 calendars, not started; Gmail unchanged (GM-07, GM-08, GM-09; 2026-11-09) |
+| `gmail-move-filters-step` | `gmail-move-contacts-import-waiting`, moved on to filters.<br>• Contacts marked imported, the calendar skipped<br>• The check done: mail 600 and 600, contacts 60 and 60<br>• Forwarding added and confirmed, keep a copy on<br>• Open step: 5 filters and 12 labels, none marked (GM-10, GM-11, GM-12; 2026-11-09) |
 
 ## Gaps
 

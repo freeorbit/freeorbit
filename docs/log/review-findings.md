@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: fe6f068 on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: 0be72f4 on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `0be72f4` and uncommitted, with the kit's table-cell changes | 2026-11-09 | diff |
 | `fe6f068` and uncommitted | 2026-11-09 | diff |
 | `5ffcc14` and uncommitted, with the kit's K4d changes | 2026-11-09 | diff |
 | `20cfbe0` and uncommitted, with the kit's K4c changes | 2026-11-09 | diff |
@@ -59,6 +60,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-134](#mod-134) | Low | fixed | captionLines runs twice per brief row, and item is shadowed | kit lib/screens/run.mjs:557-558 |
+| [TEST-014](#test-014) | Low | fixed | The doc:check wiring of the table-cell check has no test | kit lib/docs/check.mjs:104-119 |
 | [TEST-013](#test-013) | Low | fixed | The tester cannot list .cache/e2e itself, and Grep, Glob, and WebSearch are untested | kit guard.mjs:124, test/guard.test.mjs:38 |
 | [MOD-133](#mod-133) | Low | fixed | The secret-file patterns are written three times, and differ | kit guard.mjs:37, lib/ai.mjs:20-24, .claude/settings.json:4-9 |
 | [SEC-065](#sec-065) | Low | fixed | The guard's secret check covers Read, not Grep or Glob | kit plugins/core/hooks/guard.mjs:144-152 |
@@ -339,6 +342,40 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-134
+
+**captionLines runs twice per brief row, and item is shadowed**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in kit v0.16.0 before its commit. |
+| Found | 2026-11-09 |
+| Evidence | captionLines(row.caption) is called twice, and the arrow (item) => shadows the loop's item. |
+| Why it matters | A reader must check which item is meant. |
+| Suggestion | const [lead, ...bullets] = captionLines(row.caption), as storyboard.mjs does. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### TEST-014
+
+**The doc:check wiring of the table-cell check has no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in kit v0.16.0 before its commit. |
+| Found | 2026-11-09 |
+| Evidence | checkBlocks reads cellWords, bulletWords, and looseCells and builds two messages; only longCells itself is tested. |
+| Why it matters | The opt-out and the messages a user sees could change with no test failing. |
+| Suggestion | One doc:check test with a long cell, showing looseCells silences it. |
+| Decision | Accept, fix now, 2026-11-09. |
 
 ### TEST-013
 

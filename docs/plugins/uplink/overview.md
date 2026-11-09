@@ -31,12 +31,12 @@ The user can pause between any two phases, and inside a phase. They can go back 
 
 | Phase | What the user gets |
 | --- | --- |
-| Assess | A read-only Takeout archive and a plain summary: mailbox size, contacts, calendars, and an estimate of how many services are tied to the address. The summary says the archive is a snapshot. |
+| Assess | A read-only Takeout archive and a plain summary.<br>• Mailbox size, contacts, and calendars<br>• An estimate of how many services use the address<br>• It says the archive is a snapshot |
 | Choose provider | A list of what each provider offers, and an explicit pick. The list stands on its own. A provider added later is another row. |
 | Set up | A guided creation of the new account at the provider they picked. The plugin does not create the account for them. |
 | Move | Mail, contacts, and calendar copied across, then a check that the copy landed. |
 | Forwarding and filters | New mail forwarded, with the option to keep a copy in Gmail. A look at filters and labels worth recreating. |
-| Discover | A header scan that groups mail by organization. A catalog hit names the service and sets its category. Otherwise one clear kind may suggest a category, or the row stays Unsorted. A service the user adds by name starts Unsorted. |
+| Discover | A header scan that groups mail by organization.<br>• A catalog hit names the service and sets its category<br>• Otherwise one clear kind may suggest a category, or it stays Unsorted<br>• A service added by name starts Unsorted |
 | Guided updates | One service at a time: guide sections or the user's pasted note, the domains and addresses seen in the archive, and a status. |
 | Notify | A chosen set of contacts, an editable message, sent from the new address. |
 | Monitor | Mail that arrives after the Takeout export can add a service to the checklist. The plugin watches the new mailbox, because the archive cannot show that mail. |

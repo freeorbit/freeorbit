@@ -39,7 +39,7 @@ The smallest window is 800 by 560 (APP-25): check it with `start --size 800x560`
 
 | Option | What it does |
 | --- | --- |
-| `--scenario <name>` | With `--fresh`, seeds the throwaway data with a synthetic journey state from `tools/testdata`. A scenario whose plugin names a day (`scenario_today`) opens the app on that day, so its due dates read as the spec means. |
+| `--scenario <name>` | With `--fresh`, seeds the throwaway data with a journey state from `tools/testdata`.<br>• A plugin that names a day (`scenario_today`) opens the app on it<br>• So the scenario's due dates read as the spec means |
 | `--cache <dir>` | Builds each scenario once into `<dir>/<name>` and copies it after, for a run of many starts, as a screen review does. |
 
 `FREEORBIT_AGENT_INSTANCE=N` gives a second app its own state, data folder, unit, and inspector port (9333 + N). The `screen-review` skill uses it for parallel apps on virtual displays.

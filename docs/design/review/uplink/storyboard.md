@@ -17,10 +17,26 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
 </tr>
 </table>
 
-1. **gm-overview** (APP-10, GM-01). Nothing started. Prepare is the suggested next part. Its first step is Bring in your Takeout. Accounts says it needs a Takeout archive. Move, Accounts, and Finish each say what they need and link to it, and can still be opened. "About this plugin" sits under the header.
-2. **gm-overview-running** (GM-07, GM-13). Chunk 14b, for Fastmail. Prepare done: the Takeout was read, read-only. Mail copying at 62%. The job shows on the Move block, in the summary strip, and in the shell Activity box. Accounts is the suggested next part, because the scan can run while mail copies. "About this plugin" sits under the header.
-3. **gm-overview-waiting** (GM-07, GM-11, GM-18). Chunk 14b, for Fastmail. Prepare done, the same Takeout line. Move is waiting on the user (the forwarding code) and has a failed folder. Move is the suggested next part. Accounts shows 90 of 142 services handled. "About this plugin" sits under the header.
-4. **gm-overview-guided** (GM-07, GM-08, GM-09, GM-10). Chunk 14, for Proton. Prepare done. Nothing runs, because Proton does the import. Move is waiting on you and is the suggested next part: the mail file is saved and waits on the import, contacts are imported, the calendar is not started, and the check comes after an import. "Open Mail" is the accent button. Accounts shows 90 of 142 services handled.
+1. **gm-overview** (APP-10, GM-01). Nothing started.
+   - Prepare is suggested next; its first step is Bring in your Takeout
+   - Accounts says it needs a Takeout archive
+   - Move, Accounts, and Finish say what they need, and still open
+   - "About this plugin" under the header
+2. **gm-overview-running** (GM-07, GM-13). Chunk 14b, for Fastmail.
+   - Prepare done: the Takeout read, read-only
+   - Mail copying at 62%, on Move, the summary strip, and Activity
+   - Accounts suggested next, since the scan runs while mail copies
+   - "About this plugin" under the header
+3. **gm-overview-waiting** (GM-07, GM-11, GM-18). Chunk 14b, for Fastmail.
+   - Prepare done, with the same Takeout line
+   - Move waits on the forwarding code and has a failed folder
+   - Move is suggested next; Accounts shows 90 of 142 handled
+   - "About this plugin" under the header
+4. **gm-overview-guided** (GM-07, GM-08, GM-09, GM-10). Chunk 14, for Proton; nothing runs, since Proton does the import.
+   - Prepare done; Move waits on you and is suggested next
+   - Mail file saved, waiting on import; contacts imported
+   - Calendar not started; the check comes after an import
+   - "Open Mail" is the accent button; Accounts shows 90 of 142
 
 ## Prepare
 
@@ -42,13 +58,50 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
 </tr>
 </table>
 
-5. **gm-prepare** (GM-01, GM-02, GM-03, GM-04). Choose a provider open. One row per provider: a radio, the name, what it is often chosen for, then privacy, price, own domain, encryption, and storage. Nothing is scored or sorted for the user. The list scrolls, so a provider added later is another row. Proton Mail is selected, and nothing is saved until "Use Proton Mail". Bring in your Takeout is done and read-only, and offers Forget this archive. Size of the job says the counts are a snapshot. "About choosing a provider" sits at the top of the pane.
-6. **gm-prepare-setup** (GM-06, APP-23). Set up the new account open, for Proton Mail, with "For Proton Mail" on the right of the title. The step list shows the step as "Waiting on you". "About setting up the new account" says what the user does on Proton's site, what this app cannot do (create the account, pay, pass identity checks), when to come back, and that they can leave and pick up here later. Three numbered steps: open the signup page (a quiet outbound button), pick an address and a plan and create the account (Proton may ask to pay or confirm identity), and enter the new address. The field sits in step 3 with "name@proton.me" as its placeholder and "Use this address" dimmed beside it. "After this step" at the bottom of the pane says Move copies to this address and forwards new Gmail to it, and nothing is sent until those steps start. Nothing is saved, so leaving and opening this step again is the pause and the resume. Not drawn: after the address is used, the step note shows it, step 3 shows it with Change, and after a re-pick a line says which provider it was entered under. The user opens Move when they want.
-7. **gm-prepare-setup-refused** (GM-06). The same step as `gm-prepare-setup`. The field holds `you@` with a stronger border. A line under it, with a small "!" badge, says it is not a full address and needs a name, an @, and a domain, such as name@proton.me. "Use this address" stays dimmed. The danger color is not used, because nothing is deleted.
-8. **gm-prepare-own-domain** (GM-24). The same step. Step 2 holds a bordered "Using your own domain" note with an "Advanced" pill: add the domain in Proton's settings and change its DNS at the registrar, and this app does not do either. The field holds `tomas@okafor.example.org`, its hint adds "or one on your own domain", and "Use this address" is the accent button. An own-domain address with advanced mode off is not drawn.
-9. **gm-prepare-imap** (GM-26, GM-01). Chunk 18. Prepare, whose first step always offers both, the IMAP box with the Advanced tag. The first step is "Bring in your mail", with two group boxes: "From a Takeout archive" (Choose the archive, Open Google Takeout) and "Or connect to Gmail with IMAP" with an Advanced tag, a line that it is mail only, the Gmail address, an empty app-password field, Make an app password at Google, and a box that names `imap.gmail.com`, says read-only and the keychain, with Allow and connect. The page scrolls when the window is short.
-10. **gm-prepare-imap-refused** (GM-26). The same after Gmail refused the password. The field has the stronger border, and a "!" line says to use an app password made for this app, with the 16-letter shape, not the Google password. Allow and connect is dimmed until the field changes. Not the danger color.
-11. **gm-prepare-imap-connected** (GM-26, GM-02). Connected. The step note and the pill say connected and read-only. A "Gmail over IMAP" group box with the account and server, the folders and their live counts, Count again, and Disconnect, which forgets the app password and keeps what was scanned or copied. The size step reads "live". "After this step" says the size, the scan, and the mail copy read from IMAP, and contacts and calendars need a Takeout or a skip. The aside names the connection with Disconnect.
+5. **gm-prepare** (GM-01, GM-02, GM-03, GM-04). Choose a provider open.
+   - One row per provider: radio, name, and what it is chosen for
+   - Then privacy, price, own domain, encryption, and storage
+   - Nothing scored or sorted; a later provider is another row
+   - Proton Mail selected; nothing saved until "Use Proton Mail"
+   - Bring in your Takeout done, read-only, with Forget this archive
+   - Size of the job calls its counts a snapshot
+   - "About choosing a provider" at the top
+6. **gm-prepare-setup** (GM-06, APP-23). Set up the new account, for Proton Mail, waiting on you.
+   - Help: what to do on Proton's site and what this app cannot do
+   - The user can leave and pick up here later
+   - Step 1: open the signup page (outbound)
+   - Step 2: pick an address and plan; Proton may ask to pay or verify
+   - Step 3: the address field, "Use this address" dimmed
+   - "After this step": Move copies and forwards to this address
+   - Nothing is saved, so reopening is the resume
+   - Not drawn: the saved address with Change, and a re-pick note
+7. **gm-prepare-setup-refused** (GM-06). The same step, with `you@` in the field.
+   - The field has the stronger border
+   - A "!" line: not a full address, needs a name, @, and domain
+   - "Use this address" stays dimmed; no danger color, as nothing is deleted
+8. **gm-prepare-own-domain** (GM-24). The same step, with an own-domain address.
+   - Step 2: an "Using your own domain" note with an Advanced pill
+   - Add the domain at Proton and change DNS; this app does neither
+   - The field holds `tomas@okafor.example.org`, and the hint mentions own domains
+   - "Use this address" is the accent button
+9. **gm-prepare-imap** (GM-26, GM-01). Chunk 18: Prepare's first step, "Bring in your mail", with two boxes.
+   - "From a Takeout archive": Choose the archive, Open Google Takeout
+   - "Or connect to Gmail with IMAP", tagged Advanced, mail only
+   - The Gmail address and an empty app-password field
+   - Make an app password at Google
+   - A box naming `imap.gmail.com`, read-only and the keychain, with Allow and connect
+   - The page scrolls when the window is short
+10. **gm-prepare-imap-refused** (GM-26). The same after Gmail refused the password.
+   - The field has the stronger border
+   - A "!" line: use an app password, 16 letters, not the Google password
+   - Allow and connect dimmed until the field changes; no danger color
+11. **gm-prepare-imap-connected** (GM-26, GM-02). Connected, read-only, in the step note and the pill.
+   - "Gmail over IMAP": account, server, folders, and live counts
+   - Count again, and Disconnect, which forgets the app password
+   - The size step reads "live"
+   - "After this step": size, scan, and copy read from IMAP
+   - Contacts and calendars need a Takeout or a skip
+   - The aside names the connection with Disconnect
 
 ## Move
 
@@ -83,20 +136,79 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
 </tr>
 </table>
 
-12. **gm-move-imap-contacts** (GM-26, GM-08). Move with Gmail over IMAP and no archive. Mail is ready from Gmail over IMAP. Contacts is open: IMAP carries mail only, so contacts need a Takeout archive, with Bring in a Takeout on Prepare and Skip contacts. Calendar says the same in the step list.
-13. **gm-move** (GM-07, GM-08, GM-09). Chunk 14b. The IMAP copy, to mara.lindqvist@newmail.example.net. Mail open, copying. Folder rows show copied, copying, failed with Retry, and excluded with Include. Pause. The other steps sit in the list with their status. "About copying mail" sits at the top of the pane, and the line under the title is the folder count.
-14. **gm-move-forward** (GM-11). Chunk 15, Proton. Forward new mail, waiting on the confirmation. "About forwarding new mail" says the user turns it on in Gmail, the app does not change Gmail, and Google sends a confirmation to the new address first. Step 1 (add the address in Gmail's Forwarding and POP/IMAP settings, with an outbound button) is done. Step 2 says Google's mail can take a few minutes and may land in Spam, with "I confirmed it". Step 3 is greyed until then.
-15. **gm-move-forward-on** (GM-11). Forwarding recorded on. The pill says "On in Gmail", and "Steps to turn it off" sits on the right. Steps 1 and 2 done. Step 3 says what to turn on in Gmail, with the outbound settings button. A bordered box asks "Which did you pick in Gmail?", says this app does not change Gmail and only remembers what was set there, and offers "I kept a copy in Gmail" (picked, the default) and "I chose not to keep a copy", each naming Gmail's option. A line repeats what the user said. A box says new Gmail reaches the new address and Finish uses it. Not drawn: the turn-off steps.
-16. **gm-move-filters** (GM-12). Filters and labels. The help says nothing is recreated, and what the two marks mean. Filters from the archive, each with its criteria, what it does, and a "Recreate myself" or "Ignore" mark. A filter that forwards says to check it still makes sense. Labels with their message counts and the same marks. Each list shows the first rows and "Show all".
-17. **gm-move-filters-none** (GM-12). The same, when the archive has no filters file. A box says to read them in Gmail's Filters and Blocked Addresses settings, with an outbound button. Labels are still listed from the mail.
-18. **gm-move-connect** (GM-07). Chunk 14b, Fastmail. Mail before connecting. "About copying mail to Fastmail" says the app signs in and copies, Fastmail wants an app password, the password is kept in the keychain, and Gmail is not changed. Server (pre-filled `imap.fastmail.com`), sign in as, and app password, with an outbound "Make an app password at Fastmail". A bordered approval box names the server and the manifest reason, says the app connects to no other server for this and asks again if the server changes, and has "Allow and connect".
-19. **gm-move-connect-refused** (GM-07). The same, after Fastmail refused the password. The field has the stronger border, and a "!" line says to use an app password made for this app. "Allow and connect" is dimmed until the password changes.
-20. **gm-move-imap-ready** (GM-07). Connected, before copying. "Connected as mara.lindqvist@newmail.example.net · Change" on the right. Folders to copy with a checkbox, the message count, and where each goes: Inbox, Fastmail's own Sent, Archive, or a new folder. Spam is left out. A line says an existing folder gets the mail added and nothing there is deleted. A box gives the number of copies and the time estimate. "Start copying".
-21. **gm-move-check-imap** (GM-10). The check read over IMAP, with "Count again". One row per copied folder, archive count against Fastmail's, then contacts with a typed count and the calendar skipped. Archived is 1 fewer. Its box says Fastmail turned one away as too large, with "Retry the folder" and "Accept and continue".
-22. **gm-move-guided** (GM-07). Chunk 14. Mail for Proton, before the import. "About bringing mail to Proton" says the app cannot write to Proton, saves one file for Proton's own import, and does not change Gmail. The folders in the archive have a checkbox, the message count, and Included or Left out. Spam is left out. A line says a message with more than one folder stays in the file if any of them is ticked. Three steps: save the mail file (the count), open Proton's import page (outbound), and "I imported it", dimmed until the file is saved.
-23. **gm-move-contacts** (GM-08). Chunk 14. Contacts, the file saved. "Skip contacts" on the right of the title. The count. Step 1 shows the saved file, its folder, and the count, with Save again. Open Proton's contacts (outbound). "I imported them" is the accent button. A line says a failed import is retried by saving and importing again, and contacts already in Proton stay.
-24. **gm-move-calendar** (GM-09). Chunk 14. Calendar, before saving. "Skip calendars" on the right. Three calendars with a checkbox and an event count, and one left out. Save 2 calendars as iCal files, open Proton's calendar (outbound), and "I imported them", dimmed.
-25. **gm-move-check** (GM-10). Chunk 14. Check the copy. A table: what, saved from Gmail, in Proton, result. Mail and contacts have a count the user typed, because the app cannot read Proton. Mail is 88 fewer, contacts are the same, and the calendar was skipped. A box for the mail difference has "Back to Mail" and "Accept and continue". The help says what is counted on each side and why counts can differ.
+12. **gm-move-imap-contacts** (GM-26, GM-08). Move with Gmail over IMAP and no archive.
+   - Mail is ready from IMAP
+   - Contacts open: IMAP carries mail only, so contacts need a Takeout
+   - Bring in a Takeout on Prepare, or Skip contacts
+   - Calendar says the same in the step list
+13. **gm-move** (GM-07, GM-08, GM-09). Chunk 14b: the IMAP copy to mara.lindqvist@newmail.example.net.
+   - Mail open, copying, with Pause
+   - Folders: copied, copying, failed with Retry, excluded with Include
+   - Other steps listed with their status
+   - "About copying mail" at the top; the folder count under the title
+14. **gm-move-forward** (GM-11). Chunk 15, Proton: forwarding, waiting on Google's confirmation.
+   - Help: the user turns it on in Gmail; the app changes nothing
+   - Step 1 done: add the address in Gmail's forwarding settings
+   - Step 2: the mail may take minutes or land in Spam; "I confirmed it"
+   - Step 3 greyed until then
+15. **gm-move-forward-on** (GM-11). Forwarding recorded on: "On in Gmail", with "Steps to turn it off".
+   - Steps 1 and 2 done; step 3 says what to turn on in Gmail
+   - "Which did you pick in Gmail?": the app only remembers it
+   - "I kept a copy in Gmail" (default), or "I chose not to keep one"
+   - A line repeats the choice
+   - New Gmail reaches the new address, and Finish uses it
+   - Not drawn: the turn-off steps
+16. **gm-move-filters** (GM-12). Filters and labels.
+   - Help: nothing is recreated, and what the two marks mean
+   - Filters with criteria, action, and "Recreate myself" or "Ignore"
+   - A forwarding filter says to check it still makes sense
+   - Labels with message counts and the same marks
+   - Each list shows its first rows and "Show all"
+17. **gm-move-filters-none** (GM-12). The same with no filters file in the archive.
+   - A box: read them in Gmail's Filters settings (outbound)
+   - Labels are still listed from the mail
+18. **gm-move-connect** (GM-07). Chunk 14b, Fastmail: Mail before connecting.
+   - Help: the app signs in and copies with an app password
+   - The password stays in the keychain, and Gmail is unchanged
+   - Server (`imap.fastmail.com`), sign in as, and app password
+   - "Make an app password at Fastmail" (outbound)
+   - An approval box: the server, the manifest reason, no other server
+   - It asks again if the server changes; "Allow and connect"
+19. **gm-move-connect-refused** (GM-07). The same after Fastmail refused the password.
+   - The field has the stronger border
+   - A "!" line: use an app password made for this app
+   - "Allow and connect" dimmed until the password changes
+20. **gm-move-imap-ready** (GM-07). Connected, before copying, with "Connected as ... · Change".
+   - Folders: checkbox, count, and target (Inbox, Sent, Archive, or new)
+   - Spam left out
+   - An existing folder gets mail added; nothing there is deleted
+   - A box with the copy count and time estimate; "Start copying"
+21. **gm-move-check-imap** (GM-10). The check over IMAP, with "Count again".
+   - One row per folder: archive against Fastmail's count
+   - Contacts with a typed count; the calendar skipped
+   - Archived is 1 fewer: Fastmail turned one away as too large
+   - "Retry the folder" and "Accept and continue"
+22. **gm-move-guided** (GM-07). Chunk 14: Mail for Proton, before the import.
+   - Help: the app saves one file for Proton's import; Gmail unchanged
+   - Folders: checkbox, count, and Included or Left out; Spam out
+   - A message stays if any of its folders is ticked
+   - Save the mail file, open Proton's import page (outbound)
+   - "I imported it", dimmed until the file is saved
+23. **gm-move-contacts** (GM-08). Chunk 14: Contacts, the file saved, with "Skip contacts".
+   - Step 1: the saved file, its folder, the count, and Save again
+   - Open Proton's contacts (outbound)
+   - "I imported them" is the accent button
+   - A failed import is retried by saving again; existing contacts stay
+24. **gm-move-calendar** (GM-09). Chunk 14: Calendar, before saving, with "Skip calendars".
+   - Three calendars with checkbox and event count, one left out
+   - Save 2 calendars as iCal, open Proton's calendar (outbound)
+   - "I imported them", dimmed
+25. **gm-move-check** (GM-10). Chunk 14: check the copy.
+   - Table: what, saved from Gmail, in Proton, and result
+   - Mail and contacts use typed counts, since the app cannot read Proton
+   - Mail 88 fewer, contacts the same, the calendar skipped
+   - A mail box with "Back to Mail" and "Accept and continue"
+   - Help: what each side counts, and why counts differ
 
 ## Accounts
 
@@ -139,24 +251,102 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
 </tr>
 </table>
 
-26. **gm-accounts** (GM-34, GM-14, GM-15, GM-16, GM-17, GM-18, GM-31, APP-24). The checklist. "About the checklist" sits under the tabs, with Hide. Counts per status, filters, Suggested order with a Reorder button that opens `gm-accounts-reorder`, and groups by category. "Change category ▾" opens the category menu. Chase is open. "Why it is on your list" shows the message count, the years, the kinds, and the domains, with the addresses behind "+2". The guide is one bordered accordion. Where to change it is open, with Contact info and Security settings link buttons. Steps is open, with number badges. "If the code does not arrive" is collapsed and shows "2 steps". Edit guide is on the right of the header. Riverside Climbing has no guide yet. Each category group is a bordered box with lines between rows. Its name sits above the box with a chevron and a count. Finance and Unsorted are open, and Chase is shaded. Government is collapsed. "+ Add a service" sits under the last group. The guide ends with its sources and the date they were checked. Task tabs, redrawn 2026-11-06: the guide has Change email (Suggested), Other emails, Unsubscribe, Delete account, and Add a task. Each row tags its suggested task, and the help says the tags are a suggestion.
+26. **gm-accounts** (GM-34, GM-14, GM-15, GM-16, GM-17, GM-18, GM-31, APP-24). The checklist, with "About the checklist" and Hide under the tabs.
+   - Status counts, filters, Suggested order, and Reorder
+   - Groups by category as bordered boxes; Finance and Unsorted open
+   - Government collapsed; "+ Add a service" under the last group
+   - Chase open and shaded, with "Change category ▾"
+   - Why it is on your list: count, years, kinds, domains, "+2"
+   - Task tabs: Change email (Suggested), Other emails, Unsubscribe, Delete account
+   - Where to change it: Contact info and Security settings buttons
+   - Steps open with number badges; a collapsed section shows "2 steps"
+   - Edit guide in the header; sources and checked date at the end
+   - Riverside Climbing has no guide yet
 27. **gm-accounts-source-hover** (GM-16, APP-24). The same checklist as `gm-accounts`, with the pointer on a source. A tip shows the whole address. Keyboard focus shows the same tip.
-28. **gm-accounts-tell** (GM-19, GM-20). Chunk 16, Fastmail. The Tell your contacts tab. The help says who can be told, that one message goes to each person from the new address, only after confirming, and that telling nobody still finishes. Who to tell: a search, Pick all and Pick none, and the contacts from the archive with a checkbox, name, and address. A contact with no email address is greyed and cannot be picked, with a count under the list. The message: subject and body, filled with the old and new addresses, both editable. "Send to 12 people" and "Finish without telling anyone".
-29. **gm-accounts-tell-confirm** (GM-20). The send confirmation over the tab. It gives the recipient count, says each person gets their own message from the new address with that subject and that a message cannot be taken back, lists the first names, and names the SMTP server it will connect to. "Back to the message" and "Send 12 messages".
-30. **gm-accounts-tell-sent** (GM-20). After sending. "10 of 12 sent", "2 failed", and "Retry the 2". A table of each person, address, and result. Failed rows use the "!" pattern with the server's reason. A line says more people can be told later and those already told show as sent.
-31. **gm-accounts-tell-guided** (GM-19, GM-20). Chunk 16, Proton. The same list and message. The help says the app cannot send from Proton and nothing is sent from here. Four steps: open Proton's new message, copy the addresses for Bcc, copy the subject and the message, and "I sent it to 12 people".
-32. **gm-accounts-added** (GM-17, GM-18, GM-27, GM-32). A quiet Export button sits at the right end of the tab row. The user added Lumen Ferry by name. It is in Unsorted under Riverside Climbing, says "You added this", and is open. The detail says the user added it and there is no mail behind it. It has no guide yet, with Write a guide, and Remove sits on the right of the header. The add field is open again under the list with "Harbor Pottery" typed, Add, and Cancel. Finance and Government are collapsed. The counts and the tab count include Lumen Ferry.
+28. **gm-accounts-tell** (GM-19, GM-20). Chunk 16, Fastmail: Tell your contacts.
+   - Help: one message each from the new address, only after confirming
+   - Telling nobody still finishes
+   - Who to tell: search, Pick all, Pick none, and contacts with checkboxes
+   - A contact with no email is greyed, with a count
+   - The editable subject and body, with old and new addresses
+   - "Send to 12 people" and "Finish without telling anyone"
+29. **gm-accounts-tell-confirm** (GM-20). The send confirmation over the tab.
+   - The count: one message each, from the new address
+   - A sent message cannot be taken back
+   - The first names, and the SMTP server it will use
+   - "Back to the message" and "Send 12 messages"
+30. **gm-accounts-tell-sent** (GM-20). After sending: "10 of 12 sent", "2 failed", "Retry the 2".
+   - A table of each person, address, and result
+   - Failed rows use the "!" pattern with the server's reason
+   - More people can be told later; those told show as sent
+31. **gm-accounts-tell-guided** (GM-19, GM-20). Chunk 16, Proton: the same list and message.
+   - Help: the app cannot send from Proton; nothing is sent here
+   - Open Proton's new message, and copy the addresses for Bcc
+   - Copy the subject and the message
+   - "I sent it to 12 people"
+32. **gm-accounts-added** (GM-17, GM-18, GM-27, GM-32). Lumen Ferry, added by name, open in Unsorted.
+   - A quiet Export button at the right of the tab row
+   - "You added this"; no mail behind it, no guide yet, Write a guide
+   - Remove on the right of the header
+   - The add field open again: "Harbor Pottery", Add, Cancel
+   - Finance and Government collapsed; counts include Lumen Ferry
 33. **gm-accounts-send** (GM-33). The same as `gm-accounts-added`, with Downlink installed. "Send to Downlink" with the forward arrow sits beside Export at the right end of the tab row. It opens `app-handover`.
-34. **gm-confirm-remove-service** (GM-32). The Remove confirm over the checklist, shown with placeholder panels behind the dim. "Remove Lumen Ferry?" says it comes off the checklist and that its status and any guide the user wrote are deleted from this computer. It also says this does not contact Lumen Ferry. Keep it, or Remove.
-35. **gm-accounts-no-guide** (GM-16, GM-17, GM-31, GM-32). The same checklist as `gm-accounts`, with Riverside Climbing open and shaded. We have no guide, so the user pasted one note. "Why it is on your list" shows the count, the years, and the domain seen here, with the address behind "+1". The note sits in the same bordered box as a guide, titled "Your note", with no sections or buttons. A line under it says the note is theirs and stays on this computer. Use sections, Edit, and Clear sit on the right of the header. With task tabs (2026-11-06): no tab is suggested for an Unsorted service, and the note is for Change email.
-36. **gm-accounts-task-gap** (GM-16, GM-31, GM-34). Chase on Delete account, a task our sources do not cover, as no guide covers it (chunk 35b). The tab says so, with Chase help and Write my own. Change email stays marked suggested.
+34. **gm-confirm-remove-service** (GM-32). The Remove confirm over the checklist, with placeholders behind the dim.
+   - "Remove Lumen Ferry?": off the checklist, status and own guide deleted
+   - It does not contact Lumen Ferry
+   - Keep it, or Remove
+35. **gm-accounts-no-guide** (GM-16, GM-17, GM-31, GM-32). `gm-accounts` with Riverside Climbing open: no guide, so the user pasted a note.
+   - Why it is on your list: count, years, domain, and "+1"
+   - "Your note" in the guide box, with no sections or buttons
+   - The note is theirs and stays on this computer
+   - Use sections, Edit, and Clear in the header
+   - No suggested tab for Unsorted; the note is for Change email
+36. **gm-accounts-task-gap** (GM-16, GM-31, GM-34). Chase on Delete account, a task no source covers (chunk 35b).
+   - The tab says so, with Chase help and Write my own
+   - Change email stays marked suggested
 37. **gm-accounts-other-emails** (GM-16, GM-34). Chase on Other emails: one section of one sentence and one link, with its sources (chunk 35b).
-38. **gm-accounts-unsubscribe** (GM-15, GM-16, GM-34). Harbor Weekly, a newsletter, open on its suggested Unsubscribe tab. "From your mail" offers the unsubscribe link from its latest mail that has one, with the whole address and its host in bold, opening in the browser, and says the link stays on this computer and is not in an export. Our guide covers no other tab for a newsletter.
-39. **gm-accounts-help-hidden** (GM-13, GM-14, GM-16, APP-24). The same checklist as `gm-accounts`, after Hide. The help strip is gone and "About this step" sits at the right end of the tabs to bring it back. Chase shows the same "Why it is on your list" block and the same guide box. The list and the detail move up.
-40. **gm-accounts-own-guide** (GM-16, GM-31, APP-24). The same checklist as `gm-accounts`. Chase has our guide, but the user wrote sections of their own, so theirs are shown, with Edit and "Use our guide" in the header. The Chase row says "Your own guide", and the address chip says "+2". Under "Why it is on your list", a slim note says our guide was updated, with View and "Use our guide". Where you change it is collapsed and shows "1 link". Your steps is open, with two numbered steps and an Email page button. Under the guide box, a line says the guide is the user's, it stays on this computer, and Use our guide brings ours back. Its sources came from a saved proposal, so they read "Sources for the first version". With task tabs (2026-11-06): mine is on Change email, the update note names that task, and Card alerts is a task I added.
-41. **gm-accounts-edit-guide** (GM-31, APP-24). Edit guide was pressed on Chase. The detail becomes the editor, and the status buttons step aside until Save or Cancel. The header says "Editing your guide". A switch picks Sections or One note, and the line beside it says it starts from our guide. The sections sit in the guide's bordered box. Where to change it is open: its heading is a field, a Paragraph or Steps switch sets how its text shows, the text is a field, and each link button is a label field and an address field with ×, then "+ Add a link button". Steps and "If the code does not arrive" are closed and show "3 steps" and "2 steps". Every section has up and down arrows, dimmed where it cannot move, and Remove. "+ Add a section" sits under the box. The footer says theirs stays on this computer and Use our guide brings ours back, with Cancel and Save. Not drawn: a section switched to Steps shows one numbered field per step with "+ Add a step", One note shows one text box, and an address that is not a web address shows "Use a web address" under its field while Save waits. Sources from a saved proposal can be removed with ×. There is no way to add one. Redrawn 2026-11-06: editing Card alerts, a task I added, with its name, Remove this task, and no sources. Our four tabs stay as they are.
-42. **gm-accounts-reorder** (GM-14, GM-15). The checklist in reorder mode, opened from the list toolbar. The toolbar says "Your order", with "Use the suggested order" and Done. A line under it says a service or a whole group can be moved. Each group is a bordered box. Each group heading and each row has up and down arrows, dimmed where they cannot move. There is no chevron and no add link. Government was moved above Finance, so no group says "Suggested first". Chase is open, and "Change category" has opened a menu of the nine categories with Finance ticked. The list scrolls, so Unsorted runs past the bottom. The detail is otherwise the same as `gm-accounts`.
-43. **gm-accounts-scan** (GM-13). The scan tab at 48%. "About the scan" says it reads who wrote, who you wrote to, and the subject, that deleted mail cannot be found, and that a missed service can be added by name. Progress with messages read and services found so far, and Pause. Found so far, newest first. Each row shows the count, the years, and the kinds, including one found because you wrote to them, and its category. Open checklist, which fills in as the scan goes. The shell Activity box shows the scan.
+38. **gm-accounts-unsubscribe** (GM-15, GM-16, GM-34). Harbor Weekly, a newsletter, on its suggested Unsubscribe tab.
+   - "From your mail": the unsubscribe link from its latest mail
+   - The whole address with the host in bold, opening in the browser
+   - The link stays on this computer and is not exported
+   - No other tab has our guide for a newsletter
+39. **gm-accounts-help-hidden** (GM-13, GM-14, GM-16, APP-24). `gm-accounts` after Hide.
+   - The help strip is gone
+   - "About this step" at the right of the tabs brings it back
+   - Chase's block and guide are the same; the list and detail move up
+40. **gm-accounts-own-guide** (GM-16, GM-31, APP-24). `gm-accounts`, with Chase showing the user's own sections.
+   - Edit and "Use our guide" in the header; the row says "Your own guide"
+   - A slim note: our guide was updated, with View and Use our guide
+   - Where you change it collapsed, showing "1 link"
+   - Your steps open: two numbered steps and an Email page button
+   - The guide is theirs, stays here, and Use our guide brings ours back
+   - Sources read "Sources for the first version"
+   - Task tabs: mine on Change email; Card alerts is a task I added
+41. **gm-accounts-edit-guide** (GM-31, APP-24). Edit guide on Chase: the detail becomes the editor.
+   - Status buttons step aside; the header says "Editing your guide"
+   - A Sections or One note switch, starting from our guide
+   - Each section: heading field, Paragraph or Steps, text, and link fields
+   - "+ Add a link button"; closed sections show their step counts
+   - Up and down arrows, dimmed at the ends, and Remove
+   - "+ Add a section"; Cancel and Save in the footer
+   - Not drawn: Steps fields, One note, and "Use a web address"
+   - Proposal sources can be removed with ×, never added
+   - Redrawn 2026-11-06: editing Card alerts, my own task
+42. **gm-accounts-reorder** (GM-14, GM-15). The checklist in reorder mode.
+   - "Your order", with "Use the suggested order" and Done
+   - A service or a whole group can be moved
+   - Up and down arrows on every heading and row, dimmed at the ends
+   - No chevron and no add link
+   - Government moved above Finance, so nothing says "Suggested first"
+   - Chase's "Change category" menu open: nine categories, Finance ticked
+   - Unsorted runs past the bottom
+43. **gm-accounts-scan** (GM-13). The scan tab at 48%.
+   - Help: reads senders, recipients, and subjects; deleted mail cannot be found
+   - A missed service can be added by name
+   - Progress, messages read, services found, and Pause
+   - Found so far, newest first: count, years, kinds, and category
+   - One found because you wrote to them
+   - Open checklist, which fills as the scan goes; Activity shows the scan
 
 ## Finish
 
@@ -179,14 +369,43 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
 </tr>
 </table>
 
-44. **gm-finish** (GM-21, GM-22, GM-23). Retire open. Takeout is done. Keep dormant (selected) or delete the mailbox. The watch step shows 2 new services to review. "About retiring Gmail" sits at the top of the pane.
-45. **gm-confirm-retire** (GM-23). Dialog over Finish. What stays in the Google account and what is kept. Keep Gmail dormant, or Continue to Google (the user deletes on Google's own page). The Finish page behind the dim shows the help strip.
-46. **gm-finish-watch** (GM-21). Chunk 17, Fastmail. Watch open. The help says the senders of mail Gmail forwards are read at launch and while the app is open, and nothing is added until accepted. A line with the last check and Check now. New services, each with its sender, count, first date, and kind, and Dismiss or Add to Accounts. An added one starts as To do. One dismissed earlier stays dismissed, with Show dismissed. Stop watching, and a line that watching goes on after finishing.
-47. **gm-finish-watch-takeout** (GM-21). Chunk 17, Proton. The new mailbox cannot be read. The help says a newer Takeout is read only for new senders, and the Prepare archive and the move stay. Two steps: open Google Takeout, and choose a newer archive, with the date of the last one read. The proposals list is the same.
-48. **gm-finish-backup** (GM-22). Chunk 17. Backup open, not started. The help says Takeout is Google's copy of the whole account and the app's copy is mail, contacts, and calendar only. Three steps: open Takeout with every product ticked, wait for Google's link, keep the parts off this computer. What this plugin does not back up. Mark the backup done, or Skip the backup. Retire says it waits for the backup.
+44. **gm-finish** (GM-21, GM-22, GM-23). Retire open.
+   - Takeout is done
+   - Keep dormant (selected), or delete the mailbox
+   - The watch step shows 2 new services to review
+   - "About retiring Gmail" at the top
+45. **gm-confirm-retire** (GM-23). Dialog over Finish.
+   - What stays in the Google account, and what is kept
+   - Keep Gmail dormant, or Continue to Google to delete there
+   - The Finish page behind the dim shows the help strip
+46. **gm-finish-watch** (GM-21). Chunk 17, Fastmail: Watch open.
+   - Help: forwarded mail's senders are read at launch and while open
+   - Nothing is added until accepted
+   - The last check, with Check now
+   - New services: sender, count, first date, kind; Dismiss or Add to Accounts
+   - Added ones start To do; dismissed stay dismissed, with Show dismissed
+   - Stop watching; watching goes on after finishing
+47. **gm-finish-watch-takeout** (GM-21). Chunk 17, Proton: the new mailbox cannot be read.
+   - A newer Takeout is read only for new senders
+   - The Prepare archive and the move stay
+   - Open Google Takeout, and choose a newer archive, with the last date
+   - The proposals list is the same
+48. **gm-finish-backup** (GM-22). Chunk 17: Backup open, not started.
+   - Takeout is Google's whole account; the app's copy is mail, contacts, calendar
+   - Open Takeout with every product ticked, and wait for Google's link
+   - Keep the parts off this computer
+   - What this plugin does not back up
+   - Mark the backup done, or Skip; Retire waits for it
 49. **gm-confirm-skip-backup** (GM-22). Dialog over Finish. The app's copy is not a full Google account archive. What is not saved without Takeout, and what is kept. Back to the backup, or Skip it.
-50. **gm-finish-retire-waiting** (GM-22, GM-23). Chunk 17. Retire open before the backup is done or skipped. A line says Retire waits for the backup, with Go to the backup. The still-to-do count with Go to Accounts. Both choices are dimmed, and Finish is disabled.
-51. **gm-finish-done** (GM-21, GM-23). Chunk 17. Finished after Continue to Google. The pill says Done. The move is finished, the deletion was started on Google's page on a date, and the app cannot see whether Google finished it. The still-to-do count with Go to Accounts. Open Google's delete page again, and a line that watching goes on until stopped.
+50. **gm-finish-retire-waiting** (GM-22, GM-23). Chunk 17: Retire before the backup is done or skipped.
+   - Retire waits for the backup, with Go to the backup
+   - The still-to-do count with Go to Accounts
+   - Both choices dimmed, and Finish disabled
+51. **gm-finish-done** (GM-21, GM-23). Chunk 17: finished after Continue to Google, with a Done pill.
+   - The deletion was started on Google's page on a date
+   - The app cannot see whether Google finished it
+   - The still-to-do count with Go to Accounts
+   - Open Google's delete page again; watching goes on until stopped
 
 ## Assistant
 
@@ -222,16 +441,50 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
 </table>
 
 52. **gm-ai-closed** (APP-15). The assistant is on and the panel closed. The button sits in the window's top right corner, outlined.
-53. **gm-ai-panel** (APP-15, APP-29, APP-31). The panel open, with the button filled in the same corner. The model list and where it runs, "What this helper is told", and a conversation. The recommendation card shows only before a model is picked (APP-30), as in `gm-ai-no-model`. Says the model runs on this computer.
+53. **gm-ai-panel** (APP-15, APP-29, APP-31). The panel open, the button filled in the same corner.
+   - The model list, where it runs, and "What this helper is told"
+   - A conversation; the model runs on this computer
+   - The recommendation card shows only before a model is picked (APP-30)
 54. **gm-ai-instructions** (APP-29, APP-31). The plugin's instructions opened, read only. An Ollama model on another computer, so the chip and the footer say where text goes.
-55. **gm-ai-cloud** (APP-14, APP-31). The model changed to a cloud one in the same chat. The earlier reply stays on screen, a note says it is not sent and the model starts from here, and the foot names the address.
+55. **gm-ai-cloud** (APP-14, APP-31). The model changed to a cloud one in the same chat.
+   - The earlier reply stays on screen
+   - A note: it is not sent, and the model starts from here
+   - The foot names the address
 56. **gm-ai-no-model** (APP-13, APP-30). No model yet. Says the helper cannot answer and the plugin still works, with the recommendation card and a pointer to Settings.
-57. **gm-prepare-ai** (GM-05). The same list, with one "Ask about these providers" button above it. The panel is open: the user asked a question, the answer uses the rows on screen, and suggested prompts sit above the text box: compare the first two rows, own domain, and encryption. With one row on the list, the compare prompt is left out. No Explain on the rows. The list and the pick are not changed. The help strip sits under the title and the Ask button, beside the panel.
-58. **gm-accounts-ai** (GM-28, GM-29, APP-24). The same checklist as `gm-accounts`, with the panel open on a proposal. The detail is narrower, so "Why it is on your list" stacks the facts, the address chips, and "Explain why it was flagged". The guide box has the same sections and buttons, with "Check for newer steps" on the right of the Steps header. A fixed line says the user's tool was used. The proposal is in the guide's own box. Each link shows its whole address, with the host in bold, and an address outside the seen domains is marked. "Save as my guide" is an accent button in the panel, and a line under it says to check each address and that nothing on the left changes until the user saves. The panel's last line says the service name goes to the tool. A link that is not https gets a line saying Save leaves it out, in the same place as the mark. The guide, category, and status stay until then. The help strip stays above the list, beside the panel. The step help is shown hidden, so the checklist fits beside the panel. The proposal ends with Sources, each with its whole address, and only addresses the tool returned.
-59. **gm-accounts-ai-find** (GM-29, APP-32). Chunk 20e. A service with no guide, with "Find a guide" beside "Write a guide". No tool is connected, so the panel says so above the proposal and says it may be out of date. With task tabs (2026-11-06): Find is for Change email, the tab on screen, and Save stores it for that tab.
-60. **gm-ai-tool-ask** (APP-33, GM-29). Chunk 25. Find a guide, with Search the web on Ask each time. The panel shows exactly what will be sent and to which server, with Send and Not this time.
+57. **gm-prepare-ai** (GM-05). The provider list with "Ask about these providers" above it.
+   - The panel answers from the rows on screen
+   - Suggested prompts: compare the first two, own domain, encryption
+   - With one row, the compare prompt is left out
+   - No Explain on the rows; the list and pick are unchanged
+   - The help strip under the title, beside the panel
+58. **gm-accounts-ai** (GM-28, GM-29, APP-24). `gm-accounts` with the panel open on a proposal.
+   - A narrower detail stacks the facts, chips, and "Explain why it was flagged"
+   - "Check for newer steps" on the Steps header
+   - A fixed line says the user's tool was used
+   - The proposal in the guide's own box, ending with its Sources
+   - Whole addresses, host in bold; one outside the seen domains is marked
+   - A link that is not https says Save leaves it out
+   - "Save as my guide"; nothing on the left changes until then
+   - The service name goes to the tool
+   - The step help is hidden so the checklist fits
+59. **gm-accounts-ai-find** (GM-29, APP-32). Chunk 20e: a service with no guide, with "Find a guide" beside "Write a guide".
+   - No tool connected, so the panel says so
+   - The proposal may be out of date
+   - Find is for Change email, and Save stores it for that tab
+60. **gm-ai-tool-ask** (APP-33, GM-29). Chunk 25: Find a guide, with Search the web on Ask each time.
+   - The panel shows exactly what will be sent, and to which server
+   - Send, and Not this time
 61. **gm-ai-reply** (APP-29, GM-05). Chunk 20e. A compare reply laid out with a table, a heading, and a list, on the panel with no box.
 62. **gm-confirm-replace-guide** (GM-29, GM-31). Save when the user already wrote a guide. Says what is deleted, and that our guide stays.
-63. **gm-accounts-ai-why** (GM-28). Chunk 20d. `gm-accounts-ai` with the panel open on "Explain why it was flagged". The label says the topic is this row, the answer sits beside the row, and a fixed line says the category and status are not changed. "Check for newer steps" arrives with GM-29 in 20e.
-64. **gm-accounts-tell-ai** (GM-30). Chunk 20d. `gm-accounts-tell` with AI on: "Draft with the assistant" beside the Message label, and a line saying a draft uses only the two addresses and this message, and where it runs. With a model on another computer, the line names that computer.
-65. **gm-accounts-tell-draft** (GM-30). Chunk 20d. The draft is in the message box. "Back to the template" replaces the button, and the line says the assistant drafted it, to check both addresses, and that nothing is sent until the user confirms.
+63. **gm-accounts-ai-why** (GM-28). Chunk 20d: `gm-accounts-ai` on "Explain why it was flagged".
+   - The topic is this row, and the answer sits beside it
+   - A fixed line: category and status are not changed
+   - "Check for newer steps" arrives with GM-29 in 20e
+64. **gm-accounts-tell-ai** (GM-30). Chunk 20d: `gm-accounts-tell` with AI on.
+   - "Draft with the assistant" beside the Message label
+   - A draft uses only the two addresses and this message
+   - The line says where it runs, naming another computer if used
+65. **gm-accounts-tell-draft** (GM-30). Chunk 20d: the draft in the message box.
+   - "Back to the template" replaces the button
+   - The assistant drafted it; check both addresses
+   - Nothing is sent until the user confirms

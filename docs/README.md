@@ -15,7 +15,7 @@ Where each area stands is in [log/build-order.md](log/build-order.md): one row p
 | Area | The app, or one plugin. Each area goes through the four steps on its own. |
 | Step | One of the [four steps](workflow/four-steps.md): stories, frames, architecture, implementation. |
 | Story | One thing a user wants, with an ID such as APP-04, GM-17, or DR-05, and acceptance lines that are the test. |
-| Chunk | One small piece of the build in Step 4: a few whole stories, built, tested, reviewed, and committed together. Each has a number and a title, such as "19h. Pin the build downloads". |
+| Chunk | One small piece of the build in Step 4.<br>• A few whole stories, built, tested, reviewed, and committed together<br>• A number and a title, such as "19h. Pin the build downloads" |
 | Journey | One user's path through a plugin, which can be paused for days. |
 | Phase | One stage of a plugin's journey, such as Assess in Uplink or Wait in Downlink. |
 
@@ -27,8 +27,8 @@ Where each area stands is in [log/build-order.md](log/build-order.md): one row p
 | [workflow/writing-docs.md](workflow/writing-docs.md) | Story format, flow format, IDs, and a new plugin's folder. |
 | [workflow/development.md](workflow/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
 | [workflow/ai-tools.md](workflow/ai-tools.md) | Shared Claude Code and OpenCode instructions, skills, generated agents, command adapters, and local handoffs. |
-| [workflow/test-data-process.md](workflow/test-data-process.md) | How the app and plugins are built and tested with synthetic data only. The tool in `tools/testdata` is the only writer. A stamp says when the spec and the generator were last updated, and a test fails when they drift. |
-| [workflow/tools.md](workflow/tools.md) | Every outside tool the project needs, why, what breaks without it, what an agent does when one is missing, how to install it on each system, and what only works on Linux. |
+| [workflow/test-data-process.md](workflow/test-data-process.md) | Building and testing with synthetic data only.<br>• `tools/testdata` is the only writer<br>• A stamp records when the spec and generator last changed<br>• A test fails when they drift |
+| [workflow/tools.md](workflow/tools.md) | Every outside tool the project needs.<br>• Why, and what breaks without it<br>• What an agent does when one is missing<br>• How to install it, and what works only on Linux |
 | [workflow/branches.md](workflow/branches.md) | Branch names, pull requests, squash merges, and the hooks that keep work off `main`. |
 | [workflow/releasing.md](workflow/releasing.md) | Release lines, the version bump, the changelog, tags, and the build workflow, from a bump to the installers. |
 | [workflow/testing-by-hand.md](workflow/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
@@ -103,7 +103,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/user-flows.md](plugins/uplink/user-flows.md) | Mermaid flows per phase. |
 | [plugins/uplink/architecture.md](plugins/uplink/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
 | [plugins/uplink/catalog-tool.md](plugins/uplink/catalog-tool.md) | The plan for `plugins/uplink/tools/catalog`: drafting service guides, and sending only the missing and outdated ones. |
-| [plugins/uplink/test-data/README.md](plugins/uplink/test-data/README.md) | Step 3: the Uplink test-data folder, written blind from the stories and flows. One file per flow area holds its rules, datasets, fixtures, journey states, and gaps; `core.md` holds the shared rules and personas, and the README the area index. |
+| [plugins/uplink/test-data/README.md](plugins/uplink/test-data/README.md) | Step 3: the Uplink test-data folder, written blind from stories and flows.<br>• One file per flow area: rules, datasets, fixtures, journey states, gaps<br>• `core.md` holds shared rules and personas; the README indexes the areas |
 | [plugins/uplink/test-data/core.md](plugins/uplink/test-data/core.md) | Uplink test-data rules every area shares, and the sources, personas, and size profiles. |
 | [plugins/uplink/test-data/formats.md](plugins/uplink/test-data/formats.md) | Uplink test-data rules for the input and output formats. |
 | [plugins/uplink/test-data/assess.md](plugins/uplink/test-data/assess.md) | Uplink test data for Assess, Advanced options (the IMAP door): D01, D02, D03, D14, with their rules, fixtures, and states. |
@@ -116,14 +116,14 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/test-data/move.md](plugins/uplink/test-data/move.md) | Uplink test data for Move mail, contacts, and calendar: D05, D06, D07, D08, with their rules, fixtures, and states. |
 | [plugins/uplink/test-data/provider.md](plugins/uplink/test-data/provider.md) | Uplink test data for Choose a provider, Set up the new account: D12, D13, with their rules, fixtures, and states. |
 | [plugins/uplink/test-data/retire.md](plugins/uplink/test-data/retire.md) | Uplink test data for Retire Gmail: D15, with their rules, fixtures, and states. |
-| [plugins/uplink/test-data/coverage.toml](plugins/uplink/test-data/coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
+| [plugins/uplink/test-data/coverage.toml](plugins/uplink/test-data/coverage.toml) | Each story's acceptance hash when the spec last covered it.<br>• A story that no longer matches is stale until the next chunk start<br>• Written by the tool, not by hand |
 | [plugins/uplink/design/screens.md](plugins/uplink/design/screens.md) | Gmail frames, mapped to `GM-` stories. |
 | [plugins/downlink/overview.md](plugins/downlink/overview.md) | Downlink, the data requests plugin: purpose, phases, the overview, what it keeps, scope, and what is later. |
 | [plugins/downlink/user-stories.md](plugins/downlink/user-stories.md) | `DR-` stories, grouped by block. |
 | [plugins/downlink/user-flows.md](plugins/downlink/user-flows.md) | Mermaid flows per block, and the hand-over from Uplink. |
 | [plugins/downlink/design/screens.md](plugins/downlink/design/screens.md) | Downlink frames, mapped to `DR-` stories. |
 | [plugins/downlink/architecture.md](plugins/downlink/architecture.md) | Step 3: storage, dates and deadlines, law data, the company list, sending without sending, the hand-over. |
-| [plugins/downlink/test-data/README.md](plugins/downlink/test-data/README.md) | Step 3: the Downlink test-data folder, written blind from the stories and flows. One file per flow area holds its rules, datasets, fixtures, journey states, and gaps; `core.md` holds the shared rules and personas, and the README the area index. |
+| [plugins/downlink/test-data/README.md](plugins/downlink/test-data/README.md) | Step 3: the Downlink test-data folder, written blind from stories and flows.<br>• One file per flow area: rules, datasets, fixtures, journey states, gaps<br>• `core.md` holds shared rules and personas; the README indexes the areas |
 | [plugins/downlink/test-data/core.md](plugins/downlink/test-data/core.md) | Downlink test-data rules every area shares, and the sources, personas, and size profiles. |
 | [plugins/downlink/test-data/formats.md](plugins/downlink/test-data/formats.md) | Downlink test-data rules for the input and output formats. |
 | [plugins/downlink/test-data/ask.md](plugins/downlink/test-data/ask.md) | Downlink test data for Ask: D6, D7, with their rules, fixtures, and states. |
@@ -132,7 +132,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/downlink/test-data/prepare.md](plugins/downlink/test-data/prepare.md) | Downlink test data for Prepare, Hand-over from Uplink: D1, D2, D3, D4, D5, with their rules, fixtures, and states. |
 | [plugins/downlink/test-data/records.md](plugins/downlink/test-data/records.md) | Downlink test data for Records: D13, D14, with their rules, fixtures, and states. |
 | [plugins/downlink/test-data/wait.md](plugins/downlink/test-data/wait.md) | Downlink test data for Overview, Wait: D8, D9, D12, with their rules, fixtures, and states. |
-| [plugins/downlink/test-data/coverage.toml](plugins/downlink/test-data/coverage.toml) | The acceptance hash each story had when the test-data spec last covered it. A story that no longer matches is stale until the next chunk start. Written by the tool, not by hand. |
+| [plugins/downlink/test-data/coverage.toml](plugins/downlink/test-data/coverage.toml) | Each story's acceptance hash when the spec last covered it.<br>• A story that no longer matches is stale until the next chunk start<br>• Written by the tool, not by hand |
 
 ## Adding something
 

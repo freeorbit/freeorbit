@@ -144,7 +144,7 @@ A passing run shows the following:
 | C10 | Form `https://bücher.test/datenschutz`, an IDN. | DR-04 | typed at `companies-picked`, then Add a company by hand |
 | C11 | Postal address only, 6 lines, with `ł` and `ß`. | DR-04, DR-07 | typed at `companies-picked`, then Add a company by hand |
 | C12 | Name `  ashgrove DENTAL `, which matches the by-hand company on the list. | DR-04 | typed at `companies-picked`, then Add a company by hand |
-| C13 | Names of 200, 201, and 500 characters, a name of 200 characters made of `ł` and `ß`, and a name of a single emoji. 200 saves and wraps in its row; 201 and 500 are refused with a message. | DR-04 | typed at `companies-picked`, then Add a company by hand |
+| C13 | Long and unusual names.<br>• 200, 201, and 500 characters; 200 of `ł` and `ß`; one emoji<br>• 200 saves and wraps in its row<br>• 201 and 500 are refused with a message | DR-04 | typed at `companies-picked`, then Add a company by hand |
 | C14 | A name that starts with `=SUM(` and a note that starts with `@`. | DR-04, DR-16 | typed at `companies-picked`, then Add a company by hand and a note, then Export |
 | U1 | `netflix.com` against the list's `netflix.com`. Match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
 | U2 | `Spotify.com`, mixed case. Match. | DR-05 | stored in `uplink-handover-received`, then the hand-over arrives |
