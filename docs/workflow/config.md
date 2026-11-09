@@ -1,0 +1,295 @@
+# Settings
+
+Every setting in `.workflow/config.json`, what it does, its default, and why the default is what it is. A setting left out takes the default. Your editor shows the same on hover, from `.workflow/config.schema.json`; `npx wf config` prints the project's values.
+
+This doc is written by `npx wf docs sync` from the kit. Change the kit, not this file.
+
+## The project and its team
+
+- **`project`**, default `""`. The project's name, as its docs and AGENTS.md show it.
+- **`team`**, default `"solo"`. "solo" for one person holding every role; "team" for several, where each question goes to the role that owns it.
+  - Why: Solo gives one person every role and flags nothing for sign-off.
+- **`people`**, default `[]`. Each person on the team: { name, handle?, email?, roles }, with roles from `roles`, such as developer:frontend. A person who never commits has no handle.
+- **`roles`**, default `["owner","designer","developer","reviewer"]`. The roles rules name. A person may hold several, and developer may carry a specialty such as developer:backend.
+  - Why: Four roles cover a team of 4 to 5: one person may hold several, and developer may carry a specialty such as developer:frontend.
+- **`scopes`**, default `["app","workflow"]`. The words a commit subject and a branch name start with, besides each area's id.
+  - Why: A commit subject and a branch start with the part of the project they change, so the log reads at a glance; a project lists its own.
+- **`areas`**, default `[]`. The parts of the product that each go through the four steps alone: { id, prefix, docs }, such as { "id": "app", "prefix": "APP", "docs": "docs/app" }.
+  - Why: Each area goes through the four steps on its own, and its prefix makes story IDs, a prefix and a number, that never change.
+- **`decisions`**, default `{"plans":"developer","missing-information":"owner","design":"designer","architecture":"developer","approach":"developer","scope":"owner","irreversible":"owner","library":["developer","owner"],"naming":"owner","security":"reviewer","data-kept":["reviewer","owner"],"conflict":"owner","test-data":"reviewer","findings":"reviewer","screens":"designer","merge":"owner","release":"owner"}`. Which role answers each kind of choice in the asking rules. A list means each of them.
+  - Why: Each kind of choice in the asking rules goes to the role that owns its outcome, so a team knows whom to ask before work depends on it.
+- **`decisionTopics`**, default `[{"id":"stack","prefix":"ST"},{"id":"design","prefix":"DS"},{"id":"workflow","prefix":"WF"}]`. Project-wide decisions files beside the areas' own, each { id, prefix }, such as stack, design, and workflow.
+  - Why: Decisions that span areas need a home of their own; stack, design, and workflow covered every Freeorbit decision that was not one area's.
+- **`extensions`**, default `[]`. The project's own modules that add doc:check checks and doc:facts lines: each exports checks(context) and status(context).
+
+## docs
+
+Where the docs live, and the limits doc:check holds them to.
+
+- **`docs.index`**, default `"docs/README.md"`. The docs index, which lists every doc and holds the kit's generated tables.
+- **`docs.workflow`**, default `"docs/workflow"`. Where the kit's workflow docs are written; the project's own parts sit inside them.
+- **`docs.words`**, default `{}`. The project's own words for the index's words table, { word: meaning }, after the kit's.
+- **`docs.synced`**, default `null`. The kit docs this project takes: null takes every one, [] takes none.
+- **`docs.history`**, default `["docs/research/**","docs/log/review-findings*","docs/log/decisions-closed/**","docs/log/efficiency-log*"]`. Docs that record what was true then, such as research and closed findings, so their links and blocks are not checked.
+  - Why: Research and closed findings record what was true then; checking their links would rewrite history.
+- **`docs.held`**, default `["AGENTS.md",".claude/skills/*/SKILL.md",".claude/agents/*.md","docs/**/*.md"]`. Docs held to the block-length and date rules.
+- **`docs.notHeld`**, default `["docs/log/**","docs/research/**"]`. Docs left out of those rules, such as generated pictures and logs.
+- **`docs.notIndexed`**, default `[]`. Docs that need no row in the index.
+- **`docs.loose`**, default `[]`. Docs whose long blocks are not counted yet, until their shortening pass.
+- **`docs.blockWords`**, default `60`. A paragraph or bullet is at most this many words.
+  - Why: A paragraph or bullet over 60 words stops reading at a glance; the 2026-11-04 count found blocks up to 304 words that people skipped.
+- **`docs.written`**, default `["docs/log/**","docs/workflow/**"]`. Docs whose dates say when something was written, so a date after today is a slip.
+  - Why: Dates in logs and workflow docs say when something was written, so one after today is a slip (2026-11-08: 105 dates a day ahead).
+- **`docs.cellWords`**, default `30`. A table cell is at most this many words in one piece; longer, it becomes a lead and short bullets.
+  - Why: Thirty words is one plain sentence; the 2026-11-09 decisions log had 271 rows of 60 to 110 words, read by date and too long to scan.
+- **`docs.bulletWords`**, default `15`. A line in a table cell split with <br>, such as a bullet, is at most this many words.
+  - Why: A bullet a reader takes in at once is a short line; 15 words keeps a split table cell scannable (2026-11-09, the screen lists).
+- **`docs.looseCells`**, default `[]`. Docs whose table cells are not split yet; their cells are not counted.
+- **`docs.longDecisions`**, default `[]`. Decisions files still in their long form, before their shortening pass; their cells are not counted.
+- **`docs.union`**, default `["docs/log/decisions/**","docs/log/efficiency-log.md","docs/log/troubleshooting.md","docs/log/e2e-runs.md","docs/log/chunks-done.md"]`. Logs whose rows are only added, never edited in place, so they merge by union in .gitattributes.
+  - Why: GitHub's merge ignores merge=union (tested 2026-11-09), but a local rebase onto main honours it, so rows added on two branches both land; logs edited in place, such as the ledger, stay out, since union would keep both edits.
+
+## stories
+
+Where the user stories are.
+
+- **`stories.files`**, default `["docs/app/user-stories.md","docs/plugins/*/user-stories.md"]`. The story files; each `### <PREFIX>-NN.` heading in them defines a story others may cite.
+
+## buildOrder
+
+The build order log and its status words.
+
+- **`buildOrder.file`**, default `"docs/log/build-order.md"`. The build order: the Areas table and the chunks not finished yet.
+- **`buildOrder.done`**, default `"docs/log/chunks-done.md"`. Where a finished chunk's row moves, with what it delivered.
+- **`buildOrder.groups`**, default `["In progress","Waiting","Not started"]`. The chunk groups, in order; a chunk's status puts it in one.
+- **`buildOrder.stepWords`**, default `["Done","Waiting on the owner","In progress","Not started"]`. The word an Areas cell starts with, so a script can read where each step stands.
+  - Why: A step cell starts with one status word so status can be read by a script, not by reading the log.
+
+## logs
+
+The append-only logs, by kind.
+
+- **`logs.openQuestions`**, default `"docs/log/open-questions.md"`. Every question not settled yet, under the chunk it blocks.
+- **`logs.questionsResolved`**, default `"docs/log/questions-resolved.md"`. Settled questions, with the date, so the reason behind a chunk is kept.
+- **`logs.troubleshooting`**, default `"docs/log/troubleshooting.md"`. Every issue that took real debugging, with its symptom, cause, and fix.
+- **`logs.efficiencyLog`**, default `"docs/log/efficiency-log.md"`. Real wasted effort, the change it led to, and whether the change held.
+- **`logs.ledger`**, default `"docs/log/review-findings.md"`. The review ledger: open and fixed findings, written only by the code-review-ledger skill.
+- **`logs.ledgerClosed`**, default `"docs/log/review-findings-closed.md"`. The record of each closed finding, looked up by its ID.
+- **`logs.efficiency`**, default `"docs/workflow/efficiency.md"`. The efficiency doc, whose check reads the efficiency log.
+- **`logs.decisions`**, default `"docs/log/decisions"`. The folder of decisions files, one per area and topic.
+- **`logs.decisionsClosed`**, default `"docs/log/decisions-closed"`. The folder of superseded decisions, beside the active ones.
+- **`logs.e2eRuns`**, default `"docs/log/e2e-runs.md"`. One row per end-to-end test run, to judge whether the tester earns its cost.
+
+## efficiency
+
+The efficiency check.
+
+- **`efficiency.checkEvery`**, default `5`. The efficiency log is read whole at its check, every this many finished chunks.
+  - Why: Five chunks gives enough rows to see a repeat without letting one run for a week; it is a hypothesis the check itself reviews.
+
+## testdata
+
+The synthetic test data: its tool, its doc, and the steps the testdata plugin runs.
+
+- **`testdata.dir`**, default `"tools/testdata"`. The folder of the one tool that writes the project's synthetic test data.
+- **`testdata.processDoc`**, default `"docs/workflow/test-data-process.md"`. The project's test-data doc: its process, its folder, and its generator.
+- **`testdata.reads`**, default `[]`. Docs the blind test-data designer may read besides an area's own, such as the personas.
+- **`testdata.mustCover`**, default `""`. Paths every dataset set must cover, such as a mode every story works in.
+- **`testdata.commands`**, default `{}`. Shell command prefixes for route, stale, covered, index, journeys, and e2e-files; wf testdata appends the arguments.
+
+## review
+
+The code review: its rubric, threat model, scans, and models.
+
+- **`review.rubric`**, default `"docs/workflow/code-standards.md"`. The rules the code reviewer checks code against.
+- **`review.threatModel`**, default `""`. The threat model a security review starts from; drafted at the first area's Step 3.
+- **`review.reads`**, default `[]`. Docs the reviewer may read besides the rubric and the threat model; it searches the large ones.
+- **`review.web`**, default `"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages"`. Whether the reviewer may search and fetch the web, such as for an advisory.
+- **`review.webDomains`**, default `[]`. The hosts the reviewer's web fetches may reach; the core plugin's guard holds it. Empty means the guard's own list.
+- **`review.depFiles`**, default `["package.json","package-lock.json","pnpm-lock.yaml","yarn.lock"]`. A change to one of these, by file name, runs the dependency scans.
+- **`review.diffExclude`**, default `["docs/**","**/package-lock.json","**/pnpm-lock.yaml","**/yarn.lock"]`. Globs a review leaves out of its scope and diff; lockfiles are left to the scanners.
+- **`review.models.deep.review`**, default `"opus"`. The model a deep run's blind passes run on.
+- **`review.models.deep.verify`**, default `"sonnet"`. The model that verifies a deep run's draft findings.
+- **`review.models.light.review`**, default `"sonnet"`. The model a light run's blind passes run on.
+- **`review.models.light.verify`**, default `"opus"`. The model that verifies a light run's draft findings.
+- **`review.scans.every`**, default `[]`. Scans every review runs, such as for secrets.
+- **`review.scans.deps`**, default `[]`. Scans run when a dependency file changed, or in a full review.
+- **`review.scans.full`**, default `[]`. Scans only a full review runs, such as fuzzing.
+- **`review.scans.structure`**, default `[]`. Scans that report the code's structure for the structure pass.
+
+## design
+
+The design frames: where they live, how they are made, and the sizes they are checked at.
+
+- **`design.source`**, default `"html"`. "html": frames are HTML the kit renders and checks. "png": pictures exported from a design tool, such as Figma.
+  - Why: Some designers draw in HTML beside the code, others only in a design tool; with png the exported pictures are the frames, and the storyboard and screen review work the same.
+- **`design.doc`**, default `"docs/design/frames.md"`. The project's frames doc: its areas, shared pieces, shell, and look.
+- **`design.frames`**, default `"docs/design/frames"`. The HTML frames, as <frames>/<area>/<section>/<frame>.html; unused with design.source png.
+- **`design.review`**, default `"docs/design/review"`. The frames' pictures, as <review>/<area>/<section>/<frame>.png: rendered from HTML, or exported from the design tool.
+- **`design.shared`**, default `"shared"`. The folder under the frames that holds shared styles, not an area.
+- **`design.screens`**, default `"design/screens.md"`. Each area's screen list, under its docs folder.
+- **`design.size`**, default `[1280,800]`. The size a frame is drawn at, [width, height]. With design.source png it is the size the frames are exported at, and a website opens at it.
+  - Why: 1280 by 800 is a common laptop window and the size the Freeorbit frames were drawn and reviewed at; a frame is a still picture of one window.
+- **`design.check.sizes`**, default `[[1280,800],[800,560]]`. Each window size the checker opens every frame at.
+  - Why: The drawing size and a small window, 800 by 560, so a layout that only works wide is caught before the app is built (from Freeorbit's smallest-window story).
+- **`design.check.page`**, default `".content"`. The page area, which scrolls up and down but never sideways.
+- **`design.check.skip`**, default `".overlay"`. Boxes inside this are not checked for clipping, such as a dialog's overlay.
+- **`design.check.narrowBelow`**, default `1100`. Below this width, panes grow instead of scrolling, so a cut there is a fault.
+  - Why: Wide frames draw a scrolling list as a pane cut at the bottom on purpose; below 1100 wide, panes grow instead, so a cut there is a fault.
+- **`design.font`**, default `"/usr/share/fonts/noto/NotoSans-Bold.ttf"`. The font for an annotated sheet's labels and numbers.
+- **`design.kinds`**, default `{}`. The project's own kinds of mark on a question sheet, { name: { color, word, use } }, after the kit's five.
+  - Why: A mark's colour means one thing in every picture; the kit's five cover most questions, and a project adds its own rather than changing one.
+- **`design.base`**, default `"main"`. The branch frames are compared against, so a change lists only the frames it touched.
+
+## app
+
+How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester.
+
+- **`app.kind`**, default `"tauri"`. "tauri": the debug binary and Vite, through WebKit's inspector. "web": the project's servers, then Chromium.
+- **`app.doc`**, default `""`. The project's app-testing doc: its checks, test data, test services, and stubs.
+- **`app.name`**, default `""`. Names the driver's units and its state folder, /tmp/<name>-agent.
+- **`app.binary`**, default `""`. Tauri only: the debug binary, from the project root.
+- **`app.bundleId`**, default `""`. Tauri only: the identifier the app's data folder is named after.
+- **`app.vite.cwd`**, default `"."`. The folder Vite runs in, from the project root.
+- **`app.vite.command`**, default `["pnpm","vite","--port","1420","--strictPort"]`. The command that starts Vite, as a list of words.
+- **`app.vite.url`**, default `"http://localhost:1420/"`. The address Vite serves, which the driver waits for.
+- **`app.memoryMax`**, default `"1500M"`. The memory cap each unit the driver starts runs under.
+  - Why: A runaway page once used all of a VM's memory and froze the machine; 1500 MB holds a Tauri debug app with room, and the cap stops a loop before the desktop does.
+- **`app.runtimeMaxSec`**, default `900`. Each unit stops itself after this many seconds, if a turn leaves it running.
+  - Why: An agent's app left running after a turn stops itself in 15 minutes, longer than any one test run.
+- **`app.inspectorPort`**, default `9333`. Tauri only: instance N's WebKit inspector listens on this port plus N.
+- **`app.instanceEnv`**, default `"WF_APP_INSTANCE"`. The variable that picks a second app instance, for parallel screen reviews.
+- **`app.sizeEnv`**, default `""`. Tauri only: the variable the app reads its window size from, for start --size.
+- **`app.hooks`**, default `""`. The project's module with prepare(ctx) and stop(ctx), run before the app starts and after it stops.
+- **`app.databases`**, default `{}`. What `wf app db <name>` reads: for tauri a file under the app's data folder, `*` standing for the name; for web a psql address.
+- **`app.web.url`**, default `""`. The address Chromium opens.
+- **`app.web.servers`**, default `[]`. The servers behind it, each { name, command, cwd?, url?, env? }; one with a url is waited for, and one already answering is used as it is.
+- **`app.web.debugPort`**, default `9444`. Instance N's Chromium debugging port is this plus N.
+- **`app.web.size`**, default `null`. The viewport a run opens at; unset, the frame size (design.size).
+- **`app.web.sizes`**, default `{"desktop":[1440,900],"tablet":[768,1024],"mobile":[390,844]}`. Named viewports for start --size and the size step, { name: [width, height] }.
+  - Why: A website is used at many widths; desktop, tablet, and mobile are common device sizes (a 1440-wide laptop, a portrait tablet, a 390-wide phone), and a project changes or adds its own.
+- **`app.web.headless`**, default `true`. Whether Chromium runs without a window.
+  - Why: An agent reads the page and its pictures, not the screen, so a headless browser leaves the person's desktop alone; turn it off to watch a run.
+
+## release
+
+Versions, tags, and the release workflows.
+
+- **`release.doc`**, default `""`. The project's release runbook: its branches, keys, build, and what runs where.
+- **`release.commands`**, default `{}`. Shell command prefixes for next, check, set, and verify; wf release appends the arguments.
+- **`release.workflows.build`**, default `""`. Runs on the tag push.
+- **`release.workflows.sign`**, default `""`. Signs the build and stages a draft release.
+- **`release.workflows.publish`**, default `""`. Publishes the draft.
+- **`release.changelog`**, default `"CHANGELOG.md"`. The changelog the release notes are written in.
+- **`release.tagPrefix`**, default `"v"`. A tag is <tagPrefix><version>.
+- **`release.preRelease`**, default `"-rc."`. What a pre-release version holds, such as 0.2.0-rc.1.
+
+## e2e
+
+The blind end-to-end tester.
+
+- **`e2e.testerModel`**, default `"sonnet"`. The model the e2e-tester runs on.
+  - Why: Walking journeys and reading page text is steady, long work that Sonnet does well; every draft is replayed by the main session before it counts.
+- **`e2e.journeysPerAgent`**, default `8`. Journeys one tester walks, so its context stays small; more go to further testers, one after another.
+  - Why: About eight journeys filled a tester's context in the 2026-11-06 Uplink run (76k to 135k tokens a walk); more made later journeys less careful.
+- **`e2e.reads`**, default `[]`. Docs the tester may read besides its area's own, such as the app-testing doc for the commands and stubs.
+
+## screens
+
+The screen review: which screens a change reaches, and how they are shot.
+
+- **`screens.scope`**, default `""`. The project's module whose lists({ root, config, state, screens }) gives the light and deep lists.
+- **`screens.scenarios`**, default `""`. A shell command that prints the test-data scenario names, one a line.
+- **`screens.build`**, default `""`. A shell command run once before a run shoots, such as building the test-data tool.
+- **`screens.stress`**, default `{}`. The stress look: data attributes put on the page's root element, such as { "appearance": "light" }.
+- **`screens.narrow`**, default `"800x560"`. The narrow viewport, shot as the whole page.
+- **`screens.jobsMax`**, default `8`. At most this many apps shoot at once.
+  - Why: Eight apps at once measured fastest on an 8-core machine (2026-11-09: 8 and 10 tied); more only adds memory.
+- **`screens.display`**, default `"kwin"`. Parallel apps each get a virtual display: "kwin" (kwin_wayland --virtual), or "none" for one app on the person's screen.
+- **`screens.readerModel`**, default `"sonnet"`. The model the screen-reader agent runs on.
+  - Why: Reading a picture pair for differences is triage the main session checks; Sonnet does it well for less, and the main session reads every flag in full.
+
+## disk
+
+The disk check: when it cleans, and what.
+
+- **`disk.minimumGb`**, default `10`. Below this much free space, the check cleans the leftovers.
+  - Why: 10 GB holds one more Rust debug build and its tests; below it a build can fail midway with No space left on device.
+- **`disk.leftovers`**, default `[".cache/view","target/tmp"]`. Step 1: test output nothing uses again.
+- **`disk.recreate`**, default `[".cache/view"]`. Leftover folders made again, empty, after step 1.
+- **`disk.incremental`**, default `["target/debug/incremental","target/release/incremental"]`. Step 2: incremental build data.
+- **`disk.stale.dirs`**, default `["target/debug/deps"]`. The folders step 3 looks in.
+- **`disk.stale.days`**, default `7`. A file untouched this many days is stale.
+  - Why: A dependency change leaves old binaries behind under new names; a week keeps what any current branch still links, and cargo rebuilds the rest from local sources.
+- **`disk.busy`**, default `["cargo","rustc"]`. Processes that mean a build is running, so steps 2 and 3 wait.
+- **`disk.report`**, default `["target","node_modules",".git"]`. Folders listed with their sizes when the disk is still short.
+
+## github
+
+What GitHub holds: the plan, the files wf github sync writes, and the ruleset it prints.
+
+- **`github.plan`**, default `"free"`. The hosting plan: free, pro, team, or enterprise; it decides whether GitHub can hold the branch rules.
+  - Why: Rulesets and branch protection need a public repository or a paid plan, so the plan decides whether main is held by GitHub or only by the local git hooks.
+- **`github.public`**, default `false`. Whether the repository is public, which also lets a free plan hold rulesets.
+- **`github.prTemplate`**, default `false`. Write the pull request template, with its sign-off lines.
+- **`github.issueTemplates`**, default `false`. Write the issue templates.
+- **`github.codeowners`**, default `false`. Write CODEOWNERS from the people and their roles.
+- **`github.checkWorkflow`**, default `false`. Write the check workflow, which runs github.check on each pull request.
+  - Why: Off by default: private Actions minutes are capped on the free plan, and a full check can need a whole toolchain; the local gates run it before every pull request.
+- **`github.dependabot`**, default `false`. Write the Dependabot config.
+- **`github.check.command`**, default `""`. The command the check workflow runs, such as npx wf check --all.
+- **`github.check.setup`**, default `[]`. Shell steps before it, such as installing a toolchain.
+- **`github.adminBypass`**, default `false`. Let organization admins merge a pull request past the ruleset, never push, for a team whose only reviewer would otherwise approve their own.
+  - Why: GitHub never lets an author approve their own pull request, so a team with one reviewer could not merge that reviewer's work; init turns it on only then. It names organization admins, so it fits an organization's repository, and it lets them merge a pull request, never push.
+
+## tracks
+
+The quick, chunk, and area tracks that wf ready and wf done check.
+
+- **`tracks.check`**, default `""`. The project's quick check, for the quick track.
+- **`tracks.fullCheck`**, default `""`. The project's whole check, for the chunk track, run before its pull request.
+- **`tracks.quickPaths`**, default `["docs/**","**/*.md","tools/**",".claude/**",".opencode/**",".workflow/**",".github/**"]`. A quick change stays within these paths; one that reaches further is a chunk.
+  - Why: Docs, tools, and the workflow's own files change no story or screen, so a fix there needs no chunk start, review, or screen check; anything else is a chunk.
+
+## check
+
+The project's checks for wf check.
+
+- **`check.steps`**, default `[]`. The checks, in order: { name, command, slow? }; a slow step runs only with --all.
+  - Why: Each project's checks differ by stack, so the kit runs the list and the project names its steps; slow ones wait for --all so a check while working stays quick.
+- **`check.logs`**, default `".cache/check"`. Where each step's output is saved.
+
+## branches
+
+The branch rules the git hooks hold.
+
+- **`branches.protected`**, default `["main","release/\\d+\\.\\d+"]`. Branches nothing is committed or pushed to directly, as patterns matched whole.
+  - Why: The base stays releasable and a release line takes only fixes, so both change only through pull requests (branches.md).
+- **`branches.slugMax`**, default `40`. A branch's slug, after its scope, is at most this many characters.
+  - Why: Forty characters keeps a branch name readable in a list and a prompt.
+
+## ai
+
+The agent tools the team uses.
+
+- **`ai.tools`**, default `["claude","opencode"]`. "claude" (Claude Code) and "opencode"; wf ai:sync writes OpenCode's files only when it is listed.
+  - Why: Claude Code reads the kit's plugins directly; OpenCode needs generated agent and command files, which only a team using it should carry.
+
+## hooks
+
+The kit's Claude Code hooks.
+
+- **`hooks.blindness`**, default `true`. The core plugin's guard keeps the blind agents to what their prompts allow.
+
+## growth
+
+How doc:facts measures the instructions and docs an agent loads.
+
+- **`growth.always`**, default `["AGENTS.md"]`. Files every chat loads, such as AGENTS.md.
+- **`growth.prompts`**, default `[".claude/skills/*/SKILL.md",".claude/agents/*.md"]`. Skill and agent prompts.
+- **`growth.docs`**, default `["docs/**/*.md"]`. The docs counted.
+- **`growth.notDocs`**, default `["docs/research/**"]`. Docs left out of the count, such as research.
+- **`growth.largeDoc`**, default `15000`. A doc over this many bytes is large, read by section.
+  - Why: 15,000 bytes is about 4,000 tokens, the point where reading a doc whole costs more than searching it.
+- **`growth.largePrompt`**, default `10000`. A prompt over this many bytes is large, to be split.
+  - Why: A skill or agent over 10,000 bytes loads about 2,500 tokens each time it runs; split reference parts out.

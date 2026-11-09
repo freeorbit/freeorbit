@@ -8,6 +8,15 @@ Each entry has a short title, the date, and a status (Fixed, Workaround, Open, H
 
 ## Workflow kit
 
+### A trial copy of the kit changed another project's kit
+
+2026-11-10. Fixed.
+
+- **Symptom.** In Atlas NX, `npx wf doc:check` failed with `Cannot find module .../freeorbit-workflow/lib/configdoc.mjs`, a file no release of the kit had yet. Freeorbit's installed kit was also a mix of its tag's files and a branch's.
+- **Cause.** pnpm hard-links each package file from one store on the machine, so the same kit file sits in every project that installed it, and in the store. The trial step `cp -r` of the kit's branch onto `node_modules/freeorbit-workflow` wrote through those links, into the store and into Atlas NX's install. The file `stat -c %h` showed 7 links.
+- **Fix.** `rm -rf node_modules && pnpm install --force` in each project: pnpm checks the store and restores a changed file. Both installs then matched their tags, file for file, with `git archive <tag>` and `diff -rq`.
+- **Avoid.** Never copy onto `node_modules`. Try a kit branch by running it from its checkout, `node <kit>/bin/wf.mjs <command>` from the project root, which reads the kit's own files and writes only the project's.
+
 ### The kit's plugin does not install from the committed settings
 
 2026-11-08. Workaround, found in K1 of the workflow kit.

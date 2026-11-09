@@ -1,4 +1,5 @@
 {
+  "$schema": "./config.schema.json",
   "project": "Freeorbit",
   "team": "solo",
   "people": [
@@ -52,6 +53,7 @@
   "extensions": [
     "tools/docs/freeorbit-docs.mjs"
   ],
+  
   "review": {
     "threatModel": "docs/app/threat-model.md",
     "reads": [
