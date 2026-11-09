@@ -230,5 +230,9 @@
     "plan": "free",
     "public": false,
     "prTemplate": true
+  },
+  "tracks": {
+    "check": "pnpm check",
+    "fullCheck": "pnpm check --all"
   }
 }

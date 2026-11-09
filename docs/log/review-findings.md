@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 0be72f4 on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: a777023 on 2026-11-09, diff, plus uncommitted changes
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `a777023` and uncommitted, with the kit's K5a tracks | 2026-11-09 | diff |
 | `0be72f4` and uncommitted, with the kit's table-cell changes | 2026-11-09 | diff |
 | `fe6f068` and uncommitted | 2026-11-09 | diff |
 | `5ffcc14` and uncommitted, with the kit's K4d changes | 2026-11-09 | diff |
@@ -60,6 +61,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-135](#mod-135) | Low | fixed | steps() holds about 70 lines with chained ternaries | kit lib/tracks.mjs:54-122 |
+| [ERR-027](#err-027) | Info | fixed | quickPaths' *.md matched only top-level Markdown | kit lib/defaults.mjs tracks.quickPaths |
+| [TEST-015](#test-015) | Low | fixed | changedFiles, the area track, and a hostile chunk had no test | kit test/tracks.test.mjs |
+| [ERR-026](#err-026) | Medium | fixed | wf done quick passed committed app code when the merge base was missing | kit lib/tracks.mjs:28-29 |
+| [SEC-066](#sec-066) | Medium | fixed | The chunk argument reached sh -c unquoted in wf ready and done | kit lib/tracks.mjs:60,73 |
 | [MOD-134](#mod-134) | Low | fixed | captionLines runs twice per brief row, and item is shadowed | kit lib/screens/run.mjs:557-558 |
 | [TEST-014](#test-014) | Low | fixed | The doc:check wiring of the table-cell check has no test | kit lib/docs/check.mjs:104-119 |
 | [TEST-013](#test-013) | Low | fixed | The tester cannot list .cache/e2e itself, and Grep, Glob, and WebSearch are untested | kit guard.mjs:124, test/guard.test.mjs:38 |
@@ -342,6 +348,91 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-135
+
+**steps() holds about 70 lines with chained ternaries**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Fixed in kit core/k5a-tracks before its commit. |
+| Found | 2026-11-09 |
+| Evidence | rowFound and screenGate are one-line chains of three or four ternaries. |
+| Why it matters | Harder to read and change a check. |
+| Suggestion | Hoist each check to a module-level function taking a context; steps() keeps only the per-track lists. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-027
+
+**quickPaths' *.md matched only top-level Markdown**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k5a-tracks before its commit. |
+| Found | 2026-11-09 |
+| Evidence | globRegex makes * stop at a slash, so plugins/p/README.md was not quick. |
+| Why it matters | A nested README fix was sent to the chunk track. |
+| Suggestion | Use **/*.md, with a test for a nested file. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### TEST-015
+
+**changedFiles, the area track, and a hostile chunk had no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit core/k5a-tracks before its commit. |
+| Found | 2026-11-09 |
+| Evidence | Every test stubbed git and the shell. |
+| Why it matters | The real git path and the argument guard could break unseen. |
+| Suggestion | A temp-repo test for changedFiles, and tests for the area track and an unsafe chunk. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-026
+
+**wf done quick passed committed app code when the merge base was missing**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k5a-tracks before its commit. |
+| Found | 2026-11-09 |
+| Evidence | An empty merge-base gave no committed files, so only untracked ones were checked. |
+| Why it matters | The quick-path guard failed open in a shallow clone or with no base ref. |
+| Suggestion | Return null and FAIL with 'cannot find the merge base'. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### SEC-066
+
+**The chunk argument reached sh -c unquoted in wf ready and done**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-SEC |
+| Note | Fixed in kit core/k5a-tracks before its commit. |
+| Found | 2026-11-09 |
+| Evidence | wf(`screens --gate ${chunk}`) ran through sh -c, with chunk from the command line. |
+| Why it matters | An argument such as `35i; cmd` would run as a command. |
+| Suggestion | Run the kit's own steps with no shell, and refuse a chunk that is not a number and letters. |
+| Decision | accepted 2026-11-09 (Ken) |
 
 ### MOD-134
 
