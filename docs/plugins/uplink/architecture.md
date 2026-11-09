@@ -11,7 +11,7 @@ The first build does not use the Gmail API or Google sign-in. There is no Google
 | Route | Who | What it gives | Stories |
 | --- | --- | --- | --- |
 | Takeout archive | Everyday path | Mail as mbox, with Gmail labels in each message. Contacts as vCard. Calendars as iCal. The plugin holds no Google credential. | GM-01, GM-02, GM-07 to GM-10, GM-13 |
-| IMAP with an app password | Power user, an option marked Advanced | A live, read-only view of the mailbox. While connected it is the mail source: it feeds the size of the job, the scan, and the mail copy in place of an archive. No contacts or calendars. | GM-26 |
+| IMAP with an app password | Power user, an option marked Advanced | A live, read-only view of the mailbox.<br>• While connected, it is the mail source<br>• It feeds the job size, scan, and copy, in place of an archive<br>• No contacts or calendars | GM-26 |
 
 - The Takeout path is read-only by nature: the plugin reads a file the user downloaded. The read is the `takeout-read` job. Core keeps the path. The plugin sees the file name, the size, and a read-only handle.
 - IMAP opens folders read-only. The app password is in the keychain and is never shown again.

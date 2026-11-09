@@ -25,13 +25,35 @@ Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#a
 </tr>
 </table>
 
-1. **app-privacy** (APP-01, APP-02, APP-21). First run, one full screen, no shell. Four promises, then "Continue to the catalog", and a "Restore from a backup" link. The same promise opens again from Settings. No model prompt.
-2. **app-catalog-install** (APP-03, APP-04). Catalog with nothing installed. Built in lists Uplink, selected, and Downlink, each "Not installed", then Coming later. The detail gives the description, the Built in, version, and Works without AI pills, and "What it will use": each line with what it reaches, a Decline button, and its word (Read-only, Can change, When you enter it, Local, Optional). Install, Not now, and that installing does not turn the assistant on.
-3. **app-catalog** (APP-09, APP-11). Catalog with Uplink installed. Installed lists Uplink, then Built in lists Downlink. The detail gives the description and pills, a "Your move" row with Open, "What it will use" with its words and no Decline, and "Tools it can use" with Ask each time. Turn off, a line that it hides the plugin and keeps the data, and Uninstall.
-4. **app-catalog-off** (APP-06). Plugin turned off. The sidebar says none turned on. The row says turned off and that the data is kept, with an Off pill. "Your data is kept" with Turn on, then "While it is off": reads a Takeout archive, shows in the sidebar, and saved on this computer, kept. Delete data and Uninstall, with a line that deleting does not touch Gmail.
+1. **app-privacy** (APP-01, APP-02, APP-21). First run, one full screen, no shell.
+   - Four promises, then "Continue to the catalog"
+   - A "Restore from a backup" link
+   - The same promise opens again from Settings; no model prompt
+2. **app-catalog-install** (APP-03, APP-04). Catalog with nothing installed.
+   - Built in: Uplink, selected, and Downlink, each "Not installed"; then Coming later
+   - Detail: description, and the Built in, version, and Works without AI pills
+   - "What it will use": each line's reach, a Decline button, and its word
+   - Install and Not now; installing does not turn the assistant on
+3. **app-catalog** (APP-09, APP-11). Catalog with Uplink installed.
+   - Installed lists Uplink, then Built in lists Downlink
+   - Detail: description and pills, a "Your move" row with Open
+   - "What it will use" with its words and no Decline
+   - "Tools it can use" with Ask each time
+   - Turn off, which hides it and keeps the data, and Uninstall
+4. **app-catalog-off** (APP-06). Plugin turned off.
+   - The sidebar says none turned on
+   - The row says turned off and the data is kept, with an Off pill
+   - "Your data is kept" with Turn on, then "While it is off"
+   - Delete data and Uninstall; deleting does not touch Gmail
 5. **app-confirm-uninstall** (APP-07). Dialog over the catalog. Keep my data (default) or Delete my data too. Cancel, or Uninstall.
-6. **app-confirm-delete-data** (APP-08). Dialog over the catalog. What is deleted from this computer and what is not. The plugin supplies the lines. This frame shows Uplink's: the checklist, mail headers, Gmail itself, the new provider, and backup files. Cancel, or Delete data.
-7. **app-catalog-tools** (APP-33). Chunk 25. `app-catalog` with the assistant on. "Tools it can use": Search the web on Ask each time and Read a web page on Allow, each saying which tool it uses and where.
+6. **app-confirm-delete-data** (APP-08). Dialog over the catalog: what is deleted from this computer, and what is not.
+   - The plugin supplies the lines; this frame shows Uplink's
+   - The checklist, mail headers, Gmail itself, the new provider, backup files
+   - Cancel, or Delete data
+7. **app-catalog-tools** (APP-33). Chunk 25: `app-catalog` with the assistant on.
+   - "Tools it can use": Search the web on Ask each time
+   - Read a web page on Allow
+   - Each says which tool it uses and where
 8. **app-catalog-new-permission** (APP-05). After an update, the plugin is off until the user decides. The new line, then Accept and turn on, or Keep it off.
 
 ## Settings
@@ -43,7 +65,12 @@ Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#a
 </tr>
 </table>
 
-9. **app-settings** (APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, APP-26). One centered column of group boxes in the System Settings form layout: Privacy, Storage and backup, Updates, Appearance, Assistant (off), and Advanced. Appearance holds Theme (Light, Dark), the accent swatches named beside them, then APP-26: Scheme (Breeze, Sage), Density (Comfortable, Compact), Font (Noto Sans, System font), Text size (Small, Normal, Large), and Corners (Square, Breeze, Round), each a segmented button with the default selected, and Reset to defaults. Advanced says there are no advanced settings yet. Drawn for chunk 21.
+9. **app-settings** (APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, APP-26). One centered column of group boxes, in the System Settings form layout.
+   - Privacy, Storage and backup, Updates, Appearance, Assistant (off), Advanced
+   - Appearance: Theme (Light, Dark) and the named accent swatches
+   - APP-26: Scheme, Density, Font, Text size, and Corners, as segmented buttons
+   - Each with its default selected, and Reset to defaults
+   - Advanced says there are no advanced settings yet; drawn for chunk 21
 10. **app-settings-custom** (APP-26). The same page with Sage, Compact, Large text, and Round corners chosen, drawn in them, so the effect of each choice shows.
 
 ## Assistant
@@ -74,17 +101,28 @@ Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#a
 </tr>
 </table>
 
-11. **app-settings-ai-none** (APP-12, APP-13, APP-17). Assistant on, and no model found. Says Ollama is not answering at the address, with Check again. The Download row picks a size, and says the memory it needs and where the files come from.
+11. **app-settings-ai-none** (APP-12, APP-13, APP-17). Assistant on, and no model found.
+   - Ollama is not answering at the address, with Check again
+   - The Download row picks a size
+   - It says the memory needed and where the files come from
 12. **app-settings-ai-download** (APP-13). Assistant turned on, model download at 42% with Cancel. The status bar shows the download.
 13. **app-settings-ai-local** (APP-13, APP-17). The downloaded model in the Model list, answering on this computer, with Remove.
-14. **app-settings-ai-ollama** (APP-12, APP-17). Assistant on, with Ollama found on this computer. The Model list shows its models, and the choice is the default for every plugin. Check again, and the Ollama address marked Advanced.
+14. **app-settings-ai-ollama** (APP-12, APP-17). Assistant on, with Ollama found on this computer.
+   - The Model list shows its models
+   - The choice is the default for every plugin
+   - Check again, and the Ollama address marked Advanced
 15. **app-settings-ai-remote** (APP-17). Ollama at another address. Where it runs says Another computer, and says what goes there.
 16. **app-settings-ai-cloud-setup** (APP-14). The local assistant as it was, and a Cloud service group with the address, model, API key, and Connect. Other groups are left out, so the two show.
 17. **app-settings-ai-cloud** (APP-14). Connected beside local. The local model is still in use, and the key is in the keychain, with Remove.
 18. **app-settings-ai-cloud-default** (APP-14, APP-17). The cloud model chosen as the default. Where it runs says In the cloud, and says what goes there.
-19. **app-confirm-cloud** (APP-14). Dialog over settings or the panel, the first time a model at an address is chosen. What is asked, and what a button adds, leaves this computer for that address. Stay on this computer is the main action.
+19. **app-confirm-cloud** (APP-14). Dialog over settings or the panel, when a model at an address is first chosen.
+   - What is asked, and what a button adds, leaves for that address
+   - Stay on this computer is the main action
 20. **app-settings-tool-empty** (APP-32). Advanced with nothing connected, and Connect.
-21. **app-settings-tool** (APP-32). Chunk 25. Advanced with two tool servers connected, one on another computer, and a field to add another. Each has its address, how many tools it has, Check again, and Remove. Other groups are left out, so the group shows.
+21. **app-settings-tool** (APP-32). Chunk 25: Advanced with two tool servers connected, one on another computer.
+   - Each has its address, its tool count, Check again, and Remove
+   - A field to add another
+   - Other groups are left out, so the group shows
 
 ## Data and updates
 
@@ -112,7 +150,12 @@ Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#a
 25. **app-move-folder** (APP-18). Dialog over settings. From and to, then what happens: jobs pause, the app restarts, the old folder is deleted. Cancel, or Move.
 26. **app-folder-missing** (APP-18). Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder.
 27. **app-settings-update** (APP-20). The Updates group with a version ready, what it changes, and Install.
-28. **app-confirm-update** (APP-20). Dialog over settings, with a job running. What pauses, the signature check, the restart, and a plugin that needs an answer. "Running now" lists the title of every running job, from any plugin, and the app names no plugin itself. With nothing running, that sentence is left out and the main button says Install. Not now, or Pause and install.
+28. **app-confirm-update** (APP-20). Dialog over settings, with a job running.
+   - What pauses, the signature check, the restart, and a plugin needing an answer
+   - "Running now" lists every running job's title, from any plugin
+   - The app names no plugin itself
+   - With nothing running, that line goes and the button says Install
+   - Not now, or Pause and install
 
 ## Hand-over
 
@@ -123,5 +166,14 @@ Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#a
 </tr>
 </table>
 
-29. **app-handover** (APP-37, GM-33, DR-05). Dialog over Uplink's Accounts. The Uplink and Downlink icons with an arrow. Send services to Downlink: a copy of what is ticked, once, and neither plugin reads the other. Every service in a scrolling list, with its name and domains and a checkbox, and a count of the ticked ones. Two skipped in Uplink are unticked, and one the user added has no domain. A line says only what is shown goes, nothing else Uplink keeps is sent, and nothing leaves the computer. Cancel and "Send 11 services".
-30. **app-handover-sent** (APP-37, GM-33). Uplink's Accounts after a send. Under the tabs, a line says 11 services were sent to Downlink on 4 Nov, names and domains only, and that Downlink shows which were new, with Open Downlink. The checklist is unchanged.
+29. **app-handover** (APP-37, GM-33, DR-05). Dialog over Uplink's Accounts, with the Uplink and Downlink icons and an arrow.
+   - Send services to Downlink: a copy of what is ticked, once
+   - Neither plugin reads the other
+   - Every service in a scrolling list: name, domains, checkbox, and a ticked count
+   - Two skipped in Uplink are unticked; one the user added has no domain
+   - Only what is shown goes, and nothing leaves the computer
+   - Cancel and "Send 11 services"
+30. **app-handover-sent** (APP-37, GM-33). Uplink's Accounts after a send.
+   - Under the tabs: 11 services sent to Downlink on 4 Nov
+   - Names and domains only; Downlink shows which were new
+   - Open Downlink, and the checklist unchanged

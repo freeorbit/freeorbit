@@ -53,9 +53,9 @@ There is also a no-send mode. The new address is at one D12 Base provider that t
 
 | Fixture | What is wrong or unusual | Covers | Reach |
 | --- | --- | --- | --- |
-| `vcard-two-emails-pref` | One card whose first EMAIL is a work address, and whose second is marked preferred: `TYPE=pref` under RFC 2426, and in a 4.0 copy `PREF=1` under RFC 6350. The contact shows once, with the preferred email | GM-19, GM-20 | typed at `gmail-prepare-started`, pick the archive, copy contacts, then open Notify |
+| `vcard-two-emails-pref` | One card with a work EMAIL first and a second marked preferred.<br>• `TYPE=pref` under RFC 2426, and `PREF=1` in a 4.0 copy (RFC 6350)<br>• The contact shows once, with the preferred email | GM-19, GM-20 | typed at `gmail-prepare-started`, pick the archive, copy contacts, then open Notify |
 | `smtp-partial` | 2 recipients get 550, 1 gets 451, and the rest are accepted | GM-20 | stored in `gmail-notify-partial-fail` |
-| `notify-no-send` | The new provider is marked as one the plugin cannot send from, with 500 recipients, the contact with two emails, mixed-script names, and an edited subject and body with an emoji, Arabic text, and a line break | GM-20 | stored in `gmail-notify-guided`, the 500-recipient variant |
+| `notify-no-send` | A provider the plugin cannot send from, with 500 recipients.<br>• The contact with two emails, and mixed-script names<br>• An edited subject and body with an emoji, Arabic text, and a line break | GM-20 | stored in `gmail-notify-guided`, the 500-recipient variant |
 | `notify-no-send-restart` | The same, but the app restarts after the user copies the message and before they say they told anyone. A second variant restarts after they say it | GM-20 | stored in `gmail-notify-guided`, restart the app after copying, and in the record-done variant |
 
 ## Journey states
@@ -63,8 +63,8 @@ There is also a no-send mode. The new address is at one D12 Base provider that t
 | State | What is already done |
 | --- | --- |
 | `gmail-notify-partial-fail` | 12 recipients, with the template edited. The send ended with the `smtp-partial` failures. |
-| `gmail-notify-ready` | Mara. D10 `small` checklist. D06 `small` contacts copied. The new address is at a provider the plugin can send from, with the D11 fake SMTP server in all-accepted mode. Notify shows the contacts and the template filled with her old and new addresses. No recipient is selected and nothing is sent. One variant has AI on with the D16 stub (GM-30). |
-| `gmail-notify-guided` | Same as `gmail-notify-partial-fail` for recipients and the edited template, but the new address is at the D11 no-send provider. The addresses and the message to copy are shown, and the user has not said they told anyone. One variant has the record done. One variant has the 500-recipient set selected, with the `notify-no-send` subject and body. |
+| `gmail-notify-ready` | Mara, ready to tell her contacts.<br>• D10 `small` checklist, and D06 `small` contacts copied<br>• A provider the plugin can send from, with D11 SMTP accepting all<br>• Notify shows the contacts and the filled-in template<br>• No recipient selected, and nothing sent<br>• One variant has AI on with the D16 stub (GM-30) |
+| `gmail-notify-guided` | As `gmail-notify-partial-fail`, at the D11 no-send provider.<br>• The addresses and message to copy are shown<br>• The user has not said they told anyone<br>• One variant has the record done<br>• One has the 500-recipient set, with the `notify-no-send` subject and body |
 
 ## Gaps
 

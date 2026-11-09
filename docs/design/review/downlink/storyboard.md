@@ -13,8 +13,19 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-1. **dr-overview-start** (DR-01, APP-09). Nothing started. "About this plugin" names the four rights, says Downlink writes each request and keeps its dates, that the user sends each letter, and that the data stays on this computer. Prepare is the suggested next block, with "Say where you live" as the accent button. Ask says it needs a company and links to Prepare. Wait and Follow up say when they start.
-2. **dr-overview** (DR-01). A running journey. The lead names the count, the law, and the country. "Late and due soon" lists Brightcart, late 6 days, and Halcyon Gym, due in 5 days, each with Open, and today's date. Prepare is done (the Netherlands, 14 companies, 11 from Uplink). Ask has 3 not sent, one needing a contact. Wait has 5, with the next due dates and one waiting on the user's ID. Follow up is the suggested next block, because Brightcart is late, with "Remind Brightcart" as the accent button, Kestrel Bank answered in part, and 4 closed with a check due 12 Jan.
+1. **dr-overview-start** (DR-01, APP-09). Nothing started.
+   - "About this plugin": the four rights, letters written and dates kept
+   - The user sends each letter, and data stays on this computer
+   - Prepare is suggested next, with "Say where you live"
+   - Ask needs a company and links to Prepare
+   - Wait and Follow up say when they start
+2. **dr-overview** (DR-01). A running journey; the lead names the count, the law, and the country.
+   - "Late and due soon": Brightcart late 6 days, Halcyon Gym due in 5
+   - Prepare done: the Netherlands, 14 companies, 11 from Uplink
+   - Ask: 3 not sent, one needing a contact
+   - Wait: 5, with next due dates, one waiting on the user's ID
+   - Follow up suggested, with "Remind Brightcart"
+   - Kestrel Bank answered in part; 4 closed, a check due 12 Jan
 
 ## Prepare
 
@@ -40,15 +51,48 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-3. **dr-prepare** (DR-02). Prepare, Where you live open. The help says the law depends on where the user lives and that whether it reaches a company outside Europe is the company's to answer. A form: country (the Netherlands), the law (GDPR), the deadline rule in words with the extension rule under it, and the regulator. "Use the Netherlands", and a line that a letter already sent keeps its law.
-4. **dr-prepare-germany** (DR-02). Where you live with Germany picked. A State select follows the country, with a line that each German state has its own regulator for companies. The regulator is that state's (Bavaria). "Use Germany, Bavaria".
-5. **dr-prepare-country-open** (DR-02). The Country list open. A search field at the top, "Search countries", then the countries in groups: one per law, "Covered: GDPR" and "Covered: UK GDPR", then "Other countries", each A to Z. The list scrolls under the field.
-6. **dr-prepare-country-search** (DR-02). The same with "ger" typed. Only matching countries stay, under their groups: Germany under Covered: GDPR, then Algeria, Niger, and Nigeria under Other countries. A group with no match is hidden.
-7. **dr-prepare-not-covered** (DR-02). The same with Canada picked. A box says Canada is not covered in this version, that its law differs and Downlink does not pretend it is the same, and that records can still be kept by hand with no due date and no complaint. "Keep records by hand" and "Pick another country".
-8. **dr-prepare-companies** (DR-03, DR-05). Companies open. The help says where the list comes from, that it may be out of date, and that the company's privacy policy has the last word. A search for "stream": a company already on the list, one picked, one whose entry says the law may not reach it, and one reachable only by post. Each row has its contact and the date it was checked. "Add 1 company", "Add one that is not listed", and when services last came from Uplink.
-9. **dr-prepare-companies-list** (DR-03, DR-04). Companies with the search empty. "Your list" shows each company on the list with its contact and where it came from. The one the user added says so, with Edit and Remove. Remove opens `dr-confirm-remove`.
-10. **dr-prepare-add** (DR-04). Add a company. The help says where a privacy contact is usually found. Name, privacy email, web form, and postal address, with "At least one of the three". The email holds "privacy at halcyongym" with the stronger border and a "!" line giving an example. "Add Halcyon Gym" is dimmed until it is fixed.
-11. **dr-prepare-from-uplink** (DR-05). After a hand-over. The help strip and the search stay at the top. A line says 11 services arrived from Uplink on 4 Nov, names and domains only, and 2 were already there. The matched ones, with the contact from the list, and "From Uplink" on each. Three with no contact, each with "Add a contact": one the user added in Uplink has no domain. A line says a letter needs a contact, and that Downlink did not read Uplink. The user's other companies follow under Your list.
+3. **dr-prepare** (DR-02). Prepare, with Where you live open.
+   - Help: the law depends on where the user lives
+   - Whether it reaches a company outside Europe is the company's to answer
+   - Form: country, the law, the deadline and extension rules, the regulator
+   - "Use the Netherlands"; a letter already sent keeps its law
+4. **dr-prepare-germany** (DR-02). Where you live with Germany picked.
+   - A State select follows the country
+   - Each German state has its own regulator for companies
+   - The regulator is Bavaria's, and "Use Germany, Bavaria"
+5. **dr-prepare-country-open** (DR-02). The Country list open.
+   - "Search countries" at the top
+   - Groups: "Covered: GDPR", "Covered: UK GDPR", then "Other countries"
+   - Each A to Z, scrolling under the field
+6. **dr-prepare-country-search** (DR-02). The same with "ger" typed.
+   - Germany under Covered: GDPR
+   - Algeria, Niger, and Nigeria under Other countries
+   - A group with no match is hidden
+7. **dr-prepare-not-covered** (DR-02). The same with Canada picked.
+   - Canada is not covered in this version, and its law differs
+   - Records can still be kept by hand, with no due date or complaint
+   - "Keep records by hand" and "Pick another country"
+8. **dr-prepare-companies** (DR-03, DR-05). Companies open, with a search for "stream".
+   - Help: where the list comes from, that it may be out of date
+   - The company's privacy policy has the last word
+   - Rows: one listed, one picked, one the law may not reach, one post-only
+   - Each row has its contact and checked date
+   - "Add 1 company", "Add one that is not listed", and the last Uplink import
+9. **dr-prepare-companies-list** (DR-03, DR-04). Companies with the search empty.
+   - "Your list": each company with its contact and where it came from
+   - The one the user added has Edit and Remove
+   - Remove opens `dr-confirm-remove`
+10. **dr-prepare-add** (DR-04). Add a company.
+   - Help: where a privacy contact is usually found
+   - Name, privacy email, web form, and postal address; at least one of three
+   - The email "privacy at halcyongym" has the stronger border and an example line
+   - "Add Halcyon Gym" is dimmed until fixed
+11. **dr-prepare-from-uplink** (DR-05). After a hand-over; the help and search stay at the top.
+   - 11 services arrived from Uplink on 4 Nov; 2 were already there
+   - Matched ones show the list's contact and "From Uplink"
+   - Three have no contact, each with "Add a contact"; one has no domain
+   - A letter needs a contact, and Downlink did not read Uplink
+   - The user's other companies follow under Your list
 
 ## Ask and send
 
@@ -66,11 +110,32 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-12. **dr-requests-ask** (DR-06). Requests, Streamly open at Ask. The list on the left is grouped Follow up, Wait, Ask, each row with what was asked and its status. The help names the four rights and their articles, and why a copy comes first. Four choices with checkboxes, each with what it gets and what it does not. A copy is ticked and marked "Suggested first". Correction is ticked, with its text field. "Write the letter". Export sits in the toolbar for DR-16.
-13. **dr-requests-letter** (DR-07). Streamly's letter. The help says the template is the wording the law asks for, asks only what the company needs, and needs no reason. Name, the address used with them, and an optional reference that says to add only what the company already has. The letter, marked "Edited by you", with "Use the template". The foot says the customer number is still blank and the user can send without it. "Next: send it".
-14. **dr-requests-letter-offer** (DR-07). Streamly's letter, the first to this company. Name and address are empty, and one line above them offers the details used with Brightcart, with Use them. Nothing is filled until the user chooses it. The letter shows the blanks in brackets.
-15. **dr-requests-letter-by-hand** (DR-02, DR-07). A request kept by hand, for someone in Switzerland. The pill says By hand. The help says there is no template and no deadline. An empty letter to write or paste, and a line that no due date or complaint follows.
-16. **dr-requests-send** (DR-08). Hearthome Insurance at Send. The help says Downlink never sends and to keep any receipt. The company's three ways, each with its own buttons: email (Copy the letter, Open as a draft), web form (Open the form), and post (Save the letter). "Did you send it?" with the date, today by default, the due date that follows, and "Mark sent". When the company takes more than one way, a row under the date asks which, because post moves the due date (accepted 2026-11-05).
+12. **dr-requests-ask** (DR-06). Requests, Streamly open at Ask.
+   - List grouped Follow up, Wait, Ask, each row with its ask and status
+   - Help: the four rights, their articles, and why a copy comes first
+   - Four checkboxes, each with what it gets and does not
+   - A copy ticked and "Suggested first"; Correction ticked, with its field
+   - "Write the letter", and Export in the toolbar (DR-16)
+13. **dr-requests-letter** (DR-07). Streamly's letter.
+   - Help: the template is the law's wording, asks little, and needs no reason
+   - Name, the address used with them, and an optional reference
+   - The letter, "Edited by you", with "Use the template"
+   - The customer number is blank, and the user can send without it
+   - "Next: send it"
+14. **dr-requests-letter-offer** (DR-07). Streamly's letter, the first to this company.
+   - Name and address are empty
+   - One line offers the details used with Brightcart, with Use them
+   - Nothing is filled until chosen; the letter shows blanks in brackets
+15. **dr-requests-letter-by-hand** (DR-02, DR-07). A request kept by hand, for someone in Switzerland, with a By hand pill.
+   - Help: no template and no deadline
+   - An empty letter to write or paste
+   - No due date or complaint follows
+16. **dr-requests-send** (DR-08). Hearthome Insurance at Send.
+   - Help: Downlink never sends, so keep any receipt
+   - Email: Copy the letter, Open as a draft; web form: Open the form
+   - Post: Save the letter
+   - "Did you send it?": the date, the due date that follows, "Mark sent"
+   - With several ways, a row asks which, since post moves the due date
 
 ## Wait
 
@@ -92,13 +157,40 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-17. **dr-requests-wait** (DR-09, DR-10). Northwind Air at Wait. The help says the deadline and the extension rule. The due date, the days left, the rule in words, and "Change the dates". The progress timeline, dated, with the next step as a hollow dot. "Mark what Northwind did": acknowledged, asked for my ID, claimed more time, answered, refused. "Close the request".
-18. **dr-requests-mark** (DR-10). Northwind Air at Wait, with "Claimed more time" pressed. A form under the buttons: the day, the new due date they gave with a note that the law allows until 18 Jan 2027, and their reason or a note. Save and Cancel. Every kind of mark uses this layout with its own field.
-19. **dr-requests-dates** (DR-08, DR-09). Northwind Air with "Change the dates" open: sent on, and they got it on, with a note that post counts from the day it arrived. The due date that follows. Save and Cancel.
-20. **dr-requests-answered** (DR-10). Kestrel Bank, answered in part. The help says what a full answer contains and that Downlink keeps only the ticks and the note. The six things, three ticked. A box says three are missing, that a reminder can name them and a complaint is possible, with "Write a reminder". "Close as done".
-21. **dr-requests-id** (DR-11). Lumen Ferry, waiting on the user's ID. The help says when a company may ask, that the deadline pauses, and what is usually enough. The history quotes the request for a passport. A line says the deadline is paused. "I sent proof" with a date and the new due date, and "This asks for too much" with "Write that reply". A line says Downlink never asks for, keeps, or attaches an ID document.
-22. **dr-requests-id-reply** (DR-11). Lumen Ferry after "This asks for too much". "I sent proof" folds to one button, and the reply opens in full: a short letter saying a reply from the account's address should be enough, Copy the reply, Open as a draft, and Mark reply sent, which adds it to the progress.
-23. **dr-requests-extended** (DR-10). Parcelwise, extended. The company claimed until 15 Feb. The due date shows 5 Jan, the most the law allows, and says their date is kept in the history. A box says a busy period is not usually a reason the law accepts, with "Write a reminder".
+17. **dr-requests-wait** (DR-09, DR-10). Northwind Air at Wait.
+   - Help: the deadline and the extension rule
+   - The due date, days left, the rule in words, and "Change the dates"
+   - The dated progress timeline, the next step a hollow dot
+   - "Mark what Northwind did": five kinds of mark
+   - "Close the request"
+18. **dr-requests-mark** (DR-10). Northwind Air at Wait, with "Claimed more time" pressed.
+   - A form: the day, and the new due date they gave
+   - A note that the law allows until 18 Jan 2027
+   - Their reason or a note; Save and Cancel
+   - Every kind of mark uses this layout with its own field
+19. **dr-requests-dates** (DR-08, DR-09). Northwind Air with "Change the dates" open.
+   - Sent on, and they got it on
+   - Post counts from the day it arrived
+   - The due date that follows; Save and Cancel
+20. **dr-requests-answered** (DR-10). Kestrel Bank, answered in part.
+   - Help: what a full answer holds; Downlink keeps only ticks and a note
+   - The six things, three ticked
+   - Three missing: a reminder can name them, or a complaint
+   - "Write a reminder" and "Close as done"
+21. **dr-requests-id** (DR-11). Lumen Ferry, waiting on the user's ID.
+   - Help: when a company may ask, the paused deadline, what is enough
+   - The history quotes the request for a passport
+   - "I sent proof" with a date and the new due date
+   - "This asks for too much" with "Write that reply"
+   - Downlink never asks for, keeps, or attaches an ID document
+22. **dr-requests-id-reply** (DR-11). Lumen Ferry after "This asks for too much".
+   - "I sent proof" folds to one button
+   - The reply: a reply from the account's address should be enough
+   - Copy the reply, Open as a draft, and Mark reply sent
+23. **dr-requests-extended** (DR-10). Parcelwise, extended; the company claimed until 15 Feb.
+   - The due date shows 5 Jan, the most the law allows
+   - Their date is kept in the history
+   - A busy period is not usually a reason, with "Write a reminder"
 
 ## Follow up
 
@@ -109,8 +201,17 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-24. **dr-requests-reminder** (DR-12). Brightcart, late 6 days, at Follow up. The help says a reminder is not required, does not move the deadline, and a complaint follows in about two weeks. The history marks it late. The reminder letter with the dates filled in, Copy, Open as a draft, "Mark reminder sent", and "Complain now instead".
-25. **dr-requests-complaint** (DR-13). Brightcart, complaint. The help says what the regulator can and cannot do, that it is free, and may take months. The complaint to the Autoriteit Persoonsgegevens with each date. What the regulator usually wants attached: the request, which Downlink kept, no reminder (not required), and no reply. Copy, "Open the complaint page", and "Mark complaint sent".
+24. **dr-requests-reminder** (DR-12). Brightcart, late 6 days, at Follow up.
+   - Help: a reminder is optional and does not move the deadline
+   - A complaint follows in about two weeks
+   - The history marks it late
+   - The reminder with dates filled in, Copy, Open as a draft
+   - "Mark reminder sent" and "Complain now instead"
+25. **dr-requests-complaint** (DR-13). Brightcart, complaint.
+   - Help: what the regulator can do, that it is free and slow
+   - The complaint to the Autoriteit Persoonsgegevens, with each date
+   - What to attach: the request, kept by Downlink; no reminder or reply
+   - Copy, "Open the complaint page", and "Mark complaint sent"
 
 ## Close and remove
 
@@ -124,9 +225,20 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-26. **dr-close** (DR-14, DR-15). Dialog over Requests. Close the request to Halcyon Gym: done or given up, a note, and, because it was a deletion, "Check again later" with In 6 months (4 May 2027), Pick a date, or No check.
-27. **dr-requests-closed** (DR-14, DR-15, DR-17). The list filtered to Closed: done, done with a check, and given up. Orbit Mobile open, closed as done after a deletion. Its history quotes what they kept by law. "Check again on 12 Jan 2027" with Change and Drop it, a line that the overview lists it from that day and the app does not notify while closed, and "Ask for a copy now". Reopen, and Remove in the danger color.
-28. **dr-confirm-remove** (DR-17). Dialog. Remove Orbit Mobile: what is deleted from Freeorbit, that backups made before today still hold it, that a sent letter is not unsent and the company is not contacted. Export first, Keep it, and Remove. The same dialog opens from Remove on every request panel and on Your list in Companies.
+26. **dr-close** (DR-14, DR-15). Dialog over Requests: close the request to Halcyon Gym.
+   - Done or given up, and a note
+   - For a deletion, "Check again later": 6 months, Pick a date, or No check
+27. **dr-requests-closed** (DR-14, DR-15, DR-17). The list filtered to Closed: done, done with a check, given up.
+   - Orbit Mobile, closed as done after a deletion
+   - The history quotes what they kept by law
+   - "Check again on 12 Jan 2027" with Change and Drop it
+   - The overview lists it from that day, with no notification
+   - "Ask for a copy now", Reopen, and Remove in danger red
+28. **dr-confirm-remove** (DR-17). Dialog: remove Orbit Mobile.
+   - What is deleted from Freeorbit; older backups still hold it
+   - A sent letter is not unsent, and the company is not contacted
+   - Export first, Keep it, and Remove
+   - It opens from every request panel and from Your list
 
 ## With the assistant
 
@@ -140,6 +252,17 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-29. **dr-requests-reply-ai** (DR-18). Kestrel Bank, answered in part, with the assistant open. The list narrows and puts each status under its name. "Is it complete?" sits beside What came. The user pasted the reply. The answer names what seems answered and what seems missing, and says it is a reading, the ticks are not changed, and the text is not kept.
-30. **dr-requests-rights-ai** (DR-19). Northwind Air at Wait, with the assistant open. Two suggested prompts for the step. The user asked whether a fee is allowed. The answer uses the GDPR and this request, and says it is not legal advice.
-31. **dr-requests-letter-ai** (DR-20). Streamly's letter, reworded. The panel shows the warning that rewording can change what the letter asks for in law, then the user's request. The reworded letter is above the user's own, with a line that it still names both requests and the deadline. "Use this", "Keep mine", and "Use the template".
+29. **dr-requests-reply-ai** (DR-18). Kestrel Bank, answered in part, with the assistant open.
+   - The list narrows, each status under its name
+   - "Is it complete?" beside What came; the user pasted the reply
+   - The answer names what seems answered and what seems missing
+   - It is a reading: ticks unchanged, text not kept
+30. **dr-requests-rights-ai** (DR-19). Northwind Air at Wait, with the assistant open.
+   - Two suggested prompts for the step
+   - The user asked whether a fee is allowed
+   - The answer uses the GDPR and this request, and is not legal advice
+31. **dr-requests-letter-ai** (DR-20). Streamly's letter, reworded.
+   - The panel warns rewording can change what the letter asks in law
+   - The reworded letter sits above the user's own
+   - A line says it still names both requests and the deadline
+   - "Use this", "Keep mine", and "Use the template"
