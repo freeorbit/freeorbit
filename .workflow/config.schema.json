@@ -1330,7 +1330,7 @@
     },
     "tracks": {
       "type": "object",
-      "description": "The quick, chunk, and area tracks that wf ready and wf done check. Default: {\"check\":\"\",\"fullCheck\":\"\",\"quickPaths\":[\"docs/**\",\"**/*.md\",\"tools/**\",\".claude/**\",\".opencode/**\",\".workflow/**\",\".github/**\"]}.",
+      "description": "The quick, chunk, and area tracks that wf ready and wf done check. Default: {\"check\":\"\",\"fullCheck\":\"\",\"quickPaths\":[\"docs/**\",\"**/*.md\",\"tools/**\",\".claude/**\",\".opencode/**\",\".workflow/**\",\".github/**\"],\"notQuick\":[\"docs/**/test-data/**\"]}.",
       "default": {
         "check": "",
         "fullCheck": "",
@@ -1342,6 +1342,9 @@
           ".opencode/**",
           ".workflow/**",
           ".github/**"
+        ],
+        "notQuick": [
+          "docs/**/test-data/**"
         ]
       },
       "properties": {
@@ -1366,6 +1369,13 @@
             ".opencode/**",
             ".workflow/**",
             ".github/**"
+          ]
+        },
+        "notQuick": {
+          "type": "array",
+          "description": "Paths inside the quick ones that still make a change a chunk, as do the story files. Default: [\"docs/**/test-data/**\"]. Why: A test-data spec is a doc, but the generator's stamp test reads it, so a one-cell edit there failed the full check (2026-11-10, Freeorbit PR #94); such a change takes the chunk track.",
+          "default": [
+            "docs/**/test-data/**"
           ]
         }
       },

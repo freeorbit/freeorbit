@@ -250,6 +250,8 @@ The quick, chunk, and area tracks that wf ready and wf done check.
 - **`tracks.fullCheck`**, default `""`. The project's whole check, for the chunk track, run before its pull request.
 - **`tracks.quickPaths`**, default `["docs/**","**/*.md","tools/**",".claude/**",".opencode/**",".workflow/**",".github/**"]`. A quick change stays within these paths; one that reaches further is a chunk.
   - Why: Docs, tools, and the workflow's own files change no story or screen, so a fix there needs no chunk start, review, or screen check; anything else is a chunk.
+- **`tracks.notQuick`**, default `["docs/**/test-data/**"]`. Paths inside the quick ones that still make a change a chunk, as do the story files.
+  - Why: A test-data spec is a doc, but the generator's stamp test reads it, so a one-cell edit there failed the full check (2026-11-10, Freeorbit PR #94); such a change takes the chunk track.
 
 ## check
 

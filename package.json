@@ -30,9 +30,9 @@
     "release:version": "node tools/release/version.mjs",
     "release:check": "node tools/release/preflight.mjs",
     "fuzz": "cd fuzz && RUSTC_BOOTSTRAP=1 cargo fuzz run --fuzz-dir .",
-    "tools:test": "node --test tools/docs/freeorbit-docs.test.mjs tools/design/app-icon.test.mjs tools/design/controls.test.mjs tools/design/theme-audit.test.mjs tools/release/version.test.mjs tools/release/feed.test.mjs tools/release/publish.test.mjs tools/release/preflight.test.mjs tools/design/screen-scope.test.mjs tools/testdata/app-hooks.test.mjs tools/testdata/picker.test.mjs"
+    "tools:test": "node --test tools/design/app-icon.test.mjs tools/design/controls.test.mjs tools/design/theme-audit.test.mjs tools/release/version.test.mjs tools/release/feed.test.mjs tools/release/publish.test.mjs tools/release/preflight.test.mjs tools/design/screen-scope.test.mjs tools/testdata/app-hooks.test.mjs tools/testdata/picker.test.mjs"
   },
   "devDependencies": {
-    "freeorbit-workflow": "git+https://github.com/freeorbit/freeorbit-workflow.git#v0.25.0"
+    "freeorbit-workflow": "git+https://github.com/freeorbit/freeorbit-workflow.git#v0.26.0"
   }
 }

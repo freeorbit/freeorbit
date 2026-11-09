@@ -13,9 +13,9 @@ use freeorbit_core::Core;
 
 use crate::TestDataPlugin;
 
-pub const SPEC_UPDATED: &str = "2026-11-06";
-pub const GENERATOR_UPDATED: &str = "2026-11-06";
-pub const SPEC_FINGERPRINT: &str = "26bcfd8ad58ae4b7";
+pub const SPEC_UPDATED: &str = "2026-11-09";
+pub const GENERATOR_UPDATED: &str = "2026-11-09";
+pub const SPEC_FINGERPRINT: &str = "904ee32951d23e11";
 
 pub fn plugin() -> TestDataPlugin {
     TestDataPlugin {
