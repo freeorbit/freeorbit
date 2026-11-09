@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-013](#dep-013) | Medium | rejected | Freeorbit still pinned kit v0.19.0 while its scripts call v0.20.0's commands | package.json |
 | [ERR-031](#err-031) | Low | rejected | The threat-model check reads Done as stepWords[0] | kit lib/docs/check.mjs checkThreatModel |
 | [MOD-127](#mod-127) | Low | verified | Freeorbit's config lists the moved design-test-data skill as a loose doc | .workflow/config.json:31 |
 | [MOD-130](#mod-130) | Low | verified | docs.loose still lists the deleted app-testing SKILL.md | .workflow/config.json:29 |
@@ -295,6 +296,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### DEP-013
+
+**Freeorbit still pinned kit v0.19.0 while its scripts call v0.20.0's commands**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-DEP |
+| Note | The pin moves to v0.20.0 in Freeorbit's PR, after the kit tag, as in every chunk. |
+| Found | 2026-11-09 |
+| Evidence | The pin was #v0.19.0 in the reviewed diff. |
+| Why it matters | prepare and check would call commands 0.19.0 does not have. |
+| Suggestion | Bump the pin before the merge. |
+| Decision | rejected 2026-11-09 (Ken) |
 
 ### ERR-031
 
