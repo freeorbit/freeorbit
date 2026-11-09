@@ -18,7 +18,7 @@ Each area has a row in this table and its own file in [build-order/](build-order
 
 ## Chunks
 
-What is left to build or check, by where it stands. A finished chunk moves to [chunks-done.md](chunks-done.md), with what it delivered. The detail is in [decisions.md](decisions.md) and the frames.
+What is left to build or check, by where it stands. A finished chunk moves to [chunks-done.md](chunks-done.md), with what it delivered. The detail is in [decisions](decisions/) and the frames.
 
 Status is one of the words below, and `pnpm doc:check` holds a row to its group. A chunk is In progress from its chunk start. It is Waiting when it is built and something about the chunk itself is left to check, named in Detail. It is Done when nothing is. A check that waits on real providers stays in [open-questions.md](open-questions.md), and does not hold a chunk at Waiting.
 

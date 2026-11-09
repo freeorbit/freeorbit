@@ -43,7 +43,7 @@ There is also a no-send mode. The new address is at one D12 Base provider that t
 - An edited subject with an emoji and an Arabic body are sent intact.
 - Selecting none finishes the phase.
 - In no-send mode, the user is given every selected address and the edited subject and body to copy. The emoji subject and the Arabic body copy out intact.
-- In no-send mode, the copied addresses match the manifest's selected set. Each selected contact appears once. Nobody is added, dropped, or listed twice, at 12 and at 500. For the contact with two emails, the email the card marks preferred is used, otherwise the first in the card (decided 2026-11-06, E2E-051).
+- In no-send mode, the copied addresses match the manifest's selected set. Each selected contact appears once. Nobody is added, dropped, or listed twice, at 12 and at 500. For the contact with two emails, the email the card marks preferred is used, otherwise the first in the card (E2E-051).
 - The Notify list shows each contact with an email once, including the contact with two emails, with the same email as above.
 - In no-send mode, no fake SMTP server receives a connection, and no message leaves the machine.
 - After the user says they told people, that record is kept, and it survives pause and restart (APP-20).

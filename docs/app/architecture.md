@@ -1,6 +1,6 @@
 # App architecture
 
-Step 3 for the app. It says how the shell is built, how a plugin plugs in, and where data lives. The folder layout is in [project-structure.md](project-structure.md). The Gmail plugin's own architecture is in [its architecture doc](../plugins/uplink/architecture.md). The agreed choices are dated rows in [decisions.md](../log/decisions.md).
+Step 3 for the app. It says how the shell is built, how a plugin plugs in, and where data lives. The folder layout is in [project-structure.md](project-structure.md). The Gmail plugin's own architecture is in [its architecture doc](../plugins/uplink/architecture.md). The agreed choices are dated rows in [decisions.md](../log/decisions/).
 
 The libraries below were chosen in Step 4, as the chunks that need them started. A library not listed here is still asked about before it is added to the project.
 

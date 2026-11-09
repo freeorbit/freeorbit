@@ -31,7 +31,7 @@ Hot reload works as usual. Close the window to stop. Each run starts from a fres
 
 `--archive` takes a profile name (`tiny`, `small`, `typical`, `large`, `huge`, `empty`), a fixture name (`takeout-truncated`, `takeout-no-mail`, and the others `pnpm try --files` lists), or a path to any archive.
 
-Because that folder is not your real one, the app also keeps its keychain entries apart: test folders use `freeorbit-test-<hash>` names (see [decisions](../log/decisions.md)).
+Because that folder is not your real one, the app also keeps its keychain entries apart: test folders use `freeorbit-test-<hash>` names (see [decisions](../log/decisions/)).
 
 ## Three kinds of test data
 

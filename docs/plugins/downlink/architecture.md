@@ -1,6 +1,6 @@
 # Downlink architecture
 
-Step 3 for Downlink. It says how the plugin is built on the app's plugin API, what it stores, how it works out a due date, and where its shipped data comes from. The app's side is in [the app architecture](../../app/architecture.md), and the folder rules in [project structure](../../app/project-structure.md). The stories are in [user-stories.md](user-stories.md). Agreed choices are in [decisions.md](../../log/decisions.md).
+Step 3 for Downlink. It says how the plugin is built on the app's plugin API, what it stores, how it works out a due date, and where its shipped data comes from. The app's side is in [the app architecture](../../app/architecture.md), and the folder rules in [project structure](../../app/project-structure.md). The stories are in [user-stories.md](user-stories.md). Agreed choices are in [decisions](../../log/decisions/).
 
 Downlink copies Uplink's shape. It needs no account, no network host, and no background job. Everything it does is local reads and writes to its own SQLite file, the shipped data, and links the user opens.
 
@@ -66,7 +66,7 @@ One SQLite file, with numbered migrations like Uplink's.
 
 - **Dates are calendar dates.** Every date is stored as `YYYY-MM-DD`, with no time and no zone. `dates.rs` adds months and days and finds the weekday, with its own small tested functions. It needs no date library.
 - **Today comes from the UI.** The page passes the user's local date with each read that depends on it. Tests pass a fixed date, so a test never depends on the clock.
-- **The month rule** (decided 2026-11-04). Day one is the day the company got the request. The due date is the same day number in the next month, or that month's last day. A Saturday or Sunday moves to Monday. Public holidays are not counted, and the rule in words says a holiday can add a day.
+- **The month rule** (D-ST-053). Day one is the day the company got the request. The due date is the same day number in the next month, or that month's last day. A Saturday or Sunday moves to Monday. Public holidays are not counted, and the rule in words says a holiday can add a day.
 - **Receipt.** Email and web form: the day sent, unless the user changes it. Post: the day the user enters, or the sent date plus the law file's `post_days`, marked as a guess.
 - **ID check** (DR-11). The deadline pauses on the day the company asked. It starts again from the day the proof went, by the law file's `id_rule`.
 - **Extension** (DR-10). The company's date is kept in the event. The due date is the earlier of that date and the law's cap, the original start plus `extension_months` more months by the same rule.
@@ -92,7 +92,7 @@ One TOML file per law in `data/laws/`, compiled in by `build.rs`, as Uplink's ca
 - **What it keeps.** Name, slug, email, web form, postal address, web address, the names in `runs`, the countries it is relevant to, and the record's quality. A record relevant to no covered country, and not to `all`, is noted as one the law may not reach (DR-03).
 - **Provenance.** The file names the source commit and the import date. Each entry's check date is that import date. The About text credits datarequests.org.
 - **Review.** A person spot-checks the output before it ships, as with the Uplink catalog.
-- **Running it.** Download the repository at a commit into a folder, then `cargo run -p freeorbit-companies -- --from <folder> --commit <sha> --date <YYYY-MM-DD>`. It leaves out churches and schools (decided 2026-11-05).
+- **Running it.** Download the repository at a commit into a folder, then `cargo run -p freeorbit-companies -- --from <folder> --commit <sha> --date <YYYY-MM-DD>`. It leaves out churches and schools (D-ST-059).
 - **Search** (DR-03) is in memory, by name and by `runs`, ignoring case and accents.
 - **Match** (DR-05) is by the registrable domain of the web address against a service's domains, then by name. It uses the `psl` crate Uplink already uses.
 - **Updates.** A newer list arrives with the app (APP-05). A request already sent keeps the contact it was sent to, because the request stores the letter and the address.
@@ -111,7 +111,7 @@ The plugin never sends anything (DR-08).
 
 ## Hand-over from Uplink
 
-APP-37 is the app's piece. GM-33 sends and DR-05 receives. All three are built in one chunk (decided 2026-11-04).
+APP-37 is the app's piece. GM-33 sends and DR-05 receives. All three are built in one chunk (D-ST-054).
 
 - **Declared.** A manifest declares what it `hands_over` and `takes`: a kind, here `services`, and its fields, here `name` and `domains`. A `takes` entry may name the plugins it takes from, here `uplink`.
 - **Pair rule.** Core offers and allows a hand-over only when the sender hands the kind over, the receiver takes it from that sender, and they share a field. An update that adds either line is held until the user accepts it (APP-05).
@@ -119,7 +119,7 @@ APP-37 is the app's piece. GM-33 sends and DR-05 receives. All three are built i
 - **Pass.** On approval, the dialog sends back each ticked item with the fields it showed. Core asks the sender again and refuses if any item changed, drops any undeclared field, and gives the receiving plugin a copy through a second trait method, once. Neither plugin gets the other's context.
 - **Receive.** Downlink adds each new service as a company, matched against the list, and records the hand-over. A service already on the list is not added twice.
 
-The two trait methods and the manifest lines are new in `crates/plugin-api` (decided 2026-11-04). They are the shape a sandboxed format would keep.
+The two trait methods and the manifest lines are new in `crates/plugin-api` (D-ST-055). They are the shape a sandboxed format would keep.
 
 ## Overview
 

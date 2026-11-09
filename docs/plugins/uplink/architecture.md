@@ -193,4 +193,4 @@ With AI on, `backend/src/assistant.rs` builds these tools:
 
 ## Follow-ups for Step 1
 
-The Takeout wording was accepted on 2026-10-28. GM-01 is bringing in a Takeout archive. GM-25 is removed and merged into it. GM-02 and GM-21 say the archive is a snapshot. The categorization and guide wording was accepted on 2026-10-29, and this file was brought in line with it the same day. The decisions are in [decisions.md](../../log/decisions.md).
+The Takeout wording was accepted on 2026-10-28. GM-01 is bringing in a Takeout archive. GM-25 is removed and merged into it. GM-02 and GM-21 say the archive is a snapshot. The categorization and guide wording was accepted on 2026-10-29, and this file was brought in line with it the same day. The decisions are in [decisions](../../log/decisions/).

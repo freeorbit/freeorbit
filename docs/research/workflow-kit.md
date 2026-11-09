@@ -250,9 +250,9 @@ Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every s
 
 ## Progress
 
-- **Done:** K0, K1, K2, K3a to K3g, K4a, K4b (kit v0.1.0 to v0.13.0, Freeorbit PRs #75 to #90).
-- **In progress:** K4c the union test and held lessons.
-- **Not started:** K4d decisions per area, K5 to K8.
+- **Done:** K0, K1, K2, K3a to K3g, K4a to K4c (kit v0.1.0 to v0.14.0, Freeorbit PRs #75 to #91).
+- **In progress:** K4d decisions per area: the format, pass 1, and pass 2 for workflow.
+- **Not started:** K4d pass 2 for app, uplink, downlink, stack, and design, one small chunk each; K5 to K8.
 
 ## K0 result
 

@@ -58,7 +58,12 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [log/e2e-runs.md](log/e2e-runs.md) | One row per end-to-end test run, with what it found after replay, to judge whether the `e2e-test` skill earns its cost. |
 | [log/troubleshooting.md](log/troubleshooting.md) | Every issue we hit, with the symptom, cause, and fix. Search it for the symptom before debugging. |
 | [log/efficiency-log.md](log/efficiency-log.md) | Real wasted effort, who corrected it, the change made, and whether it held. |
-| [log/decisions.md](log/decisions.md) | Agreed decisions, with the date and the reason. |
+| [log/decisions/app.md](log/decisions/app.md) | Decisions for the app shell, `D-APP-`, newest on top. |
+| [log/decisions/uplink.md](log/decisions/uplink.md) | Decisions for Uplink, `D-GM-`. |
+| [log/decisions/downlink.md](log/decisions/downlink.md) | Decisions for Downlink, `D-DR-`. |
+| [log/decisions/stack.md](log/decisions/stack.md) | Stack and architecture decisions, `D-ST-`. |
+| [log/decisions/design.md](log/decisions/design.md) | Design decisions, `D-DS-`. |
+| [log/decisions/workflow.md](log/decisions/workflow.md) | Workflow decisions, `D-WF-`. Superseded ones are in `log/decisions-closed/`. |
 
 ## Research
 

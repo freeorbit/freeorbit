@@ -1,6 +1,6 @@
 # Catalog tool
 
-The plan for `plugins/uplink/tools/catalog`, the maintainer tool that drafts and refreshes the service files in `plugins/uplink/data/services/`. It is not part of the app, and the plugin does not depend on it. Each run sends only the guides that are missing or outdated. The rules behind it are in [decisions.md](../../log/decisions.md).
+The plan for `plugins/uplink/tools/catalog`, the maintainer tool that drafts and refreshes the service files in `plugins/uplink/data/services/`. It is not part of the app, and the plugin does not depend on it. Each run sends only the guides that are missing or outdated. The rules behind it are in [decisions](../../log/decisions/).
 
 ## Flow
 
@@ -41,7 +41,7 @@ The model runs only in `model`, between `plan` and `apply`. Its whole system pro
 
 ## By category
 
-Built in chunk 35b (decided 2026-11-07). Each category asks only what fits it:
+Built in chunk 35b (D-GM-058). Each category asks only what fits it:
 
 | Category | Change email | Other emails | Unsubscribe and Delete account |
 | --- | --- | --- | --- |
@@ -236,12 +236,12 @@ Not measured: Haiku on a service with no guide yet.
 
 ## Guide tasks
 
-Built in chunk 34b (decided 2026-11-06, GM-16 and GM-34). A response keeps its top-level sections, sources, and `sign_in_email` as the Change email task, and adds:
+Built in chunk 34b (D-GM-059, GM-16 and GM-34). A response keeps its top-level sections, sources, and `sign_in_email` as the Change email task, and adds:
 
 - **`other_tasks`**: Other emails, Unsubscribe, and Delete account, once each. Each is `covered` with its own sections and sources, `not-in-sources` with none, or `unchanged` against the request's `current_tasks`. A covered task passes the Change email checks: sections, sources on the service's domains or a reason, and every page answering.
 - **`suggested`**: `change-email`, `unsubscribe`, or `none`. A guide naming another task is refused by the response shape, and the app falls back to the category for `none`.
 - **`help`**: the service's help page, on its domains, shown on a task not covered.
-- **The category from the mail kinds.** `scan` keeps each candidate's kinds, labels such as `receipt`, never subjects. A new service whose kinds settle a category under GM-14's rule gets it in the request, with no list, and a response that names another is refused. A candidate from a scan before chunk 34b has no kinds, so the model picks, until Ken scans again (decided 2026-11-07).
+- **The category from the mail kinds.** `scan` keeps each candidate's kinds, labels such as `receipt`, never subjects. A new service whose kinds settle a category under GM-14's rule gets it in the request, with no list, and a response that names another is refused. A candidate from a scan before chunk 34b has no kinds, so the model picks, until Ken scans again (D-GM-057).
 - **Rules 2.** The change raised `rules`, so every reviewed guide is outdated once and asked again.
 
 ## Task batch
