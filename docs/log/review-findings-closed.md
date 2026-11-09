@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-031](#err-031) | Low | rejected | The threat-model check reads Done as stepWords[0] | kit lib/docs/check.mjs checkThreatModel |
 | [MOD-127](#mod-127) | Low | verified | Freeorbit's config lists the moved design-test-data skill as a loose doc | .workflow/config.json:31 |
 | [MOD-130](#mod-130) | Low | verified | docs.loose still lists the deleted app-testing SKILL.md | .workflow/config.json:29 |
 | [STD-012](#std-012) | Info | accepted-risk | No boundary row for the test driver's inspector and /tmp state | kit lib/app/driver.mjs:35,52,91,232-235,540; docs/app/threat-model.md:24,45 |
@@ -294,6 +295,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### ERR-031
+
+**The threat-model check reads Done as stepWords[0]**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Low |
+| Confidence | Low |
+| Rule | CS-STATUS |
+| Note | stepWords[0] is Done by default and by rule; buildOrder.done is the done file's path, not a word. |
+| Found | 2026-11-09 |
+| Evidence | startsWith(stepWords[0]). |
+| Why it matters | Wrong if the first word is not the done word. |
+| Suggestion | Use another key. |
+| Decision | rejected 2026-11-09 (Ken) |
 
 ### MOD-127
 
