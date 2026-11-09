@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: acefd68 on 2026-11-10, diff, plus uncommitted changes.
+Last reviewed: 5845981 on 2026-11-10, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `5845981` and uncommitted, with the kit's K5b lanes | 2026-11-10 | diff |
 | `acefd68` and uncommitted, with the kit's question-pictures patch | 2026-11-10 | diff |
 | `657aef2` and uncommitted, with the kit's config reference | 2026-11-10 | diff |
 | `9b066fb` and uncommitted, with the kit's OpenCode skills fix | 2026-11-09 | diff |
@@ -70,6 +71,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-026](#test-026) | Low | fixed | The lane checks had no test through doc:check, nor for the waits skip or a missing contract row | kit test/lanes.test.mjs |
+| [CMT-033](#cmt-033) | Info | fixed | steps()'s doc comment sat above LANE_ASKS | kit lib/tracks.mjs |
+| [SEC-074](#sec-074) | Low | fixed | --agreed was accepted outside a lane's wf done | kit lib/tracks.mjs runTrack |
+| [MOD-143](#mod-143) | Low | fixed | Started lanes were the first two build-order groups by position | kit lib/lanes.mjs laneProblems |
+| [ERR-045](#err-045) | Low | fixed | A lane could wait on itself | kit lib/lanes.mjs laneProblems |
+| [ERR-044](#err-044) | Low | fixed | A Waits on cell of 'None.' or a dash read as a row name | kit lib/lanes.mjs waitsOn |
+| [ERR-043](#err-043) | Low | fixed | A lane named like an object key, such as 1-constructor, crashed wf ready | kit lib/tracks.mjs steps |
 | [MOD-142](#mod-142) | Info | fixed | The sheet address said localhost while the server binds 127.0.0.1 | kit lib/design/view.mjs viewAddress |
 | [ERR-042](#err-042) | Low | fixed | A launch.json holding a JSON array or null crashed init with a TypeError | kit lib/design/view.mjs withViewServer |
 | [TEST-025](#test-025) | Low | fixed | No test showed a bad launch.json stops init before any write | kit test/init.test.mjs |
@@ -400,6 +408,125 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-026
+
+**The lane checks had no test through doc:check, nor for the waits skip or a missing contract row**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit core/k5b-lanes before its commit. |
+| Found | 2026-11-10 |
+| Evidence | checkLanes ran only through laneProblems. |
+| Why it matters | A wiring regression would pass. |
+| Suggestion | Test each. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### CMT-033
+
+**steps()'s doc comment sat above LANE_ASKS**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in kit core/k5b-lanes before its commit. |
+| Found | 2026-11-10 |
+| Evidence | The new map went between the comment and its function. |
+| Why it matters | steps had no comment. |
+| Suggestion | Move it back. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### SEC-074
+
+**--agreed was accepted outside a lane's wf done**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-FAIL |
+| Note | Fixed in kit core/k5b-lanes before its commit. |
+| Found | 2026-11-10 |
+| Evidence | Any phase, track, or chunk took the flag. |
+| Why it matters | An agreement could be claimed where nothing checks it. |
+| Suggestion | Accept --agreed only with wf done chunk <lane>. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### MOD-143
+
+**Started lanes were the first two build-order groups by position**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in kit core/k5b-lanes before its commit. |
+| Found | 2026-11-10 |
+| Evidence | groups[0] and groups[1], untested for Waiting. |
+| Why it matters | A project's own groups would change the rule silently. |
+| Suggestion | Every group but the last, Not started, with a test for Waiting. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-045
+
+**A lane could wait on itself**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k5b-lanes before its commit. |
+| Found | 2026-11-10 |
+| Evidence | No check compared a wait with the row's own id. |
+| Why it matters | The lane could never start, and nothing said why. |
+| Suggestion | Fail a lane that waits on itself. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-044
+
+**A Waits on cell of 'None.' or a dash read as a row name**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k5b-lanes before its commit. |
+| Found | 2026-11-10 |
+| Evidence | The empty test was the exact word None. |
+| Why it matters | doc:check said a lane waits on 'None.', which no row has. |
+| Suggestion | Strip a trailing full stop, and read none, n/a, and dashes as empty. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-043
+
+**A lane named like an object key, such as 1-constructor, crashed wf ready**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k5b-lanes before its commit. |
+| Found | 2026-11-10 |
+| Evidence | LANE_ASKS[phase][lane] returned Object's own member, and spreading it threw. |
+| Why it matters | A typo in a lane name gave a TypeError instead of usage. |
+| Suggestion | Check the lane against lanes.names and use an own-property lookup. |
+| Decision | accepted 2026-11-10 (Ken) |
 
 ### MOD-142
 

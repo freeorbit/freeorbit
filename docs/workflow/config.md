@@ -259,6 +259,17 @@ The project's checks for wf check.
   - Why: Each project's checks differ by stack, so the kit runs the list and the project names its steps; slow ones wait for --all so a check while working stays quick.
 - **`check.logs`**, default `".cache/check"`. Where each step's output is saved.
 
+## lanes
+
+Lanes split one chunk so a front-end and a back-end developer build at once, against a shared contract.
+
+- **`lanes.names`**, default `["contract","fe","be","integration"]`. The lane names a chunk row may end in, such as 1-fe.
+  - Why: A contract first, then the front end and the back end at once, then integration: the order that lets two developers build one chunk without waiting on each other.
+- **`lanes.contract.file`**, default `""`. The contract file, such as an OpenAPI document; it has one writer at a time.
+- **`lanes.contract.check`**, default `""`. A shell command that fails when the contract is not valid; every lane's wf done runs it.
+- **`lanes.contract.mock`**, default `""`. A shell command that serves a mock of the contract from the synthetic test data, for the front-end lane.
+- **`lanes.contract.breaking`**, default `""`. A shell command that fails when the contract breaks the base branch's, such as a removed field; a breaking change needs both specialties' agreement.
+
 ## branches
 
 The branch rules the git hooks hold.
