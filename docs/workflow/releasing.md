@@ -1,6 +1,11 @@
+<!-- From the freeorbit-workflow kit's docs/workflow/releasing.md. Change this project's parts in place, between their wf:local lines; change the rest in the kit, then run wf docs sync. -->
 # Releasing
 
-How a version is made, from the version bump to a published GitHub release. The design and the reasons are in [architecture.md](../app/architecture.md#releases). The update host comes with chunk 19j.
+How a version is made, from the version bump to a published release.
+
+<!-- wf:local intro -->
+The design and the reasons are in [architecture.md](../app/architecture.md#releases). The update host comes with chunk 19j.
+<!-- /wf:local intro -->
 
 ## Branches
 
@@ -11,7 +16,10 @@ How a version is made, from the version bump to a published GitHub release. The 
 
 ## Make a release
 
-Run `/release`. The workflow kit's `release` skill walks the steps below, through `wf release` and `release` in `.workflow/config.json`, and stops for the owner's yes before each push, tag, and workflow run. Only the owner starts it. The steps stay here for a release by hand.
+Run `/release`. The workflow kit's `release` skill walks the steps, through `npx wf release` and `release` in `.workflow/config.json`, and stops for the owner's yes before each push, tag, and workflow run. Only the owner starts it.
+
+<!-- wf:local steps -->
+The steps stay here for a release by hand.
 
 1. Start a branch, such as `release/prepare-0-2-0` (a branch name has no dots), and set the version. It goes into every copy and Cargo.lock:
 
@@ -56,28 +64,32 @@ Run `/release`. The workflow kit's `release` skill walks the steps below, throug
    Then it publishes the draft. A release becomes GitHub's latest release, and a pre-release never does. Until the update host exists (chunk 19j), no copy updates itself.
 
 A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. Its notes are its own section if there is one, or else Unreleased, and its release page starts with a pre-release banner. Its draft is marked pre-release and has no `latest.json`, so it never reaches the update feed. Publish makes it a GitHub pre-release, installed by hand.
+<!-- /wf:local steps -->
 
 ## What a release waits on
 
+<!-- wf:local waits -->
 The open questions a release still waits on are under "Chunks 19c" in the open questions log: `pnpm doc:find "Chunks 19c" docs/log/open-questions.md`. Examples are the update host, a Windows run, and the rename. A pre-release goes ahead only once the owner accepts each one. A stable version waits until each is resolved.
+<!-- /wf:local waits -->
 
 ## Versions
 
-`pnpm release:check next` lists the versions that may follow the newest tag.
+`npx wf release next` lists the versions that may follow the newest tag.
 
 - **A pre-release line** starts at `X.Y.Z-rc.1` and counts up. The bump level is chosen when a line starts: below 1.0, minor for new features or anything that breaks, and patch for fixes only.
-- **A stable version** only promotes its own line. `0.2.0` needs a published `v0.2.0-rc.N`, and since that tag nothing a build reads may change but the version. Docs, agent files, root Markdown files, and `CHANGELOG.md` may change. Anything else needs another pre-release first.
+- **A stable version** only promotes its own line. `0.2.0` needs a published `v0.2.0-rc.N`, and since that tag nothing a build reads may change but the version. Docs, agent files, root Markdown files, and the changelog may change. Anything else needs another pre-release first.
 
 ## Release notes
 
-The notes are written for users, in the template at the top of `CHANGELOG.md`. `pnpm release:check` fails notes that break it.
+The notes are written for users, in the template at the top of `CHANGELOG.md`. The project's release check fails notes that break it.
 
 - **Order.** A summary of a sentence or two, then `### Before you update`, `### New`, `### Changed`, `### Fixed`, and `### Known issues`.
 - **Headings.** One with no entries is left out. At least one entry goes under New, Changed, or Fixed.
-- **Entries.** One may start with its area, such as `**Uplink:**`. Internal IDs and chunk names stay out.
+- **Entries.** One may start with its area, such as `**Settings:**`. Internal IDs and chunk names stay out.
 
 The `release` skill drafts them. It reads the commits since the last stable tag, looks up the stories they name, keeps only what users see, and shows the owner the draft before it writes it under `## Unreleased`. Each pre-release redrafts the same section, so the stable version's notes cover its whole line.
 
+<!-- wf:local more -->
 The release page adds the pre-release banner and the footer. The updater shows the changelog text alone, so the summary comes first.
 
 ## The app key
@@ -123,3 +135,4 @@ Each download the build relies on is checked against a hash (SEC-042).
 | The draft check, and publishing | Publish, started by hand |
 
 To repeat the CI build on this computer without installing anything, run it in an Ubuntu 24.04 container with the packages from `.github/workflows/build.yml`. The NSIS step fails on Ubuntu 22.04, see [troubleshooting.md](../log/troubleshooting.md).
+<!-- /wf:local more -->

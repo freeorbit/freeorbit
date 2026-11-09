@@ -10,31 +10,44 @@ Where each area stands is in [log/build-order.md](log/build-order.md): one row p
 
 ## Words we use
 
+<!-- wf:index words -->
 | Word | Meaning |
 | --- | --- |
-| Area | The app, or one plugin. Each area goes through the four steps on its own. |
-| Step | One of the [four steps](workflow/four-steps.md): stories, frames, architecture, implementation. |
-| Story | One thing a user wants, with an ID such as APP-04, GM-17, or DR-05, and acceptance lines that are the test. |
-| Chunk | One small piece of the build in Step 4.<br>• A few whole stories, built, tested, reviewed, and committed together<br>• A number and a title, such as "19h. Pin the build downloads" |
+| Area | One part of the product with its own stories, such as the app or a plugin. Each area goes through the four steps on its own. |
+| Step | One of the four steps: stories and flows, frames, architecture, implementation. |
+| Story | One thing a user wants, with an ID made from its area's prefix, such as APP-04, and acceptance lines that are the test. |
+| Chunk | One small piece of the build in Step 4: a few whole stories, built, tested, reviewed, and committed together, with a number and a title. |
+| Track | How much ceremony a change gets: quick, chunk, or area, from `wf ready` and `wf done`. |
 | Journey | One user's path through a plugin, which can be paused for days. |
 | Phase | One stage of a plugin's journey, such as Assess in Uplink or Wait in Downlink. |
+<!-- /wf:index words -->
 
 ## Workflow
 
+The workflow kit's docs, synced by `npx wf docs sync`:
+
+<!-- wf:index workflow -->
 | Doc | What it holds |
 | --- | --- |
-| [workflow/four-steps.md](workflow/four-steps.md) | The four steps, for the app and for each plugin, chunk start and end, and the check of stories against frames. |
-| [workflow/writing-docs.md](workflow/writing-docs.md) | Story format, flow format, IDs, and a new plugin's folder. |
-| [workflow/development.md](workflow/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
 | [workflow/ai-tools.md](workflow/ai-tools.md) | Shared Claude Code and OpenCode instructions, skills, generated agents, command adapters, and local handoffs. |
-| [workflow/test-data-process.md](workflow/test-data-process.md) | Building and testing with synthetic data only.<br>• `tools/testdata` is the only writer<br>• A stamp records when the spec and generator last changed<br>• A test fails when they drift |
-| [workflow/tools.md](workflow/tools.md) | Every outside tool the project needs.<br>• Why, and what breaks without it<br>• What an agent does when one is missing<br>• How to install it, and what works only on Linux |
-| [workflow/branches.md](workflow/branches.md) | Branch names, pull requests, squash merges, and the hooks that keep work off `main`. |
-| [workflow/releasing.md](workflow/releasing.md) | Release lines, the version bump, the changelog, tags, and the build workflow, from a bump to the installers. |
-| [workflow/testing-by-hand.md](workflow/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
-| [workflow/code-standards.md](workflow/code-standards.md) | The rules code is written and reviewed against: structure, naming, comments, size, security, and the severity scale. It grows only by findings Ken accepts. |
+| [workflow/asking.md](workflow/asking.md) | When an agent asks the role that owns a choice before making it, when it does not, and how it asks. |
+| [workflow/branches.md](workflow/branches.md) | Branch names, pull requests, squash merges, and the hooks that keep work off the base branch. |
+| [workflow/build-order.md](workflow/build-order.md) | How an area's build order is made and kept: chunks, the rules for their order, and each status word. |
+| [workflow/code-standards.md](workflow/code-standards.md) | The rules code is written and reviewed against, and the severity scale. It grows only by findings the reviewer accepts. |
 | [workflow/efficiency.md](workflow/efficiency.md) | The efficiency hypothesis and how it is tested. |
-| [workflow/asking.md](workflow/asking.md) | When an agent asks Ken before choosing, when it does not, and how it asks. |
+| [workflow/four-steps.md](workflow/four-steps.md) | The four steps for each area, the tracks, chunk start and end, and the check of stories against frames. |
+| [workflow/releasing.md](workflow/releasing.md) | Release lines, versions, release notes, and tags, from a bump to a published release. |
+| [workflow/test-data-process.md](workflow/test-data-process.md) | Building and testing with synthetic data only: one generator writes it, and a test fails when the spec and generator drift. |
+| [workflow/tools.md](workflow/tools.md) | Every outside program the workflow and the project need, why, what breaks without it, and what an agent does when one is missing. |
+| [workflow/writing-docs.md](workflow/writing-docs.md) | Story and flow formats, IDs, table cells, and the files a new area gets. |
+<!-- /wf:index workflow -->
+
+This project's own:
+
+| Doc | What it holds |
+| --- | --- |
+| [workflow/development.md](workflow/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
+| [workflow/testing-by-hand.md](workflow/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
 | [design/frames.md](design/frames.md) | The HTML design frames, the shared pieces and shell, one folder per area, the rendered PNGs, and each area's storyboard. |
 | [design/design-system.md](design/design-system.md) | The rules for every look: how screens are organized, every window size, tokens, type and color rules, the contrast bar, icons, what each piece holds, states, motion, and accessibility. |
 | [design/looks/breeze.md](design/looks/breeze.md) | The Breeze look, the default: its typeface and sizes, theme colors and measured contrast, corners, depth, icons, and how it draws each piece. |
@@ -44,26 +57,28 @@ Where each area stands is in [log/build-order.md](log/build-order.md): one row p
 
 Append-only records that grow every chunk. Never read one whole: `pnpm doc:find <ID, date, or heading>` prints just that entry, and grep finds a word inside one. `pnpm doc:facts` prints where things stand.
 
+<!-- wf:index logs -->
 | Doc | What it holds |
 | --- | --- |
-| [log/build-order.md](log/build-order.md) | Made at Step 3, used in Step 4: how a build order is made, each area's step status, and the chunks not finished yet, by where they stand. |
-| [log/build-order/app.md](log/build-order/app.md) | The app's build order: why its chunks come in this order, its map, and its History. |
-| [log/build-order/uplink.md](log/build-order/uplink.md) | Uplink's build order: why its chunks come in this order, its map, and its History. |
-| [log/build-order/downlink.md](log/build-order/downlink.md) | Downlink's build order: why its chunks come in this order, its map, and its History. |
-| [log/open-questions.md](log/open-questions.md) | Every question the app and its plugins have not settled, under the chunk it blocks. |
-| [log/questions-resolved.md](log/questions-resolved.md) | Open questions that are settled, with the date, kept so the reason behind a chunk is not lost. |
+| [log/build-order.md](log/build-order.md) | Each area's step status, and the chunks not finished yet, by where they stand. |
+| [log/build-order/app.md](log/build-order/app.md) | The app area's build order: why its chunks come in this order, its map, and its History. |
+| [log/build-order/uplink.md](log/build-order/uplink.md) | The uplink area's build order: why its chunks come in this order, its map, and its History. |
+| [log/build-order/downlink.md](log/build-order/downlink.md) | The downlink area's build order: why its chunks come in this order, its map, and its History. |
+| [log/open-questions.md](log/open-questions.md) | Every question not settled yet, under the chunk it blocks. |
+| [log/questions-resolved.md](log/questions-resolved.md) | Open questions that are settled, with the date, so the reason behind a chunk is not lost. |
 | [log/chunks-done.md](log/chunks-done.md) | Every finished chunk, with what it delivered. |
-| [log/review-findings-closed.md](log/review-findings-closed.md) | The full record of each closed review finding, looked up by ID. Written by the `code-review-ledger` skill. |
-| [log/review-findings.md](log/review-findings.md) | The code reviewer's findings, and the end-to-end tester's as `E2E-`, each with evidence, a rule, and Ken's verdict. Written by the `code-review-ledger` and `e2e-test` skills. |
-| [log/e2e-runs.md](log/e2e-runs.md) | One row per end-to-end test run, with what it found after replay, to judge whether the `e2e-test` skill earns its cost. |
-| [log/troubleshooting.md](log/troubleshooting.md) | Every issue we hit, with the symptom, cause, and fix. Search it for the symptom before debugging. |
+| [log/review-findings.md](log/review-findings.md) | The review's open and fixed findings, and the end-to-end tester's as `E2E-`, each with evidence, a rule, and the reviewer's verdict. |
+| [log/review-findings-closed.md](log/review-findings-closed.md) | The full record of each closed review finding, looked up by ID. |
+| [log/e2e-runs.md](log/e2e-runs.md) | One row per end-to-end test run, with what it found after replay, to judge whether it earns its cost. |
+| [log/troubleshooting.md](log/troubleshooting.md) | Every issue that took real debugging, with the symptom, cause, and fix. Search it before debugging a symptom. |
 | [log/efficiency-log.md](log/efficiency-log.md) | Real wasted effort, who corrected it, the change made, and whether it held. |
-| [log/decisions/app.md](log/decisions/app.md) | Decisions for the app shell, `D-APP-`, newest on top. |
-| [log/decisions/uplink.md](log/decisions/uplink.md) | Decisions for Uplink, `D-GM-`. |
-| [log/decisions/downlink.md](log/decisions/downlink.md) | Decisions for Downlink, `D-DR-`. |
-| [log/decisions/stack.md](log/decisions/stack.md) | Stack and architecture decisions, `D-ST-`. |
-| [log/decisions/design.md](log/decisions/design.md) | Design decisions, `D-DS-`. |
-| [log/decisions/workflow.md](log/decisions/workflow.md) | Workflow decisions, `D-WF-`. Superseded ones are in `log/decisions-closed/`. |
+| [log/decisions/app.md](log/decisions/app.md) | Decisions for the app area, `D-APP-`, newest on top. |
+| [log/decisions/uplink.md](log/decisions/uplink.md) | Decisions for the uplink area, `D-GM-`, newest on top. |
+| [log/decisions/downlink.md](log/decisions/downlink.md) | Decisions for the downlink area, `D-DR-`, newest on top. |
+| [log/decisions/stack.md](log/decisions/stack.md) | Decisions about stack, `D-ST-`, newest on top. Superseded ones are in `log/decisions-closed/`. |
+| [log/decisions/design.md](log/decisions/design.md) | Decisions about design, `D-DS-`, newest on top. Superseded ones are in `log/decisions-closed/`. |
+| [log/decisions/workflow.md](log/decisions/workflow.md) | Decisions about workflow, `D-WF-`, newest on top. Superseded ones are in `log/decisions-closed/`. |
+<!-- /wf:index logs -->
 
 ## Research
 

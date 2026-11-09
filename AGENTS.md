@@ -1,3 +1,4 @@
+<!-- From the freeorbit-workflow kit's docs/root/AGENTS.md. Change this project's parts in place, between their wf:local lines; change the rest in the kit, then run wf docs sync. -->
 # Ask when the choice is not yours
 
 On this machine, decide what you can from the repo, these rules, and the chat. When you cannot, ask the person whose role owns that choice, as Who decides below says, before you commit to it, in every chat, including planning and implementation.
@@ -8,11 +9,13 @@ On this machine, decide what you can from the repo, these rules, and the chat. W
 - **Show what a visual question is about.** A question about a frame, a screen, or an image comes with its picture. So does a picture sent for review, such as a new or redrawn frame.
   - Send the picture just before the question, so it stays in view while the question is open.
   - A comparison is one labelled picture, such as the frame on the left and the app on the right. Several questions share one labelled sheet.
-  - Make every picture you send with `pnpm design:annotate <spec>`. Each one gets a bar with its letter and frame name, and numbered boxes around what to look at: blue to look, red for a bug, amber for drift, green for fine, purple for new or changed.
+  - With the design plugin, make every picture you send with `npx wf design annotate <spec>`. Each one gets a bar with its letter and frame name, and numbered boxes around what to look at: blue to look, red for a bug, amber for drift, green for fine, purple for new or changed.
     - When nothing fits, add a kind under `design.kinds` in [.workflow/config.json](.workflow/config.json), never changing an existing one.
     - A frame's boxes come from its elements. The spec is in the kit's `design-frames` skill.
   - Each question says where to look, such as "sheet A, box 2". Option previews hold text only, so a layout choice can add a rough text sketch.
+<!-- wf:local asking-pictures -->
   - Where a browser pane is open beside the chat, also open the sheet's `.html` there from the `question-pictures` server in `.claude/launch.json`, so they can read the question and the pictures together.
+<!-- /wf:local asking-pictures -->
 - The full list of when to ask and when not is in [asking.md](docs/workflow/asking.md).
 - **Missing packages.** Never install a system package. Name what is missing, give the install command, and wait for the person at this computer, or ask when it would only make the job easier. The steps are in [tools.md](docs/workflow/tools.md#missing-packages).
 
@@ -42,11 +45,13 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 
 ## Rules
 
-- **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for the app and for each plugin. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea in [open-questions.md](docs/log/open-questions.md).
+- **Four steps.** Follow [four-steps.md](docs/workflow/four-steps.md), for each area on its own. A later step can send the work back to design. Do not pick a stack or architecture before Step 3. Log an early idea in [open-questions.md](docs/log/open-questions.md).
 - **Chunks.** Run the [chunk-start](docs/workflow/four-steps.md#chunk-start) and [chunk-end](docs/workflow/four-steps.md#chunk-end) steps. Ask once at the start, each question to the role that owns it, and do not build the part that depends on an answer. Chunk end runs the `code-review-ledger` skill before the commit proposal.
 - **No real personal data.** Development and tests use only the synthetic data from `tools/testdata`, following [test-data-process.md](docs/workflow/test-data-process.md).
 - **Code** follows [code-standards.md](docs/workflow/code-standards.md).
+<!-- wf:local design -->
 - **Design.** Frames and UI code follow [design-system.md](docs/design/design-system.md), the look's file in [looks/](docs/design/looks), and [theming.md](docs/design/theming.md). Draw and render frames with the `design-frames` skill.
+<!-- /wf:local design -->
 - **Branches.** Nothing is committed or pushed to `main`. Work goes on an `<area>/<slug>` branch and lands by pull request, as in [branches.md](docs/workflow/branches.md).
 - **Commits** follow the `commit` skill, and pull requests the `pull-request` skill. One yes covers a pull request and the push it needs; a merge needs its own yes.
 - **Issues.** An issue that took real debugging gets an entry in [troubleshooting.md](docs/log/troubleshooting.md) in the same change, including one fixed by a workaround or left open. Search the log before debugging a symptom that looks familiar.
@@ -56,10 +61,10 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
   - missing it costs someone's time or a wrong choice.
   - The asking rules above pass. A rule that a skill or a check brings in at the right moment can live in its doc.
 - **Search before you read.** Find the entry, then read only that.
-  - `pnpm doc:find <ID, date, or heading> [path]` prints each section, row, or bullet that starts with it. Grep for a word inside an entry.
+  - `npx wf doc:find <ID, date, or heading> [path]` prints each section, row, or bullet that starts with it. Grep for a word inside an entry.
   - A log in `docs/log/`: never read one whole. The one exception is the efficiency log, read whole at its check.
   - Any other doc: read it whole when you need how it fits together (a review, a design change, a debug that crosses sections), or you would search it three or more times. Above about 50 KB, read by section.
-  - For where the work stands, run `pnpm doc:facts`.
+  - For where the work stands, run `npx wf doc:facts`.
 - **Docs.** One topic per file. [writing-docs.md](docs/workflow/writing-docs.md) has the formats. After adding a doc, add its row to `docs/README.md`. When a step starts or finishes, update the area's row in the Areas table in `build-order.md`, and add a line to the History in its file in `docs/log/build-order/`.
 - **Agent configuration.** Claude Code and OpenCode share the instructions, skills, and agent prompts in this repo. Follow [ai-tools.md](docs/workflow/ai-tools.md) when changing them or switching tools mid-task.
 
@@ -69,11 +74,14 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 | --- | --- |
 | Agreed decision | `docs/log/decisions/<area or topic>.md`, added with `npx wf decision add`, cited by its ID |
 | Unresolved question | `docs/log/open-questions.md`, under the chunk it blocks |
-| App story or flow | `docs/app/user-stories.md`, `docs/app/user-flows.md` |
-| Plugin work | `docs/plugins/<plugin-id>/` |
-| App architecture and repo layout | `docs/app/architecture.md`, `docs/app/project-structure.md` |
-| Plugin architecture | `docs/plugins/<plugin-id>/architecture.md` |
+| Story or flow | the area's `user-stories.md` and `user-flows.md`, in its folder from `areas` in the config |
+| Area work | the area's folder |
+| Architecture | the area's `architecture.md` |
 | Raw research | a new file under `docs/research/` |
 | An issue we hit, with its cause and fix | `docs/log/troubleshooting.md` |
 | Real wasted effort, and the change it led to | `docs/log/efficiency-log.md` |
-| Synthetic test data for a plugin | `docs/plugins/<plugin-id>/test-data/`, one file per flow area with its rules beside its datasets, process in `docs/workflow/test-data-process.md` |
+| Synthetic test data for an area | the area's `test-data/` folder, one file per flow area with its rules beside its datasets, process in `docs/workflow/test-data-process.md` |
+
+<!-- wf:local notes -->
+The repo's layout goes in `docs/app/project-structure.md`, beside the app's architecture.
+<!-- /wf:local notes -->
