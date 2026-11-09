@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 5a639b4 on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: dd48acb on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `dd48acb` and uncommitted, with the kit's K7a2 security docs | 2026-11-09 | diff |
 | `5a639b4` and uncommitted, with the kit's K7a1 docs | 2026-11-09 | diff |
 | `a777023` and uncommitted, with the kit's K5a tracks | 2026-11-09 | diff |
 | `0be72f4` and uncommitted, with the kit's table-cell changes | 2026-11-09 | diff |
@@ -62,6 +63,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-029](#cmt-029) | Info | fixed | A synced doc with no parts said to edit its wf:local parts | kit lib/docsync.mjs render |
+| [MOD-139](#mod-139) | Info | fixed | The threat-model template's link only works one folder below docs | kit templates/threat-model.md |
+| [ERR-030](#err-030) | Low | fixed | The threat-model check passed silently with no Architecture column | kit lib/docs/check.mjs checkThreatModel |
+| [MOD-138](#mod-138) | Low | fixed | Freeorbit's local security part collapsed each SEC rule's date into one sentence | docs/workflow/code-standards.md security part |
 | [CMT-028](#cmt-028) | Info | fixed | The kit's tools table lost the Linux only link on systemd-run, and the picture rule assumed the design plugin | kit docs/workflow/tools.md, docs/root/AGENTS.md |
 | [NAME-012](#name-012) | Low | fixed | The index's decisions rows gave the closed folder as a repo path | kit lib/index.mjs logRows |
 | [MOD-137](#mod-137) | Info | fixed | The roles block was cut with a regex built from unescaped constants | kit lib/docsync.mjs planDocs |
@@ -356,6 +361,74 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### CMT-029
+
+**A synced doc with no parts said to edit its wf:local parts**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in kit core/k7a2-security before its commit. |
+| Found | 2026-11-09 |
+| Evidence | CLAUDE.md's header named wf:local lines it does not have. |
+| Why it matters | The header misled. |
+| Suggestion | Use 'Change it in the kit' wording for a doc without parts. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### MOD-139
+
+**The threat-model template's link only works one folder below docs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in kit core/k7a2-security before its commit. |
+| Found | 2026-11-09 |
+| Evidence | ../workflow/code-standards.md breaks at docs/threat-model.md. |
+| Why it matters | A project that puts it elsewhere gets a broken link. |
+| Suggestion | Say so in the template's first line. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-030
+
+**The threat-model check passed silently with no Architecture column**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k7a2-security before its commit. |
+| Found | 2026-11-09 |
+| Evidence | row.steps.Architecture ?? '' never matched when the column was missing or renamed. |
+| Why it matters | A project could pass doc:check without ever writing a threat model. |
+| Suggestion | Report an Areas table that has no Architecture column. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### MOD-138
+
+**Freeorbit's local security part collapsed each SEC rule's date into one sentence**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in kit core/k7a2-security before its commit. |
+| Found | 2026-11-09 |
+| Evidence | Per-rule (added ...) tags became 'the rest 2026-11-02 and 2026-11-03'. |
+| Why it matters | Which rule came in when, and from which finding, was lost. |
+| Suggestion | List each rule with its date and finding. |
+| Decision | accepted 2026-11-09 (Ken) |
 
 ### CMT-028
 

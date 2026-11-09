@@ -1,4 +1,4 @@
-<!-- From the freeorbit-workflow kit's docs/workflow/asking.md. Change this project's parts in place, between their wf:local lines; change the rest in the kit, then run wf docs sync. -->
+<!-- From the freeorbit-workflow kit's docs/workflow/asking.md. Change it in the kit, then run wf docs sync. -->
 # Asking
 
 When an agent asks before choosing, whom it asks, when it does not, and how it asks. The short rule is in [AGENTS.md](../../AGENTS.md).
