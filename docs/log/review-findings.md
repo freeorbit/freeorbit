@@ -37,7 +37,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-129](#mod-129) | Info | deferred | freeorbit.code-workspace is gitignored but still tracked | .gitignore:48, freeorbit.code-workspace:7 |
 | [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
@@ -55,6 +54,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-129](#mod-129) | Info | fixed | freeorbit.code-workspace is gitignored but still tracked | .gitignore:48, freeorbit.code-workspace:7 |
 | [MOD-132](#mod-132) | Info | fixed | release.commands repeat the paths the pnpm release scripts hold | .workflow/config.json:217-220, package.json:29-30 |
 | [MOD-131](#mod-131) | Info | fixed | The hooks' prepare builds, caches, and starts services in one untested body | tools/testdata/app-hooks.mjs:36-92 |
 | [CMT-027](#cmt-027) | Low | fixed | Both e2e-tester agents point at the deleted app-testing skill | .claude/agents/e2e-tester.md:24, .opencode/agents/e2e-tester.md:48 |
@@ -126,22 +126,6 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
-
-### MOD-129
-
-**freeorbit.code-workspace is gitignored but still tracked**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-09 |
-| Evidence | .gitignore lists freeorbit.code-workspace under Editor scratch, yet the file is tracked (git status ` M`) and its uncommitted edit adds the folder ../freeorbit-workflow. |
-| Why it matters | Ignoring a tracked file has no effect, so it keeps showing in diffs; the sibling folder exists on one machine only. |
-| Suggestion | Either git rm --cached the file and keep the ignore line, or keep it tracked and drop the ignore line and the machine-specific folder. |
-| Decision | Defer, Ken's own uncommitted edit outside K3e1, 2026-11-09. |
 
 ### MOD-110
 
@@ -346,6 +330,23 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-129
+
+**freeorbit.code-workspace is gitignored but still tracked**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed: freeorbit.code-workspace is untracked and ignored, so each person keeps their own. |
+| Found | 2026-11-09 |
+| Evidence | .gitignore lists freeorbit.code-workspace under Editor scratch, yet the file is tracked (git status ` M`) and its uncommitted edit adds the folder ../freeorbit-workflow. |
+| Why it matters | Ignoring a tracked file has no effect, so it keeps showing in diffs; the sibling folder exists on one machine only. |
+| Suggestion | Either git rm --cached the file and keep the ignore line, or keep it tracked and drop the ignore line and the machine-specific folder. |
+| Decision | Untrack it and keep the ignore line, 2026-11-09. |
 
 ### MOD-132
 
