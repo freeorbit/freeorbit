@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 9df6044 on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: 041d46f on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `041d46f` and uncommitted, with the kit's K7b1 init | 2026-11-09 | diff |
 | `9df6044` and uncommitted, with the kit's K7a3 scripts | 2026-11-09 | diff |
 | `dd48acb` and uncommitted, with the kit's K7a2 security docs | 2026-11-09 | diff |
 | `5a639b4` and uncommitted, with the kit's K7a1 docs | 2026-11-09 | diff |
@@ -64,6 +65,12 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-018](#test-018) | Low | fixed | The png short-circuit, the fenced-code skip, and init's refusals had no test | kit test/ |
+| [ERR-037](#err-037) | Low | fixed | A detached HEAD passed the tracks' branch check | kit lib/tracks.mjs onBranch |
+| [ERR-036](#err-036) | Low | fixed | ai.tools was not checked, and leftover OpenCode files went unreported | kit lib/init.mjs, lib/doctor.mjs |
+| [ERR-035](#err-035) | Low | fixed | init's starter files followed the answers when the project already had a config, and doubled ignore lines | kit lib/init.mjs writeStarter, withIgnore |
+| [ERR-034](#err-034) | Medium | fixed | A bad package.json or settings file stopped init after it had written the docs | kit lib/init.mjs writeStarter |
+| [SEC-068](#sec-068) | Medium | fixed | wf init could write outside the project from a path in the answers | kit lib/init.mjs answerProblems, writeStarter |
 | [TEST-017](#test-017) | Low | fixed | The shim, wf tools, the hooks command, and a bad protected pattern had no test | kit test/scripts.test.mjs |
 | [CMT-030](#cmt-030) | Info | fixed | branches.md did not say a new scope must be in the config before its branch | kit docs/workflow/branches.md |
 | [SEC-067](#sec-067) | Low | fixed | check.logs could point outside the project | kit lib/checks.mjs runChecks |
@@ -367,6 +374,108 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-018
+
+**The png short-circuit, the fenced-code skip, and init's refusals had no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit design/k7b1-init before its commit. |
+| Found | 2026-11-09 |
+| Evidence | Only frameFiles and findFrame were tested in png mode. |
+| Why it matters | A regression would pass. |
+| Suggestion | Test each. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-037
+
+**A detached HEAD passed the tracks' branch check**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit design/k7b1-init before its commit. |
+| Found | 2026-11-09 |
+| Evidence | git branch --show-current gives an empty name, which is not the base. |
+| Why it matters | Work could start with no branch. |
+| Suggestion | Fail an empty branch name. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-036
+
+**ai.tools was not checked, and leftover OpenCode files went unreported**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit design/k7b1-init before its commit. |
+| Found | 2026-11-09 |
+| Evidence | A typo or [] silently turned OpenCode off; switching to claude only left .opencode/ behind. |
+| Why it matters | OpenCode would load stale agents, or a team would lose its tool without a word. |
+| Suggestion | Check ai.tools in init and the doctor, and fail the doctor on leftover OpenCode files. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-035
+
+**init's starter files followed the answers when the project already had a config, and doubled ignore lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit design/k7b1-init before its commit. |
+| Found | 2026-11-09 |
+| Evidence | A kept config.json was ignored for the starter files; /node_modules did not match node_modules/. |
+| Why it matters | The new files could disagree with the kept config, and .gitignore got duplicates. |
+| Suggestion | Use the kept config, match ignore lines loosely, and report merges as merged. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-034
+
+**A bad package.json or settings file stopped init after it had written the docs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit design/k7b1-init before its commit. |
+| Found | 2026-11-09 |
+| Evidence | JSON.parse ran on existing files after the starter files were written. |
+| Why it matters | A failed init left a half-set-up project. |
+| Suggestion | Read and parse every existing file before the first write. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### SEC-068
+
+**wf init could write outside the project from a path in the answers**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-PATH |
+| Note | Fixed in kit design/k7b1-init before its commit. |
+| Found | 2026-11-09 |
+| Evidence | Area docs only had to start with docs/, and config paths were joined to the root unchecked. |
+| Why it matters | docs/../../x or an absolute log path would be written outside the clone. |
+| Suggestion | Refuse any absolute path or .. segment, in the answers and again before the first write. |
+| Decision | accepted 2026-11-09 (Ken) |
 
 ### TEST-017
 

@@ -34,11 +34,11 @@ Chunk 21 was built before 19: numbers name chunks, not the sequence.
 - **Fewest outside dependencies first.** A part that needs only local data comes before one that needs the network, an account, or a new library.
 - **Whole stories.** A chunk ships whole stories, and leaves pieces the next chunks reuse.
 - **A new library is asked about at the start of its chunk**, as the asking rules say. The chunk lists the ones it is likely to need.
-- **Test data with the chunk.** Each chunk adds the synthetic data its stories need, and tests and the product use that output. Real personal data is never used. The process is in [test-data-process.md](test-data-process.md).
+- **Test data with the chunk.** Each chunk adds the synthetic data its stories need, and tests and the product use that output. The process is in [test-data-process.md](test-data-process.md).
 
 <!-- wf:local rules -->
 - **App before plugins.** App pieces come before the plugins that need them. Every plugin needs the shell, the catalog, and the plugin lifecycle, and they produce the first ui-kit pieces.
-- **Stand-ins live in `tools/testdata`.** A mail server, a model, a tool server, an update feed, a sign-in, a file picker, or another computer gets its app-usable stand-in there. Each chunk adds scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases.
+- **Stand-ins live in `tools/testdata`.** A mail server, a model, a tool server, an update feed, a sign-in, a file picker, or another computer gets its app-usable stand-in there. Each chunk adds scenarios for new journey points, generator support for the spec's datasets, and fixtures the generator writes for edge cases. Real personal data is never used.
 - **Opt-in extras last.** Every story works with AI off, so the opt-in and a plugin's AI tools come after its journey is complete.
 <!-- /wf:local rules -->
 

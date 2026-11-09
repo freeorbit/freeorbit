@@ -107,7 +107,6 @@ The threat model, from `review.threatModel` in the config, says what is protecte
 - **SEC-MIN.** A model, a cloud service, or a tool server gets only the data its task needs, and only what the control the user pressed adds.
 - **SEC-STORE.** Files that hold user data, temp and staged copies included, can be read only by the user. A partial or staged copy of a user's data is removed when its job ends. Delete leaves nothing behind that the story says is gone.
 - **SEC-SUPPLY.** Only signed or pinned bytes run. A download is checked against its hash or signature before use, and a signing key is never in the repo. A build script does no network access.
-- **SEC-DATA.** No real personal data in the repo, in tests, or in fixtures. Test data follows [test-data-process.md](test-data-process.md).
 
 ### With a model
 
@@ -121,6 +120,7 @@ These hold when the product sends text to a language model.
 <!-- wf:local security -->
 How the kit's rules apply here, and the rules only this app has. 
 - **SEC-CMD.** Every Tauri command checks its plugin's approved manifest before it acts. Tauri capabilities and the CSP in `tauri.conf.json` allow no more than the app uses.
+- **SEC-DATA.** No real personal data in the repo, in tests, or in fixtures. Test data follows [test-data-process.md](test-data-process.md).
 - **SEC-WEBVIEW.** Text from outside the app, a model's reply included, is shown as text: no HTML sink, no link or image it chose. The webview cannot navigate away from the app or open a window, and a link opens in the browser only through the opener's allowed schemes (added 2026-11-06, STD-010).
 - **Here, the kit's rules mean:**
   - SEC-DEP includes RustSec, and `fuzz/Cargo.lock` keeps the parser versions the app ships, so it is scanned too (added 2026-11-03).

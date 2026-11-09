@@ -15,7 +15,7 @@ Where each area stands is in [log/build-order.md](log/build-order.md): one row p
 | --- | --- |
 | Area | One part of the product with its own stories, such as the app or a plugin. Each area goes through the four steps on its own. |
 | Step | One of the four steps: stories and flows, frames, architecture, implementation. |
-| Story | One thing a user wants, with an ID made from its area's prefix, such as APP-04, and acceptance lines that are the test. |
+| Story | One thing a user wants, with an ID of its area's prefix and a number, and acceptance lines that are the test. |
 | Chunk | One small piece of the build in Step 4: a few whole stories, built, tested, reviewed, and committed together, with a number and a title. |
 | Track | How much ceremony a change gets: quick, chunk, or area, from `wf ready` and `wf done`. |
 | Journey | One user's path through a plugin, which can be paused for days. |
@@ -37,7 +37,7 @@ The workflow kit's docs, synced by `npx wf docs sync`:
 | [workflow/efficiency.md](workflow/efficiency.md) | The efficiency hypothesis and how it is tested. |
 | [workflow/four-steps.md](workflow/four-steps.md) | The four steps for each area, the tracks, chunk start and end, and the check of stories against frames. |
 | [workflow/releasing.md](workflow/releasing.md) | Release lines, versions, release notes, and tags, from a bump to a published release. |
-| [workflow/test-data-process.md](workflow/test-data-process.md) | Building and testing with synthetic data only: one generator writes it, and a test fails when the spec and generator drift. |
+| [workflow/test-data-process.md](workflow/test-data-process.md) | Building and testing with synthetic data: a blind designer writes the spec, one generator makes it, and a test fails when they drift. |
 | [workflow/tools.md](workflow/tools.md) | Every outside program the workflow and the project need, why, what breaks without it, and what an agent does when one is missing. |
 | [workflow/writing-docs.md](workflow/writing-docs.md) | Story and flow formats, IDs, table cells, and the files a new area gets. |
 <!-- /wf:index workflow -->
