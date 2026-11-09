@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 041d46f on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: 9270de3 on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `9270de3` and uncommitted, with the kit's init fixes | 2026-11-09 | diff |
 | `041d46f` and uncommitted, with the kit's K7b1 init | 2026-11-09 | diff |
 | `9df6044` and uncommitted, with the kit's K7a3 scripts | 2026-11-09 | diff |
 | `dd48acb` and uncommitted, with the kit's K7a2 security docs | 2026-11-09 | diff |
@@ -65,6 +66,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-019](#test-019) | Low | fixed | Init's GitHub sync failing, roles lines with no email or handle, and the solo case had no test | kit test/init.test.mjs |
+| [CMT-031](#cmt-031) | Low | fixed | The admin bypass did not say it fits only an organization's repository | kit lib/defaults.mjs REASONS |
+| [SEC-069](#sec-069) | Medium | fixed | The ruleset's admin bypass was 'always', wider than merging a sole reviewer's pull request | kit lib/github.mjs ruleset |
 | [TEST-018](#test-018) | Low | fixed | The png short-circuit, the fenced-code skip, and init's refusals had no test | kit test/ |
 | [ERR-037](#err-037) | Low | fixed | A detached HEAD passed the tracks' branch check | kit lib/tracks.mjs onBranch |
 | [ERR-036](#err-036) | Low | fixed | ai.tools was not checked, and leftover OpenCode files went unreported | kit lib/init.mjs, lib/doctor.mjs |
@@ -374,6 +378,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-019
+
+**Init's GitHub sync failing, roles lines with no email or handle, and the solo case had no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit core/k7b-init-fixes before its commit. |
+| Found | 2026-11-09 |
+| Evidence | Only the PR template path was checked. |
+| Why it matters | A failure would pass unseen, and init returned 0 on a GitHub problem. |
+| Suggestion | Test each, and make init return 1 on a GitHub problem. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### CMT-031
+
+**The admin bypass did not say it fits only an organization's repository**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Low |
+| Rule | CS-CMT |
+| Note | Fixed in kit core/k7b-init-fixes before its commit. |
+| Found | 2026-11-09 |
+| Evidence | The OrganizationAdmin actor exists only for an organization. |
+| Why it matters | A user-owned repository would refuse the ruleset without a reason. |
+| Suggestion | Say so in the setting's reason. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### SEC-069
+
+**The ruleset's admin bypass was 'always', wider than merging a sole reviewer's pull request**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-MIN |
+| Note | Fixed in kit core/k7b-init-fixes before its commit. |
+| Found | 2026-11-09 |
+| Evidence | bypass_mode always let an org admin push to main and skip every rule. |
+| Why it matters | All protection on main dropped for admins, not only the self-approval gap. |
+| Suggestion | Use bypass_mode pull_request, and narrow Atlas's live ruleset the same way. |
+| Decision | accepted 2026-11-09 (Ken) |
 
 ### TEST-018
 
