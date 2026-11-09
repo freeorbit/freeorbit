@@ -81,7 +81,7 @@ The one place for every question the app and its plugins have not settled: desig
 - **Downlink: the date field.** "Sent on" uses the system date picker, which shows dates in the desktop's own format, not "4 Nov 2026" as the frames do (2026-11-05). A themed date field would be a new ui-kit piece.
 - **Downlink: legal reading.** The request, reminder, and complaint letters, and each law's deadline rule, need a careful reading against the law text and the regulators' guidance before they ship. The research is in [data-requests.md](../research/data-requests.md).
 - **Downlink: deadlines while the app is closed.** The overview shows what is late when it opens (DR-01), but nothing tells the user while the app is closed. A calendar file per due date, a desktop notification from a background helper, or nothing more. A background helper is an app change, so it is Step 3 for the app.
-- **Downlink: counting the month.** Weekends move a due date to Monday, and holidays are not counted in the first pass (D-ST-053). The legal reading still confirms how the EU regulators and the ICO count it.
+- **Downlink: counting the month.** Weekends move a due date to Monday, and holidays are not counted in the first pass (D-DR-029). The legal reading still confirms how the EU regulators and the ICO count it.
 - **The estimate in GM-02.** It counts sender domains before the full scan, so it is not what GM-13 finds: 27 against 22 on the enumerated mailbox (2026-11-02). How wrong it may be waits until real archives measure it.
 
 ## Testing with real providers (deferred)
