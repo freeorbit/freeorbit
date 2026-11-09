@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 9270de3 on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: 0ebf9a4 on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `0ebf9a4` and uncommitted, with the kit's stack-web adapter | 2026-11-09 | diff |
 | `9270de3` and uncommitted, with the kit's init fixes | 2026-11-09 | diff |
 | `041d46f` and uncommitted, with the kit's K7b1 init | 2026-11-09 | diff |
 | `9df6044` and uncommitted, with the kit's K7a3 scripts | 2026-11-09 | diff |
@@ -66,6 +67,12 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-020](#test-020) | Low | fixed | The page picker and db had no test, and phone rendering was lost across commands | kit lib/app/driver.mjs connectChromium, test/app.test.mjs |
+| [ERR-038](#err-038) | Low | fixed | A failed web start left units running, and go swallowed page errors | kit lib/app/driver.mjs startWeb, navigate, webProcessRssMb |
+| [SEC-073](#sec-073) | Low | fixed | The page picker matched an origin by prefix and fell back to any http page | kit lib/app/driver.mjs connectChromium |
+| [SEC-072](#sec-072) | Low | fixed | The browser profile under /tmp was not checked as the user's own | kit lib/app/driver.mjs startWeb |
+| [SEC-071](#sec-071) | Medium | fixed | The driver could attach to another Chromium on the debugging port | kit lib/app/driver.mjs startWeb, chromiumArgs |
+| [SEC-070](#sec-070) | Medium | fixed | The web kind's db ran any SQL and psql backslash commands, with the address in argv | kit lib/app/driver.mjs db |
 | [TEST-019](#test-019) | Low | fixed | Init's GitHub sync failing, roles lines with no email or handle, and the solo case had no test | kit test/init.test.mjs |
 | [CMT-031](#cmt-031) | Low | fixed | The admin bypass did not say it fits only an organization's repository | kit lib/defaults.mjs REASONS |
 | [SEC-069](#sec-069) | Medium | fixed | The ruleset's admin bypass was 'always', wider than merging a sole reviewer's pull request | kit lib/github.mjs ruleset |
@@ -378,6 +385,108 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-020
+
+**The page picker and db had no test, and phone rendering was lost across commands**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit stack-web/k7b2-adapter before its commit. |
+| Found | 2026-11-09 |
+| Evidence | The size step set mobile from the width, each new connection set it off. |
+| Why it matters | A phone check after size mobile rendered as desktop in the next command. |
+| Suggestion | Pure functions with tests, and the same mobile rule on every connection. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### ERR-038
+
+**A failed web start left units running, and go swallowed page errors**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit stack-web/k7b2-adapter before its commit. |
+| Found | 2026-11-09 |
+| Evidence | A throw after starting servers left them up; navigate caught every error; a stopped unit read as NaN MB. |
+| Why it matters | Stray units, and a go that hid a thrown page. |
+| Suggestion | Stop what a failed start began, keep page errors, and read a stopped unit as 0. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### SEC-073
+
+**The page picker matched an origin by prefix and fell back to any http page**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | SEC-TRUST |
+| Note | Fixed in kit stack-web/k7b2-adapter before its commit. |
+| Found | 2026-11-09 |
+| Evidence | startsWith(origin) matched :51730, and the fallback took any http page. |
+| Why it matters | Steps could run on the wrong page or a foreign site. |
+| Suggestion | Match the exact origin, with no fallback. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### SEC-072
+
+**The browser profile under /tmp was not checked as the user's own**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-PATH |
+| Note | Fixed in kit stack-web/k7b2-adapter before its commit. |
+| Found | 2026-11-09 |
+| Evidence | mkdirSync accepted an existing folder of any owner or mode. |
+| Why it matters | Another user could plant a profile there. |
+| Suggestion | Create it owner-only and refuse one another user owns. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### SEC-071
+
+**The driver could attach to another Chromium on the debugging port**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | SEC-TRUST |
+| Note | Fixed in kit stack-web/k7b2-adapter before its commit. |
+| Found | 2026-11-09 |
+| Evidence | Nothing checked the port was free, and the address was not pinned to loopback. |
+| Why it matters | The person's own Chromium on that port would be driven with their real profile. |
+| Suggestion | Refuse to start when the port answers, and bind it to 127.0.0.1. |
+| Decision | accepted 2026-11-09 (Ken) |
+
+### SEC-070
+
+**The web kind's db ran any SQL and psql backslash commands, with the address in argv**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | SEC-INJECT |
+| Note | Fixed in kit stack-web/k7b2-adapter before its commit. |
+| Found | 2026-11-09 |
+| Evidence | psql url -c sql: no read-only guard, \! runs a shell, the address showed in the process list. |
+| Why it matters | An agent meant to look could change data or run a shell. |
+| Suggestion | Read-only transactions, SQL only, the address through PGDATABASE. |
+| Decision | accepted 2026-11-09 (Ken) |
 
 ### TEST-019
 
