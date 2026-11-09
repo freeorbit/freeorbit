@@ -250,9 +250,9 @@ Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every s
 
 ## Progress
 
-- **Done:** K0, K1, K2, K3a to K3g (kit v0.1.0 to v0.11.0, Freeorbit PRs #75 to #88).
-- **In progress:** K4a guards.
-- **Not started:** K4b to K8.
+- **Done:** K0, K1, K2, K3a to K3g, K4a (kit v0.1.0 to v0.12.1, Freeorbit PRs #75 to #89).
+- **In progress:** K4b team gates.
+- **Not started:** K4c to K8.
 
 ## K0 result
 
