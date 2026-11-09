@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 657aef2 on 2026-11-10, diff, plus uncommitted changes.
+Last reviewed: acefd68 on 2026-11-10, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `acefd68` and uncommitted, with the kit's question-pictures patch | 2026-11-10 | diff |
 | `657aef2` and uncommitted, with the kit's config reference | 2026-11-10 | diff |
 | `9b066fb` and uncommitted, with the kit's OpenCode skills fix | 2026-11-09 | diff |
 | `0ebf9a4` and uncommitted, with the kit's stack-web adapter | 2026-11-09 | diff |
@@ -69,6 +70,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-142](#mod-142) | Info | fixed | The sheet address said localhost while the server binds 127.0.0.1 | kit lib/design/view.mjs viewAddress |
+| [ERR-042](#err-042) | Low | fixed | A launch.json holding a JSON array or null crashed init with a TypeError | kit lib/design/view.mjs withViewServer |
+| [TEST-025](#test-025) | Low | fixed | No test showed a bad launch.json stops init before any write | kit test/init.test.mjs |
 | [TEST-024](#test-024) | Info | fixed | A top-level $schema had no unknownKeys test | kit lib/config.mjs unknownKeys |
 | [TEST-023](#test-023) | Low | fixed | Nothing checked that real configs pass the schema | kit lib/configdoc.mjs, test/settings.test.mjs |
 | [ERR-041](#err-041) | Low | fixed | wf design check passed with no pictures, and read whole files or threw on a folder | kit lib/design/index.mjs checkPictures |
@@ -396,6 +400,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-142
+
+**The sheet address said localhost while the server binds 127.0.0.1**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in kit design/question-pictures before its commit. |
+| Found | 2026-11-10 |
+| Evidence | localhost can resolve to IPv6 only. |
+| Why it matters | The printed address could fail to load. |
+| Suggestion | Print 127.0.0.1. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-042
+
+**A launch.json holding a JSON array or null crashed init with a TypeError**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit design/question-pictures before its commit. |
+| Found | 2026-11-10 |
+| Evidence | JSON.parse succeeded, then launch.version ??= threw. |
+| Why it matters | The error named no file. |
+| Suggestion | Refuse a value that is not an object with a configurations list, naming the file. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### TEST-025
+
+**No test showed a bad launch.json stops init before any write**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit design/question-pictures before its commit. |
+| Found | 2026-11-10 |
+| Evidence | The new launch.json merge had no failure test. |
+| Why it matters | A regression could leave a half-written project. |
+| Suggestion | Test a malformed launch.json. |
+| Decision | accepted 2026-11-10 (Ken) |
 
 ### TEST-024
 
