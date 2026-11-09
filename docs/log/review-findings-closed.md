@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [STD-013](#std-013) | Info | rejected | The question-pictures port is fixed at 8765 with no conflict handling | kit lib/design/view.mjs |
 | [DEP-014](#dep-014) | Info | rejected | workflow-init runs the kit from a tag, which can move | kit plugins/core/skills/workflow-init/SKILL.md |
 | [MOD-140](#mod-140) | Medium | rejected | The kit's AGENTS.md data slot has no closing marker | kit docs/root/AGENTS.md |
 | [DEP-013](#dep-013) | Medium | rejected | Freeorbit still pinned kit v0.19.0 while its scripts call v0.20.0's commands | package.json |
@@ -298,6 +299,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### STD-013
+
+**The question-pictures port is fixed at 8765 with no conflict handling**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Info |
+| Confidence | Low |
+| Rule | CS-MOD |
+| Note | Left as is: one fixed port is enough for one project's sheets. |
+| Found | 2026-11-10 |
+| Evidence | Another server on 8765 would block it. |
+| Why it matters | The sheet would not open. |
+| Suggestion | Make the port a setting. |
+| Decision | rejected 2026-11-10 (Ken) |
 
 ### DEP-014
 
