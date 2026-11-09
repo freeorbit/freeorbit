@@ -224,5 +224,10 @@
       "sign": "release.yml",
       "publish": "publish.yml"
     }
+  },
+  "github": {
+    "plan": "free",
+    "public": false,
+    "prTemplate": true
   }
 }

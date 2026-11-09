@@ -24,6 +24,7 @@ const STEPS = [
   { name: "version", command: "pnpm release:version check" },
   { name: "tools", command: "pnpm tools:test" },
   { name: "screen list", command: "pnpm --silent screens --check" },
+  { name: "github files", command: "npx wf github check" },
   { name: "controls", command: "pnpm --silent design:controls" },
   { name: "look values", command: "pnpm --silent design:looks" },
 ];
