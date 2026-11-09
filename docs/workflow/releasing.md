@@ -11,7 +11,7 @@ How a version is made, from the version bump to a published GitHub release. The 
 
 ## Make a release
 
-Run `/release`. The `release` skill walks the steps below and stops for the owner's yes before each push, tag, and workflow run. Only the owner starts it. The steps stay here for a release by hand.
+Run `/release`. The workflow kit's `release` skill walks the steps below, through `wf release` and `release` in `.workflow/config.json`, and stops for the owner's yes before each push, tag, and workflow run. Only the owner starts it. The steps stay here for a release by hand.
 
 1. Start a branch, such as `release/prepare-0-2-0` (a branch name has no dots), and set the version. It goes into every copy and Cargo.lock:
 
@@ -56,6 +56,10 @@ Run `/release`. The `release` skill walks the steps below and stops for the owne
    Then it publishes the draft. A release becomes GitHub's latest release, and a pre-release never does. Until the update host exists (chunk 19j), no copy updates itself.
 
 A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. Its notes are its own section if there is one, or else Unreleased, and its release page starts with a pre-release banner. Its draft is marked pre-release and has no `latest.json`, so it never reaches the update feed. Publish makes it a GitHub pre-release, installed by hand.
+
+## What a release waits on
+
+The open questions a release still waits on are under "Chunks 19c" in the open questions log: `pnpm doc:find "Chunks 19c" docs/log/open-questions.md`. Examples are the update host, a Windows run, and the rename. A pre-release goes ahead only once the owner accepts each one. A stable version waits until each is resolved.
 
 ## Versions
 

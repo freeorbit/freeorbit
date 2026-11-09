@@ -250,9 +250,9 @@ Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every s
 
 ## Progress
 
-- **Done:** K0, K1, K2, K3a, K3b, K3c, K3d, K3e1, K3e2, K3e3 (kit v0.1.0 to v0.9.1, Freeorbit PRs #75 to #85).
-- **In progress:** K3f e2e.
-- **Not started:** K3g to K8.
+- **Done:** K0, K1, K2, K3a to K3f (kit v0.1.0 to v0.10.1, Freeorbit PRs #75 to #86).
+- **In progress:** K3g release, the last module.
+- **Not started:** K4 to K8.
 
 ## K0 result
 

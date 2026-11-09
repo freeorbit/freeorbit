@@ -5,14 +5,15 @@
     "testdata@freeorbit-workflow": true,
     "design@freeorbit-workflow": true,
     "stack-tauri-rust@freeorbit-workflow": true,
-    "e2e@freeorbit-workflow": true
+    "e2e@freeorbit-workflow": true,
+    "release@freeorbit-workflow": true
   },
   "extraKnownMarketplaces": {
     "freeorbit-workflow": {
       "source": {
         "source": "github",
         "repo": "freeorbit/freeorbit-workflow",
-        "ref": "v0.10.1"
+        "ref": "v0.11.0"
       }
     }
   }
