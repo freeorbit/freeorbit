@@ -250,9 +250,16 @@ Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every s
 
 ## Progress
 
-- **Done:** K0, K1, K2, K3a to K3g, K4a to K4c (kit v0.1.0 to v0.14.0, Freeorbit PRs #75 to #91).
-- **In progress:** K4d decisions per area: the format, pass 1, and pass 2 for workflow.
-- **Not started:** K4d pass 2 for app, uplink, downlink, stack, and design, one small chunk each; K5 to K8.
+Updated 2026-11-10. The kit is at v0.24.0; Freeorbit and Atlas NX both install it.
+
+- **Done.**
+  - K0 to K4d: the spike, core, roles, every module, guards, team gates, the union test, and decisions per area (kit v0.1.0 to v0.16.0, Freeorbit PRs #75 to #94).
+  - K5a tracks: quick, chunk, and area, with `wf ready` and `wf done` (v0.17.0).
+  - K7a, the generic parts Freeorbit still held: the build order, tools, releasing, and AGENTS.md docs, the generated index tables (v0.18.0), the security rules and threat-model template (v0.19.0), and `wf tools`, `wf check`, and `wf hooks` (v0.20.0).
+  - K7b: `wf init`, `wf doctor`, and their skills, PNG frames from a design tool, and `ai.tools` (v0.21.0, v0.22.0); the `stack-web` adapter (v0.23.0); OpenCode skills from the enabled plugins only (v0.23.1); a schema and reference doc for every setting, and the PNG frame process (v0.24.0).
+  - The second project: Atlas NX (`Atlasnx-Pty-Ltd/atlas-nx`), a web app, was set up by `/workflow-init` on 2026-11-09. Its run found the gaps v0.22.0 and v0.24.0 closed.
+- **Parked.** K6 slots (Ken, 2026-11-09), while the tracker and Figma are talked through with the team. The tracker code (K6a) is in a stash on the kit's `core/k6a-tracker`; its findings need new IDs when it resumes.
+- **Next.** K5b lanes, with Atlas NX's team: a front-end and a back-end developer working one chunk in two lanes against a contract. Then K8, Freeorbit dropping its last local copies.
 
 ## K0 result
 
@@ -273,8 +280,7 @@ Run 2026-11-08 with a local kit at `~/Documents/gits/freeorbit-workflow`: one `c
 
 What the proposal does not settle yet. Each blocks the chunk named.
 
-- **K1: how OpenCode finds the kit on another machine.** K0 used an absolute path, which only works on this computer. OpenCode also takes `~/` paths and HTTP skill catalogs. Options are a fixed checkout path such as `~/.local/share/freeorbit-workflow`, Claude Code's plugin cache, or a catalog the kit publishes.
-- **K1: kit repo licence and visibility.** Its name is `freeorbit-workflow` (Ken, 2026-11-08). Public or private is open. Private on the free plan cannot protect a branch.
+- **K1, settled.** OpenCode finds the kit through `node_modules`, installed from the public MIT repo pinned to a tag.
 - **K5: first contract format.** GraphQL, OpenAPI, or typed bindings, chosen by the next project's stack. Only that one gets a mock and a check first.
-- **K6: which tracker first.** GitHub Issues fits the existing `gh` use. Linear or Jira would come from a team's choice at init.
-- **K7: second stack adapter.** Which stack the first other project uses, so its adapter is the one built and tested.
+- **K6: which tracker first, parked.** GitHub Issues and Linear are both built on stubs, Ken wants user stories synced for the client too, and Figma waits on the designer.
+- **K7, settled.** The second stack is a web app (Atlas NX), and its adapter is `stack-web`.
