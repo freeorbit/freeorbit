@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-014](#dep-014) | Info | rejected | workflow-init runs the kit from a tag, which can move | kit plugins/core/skills/workflow-init/SKILL.md |
+| [MOD-140](#mod-140) | Medium | rejected | The kit's AGENTS.md data slot has no closing marker | kit docs/root/AGENTS.md |
 | [DEP-013](#dep-013) | Medium | rejected | Freeorbit still pinned kit v0.19.0 while its scripts call v0.20.0's commands | package.json |
 | [ERR-031](#err-031) | Low | rejected | The threat-model check reads Done as stepWords[0] | kit lib/docs/check.mjs checkThreatModel |
 | [MOD-127](#mod-127) | Low | verified | Freeorbit's config lists the moved design-test-data skill as a loose doc | .workflow/config.json:31 |
@@ -296,6 +298,40 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### DEP-014
+
+**workflow-init runs the kit from a tag, which can move**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | SEC-SUPPLY |
+| Note | Kit tags are never moved, the same as every pin in package.json and the plugin settings. |
+| Found | 2026-11-09 |
+| Evidence | npx --package git+...#<tag>. |
+| Why it matters | A moved tag would run other code. |
+| Suggestion | Pin by commit hash. |
+| Decision | rejected 2026-11-09 (Ken) |
+
+### MOD-140
+
+**The kit's AGENTS.md data slot has no closing marker**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Medium |
+| Confidence | Low |
+| Rule | CS-MOD |
+| Note | A kit doc carries only the opening wf:local line by design; sync writes the closing one. |
+| Found | 2026-11-09 |
+| Evidence | Only <!-- wf:local data --> is in the template. |
+| Why it matters | A sync might garble the part. |
+| Suggestion | Close the slot. |
+| Decision | rejected 2026-11-09 (Ken) |
 
 ### DEP-013
 

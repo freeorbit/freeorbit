@@ -1,9 +1,11 @@
 <!-- From the freeorbit-workflow kit's docs/workflow/test-data-process.md. Change this project's parts in place, between their wf:local lines; change the rest in the kit, then run wf docs sync. -->
 # Test data
 
-How the project is developed and tested without anyone's real data. It applies to every area.
+How the project's synthetic test data is designed, made, and kept in step with the stories. It applies to every area that uses it.
 
 <!-- wf:local intro -->
+Freeorbit is developed and tested without anyone's real data, in every area.
+
 The Gmail plugin, now Uplink, is the first user: it reads a whole mailbox, so a real one must never be the test case. Freeorbit's areas are the app and each plugin, and an area's docs folder is `docs/app` or `docs/plugins/<plugin-id>`.
 <!-- /wf:local intro -->
 
