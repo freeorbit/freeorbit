@@ -19,19 +19,91 @@ permissions:
     effect: allow
   - action: read
     resource: "*.env"
-    effect: ask
+    effect: deny
   - action: read
     resource: "*.env.*"
-    effect: ask
+    effect: deny
   - action: read
-    resource: "*.env.example"
-    effect: allow
+    resource: "*.pem"
+    effect: deny
+  - action: read
+    resource: "*.key"
+    effect: deny
+  - action: read
+    resource: "*.p12"
+    effect: deny
+  - action: read
+    resource: "*.pfx"
+    effect: deny
+  - action: read
+    resource: "*id_rsa*"
+    effect: deny
+  - action: read
+    resource: "*id_ed25519*"
+    effect: deny
+  - action: read
+    resource: "*id_ecdsa*"
+    effect: deny
   - action: grep
     resource: "*"
     effect: allow
+  - action: grep
+    resource: "*.env"
+    effect: deny
+  - action: grep
+    resource: "*.env.*"
+    effect: deny
+  - action: grep
+    resource: "*.pem"
+    effect: deny
+  - action: grep
+    resource: "*.key"
+    effect: deny
+  - action: grep
+    resource: "*.p12"
+    effect: deny
+  - action: grep
+    resource: "*.pfx"
+    effect: deny
+  - action: grep
+    resource: "*id_rsa*"
+    effect: deny
+  - action: grep
+    resource: "*id_ed25519*"
+    effect: deny
+  - action: grep
+    resource: "*id_ecdsa*"
+    effect: deny
   - action: glob
     resource: "*"
     effect: allow
+  - action: glob
+    resource: "*.env"
+    effect: deny
+  - action: glob
+    resource: "*.env.*"
+    effect: deny
+  - action: glob
+    resource: "*.pem"
+    effect: deny
+  - action: glob
+    resource: "*.key"
+    effect: deny
+  - action: glob
+    resource: "*.p12"
+    effect: deny
+  - action: glob
+    resource: "*.pfx"
+    effect: deny
+  - action: glob
+    resource: "*id_rsa*"
+    effect: deny
+  - action: glob
+    resource: "*id_ed25519*"
+    effect: deny
+  - action: glob
+    resource: "*id_ecdsa*"
+    effect: deny
   - action: shell
     resource: "*"
     effect: allow
@@ -60,6 +132,7 @@ Only these, from the repo root:
 - `npx wf config`, once, as above.
 - `npx wf app <command>`: `start --fresh --scenario <name>` (with `--size <screens.narrow>` for the narrow window), `run`, `text`, `lines`, `screenshot`, `console`, `stop`.
 - `ls`, `head`, `wc`, and `file` on the files the app wrote, in the folder the prompt names.
+- `grep` in the area's `test-data` folder or the prompt's folder, when no Grep tool is there.
 
 Never use `db`, `eval` (except to set a stub the docs name), or `logs`: a user has none of them. Never use `--real`.
 

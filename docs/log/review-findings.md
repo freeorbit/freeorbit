@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: b48c55d on 2026-11-09, diff, plus uncommitted changes.
+Last reviewed: 9675d9b on 2026-11-09, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `9675d9b` and uncommitted, with kit `7bcd253..0de6e28` and the v0.12.1 fixes | 2026-11-09 | diff |
 | `b48c55d` and uncommitted, with kit `b6fbe9c..7bcd253` | 2026-11-09 | diff |
 | `e4b1fa7` and uncommitted, with kit `ad0d591..159b638` | 2026-11-09 | diff |
 | `bddb2fc` and uncommitted, with kit `eb4e7ef..865a2c4` and the reader tuning | 2026-11-09 | diff |
@@ -54,6 +55,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-013](#test-013) | Low | fixed | The tester cannot list .cache/e2e itself, and Grep, Glob, and WebSearch are untested | kit guard.mjs:124, test/guard.test.mjs:38 |
+| [MOD-133](#mod-133) | Low | fixed | The secret-file patterns are written three times, and differ | kit guard.mjs:37, lib/ai.mjs:20-24, .claude/settings.json:4-9 |
+| [SEC-065](#sec-065) | Low | fixed | The guard's secret check covers Read, not Grep or Glob | kit plugins/core/hooks/guard.mjs:144-152 |
+| [SEC-064](#sec-064) | Low | fixed | The guard blocks on a crash only through onFailure | kit plugins/core/hooks/guard.mjs main(), hooks.json:13 |
 | [MOD-129](#mod-129) | Info | fixed | freeorbit.code-workspace is gitignored but still tracked | .gitignore:48, freeorbit.code-workspace:7 |
 | [MOD-132](#mod-132) | Info | fixed | release.commands repeat the paths the pnpm release scripts hold | .workflow/config.json:217-220, package.json:29-30 |
 | [MOD-131](#mod-131) | Info | fixed | The hooks' prepare builds, caches, and starts services in one untested body | tools/testdata/app-hooks.mjs:36-92 |
@@ -330,6 +335,74 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-013
+
+**The tester cannot list .cache/e2e itself, and Grep, Glob, and WebSearch are untested**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in K4a before its commit (kit v0.12.1). |
+| Found | 2026-11-09 |
+| Evidence | ls .cache/e2e is denied, since paths must start with .cache/e2e/; no test covers Grep or Glob on a secret path, a Glob call, or WebSearch. |
+| Why it matters | An untested limit can block a real walk or let a secret through unnoticed. |
+| Suggestion | Allow the folder itself, and add those cases. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-133
+
+**The secret-file patterns are written three times, and differ**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in K4a before its commit (kit v0.12.1). |
+| Found | 2026-11-09 |
+| Evidence | The guard covers p12, pfx, and id_ecdsa and allows .env.example; the settings deny none of those three and deny .env.example; OpenCode's READ_GUARDS ask on .env only. The README says OpenCode gets the same. |
+| Why it matters | What counts as a secret drifts between the three. |
+| Suggestion | One list in the kit, used by the guard, by ai:sync for OpenCode as deny rules, and printed for the settings. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### SEC-065
+
+**The guard's secret check covers Read, not Grep or Glob**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-SECRET |
+| Note | Fixed in K4a before its commit (kit v0.12.1). |
+| Found | 2026-11-09 |
+| Evidence | SECRET is tested only in the Read branch; the code-reviewer may search **, so Grep with path .env gets through the guard. The settings deny rules are all Read(...). |
+| Why it matters | A secret file's lines could reach the reviewer, which may fetch github.com. |
+| Suggestion | Deny a Grep or Glob whose path is a secret-named file, for every guarded agent. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### SEC-064
+
+**The guard blocks on a crash only through onFailure**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-FAIL |
+| Note | Fixed in K4a before its commit (kit v0.12.1). |
+| Found | 2026-11-09 |
+| Evidence | main() parses stdin and the config with no try/catch, so a crash exits 1, not 2; only onFailure: block in hooks.json turns it into a block, and the README states no minimum Claude Code version. |
+| Why it matters | On a build without onFailure, a crash lets a blind agent's call through. |
+| Suggestion | Catch every error in main() and exit 2 with the reason, so the guard blocks on its own. |
+| Decision | Accept, fix now, 2026-11-09. |
 
 ### MOD-129
 

@@ -18,19 +18,91 @@ permissions:
     effect: allow
   - action: read
     resource: "*.env"
-    effect: ask
+    effect: deny
   - action: read
     resource: "*.env.*"
-    effect: ask
+    effect: deny
   - action: read
-    resource: "*.env.example"
-    effect: allow
+    resource: "*.pem"
+    effect: deny
+  - action: read
+    resource: "*.key"
+    effect: deny
+  - action: read
+    resource: "*.p12"
+    effect: deny
+  - action: read
+    resource: "*.pfx"
+    effect: deny
+  - action: read
+    resource: "*id_rsa*"
+    effect: deny
+  - action: read
+    resource: "*id_ed25519*"
+    effect: deny
+  - action: read
+    resource: "*id_ecdsa*"
+    effect: deny
   - action: grep
     resource: "*"
     effect: allow
+  - action: grep
+    resource: "*.env"
+    effect: deny
+  - action: grep
+    resource: "*.env.*"
+    effect: deny
+  - action: grep
+    resource: "*.pem"
+    effect: deny
+  - action: grep
+    resource: "*.key"
+    effect: deny
+  - action: grep
+    resource: "*.p12"
+    effect: deny
+  - action: grep
+    resource: "*.pfx"
+    effect: deny
+  - action: grep
+    resource: "*id_rsa*"
+    effect: deny
+  - action: grep
+    resource: "*id_ed25519*"
+    effect: deny
+  - action: grep
+    resource: "*id_ecdsa*"
+    effect: deny
   - action: glob
     resource: "*"
     effect: allow
+  - action: glob
+    resource: "*.env"
+    effect: deny
+  - action: glob
+    resource: "*.env.*"
+    effect: deny
+  - action: glob
+    resource: "*.pem"
+    effect: deny
+  - action: glob
+    resource: "*.key"
+    effect: deny
+  - action: glob
+    resource: "*.p12"
+    effect: deny
+  - action: glob
+    resource: "*.pfx"
+    effect: deny
+  - action: glob
+    resource: "*id_rsa*"
+    effect: deny
+  - action: glob
+    resource: "*id_ed25519*"
+    effect: deny
+  - action: glob
+    resource: "*id_ecdsa*"
+    effect: deny
   - action: webfetch
     resource: "*"
     effect: allow
