@@ -242,7 +242,7 @@ Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every s
 | K1. Core | Kit repo, marketplace, `config.mjs`, the doc and log scripts reading config, their tests moved. | Freeorbit's `doc:facts` output is identical through the kit. |
 | K2. Roles | Replace "Ken" with roles in every rule, skill, and agent. Add the solo preset and specialties. Freeorbit's config is solo. | No "Ken" left in the kit; Freeorbit asks exactly as before. |
 | K3. Modules | Split into sub-chunks, one module each, in this order: K3a core (commit, pull request, handoff, `ai:sync`), K3b review, K3c the workflow docs, K3d testdata, K3e1 design, K3e2 the `stack-tauri-rust` adapter (app-testing, disk-check), K3e3 screen review with a screen-reader agent (W-17), K3f e2e, K3g release. Each skill gets its roles and is shortened as it moves. | Freeorbit runs one chunk start and end through the kit. |
-| K4. Team | Split 2026-11-09: K4a guards (the blind agents' hook, secret deny rules), K4b team gates (`wf:signoffs`, the CI template, rulesets, CODEOWNERS), K4c the `merge=union` test. | A test merge of two branches' log rows passes the checks. |
+| K4. Team | Split 2026-11-09: K4a guards (the blind agents' hook, secret deny rules), K4b team gates (`wf:signoffs`, the CI template, rulesets, CODEOWNERS), K4c the `merge=union` test (GitHub ignores it, a local rebase honours it), K4d decisions per area with IDs. | A test merge of two branches' log rows passes the checks. |
 | K5. Lanes | Lane and waits-on in the build order, the contract lane, adapter hooks for the format, mock, and breaking-change check. | A scratch chunk runs contract, then fe and be in two worktrees at once, then integration. |
 | K6. Slots | Tracker and design slots with their fallbacks. | A finding round-trips to an issue and back to the mirror line. |
 | K7. Init | `/workflow-init`, `/workflow-doctor`, templates. | A scratch project on a different stack, such as a Node web app, is set up and runs a quick-track change. |
@@ -250,9 +250,9 @@ Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every s
 
 ## Progress
 
-- **Done:** K0, K1, K2, K3a to K3g, K4a (kit v0.1.0 to v0.12.1, Freeorbit PRs #75 to #89).
-- **In progress:** K4b team gates.
-- **Not started:** K4c to K8.
+- **Done:** K0, K1, K2, K3a to K3g, K4a, K4b (kit v0.1.0 to v0.13.0, Freeorbit PRs #75 to #90).
+- **In progress:** K4c the union test and held lessons.
+- **Not started:** K4d decisions per area, K5 to K8.
 
 ## K0 result
 
