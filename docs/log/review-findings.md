@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: e637245 on 2026-11-10, diff, plus uncommitted changes.
+Last reviewed: b73479f on 2026-11-10, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `b73479f` and uncommitted, with the kit's macOS runner and smoke run | 2026-11-10 | diff |
 | `e637245` and uncommitted, with the kit's K8 frame checks | 2026-11-10 | diff |
 | `5845981` and uncommitted, with the kit's K5b lanes | 2026-11-10 | diff |
 | `acefd68` and uncommitted, with the kit's question-pictures patch | 2026-11-10 | diff |
@@ -72,6 +73,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-147](#mod-147) | Low | fixed | An exited unit not yet reaped looked active | kit lib/app/runner.mjs processRunner active |
+| [STD-014](#std-014) | Low | fixed | app.web.sandbox read as covering every Chromium launch | kit lib/settings.mjs, web-app-testing SKILL.md |
+| [MOD-148](#mod-148) | Low | fixed | wf app stop, status, and logs needed a browser installed | kit lib/app/driver.mjs appSettings |
+| [TEST-028](#test-028) | Low | fixed | The process runner's stop test passed without the process dying | kit test/platform.test.mjs |
+| [ERR-048](#err-048) | Medium | fixed | A stale or reused pid file could have the process runner signal an unrelated group | kit lib/app/runner.mjs processRunner pid |
+| [ERR-047](#err-047) | Medium | fixed | The process runner's stop did not wait for the group to exit | kit lib/app/runner.mjs processRunner stop |
+| [MOD-146](#mod-146) | High | fixed | The auto runner picked systemd when it was installed but no user manager ran | kit lib/app/runner.mjs runnerKind |
 | [CMT-034](#cmt-034) | Info | fixed | Why an empty screen list skips the storyboard was not said | kit lib/design/docchecks.mjs |
 | [TEST-027](#test-027) | Low | fixed | The frame checks had no test for a png in the wrong section, a name in two folders, or a storyboard on disk | kit test/docchecks.test.mjs |
 | [MOD-144](#mod-144) | Low | fixed | A frame in the wrong folder was also reported as missing its picture | kit lib/design/docchecks.mjs |
@@ -413,6 +421,125 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-147
+
+**An exited unit not yet reaped looked active**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Low |
+| Rule | CS-STATE |
+| Note | Fixed anyway in kit f65ba01: the stop wait blocks the loop, so a unit stopped in the same run stayed a zombie. Treated as stopped in v0.27.0. |
+| Found | 2026-11-10 |
+| Evidence | kill(pid, 0) succeeds on a zombie while its parent, the wf process, has not reaped it. |
+| Why it matters | A stop in the same run as the start would wait its full time on a process already gone. |
+| Suggestion | Treat a process in state Z as stopped. |
+| Decision | rejected 2026-11-10 (Ken), on the claim that Node reaps its children; that holds only while its event loop runs |
+
+### STD-014
+
+**app.web.sandbox read as covering every Chromium launch**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | none fits; proposal |
+| Note | Fixed in kit stack-web/macos (f65ba01), in v0.27.0. |
+| Found | 2026-11-10 |
+| Evidence | lib/design/chromium.mjs and render.py keep --no-sandbox; only the driver's chromiumArgs read the setting. |
+| Why it matters | The description and skill said a person's machine keeps the sandbox, which was false for the design tools. |
+| Suggestion | Say the setting covers the web driver only. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### MOD-148
+
+**wf app stop, status, and logs needed a browser installed**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit stack-web/macos (f65ba01), in v0.27.0. |
+| Found | 2026-11-10 |
+| Evidence | appSettings called browserFor for every web-kind command, and browserFor throws when none is found. |
+| Why it matters | Leftover processes could not be stopped on a machine with no browser. |
+| Suggestion | Look the browser up only when Chromium starts. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### TEST-028
+
+**The process runner's stop test passed without the process dying**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in kit stack-web/macos (f65ba01), in v0.27.0. |
+| Found | 2026-11-10 |
+| Evidence | stop removes the pid file, so active() was false whatever happened to the process. |
+| Why it matters | A wrong or missing signal to the group could not fail the test, and nothing covered a stale pid. |
+| Suggestion | Check the group's process is gone, and add a stale-pid test. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-048
+
+**A stale or reused pid file could have the process runner signal an unrelated group**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-STATE |
+| Note | Fixed in kit stack-web/macos (f65ba01), in v0.27.0. |
+| Found | 2026-11-10 |
+| Evidence | pid() trusted any number in the file, alive() was kill(id, 0), and the fallback process.kill was unguarded. |
+| Why it matters | After a reboot or an early exit, stop could terminate another process's group, or throw. |
+| Suggestion | Signal only a positive pid that leads its own group, and guard the signal. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-047
+
+**The process runner's stop did not wait for the group to exit**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | CS-STATE |
+| Note | Fixed in kit stack-web/macos (f65ba01), in v0.27.0. |
+| Found | 2026-11-10 |
+| Evidence | stop sent SIGTERM and returned; wf app start --fresh then checked the debugging port at once. |
+| Why it matters | The old browser could still hold its port and profile, so a fresh start refused to run, and a server ignoring SIGTERM was never killed. |
+| Suggestion | Wait up to 3 s, then SIGKILL the group. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### MOD-146
+
+**The auto runner picked systemd when it was installed but no user manager ran**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in kit stack-web/macos (f65ba01), in v0.27.0. |
+| Found | 2026-11-10 |
+| Evidence | The probe ran systemd-run --user --version, which exits 0 without reaching a user manager. |
+| Why it matters | A container or an ssh login without lingering would pick systemd, and wf app start would fail to reach the bus. |
+| Suggestion | Probe with systemctl --user show-environment. |
+| Decision | accepted 2026-11-10 (Ken) |
 
 ### CMT-034
 
