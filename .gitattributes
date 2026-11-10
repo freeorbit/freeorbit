@@ -4,4 +4,5 @@ docs/log/efficiency-log.md merge=union
 docs/log/troubleshooting.md merge=union
 docs/log/e2e-runs.md merge=union
 docs/log/chunks-done.md merge=union
+docs/log/questions-resolved.md merge=union
 # /wf:union

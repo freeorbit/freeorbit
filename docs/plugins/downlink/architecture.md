@@ -149,5 +149,5 @@ The helper's instructions are in `data/assistant.md`, and the three actions in `
 
 These stay in [open-questions.md](../../log/open-questions.md), with the reason:
 
-- **Legal reading.** The letters, the rules, the regulators, `post_days`, and `id_rule` are drafts until they are read against the law and the regulators' guidance.
-- **Deadlines while the app is closed.** Nothing tells the user, as the stories say. A calendar file is in the backlog.
+- **Legal reading (Q-079).** The letters, the rules, the regulators, `post_days`, and `id_rule` are drafts until they are read against the law and the regulators' guidance.
+- **Deadlines while the app is closed (Q-080).** Nothing tells the user, as the stories say. A calendar file is in the backlog.
