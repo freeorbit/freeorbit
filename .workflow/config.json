@@ -185,6 +185,13 @@
     "instanceEnv": "FREEORBIT_AGENT_INSTANCE",
     "sizeEnv": "FREEORBIT_WINDOW_SIZE",
     "hooks": "tools/testdata/app-hooks.mjs",
+    "try": {
+      "command": [
+        "pnpm",
+        "dev"
+      ],
+      "home": "~/.cache/freeorbit-try"
+    },
     "databases": {
       "app": "app.sqlite",
       "*": "plugins/*/plugin.sqlite"

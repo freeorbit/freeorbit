@@ -767,7 +767,7 @@
     },
     "app": {
       "type": "object",
-      "description": "How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester. Default: {\"runner\":\"auto\",\"kind\":\"tauri\",\"doc\":\"\",\"name\":\"\",\"binary\":\"\",\"bundleId\":\"\",\"vite\":{\"cwd\":\".\",\"command\":[\"pnpm\",\"vite\",\"--port\",\"1420\",\"--strictPort\"],\"url\":\"http://localhost:1420/\"},\"memoryMax\":\"1500M\",\"runtimeMaxSec\":900,\"inspectorPort\":9333,\"instanceEnv\":\"WF_APP_INSTANCE\",\"sizeEnv\":\"\",\"hooks\":\"\",\"databases\":{},\"web\":{\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true,\"sandbox\":true}}.",
+      "description": "How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester. Default: {\"runner\":\"auto\",\"kind\":\"tauri\",\"doc\":\"\",\"name\":\"\",\"binary\":\"\",\"bundleId\":\"\",\"vite\":{\"cwd\":\".\",\"command\":[\"pnpm\",\"vite\",\"--port\",\"1420\",\"--strictPort\"],\"url\":\"http://localhost:1420/\"},\"memoryMax\":\"1500M\",\"runtimeMaxSec\":900,\"inspectorPort\":9333,\"instanceEnv\":\"WF_APP_INSTANCE\",\"sizeEnv\":\"\",\"hooks\":\"\",\"try\":{\"command\":[\"pnpm\",\"tauri\",\"dev\"],\"home\":\"\"},\"databases\":{},\"web\":{\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true,\"sandbox\":true}}.",
       "default": {
         "runner": "auto",
         "kind": "tauri",
@@ -792,6 +792,14 @@
         "instanceEnv": "WF_APP_INSTANCE",
         "sizeEnv": "",
         "hooks": "",
+        "try": {
+          "command": [
+            "pnpm",
+            "tauri",
+            "dev"
+          ],
+          "home": ""
+        },
         "databases": {},
         "web": {
           "url": "",
@@ -913,8 +921,37 @@
         },
         "hooks": {
           "type": "string",
-          "description": "The project's module with prepare(ctx) and stop(ctx), run before the app starts and after it stops. Default: \"\".",
+          "description": "The project's module with prepare(ctx) and stop(ctx), run before the app starts and after it stops; wf try also reads scenarios(ctx), and asks, plan, and files if there. Default: \"\".",
           "default": ""
+        },
+        "try": {
+          "type": "object",
+          "description": "How wf try opens the app for a person at a test scenario. Default: {\"command\":[\"pnpm\",\"tauri\",\"dev\"],\"home\":\"\"}.",
+          "default": {
+            "command": [
+              "pnpm",
+              "tauri",
+              "dev"
+            ],
+            "home": ""
+          },
+          "properties": {
+            "command": {
+              "type": "array",
+              "description": "The command that opens a Tauri app for a person, run from the project root with the scenario's folder as XDG_DATA_HOME. Default: [\"pnpm\",\"tauri\",\"dev\"].",
+              "default": [
+                "pnpm",
+                "tauri",
+                "dev"
+              ]
+            },
+            "home": {
+              "type": "string",
+              "description": "Where each scenario's throwaway folder goes, one folder a scenario; empty is ~/.cache/<app.name>-try. Default: \"\".",
+              "default": ""
+            }
+          },
+          "additionalProperties": false
         },
         "databases": {
           "type": "object",
@@ -1441,7 +1478,7 @@
       "properties": {
         "names": {
           "type": "array",
-          "description": "The lane names a chunk row may end in, such as 1-fe. Default: [\"contract\",\"fe\",\"be\",\"integration\"]. Why: A contract first, then the front end and the back end at once, then integration: the order that lets two developers build one chunk without waiting on each other.",
+          "description": "The lane names a chunk row may end in, such as CH-01-fe. Default: [\"contract\",\"fe\",\"be\",\"integration\"]. Why: A contract first, then the front end and the back end at once, then integration: the order that lets two developers build one chunk without waiting on each other.",
           "default": [
             "contract",
             "fe",

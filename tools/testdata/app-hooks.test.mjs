@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { buildScenario, scenarioArgs, startServices, testEnv } from "./app-hooks.mjs";
+import { buildScenario, scenarioArgs, startServices, stop, testEnv } from "./app-hooks.mjs";
 
 /** A stand-in project and app: sh records each call and, for a scenario, writes its data where asked. */
 function fake({ instance = 0, fail = false } = {}) {
@@ -92,4 +92,21 @@ test("only the services the settings name start, and a failed start says so", ()
   startServices("/nowhere", {}, ok);
   assert.deepEqual(calls, ["model start", "greenmail screen-start"]);
   assert.throws(() => startServices("/nowhere", { FREEORBIT_TEST_STAND_IN: true }, () => ({ ok: false, out: "port taken" })), /model start failed:\nport taken/);
+});
+
+test("a try notes only the services that were not already running, and stops only those", async () => {
+  const calls = [];
+  // The stand-in model is already up, such as for an agent's wf app; the screens' GreenMail is not.
+  const sh = (cmd, args) => {
+    calls.push([cmd, ...args].join(" "));
+    if (cmd === "systemctl" && args.includes("is-active")) return { ok: true, out: "" };
+    if (cmd === "podman" && args.includes("exists")) return { ok: false, out: "" };
+    return { ok: true, out: "" };
+  };
+  const started = [];
+  startServices("/nowhere", { FREEORBIT_TEST_STAND_IN: true, FREEORBIT_TEST_GREENMAIL: true }, sh, started);
+  assert.deepEqual(started, ["greenmail"]);
+  calls.length = 0;
+  await stop({ instance: 0, sh, purpose: "try", state: { started } });
+  assert.deepEqual(calls, ["podman rm -f -t 0 freeorbit-greenmail-screen"]);
 });

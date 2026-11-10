@@ -7,7 +7,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "tauri": "pnpm --filter @freeorbit/desktop tauri",
-    "try": "node tools/testdata/try.mjs",
+    "try": "wf try",
     "ai:sync": "wf ai:sync",
     "ui:test": "node --test \"packages/*/src/**/*.test.ts\" \"plugins/*/ui/src/**/*.test.ts\" \"apps/desktop/src/**/*.test.ts\"",
     "ai:check": "wf ai:check",
@@ -33,6 +33,6 @@
     "tools:test": "node --test tools/design/app-icon.test.mjs tools/design/controls.test.mjs tools/design/theme-audit.test.mjs tools/release/version.test.mjs tools/release/feed.test.mjs tools/release/publish.test.mjs tools/release/preflight.test.mjs tools/design/screen-scope.test.mjs tools/testdata/app-hooks.test.mjs tools/testdata/picker.test.mjs"
   },
   "devDependencies": {
-    "freeorbit-workflow": "git+https://github.com/freeorbit/freeorbit-workflow.git#v0.27.0"
+    "freeorbit-workflow": "git+https://github.com/freeorbit/freeorbit-workflow.git#v0.29.0"
   }
 }

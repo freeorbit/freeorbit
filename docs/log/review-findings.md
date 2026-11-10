@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: b73479f on 2026-11-10, diff, plus uncommitted changes.
+Last reviewed: af23261 on 2026-11-10, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `af23261` and uncommitted, with the kit's K9 wf try | 2026-11-10 | diff |
 | `b73479f` and uncommitted, with the kit's macOS runner and smoke run | 2026-11-10 | diff |
 | `e637245` and uncommitted, with the kit's K8 frame checks | 2026-11-10 | diff |
 | `5845981` and uncommitted, with the kit's K5b lanes | 2026-11-10 | diff |
@@ -73,6 +74,16 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-149](#mod-149) | Info | fixed | wf try matched inherited answer keys, and asked cargo for the profiles three times a run | kit lib/try/index.mjs, tools/testdata/try-hooks.mjs |
+| [SEC-076](#sec-076) | Low | fixed | A relative app.try.home resolved against the current folder | kit lib/try/index.mjs tryHome |
+| [ERR-055](#err-055) | Low | fixed | An archive for an app scenario with no plugin gave a confusing error | tools/testdata/try-hooks.mjs plan |
+| [ERR-054](#err-054) | Low | fixed | wf try sent SIGTERM to the servers and did not wait | kit lib/try/open.mjs openApp |
+| [ERR-053](#err-053) | Low | fixed | A web server with no url that failed to start was silent | kit lib/try/open.mjs openApp |
+| [SEC-075](#sec-075) | Medium | fixed | wf try for a Tauri app would open real data off Linux | kit lib/try/open.mjs openApp |
+| [ERR-052](#err-052) | Medium | fixed | A no answer was lost from wf try's repeat command | kit lib/try/index.mjs againCommand |
+| [ERR-051](#err-051) | Medium | fixed | wf try --keep on a half-built folder opened an empty app | kit lib/try/index.mjs tryOnce |
+| [ERR-050](#err-050) | Medium | fixed | Closing a try window stopped an agent's stand-in model and screen GreenMail | tools/testdata/app-hooks.mjs stop |
+| [ERR-049](#err-049) | Medium | fixed | wf try skipped stop when prepare failed, and a signal while starting left servers and GreenMail running | kit lib/try/index.mjs tryOnce |
 | [MOD-147](#mod-147) | Low | fixed | An exited unit not yet reaped looked active | kit lib/app/runner.mjs processRunner active |
 | [STD-014](#std-014) | Low | fixed | app.web.sandbox read as covering every Chromium launch | kit lib/settings.mjs, web-app-testing SKILL.md |
 | [MOD-148](#mod-148) | Low | fixed | wf app stop, status, and logs needed a browser installed | kit lib/app/driver.mjs appSettings |
@@ -421,6 +432,176 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-149
+
+**wf try matched inherited answer keys, and asked cargo for the profiles three times a run**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-STATE |
+| Note | Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. Gap kept: try-hooks.mjs has no unit tests, as it shells out to cargo; real runs covered it. |
+| Found | 2026-11-10 |
+| Evidence | ask.flag in answers matched keys such as constructor; profileNames ran cargo in asks, plan, and prepare. |
+| Why it matters | A flag named like an object key would be skipped, and each run paid three cargo starts. |
+| Suggestion | Use Object.hasOwn, and cache the profiles once a run. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### SEC-076
+
+**A relative app.try.home resolved against the current folder**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-SEC |
+| Note | Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. |
+| Found | 2026-11-10 |
+| Evidence | tryHome joined a relative home as given, and wf try removes the scenario's folder under it. |
+| Why it matters | Run from another folder, wf try would build and delete under that folder. |
+| Suggestion | Resolve the home from the project root, and refuse /, ~, and the root. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-055
+
+**An archive for an app scenario with no plugin gave a confusing error**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. |
+| Found | 2026-11-10 |
+| Evidence | The old try.mjs said the scenario had no plugin; the new hooks said no profile or fixture by that name, or ran archive app <path>. |
+| Why it matters | The person could not tell why the archive was refused. |
+| Suggestion | Refuse an archive for the plugin-less set in plan. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-054
+
+**wf try sent SIGTERM to the servers and did not wait**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-STATE |
+| Note | Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. |
+| Found | 2026-11-10 |
+| Evidence | stopAll signalled each group once and returned. |
+| Why it matters | A server that ignores SIGTERM kept running after the try. |
+| Suggestion | Wait up to 3 s, then SIGKILL what is left. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-053
+
+**A web server with no url that failed to start was silent**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. |
+| Found | 2026-11-10 |
+| Evidence | A server with no url went on before its spawn error was checked. |
+| Why it matters | The browser opened against a server that never ran. |
+| Suggestion | Check each server's spawn error, url or not. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### SEC-075
+
+**wf try for a Tauri app would open real data off Linux**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | CS-SEC |
+| Note | Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. |
+| Found | 2026-11-10 |
+| Evidence | The throwaway folder reaches a Tauri app only through XDG_DATA_HOME, which macOS ignores. |
+| Why it matters | On a Mac the app would read the person's real data folder and keychain while saying it did not. |
+| Suggestion | Refuse a Tauri wf try off Linux. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-052
+
+**A no answer was lost from wf try's repeat command**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. |
+| Found | 2026-11-10 |
+| Evidence | againCommand dropped false and null answers, so Read it now? no printed as --archive small alone. |
+| Why it matters | The command that should reopen the same run asked again, or read the archive anyway. |
+| Suggestion | Print a no or a skip as --no-<flag>, and parse it back as no. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-051
+
+**wf try --keep on a half-built folder opened an empty app**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-STATE |
+| Note | Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. |
+| Found | 2026-11-10 |
+| Evidence | --keep checked that the folder existed, and the folder was made before prepare ran. |
+| Why it matters | After a failed build, --keep skipped the build and opened an app with no scenario. |
+| Suggestion | Write a marker once a build finishes, and keep only a folder that has it. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-050
+
+**Closing a try window stopped an agent's stand-in model and screen GreenMail**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-STATE |
+| Note | Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. |
+| Found | 2026-11-10 |
+| Evidence | A try runs as instance 0, so stop ran systemctl stop on the model and podman rm on the screen GreenMail, and a failing first step skipped the rest. |
+| Why it matters | An agent's wf app screen review lost its services when a person closed a try. |
+| Suggestion | Note which services the try started, stop only those, each step on its own. |
+| Decision | accepted 2026-11-10 (Ken) |
+
+### ERR-049
+
+**wf try skipped stop when prepare failed, and a signal while starting left servers and GreenMail running**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in kit core/k9-try (v0.29.0) and testdata/try-on-kit, before their commits. |
+| Found | 2026-11-10 |
+| Evidence | prepare ran outside the try/finally that called stop, and no signal handler was in place before the browser opened. |
+| Why it matters | A failed archive load or a Ctrl-C during the build left the stand-in model, GreenMail, or web servers running. |
+| Suggestion | Run prepare inside the cleanup, catch SIGINT, SIGTERM, and SIGHUP from the build on, and give prepare a ctx.state to fill as it goes. |
+| Decision | accepted 2026-11-10 (Ken) |
 
 ### MOD-147
 
