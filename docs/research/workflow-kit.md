@@ -247,19 +247,23 @@ Small chunks on the kit repo, riskiest first. Freeorbit keeps working at every s
 | K6. Slots | Tracker and design slots with their fallbacks. | A finding round-trips to an issue and back to the mirror line. |
 | K7. Init | `/workflow-init`, `/workflow-doctor`, templates. | A scratch project on a different stack, such as a Node web app, is set up and runs a quick-track change. |
 | K8. Switch | Freeorbit installs the kit and drops its local copies. | `pnpm check --all` and one real chunk pass. |
+| K9. Try | `wf try`: a person opens the app at a test scenario, with the project's scenarios from its hooks, for each stack. | Freeorbit's `pnpm try` runs on it, and a web project lists and plans a scenario in the smoke run. |
 
 ## Progress
 
-Updated 2026-11-10. The kit is at v0.24.0; Freeorbit and Atlas NX both install it.
+Updated 2026-11-10. The kit is at v0.29.0; Freeorbit and Atlas NX both install it.
 
 - **Done.**
   - K0 to K4d: the spike, core, roles, every module, guards, team gates, the union test, and decisions per area (kit v0.1.0 to v0.16.0, Freeorbit PRs #75 to #94).
   - K5a tracks: quick, chunk, and area, with `wf ready` and `wf done` (v0.17.0).
   - K7a, the generic parts Freeorbit still held: the build order, tools, releasing, and AGENTS.md docs, the generated index tables (v0.18.0), the security rules and threat-model template (v0.19.0), and `wf tools`, `wf check`, and `wf hooks` (v0.20.0).
   - K7b: `wf init`, `wf doctor`, and their skills, PNG frames from a design tool, and `ai.tools` (v0.21.0, v0.22.0); the `stack-web` adapter (v0.23.0); OpenCode skills from the enabled plugins only (v0.23.1); a schema and reference doc for every setting, and the PNG frame process (v0.24.0).
+  - K5b lanes (v0.25.0), and K8, Freeorbit's frame checks moved into the kit (v0.26.0).
+  - macOS: `wf app` without systemd, Chrome and a font found on a Mac, and a smoke run in CI on Linux and macOS (v0.27.0).
+  - K9 `wf try`: a person opens the app at a test scenario in a throwaway folder, with the project's scenarios and questions from its hooks, for Tauri and web (v0.29.0). Freeorbit's `pnpm try` runs on it.
   - The second project: Atlas NX (`Atlasnx-Pty-Ltd/atlas-nx`), a web app, was set up by `/workflow-init` on 2026-11-09. Its run found the gaps v0.22.0 and v0.24.0 closed.
 - **Parked.** K6 slots (Ken, 2026-11-09), while the tracker and Figma are talked through with the team. The tracker code (K6a) is in a stash on the kit's `core/k6a-tracker`; its findings need new IDs when it resumes.
-- **Next.** K5b lanes, with Atlas NX's team: a front-end and a back-end developer working one chunk in two lanes against a contract. Then K8, Freeorbit dropping its last local copies.
+- **Next.** Atlas NX's sign-in chunk, run in lanes with its team on kit v0.27.0 or later, which also closes K8's real chunk.
 
 ## K0 result
 

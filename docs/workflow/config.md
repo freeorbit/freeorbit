@@ -163,7 +163,9 @@ How the agent runs and drives the app, for screenshots, the screen review, and t
 - **`app.inspectorPort`**, default `9333`. Tauri only: instance N's WebKit inspector listens on this port plus N.
 - **`app.instanceEnv`**, default `"WF_APP_INSTANCE"`. The variable that picks a second app instance, for parallel screen reviews.
 - **`app.sizeEnv`**, default `""`. Tauri only: the variable the app reads its window size from, for start --size.
-- **`app.hooks`**, default `""`. The project's module with prepare(ctx) and stop(ctx), run before the app starts and after it stops.
+- **`app.hooks`**, default `""`. The project's module with prepare(ctx) and stop(ctx), run before the app starts and after it stops; wf try also reads scenarios(ctx), and asks, plan, and files if there.
+- **`app.try.command`**, default `["pnpm","tauri","dev"]`. The command that opens a Tauri app for a person, run from the project root with the scenario's folder as XDG_DATA_HOME.
+- **`app.try.home`**, default `""`. Where each scenario's throwaway folder goes, one folder a scenario; empty is ~/.cache/<app.name>-try.
 - **`app.databases`**, default `{}`. What `wf app db <name>` reads: for tauri a file under the app's data folder, `*` standing for the name; for web a psql address.
 - **`app.web.url`**, default `""`. The address Chromium opens.
 - **`app.web.servers`**, default `[]`. The servers behind it, each { name, command, cwd?, url?, env? }; one with a url is waited for, and one already answering is used as it is.
@@ -270,7 +272,7 @@ The project's checks for wf check.
 
 Lanes split one chunk so a front-end and a back-end developer build at once, against a shared contract.
 
-- **`lanes.names`**, default `["contract","fe","be","integration"]`. The lane names a chunk row may end in, such as 1-fe.
+- **`lanes.names`**, default `["contract","fe","be","integration"]`. The lane names a chunk row may end in, such as CH-01-fe.
   - Why: A contract first, then the front end and the back end at once, then integration: the order that lets two developers build one chunk without waiting on each other.
 - **`lanes.contract.file`**, default `""`. The contract file, such as an OpenAPI document; it has one writer at a time.
 - **`lanes.contract.check`**, default `""`. A shell command that fails when the contract is not valid; every lane's wf done runs it.

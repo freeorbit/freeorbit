@@ -16,7 +16,7 @@ Where each area stands is in [log/build-order.md](log/build-order.md): one row p
 | Area | One part of the product with its own stories, such as the app or a plugin. Each area goes through the four steps on its own. |
 | Step | One of the four steps: stories and flows, frames, architecture, implementation. |
 | Story | One thing a user wants, with an ID of its area's prefix and a number, and acceptance lines that are the test. |
-| Chunk | One small piece of the build in Step 4: a few whole stories, built, tested, reviewed, and committed together, with a number and a title. |
+| Chunk | One small piece of the build in Step 4: a few whole stories, built, tested, reviewed, and committed together, with an id such as CH-01, a title, and a role. |
 | Track | How much ceremony a change gets: quick, chunk, or area, from `wf ready` and `wf done`. |
 | Journey | One user's path through a plugin, which can be paused for days. |
 | Phase | One stage of a plugin's journey, such as Assess in Uplink or Wait in Downlink. |

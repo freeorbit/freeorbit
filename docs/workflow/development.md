@@ -75,6 +75,6 @@ A new command is added to `commands/app.rs`, or for a plugin to its part file in
 2. Add `plugins/<plugin-id>/backend` to the members in the root `Cargo.toml`, and add it as a workspace dependency.
 3. Register the backend in `plugins()` in `apps/desktop/src-tauri/src/lib.rs`.
 4. Register the UI in `apps/desktop/src/plugins.ts`, and add the package to `apps/desktop/package.json`.
-5. Add one registry row for the plugin in `tools/testdata/src/lib.rs`, and the backend to that crate's dependencies. Add `tools/testdata/src/<plugin-id>/` for its generator and scenarios. Hyphens in the id become underscores in the folder name. The CLI, `scenarios.rs`, `greenmail.rs`, and `try.mjs` then pick it up from the registry.
+5. Add one registry row for the plugin in `tools/testdata/src/lib.rs`, and the backend to that crate's dependencies. Add `tools/testdata/src/<plugin-id>/` for its generator and scenarios. Hyphens in the id become underscores in the folder name. The CLI, `scenarios.rs`, `greenmail.rs`, and `try-hooks.mjs` then pick it up from the registry.
 
 These are the only places outside the plugin folder that name it.

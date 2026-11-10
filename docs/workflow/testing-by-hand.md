@@ -15,13 +15,16 @@ pnpm try --files                                       # every test archive and 
 pnpm try --dry-run                                     # ask the questions, then only say what it would do
 ```
 
-`pnpm try` asks up to three questions. The first two are a live picker: arrow keys move, typing filters by name or description, Enter picks, and Esc clears the filter, then quits.
+`pnpm try` runs the workflow kit's `wf try`, so `npx wf try` does the same. Freeorbit's scenarios and its archive question come from `tools/testdata/try-hooks.mjs`.
+
+It asks up to four questions. The first two are a live picker: arrow keys move, typing filters by name or description, Enter picks, and Esc clears the filter, then quits.
 
 1. **Which plugin.** "The app, no plugin" holds the app's own scenarios. Each plugin holds its own.
 2. **Which scenario** in that plugin, grouped like the storyboard: under the screen-list section of the first frame it reaches, or else the part its screen opens, such as Prepare or Requests. One marked `[mail server]` needs GreenMail; see below. Outside a terminal, `pnpm try` prints the same groups and stops.
-3. **Which test archive**, for a Gmail scenario that reads one. It is loaded as if you had chosen it with "Choose a Takeout archive" on Prepare: a profile (tiny to huge) or an edge-case fixture, and whether to read it now. Press Enter to keep the scenario as it is. A missing profile is made for you.
+3. **Which test archive**, for a Gmail scenario that reads one. It is loaded as if you had chosen it with "Choose a Takeout archive" on Prepare: a profile (tiny to huge), an edge-case fixture, or a path. Press Enter to keep the scenario as it is. A missing profile is made for you.
+4. **Whether to read it now.** Yes for a profile, no for a fixture, unless you say otherwise.
 
-After the questions it prints the command that opens the same thing again with no questions (such as `pnpm try gmail-prepare-started --archive small --read`), the `--keep` one that reopens it as you left it, and each step it runs, so you can repeat it or do it by hand. Then it runs:
+After the questions it prints the command that opens the same thing again with no questions (such as `npx wf try gmail-prepare-started --archive small --read`), the `--keep` one that reopens it as you left it, and each step it runs, so you can repeat it or do it by hand. Then it runs:
 
 1. It builds the scenario in its own folder under `~/.cache/freeorbit-try/<name>/`.
 2. It loads the archive with `cargo run -p freeorbit-testdata -- archive uplink <file> --data <folder> [--read]`. You can also run that yourself on a folder a scenario built.
