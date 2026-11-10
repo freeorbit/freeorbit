@@ -136,7 +136,8 @@ The design frames: where they live, how they are made, and the sizes they are ch
 - **`design.check.skip`**, default `".overlay"`. Boxes inside this are not checked for clipping, such as a dialog's overlay.
 - **`design.check.narrowBelow`**, default `1100`. Below this width, panes grow instead of scrolling, so a cut there is a fault.
   - Why: Wide frames draw a scrolling list as a pane cut at the bottom on purpose; below 1100 wide, panes grow instead, so a cut there is a fault.
-- **`design.font`**, default `"/usr/share/fonts/noto/NotoSans-Bold.ttf"`. The font for an annotated sheet's labels and numbers.
+- **`design.font`**, default `"/usr/share/fonts/noto/NotoSans-Bold.ttf"`. The font for an annotated sheet's labels and numbers; when the file is not here, a bold font found on this computer, else ImageMagick's own.
+- **`design.browser`**, default `""`. The browser the frame renderer, the frame checker, the annotator, and the web driver run. Empty finds Chromium or Chrome on the PATH, or in macOS's Applications folder.
 - **`design.kinds`**, default `{}`. The project's own kinds of mark on a question sheet, { name: { color, word, use } }, after the kit's five.
   - Why: A mark's colour means one thing in every picture; the kit's five cover most questions, and a project adds its own rather than changing one.
 - **`design.base`**, default `"main"`. The branch frames are compared against, so a change lists only the frames it touched.
@@ -145,6 +146,8 @@ The design frames: where they live, how they are made, and the sizes they are ch
 
 How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester.
 
+- **`app.runner`**, default `"auto"`. "auto": systemd user units where `systemd-run --user` works, else detached process groups. "systemd" or "process" picks one.
+  - Why: systemd units give the memory cap and the journal on Linux; macOS has no systemd, so auto falls back to process groups with the time limit kept and no memory cap.
 - **`app.kind`**, default `"tauri"`. "tauri": the debug binary and Vite, through WebKit's inspector. "web": the project's servers, then Chromium.
 - **`app.doc`**, default `""`. The project's app-testing doc: its checks, test data, test services, and stubs.
 - **`app.name`**, default `""`. Names the driver's units and its state folder, /tmp/<name>-agent.
@@ -170,6 +173,8 @@ How the agent runs and drives the app, for screenshots, the screen review, and t
   - Why: A website is used at many widths; desktop, tablet, and mobile are common device sizes (a 1440-wide laptop, a portrait tablet, a 390-wide phone), and a project changes or adds its own.
 - **`app.web.headless`**, default `true`. Whether Chromium runs without a window.
   - Why: An agent reads the page and its pictures, not the screen, so a headless browser leaves the person's desktop alone; turn it off to watch a run.
+- **`app.web.sandbox`**, default `true`. Whether the web driver's Chromium runs with its sandbox; turn it off only where the system forbids it. The design tools' renders always run without it.
+  - Why: Chromium's sandbox keeps a page's code away from the computer; Ubuntu 24.04 runners forbid the user namespaces it needs, so CI turns it off there and nowhere else. It covers the web driver only.
 
 ## release
 

@@ -619,7 +619,7 @@
     },
     "design": {
       "type": "object",
-      "description": "The design frames: where they live, how they are made, and the sizes they are checked at. Default: {\"source\":\"html\",\"doc\":\"docs/design/frames.md\",\"frames\":\"docs/design/frames\",\"review\":\"docs/design/review\",\"shared\":\"shared\",\"screens\":\"design/screens.md\",\"size\":[1280,800],\"check\":{\"sizes\":[[1280,800],[800,560]],\"page\":\".content\",\"skip\":\".overlay\",\"narrowBelow\":1100},\"font\":\"/usr/share/fonts/noto/NotoSans-Bold.ttf\",\"kinds\":{},\"base\":\"main\"}.",
+      "description": "The design frames: where they live, how they are made, and the sizes they are checked at. Default: {\"source\":\"html\",\"doc\":\"docs/design/frames.md\",\"frames\":\"docs/design/frames\",\"review\":\"docs/design/review\",\"shared\":\"shared\",\"screens\":\"design/screens.md\",\"size\":[1280,800],\"check\":{\"sizes\":[[1280,800],[800,560]],\"page\":\".content\",\"skip\":\".overlay\",\"narrowBelow\":1100},\"font\":\"/usr/share/fonts/noto/NotoSans-Bold.ttf\",\"browser\":\"\",\"kinds\":{},\"base\":\"main\"}.",
       "default": {
         "source": "html",
         "doc": "docs/design/frames.md",
@@ -647,6 +647,7 @@
           "narrowBelow": 1100
         },
         "font": "/usr/share/fonts/noto/NotoSans-Bold.ttf",
+        "browser": "",
         "kinds": {},
         "base": "main"
       },
@@ -742,8 +743,13 @@
         },
         "font": {
           "type": "string",
-          "description": "The font for an annotated sheet's labels and numbers. Default: \"/usr/share/fonts/noto/NotoSans-Bold.ttf\".",
+          "description": "The font for an annotated sheet's labels and numbers; when the file is not here, a bold font found on this computer, else ImageMagick's own. Default: \"/usr/share/fonts/noto/NotoSans-Bold.ttf\".",
           "default": "/usr/share/fonts/noto/NotoSans-Bold.ttf"
+        },
+        "browser": {
+          "type": "string",
+          "description": "The browser the frame renderer, the frame checker, the annotator, and the web driver run. Empty finds Chromium or Chrome on the PATH, or in macOS's Applications folder. Default: \"\".",
+          "default": ""
         },
         "kinds": {
           "type": "object",
@@ -761,8 +767,9 @@
     },
     "app": {
       "type": "object",
-      "description": "How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester. Default: {\"kind\":\"tauri\",\"doc\":\"\",\"name\":\"\",\"binary\":\"\",\"bundleId\":\"\",\"vite\":{\"cwd\":\".\",\"command\":[\"pnpm\",\"vite\",\"--port\",\"1420\",\"--strictPort\"],\"url\":\"http://localhost:1420/\"},\"memoryMax\":\"1500M\",\"runtimeMaxSec\":900,\"inspectorPort\":9333,\"instanceEnv\":\"WF_APP_INSTANCE\",\"sizeEnv\":\"\",\"hooks\":\"\",\"databases\":{},\"web\":{\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true}}.",
+      "description": "How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester. Default: {\"runner\":\"auto\",\"kind\":\"tauri\",\"doc\":\"\",\"name\":\"\",\"binary\":\"\",\"bundleId\":\"\",\"vite\":{\"cwd\":\".\",\"command\":[\"pnpm\",\"vite\",\"--port\",\"1420\",\"--strictPort\"],\"url\":\"http://localhost:1420/\"},\"memoryMax\":\"1500M\",\"runtimeMaxSec\":900,\"inspectorPort\":9333,\"instanceEnv\":\"WF_APP_INSTANCE\",\"sizeEnv\":\"\",\"hooks\":\"\",\"databases\":{},\"web\":{\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true,\"sandbox\":true}}.",
       "default": {
+        "runner": "auto",
         "kind": "tauri",
         "doc": "",
         "name": "",
@@ -805,10 +812,16 @@
               844
             ]
           },
-          "headless": true
+          "headless": true,
+          "sandbox": true
         }
       },
       "properties": {
+        "runner": {
+          "type": "string",
+          "description": "\"auto\": systemd user units where `systemd-run --user` works, else detached process groups. \"systemd\" or \"process\" picks one. Default: \"auto\". Why: systemd units give the memory cap and the journal on Linux; macOS has no systemd, so auto falls back to process groups with the time limit kept and no memory cap.",
+          "default": "auto"
+        },
         "kind": {
           "type": "string",
           "description": "\"tauri\": the debug binary and Vite, through WebKit's inspector. \"web\": the project's servers, then Chromium. Default: \"tauri\".",
@@ -911,7 +924,7 @@
         },
         "web": {
           "type": "object",
-          "description": "Web only: the address, the servers, and the browser. Default: {\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true}.",
+          "description": "Web only: the address, the servers, and the browser. Default: {\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true,\"sandbox\":true}.",
           "default": {
             "url": "",
             "servers": [],
@@ -931,7 +944,8 @@
                 844
               ]
             },
-            "headless": true
+            "headless": true,
+            "sandbox": true
           },
           "properties": {
             "url": {
@@ -975,6 +989,11 @@
             "headless": {
               "type": "boolean",
               "description": "Whether Chromium runs without a window. Default: true. Why: An agent reads the page and its pictures, not the screen, so a headless browser leaves the person's desktop alone; turn it off to watch a run.",
+              "default": true
+            },
+            "sandbox": {
+              "type": "boolean",
+              "description": "Whether the web driver's Chromium runs with its sandbox; turn it off only where the system forbids it. The design tools' renders always run without it. Default: true. Why: Chromium's sandbox keeps a page's code away from the computer; Ubuntu 24.04 runners forbid the user namespaces it needs, so CI turns it off there and nowhere else. It covers the web driver only.",
               "default": true
             }
           },
