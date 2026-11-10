@@ -1,111 +1,146 @@
 # Open questions
 
-The one place for every question the app and its plugins have not settled: design, product, test data, and things to check. Do not treat one as a decision. When the owner answers, the answer goes in [decisions](decisions/), and the item moves to [questions-resolved.md](questions-resolved.md) with the date. A question that blocks a chunk sits under that chunk, whose row is in [build-order.md](build-order.md#chunks). A question for an area with no chunks yet sits under "Not tied to a chunk yet", named for that area, until its Step 3. Search for a chunk number or a bold short name, and read only that section.
+Every question the app and its plugins have not settled, in one table under the chunk it blocks, or under "Not tied to a chunk yet": design, product, test data, and things to check. Do not treat one as a decision. Add one with `npx wf question add`. When the role in Needs answers, the answer goes in [decisions](decisions/), and `npx wf question resolve` moves the row to [the resolved questions](questions-resolved.md) with the date. A chunk's row is in [build-order.md](build-order.md#chunks). Search for a Q-ID, a chunk number, or a word, and read only that section.
 
-## Chunk 7: choose a provider
+## 19j: Update host
 
-- **Provider copy.** The privacy and encryption lines in `plugins/degoogle-gmail/data/providers.toml` are draft copy. The free tiers and custom domains were rechecked on 2026-10-28, those two lines were not.
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-042 | Which domain, and what serves the update files? | owner | developer | APP-38 | 2026-11-03 |
 
-## Chunk 13: new mailbox setup
+- **Q-042.** The update address is on a domain Ken owns (D-ST-025). Ken has a home server and a domain, and may buy a separate domain after the rename.
+  - Once the repo is public, GitHub's own `releases/latest/download/latest.json` is another option, with no server to run. It would need `latest.json` to carry full addresses, and would tie every shipped copy to GitHub and the repo name.
+  - Ken decides when 19j starts. 19j sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`. Until then the app says it cannot update itself yet.
 
-- **International domains.** A domain with accented or non-Latin letters is refused for now. Accepting it needs the `idna` crate, a new dependency.
-- **Synthetic provider snapshots.** D12 Base is built in `tools/testdata` and used through the plugin's `*_with` calls. The app always shows the shipped list. `setup-guide-missing` asserts only that the parser refuses it, until a story decides what the step shows. The other D12 snapshots are under "Unbuilt test data" below.
-- **Signup notes.** The per-provider line under "create the account" in `data/providers.toml` was written from memory on 2026-10-29. Check each against the provider's signup page.
-- **Mailfence signup page.** The Mailfence site blocked the check on 2026-10-29, so its setup button opens the home page. Confirm the signup address and set `signup` in `data/providers.toml`.
+## 36: Looks and themes
 
-## Chunks 14 and 14b: move
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-043 | What is the Freeorbit look's direction? | designer | owner | none | 2026-11-08 |
+| Q-044 | Where are community looks and themes hosted, and who reviews them? | owner | owner | none | 2026-11-08 |
+| Q-045 | Should frames be drawn from the ui-kit, so each piece has one copy? | developer | owner | none | 2026-11-08 |
+| Q-046 | What file format does a look or theme use, and may a look name an icon set? | developer | owner | none | 2026-11-08 |
 
-- **Proton and Tuta import steps.** The frames name Proton's import page, contacts, and calendar in general terms. The exact pages, and whether each takes an mbox, a vCard, and an iCal file, are checked against Proton's and Tuta's help before the step text and links ship. The step buttons open each provider's app (`mail_import`, `contacts_import`, `calendar_import` in `data/providers.toml`), not a checked import page.
-- **IMAP servers and limits.** `imap_host` and `app_password_page` in `data/providers.toml` were written from memory on 2026-10-30. Check each against the provider's help, which plans allow IMAP, and each plan's IMAP and SMTP limits.
-- **Folder list for the test data.** The rule was decided on 2026-10-30, and D05 states it. Spam is exercised by the Gmail mailbox and the mail reader's tests. The Takeout generator's mail still has only Inbox and four user labels, so a move from a Takeout does not exercise Spam, Trash, or the flags. The next refresh that touches GM-07 can bring it in line.
-
-## Chunk 19: backup, restore, storage move
-
-- **Windows restart.** A restore or a move finishes on the next launch, and the old process may still hold its database files for a moment. Linux does not mind. On Windows a rename of an open file fails, so this needs a real run there.
-
-## Chunk 19b: updates
-
-- **A real AppImage.** 19b replaced a stand-in file through the updater, with a signed payload. `v0.1.0-rc.1` (2026-11-03) is the first signed pair of real installers, as a draft pre-release. An update from one real AppImage to the next, and its restart, still wait for a second version and the host, as does the Windows installer path.
-
-## Chunks 19c to 19e: releases
-
-- **Domain and host (19j).** The update address is on a domain Ken owns (D-ST-025). Ken has a home server and a domain, and may buy a separate domain after the rename. Which domain, and what serves the files, is still needed. Once the repo is public, GitHub's own `releases/latest/download/latest.json` is another option, with no server to run. It would need `latest.json` to carry full addresses, and would tie every shipped copy to GitHub and the repo name. Ken decides when 19j starts. 19j sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`. Until then the app says it cannot update itself yet.
-- **The rename before a public release.** Chunk 19f renamed the identifier to `org.freeorbit.desktop` (2026-11-03). It names the data folder and the updater's target, so it stays fixed from the first published release. `v0.1.0-rc.1` was built as Dealphabet, and an install of it keeps its data in the old folder, which the renamed app does not read.
-- **Unpinned build downloads.** Closed by chunk 19h (2026-11-03): the AppImage tools are checked against recorded hashes, and the Windows SDK and CRT are pinned and checked as a tree. See [releasing.md](../workflow/releasing.md#build-tools).
-- **Actions minutes.** The first test build, cold, took 28 minutes on 2026-11-03 (run 41605791856): 3 to build cargo-xwin, 13 for the AppImage, 11 for the Windows setup. A warm build, the `v0.1.0-rc.1` tag, took 7 minutes. At this size a release costs under 30 of the free plan's 2,000 minutes a month, so nothing else needs to move off CI.
-- **An older Linux system.** The AppImage needs glibc 2.39. On an older system it fails with a library error before any window opens, so the app cannot explain itself. The README and release notes say it, and a launcher check that shows a plain message could come later.
-- **A Windows run.** The setup is cross-built and never run on Windows by CI. A first install, an update, and the restart need a real Windows run before the first published release.
-- **Branch protection.** When the first collaborator joins, protect `main`: changes through pull requests with a review and a required check run, and release tags limited to maintainers.
-
-## Chunk 20 to 20f: AI
-
-- **Windows runner and a card that can hold the model.** The Linux build ran here on the processor, since the VM's card is too small. The Windows build and running on a graphics card are not tested.
-- **Low disk space.** A full disk stops a download with a plain save error. The app does not check the space first.
-- **Your own model file.** The runner is answered (an Ollama already on the computer, or a downloaded llama.cpp server). Bringing your own model file depends on which formats the runner is set up for.
-- **What the assistant may see** beyond 20d. Chunk 20d shows only what a pressed control adds (D-ST-045). Checklist-wide questions and message contents stay undecided.
-- **Real models.** Chunk 20d ran against a stub model. How well a real model compares, explains, and keeps both addresses in a draft is not tested.
-- **Real models and tools for proposals.** Run with `llama3.2` on Ollama 0.40.11 on 2026-11-02 and 2026-11-03. Ollama takes `response_format`, and with both tools 2 of 3 runs gave a proposal. The model cited no source in those runs, and one reply could not be read. The llama.cpp runner is not tested, and it and Ollama have no retry without JSON mode. A cloud service does, after a 400.
-- **Real page text for proposals.** Tested on 2026-11-03 with a throwaway server of our own that searches DuckDuckGo and reads the top 3 pages, as chunk 25's steps would, with `llama3.2` on Ollama. With real page text, PayPal's guide matched PayPal's help page, its source passed the rules, and no link was marked. Spotify's steps were plausible, with no source. Amazon's came back as broken steps with stray JSON, and Save was still offered. LinkedIn had no answer after 22 seconds. So the design holds, and the quality depends on the model and the pages. Chunk 25 refuses a reply with broken steps.
-- **A ready-made search server for the user docs.** The app never installs or starts a tool server, so this does not hold chunk 25. Our own test server is not something to ship or recommend. mcp-searxng is the tested candidate, below. Pick one when user docs first say what to run.
-- **mcp-searxng in Podman.** Tested on 2026-11-03: `isokoliuk/mcp-searxng:2.9.0` over `searxng/searxng:2026.11.1-10db664f1`, in one pod on 127.0.0.1, with JSON turned on in SearXNG. The app connected and found 4 tools. Read a web page matched `web_url_read` by itself. Search the web asked for a pick, as `searxng_search_suggestions` also says search, and worked once `searxng_web_search` was chosen. Searches for Spotify, PayPal, LinkedIn, and Amazon put the service's own help page first. Three of the four replies have a Google thumbnail address among their first 3 addresses, so it takes one of the 3 page reads, and the server cannot leave thumbnails out. In the app, Find on Spotify with `llama3.2` on Ken's Ollama asked before the search and before the reads, then gave a proposal in about 10 seconds. Its reads were the help page, a Brave thumbnail, and a YouTube video. The proposal cited the help page, but held one step of the page's several, a link to the support home, and the source label "Page title". So the server works for chunk 25, and the guide's quality still depends on the model. The app now passes over picture and video addresses when it picks the pages to read. Run again, Spotify's 3 reads were the help page, a community article, and the account page. Three Finds then gave an unreadable reply, one step, and 7 steps close to the help page, with the model's own numbers before the app's.
-- **A model per task.** Using local for one control and cloud for another, on its own, is not designed (2026-11-02). A plugin uses one model until the user changes it. It waits for a real need.
-- **20e assumptions, for correction.** No sign-in token for the tool server. When the tool fails, the panel says so and no model is asked. A reply that cannot be read as a proposal shows an error line and no Save. A proposal stays through closing the panel and ends when the user leaves the row, like its topic.
-
-## Chunk 36: looks and themes
-
-- 2026-11-08: The Freeorbit look's direction. Ken's idea is the vision and a space theme, with no references yet. Comes back at its Step 2.
-- 2026-11-08: Where community looks and themes are hosted, and who reviews them, alongside the plugin catalog's open question. Step 3.
-- 2026-11-08: Whether frames should be drawn from the ui-kit, so there is one copy of each piece. For now `frame.css` reads the same tokens (D-DS-031). Step 3, once 36a shows how much drift is left.
-- 2026-11-08: The file format for a look or theme, such as the W3C design tokens format or our own TOML, and whether a look may name an icon set. Step 3.
+- **Q-043.** Ken's idea is the vision and a space theme, with no references yet. Comes back at its Step 2.
+- **Q-044.** Alongside the plugin catalog's open question (Q-075). Step 3.
+- **Q-045.** For now `frame.css` reads the same tokens (D-DS-031). Step 3, once 36a shows how much drift is left.
+- **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 
 ## Not tied to a chunk yet
 
-- **Kit evals.** Paused by Ken on 2026-11-08: one eval exists, and nothing runs it. Turning them back on means choosing when they run (by hand before a kit release, or in CI with an Anthropic API key and a budget per run).
-- 2026-11-08: Which plugins come after Downlink. The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012); [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-047 | Are the providers' privacy and encryption lines right? | owner | developer | none | 2026-10-30 |
+| Q-048 | Should a mailbox domain with accented or non-Latin letters be accepted? | owner | developer | none | 2026-10-30 |
+| Q-049 | What does the setup step show when the provider snapshot is missing? | owner | developer | none | 2026-10-30 |
+| Q-050 | Are the per-provider signup notes right? | owner | developer | none | 2026-10-30 |
+| Q-051 | What is Mailfence's signup page? | owner | developer | none | 2026-10-30 |
+| Q-052 | Which Proton and Tuta pages take the mail, vCard, and iCal files? | owner | developer | none | 2026-10-30 |
+| Q-053 | Are the IMAP servers, app-password pages, and plan limits right? | owner | developer | none | 2026-10-30 |
+| Q-054 | When does the Takeout generator's mail get Spam, Trash, and the flags? | developer | developer | none | 2026-10-30 |
+| Q-055 | Does a restore or a folder move finish on Windows? | developer | developer | APP-18, APP-21 | 2026-10-30 |
+| Q-056 | Does an update work from one real AppImage to the next, and on Windows? | developer | developer | none | 2026-10-30 |
+| Q-057 | What happens to the data of a Dealphabet `v0.1.0-rc.1` install? | owner | developer | none | 2026-11-03 |
+| Q-058 | Do a first install, an update, and the restart work on a real Windows? | developer | developer | none | 2026-11-03 |
+| Q-059 | When is `main` protected, and with which rules? | owner | developer | none | 2026-11-03 |
+| Q-060 | Does the assistant work in the Windows build and on a graphics card? | developer | developer | none | 2026-10-31 |
+| Q-061 | Should the app check disk space before a model download? | owner | developer | none | 2026-10-31 |
+| Q-062 | Which model file formats may a user bring? | developer | developer | none | 2026-10-30 |
+| Q-063 | What may the assistant see beyond what a pressed control adds? | owner | developer | none | 2026-10-30 |
+| Q-064 | How well does a real model compare, explain, and draft? | developer | developer | none | 2026-11-01 |
+| Q-065 | Do real models and tools give proposals reliably? | developer | developer | none | 2026-11-01 |
+| Q-066 | Which search server do the user docs suggest? | owner | developer | none | 2026-11-03 |
+| Q-067 | Should one plugin use a local model for one control and a cloud one for another? | owner | owner | none | 2026-11-02 |
+| Q-068 | Are chunk 20e's assumptions right? | owner | developer | none | 2026-11-01 |
+| Q-069 | When, and with what budget, do the kit evals run? | owner | owner | none | 2026-11-08 |
+| Q-070 | Which plugins come after Downlink? | owner | owner | none | 2026-11-08 |
+| Q-071 | When are the test-data slips the area split found fixed? | developer | reviewer | none | 2026-11-07 |
+| Q-072 | Should the reminder, complaint, and ID reply be rewordable too? | owner | developer | DR-20 | 2026-11-06 |
+| Q-073 | How does the Settings Reach scroll to the Assistant group? | developer | developer | none | 2026-11-06 |
+| Q-074 | Which of the 87 unbuilt Gmail edge fixtures get built? | owner | developer | GM-31 | 2026-11-02 |
+| Q-075 | When is the app open sourced, under which license, and how are community plugins trusted? | owner | developer | APP-28 | 2026-10-30 |
+| Q-076 | Should there be a community catalog of service guides? | owner | developer | none | 2026-10-30 |
+| Q-077 | Where can a user send a found link for review? | owner | developer | GM-31 | 2026-10-30 |
+| Q-078 | How does theme import work? | designer | developer | APP-26 | 2026-10-30 |
+| Q-079 | Are Downlink's letters and deadline rules right against the law? | owner | developer | none | 2026-11-04 |
+| Q-080 | How does Downlink tell the user a deadline passed while the app is closed? | owner | developer | DR-01 | 2026-11-04 |
+| Q-081 | How do the EU regulators and the ICO count the month? | owner | developer | none | 2026-11-04 |
+| Q-082 | How wrong may GM-02's estimate be? | owner | developer | GM-02 | 2026-10-30 |
+| Q-083 | Proton Mail: do signup and the three imports work? | owner | developer | none | 2026-10-30 |
+| Q-084 | Tuta: do signup and the three imports work, and does it take an mbox? | owner | developer | none | 2026-10-30 |
+| Q-085 | Fastmail: do an app password, connect, copy, and count work? | owner | developer | none | 2026-10-30 |
+| Q-086 | Zoho Mail: do an app password, connect, copy, and count work? | owner | developer | none | 2026-10-30 |
+| Q-087 | Mailfence: do signup, an app password, connect, copy, and count work? | owner | developer | none | 2026-10-30 |
+| Q-088 | Does the catalog tool's scan work on a real Takeout? | owner | developer | none | 2026-11-03 |
+| Q-089 | Does the Takeout shape check pass on a real export? | owner | developer | none | 2026-10-30 |
+| Q-090 | Does a multi-gigabyte mailbox save, copy, pause, restart, and resume? | owner | developer | none | 2026-10-30 |
+| Q-091 | What does a real server say for a full mailbox or a refused message? | owner | developer | none | 2026-10-30 |
+| Q-092 | Does a real export hold messages with no Message-ID? | owner | developer | none | 2026-10-30 |
+| Q-093 | Where does a real Takeout put Gmail's filters, and under what name? | owner | developer | none | 2026-10-30 |
+| Q-094 | Are the SMTP servers right? | owner | developer | none | 2026-10-30 |
+| Q-095 | Does Gmail over IMAP match the Takeout and leave Gmail unchanged? | owner | developer | GM-26 | 2026-10-30 |
+| Q-096 | Is the forwarding steps' Gmail wording right? | owner | developer | none | 2026-10-30 |
 
-- **Test-data slips the area split surfaced.** The placement check on 2026-11-07 found content faults the move kept as written, for the next refresh of each plugin:
+- **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
+- **Q-048.** A domain with accented or non-Latin letters is refused for now. Accepting it needs the `idna` crate, a new dependency. From chunk 13.
+- **Q-049.** D12 Base is built in `tools/testdata` and used through the plugin's `*_with` calls. The app always shows the shipped list. `setup-guide-missing` asserts only that the parser refuses it, until a story decides what the step shows. The other D12 snapshots are in Q-074. From chunk 13.
+- **Q-050.** The per-provider line under "create the account" in `data/providers.toml` was written from memory on 2026-10-29. Check each against the provider's signup page. From chunk 13.
+- **Q-051.** The Mailfence site blocked the check on 2026-10-29, so its setup button opens the home page. Confirm the signup address and set `signup` in `data/providers.toml`. From chunk 13.
+- **Q-052.** The frames name Proton's import page, contacts, and calendar in general terms. The exact pages, and whether each takes an mbox, a vCard, and an iCal file, are checked against Proton's and Tuta's help before the step text and links ship.
+  - The step buttons open each provider's app (`mail_import`, `contacts_import`, `calendar_import` in `data/providers.toml`), not a checked import page. From chunks 14 and 14b.
+- **Q-053.** `imap_host` and `app_password_page` in `data/providers.toml` were written from memory on 2026-10-30. Check each against the provider's help, which plans allow IMAP, and each plan's IMAP and SMTP limits. From chunks 14 and 14b.
+- **Q-054.** The folder rule was decided on 2026-10-30 (D-GM-027), and D05 states it. Spam is exercised by the Gmail mailbox and the mail reader's tests.
+  - The Takeout generator's mail still has only Inbox and four user labels, so a move from a Takeout does not exercise Spam, Trash, or the flags. The next refresh that touches GM-07 can bring it in line.
+- **Q-055.** A restore or a move finishes on the next launch, and the old process may still hold its database files for a moment. Linux does not mind. On Windows a rename of an open file fails, so this needs a real run there. From chunk 19.
+- **Q-056.** 19b replaced a stand-in file through the updater, with a signed payload. `v0.1.0-rc.1` (2026-11-03) is the first signed pair of real installers, as a draft pre-release. An update between two real AppImages, and its restart, wait for a second version and the host (Q-042), as does the Windows installer path.
+- **Q-057.** Chunk 19f renamed the identifier to `org.freeorbit.desktop` (2026-11-03). It names the data folder and the updater's target, so it stays fixed from the first published release. `v0.1.0-rc.1` was built as Dealphabet, and an install of it keeps its data in the old folder, which the renamed app does not read.
+- **Q-058.** The setup is cross-built and never run on Windows by CI. It needs a real Windows run before the first published release.
+- **Q-059.** When the first collaborator joins: changes through pull requests with a review and a required check run, and release tags limited to maintainers.
+- **Q-060.** The Linux build ran here on the processor, since the VM's card is too small. From chunk 20.
+- **Q-061.** A full disk stops a download with a plain save error. The app does not check the space first.
+- **Q-062.** The runner is answered (an Ollama already on the computer, or a downloaded llama.cpp server). Bringing your own model file depends on which formats the runner is set up for.
+- **Q-063.** Chunk 20d shows only what a pressed control adds (D-ST-045). Checklist-wide questions and message contents stay undecided.
+- **Q-064.** Chunk 20d ran against a stub model. How well a real model compares, explains, and keeps both addresses in a draft is not tested.
+- **Q-065.** Run with `llama3.2` on Ollama 0.40.11 on 2026-11-02 and 2026-11-03. Ollama takes `response_format`, and with both tools 2 of 3 runs gave a proposal. The model cited no source, and one reply could not be read.
+  - The llama.cpp runner is not tested, and it and Ollama have no retry without JSON mode. A cloud service does, after a 400.
+- **Q-066.** The app never installs or starts a tool server, so this does not hold chunk 25. Our own test server is not something to ship or recommend. Pick one when user docs first say what to run. mcp-searxng is the tested candidate:
+  - Tested on 2026-11-03: `isokoliuk/mcp-searxng:2.9.0` over `searxng/searxng:2026.11.1-10db664f1`, in one pod on 127.0.0.1, with JSON turned on in SearXNG. The app connected and found 4 tools.
+  - Read a web page matched `web_url_read` by itself. Search the web asked for a pick, as `searxng_search_suggestions` also says search, and worked once `searxng_web_search` was chosen.
+  - Searches for Spotify, PayPal, LinkedIn, and Amazon put the service's own help page first. Three of the four replies had a Google thumbnail among their first 3 addresses, and the server cannot leave thumbnails out.
+  - In the app, Find on Spotify with `llama3.2` gave a proposal in about 10 seconds, citing the help page but holding one step of several. The app now passes over picture and video addresses (D-GM-062). Run again, three Finds gave an unreadable reply, one step, and 7 steps close to the help page.
+  - So the server works for chunk 25, and the guide's quality still depends on the model.
+- **Q-067.** Not designed (2026-11-02). A plugin uses one model until the user changes it. It waits for a real need.
+- **Q-068.** For correction: no sign-in token for the tool server. When the tool fails, the panel says so and no model is asked. A reply that cannot be read as a proposal shows an error line and no Save. A proposal stays through closing the panel and ends when the user leaves the row, like its topic.
+- **Q-069.** Paused by Ken on 2026-11-08: one eval exists, and nothing runs it. Turning them back on means choosing when they run: by hand before a kit release, or in CI with an Anthropic API key and a budget per run.
+- **Q-070.** The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012), and [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
+- **Q-071.** The placement check on 2026-11-07 found content faults the move kept as written, for the next refresh of each plugin:
   - Downlink `records.md` D13 names a D18 reply canary, which is D16's; `ask.md` D6 gives `p-uk` the address `core.md` gives `p-eu`.
   - Downlink `wait.md` D12 leans on a four-block table no test-data file holds, and "law row" wording reads like table talk.
   - Uplink `forwarding.md` names GreenMail and its command, which a blind spec should not.
-- **Full deep security review.** Ken chose one, security pass only, with both fuzzers, on 2026-11-06, and stopped it before the scanners finished, to run later. Every review before was a diff run, and the fuzzers have not run since 2026-11-03. See [the research](../research/security-review-coverage.md).
-- **Rewording the other Downlink letters.** Chunk 33 rewords only the request letter (DR-20, D-DR-001). The reminder, complaint, and ID reply each have their own required lines, and wait for a real need.
-- **Date fields in the US order.** On Downlink's send, mark, dates, and reminder steps the date field shows `05/14/2026`, while the frames write the day first. Found in the deep screen review of 2026-11-06, `dr-requests-mark` and others.
-- **Settings Reach lands at the top.** `app-settings-tool-empty` and `app-settings-ai-none` open Settings at the top, where their frames show the Assistant group. The Reach needs a step that scrolls to it. Found 2026-11-06.
-- **Add field not open.** `gm-accounts-added`'s frame has the add field open with Harbor Pottery typed, and its Reach does not open it. Found 2026-11-06.
-- **App and plugin names and branding.** Dealphabet and the plugin names are working names (2026-11-02). The app is Freeorbit (2026-11-03), on a space theme, renamed in chunk 19f. Each plugin gets its own name in that theme, and the ideas are in [naming.md](../research/naming.md#plugin-names). The identifier is `org.freeorbit.desktop`, the repo is `freeorbit/freeorbit` (2026-11-04), and Ken registered `freeorbit.org`. Still to choose: the plugin names (chunk 19g).
-- **Unbuilt test data.** On 2026-11-03, 87 edge-case fixtures the Gmail spec names were not in the generator or its fixtures. Every profile and journey state is built. That is a match by name, so some cases may be tested under other names. They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The D12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
-- **Open source and community plugins.** What "mature enough to open source" means, and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/).
-- **Community catalog.** A catalog of service guides others contribute, with some review before a link is shown. It depends on open source and a trust decision.
-- **Sending a found link for review.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
-- **Theme import**, when it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out.
-- **Downlink: the date field.** "Sent on" uses the system date picker, which shows dates in the desktop's own format, not "4 Nov 2026" as the frames do (2026-11-05). A themed date field would be a new ui-kit piece.
-- **Downlink: legal reading.** The request, reminder, and complaint letters, and each law's deadline rule, need a careful reading against the law text and the regulators' guidance before they ship. The research is in [data-requests.md](../research/data-requests.md).
-- **Downlink: deadlines while the app is closed.** The overview shows what is late when it opens (DR-01), but nothing tells the user while the app is closed. A calendar file per due date, a desktop notification from a background helper, or nothing more. A background helper is an app change, so it is Step 3 for the app.
-- **Downlink: counting the month.** Weekends move a due date to Monday, and holidays are not counted in the first pass (D-DR-029). The legal reading still confirms how the EU regulators and the ICO count it.
-- **The estimate in GM-02.** It counts sender domains before the full scan, so it is not what GM-13 finds: 27 against 22 on the enumerated mailbox (2026-11-02). How wrong it may be waits until real archives measure it.
-
-## Testing with real providers (deferred)
-
-Ken decided on 2026-10-30 to finish the remaining Gmail stories first and come back to this. It needs a real account at each provider and his own Takeout, so only he can run it. Everything below passes on synthetic data and GreenMail today. Until it is done, these lines stay unverified for real use:
-
-| Provider | What to try | Checks |
-| --- | --- | --- |
-| Proton Mail | Signup, then import the saved mail file, the vCard, and the iCal files | The signup page, the signup note, the three import buttons open the right pages, and Proton takes each file. Type its counts into the check. |
-| Tuta | The same as Proton | The same. Whether Tuta imports an mbox at all, and on which plan. |
-| Fastmail | Signup, an app password, connect, copy, count | `imap_host`, the app-password page, where Sent, Archive, Junk, and Trash land, and that counts match after a copy and after a retry. |
-| Zoho Mail | The same as Fastmail | Which region's server a new account gets, whether the free plan allows IMAP, and the app-password page. |
-| Mailfence | The same as Fastmail | The signup page (blocked on 2026-10-29), whether IMAP needs a paid plan, and whether it uses app passwords. |
-
-Also with real data:
-
-- **The catalog tool on a real Takeout.** Run `scan` on a real export (chunk 22) and tick services. Only Ken runs this, and the scan and grouping are so far tested on generated archives.
-- **Takeout shape check.** Run the shape check on a real export (chunk 8). It confirms the folder layout, the label names, and that Spam, Trash, and the Category labels follow the folder rules.
-- **A large mailbox.** Save the mail file and copy over IMAP from a multi-gigabyte archive, with a pause, a restart, and a resume.
-- **Faults GreenMail cannot make.** A full mailbox, and a message the provider turns away, to see the real server's wording.
-- **Messages with no Message-ID.** Whether a real export has any, since a retry could copy those twice.
-- **The filters file.** Where a real Takeout puts Gmail's filters, and its name. The generator uses `Takeout/Mail/User Settings/Filters.xml`, and the reader accepts any XML under `Mail` with "filter" in its name.
-- **SMTP servers.** `smtp_host` in `data/providers.toml` (on port 465) was written from memory on 2026-10-30, and the tab cannot change it yet. Check each against the provider's help.
-- **Gmail over IMAP (GM-26).** Sign in to real Gmail with an app password. Check that the special-use folders come back as Sent, Spam, Trash, Drafts, Starred, and Important, that a message in several labels is one message, that the counts match the Takeout's, and that nothing in Gmail is marked read or moved. Gmail's `X-GM-LABELS` is not used; the folders are.
-- **Gmail's wording.** The forwarding steps name Gmail's settings and options (Forwarding and POP/IMAP, "keep Gmail's copy in the Inbox", "delete Gmail's copy", "Disable forwarding") from memory. Check them in Gmail.
-
-Each check that passes, or turns up a fix, is logged here with the date. The rows above replace the scattered "written from memory" lines once they are checked.
+- **Q-072.** Chunk 33 rewords only the request letter (DR-20, D-DR-001). The reminder, complaint, and ID reply each have their own required lines, and wait for a real need.
+- **Q-073.** `app-settings-tool-empty` and `app-settings-ai-none` open Settings at the top, where their frames show the Assistant group. The Reach needs a step that scrolls to it. Found 2026-11-06.
+- **Q-074.** On 2026-11-03, 87 edge-case fixtures the Gmail spec names were not in the generator or its fixtures. Every profile and journey state is built. That is a match by name, so some cases may be tested under other names.
+  - They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The D12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
+- **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/).
+- **Q-076.** A catalog of service guides others contribute, with some review before a link is shown. It depends on Q-075 and a trust decision.
+- **Q-077.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
+- **Q-078.** When it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out. Chunk 36's community themes (D-DS-030) may cover it.
+- **Q-079.** The request, reminder, and complaint letters, and each law's deadline rule, need a careful reading against the law text and the regulators' guidance before they ship. The research is in [data-requests.md](../research/data-requests.md).
+- **Q-080.** The overview shows what is late when it opens (DR-01), but nothing tells the user while the app is closed. A calendar file per due date, a desktop notification from a background helper, or nothing more. A background helper is an app change, so it is Step 3 for the app.
+- **Q-081.** Weekends move a due date to Monday, and holidays are not counted in the first pass (D-DR-029). The legal reading (Q-079) still confirms how they count it.
+- **Q-082.** It counts sender domains before the full scan, so it is not what GM-13 finds: 27 against 22 on the enumerated mailbox (2026-11-02). How wrong it may be waits until real archives measure it.
+- **Q-083.** Ken decided on 2026-10-30 to finish the remaining Gmail stories first and come back to the real-provider checks, Q-083 to Q-096 (D-WF-011). They need a real account at each provider and his own Takeout, so only he can run them. Everything passes on synthetic data and GreenMail today, so these stay unverified for real use until done.
+  - Signup, then import the saved mail file, the vCard, and the iCal files. Check the signup page, the signup note, that the three import buttons open the right pages, and that Proton takes each file. Type its counts into the check.
+- **Q-084.** The same as Q-083, plus whether Tuta imports an mbox at all, and on which plan.
+- **Q-085.** Signup, an app password, connect, copy, count. Check `imap_host`, the app-password page, where Sent, Archive, Junk, and Trash land, and that counts match after a copy and after a retry.
+- **Q-086.** The same as Q-085, plus which region's server a new account gets, whether the free plan allows IMAP, and the app-password page.
+- **Q-087.** The same as Q-085, plus the signup page (blocked on 2026-10-29, Q-051), whether IMAP needs a paid plan, and whether it uses app passwords.
+- **Q-088.** Run `scan` on a real export (chunk 22) and tick services. The scan and grouping are so far tested on generated archives.
+- **Q-089.** Run the shape check (Q-010) on a real export (chunk 8). It confirms the folder layout, the label names, and that Spam, Trash, and the Category labels follow the folder rules.
+- **Q-090.** Save the mail file and copy over IMAP from a multi-gigabyte archive, with a pause, a restart, and a resume.
+- **Q-091.** Faults GreenMail cannot make: a full mailbox, and a message the provider turns away, to see the real server's wording.
+- **Q-092.** A retry could copy those twice.
+- **Q-093.** The generator uses `Takeout/Mail/User Settings/Filters.xml`, and the reader accepts any XML under `Mail` with "filter" in its name.
+- **Q-094.** `smtp_host` in `data/providers.toml` (on port 465) was written from memory on 2026-10-30, and the tab cannot change it yet. Check each against the provider's help.
+- **Q-095.** Sign in to real Gmail with an app password. Check that the special-use folders come back as Sent, Spam, Trash, Drafts, Starred, and Important, that a message in several labels is one message, that the counts match the Takeout's, and that nothing in Gmail is marked read or moved. Gmail's `X-GM-LABELS` is not used; the folders are.
+- **Q-096.** The forwarding steps name Gmail's settings and options (Forwarding and POP/IMAP, "keep Gmail's copy in the Inbox", "delete Gmail's copy", "Disable forwarding") from memory. Check them in Gmail.

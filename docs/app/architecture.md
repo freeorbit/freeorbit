@@ -276,8 +276,8 @@ The runner, the model downloads, and the panel are all in the app. A plugin ship
 These stay in [open-questions.md](../log/open-questions.md), with the reason:
 
 - Which cloud providers get a first-party opt-in.
-- What the assistant may see from a plugin beyond a pressed control's fields.
-- The license, and how community plugins are signed, reviewed, and revoked.
+- What the assistant may see from a plugin beyond a pressed control's fields. (Q-063)
+- The license, and how community plugins are signed, reviewed, and revoked. (Q-075)
 
 ## Window sizes
 

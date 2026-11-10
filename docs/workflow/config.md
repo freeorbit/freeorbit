@@ -46,7 +46,7 @@ Where the docs live, and the limits doc:check holds them to.
   - Why: A bullet a reader takes in at once is a short line; 15 words keeps a split table cell scannable (2026-11-09, the screen lists).
 - **`docs.looseCells`**, default `[]`. Docs whose table cells are not split yet; their cells are not counted.
 - **`docs.longDecisions`**, default `[]`. Decisions files still in their long form, before their shortening pass; their cells are not counted.
-- **`docs.union`**, default `["docs/log/decisions/**","docs/log/efficiency-log.md","docs/log/troubleshooting.md","docs/log/e2e-runs.md","docs/log/chunks-done.md"]`. Logs whose rows are only added, never edited in place, so they merge by union in .gitattributes.
+- **`docs.union`**, default `["docs/log/decisions/**","docs/log/efficiency-log.md","docs/log/troubleshooting.md","docs/log/e2e-runs.md","docs/log/chunks-done.md","docs/log/questions-resolved.md"]`. Logs whose rows are only added, never edited in place, so they merge by union in .gitattributes.
   - Why: GitHub's merge ignores merge=union (tested 2026-11-09), but a local rebase onto main honours it, so rows added on two branches both land; logs edited in place, such as the ledger, stay out, since union would keep both edits.
 
 ## stories
@@ -69,8 +69,10 @@ The build order log and its status words.
 
 The append-only logs, by kind.
 
-- **`logs.openQuestions`**, default `"docs/log/open-questions.md"`. Every question not settled yet, under the chunk it blocks.
-- **`logs.questionsResolved`**, default `"docs/log/questions-resolved.md"`. Settled questions, with the date, so the reason behind a chunk is kept.
+- **`logs.openQuestions`**, default `"docs/log/open-questions.md"`. Every question not settled yet, one table under the chunk it blocks, each with a Q-ID.
+- **`logs.questionsResolved`**, default `"docs/log/questions-resolved.md"`. Settled questions, one table with the date and the decision each led to, so the reason behind a chunk is kept.
+- **`logs.looseQuestions`**, default `[]`. Question logs still in the old bullet form, before their move into tables; doc:check fails only a ticked item in them.
+  - Why: A project upgrading from the bullet form moves its questions by hand once; until then its log is listed here, so doc:check fails only a ticked item, never the old shape.
 - **`logs.troubleshooting`**, default `"docs/log/troubleshooting.md"`. Every issue that took real debugging, with its symptom, cause, and fix.
 - **`logs.efficiencyLog`**, default `"docs/log/efficiency-log.md"`. Real wasted effort, the change it led to, and whether the change held.
 - **`logs.ledger`**, default `"docs/log/review-findings.md"`. The review ledger: open and fixed findings, written only by the code-review-ledger skill.
@@ -199,7 +201,7 @@ The blind end-to-end tester.
   - Why: Walking journeys and reading page text is steady, long work that Sonnet does well; every draft is replayed by the main session before it counts.
 - **`e2e.journeysPerAgent`**, default `8`. Journeys one tester walks, so its context stays small; more go to further testers, one after another.
   - Why: About eight journeys filled a tester's context in the 2026-11-06 Uplink run (76k to 135k tokens a walk); more made later journeys less careful.
-- **`e2e.reads`**, default `[]`. Docs the tester may read besides its area's own, such as the app-testing doc for the commands and stubs.
+- **`e2e.reads`**, default `[]`. Docs the tester may read besides its area's own, such as the app-testing doc for the commands, the stubs, and the project's own app steps, such as moving a dev-only clock.
 
 ## screens
 
@@ -215,6 +217,8 @@ The screen review: which screens a change reaches, and how they are shot.
 - **`screens.display`**, default `"kwin"`. Parallel apps each get a virtual display: "kwin" (kwin_wayland --virtual), or "none" for one app on the person's screen.
 - **`screens.readerModel`**, default `"sonnet"`. The model the screen-reader agent runs on.
   - Why: Reading a picture pair for differences is triage the main session checks; Sonnet does it well for less, and the main session reads every flag in full.
+- **`screens.headless.review`**, default `null`. For a chunk-end --light or --deep run: true headless, false on the person's screen, null app.web.headless.
+- **`screens.headless.build`**, default `null`. For named screens, --chunk, or --all while building: true headless, false on the person's screen, null app.web.headless.
 
 ## disk
 

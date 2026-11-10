@@ -77,7 +77,7 @@
     },
     "docs": {
       "type": "object",
-      "description": "Where the docs live, and the limits doc:check holds them to. Default: {\"index\":\"docs/README.md\",\"workflow\":\"docs/workflow\",\"words\":{},\"synced\":null,\"history\":[\"docs/research/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\"],\"held\":[\"AGENTS.md\",\".claude/skills/*/SKILL.md\",\".claude/agents/*.md\",\"docs/**/*.md\"],\"notHeld\":[\"docs/log/**\",\"docs/research/**\"],\"notIndexed\":[],\"loose\":[],\"blockWords\":60,\"written\":[\"docs/log/**\",\"docs/workflow/**\"],\"cellWords\":30,\"bulletWords\":15,\"looseCells\":[],\"longDecisions\":[],\"union\":[\"docs/log/decisions/**\",\"docs/log/efficiency-log.md\",\"docs/log/troubleshooting.md\",\"docs/log/e2e-runs.md\",\"docs/log/chunks-done.md\"]}.",
+      "description": "Where the docs live, and the limits doc:check holds them to. Default: {\"index\":\"docs/README.md\",\"workflow\":\"docs/workflow\",\"words\":{},\"synced\":null,\"history\":[\"docs/research/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\"],\"held\":[\"AGENTS.md\",\".claude/skills/*/SKILL.md\",\".claude/agents/*.md\",\"docs/**/*.md\"],\"notHeld\":[\"docs/log/**\",\"docs/research/**\"],\"notIndexed\":[],\"loose\":[],\"blockWords\":60,\"written\":[\"docs/log/**\",\"docs/workflow/**\"],\"cellWords\":30,\"bulletWords\":15,\"looseCells\":[],\"longDecisions\":[],\"union\":[\"docs/log/decisions/**\",\"docs/log/efficiency-log.md\",\"docs/log/troubleshooting.md\",\"docs/log/e2e-runs.md\",\"docs/log/chunks-done.md\",\"docs/log/questions-resolved.md\"]}.",
       "default": {
         "index": "docs/README.md",
         "workflow": "docs/workflow",
@@ -115,7 +115,8 @@
           "docs/log/efficiency-log.md",
           "docs/log/troubleshooting.md",
           "docs/log/e2e-runs.md",
-          "docs/log/chunks-done.md"
+          "docs/log/chunks-done.md",
+          "docs/log/questions-resolved.md"
         ]
       },
       "properties": {
@@ -212,13 +213,14 @@
         },
         "union": {
           "type": "array",
-          "description": "Logs whose rows are only added, never edited in place, so they merge by union in .gitattributes. Default: [\"docs/log/decisions/**\",\"docs/log/efficiency-log.md\",\"docs/log/troubleshooting.md\",\"docs/log/e2e-runs.md\",\"docs/log/chunks-done.md\"]. Why: GitHub's merge ignores merge=union (tested 2026-11-09), but a local rebase onto main honours it, so rows added on two branches both land; logs edited in place, such as the ledger, stay out, since union would keep both edits.",
+          "description": "Logs whose rows are only added, never edited in place, so they merge by union in .gitattributes. Default: [\"docs/log/decisions/**\",\"docs/log/efficiency-log.md\",\"docs/log/troubleshooting.md\",\"docs/log/e2e-runs.md\",\"docs/log/chunks-done.md\",\"docs/log/questions-resolved.md\"]. Why: GitHub's merge ignores merge=union (tested 2026-11-09), but a local rebase onto main honours it, so rows added on two branches both land; logs edited in place, such as the ledger, stay out, since union would keep both edits.",
           "default": [
             "docs/log/decisions/**",
             "docs/log/efficiency-log.md",
             "docs/log/troubleshooting.md",
             "docs/log/e2e-runs.md",
-            "docs/log/chunks-done.md"
+            "docs/log/chunks-done.md",
+            "docs/log/questions-resolved.md"
           ]
         }
       },
@@ -298,10 +300,11 @@
     },
     "logs": {
       "type": "object",
-      "description": "The append-only logs, by kind. Default: {\"openQuestions\":\"docs/log/open-questions.md\",\"questionsResolved\":\"docs/log/questions-resolved.md\",\"troubleshooting\":\"docs/log/troubleshooting.md\",\"efficiencyLog\":\"docs/log/efficiency-log.md\",\"ledger\":\"docs/log/review-findings.md\",\"ledgerClosed\":\"docs/log/review-findings-closed.md\",\"efficiency\":\"docs/workflow/efficiency.md\",\"decisions\":\"docs/log/decisions\",\"decisionsClosed\":\"docs/log/decisions-closed\",\"e2eRuns\":\"docs/log/e2e-runs.md\"}.",
+      "description": "The append-only logs, by kind. Default: {\"openQuestions\":\"docs/log/open-questions.md\",\"questionsResolved\":\"docs/log/questions-resolved.md\",\"looseQuestions\":[],\"troubleshooting\":\"docs/log/troubleshooting.md\",\"efficiencyLog\":\"docs/log/efficiency-log.md\",\"ledger\":\"docs/log/review-findings.md\",\"ledgerClosed\":\"docs/log/review-findings-closed.md\",\"efficiency\":\"docs/workflow/efficiency.md\",\"decisions\":\"docs/log/decisions\",\"decisionsClosed\":\"docs/log/decisions-closed\",\"e2eRuns\":\"docs/log/e2e-runs.md\"}.",
       "default": {
         "openQuestions": "docs/log/open-questions.md",
         "questionsResolved": "docs/log/questions-resolved.md",
+        "looseQuestions": [],
         "troubleshooting": "docs/log/troubleshooting.md",
         "efficiencyLog": "docs/log/efficiency-log.md",
         "ledger": "docs/log/review-findings.md",
@@ -314,13 +317,18 @@
       "properties": {
         "openQuestions": {
           "type": "string",
-          "description": "Every question not settled yet, under the chunk it blocks. Default: \"docs/log/open-questions.md\".",
+          "description": "Every question not settled yet, one table under the chunk it blocks, each with a Q-ID. Default: \"docs/log/open-questions.md\".",
           "default": "docs/log/open-questions.md"
         },
         "questionsResolved": {
           "type": "string",
-          "description": "Settled questions, with the date, so the reason behind a chunk is kept. Default: \"docs/log/questions-resolved.md\".",
+          "description": "Settled questions, one table with the date and the decision each led to, so the reason behind a chunk is kept. Default: \"docs/log/questions-resolved.md\".",
           "default": "docs/log/questions-resolved.md"
+        },
+        "looseQuestions": {
+          "type": "array",
+          "description": "Question logs still in the old bullet form, before their move into tables; doc:check fails only a ticked item in them. Default: []. Why: A project upgrading from the bullet form moves its questions by hand once; until then its log is listed here, so doc:check fails only a ticked item, never the old shape.",
+          "default": []
         },
         "troubleshooting": {
           "type": "string",
@@ -1132,7 +1140,7 @@
         },
         "reads": {
           "type": "array",
-          "description": "Docs the tester may read besides its area's own, such as the app-testing doc for the commands and stubs. Default: [].",
+          "description": "Docs the tester may read besides its area's own, such as the app-testing doc for the commands, the stubs, and the project's own app steps, such as moving a dev-only clock. Default: [].",
           "default": []
         }
       },
@@ -1140,7 +1148,7 @@
     },
     "screens": {
       "type": "object",
-      "description": "The screen review: which screens a change reaches, and how they are shot. Default: {\"scope\":\"\",\"scenarios\":\"\",\"build\":\"\",\"stress\":{},\"narrow\":\"800x560\",\"jobsMax\":8,\"display\":\"kwin\",\"readerModel\":\"sonnet\"}.",
+      "description": "The screen review: which screens a change reaches, and how they are shot. Default: {\"scope\":\"\",\"scenarios\":\"\",\"build\":\"\",\"stress\":{},\"narrow\":\"800x560\",\"jobsMax\":8,\"display\":\"kwin\",\"readerModel\":\"sonnet\",\"headless\":{\"review\":null,\"build\":null}}.",
       "default": {
         "scope": "",
         "scenarios": "",
@@ -1149,7 +1157,11 @@
         "narrow": "800x560",
         "jobsMax": 8,
         "display": "kwin",
-        "readerModel": "sonnet"
+        "readerModel": "sonnet",
+        "headless": {
+          "review": null,
+          "build": null
+        }
       },
       "properties": {
         "scope": {
@@ -1192,6 +1204,25 @@
           "type": "string",
           "description": "The model the screen-reader agent runs on. Default: \"sonnet\". Why: Reading a picture pair for differences is triage the main session checks; Sonnet does it well for less, and the main session reads every flag in full.",
           "default": "sonnet"
+        },
+        "headless": {
+          "type": "object",
+          "description": "Whether a web app's browser runs headless in a screen run, for each kind of run; null follows app.web.headless. Default: {\"review\":null,\"build\":null}. Why: A chunk-end review shoots many screens and is read from its pictures, while a build-time check is often watched as it runs (Atlas NX, 2026-11-10), so each kind can differ; null keeps one switch for both.",
+          "default": {
+            "review": null,
+            "build": null
+          },
+          "properties": {
+            "review": {
+              "description": "For a chunk-end --light or --deep run: true headless, false on the person's screen, null app.web.headless. Default: null.",
+              "default": null
+            },
+            "build": {
+              "description": "For named screens, --chunk, or --all while building: true headless, false on the person's screen, null app.web.headless. Default: null.",
+              "default": null
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
