@@ -100,6 +100,8 @@ The app key signs every update, and installed copies trust only its public key. 
 pnpm tauri signer generate -w ~/.tauri/dealphabet-app.key
 ```
 
+The key was generated before the rename to Freeorbit, so it keeps the name `~/.tauri/dealphabet-app.key`, with `dealphabet-app.key.pub` beside it. Do not rename it.
+
 | Where | Holds |
 | --- | --- |
 | Repo secret `TAURI_SIGNING_PRIVATE_KEY` | The private key file's text |
