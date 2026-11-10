@@ -232,14 +232,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** The window stayed blank. Under XWayland the whole VM froze until a hard power-off. The kernel log (`journalctl -b -1 -k`) showed `Out of memory: Killed process ... (WebKitWebProces)` at 6.5 GB.
 - **Cause.** The shell redirected by rendering `<Navigate>` inside the root route component. The redirect fired again on every render, so the page navigated in a loop and its memory grew without limit. Under Wayland, WebKit's watchdog killed the page first, which looked like a blank window.
 - **Fix.** Redirects are in each route's `beforeLoad` in `apps/desktop/src/router.tsx`, never in a component. The guard reads the app state through `getState`, a ref that is updated as soon as a command returns.
-- **Avoid it.** The agent runs the app under `MemoryMax=1500M` through the `app-testing` skill. To cap your own run: `systemd-run --user --scope -p MemoryMax=1500M ./target/debug/dealphabet-desktop`, with Vite already running.
+- **Avoid it.** The agent runs the app under `MemoryMax=1500M` through the `app-testing` skill. To cap your own run: `systemd-run --user --scope -p MemoryMax=1500M ./target/debug/freeorbit-desktop`, with Vite already running.
 
 ### No inspector on right-click
 
 2026-10-27. Workaround.
 
 - **Symptom.** On Wayland, right-clicking the window shows no "Inspect Element".
-- **Fix.** Add `WEBKIT_INSPECTOR_HTTP_SERVER=127.0.0.1:9222` to the run, open http://127.0.0.1:9222 in a normal browser, and pick the Dealphabet page. The agent's tool uses port 9333, so the two do not clash.
+- **Fix.** Add `WEBKIT_INSPECTOR_HTTP_SERVER=127.0.0.1:9222` to the run, open http://127.0.0.1:9222 in a normal browser, and pick the Freeorbit page. The agent's tool uses port 9333, so the two do not clash.
 
 ### WebKitWebProcess core dumps when the window closes
 
@@ -301,7 +301,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 2026-10-31. Workaround.
 
-- **Symptom.** `cargo clippy` failed with `unresolved imports dealphabet_plugin_api::cap_tar_records` for a name the crate's `lib.rs` exports, while `cargo test` in the same worktree passed. A rerun failed the same way.
+- **Symptom.** `cargo clippy` failed with `unresolved imports freeorbit_plugin_api::cap_tar_records` for a name the crate's `lib.rs` exports, while `cargo test` in the same worktree passed. A rerun failed the same way.
 - **Cause.** Probably several worktrees using one `CARGO_TARGET_DIR`. Cargo seems to name a workspace crate's build files the same way in each worktree, so another session's check can replace this one's and still look fresh. The rebuild below cleared it, but the collision itself was not traced.
 - **Fix.** Touch the crate that looks stale, such as `crates/plugin-api/src/lib.rs`, and run again. Suspect this when a name that plainly exists is reported missing, and other sessions are building.
 
@@ -334,7 +334,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 - **Symptom.** `target/` held 39 GB of the 81 GB used, with `target/debug/deps` at 33 GB. It held 157 linked test and app binaries, with most test crates built about 6 times. The `disk-check` skill found 0 stale files to remove.
 - **Cause.** A dependency change gives dependent binaries a new filename and leaves the old ones behind. `cargo test -p <crate>` and `cargo test --workspace` also turn on different dependency features, so each test binary exists twice. The stale copies are newer than the week `disk-check` waits for. This comes from replaying cargo's unit graph at the 21 dependency-changing commits, because `cargo clean` had already removed the files.
-- **Fix.** `debug = "line-tables-only"` in `[profile.dev]` cut the `dealphabet-core` test binary from 145 MB to 44 MB. Backtraces keep file and line numbers, but a debugger cannot show local variables. To debug with one, build with `CARGO_PROFILE_DEV_DEBUG=true`. The copies still build up, so run `cargo clean` when `target/` is large. It needs a full rebuild and no download. `CARGO_RESOLVER_FEATURE_UNIFICATION=workspace` did not remove the `-p` split.
+- **Fix.** `debug = "line-tables-only"` in `[profile.dev]` cut the `freeorbit-core` test binary from 145 MB to 44 MB. Backtraces keep file and line numbers, but a debugger cannot show local variables. To debug with one, build with `CARGO_PROFILE_DEV_DEBUG=true`. The copies still build up, so run `cargo clean` when `target/` is large. It needs a full rebuild and no download. `CARGO_RESOLVER_FEATURE_UNIFICATION=workspace` did not remove the `-p` split.
 
 ## Agent environment
 
@@ -375,8 +375,8 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 2026-10-28. Workaround.
 
 - **Symptom.** The page reports `commands.installPlugin is not a function`. After launch, `packages/plugin-client/src/bindings.ts` no longer lists the new command.
-- **Cause.** `cargo build` wrote the binary under the sandbox cache because `CARGO_TARGET_DIR` was set. The test script starts `target/debug/dealphabet-desktop`. That older binary was still there, and a debug launch rewrites the bindings from itself.
-- **Fix.** `env -u CARGO_TARGET_DIR cargo build -p dealphabet-desktop`, then start the app again.
+- **Cause.** `cargo build` wrote the binary under the sandbox cache because `CARGO_TARGET_DIR` was set. The test script starts `target/debug/freeorbit-desktop`. That older binary was still there, and a debug launch rewrites the bindings from itself.
+- **Fix.** `env -u CARGO_TARGET_DIR cargo build -p freeorbit-desktop`, then start the app again.
 
 ### The Cursor browser and the OS crash
 
