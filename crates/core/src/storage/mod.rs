@@ -1,8 +1,10 @@
-//! One SQLite file for the app and one per plugin, under the data folder.
+//! One SQLite file for the app and one per plugin, under the data folder:
+//! opening one and running its migrations. Where the files are is in
+//! `paths`, and sizes in `sizes`.
 
 use std::collections::HashMap;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use freeorbit_plugin_api::Migration;
@@ -10,6 +12,11 @@ use rusqlite::Connection;
 use rusqlite_migration::{Migrations, M};
 
 use crate::error::CoreError;
+
+pub mod paths;
+pub mod sizes;
+
+use paths::{app_db_path, plugin_db_path, plugin_dir};
 
 /// Each plugin's open database, by plugin id.
 pub type PluginDbs = Arc<Mutex<HashMap<String, Arc<Mutex<Connection>>>>>;
@@ -21,18 +28,6 @@ const APP_MIGRATIONS: &[Migration] = include!(concat!(env!("OUT_DIR"), "/migrati
 /// How many migrations this app knows, to spot data from a newer one.
 pub fn app_migration_count() -> usize {
     APP_MIGRATIONS.len()
-}
-
-pub fn app_db_path(data_dir: &Path) -> PathBuf {
-    data_dir.join("app.sqlite")
-}
-
-pub fn plugin_dir(data_dir: &Path, plugin_id: &str) -> PathBuf {
-    data_dir.join("plugins").join(plugin_id)
-}
-
-pub fn plugin_db_path(data_dir: &Path, plugin_id: &str) -> PathBuf {
-    plugin_dir(data_dir, plugin_id).join("plugin.sqlite")
 }
 
 /// Open the app's database, running its migrations.
@@ -52,57 +47,6 @@ fn keep_private(data_dir: &Path) {
     }
     #[cfg(not(unix))]
     let _ = data_dir;
-}
-
-/// A short size, or an empty string when there is nothing stored. Sizes count
-/// in thousands, as a download page does, so a model reads the same everywhere.
-pub fn format_bytes(bytes: u64) -> String {
-    if bytes == 0 {
-        return String::new();
-    }
-    if bytes < 1000 {
-        return format!("{bytes} B");
-    }
-    let kb = bytes as f64 / 1000.0;
-    if kb < 1000.0 {
-        return format!("{} KB", kb.round() as u64);
-    }
-    let mb = kb / 1000.0;
-    if mb >= 1000.0 {
-        return format!("{:.1} GB", mb / 1000.0);
-    }
-    if mb >= 10.0 {
-        format!("{} MB", mb.round() as u64)
-    } else {
-        format!("{mb:.1} MB")
-    }
-}
-
-/// Bytes in a folder and everything under it. Zero when the folder is gone.
-pub fn dir_size(path: &Path) -> Result<u64, CoreError> {
-    if !path.exists() {
-        return Ok(0);
-    }
-    let mut total = 0;
-    for entry in fs::read_dir(path)? {
-        let entry = entry?;
-        let meta = entry.metadata()?;
-        if meta.is_dir() {
-            total += dir_size(&entry.path())?;
-        } else {
-            total += meta.len();
-        }
-    }
-    Ok(total)
-}
-
-/// Delete a plugin's data folder. It is fine if there is none.
-pub fn remove_plugin_dir(data_dir: &Path, plugin_id: &str) -> Result<(), CoreError> {
-    let dir = plugin_dir(data_dir, plugin_id);
-    if dir.exists() {
-        fs::remove_dir_all(dir)?;
-    }
-    Ok(())
 }
 
 /// The plugin's shared database, opened and migrated on first use.
@@ -144,23 +88,6 @@ fn open_with(path: &Path, migrations: &'static [Migration]) -> Result<Connection
         Migrations::new(steps).to_latest(&mut conn)?;
     }
     Ok(conn)
-}
-
-/// Whether a name is one plain file name, so joining it to a folder stays
-/// inside it: not empty, no folder separator, not `.` or `..`, and no NUL.
-pub fn plain_file_name(name: &str) -> bool {
-    !name.is_empty() && !name.contains(['/', '\\', '\0']) && name != "." && name != ".."
-}
-
-#[cfg(test)]
-mod names {
-    #[test]
-    fn a_plain_file_name_stays_inside_its_folder() {
-        assert!(super::plain_file_name("test-secrets.json"));
-        for bad in ["", ".", "..", "a/b", "a\\b", "../x", "a\0b"] {
-            assert!(!super::plain_file_name(bad), "{bad:?}");
-        }
-    }
 }
 
 #[cfg(test)]

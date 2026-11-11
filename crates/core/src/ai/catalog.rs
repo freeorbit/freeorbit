@@ -6,7 +6,7 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-use crate::storage::plain_file_name;
+use crate::storage::paths::plain_file_name;
 
 /// One file the app will fetch, pinned so a changed file is refused.
 #[derive(Debug, Clone, Serialize, Deserialize)]

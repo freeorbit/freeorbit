@@ -367,7 +367,7 @@ fn secrets_for(app: &tauri::App, default_dir: &std::path::Path) -> Arc<dyn Secre
 #[cfg(debug_assertions)]
 fn test_secrets_file(default_dir: &std::path::Path) -> Option<std::path::PathBuf> {
     let name = std::env::var("FREEORBIT_TEST_SECRETS").ok()?;
-    freeorbit_core::storage::plain_file_name(&name).then(|| default_dir.join(name))
+    freeorbit_core::storage::paths::plain_file_name(&name).then(|| default_dir.join(name))
 }
 
 #[cfg(not(debug_assertions))]

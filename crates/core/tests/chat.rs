@@ -10,7 +10,8 @@ use std::time::{Duration, Instant};
 
 use freeorbit_core::ai::catalog::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
 use freeorbit_core::ai::types::{ChatState, Speaker};
-use freeorbit_core::{settings, storage, Core, CoreError, MemorySecrets};
+use freeorbit_core::app::settings;
+use freeorbit_core::{storage, Core, CoreError, MemorySecrets};
 use freeorbit_plugin_api::Plugin;
 
 mod stand_ins;
@@ -295,7 +296,7 @@ fn a_stored_address_is_checked_before_anything_is_sent() {
     let dir = tempfile::tempdir().unwrap();
     let (address, seen) = model_server("200 OK", &["Hi"]);
     let core = ready(dir.path(), &address);
-    let db = rusqlite::Connection::open(storage::app_db_path(dir.path())).unwrap();
+    let db = rusqlite::Connection::open(storage::paths::app_db_path(dir.path())).unwrap();
     db.execute(
         "UPDATE settings SET value = 'http://example.test:11434' WHERE key = ?1",
         [settings::OLLAMA_ADDRESS],

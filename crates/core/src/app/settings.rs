@@ -54,7 +54,7 @@ pub struct AppState {
     /// Blue on a fresh install (APP-22).
     pub accent: Accent,
     /// Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install.
-    pub look: crate::look::Look,
+    pub look: crate::app::look::Look,
 }
 
 /// Now, as Unix seconds, for the dates kept in settings.
@@ -140,6 +140,6 @@ pub fn app_state(conn: &Connection) -> Result<AppState, CoreError> {
         assistant_on: get_flag(conn, ASSISTANT_ON)?,
         appearance: appearance(conn)?,
         accent: accent(conn)?,
-        look: crate::look::read(conn)?,
+        look: crate::app::look::read(conn)?,
     })
 }

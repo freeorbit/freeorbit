@@ -10,10 +10,10 @@ use std::time::Duration;
 use freeorbit_plugin_api::{JobProgress, JobRun, JobSnapshot, JobState, Plugin, PluginError};
 use rusqlite::{params, Connection, OptionalExtension};
 
+use crate::app::secrets::SecretStore;
 use crate::error::CoreError;
-use crate::files::FileStore;
-use crate::permissions::PluginFlags;
-use crate::secrets::SecretStore;
+use crate::plugin_host::files::FileStore;
+use crate::plugin_host::permissions::PluginFlags;
 
 /// Pauses, quitting, and which job runs, shared by core and the job thread.
 pub struct Gate {

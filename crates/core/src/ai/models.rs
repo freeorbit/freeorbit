@@ -18,8 +18,8 @@ use crate::ai::catalog::{Catalog, CatalogModel, CatalogRunner};
 use crate::ai::fetch::{download_client, fetch, find_server, unpack_runner, Stop};
 use crate::ai::runner::check_model;
 use crate::data_folder::copy::MODELS;
-use crate::storage::format_bytes;
-use crate::{jobs, settings, Core, CoreError};
+use crate::storage::sizes::format_bytes;
+use crate::{app::settings, jobs, Core, CoreError};
 
 const DOWNLOAD_KIND: &str = "model-download";
 

@@ -8,7 +8,10 @@ use freeorbit_plugin_api::{Manifest, PluginError};
 use rusqlite::{params, Connection};
 
 use crate::ai::tool_uses::{save_use, ToolPermission};
-use crate::{files, help, jobs, service_name, storage, updates, Core, CoreError, PermissionError};
+use crate::{
+    jobs, plugin_host::files, plugin_host::help, service_name, storage, updates, Core, CoreError,
+    PermissionError,
+};
 
 /// A tool line's id in "what it will use" (APP-33).
 const TOOL_LINE: &str = "tool:";
@@ -98,7 +101,7 @@ impl Core {
         self.close_plugin_db(plugin_id)?;
         self.clear_secrets(plugin_id)?;
         if delete_data {
-            storage::remove_plugin_dir(&self.data_dir, plugin_id)?;
+            storage::paths::remove_plugin_dir(&self.data_dir, plugin_id)?;
             self.clear_journey_place(plugin_id)?;
             self.clear_plugin_work(plugin_id)?;
         }
@@ -116,7 +119,7 @@ impl Core {
     pub fn delete_data(&self, plugin_id: &str) -> Result<(), CoreError> {
         self.plugin(plugin_id)?;
         let installed = self.flags(plugin_id)?.installed;
-        let has_files = storage::plugin_dir(&self.data_dir, plugin_id).exists();
+        let has_files = storage::paths::plugin_dir(&self.data_dir, plugin_id).exists();
         let has_keys = !self.recorded_keys(plugin_id)?.is_empty();
         if !installed && !has_files && !has_keys {
             return Err(PermissionError::NotInstalled(plugin_id.to_owned()).into());
@@ -124,7 +127,7 @@ impl Core {
         self.stop_plugin_jobs(plugin_id)?;
         self.close_plugin_db(plugin_id)?;
         self.clear_secrets(plugin_id)?;
-        storage::remove_plugin_dir(&self.data_dir, plugin_id)?;
+        storage::paths::remove_plugin_dir(&self.data_dir, plugin_id)?;
         self.clear_journey_place(plugin_id)?;
         self.clear_plugin_work(plugin_id)?;
         Ok(())
