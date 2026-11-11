@@ -29,14 +29,6 @@ Three groups, by what is left to do:
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
 | [STD-015](#std-015) | Low | deferred | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
-| [SEC-084](#sec-084) | Info | accepted | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
-| [SEC-083](#sec-083) | Low | accepted | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
-| [SEC-082](#sec-082) | Low | accepted | Kit: the guard checks path strings, not what Glob, Grep, or a link reach | freeorbit-workflow/plugins/core/hooks/guard.mjs:161 |
-| [SEC-081](#sec-081) | Medium | accepted | Kit: client comments from monday reach a full-tool session unmarked and unbounded | freeorbit-workflow/lib/board/feedback.mjs:48 |
-| [SEC-080](#sec-080) | Medium | accepted | Kit: the generated board-sync workflow runs unpinned actions beside the monday token | freeorbit-workflow/lib/github.mjs:143 |
-| [SEC-079](#sec-079) | Medium | accepted | Kit: wf app screenshot paths write anywhere the user can write | freeorbit-workflow/lib/app/driver.mjs:716 |
-| [SEC-078](#sec-078) | Medium | accepted | Kit: the guard's --real and db/logs/reset checks are bypassed by quoting | freeorbit-workflow/plugins/core/hooks/guard.mjs:114 |
-| [SEC-077](#sec-077) | Medium | accepted | Kit: the e2e tester's Bash guard checks path text the shell then expands | freeorbit-workflow/plugins/core/hooks/guard.mjs:44 |
 | [MOD-153](#mod-153) | Info | deferred | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
 | [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
@@ -55,6 +47,14 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-084](#sec-084) | Info | fixed | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
+| [SEC-083](#sec-083) | Low | fixed | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
+| [SEC-082](#sec-082) | Low | fixed | Kit: the guard checks path strings, not what Glob, Grep, or a link reach | freeorbit-workflow/plugins/core/hooks/guard.mjs:161 |
+| [SEC-081](#sec-081) | Medium | fixed | Kit: client comments from monday reach a full-tool session unmarked and unbounded | freeorbit-workflow/lib/board/feedback.mjs:48 |
+| [SEC-080](#sec-080) | Medium | fixed | Kit: the generated board-sync workflow runs unpinned actions beside the monday token | freeorbit-workflow/lib/github.mjs:143 |
+| [SEC-079](#sec-079) | Medium | fixed | Kit: wf app screenshot paths write anywhere the user can write | freeorbit-workflow/lib/app/driver.mjs:716 |
+| [SEC-078](#sec-078) | Medium | fixed | Kit: the guard's --real and db/logs/reset checks are bypassed by quoting | freeorbit-workflow/plugins/core/hooks/guard.mjs:114 |
+| [SEC-077](#sec-077) | Medium | fixed | Kit: the e2e tester's Bash guard checks path text the shell then expands | freeorbit-workflow/plugins/core/hooks/guard.mjs:44 |
 | [NAME-013](#name-013) | Low | fixed | Kit: lib/index.mjs is not lib's entry, and settings names two things | freeorbit-workflow/lib/index.mjs:1 |
 | [CMT-040](#cmt-040) | Low | fixed | Kit: docs that no longer hold | freeorbit-workflow/README.md:12 |
 | [CMT-039](#cmt-039) | Low | fixed | Kit: exported functions with no comment or a comment on the wrong symbol | freeorbit-workflow/lib/app/runner.mjs:25 |
@@ -244,134 +244,6 @@ Three groups, by what is left to do:
 | Why it matters | In a team project a forged line reads as a real bypass. |
 | Suggestion | Check the author through the PR's edit history or an admin's comment, or document the gate as advisory. |
 | Decision | Deferred until a team project uses sign-offs, 2026-11-12 |
-
-### SEC-084
-
-**Kit: gitleaks reports the synthetic test token in five test files**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | high |
-| Rule | SEC-SECRET |
-| Found | 2026-11-12 |
-| Evidence | 12 generic-api-key records for tok-0123456789abcdef in five board test files; no .gitleaksignore. |
-| Why it matters | Noise in every secret scan can hide a real hit. |
-| Suggestion | Add a .gitleaksignore or a gitleaks allowlist for that value in test/. |
-| Decision | Accepted, fix in a kit security session, 2026-11-12 |
-
-### SEC-083
-
-**Kit: picture labels reach ImageMagick's label: and -annotate unchecked**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-INJECT |
-| Found | 2026-11-12 |
-| Evidence | pic.label is any string, built into -annotate and label: (:178-186); ImageMagick reads @file and expands %. |
-| Why it matters | A spec label of @~/.ssh/id_rsa could draw that file into a sheet, depending on policy.xml. |
-| Suggestion | Limit label to ^[A-Z0-9]{1,3}$, or escape a leading @ and %. |
-| Decision | Accepted, fix in a kit security session, 2026-11-12 |
-
-### SEC-082
-
-**Kit: the guard checks path strings, not what Glob, Grep, or a link reach**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-PATH |
-| Found | 2026-11-12 |
-| Evidence | decide checks only args.path; Glob {pattern:"../../../home/*/.ssh/*", path:".cache/e2e"} is allowed (confirmed); a Grep glob is not run through isSecret; inside() does not resolve links. |
-| Why it matters | Blind agents can list names outside the project, and a Grep can return a secret file's lines. |
-| Suggestion | Refuse absolute or .. patterns, run a Grep glob through isSecret, and realpath a Read target. |
-| Decision | Accepted, fix in a kit security session, 2026-11-12 |
-
-### SEC-081
-
-**Kit: client comments from monday reach a full-tool session unmarked and unbounded**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | SEC-PROMPT |
-| Found | 2026-11-12 |
-| Evidence | text_body is printed with no cap; the board-feedback skill (SKILL.md:17-21) has the main session read it with no untrusted-data marking. |
-| Why it matters | A board guest's text reaches a session that holds Bash and edits. |
-| Suggestion | Cap the length, fence it as untrusted client text, and add a skill line that it is data. |
-| Decision | Accepted, fix in a kit security session, 2026-11-12 |
-
-### SEC-080
-
-**Kit: the generated board-sync workflow runs unpinned actions beside the monday token**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-SUPPLY |
-| Found | 2026-11-12 |
-| Evidence | actions/checkout@v4 (:143) and actions/setup-node@v4 (:147) in the environment job whose last step gets MONDAY_API_TOKEN; pnpm installed unversioned (:114) and npm install with no lockfile (:121); the check workflow the same (:102). The kit's own check.yml pins by SHA. |
-| Why it matters | A moved tag or a new pnpm runs code that can read the client's board token. |
-| Suggestion | Generate SHA pins with version comments, pin pnpm, and have wf github check flag an unpinned uses:. |
-| Decision | Accepted, fix in a kit security session, 2026-11-12 |
-
-### SEC-079
-
-**Kit: wf app screenshot paths write anywhere the user can write**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-PATH |
-| Found | 2026-11-12 |
-| Evidence | shot (716-719), page (735-738), and screenshot (835-838) writeFileSync to a caller path; the guard allows `npx wf app run "shot /home/u/.bashrc"`. |
-| Why it matters | A steered model can overwrite dotfiles or sources with PNG bytes. |
-| Suggestion | In the driver, refuse an out path outside the run state folder or .cache/e2e, and an existing link. |
-| Decision | Accepted, fix in a kit security session, 2026-11-12 |
-
-### SEC-078
-
-**Kit: the guard's --real and db/logs/reset checks are bypassed by quoting**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-MIN |
-| Found | 2026-11-12 |
-| Evidence | `npx wf app start "--real"`, `--re""al`, and `npx wf app "db" x` are allowed; driver.mjs:514 then opens real app data. |
-| Why it matters | The tester could read the developer's real mail and send it to its provider. |
-| Suggestion | Compare quote-stripped shellWords, and refuse any word still holding a quote or backslash. |
-| Decision | Accepted, fix in a kit security session, 2026-11-12 |
-
-### SEC-077
-
-**Kit: the e2e tester's Bash guard checks path text the shell then expands**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-PATH |
-| Found | 2026-11-12 |
-| Evidence | SHELL_META lets $VAR through and inside() normalises the literal text; e2eCommand allows `head .cache/e2e/..$Z/..$Z/..$Z/..$Z/etc/passwd`, `grep -f ~/.ssh/id_rsa .cache/e2e/x`, and `wc --files0-from=~/.ssh/id_rsa .cache/e2e/x`; the Bash branch never calls isSecret. Confirmed by running e2eCommand. |
-| Why it matters | The tester model holds a shell and could read any file the developer can, keys included, into its context. |
-| Suggestion | Parse into words, refuse $ ~ { } * ?, check each non-flag word and file-taking flag value with inside and isSecret; a guard test per bypass. |
-| Decision | Accepted, fix in a kit security session, 2026-11-12 |
 
 ### MOD-153
 
@@ -592,6 +464,142 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### SEC-084
+
+**Kit: gitleaks reports the synthetic test token in five test files**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | SEC-SECRET |
+| Note | 2026-11-12: fixed in kit v0.42.0 (freeorbit-workflow#56), installed with v0.43.0. |
+| Found | 2026-11-12 |
+| Evidence | 12 generic-api-key records for tok-0123456789abcdef in five board test files; no .gitleaksignore. |
+| Why it matters | Noise in every secret scan can hide a real hit. |
+| Suggestion | Add a .gitleaksignore or a gitleaks allowlist for that value in test/. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-083
+
+**Kit: picture labels reach ImageMagick's label: and -annotate unchecked**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-INJECT |
+| Note | 2026-11-12: fixed in kit v0.42.0 (freeorbit-workflow#56), installed with v0.43.0. |
+| Found | 2026-11-12 |
+| Evidence | pic.label is any string, built into -annotate and label: (:178-186); ImageMagick reads @file and expands %. |
+| Why it matters | A spec label of @~/.ssh/id_rsa could draw that file into a sheet, depending on policy.xml. |
+| Suggestion | Limit label to ^[A-Z0-9]{1,3}$, or escape a leading @ and %. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-082
+
+**Kit: the guard checks path strings, not what Glob, Grep, or a link reach**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-PATH |
+| Note | 2026-11-12: fixed in kit v0.42.0 (freeorbit-workflow#56), installed with v0.43.0. |
+| Found | 2026-11-12 |
+| Evidence | decide checks only args.path; Glob {pattern:"../../../home/*/.ssh/*", path:".cache/e2e"} is allowed (confirmed); a Grep glob is not run through isSecret; inside() does not resolve links. |
+| Why it matters | Blind agents can list names outside the project, and a Grep can return a secret file's lines. |
+| Suggestion | Refuse absolute or .. patterns, run a Grep glob through isSecret, and realpath a Read target. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-081
+
+**Kit: client comments from monday reach a full-tool session unmarked and unbounded**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | SEC-PROMPT |
+| Note | 2026-11-12: fixed in kit v0.42.0 (freeorbit-workflow#56), installed with v0.43.0. |
+| Found | 2026-11-12 |
+| Evidence | text_body is printed with no cap; the board-feedback skill (SKILL.md:17-21) has the main session read it with no untrusted-data marking. |
+| Why it matters | A board guest's text reaches a session that holds Bash and edits. |
+| Suggestion | Cap the length, fence it as untrusted client text, and add a skill line that it is data. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-080
+
+**Kit: the generated board-sync workflow runs unpinned actions beside the monday token**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-SUPPLY |
+| Note | 2026-11-12: fixed in kit v0.42.0 (freeorbit-workflow#56), installed with v0.43.0. |
+| Found | 2026-11-12 |
+| Evidence | actions/checkout@v4 (:143) and actions/setup-node@v4 (:147) in the environment job whose last step gets MONDAY_API_TOKEN; pnpm installed unversioned (:114) and npm install with no lockfile (:121); the check workflow the same (:102). The kit's own check.yml pins by SHA. |
+| Why it matters | A moved tag or a new pnpm runs code that can read the client's board token. |
+| Suggestion | Generate SHA pins with version comments, pin pnpm, and have wf github check flag an unpinned uses:. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-079
+
+**Kit: wf app screenshot paths write anywhere the user can write**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-PATH |
+| Note | 2026-11-12: fixed in kit v0.42.0 (freeorbit-workflow#56), installed with v0.43.0. |
+| Found | 2026-11-12 |
+| Evidence | shot (716-719), page (735-738), and screenshot (835-838) writeFileSync to a caller path; the guard allows `npx wf app run "shot /home/u/.bashrc"`. |
+| Why it matters | A steered model can overwrite dotfiles or sources with PNG bytes. |
+| Suggestion | In the driver, refuse an out path outside the run state folder or .cache/e2e, and an existing link. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-078
+
+**Kit: the guard's --real and db/logs/reset checks are bypassed by quoting**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-MIN |
+| Note | 2026-11-12: fixed in kit v0.42.0 (freeorbit-workflow#56), installed with v0.43.0. |
+| Found | 2026-11-12 |
+| Evidence | `npx wf app start "--real"`, `--re""al`, and `npx wf app "db" x` are allowed; driver.mjs:514 then opens real app data. |
+| Why it matters | The tester could read the developer's real mail and send it to its provider. |
+| Suggestion | Compare quote-stripped shellWords, and refuse any word still holding a quote or backslash. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-077
+
+**Kit: the e2e tester's Bash guard checks path text the shell then expands**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-PATH |
+| Note | 2026-11-12: fixed in kit v0.42.0 (freeorbit-workflow#56), installed with v0.43.0. |
+| Found | 2026-11-12 |
+| Evidence | SHELL_META lets $VAR through and inside() normalises the literal text; e2eCommand allows `head .cache/e2e/..$Z/..$Z/..$Z/..$Z/etc/passwd`, `grep -f ~/.ssh/id_rsa .cache/e2e/x`, and `wc --files0-from=~/.ssh/id_rsa .cache/e2e/x`; the Bash branch never calls isSecret. Confirmed by running e2eCommand. |
+| Why it matters | The tester model holds a shell and could read any file the developer can, keys included, into its context. |
+| Suggestion | Parse into words, refuse $ ~ { } * ?, check each non-flag word and file-taking flag value with inside and isSecret; a guard test per bypass. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
 
 ### NAME-013
 
