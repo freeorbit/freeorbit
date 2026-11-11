@@ -89,7 +89,7 @@ The services every plugin shares.
 - Plugin steps and periodic turns: core carries out what a plugin decides (`plugin_host/ticks.rs`).
 - The assistant setting, the link to an Ollama server, the vetted model list, downloads, the model runner, and chat.
 
-Folders group what belongs together (D-APP-037). The rest sit at the top: `lib.rs` (the `Core` handle), `error.rs`, `jobs.rs`, `net.rs`, and `updates.rs`.
+Folders group what belongs together (D-APP-037). Each module carries its own `impl Core` methods (MOD-150). The rest sit at the top: `lib.rs` (the `Core` handle), `error.rs`, `net.rs`, and `updates.rs`.
 
 | Folder | Holds |
 | --- | --- |
@@ -98,6 +98,7 @@ Folders group what belongs together (D-APP-037). The rest sit at the top: `lib.r
 | `app/` | The user's own app state: settings, their look, and the secret store |
 | `ai/` | The assistant |
 | `data_folder/` | Backup, restore, and moving the folder |
+| `jobs/` | The job thread and its rows in `mod.rs`; `control.rs` for starting, pausing, resuming, and dropping jobs |
 
 Core knows nothing about Gmail or any other plugin.
 

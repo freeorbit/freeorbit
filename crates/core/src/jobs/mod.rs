@@ -1,6 +1,8 @@
 //! Long jobs. Quitting pauses them. The next launch finds them paused, and
 //! resuming continues from the plugin's last checkpoint.
 
+mod control;
+
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
