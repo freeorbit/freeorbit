@@ -16,9 +16,9 @@ use specta::Type;
 
 use crate::ai::assistant::{address_host, check_address, is_this_computer, ModelChoice};
 use crate::ai::types::Target;
+use crate::app::secrets::service_name;
 use crate::net::{no_redirect_client, random_key};
-use crate::secrets::service_name;
-use crate::{settings, Core, CoreError};
+use crate::{app::settings, Core, CoreError};
 use freeorbit_plugin_api::RESERVED_ID;
 
 /// Marks a model id as the cloud model, so it never meets an Ollama name.

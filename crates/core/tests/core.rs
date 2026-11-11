@@ -52,7 +52,7 @@ fn open(dir: &std::path::Path) -> Core {
 fn opening_twice_keeps_state() {
     let dir = tempfile::tempdir().unwrap();
     open(dir.path()).install("sample", &[]).unwrap();
-    assert!(storage::app_db_path(dir.path()).exists());
+    assert!(storage::paths::app_db_path(dir.path()).exists());
 
     let core = open(dir.path());
     let plugins = core.plugins().unwrap();
@@ -72,7 +72,7 @@ fn plugin_db_is_created_and_migrated() {
         Ok(())
     })
     .unwrap();
-    assert!(storage::plugin_db_path(dir.path(), "sample").exists());
+    assert!(storage::paths::plugin_db_path(dir.path(), "sample").exists());
 
     drop(core);
     let core = open(dir.path());
@@ -258,7 +258,7 @@ fn declining_an_optional_ai_tool_still_installs_and_leaves_ai_off() {
     assert!(plugins[0].installed);
     assert_eq!(plugins[0].declined_ai_actions, vec!["explain".to_string()]);
     assert!(!core.app_state().unwrap().assistant_on);
-    assert!(storage::plugin_db_path(dir.path(), "sample").exists());
+    assert!(storage::paths::plugin_db_path(dir.path(), "sample").exists());
 
     drop(core);
     let again = open(dir.path()).plugins().unwrap();
@@ -278,7 +278,7 @@ fn declining_a_required_line_does_not_install() {
     let plugins = core.plugins().unwrap();
     assert!(!plugins[0].installed);
     assert!(plugins[0].declined_ai_actions.is_empty());
-    assert!(!storage::plugin_db_path(dir.path(), "sample").exists());
+    assert!(!storage::paths::plugin_db_path(dir.path(), "sample").exists());
 }
 
 #[test]
@@ -373,7 +373,7 @@ fn uninstall_can_delete_the_folder_with_the_plugin() {
 
     core.uninstall("sample", true).unwrap();
     assert!(core.plugins().unwrap()[0].stored_label.is_empty());
-    assert!(!storage::plugin_dir(dir.path(), "sample").exists());
+    assert!(!storage::paths::plugin_dir(dir.path(), "sample").exists());
     assert_eq!(
         secrets.get("freeorbit.sample", "app-password").unwrap(),
         None
@@ -417,10 +417,10 @@ fn delete_data_after_uninstall_removes_what_was_kept() {
     let core = open(dir.path());
     core.install("sample", &[]).unwrap();
     core.uninstall("sample", false).unwrap();
-    assert!(storage::plugin_dir(dir.path(), "sample").exists());
+    assert!(storage::paths::plugin_dir(dir.path(), "sample").exists());
 
     core.delete_data("sample").unwrap();
-    assert!(!storage::plugin_dir(dir.path(), "sample").exists());
+    assert!(!storage::paths::plugin_dir(dir.path(), "sample").exists());
     assert!(matches!(
         core.delete_data("sample").unwrap_err(),
         CoreError::Permission(PermissionError::NotInstalled(_))

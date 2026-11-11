@@ -45,12 +45,16 @@ fn seeded(dir: &Path, secrets: &Arc<MemorySecrets>) -> Core {
     ctx.set_secret("password", CANARY_SECRET).unwrap();
     ctx.with_db(|db| Ok(db.execute("INSERT INTO notes (body) VALUES ('kept')", [])?))
         .unwrap();
-    fs::write(storage::plugin_dir(dir, "sample").join("index.txt"), "kept").unwrap();
+    fs::write(
+        storage::paths::plugin_dir(dir, "sample").join("index.txt"),
+        "kept",
+    )
+    .unwrap();
     core
 }
 
 fn note_count(dir: &Path) -> i64 {
-    Connection::open(storage::plugin_db_path(dir, "sample"))
+    Connection::open(storage::paths::plugin_db_path(dir, "sample"))
         .unwrap()
         .query_row("SELECT COUNT(*) FROM notes", [], |row| row.get(0))
         .unwrap()
@@ -85,7 +89,7 @@ fn a_restore_on_a_fresh_install_brings_the_journey_back() {
     let core = open(new.path(), &fresh_keys);
     core.stage_restore(&backup, PASSPHRASE).unwrap();
     assert!(
-        !storage::plugin_db_path(new.path(), "sample").exists(),
+        !storage::paths::plugin_db_path(new.path(), "sample").exists(),
         "nothing changes until the restart",
     );
     drop(core);
@@ -99,7 +103,8 @@ fn a_restore_on_a_fresh_install_brings_the_journey_back() {
     assert!(core.take_restored_from().unwrap().is_some());
     assert!(core.take_restored_from().unwrap().is_none(), "said once");
     assert_eq!(
-        fs::read_to_string(storage::plugin_dir(new.path(), "sample").join("index.txt")).unwrap(),
+        fs::read_to_string(storage::paths::plugin_dir(new.path(), "sample").join("index.txt"))
+            .unwrap(),
         "kept"
     );
     let ctx = core.context("sample").unwrap();
@@ -304,10 +309,10 @@ fn a_restore_leaves_out_journal_files_a_backup_never_holds() {
 
     // A backup with the journal files of another database added beside each one.
     let mut tar = tar::Builder::new(Vec::new());
-    tar.append_path_with_name(storage::app_db_path(source.path()), "app.sqlite")
+    tar.append_path_with_name(storage::paths::app_db_path(source.path()), "app.sqlite")
         .unwrap();
     tar.append_path_with_name(
-        storage::plugin_db_path(source.path(), "sample"),
+        storage::paths::plugin_db_path(source.path(), "sample"),
         "plugins/sample/plugin.sqlite",
     )
     .unwrap();
@@ -369,7 +374,7 @@ fn a_backup_from_a_newer_app_is_refused() {
     let older_app = open(newer.path(), &secrets);
     older_app.install("sample", &[]).unwrap();
     drop(older_app);
-    Connection::open(storage::app_db_path(newer.path()))
+    Connection::open(storage::paths::app_db_path(newer.path()))
         .unwrap()
         .pragma_update(None, "user_version", 999)
         .unwrap();
@@ -382,7 +387,7 @@ fn a_backup_from_a_newer_app_is_refused() {
 /// Pack a folder as a backup with no app open, as a newer app's would be.
 fn open_unmigrated_backup(dir: &Path, backup: &Path) {
     let mut tar = tar::Builder::new(Vec::new());
-    tar.append_path_with_name(storage::app_db_path(dir), "app.sqlite")
+    tar.append_path_with_name(storage::paths::app_db_path(dir), "app.sqlite")
         .unwrap();
     seal(tar.into_inner().unwrap(), backup);
 }
@@ -402,7 +407,7 @@ fn backup_with_pax_block(dir: &Path, backup: &Path, padding: usize) {
     header.set_cksum();
     let mut tar = tar::Builder::new(Vec::new());
     tar.append(&header, body.as_bytes()).unwrap();
-    tar.append_path_with_name(storage::app_db_path(dir), "app.sqlite")
+    tar.append_path_with_name(storage::paths::app_db_path(dir), "app.sqlite")
         .unwrap();
     seal(tar.into_inner().unwrap(), backup);
 }
@@ -498,8 +503,8 @@ fn a_move_copies_switches_and_deletes_the_old_folder() {
     drop(core);
 
     assert_eq!(ready(&default_dir), target);
-    assert!(!storage::app_db_path(&default_dir).exists());
-    assert!(!storage::plugin_dir(&default_dir, "sample").exists());
+    assert!(!storage::paths::app_db_path(&default_dir).exists());
+    assert!(!storage::paths::plugin_dir(&default_dir, "sample").exists());
     assert!(default_dir.join("location.txt").exists());
     assert!(!default_dir.join("move-done.txt").exists());
 
@@ -638,7 +643,7 @@ fn only_the_data_is_backed_up_moved_or_replaced() {
     drop(core);
     assert_eq!(ready(&default_dir), target);
     assert!(default_dir.join("WebKitCache/entry").exists());
-    assert!(!storage::app_db_path(&default_dir).exists());
+    assert!(!storage::paths::app_db_path(&default_dir).exists());
     assert!(!target.join("WebKitCache").exists());
 
     let core = open(&target, &secrets);

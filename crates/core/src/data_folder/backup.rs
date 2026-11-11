@@ -34,7 +34,7 @@ use crate::data_folder::copy::{
     REPLACED, STAGING,
 };
 use crate::error::CoreError;
-use crate::{settings, storage, Core};
+use crate::{app::settings, storage, Core};
 
 /// Holds when the backup was made, as Unix seconds.
 const STAMP_FILE: &str = "backup-made.txt";
@@ -91,13 +91,13 @@ impl Core {
 
     /// Refuse a backup from a newer app, whose data this one cannot read.
     fn check_versions(&self, unpacked: &Path) -> Result<(), CoreError> {
-        let app = storage::app_db_path(unpacked);
+        let app = storage::paths::app_db_path(unpacked);
         if !app.is_file() {
             return Err(not_a_backup());
         }
         check_version(&app, storage::app_migration_count())?;
         for plugin in &self.plugins {
-            let db = storage::plugin_db_path(unpacked, &plugin.manifest().id);
+            let db = storage::paths::plugin_db_path(unpacked, &plugin.manifest().id);
             if db.is_file() {
                 check_version(&db, plugin.migrations().len())?;
             }
@@ -312,7 +312,7 @@ fn ignore_missing(error: io::Error) -> io::Result<()> {
 /// Keep the list of keychain entries the replaced data set, so an uninstall
 /// can still clear them after a restore on the same computer.
 fn keep_secret_list(conn: &Connection, replaced: &Path) -> Result<(), CoreError> {
-    let old = storage::app_db_path(replaced);
+    let old = storage::paths::app_db_path(replaced);
     if !old.is_file() {
         return Ok(());
     }

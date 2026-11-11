@@ -4,21 +4,13 @@
 //! Core never names a plugin. The shell passes the built-in plugins in.
 
 pub mod ai;
+pub mod app;
 pub mod data_folder;
 mod error;
-mod files;
-mod handover;
-mod help;
 mod jobs;
-mod journey;
-mod lifecycle;
-pub mod look;
 mod net;
-pub mod permissions;
-pub mod secrets;
-pub mod settings;
+pub mod plugin_host;
 pub mod storage;
-mod ticks;
 mod updates;
 
 use std::collections::{HashMap, HashSet};
@@ -36,20 +28,23 @@ use rusqlite::{params, Connection};
 use serde::Serialize;
 use specta::Type;
 
+use app::{look, settings};
+use plugin_host::{files, help, permissions};
+
 pub use ai::assistant::{AssistantSettings, FoundModels, ModelChoice, DEFAULT_OLLAMA_ADDRESS};
+pub use app::look::{Corners, Density, Font, Look, Scheme, TextSize};
+use app::secrets::TrackedSecrets;
 pub use error::{CoreError, PermissionError};
-pub use handover::{HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget};
-pub use journey::JourneyPlace;
-pub use look::{Corners, Density, Font, Look, Scheme, TextSize};
-use permissions::PluginFlags;
-use secrets::TrackedSecrets;
+pub use plugin_host::handover::{HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget};
+pub use plugin_host::journey::JourneyPlace;
+use plugin_host::permissions::PluginFlags;
 
 /// How long a pause waits for a job to reach its next checkpoint.
 const IDLE_WAIT: Duration = Duration::from_secs(30);
-pub use secrets::{
+pub use app::secrets::{
     service_name, FileSecrets, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets,
 };
-pub use settings::{Accent, AppState, Appearance};
+pub use app::settings::{Accent, AppState, Appearance};
 
 /// Where plugin data is stored (APP-18), and when it was last backed up (APP-21).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -206,7 +201,7 @@ impl Core {
         let used_label = if bytes == 0 {
             "0 B".to_owned()
         } else {
-            storage::format_bytes(bytes)
+            storage::sizes::format_bytes(bytes)
         };
         Ok(DataFolder {
             path: self.data_dir.display().to_string(),
@@ -227,10 +222,9 @@ impl Core {
                 } else {
                     Vec::new()
                 };
-                let stored_label = storage::format_bytes(storage::dir_size(&storage::plugin_dir(
-                    &self.data_dir,
-                    &manifest.id,
-                ))?);
+                let stored_label = storage::sizes::format_bytes(storage::sizes::dir_size(
+                    &storage::paths::plugin_dir(&self.data_dir, &manifest.id),
+                )?);
                 let new_lines = self.new_lines(&manifest)?;
                 Ok(PluginSummary {
                     manifest,

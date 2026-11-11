@@ -42,7 +42,7 @@ pub(crate) fn data_size(folder: &Path) -> Result<u64, CoreError> {
             continue;
         }
         total += if entry.file_type()?.is_dir() {
-            crate::storage::dir_size(&entry.path())?
+            crate::storage::sizes::dir_size(&entry.path())?
         } else {
             entry.metadata()?.len()
         };

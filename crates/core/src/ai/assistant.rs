@@ -13,7 +13,7 @@ use specta::Type;
 use crate::ai::cloud::is_cloud;
 use crate::ai::models::ModelHome;
 use crate::net::no_redirect_client;
-use crate::{settings, Core, CoreError};
+use crate::{app::settings, Core, CoreError};
 
 pub const DEFAULT_OLLAMA_ADDRESS: &str = "http://127.0.0.1:11434";
 /// Long enough for a busy server on the same network to answer a list request.

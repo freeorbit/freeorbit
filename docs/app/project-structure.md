@@ -73,16 +73,24 @@ The one program the user installs.
 
 The services every plugin shares.
 
-- Storage: one SQLite file for the app and one per plugin. The app's schema is in `crates/core/migrations/`, and `storage.rs` opens a file and runs its migrations.
+- Storage: one SQLite file for the app and one per plugin. The app's schema is in `crates/core/migrations/`, and `storage/` opens a file and runs its migrations.
 - Permissions: every plugin call is checked against the manifest the user approved.
 - Jobs: long work with checkpoints, so it resumes after a quit or a reboot.
 - Secrets: keychain entries, scoped per plugin.
 - Backup and restore, and moving the data folder.
 - The approved permission lines and the update settings. The update check itself is in `src-tauri`, because the Tauri updater runs there.
-- Plugin steps and periodic turns: core carries out what a plugin decides (`ticks.rs`).
+- Plugin steps and periodic turns: core carries out what a plugin decides (`plugin_host/ticks.rs`).
 - The assistant setting, the link to an Ollama server, the vetted model list, downloads, the model runner, and chat.
 
-Two folders group what belongs together: `ai/` for the assistant, and `data_folder/` for backup, restore, and moving the folder.
+Folders group what belongs together (D-APP-037). The rest sit at the top: `lib.rs` (the `Core` handle), `error.rs`, `jobs.rs`, `net.rs`, and `updates.rs`.
+
+| Folder | Holds |
+| --- | --- |
+| `storage/` | Opening a database and running its migrations; `paths.rs` for where each file is; `sizes.rs` for folder sizes and how a size reads |
+| `plugin_host/` | What core does for a plugin: permissions, lifecycle, ticks, its journey place, hand-overs, hidden help, and the files the user picked |
+| `app/` | The user's own app state: settings, their look, and the secret store |
+| `ai/` | The assistant |
+| `data_folder/` | Backup, restore, and moving the folder |
 
 Core knows nothing about Gmail or any other plugin.
 

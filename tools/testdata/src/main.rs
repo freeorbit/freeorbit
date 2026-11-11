@@ -227,7 +227,7 @@ fn scenario(name: &str, data: PathBuf) -> Result<(), String> {
         let names: Vec<_> = scenarios::all().iter().map(|s| s.name).collect();
         format!("no scenario `{name}`. Known: {}", names.join(", "))
     })?;
-    if storage::app_db_path(&data).exists() {
+    if storage::paths::app_db_path(&data).exists() {
         return Err(format!(
             "{} already has app data. A scenario starts from an empty folder.",
             data.display()
@@ -264,7 +264,7 @@ fn scenario(name: &str, data: PathBuf) -> Result<(), String> {
 /// chose it in the plugin. With `--read`, read it too.
 fn archive(plugin_id: &str, path: PathBuf, data: PathBuf, read_it: bool) -> Result<(), String> {
     let plugin = plugin(plugin_id)?;
-    if !storage::app_db_path(&data).exists() {
+    if !storage::paths::app_db_path(&data).exists() {
         return Err(format!(
             "{} has no app data. Build a scenario there first.",
             data.display()

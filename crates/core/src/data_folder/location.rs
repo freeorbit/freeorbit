@@ -26,7 +26,7 @@ pub fn locate(default_dir: &Path) -> Result<Located, CoreError> {
     let Some(dir) = named_folder(default_dir)? else {
         return ready(default_dir, default_dir);
     };
-    if !storage::app_db_path(&dir).is_file() {
+    if !storage::paths::app_db_path(&dir).is_file() {
         return Ok(Located::Missing(dir));
     }
     ready(default_dir, &dir)
@@ -55,7 +55,7 @@ fn named_folder(default_dir: &Path) -> Result<Option<PathBuf>, CoreError> {
 /// Point the app at a folder the user found again (APP-18). The next launch
 /// reads it, so a folder with no data in it stays refused there.
 pub fn use_folder(default_dir: &Path, folder: &Path) -> Result<(), CoreError> {
-    if !storage::app_db_path(folder).is_file() {
+    if !storage::paths::app_db_path(folder).is_file() {
         return Err(CoreError::Refused(
             "That folder has no Freeorbit data in it.".into(),
         ));

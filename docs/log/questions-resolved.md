@@ -45,6 +45,7 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-039 | What are the app, its identifier, the repo, and the plugins called? | owner | developer | none | 2026-11-02 | 2026-11-04 | D-APP-012, D-APP-013, D-APP-019, D-GM-061, D-DR-010 |
 | Q-040 | How does a date field show and take dates? | designer | developer | none | 2026-11-05 | 2026-11-08 | D-DS-029 |
 | Q-041 | Does gm-accounts-added's Reach open the add field? | developer | developer | GM-32 | 2026-11-06 | 2026-11-08 | none: the Reach now opens Add a service and types Harbor Pottery (#67) |
+| Q-097 | Should Rust crate folders match their package names, such as crates/freeorbit-core, as matklad advises? | owner | developer | none | 2026-11-11 | 2026-11-11 | D-APP-037 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.
