@@ -129,6 +129,8 @@ impl<'a> App<'a> {
         self
     }
 
+    /// The screen over `repo`'s service files, fetching guide pages through
+    /// `pages` and drafting with `model`.
     pub fn new(repo: Repo, pages: &'a dyn Pages, model: &'a dyn ModelStep) -> Self {
         let mut app = Self {
             repo,

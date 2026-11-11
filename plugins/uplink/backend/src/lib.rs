@@ -6,28 +6,11 @@ mod finish;
 pub mod fuzz;
 mod gmail_imap;
 mod imap;
-mod mail {
-    pub(crate) mod headers;
-    pub(crate) mod limits;
-    pub(crate) mod mbox;
-}
+mod mail;
 mod migrations;
 mod moving;
-mod provider {
-    pub(crate) mod choice;
-    pub(crate) mod providers;
-    pub(crate) mod setup;
-}
-mod services {
-    pub(crate) mod catalog;
-    pub(crate) mod checklist;
-    pub(crate) mod export;
-    pub(crate) mod guide;
-    pub(crate) mod guide_proposal;
-    pub(crate) mod handover;
-    pub(crate) mod placement;
-    pub(crate) mod scan;
-}
+mod provider;
+mod services;
 mod shell;
 mod takeout;
 mod tell;

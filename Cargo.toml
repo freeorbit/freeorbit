@@ -22,6 +22,10 @@ publish = false
 # No member uses unsafe, and none may start (2026-11-06).
 unsafe_code = "forbid"
 
+[workspace.lints.clippy]
+# A module's code sits in its folder, as folder/mod.rs (D-APP-034).
+self_named_module_files = "warn"
+
 [workspace.dependencies]
 freeorbit-build-lists = { path = "crates/build-lists" }
 freeorbit-core = { path = "crates/core" }

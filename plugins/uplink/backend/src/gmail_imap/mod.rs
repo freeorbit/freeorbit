@@ -532,11 +532,11 @@ mod tests {
     /// PEEK, and never sends a command that changes a mailbox.
     #[test]
     fn the_gmail_side_never_writes() {
-        let main = include_str!("gmail_imap.rs");
+        let main = include_str!("mod.rs");
         let code = format!(
             "{}{}",
             &main[..main.find("#[cfg(test)]").unwrap()],
-            include_str!("gmail_imap/pass.rs")
+            include_str!("pass.rs")
         );
         for write in [
             ".select(",

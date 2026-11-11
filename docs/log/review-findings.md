@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: af23261 on 2026-11-10, diff, plus uncommitted changes.
+Last reviewed: 4b07f2a on 2026-11-11, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
-Deferred: 2 times, last at 635b79e on 2026-11-11.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `af23261..4b07f2a` and uncommitted, structure Steps 0 to 2 | 2026-11-11 | diff |
 | `af23261` and uncommitted, with the kit's K9 wf try | 2026-11-10 | diff |
 | `b73479f` and uncommitted, with the kit's macOS runner and smoke run | 2026-11-10 | diff |
 | `e637245` and uncommitted, with the kit's K8 frame checks | 2026-11-10 | diff |
@@ -57,6 +58,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-016](#dep-016) | Low | accepted | rmcp 3.8.0 buffers an unbounded JSON reply (RUSTSEC-2026-0462); 3.9.0 fixes it | Cargo.toml:60, crates/core/src/ai/tool_server.rs:29 |
+| [DEP-015](#dep-015) | Low | accepted | libsqlite3-sys 0.38.2 bundles SQLite before 3.54.0 (RUSTSEC-2026-0459) | Cargo.toml:42, crates/core/src/data_folder/copy.rs:28 |
 | [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
@@ -74,6 +77,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-056](#err-056) | Info | fixed | check_migration_order is public and returns a bare String | crates/build-lists/src/lib.rs:42 |
+| [CMT-035](#cmt-035) | Low | fixed | Three public constructors and one id have no comment | plugins/uplink/backend/src/mail/mbox/mod.rs:33 |
 | [MOD-149](#mod-149) | Info | fixed | wf try matched inherited answer keys, and asked cargo for the profiles three times a run | kit lib/try/index.mjs, tools/testdata/try-hooks.mjs |
 | [SEC-076](#sec-076) | Low | fixed | A relative app.try.home resolved against the current folder | kit lib/try/index.mjs tryHome |
 | [ERR-055](#err-055) | Low | fixed | An archive for an app scenario with no plugin gave a confusing error | tools/testdata/try-hooks.mjs plan |
@@ -228,6 +233,39 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### DEP-016
+
+**rmcp 3.8.0 buffers an unbounded JSON reply (RUSTSEC-2026-0462); 3.9.0 fixes it**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-PARSE |
+| Note | Folds in SEC-018's changed basis. |
+| Found | 2026-11-11 |
+| Evidence | deny-advisories.txt:344; Cargo.lock has rmcp 3.8.0 with transport-streamable-http-client-reqwest. Only time bounds a reply: connect 10 s (tool_server.rs:74), each call 60 s (:151), the client a connect timeout only (net.rs:52). |
+| Why it matters | A connected tool server can stream an endless body, even before initialize completes, and exhaust memory. SEC-018 accepted this because no fix existed; one does now. |
+| Suggestion | Bump rmcp to 3.9.0, change the comment at tool_server.rs:29-30, and close SEC-018 with this. |
+| Decision | Accepted, fix in its own session apart from the structure moves, 2026-11-11 |
+
+### DEP-015
+
+**libsqlite3-sys 0.38.2 bundles SQLite before 3.54.0 (RUSTSEC-2026-0459)**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-SUPPLY |
+| Found | 2026-11-11 |
+| Evidence | deny-advisories.txt:102; Cargo.lock has libsqlite3-sys 0.38.2 under rusqlite 0.40.2 (bundled). Restore lets any app.sqlite-* name through the unpack filter (copy.rs:28, backup.rs:212-221), and check_versions (backup.rs:92) opens the unpacked app.sqlite beside it. |
+| Why it matters | A database opened beside a -wal of another page size can return stale memory bytes; a crafted backup is the one route, and it is age-encrypted with the user's passphrase. |
+| Suggestion | Drop journal files (app.sqlite-wal, -shm) at unpack, or move rusqlite to 0.42 with rusqlite_migration 2.7 (2.6 needs rusqlite ^0.40). |
+| Decision | Accepted, fix in its own session apart from the structure moves, 2026-11-11 |
 
 ### MOD-110
 
@@ -432,6 +470,40 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### ERR-056
+
+**check_migration_order is public and returns a bare String**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | 2026-11-11: fixed in Step 2 (app/mod-rs). |
+| Found | 2026-11-11 |
+| Evidence | pub fn check_migration_order(..) -> Result<(), String>; its only callers are write_migrations (lib.rs:28) and its tests. |
+| Why it matters | The local CS-ERR rule asks a public function for the crate's error type; this one needs no public use. |
+| Suggestion | Make it private. |
+| Decision | Accepted, fixed in Step 2, 2026-11-11 |
+
+### CMT-035
+
+**Three public constructors and one id have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-11: fixed in Step 2 (app/mod-rs). |
+| Found | 2026-11-11 |
+| Evidence | HeaderScan::new (mbox/mod.rs:33), MboxScan::new(reader, skip) (:73), App::new (plugins/uplink/tools/catalog/src/tui/app/mod.rs:132); MoveItem::id (moving/mod.rs:45) is borderline as a plain getter. |
+| Why it matters | A public function says what it is for; skip on MboxScan::new is not plain from its name. |
+| Suggestion | Add one-line comments. |
+| Decision | Accepted, fixed in Step 2, 2026-11-11 |
 
 ### MOD-149
 
