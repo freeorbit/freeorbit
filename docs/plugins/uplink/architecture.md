@@ -16,7 +16,7 @@ The first build does not use the Gmail API or Google sign-in. There is no Google
 - The Takeout path is read-only by nature: the plugin reads a file the user downloaded. The read is the `takeout-read` job. Core keeps the path. The plugin sees the file name, the size, and a read-only handle.
 - IMAP opens folders read-only. The app password is in the keychain and is never shown again.
 - The server is one the user types, filled in with `imap.gmail.com`, and approved like the new mailbox's (the manifest's `gmail-imap` line is `user_entered`). Decided 2026-10-30.
-- The read (`gmail-imap-read`, in `gmail_imap.rs`) lists every folder and fetches each message's Message-ID, flags, size, and sender with PEEK.
+- The read (`gmail-imap-read`, in `gmail_imap/mod.rs`) lists every folder and fetches each message's Message-ID, flags, size, and sender with PEEK.
   - A folder is a label: `INBOX` is Inbox, the special-use or `[Gmail]/` folders are Sent, Spam, Trash, Drafts, Starred, and Important, All Mail is no label, and any other folder is a label of that name.
   - One entry per Message-ID, so a message in three folders is one message with three labels, in the same form as the archive's `X-Gmail-Labels`.
   - It saves the same summary and folder sets as the archive read, and each message's labels for the copy.

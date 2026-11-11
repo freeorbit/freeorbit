@@ -5,6 +5,8 @@ The rules the `code-reviewer` agent checks, and that people and agents follow wh
 
 <!-- wf:local layout -->
 The repo layout and its dependency rules are in [project-structure.md](../app/project-structure.md). This file does not repeat them.
+
+- **CS-MODFILE.** A Rust module with child modules is `folder/mod.rs`, never `name.rs` beside a `name/` folder, and no module is declared as an inline `mod x { … }` block except a test module. Clippy's `self_named_module_files` enforces the first part (added 2026-11-11, D-APP-034).
 <!-- /wf:local layout -->
 
 The code is written by people and by agents. A rule here serves both: a person can read a file top to bottom, and an agent can find the right file from its name.

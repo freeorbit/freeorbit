@@ -42,6 +42,7 @@ pub enum MoveItem {
 impl MoveItem {
     pub const ALL: [MoveItem; 3] = [MoveItem::Mail, MoveItem::Contacts, MoveItem::Calendar];
 
+    /// The item's stored and command name, such as `mail`.
     pub fn id(self) -> &'static str {
         match self {
             MoveItem::Mail => "mail",

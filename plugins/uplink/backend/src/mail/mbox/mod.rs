@@ -30,6 +30,7 @@ pub struct HeaderScan {
 }
 
 impl HeaderScan {
+    /// A scan with nothing read yet.
     pub fn new() -> Self {
         Self {
             messages: 0,
@@ -70,6 +71,8 @@ pub struct MboxScan<R> {
 }
 
 impl<R: Read> MboxScan<R> {
+    /// Read `reader`, passing over the first `skip` messages, which a
+    /// resumed job has already counted.
     pub fn new(reader: R, skip: u64) -> Self {
         Self {
             reader: BufReader::new(reader),

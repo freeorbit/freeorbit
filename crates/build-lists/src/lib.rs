@@ -39,7 +39,7 @@ pub fn write_migrations(folder: &str) {
 /// Whether sorted migration file names run `0001-…`, `0002-…`, … with no gap,
 /// no repeat, and a name after the number. SQLite's `user_version` counts
 /// migrations, so a gap would shift every later one.
-pub fn check_migration_order(names: &[&str]) -> Result<(), String> {
+fn check_migration_order(names: &[&str]) -> Result<(), String> {
     for (n, name) in names.iter().enumerate() {
         let want = format!("{:04}-", n + 1);
         let rest = name.strip_prefix(&want);
