@@ -82,65 +82,115 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-096 | Is the forwarding steps' Gmail wording right? | owner | developer | none | 2026-10-30 |
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-048.** A domain with accented or non-Latin letters is refused for now. Accepting it needs the `idna` crate, a new dependency. From chunk 13.
+  - Revisit when: a user reports a non-Latin domain, or a chunk touches the domain check.
 - **Q-049.** D12 Base is built in `tools/testdata` and used through the plugin's `*_with` calls. The app always shows the shipped list. `setup-guide-missing` asserts only that the parser refuses it, until a story decides what the step shows. The other D12 snapshots are in Q-074. From chunk 13.
+  - Revisit when: a chunk touches the setup step or the D12 snapshots.
 - **Q-050.** The per-provider line under "create the account" in `data/providers.toml` was written from memory on 2026-10-29. Check each against the provider's signup page. From chunk 13.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-051.** The Mailfence site blocked the check on 2026-10-29, so its setup button opens the home page. Confirm the signup address and set `signup` in `data/providers.toml`. From chunk 13.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-052.** The frames name Proton's import page, contacts, and calendar in general terms. The exact pages, and whether each takes an mbox, a vCard, and an iCal file, are checked against Proton's and Tuta's help before the step text and links ship.
   - The step buttons open each provider's app (`mail_import`, `contacts_import`, `calendar_import` in `data/providers.toml`), not a checked import page. From chunks 14 and 14b.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-053.** `imap_host` and `app_password_page` in `data/providers.toml` were written from memory on 2026-10-30. Check each against the provider's help, which plans allow IMAP, and each plan's IMAP and SMTP limits. From chunks 14 and 14b.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-054.** The folder rule was decided on 2026-10-30 (D-GM-027), and D05 states it. Spam is exercised by the Gmail mailbox and the mail reader's tests.
   - The Takeout generator's mail still has only Inbox and four user labels, so a move from a Takeout does not exercise Spam, Trash, or the flags. The next refresh that touches GM-07 can bring it in line.
+  - Revisit when: the next test-data refresh that touches GM-07.
 - **Q-055.** A restore or a move finishes on the next launch, and the old process may still hold its database files for a moment. Linux does not mind. On Windows a rename of an open file fails, so this needs a real run there. From chunk 19.
+  - Revisit when: a Windows machine is available, or a chunk prepares the first published release.
 - **Q-056.** 19b replaced a stand-in file through the updater, with a signed payload. `v0.1.0-rc.1` (2026-11-03) is the first signed pair of real installers, as a draft pre-release. An update between two real AppImages, and its restart, wait for a second version and the host (Q-042), as does the Windows installer path.
+  - Revisit when: a second signed version exists and the update host is chosen (Q-042).
 - **Q-057.** Chunk 19f renamed the identifier to `org.freeorbit.desktop` (2026-11-03). It names the data folder and the updater's target, so it stays fixed from the first published release. `v0.1.0-rc.1` was built as Dealphabet, and an install of it keeps its data in the old folder, which the renamed app does not read.
+  - Revisit when: a chunk prepares the first published release.
 - **Q-058.** The setup is cross-built and never run on Windows by CI. It needs a real Windows run before the first published release.
+  - Revisit when: a Windows machine is available, or a chunk prepares the first published release.
 - **Q-059.** When the first collaborator joins: changes through pull requests with a review and a required check run, and release tags limited to maintainers.
+  - Revisit when: the first collaborator joins.
 - **Q-060.** The Linux build ran here on the processor, since the VM's card is too small. From chunk 20.
+  - Revisit when: a Windows machine or a capable graphics card is available, or a chunk changes the runner.
 - **Q-061.** A full disk stops a download with a plain save error. The app does not check the space first.
+  - Revisit when: a chunk touches the model download, or a user hits a full disk.
 - **Q-062.** The runner is answered (an Ollama already on the computer, or a downloaded llama.cpp server). Bringing your own model file depends on which formats the runner is set up for.
+  - Revisit when: bring-your-own-model is designed, or the runner changes.
 - **Q-063.** Chunk 20d shows only what a pressed control adds (D-ST-045). Checklist-wide questions and message contents stay undecided.
+  - Revisit when: a story needs checklist-wide questions or message contents.
 - **Q-064.** Chunk 20d ran against a stub model. How well a real model compares, explains, and keeps both addresses in a draft is not tested.
+  - Revisit when: a chunk tests against a real model, or changes the assistant's prompts.
 - **Q-065.** Run with `llama3.2` on Ollama 0.40.11 on 2026-11-02 and 2026-11-03. Ollama takes `response_format`, and with both tools 2 of 3 runs gave a proposal. The model cited no source, and one reply could not be read.
   - The llama.cpp runner is not tested, and it and Ollama have no retry without JSON mode. A cloud service does, after a 400.
+  - Revisit when: a chunk tests against a real model, or changes the assistant's prompts, or the llama.cpp runner is first run for real.
 - **Q-066.** The app never installs or starts a tool server, so this does not hold chunk 25. Our own test server is not something to ship or recommend. Pick one when user docs first say what to run. mcp-searxng is the tested candidate:
   - Tested on 2026-11-03: `isokoliuk/mcp-searxng:2.9.0` over `searxng/searxng:2026.11.1-10db664f1`, in one pod on 127.0.0.1, with JSON turned on in SearXNG. The app connected and found 4 tools.
   - Read a web page matched `web_url_read` by itself. Search the web asked for a pick, as `searxng_search_suggestions` also says search, and worked once `searxng_web_search` was chosen.
   - Searches for Spotify, PayPal, LinkedIn, and Amazon put the service's own help page first. Three of the four replies had a Google thumbnail among their first 3 addresses, and the server cannot leave thumbnails out.
   - In the app, Find on Spotify with `llama3.2` gave a proposal in about 10 seconds, citing the help page but holding one step of several. The app now passes over picture and video addresses (D-GM-062). Run again, three Finds gave an unreadable reply, one step, and 7 steps close to the help page.
   - So the server works for chunk 25, and the guide's quality still depends on the model.
+  - Revisit when: user docs first say which tool server to run.
 - **Q-067.** Not designed (2026-11-02). A plugin uses one model until the user changes it. It waits for a real need.
+  - Revisit when: a plugin needs a second model.
 - **Q-068.** For correction: no sign-in token for the tool server. When the tool fails, the panel says so and no model is asked. A reply that cannot be read as a proposal shows an error line and no Save. A proposal stays through closing the panel and ends when the user leaves the row, like its topic.
+  - Revisit when: a chunk touches the correction panel or the tool panel.
 - **Q-069.** Paused by Ken on 2026-11-08: one eval exists, and nothing runs it. Turning them back on means choosing when they run: by hand before a kit release, or in CI with an Anthropic API key and a budget per run.
+  - Revisit when: a second kit eval is written, or before a kit release.
 - **Q-070.** The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012), and [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
+  - Revisit when: Downlink's last chunk is done, or a new plugin's Step 1 starts.
 - **Q-071.** The placement check on 2026-11-07 found content faults the move kept as written, for the next refresh of each plugin:
   - Downlink `records.md` D13 names a D18 reply canary, which is D16's; `ask.md` D6 gives `p-uk` the address `core.md` gives `p-eu`.
   - Downlink `wait.md` D12 leans on a four-block table no test-data file holds, and "law row" wording reads like table talk.
   - Uplink `forwarding.md` names GreenMail and its command, which a blind spec should not.
+  - Revisit when: the next test-data refresh of Downlink or Uplink.
 - **Q-072.** Chunk 33 rewords only the request letter (DR-20, D-DR-001). The reminder, complaint, and ID reply each have their own required lines, and wait for a real need.
+  - Revisit when: a user or reviewer needs to reword the reminder, complaint, or ID reply.
 - **Q-073.** `app-settings-tool-empty` and `app-settings-ai-none` open Settings at the top, where their frames show the Assistant group. The Reach needs a step that scrolls to it. Found 2026-11-06.
+  - Revisit when: a chunk touches Settings' Reaches, or screens --gate lists those two frames.
 - **Q-074.** On 2026-11-03, 87 edge-case fixtures the Gmail spec names were not in the generator or its fixtures. Every profile and journey state is built. That is a match by name, so some cases may be tested under other names.
   - They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The D12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
+  - Revisit when: a chunk touches GM-31 or the Gmail generator.
 - **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/).
+  - Revisit when: open sourcing is planned, or a chunk takes up APP-28.
 - **Q-076.** A catalog of service guides others contribute, with some review before a link is shown. It depends on Q-075 and a trust decision.
+  - Revisit when: Q-075 is resolved.
 - **Q-077.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
+  - Revisit when: Q-076 is resolved, or a chunk touches GM-31's guide.
 - **Q-078.** When it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out. Chunk 36's community themes (D-DS-030) may cover it.
+  - Revisit when: chunk 36 (community themes) starts.
 - **Q-079.** The request, reminder, and complaint letters, and each law's deadline rule, need a careful reading against the law text and the regulators' guidance before they ship. The research is in [data-requests.md](../research/data-requests.md).
+  - Revisit when: a chunk prepares Downlink's first public release.
 - **Q-080.** The overview shows what is late when it opens (DR-01), but nothing tells the user while the app is closed. A calendar file per due date, a desktop notification from a background helper, or nothing more. A background helper is an app change, so it is Step 3 for the app.
+  - Revisit when: the app's Step 3 reopens, or a background helper is designed.
 - **Q-081.** Weekends move a due date to Monday, and holidays are not counted in the first pass (D-DR-029). The legal reading (Q-079) still confirms how they count it.
+  - Revisit when: a chunk prepares Downlink's first public release.
 - **Q-082.** It counts sender domains before the full scan, so it is not what GM-13 finds: 27 against 22 on the enumerated mailbox (2026-11-02). How wrong it may be waits until real archives measure it.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-083.** Ken decided on 2026-10-30 to finish the remaining Gmail stories first and come back to the real-provider checks, Q-083 to Q-096 (D-WF-011). They need a real account at each provider and his own Takeout, so only he can run them. Everything passes on synthetic data and GreenMail today, so these stay unverified for real use until done.
   - Signup, then import the saved mail file, the vCard, and the iCal files. Check the signup page, the signup note, that the three import buttons open the right pages, and that Proton takes each file. Type its counts into the check.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-084.** The same as Q-083, plus whether Tuta imports an mbox at all, and on which plan.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-085.** Signup, an app password, connect, copy, count. Check `imap_host`, the app-password page, where Sent, Archive, Junk, and Trash land, and that counts match after a copy and after a retry.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-086.** The same as Q-085, plus which region's server a new account gets, whether the free plan allows IMAP, and the app-password page.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-087.** The same as Q-085, plus the signup page (blocked on 2026-10-29, Q-051), whether IMAP needs a paid plan, and whether it uses app passwords.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-088.** Run `scan` on a real export (chunk 22) and tick services. The scan and grouping are so far tested on generated archives.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-089.** Run the shape check (Q-010) on a real export (chunk 8). It confirms the folder layout, the label names, and that Spam, Trash, and the Category labels follow the folder rules.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-090.** Save the mail file and copy over IMAP from a multi-gigabyte archive, with a pause, a restart, and a resume.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-091.** Faults GreenMail cannot make: a full mailbox, and a message the provider turns away, to see the real server's wording.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-092.** A retry could copy those twice.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-093.** The generator uses `Takeout/Mail/User Settings/Filters.xml`, and the reader accepts any XML under `Mail` with "filter" in its name.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-094.** `smtp_host` in `data/providers.toml` (on port 465) was written from memory on 2026-10-30, and the tab cannot change it yet. Check each against the provider's help.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-095.** Sign in to real Gmail with an app password. Check that the special-use folders come back as Sent, Spam, Trash, Drafts, Starred, and Important, that a message in several labels is one message, that the counts match the Takeout's, and that nothing in Gmail is marked read or moved. Gmail's `X-GM-LABELS` is not used; the folders are.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-096.** The forwarding steps name Gmail's settings and options (Forwarding and POP/IMAP, "keep Gmail's copy in the Inbox", "delete Gmail's copy", "Disable forwarding") from memory. Check them in Gmail.
+  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.

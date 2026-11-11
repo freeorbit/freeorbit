@@ -128,6 +128,7 @@ The design frames: where they live, how they are made, and the sizes they are ch
 - **`design.doc`**, default `"docs/design/frames.md"`. The project's frames doc: its areas, shared pieces, shell, and look.
 - **`design.frames`**, default `"docs/design/frames"`. The HTML frames, as <frames>/<area>/<section>/<frame>.html; unused with design.source png.
 - **`design.review`**, default `"docs/design/review"`. The frames' pictures, as <review>/<area>/<section>/<frame>.png: rendered from HTML, or exported from the design tool.
+- **`design.built`**, default `"docs/design/built"`. The built app's Default picture of each screen, as <built>/<area>/<screen>.png. wf screens --accept copies them while the board shows screenshots, and they are committed so CI's board sync uploads them.
 - **`design.shared`**, default `"shared"`. The folder under the frames that holds shared styles, not an area.
 - **`design.screens`**, default `"design/screens.md"`. Each area's screen list, under its docs folder.
 - **`design.size`**, default `[1280,800]`. The size a frame is drawn at, [width, height]. With design.source png it is the size the frames are exported at, and a website opens at it.
@@ -317,3 +318,61 @@ How doc:facts measures the instructions and docs an agent loads.
   - Why: 15,000 bytes is about 4,000 tokens, the point where reading a doc whole costs more than searching it.
 - **`growth.largePrompt`**, default `10000`. A prompt over this many bytes is large, to be split.
   - Why: A skill or agent over 10,000 bytes loads about 2,500 tokens each time it runs; split reference parts out.
+
+## board
+
+The client's board, which shows each story, its status, and its acceptance lines; the repo writes and the board only shows.
+
+- **`board.provider`**, default `"monday"`. The board service; "monday" is the only one.
+- **`board.boardId`**, default `""`. The board's number, from its address: the client's shareable board. Empty turns the wf board commands off.
+- **`board.tokenEnv`**, default `"MONDAY_API_TOKEN"`. The environment variable holding the API token; the token itself is never in config.
+  - Why: The token is a person's own monday API token, so it lives in an environment variable, a gitignored .env, or a CI secret, never in a committed file.
+- **`board.apiVersion`**, default `"2026-10"`. The monday API version every call sends.
+  - Why: monday retires a version about a year after it is current; 2026-10 was current at the 2026-11-10 trial, so a pin keeps a call's shape from changing under the kit.
+- **`board.branch`**, default `"main"`. The branch whose pushes run the board-sync workflow that wf github sync writes.
+- **`board.environment`**, default `"board"`. The GitHub Environment holding the token, with its deployment branches limited to board.branch.
+  - Why: A repository secret is readable by a workflow on any branch a team member pushes; an environment whose deployment branches are only board.branch is not (the owner's call, 2026-11-10).
+- **`board.columns.storyId`**, default `"story_id"`. The text column holding the story ID, by which sync finds an item.
+- **`board.columns.area`**, default `"area"`. The text column holding the area's id.
+- **`board.columns.status`**, default `"wf_status"`. The status column holding the story's status.
+- **`board.columns.chunk`**, default `"chunk"`. The text column listing the chunk rows that hold the story.
+- **`board.columns.story`**, default `"story"`. The long-text column holding the story's "As a…" sentence.
+- **`board.columns.pr`**, default `"pr"`. The link column for the pull request that finished the story; filled from CI later.
+- **`board.columns.owner`**, default `"owner"`. The people column for who owns the story, assigned by hand on the board; setup makes it and sync never touches it.
+- **`board.columns.clientReview`**, default `"client_review"`. The status column where the client and the team say whether a story is approved; setup makes it once, and sync never reads or writes it.
+- **`board.columns.frames`**, default `"frames"`. The file column holding each frame picture whose screen-list row names the story, while board.show.frames is on; sync owns it.
+- **`board.columns.screenshots`**, default `"built_screens"`. The file column holding the built screen of each screen-list row that names the story, once the story is Built, while board.show.screenshots is on; sync owns it.
+- **`board.titles.storyId`**, default `"Story ID"`. The Story ID column's title.
+- **`board.titles.area`**, default `"Area"`. The Area column's title.
+- **`board.titles.status`**, default `"Build"`. The build status column's title, and its view's name.
+  - Why: Build sits beside the client's Client review, so neither is a bare Status.
+- **`board.titles.chunk`**, default `"Chunk"`. The Chunk column's title.
+- **`board.titles.story`**, default `"Story"`. The Story column's title.
+- **`board.titles.pr`**, default `"PR"`. The PR column's title.
+- **`board.titles.owner`**, default `"Owner"`. The Owner column's title.
+- **`board.titles.clientReview`**, default `"Client review"`. The Client review column's title, and its view's name.
+- **`board.titles.frames`**, default `"Frames"`. The Frames column's title.
+- **`board.titles.screenshots`**, default `"Built screens"`. The Built screens column's title.
+- **`board.statuses.drafting`**, default `"Drafting"`. The label while the area's Stories step is not done.
+- **`board.statuses.backlog`**, default `"Backlog"`. The label for a story in no chunk.
+- **`board.statuses.planned`**, default `"Planned"`. The label for a story whose chunk rows have not started.
+- **`board.statuses.inProgress`**, default `"In progress"`. The label once any of a story's chunk rows has started, until every one is done.
+- **`board.statuses.checking`**, default `"Checking"`. The label when every row is waiting or done, and one is waiting.
+- **`board.statuses.done`**, default `"Built"`. The label when every chunk row holding the story is in the done list: built, while Client review says whether the client approves.
+  - Why: The repo knows when a story is built, not when the client accepts it, so the last build label says Built and the client's own Client review column says when it is done (the owner's call, 2026-11-11).
+- **`board.reviewLabels`**, default `["Not ready","Ready for review","Approved","Changes requested"]`. The Client review column's labels when setup --create makes it; after that, people add their own, and setup never checks them.
+- **`board.reviewDone`**, default `"Approved"`. The Client review label marked done when setup --create makes the column.
+- **`board.frameMaxBytes`**, default `5000000`. The largest frame or screen picture sync uploads, in bytes; a bigger one is skipped with a note.
+  - Why: A frame picture is a screenshot of one screen, well under a megabyte; 5 MB leaves room and stops a stray large file reaching the client, far under monday's own 500 MB.
+- **`board.screenshots.rows`**, default `"all"`. "all": every screen-list row naming the story, Frame and Screen rows. "framed": Frame rows only.
+  - Why: Every screen-list row naming a story is a screen the client may ask about; the owner can drop the rows with no frame if a story's count gets too long (the owner's call, 2026-11-11).
+- **`board.retiredGroup`**, default `"Retired"`. The group a removed story's item moves to; nothing on the board is deleted.
+- **`board.bot.name`**, default `"Orbit"`. The name the bot signs its comments with, such as Orbit.
+  - Why: The bot posts with the owner's own token, so a name of its own tells the client its friendly, automated replies from the owner's (the owner's call, 2026-11-11).
+- **`board.show.deliveryNotes`**, default `true`. An update on each story's item when its chunk is done, from the done list.
+- **`board.show.frames`**, default `true`. The frame pictures on the item, in the Frames column.
+- **`board.show.screenshots`**, default `true`. The built screens on the item, in the Built screens column, once the story is Built.
+  - Why: A screenshot shows what was built, so it waits for Built: a story still being built would show the client a half-done screen (the owner's call, 2026-11-11).
+- **`board.show.clientQuestions`**, default `true`. Open questions the client answers, as updates on their stories.
+- **`board.show.analysisSamples`**, default `false`. Synthetic analysis output, for a product that makes it.
+  - Why: Synthetic analysis output can read as real results to a client, so the owner turns it on only for a product that makes it.

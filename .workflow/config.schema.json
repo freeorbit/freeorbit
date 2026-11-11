@@ -627,12 +627,13 @@
     },
     "design": {
       "type": "object",
-      "description": "The design frames: where they live, how they are made, and the sizes they are checked at. Default: {\"source\":\"html\",\"doc\":\"docs/design/frames.md\",\"frames\":\"docs/design/frames\",\"review\":\"docs/design/review\",\"shared\":\"shared\",\"screens\":\"design/screens.md\",\"size\":[1280,800],\"check\":{\"sizes\":[[1280,800],[800,560]],\"page\":\".content\",\"skip\":\".overlay\",\"narrowBelow\":1100},\"font\":\"/usr/share/fonts/noto/NotoSans-Bold.ttf\",\"browser\":\"\",\"kinds\":{},\"base\":\"main\"}.",
+      "description": "The design frames: where they live, how they are made, and the sizes they are checked at. Default: {\"source\":\"html\",\"doc\":\"docs/design/frames.md\",\"frames\":\"docs/design/frames\",\"review\":\"docs/design/review\",\"built\":\"docs/design/built\",\"shared\":\"shared\",\"screens\":\"design/screens.md\",\"size\":[1280,800],\"check\":{\"sizes\":[[1280,800],[800,560]],\"page\":\".content\",\"skip\":\".overlay\",\"narrowBelow\":1100},\"font\":\"/usr/share/fonts/noto/NotoSans-Bold.ttf\",\"browser\":\"\",\"kinds\":{},\"base\":\"main\"}.",
       "default": {
         "source": "html",
         "doc": "docs/design/frames.md",
         "frames": "docs/design/frames",
         "review": "docs/design/review",
+        "built": "docs/design/built",
         "shared": "shared",
         "screens": "design/screens.md",
         "size": [
@@ -679,6 +680,11 @@
           "type": "string",
           "description": "The frames' pictures, as <review>/<area>/<section>/<frame>.png: rendered from HTML, or exported from the design tool. Default: \"docs/design/review\".",
           "default": "docs/design/review"
+        },
+        "built": {
+          "type": "string",
+          "description": "The built app's Default picture of each screen, as <built>/<area>/<screen>.png. wf screens --accept copies them while the board shows screenshots, and they are committed so CI's board sync uploads them. Default: \"docs/design/built\".",
+          "default": "docs/design/built"
         },
         "shared": {
           "type": "string",
@@ -1683,6 +1689,382 @@
       "type": "array",
       "description": "The project's own modules that add doc:check checks and doc:facts lines: each exports checks(context) and status(context). Default: [].",
       "default": []
+    },
+    "board": {
+      "type": "object",
+      "description": "The client's board, which shows each story, its status, and its acceptance lines; the repo writes and the board only shows. Default: {\"provider\":\"monday\",\"boardId\":\"\",\"tokenEnv\":\"MONDAY_API_TOKEN\",\"apiVersion\":\"2026-10\",\"branch\":\"main\",\"environment\":\"board\",\"columns\":{\"storyId\":\"story_id\",\"area\":\"area\",\"status\":\"wf_status\",\"chunk\":\"chunk\",\"story\":\"story\",\"pr\":\"pr\",\"owner\":\"owner\",\"clientReview\":\"client_review\",\"frames\":\"frames\",\"screenshots\":\"built_screens\"},\"titles\":{\"storyId\":\"Story ID\",\"area\":\"Area\",\"status\":\"Build\",\"chunk\":\"Chunk\",\"story\":\"Story\",\"pr\":\"PR\",\"owner\":\"Owner\",\"clientReview\":\"Client review\",\"frames\":\"Frames\",\"screenshots\":\"Built screens\"},\"statuses\":{\"drafting\":\"Drafting\",\"backlog\":\"Backlog\",\"planned\":\"Planned\",\"inProgress\":\"In progress\",\"checking\":\"Checking\",\"done\":\"Built\"},\"reviewLabels\":[\"Not ready\",\"Ready for review\",\"Approved\",\"Changes requested\"],\"reviewDone\":\"Approved\",\"frameMaxBytes\":5000000,\"screenshots\":{\"rows\":\"all\"},\"retiredGroup\":\"Retired\",\"bot\":{\"name\":\"Orbit\"},\"show\":{\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true,\"analysisSamples\":false}}.",
+      "default": {
+        "provider": "monday",
+        "boardId": "",
+        "tokenEnv": "MONDAY_API_TOKEN",
+        "apiVersion": "2026-10",
+        "branch": "main",
+        "environment": "board",
+        "columns": {
+          "storyId": "story_id",
+          "area": "area",
+          "status": "wf_status",
+          "chunk": "chunk",
+          "story": "story",
+          "pr": "pr",
+          "owner": "owner",
+          "clientReview": "client_review",
+          "frames": "frames",
+          "screenshots": "built_screens"
+        },
+        "titles": {
+          "storyId": "Story ID",
+          "area": "Area",
+          "status": "Build",
+          "chunk": "Chunk",
+          "story": "Story",
+          "pr": "PR",
+          "owner": "Owner",
+          "clientReview": "Client review",
+          "frames": "Frames",
+          "screenshots": "Built screens"
+        },
+        "statuses": {
+          "drafting": "Drafting",
+          "backlog": "Backlog",
+          "planned": "Planned",
+          "inProgress": "In progress",
+          "checking": "Checking",
+          "done": "Built"
+        },
+        "reviewLabels": [
+          "Not ready",
+          "Ready for review",
+          "Approved",
+          "Changes requested"
+        ],
+        "reviewDone": "Approved",
+        "frameMaxBytes": 5000000,
+        "screenshots": {
+          "rows": "all"
+        },
+        "retiredGroup": "Retired",
+        "bot": {
+          "name": "Orbit"
+        },
+        "show": {
+          "deliveryNotes": true,
+          "frames": true,
+          "screenshots": true,
+          "clientQuestions": true,
+          "analysisSamples": false
+        }
+      },
+      "properties": {
+        "provider": {
+          "type": "string",
+          "description": "The board service; \"monday\" is the only one. Default: \"monday\".",
+          "default": "monday"
+        },
+        "boardId": {
+          "type": "string",
+          "description": "The board's number, from its address: the client's shareable board. Empty turns the wf board commands off. Default: \"\".",
+          "default": ""
+        },
+        "tokenEnv": {
+          "type": "string",
+          "description": "The environment variable holding the API token; the token itself is never in config. Default: \"MONDAY_API_TOKEN\". Why: The token is a person's own monday API token, so it lives in an environment variable, a gitignored .env, or a CI secret, never in a committed file.",
+          "default": "MONDAY_API_TOKEN"
+        },
+        "apiVersion": {
+          "type": "string",
+          "description": "The monday API version every call sends. Default: \"2026-10\". Why: monday retires a version about a year after it is current; 2026-10 was current at the 2026-11-10 trial, so a pin keeps a call's shape from changing under the kit.",
+          "default": "2026-10"
+        },
+        "branch": {
+          "type": "string",
+          "description": "The branch whose pushes run the board-sync workflow that wf github sync writes. Default: \"main\".",
+          "default": "main"
+        },
+        "environment": {
+          "type": "string",
+          "description": "The GitHub Environment holding the token, with its deployment branches limited to board.branch. Default: \"board\". Why: A repository secret is readable by a workflow on any branch a team member pushes; an environment whose deployment branches are only board.branch is not (the owner's call, 2026-11-10).",
+          "default": "board"
+        },
+        "columns": {
+          "type": "object",
+          "description": "Each field's column id on the board. Default: {\"storyId\":\"story_id\",\"area\":\"area\",\"status\":\"wf_status\",\"chunk\":\"chunk\",\"story\":\"story\",\"pr\":\"pr\",\"owner\":\"owner\",\"clientReview\":\"client_review\",\"frames\":\"frames\",\"screenshots\":\"built_screens\"}.",
+          "default": {
+            "storyId": "story_id",
+            "area": "area",
+            "status": "wf_status",
+            "chunk": "chunk",
+            "story": "story",
+            "pr": "pr",
+            "owner": "owner",
+            "clientReview": "client_review",
+            "frames": "frames",
+            "screenshots": "built_screens"
+          },
+          "properties": {
+            "storyId": {
+              "type": "string",
+              "description": "The text column holding the story ID, by which sync finds an item. Default: \"story_id\".",
+              "default": "story_id"
+            },
+            "area": {
+              "type": "string",
+              "description": "The text column holding the area's id. Default: \"area\".",
+              "default": "area"
+            },
+            "status": {
+              "type": "string",
+              "description": "The status column holding the story's status. Default: \"wf_status\".",
+              "default": "wf_status"
+            },
+            "chunk": {
+              "type": "string",
+              "description": "The text column listing the chunk rows that hold the story. Default: \"chunk\".",
+              "default": "chunk"
+            },
+            "story": {
+              "type": "string",
+              "description": "The long-text column holding the story's \"As a…\" sentence. Default: \"story\".",
+              "default": "story"
+            },
+            "pr": {
+              "type": "string",
+              "description": "The link column for the pull request that finished the story; filled from CI later. Default: \"pr\".",
+              "default": "pr"
+            },
+            "owner": {
+              "type": "string",
+              "description": "The people column for who owns the story, assigned by hand on the board; setup makes it and sync never touches it. Default: \"owner\".",
+              "default": "owner"
+            },
+            "clientReview": {
+              "type": "string",
+              "description": "The status column where the client and the team say whether a story is approved; setup makes it once, and sync never reads or writes it. Default: \"client_review\".",
+              "default": "client_review"
+            },
+            "frames": {
+              "type": "string",
+              "description": "The file column holding each frame picture whose screen-list row names the story, while board.show.frames is on; sync owns it. Default: \"frames\".",
+              "default": "frames"
+            },
+            "screenshots": {
+              "type": "string",
+              "description": "The file column holding the built screen of each screen-list row that names the story, once the story is Built, while board.show.screenshots is on; sync owns it. Default: \"built_screens\".",
+              "default": "built_screens"
+            }
+          },
+          "additionalProperties": false
+        },
+        "titles": {
+          "type": "object",
+          "description": "Each column's title, which wf board setup --create gives it and setup names it by. Default: {\"storyId\":\"Story ID\",\"area\":\"Area\",\"status\":\"Build\",\"chunk\":\"Chunk\",\"story\":\"Story\",\"pr\":\"PR\",\"owner\":\"Owner\",\"clientReview\":\"Client review\",\"frames\":\"Frames\",\"screenshots\":\"Built screens\"}.",
+          "default": {
+            "storyId": "Story ID",
+            "area": "Area",
+            "status": "Build",
+            "chunk": "Chunk",
+            "story": "Story",
+            "pr": "PR",
+            "owner": "Owner",
+            "clientReview": "Client review",
+            "frames": "Frames",
+            "screenshots": "Built screens"
+          },
+          "properties": {
+            "storyId": {
+              "type": "string",
+              "description": "The Story ID column's title. Default: \"Story ID\".",
+              "default": "Story ID"
+            },
+            "area": {
+              "type": "string",
+              "description": "The Area column's title. Default: \"Area\".",
+              "default": "Area"
+            },
+            "status": {
+              "type": "string",
+              "description": "The build status column's title, and its view's name. Default: \"Build\". Why: Build sits beside the client's Client review, so neither is a bare Status.",
+              "default": "Build"
+            },
+            "chunk": {
+              "type": "string",
+              "description": "The Chunk column's title. Default: \"Chunk\".",
+              "default": "Chunk"
+            },
+            "story": {
+              "type": "string",
+              "description": "The Story column's title. Default: \"Story\".",
+              "default": "Story"
+            },
+            "pr": {
+              "type": "string",
+              "description": "The PR column's title. Default: \"PR\".",
+              "default": "PR"
+            },
+            "owner": {
+              "type": "string",
+              "description": "The Owner column's title. Default: \"Owner\".",
+              "default": "Owner"
+            },
+            "clientReview": {
+              "type": "string",
+              "description": "The Client review column's title, and its view's name. Default: \"Client review\".",
+              "default": "Client review"
+            },
+            "frames": {
+              "type": "string",
+              "description": "The Frames column's title. Default: \"Frames\".",
+              "default": "Frames"
+            },
+            "screenshots": {
+              "type": "string",
+              "description": "The Built screens column's title. Default: \"Built screens\".",
+              "default": "Built screens"
+            }
+          },
+          "additionalProperties": false
+        },
+        "statuses": {
+          "type": "object",
+          "description": "Each status's label text on the board's status column. Default: {\"drafting\":\"Drafting\",\"backlog\":\"Backlog\",\"planned\":\"Planned\",\"inProgress\":\"In progress\",\"checking\":\"Checking\",\"done\":\"Built\"}.",
+          "default": {
+            "drafting": "Drafting",
+            "backlog": "Backlog",
+            "planned": "Planned",
+            "inProgress": "In progress",
+            "checking": "Checking",
+            "done": "Built"
+          },
+          "properties": {
+            "drafting": {
+              "type": "string",
+              "description": "The label while the area's Stories step is not done. Default: \"Drafting\".",
+              "default": "Drafting"
+            },
+            "backlog": {
+              "type": "string",
+              "description": "The label for a story in no chunk. Default: \"Backlog\".",
+              "default": "Backlog"
+            },
+            "planned": {
+              "type": "string",
+              "description": "The label for a story whose chunk rows have not started. Default: \"Planned\".",
+              "default": "Planned"
+            },
+            "inProgress": {
+              "type": "string",
+              "description": "The label once any of a story's chunk rows has started, until every one is done. Default: \"In progress\".",
+              "default": "In progress"
+            },
+            "checking": {
+              "type": "string",
+              "description": "The label when every row is waiting or done, and one is waiting. Default: \"Checking\".",
+              "default": "Checking"
+            },
+            "done": {
+              "type": "string",
+              "description": "The label when every chunk row holding the story is in the done list: built, while Client review says whether the client approves. Default: \"Built\". Why: The repo knows when a story is built, not when the client accepts it, so the last build label says Built and the client's own Client review column says when it is done (the owner's call, 2026-11-11).",
+              "default": "Built"
+            }
+          },
+          "additionalProperties": false
+        },
+        "reviewLabels": {
+          "type": "array",
+          "description": "The Client review column's labels when setup --create makes it; after that, people add their own, and setup never checks them. Default: [\"Not ready\",\"Ready for review\",\"Approved\",\"Changes requested\"].",
+          "default": [
+            "Not ready",
+            "Ready for review",
+            "Approved",
+            "Changes requested"
+          ]
+        },
+        "reviewDone": {
+          "type": "string",
+          "description": "The Client review label marked done when setup --create makes the column. Default: \"Approved\".",
+          "default": "Approved"
+        },
+        "frameMaxBytes": {
+          "type": "number",
+          "description": "The largest frame or screen picture sync uploads, in bytes; a bigger one is skipped with a note. Default: 5000000. Why: A frame picture is a screenshot of one screen, well under a megabyte; 5 MB leaves room and stops a stray large file reaching the client, far under monday's own 500 MB.",
+          "default": 5000000
+        },
+        "screenshots": {
+          "type": "object",
+          "description": "Which built screens a story's item shows. Default: {\"rows\":\"all\"}.",
+          "default": {
+            "rows": "all"
+          },
+          "properties": {
+            "rows": {
+              "type": "string",
+              "description": "\"all\": every screen-list row naming the story, Frame and Screen rows. \"framed\": Frame rows only. Default: \"all\". Why: Every screen-list row naming a story is a screen the client may ask about; the owner can drop the rows with no frame if a story's count gets too long (the owner's call, 2026-11-11).",
+              "default": "all"
+            }
+          },
+          "additionalProperties": false
+        },
+        "retiredGroup": {
+          "type": "string",
+          "description": "The group a removed story's item moves to; nothing on the board is deleted. Default: \"Retired\".",
+          "default": "Retired"
+        },
+        "bot": {
+          "type": "object",
+          "description": "The bot that posts on the board for the team. Default: {\"name\":\"Orbit\"}.",
+          "default": {
+            "name": "Orbit"
+          },
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The name the bot signs its comments with, such as Orbit. Default: \"Orbit\". Why: The bot posts with the owner's own token, so a name of its own tells the client its friendly, automated replies from the owner's (the owner's call, 2026-11-11).",
+              "default": "Orbit"
+            }
+          },
+          "additionalProperties": false
+        },
+        "show": {
+          "type": "object",
+          "description": "The extras the client sees, each on its own switch. Default: {\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true,\"analysisSamples\":false}.",
+          "default": {
+            "deliveryNotes": true,
+            "frames": true,
+            "screenshots": true,
+            "clientQuestions": true,
+            "analysisSamples": false
+          },
+          "properties": {
+            "deliveryNotes": {
+              "type": "boolean",
+              "description": "An update on each story's item when its chunk is done, from the done list. Default: true.",
+              "default": true
+            },
+            "frames": {
+              "type": "boolean",
+              "description": "The frame pictures on the item, in the Frames column. Default: true.",
+              "default": true
+            },
+            "screenshots": {
+              "type": "boolean",
+              "description": "The built screens on the item, in the Built screens column, once the story is Built. Default: true. Why: A screenshot shows what was built, so it waits for Built: a story still being built would show the client a half-done screen (the owner's call, 2026-11-11).",
+              "default": true
+            },
+            "clientQuestions": {
+              "type": "boolean",
+              "description": "Open questions the client answers, as updates on their stories. Default: true.",
+              "default": true
+            },
+            "analysisSamples": {
+              "type": "boolean",
+              "description": "Synthetic analysis output, for a product that makes it. Default: false. Why: Synthetic analysis output can read as real results to a client, so the owner turns it on only for a product that makes it.",
+              "default": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
