@@ -1,6 +1,6 @@
 import type { EventKind, Periods, RequestView, SentBy, Status } from "@freeorbit/plugin-client";
 
-import { dayMonth, shortDate } from "../../dates.ts";
+import { dayMonth, shortDate } from "../../../text/dates.ts";
 
 // The words on the Wait screens, built from the law's own periods (DR-09 to
 // DR-11), so a law with other periods says its own numbers.

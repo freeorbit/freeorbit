@@ -3,7 +3,7 @@ import { useState } from "react";
 import { commands, openWebAddress, unwrap, useAction, type Setup as SetupState } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, Panel, Pill, StepNumber, TextField } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
+import { StepHelp } from "../../parts/StepHelp.tsx";
 import styles from "./Setup.module.css";
 
 // gm-prepare-setup, gm-prepare-setup-refused, gm-prepare-own-domain (GM-06, GM-24).

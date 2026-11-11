@@ -1,6 +1,6 @@
 import type { PluginCatalogCopy } from "@freeorbit/plugin-client";
 
-import { findPlugin } from "./plugins.ts";
+import { findPlugin } from "../../plugins.ts";
 
 /** Used when a plugin does not supply its own catalog sentences. */
 const GENERIC: Required<PluginCatalogCopy> = {

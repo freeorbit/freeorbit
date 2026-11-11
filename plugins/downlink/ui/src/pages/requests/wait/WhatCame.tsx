@@ -1,7 +1,7 @@
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Checkbox, ErrorLine } from "@freeorbit/ui-kit";
 
-import { today } from "../../today.ts";
+import { today } from "../../../text/today.ts";
 import { ReplyAsk } from "../assistant.tsx";
 import styles from "../Requests.module.css";
 import stepStyles from "./Wait.module.css";

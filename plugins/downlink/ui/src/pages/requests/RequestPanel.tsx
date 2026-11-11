@@ -4,9 +4,9 @@ import { commands, errorText, type RequestRow, type RequestView, unwrap, useActi
 import { Button, ErrorLine, Icon, Pill, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { contactLine } from "../companyLines.ts";
+import { contactLine } from "../../text/companyLines.ts";
 import { RemoveDialog } from "../records/RemoveDialog.tsx";
-import { today } from "../today.ts";
+import { today } from "../../text/today.ts";
 import { AskStep } from "./AskStep.tsx";
 import { CloseDialog } from "./follow/CloseDialog.tsx";
 import { ClosedStep } from "./follow/ClosedStep.tsx";

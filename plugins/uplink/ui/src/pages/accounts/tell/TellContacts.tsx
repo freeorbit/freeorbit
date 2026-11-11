@@ -11,7 +11,7 @@ import {
 import { Button, Checkbox, ErrorLine, Icon, Rows, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
-import { StepHelp } from "../../../StepHelp.tsx";
+import { StepHelp } from "../../../parts/StepHelp.tsx";
 import { searchPeople, tellHelp, tellPeople } from "./tellParts.ts";
 import { ConfirmSend, Results } from "./TellResults.tsx";
 import { useTell } from "./useTell.ts";

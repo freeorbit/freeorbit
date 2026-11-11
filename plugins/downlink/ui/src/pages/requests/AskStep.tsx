@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { commands, errorText, type NewChoices, type RequestRow, type RequestView, type RightId, unwrap } from "@freeorbit/plugin-client";
 import { Button, Checkbox, ErrorLine, SectionLabel, TextArea } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
+import { StepHelp } from "../../parts/StepHelp.tsx";
 import { RightsAsk } from "./assistant.tsx";
 import styles from "./Requests.module.css";
 

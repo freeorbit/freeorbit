@@ -13,8 +13,8 @@ import {
 import { PartHeader, PartLayout, Pill, type PartStep } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { uplinkGroups } from "../companyLines.ts";
-import { residenceStep } from "../countries.ts";
+import { uplinkGroups } from "../../text/companyLines.ts";
+import { residenceStep } from "../../text/countries.ts";
 import { Companies } from "./Companies.tsx";
 import { WhereYouLive } from "./WhereYouLive.tsx";
 import styles from "./Prepare.module.css";

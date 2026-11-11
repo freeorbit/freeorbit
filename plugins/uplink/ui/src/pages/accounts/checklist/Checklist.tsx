@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SelectableRow, TextField } from "@freeorbit/ui-kit";
 
-import { rowLine } from "../../../format.ts";
+import { rowLine } from "../../../text/format.ts";
 import { suggestedTag } from "./suggestedTag.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
 import { type RowGroup } from "./checklistRows.ts";

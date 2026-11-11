@@ -20,7 +20,7 @@ import { MoveCheck } from "./MoveCheck.tsx";
 import { CalendarStep, ContactsStep, MailStep } from "./MoveItems.tsx";
 import { moveRunning } from "./moveNotes.ts";
 import { moveSteps, type StepId } from "./moveSteps.ts";
-import { firstWaitingStep } from "../overviewParts.ts";
+import { firstWaitingStep } from "../overview/overviewParts.ts";
 import styles from "./MoveSteps.module.css";
 
 // gm-move-guided, gm-move-contacts, gm-move-calendar, gm-move-check (GM-07 to

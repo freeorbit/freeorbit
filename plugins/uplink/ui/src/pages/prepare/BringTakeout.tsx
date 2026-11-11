@@ -2,7 +2,7 @@ import type { PrepareStatus } from "@freeorbit/plugin-client";
 import { openWebAddress, percent } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
-import { archiveLine, fileSizeLabel } from "../../format.ts";
+import { archiveLine, fileSizeLabel } from "../../text/format.ts";
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import styles from "./Prepare.module.css";
 

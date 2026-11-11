@@ -12,7 +12,7 @@ import {
 import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { today } from "../today.ts";
+import { today } from "../../text/today.ts";
 import styles from "./Requests.module.css";
 
 // DR-18 to DR-20: the controls that point the assistant panel at a request.

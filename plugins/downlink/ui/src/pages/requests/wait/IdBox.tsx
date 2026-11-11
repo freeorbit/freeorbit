@@ -3,7 +3,7 @@ import { useState } from "react";
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, Inset } from "@freeorbit/ui-kit";
 
-import { today } from "../../today.ts";
+import { today } from "../../../text/today.ts";
 import { proofLines } from "./dueLines.ts";
 import { MarkForm } from "./MarkForm.tsx";
 import { ProofBox } from "./ProofBox.tsx";

@@ -2,7 +2,7 @@ import { openPart, type Tell } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
-import { StepHelp } from "../../../StepHelp.tsx";
+import { StepHelp } from "../../../parts/StepHelp.tsx";
 import { stillToTell } from "./tellStatus.ts";
 import styles from "./TellContacts.module.css";
 

@@ -16,7 +16,7 @@ import {
 } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader, Segmented as SharedSegmented } from "@freeorbit/ui-kit";
 
-import { useAppState } from "../../appState.tsx";
+import { useAppState } from "../../app/appState.tsx";
 import { ToolServerRows } from "./ToolServerRows.tsx";
 import { AssistantGroup } from "./AssistantGroup.tsx";
 import { BackupDialog, MoveFolderDialog, RestoreDialog } from "./DataDialogs.tsx";

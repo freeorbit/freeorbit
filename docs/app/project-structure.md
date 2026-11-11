@@ -67,7 +67,15 @@ The one program the user installs.
   - It opens the window, loads config and Tauri capabilities, and registers the built-in plugins in `src/lib.rs`.
   - It maps each Tauri command in `src/commands/` to a core or plugin call: `app.rs` for settings, plugins, and jobs, `data.rs` for backup and the data folder, `update.rs` for app updates, and `assistant.rs` for the panel.
   - Each plugin has one folder there, with a file per journey part.
-- `src` is the React shell. It draws the app frames in `docs/design/frames/app`: first run, catalog, settings, the sidebar, the status bar, and the assistant button and panel. Routes are in `src/router.tsx` (TanStack Router). It hosts plugin pages but does not know what is inside them. `src/plugins.ts` lists the built-in plugin UIs.
+- `src` is the React shell. It draws the app frames in `docs/design/frames/app`: first run, catalog, settings, the sidebar, the status bar, and the assistant button and panel. Routes are in `src/router.tsx` (TanStack Router). It hosts plugin pages but does not know what is inside them. `src/plugins.ts` lists the built-in plugin UIs. Its folders (D-APP-038), with multi-word names in kebab-case:
+
+  | Path | Holds |
+  | --- | --- |
+  | `main.tsx`, `startupErrors.ts` | The entry and the early error hook. `index.html` loads both, so they stay at the root |
+  | `router.tsx`, `plugins.ts` | The route table, and the built-in plugin UIs |
+  | `app/` | App-wide state and boot: `appState`, `ErrorBoundary`, `resumeOffer`. Its CSS counts for every screen in the screen review |
+  | `shell/` | The frame around every page: `Shell`, `AppLogo`, the hand-over dialog. `shell/assistant/` holds the assistant panel and its pieces |
+  | `routes/<page>/` | One folder per page, with its own logic beside it: `catalog/`, `first-run/`, `folder-missing/`, `resume/`, `plugin/`, `settings/` |
 
 ### `crates/core`
 
@@ -166,7 +174,11 @@ Everything one plugin needs, in one folder.
   | `services/` | The scan, catalog, checklist, guides, and export |
   | `finish/` | The watch and retire |
 
-- `ui` is a React package with the plugin's pages. Uplink groups them under `src/pages/` by journey part: `prepare/`, `move/`, `accounts/`, and `finish/`, with the overview beside them.
+- `ui` is a React package with the plugin's pages, in the same shape for every plugin (D-APP-038):
+  - `src/index.ts` and `src/plugin.ts` export its `PluginUi`.
+  - `src/parts/` holds pieces only this plugin draws that several of its pages use, such as `StepHelp` and Uplink's `ConnectForm`.
+  - `src/text/` holds the plugin's text helpers that several pages use, such as Uplink's `format` and Downlink's `dates` and `today`.
+  - `src/pages/<part>/` has one folder per journey part, with `overview/` first. Uplink has `prepare/`, `move/`, `accounts/`, and `finish/`, and Downlink has `prepare/`, `requests/`, and `records/`.
 - `data` holds what ships with the plugin: the helper's instructions in `assistant.md`, the provider list in one file, and the service catalog as one TOML file per service, in `data/services/`.
 - `tools` holds the plugin's own maintainer tools, each a Rust crate, such as Uplink's `tools/catalog`. They write files under `data/`. The app does not ship them, and the plugin does not depend on them. A tool for the whole repo goes in the root `tools/` instead.
 

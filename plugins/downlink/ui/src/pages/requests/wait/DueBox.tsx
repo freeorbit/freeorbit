@@ -2,8 +2,8 @@ import { useState } from "react";
 
 import type { RequestView } from "@freeorbit/plugin-client";
 
-import { shortDate } from "../../dates.ts";
-import { today } from "../../today.ts";
+import { shortDate } from "../../../text/dates.ts";
+import { today } from "../../../text/today.ts";
 import { RightsAsk } from "../assistant.tsx";
 import { ChangeDates } from "./ChangeDates.tsx";
 import { dueCount, dueRuleLine, gotLine } from "./dueLines.ts";

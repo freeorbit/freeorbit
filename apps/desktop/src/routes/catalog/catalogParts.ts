@@ -1,6 +1,6 @@
 import type { JourneyPlace, PluginSummary_Serialize as PluginSummary } from "@freeorbit/plugin-client";
 
-import type { PermissionLine } from "../permissionLines.ts";
+import type { PermissionLine } from "./permissionLines.ts";
 
 /** Whether a line shows as declined: picked here, or declined at install for an AI action. */
 export function lineDeclined(plugin: PluginSummary, line: PermissionLine, declined: Set<string>): boolean {

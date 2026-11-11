@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
 import { Button, Choices, Icon, Pill, PinnedFoot, SectionLabel } from "@freeorbit/ui-kit";
 
-import { subtitle } from "../../format.ts";
+import { subtitle } from "../../text/format.ts";
 import { CategoryMenu } from "./checklist/ChecklistControls.tsx";
 import { GuideEditor, type EditMode } from "./guide/GuideEditor.tsx";
 import { GuideActions, GuideView, TaskTabs, UpdatedNote, useServiceGuide, WhyLine } from "./guide/ServiceGuide.tsx";

@@ -3,9 +3,9 @@ import { useState } from "react";
 import { commands, openMailDraft, openWebAddress, pickSaveTarget, type RequestView, unwrap, useAction, copyText } from "@freeorbit/plugin-client";
 import { Button, DateField, ErrorLine, Icon, Panel, TextArea, TextField } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../../StepHelp.tsx";
+import { StepHelp } from "../../../parts/StepHelp.tsx";
 import { RightsAsk } from "../assistant.tsx";
-import { today } from "../../today.ts";
+import { today } from "../../../text/today.ts";
 import { mailDraft } from "../mailDraft.ts";
 import { Timeline } from "../wait/Timeline.tsx";
 import styles from "../Requests.module.css";

@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { commands, type DefaultCheck, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, DateField, ErrorLine, Icon, Panel } from "@freeorbit/ui-kit";
 
-import { shortDate } from "../../dates.ts";
+import { shortDate } from "../../../text/dates.ts";
 import { monthWords } from "../wait/dueLines.ts";
-import { today } from "../../today.ts";
+import { today } from "../../../text/today.ts";
 import { Timeline } from "../wait/Timeline.tsx";
 import requestStyles from "../Requests.module.css";
 import styles from "./Follow.module.css";

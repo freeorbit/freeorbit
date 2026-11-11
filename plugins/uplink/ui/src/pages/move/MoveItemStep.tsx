@@ -11,10 +11,10 @@ import {
 } from "@freeorbit/plugin-client";
 import { Button, Checkbox, counted, Icon, Pill, type StatusState, StepNumber } from "@freeorbit/ui-kit";
 
-import { savedWhere } from "../../format.ts";
+import { savedWhere } from "../../text/format.ts";
 import { PLUGIN } from "../../plugin.ts";
 
-import { StepHelp } from "../../StepHelp.tsx";
+import { StepHelp } from "../../parts/StepHelp.tsx";
 import { NAMES } from "./moveNotes.ts";
 import styles from "./MoveSteps.module.css";
 

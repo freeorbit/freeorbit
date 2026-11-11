@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { commands, percent, unwrap, type PrepareStatus } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, GroupBox, grouped, Icon, Inset, Pill } from "@freeorbit/ui-kit";
 
-import { ConnectForm } from "../../ConnectForm.tsx";
-import { StepHelp } from "../../StepHelp.tsx";
-import { archiveLine } from "../../format.ts";
+import { ConnectForm } from "../../parts/ConnectForm.tsx";
+import { StepHelp } from "../../parts/StepHelp.tsx";
+import { archiveLine } from "../../text/format.ts";
 import styles from "./BringMail.module.css";
 
 const GMAIL_SERVER = "imap.gmail.com";

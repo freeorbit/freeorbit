@@ -1,8 +1,8 @@
 import type { RequestRow, Residence } from "@freeorbit/plugin-client";
 import type { OverviewStep, StatusState } from "@freeorbit/ui-kit";
 
-import { followAction, followStep } from "./requests/follow/followLines.ts";
-import { lateRows, shortStatus, splitRows } from "./requests/rows.ts";
+import { followAction, followStep } from "../requests/follow/followLines.ts";
+import { lateRows, shortStatus, splitRows } from "../requests/rows.ts";
 
 /** The block the overview suggests next, and the one request it points at (DR-01). */
 export interface Suggestion {

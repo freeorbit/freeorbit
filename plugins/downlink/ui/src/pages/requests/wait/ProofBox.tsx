@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { commands, type RequestView, unwrap } from "@freeorbit/plugin-client";
 import { Button, DateField, Panel } from "@freeorbit/ui-kit";
 
-import { shortDate } from "../../dates.ts";
-import { today } from "../../today.ts";
+import { shortDate } from "../../../text/dates.ts";
+import { today } from "../../../text/today.ts";
 import styles from "../Requests.module.css";
 
 /** "I sent proof": the day it went, the due date it gives, and Mark proof sent (dr-requests-id, DR-11). */

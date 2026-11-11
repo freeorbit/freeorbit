@@ -1,7 +1,7 @@
 {
   "_rules": "Raw look values allowed by tools/design/theme-audit.mjs --check. A key is \"<file> <selector> <property>\". Each value says why. Layout sizes are never checked, so they are not listed.",
   "values": {
-    "apps/desktop/src/routes/FirstRun.module.css .body margin": "Places the privacy screen in the window: layout.",
+    "apps/desktop/src/routes/first-run/FirstRun.module.css .body margin": "Places the privacy screen in the window: layout.",
     "plugins/downlink/ui/src/pages/prepare/Companies.module.css .contactNeeded margin": "Lines up with the form label column: layout.",
     "plugins/downlink/ui/src/pages/prepare/Companies.module.css .form > .muted margin": "Lines up with the form label column: layout.",
     "plugins/downlink/ui/src/pages/requests/letter/Letter.module.css .offer margin-left": "Lines up with the form label column: layout.",

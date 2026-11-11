@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { PLUGIN } from "./plugin.ts";
 import { Accounts } from "./pages/accounts/Accounts.tsx";
 import { Finish } from "./pages/finish/Finish.tsx";
-import { Overview } from "./pages/Overview.tsx";
+import { Overview } from "./pages/overview/Overview.tsx";
 import { Move } from "./pages/move/Move.tsx";
 import { Prepare } from "./pages/prepare/Prepare.tsx";
 

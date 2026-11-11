@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { commands, type Due, errorText, type RequestView, type SentBy, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, DateField, ErrorLine, Panel, Radio } from "@freeorbit/ui-kit";
 
-import { today } from "../../today.ts";
+import { today } from "../../../text/today.ts";
 import { dueLine, WAY_LABEL } from "./sendLines.ts";
 import styles from "../Requests.module.css";
 import stepStyles from "./Send.module.css";

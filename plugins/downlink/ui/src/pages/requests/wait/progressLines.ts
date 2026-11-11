@@ -1,7 +1,7 @@
 import type { AnswerCount, Event, RequestView, Status } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
-import { dayMonth, shortDate } from "../../dates.ts";
+import { dayMonth, shortDate } from "../../../text/dates.ts";
 import { daysBetween, wayWords } from "./dueLines.ts";
 
 /** A status in the words the page uses (DR-10). Late is shown, never chosen. */

@@ -3,9 +3,9 @@ import { useState } from "react";
 import type { JourneyPlace, PluginCatalogCopy, PluginSummary_Serialize as PluginSummary } from "@freeorbit/plugin-client";
 import { Button, InfoList, InfoRow, Inset, Pill, SectionLabel } from "@freeorbit/ui-kit";
 
-import { permissionLines } from "../permissionLines.ts";
+import { permissionLines } from "./permissionLines.ts";
 import { ToolUses } from "./ToolUses.tsx";
-import { findPlugin } from "../plugins.ts";
+import { findPlugin } from "../../plugins.ts";
 import { lineDeclined, moveDetail } from "./catalogParts.ts";
 import styles from "./Catalog.module.css";
 

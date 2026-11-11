@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { commands, errorText, type Handover, type ListSearch, type MyCompany, unwrap } from "@freeorbit/plugin-client";
 import { Button, Checkbox, Icon, Inset } from "@freeorbit/ui-kit";
 
-import { arrivedDetail, arrivedTitle, matchLine, mineLine, uplinkGroups, uplinkLine } from "../companyLines.ts";
+import { arrivedDetail, arrivedTitle, matchLine, mineLine, uplinkGroups, uplinkLine } from "../../text/companyLines.ts";
 import styles from "./Companies.module.css";
 
 /** The shipped list's matches for what the user typed, read as they type (DR-03). */

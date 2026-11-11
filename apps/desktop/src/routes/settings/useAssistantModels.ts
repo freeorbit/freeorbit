@@ -12,8 +12,8 @@ import {
   type ModelStatus,
 } from "@freeorbit/plugin-client";
 
-import { useAppState } from "../../appState.tsx";
-import { useCloudConfirm } from "../../shell/CloudConfirm.tsx";
+import { useAppState } from "../../app/appState.tsx";
+import { useCloudConfirm } from "../../shell/assistant/CloudConfirm.tsx";
 
 const NOTHING_FOUND: FoundModels = { ollamaAnswering: false, choices: [] };
 
