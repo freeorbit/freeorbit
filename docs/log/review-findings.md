@@ -2,7 +2,7 @@
 
 Last reviewed: 03fe0af on 2026-11-12, diff.
 Deep reviewed: b14676b on 2026-11-12.
-Deferred: none.
+Deferred: 1 times, last at 7659111 on 2026-11-12.
 
 ## Light runs
 
@@ -28,7 +28,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-163](#mod-163) | Low | accepted | A narrow-width rule in Requests.module.css can never match | plugins/downlink/ui/src/pages/requests/Requests.module.css:391 |
 | [ERR-059](#err-059) | Low | accepted | Kit: failure paths in the review and screen scripts that mislead or stick | freeorbit-workflow/plugins/review/scripts/ledger.py:299 |
 | [MOD-162](#mod-162) | Low | accepted | Kit: lib/board/index.mjs re-exports for the tests only | freeorbit-workflow/lib/board/index.mjs:37 |
 | [MOD-161](#mod-161) | Low | accepted | Kit: lib/ has 26 top-level code files | freeorbit-workflow/lib/config.mjs:1 |
@@ -72,6 +71,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-163](#mod-163) | Low | fixed | A narrow-width rule in Requests.module.css can never match | plugins/downlink/ui/src/pages/requests/send/Send.module.css:21 |
 | [MOD-150](#mod-150) | Low | fixed | lib.rs still holds the picked-file, hidden-help, and job methods | crates/core/src/jobs/control.rs:13 |
 | [CMT-036](#cmt-036) | Low | fixed | project-structure.md lists tools/ai and tools/git, which are gone | docs/app/project-structure.md:50 |
 | [MOD-149](#mod-149) | Info | fixed | wf try matched inherited answer keys, and asked cargo for the profiles three times a run | kit lib/try/index.mjs, tools/testdata/try-hooks.mjs |
@@ -228,22 +228,6 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
-
-### MOD-163
-
-**A narrow-width rule in Requests.module.css can never match**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Found | 2026-11-12 |
-| Evidence | `@container (max-width: 800px) { .way > .grow { min-width: 160px; } }`, but `.way` is defined only in send/Send.module.css and Ways.tsx:17 takes `stepStyles.way`, so the hashed class matches nothing. Left behind by the MOD-106 split (rule from #51). |
-| Why it matters | At narrow width the address shrinks to nothing (`.grow` is `min-width: 0`) instead of the buttons wrapping under it, and the stylesheet misleads the next reader. |
-| Suggestion | Move the rule into send/Send.module.css with a class of its own there (a local `.grow` used in WayRow, or `.way > :nth-child(2)`), and check it in the app at narrow width. |
-| Decision | Accepted, fix in its own session, 2026-11-12 |
 
 ### ERR-059
 
@@ -864,6 +848,23 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-163
+
+**A narrow-width rule in Requests.module.css can never match**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Note | The rule moved to Send.module.css as .way > .wayText inside the 800px container query, and the dead rule left Requests.module.css. Checked at a 470px page: the address keeps 195px and Open as a draft wraps under it (46px before). |
+| Found | 2026-11-12 |
+| Evidence | `@container (max-width: 800px) { .way > .grow { min-width: 160px; } }`, but `.way` is defined only in send/Send.module.css and Ways.tsx:17 takes `stepStyles.way`, so the hashed class matches nothing. Left behind by the MOD-106 split (rule from #51). |
+| Why it matters | At narrow width the address shrinks to nothing (`.grow` is `min-width: 0`) instead of the buttons wrapping under it, and the stylesheet misleads the next reader. |
+| Suggestion | Move the rule into send/Send.module.css with a class of its own there (a local `.grow` used in WayRow, or `.way > :nth-child(2)`), and check it in the app at narrow width. |
+| Decision | Accepted, fix in its own session, 2026-11-12 |
 
 ### MOD-150
 

@@ -18,7 +18,7 @@ function WayRow({ way, detail, children }: { way: SentBy; detail: string; childr
       <span className={stepStyles.wayIcon}>
         <Icon name={WAY_ICON[way]} size="medium" />
       </span>
-      <span className={styles.grow}>
+      <span className={`${styles.grow} ${stepStyles.wayText}`}>
         <span className={styles.choiceTitle}>{WAY_LABEL[way]}</span>
         <span className={styles.detail}>{detail}</span>
       </span>
