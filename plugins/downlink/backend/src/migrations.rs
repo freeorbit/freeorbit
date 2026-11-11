@@ -1,5 +1,5 @@
-//! This plugin's tables, in order. A released migration never changes (the
-//! same rule as core's in `storage.rs`); a change is a new one at the end.
+//! This plugin's tables, in order. A released migration never changes; a
+//! change is a new one at the end, and the test below holds that.
 
 use freeorbit_plugin_api::Migration;
 
@@ -69,3 +69,23 @@ pub(crate) const MIGRATIONS: &[Migration] = &[
         already INTEGER NOT NULL
     );",
 ];
+
+#[cfg(test)]
+mod released_migrations {
+    /// One fingerprint per migration already in someone's database. A
+    /// migration is never edited, removed, or moved once listed here: a new
+    /// one goes at the end of the list, and its fingerprint is added here.
+    const RELEASED: &[&str] = &[
+        // The five in v0.1.0-rc.4, recorded 2026-11-11.
+        "68ef2846ec4ddcce",
+        "1d4c92faf4dea062",
+        "7a178d8ad41676a6",
+        "229dbfc6a31a2a06",
+        "1b480d5761bb9712",
+    ];
+
+    #[test]
+    fn released_migrations_are_unchanged_and_in_order() {
+        freeorbit_plugin_api::assert_released_migrations(super::MIGRATIONS, RELEASED);
+    }
+}
