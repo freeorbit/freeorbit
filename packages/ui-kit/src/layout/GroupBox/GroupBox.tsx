@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Icon, type IconName } from "./Icon.tsx";
+import { Icon, type IconName } from "../../content/Icon/Icon.tsx";
 import styles from "./GroupBox.module.css";
 
 /**

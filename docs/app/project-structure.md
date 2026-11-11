@@ -32,7 +32,7 @@ freeorbit/
     build-lists/          What a build.rs uses to put a folder's files into the binary
     plugin-api/           Plugin trait, manifest types, steps, the context a plugin is given
   packages/
-    ui-kit/               Shared React pieces and design tokens, also used by the design frames
+    ui-kit/               Shared React pieces by role (controls, layout, content, feedback) and the design tokens
     plugin-client/        Generated command types and calls, and what every page repeats
   plugins/
     uplink/
@@ -129,6 +129,16 @@ Shared React components that match the frames. The shell and every plugin UI use
 
 - **Pieces:** shell pieces, overview blocks, rows, dialogs, status chips, buttons, the dropdown (`Select`, since a native dropdown ignores the theme), the error line, the step help strip (APP-23), and the guide document (APP-24).
 - **Tokens:** the colors, type sizes, radii, and spacing are CSS variables in `src/tokens.css`, read from the frames. Components use CSS Modules on top of them.
+- **Folders** (D-APP-033, CS-FOLDER-UI). Each piece has a folder of its own, under its role. `src/index.ts` is the one entry, and `tokens.css` and `looks/` stay at the `src` root, because the frames and the design checks read those paths.
+
+  | Folder | Holds |
+  | --- | --- |
+  | `controls/` | What the user changes: Button, Choice, Field, DateField, Select, Switch, FormRow |
+  | `layout/` | How a page is laid out: PageHeader, PageTabs, PartLayout, PartHeader, ListDetail, BlockGrid, Box, GroupBox, PinnedFoot |
+  | `content/` | What a page shows: Guide, GuideTabs, InfoList, ListGroup, SelectableRow, OverviewBlock, Reply, SectionLabel, StepNumber, Icon |
+  | `feedback/` | State and answers: Status, Pill, Progress, ErrorLine, HelpStrip, ConfirmDialog |
+  | `text/` | Pure text helpers several pieces and pages use: `format`, `dayText`, exported as `@freeorbit/ui-kit/format` |
+  | `hooks/` | Shared React hooks: `useCloseOnOutside` |
 
 ### `packages/plugin-client`
 

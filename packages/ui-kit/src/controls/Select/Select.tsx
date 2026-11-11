@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-import { Icon } from "./Icon.tsx";
+import { Icon } from "../../content/Icon/Icon.tsx";
 import styles from "./Select.module.css";
 import { filterOptions, startsGroup } from "./selectOptions.ts";
-import { useCloseOnOutside } from "./useCloseOnOutside.ts";
+import { useCloseOnOutside } from "../../hooks/useCloseOnOutside.ts";
 
 export interface SelectOption {
   value: string;

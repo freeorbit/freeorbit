@@ -2,10 +2,10 @@
 // with the stories that first use them. Import "@freeorbit/ui-kit/tokens.css"
 // once, in the shell entry.
 /// <reference path="./css.d.ts" />
-export { Button, Choices, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button.tsx";
-export { ConfirmDialog } from "./ConfirmDialog.tsx";
-export { ErrorLine } from "./ErrorLine.tsx";
-export { counted, grouped } from "./format.ts";
+export { Button, Choices, type ButtonProps, type ButtonSize, type ButtonVariant } from "./controls/Button/Button.tsx";
+export { ConfirmDialog } from "./feedback/ConfirmDialog/ConfirmDialog.tsx";
+export { ErrorLine } from "./feedback/ErrorLine/ErrorLine.tsx";
+export { counted, grouped } from "./text/format.ts";
 export {
   Guide,
   GuideNote,
@@ -17,34 +17,34 @@ export {
   type GuideProps,
   type GuideSectionItem,
   type GuideSourcesProps,
-} from "./Guide.tsx";
-export { InfoList, InfoRow } from "./InfoList.tsx";
-export { BlockGrid } from "./BlockGrid.tsx";
-export { ListDetail } from "./ListDetail.tsx";
-export { PartLayout, type PartStep } from "./PartLayout.tsx";
-export { OverviewBlock, type OverviewBlockProps, type OverviewStep } from "./OverviewBlock.tsx";
-export { FormRow } from "./FormRow.tsx";
-export { GroupBox } from "./GroupBox.tsx";
-export { GuideTabs, type GuideTabItem, type GuideTabsProps } from "./GuideTabs.tsx";
-export { HelpStrip, type HelpStripProps } from "./HelpStrip.tsx";
-export { Icon, type IconName } from "./Icon.tsx";
-export { PinnedFoot } from "./PinnedFoot.tsx";
-export { PageHeader, type PageHeaderProps, type PathStep } from "./PageHeader.tsx";
-export { PartHeader, type PartHeaderProps } from "./PartHeader.tsx";
-export { Reply } from "./Reply.tsx";
-export { Select, type SelectOption } from "./Select.tsx";
-export { SelectableRow } from "./SelectableRow.tsx";
-export { Pill, type PillTone } from "./Pill.tsx";
-export { Status, type StatusState } from "./Status.tsx";
-export { SectionLabel } from "./SectionLabel.tsx";
-export { Switch } from "./Switch.tsx";
-export { useCloseOnOutside } from "./useCloseOnOutside.ts";
-export { Checkbox, OptionCard, Radio, Segmented } from "./Choice.tsx";
-export { DateField, type DateFieldProps } from "./DateField.tsx";
-export { readDay, showDay } from "./dayText.ts";
-export { TextArea, TextField, type FieldSize, type TextAreaProps, type TextFieldProps } from "./Field.tsx";
-export { Inset, Panel, Row, Rows } from "./Box.tsx";
-export { PageTabs, type PageTab } from "./PageTabs.tsx";
-export { StepNumber } from "./StepNumber.tsx";
-export { ListGroup } from "./ListGroup.tsx";
-export { Progress, type ProgressSegment, type ProgressTone } from "./Progress.tsx";
+} from "./content/Guide/Guide.tsx";
+export { InfoList, InfoRow } from "./content/InfoList/InfoList.tsx";
+export { BlockGrid } from "./layout/BlockGrid/BlockGrid.tsx";
+export { ListDetail } from "./layout/ListDetail/ListDetail.tsx";
+export { PartLayout, type PartStep } from "./layout/PartLayout/PartLayout.tsx";
+export { OverviewBlock, type OverviewBlockProps, type OverviewStep } from "./content/OverviewBlock/OverviewBlock.tsx";
+export { FormRow } from "./controls/FormRow/FormRow.tsx";
+export { GroupBox } from "./layout/GroupBox/GroupBox.tsx";
+export { GuideTabs, type GuideTabItem, type GuideTabsProps } from "./content/GuideTabs/GuideTabs.tsx";
+export { HelpStrip, type HelpStripProps } from "./feedback/HelpStrip/HelpStrip.tsx";
+export { Icon, type IconName } from "./content/Icon/Icon.tsx";
+export { PinnedFoot } from "./layout/PinnedFoot/PinnedFoot.tsx";
+export { PageHeader, type PageHeaderProps, type PathStep } from "./layout/PageHeader/PageHeader.tsx";
+export { PartHeader, type PartHeaderProps } from "./layout/PartHeader/PartHeader.tsx";
+export { Reply } from "./content/Reply/Reply.tsx";
+export { Select, type SelectOption } from "./controls/Select/Select.tsx";
+export { SelectableRow } from "./content/SelectableRow/SelectableRow.tsx";
+export { Pill, type PillTone } from "./feedback/Pill/Pill.tsx";
+export { Status, type StatusState } from "./feedback/Status/Status.tsx";
+export { SectionLabel } from "./content/SectionLabel/SectionLabel.tsx";
+export { Switch } from "./controls/Switch/Switch.tsx";
+export { useCloseOnOutside } from "./hooks/useCloseOnOutside.ts";
+export { Checkbox, OptionCard, Radio, Segmented } from "./controls/Choice/Choice.tsx";
+export { DateField, type DateFieldProps } from "./controls/DateField/DateField.tsx";
+export { readDay, showDay } from "./text/dayText.ts";
+export { TextArea, TextField, type FieldSize, type TextAreaProps, type TextFieldProps } from "./controls/Field/Field.tsx";
+export { Inset, Panel, Row, Rows } from "./layout/Box/Box.tsx";
+export { PageTabs, type PageTab } from "./layout/PageTabs/PageTabs.tsx";
+export { StepNumber } from "./content/StepNumber/StepNumber.tsx";
+export { ListGroup } from "./content/ListGroup/ListGroup.tsx";
+export { Progress, type ProgressSegment, type ProgressTone } from "./feedback/Progress/Progress.tsx";

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Icon } from "./Icon.tsx";
+import { Icon } from "../Icon/Icon.tsx";
 import styles from "./ListGroup.module.css";
 
 /**

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-import { monthWeeks, readDay, showDay } from "./dayText.ts";
-import { TextField } from "./Field.tsx";
-import { Icon } from "./Icon.tsx";
-import { useCloseOnOutside } from "./useCloseOnOutside.ts";
+import { monthWeeks, readDay, showDay } from "../../text/dayText.ts";
+import { TextField } from "../Field/Field.tsx";
+import { Icon } from "../../content/Icon/Icon.tsx";
+import { useCloseOnOutside } from "../../hooks/useCloseOnOutside.ts";
 import styles from "./DateField.module.css";
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

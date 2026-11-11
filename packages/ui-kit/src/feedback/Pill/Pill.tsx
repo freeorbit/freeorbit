@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Status, type StatusState } from "./Status.tsx";
+import { Status, type StatusState } from "../Status/Status.tsx";
 import styles from "./Pill.module.css";
 
 /** A tag, or a status. A status tone draws its icon and color, with no frame. */

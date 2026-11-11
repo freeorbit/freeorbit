@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 
-import { Button } from "./Button.tsx";
+import { Button } from "../../controls/Button/Button.tsx";
 import styles from "./ConfirmDialog.module.css";
 
 /**

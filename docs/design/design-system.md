@@ -110,7 +110,7 @@ Every theme is measured against its card surface, by WCAG 2.2, and against its p
 A look picks one of the icon sets the app bundles, and its sizes and stroke are tokens. A small size goes inline in text, list rows, and statuses, a medium one in buttons and the toolbar, and a large one in the sidebar.
 
 - An icon takes the color of its text, or its status color. Not the accent, unless it is part of the accent action.
-- One concept, one icon, everywhere. The mapping lives once, in the ui-kit's `Icon` (`packages/ui-kit/src/Icon.tsx`), not chosen per screen. A page names the concept (`<Icon name="move" />`) and never imports an icon library itself.
+- One concept, one icon, everywhere. The mapping lives once, in the ui-kit's `Icon` (`packages/ui-kit/src/content/Icon/Icon.tsx`), not chosen per screen. A page names the concept (`<Icon name="move" />`) and never imports an icon library itself.
 - An icon-only button has an accessible name (`aria-label`) and a tooltip with the same words.
 - An icon goes next to a label. It does not replace a label the everyday user needs.
 
