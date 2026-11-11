@@ -14,89 +14,9 @@ use crate::error::CoreError;
 /// Each plugin's open database, by plugin id.
 pub type PluginDbs = Arc<Mutex<HashMap<String, Arc<Mutex<Connection>>>>>;
 
-const APP_MIGRATIONS: &[Migration] = &[
-    "CREATE TABLE settings (
-        key TEXT PRIMARY KEY,
-        value TEXT NOT NULL
-    );
-    CREATE TABLE plugin_state (
-        id TEXT PRIMARY KEY,
-        installed INTEGER NOT NULL DEFAULT 0,
-        enabled INTEGER NOT NULL DEFAULT 0,
-        approved_version TEXT
-    );",
-    "CREATE TABLE declined_ai_tool (
-        plugin_id TEXT NOT NULL REFERENCES plugin_state(id),
-        tool_id TEXT NOT NULL,
-        PRIMARY KEY (plugin_id, tool_id)
-    );",
-    "CREATE TABLE plugin_secret (
-        plugin_id TEXT NOT NULL,
-        key TEXT NOT NULL,
-        PRIMARY KEY (plugin_id, key)
-    );",
-    "CREATE TABLE journey_place (
-        plugin_id TEXT PRIMARY KEY,
-        part TEXT NOT NULL,
-        item TEXT NOT NULL
-    );",
-    "CREATE TABLE approved_file (
-        plugin_id TEXT NOT NULL,
-        key TEXT NOT NULL,
-        path TEXT NOT NULL,
-        name TEXT NOT NULL,
-        bytes INTEGER NOT NULL,
-        PRIMARY KEY (plugin_id, key)
-    );
-    CREATE TABLE job (
-        id TEXT PRIMARY KEY,
-        plugin_id TEXT NOT NULL,
-        kind TEXT NOT NULL,
-        state TEXT NOT NULL,
-        title TEXT NOT NULL,
-        part TEXT NOT NULL,
-        done INTEGER NOT NULL,
-        total INTEGER NOT NULL,
-        message TEXT NOT NULL
-    );",
-    "CREATE TABLE hidden_help (
-        plugin_id TEXT NOT NULL,
-        step_id TEXT NOT NULL,
-        PRIMARY KEY (plugin_id, step_id)
-    );",
-    "CREATE TABLE save_target (
-        plugin_id TEXT NOT NULL,
-        key TEXT NOT NULL,
-        path TEXT NOT NULL,
-        folder INTEGER NOT NULL,
-        PRIMARY KEY (plugin_id, key)
-    );",
-    "CREATE TABLE approved_host (
-        plugin_id TEXT NOT NULL,
-        host_id TEXT NOT NULL,
-        host TEXT NOT NULL,
-        port INTEGER NOT NULL,
-        PRIMARY KEY (plugin_id, host_id)
-    );",
-    "CREATE TABLE approved_line (
-        plugin_id TEXT NOT NULL,
-        line TEXT NOT NULL,
-        PRIMARY KEY (plugin_id, line)
-    );
-    ALTER TABLE plugin_state ADD COLUMN lines_recorded INTEGER NOT NULL DEFAULT 0;",
-    "CREATE TABLE tool_server (address TEXT PRIMARY KEY);
-    INSERT OR IGNORE INTO tool_server (address)
-        SELECT value FROM settings WHERE key = 'tool_address';
-    DELETE FROM settings WHERE key IN ('tool_address', 'tool_name', 'tool_text');
-    CREATE TABLE plugin_tool_use (
-        plugin_id TEXT NOT NULL,
-        use_id TEXT NOT NULL,
-        permission TEXT NOT NULL,
-        server TEXT,
-        tool TEXT,
-        PRIMARY KEY (plugin_id, use_id)
-    );",
-];
+/// The app database's schema, from `migrations/` (see build.rs). A released
+/// migration never changes; a change is a new file at the end.
+const APP_MIGRATIONS: &[Migration] = include!(concat!(env!("OUT_DIR"), "/migrations.rs"));
 
 /// How many migrations this app knows, to spot data from a newer one.
 pub fn app_migration_count() -> usize {

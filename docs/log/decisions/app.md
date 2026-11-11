@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-036 | 2026-11-11 | A small crate, crates/build-lists, with no dependencies, holds the build.rs code that lists a folder into include_str!, for migrations and the data files. | One copy of the listing and its gap check instead of five (CS-MOD). Ken, structure Step 1, 2026-11-11. | active |
 | D-APP-035 | 2026-11-11 | "Migration" means one schema step of a SQLite file; a user's move is a move or a journey, and the Words table says so. | CS-NAME: one word, one meaning; the library and folders use the schema sense. Ken, structure audit 2026-11-11. | active |
 | D-APP-034 | 2026-11-11 | Rust modules use folder/mod.rs only, with no inline mod blocks, enforced by clippy self_named_module_files. | A folder listing then shows all a module holds; the repo mixed both styles. Ken, structure audit 2026-11-11. | active |
 | D-APP-033 | 2026-11-11 | The frontend groups by role and route: ui-kit pieces in role folders, one folder per component; the app in app/ and routes/<page>/; CS-FOLDER is amended for the ui-kit. | Flat folders of 75 and 11 files do not say what they hold at a glance. Ken, structure audit 2026-11-11. | active |

@@ -1686,6 +1686,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "freeorbit-build-lists"
+version = "0.1.0-rc.4"
+
+[[package]]
 name = "freeorbit-catalog"
 version = "0.1.0-rc.4"
 dependencies = [
@@ -1720,6 +1724,7 @@ version = "0.1.0-rc.4"
 dependencies = [
  "age",
  "flate2",
+ "freeorbit-build-lists",
  "freeorbit-core",
  "freeorbit-plugin-api",
  "keyring",
@@ -1764,6 +1769,7 @@ dependencies = [
 name = "freeorbit-downlink"
 version = "0.1.0-rc.4"
 dependencies = [
+ "freeorbit-build-lists",
  "freeorbit-core",
  "freeorbit-plugin-api",
  "psl",
@@ -1810,6 +1816,7 @@ version = "0.1.0-rc.4"
 dependencies = [
  "async-imap",
  "flate2",
+ "freeorbit-build-lists",
  "freeorbit-core",
  "freeorbit-plugin-api",
  "futures",

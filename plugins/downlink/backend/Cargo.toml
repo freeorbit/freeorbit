@@ -18,5 +18,8 @@ url.workspace = true
 freeorbit-core.workspace = true
 tempfile.workspace = true
 
+[build-dependencies]
+freeorbit-build-lists.workspace = true
+
 [lints]
 workspace = true

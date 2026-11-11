@@ -1,0 +1,1 @@
+ALTER TABLE move_item ADD COLUMN provider_id TEXT;
