@@ -8,6 +8,11 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-029](#test-029) | Medium | verified | The screen review's overview entry still points at the old flat path | tools/design/screen-scope.mjs:164 |
+| [MOD-152](#mod-152) | Low | verified | Dead classes in five page stylesheets | plugins/uplink/ui/src/pages/move/MoveSteps.module.css:228 |
+| [MOD-151](#mod-151) | Low | verified | Pieces several pages share sit in one page's folder | apps/desktop/src/shell/Shell.tsx:9 |
+| [CMT-037](#cmt-037) | Low | verified | Two public constructors and a public method in core have no comment | crates/core/src/app/secrets.rs:107 |
+| [ERR-057](#err-057) | Low | verified | Reading a picked file's siblings can show raw OS error text | crates/core/src/plugin_host/files.rs:322 |
 | [ERR-056](#err-056) | Info | verified | check_migration_order is public and returns a bare String | crates/build-lists/src/lib.rs:42 |
 | [CMT-035](#cmt-035) | Low | verified | Three public constructors and one id have no comment | plugins/uplink/backend/src/mail/mbox/mod.rs:33 |
 | [SEC-018](#sec-018) | Low | verified | A tool server's JSON reply has no size limit | `tool_server.rs:126` |
@@ -304,6 +309,91 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### TEST-029
+
+**The screen review's overview entry still points at the old flat path**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | entriesOf returns pages/Overview.tsx; since D-APP-038 it is pages/overview/Overview.tsx, so entriesOf("uplink\|overview") is []. No entriesOf test for an overview place (only placeOf at screen-scope.test.mjs:87). |
+| Why it matters | Overview screens reach no files of their own, so a change to a file they share can leave them off both review lists. |
+| Suggestion | Use the pages/${part}/ prefix for overview too, and add an entriesOf test on the real layout. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
+
+### MOD-152
+
+**Dead classes in five page stylesheets**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | No styles.<name> use: downlink requests/Requests.module.css .question .lead .inset .letterHead .link .listRow .way; uplink move/MoveSteps.module.css .form .formLabel .formWide .input (a framed input); desktop routes/catalog/Catalog.module.css .choiceTitle .installedNote; uplink accounts OpenService .taskGuide, ScanTab .listTitle, guide/GuideEditor .taskName .add. |
+| Why it matters | A reader or the controls check takes them as live; .input is a framed control outside the ui-kit. |
+| Suggestion | Delete them, rechecking each by grep. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
+
+### MOD-151
+
+**Pieces several pages share sit in one page's folder**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | Shell.tsx:9 and first-run/FirstRun.tsx:8 import from routes/settings/DataDialogs.tsx; uplink move/Move.tsx:23 imports firstWaitingStep from overview/overviewParts.ts:252 though it uses only moveSteps; downlink pages/records/ is not a journey part and holds RemoveDialog and exportRequests used by prepare/ and requests/. |
+| Why it matters | Shared pieces live where only one page would look, and the next plugin copies the exception. |
+| Suggestion | Move firstWaitingStep into move/moveSteps.ts, Downlink records/ into parts/ and text/, and DataDialogs into a desktop parts/. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
+
+### CMT-037
+
+**Two public constructors and a public method in core have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | FileSecrets::new (secrets.rs:107), TestFolderSecrets::new (:219, hashes the data folder into a prefix), Core::jobs (lib.rs:331). |
+| Why it matters | TestFolderSecrets::new does work its name hides. |
+| Suggestion | One-line comments. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
+
+### ERR-057
+
+**Reading a picked file's siblings can show raw OS error text**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | parts_of maps read_dir and entry errors with e.to_string(); callers at :39, :56, :245 wrap it in PluginError::Other, so the user can see "Permission denied (os error 13)". |
+| Why it matters | A folder the app cannot list gives a library string, not a sentence that says what to do. |
+| Suggestion | Map both to one sentence that says what to do. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
 
 ### ERR-056
 
