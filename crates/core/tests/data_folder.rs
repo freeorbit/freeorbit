@@ -294,6 +294,52 @@ fn a_restore_moves_only_the_data_even_if_more_was_unpacked() {
 }
 
 #[test]
+fn a_restore_leaves_out_journal_files_a_backup_never_holds() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let source = tempfile::tempdir().unwrap();
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+    drop(seeded(source.path(), &secrets));
+
+    // A backup with the journal files of another database added beside each one.
+    let mut tar = tar::Builder::new(Vec::new());
+    tar.append_path_with_name(storage::app_db_path(source.path()), "app.sqlite")
+        .unwrap();
+    tar.append_path_with_name(
+        storage::plugin_db_path(source.path(), "sample"),
+        "plugins/sample/plugin.sqlite",
+    )
+    .unwrap();
+    let journals = [
+        "app.sqlite-wal",
+        "app.sqlite-shm",
+        "app.sqlite-journal",
+        "plugins/sample/plugin.sqlite-wal",
+        "plugins/sample/plugin.sqlite-shm",
+    ];
+    for path in journals {
+        let mut header = tar::Header::new_gnu();
+        header.set_size(4);
+        header.set_mode(0o644);
+        tar.append_data(&mut header, path, &b"junk"[..]).unwrap();
+    }
+    let backup = files.path().join("journals.age");
+    seal(tar.into_inner().unwrap(), &backup);
+
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    let pending = dir.path().join(".pending-restore");
+    // The read-only check may make the database's own empty journal files.
+    for path in journals {
+        let kept = fs::read(pending.join(path)).unwrap_or_default();
+        assert_ne!(kept, b"junk", "{path}");
+    }
+    drop(core);
+    assert_eq!(ready(dir.path()), dir.path());
+    assert_eq!(note_count(dir.path()), 1);
+}
+
+#[test]
 fn the_size_limit_counts_what_comes_out_of_the_archive() {
     let dir = tempfile::tempdir().unwrap();
     let files = tempfile::tempdir().unwrap();

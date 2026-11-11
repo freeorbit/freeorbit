@@ -30,7 +30,8 @@ const TEST_WORK_FACTOR: u8 = 10;
 compile_error!("fast-backup-tests weakens backup passphrases and is for debug test builds only");
 
 use crate::data_folder::copy::{
-    copy_backed_up, is_backed_up_entry, schema_version, PENDING_RESTORE, REPLACED, STAGING,
+    copy_backed_up, is_backed_up_entry, is_sqlite_journal, schema_version, PENDING_RESTORE,
+    REPLACED, STAGING,
 };
 use crate::error::CoreError;
 use crate::{settings, storage, Core};
@@ -198,6 +199,11 @@ fn unpack_archive(backup: &Path, passphrase: &str, dest: &Path) -> Result<(), Co
             || !belongs_in_backup(&entry.path().map_err(|_| not_a_backup())?)
         {
             return Err(not_a_backup());
+        }
+        // A backup never holds a journal, so one was added by hand. SQLite would
+        // read it beside the database it opens (RUSTSEC-2026-0459), so it stays out.
+        if is_sqlite_journal(&entry.path().map_err(|_| not_a_backup())?) {
+            continue;
         }
         // unpack_in returns false for a path that would leave `dest`.
         if !entry.unpack_in(dest).map_err(|_| not_a_backup())? {

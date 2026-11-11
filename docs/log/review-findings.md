@@ -2,7 +2,7 @@
 
 Last reviewed: 4b07f2a on 2026-11-11, diff, plus uncommitted changes.
 Deep reviewed: 86afb78 on 2026-11-08.
-Deferred: none.
+Deferred: 1 times, last at 8910ef5 on 2026-11-11.
 
 ## Light runs
 
@@ -58,8 +58,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [DEP-016](#dep-016) | Low | accepted | rmcp 3.8.0 buffers an unbounded JSON reply (RUSTSEC-2026-0462); 3.9.0 fixes it | Cargo.toml:60, crates/core/src/ai/tool_server.rs:29 |
-| [DEP-015](#dep-015) | Low | accepted | libsqlite3-sys 0.38.2 bundles SQLite before 3.54.0 (RUSTSEC-2026-0459) | Cargo.toml:42, crates/core/src/data_folder/copy.rs:28 |
 | [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
@@ -77,6 +75,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-018](#sec-018) | Low | fixed | A tool server's JSON reply has no size limit | `tool_server.rs:126` |
+| [DEP-015](#dep-015) | Low | fixed | libsqlite3-sys 0.38.2 bundles SQLite before 3.54.0 (RUSTSEC-2026-0459) | Cargo.toml:42, crates/core/src/data_folder/copy.rs:28 |
+| [DEP-016](#dep-016) | Low | fixed | rmcp 3.8.0 buffers an unbounded JSON reply (RUSTSEC-2026-0462); 3.9.0 fixes it | Cargo.toml:60, crates/core/src/ai/tool_server.rs:29 |
 | [ERR-056](#err-056) | Info | fixed | check_migration_order is public and returns a bare String | crates/build-lists/src/lib.rs:42 |
 | [CMT-035](#cmt-035) | Low | fixed | Three public constructors and one id have no comment | plugins/uplink/backend/src/mail/mbox/mod.rs:33 |
 | [MOD-149](#mod-149) | Info | fixed | wf try matched inherited answer keys, and asked cargo for the profiles three times a run | kit lib/try/index.mjs, tools/testdata/try-hooks.mjs |
@@ -233,39 +234,6 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
-
-### DEP-016
-
-**rmcp 3.8.0 buffers an unbounded JSON reply (RUSTSEC-2026-0462); 3.9.0 fixes it**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | SEC-PARSE |
-| Note | Folds in SEC-018's changed basis. |
-| Found | 2026-11-11 |
-| Evidence | deny-advisories.txt:344; Cargo.lock has rmcp 3.8.0 with transport-streamable-http-client-reqwest. Only time bounds a reply: connect 10 s (tool_server.rs:74), each call 60 s (:151), the client a connect timeout only (net.rs:52). |
-| Why it matters | A connected tool server can stream an endless body, even before initialize completes, and exhaust memory. SEC-018 accepted this because no fix existed; one does now. |
-| Suggestion | Bump rmcp to 3.9.0, change the comment at tool_server.rs:29-30, and close SEC-018 with this. |
-| Decision | Accepted, fix in its own session apart from the structure moves, 2026-11-11 |
-
-### DEP-015
-
-**libsqlite3-sys 0.38.2 bundles SQLite before 3.54.0 (RUSTSEC-2026-0459)**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-SUPPLY |
-| Found | 2026-11-11 |
-| Evidence | deny-advisories.txt:102; Cargo.lock has libsqlite3-sys 0.38.2 under rusqlite 0.40.2 (bundled). Restore lets any app.sqlite-* name through the unpack filter (copy.rs:28, backup.rs:212-221), and check_versions (backup.rs:92) opens the unpacked app.sqlite beside it. |
-| Why it matters | A database opened beside a -wal of another page size can return stale memory bytes; a crafted backup is the one route, and it is age-encrypted with the user's passphrase. |
-| Suggestion | Drop journal files (app.sqlite-wal, -shm) at unpack, or move rusqlite to 0.42 with rusqlite_migration 2.7 (2.6 needs rusqlite ^0.40). |
-| Decision | Accepted, fix in its own session apart from the structure moves, 2026-11-11 |
 
 ### MOD-110
 
@@ -470,6 +438,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### SEC-018
+
+**A tool server's JSON reply has no size limit**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-PARSE |
+| Note | 2026-11-02: rmcp reads a JSON reply itself and has no hook for a limit, so the fix needs a client of our own. The comment at `:31` now says what is and is not bounded. 2026-11-11: basis changed, rmcp 3.9.0 fixes RUSTSEC-2026-0462; tracked with the new DEP finding. 2026-11-11: closed with DEP-016. rmcp 3.9.0 caps a plain JSON reply, which was the reason no fix existed. |
+| Found | 2026-11-02 at a1a622a |
+| Evidence | `crates/core/src/ai/tool_server.rs:165-170` joins every content block, and `:126-132` cuts to `MAX_RESULT_CHARS` only after. An SSE reply is one event, held to 4 MB by `MAX_EVENT_BYTES`. A reply sent as `application/json` has no cap: rmcp 3.8.0 reads it with `response.bytes()` and no length check, and the client at `:72-77` sets no body limit. Only the 60 s `CALL_LIMIT` and 10 s `LIST_LIMIT` bound it. The comment at `:31` holds only for SSE. |
+| Why it matters | A misbehaving server the user connected can make the app hold a reply of any size until the time limit. Reach is small, since the server is on the user's network or https. |
+| Suggestion | Add a limit at the transport, such as a capped client or a size check before parsing. Joining as you go would remove only the second copy. |
+| Decision | Accepted risk: the server is one the user connected, and the fix would need a client of our own, 2026-11-02. |
+
+### DEP-015
+
+**libsqlite3-sys 0.38.2 bundles SQLite before 3.54.0 (RUSTSEC-2026-0459)**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-SUPPLY |
+| Note | 2026-11-11: restore skips any *.sqlite-wal, -shm, or -journal entry at unpack (backup.rs), with a test that plants each. rusqlite moves to 0.41.1 with rusqlite_migration 2.7.0, so libsqlite3-sys 0.39.1 bundles SQLite 3.54.1. 0.42 was not used: rusqlite_migration 2.7 needs rusqlite ^0.41. |
+| Found | 2026-11-11 |
+| Evidence | deny-advisories.txt:102; Cargo.lock has libsqlite3-sys 0.38.2 under rusqlite 0.40.2 (bundled). Restore lets any app.sqlite-* name through the unpack filter (copy.rs:28, backup.rs:212-221), and check_versions (backup.rs:92) opens the unpacked app.sqlite beside it. |
+| Why it matters | A database opened beside a -wal of another page size can return stale memory bytes; a crafted backup is the one route, and it is age-encrypted with the user's passphrase. |
+| Suggestion | Drop journal files (app.sqlite-wal, -shm) at unpack, or move rusqlite to 0.42 with rusqlite_migration 2.7 (2.6 needs rusqlite ^0.40). |
+| Decision | Accepted, fix in its own session apart from the structure moves, 2026-11-11 |
+
+### DEP-016
+
+**rmcp 3.8.0 buffers an unbounded JSON reply (RUSTSEC-2026-0462); 3.9.0 fixes it**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-PARSE |
+| Note | Folds in SEC-018's changed basis. 2026-11-11: rmcp 3.9.0 holds a JSON reply to 16 MiB and an error to 64 KiB; the comment at tool_server.rs:29-30 says so. Closes SEC-018 with it. |
+| Found | 2026-11-11 |
+| Evidence | deny-advisories.txt:344; Cargo.lock has rmcp 3.8.0 with transport-streamable-http-client-reqwest. Only time bounds a reply: connect 10 s (tool_server.rs:74), each call 60 s (:151), the client a connect timeout only (net.rs:52). |
+| Why it matters | A connected tool server can stream an endless body, even before initialize completes, and exhaust memory. SEC-018 accepted this because no fix existed; one does now. |
+| Suggestion | Bump rmcp to 3.9.0, change the comment at tool_server.rs:29-30, and close SEC-018 with this. |
+| Decision | Accepted, fix in its own session apart from the structure moves, 2026-11-11 |
 
 ### ERR-056
 
