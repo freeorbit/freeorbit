@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: b14676b on 2026-11-12, diff, plus uncommitted changes.
+Last reviewed: 03fe0af on 2026-11-12, diff.
 Deep reviewed: b14676b on 2026-11-12.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `b14676b..03fe0af` | 2026-11-12 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +28,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-163](#mod-163) | Low | accepted | A narrow-width rule in Requests.module.css can never match | plugins/downlink/ui/src/pages/requests/Requests.module.css:391 |
 | [ERR-059](#err-059) | Low | accepted | Kit: failure paths in the review and screen scripts that mislead or stick | freeorbit-workflow/plugins/review/scripts/ledger.py:299 |
 | [MOD-162](#mod-162) | Low | accepted | Kit: lib/board/index.mjs re-exports for the tests only | freeorbit-workflow/lib/board/index.mjs:37 |
 | [MOD-161](#mod-161) | Low | accepted | Kit: lib/ has 26 top-level code files | freeorbit-workflow/lib/config.mjs:1 |
@@ -52,7 +55,6 @@ Three groups, by what is left to do:
 | [SEC-078](#sec-078) | Medium | accepted | Kit: the guard's --real and db/logs/reset checks are bypassed by quoting | freeorbit-workflow/plugins/core/hooks/guard.mjs:114 |
 | [SEC-077](#sec-077) | Medium | accepted | Kit: the e2e tester's Bash guard checks path text the shell then expands | freeorbit-workflow/plugins/core/hooks/guard.mjs:44 |
 | [MOD-153](#mod-153) | Info | deferred | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
-| [MOD-150](#mod-150) | Low | accepted | lib.rs still holds the picked-file, hidden-help, and job methods | crates/core/src/lib.rs:242 |
 | [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
@@ -70,12 +72,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [ERR-057](#err-057) | Low | fixed | Reading a picked file's siblings can show raw OS error text | crates/core/src/plugin_host/files.rs:322 |
-| [CMT-037](#cmt-037) | Low | fixed | Two public constructors and a public method in core have no comment | crates/core/src/app/secrets.rs:107 |
+| [MOD-150](#mod-150) | Low | fixed | lib.rs still holds the picked-file, hidden-help, and job methods | crates/core/src/jobs/control.rs:13 |
 | [CMT-036](#cmt-036) | Low | fixed | project-structure.md lists tools/ai and tools/git, which are gone | docs/app/project-structure.md:50 |
-| [MOD-152](#mod-152) | Low | fixed | Dead classes in five page stylesheets | plugins/uplink/ui/src/pages/move/MoveSteps.module.css:228 |
-| [MOD-151](#mod-151) | Low | fixed | Pieces several pages share sit in one page's folder | apps/desktop/src/shell/Shell.tsx:9 |
-| [TEST-029](#test-029) | Medium | fixed | The screen review's overview entry still points at the old flat path | tools/design/screen-scope.mjs:164 |
 | [MOD-149](#mod-149) | Info | fixed | wf try matched inherited answer keys, and asked cargo for the profiles three times a run | kit lib/try/index.mjs, tools/testdata/try-hooks.mjs |
 | [SEC-076](#sec-076) | Low | fixed | A relative app.try.home resolved against the current folder | kit lib/try/index.mjs tryHome |
 | [ERR-055](#err-055) | Low | fixed | An archive for an app scenario with no plugin gave a confusing error | tools/testdata/try-hooks.mjs plan |
@@ -230,6 +228,22 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-163
+
+**A narrow-width rule in Requests.module.css can never match**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Found | 2026-11-12 |
+| Evidence | `@container (max-width: 800px) { .way > .grow { min-width: 160px; } }`, but `.way` is defined only in send/Send.module.css and Ways.tsx:17 takes `stepStyles.way`, so the hashed class matches nothing. Left behind by the MOD-106 split (rule from #51). |
+| Why it matters | At narrow width the address shrinks to nothing (`.grow` is `min-width: 0`) instead of the buttons wrapping under it, and the stylesheet misleads the next reader. |
+| Suggestion | Move the rule into send/Send.module.css with a class of its own there (a local `.grow` used in WayRow, or `.way > :nth-child(2)`), and check it in the app at narrow width. |
+| Decision | Accepted, fix in its own session, 2026-11-12 |
 
 ### ERR-059
 
@@ -647,22 +661,6 @@ Three groups, by what is left to do:
 | Suggestion | Optional: a useSelectList hook beside it when it next changes. |
 | Decision | Deferred until Select next changes, 2026-11-12 |
 
-### MOD-150
-
-**lib.rs still holds the picked-file, hidden-help, and job methods**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-12 |
-| Evidence | impl Core wrappers for files:: (note_file, note_save_target, approve_host, save_target, forget_file), help:: (hidden_help, set_help_hidden), and jobs:: sit in lib.rs (546 lines) while journey, handover, lifecycle, ticks, backup, updates, and ai/ carry their own impl Core. |
-| Why it matters | Half of a plugin_host feature is in lib.rs, and the next one has two patterns to copy. |
-| Suggestion | Move files and help methods into impl Core blocks in plugin_host/files.rs and help.rs, and the job methods beside jobs.rs. |
-| Decision | Accepted, fix in its own session, 2026-11-12 |
-
 ### MOD-043
 
 **tools/catalog/src has 20 files of three kinds**
@@ -867,39 +865,22 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### ERR-057
+### MOD-150
 
-**Reading a picked file's siblings can show raw OS error text**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ERR |
-| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
-| Found | 2026-11-12 |
-| Evidence | parts_of maps read_dir and entry errors with e.to_string(); callers at :39, :56, :245 wrap it in PluginError::Other, so the user can see "Permission denied (os error 13)". |
-| Why it matters | A folder the app cannot list gives a library string, not a sentence that says what to do. |
-| Suggestion | Map both to one sentence that says what to do. |
-| Decision | Accepted, fix in Step 6, 2026-11-12 |
-
-### CMT-037
-
-**Two public constructors and a public method in core have no comment**
+**lib.rs still holds the picked-file, hidden-help, and job methods**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Rule | CS-MOD |
+| Note | 2026-11-12: the file, help, and job methods are impl Core blocks in plugin_host/files.rs, plugin_host/help.rs, and jobs/control.rs; jobs.rs is now jobs/mod.rs; lib.rs is 320 lines. |
 | Found | 2026-11-12 |
-| Evidence | FileSecrets::new (secrets.rs:107), TestFolderSecrets::new (:219, hashes the data folder into a prefix), Core::jobs (lib.rs:331). |
-| Why it matters | TestFolderSecrets::new does work its name hides. |
-| Suggestion | One-line comments. |
-| Decision | Accepted, fix in Step 6, 2026-11-12 |
+| Evidence | impl Core wrappers for files:: (note_file, note_save_target, approve_host, save_target, forget_file), help:: (hidden_help, set_help_hidden), and jobs:: sit in lib.rs (546 lines) while journey, handover, lifecycle, ticks, backup, updates, and ai/ carry their own impl Core. |
+| Why it matters | Half of a plugin_host feature is in lib.rs, and the next one has two patterns to copy. |
+| Suggestion | Move files and help methods into impl Core blocks in plugin_host/files.rs and help.rs, and the job methods beside jobs.rs. |
+| Decision | Accepted, fix in its own session, 2026-11-12 |
 
 ### CMT-036
 
@@ -916,57 +897,6 @@ Three groups, by what is left to do:
 | Evidence | Lines 50 and 52 list ai/ and git/; tools/ holds design, release, and testdata since 041d46f. |
 | Why it matters | The structure doc is the layout's reference. |
 | Suggestion | Drop the two lines. |
-| Decision | Accepted, fix in Step 6, 2026-11-12 |
-
-### MOD-152
-
-**Dead classes in five page stylesheets**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
-| Found | 2026-11-12 |
-| Evidence | No styles.<name> use: downlink requests/Requests.module.css .question .lead .inset .letterHead .link .listRow .way; uplink move/MoveSteps.module.css .form .formLabel .formWide .input (a framed input); desktop routes/catalog/Catalog.module.css .choiceTitle .installedNote; uplink accounts OpenService .taskGuide, ScanTab .listTitle, guide/GuideEditor .taskName .add. |
-| Why it matters | A reader or the controls check takes them as live; .input is a framed control outside the ui-kit. |
-| Suggestion | Delete them, rechecking each by grep. |
-| Decision | Accepted, fix in Step 6, 2026-11-12 |
-
-### MOD-151
-
-**Pieces several pages share sit in one page's folder**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
-| Found | 2026-11-12 |
-| Evidence | Shell.tsx:9 and first-run/FirstRun.tsx:8 import from routes/settings/DataDialogs.tsx; uplink move/Move.tsx:23 imports firstWaitingStep from overview/overviewParts.ts:252 though it uses only moveSteps; downlink pages/records/ is not a journey part and holds RemoveDialog and exportRequests used by prepare/ and requests/. |
-| Why it matters | Shared pieces live where only one page would look, and the next plugin copies the exception. |
-| Suggestion | Move firstWaitingStep into move/moveSteps.ts, Downlink records/ into parts/ and text/, and DataDialogs into a desktop parts/. |
-| Decision | Accepted, fix in Step 6, 2026-11-12 |
-
-### TEST-029
-
-**The screen review's overview entry still points at the old flat path**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-TEST |
-| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
-| Found | 2026-11-12 |
-| Evidence | entriesOf returns pages/Overview.tsx; since D-APP-038 it is pages/overview/Overview.tsx, so entriesOf("uplink\|overview") is []. No entriesOf test for an overview place (only placeOf at screen-scope.test.mjs:87). |
-| Why it matters | Overview screens reach no files of their own, so a change to a file they share can leave them off both review lists. |
-| Suggestion | Use the pages/${part}/ prefix for overview too, and add an entriesOf test on the real layout. |
 | Decision | Accepted, fix in Step 6, 2026-11-12 |
 
 ### MOD-149

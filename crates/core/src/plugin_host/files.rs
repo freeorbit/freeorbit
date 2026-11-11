@@ -4,10 +4,13 @@
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
-use freeorbit_plugin_api::{ApprovedFile, ApprovedFiles, ApprovedHost, ApprovedHosts, PluginError};
+use freeorbit_plugin_api::{
+    ApprovedFile, ApprovedFiles, ApprovedHost, ApprovedHosts, Capability, PluginError,
+};
 use rusqlite::{params, OptionalExtension};
 
 use crate::error::CoreError;
+use crate::Core;
 
 pub struct FileStore {
     app_db: std::sync::Arc<std::sync::Mutex<rusqlite::Connection>>,
@@ -373,6 +376,73 @@ fn moved_file(error: std::io::Error) -> PluginError {
         PluginError::Other("That file is no longer where you picked it. Pick it again.".into())
     } else {
         error.into()
+    }
+}
+
+impl Core {
+    /// Remember a file the user picked. The plugin can read it, and cannot see the path.
+    pub fn note_file(
+        &self,
+        plugin_id: &str,
+        key: &str,
+        path: &Path,
+    ) -> Result<ApprovedFile, CoreError> {
+        self.require_on(plugin_id)?;
+        let db = self.app_db()?;
+        note_file(&db, plugin_id, key, path)
+    }
+
+    /// Remember where the user chose to save, a file or a folder. The plugin
+    /// can write there and cannot see the path.
+    pub fn note_save_target(
+        &self,
+        plugin_id: &str,
+        key: &str,
+        path: &Path,
+        folder: bool,
+    ) -> Result<(), CoreError> {
+        self.require_on(plugin_id)?;
+        let db = self.app_db()?;
+        note_save_target(&db, plugin_id, key, path, folder)
+    }
+
+    /// Approve the server the user typed for a host line marked
+    /// `user_entered` (an IMAP server). The plugin can then connect to it.
+    pub fn approve_host(
+        &self,
+        plugin_id: &str,
+        host_id: &str,
+        host: &str,
+        port: u16,
+    ) -> Result<(), CoreError> {
+        self.check(plugin_id, &Capability::Host(host_id.to_owned()))?;
+        let entered = self
+            .plugins
+            .iter()
+            .map(|p| p.manifest())
+            .find(|m| m.id == plugin_id)
+            .and_then(|m| m.hosts.iter().find(|h| h.id == host_id))
+            .is_some_and(|h| h.user_entered);
+        if !entered {
+            return Err(CoreError::Plugin(PluginError::Other(format!(
+                "`{host_id}` is not a server the user enters"
+            ))));
+        }
+        let db = self.app_db()?;
+        approve_host(&db, plugin_id, host_id, host, port)
+    }
+
+    /// Where a save target points, for the app to show the user.
+    pub fn save_target(&self, plugin_id: &str, key: &str) -> Result<Option<PathBuf>, CoreError> {
+        let db = self.app_db()?;
+        save_target(&db, plugin_id, key)
+    }
+
+    /// Forget a picked file. The file on disk is left as it is.
+    pub fn forget_file(&self, plugin_id: &str, key: &str) -> Result<(), CoreError> {
+        self.require_on(plugin_id)?;
+        let db = self.app_db()?;
+        forget_file(&db, plugin_id, key)
     }
 }
 
