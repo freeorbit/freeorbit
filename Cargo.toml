@@ -39,8 +39,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "1.1"
 thiserror = "2"
-rusqlite = { version = "0.40", features = ["bundled"] }
-rusqlite_migration = "2.6"
+rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite_migration = "2.7"
 keyring = "4.2"
 specta = { version = "=2.0.0-rc.26", features = ["derive"] }
 tauri-specta = { version = "=2.0.0-rc.26", features = ["derive", "typescript"] }
@@ -57,7 +57,7 @@ tauri-plugin-updater = "2"
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls-no-provider"] }
 psl = "2.1"
 url = "2"
-rmcp = { version = "3.8", default-features = false, features = ["client", "transport-streamable-http-client-reqwest", "reqwest-tls-no-provider"] }
+rmcp = { version = "3.9", default-features = false, features = ["client", "transport-streamable-http-client-reqwest", "reqwest-tls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 async-imap = { version = "0.12", default-features = false, features = ["runtime-tokio"] }
 tokio = { version = "1", default-features = false, features = ["rt", "net", "io-util", "time"] }

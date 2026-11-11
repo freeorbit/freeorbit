@@ -55,9 +55,9 @@ fn is_sqlite(path: &Path) -> bool {
 }
 
 /// SQLite's journal files. A snapshot holds everything they would add.
-fn is_sqlite_journal(path: &Path) -> bool {
+pub(crate) fn is_sqlite_journal(path: &Path) -> bool {
     path.extension()
-        .is_some_and(|ext| ext == "sqlite-wal" || ext == "sqlite-shm")
+        .is_some_and(|ext| ext == "sqlite-wal" || ext == "sqlite-shm" || ext == "sqlite-journal")
 }
 
 /// Copy what a backup holds into `dest`. Each SQLite file is a snapshot, so a

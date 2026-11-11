@@ -8,7 +8,6 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [SEC-018](#sec-018) | Low | accepted-risk | A tool server's JSON reply has no size limit | `tool_server.rs:126` |
 | [MOD-145](#mod-145) | Low | rejected | An area id that prefixes another could mix their frames | kit lib/design/docchecks.mjs |
 | [STD-013](#std-013) | Info | rejected | The question-pictures port is fixed at 8765 with no conflict handling | kit lib/design/view.mjs |
 | [DEP-014](#dep-014) | Info | rejected | workflow-init runs the kit from a tag, which can move | kit plugins/core/skills/workflow-init/SKILL.md |
@@ -300,23 +299,6 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
-
-### SEC-018
-
-**A tool server's JSON reply has no size limit**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted-risk |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | SEC-PARSE |
-| Note | 2026-11-02: rmcp reads a JSON reply itself and has no hook for a limit, so the fix needs a client of our own. The comment at `:31` now says what is and is not bounded. 2026-11-11: basis changed, rmcp 3.9.0 fixes RUSTSEC-2026-0462; tracked with the new DEP finding. |
-| Found | 2026-11-02 at a1a622a |
-| Evidence | `crates/core/src/ai/tool_server.rs:165-170` joins every content block, and `:126-132` cuts to `MAX_RESULT_CHARS` only after. An SSE reply is one event, held to 4 MB by `MAX_EVENT_BYTES`. A reply sent as `application/json` has no cap: rmcp 3.8.0 reads it with `response.bytes()` and no length check, and the client at `:72-77` sets no body limit. Only the 60 s `CALL_LIMIT` and 10 s `LIST_LIMIT` bound it. The comment at `:31` holds only for SSE. |
-| Why it matters | A misbehaving server the user connected can make the app hold a reply of any size until the time limit. Reach is small, since the server is on the user's network or https. |
-| Suggestion | Add a limit at the transport, such as a capped client or a size check before parsing. Joining as you go would remove only the second copy. |
-| Decision | Accepted risk: the server is one the user connected, and the fix would need a client of our own, 2026-11-02. |
 
 ### MOD-145
 

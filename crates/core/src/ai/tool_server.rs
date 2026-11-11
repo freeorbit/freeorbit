@@ -26,8 +26,8 @@ const CALL_LIMIT: Duration = Duration::from_secs(60);
 /// Most of a tool's reply sent to the model, so one page still fits with the
 /// instructions in a small model's context.
 const MAX_RESULT_CHARS: usize = 16_000;
-/// Longest event read from the server. rmcp has no limit for a reply sent as
-/// plain JSON, so only `CALL_LIMIT` and `LIST_LIMIT` bound one of those.
+/// Longest event read from the server. A reply sent as plain JSON is held by
+/// rmcp itself, to 16 MiB, or 64 KiB for an error (3.9.0, RUSTSEC-2026-0462).
 const MAX_EVENT_BYTES: usize = 4 * 1024 * 1024;
 const NOT_ANSWERING: &str = "Your tool did not answer. Check that it is running, then try again.";
 
