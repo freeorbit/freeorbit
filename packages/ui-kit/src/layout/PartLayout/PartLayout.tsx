@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { Icon, type IconName } from "./Icon.tsx";
-import { Status, type StatusState } from "./Status.tsx";
+import { Icon, type IconName } from "../../content/Icon/Icon.tsx";
+import { Status, type StatusState } from "../../feedback/Status/Status.tsx";
 import styles from "./PartLayout.module.css";
 
 export interface PartStep<Id extends string> {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Icon } from "./Icon.tsx";
+import { Icon } from "../../content/Icon/Icon.tsx";
 import styles from "./PageHeader.module.css";
 
 /** One step of the path above a page title. The last step is the page itself. */

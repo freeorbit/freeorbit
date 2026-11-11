@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Icon } from "./Icon.tsx";
+import { Icon } from "../../content/Icon/Icon.tsx";
 import styles from "./Status.module.css";
 
 /** Where something stands. Each state has its own icon and color (docs/design/design-system.md, "Color"). */

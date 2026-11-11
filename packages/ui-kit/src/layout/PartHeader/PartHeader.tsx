@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { PageHeader } from "./PageHeader.tsx";
+import { PageHeader } from "../PageHeader/PageHeader.tsx";
 
 export interface PartHeaderProps {
   /** The plugin's name, the path's way back. */

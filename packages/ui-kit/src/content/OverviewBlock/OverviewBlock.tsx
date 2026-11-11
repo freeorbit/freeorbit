@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Icon, type IconName } from "./Icon.tsx";
-import { Status, type StatusState } from "./Status.tsx";
+import { Icon, type IconName } from "../Icon/Icon.tsx";
+import { Status, type StatusState } from "../../feedback/Status/Status.tsx";
 import styles from "./OverviewBlock.module.css";
 
 export interface OverviewStep {

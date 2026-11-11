@@ -1,6 +1,6 @@
 import { replyBlocks, type ReplyBlock, type ReplySpan } from "./replyBlocks.ts";
 import styles from "./Reply.module.css";
-import { StepNumber } from "./StepNumber.tsx";
+import { StepNumber } from "../StepNumber/StepNumber.tsx";
 
 /** Words, some of them bold. React draws them as text, never as markup. */
 function Spans({ spans }: { spans: ReplySpan[] }) {

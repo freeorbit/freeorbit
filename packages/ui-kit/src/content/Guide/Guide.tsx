@@ -1,10 +1,10 @@
 import { Fragment, useState, type ReactNode } from "react";
 
-import { counted, shortDate } from "./format.ts";
-import { Button } from "./Button.tsx";
-import { Icon } from "./Icon.tsx";
+import { counted, shortDate } from "../../text/format.ts";
+import { Button } from "../../controls/Button/Button.tsx";
+import { Icon } from "../Icon/Icon.tsx";
 import styles from "./Guide.module.css";
-import { StepNumber } from "./StepNumber.tsx";
+import { StepNumber } from "../StepNumber/StepNumber.tsx";
 
 export interface GuideLinkItem {
   label: string;

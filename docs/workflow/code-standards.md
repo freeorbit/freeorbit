@@ -68,6 +68,7 @@ Nobody adds a rule here without a finding the reviewer accepted, or an owner dec
 
 - **CS-STATE.** A piece of state has one owner (added 2026-11-02). Fields that change together are held together and reset in one place. A lock is not held across slow work: the network, a sweep of the disk, or a model starting.
 <!-- wf:local structure-ui -->
+- **CS-FOLDER-UI.** Here CS-FOLDER's "a folder of like items stays flat" does not hold for the ui-kit: its pieces sit in role folders (`controls/`, `layout/`, `content/`, `feedback/`), one folder per piece with its `.tsx`, `.module.css`, and any logic only it uses. Logic two pieces share goes in `text/` or `hooks/` (added 2026-11-11, D-APP-033).
 - **CS-UI.** A screen uses the design system's tokens and the ui-kit's pieces, as [design-system.md](../design/design-system.md) says (added 2026-11-02). No hard-coded color, and an inline style only for a computed value. A control has a name, can be reached by keyboard, and shows its busy, error, and empty states.
 - **CS-SHARE.** A control or a piece of layout that is not about one plugin's own rules lives in the ui-kit, and the app and every plugin use it from there (added 2026-11-08, Ken's call after the chunk 35c screen check).
   - Buttons, fields, choices, menus, tabs, boxes, and row lists are the ui-kit's. A page does not draw its own frame, corner, or pressed look for one, and does not resize one with its own class.

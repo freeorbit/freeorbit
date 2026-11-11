@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Icon } from "./Icon.tsx";
+import { Icon } from "../../content/Icon/Icon.tsx";
 import styles from "./HelpStrip.module.css";
 
 export interface HelpStripProps {
