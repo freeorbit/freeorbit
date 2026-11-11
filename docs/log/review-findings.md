@@ -28,22 +28,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [ERR-059](#err-059) | Low | accepted | Kit: failure paths in the review and screen scripts that mislead or stick | freeorbit-workflow/plugins/review/scripts/ledger.py:299 |
-| [MOD-162](#mod-162) | Low | accepted | Kit: lib/board/index.mjs re-exports for the tests only | freeorbit-workflow/lib/board/index.mjs:37 |
-| [MOD-161](#mod-161) | Low | accepted | Kit: lib/ has 26 top-level code files | freeorbit-workflow/lib/config.mjs:1 |
-| [NAME-013](#name-013) | Low | accepted | Kit: lib/index.mjs is not lib's entry, and settings names two things | freeorbit-workflow/lib/index.mjs:1 |
-| [MOD-160](#mod-160) | Low | accepted | Kit: bin/wf.mjs holds feature logic that belongs in lib | freeorbit-workflow/bin/wf.mjs:269 |
-| [MOD-159](#mod-159) | Low | accepted | Kit: two directory locks in driver.mjs, the second untested and swallowing errors | freeorbit-workflow/lib/app/driver.mjs:477 |
-| [MOD-158](#mod-158) | Low | accepted | Kit: small shared helpers copied between modules | freeorbit-workflow/lib/decisions.mjs:46 |
-| [CMT-040](#cmt-040) | Low | accepted | Kit: docs that no longer hold | freeorbit-workflow/README.md:12 |
-| [CMT-039](#cmt-039) | Low | accepted | Kit: exported functions with no comment or a comment on the wrong symbol | freeorbit-workflow/lib/app/runner.mjs:25 |
-| [CMT-038](#cmt-038) | Low | accepted | Kit: comments that sit on the wrong function or no longer hold in board and driver | freeorbit-workflow/lib/board/index.mjs:161 |
-| [MOD-157](#mod-157) | Low | accepted | Kit: runBoard is 119 lines and plan is 99 | freeorbit-workflow/lib/board/index.mjs:469 |
-| [ERR-058](#err-058) | Low | accepted | Kit: lib/screens/run.mjs keeps project and run state in module-level mutables | freeorbit-workflow/lib/screens/run.mjs:62 |
-| [TEST-030](#test-030) | Medium | accepted | Kit: the structure and deps scan scripts have no tests | freeorbit-workflow/plugins/review/scripts/structure-scan.py:62 |
-| [MOD-156](#mod-156) | Medium | accepted | Kit: three DevTools clients, and the design one has no timeout and drops page errors | freeorbit-workflow/lib/design/chromium.mjs:56 |
-| [MOD-155](#mod-155) | Medium | accepted | Kit: the web start, server wait, browser flags, and helpers are written two or three times | freeorbit-workflow/lib/try/open.mjs:19 |
-| [MOD-154](#mod-154) | Medium | accepted | Kit: lib/app/driver.mjs is 905 lines, and driver() is one 661-line closure | freeorbit-workflow/lib/app/driver.mjs:226 |
 | [STD-015](#std-015) | Low | deferred | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
 | [SEC-084](#sec-084) | Info | accepted | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
 | [SEC-083](#sec-083) | Low | accepted | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
@@ -71,6 +55,22 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-013](#name-013) | Low | fixed | Kit: lib/index.mjs is not lib's entry, and settings names two things | freeorbit-workflow/lib/index.mjs:1 |
+| [CMT-040](#cmt-040) | Low | fixed | Kit: docs that no longer hold | freeorbit-workflow/README.md:12 |
+| [CMT-039](#cmt-039) | Low | fixed | Kit: exported functions with no comment or a comment on the wrong symbol | freeorbit-workflow/lib/app/runner.mjs:25 |
+| [CMT-038](#cmt-038) | Low | fixed | Kit: comments that sit on the wrong function or no longer hold in board and driver | freeorbit-workflow/lib/board/index.mjs:161 |
+| [ERR-059](#err-059) | Low | fixed | Kit: failure paths in the review and screen scripts that mislead or stick | freeorbit-workflow/plugins/review/scripts/ledger.py:299 |
+| [ERR-058](#err-058) | Low | fixed | Kit: lib/screens/run.mjs keeps project and run state in module-level mutables | freeorbit-workflow/lib/screens/run.mjs:62 |
+| [TEST-030](#test-030) | Medium | fixed | Kit: the structure and deps scan scripts have no tests | freeorbit-workflow/plugins/review/scripts/structure-scan.py:62 |
+| [MOD-162](#mod-162) | Low | fixed | Kit: lib/board/index.mjs re-exports for the tests only | freeorbit-workflow/lib/board/index.mjs:37 |
+| [MOD-161](#mod-161) | Low | fixed | Kit: lib/ has 26 top-level code files | freeorbit-workflow/lib/config.mjs:1 |
+| [MOD-160](#mod-160) | Low | fixed | Kit: bin/wf.mjs holds feature logic that belongs in lib | freeorbit-workflow/bin/wf.mjs:269 |
+| [MOD-159](#mod-159) | Low | fixed | Kit: two directory locks in driver.mjs, the second untested and swallowing errors | freeorbit-workflow/lib/app/driver.mjs:477 |
+| [MOD-158](#mod-158) | Low | fixed | Kit: small shared helpers copied between modules | freeorbit-workflow/lib/decisions.mjs:46 |
+| [MOD-157](#mod-157) | Low | fixed | Kit: runBoard is 119 lines and plan is 99 | freeorbit-workflow/lib/board/index.mjs:469 |
+| [MOD-156](#mod-156) | Medium | fixed | Kit: three DevTools clients, and the design one has no timeout and drops page errors | freeorbit-workflow/lib/design/chromium.mjs:56 |
+| [MOD-155](#mod-155) | Medium | fixed | Kit: the web start, server wait, browser flags, and helpers are written two or three times | freeorbit-workflow/lib/try/open.mjs:19 |
+| [MOD-154](#mod-154) | Medium | fixed | Kit: lib/app/driver.mjs is 905 lines, and driver() is one 661-line closure | freeorbit-workflow/lib/app/driver.mjs:226 |
 | [MOD-163](#mod-163) | Low | fixed | A narrow-width rule in Requests.module.css can never match | plugins/downlink/ui/src/pages/requests/send/Send.module.css:21 |
 | [MOD-150](#mod-150) | Low | fixed | lib.rs still holds the picked-file, hidden-help, and job methods | crates/core/src/jobs/control.rs:13 |
 | [CMT-036](#cmt-036) | Low | fixed | project-structure.md lists tools/ai and tools/git, which are gone | docs/app/project-structure.md:50 |
@@ -228,262 +228,6 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
-
-### ERR-059
-
-**Kit: failure paths in the review and screen scripts that mislead or stick**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ERR |
-| Found | 2026-11-12 |
-| Evidence | ledger.py writes before problems() (299-303) and re.subs a None row (170-176); direct-outdated.py reports every dep behind when cargo search fails (31-34); screens/run.mjs:306 falls back to /run/user/1000. |
-| Why it matters | Each failure leaves a bad file or a wrong report. |
-| Suggestion | Check problems() before writing, say which row is missing, report a failed search on its own, and use the real uid. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### MOD-162
-
-**Kit: lib/board/index.mjs re-exports for the tests only**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-BOIL |
-| Found | 2026-11-12 |
-| Evidence | HEADING and boardProblems are re-exported for two tests while lib callers import the source modules. |
-| Why it matters | Two import paths for one symbol. |
-| Suggestion | Point the tests at voice.mjs and settings.mjs, and drop the re-exports. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### MOD-161
-
-**Kit: lib/ has 26 top-level code files**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FOLDER |
-| Found | 2026-11-12 |
-| Evidence | 26 lib/*.mjs files; config, logs, and setup groups share a job. |
-| Why it matters | More than twice the folder line. |
-| Suggestion | config/, logs/, and setup/ subfolders, in a commit of their own. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### NAME-013
-
-**Kit: lib/index.mjs is not lib's entry, and settings names two things**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Found | 2026-11-12 |
-| Evidence | lib/index.mjs holds the docs index tables while other index.mjs files are entry points; lib/settings.mjs describes config keys while board/settings.mjs validates board config. |
-| Why it matters | File names mislead a reader looking for either. |
-| Suggestion | Rename to docsindex.mjs and configdescriptions.mjs. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### MOD-160
-
-**Kit: bin/wf.mjs holds feature logic that belongs in lib**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-BOIL |
-| Found | 2026-11-12 |
-| Evidence | signoffs (269-303), question (243-263), doc:find (67-88), and roles --write (106-131) do their own file and gh work; the build order is read three ways. |
-| Why it matters | That logic is reachable only by spawning the CLI. |
-| Suggestion | Move each into its lib module and add one readBuildOrder. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### MOD-159
-
-**Kit: two directory locks in driver.mjs, the second untested and swallowing errors**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-12 |
-| Evidence | lockSeenData (477-495) reimplements withLock with bare catches; a permission error loops 1200 x 100 ms; no test. |
-| Why it matters | The untested lock hides the real cause for two minutes. |
-| Suggestion | Have lockSeenData use a withLock-style acquire. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### MOD-158
-
-**Kit: small shared helpers copied between modules**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-12 |
-| Evidence | cell and words in decisions.mjs and questions.mjs (a differing cell in lib/index.mjs); HTML escape twice; quote kept in testdata.mjs and imported by release.mjs; releaseCommand repeats commandFor; decision add dates with toLocaleDateString while others use localToday. |
-| Why it matters | A change to escaping or today must be made in several places. |
-| Suggestion | A markdown table module, one projectCommand, and localToday everywhere. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### CMT-040
-
-**Kit: docs that no longer hold**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Found | 2026-11-12 |
-| Evidence | README pins #v0.4.0 (kit v0.41.0); wf.mjs:15 says wf app drives Tauri only; board-sync.md:76 Done label, :101 plan kinds, :214 token source are out of date; README wf screens row omits --defer and --sheets. |
-| Why it matters | A new project copying the README pins a kit 37 versions old. |
-| Suggestion | Fix each line, or say the latest tag. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### CMT-039
-
-**Kit: exported functions with no comment or a comment on the wrong symbol**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Found | 2026-11-12 |
-| Evidence | runnerKind, loadExtensions, design, pngSize (comment on SIGNATURE), annotate, writeState, headCommit, runTry, tryOnce, openApp. |
-| Why it matters | These are module entry points other files call. |
-| Suggestion | One line each. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### CMT-038
-
-**Kit: comments that sit on the wrong function or no longer hold in board and driver**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Found | 2026-11-12 |
-| Evidence | setupProblems' doc sits above startingLabels; 501-502 holds a stale duplicate; 468's usage omits feedback and reply; line 4 says Kanban view; driver.mjs:182 has driver()'s doc above withLock. |
-| Why it matters | Two functions read with the wrong purpose. |
-| Suggestion | Move each doc onto its function and fix the headers. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### MOD-157
-
-**Kit: runBoard is 119 lines and plan is 99**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-12 |
-| Evidence | runBoard (469-588) holds setup --create (525-567); plan (262-361) does items, pictures, notes, and questions. |
-| Why it matters | Each board feature grows these two bodies. |
-| Suggestion | setupBoard, and planItems, planPictures, planNotes, planQuestions. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### ERR-058
-
-**Kit: lib/screens/run.mjs keeps project and run state in module-level mutables**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-STATE |
-| Found | 2026-11-12 |
-| Evidence | let ROOT, CONFIG, OUT, LATEST, ACCEPTED, RUN, TO_READ, instance, headless (62-68, 133-135) set by setProject, run, and worker, and read by exported jobsOf and scenarioNames; file 636 lines. |
-| Why it matters | A second caller in one process sees the last project's values. |
-| Suggestion | Pass one run context object, and split shoot.mjs from run.mjs. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### TEST-030
-
-**Kit: the structure and deps scan scripts have no tests**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-TEST |
-| Found | 2026-11-12 |
-| Evidence | No test names structure-scan.py or direct-outdated.py; the test script runs test/*.test.mjs and ledger_test.py; functions() is an untested heuristic, and set(paths) is rebuilt per log line (:149). |
-| Why it matters | A regression silently changes what every structure review is told. |
-| Suggestion | A fixture-tree test for structure-scan.py, a canned-metadata test for direct-outdated.py, and hoist the set. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### MOD-156
-
-**Kit: three DevTools clients, and the design one has no timeout and drops page errors**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-12 |
-| Evidence | Clients at driver.mjs:263, :316, and design/chromium.mjs:13; the design call (56-60) has no timeout, its socket open (45) no error handler, and evaluate (74-78) ignores exceptionDetails. |
-| Why it matters | wf design check and annotate hang on a hung page, and a throwing frame script reads as undefined. |
-| Suggestion | One lib/cdp.mjs with a timed call, error handling, and an evaluate that throws. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### MOD-155
-
-**Kit: the web start, server wait, browser flags, and helpers are written two or three times**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-12 |
-| Evidence | sleep, reachable, sh, the server poll loop, Chromium flags (three copies), the hooks ctx, and the settle-wait loop are repeated across lib/app/driver.mjs, lib/try/open.mjs, lib/try/index.mjs, and lib/design/chromium.mjs. |
-| Why it matters | A fix to waiting or a browser flag must be made in each copy. |
-| Suggestion | One shared process/web module for wf app, wf try, and wf design, and one waitForStablePage. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### MOD-154
-
-**Kit: lib/app/driver.mjs is 905 lines, and driver() is one 661-line closure**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-SIZE |
-| Found | 2026-11-12 |
-| Evidence | driver() (226-887) holds both inspector clients, the web and Tauri starts, a 175-line run interpreter with 17 verbs, page stitching, and db, console, logs, reset. |
-| Why it matters | A new step verb or app kind edits inside one closure that shares state with everything. |
-| Suggestion | Split into inspector, start, steps (a verb table), and stitch modules, with driver.mjs as wiring. |
-| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
 
 ### STD-015
 
@@ -848,6 +592,278 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### NAME-013
+
+**Kit: lib/index.mjs is not lib's entry, and settings names two things**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | lib/index.mjs holds the docs index tables while other index.mjs files are entry points; lib/settings.mjs describes config keys while board/settings.mjs validates board config. |
+| Why it matters | File names mislead a reader looking for either. |
+| Suggestion | Rename to docsindex.mjs and configdescriptions.mjs. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### CMT-040
+
+**Kit: docs that no longer hold**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | README pins #v0.4.0 (kit v0.41.0); wf.mjs:15 says wf app drives Tauri only; board-sync.md:76 Done label, :101 plan kinds, :214 token source are out of date; README wf screens row omits --defer and --sheets. |
+| Why it matters | A new project copying the README pins a kit 37 versions old. |
+| Suggestion | Fix each line, or say the latest tag. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### CMT-039
+
+**Kit: exported functions with no comment or a comment on the wrong symbol**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | runnerKind, loadExtensions, design, pngSize (comment on SIGNATURE), annotate, writeState, headCommit, runTry, tryOnce, openApp. |
+| Why it matters | These are module entry points other files call. |
+| Suggestion | One line each. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### CMT-038
+
+**Kit: comments that sit on the wrong function or no longer hold in board and driver**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | setupProblems' doc sits above startingLabels; 501-502 holds a stale duplicate; 468's usage omits feedback and reply; line 4 says Kanban view; driver.mjs:182 has driver()'s doc above withLock. |
+| Why it matters | Two functions read with the wrong purpose. |
+| Suggestion | Move each doc onto its function and fix the headers. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### ERR-059
+
+**Kit: failure paths in the review and screen scripts that mislead or stick**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | ledger.py writes before problems() (299-303) and re.subs a None row (170-176); direct-outdated.py reports every dep behind when cargo search fails (31-34); screens/run.mjs:306 falls back to /run/user/1000. |
+| Why it matters | Each failure leaves a bad file or a wrong report. |
+| Suggestion | Check problems() before writing, say which row is missing, report a failed search on its own, and use the real uid. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### ERR-058
+
+**Kit: lib/screens/run.mjs keeps project and run state in module-level mutables**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-STATE |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | let ROOT, CONFIG, OUT, LATEST, ACCEPTED, RUN, TO_READ, instance, headless (62-68, 133-135) set by setProject, run, and worker, and read by exported jobsOf and scenarioNames; file 636 lines. |
+| Why it matters | A second caller in one process sees the last project's values. |
+| Suggestion | Pass one run context object, and split shoot.mjs from run.mjs. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### TEST-030
+
+**Kit: the structure and deps scan scripts have no tests**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | No test names structure-scan.py or direct-outdated.py; the test script runs test/*.test.mjs and ledger_test.py; functions() is an untested heuristic, and set(paths) is rebuilt per log line (:149). |
+| Why it matters | A regression silently changes what every structure review is told. |
+| Suggestion | A fixture-tree test for structure-scan.py, a canned-metadata test for direct-outdated.py, and hoist the set. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-162
+
+**Kit: lib/board/index.mjs re-exports for the tests only**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-BOIL |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | HEADING and boardProblems are re-exported for two tests while lib callers import the source modules. |
+| Why it matters | Two import paths for one symbol. |
+| Suggestion | Point the tests at voice.mjs and settings.mjs, and drop the re-exports. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-161
+
+**Kit: lib/ has 26 top-level code files**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FOLDER |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | 26 lib/*.mjs files; config, logs, and setup groups share a job. |
+| Why it matters | More than twice the folder line. |
+| Suggestion | config/, logs/, and setup/ subfolders, in a commit of their own. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-160
+
+**Kit: bin/wf.mjs holds feature logic that belongs in lib**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-BOIL |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | signoffs (269-303), question (243-263), doc:find (67-88), and roles --write (106-131) do their own file and gh work; the build order is read three ways. |
+| Why it matters | That logic is reachable only by spawning the CLI. |
+| Suggestion | Move each into its lib module and add one readBuildOrder. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-159
+
+**Kit: two directory locks in driver.mjs, the second untested and swallowing errors**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | lockSeenData (477-495) reimplements withLock with bare catches; a permission error loops 1200 x 100 ms; no test. |
+| Why it matters | The untested lock hides the real cause for two minutes. |
+| Suggestion | Have lockSeenData use a withLock-style acquire. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-158
+
+**Kit: small shared helpers copied between modules**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | cell and words in decisions.mjs and questions.mjs (a differing cell in lib/index.mjs); HTML escape twice; quote kept in testdata.mjs and imported by release.mjs; releaseCommand repeats commandFor; decision add dates with toLocaleDateString while others use localToday. |
+| Why it matters | A change to escaping or today must be made in several places. |
+| Suggestion | A markdown table module, one projectCommand, and localToday everywhere. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-157
+
+**Kit: runBoard is 119 lines and plan is 99**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | runBoard (469-588) holds setup --create (525-567); plan (262-361) does items, pictures, notes, and questions. |
+| Why it matters | Each board feature grows these two bodies. |
+| Suggestion | setupBoard, and planItems, planPictures, planNotes, planQuestions. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-156
+
+**Kit: three DevTools clients, and the design one has no timeout and drops page errors**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | Clients at driver.mjs:263, :316, and design/chromium.mjs:13; the design call (56-60) has no timeout, its socket open (45) no error handler, and evaluate (74-78) ignores exceptionDetails. |
+| Why it matters | wf design check and annotate hang on a hung page, and a throwing frame script reads as undefined. |
+| Suggestion | One lib/cdp.mjs with a timed call, error handling, and an evaluate that throws. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-155
+
+**Kit: the web start, server wait, browser flags, and helpers are written two or three times**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | sleep, reachable, sh, the server poll loop, Chromium flags (three copies), the hooks ctx, and the settle-wait loop are repeated across lib/app/driver.mjs, lib/try/open.mjs, lib/try/index.mjs, and lib/design/chromium.mjs. |
+| Why it matters | A fix to waiting or a browser flag must be made in each copy. |
+| Suggestion | One shared process/web module for wf app, wf try, and wf design, and one waitForStablePage. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-154
+
+**Kit: lib/app/driver.mjs is 905 lines, and driver() is one 661-line closure**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Note | 2026-11-12: fixed in kit v0.43.0 (freeorbit-workflow#57). |
+| Found | 2026-11-12 |
+| Evidence | driver() (226-887) holds both inspector clients, the web and Tauri starts, a 175-line run interpreter with 17 verbs, page stitching, and db, console, logs, reset. |
+| Why it matters | A new step verb or app kind edits inside one closure that shares state with everything. |
+| Suggestion | Split into inspector, start, steps (a verb table), and stitch modules, with driver.mjs as wiring. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
 
 ### MOD-163
 
