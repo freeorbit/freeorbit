@@ -28,6 +28,8 @@ freeorbit/
       src/                React shell: sidebar, catalog, settings, status bar, assistant panel
   crates/
     core/                 Storage, permissions, jobs, secrets, backup, updates, model runner
+      migrations/         The app database's schema, one NNNN-name.sql per step
+    build-lists/          What a build.rs uses to put a folder's files into the binary
     plugin-api/           Plugin trait, manifest types, steps, the context a plugin is given
   packages/
     ui-kit/               Shared React pieces and design tokens, also used by the design frames
@@ -36,6 +38,7 @@ freeorbit/
     uplink/
       manifest.toml       Hosts, accounts, storage, optional AI actions, story prefix
       backend/            Rust crate, grouped by job (see below)
+        migrations/       The plugin database's schema, one NNNN-name.sql per step
       ui/                 React package, with pages grouped by journey part
       data/               Provider list, and one catalog file per service
       tools/catalog/      Drafts and refreshes the service files. Not shipped
@@ -70,7 +73,7 @@ The one program the user installs.
 
 The services every plugin shares.
 
-- Storage: one SQLite file for the app and one per plugin, with numbered migrations.
+- Storage: one SQLite file for the app and one per plugin. The app's schema is in `crates/core/migrations/`, and `storage.rs` opens a file and runs its migrations.
 - Permissions: every plugin call is checked against the manifest the user approved.
 - Jobs: long work with checkpoints, so it resumes after a quit or a reboot.
 - Secrets: keychain entries, scoped per plugin.
@@ -96,6 +99,22 @@ The contract between core and a plugin.
 
 This crate is small and changes rarely. It is the boundary a sandboxed community format would replace later.
 
+### `crates/build-lists`
+
+What a `build.rs` uses to put a folder's files into the binary, so a new file needs no list edit (CS-LIST). It has no dependencies, and the app's crates take it only as a build dependency (D-APP-036).
+
+- `write_migrations` lists `migrations/` in number order and stops the build on a gap, a repeat, or a file with no name after its number.
+- `write_named_files` lists a data folder as name and text pairs, such as Uplink's `data/services/` and Downlink's `data/laws/`.
+
+### Migrations
+
+A migration is one schema step for one SQLite file (D-APP-035). Each crate that owns a file keeps its steps in its own `migrations/` folder (D-APP-030, D-APP-031).
+
+- A file is `NNNN-name.sql`, numbered from `0001` with no gap. The name says what the step adds.
+- `rusqlite_migration` runs them in order and records how many ran in SQLite's `user_version`. It never reads a step's text again, so a released step never changes: a change is a new file at the end.
+- Each crate's `released_migrations` test holds that rule. It compares every step's bytes against its `RELEASED` list, through `assert_released_migrations` in `plugin-api`. A new step adds its fingerprint there, which the failing test prints.
+- `.gitattributes` keeps `*.sql` at LF on every checkout, so the bytes match. An editor that adds a final newline changes them too, and the test says so.
+
 ### `packages/ui-kit`
 
 Shared React components that match the frames. The shell and every plugin UI use it, so the screens look the same.
@@ -113,9 +132,10 @@ The TypeScript side of plugin commands. It is the only package that imports `@ta
 
 ### `plugins/<plugin-id>`
 
-Everything one migration needs, in one folder.
+Everything one plugin needs, in one folder.
 
 - `manifest.toml` is what the permission prompt shows.
+- `backend/migrations/` holds the plugin database's schema, as in [Migrations](#migrations).
 - `backend` is a Rust crate that implements the plugin trait. `shell.rs` holds what the app's commands call. Uplink groups the rest by job:
 
   | Folder | Job |
@@ -196,6 +216,8 @@ flowchart TD
   srcTauri[apps/desktop/src-tauri] --> core[crates/core]
   srcTauri --> pluginBackend[plugins/id/backend]
   srcTauri --> pluginApi[crates/plugin-api]
+  core -.->|"build"| buildLists[crates/build-lists]
+  pluginBackend -.->|"build"| buildLists
   testdata[tools/testdata] --> core
   testdata --> pluginBackend
   testdata --> pluginApi
@@ -206,6 +228,7 @@ flowchart TD
 
 - A plugin backend depends only on `plugin-api`. A plugin UI depends only on `ui-kit` and `plugin-client`, with React as a peer dependency. A plugin never depends on `core`, on the shell, or on another plugin. A plugin's tests may use `core` as a dev dependency, which is the dotted line above.
 - The shell depends on each plugin UI, because it hosts them. `src-tauri` and `tools/testdata` depend on `plugin-api` as well as on `core`, for the plugin trait and the job types.
+- `build-lists` is a build dependency only, of `core` and each plugin backend. It depends on nothing, so it adds no path between them.
 - `plugin-client` is the only UI package with Tauri dependencies. `ui-kit` depends on nothing of ours, and takes React as a peer dependency.
 - `core` never names a plugin. Two files list which plugins are built in: `apps/desktop/src-tauri/src/lib.rs` for the backends and `apps/desktop/src/plugins.ts` for the UIs. `tools/testdata/src/lib.rs` repeats the backend list for test data.
 - The UI reaches files and the network only through plugin commands.
@@ -217,6 +240,7 @@ Each word has one meaning in code, docs, and screens (CS-NAME).
 | Word | Means | Not |
 | --- | --- | --- |
 | Plugin | A journey the app hosts, such as Uplink | A tool, or a tool server |
+| Migration | One schema step for a SQLite file, in a `migrations/` folder | A user's move, which is a move or a journey |
 | Uplink | The built-in email plugin, id `uplink`, and its `uplink_*` commands | Gmail, which is only the mail it moves from, as in `gmail_imap` |
 | Action | What a plugin offers the assistant, started by a control the user pressed | A tool |
 | Tool | What the user's own tool server offers, called in a plugin's fixed steps | An action |

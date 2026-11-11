@@ -1,0 +1,10 @@
+[package]
+name = "freeorbit-build-lists"
+description = "Lists a folder's files into include_str! for a build script"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

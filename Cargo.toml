@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
   "apps/desktop/src-tauri",
+  "crates/build-lists",
   "crates/core",
   "crates/plugin-api",
   "plugins/downlink/backend",
@@ -22,6 +23,7 @@ publish = false
 unsafe_code = "forbid"
 
 [workspace.dependencies]
+freeorbit-build-lists = { path = "crates/build-lists" }
 freeorbit-core = { path = "crates/core" }
 freeorbit-plugin-api = { path = "crates/plugin-api" }
 freeorbit-uplink = { path = "plugins/uplink/backend" }

@@ -322,6 +322,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "freeorbit-build-lists"
+version = "0.1.0-rc.4"
+
+[[package]]
 name = "freeorbit-fuzz"
 version = "0.0.0"
 dependencies = [
@@ -347,6 +351,7 @@ version = "0.1.0-rc.4"
 dependencies = [
  "async-imap",
  "flate2",
+ "freeorbit-build-lists",
  "freeorbit-plugin-api",
  "futures",
  "lettre",
