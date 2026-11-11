@@ -19,7 +19,7 @@ import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader, Segmented as Sh
 import { useAppState } from "../../app/appState.tsx";
 import { ToolServerRows } from "./ToolServerRows.tsx";
 import { AssistantGroup } from "./AssistantGroup.tsx";
-import { BackupDialog, MoveFolderDialog, RestoreDialog } from "./DataDialogs.tsx";
+import { BackupDialog, MoveFolderDialog, RestoreDialog } from "../../parts/DataDialogs.tsx";
 import styles from "./Settings.module.css";
 import { UpdatesGroup } from "./UpdatesGroup.tsx";
 

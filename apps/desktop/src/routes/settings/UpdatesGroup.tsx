@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { commands, errorText, longDate, unwrap, useAction, type ReadyUpdate, type UpdateState } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, FormRow, GroupBox, Icon, Switch } from "@freeorbit/ui-kit";
 
-import dialogText from "./DialogText.module.css";
+import dialogText from "../../parts/DialogText.module.css";
 import styles from "./Settings.module.css";
 
 /** What the Version row says under the number. */

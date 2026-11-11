@@ -318,9 +318,12 @@ fn parts_of(path: &Path) -> Result<Vec<PathBuf>, String> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
+    let unreadable = || {
+        "Freeorbit could not read the folder this file is in. Check you can open it, then choose the file again.".to_owned()
+    };
     let mut found = Vec::new();
-    for entry in std::fs::read_dir(parent).map_err(|e| e.to_string())? {
-        let entry = entry.map_err(|e| e.to_string())?;
+    for entry in std::fs::read_dir(parent).map_err(|_| unreadable())? {
+        let entry = entry.map_err(|_| unreadable())?;
         let sibling = entry.file_name().to_string_lossy().into_owned();
         if let Some((sib_head, n, sib_ext)) = split_part(&sibling) {
             if sib_head.eq_ignore_ascii_case(&head) && sib_ext == ext {

@@ -104,6 +104,7 @@ pub struct FileSecrets {
 }
 
 impl FileSecrets {
+    /// A store in the JSON file at `path`, made only for a test data folder.
     pub fn new(path: std::path::PathBuf) -> Self {
         Self {
             path,
@@ -216,6 +217,8 @@ pub struct TestFolderSecrets {
 }
 
 impl TestFolderSecrets {
+    /// Wrap `inner` so each test data folder gets its own entries: names are
+    /// prefixed with a hash of `data_dir`.
     pub fn new(inner: Arc<dyn SecretStore>, data_dir: &std::path::Path) -> Self {
         let mut hash = 0xcbf29ce484222325u64;
         for byte in data_dir.to_string_lossy().as_bytes() {

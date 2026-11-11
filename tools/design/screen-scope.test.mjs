@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { changedLists as lists, importGraph, importers, placeOf, reachOfFile, screenReach } from "./screen-scope.mjs";
+import { changedLists as lists, entriesOf, importGraph, importers, placeOf, reachOfFile, screenReach } from "./screen-scope.mjs";
 import { parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
 
 // A small repo: a shell, two Uplink parts, an app route, and ui-kit behind a barrel.
@@ -87,4 +87,23 @@ test("a screen opens where its Reach's first go goes", () => {
   assert.equal(placeOf(parseReach("downlink-wait-mixed › go #/plugins/downlink")), "downlink|overview");
   assert.equal(placeOf(parseReach("fresh › go #/settings")), "#/settings");
   assert.equal(placeOf(parseReach("fresh › click Next")), null);
+});
+
+test("a place opens on its own folder: the overview, a part, or an app route", () => {
+  const layout = new Map(
+    [
+      "plugins/uplink/ui/src/pages/overview/Overview.tsx",
+      "plugins/uplink/ui/src/pages/overview/overviewParts.ts",
+      "plugins/uplink/ui/src/pages/move/Move.tsx",
+      "apps/desktop/src/routes/first-run/FirstRun.tsx",
+      "apps/desktop/src/routes/catalog/PluginDetail.tsx",
+    ].map((path) => [path, ""]),
+  );
+  assert.deepEqual(entriesOf("uplink|overview", layout), [
+    "plugins/uplink/ui/src/pages/overview/Overview.tsx",
+    "plugins/uplink/ui/src/pages/overview/overviewParts.ts",
+  ]);
+  assert.deepEqual(entriesOf("uplink|move", layout), ["plugins/uplink/ui/src/pages/move/Move.tsx"]);
+  assert.deepEqual(entriesOf("#/first-run", layout), ["apps/desktop/src/routes/first-run/FirstRun.tsx"]);
+  assert.deepEqual(entriesOf("#/catalog", layout), ["apps/desktop/src/routes/catalog/PluginDetail.tsx"]);
 });

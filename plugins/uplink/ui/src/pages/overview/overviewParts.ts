@@ -248,12 +248,6 @@ export function prepareSummary(provider: string | undefined, address: string | u
   return `${read} You picked ${provider} and set up ${address}.`;
 }
 
-/** The first Move step that waits on the user, which the Move page opens on and the overview names. */
-export function firstWaitingStep(state: MoveState, site: string): { id: string; title: string } | null {
-  const step = moveSteps(state, site).find((row) => row.state === "waiting" || row.state === "failed");
-  return step ? { id: step.id, title: step.title } : null;
-}
-
 /** Move's line while it runs or waits, in place of its description. Null keeps the description. */
 export function moveSummary(state: MoveState, site: string): string | null {
   const copy = state.copy ?? null;

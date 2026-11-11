@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { commands, type DownlinkRemoval, type DownlinkTarget, errorText, unwrap, useAction } from "@freeorbit/plugin-client";
 import { ConfirmDialog, ErrorLine } from "@freeorbit/ui-kit";
 
-import { exportRequests } from "./exportRequests.ts";
-import { removeLines } from "./removeLines.ts";
-import styles from "./Records.module.css";
+import { exportRequests } from "../pages/requests/exportRequests.ts";
+import { removeLines } from "../text/removeLines.ts";
+import styles from "./RemoveDialog.module.css";
 
 /**
  * dr-confirm-remove: says what goes before anything does (DR-04, DR-17).

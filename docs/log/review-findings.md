@@ -1,46 +1,14 @@
 # Review findings
 
-Last reviewed: 4b07f2a on 2026-11-11, diff, plus uncommitted changes.
-Deep reviewed: 86afb78 on 2026-11-08.
-Deferred: 3 times, last at 3aded6a on 2026-11-11.
+Last reviewed: b14676b on 2026-11-12, diff, plus uncommitted changes.
+Deep reviewed: b14676b on 2026-11-12.
+Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `af23261..4b07f2a` and uncommitted, structure Steps 0 to 2 | 2026-11-11 | diff |
-| `af23261` and uncommitted, with the kit's K9 wf try | 2026-11-10 | diff |
-| `b73479f` and uncommitted, with the kit's macOS runner and smoke run | 2026-11-10 | diff |
-| `e637245` and uncommitted, with the kit's K8 frame checks | 2026-11-10 | diff |
-| `5845981` and uncommitted, with the kit's K5b lanes | 2026-11-10 | diff |
-| `acefd68` and uncommitted, with the kit's question-pictures patch | 2026-11-10 | diff |
-| `657aef2` and uncommitted, with the kit's config reference | 2026-11-10 | diff |
-| `9b066fb` and uncommitted, with the kit's OpenCode skills fix | 2026-11-09 | diff |
-| `0ebf9a4` and uncommitted, with the kit's stack-web adapter | 2026-11-09 | diff |
-| `9270de3` and uncommitted, with the kit's init fixes | 2026-11-09 | diff |
-| `041d46f` and uncommitted, with the kit's K7b1 init | 2026-11-09 | diff |
-| `9df6044` and uncommitted, with the kit's K7a3 scripts | 2026-11-09 | diff |
-| `dd48acb` and uncommitted, with the kit's K7a2 security docs | 2026-11-09 | diff |
-| `5a639b4` and uncommitted, with the kit's K7a1 docs | 2026-11-09 | diff |
-| `a777023` and uncommitted, with the kit's K5a tracks | 2026-11-09 | diff |
-| `0be72f4` and uncommitted, with the kit's table-cell changes | 2026-11-09 | diff |
-| `fe6f068` and uncommitted | 2026-11-09 | diff |
-| `5ffcc14` and uncommitted, with the kit's K4d changes | 2026-11-09 | diff |
-| `20cfbe0` and uncommitted, with the kit's K4c changes | 2026-11-09 | diff |
-| `637dd64` and uncommitted, with the kit's K4b changes | 2026-11-09 | diff |
-| `9675d9b` and uncommitted, with kit `7bcd253..0de6e28` and the v0.12.1 fixes | 2026-11-09 | diff |
-| `b48c55d` and uncommitted, with kit `b6fbe9c..7bcd253` | 2026-11-09 | diff |
-| `e4b1fa7` and uncommitted, with kit `ad0d591..159b638` | 2026-11-09 | diff |
-| `bddb2fc` and uncommitted, with kit `eb4e7ef..865a2c4` and the reader tuning | 2026-11-09 | diff |
-| `0d8109b` and uncommitted, with kit `ad8a9b7..eb4e7ef` | 2026-11-09 | diff |
-| `7da5ea4..77ad32c` and uncommitted, with kit `511fc63..ad8a9b7` | 2026-11-09 | diff |
-| `bec12b1..7da5ea4` and uncommitted, with the kit v0.5.0..v0.6.0 | 2026-11-09 | diff |
-| `ed13b03..bec12b1` and uncommitted, with the kit since v0.4.1 | 2026-11-09 | diff |
-| `adfff12..ed13b03` and uncommitted, with the kit v0.3.0..v0.4.0 | 2026-11-08 | diff |
-| `ae44f19..adfff12` and uncommitted, with the kit since v0.1.0 | 2026-11-08 | diff |
-| `e7c48ca..ae44f19` and uncommitted | 2026-11-08 | diff |
+None.
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -58,11 +26,38 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-059](#err-059) | Low | accepted | Kit: failure paths in the review and screen scripts that mislead or stick | freeorbit-workflow/plugins/review/scripts/ledger.py:299 |
+| [MOD-162](#mod-162) | Low | accepted | Kit: lib/board/index.mjs re-exports for the tests only | freeorbit-workflow/lib/board/index.mjs:37 |
+| [MOD-161](#mod-161) | Low | accepted | Kit: lib/ has 26 top-level code files | freeorbit-workflow/lib/config.mjs:1 |
+| [NAME-013](#name-013) | Low | accepted | Kit: lib/index.mjs is not lib's entry, and settings names two things | freeorbit-workflow/lib/index.mjs:1 |
+| [MOD-160](#mod-160) | Low | accepted | Kit: bin/wf.mjs holds feature logic that belongs in lib | freeorbit-workflow/bin/wf.mjs:269 |
+| [MOD-159](#mod-159) | Low | accepted | Kit: two directory locks in driver.mjs, the second untested and swallowing errors | freeorbit-workflow/lib/app/driver.mjs:477 |
+| [MOD-158](#mod-158) | Low | accepted | Kit: small shared helpers copied between modules | freeorbit-workflow/lib/decisions.mjs:46 |
+| [CMT-040](#cmt-040) | Low | accepted | Kit: docs that no longer hold | freeorbit-workflow/README.md:12 |
+| [CMT-039](#cmt-039) | Low | accepted | Kit: exported functions with no comment or a comment on the wrong symbol | freeorbit-workflow/lib/app/runner.mjs:25 |
+| [CMT-038](#cmt-038) | Low | accepted | Kit: comments that sit on the wrong function or no longer hold in board and driver | freeorbit-workflow/lib/board/index.mjs:161 |
+| [MOD-157](#mod-157) | Low | accepted | Kit: runBoard is 119 lines and plan is 99 | freeorbit-workflow/lib/board/index.mjs:469 |
+| [ERR-058](#err-058) | Low | accepted | Kit: lib/screens/run.mjs keeps project and run state in module-level mutables | freeorbit-workflow/lib/screens/run.mjs:62 |
+| [TEST-030](#test-030) | Medium | accepted | Kit: the structure and deps scan scripts have no tests | freeorbit-workflow/plugins/review/scripts/structure-scan.py:62 |
+| [MOD-156](#mod-156) | Medium | accepted | Kit: three DevTools clients, and the design one has no timeout and drops page errors | freeorbit-workflow/lib/design/chromium.mjs:56 |
+| [MOD-155](#mod-155) | Medium | accepted | Kit: the web start, server wait, browser flags, and helpers are written two or three times | freeorbit-workflow/lib/try/open.mjs:19 |
+| [MOD-154](#mod-154) | Medium | accepted | Kit: lib/app/driver.mjs is 905 lines, and driver() is one 661-line closure | freeorbit-workflow/lib/app/driver.mjs:226 |
+| [STD-015](#std-015) | Low | deferred | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
+| [SEC-084](#sec-084) | Info | accepted | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
+| [SEC-083](#sec-083) | Low | accepted | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
+| [SEC-082](#sec-082) | Low | accepted | Kit: the guard checks path strings, not what Glob, Grep, or a link reach | freeorbit-workflow/plugins/core/hooks/guard.mjs:161 |
+| [SEC-081](#sec-081) | Medium | accepted | Kit: client comments from monday reach a full-tool session unmarked and unbounded | freeorbit-workflow/lib/board/feedback.mjs:48 |
+| [SEC-080](#sec-080) | Medium | accepted | Kit: the generated board-sync workflow runs unpinned actions beside the monday token | freeorbit-workflow/lib/github.mjs:143 |
+| [SEC-079](#sec-079) | Medium | accepted | Kit: wf app screenshot paths write anywhere the user can write | freeorbit-workflow/lib/app/driver.mjs:716 |
+| [SEC-078](#sec-078) | Medium | accepted | Kit: the guard's --real and db/logs/reset checks are bypassed by quoting | freeorbit-workflow/plugins/core/hooks/guard.mjs:114 |
+| [SEC-077](#sec-077) | Medium | accepted | Kit: the e2e tester's Bash guard checks path text the shell then expands | freeorbit-workflow/plugins/core/hooks/guard.mjs:44 |
+| [MOD-153](#mod-153) | Info | deferred | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
+| [MOD-150](#mod-150) | Low | accepted | lib.rs still holds the picked-file, hidden-help, and job methods | crates/core/src/lib.rs:242 |
+| [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
 | [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
-| [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
@@ -75,11 +70,12 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [SEC-018](#sec-018) | Low | fixed | A tool server's JSON reply has no size limit | `tool_server.rs:126` |
-| [DEP-015](#dep-015) | Low | fixed | libsqlite3-sys 0.38.2 bundles SQLite before 3.54.0 (RUSTSEC-2026-0459) | Cargo.toml:42, crates/core/src/data_folder/copy.rs:28 |
-| [DEP-016](#dep-016) | Low | fixed | rmcp 3.8.0 buffers an unbounded JSON reply (RUSTSEC-2026-0462); 3.9.0 fixes it | Cargo.toml:60, crates/core/src/ai/tool_server.rs:29 |
-| [ERR-056](#err-056) | Info | fixed | check_migration_order is public and returns a bare String | crates/build-lists/src/lib.rs:42 |
-| [CMT-035](#cmt-035) | Low | fixed | Three public constructors and one id have no comment | plugins/uplink/backend/src/mail/mbox/mod.rs:33 |
+| [ERR-057](#err-057) | Low | fixed | Reading a picked file's siblings can show raw OS error text | crates/core/src/plugin_host/files.rs:322 |
+| [CMT-037](#cmt-037) | Low | fixed | Two public constructors and a public method in core have no comment | crates/core/src/app/secrets.rs:107 |
+| [CMT-036](#cmt-036) | Low | fixed | project-structure.md lists tools/ai and tools/git, which are gone | docs/app/project-structure.md:50 |
+| [MOD-152](#mod-152) | Low | fixed | Dead classes in five page stylesheets | plugins/uplink/ui/src/pages/move/MoveSteps.module.css:228 |
+| [MOD-151](#mod-151) | Low | fixed | Pieces several pages share sit in one page's folder | apps/desktop/src/shell/Shell.tsx:9 |
+| [TEST-029](#test-029) | Medium | fixed | The screen review's overview entry still points at the old flat path | tools/design/screen-scope.mjs:164 |
 | [MOD-149](#mod-149) | Info | fixed | wf try matched inherited answer keys, and asked cargo for the profiles three times a run | kit lib/try/index.mjs, tools/testdata/try-hooks.mjs |
 | [SEC-076](#sec-076) | Low | fixed | A relative app.try.home resolved against the current folder | kit lib/try/index.mjs tryHome |
 | [ERR-055](#err-055) | Low | fixed | An archive for an app scenario with no plugin gave a confusing error | tools/testdata/try-hooks.mjs plan |
@@ -235,6 +231,455 @@ Three groups, by what is left to do:
 
 ## Open
 
+### ERR-059
+
+**Kit: failure paths in the review and screen scripts that mislead or stick**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Found | 2026-11-12 |
+| Evidence | ledger.py writes before problems() (299-303) and re.subs a None row (170-176); direct-outdated.py reports every dep behind when cargo search fails (31-34); screens/run.mjs:306 falls back to /run/user/1000. |
+| Why it matters | Each failure leaves a bad file or a wrong report. |
+| Suggestion | Check problems() before writing, say which row is missing, report a failed search on its own, and use the real uid. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-162
+
+**Kit: lib/board/index.mjs re-exports for the tests only**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-BOIL |
+| Found | 2026-11-12 |
+| Evidence | HEADING and boardProblems are re-exported for two tests while lib callers import the source modules. |
+| Why it matters | Two import paths for one symbol. |
+| Suggestion | Point the tests at voice.mjs and settings.mjs, and drop the re-exports. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-161
+
+**Kit: lib/ has 26 top-level code files**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FOLDER |
+| Found | 2026-11-12 |
+| Evidence | 26 lib/*.mjs files; config, logs, and setup groups share a job. |
+| Why it matters | More than twice the folder line. |
+| Suggestion | config/, logs/, and setup/ subfolders, in a commit of their own. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### NAME-013
+
+**Kit: lib/index.mjs is not lib's entry, and settings names two things**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Found | 2026-11-12 |
+| Evidence | lib/index.mjs holds the docs index tables while other index.mjs files are entry points; lib/settings.mjs describes config keys while board/settings.mjs validates board config. |
+| Why it matters | File names mislead a reader looking for either. |
+| Suggestion | Rename to docsindex.mjs and configdescriptions.mjs. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-160
+
+**Kit: bin/wf.mjs holds feature logic that belongs in lib**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-BOIL |
+| Found | 2026-11-12 |
+| Evidence | signoffs (269-303), question (243-263), doc:find (67-88), and roles --write (106-131) do their own file and gh work; the build order is read three ways. |
+| Why it matters | That logic is reachable only by spawning the CLI. |
+| Suggestion | Move each into its lib module and add one readBuildOrder. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-159
+
+**Kit: two directory locks in driver.mjs, the second untested and swallowing errors**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-12 |
+| Evidence | lockSeenData (477-495) reimplements withLock with bare catches; a permission error loops 1200 x 100 ms; no test. |
+| Why it matters | The untested lock hides the real cause for two minutes. |
+| Suggestion | Have lockSeenData use a withLock-style acquire. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-158
+
+**Kit: small shared helpers copied between modules**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-12 |
+| Evidence | cell and words in decisions.mjs and questions.mjs (a differing cell in lib/index.mjs); HTML escape twice; quote kept in testdata.mjs and imported by release.mjs; releaseCommand repeats commandFor; decision add dates with toLocaleDateString while others use localToday. |
+| Why it matters | A change to escaping or today must be made in several places. |
+| Suggestion | A markdown table module, one projectCommand, and localToday everywhere. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### CMT-040
+
+**Kit: docs that no longer hold**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Found | 2026-11-12 |
+| Evidence | README pins #v0.4.0 (kit v0.41.0); wf.mjs:15 says wf app drives Tauri only; board-sync.md:76 Done label, :101 plan kinds, :214 token source are out of date; README wf screens row omits --defer and --sheets. |
+| Why it matters | A new project copying the README pins a kit 37 versions old. |
+| Suggestion | Fix each line, or say the latest tag. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### CMT-039
+
+**Kit: exported functions with no comment or a comment on the wrong symbol**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Found | 2026-11-12 |
+| Evidence | runnerKind, loadExtensions, design, pngSize (comment on SIGNATURE), annotate, writeState, headCommit, runTry, tryOnce, openApp. |
+| Why it matters | These are module entry points other files call. |
+| Suggestion | One line each. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### CMT-038
+
+**Kit: comments that sit on the wrong function or no longer hold in board and driver**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Found | 2026-11-12 |
+| Evidence | setupProblems' doc sits above startingLabels; 501-502 holds a stale duplicate; 468's usage omits feedback and reply; line 4 says Kanban view; driver.mjs:182 has driver()'s doc above withLock. |
+| Why it matters | Two functions read with the wrong purpose. |
+| Suggestion | Move each doc onto its function and fix the headers. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-157
+
+**Kit: runBoard is 119 lines and plan is 99**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-12 |
+| Evidence | runBoard (469-588) holds setup --create (525-567); plan (262-361) does items, pictures, notes, and questions. |
+| Why it matters | Each board feature grows these two bodies. |
+| Suggestion | setupBoard, and planItems, planPictures, planNotes, planQuestions. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### ERR-058
+
+**Kit: lib/screens/run.mjs keeps project and run state in module-level mutables**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-STATE |
+| Found | 2026-11-12 |
+| Evidence | let ROOT, CONFIG, OUT, LATEST, ACCEPTED, RUN, TO_READ, instance, headless (62-68, 133-135) set by setProject, run, and worker, and read by exported jobsOf and scenarioNames; file 636 lines. |
+| Why it matters | A second caller in one process sees the last project's values. |
+| Suggestion | Pass one run context object, and split shoot.mjs from run.mjs. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### TEST-030
+
+**Kit: the structure and deps scan scripts have no tests**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-TEST |
+| Found | 2026-11-12 |
+| Evidence | No test names structure-scan.py or direct-outdated.py; the test script runs test/*.test.mjs and ledger_test.py; functions() is an untested heuristic, and set(paths) is rebuilt per log line (:149). |
+| Why it matters | A regression silently changes what every structure review is told. |
+| Suggestion | A fixture-tree test for structure-scan.py, a canned-metadata test for direct-outdated.py, and hoist the set. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-156
+
+**Kit: three DevTools clients, and the design one has no timeout and drops page errors**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-12 |
+| Evidence | Clients at driver.mjs:263, :316, and design/chromium.mjs:13; the design call (56-60) has no timeout, its socket open (45) no error handler, and evaluate (74-78) ignores exceptionDetails. |
+| Why it matters | wf design check and annotate hang on a hung page, and a throwing frame script reads as undefined. |
+| Suggestion | One lib/cdp.mjs with a timed call, error handling, and an evaluate that throws. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-155
+
+**Kit: the web start, server wait, browser flags, and helpers are written two or three times**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-12 |
+| Evidence | sleep, reachable, sh, the server poll loop, Chromium flags (three copies), the hooks ctx, and the settle-wait loop are repeated across lib/app/driver.mjs, lib/try/open.mjs, lib/try/index.mjs, and lib/design/chromium.mjs. |
+| Why it matters | A fix to waiting or a browser flag must be made in each copy. |
+| Suggestion | One shared process/web module for wf app, wf try, and wf design, and one waitForStablePage. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### MOD-154
+
+**Kit: lib/app/driver.mjs is 905 lines, and driver() is one 661-line closure**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Found | 2026-11-12 |
+| Evidence | driver() (226-887) holds both inspector clients, the web and Tauri starts, a 175-line run interpreter with 17 verbs, page stitching, and db, console, logs, reset. |
+| Why it matters | A new step verb or app kind edits inside one closure that shares state with everything. |
+| Suggestion | Split into inspector, start, steps (a verb table), and stitch modules, with driver.mjs as wiring. |
+| Decision | Accepted, fix in a kit structure session, 2026-11-12 |
+
+### STD-015
+
+**Kit: a sign-off bypass line can be forged with an admin's handle**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | STD |
+| Found | 2026-11-12 |
+| Evidence | bypassProblem checks that the named handle is an admin, not who wrote the line; - [x] needs ticks are unattributed. Solo projects skip it. |
+| Why it matters | In a team project a forged line reads as a real bypass. |
+| Suggestion | Check the author through the PR's edit history or an admin's comment, or document the gate as advisory. |
+| Decision | Deferred until a team project uses sign-offs, 2026-11-12 |
+
+### SEC-084
+
+**Kit: gitleaks reports the synthetic test token in five test files**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | high |
+| Rule | SEC-SECRET |
+| Found | 2026-11-12 |
+| Evidence | 12 generic-api-key records for tok-0123456789abcdef in five board test files; no .gitleaksignore. |
+| Why it matters | Noise in every secret scan can hide a real hit. |
+| Suggestion | Add a .gitleaksignore or a gitleaks allowlist for that value in test/. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-083
+
+**Kit: picture labels reach ImageMagick's label: and -annotate unchecked**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-INJECT |
+| Found | 2026-11-12 |
+| Evidence | pic.label is any string, built into -annotate and label: (:178-186); ImageMagick reads @file and expands %. |
+| Why it matters | A spec label of @~/.ssh/id_rsa could draw that file into a sheet, depending on policy.xml. |
+| Suggestion | Limit label to ^[A-Z0-9]{1,3}$, or escape a leading @ and %. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-082
+
+**Kit: the guard checks path strings, not what Glob, Grep, or a link reach**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-PATH |
+| Found | 2026-11-12 |
+| Evidence | decide checks only args.path; Glob {pattern:"../../../home/*/.ssh/*", path:".cache/e2e"} is allowed (confirmed); a Grep glob is not run through isSecret; inside() does not resolve links. |
+| Why it matters | Blind agents can list names outside the project, and a Grep can return a secret file's lines. |
+| Suggestion | Refuse absolute or .. patterns, run a Grep glob through isSecret, and realpath a Read target. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-081
+
+**Kit: client comments from monday reach a full-tool session unmarked and unbounded**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | SEC-PROMPT |
+| Found | 2026-11-12 |
+| Evidence | text_body is printed with no cap; the board-feedback skill (SKILL.md:17-21) has the main session read it with no untrusted-data marking. |
+| Why it matters | A board guest's text reaches a session that holds Bash and edits. |
+| Suggestion | Cap the length, fence it as untrusted client text, and add a skill line that it is data. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-080
+
+**Kit: the generated board-sync workflow runs unpinned actions beside the monday token**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-SUPPLY |
+| Found | 2026-11-12 |
+| Evidence | actions/checkout@v4 (:143) and actions/setup-node@v4 (:147) in the environment job whose last step gets MONDAY_API_TOKEN; pnpm installed unversioned (:114) and npm install with no lockfile (:121); the check workflow the same (:102). The kit's own check.yml pins by SHA. |
+| Why it matters | A moved tag or a new pnpm runs code that can read the client's board token. |
+| Suggestion | Generate SHA pins with version comments, pin pnpm, and have wf github check flag an unpinned uses:. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-079
+
+**Kit: wf app screenshot paths write anywhere the user can write**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-PATH |
+| Found | 2026-11-12 |
+| Evidence | shot (716-719), page (735-738), and screenshot (835-838) writeFileSync to a caller path; the guard allows `npx wf app run "shot /home/u/.bashrc"`. |
+| Why it matters | A steered model can overwrite dotfiles or sources with PNG bytes. |
+| Suggestion | In the driver, refuse an out path outside the run state folder or .cache/e2e, and an existing link. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-078
+
+**Kit: the guard's --real and db/logs/reset checks are bypassed by quoting**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-MIN |
+| Found | 2026-11-12 |
+| Evidence | `npx wf app start "--real"`, `--re""al`, and `npx wf app "db" x` are allowed; driver.mjs:514 then opens real app data. |
+| Why it matters | The tester could read the developer's real mail and send it to its provider. |
+| Suggestion | Compare quote-stripped shellWords, and refuse any word still holding a quote or backslash. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### SEC-077
+
+**Kit: the e2e tester's Bash guard checks path text the shell then expands**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-PATH |
+| Found | 2026-11-12 |
+| Evidence | SHELL_META lets $VAR through and inside() normalises the literal text; e2eCommand allows `head .cache/e2e/..$Z/..$Z/..$Z/..$Z/etc/passwd`, `grep -f ~/.ssh/id_rsa .cache/e2e/x`, and `wc --files0-from=~/.ssh/id_rsa .cache/e2e/x`; the Bash branch never calls isSecret. Confirmed by running e2eCommand. |
+| Why it matters | The tester model holds a shell and could read any file the developer can, keys included, into its context. |
+| Suggestion | Parse into words, refuse $ ~ { } * ?, check each non-flag word and file-taking flag value with inside and isSecret; a guard test per bypass. |
+| Decision | Accepted, fix in a kit security session, 2026-11-12 |
+
+### MOD-153
+
+**The ui-kit Select is one long component**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-12 |
+| Evidence | About 170 lines from :20 hold state, four refs, focus effects, two key handlers, and markup. |
+| Why it matters | Keyboard fixes land in one long body. |
+| Suggestion | Optional: a useSelectList hook beside it when it next changes. |
+| Decision | Deferred until Select next changes, 2026-11-12 |
+
+### MOD-150
+
+**lib.rs still holds the picked-file, hidden-help, and job methods**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-12 |
+| Evidence | impl Core wrappers for files:: (note_file, note_save_target, approve_host, save_target, forget_file), help:: (hidden_help, set_help_hidden), and jobs:: sit in lib.rs (546 lines) while journey, handover, lifecycle, ticks, backup, updates, and ai/ carry their own impl Core. |
+| Why it matters | Half of a plugin_host feature is in lib.rs, and the next one has two patterns to copy. |
+| Suggestion | Move files and help methods into impl Core blocks in plugin_host/files.rs and help.rs, and the job methods beside jobs.rs. |
+| Decision | Accepted, fix in its own session, 2026-11-12 |
+
+### MOD-043
+
+**tools/catalog/src has 20 files of three kinds**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Note | 2026-11-05: now plugins/uplink/tools/catalog/src, 21 code files. 2026-11-08, 36b: the catalog tool's src has 22 code files. 2026-11-12: now plugins/uplink/tools/catalog/src, 22 top-level .rs files plus tui/; check.rs and checks.rs still side by side. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | 20 direct code files. check.rs next to checks.rs is a real trap for a reader. |
+| Why it matters | A reader cannot tell a command from shared plumbing. |
+| Suggestion | Group the commands in a commands folder. |
+| Decision | Defer, 2026-11-03: do when those files next change. |
+
 ### MOD-110
 
 **Long hooks and components mix state, pollers, and handlers in one body**
@@ -302,23 +747,6 @@ Three groups, by what is left to do:
 | Why it matters | A reader works out from context which is meant, in code that decides what is sent where. |
 | Suggestion | Name the request ModelRequest, and add a line to the word list. |
 | Decision | Accept, fix now in chunk 27, 2026-11-05 |
-
-### MOD-043
-
-**tools/catalog/src has 20 files of three kinds**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FOLDER |
-| Note | 2026-11-05: now plugins/uplink/tools/catalog/src, 21 code files. 2026-11-08, 36b: the catalog tool's src has 22 code files. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | 20 direct code files. check.rs next to checks.rs is a real trap for a reader. |
-| Why it matters | A reader cannot tell a command from shared plumbing. |
-| Suggestion | Group the commands in a commands folder. |
-| Decision | Defer, 2026-11-03: do when those files next change. |
 
 ### MOD-042
 
@@ -439,77 +867,26 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### SEC-018
+### ERR-057
 
-**A tool server's JSON reply has no size limit**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | SEC-PARSE |
-| Note | 2026-11-02: rmcp reads a JSON reply itself and has no hook for a limit, so the fix needs a client of our own. The comment at `:31` now says what is and is not bounded. 2026-11-11: basis changed, rmcp 3.9.0 fixes RUSTSEC-2026-0462; tracked with the new DEP finding. 2026-11-11: closed with DEP-016. rmcp 3.9.0 caps a plain JSON reply, which was the reason no fix existed. |
-| Found | 2026-11-02 at a1a622a |
-| Evidence | `crates/core/src/ai/tool_server.rs:165-170` joins every content block, and `:126-132` cuts to `MAX_RESULT_CHARS` only after. An SSE reply is one event, held to 4 MB by `MAX_EVENT_BYTES`. A reply sent as `application/json` has no cap: rmcp 3.8.0 reads it with `response.bytes()` and no length check, and the client at `:72-77` sets no body limit. Only the 60 s `CALL_LIMIT` and 10 s `LIST_LIMIT` bound it. The comment at `:31` holds only for SSE. |
-| Why it matters | A misbehaving server the user connected can make the app hold a reply of any size until the time limit. Reach is small, since the server is on the user's network or https. |
-| Suggestion | Add a limit at the transport, such as a capped client or a size check before parsing. Joining as you go would remove only the second copy. |
-| Decision | Accepted risk: the server is one the user connected, and the fix would need a client of our own, 2026-11-02. |
-
-### DEP-015
-
-**libsqlite3-sys 0.38.2 bundles SQLite before 3.54.0 (RUSTSEC-2026-0459)**
+**Reading a picked file's siblings can show raw OS error text**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | SEC-SUPPLY |
-| Note | 2026-11-11: restore skips any *.sqlite-wal, -shm, or -journal entry at unpack (backup.rs), with a test that plants each. rusqlite moves to 0.41.1 with rusqlite_migration 2.7.0, so libsqlite3-sys 0.39.1 bundles SQLite 3.54.1. 0.42 was not used: rusqlite_migration 2.7 needs rusqlite ^0.41. |
-| Found | 2026-11-11 |
-| Evidence | deny-advisories.txt:102; Cargo.lock has libsqlite3-sys 0.38.2 under rusqlite 0.40.2 (bundled). Restore lets any app.sqlite-* name through the unpack filter (copy.rs:28, backup.rs:212-221), and check_versions (backup.rs:92) opens the unpacked app.sqlite beside it. |
-| Why it matters | A database opened beside a -wal of another page size can return stale memory bytes; a crafted backup is the one route, and it is age-encrypted with the user's passphrase. |
-| Suggestion | Drop journal files (app.sqlite-wal, -shm) at unpack, or move rusqlite to 0.42 with rusqlite_migration 2.7 (2.6 needs rusqlite ^0.40). |
-| Decision | Accepted, fix in its own session apart from the structure moves, 2026-11-11 |
-
-### DEP-016
-
-**rmcp 3.8.0 buffers an unbounded JSON reply (RUSTSEC-2026-0462); 3.9.0 fixes it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | SEC-PARSE |
-| Note | Folds in SEC-018's changed basis. 2026-11-11: rmcp 3.9.0 holds a JSON reply to 16 MiB and an error to 64 KiB; the comment at tool_server.rs:29-30 says so. Closes SEC-018 with it. |
-| Found | 2026-11-11 |
-| Evidence | deny-advisories.txt:344; Cargo.lock has rmcp 3.8.0 with transport-streamable-http-client-reqwest. Only time bounds a reply: connect 10 s (tool_server.rs:74), each call 60 s (:151), the client a connect timeout only (net.rs:52). |
-| Why it matters | A connected tool server can stream an endless body, even before initialize completes, and exhaust memory. SEC-018 accepted this because no fix existed; one does now. |
-| Suggestion | Bump rmcp to 3.9.0, change the comment at tool_server.rs:29-30, and close SEC-018 with this. |
-| Decision | Accepted, fix in its own session apart from the structure moves, 2026-11-11 |
-
-### ERR-056
-
-**check_migration_order is public and returns a bare String**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
 | Rule | CS-ERR |
-| Note | 2026-11-11: fixed in Step 2 (app/mod-rs). |
-| Found | 2026-11-11 |
-| Evidence | pub fn check_migration_order(..) -> Result<(), String>; its only callers are write_migrations (lib.rs:28) and its tests. |
-| Why it matters | The local CS-ERR rule asks a public function for the crate's error type; this one needs no public use. |
-| Suggestion | Make it private. |
-| Decision | Accepted, fixed in Step 2, 2026-11-11 |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | parts_of maps read_dir and entry errors with e.to_string(); callers at :39, :56, :245 wrap it in PluginError::Other, so the user can see "Permission denied (os error 13)". |
+| Why it matters | A folder the app cannot list gives a library string, not a sentence that says what to do. |
+| Suggestion | Map both to one sentence that says what to do. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
 
-### CMT-035
+### CMT-037
 
-**Three public constructors and one id have no comment**
+**Two public constructors and a public method in core have no comment**
 
 | Field | Value |
 | --- | --- |
@@ -517,12 +894,80 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-CMT |
-| Note | 2026-11-11: fixed in Step 2 (app/mod-rs). |
-| Found | 2026-11-11 |
-| Evidence | HeaderScan::new (mbox/mod.rs:33), MboxScan::new(reader, skip) (:73), App::new (plugins/uplink/tools/catalog/src/tui/app/mod.rs:132); MoveItem::id (moving/mod.rs:45) is borderline as a plain getter. |
-| Why it matters | A public function says what it is for; skip on MboxScan::new is not plain from its name. |
-| Suggestion | Add one-line comments. |
-| Decision | Accepted, fixed in Step 2, 2026-11-11 |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | FileSecrets::new (secrets.rs:107), TestFolderSecrets::new (:219, hashes the data folder into a prefix), Core::jobs (lib.rs:331). |
+| Why it matters | TestFolderSecrets::new does work its name hides. |
+| Suggestion | One-line comments. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
+
+### CMT-036
+
+**project-structure.md lists tools/ai and tools/git, which are gone**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | Lines 50 and 52 list ai/ and git/; tools/ holds design, release, and testdata since 041d46f. |
+| Why it matters | The structure doc is the layout's reference. |
+| Suggestion | Drop the two lines. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
+
+### MOD-152
+
+**Dead classes in five page stylesheets**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | No styles.<name> use: downlink requests/Requests.module.css .question .lead .inset .letterHead .link .listRow .way; uplink move/MoveSteps.module.css .form .formLabel .formWide .input (a framed input); desktop routes/catalog/Catalog.module.css .choiceTitle .installedNote; uplink accounts OpenService .taskGuide, ScanTab .listTitle, guide/GuideEditor .taskName .add. |
+| Why it matters | A reader or the controls check takes them as live; .input is a framed control outside the ui-kit. |
+| Suggestion | Delete them, rechecking each by grep. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
+
+### MOD-151
+
+**Pieces several pages share sit in one page's folder**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | Shell.tsx:9 and first-run/FirstRun.tsx:8 import from routes/settings/DataDialogs.tsx; uplink move/Move.tsx:23 imports firstWaitingStep from overview/overviewParts.ts:252 though it uses only moveSteps; downlink pages/records/ is not a journey part and holds RemoveDialog and exportRequests used by prepare/ and requests/. |
+| Why it matters | Shared pieces live where only one page would look, and the next plugin copies the exception. |
+| Suggestion | Move firstWaitingStep into move/moveSteps.ts, Downlink records/ into parts/ and text/, and DataDialogs into a desktop parts/. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
+
+### TEST-029
+
+**The screen review's overview entry still points at the old flat path**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
+| Found | 2026-11-12 |
+| Evidence | entriesOf returns pages/Overview.tsx; since D-APP-038 it is pages/overview/Overview.tsx, so entriesOf("uplink\|overview") is []. No entriesOf test for an overview place (only placeOf at screen-scope.test.mjs:87). |
+| Why it matters | Overview screens reach no files of their own, so a change to a file they share can leave them off both review lists. |
+| Suggestion | Use the pages/${part}/ prefix for overview too, and add an entriesOf test on the real layout. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
 
 ### MOD-149
 

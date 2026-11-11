@@ -26,12 +26,6 @@
   font-size: var(--font-size-small);
 }
 
-.listTitle {
-  margin: 0 0 var(--space-3);
-  font-size: var(--font-size-lead);
-  font-weight: var(--font-weight-strong);
-}
-
 /* The found list in its own panel, footer at the foot (gm-accounts-scan). */
 .found {
   display: flex;

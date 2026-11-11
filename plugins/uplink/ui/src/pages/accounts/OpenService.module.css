@@ -1,9 +1,5 @@
 /* The open service beside the checklist: its head and the status buttons. */
 
-
-
-
-
 .remove {
   margin-left: auto;
 }
@@ -21,10 +17,6 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
-
-
-
-
 
 .detailHead {
   flex: none;
@@ -46,9 +38,3 @@
   font-size: var(--font-size-small);
 }
 
-/* The task tabs and the tab's guide below them (GM-16, `gm-accounts`). */
-.taskGuide {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}

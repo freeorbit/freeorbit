@@ -157,11 +157,10 @@ export function closure(entries, graph) {
 
 // --- Places -------------------------------------------------------------
 
-/** The files a place opens on: a plugin part's folder, a plugin's overview, or an app route's files. */
+/** The files a place opens on: a plugin part's folder (the overview is `pages/overview/`), or an app route's folder. */
 export function entriesOf(place, files) {
   if (!place) return [];
   const [plugin, part] = place.split("|");
-  if (part === "overview") return [`plugins/${plugin}/ui/src/pages/Overview.tsx`].filter((path) => files.has(path));
   if (part) return [...files.keys()].filter((path) => path.startsWith(`plugins/${plugin}/ui/src/pages/${part}/`));
   const route = place.match(/^#\/([^/?]+)/)?.[1]?.toLowerCase();
   if (!route) return [];

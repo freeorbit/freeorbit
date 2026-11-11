@@ -15,7 +15,6 @@ import {
   finishBeforeMove,
   finishWatchNote,
   filtersStep,
-  firstWaitingStep,
   forwardStep,
   itemState,
   mailStep,
@@ -32,6 +31,7 @@ import {
   sizeStep,
   type AccountsPart,
 } from "./overviewParts.ts";
+import { firstWaitingStep } from "../move/moveSteps.ts";
 import styles from "./Overview.module.css";
 
 function partLink(part: string, label: string) {

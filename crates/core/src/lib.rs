@@ -328,6 +328,7 @@ impl Core {
         help::set_hidden(&db, plugin_id, step_id, hidden)
     }
 
+    /// Every job the app knows, with its progress.
     pub fn jobs(&self) -> Result<Vec<JobSnapshot>, CoreError> {
         let db = self.app_db()?;
         jobs::list(&db)
