@@ -261,36 +261,8 @@ mod released_migrations {
         "341b584356166144",
     ];
 
-    fn fingerprint(text: &str) -> String {
-        let mut hash = 0xcbf29ce484222325u64;
-        for byte in text.as_bytes() {
-            hash ^= u64::from(*byte);
-            hash = hash.wrapping_mul(0x100000001b3);
-        }
-        format!("{hash:016x}")
-    }
-
     #[test]
     fn released_migrations_are_unchanged_and_in_order() {
-        let now: Vec<String> = super::APP_MIGRATIONS
-            .iter()
-            .map(|m| fingerprint(m))
-            .collect();
-        assert!(
-            now.len() >= RELEASED.len(),
-            "a released migration was removed"
-        );
-        for (n, (got, want)) in now.iter().zip(RELEASED).enumerate() {
-            assert_eq!(
-                got, want,
-                "migration {n} changed or moved. Add new ones at the end."
-            );
-        }
-        assert_eq!(
-            now.len(),
-            RELEASED.len(),
-            "a new migration is not fingerprinted yet. Add these to RELEASED: {:?}",
-            &now[RELEASED.len()..]
-        );
+        freeorbit_plugin_api::assert_released_migrations(super::APP_MIGRATIONS, RELEASED);
     }
 }

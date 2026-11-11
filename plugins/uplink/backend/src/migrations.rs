@@ -1,5 +1,5 @@
-//! This plugin's tables, in order. A released migration never changes (the
-//! same rule as core's in `storage.rs`); a change is a new one at the end.
+//! This plugin's tables, in order. A released migration never changes; a
+//! change is a new one at the end, and the test below holds that.
 
 use freeorbit_plugin_api::Migration;
 
@@ -255,3 +255,38 @@ pub(crate) const MIGRATIONS: &[Migration] = &[
     "ALTER TABLE found_service ADD COLUMN unsubscribe TEXT;
     ALTER TABLE found_service ADD COLUMN unsubscribe_date TEXT;",
 ];
+
+#[cfg(test)]
+mod released_migrations {
+    /// One fingerprint per migration already in someone's database. A
+    /// migration is never edited, removed, or moved once listed here: a new
+    /// one goes at the end of the list, and its fingerprint is added here.
+    const RELEASED: &[&str] = &[
+        "4c440bff398cd5b4",
+        "c26a63679fe572e4",
+        "ae9c11ddc849c8da",
+        "f3d13c49eaf48947",
+        "9e56e169a8dcb2f4",
+        "a27dfa51a6dbf8b9",
+        "1e7b28be27909813",
+        "42011cbd64f5f4be",
+        "f9185306b59a516d",
+        "6fb62927fdf0aa19",
+        "bccec26daa67d8f1",
+        "a870cf7199d61e6a",
+        "4d88e3a6824d198c",
+        "2760f6bb023aa6e6",
+        "91dbdf6cce8c4db6",
+        "cf373bb71e5be671",
+        "fe948456abad6389",
+        "8513b136174b0f25",
+        "16de6f259bcb8f85",
+        // Chunk 35: the unsubscribe link from the newest mail (GM-16).
+        "b3c6dd59aba583de",
+    ];
+
+    #[test]
+    fn released_migrations_are_unchanged_and_in_order() {
+        freeorbit_plugin_api::assert_released_migrations(super::MIGRATIONS, RELEASED);
+    }
+}

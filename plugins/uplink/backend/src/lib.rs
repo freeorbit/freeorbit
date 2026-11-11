@@ -264,6 +264,32 @@ impl Plugin for Uplink {
     }
 }
 
+/// A core with this plugin installed, in a folder that goes with the handle.
+#[cfg(test)]
+pub(crate) fn installed() -> (tempfile::TempDir, freeorbit_core::Core) {
+    use std::sync::Arc;
+
+    use freeorbit_core::{Core, MemorySecrets};
+
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(
+        dir.path(),
+        vec![Arc::new(Uplink::new())],
+        Arc::new(MemorySecrets::default()),
+    )
+    .unwrap();
+    core.install(ID, &[]).unwrap();
+    (dir, core)
+}
+
+/// A fixture file the test-data tool wrote.
+#[cfg(test)]
+pub(crate) fn fixture(name: &str) -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../tools/testdata/fixtures/uplink")
+        .join(name)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -377,94 +403,5 @@ mod tests {
             )
             .unwrap();
         assert_eq!(picked, "tuta");
-    }
-}
-
-/// A core with this plugin installed, in a folder that goes with the handle.
-#[cfg(test)]
-pub(crate) fn installed() -> (tempfile::TempDir, freeorbit_core::Core) {
-    use std::sync::Arc;
-
-    use freeorbit_core::{Core, MemorySecrets};
-
-    let dir = tempfile::tempdir().unwrap();
-    let core = Core::open(
-        dir.path(),
-        vec![Arc::new(Uplink::new())],
-        Arc::new(MemorySecrets::default()),
-    )
-    .unwrap();
-    core.install(ID, &[]).unwrap();
-    (dir, core)
-}
-
-/// A fixture file the test-data tool wrote.
-#[cfg(test)]
-pub(crate) fn fixture(name: &str) -> std::path::PathBuf {
-    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../tools/testdata/fixtures/uplink")
-        .join(name)
-}
-
-#[cfg(test)]
-mod released_migrations {
-    /// One fingerprint per migration already in someone's database. A
-    /// migration is never edited, removed, or moved once listed here: a new
-    /// one goes at the end of the list, and its fingerprint is added here.
-    const RELEASED: &[&str] = &[
-        "4c440bff398cd5b4",
-        "c26a63679fe572e4",
-        "ae9c11ddc849c8da",
-        "f3d13c49eaf48947",
-        "9e56e169a8dcb2f4",
-        "a27dfa51a6dbf8b9",
-        "1e7b28be27909813",
-        "42011cbd64f5f4be",
-        "f9185306b59a516d",
-        "6fb62927fdf0aa19",
-        "bccec26daa67d8f1",
-        "a870cf7199d61e6a",
-        "4d88e3a6824d198c",
-        "2760f6bb023aa6e6",
-        "91dbdf6cce8c4db6",
-        "cf373bb71e5be671",
-        "fe948456abad6389",
-        "8513b136174b0f25",
-        "16de6f259bcb8f85",
-        // Chunk 35: the unsubscribe link from the newest mail (GM-16).
-        "b3c6dd59aba583de",
-    ];
-
-    fn fingerprint(text: &str) -> String {
-        let mut hash = 0xcbf29ce484222325u64;
-        for byte in text.as_bytes() {
-            hash ^= u64::from(*byte);
-            hash = hash.wrapping_mul(0x100000001b3);
-        }
-        format!("{hash:016x}")
-    }
-
-    #[test]
-    fn released_migrations_are_unchanged_and_in_order() {
-        let now: Vec<String> = crate::migrations::MIGRATIONS
-            .iter()
-            .map(|m| fingerprint(m))
-            .collect();
-        assert!(
-            now.len() >= RELEASED.len(),
-            "a released migration was removed"
-        );
-        for (n, (got, want)) in now.iter().zip(RELEASED).enumerate() {
-            assert_eq!(
-                got, want,
-                "migration {n} changed or moved. Add new ones at the end."
-            );
-        }
-        assert_eq!(
-            now.len(),
-            RELEASED.len(),
-            "a new migration is not fingerprinted yet. Add these to RELEASED: {:?}",
-            &now[RELEASED.len()..]
-        );
     }
 }

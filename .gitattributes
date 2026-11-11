@@ -6,3 +6,5 @@ docs/log/e2e-runs.md merge=union
 docs/log/chunks-done.md merge=union
 docs/log/questions-resolved.md merge=union
 # /wf:union
+# Migration SQL is fingerprinted byte for byte, so every checkout keeps LF.
+*.sql text eol=lf
