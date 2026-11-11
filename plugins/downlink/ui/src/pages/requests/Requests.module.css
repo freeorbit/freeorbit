@@ -386,9 +386,4 @@ label.choice {
   .page > * {
     --list-detail-list: 240px;
   }
-
-  /* A way's buttons go under its address rather than squeeze it. */
-  .way > .grow {
-    min-width: 160px;
-  }
 }

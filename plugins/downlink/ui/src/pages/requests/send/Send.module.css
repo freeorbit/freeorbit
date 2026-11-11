@@ -18,6 +18,13 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
+/* Beside the assistant panel a way's buttons go under its address rather than squeeze it. */
+@container (max-width: 800px) {
+  .way > .wayText {
+    min-width: 160px;
+  }
+}
+
 .wayIcon {
   display: inline-flex;
   color: var(--color-text-secondary);
