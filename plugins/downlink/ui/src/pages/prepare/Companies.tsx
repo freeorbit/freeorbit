@@ -5,7 +5,7 @@ import { Button, ErrorLine, Icon, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { countLine } from "../../text/companyLines.ts";
-import { RemoveDialog } from "../records/RemoveDialog.tsx";
+import { RemoveDialog } from "../../parts/RemoveDialog.tsx";
 import { today } from "../../text/today.ts";
 import { AddCompany } from "./AddCompany.tsx";
 import { CompanyLists, Results, useListSearch } from "./CompanyLists.tsx";

@@ -5,7 +5,7 @@ import { Button, ErrorLine, Icon, Pill, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { contactLine } from "../../text/companyLines.ts";
-import { RemoveDialog } from "../records/RemoveDialog.tsx";
+import { RemoveDialog } from "../../parts/RemoveDialog.tsx";
 import { today } from "../../text/today.ts";
 import { AskStep } from "./AskStep.tsx";
 import { CloseDialog } from "./follow/CloseDialog.tsx";

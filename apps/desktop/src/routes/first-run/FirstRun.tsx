@@ -5,7 +5,7 @@ import { commands, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, InfoList, InfoRow, PageHeader, Pill } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
-import { RestoreDialog } from "../settings/DataDialogs.tsx";
+import { RestoreDialog } from "../../parts/DataDialogs.tsx";
 import { AppLogo } from "../../shell/AppLogo.tsx";
 import styles from "./FirstRun.module.css";
 

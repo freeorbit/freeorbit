@@ -109,3 +109,9 @@ export function moveSteps(state: MoveState, site: string): MoveStep[] {
     { id: "filters", title: "Filters and labels", icon: "filters", ...reviewNote(state.review) },
   ];
 }
+
+/** The first Move step that waits on the user, which the Move page opens on and the overview names. */
+export function firstWaitingStep(state: MoveState, site: string): { id: string; title: string } | null {
+  const step = moveSteps(state, site).find((row) => row.state === "waiting" || row.state === "failed");
+  return step ? { id: step.id, title: step.title } : null;
+}

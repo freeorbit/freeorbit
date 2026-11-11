@@ -128,12 +128,6 @@
   font-weight: var(--font-weight-strong);
 }
 
-.question {
-  margin: var(--space-2) 0 0;
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-strong);
-}
-
 .choices,
 .ways {
   display: flex;
@@ -261,11 +255,6 @@ label.choice {
   resize: vertical;
 }
 
-.lead {
-  margin: 0;
-  color: var(--color-text-secondary);
-}
-
 .note {
   margin: 0;
   color: var(--color-text-secondary);
@@ -284,10 +273,6 @@ label.choice {
 
 .actions > .muted:first-child {
   margin-right: auto;
-}
-
-.letterHead .link {
-  margin-left: auto;
 }
 
 .panelBody {
@@ -320,15 +305,6 @@ label.choice {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-.inset {
-  margin: 0;
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-surface-raised);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
 }
 
 .cols {
@@ -409,11 +385,6 @@ label.choice {
 @container (max-width: 800px) {
   .page > * {
     --list-detail-list: 240px;
-  }
-
-  .listRow {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   /* A way's buttons go under its address rather than squeeze it. */

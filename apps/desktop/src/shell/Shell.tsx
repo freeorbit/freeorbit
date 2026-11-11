@@ -6,7 +6,7 @@ import { ErrorLine, Icon, Progress } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../app/appState.tsx";
 import { findPlugin } from "../plugins.ts";
-import { RestoredNote } from "../routes/settings/DataDialogs.tsx";
+import { RestoredNote } from "../parts/DataDialogs.tsx";
 import { AppLogo } from "./AppLogo.tsx";
 import { AssistantPanel } from "./assistant/AssistantPanel.tsx";
 import { HandoverDialog } from "./HandoverDialog.tsx";

@@ -8,6 +8,11 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-056](#err-056) | Info | verified | check_migration_order is public and returns a bare String | crates/build-lists/src/lib.rs:42 |
+| [CMT-035](#cmt-035) | Low | verified | Three public constructors and one id have no comment | plugins/uplink/backend/src/mail/mbox/mod.rs:33 |
+| [SEC-018](#sec-018) | Low | verified | A tool server's JSON reply has no size limit | `tool_server.rs:126` |
+| [DEP-016](#dep-016) | Low | verified | rmcp 3.8.0 buffers an unbounded JSON reply (RUSTSEC-2026-0462); 3.9.0 fixes it | Cargo.toml:60, crates/core/src/ai/tool_server.rs:29 |
+| [DEP-015](#dep-015) | Low | verified | libsqlite3-sys 0.38.2 bundles SQLite before 3.54.0 (RUSTSEC-2026-0459) | Cargo.toml:42, crates/core/src/data_folder/copy.rs:28 |
 | [MOD-145](#mod-145) | Low | rejected | An area id that prefixes another could mix their frames | kit lib/design/docchecks.mjs |
 | [STD-013](#std-013) | Info | rejected | The question-pictures port is fixed at 8765 with no conflict handling | kit lib/design/view.mjs |
 | [DEP-014](#dep-014) | Info | rejected | workflow-init runs the kit from a tag, which can move | kit plugins/core/skills/workflow-init/SKILL.md |
@@ -299,6 +304,91 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### ERR-056
+
+**check_migration_order is public and returns a bare String**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | 2026-11-11: fixed in Step 2 (app/mod-rs). 2026-11-12: deep review confirmed fixed. |
+| Found | 2026-11-11 |
+| Evidence | pub fn check_migration_order(..) -> Result<(), String>; its only callers are write_migrations (lib.rs:28) and its tests. |
+| Why it matters | The local CS-ERR rule asks a public function for the crate's error type; this one needs no public use. |
+| Suggestion | Make it private. |
+| Decision | Accepted, fixed in Step 2, 2026-11-11 |
+
+### CMT-035
+
+**Three public constructors and one id have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-11: fixed in Step 2 (app/mod-rs). 2026-11-12: deep review confirmed fixed. |
+| Found | 2026-11-11 |
+| Evidence | HeaderScan::new (mbox/mod.rs:33), MboxScan::new(reader, skip) (:73), App::new (plugins/uplink/tools/catalog/src/tui/app/mod.rs:132); MoveItem::id (moving/mod.rs:45) is borderline as a plain getter. |
+| Why it matters | A public function says what it is for; skip on MboxScan::new is not plain from its name. |
+| Suggestion | Add one-line comments. |
+| Decision | Accepted, fixed in Step 2, 2026-11-11 |
+
+### SEC-018
+
+**A tool server's JSON reply has no size limit**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-PARSE |
+| Note | 2026-11-02: rmcp reads a JSON reply itself and has no hook for a limit, so the fix needs a client of our own. The comment at `:31` now says what is and is not bounded. 2026-11-11: basis changed, rmcp 3.9.0 fixes RUSTSEC-2026-0462; tracked with the new DEP finding. 2026-11-11: closed with DEP-016. rmcp 3.9.0 caps a plain JSON reply, which was the reason no fix existed. 2026-11-12: closed with DEP-016; rmcp 3.9.0 caps JSON replies at 16 MiB. |
+| Found | 2026-11-02 at a1a622a |
+| Evidence | `crates/core/src/ai/tool_server.rs:165-170` joins every content block, and `:126-132` cuts to `MAX_RESULT_CHARS` only after. An SSE reply is one event, held to 4 MB by `MAX_EVENT_BYTES`. A reply sent as `application/json` has no cap: rmcp 3.8.0 reads it with `response.bytes()` and no length check, and the client at `:72-77` sets no body limit. Only the 60 s `CALL_LIMIT` and 10 s `LIST_LIMIT` bound it. The comment at `:31` holds only for SSE. |
+| Why it matters | A misbehaving server the user connected can make the app hold a reply of any size until the time limit. Reach is small, since the server is on the user's network or https. |
+| Suggestion | Add a limit at the transport, such as a capped client or a size check before parsing. Joining as you go would remove only the second copy. |
+| Decision | Accepted risk: the server is one the user connected, and the fix would need a client of our own, 2026-11-02. |
+
+### DEP-016
+
+**rmcp 3.8.0 buffers an unbounded JSON reply (RUSTSEC-2026-0462); 3.9.0 fixes it**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-PARSE |
+| Note | Folds in SEC-018's changed basis. 2026-11-11: rmcp 3.9.0 holds a JSON reply to 16 MiB and an error to 64 KiB; the comment at tool_server.rs:29-30 says so. Closes SEC-018 with it. 2026-11-12: deep review confirmed fixed (libsqlite3-sys 0.39.1, rmcp 3.9.0). |
+| Found | 2026-11-11 |
+| Evidence | deny-advisories.txt:344; Cargo.lock has rmcp 3.8.0 with transport-streamable-http-client-reqwest. Only time bounds a reply: connect 10 s (tool_server.rs:74), each call 60 s (:151), the client a connect timeout only (net.rs:52). |
+| Why it matters | A connected tool server can stream an endless body, even before initialize completes, and exhaust memory. SEC-018 accepted this because no fix existed; one does now. |
+| Suggestion | Bump rmcp to 3.9.0, change the comment at tool_server.rs:29-30, and close SEC-018 with this. |
+| Decision | Accepted, fix in its own session apart from the structure moves, 2026-11-11 |
+
+### DEP-015
+
+**libsqlite3-sys 0.38.2 bundles SQLite before 3.54.0 (RUSTSEC-2026-0459)**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-SUPPLY |
+| Note | 2026-11-11: restore skips any *.sqlite-wal, -shm, or -journal entry at unpack (backup.rs), with a test that plants each. rusqlite moves to 0.41.1 with rusqlite_migration 2.7.0, so libsqlite3-sys 0.39.1 bundles SQLite 3.54.1. 0.42 was not used: rusqlite_migration 2.7 needs rusqlite ^0.41. 2026-11-12: deep review confirmed fixed (libsqlite3-sys 0.39.1, rmcp 3.9.0). |
+| Found | 2026-11-11 |
+| Evidence | deny-advisories.txt:102; Cargo.lock has libsqlite3-sys 0.38.2 under rusqlite 0.40.2 (bundled). Restore lets any app.sqlite-* name through the unpack filter (copy.rs:28, backup.rs:212-221), and check_versions (backup.rs:92) opens the unpacked app.sqlite beside it. |
+| Why it matters | A database opened beside a -wal of another page size can return stale memory bytes; a crafted backup is the one route, and it is age-encrypted with the user's passphrase. |
+| Suggestion | Drop journal files (app.sqlite-wal, -shm) at unpack, or move rusqlite to 0.42 with rusqlite_migration 2.7 (2.6 needs rusqlite ^0.40). |
+| Decision | Accepted, fix in its own session apart from the structure moves, 2026-11-11 |
 
 ### MOD-145
 

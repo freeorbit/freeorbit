@@ -47,9 +47,7 @@ freeorbit/
   tools/                  Tools for the whole repo
     testdata/             Rust crate: seeded synthetic data, fixtures, and app-state scenarios
     design/               Renders the design frames, checks them, and writes the icon sheet
-    ai/                   Generates and checks OpenCode agent adapters
     release/              Version bump and check, and the update feed writer
-    git/                  Branch rules and the git hooks that hold them
   fuzz/                   Fuzz targets for the readers that take outside files, in a workspace of their own
 ```
 
@@ -75,6 +73,7 @@ The one program the user installs.
   | `router.tsx`, `plugins.ts` | The route table, and the built-in plugin UIs |
   | `app/` | App-wide state and boot: `appState`, `ErrorBoundary`, `resumeOffer`. Its CSS counts for every screen in the screen review |
   | `shell/` | The frame around every page: `Shell`, `AppLogo`, the hand-over dialog. `shell/assistant/` holds the assistant panel and its pieces |
+  | `parts/` | Pieces several pages or the shell use, such as the backup and restore dialogs and their dialog text |
   | `routes/<page>/` | One folder per page, with its own logic beside it: `catalog/`, `first-run/`, `folder-missing/`, `resume/`, `plugin/`, `settings/` |
 
 ### `crates/core`
@@ -178,7 +177,7 @@ Everything one plugin needs, in one folder.
   - `src/index.ts` and `src/plugin.ts` export its `PluginUi`.
   - `src/parts/` holds pieces only this plugin draws that several of its pages use, such as `StepHelp` and Uplink's `ConnectForm`.
   - `src/text/` holds the plugin's text helpers that several pages use, such as Uplink's `format` and Downlink's `dates` and `today`.
-  - `src/pages/<part>/` has one folder per journey part, with `overview/` first. Uplink has `prepare/`, `move/`, `accounts/`, and `finish/`, and Downlink has `prepare/`, `requests/`, and `records/`.
+  - `src/pages/<part>/` has one folder per journey part, with `overview/` first. Uplink has `prepare/`, `move/`, `accounts/`, and `finish/`, and Downlink has `prepare/` and `requests/`.
 - `data` holds what ships with the plugin: the helper's instructions in `assistant.md`, the provider list in one file, and the service catalog as one TOML file per service, in `data/services/`.
 - `tools` holds the plugin's own maintainer tools, each a Rust crate, such as Uplink's `tools/catalog`. They write files under `data/`. The app does not ship them, and the plugin does not depend on them. A tool for the whole repo goes in the root `tools/` instead.
 

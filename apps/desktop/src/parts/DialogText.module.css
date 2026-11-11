@@ -1,0 +1,26 @@
+/* The text of a confirmation: a lead, and labelled lists of what happens. */
+.lead {
+  composes: dialogLead from "../routes/catalog/Catalog.module.css";
+}
+
+.keptLabel {
+  composes: keptLabel from "../routes/catalog/Catalog.module.css";
+}
+
+.removedLabel {
+  composes: removedLabel from "../routes/catalog/Catalog.module.css";
+}
+
+/* The same label with no color, for a list that is neither kept nor removed. */
+.plainLabel {
+  composes: keptLabel from "../routes/catalog/Catalog.module.css";
+  color: var(--color-text-secondary);
+}
+
+.consequence {
+  composes: consequence from "../routes/catalog/Catalog.module.css";
+}
+
+.error {
+  composes: error from "../routes/catalog/Catalog.module.css";
+}

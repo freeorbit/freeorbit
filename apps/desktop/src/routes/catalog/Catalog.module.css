@@ -182,7 +182,6 @@
   margin-top: var(--space-4);
 }
 
-.choiceTitle,
 .choiceDetail {
   display: block;
 }
@@ -223,15 +222,9 @@
   margin-top: var(--space-1);
 }
 
-.hint,
-.installedNote {
+.hint {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-}
-
-.installedNote {
-  margin: auto 0 0;
-  padding-top: var(--space-5);
 }
 
 .error {

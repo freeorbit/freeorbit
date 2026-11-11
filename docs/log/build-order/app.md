@@ -66,3 +66,4 @@ flowchart TD
 - 2026-11-08: chunk 35i done: 18 more screens reached with live sign-ins, the cloud, and another computer; 123 of 126 frames reached. Reviews deferred to 35j, where Ken wants a deep diff review. 35j is next.
 - 2026-11-08: chunk 35j started. Ken chose a debug-only catalog file the stand-in serves, with a held download and a runner script that answers as llama-server.
 - 2026-11-08: chunk 35j done: the two model screens reached, 125 of 126 frames. Deep diff code review with 15 findings fixed, and the deep screen review accepted. 36 is next, waiting on its Step 2 and Step 3.
+- 2026-11-12: the [structure move](../../research/structure-audit.md) done, Steps 0 to 6 (D-APP-030 to D-APP-039): migrations as `.sql` per crate, `folder/mod.rs`, core in `storage/`, `plugin_host/`, and `app/`, the ui-kit by role, and the UIs by page and part.
