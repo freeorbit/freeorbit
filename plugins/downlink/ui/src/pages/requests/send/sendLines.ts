@@ -1,6 +1,6 @@
 import type { Due, SentBy } from "@freeorbit/plugin-client";
 
-import { shortDate } from "../../dates.ts";
+import { shortDate } from "../../../text/dates.ts";
 
 /** Each way a company takes requests, as the Send step names it (DR-08). */
 export const WAY_LABEL: Record<SentBy, string> = { email: "By email", form: "Web form", post: "By post" };

@@ -11,8 +11,8 @@ import {
 } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, TextArea, TextField } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
-import { today } from "../today.ts";
+import { StepHelp } from "../../parts/StepHelp.tsx";
+import { today } from "../../text/today.ts";
 import styles from "./Companies.module.css";
 
 const EMPTY: OwnCompany = { name: "", email: "", form: "", postal: "" };

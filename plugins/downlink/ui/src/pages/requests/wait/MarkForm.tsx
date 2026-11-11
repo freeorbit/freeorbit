@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { commands, type EventKind, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, Checkbox, DateField, ErrorLine, Panel, TextField } from "@freeorbit/ui-kit";
 
-import { today } from "../../today.ts";
+import { today } from "../../../text/today.ts";
 import { extensionLimitLine } from "./dueLines.ts";
 import styles from "../Requests.module.css";
 import stepStyles from "./Wait.module.css";

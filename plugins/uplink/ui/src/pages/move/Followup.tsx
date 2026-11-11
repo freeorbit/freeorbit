@@ -13,7 +13,7 @@ import {
 } from "@freeorbit/plugin-client";
 import { Button, Icon, OptionCard, Panel, Pill, Rows, Segmented, StepNumber } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
+import { StepHelp } from "../../parts/StepHelp.tsx";
 import styles from "./MoveSteps.module.css";
 
 const GMAIL_FORWARDING = "https://mail.google.com/mail/u/0/#settings/fwdandpop";

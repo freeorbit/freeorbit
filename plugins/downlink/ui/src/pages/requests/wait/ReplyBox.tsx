@@ -3,8 +3,8 @@ import { useState } from "react";
 import { openMailDraft, type RequestView, copyText } from "@freeorbit/plugin-client";
 import { Button, DateField, Icon, Panel } from "@freeorbit/ui-kit";
 
-import { dayMonth } from "../../dates.ts";
-import { today } from "../../today.ts";
+import { dayMonth } from "../../../text/dates.ts";
+import { today } from "../../../text/today.ts";
 import { mailDraft } from "../mailDraft.ts";
 import styles from "../Requests.module.css";
 import stepStyles from "./Wait.module.css";

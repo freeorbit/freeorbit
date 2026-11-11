@@ -1,17 +1,17 @@
 .page {
-  composes: page from "./FirstRun.module.css";
+  composes: page from "../first-run/FirstRun.module.css";
 }
 
 .brand {
-  composes: brand from "./FirstRun.module.css";
+  composes: brand from "../first-run/FirstRun.module.css";
 }
 
 .body {
-  composes: body from "./FirstRun.module.css";
+  composes: body from "../first-run/FirstRun.module.css";
 }
 
 .actions {
-  composes: actions from "./FirstRun.module.css";
+  composes: actions from "../first-run/FirstRun.module.css";
 }
 
 .path {

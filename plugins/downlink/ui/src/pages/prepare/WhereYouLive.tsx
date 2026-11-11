@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import type { CountryChoice, Residence } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, FormRow, Icon, Panel, Select } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
-import { readPick } from "../countries.ts";
+import { StepHelp } from "../../parts/StepHelp.tsx";
+import { readPick } from "../../text/countries.ts";
 import styles from "./Prepare.module.css";
 
 /** The Where you live step: country, state where it has one, and what follows (DR-02). */

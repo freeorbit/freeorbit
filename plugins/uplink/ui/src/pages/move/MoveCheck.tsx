@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CheckRow, CopyView, MoveItem } from "@freeorbit/plugin-client";
 import { Button, Icon, Panel, Pill, Status, TextField } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
+import { StepHelp } from "../../parts/StepHelp.tsx";
 import { CopyCheckRows } from "./Copy.tsx";
 import { copyResult, NAMES } from "./moveNotes.ts";
 import { savedCount } from "./MoveItemStep.tsx";

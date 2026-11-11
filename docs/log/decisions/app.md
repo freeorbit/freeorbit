@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-038 | 2026-11-11 | The desktop src keeps boot files at its root, with app/, shell/ (assistant/ inside), and routes/<page>/; each plugin UI has parts/, text/, and pages/<part>/; multi-word folders are kebab-case. | Loose files did not say which screen they serve; one plugin shape is copied by the next. Ken, structure Step 5, 2026-11-11. | active |
 | D-APP-037 | 2026-11-11 | crates/core/src groups into storage/ (open, paths, sizes), plugin_host/ (what core does for a plugin), and app/ (settings, look, secrets); crate folders keep short names (Q-097: no). | 16 loose modules did not say what core holds; the freeorbit- prefix is noise inside the repo. Ken, structure Step 3, 2026-11-11. | active |
 | D-APP-036 | 2026-11-11 | A small crate, crates/build-lists, with no dependencies, holds the build.rs code that lists a folder into include_str!, for migrations and the data files. | One copy of the listing and its gap check instead of five (CS-MOD). Ken, structure Step 1, 2026-11-11. | active |
 | D-APP-035 | 2026-11-11 | "Migration" means one schema step of a SQLite file; a user's move is a move or a journey, and the Words table says so. | CS-NAME: one word, one meaning; the library and folders use the schema sense. Ken, structure audit 2026-11-11. | active |

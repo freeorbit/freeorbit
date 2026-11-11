@@ -4,11 +4,11 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { commands, errorText, onOpenAssistant, percent, unwrap, usePolled, type JobSnapshot } from "@freeorbit/plugin-client";
 import { ErrorLine, Icon, Progress } from "@freeorbit/ui-kit";
 
-import { useAppState } from "../appState.tsx";
+import { useAppState } from "../app/appState.tsx";
 import { findPlugin } from "../plugins.ts";
 import { RestoredNote } from "../routes/settings/DataDialogs.tsx";
 import { AppLogo } from "./AppLogo.tsx";
-import { AssistantPanel } from "./AssistantPanel.tsx";
+import { AssistantPanel } from "./assistant/AssistantPanel.tsx";
 import { HandoverDialog } from "./HandoverDialog.tsx";
 import styles from "./Shell.module.css";
 

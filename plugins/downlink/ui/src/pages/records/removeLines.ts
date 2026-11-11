@@ -1,6 +1,6 @@
 import type { DownlinkRemoval } from "@freeorbit/plugin-client";
 
-import { dayMonth } from "../dates.ts";
+import { dayMonth } from "../../text/dates.ts";
 
 /** What the remove dialog says, as in dr-confirm-remove (DR-04, DR-17). */
 export interface RemoveLines {

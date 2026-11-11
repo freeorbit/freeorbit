@@ -18,13 +18,13 @@ import {
 } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, OptionCard, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
+import { StepHelp } from "../../parts/StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
 import { Bring } from "./BringTakeout.tsx";
 import { prepareSteps, type StepId } from "./prepareSteps.ts";
 import { Setup } from "./Setup.tsx";
 
-import { archiveLine, sizeLines } from "../../format.ts";
+import { archiveLine, sizeLines } from "../../text/format.ts";
 import styles from "./Prepare.module.css";
 
 const FACTS: { key: keyof Pick<ProviderRow, "privacy" | "price" | "domain" | "encryption" | "storage">; label: string }[] =

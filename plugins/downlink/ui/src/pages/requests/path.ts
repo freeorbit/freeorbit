@@ -1,7 +1,7 @@
 import type { RequestView } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
-import { dayMonth } from "../dates.ts";
+import { dayMonth } from "../../text/dates.ts";
 import { type FollowMode, openingFollow } from "./follow/followLines.ts";
 import { rowStatus } from "./wait/progressLines.ts";
 

@@ -1,7 +1,7 @@
 import type { PrepareStatus, Setup } from "@freeorbit/plugin-client";
 import type { IconName, StatusState } from "@freeorbit/ui-kit";
 
-import { bringNote, sizeNote } from "../../format.ts";
+import { bringNote, sizeNote } from "../../text/format.ts";
 
 export type StepId = "connect" | "size" | "choose" | "setup";
 

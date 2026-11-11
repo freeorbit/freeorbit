@@ -12,8 +12,8 @@ import {
 import { Button, ErrorLine, HelpStrip, Icon, PageTabs, PartHeader, Pill, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { checklistLabel } from "../../format.ts";
-import { accountsPart } from "../overviewParts.ts";
+import { checklistLabel } from "../../text/format.ts";
+import { accountsPart } from "../overview/overviewParts.ts";
 import { Checklist } from "./checklist/Checklist.tsx";
 import { ScanTab } from "./ScanTab.tsx";
 import { useSendTo } from "./SendTo.tsx";

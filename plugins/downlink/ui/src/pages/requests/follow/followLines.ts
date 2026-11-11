@@ -1,7 +1,7 @@
 import type { RequestRow, RequestView } from "@freeorbit/plugin-client";
 import type { StatusState } from "@freeorbit/ui-kit";
 
-import { dayMonth } from "../../dates.ts";
+import { dayMonth } from "../../../text/dates.ts";
 
 // The words of Follow up (DR-12 to DR-15), shared by the list, the panel, and
 // the overview, so they agree. What is offered is the backend's rule: these

@@ -1,6 +1,6 @@
 import type { RequestView } from "@freeorbit/plugin-client";
 
-import { today } from "../../today.ts";
+import { today } from "../../../text/today.ts";
 import { nextStep, timeline } from "./progressLines.ts";
 import styles from "./Timeline.module.css";
 

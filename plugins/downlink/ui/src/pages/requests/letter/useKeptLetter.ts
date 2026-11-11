@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { commands, errorText, type RequestView, unwrap } from "@freeorbit/plugin-client";
 
-import { today } from "../../today.ts";
+import { today } from "../../../text/today.ts";
 import { keepLetter } from "./keepLetter.ts";
 
 /**

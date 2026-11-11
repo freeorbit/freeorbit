@@ -3,7 +3,7 @@ import { Icon } from "@freeorbit/ui-kit";
 import { createElement } from "react";
 
 import { PLUGIN } from "./plugin.ts";
-import { Overview } from "./pages/Overview.tsx";
+import { Overview } from "./pages/overview/Overview.tsx";
 import { Prepare } from "./pages/prepare/Prepare.tsx";
 import { Requests } from "./pages/requests/Requests.tsx";
 

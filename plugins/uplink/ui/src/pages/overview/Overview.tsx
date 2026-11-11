@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { commands, errorText, unwrap, usePolled, type Finish as FinishState, type JobSnapshot, type MoveView, type PrepareStatus, type ProviderChoice, type ScanStatus, type Setup, type Tell, PartLink, openPart } from "@freeorbit/plugin-client";
 import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader, Panel, Progress } from "@freeorbit/ui-kit";
 
-import { PLUGIN } from "../plugin.ts";
-import { jobMeta, watchState } from "../format.ts";
-import { StepHelp } from "../StepHelp.tsx";
+import { PLUGIN } from "../../plugin.ts";
+import { jobMeta, watchState } from "../../text/format.ts";
+import { StepHelp } from "../../parts/StepHelp.tsx";
 import {
   accountsNote,
   accountsPart,

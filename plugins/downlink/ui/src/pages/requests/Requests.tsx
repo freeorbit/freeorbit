@@ -5,7 +5,7 @@ import { Button, ErrorLine, Icon, ListDetail, ListGroup, PartHeader, Select, Sel
 
 import { PLUGIN } from "../../plugin.ts";
 import { exportRequests } from "../records/exportRequests.ts";
-import { today } from "../today.ts";
+import { today } from "../../text/today.ts";
 import { takeOpening } from "./opening.ts";
 import { companiesLine, groupRows, headerLine, type ListFilter, rowKey } from "./rows.ts";
 import { RequestPanel } from "./RequestPanel.tsx";

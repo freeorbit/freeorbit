@@ -3,10 +3,10 @@ import { useState } from "react";
 import { commands, errorText, type Handover, type MyCompany, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, TextField } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
-import { countLine } from "../companyLines.ts";
+import { StepHelp } from "../../parts/StepHelp.tsx";
+import { countLine } from "../../text/companyLines.ts";
 import { RemoveDialog } from "../records/RemoveDialog.tsx";
-import { today } from "../today.ts";
+import { today } from "../../text/today.ts";
 import { AddCompany } from "./AddCompany.tsx";
 import { CompanyLists, Results, useListSearch } from "./CompanyLists.tsx";
 import styles from "./Companies.module.css";

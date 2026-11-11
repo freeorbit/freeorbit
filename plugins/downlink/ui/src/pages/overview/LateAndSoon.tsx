@@ -1,11 +1,11 @@
 import type { RequestRow } from "@freeorbit/plugin-client";
 import { Button, Rows, SectionLabel, Status } from "@freeorbit/ui-kit";
 
-import { PLUGIN } from "../plugin.ts";
-import { dayMonth, shortDate } from "./dates.ts";
-import { openRequests } from "./requests/opening.ts";
-import { inDaysLine, lateLine } from "./requests/wait/progressLines.ts";
-import { rowKey } from "./requests/rows.ts";
+import { PLUGIN } from "../../plugin.ts";
+import { dayMonth, shortDate } from "../../text/dates.ts";
+import { openRequests } from "../requests/opening.ts";
+import { inDaysLine, lateLine } from "../requests/wait/progressLines.ts";
+import { rowKey } from "../requests/rows.ts";
 import styles from "./Overview.module.css";
 
 /** "Late and due soon" above the blocks: each late request, each due within a week, then each check due, with Open (DR-01, DR-15). */

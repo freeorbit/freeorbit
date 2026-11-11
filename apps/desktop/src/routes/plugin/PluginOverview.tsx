@@ -1,6 +1,6 @@
 import { getRouteApi } from "@tanstack/react-router";
 
-import { findPlugin } from "../plugins.ts";
+import { findPlugin } from "../../plugins.ts";
 
 const route = getRouteApi("/shell/plugins/$pluginId");
 

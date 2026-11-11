@@ -3,9 +3,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { commands, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, PageHeader } from "@freeorbit/ui-kit";
 
-import { useAppState } from "../appState.tsx";
-import { findPlugin } from "../plugins.ts";
-import { dismissResumeOffer } from "../resumeOffer.ts";
+import { useAppState } from "../../app/appState.tsx";
+import { findPlugin } from "../../plugins.ts";
+import { dismissResumeOffer } from "../../app/resumeOffer.ts";
 import styles from "./Resume.module.css";
 
 // APP-11. Shown at launch when a journey is in progress. Not now leaves it

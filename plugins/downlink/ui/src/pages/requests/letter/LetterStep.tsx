@@ -1,8 +1,8 @@
 import { commands, type RequestView, REWORD_ACTION, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, TextArea } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../../StepHelp.tsx";
-import { today } from "../../today.ts";
+import { StepHelp } from "../../../parts/StepHelp.tsx";
+import { today } from "../../../text/today.ts";
 import { askAbout, requestSubject, RightsAsk } from "../assistant.tsx";
 import { DetailsForm } from "./DetailsForm.tsx";
 import { RewordChoice } from "./RewordChoice.tsx";

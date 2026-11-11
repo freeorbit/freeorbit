@@ -14,7 +14,7 @@ import {
 import { counted, ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { dayLabel, watchState } from "../../format.ts";
+import { dayLabel, watchState } from "../../text/format.ts";
 import { FinishBackup } from "./FinishBackup.tsx";
 import { FinishRetire } from "./FinishRetire.tsx";
 import { FinishWatch } from "./FinishWatch.tsx";

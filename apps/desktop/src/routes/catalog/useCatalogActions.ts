@@ -3,8 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { commands, unwrap, useAction } from "@freeorbit/plugin-client";
 
-import { useAppState } from "../appState.tsx";
-import { catalogCopy } from "../catalogCopy.ts";
+import { useAppState } from "../../app/appState.tsx";
+import { catalogCopy } from "./catalogCopy.ts";
 
 /** The catalog's open dialog: uninstall, or delete the data. */
 export type CatalogDialog = "uninstall" | "delete";

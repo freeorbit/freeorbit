@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { commands, type CloseOutcome, type DefaultCheck, errorText, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, Choices, ConfirmDialog, DateField, ErrorLine, Icon, Panel, Segmented, TextArea } from "@freeorbit/ui-kit";
 
-import { shortDate } from "../../dates.ts";
-import { today } from "../../today.ts";
+import { shortDate } from "../../../text/dates.ts";
+import { today } from "../../../text/today.ts";
 import requestStyles from "../Requests.module.css";
 import styles from "./Follow.module.css";
 

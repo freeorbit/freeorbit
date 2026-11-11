@@ -1,10 +1,10 @@
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, Panel } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../../StepHelp.tsx";
+import { StepHelp } from "../../../parts/StepHelp.tsx";
 import { RightsAsk } from "../assistant.tsx";
-import { dayMonth, shortDate } from "../../dates.ts";
-import { today } from "../../today.ts";
+import { dayMonth, shortDate } from "../../../text/dates.ts";
+import { today } from "../../../text/today.ts";
 import type { FollowMode } from "../follow/followLines.ts";
 import { DueBox } from "./DueBox.tsx";
 import { IdBox } from "./IdBox.tsx";

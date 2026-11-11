@@ -6,8 +6,8 @@ import {
 import { Button, ErrorLine, Icon, Panel, Pill, SectionLabel } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { subtitle } from "../../format.ts";
-import { StepHelp } from "../../StepHelp.tsx";
+import { subtitle } from "../../text/format.ts";
+import { StepHelp } from "../../parts/StepHelp.tsx";
 import styles from "./ScanTab.module.css";
 
 const SCAN_HELP =

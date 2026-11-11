@@ -12,10 +12,10 @@ import type {
 import { percent } from "@freeorbit/plugin-client/format";
 import type { StatusState } from "@freeorbit/ui-kit";
 
-import { bringNote, sizeNote } from "../format.ts";
-import { stillToTell, tellStatus } from "./accounts/tell/tellStatus.ts";
-import { copyNote } from "./move/moveNotes.ts";
-import { checkNote, checkWaitsFor, moveSteps } from "./move/moveSteps.ts";
+import { bringNote, sizeNote } from "../../text/format.ts";
+import { stillToTell, tellStatus } from "../accounts/tell/tellStatus.ts";
+import { copyNote } from "../move/moveNotes.ts";
+import { checkNote, checkWaitsFor, moveSteps } from "../move/moveSteps.ts";
 
 export const NOT_STARTED = "Not started";
 

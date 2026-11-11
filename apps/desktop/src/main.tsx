@@ -8,9 +8,9 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { AppStateProvider, useAppState } from "./appState.tsx";
-import { ErrorBoundary } from "./ErrorBoundary.tsx";
-import { DataFolderGate } from "./routes/FolderMissing.tsx";
+import { AppStateProvider, useAppState } from "./app/appState.tsx";
+import { ErrorBoundary } from "./app/ErrorBoundary.tsx";
+import { DataFolderGate } from "./routes/folder-missing/FolderMissing.tsx";
 import { router } from "./router.tsx";
 
 function App() {

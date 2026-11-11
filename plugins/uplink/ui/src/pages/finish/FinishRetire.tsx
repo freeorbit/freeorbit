@@ -3,8 +3,8 @@ import { useState } from "react";
 import { openWebAddress, type Finish, type RetireChoice } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, counted, Icon, OptionCard, Pill } from "@freeorbit/ui-kit";
 
-import { StepHelp } from "../../StepHelp.tsx";
-import { dayLabel } from "../../format.ts";
+import { StepHelp } from "../../parts/StepHelp.tsx";
+import { dayLabel } from "../../text/format.ts";
 import styles from "./Finish.module.css";
 
 // gm-finish, gm-finish-retire-waiting, gm-confirm-retire, and gm-finish-done

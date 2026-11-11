@@ -9,14 +9,14 @@ import {
 
 import type { AppState, JourneyPlace } from "@freeorbit/plugin-client";
 
-import { Catalog } from "./routes/Catalog.tsx";
-import { FirstRun } from "./routes/FirstRun.tsx";
-import { PluginOverview } from "./routes/PluginOverview.tsx";
-import { PluginPart } from "./routes/PluginPart.tsx";
-import { Resume } from "./routes/Resume.tsx";
+import { Catalog } from "./routes/catalog/Catalog.tsx";
+import { FirstRun } from "./routes/first-run/FirstRun.tsx";
+import { PluginOverview } from "./routes/plugin/PluginOverview.tsx";
+import { PluginPart } from "./routes/plugin/PluginPart.tsx";
+import { Resume } from "./routes/resume/Resume.tsx";
 import { Settings } from "./routes/settings/Settings.tsx";
 import { Shell } from "./shell/Shell.tsx";
-import { resumeDismissed } from "./resumeOffer.ts";
+import { resumeDismissed } from "./app/resumeOffer.ts";
 
 export interface RouterContext {
   getState: () => AppState;

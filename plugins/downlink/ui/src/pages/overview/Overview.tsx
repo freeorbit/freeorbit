@@ -3,15 +3,15 @@ import { useEffect, useState, type ReactNode } from "react";
 import { commands, errorText, openPart, PartLink, type DownlinkOverview, type RequestRow, unwrap, usePolled } from "@freeorbit/plugin-client";
 import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader } from "@freeorbit/ui-kit";
 
-import { PLUGIN } from "../plugin.ts";
-import { StepHelp } from "../StepHelp.tsx";
-import { residenceStep } from "./countries.ts";
+import { PLUGIN } from "../../plugin.ts";
+import { StepHelp } from "../../parts/StepHelp.tsx";
+import { residenceStep } from "../../text/countries.ts";
 import { LateAndSoon } from "./LateAndSoon.tsx";
 import { blocks, blockStatuses, blockSteps, followSteps, more, suggest, type Suggestion } from "./overviewParts.ts";
-import { checksDue, closedLine } from "./requests/follow/followLines.ts";
-import { openRequests } from "./requests/opening.ts";
-import { companiesLine, dueSoon, lateRows, rowKey } from "./requests/rows.ts";
-import { today } from "./today.ts";
+import { checksDue, closedLine } from "../requests/follow/followLines.ts";
+import { openRequests } from "../requests/opening.ts";
+import { companiesLine, dueSoon, lateRows, rowKey } from "../requests/rows.ts";
+import { today } from "../../text/today.ts";
 import styles from "./Overview.module.css";
 
 /** A regulator's name after "and", such as "the Information Commissioner's Office". */

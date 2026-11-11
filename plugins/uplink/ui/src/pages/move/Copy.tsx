@@ -10,8 +10,8 @@ import {
 import { Button, Checkbox, Icon, Pill, Progress as ProgressBar, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { ConnectForm } from "../../ConnectForm.tsx";
-import { StepHelp } from "../../StepHelp.tsx";
+import { ConnectForm } from "../../parts/ConnectForm.tsx";
+import { StepHelp } from "../../parts/StepHelp.tsx";
 import { copyMatches, copyPill, copyResult } from "./moveNotes.ts";
 import styles from "./MoveSteps.module.css";
 

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { openWebAddress } from "@freeorbit/plugin-client";
 import { Button, Icon, Panel, TextField } from "@freeorbit/ui-kit";
 
-import { splitServer } from "./format.ts";
+import { splitServer } from "../text/format.ts";
 import styles from "./ConnectForm.module.css";
 
 /**

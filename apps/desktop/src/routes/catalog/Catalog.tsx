@@ -1,7 +1,7 @@
 import { type JourneyPlace, type PluginSummary_Serialize as PluginSummary } from "@freeorbit/plugin-client";
 import { ErrorLine, ListDetail, PageHeader, Pill, SectionLabel, SelectableRow } from "@freeorbit/ui-kit";
 
-import { findPlugin } from "../plugins.ts";
+import { findPlugin } from "../../plugins.ts";
 import { DeleteDialog, UninstallDialog } from "./CatalogDialogs.tsx";
 import { pluginNote } from "./catalogParts.ts";
 import { PluginDetail } from "./PluginDetail.tsx";

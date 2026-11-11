@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { commands, errorText, pickFolder, unwrap } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, PageHeader } from "@freeorbit/ui-kit";
 
-import { AppLogo } from "../shell/AppLogo.tsx";
+import { AppLogo } from "../../shell/AppLogo.tsx";
 import styles from "./FolderMissing.module.css";
 
 /** Shows the app, or the missing-folder screen when launch could not find the data. */
