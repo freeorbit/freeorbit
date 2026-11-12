@@ -1055,7 +1055,7 @@
     },
     "release": {
       "type": "object",
-      "description": "Versions, tags, and the release workflows. Default: {\"doc\":\"\",\"commands\":{},\"workflows\":{\"build\":\"\",\"sign\":\"\",\"publish\":\"\"},\"changelog\":\"CHANGELOG.md\",\"tagPrefix\":\"v\",\"preRelease\":\"-rc.\"}.",
+      "description": "Versions, tags, and the release workflows. Default: {\"doc\":\"\",\"commands\":{},\"workflows\":{\"build\":\"\",\"sign\":\"\",\"publish\":\"\"},\"prepare\":{\"preRelease\":true,\"stable\":true},\"notes\":\"changelog\",\"changelog\":\"CHANGELOG.md\",\"tagPrefix\":\"v\",\"preRelease\":\"-rc.\"}.",
       "default": {
         "doc": "",
         "commands": {},
@@ -1064,6 +1064,11 @@
           "sign": "",
           "publish": ""
         },
+        "prepare": {
+          "preRelease": true,
+          "stable": true
+        },
+        "notes": "changelog",
         "changelog": "CHANGELOG.md",
         "tagPrefix": "v",
         "preRelease": "-rc."
@@ -1071,18 +1076,18 @@
       "properties": {
         "doc": {
           "type": "string",
-          "description": "The project's release runbook: its branches, keys, build, and what runs where. Default: \"\".",
+          "description": "The project's release runbook: its branches, keys, build, what runs where, and what comes after the tag, such as deploying it. Default: \"\".",
           "default": ""
         },
         "commands": {
           "type": "object",
-          "description": "Shell command prefixes for next, check, set, and verify; wf release appends the arguments. Default: {}.",
+          "description": "Shell command prefixes for next, check, set, and verify; wf release appends the arguments. Without next, the kit's own lists the versions from the tags, by tagPrefix and preRelease. Default: {}.",
           "default": {},
           "additionalProperties": true
         },
         "workflows": {
           "type": "object",
-          "description": "The workflows the release skill starts after the tag, by step. Default: {\"build\":\"\",\"sign\":\"\",\"publish\":\"\"}.",
+          "description": "The workflows the release skill starts after the tag, by step. An empty one skips its step, such as a web app with no installers to sign. Default: {\"build\":\"\",\"sign\":\"\",\"publish\":\"\"}.",
           "default": {
             "build": "",
             "sign": "",
@@ -1091,21 +1096,47 @@
           "properties": {
             "build": {
               "type": "string",
-              "description": "Runs on the tag push. Default: \"\".",
+              "description": "Runs on the tag push; empty, there is no build to watch. Default: \"\".",
               "default": ""
             },
             "sign": {
               "type": "string",
-              "description": "Signs the build and stages a draft release. Default: \"\".",
+              "description": "Signs the build and stages a draft release; empty, nothing is signed. Default: \"\".",
               "default": ""
             },
             "publish": {
               "type": "string",
-              "description": "Publishes the draft. Default: \"\".",
+              "description": "Publishes the draft; empty, the release ends at the tag and the runbook's next step. Default: \"\".",
               "default": ""
             }
           },
           "additionalProperties": false
+        },
+        "prepare": {
+          "type": "object",
+          "description": "Which kinds of release go through step 3, a prepare pull request that sets the version and writes the notes. A kind set to false is verified on main and tagged from it: set does not run, no notes are drafted, and the files' version stays as it is. Default: {\"preRelease\":true,\"stable\":true}. Why: A prepare pull request puts the version and the notes through review before the tag; a project that deploys each pre-release for testing can tag those straight from main.",
+          "default": {
+            "preRelease": true,
+            "stable": true
+          },
+          "properties": {
+            "preRelease": {
+              "type": "boolean",
+              "description": "Pre-releases go through a prepare pull request; false tags them straight from main. Default: true.",
+              "default": true
+            },
+            "stable": {
+              "type": "boolean",
+              "description": "Stable versions go through a prepare pull request; false tags them straight from main. Default: true.",
+              "default": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "string",
+          "description": "Where the release notes go: \"changelog\", written under ## Unreleased in the prepare pull request, or \"github\", published on the tag's GitHub Release after the tag, on the releaser's yes. A kind release.prepare turns off puts its notes on the GitHub Release either way. The skill drafts them the same way in both. Default: \"changelog\". Why: Notes in the changelog travel with the code and are reviewed in the prepare pull request; a project that tags straight from main, or whose users read GitHub's releases, can keep them there instead.",
+          "default": "changelog"
         },
         "changelog": {
           "type": "string",
@@ -1484,7 +1515,7 @@
       "properties": {
         "steps": {
           "type": "array",
-          "description": "The checks, in order: { name, command, slow? }; a slow step runs only with --all. Default: []. Why: Each project's checks differ by stack, so the kit runs the list and the project names its steps; slow ones wait for --all so a check while working stays quick.",
+          "description": "The checks, in order: { name, command, slow?, paths? }. A slow step runs only with --all. A step with paths, globs such as [\"infra/**\"], runs only when the branch changes a matching file since its merge-base with design.base, or prints SKIP. --all runs it, as does a clone with no base, saying why. Default: []. Why: Each project's checks differ by stack, so the kit runs the list and the project names its steps; slow ones wait for --all so a check while working stays quick.",
           "default": []
         },
         "logs": {

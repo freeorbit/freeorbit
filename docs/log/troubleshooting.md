@@ -8,6 +8,15 @@ Each entry has a short title, the date, and a status (Fixed, Workaround, Open, H
 
 ## Workflow kit
 
+### The kit's plugins were installed for other projects, not this one
+
+2026-11-13. Fixed, found by kit v0.47.0's doctor.
+
+- **Symptom.** `npx wf doctor` failed `Claude Code has the kit's plugins installed at the pinned tag: 7 to install or update`, each line `<plugin>@freeorbit-workflow is turned on but not installed`. In the session, the kit's skills, such as `commit` and `design-frames`, were not listed, though `.claude/settings.json` turned them on.
+- **Cause.** A `--scope project` install is recorded in `~/.claude/plugins/installed_plugins.json` against one `projectPath`. The kit's plugins had entries only for other projects' folders, none for Freeorbit's, and bumping the `ref` in the settings installs nothing.
+- **Fix.** Run the commands the doctor prints: `claude plugin marketplace add "freeorbit/freeorbit-workflow#<tag>" --scope project`, then `claude plugin install <plugin>@freeorbit-workflow --scope project` for each plugin. Start a new session to load them.
+- **Check.** `npx wf doctor` says `The set-up is whole.` Run it after every kit upgrade.
+
 ### A trial copy of the kit changed another project's kit
 
 2026-11-10. Fixed.
