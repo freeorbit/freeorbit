@@ -185,11 +185,15 @@ How the agent runs and drives the app, for screenshots, the screen review, and t
 
 Versions, tags, and the release workflows.
 
-- **`release.doc`**, default `""`. The project's release runbook: its branches, keys, build, and what runs where.
-- **`release.commands`**, default `{}`. Shell command prefixes for next, check, set, and verify; wf release appends the arguments.
-- **`release.workflows.build`**, default `""`. Runs on the tag push.
-- **`release.workflows.sign`**, default `""`. Signs the build and stages a draft release.
-- **`release.workflows.publish`**, default `""`. Publishes the draft.
+- **`release.doc`**, default `""`. The project's release runbook: its branches, keys, build, what runs where, and what comes after the tag, such as deploying it.
+- **`release.commands`**, default `{}`. Shell command prefixes for next, check, set, and verify; wf release appends the arguments. Without next, the kit's own lists the versions from the tags, by tagPrefix and preRelease.
+- **`release.workflows.build`**, default `""`. Runs on the tag push; empty, there is no build to watch.
+- **`release.workflows.sign`**, default `""`. Signs the build and stages a draft release; empty, nothing is signed.
+- **`release.workflows.publish`**, default `""`. Publishes the draft; empty, the release ends at the tag and the runbook's next step.
+- **`release.prepare.preRelease`**, default `true`. Pre-releases go through a prepare pull request; false tags them straight from main.
+- **`release.prepare.stable`**, default `true`. Stable versions go through a prepare pull request; false tags them straight from main.
+- **`release.notes`**, default `"changelog"`. Where the release notes go: "changelog", written under ## Unreleased in the prepare pull request, or "github", published on the tag's GitHub Release after the tag, on the releaser's yes. A kind release.prepare turns off puts its notes on the GitHub Release either way. The skill drafts them the same way in both.
+  - Why: Notes in the changelog travel with the code and are reviewed in the prepare pull request; a project that tags straight from main, or whose users read GitHub's releases, can keep them there instead.
 - **`release.changelog`**, default `"CHANGELOG.md"`. The changelog the release notes are written in.
 - **`release.tagPrefix`**, default `"v"`. A tag is <tagPrefix><version>.
 - **`release.preRelease`**, default `"-rc."`. What a pre-release version holds, such as 0.2.0-rc.1.
@@ -269,7 +273,7 @@ The quick, chunk, and area tracks that wf ready and wf done check.
 
 The project's checks for wf check.
 
-- **`check.steps`**, default `[]`. The checks, in order: { name, command, slow? }; a slow step runs only with --all.
+- **`check.steps`**, default `[]`. The checks, in order: { name, command, slow?, paths? }. A slow step runs only with --all. A step with paths, globs such as ["infra/**"], runs only when the branch changes a matching file since its merge-base with design.base, or prints SKIP. --all runs it, as does a clone with no base, saying why.
   - Why: Each project's checks differ by stack, so the kit runs the list and the project names its steps; slow ones wait for --all so a check while working stays quick.
 - **`check.logs`**, default `".cache/check"`. Where each step's output is saved.
 
