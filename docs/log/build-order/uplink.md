@@ -64,3 +64,4 @@ flowchart TD
 - 2026-11-08: chunk 35c done: the Accounts screen to its frames, the ui-kit Button's sizes and pressed look with every page on it, and the controls check (CS-SHARE). 35d, shared controls, is next.
 - 2026-11-08: chunk 35d started, shared controls: a day-first date field, Checkbox, Radio, OptionCard, Panel, Inset, Rows, Select menus, and PageTabs in the ui-kit.
 - 2026-11-08: chunk 35d done: shared fields, choices, boxes, menus, tabs, and step numbers in the ui-kit, with every page on them; reviews deferred to 35e.
+- 2026-11-13: Uplink went back to Step 1 for the Guides tab (GM-35 to GM-41, APP-44), which moves the catalog tool into the plugin with Claude. Ken agreed the stories and flows; frames started. Chunk 37 added, waiting on Step 3.

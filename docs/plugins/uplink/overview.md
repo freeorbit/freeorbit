@@ -84,6 +84,7 @@ Optional, and off unless the user has turned it on in app settings. Each AI help
 | Answer a question about the providers on screen | The list of offerings |
 | Explain why a sender was flagged | The category and the kinds shown on the row |
 | Propose a guide the user can save | The shipped guide, or the user's own |
+| Find or check guides for many services in one run, with Claude (Guides tab) | The shipped guide, the user's own, or Find a guide one at a time |
 | Draft the notification | The editable template |
 
 ## Backlog, not this pass

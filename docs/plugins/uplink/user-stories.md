@@ -232,6 +232,7 @@ Acceptance:
 - The unsubscribe link comes from my own archive, stays on this computer, and is never in an export (GM-27) or a hand-over (GM-33).
 - The open service also shows how many messages, the earliest and latest date, and the kinds, on one line with the domains and service addresses actually seen in this archive. It does not list every address in the catalog, and it does not show subjects or message bodies.
 - Each tab of a shipped guide lists the pages it came from and the date they were checked (APP-24). Every tab with steps has at least one.
+- A guide the assistant found (GM-38) is shown on its tab, marked not checked yet, with a switch back to our guide.
 - When we have no guide for the service, every tab says so. I can still mark a status (GM-17). It does not block the rest of the list. I can write my own for any tab (GM-31).
 - Opening a link leaves the checklist where it was when I come back.
 - A newer guide arrives when the plugin updates (APP-05). My status stays. On a tab where I wrote my own guide, mine stays, and a note says our guide was updated (GM-31).
@@ -442,7 +443,7 @@ Acceptance:
 
 ## Optional AI assistant
 
-These three stories do nothing unless AI is on. The journey from GM-01 through GM-27, and GM-31 and GM-32, does not need them.
+These stories do nothing unless AI is on. The journey from GM-01 through GM-27, and GM-31 and GM-32, does not need them. GM-35 to GM-41 are the Guides tab, which finds and checks guides for many services in one run with Claude (added 2026-11-13). It replaces the maintainer's catalog tool, so the shipped catalog is made there too (GM-41).
 
 ### GM-28. Ask why a sender was flagged
 
@@ -471,6 +472,7 @@ Acceptance:
 - A reply whose steps are broken, such as punctuation alone or stray code, offers no Save, and the panel says it could not use the answer.
 - A proposal lists its sources, each with its whole address, and they do not open from the panel. The app marks one as it marks a link. A source shows only if it is https and its page was read through a connected tool. With no tool, a proposal has no sources.
 - The prompt is the service name, its domains, and the name of the task on the tab on screen. It does not include mail, subjects, bodies, or addresses.
+- With Claude as the model (APP-44), Find and Check use Claude's own web search and page reading in place of a connected tool (changed 2026-11-13). The panel says Claude chose the searches and pages, and lists the pages it read as sources. The checks on links and sources above still apply.
 - Save stores the proposal and its sources as my guide (GM-31). If I already wrote one, Save asks, then replaces it. The shipped guide is unchanged. "Use our guide" still returns to the shipped sections.
 - The proposal does not mark the row done.
 - Turning AI off leaves the shipped guide, my own guide, and the status intact.
@@ -487,3 +489,108 @@ Acceptance:
 - Nothing is sent until the same confirmation as GM-20.
 - Turning AI off keeps whichever body I last edited.
 - The underlying step finishes with AI off.
+
+## Find guides in bulk
+
+The Guides tab, added 2026-11-13 (D-GM-065). It finds guides for many services in one run, the most important first, with Claude and its web tools (APP-44). It covers a first import with no guides fetched yet, our guides and fetched guides that may be out of date, and services with no guide at all. Everything here needs AI on and Claude connected. With AI off, the checklist, our guides, and my own guides work as before.
+
+### GM-35. Open the Guides tab
+
+As an everyday user with the assistant on, I want one place that shows which services still need a guide, so that I fetch them in one go instead of one at a time.
+
+Acceptance:
+
+- With AI on, Accounts has a Guides tab between Checklist and Tell your contacts. Its status says how many services have no guide, such as "38 to find". With AI off, the tab is not shown, and nothing else on Accounts changes.
+- The tab has three views: Find new, Check existing, and Review. Each view's name shows its count.
+- Find new lists the checklist's services with no guide on a task their category asks for (GM-36). Check existing lists services whose guide may be out of date (GM-39). Review lists guides found by the assistant that I have not checked yet (GM-40).
+- After a first scan, before anything is fetched, Find new opens first and says that services with our guide already have one. When Find new is empty, the tab opens on Review if it holds anything, else Check existing.
+- When the checklist has services with no guide, its progress bar has a line such as "38 services have no guide. Find guides", which opens the tab. I can hide that line, and hidden stays hidden after a restart.
+- A new scan or a service I add (GM-32) appears in Find new. A service I remove leaves the tab.
+- The tab explains itself in a help strip (APP-23): what is sent, that Claude chooses the pages it reads, that it costs money on my Claude account, and that every guide it finds is marked not checked until I check it. I can hide it.
+- If Claude is not connected, the tab says so, with a button to Settings (APP-44), and lists the services without selection boxes.
+
+### GM-36. Pick what to fetch, most important first
+
+As an everyday user, I want the most important services picked for me, so that my bank gets a guide before a shop I used once.
+
+Acceptance:
+
+- The list is in the checklist's order (GM-15), with my own reordering. Each row shows the service name, its category, why it is listed (no guide, or which tasks are missing), and its estimated cost.
+- The rows are grouped by category, as the checklist is. I can tick or untick a row, a whole category, or all. Services I marked done, skipped, or delete account instead are left unticked, and their row says why.
+- When I open Find new for the first time, the top services are ticked in order until their estimate reaches the run's cap (GM-37). Once I change a tick, my ticks stay until a run uses them.
+- Which tasks are asked follows the category (D-GM-057): Change email in full for every category but Newsletters, and a one-line Other emails for Finance, Government, Health, Work, Social, and Subscriptions. A Newsletter needs no fetch, since its unsubscribe link comes from my mail (GM-16), so it is not listed. I can add Delete account for one service on its row. A task I added myself (GM-31) can be ticked too.
+- A service whose tasks already have my own guide (GM-31) is not listed for those tasks.
+- Under the list: how many services are ticked, the estimated total, and the cap, such as "12 services · about $0.95 · cap $5.00". The estimate says it is an estimate.
+- I can search the list by name, and filter it by category.
+- Nothing is sent until I press Fetch (GM-37).
+
+### GM-37. Fetch guides with a cost cap
+
+As an everyday user, I want to see what is sent and what it may cost before I start, and to stop at a limit, so that a run never costs more than I chose.
+
+Acceptance:
+
+- Fetch opens a confirmation that lists what is sent for each service: its name, its domains, and the task names. It never holds mail, subjects, bodies, message counts, or addresses. It says Claude will search the web and read pages it chooses, and that the cost is billed to my Claude account.
+- The confirmation shows the estimated total and the cap for this run, $5.00 the first time. I can change the cap there. The next run starts with the cap I last used.
+- While the run goes, each service shows its state: waiting, searching, done, left out with the reason, or failed with the reason. The spend so far shows beside the cap. The run continues if I leave the tab or the plugin, and the app's status bar shows it.
+- Stop finishes what is in progress, keeps every guide already found, and starts nothing more.
+- The run never starts a service whose estimate would take the spend past the cap. Spend can pass the cap only by what a service already started costs, and the confirmation says so.
+- When the run ends, a summary says how many guides were found, how many services were left out and why (such as "help page refused the request"), and what it spent. Each guide goes to Review and to its service (GM-38).
+- A service that was left out or failed stays in Find new with its reason, unticked. Nothing is retried on its own, so nothing costs money I did not start.
+- If Claude refuses the request, such as for a wrong key or no credit left, the run stops, and I see what Claude said, without my key.
+- A guide whose links or sources fail the checks (https, on the service's domains or with a reason, the page answering) is not kept, and its service says why.
+- Closing the app during a run stops it as Stop does. The next start says the run was stopped and keeps what it found.
+
+### GM-38. See and check a fetched guide
+
+As an everyday user, I want a guide the assistant found to show on its service right away, clearly marked, so that I can use it now and check it when I get to it.
+
+Acceptance:
+
+- A fetched guide shows on its task tab (GM-16) with a mark: "Found by the assistant on <date>. Not checked yet." Its sources and their checked date are under the last section, as for our guide.
+- On that mark: Mark checked, Edit, and Discard. Mark checked keeps the guide and changes the mark to "Found by the assistant, checked by you on <date>". Edit opens the guide editor (GM-31), and Save marks it checked. Discard asks first, then removes it.
+- When we also ship a guide for that tab, a switch shows Ours and Found. It opens on Found while the found guide is newer than ours. Switching changes only what is shown. Each keeps its own sources.
+- My own guide (GM-31) comes first. When I wrote one for a tab, a found guide for that tab is shown only through the switch, as Mine, Ours, and Found.
+- A found guide stays on this machine. It is in an export (GM-27) only as my guides are, with its mark.
+- A plugin update that brings our guide for a tab with a found guide keeps the found guide, and shows Our guide was updated (GM-31).
+- Turning AI off keeps every found guide, its mark, and the switch. Only fetching needs AI.
+- A fetched guide never sets a status (GM-17), and its suggested task follows the same rules as ours (GM-34).
+
+### GM-39. Check existing guides for newer steps
+
+As an everyday user, I want to see which guides may be out of date and check many at once, so that I do not follow steps that changed.
+
+Acceptance:
+
+- Check existing lists services whose guide on a task may be stale: our guide or a found guide checked more than 12 months ago, or one I flagged. Each row says which guide and why, such as "Ours, checked Nov 2025". My own guides are not listed.
+- On any guide, I can flag it as wrong, with an optional reason that stays on this machine. A flagged guide is listed here, and the reason is not sent.
+- Picking, the cost estimate, the cap, the confirmation, and the run work as in GM-36 and GM-37. A check costs less than a new guide, and the estimate says so.
+- The request holds the current sections and why they may be stale. Claude may answer that they still match. Then the guide stays as it was, its checked date and sources change, and no "updated" note appears.
+- When the steps changed, the new guide is a found guide (GM-38), not checked yet, and our guide stays behind the switch.
+- The step finishes with AI off: without it, the stale guides are still shown with their date.
+
+### GM-40. Review found guides in bulk
+
+As an everyday user, I want to clear many found guides at once, so that checking 30 guides is not 30 trips through the checklist.
+
+Acceptance:
+
+- Review lists every found guide not checked yet, newest run first, grouped by run with its date and spend. Each row shows the service, the task, how many steps and sources, and any warning, such as a source not on the service's domains.
+- Opening a row shows the guide beside our guide for that tab, if we have one, with its sources. The checklist is not opened.
+- I can tick rows, or all in a run, then Mark checked or Discard. Discard asks first, and says how many go.
+- Edit opens the ticked guides one after another in the guide editor (GM-31), with Next and Back, and Save marks each one checked.
+- Review is a view, not a gate. A guide in Review already shows on its service (GM-38).
+- An empty Review says there is nothing to check.
+
+### GM-41. Add a checked guide to the shipped catalog
+
+As the maintainer, I want to send a guide I checked into the plugin's catalog from the same screens, so that there is one tool to keep up, not an app and a separate catalog tool.
+
+Acceptance:
+
+- Only a developer build shows this. An everyday build has no trace of it.
+- In Review, and on a checked found guide, Add to shipped catalog writes that service's file in the plugin's catalog folder in my copy of the repository, with the service name, its public domains, its category, the guide's tasks, their sources, and the date checked.
+- It never writes message counts, kinds, dates of mail, addresses, the unsubscribe link from my mail, my flags, or anything else from my archive.
+- Before writing, it shows the file as it will be, beside the file it replaces, if any. Nothing is committed. I commit it on a branch and land it by pull request, as any change.
+- A guide that still matches our guide changes only its checked date and sources, so users do not see "Our guide was updated" for nothing.
+- Building and testing it use only the synthetic archives from `tools/testdata`. A real Takeout is opened only by me, on my own machine.
