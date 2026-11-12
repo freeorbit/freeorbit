@@ -63,7 +63,7 @@ Turning off, uninstalling, and deleting data do not turn the assistant on. Delet
 
 ## Turn AI on later
 
-Covers APP-12, APP-13, APP-14, APP-15, and APP-17. This flow is optional. Skipping it is the normal case.
+Covers APP-12, APP-13, APP-14, APP-15, APP-17, and APP-44. This flow is optional. Skipping it is the normal case.
 
 ```mermaid
 flowchart TD
@@ -79,7 +79,13 @@ flowchart TD
   progress --> check[Start the runner and see it answer]
   check --> panel[Assistant panel available]
   where -->|"cloud, second confirm"| warn[Warn that prompts leave the machine]
-  warn --> panel
+  warn --> kind{Claude or another service?}
+  kind -->|"OpenAI-compatible"| address[Address, model, and key]
+  kind -->|Claude| claudeWarn[Also say Claude's web tools run at Anthropic and pick their pages]
+  claudeWarn --> key[Paste the key, kept in the keychain]
+  address --> test[One fixed test message]
+  key --> test
+  test --> panel
   panel --> close[Close panel]
   close --> unchanged[Plugin phase and actions unchanged]
 ```

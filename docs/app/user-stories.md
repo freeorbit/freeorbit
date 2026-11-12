@@ -226,6 +226,21 @@ Acceptance:
 - A connected cloud model is in the Settings model list and the panel's list. Where it runs follows the model in use.
 - The confirmation comes the first time I choose a model at each address, so a new address asks again.
 
+### APP-44. Connect Claude
+
+As a power user, I want to connect my Claude account by its API key, so that a plugin can use Claude and its web tools where they help.
+
+Acceptance:
+
+- Added 2026-11-13 (D-APP-040). Claude (Anthropic) is a named cloud model in Settings, under Assistant, beside the OpenAI-compatible services of APP-14. It is the one named vendor.
+- Choosing it asks the same second confirmation as APP-14, and also says that Claude's web search and page reading run on Anthropic's side, where Claude chooses the searches and pages.
+- I paste my API key. It is kept in the system keychain and never shown again. I can remove it. Connecting sends one fixed test message and nothing I asked.
+- If Claude refuses, I see what it said, without my key.
+- Settings shows what this app has spent on Claude, by month, counted from Claude's replies, and says the Claude console is the true bill.
+- Claude's web tools are used only by a plugin's fixed request, such as Uplink's Guides tab (GM-37) or Find and Check (GM-29), never by chat. They are an exception to APP-32: Claude chooses what it reads. What a page says is still only text, and cannot change plugin data or start anything.
+- A plugin lists Claude's web search like any tool line (APP-33), with what it sends, so Ask each time, Allow, and Off apply to it.
+- Removing the key or switching to another model leaves every plugin's data, and the guides already found, as they were.
+
 ### APP-15. Close the assistant panel
 
 As an everyday user, I want to close the assistant panel, so that I can focus on the plugin.

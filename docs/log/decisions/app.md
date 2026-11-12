@@ -4,6 +4,8 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-041 | 2026-11-13 | A plugin's fixed request may use Claude's own web search and page reading, never chat, as an exception to APP-32; what is sent stays fixed. | About $0.05 to $0.10 a service with no tool server; checks and the user's review answer a misleading page. Ken, 2026-11-13. | active |
+| D-APP-040 | 2026-11-13 | Claude is a named cloud model (APP-44), the one exception to D-ST-047's no-vendor list: an API key in the system keychain, the APP-14 confirmation, and spend counted from Claude's replies. | Claude's web search and page reading need its own Messages API, which an OpenAI-compatible setup cannot reach. Ken, 2026-11-13. | active |
 | D-APP-039 | 2026-11-12 | tools/testdata keeps its name and place (Q-098). | Its name says what most of it is, and the test-data process, skills, kit config, and every fixture path name it. Ken, structure Step 6, 2026-11-12. | active |
 | D-APP-038 | 2026-11-11 | The desktop src keeps boot files at its root, with app/, shell/ (assistant/ inside), and routes/<page>/; each plugin UI has parts/, text/, and pages/<part>/; multi-word folders are kebab-case. | Loose files did not say which screen they serve; one plugin shape is copied by the next. Ken, structure Step 5, 2026-11-11. | active |
 | D-APP-037 | 2026-11-11 | crates/core/src groups into storage/ (open, paths, sizes), plugin_host/ (what core does for a plugin), and app/ (settings, look, secrets); crate folders keep short names (Q-097: no). | 16 loose modules did not say what core holds; the freeorbit- prefix is noise inside the repo. Ken, structure Step 3, 2026-11-11. | active |

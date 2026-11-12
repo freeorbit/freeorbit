@@ -2,6 +2,8 @@
 
 The plan for `plugins/uplink/tools/catalog`, the maintainer tool that drafts and refreshes the service files in `plugins/uplink/data/services/`. It is not part of the app, and the plugin does not depend on it. Each run sends only the guides that are missing or outdated. The rules behind it are in [decisions](../../log/decisions/).
 
+Being replaced (2026-11-13). The Guides tab in Uplink (GM-35 to GM-41, D-GM-065) takes over its job, and the tool is removed whole once that is built (D-GM-064). Its trials below still hold for Step 3.
+
 ## Flow
 
 ```mermaid

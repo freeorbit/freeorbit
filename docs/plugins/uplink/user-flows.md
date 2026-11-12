@@ -227,3 +227,50 @@ flowchart TD
   reason --> phase
   draft --> phase
 ```
+
+## Find guides in bulk
+
+Only when AI is on and Claude is connected (APP-44). Covers GM-35 to GM-40, added 2026-11-13. The three cases are one tab: a first import lands on Find new, guides that may be stale are in Check existing, and new guides wait in Review while they already show on their service. What is sent for each service is its name, its domains, and the task names. The run stops at the cap, and nothing retries on its own.
+
+```mermaid
+flowchart TD
+  open[Open Accounts, Guides tab] --> claude{Claude connected?}
+  claude -->|no| settings[Say so, link to Settings]
+  claude -->|yes| view{Which view?}
+  view -->|Find new| find[Services with no guide, in suggested order]
+  view -->|Check existing| stale[Guides older than 12 months, or flagged]
+  view -->|Review| review[Found guides not checked yet]
+  find --> pick[Top services ticked up to the cap. User changes ticks]
+  stale --> pick
+  pick --> confirm[Confirm: what is sent, Claude picks pages, estimate, cap]
+  confirm -->|cancel| view
+  confirm -->|fetch| run[Run: each service searched, read, written, checked]
+  run --> cap{Next service would pass the cap, or Stop?}
+  cap -->|yes| summary
+  cap -->|no| run
+  run --> summary[Summary: found, left out with reasons, spent]
+  summary --> placed[Each found guide shows on its service, not checked yet]
+  placed --> review
+  review --> bulk{Tick guides}
+  bulk -->|Mark checked| checked[Mark changes to checked]
+  bulk -->|Discard| gone[Asks, then removes]
+  bulk -->|Edit| editor[Editor one after another, Save marks checked]
+  checked --> dev{Developer build?}
+  dev -->|yes| ship[Add to shipped catalog: file preview, written to the repo copy]
+  dev -->|no| done[Back to the checklist]
+  ship --> done
+```
+
+On a service, the guide tab shows Mine, Ours, or Found, in that order of precedence, with a switch between those that exist (GM-38). A check whose steps still match keeps the guide and changes only its date and sources (GM-39).
+
+```mermaid
+flowchart TD
+  tab[Open a service's task tab] --> mine{My own guide?}
+  mine -->|yes| showMine[Show mine. Switch offers Ours and Found where they exist]
+  mine -->|no| found{Found guide newer than ours?}
+  found -->|yes| showFound[Show Found, not checked yet. Switch to Ours]
+  found -->|no| ours{Our guide?}
+  ours -->|yes| showOurs[Show ours. Switch to Found if one exists]
+  ours -->|no| gap[No guide yet. Find guides, Find a guide, or Write a guide]
+  showFound --> act{Mark checked, Edit, or Discard}
+  act --> tab
