@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-070 | 2026-11-13 | Ken accepted the 13 Guides tab frames and the two Claude settings frames; the guide editor steps through ticked guides with Back, Skip, and Save and next. | Skip lets a user pass a guide without saving it, so GM-40 now says so. Ken, 2026-11-13. | active |
 | D-GM-069 | 2026-11-13 | Reorder is an icon button with up and down arrows, named Reorder for the pointer and screen readers, in the filters' row; the Suggested order label goes. | Ken found the labelled button out of place below the filters; the group heading already says Suggested first. Ken, 2026-11-13. | active |
 | D-GM-068 | 2026-11-13 | A Guides run shows its estimate and a per-run cap, $5 at first; nothing starts past the cap, Stop keeps what was found, nothing retries alone. | Ken tests with $100 of credits, and a run must never cost more than he chose. Ken, 2026-11-13. | active |
 | D-GM-067 | 2026-11-13 | The Guides tab ticks services in the checklist's suggested order up to the cap, asks only what a category needs, and uses Sonnet with thinking on. | The order says what matters most; Haiku and thinking off rewrote guides that still matched. Ken, 2026-11-13. | active |

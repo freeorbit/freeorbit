@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-accounts-found-mine</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
+  .gwrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .gbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
+  .glist { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .glist .scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  .pick.rvrow { grid-template-columns: 22px minmax(0, 1fr); }
+  .pick { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 120px) minmax(0, 96px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
+  .pick + .pick { border-top: var(--border-width) solid var(--color-border); }
+  .pick .cost { text-align: right; }
+  .pick.off { color: var(--color-text-muted); }
+  .pick.head { color: var(--color-text-secondary); font-size: var(--font-size-small); padding-top: var(--space-3); }
+  .pick.ghead { font-weight: var(--font-weight-strong); }
+  .box-check { width: 14px; height: 14px; border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-small, 3px); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-small); line-height: 1; }
+  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+  .box-check.part { background: var(--color-accent-soft); border-color: var(--color-accent); }
+  .box-check.no { opacity: 0.35; }
+  .gfoot { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-top: var(--border-width) solid var(--color-border); padding: var(--space-3) var(--space-3) 0; }
+  .found-mark { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-left: var(--border-width-strong) solid var(--color-status-waiting); padding: var(--space-2) var(--space-3); background: var(--color-surface-raised, var(--color-bg)); }
+  .kv { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
+  .state { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) minmax(0, 72px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
+  .state + .state { border-top: var(--border-width) solid var(--color-border); }
+  .rv { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
+  @media (max-width: 1100px) {
+    .pick { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 80px); }
+    .pick .cat { display: none; }
+    .state { grid-template-columns: minmax(0, 1fr) minmax(0, 160px); }
+    .state .cost { display: none; }
+    .rv { grid-template-columns: minmax(0, 1fr); }
+    .rv .rv-detail { display: none; }
+    .gwrap, .glist, .rv { flex: none; }
+    .glist .scroll { flex: none; max-height: 40vh; }
+  }
+</style>
+</head>
+<body data-nav="gmail" data-ai-on>
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
+    <h1 class="title">Accounts</h1>
+    <span class="pill s-progress">In progress</span>
+  </header>
+
+  <nav class="tabs">
+    <span class="tab">Scan <span class="status s-done">Done</span></span>
+    <span class="tab active">Checklist <span class="status">90 of 142</span></span>
+    <span class="tab">Guides <span class="status">29 to find</span></span>
+    <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
+    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  </nav>
+
+  <div class="help">
+    <div class="grow">
+      <div class="help-title">About the checklist</div>
+      <p class="help-body">Change the email on each service yourself, then mark what you did. Groups, the order, and the task tags are a suggestion: change any of them.</p>
+    </div>
+    <span class="help-hide">Hide</span>
+  </div>
+
+  <div class="panel tight hstack mb-4" style="gap: var(--space-2) var(--space-5); flex-wrap: wrap">
+    <div class="progress" style="width: 300px"><span class="s-done" style="width: 45%"></span><span class="soft" style="width: 6%"></span><span class="soft" style="width: 4%"></span><span class="faint" style="width: 8%"></span></div>
+    <span class="small status s-done">Done 64</span>
+    <span class="small secondary">Unsubscribe 9</span>
+    <span class="small secondary">Delete account 6</span>
+    <span class="small secondary">Skipped 11</span>
+    <span class="small strong">To do 52</span>
+    <span class="small hstack tight" style="flex-basis: 100%; gap: var(--space-2)"><span class="secondary">29 services have no guide.</span><span class="accent-text">Find guides</span><span class="muted push">Hide</span></span>
+  </div>
+
+  <div class="split">
+    <section class="panel tight fill">
+      <div class="hstack tight">
+        <span class="select">All categories</span>
+        <span class="select">To do</span>
+        <span class="btn small push" title="Reorder" aria-label="Reorder"><span class="i i-arrow-up-down"></span></span>
+      </div>
+
+      <div class="group-head"><span class="chev"></span>Finance · Suggested first<span class="count">3</span></div>
+      <div class="rows bordered">
+        <div class="row compact open"><div class="grow"><div class="row-title">Chase</div><div class="row-detail">Sign-up and statement mail. Your own guide</div><div class="row-tag">Change email suggested</div></div><span class="row-trail">To do</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Wise</div><div class="row-detail">Receipts</div><div class="row-tag">Change email suggested</div></div><span class="row-trail">To do</span></div>
+        <div class="row compact"><div class="grow"><div class="row-title">Visa card rewards</div><div class="row-detail">Newsletter and sign-up mail</div><div class="row-tag">Unsubscribe suggested</div></div><span class="row-trail">To do</span></div>
+      </div>
+
+      <div class="group-head"><span class="chev closed"></span>Government<span class="count">2</span></div>
+
+      <div class="group-head"><span class="chev"></span>Unsorted<span class="count">1</span></div>
+      <div class="rows bordered">
+        <div class="row compact"><div class="grow"><div class="row-title">Riverside Climbing</div><div class="row-detail">Sign-up mail. No guide yet.</div></div><span class="row-trail">To do</span></div>
+      </div>
+
+      <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a service</a>
+    </section>
+
+    <section class="panel tight fill">
+      <div class="hstack tight">
+        <h2 class="h2">Chase</h2>
+        <span class="pill">Finance</span>
+        <span class="small accent-text caret">Change category </span>
+        <span class="small accent-text push hstack tight" style="gap: var(--space-1)"><span class="i i-pencil"></span>Edit guide</span>
+      </div>
+
+      <div class="inset hstack tight mt-3 small">
+        <span class="strong">Why it is on your list</span>
+        <span class="secondary">214 messages · 2019–2025 · sign-up, statement</span>
+        <span class="chip push">chase.com</span>
+        <span class="chip">+2</span>
+      </div>
+
+      <div class="guide mt-2">
+        <nav class="task-tabs">
+          <span class="tab active">Change email<span class="suggested">Suggested</span></span>
+          <span class="tab">Other emails</span>
+          <span class="tab">Unsubscribe</span>
+          <span class="tab">Delete account</span>
+          <span class="add hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a task</span>
+        </nav>
+        <div class="found-mark small" style="border-left-color: var(--color-accent)">
+          <span class="strong">Your own guide</span>
+          <span class="seg push"><span class="on">Mine</span><span>Ours</span><span>Found</span></span>
+        </div>
+        <div class="hstack small" style="padding: var(--space-2) var(--space-3); gap: var(--space-3); flex-wrap: wrap">
+          <span class="secondary">A guide found on 13 Nov 2026 is here too, not checked yet. Yours is shown first.</span>
+          <span class="accent-text push">Use our guide</span>
+        </div>
+        <div class="guide-sec">
+          <div class="guide-head"><span class="chev"></span>Where I changed it</div>
+          <div class="guide-body">
+            <p>chase.com › Profile &amp; settings › Contact info, then the alerts page too.</p>
+            <div class="hstack"><span class="btn small out">Contact info </span><span class="btn small out">Security settings </span></div>
+          </div>
+        </div>
+        <div class="guide-sec">
+          <div class="guide-head"><span class="chev"></span>Steps</div>
+          <ol class="guide-body">
+            <li class="hstack"><span class="badge">1</span>Sign in and open Profile &amp; settings.</li>
+            <li class="hstack"><span class="badge">2</span>Choose Contact info, then Email address.</li>
+            <li class="hstack"><span class="badge">3</span>Enter you@proton.example.net and confirm the code Chase sends there.</li>
+          </ol>
+        </div>
+        <div class="guide-sec">
+          <div class="guide-head"><span class="chev"></span>If the code does not arrive</div>
+          <ol class="guide-body">
+            <li class="hstack"><span class="badge">1</span>Look in Spam at the new address.</li>
+            <li class="hstack"><span class="badge">2</span>Wait ten minutes, then choose Send a new code.</li>
+          </ol>
+        </div>
+        <p class="small muted" style="padding: var(--space-2) var(--space-3)">A guide you wrote by hand has no sources.</p>
+      </div>
+
+      <div class="label pin">What did you do?</div>
+      <div class="choices">
+        <span class="btn selected">To do</span>
+        <span class="btn">Changed the email</span>
+        <span class="btn">Unsubscribed</span>
+        <span class="btn">Delete account instead</span>
+        <span class="btn">Skip</span>
+      </div>
+
+      <div class="hstack divider" style="padding-top: var(--space-3)">
+        <span class="small muted">Marking a status does not sign in to Chase or send mail.</span>
+        <span class="btn push">Next: Wise<span class="i i-chevron-right"></span></span>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

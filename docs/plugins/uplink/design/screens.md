@@ -77,11 +77,6 @@ The plugin opens on an overview of four parts (Prepare, Move, Accounts, Finish).
 
 The Guides tab (GM-35 to GM-41), added 2026-11-13. AI is on in every frame here, with the panel closed. Settings for Claude (APP-44) is an app frame.
 
-Not drawn yet:
-
-- Add to shipped catalog in a developer build (GM-41).
-- The Mine, Ours, and Found switch on a tab with the user's own guide (GM-38).
-- The editor stepping through ticked guides (GM-40).
 
 | Frame | Stories | Reach | What it shows |
 | --- | --- | --- | --- |
@@ -93,6 +88,9 @@ Not drawn yet:
 | `gm-guides-review` | GM-40 | none, 37: the Guides tab is built in chunk 37, after its Step 3 | Review: found guides not checked yet, by run.<br>• Ticks, Mark checked, Edit 3, and Discard<br>• A row's warning, such as a source off the service's domains<br>• The open guide with its mark and sources; no guide of ours to compare |
 | `gm-guides-no-claude` | GM-35, APP-44 | none, 37: the Guides tab is built in chunk 37, after its Step 3 | The Guides tab with AI on and Claude not connected.<br>• Says so, with Open Settings<br>• The services with no guide, with no ticks |
 | `gm-accounts-found` | GM-35, GM-38 | none, 37: the Guides tab is built in chunk 37, after its Step 3 | The checklist with Chase open on a guide found by a check.<br>• The nudge under progress: 29 have no guide, Find guides, Hide<br>• The mark: found on a date, not checked yet, with Found and Ours<br>• Mark checked, Edit, and Discard; ours was checked Nov 2025<br>• The row says a newer guide was found |
+| `gm-guides-edit` | GM-40, GM-31 | none, 37: the Guides tab is built in chunk 37, after its Step 3 | Edit on 3 ticked guides: the editor on the first.<br>• Editing 1 of 3, the service, its task, and when it was found<br>• Saving marks it checked<br>• Back, Stop editing, Skip, and Save and next |
+| `gm-guides-ship` | GM-41 | none, 37: the Guides tab is built in chunk 37, after its Step 3 | Add to shipped catalog, in a developer build.<br>• The file path in the repository copy; nothing is committed<br>• The file now and after, side by side<br>• What is written and what never is<br>• Cancel and Write chase.toml |
+| `gm-accounts-found-mine` | GM-38, GM-31 | none, 37: the Guides tab is built in chunk 37, after its Step 3 | Chase with the user's own guide and a found guide.<br>• Mine, Ours, and Found, with Mine shown first<br>• A line that a found guide is here, not checked yet<br>• Use our guide; a hand-written guide has no sources |
 
 ## Finish
 

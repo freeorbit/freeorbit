@@ -578,7 +578,7 @@ Acceptance:
 - Review lists every found guide not checked yet, newest run first, grouped by run with its date and spend. Each row shows the service, the task, how many steps and sources, and any warning, such as a source not on the service's domains.
 - Opening a row shows the guide beside our guide for that tab, if we have one, with its sources. The checklist is not opened.
 - I can tick rows, or all in a run, then Mark checked or Discard. Discard asks first, and says how many go.
-- Edit opens the ticked guides one after another in the guide editor (GM-31), with Next and Back, and Save marks each one checked.
+- Edit opens the ticked guides one after another in the guide editor (GM-31). Save and next saves one, marks it checked, and opens the next. Skip opens the next and leaves that one as it was. Back opens the one before. Stop editing goes back to Review.
 - Review is a view, not a gate. A guide in Review already shows on its service (GM-38).
 - An empty Review says there is nothing to check.
 
