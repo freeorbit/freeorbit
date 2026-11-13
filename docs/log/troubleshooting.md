@@ -144,6 +144,15 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Code review
 
+### Narrow pictures with the stress look fail with "sh is not a function"
+
+2026-11-13. Fixed in kit v0.48.2.
+
+- **Symptom.** `npx wf screens <names>` failed every screen at its narrow-stress picture: `page …-narrow-stress.png: sh is not a function`, with the `.part0.png` and `.part1.png` files left behind.
+- **Cause.** The kit's page stitching calls the driver's `sh` to join the parts, and the Tauri driver passes none.
+- **Fix.** Kit v0.48.2 joins the parts with the kit's own `sh`.
+- **Check.** `npx wf screens gm-accounts --narrow --stress` writes `gm-accounts-narrow-stress.png`.
+
 ### `wf done chunk` still says "run or defer the code review at HEAD" after a deferral
 
 2026-11-13. Workaround, kit v0.48.0.

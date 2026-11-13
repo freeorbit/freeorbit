@@ -109,7 +109,7 @@ pub fn today_for(name: &str) -> Option<&'static str> {
     test_data_plugins()
         .into_iter()
         .find(|plugin| (plugin.scenarios)().iter().any(|s| s.name == name))
-        .and_then(|plugin| plugin.scenario_today)
+        .and_then(|plugin| (plugin.scenario_today)(name))
 }
 
 pub fn find(name: &str) -> Option<Scenario> {

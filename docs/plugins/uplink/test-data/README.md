@@ -30,7 +30,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [move.md](move.md) | Move mail, contacts, and calendar | D06, D07, D08 | GM-07, GM-08, GM-09, GM-10, GM-12, GM-13, GM-19 |
 | [provider.md](provider.md) | Choose a provider, Set up the new account | D12, D13 | GM-03, GM-04, GM-06, GM-24 |
 | [retire.md](retire.md) | Retire Gmail | D15 | GM-22, GM-23 |
-| [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | D23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34 |
+| [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | D23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34, GM-39 |
 <!-- /areas -->
 
 ## Datasets
@@ -51,6 +51,7 @@ Rules are tables with an ID and a category, in the file they belong to: [core.md
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-13, 38c2.** The screens and tests moved to D23 and D24, and D16, D19, D20, and D21 retired. Four refreshes added the no-model, ask-each-time, no-tools, and mine-over-ours states; S9 and S10 became Facebook and GitHub; R-89 to R-93 (D-GM-092). GM-05, GM-16, GM-28 to GM-31, GM-39.
 - **2026-11-13, 38c.** Guided account updates, Optional assistant, and Find guides in bulk drawn fresh as the `updates/`, `assistant/`, and `guides-tab/` folders: D23 to D26, R-67 to R-88, and 24 answers (D-GM-087 to D-GM-091). D23 and D24 are built beside D10, D16, and D19 to D21, which 38c2 retires. GM-05, GM-16 to GM-18, GM-27 to GM-31, GM-33 to GM-41.
 - **2026-11-13, later.** Chunk 38b: core.md's and formats.md's rules drawn fresh as tables, R-19 to R-66, accepted by Ken by category (D-GM-086). R-01 to R-18 retire as 38c to 38e redraw their files.
 - **2026-11-13.** The Guides tab and Claude. New guides-tab/ folder with D22, one short file per part and topic; D16 gains the Claude path; core.md gains the Claude stub's sources. Rules proposed, waiting for Ken. GM-16, GM-29, GM-35 to GM-41.

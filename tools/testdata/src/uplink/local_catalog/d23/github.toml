@@ -1,0 +1,34 @@
+# D23 catalog v1, S10, seed 20261028. It names Delete account, which is never suggested. The second domain and the address are never in D23's mail (R-69).
+
+id = "github"
+name = "GitHub"
+category = "work"
+domains = ["github.com", "github-notices.test"]
+addresses = ["dlph-d23-unused-10@github.com"]
+
+checked = "2025-12-01"
+suggested = "delete-account"
+
+[[source]]
+label = "Change your primary email"
+address = "https://help.github.invalid/DLPH-D23-SOURCE-10/email"
+
+[[section]]
+heading = "Steps"
+steps = ["Open Settings, then Emails.", "Add the new address.", "Make it primary and verify it. DLPH-D23-OUR-10-1"]
+
+[[task]]
+id = "other-emails"
+checked = "2025-12-01"
+
+[[task.source]]
+label = "Backup email"
+address = "https://help.github.invalid/DLPH-D23-SOURCE-11/backup"
+
+[[task.section]]
+heading = "Backup address"
+text = "A backup address gets security notices. DLPH-D23-OUR-10-2"
+
+[[task.section.link]]
+label = "Backup email DLPH-D23-LINK-101"
+address = "https://help.github.invalid/backup"

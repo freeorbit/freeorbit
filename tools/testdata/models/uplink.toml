@@ -30,12 +30,7 @@ Both have a free plan and no ads. **Tuta** encrypts more of each mail. **Proton 
 contains = ["How long does a Takeout take?"]
 reply = "Google builds it in the background. A small mailbox can take minutes, and a large one can take a day or more. Google emails you when it is ready."
 
-# gm-accounts-ai: what the search finds for PayPal, and the pages it reads.
-[[search]]
-contains = ["PayPal"]
-text = "PayPal Help: change your email address. https://www.paypal.test/help/change-email\nPayPal: Login and security. https://www.paypal.com/myaccount/security\nPayPal community: updating your login email. https://community.paypal-help.test/login-email"
-
-# gm-confirm-replace-guide: Netflix, where the user already wrote a guide.
+# gm-accounts-ai: what the search finds for Netflix, and the page it reads.
 [[search]]
 contains = ["Netflix"]
 text = "Netflix Help: change your email. https://help.netflix.test/change-email"
@@ -44,30 +39,14 @@ text = "Netflix Help: change your email. https://help.netflix.test/change-email"
 contains = ["netflix"]
 text = "Open Account, then Membership, then Email. Enter the new address and confirm it."
 
-[[page]]
-contains = ["paypal"]
-text = "Settings, then Login and security, then Email. Add the new address, confirm it from the mail PayPal sends, then make it primary."
-
-# gm-accounts-ai and gm-confirm-replace-guide: a guide proposal from the pages read.
-[[answer]]
-contains = ["Reply with one JSON object", "Service: PayPal"]
-reply = '''
-{"sections":[
- {"heading":"Where to change it","text":"Settings, then Login and security.","links":[
-  {"label":"Login and security","address":"https://www.paypal.com/myaccount/security"},
-  {"label":"Help with your email","address":"https://community.paypal-help.test/login-email"}]},
- {"heading":"Steps","steps":["Sign in and open Settings.","Choose Login and security, then Email.","Add the new address and confirm it from the mail sent there.","Make the new address primary."]},
- {"heading":"If the mail does not arrive","steps":["Look in Spam at the new address.","Wait ten minutes, then send it again."]}],
- "sources":[{"label":"PayPal Help: change your email address","address":"https://www.paypal.test/help/change-email"}]}
-'''
-
-# gm-accounts-ai-why: Explain why it was flagged, on one row.
+# gm-accounts-ai-why: Explain why it was flagged, on Key Locker in gmail-ask-why.
 [[answer]]
 contains = ["Explain why it was flagged"]
 reply = "This service is here because mail came from it to this address, and it looks like a sign-up. That usually means an account tied to this address.\n\nIf you no longer use it, you can mark it Skipped or Delete. If it is in the wrong group, use Change category."
 
-# D24 asst-find-mixed (GM-29): Check on S1 in gmail-ask-guides, keyed on D23's
-# mailer.netflix.com so D17's Netflix keeps the answer below. Links per R-76 and R-77.
+# D24 asst-find-mixed (GM-29), and gm-accounts-ai: Check on S1 in gmail-ask-guides,
+# keyed on D23's mailer.netflix.com so D17's Netflix keeps the answer below. Links per
+# R-76 and R-77.
 [[answer]]
 contains = ["Reply with one JSON object", "Service: Netflix", "mailer.netflix.com"]
 reply = '''
@@ -87,6 +66,7 @@ reply = '''
  "sources":[{"label":"Netflix Help: change your email","address":"https://help.netflix.test/change-email"}]}
 '''
 
+# D17's Netflix, which has no mailer.netflix.com.
 [[answer]]
 contains = ["Reply with one JSON object", "Service: Netflix"]
 reply = '''
@@ -97,12 +77,13 @@ reply = '''
  "sources":[{"label":"Netflix Help: change your email","address":"https://help.netflix.test/change-email"}]}
 '''
 
-# D24 asst-draft (GM-30): gmail-ask-notify's note, edited once with this marker.
+# D24 asst-draft (GM-30), and gm-accounts-tell-draft: gmail-ask-notify's note, edited
+# once with this marker.
 [[answer]]
 contains = ["Write the text now.", "DLPH-D24-NOTE-1"]
 reply = "Hi,\n\nI have a new email address. I am moving from mara.lindqvist@gmail.test to mara.lindqvist@newmail.example.net, so please write to me there from now on. DLPH-D24-REPLY-2\n\nThanks,"
 
-# gm-accounts-tell-draft: the note to contacts, with both addresses kept.
+# The note to contacts as the template has it, with both addresses kept.
 [[answer]]
 contains = ["Write the text now.", "moved to a new email address"]
 reply = "Hi,\n\nJust a quick note to say I have a new email address. I am leaving mara.lindqvist@gmail.test and moving to mara.lindqvist@newmail.example.net, so please update your contacts and write to me there.\n\nAnything sent to the old address will reach me for a while, but the new one is best from now on.\n\nThanks,"
@@ -157,7 +138,8 @@ reply = '''
   {"label":"Contact details","address":"https://harbour-clinic.test/DLPH-D24-PAGE-2/contact"}]}
 '''
 
-# asst-check-bank (GM-29): Check on S2's Change email, where the user's own guide is.
+# asst-check-bank (GM-29), and gm-confirm-replace-guide: Check on S2's Change email,
+# where the user's own guide is.
 [[search]]
 contains = ["Northbank"]
 text = "Northbank help: contact details. https://help.northbank.test/DLPH-D24-PAGE-6/contact\nNorthbank help: codes. https://northbank.test/DLPH-D24-PAGE-7/codes"
@@ -206,4 +188,31 @@ reply = '''
  {"heading":"Close loyalty card","steps":["Open Settings, then Rewards.","Choose Close card and confirm. DLPH-D24-REPLY-8"],"links":[
   {"label":"Rewards","address":"https://help.etsy.com/DLPH-D24-PAGE-8/rewards"}]}],
  "sources":[{"label":"Etsy help: rewards","address":"https://help.etsy.com/DLPH-D24-PAGE-8/rewards"}]}
+'''
+
+# asst-check-etsy (GM-29, GM-31), and gm-confirm-replace-guide: Check on S5's Change
+# email in gmail-ask-guides-mine-over-ours, where the user's own sections sit over our
+# shipped guide. Four steps, one changed from ours; the link on etsy.com is never opened
+# (R-35). The page keys end in a slash, so PAGE-9 never answers for PAGE-90.
+[[search]]
+contains = ["Etsy", "change account email address"]
+text = "Etsy help: change your email. https://help.etsy.com/DLPH-D24-PAGE-9/change-email\nEtsy help: security codes. https://help.etsy.com/DLPH-D24-PAGE-90/codes"
+
+[[page]]
+contains = ["DLPH-D24-PAGE-9/"]
+text = "DLPH-D24-PAGE-9 Open Account settings, enter the new address in the Email section, and confirm with the code."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-90/"]
+text = "DLPH-D24-PAGE-90 The security code goes to the email address currently on file."
+
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Etsy", "Task: Change email"]
+reply = '''
+{"sections":[
+ {"heading":"Change your email","steps":["On Etsy.com, open your account menu and select Account settings.","Scroll to the Email section and enter the new address in the change-email form.","Click the button to change the email.","Enter the security code from your current email, then submit it. DLPH-D24-REPLY-9"],"links":[
+  {"label":"Account settings","address":"https://www.etsy.com/your/account"}]}],
+ "sources":[
+  {"label":"Etsy help: change your email","address":"https://help.etsy.com/DLPH-D24-PAGE-9/change-email"},
+  {"label":"Etsy help: security codes","address":"https://help.etsy.com/DLPH-D24-PAGE-90/codes"}]}
 '''

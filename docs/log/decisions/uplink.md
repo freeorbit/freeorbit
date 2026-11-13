@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-092 | 2026-11-13 | Our guide was updated needs a newer shipped guide with changed sections. Ask each time asks per tool call; declining acts as not allowed. Replies over 256 KB are refused. | Ken accepted the 38c2 refresh's recommended answers, 2026-11-13. | active |
 | D-GM-091 | 2026-11-13 | Days compare in the user's zone; the same day 12 months back is not stale. Discarded found guides return to Find new; flagged unchecked ones stay in Review. | Ken accepted the 38c test-data draft's recommended answer, 2026-11-13. | active |
 | D-GM-090 | 2026-11-13 | Add to shipped catalog writes my category and only the guide's own link and source domains; everyday builds compile none of it. Own domains include subdomains, not unseen catalog ones. | Ken accepted the 38c test-data draft's recommended answer, 2026-11-13. | active |
 | D-GM-089 | 2026-11-13 | With Claude, a non-https link drops the guide; the 3-page limit is only for the user's own tools. Truncated replies fail one service; a run is Find or Check. | Ken accepted the 38c test-data draft's recommended answer, 2026-11-13. | active |

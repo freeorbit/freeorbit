@@ -305,6 +305,7 @@ Acceptance:
 - They are still there after pause, restart, and an app update (APP-20).
 - If a plugin update brings a newer guide for a tab where I wrote my own, mine stays. A note says our guide was updated, with View and Use our guide. View shows our guide in place of mine, read-only, with Back to yours. The note stays until I choose Use our guide or save mine. Cancel does not clear it.
 - The step finishes with AI off.
+- "Our guide was updated" shows only when the shipped guide is newer and its sections differ from the guide mine was saved against (added 2026-11-13, D-GM-092).
 
 ### GM-32. Add a service the scan missed
 
@@ -503,6 +504,8 @@ Acceptance:
 - With Claude as the model, Find and Check follow GM-37's rules: pages only from the service's own domains, and a guide that fails its checks is dropped (added 2026-11-13, D-GM-083).
 - With Claude, a guide with a non-https link is dropped; with another model only that link is left out (added 2026-11-13, D-GM-089).
 - The limit of 3 pages read is for my own tools; with Claude, the run's cap limits what it reads (added 2026-11-13, D-GM-089).
+- With Ask each time, each tool call asks when its text is known: the search, then each page to read. Declining goes on as for that tool not allowed (added 2026-11-13, D-GM-092).
+- A reply over 256 KB (262,144 bytes) is refused with a message and saves nothing, for every model, Claude too (added 2026-11-13, D-GM-092).
 
 ### GM-30. Draft the notification
 

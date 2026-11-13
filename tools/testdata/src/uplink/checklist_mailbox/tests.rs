@@ -321,16 +321,16 @@ fn each_v1_guide_has_its_shape_and_v2_changes_three_things() {
         .filter(|service| v2.get(&service.id) != Some(service))
         .map(|service| service.id.as_str())
         .collect();
-    assert_eq!(changed, ["northbank", "harbour-clinic", "linkedin"]);
+    assert_eq!(changed, ["northbank", "harbour-clinic", "facebook"]);
     assert_ne!(
         v1.get("northbank").unwrap().sections,
         v2.get("northbank").unwrap().sections
     );
     assert!(v1.get("harbour-clinic").unwrap().sections.is_empty());
     assert!(!v2.get("harbour-clinic").unwrap().sections.is_empty());
-    assert_eq!(v1.get("linkedin").unwrap().suggested, None);
+    assert_eq!(v1.get("facebook").unwrap().suggested, None);
     assert_eq!(
-        v2.get("linkedin").unwrap().suggested,
+        v2.get("facebook").unwrap().suggested,
         Some(TaskId::Unsubscribe)
     );
     assert!(matches!(

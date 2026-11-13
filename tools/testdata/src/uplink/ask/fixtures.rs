@@ -2,7 +2,8 @@
 //! (GM-29). Each is a stand-in script, in the shape of `models/uplink.toml`,
 //! to load in `gmail-ask-guides` in place of the D24 lines it names. The
 //! Claude ones (`asst-claude-key-401`, `asst-claude-four-pages`) wait for the
-//! Claude stand-in of chunk 37a.
+//! Claude stand-in of chunk 37a. `asst-ask-closed` and `asst-ask-twice` are
+//! typed at `gmail-ask-guides-ask`, so they have no file.
 
 use std::path::Path;
 
@@ -83,20 +84,61 @@ reply = '''
 '''
 ";
 
-/// A 2 MB reply with 500 steps, each long, for S4.
-fn huge_reply() -> String {
-    let filler = "Read the portal page and follow it. ".repeat(120);
-    let steps: Vec<String> = (1..=500)
-        .map(|n| format!("\"Step {n}. {filler}DLPH-D24-REPLY-HUGE-{n}\""))
+/// The model-reply limit (R-92), as core's `MAX_REPLY_BYTES` in
+/// `crates/core/src/ai/chat.rs`: the bytes of reply text the stub sends.
+pub(crate) const REPLY_LIMIT: usize = 256 * 1024;
+
+/// A proposal for S4 of exactly `bytes` bytes: 500 steps marked `tag`, in
+/// ten sections of 50, which the plugin keeps whole. The last step is padded
+/// to the size.
+fn sized_reply(bytes: usize, tag: &str) -> String {
+    let filler = "Read the portal page and follow it. ".repeat(13);
+    let source = ",\"sources\":[{\"label\":\"Patient portal help\",\"address\":\"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal\"}]}";
+    let mut steps: Vec<String> = (1..=500)
+        .map(|n| format!("Step {n}. {filler}DLPH-D24-REPLY-{tag}-{n}"))
         .collect();
-    let reply = format!(
-        "{{\"sections\":[{{\"heading\":\"Steps\",\"steps\":[{}]}}],\"sources\":[{{\"label\":\"Patient portal help\",\"address\":\"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal\"}}]}}",
-        steps.join(",")
-    );
-    answer(
-        "Fixture asst-huge-reply (GM-29, GM-31). Find on S4: a 2 MB reply with 500 steps, shown whole; Save keeps every step.",
+    let text = |steps: &[String]| {
+        let sections: Vec<String> = steps
+            .chunks(50)
+            .enumerate()
+            .map(|(part, chunk)| {
+                let quoted: Vec<String> = chunk.iter().map(|step| format!("\"{step}\"")).collect();
+                format!(
+                    "{{\"heading\":\"Part {}\",\"steps\":[{}]}}",
+                    part + 1,
+                    quoted.join(",")
+                )
+            })
+            .collect();
+        format!("{{\"sections\":[{}]{source}", sections.join(","))
+    };
+    let short = bytes.saturating_sub(text(&steps).len());
+    if let Some(last) = steps.last_mut() {
+        last.push_str(&".".repeat(short));
+    }
+    text(&steps)
+}
+
+/// A script whose reply is `reply` exactly, with no line end after it.
+fn exact_answer(comment: &str, contains: &str, reply: &str) -> String {
+    format!("# {comment}\n\n[[answer]]\n{contains}\nreply = '''\n{reply}'''\n")
+}
+
+/// `asst-huge-reply`: one byte over the limit, with 500 steps.
+fn huge_reply() -> String {
+    exact_answer(
+        "Fixture asst-huge-reply (GM-29, R-92). Find on S4: a reply of 256 KB plus one byte, with 500 steps. Refused with a message; no proposal and no Save; mine, ours, and the status unchanged.",
         CLINIC_FIND,
-        &reply,
+        &sized_reply(REPLY_LIMIT + 1, "HUGE"),
+    )
+}
+
+/// `asst-reply-at-limit`: exactly the limit, with 500 steps.
+fn reply_at_limit() -> String {
+    exact_answer(
+        "Fixture asst-reply-at-limit (GM-29, GM-31, R-92). Find on S4: a reply of exactly 256 KB, with 500 steps. Shown as a proposal; Save keeps every step.",
+        CLINIC_FIND,
+        &sized_reply(REPLY_LIMIT, "LIMIT"),
     )
 }
 
@@ -173,6 +215,7 @@ pub fn scripts() -> Vec<(&'static str, String)> {
         ),
         ("asst-unread-source.toml", UNREAD_SOURCE.to_owned()),
         ("asst-huge-reply.toml", huge_reply()),
+        ("asst-reply-at-limit.toml", reply_at_limit()),
         ("asst-save-restart.toml", SAVE_RESTART.to_owned()),
     ]
 }
@@ -204,10 +247,25 @@ mod tests {
     }
 
     #[test]
-    fn the_huge_reply_is_two_megabytes_of_500_steps() {
-        let text = super::huge_reply();
-        assert!(text.len() >= 2_000_000, "{}", text.len());
-        assert!(text.contains("DLPH-D24-REPLY-HUGE-500"));
-        assert!(!text.contains("DLPH-D24-REPLY-HUGE-501"));
+    fn the_two_limit_replies_are_one_byte_apart_with_500_steps_each() {
+        for (name, bytes, tag) in [
+            ("asst-huge-reply.toml", super::REPLY_LIMIT + 1, "HUGE"),
+            ("asst-reply-at-limit.toml", super::REPLY_LIMIT, "LIMIT"),
+        ] {
+            let text = super::scripts()
+                .into_iter()
+                .find(|(file, _)| *file == name)
+                .unwrap()
+                .1;
+            let reply = &Script::parse(&text).unwrap().answers[0].reply;
+            assert_eq!(reply.len(), bytes, "{name} (R-92)");
+            let parsed: serde_json::Value = serde_json::from_str(reply).unwrap();
+            let sections = parsed["sections"].as_array().unwrap();
+            assert_eq!(sections.len(), 10);
+            for section in sections {
+                assert_eq!(section["steps"].as_array().unwrap().len(), 50);
+            }
+            assert!(reply.contains(&format!("DLPH-D24-REPLY-{tag}-500")));
+        }
     }
 }

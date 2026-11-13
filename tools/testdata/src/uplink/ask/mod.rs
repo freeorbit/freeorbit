@@ -1,23 +1,32 @@
 //! The `gmail-ask-` states of `assistant/states.md` (D24; GM-05, GM-28,
 //! GM-29, GM-30): states that already exist, with AI on and the stand-in
-//! model answering D24's scripts from `models/uplink.toml`. `gmail-ask-claude`
-//! needs the Claude stand-in, which chunk 37a builds, so it is not here.
+//! model answering D24's scripts from `models/uplink.toml`, and two with AI
+//! on and no model at all. `gmail-ask-guides-ask` and
+//! `gmail-ask-guides-no-tools` are `gmail-ask-guides` with its tools on Ask
+//! each time, and with no tool server. `gmail-ask-guides-mine-over-ours` is
+//! `gmail-ask-guides` with the user's own sections on S5's Change email, saved
+//! over our shipped Etsy guide as it still is, so no "Our guide was updated"
+//! note shows. `gmail-ask-claude` needs the Claude stand-in, which chunk 37a
+//! builds, so it is not here.
 
 pub mod fixtures;
 
 use freeorbit_core::ai::tool_uses::ToolPermission;
 use freeorbit_core::{Core, CoreError};
-use freeorbit_uplink as gmail;
+use freeorbit_uplink::{self as gmail, GuideBody, GuideLink, GuideSection, OwnGuide};
 
 use crate::scenarios::Scenario;
 use crate::stand_in;
+use crate::uplink::frame_states::provider_picked;
 use crate::uplink::journey_states::notify_ready;
-use crate::uplink::scenarios::{gmail_provider_chosen, scan_complete};
-use crate::uplink::updates::own_guides;
+use crate::uplink::scenarios::scan_complete;
+use crate::uplink::updates::{own_guides, ETSY};
 
 const UPLINK: &str = freeorbit_uplink::ID;
 /// The line `gmail-ask-notify` adds to the note, which `asst-draft` is keyed on.
 pub const NOTE_EDIT: &str = "Ich bin umgezogen. DLPH-D24-NOTE-1";
+/// The canary in S5's own Change email, which no request may hold (R-21, R-29).
+pub const OWN_CANARY: &str = "DLPH-D24-CANARY-OWN-1";
 
 pub fn all() -> Vec<Scenario> {
     vec![
@@ -25,7 +34,7 @@ pub fn all() -> Vec<Scenario> {
             name: "gmail-ask-providers",
             about: "As gmail-provider-chosen, with AI on and the stand-in model answering D24's scripts. Type \"Which one should I pick?\" for asst-compare.",
             states: &["gmail-ask-providers"],
-            build: |core| with_model(core, gmail_provider_chosen),
+            build: |core| with_model(core, provider_picked),
         },
         Scenario {
             name: "gmail-ask-why",
@@ -38,6 +47,36 @@ pub fn all() -> Vec<Scenario> {
             about: "As gmail-updates-own-guides, with AI on, the stand-in model, and its search and page reader connected and allowed for Uplink. The app shows the shipped catalog.",
             states: &["gmail-ask-guides"],
             build: ask_guides,
+        },
+        Scenario {
+            name: "gmail-ask-guides-ask",
+            about: "As gmail-ask-guides, with the search and page reader connected and set to ask each time for Uplink, not allowed. Find on Harbour Clinic asks before the search runs.",
+            states: &["gmail-ask-guides-ask"],
+            build: ask_guides_ask,
+        },
+        Scenario {
+            name: "gmail-ask-guides-mine-over-ours",
+            about: "As gmail-ask-guides, and Etsy's Change email holds the user's own sections, two steps and one link button, saved over our shipped guide as it still is, so no \"Our guide was updated\" note shows. Check on Etsy answers asst-check-etsy.",
+            states: &["gmail-ask-guides-mine-over-ours"],
+            build: mine_over_ours,
+        },
+        Scenario {
+            name: "gmail-ask-guides-no-tools",
+            about: "As gmail-updates-own-guides, with AI on and the stand-in model. No tool server is connected, so Find says no tool is connected. The panel is closed.",
+            states: &["gmail-ask-guides-no-tools"],
+            build: |core| with_model(core, own_guides),
+        },
+        Scenario {
+            name: "gmail-ask-providers-no-model",
+            about: "As gmail-provider-chosen, with AI on and no model connected: no stand-in model and no Claude stand-in. Proton Mail is picked, and the panel is closed.",
+            states: &["gmail-ask-providers-no-model"],
+            build: |core| without_model(core, provider_picked),
+        },
+        Scenario {
+            name: "gmail-ask-why-no-model",
+            about: "As gmail-scan-complete, with AI on and no model connected: no stand-in model and no Claude stand-in. The panel is closed, so asking sends nothing.",
+            states: &["gmail-ask-why-no-model"],
+            build: |core| without_model(core, scan_complete),
         },
         Scenario {
             name: "gmail-ask-notify",
@@ -53,6 +92,13 @@ fn with_model(core: &Core, base: fn(&Core) -> Result<(), CoreError>) -> Result<(
     stand_in::point_at(core)
 }
 
+/// AI on with nothing to answer: no model, no stand-in, and no tool server.
+fn without_model(core: &Core, base: fn(&Core) -> Result<(), CoreError>) -> Result<(), CoreError> {
+    base(core)?;
+    core.set_assistant_on(true)?;
+    Ok(())
+}
+
 /// Both tool lines allowed for Uplink, so Find and Check run without asking (R-75).
 fn ask_guides(core: &Core) -> Result<(), CoreError> {
     with_model(core, own_guides)?;
@@ -60,6 +106,48 @@ fn ask_guides(core: &Core) -> Result<(), CoreError> {
     core.set_tool_use(UPLINK, "search-web", ToolPermission::Allow, None)?;
     core.set_tool_use(UPLINK, "read-page", ToolPermission::Allow, None)?;
     Ok(())
+}
+
+/// Both tool lines on Ask each time for Uplink, so each step asks first (R-93).
+fn ask_guides_ask(core: &Core) -> Result<(), CoreError> {
+    ask_guides(core)?;
+    core.set_tool_use(UPLINK, "search-web", ToolPermission::Ask, None)?;
+    core.set_tool_use(UPLINK, "read-page", ToolPermission::Ask, None)?;
+    Ok(())
+}
+
+/// S5's own Change email: two steps, one link button on a `.invalid` host,
+/// the canary, and no sources.
+pub fn etsy_own() -> OwnGuide {
+    OwnGuide::Sections {
+        sections: vec![GuideSection {
+            heading: "How I changed it".into(),
+            body: GuideBody::Steps {
+                steps: vec![
+                    "Open Account settings from the account menu.".into(),
+                    format!("Change the email and enter the code. {OWN_CANARY}"),
+                ],
+            },
+            links: vec![GuideLink {
+                label: "Account settings".into(),
+                address: "https://help.etsy.invalid/account".into(),
+            }],
+        }],
+        sources: Vec::new(),
+    }
+}
+
+/// Save S5's own Change email against the shipped catalog, so it is saved
+/// over our Etsy guide as it ships today.
+pub fn save_etsy_own(core: &Core) -> Result<(), CoreError> {
+    let ctx = core.context(UPLINK)?;
+    gmail::save_guide(&ctx, ETSY, "change-email", etsy_own())?;
+    Ok(())
+}
+
+fn mine_over_ours(core: &Core) -> Result<(), CoreError> {
+    ask_guides(core)?;
+    save_etsy_own(core)
 }
 
 fn ask_notify(core: &Core) -> Result<(), CoreError> {
@@ -113,6 +201,87 @@ mod tests {
     }
 
     #[test]
+    fn the_ask_state_asks_each_time_for_both_tools() {
+        let (_dir, core) = built("gmail-ask-guides-ask");
+        let servers = core.tool_servers().unwrap();
+        assert_eq!(servers.len(), 1);
+        assert_eq!(servers[0].address, crate::stand_in::TOOLS);
+        let uses = core.tool_uses(UPLINK).unwrap();
+        for id in ["search-web", "read-page"] {
+            let line = uses.iter().find(|line| line.id == id).unwrap();
+            assert_eq!(line.permission, ToolPermission::Ask, "{id}");
+            assert!(line.chosen.is_some(), "{id} finds the stub's tool");
+        }
+    }
+
+    #[test]
+    fn the_no_tools_state_has_the_model_and_no_tool_server() {
+        let (_dir, core) = built("gmail-ask-guides-no-tools");
+        assert!(core.tool_servers().unwrap().is_empty());
+        assert!(core.app_state().unwrap().assistant_on);
+        let ctx = core.context(UPLINK).unwrap();
+        let guide = gmail::service_guide(&ctx, crate::uplink::updates::NORTHBANK).unwrap();
+        assert!(guide.tab("change-email").unwrap().own.is_some());
+        let clinic = gmail::service_guide(&ctx, crate::uplink::updates::CLINIC).unwrap();
+        assert!(clinic
+            .tabs
+            .iter()
+            .all(|tab| tab.ours == gmail::OurTask::None));
+    }
+
+    #[test]
+    fn the_no_model_states_match_their_ai_off_base_and_reach_nothing() {
+        for (name, base) in [
+            ("gmail-ask-providers-no-model", "gmail-provider-chosen"),
+            ("gmail-ask-why-no-model", "gmail-scan-complete"),
+        ] {
+            let (dir, core) = built(name);
+            let (_base_dir, off) = crate::scenarios::build(base);
+            assert!(!off.app_state().unwrap().assistant_on, "{base}");
+            assert!(core.tool_servers().unwrap().is_empty(), "{name}");
+            let env = dir.path().join(crate::stand_in::TEST_ENV_FILE);
+            let env = std::fs::read_to_string(env).unwrap_or_default();
+            assert!(!env.contains("FREEORBIT_TEST_STAND_IN"), "{name}: {env}");
+            let ctx = core.context(UPLINK).unwrap();
+            let off_ctx = off.context(UPLINK).unwrap();
+            assert_eq!(
+                gmail::provider_choice(&ctx).unwrap().picked_id,
+                gmail::provider_choice(&off_ctx).unwrap().picked_id,
+                "{name}"
+            );
+            let rows = |ctx| {
+                gmail::scan_status(ctx, None)
+                    .unwrap()
+                    .services
+                    .into_iter()
+                    .map(|row| (row.organization, row.category_id, row.status))
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(rows(&ctx), rows(&off_ctx), "{name}");
+        }
+        let (_dir, core) = built("gmail-ask-providers-no-model");
+        let choice = gmail::provider_choice(&core.context(UPLINK).unwrap()).unwrap();
+        assert_eq!(choice.picked_id.as_deref(), Some("proton"));
+    }
+
+    #[test]
+    fn the_mine_over_ours_state_shows_mine_over_the_shipped_etsy_guide_with_no_note() {
+        let (_dir, core) = built("gmail-ask-guides-mine-over-ours");
+        let ctx = core.context(UPLINK).unwrap();
+        let etsy = gmail::service_guide(&ctx, crate::uplink::updates::ETSY).unwrap();
+        let tab = etsy.tab("change-email").unwrap();
+        assert_eq!(
+            tab.ours,
+            gmail::OurTask::Covered,
+            "R-90: our Etsy guide ships"
+        );
+        assert_eq!(tab.own, Some(super::etsy_own()));
+        assert!(!tab.ours_updated, "saved over ours as it still is");
+        let netflix = gmail::service_guide(&ctx, crate::uplink::updates::NETFLIX).unwrap();
+        assert!(netflix.tab("change-email").unwrap().own.is_none());
+    }
+
+    #[test]
     fn the_notify_state_keeps_the_edited_note() {
         let (_dir, core) = built("gmail-ask-notify");
         let tell = gmail::tell_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
@@ -156,6 +325,10 @@ mod tests {
         assert!(!d17.contains("DLPH-D24"));
         assert!(said(&facts("Odd Sender", "odd-sender.test", "Change email")).contains("..."));
         assert!(said(&facts("Etsy", "etsy.com", "Close loyalty card")).contains("Close card"));
+        let check: serde_json::Value =
+            serde_json::from_str(said(&facts("Etsy", "etsy.com", "Change email")).trim()).unwrap();
+        assert_eq!(check["sections"][0]["steps"].as_array().unwrap().len(), 4);
+        assert_eq!(check["sources"].as_array().unwrap().len(), 2);
         let draft = said(&format!("Write the text now.\n{NOTE_EDIT}"));
         assert!(draft.contains("mara.lindqvist@newmail.example.net"));
         for canary in ["DLPH-D23-CANARY", "DLPH-CANARY"] {

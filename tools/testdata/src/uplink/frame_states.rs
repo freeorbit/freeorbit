@@ -5,35 +5,18 @@
 use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::PluginError;
 use freeorbit_uplink as gmail;
-use gmail::{GuideBody, GuideLink, GuideSection, ItemState, MoveItem, OwnGuide};
+use gmail::{ItemState, MoveItem};
 
-use super::guides;
 use super::journey_states::small_with_provider;
-use super::local;
-use super::scenarios::scan_complete;
 use crate::scenarios::Scenario;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 const NEW_ADDRESS: &str = "mara.lindqvist@newmail.example.net";
 /// The provider the app cannot write to, so every write is a file the user imports (move.md rule).
 const FILE_PROVIDER: &str = "proton";
-/// The added task's name (guides.md rule: plain and invented).
-const ADDED_TASK: &str = "Move saved addresses";
 
 pub fn all() -> Vec<Scenario> {
     vec![
-        Scenario {
-            name: "gmail-guide-own-updated",
-            about: "Netflix holds the user's own Change email guide in three sections, our guide was updated since, and an added task holds two sections.",
-            states: &["gmail-guide-own-updated"],
-            build: guide_own_updated,
-        },
-        Scenario {
-            name: "gmail-guide-own-note",
-            about: "First Harbor Bank has no guide of ours, and the user pasted a note for Change email.",
-            states: &["gmail-guide-own-note"],
-            build: guide_own_note,
-        },
         Scenario {
             name: "gmail-provider-picked",
             about: "The small Takeout is read and Proton Mail is picked, still on Choose a provider. No address yet.",
@@ -89,105 +72,7 @@ fn refused(message: impl Into<String>) -> CoreError {
     PluginError::Other(message.into()).into()
 }
 
-fn section(heading: &str, body: GuideBody, links: Vec<GuideLink>) -> GuideSection {
-    GuideSection {
-        heading: heading.into(),
-        body,
-        links,
-    }
-}
-
-/// The user's own guide in three sections, a paragraph, steps, and one with a button (guides.md).
-fn own_sections() -> OwnGuide {
-    OwnGuide::Sections {
-        sections: vec![
-            section(
-                "Where you change it",
-                GuideBody::Paragraph {
-                    text: "Account, then Membership. DLPH-OWN-GUIDE-1-S1".into(),
-                },
-                vec![],
-            ),
-            section(
-                "My steps",
-                GuideBody::Steps {
-                    steps: vec![
-                        "Sign in on the website.".into(),
-                        "Open Membership, then Email. DLPH-OWN-GUIDE-1-S2".into(),
-                    ],
-                },
-                vec![],
-            ),
-            section(
-                "If it asks for a code",
-                GuideBody::Paragraph {
-                    text: "The code goes to the old address. DLPH-OWN-GUIDE-1-S3".into(),
-                },
-                vec![GuideLink {
-                    label: "Membership page".into(),
-                    address: "https://help.netflix.test/membership".into(),
-                }],
-            ),
-        ],
-        sources: Vec::new(),
-    }
-}
-
-pub(super) fn guide_own_updated(core: &Core) -> Result<(), CoreError> {
-    guides::before_update(core)?;
-    let ctx = core.context(UPLINK)?;
-    let older =
-        gmail::parse_service_files(&[("netflix.toml", super::journey_states::OLDER_NETFLIX)]);
-    // Saved against the older guide, so the shipped one now reads as updated.
-    gmail::save_guide_with(&ctx, "netflix.com", "change-email", own_sections(), &older)?;
-    let catalog = local::with_shipped(&local::catalog());
-    let added = gmail::add_task_with(&ctx, "netflix.com", ADDED_TASK, &catalog)?;
-    let task = added
-        .tabs
-        .last()
-        .map(|tab| tab.id.clone())
-        .ok_or_else(|| refused("the added task has a tab"))?;
-    let task_guide = OwnGuide::Sections {
-        sections: vec![
-            section(
-                "Where they are",
-                GuideBody::Paragraph {
-                    text: "Account, then Saved addresses. DLPH-OWN-GUIDE-2-S1".into(),
-                },
-                vec![],
-            ),
-            section(
-                "Steps",
-                GuideBody::Steps {
-                    steps: vec![
-                        "Open each one.".into(),
-                        "Change it to the new address. DLPH-OWN-GUIDE-2-S2".into(),
-                    ],
-                },
-                vec![],
-            ),
-        ],
-        sources: Vec::new(),
-    };
-    gmail::save_guide_with(&ctx, "netflix.com", &task, task_guide, &catalog)?;
-    core.set_journey_place(UPLINK, "accounts", "checklist")?;
-    Ok(())
-}
-
-fn guide_own_note(core: &Core) -> Result<(), CoreError> {
-    scan_complete(core)?;
-    let ctx = core.context(UPLINK)?;
-    let note = "Log in at help.first-harbor-bank.test, then Profile. DLPH-OWN-GUIDE-3-NOTE\nChoose Contact | Email.\nEnter the new address and save.\nSee #email on that page if it fails.";
-    gmail::save_guide(
-        &ctx,
-        guides::FIRST_HARBOR,
-        "change-email",
-        guides::note(note),
-    )?;
-    Ok(())
-}
-
-pub(super) fn provider_picked(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn provider_picked(core: &Core) -> Result<(), CoreError> {
     super::journey_states::read_profile(core, super::takeout::Profile::Small)?;
     gmail::pick_provider(&core.context(UPLINK)?, FILE_PROVIDER)?;
     core.set_journey_place(UPLINK, "prepare", "provider")?;

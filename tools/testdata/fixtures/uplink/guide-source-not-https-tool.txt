@@ -1,4 +1,0 @@
-Help pages found.
-See https://help.first-harbor-bank.test/DLPH-SOURCE-126/a for this.
-See http://help.first-harbor-bank.test/DLPH-SOURCE-127/a for this.
-See mailto:help@elsewhere.test for this.

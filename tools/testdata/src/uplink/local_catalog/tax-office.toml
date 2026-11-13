@@ -1,4 +1,0 @@
-id = "tax-office"
-name = "Tax Office"
-category = "government"
-domains = ["tax-office.test"]

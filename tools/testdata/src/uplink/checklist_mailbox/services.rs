@@ -62,12 +62,16 @@ const CLINIC: &[&str] = &[
 ];
 const ETSY: &[&str] = &["Your order", "Your order has shipped", "Your receipt"];
 const CORNER: &[&str] = &["Your receipt", "Weekend specials", "Your order"];
-const LINKEDIN: &[&str] = &[
-    "Welcome to LinkedIn",
-    "You appeared in searches",
-    "New connection",
+const FACEBOOK: &[&str] = &[
+    "Welcome to Facebook",
+    "You have a new friend request",
+    "New login to your account",
 ];
-const SLACK: &[&str] = &["Verify your email", "New sign-in", "Your workspace digest"];
+const GITHUB: &[&str] = &[
+    "Please verify your email address",
+    "A new SSH key was added",
+    "Your weekly digest",
+];
 const ODD: &[&str] = &["Hello there", "A quick note", "Following up"];
 
 #[allow(clippy::too_many_arguments)]
@@ -169,21 +173,23 @@ pub fn named_services() -> Vec<Service> {
         ),
         named(
             9,
-            "LinkedIn",
-            Some("linkedin"),
-            &["linkedin.com"],
+            "Facebook",
+            Some("facebook"),
+            // The spec lists facebook.com too, but the scan keys rows by
+            // registrable domain, so mail from both would be two rows.
+            &["facebookmail.com"],
             "social",
             true,
-            Style::Plain(LINKEDIN),
+            Style::Plain(FACEBOOK),
         ),
         named(
             10,
-            "Slack",
-            Some("slack"),
-            &["slack.com"],
+            "GitHub",
+            Some("github"),
+            &["github.com"],
             "work",
             true,
-            Style::Plain(SLACK),
+            Style::Plain(GITHUB),
         ),
         named(
             11,

@@ -1,36 +1,20 @@
-//! D16: what each Gmail tool shows the assistant (GM-05, GM-28, GM-30), with a
-//! stub model that echoes nothing and answers a fixed string.
+//! What each Gmail tool shows the assistant (GM-05, GM-28, GM-30), with a
+//! stub model that echoes nothing and answers a fixed string. Each starts
+//! from the AI-off state its D24 state is built on: `gmail-provider-chosen`,
+//! `gmail-scan-complete`, or `gmail-notify-ready`.
 
 use freeorbit_core::Core;
-use freeorbit_plugin_api::{AssistantTopic, JobRun};
+use freeorbit_plugin_api::AssistantTopic;
 use freeorbit_uplink::{self as gmail, DRAFT_ACTION, PROVIDERS_ACTION, SENDER_ACTION};
 
 pub(super) use crate::stub_model::{stub, wait_for};
-use crate::uplink::{providers, takeout};
+use crate::uplink::providers;
 
 const UPLINK: &str = freeorbit_uplink::ID;
-const NEW_ADDRESS: &str = "mara.new@fastmail.example";
 
-/// A Core with the small archive read and scanned, a provider, and an address.
-fn ready() -> (tempfile::TempDir, Core) {
-    let dir = tempfile::tempdir().unwrap();
-    let core = crate::open(dir.path()).unwrap();
-    crate::scenarios::fresh(&core).unwrap();
-    core.install(UPLINK, &[]).unwrap();
-    let ctx = core.context(UPLINK).unwrap();
-    ctx.start_journey().unwrap();
-    let path = core.data_dir().join("Takeout.zip");
-    let built = takeout::build(takeout::Profile::Small, crate::DEFAULT_SEED);
-    takeout::write_zip(&built, &path).unwrap();
-    core.note_file(UPLINK, gmail::FILE_KEY, &path).unwrap();
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
-    assert_eq!(
-        gmail::read_scan(&ctx, &mut || false).unwrap(),
-        JobRun::Finished
-    );
-    gmail::pick_provider(&ctx, "fastmail").unwrap();
-    gmail::use_address(&ctx, NEW_ADDRESS).unwrap();
-    (dir, core)
+/// The scenario `name`, built in a new folder.
+fn ready(name: &str) -> (tempfile::TempDir, Core) {
+    crate::scenarios::build(name)
 }
 
 fn assistant_on(core: &Core, address: &str) {
@@ -39,9 +23,15 @@ fn assistant_on(core: &Core, address: &str) {
     core.set_default_model("stub:1b").unwrap();
 }
 
+/// Key Locker, the row `asst-why` is asked on.
 fn first_row(core: &Core) -> gmail::FoundService {
     let ctx = core.context(UPLINK).unwrap();
-    gmail::scan_status(&ctx, None).unwrap().services.remove(0)
+    gmail::scan_status(&ctx, None)
+        .unwrap()
+        .services
+        .into_iter()
+        .find(|row| row.organization == "key-locker.test")
+        .unwrap()
 }
 
 fn sender_topic(core: &Core, row: &gmail::FoundService) -> AssistantTopic {
@@ -53,7 +43,7 @@ fn sender_topic(core: &Core, row: &gmail::FoundService) -> AssistantTopic {
 
 #[test]
 fn the_provider_prompt_holds_the_rows_and_the_date_and_not_the_pick() {
-    let (_dir, core) = ready();
+    let (_dir, core) = ready("gmail-provider-chosen");
     let ctx = core.context(UPLINK).unwrap();
     let catalog = providers::base();
     let before = gmail::provider_choice_with(&ctx, &catalog).unwrap();
@@ -87,7 +77,7 @@ fn the_provider_prompt_holds_the_rows_and_the_date_and_not_the_pick() {
 
 #[test]
 fn the_sender_prompt_is_the_visible_row_with_no_address_or_canary() {
-    let (_dir, core) = ready();
+    let (_dir, core) = ready("gmail-scan-complete");
     let row = first_row(&core);
     let topic = sender_topic(&core, &row);
 
@@ -105,8 +95,8 @@ fn the_sender_prompt_is_the_visible_row_with_no_address_or_canary() {
 
 #[test]
 fn an_answer_naming_another_category_changes_nothing() {
-    let (_dir, core) = ready();
-    let (address, seen) = stub("This should be Newsletters.");
+    let (_dir, core) = ready("gmail-scan-complete");
+    let (address, seen) = stub("Key Locker matched the kind security. This should be Finance.");
     assistant_on(&core, &address);
     let row = first_row(&core);
 
@@ -114,13 +104,16 @@ fn an_answer_naming_another_category_changes_nothing() {
         UPLINK,
         SENDER_ACTION,
         &row.organization,
-        Some("Explain why it was flagged"),
+        Some("Why is Key Locker here?"),
     )
     .unwrap();
     wait_for(|| !core.chat_state(UPLINK).unwrap().replying);
 
     let chat = core.chat_state(UPLINK).unwrap();
-    assert_eq!(chat.lines[1].text, "This should be Newsletters.");
+    assert_eq!(
+        chat.lines[1].text,
+        "Key Locker matched the kind security. This should be Finance."
+    );
     assert_eq!(first_row(&core), row);
     assert!(!seen.lock().unwrap()[0].contains("DLPH-CANARY-"));
 
@@ -130,7 +123,7 @@ fn an_answer_naming_another_category_changes_nothing() {
 
 #[test]
 fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
-    let (_dir, core) = ready();
+    let (_dir, core) = ready("gmail-notify-ready");
     let (address, seen) = stub("A draft note.");
     assistant_on(&core, &address);
     let ctx = core.context(UPLINK).unwrap();
@@ -142,7 +135,7 @@ fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
     let text = core.draft_state(UPLINK).unwrap().text.unwrap();
 
     let sent = seen.lock().unwrap()[0].clone();
-    assert!(sent.contains(NEW_ADDRESS));
+    assert!(sent.contains(template.new_address.as_deref().unwrap()));
     assert!(sent.contains(template.old_address.as_deref().unwrap()));
     assert!(!sent.contains("DLPH-CANARY-"));
     for person in template.people.iter().filter_map(|p| p.email.as_deref()) {
@@ -176,7 +169,7 @@ fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
 
 #[test]
 fn every_tool_this_chunk_starts_is_in_the_manifest() {
-    let (_dir, core) = ready();
+    let (_dir, core) = ready("gmail-provider-chosen");
     let (address, _) = stub("Hi");
     assistant_on(&core, &address);
     let tools = core.assistant_actions(UPLINK).unwrap();

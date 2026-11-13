@@ -1,0 +1,34 @@
+# D23 catalog v2, S9, seed 20261028. It now names Unsubscribe (R-70).
+
+id = "facebook"
+name = "Facebook"
+category = "social"
+domains = ["facebookmail.com", "facebook.com", "facebook-groups.test"]
+addresses = ["dlph-d23-unused-9@facebookmail.com"]
+
+checked = "2024-01-10"
+suggested = "unsubscribe"
+
+[[source]]
+label = "Add or remove an email address"
+address = "https://help.facebook.invalid/DLPH-D23-SOURCE-8/email"
+
+[[section]]
+heading = "Steps"
+steps = ["Open Settings, then Accounts Centre.", "Add the new address, then remove the old one. DLPH-D23-OUR-9-1"]
+
+[[section.link]]
+label = "Contact info DLPH-D23-LINK-91"
+address = "https://help.facebook.invalid/email"
+
+[[task]]
+id = "other-emails"
+checked = "2024-01-10"
+
+[[task.source]]
+label = "Contact info"
+address = "https://help.facebook.invalid/DLPH-D23-SOURCE-9/contact"
+
+[[task.section]]
+heading = "Other addresses"
+text = "Other addresses are under Personal details, then Contact info. DLPH-D23-OUR-9-2"
