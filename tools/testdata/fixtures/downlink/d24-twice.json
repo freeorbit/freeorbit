@@ -1,0 +1,22 @@
+{
+  "action": "mark sent",
+  "dataset": "D24",
+  "expect": "One sent event; after a restart, sent or not sent, never half",
+  "fixture": "d24-twice",
+  "reach": "stored",
+  "rules": [
+    "R-34"
+  ],
+  "state": "downlink-ask-four-drafted",
+  "stories": [
+    "DR-08"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "steps": [
+      "Mark Bright Kettle sent twice",
+      "Quit between the dialog and its save, then restart"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "action": "Save",
+  "dataset": "D21",
+  "expect": "Nothing is added. A field that is only blank counts as empty",
+  "fixture": "pr-01",
+  "reach": "typed",
+  "rules": [
+    "R-63"
+  ],
+  "state": "downlink-four-not-sent",
+  "stories": [
+    "DR-04"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "each": [
+      "\t",
+      "\n",
+      "\u000b",
+      "\f",
+      "\r",
+      " ",
+      "",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      " ",
+      "　"
+    ],
+    "fields": [
+      "name",
+      "email",
+      "form",
+      "postal"
+    ],
+    "mix": "\t\n\u000b\f\r                  　"
+  }
+}

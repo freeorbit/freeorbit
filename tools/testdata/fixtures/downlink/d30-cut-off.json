@@ -1,0 +1,19 @@
+{
+  "action": "export",
+  "dataset": "D30",
+  "expect": "The failure is said; no export text outside the chosen path",
+  "fixture": "d30-cut-off",
+  "reach": "unit",
+  "rules": [
+    "R-79"
+  ],
+  "state": "",
+  "stories": [
+    "DR-16"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "fail_after_bytes": 1024
+  }
+}

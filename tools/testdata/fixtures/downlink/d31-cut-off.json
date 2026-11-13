@@ -1,0 +1,24 @@
+{
+  "action": "remove",
+  "dataset": "D31",
+  "expect": "After a restart, either all of it is gone and its domains are on the skip list, or nothing is removed; never half",
+  "fixture": "d31-cut-off",
+  "reach": "stored",
+  "rules": [
+    "R-35"
+  ],
+  "state": "downlink-rec-remove-canaries",
+  "stories": [
+    "DR-17"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "steps": [
+      "Confirm",
+      "Stop the app before the end",
+      "Restart"
+    ],
+    "target": "Quillon Bank"
+  }
+}

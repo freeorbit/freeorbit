@@ -1,0 +1,27 @@
+{
+  "action": "correct sent date",
+  "dataset": "D24",
+  "expect": "The first two kept; 2026-04-23, after the acknowledgement, refused with the reason",
+  "fixture": "d24-after-event",
+  "reach": "typed",
+  "rules": [
+    "R-34"
+  ],
+  "state": "downlink-gb-in-flight",
+  "stories": [
+    "DR-08"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "acknowledged": "2026-04-22",
+    "company": "Moss & Pike",
+    "kept": [
+      "2026-04-19",
+      "2026-04-22"
+    ],
+    "refused": [
+      "2026-04-23"
+    ]
+  }
+}

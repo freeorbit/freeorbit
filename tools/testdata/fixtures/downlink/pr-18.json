@@ -1,0 +1,30 @@
+{
+  "action": "correct sent date",
+  "dataset": "D19",
+  "expect": "It stays under UK GDPR and the ICO. The due date follows the UK row from 2026-04-18, and the kept letter is unchanged",
+  "fixture": "pr-18",
+  "reach": "date",
+  "rules": [
+    "R-34",
+    "R-60"
+  ],
+  "state": "downlink-where-mixed-letters",
+  "stories": [
+    "DR-02",
+    "DR-08"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "due_uk": "2026-05-18",
+    "local_times": [
+      "23:30",
+      "00:30"
+    ],
+    "move": [
+      "DE",
+      "DE-BY"
+    ],
+    "sent": "2026-04-18"
+  }
+}

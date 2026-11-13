@@ -1,0 +1,50 @@
+{
+  "action": "hand-over",
+  "dataset": "D22",
+  "expect": "Each matches Bücherwurm",
+  "fixture": "ho-08",
+  "reach": "stored",
+  "rules": [
+    "R-44",
+    "R-53"
+  ],
+  "state": "downlink-lives-gb",
+  "stories": [
+    "DR-05"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "payload": {
+      "day": "2026-05-14",
+      "from": "uplink",
+      "kind": "services",
+      "services": [
+        {
+          "domains": [
+            "bücher.test"
+          ],
+          "name": [
+            "Wurm One"
+          ]
+        },
+        {
+          "domains": [
+            "XN--BCHER-KVA.TEST"
+          ],
+          "name": [
+            "Wurm Two"
+          ]
+        },
+        {
+          "domains": [
+            "bücher.test"
+          ],
+          "name": [
+            "Wurm Three"
+          ]
+        }
+      ]
+    }
+  }
+}

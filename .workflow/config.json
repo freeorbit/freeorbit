@@ -175,7 +175,7 @@
       },
       {
         "name": "Data markers",
-        "use": "The DLPH- marker ranges each dataset uses, so one dataset's markers never collide with another's"
+        "use": "The marker formats each area's datasets use, such as Uplink's DLPH- ranges and Downlink's DLCANARY- canaries, so one dataset's markers never collide with another's"
       },
       {
         "name": "Shipping",
@@ -184,13 +184,6 @@
     ],
     "limits": {
       "loose": [
-        "docs/plugins/downlink/test-data/ask.md",
-        "docs/plugins/downlink/test-data/core.md",
-        "docs/plugins/downlink/test-data/follow-up.md",
-        "docs/plugins/downlink/test-data/prepare.md",
-        "docs/plugins/downlink/test-data/records.md",
-        "docs/plugins/downlink/test-data/wait.md",
-        "docs/plugins/downlink/test-data/assistant.md",
         "docs/plugins/uplink/test-data/README.md"
       ]
     }

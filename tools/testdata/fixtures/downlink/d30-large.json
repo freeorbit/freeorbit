@@ -1,0 +1,21 @@
+{
+  "action": "export",
+  "dataset": "D30",
+  "expect": "Reads back equal to the manifest",
+  "fixture": "d30-large",
+  "reach": "stored",
+  "rules": [
+    "R-24",
+    "R-80"
+  ],
+  "state": "downlink-large-mix",
+  "stories": [
+    "DR-16"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "manifest": "generate downlink large",
+    "rows": 1200
+  }
+}

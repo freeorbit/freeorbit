@@ -1,0 +1,49 @@
+{
+  "action": "hand-over",
+  "dataset": "D22",
+  "expect": "The trailing dot is removed, so all three match Bright Kettle as one company",
+  "fixture": "ho-07",
+  "reach": "stored",
+  "rules": [
+    "R-44"
+  ],
+  "state": "downlink-lives-gb",
+  "stories": [
+    "DR-05"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "payload": {
+      "day": "2026-05-14",
+      "from": "uplink",
+      "kind": "services",
+      "services": [
+        {
+          "domains": [
+            "mail.brightkettle.test"
+          ],
+          "name": [
+            "BK One"
+          ]
+        },
+        {
+          "domains": [
+            "BrightKettle.TEST"
+          ],
+          "name": [
+            "BK Two"
+          ]
+        },
+        {
+          "domains": [
+            "brightkettle.test."
+          ],
+          "name": [
+            "BK Three"
+          ]
+        }
+      ]
+    }
+  }
+}

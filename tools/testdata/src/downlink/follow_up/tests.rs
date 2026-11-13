@@ -1,0 +1,40 @@
+use freeorbit_downlink as downlink;
+
+use crate::downlink::shared::{day, request_of, DOWNLINK, TODAY};
+use crate::scenarios::build;
+
+fn view(core: &freeorbit_core::Core, company: &str) -> downlink::RequestView {
+    let id = request_of(core, company).unwrap();
+    downlink::request(&core.context(DOWNLINK).unwrap(), id, day(TODAY)).unwrap()
+}
+
+#[test]
+fn every_follow_up_state_opens_with_its_letters() {
+    let (_dir, core) = build("downlink-fu-reminded-day14");
+    let bright = view(&core, "Bright Kettle").follow;
+    assert_eq!(bright.reminded_on, Some(day("2026-04-30")));
+    assert_eq!(bright.complain_from, Some(day(TODAY)), "day 14");
+    let quillon = view(&core, "Quillon Bank").follow;
+    assert!(quillon.complain_from.unwrap() > day(TODAY), "day 13");
+    let (_dir, core) = build("downlink-fu-complaint-sent");
+    let hollin = view(&core, "Hollin & Daughters").follow;
+    assert_eq!(hollin.complaint_reference.as_deref(), Some("TEST-REG-0001"));
+    let (_dir, core) = build("downlink-fu-erasure-answered");
+    let fjord = view(&core, "Fjordlys");
+    assert_eq!(fjord.status, downlink::Status::AnsweredInFull);
+    assert_eq!(
+        downlink::default_check(day(TODAY)),
+        day("2026-11-14"),
+        "R-78"
+    );
+}
+
+#[test]
+fn the_d28_fixtures_hold_their_values() {
+    let all = super::fixtures();
+    assert_eq!(all.len(), 6);
+    let reference = &all.iter().find(|f| f.id == "d28-reg-ref").unwrap().values["reference"];
+    assert_eq!(reference.as_str().unwrap().chars().count(), 500);
+    let history = &all.iter().find(|f| f.id == "d28-history").unwrap().values["events"];
+    assert_eq!(history.as_array().unwrap().len(), 40);
+}

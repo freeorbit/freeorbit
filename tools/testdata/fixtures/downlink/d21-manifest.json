@@ -1,0 +1,170 @@
+{
+  "covers": [
+    "DR-04"
+  ],
+  "data": {
+    "h-moss": {
+      "email": "privacy@mosspike.test",
+      "name": "Moss & Pike"
+    },
+    "markers": "DLCANARY-D21-n in each typed field and in the letter as sent",
+    "sh-names": [
+      {
+        "value": "Ελένη Καραγιάννη",
+        "variant": "Greek"
+      },
+      {
+        "value": "Aoife Ní Bhraonáin",
+        "variant": "Irish"
+      },
+      {
+        "value": "نور الهدى",
+        "variant": "Right to left"
+      },
+      {
+        "value": "Kühn",
+        "variant": "Combining marks, NFD"
+      },
+      {
+        "value": "山田 花子",
+        "variant": "CJK"
+      },
+      {
+        "value": "Bright Kettle ☕",
+        "variant": "Emoji"
+      },
+      {
+        "value": "=Moss & Pike",
+        "variant": "Formula start ="
+      },
+      {
+        "value": "+Pike",
+        "variant": "Formula start +"
+      },
+      {
+        "value": "-Pike",
+        "variant": "Formula start -"
+      },
+      {
+        "value": "@Pike",
+        "variant": "Formula start @"
+      }
+    ]
+  },
+  "dataset": "D21",
+  "seed": 4417,
+  "starts_from": {
+    "downlink-four-not-sent": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        }
+      ],
+      "counts": {
+        "companies": 4,
+        "requests": 0
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": []
+    },
+    "downlink-hand-sent": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        }
+      ],
+      "counts": {
+        "companies": 4,
+        "requests": 1
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Moss & Pike",
+          "due": "2026-05-20",
+          "edited": true,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 801,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": "email",
+          "sent_on": "2026-04-20",
+          "status": "Sent"
+        }
+      ]
+    }
+  },
+  "time_zone": "Europe/Berlin",
+  "title": "A company typed by hand",
+  "today": "2026-05-14"
+}

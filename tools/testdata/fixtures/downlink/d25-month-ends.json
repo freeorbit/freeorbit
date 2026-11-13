@@ -1,0 +1,62 @@
+{
+  "action": "mark sent",
+  "dataset": "D25",
+  "expect": "Due as the shipped row picks; the manifest holds both readings",
+  "fixture": "d25-month-ends",
+  "reach": "date",
+  "rules": [
+    "R-46",
+    "R-47"
+  ],
+  "state": "downlink-ask-four-drafted",
+  "stories": [
+    "DR-09"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "sends": [
+      {
+        "calendar_month": "2026-02-28",
+        "next_working_day": "2026-03-02",
+        "sent": "2026-01-31",
+        "shipped": {
+          "DE": "2026-03-02",
+          "GB": "2026-03-02",
+          "NO": "2026-03-02"
+        }
+      },
+      {
+        "calendar_month": "2026-09-30",
+        "next_working_day": "2026-09-30",
+        "sent": "2026-08-31",
+        "shipped": {
+          "DE": "2026-09-30",
+          "GB": "2026-09-30",
+          "NO": "2026-09-30"
+        }
+      },
+      {
+        "calendar_month": "2026-01-31",
+        "next_working_day": "2026-02-02",
+        "sent": "2025-12-31",
+        "shipped": {
+          "DE": "2026-02-02",
+          "GB": "2026-02-02",
+          "NO": "2026-02-02"
+        }
+      },
+      {
+        "calendar_month": "2028-03-29",
+        "next_working_day": "2028-03-29",
+        "sent": "2028-02-29",
+        "shipped": {
+          "DE": "2028-03-29",
+          "GB": "2028-03-29",
+          "NO": "2028-03-29"
+        }
+      }
+    ],
+    "today_for_2028": "2028-03-01"
+  }
+}

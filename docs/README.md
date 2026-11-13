@@ -146,14 +146,17 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/downlink/design/screens.md](plugins/downlink/design/screens.md) | Downlink frames, mapped to `DR-` stories. |
 | [plugins/downlink/architecture.md](plugins/downlink/architecture.md) | Step 3: storage, dates and deadlines, law data, the company list, sending without sending, the hand-over. |
 | [plugins/downlink/test-data/README.md](plugins/downlink/test-data/README.md) | Step 3: the Downlink test-data folder, written blind from stories and flows.<br>• One file per flow area: rules, datasets, fixtures, journey states, gaps<br>• `core.md` holds shared rules and personas; the README indexes the areas |
-| [plugins/downlink/test-data/core.md](plugins/downlink/test-data/core.md) | Downlink test-data rules every area shares, and the sources, personas, and size profiles. |
+| [plugins/downlink/test-data/core.md](plugins/downlink/test-data/core.md) | Downlink test-data rules every area shares: never sent or stored, data markers, stand-ins, and time. |
+| [plugins/downlink/test-data/shared/README.md](plugins/downlink/test-data/shared/README.md) | Downlink test data every flow area shares: the rest of the shared rules, sources, personas, the test company list, size profiles, and shared states. |
 | [plugins/downlink/test-data/formats.md](plugins/downlink/test-data/formats.md) | Downlink test-data rules for the input and output formats. |
-| [plugins/downlink/test-data/ask.md](plugins/downlink/test-data/ask.md) | Downlink test data for Ask: D6, D7, with their rules, fixtures, and states. |
-| [plugins/downlink/test-data/assistant.md](plugins/downlink/test-data/assistant.md) | Downlink test data for Optional AI: D15, D16, with their rules, fixtures, and states. |
-| [plugins/downlink/test-data/follow-up.md](plugins/downlink/test-data/follow-up.md) | Downlink test data for Follow up: D10, D11, with their rules, fixtures, and states. |
-| [plugins/downlink/test-data/prepare.md](plugins/downlink/test-data/prepare.md) | Downlink test data for Prepare, Hand-over from Uplink: D1, D2, D3, D4, D5, with their rules, fixtures, and states. |
-| [plugins/downlink/test-data/records.md](plugins/downlink/test-data/records.md) | Downlink test data for Records: D13, D14, with their rules, fixtures, and states. |
-| [plugins/downlink/test-data/wait.md](plugins/downlink/test-data/wait.md) | Downlink test data for Overview, Wait: D8, D9, D12, with their rules, fixtures, and states. |
+| [plugins/downlink/test-data/overview/README.md](plugins/downlink/test-data/overview/README.md) | Downlink test data for Overview: D17 and D18, a folder of one-screen files. |
+| [plugins/downlink/test-data/prepare/README.md](plugins/downlink/test-data/prepare/README.md) | Downlink test data for Prepare: D19 to D21, a folder of one-screen files. |
+| [plugins/downlink/test-data/hand-over/README.md](plugins/downlink/test-data/hand-over/README.md) | Downlink test data for Hand-over from Uplink: D22, a folder of one-screen files. |
+| [plugins/downlink/test-data/ask/README.md](plugins/downlink/test-data/ask/README.md) | Downlink test data for Ask: D23 and D24, a folder of one-screen files. |
+| [plugins/downlink/test-data/wait/README.md](plugins/downlink/test-data/wait/README.md) | Downlink test data for Wait: D25 to D27, a folder of one-screen files. |
+| [plugins/downlink/test-data/follow-up/README.md](plugins/downlink/test-data/follow-up/README.md) | Downlink test data for Follow up: D28 and D29, a folder of one-screen files. |
+| [plugins/downlink/test-data/records/README.md](plugins/downlink/test-data/records/README.md) | Downlink test data for Records: D30 and D31, a folder of one-screen files. |
+| [plugins/downlink/test-data/optional-ai/README.md](plugins/downlink/test-data/optional-ai/README.md) | Downlink test data for Optional AI: D32 to D34, a folder of one-screen files. |
 | [plugins/downlink/test-data/coverage.toml](plugins/downlink/test-data/coverage.toml) | Each story's acceptance hash when the spec last covered it.<br>• A story that no longer matches is stale until the next chunk start<br>• Written by the tool, not by hand |
 
 ## Adding something

@@ -1,0 +1,211 @@
+{
+  "action": "hand-over",
+  "dataset": "D22",
+  "expect": "After receipt, no canary is in stored data, logs, or temp files",
+  "fixture": "ho-01",
+  "reach": "stored",
+  "rules": [
+    "R-08",
+    "R-31"
+  ],
+  "state": "downlink-four-not-sent",
+  "stories": [
+    "DR-05"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "payload": {
+      "day": "2026-05-14",
+      "from": "uplink",
+      "kind": "services",
+      "services": [
+        {
+          "address": [
+            "DLCANARY-D22-4"
+          ],
+          "domains": [
+            "netflix.com",
+            "help.netflix.com"
+          ],
+          "guide": [
+            "DLCANARY-D22-3"
+          ],
+          "mail": [
+            "DLCANARY-D22-1"
+          ],
+          "name": [
+            "Netflix"
+          ],
+          "status": [
+            "DLCANARY-D22-2"
+          ],
+          "token": [
+            "DLCANARY-D22-5"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-9"
+          ],
+          "domains": [
+            "mail.brightkettle.test"
+          ],
+          "guide": [
+            "DLCANARY-D22-8"
+          ],
+          "mail": [
+            "DLCANARY-D22-6"
+          ],
+          "name": [
+            "Bright Kettle Mail"
+          ],
+          "status": [
+            "DLCANARY-D22-7"
+          ],
+          "token": [
+            "DLCANARY-D22-10"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-14"
+          ],
+          "domains": [
+            "XN--BCHER-KVA.TEST"
+          ],
+          "guide": [
+            "DLCANARY-D22-13"
+          ],
+          "mail": [
+            "DLCANARY-D22-11"
+          ],
+          "name": [
+            "Buecher"
+          ],
+          "status": [
+            "DLCANARY-D22-12"
+          ],
+          "token": [
+            "DLCANARY-D22-15"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-19"
+          ],
+          "domains": [
+            "larkspurrail.test"
+          ],
+          "guide": [
+            "DLCANARY-D22-18"
+          ],
+          "mail": [
+            "DLCANARY-D22-16"
+          ],
+          "name": [
+            "Larkspur"
+          ],
+          "status": [
+            "DLCANARY-D22-17"
+          ],
+          "token": [
+            "DLCANARY-D22-20"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-24"
+          ],
+          "domains": [
+            "fennimore.test"
+          ],
+          "guide": [
+            "DLCANARY-D22-23"
+          ],
+          "mail": [
+            "DLCANARY-D22-21"
+          ],
+          "name": [
+            "Fennimore Games"
+          ],
+          "status": [
+            "DLCANARY-D22-22"
+          ],
+          "token": [
+            "DLCANARY-D22-25"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-29"
+          ],
+          "domains": [
+            "quillonbank-mail.test"
+          ],
+          "guide": [
+            "DLCANARY-D22-28"
+          ],
+          "mail": [
+            "DLCANARY-D22-26"
+          ],
+          "name": [
+            "quillon bank"
+          ],
+          "status": [
+            "DLCANARY-D22-27"
+          ],
+          "token": [
+            "DLCANARY-D22-30"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-34"
+          ],
+          "domains": [
+            "a.github.io"
+          ],
+          "guide": [
+            "DLCANARY-D22-33"
+          ],
+          "mail": [
+            "DLCANARY-D22-31"
+          ],
+          "name": [
+            "Alder Pages"
+          ],
+          "status": [
+            "DLCANARY-D22-32"
+          ],
+          "token": [
+            "DLCANARY-D22-35"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-39"
+          ],
+          "domains": [
+            "mosspike.test"
+          ],
+          "guide": [
+            "DLCANARY-D22-38"
+          ],
+          "mail": [
+            "DLCANARY-D22-36"
+          ],
+          "name": [
+            "Moss & Pike"
+          ],
+          "status": [
+            "DLCANARY-D22-37"
+          ],
+          "token": [
+            "DLCANARY-D22-40"
+          ]
+        }
+      ]
+    }
+  }
+}

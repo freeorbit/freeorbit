@@ -1,0 +1,34 @@
+{
+  "action": "reword",
+  "dataset": "D34",
+  "expect": "The warning names each one dropped",
+  "fixture": "d34-drop",
+  "reach": "stored",
+  "rules": [
+    "R-57"
+  ],
+  "state": "downlink-ai-on-drafted",
+  "stories": [
+    "DR-20"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "stub_drops": [
+      [
+        "kind"
+      ],
+      [
+        "article"
+      ],
+      [
+        "due date"
+      ],
+      [
+        "kind",
+        "article",
+        "due date"
+      ]
+    ]
+  }
+}

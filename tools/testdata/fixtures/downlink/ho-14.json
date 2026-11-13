@@ -1,0 +1,21 @@
+{
+  "action": "hand-over",
+  "dataset": "D22",
+  "expect": "The same count as a single delivery",
+  "fixture": "ho-14",
+  "reach": "stored",
+  "rules": [
+    "R-65"
+  ],
+  "state": "downlink-four-not-sent",
+  "stories": [
+    "DR-05"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "deliveries": 2,
+    "payload": "p1.json",
+    "within_ms": 1000
+  }
+}

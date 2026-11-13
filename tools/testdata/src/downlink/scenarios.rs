@@ -12,12 +12,21 @@ pub(super) const DOWNLINK: &str = downlink::ID;
 /// from it, so one is late, one waits, and one is answered on this day.
 pub const TODAY: &str = "2026-05-14";
 
+/// The day a scenario opens on: today, or P2's day for the state built for it.
+pub fn today(name: &str) -> &'static str {
+    if name == "downlink-handover-removed" {
+        super::hand_over::P2_DAY
+    } else {
+        TODAY
+    }
+}
+
 pub fn all() -> Vec<Scenario> {
     let mut list = vec![
         Scenario {
             name: "downlink-fresh",
-            about: "Downlink installed, nothing set. The overview opens on Where you live (D1).",
-            states: &["fresh-install"],
+            about: "Downlink installed, nothing set: where I live is not set and there are no companies. The overview says what the plugin does and opens on Where you live (D1, D17).",
+            states: &["downlink-fresh"],
             build: fresh,
         },
         Scenario {
@@ -116,6 +125,15 @@ pub fn all() -> Vec<Scenario> {
         },
     ];
     list.extend(super::seeded::all());
+    list.extend(super::shared::states::all());
+    list.extend(super::overview::all());
+    list.extend(super::prepare::all());
+    list.extend(super::hand_over::all());
+    list.extend(super::ask::all());
+    list.extend(super::wait::all());
+    list.extend(super::follow_up::all());
+    list.extend(super::records::all());
+    list.extend(super::optional_ai::all());
     list
 }
 

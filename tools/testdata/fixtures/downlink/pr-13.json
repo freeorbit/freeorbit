@@ -1,0 +1,20 @@
+{
+  "action": "Edit",
+  "dataset": "D21",
+  "expect": "The letter as sent still holds the old value and DLCANARY-D21-1, byte for byte",
+  "fixture": "pr-13",
+  "reach": "stored",
+  "rules": [
+    "R-34"
+  ],
+  "state": "downlink-hand-sent",
+  "stories": [
+    "DR-04"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "new": "privacy+DLCANARY-D21-2@mosspike.test",
+    "old": "privacy@mosspike.test"
+  }
+}

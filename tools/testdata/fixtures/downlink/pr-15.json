@@ -1,0 +1,40 @@
+{
+  "action": "change where I live",
+  "dataset": "D19",
+  "expect": "After each move: sent Bright Kettle keeps UK GDPR, the ICO, and 2026-05-20, and says so; its letter as sent is the same; Larkspur's letter is redrafted; Hollin's keeps my text and canary with a note; in CH unedited unsent letters become kept by hand",
+  "fixture": "pr-15",
+  "reach": "stored",
+  "rules": [
+    "R-34",
+    "R-64",
+    "R-88"
+  ],
+  "state": "downlink-where-mixed-letters",
+  "stories": [
+    "DR-02"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "moves": [
+      [
+        "DE",
+        "DE-BY"
+      ],
+      [
+        "NO",
+        null
+      ],
+      [
+        "CH",
+        null
+      ]
+    ],
+    "record": [
+      "law",
+      "regulator",
+      "due",
+      "letter as sent"
+    ]
+  }
+}

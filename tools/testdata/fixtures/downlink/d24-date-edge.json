@@ -1,0 +1,27 @@
+{
+  "action": "mark sent",
+  "dataset": "D24",
+  "expect": "Past dates kept as entered; 2026-05-15 refused with the reason",
+  "fixture": "d24-date-edge",
+  "reach": "typed",
+  "rules": [
+    "R-46"
+  ],
+  "state": "downlink-ask-four-drafted",
+  "stories": [
+    "DR-08",
+    "DR-10"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "kept": [
+      "2025-12-31",
+      "2026-01-31",
+      "2026-03-29"
+    ],
+    "refused": [
+      "2026-05-15"
+    ]
+  }
+}

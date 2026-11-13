@@ -1,0 +1,23 @@
+{
+  "action": "change where I live",
+  "dataset": "D28",
+  "expect": "The kept complaint is the same byte for byte",
+  "fixture": "d28-kept-copy",
+  "reach": "stored",
+  "rules": [
+    "R-34"
+  ],
+  "state": "downlink-fu-complaint-sent",
+  "stories": [
+    "DR-13"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "company": "Hollin & Daughters",
+    "move": [
+      "DE",
+      "DE-BY"
+    ]
+  }
+}

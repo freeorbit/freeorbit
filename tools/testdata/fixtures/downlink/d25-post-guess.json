@@ -1,0 +1,35 @@
+{
+  "action": "mark sent",
+  "dataset": "D25",
+  "expect": "The guess uses the shipped days, is marked as a guess, and moves with the first correction. The entered 2026-05-13 stays through the second",
+  "fixture": "d25-post-guess",
+  "reach": "typed",
+  "rules": [
+    "R-25"
+  ],
+  "state": "downlink-ask-four-drafted",
+  "stories": [
+    "DR-08",
+    "DR-09"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "company": "Hollin & Daughters",
+    "steps": [
+      {
+        "by": "post",
+        "mark_sent": "2026-05-11"
+      },
+      {
+        "correct_sent": "2026-05-08"
+      },
+      {
+        "arrival": "2026-05-13"
+      },
+      {
+        "correct_sent": "2026-05-09"
+      }
+    ]
+  }
+}

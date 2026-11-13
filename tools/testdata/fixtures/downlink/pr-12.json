@@ -1,0 +1,24 @@
+{
+  "action": "Save",
+  "dataset": "D21",
+  "expect": "One row at most. After a restart there is a whole row or none",
+  "fixture": "pr-12",
+  "reach": "typed",
+  "rules": [
+    "R-22"
+  ],
+  "state": "downlink-four-not-sent",
+  "stories": [
+    "DR-04"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "email": "privacy@pikeannex.test",
+    "name": "Pike Annex",
+    "steps": [
+      "Press Save twice quickly",
+      "Quit between Save and the row showing, then restart"
+    ]
+  }
+}

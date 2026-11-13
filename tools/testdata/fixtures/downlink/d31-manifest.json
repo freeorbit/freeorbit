@@ -1,0 +1,169 @@
+{
+  "covers": [
+    "DR-17"
+  ],
+  "data": {
+    "canaries": [
+      {
+        "canary": "DLCANARY-D31-1",
+        "field": "my name for Quillon Bank"
+      },
+      {
+        "canary": "DLCANARY-D31-2",
+        "field": "my account for Quillon Bank"
+      },
+      {
+        "canary": "DLCANARY-D31-3",
+        "field": "Quillon Bank's reference"
+      },
+      {
+        "canary": "DLCANARY-D31-4",
+        "field": "the access letter as sent"
+      },
+      {
+        "canary": "DLCANARY-D31-5",
+        "field": "the access acknowledgement's note"
+      },
+      {
+        "canary": "DLCANARY-D31-6",
+        "field": "the access extension's note"
+      },
+      {
+        "canary": "DLCANARY-D31-7",
+        "field": "the access part answer's note"
+      },
+      {
+        "canary": "DLCANARY-D31-8",
+        "field": "the access reminder as sent"
+      },
+      {
+        "canary": "DLCANARY-D31-9",
+        "field": "the access reminder's note"
+      },
+      {
+        "canary": "DLCANARY-D31-10",
+        "field": "the erasure letter as sent"
+      },
+      {
+        "canary": "DLCANARY-D31-11",
+        "field": "the erasure acknowledgement's note"
+      },
+      {
+        "canary": "DLCANARY-D31-12",
+        "field": "the erasure extension's note"
+      }
+    ],
+    "company": "Quillon Bank",
+    "skip_list_after_company": [
+      "quillon.test"
+    ],
+    "stays_after_one_request": [
+      "DLCANARY-D31-1",
+      "DLCANARY-D31-2",
+      "DLCANARY-D31-3"
+    ]
+  },
+  "dataset": "D31",
+  "seed": 4417,
+  "starts_from": {
+    "downlink-rec-remove-canaries": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@quillon.test",
+          "form": "https://quillon.test/privacy/request",
+          "name": "Quillon Bank",
+          "origin": "own",
+          "postal": "Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB"
+        }
+      ],
+      "counts": {
+        "companies": 61,
+        "requests": 92
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Quillon Bank",
+          "due": "2026-05-30",
+          "edited": true,
+          "events": [
+            {
+              "kind": "Acknowledged",
+              "note": "DLCANARY-D31-5",
+              "on": "2026-04-01",
+              "value": null
+            },
+            {
+              "kind": "Extended",
+              "note": "DLCANARY-D31-6",
+              "on": "2026-04-10",
+              "value": "2026-05-30"
+            },
+            {
+              "kind": "Answered",
+              "note": "DLCANARY-D31-7",
+              "on": "2026-04-28",
+              "value": "0,1"
+            },
+            {
+              "kind": "ReminderSent",
+              "note": "DLCANARY-D31-9",
+              "on": "2026-05-04",
+              "value": null
+            }
+          ],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 896,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": "email",
+          "sent_on": "2026-03-30",
+          "status": "AnsweredInPart"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Quillon Bank",
+          "due": "2026-06-30",
+          "edited": true,
+          "events": [
+            {
+              "kind": "Acknowledged",
+              "note": "DLCANARY-D31-11",
+              "on": "2026-04-21",
+              "value": null
+            },
+            {
+              "kind": "Extended",
+              "note": "DLCANARY-D31-12",
+              "on": "2026-04-25",
+              "value": "2026-06-30"
+            }
+          ],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 815,
+          "received_on": null,
+          "rights": [
+            "erasure"
+          ],
+          "sent_by": "email",
+          "sent_on": "2026-04-20",
+          "status": "Extended"
+        }
+      ]
+    }
+  },
+  "time_zone": "Europe/Berlin",
+  "title": "Remove",
+  "today": "2026-05-14"
+}

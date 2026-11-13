@@ -1,0 +1,59 @@
+{
+  "action": "hand-over",
+  "dataset": "D22",
+  "expect": "The first three match nothing. news.bbc.co.uk matches BBC",
+  "fixture": "ho-09",
+  "reach": "stored",
+  "rules": [
+    "R-45",
+    "R-51",
+    "R-52"
+  ],
+  "state": "downlink-lives-gb",
+  "stories": [
+    "DR-05"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "payload": {
+      "day": "2026-05-14",
+      "from": "uplink",
+      "kind": "services",
+      "services": [
+        {
+          "domains": [
+            "a.github.io"
+          ],
+          "name": [
+            "Alder Pages"
+          ]
+        },
+        {
+          "domains": [
+            "github.io"
+          ],
+          "name": [
+            "Hub Pages"
+          ]
+        },
+        {
+          "domains": [
+            "co.uk"
+          ],
+          "name": [
+            "Couk"
+          ]
+        },
+        {
+          "domains": [
+            "news.bbc.co.uk"
+          ],
+          "name": [
+            "BBC News"
+          ]
+        }
+      ]
+    }
+  }
+}

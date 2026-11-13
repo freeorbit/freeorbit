@@ -1,0 +1,40 @@
+{
+  "action": "open draft",
+  "dataset": "D23",
+  "expect": "Only a picked detail lands; an unpicked one reaches neither the letter nor a draft",
+  "fixture": "d23-not-picked",
+  "reach": "stored",
+  "rules": [
+    "R-68"
+  ],
+  "state": "downlink-ask-details-kept",
+  "stories": [
+    "DR-07"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "offered": {
+      "account": "rhea.marlow+shop@example.com",
+      "name": "Rhea Marlow",
+      "reference": "TEST-RM-0417"
+    },
+    "picks": [
+      [
+        "name"
+      ],
+      [
+        "account"
+      ],
+      [
+        "reference"
+      ],
+      [
+        "name",
+        "account",
+        "reference"
+      ],
+      []
+    ]
+  }
+}

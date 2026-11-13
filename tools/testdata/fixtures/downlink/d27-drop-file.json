@@ -1,0 +1,21 @@
+{
+  "action": "drop a file",
+  "dataset": "D27",
+  "expect": "Nothing kept; the scan finds the name nowhere",
+  "fixture": "d27-drop-file",
+  "reach": "typed",
+  "rules": [
+    "R-08",
+    "R-75"
+  ],
+  "state": "downlink-wait-proof-pushback",
+  "stories": [
+    "DR-11"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "bytes": "a 1x1 PNG made at test time; never an ID image (R-03)",
+    "file_name": "DLCANARY-D27-9.png"
+  }
+}
