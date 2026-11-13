@@ -119,10 +119,12 @@ What must not appear in any test data for this plugin.
 
 ### Claude stub
 
-- R-01: One local Claude stub plays the Messages API with the web search and web fetch server tools. Its searches, fetched pages, replies, token usage, and errors are fixed text from the manifest. It records every request and reaches no network (GM-29, GM-37; 2026-11-13).
-- R-02: The Claude key is the fixed string `fake-claude-key-DLPH-CANARY-SECRET-301`, and the wrong key is `fake-claude-key-DLPH-CANARY-SECRET-302`. Neither has a real key's shape, so secret scanners stay quiet (GM-29, GM-37; 2026-11-13).
-- R-03: Never use a real Claude key or the real Claude API, and no test spends money (GM-29, GM-37; 2026-11-13).
-- R-04: The Claude stub, like the assistant and tool stubs, receives no canary, mail address, `dlph-addr-` address, `DLPH-OWN-GUIDE-` marker, flag reason, or List-Unsubscribe value. The only exception is the key, which may appear in its auth header only (GM-16, GM-29, GM-37, GM-39; 2026-11-13).
+| ID | Category | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- |
+| R-01 | Stand-ins | One local Claude stub plays the Messages API with the web search and web fetch server tools. Its searches, fetched pages, replies, token usage, and errors are fixed text from the manifest. It records every request and reaches no network | GM-29, GM-37 | 2026-11-13 |
+| R-02 | Stand-ins | The Claude key is the fixed string `fake-claude-key-DLPH-CANARY-SECRET-301`, and the wrong key is `fake-claude-key-DLPH-CANARY-SECRET-302`. Neither has a real key's shape, so secret scanners stay quiet | GM-29, GM-37 | 2026-11-13 |
+| R-03 | Stand-ins | Never use a real Claude key or the real Claude API, and no test spends money | GM-29, GM-37 | 2026-11-13 |
+| R-04 | Never sent or stored | The Claude stub, like the assistant and tool stubs, receives no canary, mail address, `dlph-addr-` address, `DLPH-OWN-GUIDE-` marker, flag reason, or List-Unsubscribe value. The only exception is the key, which may appear in its auth header only | GM-16, GM-29, GM-37, GM-39 | 2026-11-13 |
 
 ## Sources
 

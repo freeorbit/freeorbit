@@ -82,7 +82,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 | Raw research | a new file under `docs/research/` |
 | An issue we hit, with its cause and fix | `docs/log/troubleshooting.md` |
 | Real wasted effort, and the change it led to | `docs/log/efficiency-log.md` |
-| Synthetic test data for an area | the area's `test-data/` folder, one file per flow area with its rules beside its datasets, process in `docs/workflow/test-data-process.md` |
+| Synthetic test data for an area | the area's `test-data/` folder, one-screen files by flow area, with its rules beside its datasets, process in `docs/workflow/test-data-process.md` |
 
 <!-- wf:local notes -->
 The repo's layout goes in `docs/app/project-structure.md`, beside the app's architecture.

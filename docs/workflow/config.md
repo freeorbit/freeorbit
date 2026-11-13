@@ -9,12 +9,14 @@ This doc is written by `npx wf docs sync` from the kit. Change the kit, not this
 - **`project`**, default `""`. The project's name, as its docs and AGENTS.md show it.
 - **`team`**, default `"solo"`. "solo" for one person holding every role; "team" for several, where each question goes to the role that owns it.
   - Why: Solo gives one person every role and flags nothing for sign-off.
+- **`kind`**, default `"app"`. What the project is: "app", "domain-product", "data-pipeline", "integration", or "catalog". It sets which test-data layers apply, and an area can set its own `kind`, as in project-kinds.md.
+  - Why: Rules come from stories in an app, but from source documents and an outside expert in a domain product (Atlas NX, 2026-11-13), so the kind says which test-data layers and steps apply.
 - **`people`**, default `[]`. Each person on the team: { name, handle?, email?, roles }, with roles from `roles`, such as developer:frontend. A person who never commits has no handle.
 - **`roles`**, default `["owner","designer","developer","reviewer"]`. The roles rules name. A person may hold several, and developer may carry a specialty such as developer:backend.
   - Why: Four roles cover a team of 4 to 5: one person may hold several, and developer may carry a specialty such as developer:frontend.
 - **`scopes`**, default `["app","workflow"]`. The words a commit subject and a branch name start with, besides each area's id.
   - Why: A commit subject and a branch start with the part of the project they change, so the log reads at a glance; a project lists its own.
-- **`areas`**, default `[]`. The parts of the product that each go through the four steps alone: { id, prefix, docs }, such as { "id": "app", "prefix": "APP", "docs": "docs/app" }.
+- **`areas`**, default `[]`. The parts of the product that each go through the four steps alone: { id, prefix, docs, kind }, such as { "id": "app", "prefix": "APP", "docs": "docs/app" }; kind, when set, overrides the project kind for that area.
   - Why: Each area goes through the four steps on its own, and its prefix makes story IDs, a prefix and a number, that never change.
 - **`decisions`**, default `{"plans":"developer","missing-information":"owner","design":"designer","architecture":"developer","approach":"developer","scope":"owner","irreversible":"owner","library":["developer","owner"],"naming":"owner","security":"reviewer","data-kept":["reviewer","owner"],"conflict":"owner","test-data":"reviewer","findings":"reviewer","screens":"designer","merge":"owner","release":"owner"}`. Which role answers each kind of choice in the asking rules. A list means each of them.
   - Why: Each kind of choice in the asking rules goes to the role that owns its outcome, so a team knows whom to ask before work depends on it.
@@ -98,6 +100,12 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
 - **`testdata.reads`**, default `[]`. Docs the blind test-data designer may read besides an area's own, such as the personas.
 - **`testdata.mustCover`**, default `""`. Paths every dataset set must cover, such as a mode every story works in.
 - **`testdata.commands`**, default `{}`. Shell command prefixes for route, stale, covered, index, journeys, and e2e-files; wf testdata appends the arguments.
+- **`testdata.categories`**, default `[]`. The project's own rule categories, each { name, use }, after the kit's eight, such as Data markers or Stand-ins.
+- **`testdata.limits.lines`**, default `40`. doc:check warns for a test-data file past this many lines, about one screen.
+  - Why: Forty lines is about one screen; the person reviewing Freeorbit's test data said a file they must scroll is too long, and its one-screen pilot's longest file was 31 lines (2026-11-13).
+- **`testdata.limits.areaKB`**, default `40`. doc:check warns for a flow area, one file or a folder of files, past this many KB.
+  - Why: About 10,000 tokens, the size where the route step already proposes splitting an area by dataset group.
+- **`testdata.limits.loose`**, default `[]`. Test-data files, as globs, not yet split into one-screen files; their lines are not counted.
 
 ## review
 

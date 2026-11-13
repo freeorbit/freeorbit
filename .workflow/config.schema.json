@@ -17,6 +17,11 @@
       "description": "\"solo\" for one person holding every role; \"team\" for several, where each question goes to the role that owns it. Default: \"solo\". Why: Solo gives one person every role and flags nothing for sign-off.",
       "default": "solo"
     },
+    "kind": {
+      "type": "string",
+      "description": "What the project is: \"app\", \"domain-product\", \"data-pipeline\", \"integration\", or \"catalog\". It sets which test-data layers apply, and an area can set its own `kind`, as in project-kinds.md. Default: \"app\". Why: Rules come from stories in an app, but from source documents and an outside expert in a domain product (Atlas NX, 2026-11-13), so the kind says which test-data layers and steps apply.",
+      "default": "app"
+    },
     "people": {
       "type": "array",
       "description": "Each person on the team: { name, handle?, email?, roles }, with roles from `roles`, such as developer:frontend. A person who never commits has no handle. Default: [].",
@@ -42,7 +47,7 @@
     },
     "areas": {
       "type": "array",
-      "description": "The parts of the product that each go through the four steps alone: { id, prefix, docs }, such as { \"id\": \"app\", \"prefix\": \"APP\", \"docs\": \"docs/app\" }. Default: []. Why: Each area goes through the four steps on its own, and its prefix makes story IDs, a prefix and a number, that never change.",
+      "description": "The parts of the product that each go through the four steps alone: { id, prefix, docs, kind }, such as { \"id\": \"app\", \"prefix\": \"APP\", \"docs\": \"docs/app\" }; kind, when set, overrides the project kind for that area. Default: []. Why: Each area goes through the four steps on its own, and its prefix makes story IDs, a prefix and a number, that never change.",
       "default": []
     },
     "decisions": {
@@ -408,13 +413,19 @@
     },
     "testdata": {
       "type": "object",
-      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{}}.",
+      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"limits\":{\"lines\":40,\"areaKB\":40,\"loose\":[]}}.",
       "default": {
         "dir": "tools/testdata",
         "processDoc": "docs/workflow/test-data-process.md",
         "reads": [],
         "mustCover": "",
-        "commands": {}
+        "commands": {},
+        "categories": [],
+        "limits": {
+          "lines": 40,
+          "areaKB": 40,
+          "loose": []
+        }
       },
       "properties": {
         "dir": {
@@ -442,6 +453,38 @@
           "description": "Shell command prefixes for route, stale, covered, index, journeys, and e2e-files; wf testdata appends the arguments. Default: {}.",
           "default": {},
           "additionalProperties": true
+        },
+        "categories": {
+          "type": "array",
+          "description": "The project's own rule categories, each { name, use }, after the kit's eight, such as Data markers or Stand-ins. Default: [].",
+          "default": []
+        },
+        "limits": {
+          "type": "object",
+          "description": "Sizes past which doc:check warns about test data, so its volume is a choice and not a drift. Default: {\"lines\":40,\"areaKB\":40,\"loose\":[]}.",
+          "default": {
+            "lines": 40,
+            "areaKB": 40,
+            "loose": []
+          },
+          "properties": {
+            "lines": {
+              "type": "number",
+              "description": "doc:check warns for a test-data file past this many lines, about one screen. Default: 40. Why: Forty lines is about one screen; the person reviewing Freeorbit's test data said a file they must scroll is too long, and its one-screen pilot's longest file was 31 lines (2026-11-13).",
+              "default": 40
+            },
+            "areaKB": {
+              "type": "number",
+              "description": "doc:check warns for a flow area, one file or a folder of files, past this many KB. Default: 40. Why: About 10,000 tokens, the size where the route step already proposes splitting an area by dataset group.",
+              "default": 40
+            },
+            "loose": {
+              "type": "array",
+              "description": "Test-data files, as globs, not yet split into one-screen files; their lines are not counted. Default: [].",
+              "default": []
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
