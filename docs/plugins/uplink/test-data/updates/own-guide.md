@@ -1,6 +1,6 @@
 # Guided account updates: own guides
 
-GM-31 is low risk (Ken, 2026-11-13), so it gets checks only. Starts from `gmail-updates-fresh` or `gmail-updates-own-guides`.
+GM-31 is low risk (Ken, 2026-11-13), so it gets checks only. Starts from `gmail-updates-fresh`, `gmail-updates-own-guides`, or `gmail-updates-catalog-v2`.
 
 ## Checks
 
@@ -20,3 +20,5 @@ GM-31 is low risk (Ken, 2026-11-13), so it gets checks only. Starts from `gmail-
 | A 200 KB note in every persona script saves and reloads whole | GM-31 | R-71 |
 | Own-guide canaries reach no stand-in log | GM-31 | R-26, R-32 |
 | Own guides and added tasks survive pause, restart, and the v2 update | GM-31 | R-72 |
+| In the app, catalog-v2's S1 Change email shows mine with "Our guide was updated", View, and Use our guide; View shows the shipped guide read-only, and Back to yours returns | GM-31 | R-89, R-90 |
+| An own guide saved over our guide as it still is shows no note | GM-31, GM-39 | |

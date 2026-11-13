@@ -15,6 +15,11 @@ pub const PAGE_TEXT: &str =
 
 pub enum Answer {
     Text(&'static str),
+    /// A search's text, and what every page it found reads.
+    Pages {
+        search: &'static str,
+        page: &'static str,
+    },
     Fails,
 }
 
@@ -86,6 +91,12 @@ fn respond(request: &str, answer: &Answer, log: &Mutex<Vec<String>>) -> (&'stati
                     json!({ "content": [{ "type": "text", "text": PAGE_TEXT }] })
                 }
                 Answer::Text(text) => json!({ "content": [{ "type": "text", "text": text }] }),
+                Answer::Pages { page, .. } if read.is_some() => {
+                    json!({ "content": [{ "type": "text", "text": page }] })
+                }
+                Answer::Pages { search, .. } => {
+                    json!({ "content": [{ "type": "text", "text": search }] })
+                }
                 Answer::Fails => json!({
                     "content": [{ "type": "text", "text": "failed" }],
                     "isError": true,

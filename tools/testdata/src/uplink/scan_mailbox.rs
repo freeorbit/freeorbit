@@ -61,66 +61,20 @@ pub(crate) fn extra_message(n: u32, host: &str, from: &str, date: &str, header: 
     out
 }
 
-/// Each unsubscribe-link variant: its fixture name and its archive (GM-16).
-pub(crate) fn unsubscribe_variants() -> Result<Vec<(&'static str, Built)>, String> {
-    let clock = |n: u32| format!("List-Unsubscribe: <https://clock-shop.test/unsub/{n}>");
-    let clock_headers: Vec<(u32, String)> = (25..=29).map(|n| (n, clock(n))).collect();
-    let clock_refs: Vec<(u32, &str)> = clock_headers
-        .iter()
-        .map(|(n, h)| (*n, h.as_str()))
-        .collect();
-    let clock_tail = extra_message(
-        36,
-        "clock-shop.test",
-        "Clock Shop <clock@clock-shop.test>",
-        "",
-        "List-Unsubscribe: <https://clock-shop.test/unsub/undated>",
-    ) + &extra_message(
-        37,
-        "clock-shop.test",
-        "Clock Shop <clock@clock-shop.test>",
-        "Mon, 02 Nov 2026 00:00:00 +0000",
-        "List-Unsubscribe: <https://clock-shop.test/unsub/later-in-file>",
-    );
-    let kettle =
-        |link: &str| format!("Date: Mon, 01 Jun 2026 00:00:00 +0000\nList-Unsubscribe: <{link}>");
-    Ok(vec![
-        (
-            "unsub-newest-lacks-link.zip",
-            variant(
-                &[(
-                    5,
-                    "List-Unsubscribe: <https://bright-loom.test/unsub/2022-01-01>",
-                )],
-                "",
-            )?,
+/// `scan-list-unsubscribe-only`: D17 plus one `list-only.test` message whose
+/// only signal is a mailto List-Unsubscribe (GM-13). D17's other `unsub-`
+/// variants were retired in chunk 38c2 for D23's `optout-` fixtures.
+pub(crate) fn list_unsubscribe_only() -> Result<Built, String> {
+    variant(
+        &[],
+        &extra_message(
+            38,
+            "list-only.test",
+            "List Only <hello@list-only.test>",
+            "Tue, 03 Nov 2026 00:00:00 +0000",
+            "List-Unsubscribe: <mailto:leave@list-only.test>",
         ),
-        (
-            "unsub-newest-by-date.zip",
-            variant(&clock_refs, &clock_tail)?,
-        ),
-        (
-            "unsub-bad-scheme-javascript.zip",
-            variant(&[(20, &kettle("javascript:void(0)"))], "")?,
-        ),
-        (
-            "unsub-bad-scheme-http.zip",
-            variant(&[(20, &kettle("http://blue-kettle.test/unsub"))], "")?,
-        ),
-        (
-            "scan-list-unsubscribe-only.zip",
-            variant(
-                &[],
-                &extra_message(
-                    38,
-                    "list-only.test",
-                    "List Only <hello@list-only.test>",
-                    "Tue, 03 Nov 2026 00:00:00 +0000",
-                    "List-Unsubscribe: <mailto:leave@list-only.test>",
-                ),
-            )?,
-        ),
-    ])
+    )
 }
 
 fn mailbox() -> Vec<u8> {
@@ -685,35 +639,8 @@ mod tests {
     }
 
     #[test]
-    fn each_unsubscribe_variant_offers_what_its_fixture_says() {
-        let variants: std::collections::BTreeMap<_, _> =
-            unsubscribe_variants().unwrap().into_iter().collect();
-        let scan = |name: &str| scanned_built(&variants[name]);
-        let (_d, core) = scan("unsub-newest-lacks-link.zip");
-        assert_eq!(
-            from_mail(&core, "bright-loom.test"),
-            Some((
-                "https://bright-loom.test/unsub/2022-01-01".to_owned(),
-                "2022-01-01".to_owned()
-            )),
-            "the newest mail that has a link gives it"
-        );
-        let (_d, core) = scan("unsub-newest-by-date.zip");
-        assert_eq!(
-            from_mail(&core, "clock-shop.test")
-                .map(|(link, _)| link)
-                .as_deref(),
-            Some("https://clock-shop.test/unsub/29"),
-            "by Date, not by place in the file; no Date is never the newest"
-        );
-        for name in [
-            "unsub-bad-scheme-javascript.zip",
-            "unsub-bad-scheme-http.zip",
-        ] {
-            let (_d, core) = scan(name);
-            assert_eq!(from_mail(&core, "blue-kettle.test"), None, "{name}");
-        }
-        let (_d, core) = scan("scan-list-unsubscribe-only.zip");
+    fn a_mailto_list_unsubscribe_alone_is_offered() {
+        let (_d, core) = scanned_built(&list_unsubscribe_only().unwrap());
         assert_eq!(
             from_mail(&core, "list-only.test")
                 .map(|(link, _)| link)

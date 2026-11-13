@@ -3,9 +3,13 @@
 //! GM-31, GM-33, GM-34). Each starts from an empty app home with Mara and AI
 //! off. Own guides are saved against D23's fixture catalog v1; the running
 //! app shows the shipped catalog, so the `.test` guides do not show there.
-//! Collapsed groups are the screen's own memory, chosen on screen.
+//! Netflix's own guide in `gmail-updates-catalog-v2` is saved over an older
+//! copy of the shipped one, and every state checks first that the shipped
+//! catalog holds what the states need (`shipped.rs`, R-90). Collapsed groups
+//! are the screen's own memory, chosen on screen.
 
 pub mod fixtures;
+pub mod shipped;
 
 use freeorbit_core::{Core, CoreError, HandoverApproved};
 use freeorbit_plugin_api::PluginError;
@@ -29,7 +33,7 @@ pub const CLINIC: &str = "harbour-clinic.test";
 pub const ETSY: &str = "etsy.com";
 pub const CORNER: &str = "corner-shop.test";
 pub const DIGEST: &str = "weekly-digest.test";
-pub const SLACK: &str = "slack.com";
+pub const GITHUB: &str = "github.com";
 pub const ODD: &str = "odd-sender.test";
 /// S12's row key, as adding it by name makes it.
 pub const SPOTIFY_ROW: &str = "added:spotify";
@@ -44,7 +48,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-updates-midway",
-            about: "From gmail-updates-fresh: Northbank and Etsy done, Corner Shop skipped, Slack delete account, Weekly Digest unsubscribe. Collapse Newsletters on screen.",
+            about: "From gmail-updates-fresh: Northbank and Etsy done, Corner Shop skipped, GitHub delete account, Weekly Digest unsubscribe. Collapse Newsletters on screen.",
             states: &["gmail-updates-midway"],
             build: midway,
         },
@@ -56,9 +60,9 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-updates-catalog-v2",
-            about: "As gmail-updates-own-guides. The update to D23 catalog v2 is a catalog swap, so the stored state is the same; read against v2, Northbank's Change email shows our guide was updated.",
+            about: "As gmail-updates-own-guides, and Netflix's Change email holds own sections saved over our guide as it was on 2025-01-01, one step unlike the shipped one, so the app shows our guide was updated. Read against D23 catalog v2, Northbank's Change email shows it too.",
             states: &["gmail-updates-catalog-v2"],
-            build: own_guides,
+            build: catalog_v2,
         },
         Scenario {
             name: "gmail-updates-downlink-on",
@@ -104,6 +108,7 @@ fn scanned(core: &Core, profile: Profile) -> Result<(), CoreError> {
 }
 
 pub(crate) fn fresh(core: &Core) -> Result<(), CoreError> {
+    shipped::check()?;
     scanned(core, Profile::Tiny)
 }
 
@@ -114,7 +119,7 @@ pub(crate) fn midway(core: &Core) -> Result<(), CoreError> {
         (NORTHBANK, "done"),
         (ETSY, "done"),
         (CORNER, "skipped"),
-        (SLACK, "delete-account"),
+        (GITHUB, "delete-account"),
         (DIGEST, "unsubscribe"),
     ] {
         gmail::set_status(&ctx, row, status)?;
@@ -227,6 +232,79 @@ pub(crate) fn own_guides(core: &Core) -> Result<(), CoreError> {
         .map(|tab| tab.id.clone())
         .ok_or_else(|| other("Close loyalty card was not added"))?;
     gmail::save_guide_with(&ctx, ETSY, &task, loyalty_own(), &v1)?;
+    Ok(())
+}
+
+/// The day of the older Netflix guide S1's own guide was saved over.
+pub const OLDER_CHECKED: &str = "2025-01-01";
+
+/// The shipped Netflix guide as it was on 2025-01-01: the same sections with
+/// one step worded otherwise. While the shipped guide has no steps, its
+/// first section's text is the one worded otherwise (see `shipped.rs`).
+pub fn older_netflix() -> Result<gmail::Catalog, CoreError> {
+    let mut service = gmail::shipped_catalog()
+        .get("netflix")
+        .cloned()
+        .ok_or_else(|| other("the shipped catalog has netflix.toml"))?;
+    service.checked = Some(OLDER_CHECKED.to_owned());
+    let older = "An older step. DLPH-D23-OLDER-1".to_owned();
+    let steps = service
+        .sections
+        .iter_mut()
+        .find_map(|section| match &mut section.body {
+            GuideBody::Steps { steps } => steps.last_mut(),
+            GuideBody::Paragraph { .. } => None,
+        });
+    match steps {
+        Some(step) => *step = older,
+        None => {
+            let first = service
+                .sections
+                .first_mut()
+                .ok_or_else(|| other("the shipped Netflix guide has a section"))?;
+            first.body = GuideBody::Paragraph { text: older };
+        }
+    }
+    Ok(gmail::Catalog::from_services(vec![service]))
+}
+
+/// S1's own Change email: a paragraph with one link, then two steps with one.
+pub fn netflix_own() -> OwnGuide {
+    OwnGuide::Sections {
+        sections: vec![
+            GuideSection {
+                heading: "Where you change it".into(),
+                body: GuideBody::Paragraph {
+                    text: "Account, then Membership. DLPH-D23-OWN-1-S1".into(),
+                },
+                links: vec![link(
+                    "Membership DLPH-D23-OWN-LINK-4",
+                    "https://help.netflix.invalid/membership",
+                )],
+            },
+            GuideSection {
+                heading: "Your steps".into(),
+                body: GuideBody::Steps {
+                    steps: vec![
+                        "Sign in on the website.".into(),
+                        "Open Membership, then Email. DLPH-D23-OWN-1-S2".into(),
+                    ],
+                },
+                links: vec![link(
+                    "Email page DLPH-D23-OWN-LINK-5",
+                    "https://help.netflix.invalid/email",
+                )],
+            },
+        ],
+        sources: Vec::new(),
+    }
+}
+
+/// `gmail-updates-catalog-v2`: own guides, and S1's saved over an older guide.
+fn catalog_v2(core: &Core) -> Result<(), CoreError> {
+    own_guides(core)?;
+    let ctx = core.context(UPLINK)?;
+    gmail::save_guide_with(&ctx, NETFLIX, CE, netflix_own(), &older_netflix()?)?;
     Ok(())
 }
 

@@ -26,6 +26,14 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-045.** For now `frame.css` reads the same tokens (D-DS-031). Step 3, once 36a shows how much drift is left.
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 
+## 38j
+
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-105 | Should the scan merge a service's catalog domains, such as facebookmail.com and facebook.com, into one row? | owner | developer | GM-13 | 2026-11-13 |
+| Q-106 | With the assistant panel open on a scanned service, should the detail pane scroll or reflow, so No guide yet and the status buttons are not cut off? | designer | developer | GM-29 | 2026-11-13 |
+| Q-107 | gm-accounts-tell-draft shows Connect to your new mailbox first and 0 picked on gmail-ask-notify, where the frame has 12 picked: which state should it start from? | designer | developer | GM-30 | 2026-11-13 |
+
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |

@@ -17,24 +17,12 @@ const FILES: &[(&str, &str)] = &[
         include_str!("local_catalog/blue-kettle.toml"),
     ),
     (
-        "bluepeak-pharmacy.toml",
-        include_str!("local_catalog/bluepeak-pharmacy.toml"),
-    ),
-    (
         "bright-loom.toml",
         include_str!("local_catalog/bright-loom.toml"),
     ),
     (
         "city-permits.toml",
         include_str!("local_catalog/city-permits.toml"),
-    ),
-    (
-        "cloudbox-storage.toml",
-        include_str!("local_catalog/cloudbox-storage.toml"),
-    ),
-    (
-        "etsy-lane.toml",
-        include_str!("local_catalog/etsy-lane.toml"),
     ),
     (
         "first-harbor-bank.toml",
@@ -44,62 +32,13 @@ const FILES: &[(&str, &str)] = &[
         "greenleaf-clinic.toml",
         include_str!("local_catalog/greenleaf-clinic.toml"),
     ),
-    (
-        "pinecone-social.toml",
-        include_str!("local_catalog/pinecone-social.toml"),
-    ),
-    (
-        "tax-office.toml",
-        include_str!("local_catalog/tax-office.toml"),
-    ),
-    (
-        "the-weekly-fern.toml",
-        include_str!("local_catalog/the-weekly-fern.toml"),
-    ),
 ];
 
-/// D20 catalog v2: First Harbor Bank and City permits changed. Greenleaf
-/// and the rest are the v1 files, byte for byte.
-const V2: &[(&str, &str)] = &[
-    (
-        "first-harbor-bank.toml",
-        include_str!("local_catalog/v2/first-harbor-bank.toml"),
-    ),
-    (
-        "city-permits.toml",
-        include_str!("local_catalog/v2/city-permits.toml"),
-    ),
-];
-
-/// D20 catalog v1, the one D17 is scored against.
+/// The `.test` catalog D17 is scored against: the services of D17's mail
+/// that the shipped catalog cannot hold. The rest of D20's v1 was retired
+/// with D20 in chunk 38c2.
 pub fn catalog() -> Catalog {
     parse_service_files(FILES)
-}
-
-pub fn catalog_v2() -> Catalog {
-    catalog_v2_with(&[])
-}
-
-/// Catalog v2 with some of its files swapped for a variant's, by file name.
-pub fn catalog_v2_with(swapped: &[(&str, &str)]) -> Catalog {
-    let files: Vec<(&str, &str)> = FILES
-        .iter()
-        .map(|(name, text)| {
-            swapped
-                .iter()
-                .chain(V2.iter())
-                .find(|(changed, _)| changed == name)
-                .copied()
-                .unwrap_or((name, text))
-        })
-        .collect();
-    parse_service_files(&files)
-}
-
-/// The shipped catalog with the dataset's services, as the plugin would
-/// see them after an update to that catalog.
-pub fn with_shipped(local: &Catalog) -> Catalog {
-    freeorbit_uplink::shipped_catalog().merge(local)
 }
 
 /// D23 fixture catalog v1: S1 to S10 and S12. S11 is Unsorted, which no
@@ -135,10 +74,10 @@ const D23: &[(&str, &str)] = &[
         include_str!("local_catalog/d23/club-news.toml"),
     ),
     (
-        "linkedin.toml",
-        include_str!("local_catalog/d23/linkedin.toml"),
+        "facebook.toml",
+        include_str!("local_catalog/d23/facebook.toml"),
     ),
-    ("slack.toml", include_str!("local_catalog/d23/slack.toml")),
+    ("github.toml", include_str!("local_catalog/d23/github.toml")),
     (
         "spotify.toml",
         include_str!("local_catalog/d23/spotify.toml"),
@@ -153,8 +92,8 @@ const D23_V2: &[(&str, &str)] = &[
         include_str!("local_catalog/d23/v2/northbank.toml"),
     ),
     (
-        "linkedin.toml",
-        include_str!("local_catalog/d23/v2/linkedin.toml"),
+        "facebook.toml",
+        include_str!("local_catalog/d23/v2/facebook.toml"),
     ),
     (
         "harbour-clinic.toml",

@@ -27,8 +27,11 @@ The rules every flow area shares. Drawn fresh on 2026-11-13 in chunk 38b; R-01 t
 | R-37 | Time | Every dataset names a fixed today; neither the generator nor the app under test reads the clock for it | GM-02, GM-13, GM-16, GM-38, GM-39 | 2026-11-13 |
 | R-38 | State | A dataset comes from a fixed default seed; the same seed and size profile give the same bytes | GM-01, GM-13 | 2026-11-13 |
 | R-39 | State | Each dataset starts in its own empty app home, and nothing carries over between datasets | GM-01, GM-17, GM-32 | 2026-11-13 |
-| R-41 | Shipping | Runs use a fixture catalog; no run writes the shipped catalog, and GM-41 writes only to a scratch copy of the repository | GM-14, GM-16, GM-41 | 2026-11-13 |
+| R-41 | Shipping | Unit and tool runs use a fixture catalog (R-89); no run writes the shipped catalog, and GM-41 writes only to a scratch copy of the repository | GM-14, GM-16, GM-41 | 2026-11-13 |
 | R-42 | Shipping | A shipped-catalog check finds no `DLPH-` marker, no canary, and no reserved or `.test` domain | GM-41 | 2026-11-13 |
+| R-89 | Shipping | App screen and end-to-end runs read the shipped catalog without writing to it; fixture catalog v1 and v2 serve unit and tool runs only | GM-16, GM-29, GM-31, GM-32, GM-34 | 2026-11-13 |
+| R-90 | Shipping | A state that needs a shipped guide names the real-domain service and what its guide must have; the build fails, not the screen, when the shipped catalog lacks it | GM-16, GM-31 | 2026-11-13 |
+| R-91 | Stand-ins | In app runs, every link the user opens, a shipped guide's real https link too, goes to the link stand-in, which logs it and opens nothing | GM-16, GM-31 | 2026-11-13 |
 
 ## Sources
 

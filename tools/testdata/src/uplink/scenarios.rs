@@ -84,18 +84,6 @@ pub fn all() -> Vec<Scenario> {
             build: gmail_service_just_added,
         },
         Scenario {
-            name: "gmail-guide-assistant-ready",
-            about: "The enumerated mailbox is scanned with the assistant on. Two rows have the user's own guide, and Lumen Ferry was added.",
-            states: &["gmail-guide-assistant-ready"],
-            build: super::proposals::guide_assistant_ready,
-        },
-        Scenario {
-            name: "gmail-guide-saved-with-sources",
-            about: "Three rows hold a saved proposal and its two sources, and the assistant is off.",
-            states: &["gmail-guide-saved-with-sources"],
-            build: super::proposals::guide_saved_with_sources,
-        },
-        Scenario {
             name: "gmail-setup-paused",
             about: "The tiny archive is read and Proton Mail is picked. No new address yet, so Prepare opens on setup. The app runs against the shipped providers, so Kestrel Mail and its guide marker do not show.",
             states: &["gmail-setup-paused"],
@@ -149,12 +137,6 @@ pub fn all() -> Vec<Scenario> {
             states: &["gmail-monitor-newer-takeout"],
             build: gmail_monitor_newer_takeout,
         },
-        Scenario {
-            name: "gmail-guides-before-update",
-            about: "D20 on catalog v1: First Harbor Bank and Greenleaf have their own guides, Harbor Weekly's note was cleared, and City permits went back to ours. The app runs against the shipped catalog, so the .test guides themselves do not show.",
-            states: &["gmail-guides-before-update"],
-            build: super::guides::before_update,
-        },
     ];
     list.extend(super::journey_states::all());
     list.extend(super::frame_states::all());
@@ -164,6 +146,13 @@ pub fn all() -> Vec<Scenario> {
     list.extend(super::updates::all());
     list.extend(super::ask::all());
     list
+}
+
+/// The fixed today of the `gmail-updates-` and `gmail-ask-` states (R-67).
+/// The older states use the real day.
+pub fn today(name: &str) -> Option<&'static str> {
+    (name.starts_with("gmail-updates-") || name.starts_with("gmail-ask-"))
+        .then_some(super::checklist_mailbox::TODAY)
 }
 
 pub fn fresh(core: &Core) -> Result<(), CoreError> {
@@ -693,6 +682,21 @@ mod tests {
             assert_eq!(summary.service_estimate, services, "{name}");
             let status = gmail::scan_status(&ctx, None).unwrap();
             assert!(status.services.is_empty(), "{name}");
+        }
+    }
+
+    #[test]
+    fn only_the_d23_and_d24_states_open_on_their_fixed_today() {
+        let today = crate::scenarios::today_for;
+        for name in [
+            "gmail-updates-fresh",
+            "gmail-updates-typical",
+            "gmail-ask-why",
+        ] {
+            assert_eq!(today(name), Some("2026-11-13"), "{name}");
+        }
+        for name in ["gmail-fresh", "gmail-checklist-mixed", "gmail-model-cloud"] {
+            assert_eq!(today(name), None, "{name}");
         }
     }
 

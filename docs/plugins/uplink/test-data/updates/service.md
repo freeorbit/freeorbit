@@ -1,6 +1,6 @@
 # Guided account updates: one service
 
-GM-16 is high risk (outside input, privacy). D23, with catalog v1 unless a row says v2.
+GM-16 is high risk (outside input, privacy). D23, with fixture catalog v1 unless a row says v2 or the app.
 
 ## Checks
 
@@ -17,6 +17,10 @@ GM-16 is high risk (outside input, privacy). D23, with catalog v1 unless a row s
 | Every shipped tab with steps lists at least one source and its checked date | GM-16 | |
 | Opening a link button and coming back leaves the scroll, filter, and open service as they were | GM-16 | |
 | After the v2 update, statuses stay, and S4 shows its new Change email | GM-16, GM-17 | R-70, R-72 |
+| In the app, S9 Other emails shows its one line and link, and its not-covered task says our sources do not cover it | GM-16 | R-89, R-90 |
+| In the app, S10 shows the same for its Other emails and not-covered task | GM-16 | R-89, R-90 |
+| In the app, S2, S3, S4, and S11 say "no guide yet" on every tab | GM-16 | R-42, R-89 |
+| In the app, opening a shipped link button reaches only the link stand-in, which logs it | GM-16 | R-32, R-91 |
 
 ## Edge-case fixtures
 

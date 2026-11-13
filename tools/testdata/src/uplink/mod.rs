@@ -8,11 +8,16 @@
 //! still fails the check in `stamp.rs`.
 
 pub const SPEC_UPDATED: &str = "2026-11-13";
-/// 2026-11-13: D23 and D24 (the updates/ and assistant/ folders) are built
-/// beside the older datasets, with their states and stored fixtures. Chunk
-/// 37a's Claude stand-in, and `gmail-ask-claude` with it, is not yet here.
+/// 2026-11-13: D23 and D24 (the updates/ and assistant/ folders), with their
+/// states and stored fixtures, and the `-no-model`, `gmail-ask-guides-ask`,
+/// `gmail-ask-guides-no-tools`, and `gmail-ask-guides-mine-over-ours` states,
+/// with `asst-check-etsy`. D23's S9 and S10 are Facebook and
+/// GitHub, and `updates/shipped.rs` checks the shipped guides the states need
+/// (R-90). Chunk 38c2 retired D16, D19, D20, and D21, with their fixtures and
+/// the states only they built. Chunk 37a's Claude stand-in, and
+/// `gmail-ask-claude` with it, is not yet here.
 pub const GENERATOR_UPDATED: &str = "2026-11-13";
-pub const SPEC_FINGERPRINT: &str = "863df894468d3c29";
+pub const SPEC_FINGERPRINT: &str = "6127dd1899e7be09";
 
 pub mod addresses;
 mod ask;
@@ -20,7 +25,6 @@ pub mod checklist_mailbox;
 pub mod fixtures;
 mod frame_states;
 pub mod gmail_mailbox;
-pub mod guides;
 mod journey_states;
 mod live_states;
 pub mod local;
@@ -28,7 +32,6 @@ mod mail_server_states;
 mod model_states;
 #[cfg(test)]
 mod plugin_tests;
-pub mod proposals;
 pub mod providers;
 pub mod scan_mailbox;
 pub mod scenarios;
@@ -108,7 +111,7 @@ pub fn plugin() -> TestDataPlugin {
         choose_archive,
         scenarios: scenarios::all,
         scenario_hint: scenarios::mail_server,
-        scenario_today: None,
+        scenario_today: scenarios::today,
         mail_server_seed: Some(MailServerSeed {
             users: &[GMAIL_USER, WATCH_USER],
             fill: fill_mail_server,

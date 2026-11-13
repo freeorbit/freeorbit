@@ -1,4 +1,0 @@
-id = "cloudbox-storage"
-name = "Cloudbox Storage"
-category = "subscriptions"
-domains = ["cloudbox-storage.test"]
