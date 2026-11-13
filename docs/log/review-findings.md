@@ -1,16 +1,14 @@
 # Review findings
 
-Last reviewed: 03fe0af on 2026-11-12, diff.
-Deep reviewed: b14676b on 2026-11-12.
-Deferred: 10 times, last at db4ded6 on 2026-11-13.
+Last reviewed: f421fab on 2026-11-13, diff.
+Deep reviewed: f421fab on 2026-11-13.
+Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `b14676b..03fe0af` | 2026-11-12 | diff |
+None.
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -28,6 +26,18 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-010](#name-010) | Info | accepted | The Uplink plugin id is held in a variable named gmail | tools/testdata/src/uplink/takeout.rs:58 |
+| [MOD-169](#mod-169) | Info | accepted | The file name of a picked path is worked out twice | apps/desktop/src/parts/DataDialogs.tsx:144 |
+| [MOD-168](#mod-168) | Low | accepted | overallStatus is used only by its test | plugins/uplink/ui/src/pages/overview/overviewParts.ts:32 |
+| [CMT-041](#cmt-041) | Low | accepted | GENERATOR_UPDATED's comment is a 25-line chunk history | tools/testdata/src/uplink/mod.rs:11 |
+| [MOD-166](#mod-166) | Low | accepted | Downlink's export helper sits in the Requests page folder while a shared part imports it | plugins/downlink/ui/src/parts/RemoveDialog.tsx:6 |
+| [ERR-061](#err-061) | Low | accepted | FileSecrets reads without the lock its writes take | crates/core/src/app/secrets.rs:146 |
+| [MOD-164](#mod-164) | Low | accepted | Archive-and-manifest writing is written five times in Uplink's test data | tools/testdata/src/uplink/mod.rs:293 |
+| [MOD-167](#mod-167) | Low | accepted | Core waits for a job to stop in three different loops | crates/core/src/jobs/control.rs:136 |
+| [ERR-060](#err-060) | Low | accepted | The app database lock is held across a folder listing when a picked file is read or noted | crates/core/src/plugin_host/files.rs:31 |
+| [MOD-165](#mod-165) | Low | accepted | The Overview words a moved item's status in its own copy of the Move page's logic | plugins/uplink/ui/src/pages/overview/overviewParts.ts:177 |
+| [SEC-085](#sec-085) | Info | accepted | gitleaks reports the synthetic stand-in passwords in eight records, with no allowlist | tools/testdata/src/stand_in/mailbox/tests.rs:151 |
+| [ARCH-010](#arch-010) | Medium | accepted | Shell scenarios are built on Uplink, yet listed as "The app, no plugin" | tools/testdata/src/scenarios.rs:49 |
 | [STD-015](#std-015) | Low | deferred | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
 | [MOD-153](#mod-153) | Info | deferred | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
 | [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
@@ -71,9 +81,6 @@ Three groups, by what is left to do:
 | [MOD-156](#mod-156) | Medium | fixed | Kit: three DevTools clients, and the design one has no timeout and drops page errors | freeorbit-workflow/lib/design/chromium.mjs:56 |
 | [MOD-155](#mod-155) | Medium | fixed | Kit: the web start, server wait, browser flags, and helpers are written two or three times | freeorbit-workflow/lib/try/open.mjs:19 |
 | [MOD-154](#mod-154) | Medium | fixed | Kit: lib/app/driver.mjs is 905 lines, and driver() is one 661-line closure | freeorbit-workflow/lib/app/driver.mjs:226 |
-| [MOD-163](#mod-163) | Low | fixed | A narrow-width rule in Requests.module.css can never match | plugins/downlink/ui/src/pages/requests/send/Send.module.css:21 |
-| [MOD-150](#mod-150) | Low | fixed | lib.rs still holds the picked-file, hidden-help, and job methods | crates/core/src/jobs/control.rs:13 |
-| [CMT-036](#cmt-036) | Low | fixed | project-structure.md lists tools/ai and tools/git, which are gone | docs/app/project-structure.md:50 |
 | [MOD-149](#mod-149) | Info | fixed | wf try matched inherited answer keys, and asked cargo for the profiles three times a run | kit lib/try/index.mjs, tools/testdata/try-hooks.mjs |
 | [SEC-076](#sec-076) | Low | fixed | A relative app.try.home resolved against the current folder | kit lib/try/index.mjs tryHome |
 | [ERR-055](#err-055) | Low | fixed | An archive for an app scenario with no plugin gave a confusing error | tools/testdata/try-hooks.mjs plan |
@@ -157,9 +164,7 @@ Three groups, by what is left to do:
 | [SEC-065](#sec-065) | Low | fixed | The guard's secret check covers Read, not Grep or Glob | kit plugins/core/hooks/guard.mjs:144-152 |
 | [SEC-064](#sec-064) | Low | fixed | The guard blocks on a crash only through onFailure | kit plugins/core/hooks/guard.mjs main(), hooks.json:13 |
 | [MOD-129](#mod-129) | Info | fixed | freeorbit.code-workspace is gitignored but still tracked | .gitignore:48, freeorbit.code-workspace:7 |
-| [MOD-132](#mod-132) | Info | fixed | release.commands repeat the paths the pnpm release scripts hold | .workflow/config.json:217-220, package.json:29-30 |
 | [MOD-131](#mod-131) | Info | fixed | The hooks' prepare builds, caches, and starts services in one untested body | tools/testdata/app-hooks.mjs:36-92 |
-| [CMT-027](#cmt-027) | Low | fixed | Both e2e-tester agents point at the deleted app-testing skill | .claude/agents/e2e-tester.md:24, .opencode/agents/e2e-tester.md:48 |
 | [NAME-011](#name-011) | Info | fixed | The kit's test-data-designer template still says plugin in one line | freeorbit-workflow plugins/testdata/agents/test-data-designer.md:77 |
 | [MOD-128](#mod-128) | Low | fixed | four-steps' chunk-start part runs the generator directly instead of through wf testdata | docs/workflow/four-steps.md:76 |
 | [MOD-126](#mod-126) | Info | fixed | A helper sits between two imports in the kit's check.mjs | freeorbit-workflow lib/docs/check.mjs:17 |
@@ -170,21 +175,15 @@ Three groups, by what is left to do:
 | [MOD-122](#mod-122) | Info | fixed | structure-scan.py assumes Freeorbit's Rust and TypeScript layout and does not say so | freeorbit-workflow plugins/review/scripts/structure-scan.py:26 |
 | [TEST-011](#test-011) | Info | fixed | The kit's scan failure paths, full mode, and the wf scan arguments have no test | freeorbit-workflow test/review.test.mjs:23 |
 | [ERR-025](#err-025) | Info | fixed | wf scan diff --light with no commit wipes the scan folder, then fails in git | freeorbit-workflow bin/wf.mjs:112 |
-| [MOD-123](#mod-123) | Info | fixed | Freeorbit's config lists the deleted code-reviewer agent as a loose doc | .workflow/config.json:29 |
 | [ERR-024](#err-024) | Low | fixed | wf scan reports a scanner that never ran as one that found something, and always exits 0 | freeorbit-workflow lib/review.mjs:54 |
 | [CMT-025](#cmt-025) | Info | fixed | Three exported functions in the kit's ai.mjs have no doc comment | freeorbit-workflow lib/ai.mjs:39 |
 | [MOD-121](#mod-121) | Info | fixed | wf.mjs spells the Who decides start marker by hand | freeorbit-workflow bin/wf.mjs:81 |
 | [TEST-010](#test-010) | Low | fixed | Freeorbit's frame checks moved into a kit extension with no test | tools/docs/freeorbit-docs.mjs:14 |
 | [SEC-063](#sec-063) | Low | fixed | The kit deploy key stays configured for the rest of each job, and the build header says the job holds no secrets | .github/workflows/build.yml:87 |
-| [MOD-098](#mod-098) | Medium | fixed | Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button | plugins/uplink/ui/src/pages/accounts/Checklist.module.css:192 |
-| [NAME-010](#name-010) | Info | fixed | The Uplink plugin id is held in a variable named gmail | tools/testdata/src/uplink/mod.rs:150 |
 | [MOD-120](#mod-120) | Info | fixed | Settings styles .address in two blocks | apps/desktop/src/routes/settings/Settings.module.css:18 |
 | [MOD-119](#mod-119) | Low | fixed | The controls check walks the frames folder itself | tools/design/controls.mjs:183 |
-| [MOD-118](#mod-118) | Low | fixed | The scenario test helper is copied into eight test modules | tools/testdata/src/scenarios.rs:158 |
 | [MOD-116](#mod-116) | Low | fixed | The catalog JSON shape is read and written by hand | crates/core/src/ai/models.rs:131 |
 | [CMT-024](#cmt-024) | Low | fixed | Two comments describe the wrong thing | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.module.css:11 |
-| [MOD-117](#mod-117) | Low | fixed | stand_in.rs repeats its own file names and its CLI check | tools/testdata/src/stand_in.rs:75 |
-| [MOD-112](#mod-112) | Low | fixed | stand_in.rs is 630 lines above its tests, and the scanner does not list tools/ | tools/testdata/src/stand_in.rs:1 |
 | [MOD-115](#mod-115) | Low | fixed | The debug model list is replaced in two places | crates/core/src/ai/models.rs:113 |
 | [MOD-111](#mod-111) | Low | fixed | models.rs is over 600 lines | crates/core/src/ai/models.rs:25 |
 | [MOD-114](#mod-114) | Low | fixed | The plain-file-name check is written twice, with no test | crates/core/src/ai/models.rs:122 |
@@ -228,6 +227,199 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### NAME-010
+
+**The Uplink plugin id is held in a variable named gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-NAME |
+| Note | Fixed in chunk 35j, 2026-11-08. Deep review 2026-11-13: fixed in uplink/mod.rs, but takeout.rs:58 still names the Uplink id gmail. |
+| Found | 2026-11-08 |
+| Evidence | let gmail = plugin().id; passed as the plugin id. |
+| Why it matters | Gmail names the mail Uplink moves from, as NAME-009 kept it. |
+| Suggestion | Rename it uplink. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-169
+
+**The file name of a picked path is worked out twice**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-13 |
+| Evidence | DataDialogs.tsx:144 and downlink exportRequests.ts:14 both do path.split(/[\\/]/).pop() ?? path. |
+| Why it matters | Every save or pick that reports a name will copy it. |
+| Suggestion | Export it from plugin-client's desktop.ts beside pickFile and pickSaveTarget. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-168
+
+**overallStatus is used only by its test**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Found | 2026-11-13 |
+| Evidence | overviewParts.ts:32 exports overallStatus; its only caller is overviewParts.test.ts:114-117; Overview.tsx:114 uses overallLine. |
+| Why it matters | A reader takes it for the Overview's status logic, and its test proves nothing the screen shows. |
+| Suggestion | Delete it and its test lines. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### CMT-041
+
+**GENERATOR_UPDATED's comment is a 25-line chunk history**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-CMT |
+| Found | 2026-11-13 |
+| Evidence | uplink/mod.rs:11-35 lists what chunks 38c2 to 38e3 added and retired; Downlink's GENERATOR_UPDATED (downlink/mod.rs:17) has none; the live gap is also at uplink/ask/mod.rs:9. |
+| Why it matters | It retells history git and chunks-done.md hold, and grows each chunk. |
+| Suggestion | Cut it to one line on what the date means, plus any gap that still holds. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-166
+
+**Downlink's export helper sits in the Requests page folder while a shared part imports it**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-13 |
+| Evidence | parts/RemoveDialog.tsx:6 imports ../pages/requests/exportRequests.ts; RemoveDialog is used by prepare/Companies.tsx:8 and requests/RequestPanel.tsx:8. |
+| Why it matters | A shared part depends on a page, and the next shared part will copy the pattern. |
+| Suggestion | Move exportRequests.ts into src/parts/ or text/. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### ERR-061
+
+**FileSecrets reads without the lock its writes take**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-STATE |
+| Found | 2026-11-13 |
+| Evidence | get (secrets.rs:146-148) reads with no lock; change (:129-137) holds self.lock and rewrites the file with std::fs::write (truncate, then write). Debug-only test secrets store. |
+| Why it matters | A read mid-write gets a JSON error, so a test sign-in reads as failed: a flaky test state. |
+| Suggestion | Take self.lock in get, or write to a temp file and rename it. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-164
+
+**Archive-and-manifest writing is written five times in Uplink's test data**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-13 |
+| Evidence | assess/mod.rs:413-441 repeats uplink/mod.rs:345-370; uplink/mod.rs:293-319 and :322-341 are two writers for one job; move_mail/mod.rs:373-392 and discover/mod.rs:396-413 add two more; the manifest path is built five ways; write_files makes a placeholder assess::Archive (:330-334). |
+| Why it matters | Each new dataset copies the writer; a naming change e2e_files.rs depends on lands in five places. |
+| Suggestion | One write_archive(parts, form, out, label, manifest_text); each generate returns its parts and manifest text. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-167
+
+**Core waits for a job to stop in three different loops**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-13 |
+| Evidence | Gate::wait_idle (jobs/mod.rs:104-113) returns false on timeout; wait_until_idle (control.rs:136-143) polls 200x10ms and gives up silently; pause_all_jobs (:112-120) has its own 50ms loop after calling pause_plugin_jobs per plugin, each able to wait 2 s; stop_plugin_jobs (:91-98) waits again. |
+| Why it matters | Three timeouts and two failure behaviours for one question; a backup with busy plugins can wait 2 s per plugin first. |
+| Suggestion | Keep Gate::wait_idle; pause_plugin_jobs only signals; each caller waits once with its own limit. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### ERR-060
+
+**The app database lock is held across a folder listing when a picked file is read or noted**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATE |
+| Found | 2026-11-13 |
+| Evidence | FileStore::info holds the app_db guard from :31 through parts_of (read_dir, :328) and describe; open (:47-55) drops it first; Core::note_file (:391-392) runs metadata, canonicalize, parts_of, describe under the lock (:232-249); job progress and the pause check need the same lock. |
+| Why it matters | A large or slow folder stalls every command and the running job while it is listed. |
+| Suggestion | Read the path under the lock and drop it before disk work; in note_file lock only for the INSERT. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-165
+
+**The Overview words a moved item's status in its own copy of the Move page's logic**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Found | 2026-11-13 |
+| Evidence | itemState and moveNote (overviewParts.ts:177-213) repeat moveNotes.ts itemNote (:59-76) with drift ("Saving the file" vs "Saving, N%"); used at Overview.tsx:252-253 and overviewParts.ts:77; moveSteps.ts:84-85 applies needsArchive, which the copy lacks. |
+| Why it matters | On IMAP mail with no archive the Overview says Not started where Move says Needs a Takeout archive, and each new state is added twice. |
+| Suggestion | Build the Overview's item rows from moveSteps by id, as stepById does, and delete itemState and moveNote. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### SEC-085
+
+**gitleaks reports the synthetic stand-in passwords in eight records, with no allowlist**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-SECRET |
+| Found | 2026-11-13 |
+| Evidence | gitleaks.json has 8 generic-api-key records: the AUTH PLAIN token at stand_in/mailbox/tests.rs:151 (decodes to a DLPH-D39-CANARY password), shared/stand-ins.md:13, and six imapgate-*.json fixtures at line 6 with DLPH-D28-CANARY-APPPW-1. All are canaries for loopback stand-ins. No .gitleaksignore at the root. |
+| Why it matters | Eight noise records every scan make a real secret committed later easier to miss. |
+| Suggestion | Add a gitleaks allowlist for DLPH-*-CANARY-* values or these paths, and build the test token at run time. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### ARCH-010
+
+**Shell scenarios are built on Uplink, yet listed as "The app, no plugin"**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | ARCH dependency rule (project-structure.md, tools/testdata level) |
+| Found | 2026-11-13 |
+| Evidence | project-structure.md:196 says scenarios.rs stays free of plugin names. update-ready (:48-51) and restored (:135-141) call uplink::scenarios::gmail_fresh; backup-to-restore (:128-132) calls uplink::updates::midway. listed() (:85-93) labels them plugin "app", "The app, no plugin". |
+| Why it matters | A second plugin or retiring D23 means editing the shared file, and pnpm try labels Uplink states as having no plugin. |
+| Suggestion | Put shell states that need plugin data behind the registry, or move them into uplink/, or record the exception in project-structure.md. |
+| Decision | Accept, fix now, 2026-11-13. |
 
 ### STD-015
 
@@ -872,57 +1064,6 @@ Three groups, by what is left to do:
 | Why it matters | A new step verb or app kind edits inside one closure that shares state with everything. |
 | Suggestion | Split into inspector, start, steps (a verb table), and stitch modules, with driver.mjs as wiring. |
 | Decision | Accepted, fix in a kit structure session, 2026-11-12 |
-
-### MOD-163
-
-**A narrow-width rule in Requests.module.css can never match**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Note | The rule moved to Send.module.css as .way > .wayText inside the 800px container query, and the dead rule left Requests.module.css. Checked at a 470px page: the address keeps 195px and Open as a draft wraps under it (46px before). |
-| Found | 2026-11-12 |
-| Evidence | `@container (max-width: 800px) { .way > .grow { min-width: 160px; } }`, but `.way` is defined only in send/Send.module.css and Ways.tsx:17 takes `stepStyles.way`, so the hashed class matches nothing. Left behind by the MOD-106 split (rule from #51). |
-| Why it matters | At narrow width the address shrinks to nothing (`.grow` is `min-width: 0`) instead of the buttons wrapping under it, and the stylesheet misleads the next reader. |
-| Suggestion | Move the rule into send/Send.module.css with a class of its own there (a local `.grow` used in WayRow, or `.way > :nth-child(2)`), and check it in the app at narrow width. |
-| Decision | Accepted, fix in its own session, 2026-11-12 |
-
-### MOD-150
-
-**lib.rs still holds the picked-file, hidden-help, and job methods**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-12: the file, help, and job methods are impl Core blocks in plugin_host/files.rs, plugin_host/help.rs, and jobs/control.rs; jobs.rs is now jobs/mod.rs; lib.rs is 320 lines. |
-| Found | 2026-11-12 |
-| Evidence | impl Core wrappers for files:: (note_file, note_save_target, approve_host, save_target, forget_file), help:: (hidden_help, set_help_hidden), and jobs:: sit in lib.rs (546 lines) while journey, handover, lifecycle, ticks, backup, updates, and ai/ carry their own impl Core. |
-| Why it matters | Half of a plugin_host feature is in lib.rs, and the next one has two patterns to copy. |
-| Suggestion | Move files and help methods into impl Core blocks in plugin_host/files.rs and help.rs, and the job methods beside jobs.rs. |
-| Decision | Accepted, fix in its own session, 2026-11-12 |
-
-### CMT-036
-
-**project-structure.md lists tools/ai and tools/git, which are gone**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). |
-| Found | 2026-11-12 |
-| Evidence | Lines 50 and 52 list ai/ and git/; tools/ holds design, release, and testdata since 041d46f. |
-| Why it matters | The structure doc is the layout's reference. |
-| Suggestion | Drop the two lines. |
-| Decision | Accepted, fix in Step 6, 2026-11-12 |
 
 ### MOD-149
 
@@ -2335,23 +2476,6 @@ Three groups, by what is left to do:
 | Suggestion | Either git rm --cached the file and keep the ignore line, or keep it tracked and drop the ignore line and the machine-specific folder. |
 | Decision | Untrack it and keep the ignore line, 2026-11-09. |
 
-### MOD-132
-
-**release.commands repeat the paths the pnpm release scripts hold**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | Fixed in K3g before its commit: release.commands call the pnpm scripts. |
-| Found | 2026-11-09 |
-| Evidence | release.commands next, check, set, and verify call tools/release/preflight.mjs and version.mjs directly; package.json's release:check and release:version call the same scripts, and pnpm check and the runbook still use those scripts. |
-| Why it matters | A moved script must be changed in two places. |
-| Suggestion | Point release.commands at the pnpm scripts (pnpm -s release:check next, and so on), so package.json alone holds each path. |
-| Decision | Accept, fix now, 2026-11-09. |
-
 ### MOD-131
 
 **The hooks' prepare builds, caches, and starts services in one untested body**
@@ -2368,23 +2492,6 @@ Three groups, by what is left to do:
 | Why it matters | The cache and second-instance copy path has several branches and no test; it moved from app.mjs with the same gap. |
 | Suggestion | Split out buildScenario and startServices, and test the cached path with a stub sh. |
 | Decision | Defer to K3e3, which touches the parallel screen review that uses the cache path, 2026-11-09. |
-
-### CMT-027
-
-**Both e2e-tester agents point at the deleted app-testing skill**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in K3e2 before its commit: both agents name docs/app/app-testing.md. |
-| Found | 2026-11-09 |
-| Evidence | Both say "Section 2 of `.claude/skills/app-testing/SKILL.md`, for the commands"; K3e2 deletes that file. |
-| Why it matters | The blind tester is told to read a file that no longer exists. |
-| Suggestion | Point both at docs/app/app-testing.md. |
-| Decision | Accept, fix now, 2026-11-09. |
 
 ### NAME-011
 
@@ -2556,23 +2663,6 @@ Three groups, by what is left to do:
 | Suggestion | Reject a since that starts with '-', and check it resolves before emptying the folder. |
 | Decision | Accept, fix now, 2026-11-08. |
 
-### MOD-123
-
-**Freeorbit's config lists the deleted code-reviewer agent as a loose doc**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-DEAD |
-| Note | Fixed in K3b before its commit (kit v0.4.1). |
-| Found | 2026-11-08 at ed13b03 |
-| Evidence | .workflow/config.json lists .claude/agents/code-reviewer.md under docs.loose; this change deletes that file. |
-| Why it matters | A stale exemption, and a recreated file there would skip the doc checks. |
-| Suggestion | Remove the entry. |
-| Decision | Accept, fix now, 2026-11-08. |
-
 ### ERR-024
 
 **wf scan reports a scanner that never ran as one that found something, and always exits 0**
@@ -2658,40 +2748,6 @@ Three groups, by what is left to do:
 | Suggestion | Remove the key and both git config entries right after pnpm install, in an always-run step, and fix the header. |
 | Decision | Accept, fix now, 2026-11-08. |
 
-### MOD-098
-
-**Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | CS-SHARE |
-| Note | Fixed in chunk 36c. 2026-11-08, 35j deep review: one restyle is left, .inlineLink in MoveSteps.module.css on the ui-kit text Button at Copy.tsx and Followup.tsx. Fixed in chunk 35j, 2026-11-08. |
-| Found | 2026-11-08 |
-| Evidence | Button's `.text` (Button.module.css:102) is copied as page classes: GuideEditor `.add`, Checklist `.addLink`, Downlink Requests `.link`, Companies `.link`, Downlink Overview `.link`, TellContacts `.link`, Finish `.link`, Prepare `.forget`, and MoveSteps `.inlineLink` (underlined). Quiet frameless copies: GuideEditor `.quiet`, `.cross`, `.removeSource`, Checklist `.cancel`. |
-| Why it matters | A look reaches the Button's tokens, not these copies, and they have no frame, so the controls check cannot catch them. |
-| Suggestion | Use `Button variant="text"`, with an icon slot and a quiet frameless variant if needed, and remove the page classes. Let the controls check flag a button class that resets its border and sets a pointer. |
-| Decision | Accept, fix now, 2026-11-08. |
-
-### NAME-010
-
-**The Uplink plugin id is held in a variable named gmail**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-NAME |
-| Note | Fixed in chunk 35j, 2026-11-08. |
-| Found | 2026-11-08 |
-| Evidence | let gmail = plugin().id; passed as the plugin id. |
-| Why it matters | Gmail names the mail Uplink moves from, as NAME-009 kept it. |
-| Suggestion | Rename it uplink. |
-| Decision | Accept, fix now, 2026-11-08. |
-
 ### MOD-120
 
 **Settings styles .address in two blocks**
@@ -2726,23 +2782,6 @@ Three groups, by what is left to do:
 | Suggestion | Use frameFiles(root) in checkFrames, and move the fixtures to the section layout. |
 | Decision | Accept, fix now, 2026-11-08. |
 
-### MOD-118
-
-**The scenario test helper is copied into eight test modules**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in chunk 35j, 2026-11-08. |
-| Found | 2026-11-08 |
-| Evidence | fn build(name) -> (TempDir, Core) is in scenarios.rs, uplink/scenarios.rs, frame_states.rs, mail_server_states.rs, journey_states.rs, downlink/scenarios.rs, and likely takeout.rs and scan_mailbox.rs; scenarios::find already finds one by name. |
-| Why it matters | Each new state file copies it again. |
-| Suggestion | One #[cfg(test)] pub fn build in scenarios.rs on find, used by each module. |
-| Decision | Accept, fix now, 2026-11-08. |
-
 ### MOD-116
 
 **The catalog JSON shape is read and written by hand**
@@ -2775,40 +2814,6 @@ Three groups, by what is left to do:
 | Evidence | The comment describes a framed bar the .bar rule no longer draws; in stand_in.rs one doc comment covers LOCAL_MODEL and HELD_MODEL, so HELD_MODEL has none. |
 | Why it matters | A reader trusts a comment that is wrong. |
 | Suggestion | Cut the first to the layout it sets, and give each constant its own line. |
-| Decision | Accept, fix now, 2026-11-08. |
-
-### MOD-117
-
-**stand_in.rs repeats its own file names and its CLI check**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in chunk 35j, 2026-11-08. |
-| Found | 2026-11-08 |
-| Evidence | catalog_json names held.gguf, local.gguf, and runner.tar.gz, and serve_model_file matches them again; start() computes cli and then repeats the file_stem test. |
-| Why it matters | A name changed in one place serves a 404 for a file its own catalog lists. |
-| Suggestion | One table of files that both read, and reuse cli. |
-| Decision | Accept, fix now, 2026-11-08. |
-
-### MOD-112
-
-**stand_in.rs is 630 lines above its tests, and the scanner does not list tools/**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-SIZE |
-| Note | Fixed in chunk 35j, 2026-11-08. |
-| Found | 2026-11-08 |
-| Evidence | 727 lines, tests from 631, holding model and runner files, the slow IMAP pass-through, scripts, HTTP and the tool server, the update feed and test-env, and the unit lifecycle. structure.txt lists no file under tools/. |
-| Why it matters | Each stand-in chunk added to this one file, and the scan does not report it. |
-| Suggestion | Make a stand_in/ folder (script, server, files, slow_imap), and check whether the structure scan skips tools/. |
 | Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-115
