@@ -2,7 +2,7 @@
 
 Last reviewed: f421fab on 2026-11-13, diff.
 Deep reviewed: f421fab on 2026-11-13.
-Deferred: none.
+Deferred: 1 times, last at 91c492c on 2026-11-13.
 
 ## Light runs
 
@@ -26,18 +26,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [NAME-010](#name-010) | Info | accepted | The Uplink plugin id is held in a variable named gmail | tools/testdata/src/uplink/takeout.rs:58 |
-| [MOD-169](#mod-169) | Info | accepted | The file name of a picked path is worked out twice | apps/desktop/src/parts/DataDialogs.tsx:144 |
-| [MOD-168](#mod-168) | Low | accepted | overallStatus is used only by its test | plugins/uplink/ui/src/pages/overview/overviewParts.ts:32 |
-| [CMT-041](#cmt-041) | Low | accepted | GENERATOR_UPDATED's comment is a 25-line chunk history | tools/testdata/src/uplink/mod.rs:11 |
-| [MOD-166](#mod-166) | Low | accepted | Downlink's export helper sits in the Requests page folder while a shared part imports it | plugins/downlink/ui/src/parts/RemoveDialog.tsx:6 |
-| [ERR-061](#err-061) | Low | accepted | FileSecrets reads without the lock its writes take | crates/core/src/app/secrets.rs:146 |
-| [MOD-164](#mod-164) | Low | accepted | Archive-and-manifest writing is written five times in Uplink's test data | tools/testdata/src/uplink/mod.rs:293 |
-| [MOD-167](#mod-167) | Low | accepted | Core waits for a job to stop in three different loops | crates/core/src/jobs/control.rs:136 |
-| [ERR-060](#err-060) | Low | accepted | The app database lock is held across a folder listing when a picked file is read or noted | crates/core/src/plugin_host/files.rs:31 |
-| [MOD-165](#mod-165) | Low | accepted | The Overview words a moved item's status in its own copy of the Move page's logic | plugins/uplink/ui/src/pages/overview/overviewParts.ts:177 |
-| [SEC-085](#sec-085) | Info | accepted | gitleaks reports the synthetic stand-in passwords in eight records, with no allowlist | tools/testdata/src/stand_in/mailbox/tests.rs:151 |
-| [ARCH-010](#arch-010) | Medium | accepted | Shell scenarios are built on Uplink, yet listed as "The app, no plugin" | tools/testdata/src/scenarios.rs:49 |
 | [STD-015](#std-015) | Low | deferred | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
 | [MOD-153](#mod-153) | Info | deferred | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
 | [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
@@ -57,6 +45,18 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-010](#name-010) | Info | fixed | The Uplink plugin id is held in a variable named gmail | tools/testdata/src/uplink/takeout.rs:58 |
+| [MOD-169](#mod-169) | Info | fixed | The file name of a picked path is worked out twice | apps/desktop/src/parts/DataDialogs.tsx:144 |
+| [MOD-168](#mod-168) | Low | fixed | overallStatus is used only by its test | plugins/uplink/ui/src/pages/overview/overviewParts.ts:32 |
+| [CMT-041](#cmt-041) | Low | fixed | GENERATOR_UPDATED's comment is a 25-line chunk history | tools/testdata/src/uplink/mod.rs:11 |
+| [ERR-061](#err-061) | Low | fixed | FileSecrets reads without the lock its writes take | crates/core/src/app/secrets.rs:146 |
+| [ERR-060](#err-060) | Low | fixed | The app database lock is held across a folder listing when a picked file is read or noted | crates/core/src/plugin_host/files.rs:31 |
+| [MOD-167](#mod-167) | Low | fixed | Core waits for a job to stop in three different loops | crates/core/src/jobs/control.rs:136 |
+| [MOD-166](#mod-166) | Low | fixed | Downlink's export helper sits in the Requests page folder while a shared part imports it | plugins/downlink/ui/src/parts/RemoveDialog.tsx:6 |
+| [MOD-165](#mod-165) | Low | fixed | The Overview words a moved item's status in its own copy of the Move page's logic | plugins/uplink/ui/src/pages/overview/overviewParts.ts:177 |
+| [MOD-164](#mod-164) | Low | fixed | Archive-and-manifest writing is written five times in Uplink's test data | tools/testdata/src/uplink/mod.rs:293 |
+| [ARCH-010](#arch-010) | Medium | fixed | Shell scenarios are built on Uplink, yet listed as "The app, no plugin" | tools/testdata/src/scenarios.rs:49 |
+| [SEC-085](#sec-085) | Info | fixed | gitleaks reports the synthetic stand-in passwords in eight records, with no allowlist | tools/testdata/src/stand_in/mailbox/tests.rs:151 |
 | [SEC-084](#sec-084) | Info | fixed | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
 | [SEC-083](#sec-083) | Low | fixed | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
 | [SEC-082](#sec-082) | Low | fixed | Kit: the guard checks path strings, not what Glob, Grep, or a link reach | freeorbit-workflow/plugins/core/hooks/guard.mjs:161 |
@@ -227,199 +227,6 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
-
-### NAME-010
-
-**The Uplink plugin id is held in a variable named gmail**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-NAME |
-| Note | Fixed in chunk 35j, 2026-11-08. Deep review 2026-11-13: fixed in uplink/mod.rs, but takeout.rs:58 still names the Uplink id gmail. |
-| Found | 2026-11-08 |
-| Evidence | let gmail = plugin().id; passed as the plugin id. |
-| Why it matters | Gmail names the mail Uplink moves from, as NAME-009 kept it. |
-| Suggestion | Rename it uplink. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### MOD-169
-
-**The file name of a picked path is worked out twice**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-MOD |
-| Found | 2026-11-13 |
-| Evidence | DataDialogs.tsx:144 and downlink exportRequests.ts:14 both do path.split(/[\\/]/).pop() ?? path. |
-| Why it matters | Every save or pick that reports a name will copy it. |
-| Suggestion | Export it from plugin-client's desktop.ts beside pickFile and pickSaveTarget. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### MOD-168
-
-**overallStatus is used only by its test**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-DEAD |
-| Found | 2026-11-13 |
-| Evidence | overviewParts.ts:32 exports overallStatus; its only caller is overviewParts.test.ts:114-117; Overview.tsx:114 uses overallLine. |
-| Why it matters | A reader takes it for the Overview's status logic, and its test proves nothing the screen shows. |
-| Suggestion | Delete it and its test lines. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### CMT-041
-
-**GENERATOR_UPDATED's comment is a 25-line chunk history**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-CMT |
-| Found | 2026-11-13 |
-| Evidence | uplink/mod.rs:11-35 lists what chunks 38c2 to 38e3 added and retired; Downlink's GENERATOR_UPDATED (downlink/mod.rs:17) has none; the live gap is also at uplink/ask/mod.rs:9. |
-| Why it matters | It retells history git and chunks-done.md hold, and grows each chunk. |
-| Suggestion | Cut it to one line on what the date means, plus any gap that still holds. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### MOD-166
-
-**Downlink's export helper sits in the Requests page folder while a shared part imports it**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Found | 2026-11-13 |
-| Evidence | parts/RemoveDialog.tsx:6 imports ../pages/requests/exportRequests.ts; RemoveDialog is used by prepare/Companies.tsx:8 and requests/RequestPanel.tsx:8. |
-| Why it matters | A shared part depends on a page, and the next shared part will copy the pattern. |
-| Suggestion | Move exportRequests.ts into src/parts/ or text/. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### ERR-061
-
-**FileSecrets reads without the lock its writes take**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-STATE |
-| Found | 2026-11-13 |
-| Evidence | get (secrets.rs:146-148) reads with no lock; change (:129-137) holds self.lock and rewrites the file with std::fs::write (truncate, then write). Debug-only test secrets store. |
-| Why it matters | A read mid-write gets a JSON error, so a test sign-in reads as failed: a flaky test state. |
-| Suggestion | Take self.lock in get, or write to a temp file and rename it. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### MOD-164
-
-**Archive-and-manifest writing is written five times in Uplink's test data**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Found | 2026-11-13 |
-| Evidence | assess/mod.rs:413-441 repeats uplink/mod.rs:345-370; uplink/mod.rs:293-319 and :322-341 are two writers for one job; move_mail/mod.rs:373-392 and discover/mod.rs:396-413 add two more; the manifest path is built five ways; write_files makes a placeholder assess::Archive (:330-334). |
-| Why it matters | Each new dataset copies the writer; a naming change e2e_files.rs depends on lands in five places. |
-| Suggestion | One write_archive(parts, form, out, label, manifest_text); each generate returns its parts and manifest text. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### MOD-167
-
-**Core waits for a job to stop in three different loops**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Found | 2026-11-13 |
-| Evidence | Gate::wait_idle (jobs/mod.rs:104-113) returns false on timeout; wait_until_idle (control.rs:136-143) polls 200x10ms and gives up silently; pause_all_jobs (:112-120) has its own 50ms loop after calling pause_plugin_jobs per plugin, each able to wait 2 s; stop_plugin_jobs (:91-98) waits again. |
-| Why it matters | Three timeouts and two failure behaviours for one question; a backup with busy plugins can wait 2 s per plugin first. |
-| Suggestion | Keep Gate::wait_idle; pause_plugin_jobs only signals; each caller waits once with its own limit. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### ERR-060
-
-**The app database lock is held across a folder listing when a picked file is read or noted**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-STATE |
-| Found | 2026-11-13 |
-| Evidence | FileStore::info holds the app_db guard from :31 through parts_of (read_dir, :328) and describe; open (:47-55) drops it first; Core::note_file (:391-392) runs metadata, canonicalize, parts_of, describe under the lock (:232-249); job progress and the pause check need the same lock. |
-| Why it matters | A large or slow folder stalls every command and the running job while it is listed. |
-| Suggestion | Read the path under the lock and drop it before disk work; in note_file lock only for the INSERT. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### MOD-165
-
-**The Overview words a moved item's status in its own copy of the Move page's logic**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Found | 2026-11-13 |
-| Evidence | itemState and moveNote (overviewParts.ts:177-213) repeat moveNotes.ts itemNote (:59-76) with drift ("Saving the file" vs "Saving, N%"); used at Overview.tsx:252-253 and overviewParts.ts:77; moveSteps.ts:84-85 applies needsArchive, which the copy lacks. |
-| Why it matters | On IMAP mail with no archive the Overview says Not started where Move says Needs a Takeout archive, and each new state is added twice. |
-| Suggestion | Build the Overview's item rows from moveSteps by id, as stepById does, and delete itemState and moveNote. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### SEC-085
-
-**gitleaks reports the synthetic stand-in passwords in eight records, with no allowlist**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | High |
-| Rule | SEC-SECRET |
-| Found | 2026-11-13 |
-| Evidence | gitleaks.json has 8 generic-api-key records: the AUTH PLAIN token at stand_in/mailbox/tests.rs:151 (decodes to a DLPH-D39-CANARY password), shared/stand-ins.md:13, and six imapgate-*.json fixtures at line 6 with DLPH-D28-CANARY-APPPW-1. All are canaries for loopback stand-ins. No .gitleaksignore at the root. |
-| Why it matters | Eight noise records every scan make a real secret committed later easier to miss. |
-| Suggestion | Add a gitleaks allowlist for DLPH-*-CANARY-* values or these paths, and build the test token at run time. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### ARCH-010
-
-**Shell scenarios are built on Uplink, yet listed as "The app, no plugin"**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | High |
-| Rule | ARCH dependency rule (project-structure.md, tools/testdata level) |
-| Found | 2026-11-13 |
-| Evidence | project-structure.md:196 says scenarios.rs stays free of plugin names. update-ready (:48-51) and restored (:135-141) call uplink::scenarios::gmail_fresh; backup-to-restore (:128-132) calls uplink::updates::midway. listed() (:85-93) labels them plugin "app", "The app, no plugin". |
-| Why it matters | A second plugin or retiring D23 means editing the shared file, and pnpm try labels Uplink states as having no plugin. |
-| Suggestion | Put shell states that need plugin data behind the registry, or move them into uplink/, or record the exception in project-structure.md. |
-| Decision | Accept, fix now, 2026-11-13. |
 
 ### STD-015
 
@@ -656,6 +463,210 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### NAME-010
+
+**The Uplink plugin id is held in a variable named gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-NAME |
+| Note | Fixed in chunk 35j, 2026-11-08. Deep review 2026-11-13: fixed in uplink/mod.rs, but takeout.rs:58 still names the Uplink id gmail. Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-08 |
+| Evidence | let gmail = plugin().id; passed as the plugin id. |
+| Why it matters | Gmail names the mail Uplink moves from, as NAME-009 kept it. |
+| Suggestion | Rename it uplink. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-169
+
+**The file name of a picked path is worked out twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | DataDialogs.tsx:144 and downlink exportRequests.ts:14 both do path.split(/[\\/]/).pop() ?? path. |
+| Why it matters | Every save or pick that reports a name will copy it. |
+| Suggestion | Export it from plugin-client's desktop.ts beside pickFile and pickSaveTarget. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-168
+
+**overallStatus is used only by its test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | overviewParts.ts:32 exports overallStatus; its only caller is overviewParts.test.ts:114-117; Overview.tsx:114 uses overallLine. |
+| Why it matters | A reader takes it for the Overview's status logic, and its test proves nothing the screen shows. |
+| Suggestion | Delete it and its test lines. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### CMT-041
+
+**GENERATOR_UPDATED's comment is a 25-line chunk history**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-CMT |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | uplink/mod.rs:11-35 lists what chunks 38c2 to 38e3 added and retired; Downlink's GENERATOR_UPDATED (downlink/mod.rs:17) has none; the live gap is also at uplink/ask/mod.rs:9. |
+| Why it matters | It retells history git and chunks-done.md hold, and grows each chunk. |
+| Suggestion | Cut it to one line on what the date means, plus any gap that still holds. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### ERR-061
+
+**FileSecrets reads without the lock its writes take**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-STATE |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | get (secrets.rs:146-148) reads with no lock; change (:129-137) holds self.lock and rewrites the file with std::fs::write (truncate, then write). Debug-only test secrets store. |
+| Why it matters | A read mid-write gets a JSON error, so a test sign-in reads as failed: a flaky test state. |
+| Suggestion | Take self.lock in get, or write to a temp file and rename it. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### ERR-060
+
+**The app database lock is held across a folder listing when a picked file is read or noted**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATE |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | FileStore::info holds the app_db guard from :31 through parts_of (read_dir, :328) and describe; open (:47-55) drops it first; Core::note_file (:391-392) runs metadata, canonicalize, parts_of, describe under the lock (:232-249); job progress and the pause check need the same lock. |
+| Why it matters | A large or slow folder stalls every command and the running job while it is listed. |
+| Suggestion | Read the path under the lock and drop it before disk work; in note_file lock only for the INSERT. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-167
+
+**Core waits for a job to stop in three different loops**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | Gate::wait_idle (jobs/mod.rs:104-113) returns false on timeout; wait_until_idle (control.rs:136-143) polls 200x10ms and gives up silently; pause_all_jobs (:112-120) has its own 50ms loop after calling pause_plugin_jobs per plugin, each able to wait 2 s; stop_plugin_jobs (:91-98) waits again. |
+| Why it matters | Three timeouts and two failure behaviours for one question; a backup with busy plugins can wait 2 s per plugin first. |
+| Suggestion | Keep Gate::wait_idle; pause_plugin_jobs only signals; each caller waits once with its own limit. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-166
+
+**Downlink's export helper sits in the Requests page folder while a shared part imports it**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | parts/RemoveDialog.tsx:6 imports ../pages/requests/exportRequests.ts; RemoveDialog is used by prepare/Companies.tsx:8 and requests/RequestPanel.tsx:8. |
+| Why it matters | A shared part depends on a page, and the next shared part will copy the pattern. |
+| Suggestion | Move exportRequests.ts into src/parts/ or text/. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-165
+
+**The Overview words a moved item's status in its own copy of the Move page's logic**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | itemState and moveNote (overviewParts.ts:177-213) repeat moveNotes.ts itemNote (:59-76) with drift ("Saving the file" vs "Saving, N%"); used at Overview.tsx:252-253 and overviewParts.ts:77; moveSteps.ts:84-85 applies needsArchive, which the copy lacks. |
+| Why it matters | On IMAP mail with no archive the Overview says Not started where Move says Needs a Takeout archive, and each new state is added twice. |
+| Suggestion | Build the Overview's item rows from moveSteps by id, as stepById does, and delete itemState and moveNote. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-164
+
+**Archive-and-manifest writing is written five times in Uplink's test data**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | assess/mod.rs:413-441 repeats uplink/mod.rs:345-370; uplink/mod.rs:293-319 and :322-341 are two writers for one job; move_mail/mod.rs:373-392 and discover/mod.rs:396-413 add two more; the manifest path is built five ways; write_files makes a placeholder assess::Archive (:330-334). |
+| Why it matters | Each new dataset copies the writer; a naming change e2e_files.rs depends on lands in five places. |
+| Suggestion | One write_archive(parts, form, out, label, manifest_text); each generate returns its parts and manifest text. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### ARCH-010
+
+**Shell scenarios are built on Uplink, yet listed as "The app, no plugin"**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | ARCH dependency rule (project-structure.md, tools/testdata level) |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | project-structure.md:196 says scenarios.rs stays free of plugin names. update-ready (:48-51) and restored (:135-141) call uplink::scenarios::gmail_fresh; backup-to-restore (:128-132) calls uplink::updates::midway. listed() (:85-93) labels them plugin "app", "The app, no plugin". |
+| Why it matters | A second plugin or retiring D23 means editing the shared file, and pnpm try labels Uplink states as having no plugin. |
+| Suggestion | Put shell states that need plugin data behind the registry, or move them into uplink/, or record the exception in project-structure.md. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### SEC-085
+
+**gitleaks reports the synthetic stand-in passwords in eight records, with no allowlist**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-SECRET |
+| Note | Fixed in 91c492c, 2026-11-13. |
+| Found | 2026-11-13 |
+| Evidence | gitleaks.json has 8 generic-api-key records: the AUTH PLAIN token at stand_in/mailbox/tests.rs:151 (decodes to a DLPH-D39-CANARY password), shared/stand-ins.md:13, and six imapgate-*.json fixtures at line 6 with DLPH-D28-CANARY-APPPW-1. All are canaries for loopback stand-ins. No .gitleaksignore at the root. |
+| Why it matters | Eight noise records every scan make a real secret committed later easier to miss. |
+| Suggestion | Add a gitleaks allowlist for DLPH-*-CANARY-* values or these paths, and build the test token at run time. |
+| Decision | Accept, fix now, 2026-11-13. |
 
 ### SEC-084
 
