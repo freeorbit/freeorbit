@@ -83,8 +83,8 @@ test("a screen on both lists is on the deep one only", () => {
 });
 
 test("a screen opens where its Reach's first go goes", () => {
-  assert.equal(placeOf(parseReach("downlink-wait-mixed › go #/plugins/downlink/requests › click Lumen")), "downlink|requests");
-  assert.equal(placeOf(parseReach("downlink-wait-mixed › go #/plugins/downlink")), "downlink|overview");
+  assert.equal(placeOf(parseReach("downlink-gb-in-flight › go #/plugins/downlink/requests › click \"Bright Kettle\"")), "downlink|requests");
+  assert.equal(placeOf(parseReach("downlink-gb-in-flight › go #/plugins/downlink")), "downlink|overview");
   assert.equal(placeOf(parseReach("fresh › go #/settings")), "#/settings");
   assert.equal(placeOf(parseReach("fresh › click Next")), null);
 });

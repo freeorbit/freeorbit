@@ -82,7 +82,7 @@ fn d26() -> Value {
         "quillon_bank": { "answered_in_part": "2026-04-28", "ticked": [0, 1], "of": 6, "reference": "TEST-REF-QB-01" },
         "moss_and_pike": { "answered_in_part_then_undone": "2026-05-02", "note": "the plugin has no undo yet (38h)" },
         "hollin_and_daughters": { "refused": "2026-04-30", "reason": "SYNTHETIC: they say they must keep everything" },
-        "markers": "DLCANARY-D26-1 and up, one per event note, in date order (R-74)",
+        "markers": "DLCANARY-D26-1 to -20, one per event note, in date order (R-74); named states take -21 and up",
     })
 }
 
@@ -111,6 +111,8 @@ pub const DATASETS: [Dataset; 3] = [
             "downlink-wait-de-by-sent",
             "downlink-wait-no-sent",
             "downlink-large-mix",
+            "downlink-wait-form-acked",
+            "downlink-wait-past-limit",
         ],
         data: d25,
     },
@@ -118,7 +120,12 @@ pub const DATASETS: [Dataset; 3] = [
         id: "D26",
         title: "What happened",
         covers: &["DR-10"],
-        starts_from: &["downlink-gb-in-flight", "downlink-medium-mix"],
+        starts_from: &[
+            "downlink-gb-in-flight",
+            "downlink-medium-mix",
+            "downlink-wait-form-acked",
+            "downlink-wait-past-limit",
+        ],
         data: d26,
     },
     Dataset {

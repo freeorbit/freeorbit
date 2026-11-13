@@ -1,5 +1,7 @@
-//! D16: Downlink's assistant (DR-18 to DR-20) with the stub model, from the
-//! `ai-on-answered-in-part` state. Each check is a "A passing run shows" line.
+//! Downlink's assistant (DR-18 to DR-20) with the stub model, from
+//! `downlink-ai-on-local` (Quillon Bank answered in part) and
+//! `downlink-ai-on-local-edited` (Bright Kettle's unsent letter for a copy
+//! and a correction). Each check is a "A passing run shows" line.
 
 use std::path::Path;
 
@@ -8,16 +10,21 @@ use freeorbit_downlink::{
     self as downlink, RequestView, REPLY_ACTION, REWORD_ACTION, RIGHTS_ACTION,
 };
 
-use super::scenarios::{self, fixed, TODAY};
+use super::optional_ai::states::{ai_on_local, ai_on_local_edited};
+use super::shared::{day as fixed, TODAY};
 use crate::stub_model::{stub, wait_for};
 
+type Build = fn(&Core) -> Result<(), freeorbit_core::CoreError>;
+
 const DOWNLINK: &str = downlink::ID;
-const REPLY_CANARY: &str = "DLCANARY-D16-1";
-const REWORD_CANARY: &str = "DLCANARY-D16-2";
+const REPLY_CANARY: &str = "DLCANARY-D32-14";
+const REWORD_CANARY: &str = "DLCANARY-D34-6";
+const BRIGHT: &str = "Bright Kettle";
 const READING: &str = "answered: copy, purposes, retention. Missing: recipients, source, rights. This is a reading, not a ruling.";
 
-/// The AI-on state with the stub as the model. Returns the core and what the stub was sent.
+/// An AI-on state with the stub as the model. Returns the core and what the stub was sent.
 fn ready(
+    build: Build,
     reply: &'static str,
 ) -> (
     tempfile::TempDir,
@@ -26,7 +33,7 @@ fn ready(
 ) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
-    scenarios::ai_on(&core).unwrap();
+    build(&core).unwrap();
     let (address, seen) = stub(reply);
     core.set_ollama_address(&address).unwrap();
     core.set_default_model("stub:1b").unwrap();
@@ -91,11 +98,11 @@ fn replied(core: &Core) -> String {
 
 #[test]
 fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_disk() {
-    let (dir, core, seen) = ready(READING);
-    let before = view_of(&core, "Kestrel Bank");
+    let (dir, core, seen) = ready(ai_on_local, READING);
+    let before = view_of(&core, "Quillon Bank");
     assert_eq!(before.status, downlink::Status::AnsweredInPart);
-    // A1: about 3,000 characters of reply, with the canary.
-    let mut pasted = format!("SYNTHETIC reply from Kestrel Bank. {REPLY_CANARY}. ");
+    // About 3,000 characters of reply, with the canary.
+    let mut pasted = format!("SYNTHETIC reply from Quillon Bank. {REPLY_CANARY}. ");
     while pasted.len() < 3_000 {
         pasted
             .push_str("Attached is a copy of your data, why we use it, and how long we keep it. ");
@@ -118,7 +125,7 @@ fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_di
         "the pasted text goes in the question"
     );
 
-    let after = view_of(&core, "Kestrel Bank");
+    let after = view_of(&core, "Quillon Bank");
     assert_eq!(after.status, before.status);
     assert_eq!(after.last_answer, before.last_answer);
     assert_eq!(after.events, before.events);
@@ -127,15 +134,15 @@ fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_di
 
 #[test]
 fn a_described_reply_is_asked_and_an_empty_or_huge_paste_is_refused() {
-    let (_dir, core, seen) = ready(READING);
-    let view = view_of(&core, "Kestrel Bank");
-    // A3: nothing pasted, and a paste of 200,000 characters.
+    let (_dir, core, seen) = ready(ai_on_local, READING);
+    let view = view_of(&core, "Quillon Bank");
+    // Nothing pasted, and a paste of 200,000 characters.
     core.ask_about(DOWNLINK, REPLY_ACTION, &subject(&view), None)
         .unwrap();
     assert!(core.send_chat(DOWNLINK, "   ").is_err());
     assert!(core.send_chat(DOWNLINK, &"x".repeat(200_000)).is_err());
     assert!(seen.lock().unwrap().is_empty());
-    // A2: one line describing it.
+    // One line describing it.
     core.send_chat(DOWNLINK, "They sent a PDF and said nothing else.")
         .unwrap();
     assert_eq!(replied(&core), READING);
@@ -144,8 +151,8 @@ fn a_described_reply_is_asked_and_an_empty_or_huge_paste_is_refused() {
 #[test]
 fn each_step_offers_its_own_rights_prompts_and_says_it_is_not_legal_advice() {
     let answer = "Under the UK GDPR the first copy is free. This is not legal advice.";
-    let (_dir, core, seen) = ready(answer);
-    let view = view_of(&core, "Brightcart");
+    let (_dir, core, seen) = ready(ai_on_local, answer);
+    let view = view_of(&core, "Bright Kettle");
     let mut prompts = Vec::new();
     for step in ["ask", "send", "wait", "follow"] {
         let subject = format!("{}/{step}/{TODAY}", view.id);
@@ -163,7 +170,7 @@ fn each_step_offers_its_own_rights_prompts_and_says_it_is_not_legal_advice() {
     }
     prompts.dedup();
     assert_eq!(prompts.len(), 8, "no two steps share a prompt");
-    // A4: a suggested prompt for the waiting step.
+    // A suggested prompt for the waiting step.
     let subject = format!("{}/wait/{TODAY}", view.id);
     core.ask_about(
         DOWNLINK,
@@ -182,18 +189,18 @@ fn each_step_offers_its_own_rights_prompts_and_says_it_is_not_legal_advice() {
         .is_err());
 }
 
-/// A5 to A7: what the stub answers to a reword, made from Streamly's own letter.
+/// What the stub answers to a reword, made from Bright Kettle's own letter.
 fn reworded(change: impl Fn(&str) -> String) -> &'static str {
     let dir = tempfile::tempdir().unwrap();
     let probe = crate::open(dir.path()).unwrap();
-    scenarios::ai_on(&probe).unwrap();
-    let letter = view_of(&probe, "Streamly").letter;
+    ai_on_local_edited(&probe).unwrap();
+    let letter = view_of(&probe, "Bright Kettle").letter;
     Box::leak(change(&letter).into_boxed_str())
 }
 
 /// Ask for the reword from the panel, and the check the page shows for it.
 fn reword(core: &Core) -> (RequestView, String, downlink::LetterCheck) {
-    let before = view_of(core, "Streamly");
+    let before = view_of(core, BRIGHT);
     core.ask_about(DOWNLINK, REWORD_ACTION, &subject(&before), None)
         .unwrap();
     let topic = core.chat_state(DOWNLINK).unwrap().topic.unwrap();
@@ -214,19 +221,20 @@ fn reword(core: &Core) -> (RequestView, String, downlink::LetterCheck) {
 }
 
 #[test]
-fn a_reword_that_drops_the_erasure_request_says_so_and_changes_nothing_until_used() {
-    let answer = reworded(|letter| letter.replace("article 17", "the law"));
-    let (dir, core, seen) = ready(answer);
+fn a_reword_that_drops_the_correction_request_says_so_and_changes_nothing_until_used() {
+    let answer = reworded(|letter| letter.replace("article 16", "the law"));
+    let (dir, core, seen) = ready(ai_on_local_edited, answer);
     let (before, text, check) = reword(&core);
-    assert_eq!(check.missing, ["Delete my data"]);
+    assert_eq!(check.missing, ["Correct my data"]);
     assert_eq!(check.no_deadline, None);
     assert!(seen.lock().unwrap()[0].contains(&before.letter.replace('\n', "\\n")));
 
     // Nothing changes until Use this.
-    let still = view_of(&core, "Streamly");
+    let still = view_of(&core, BRIGHT);
     assert_eq!(
         (still.letter.as_str(), still.edited),
-        (before.letter.as_str(), false)
+        (before.letter.as_str(), true),
+        "the hand edit stays"
     );
     assert_eq!(still.check, downlink::LetterCheck::default());
     nowhere_on_disk(dir.path(), REWORD_CANARY);
@@ -234,7 +242,7 @@ fn a_reword_that_drops_the_erasure_request_says_so_and_changes_nothing_until_use
     // Used, the Send step warns while the letter misses the line.
     let ctx = core.context(DOWNLINK).unwrap();
     let used = downlink::set_letter(&ctx, before.id, Some(&text), fixed(TODAY)).unwrap();
-    assert_eq!(used.check.missing, ["Delete my data"]);
+    assert_eq!(used.check.missing, ["Correct my data"]);
     // "Use the template" is one call away and puts every line back.
     let back = downlink::set_letter(&ctx, before.id, None, fixed(TODAY)).unwrap();
     assert_eq!(back.letter, before.template);
@@ -243,29 +251,29 @@ fn a_reword_that_drops_the_erasure_request_says_so_and_changes_nothing_until_use
 
 #[test]
 fn a_reword_that_drops_the_deadline_says_so_and_one_that_keeps_both_does_not() {
-    // A6: the deadline goes.
+    // The deadline goes.
     let answer = reworded(|letter| letter.replace("by 15 June 2026", "soon"));
-    let (_dir, core, _) = ready(answer);
+    let (_dir, core, _) = ready(ai_on_local_edited, answer);
     let (_, _, check) = reword(&core);
     assert!(check.missing.is_empty());
     assert_eq!(check.no_deadline.as_deref(), Some("15 June 2026"));
 
-    // A7: friendlier, with both requests and the deadline.
+    // Friendlier, with both requests and the deadline.
     let answer = reworded(|letter| {
         letter.replace(
-            "Dear Streamly privacy team,",
-            "Hello Streamly team, hope you are well,",
+            "Dear Bright Kettle privacy team,",
+            "Hello Bright Kettle team, hope you are well,",
         )
     });
-    let (_dir, core, _) = ready(answer);
+    let (_dir, core, _) = ready(ai_on_local_edited, answer);
     let (_, _, check) = reword(&core);
     assert_eq!(check, downlink::LetterCheck::default());
 }
 
 #[test]
 fn a_sent_letter_cannot_be_reworded_and_with_ai_off_nothing_is_offered() {
-    let (_dir, core, _) = ready(READING);
-    let sent = view_of(&core, "Kestrel Bank");
+    let (_dir, core, _) = ready(ai_on_local, READING);
+    let sent = view_of(&core, "Quillon Bank");
     assert!(core
         .ask_about(DOWNLINK, REWORD_ACTION, &subject(&sent), None)
         .is_err());
@@ -288,4 +296,30 @@ fn a_sent_letter_cannot_be_reworded_and_with_ai_off_nothing_is_offered() {
     assert!(core
         .ask_about(DOWNLINK, REPLY_ACTION, &subject(&sent), None)
         .is_err());
+}
+
+#[test]
+fn the_stand_ins_reword_keeps_bright_kettles_requests_and_deadline() {
+    // The reply dr-requests-letter-ai shows, from tools/testdata/models/downlink.toml.
+    let script: toml::Table = include_str!("../../models/downlink.toml").parse().unwrap();
+    let reply = script["answer"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|answer| {
+            answer["contains"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|text| text.as_str() == Some("Make it friendlier"))
+        })
+        .and_then(|answer| answer["reply"].as_str())
+        .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    ai_on_local_edited(&core).unwrap();
+    let before = view_of(&core, BRIGHT);
+    let ctx = core.context(DOWNLINK).unwrap();
+    let check = downlink::letter_check(&ctx, before.id, reply, fixed(TODAY)).unwrap();
+    assert_eq!(check, downlink::LetterCheck::default());
 }

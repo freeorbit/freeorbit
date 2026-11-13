@@ -11,7 +11,9 @@ use downlink::{CloseOutcome, Details, EventKind, RightId, SentBy};
 
 use super::companies::{named, MOSS};
 use super::sizes::{build_profile, Profile};
-use super::{add, ask, at, details, live_as, on_requests, sent, P_EEA, P_EU, P_OUT, P_UK};
+use super::{
+    add, ask, at, details, drafted, live_as, on_requests, sent, Ask, P_EEA, P_EU, P_OUT, P_UK,
+};
 use crate::scenarios::Scenario;
 
 pub fn all() -> Vec<Scenario> {
@@ -88,6 +90,12 @@ pub fn all() -> Vec<Scenario> {
             states: &["downlink-gb-closed-set"],
             build: gb_closed_set,
         },
+        Scenario {
+            name: "downlink-ch-hand-kept-empty",
+            about: "From downlink-lives-ch: Moss & Pike typed by hand, with one access request kept by hand, not sent, no due date, and Lukas's details blank. Its letter is empty until 38h builds the plain letter.",
+            states: &["downlink-ch-hand-kept-empty"],
+            build: ch_hand_kept_empty,
+        },
     ]
 }
 
@@ -115,6 +123,18 @@ pub(crate) fn ch_hand_kept(core: &Core) -> Result<(), CoreError> {
     request.letter = Some(
         "Dear Moss & Pike,\n\nPlease send me a copy of the personal data you hold about me.\n\nLukas Brändli\nlukas.braendli@example.com".into(),
     );
+    ask(core, moss, request)?;
+    on_requests(core)
+}
+
+/// The plain letter (DR-07) comes in 38h; until then the letter is empty.
+fn ch_hand_kept_empty(core: &Core) -> Result<(), CoreError> {
+    lives_ch(core)?;
+    let moss = add(core, &MOSS)?;
+    let request = Ask {
+        details: None,
+        ..drafted(&P_OUT)
+    };
     ask(core, moss, request)?;
     on_requests(core)
 }
@@ -204,6 +224,11 @@ pub(crate) fn in_flight_with(core: &Core, change: InFlight) -> Result<(), CoreEr
 }
 
 pub(crate) fn gb_closed_set(core: &Core) -> Result<(), CoreError> {
+    closed_set_with(core, "")
+}
+
+/// `downlink-gb-closed-set`, with a note on Tamarind Outfitters' full answer.
+pub(crate) fn closed_set_with(core: &Core, tamarind_note: &str) -> Result<(), CoreError> {
     use EventKind::*;
     gb_in_flight(core)?;
     let netflix = add(core, named("c-netflix"))?;
@@ -220,7 +245,7 @@ pub(crate) fn gb_closed_set(core: &Core) -> Result<(), CoreError> {
     let tamarind = add(core, named("c-tamarind"))?;
     let both = sent(&P_UK, "2026-01-05", SentBy::Email)
         .rights(&[RightId::Access, RightId::Erasure])
-        .mark(at(Answered, "2026-02-01"))
+        .mark(at(Answered, "2026-02-01").note(tamarind_note))
         .close(
             CloseOutcome::Done,
             "2026-02-03",

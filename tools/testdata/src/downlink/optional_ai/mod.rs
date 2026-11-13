@@ -16,6 +16,7 @@ const STATES: &[&str] = &[
     "downlink-ai-off-no-model",
     "downlink-ai-on-local",
     "downlink-ai-on-cloud",
+    "downlink-ai-on-no-model",
 ];
 
 /// Quillon Bank's pasted reply.
@@ -43,7 +44,7 @@ fn d34() -> Value {
         "company": "Bright Kettle",
         "my_details": ["DLCANARY-D34-1", "DLCANARY-D34-2", "DLCANARY-D34-3"],
         "stub_answers": ["keeps everything", "drops the kind", "drops the article", "drops the due date", "changes a placeholder"],
-        "markers": "DLCANARY-D34-4 and up in requests to the stub",
+        "markers": "DLCANARY-D34-4 to -20 in requests to the stub; named states take -21 and up",
     })
 }
 
@@ -65,6 +66,7 @@ pub const DATASETS: [Dataset; 3] = [
             "downlink-ai-on-cloud",
             "downlink-wait-de-by-sent",
             "downlink-wait-no-sent",
+            "downlink-ai-on-local-form-acked",
         ],
         data: d33,
     },
@@ -72,7 +74,12 @@ pub const DATASETS: [Dataset; 3] = [
         id: "D34",
         title: "Reword a letter",
         covers: &["DR-20"],
-        starts_from: &["downlink-ai-off-no-model", "downlink-ai-on-drafted"],
+        starts_from: &[
+            "downlink-ai-off-no-model",
+            "downlink-ai-on-drafted",
+            "downlink-ai-on-local-edited",
+            "downlink-ai-on-no-model",
+        ],
         data: d34,
     },
 ];

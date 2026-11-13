@@ -198,6 +198,158 @@
       "as": "downlink-gb-in-flight",
       "plus": "the assistant on, played by the stand-in model"
     },
+    "downlink-ai-on-local-form-acked": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@quillon.test",
+          "form": "https://quillon.test/privacy/request",
+          "name": "Quillon Bank",
+          "origin": "own",
+          "postal": "Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB"
+        }
+      ],
+      "counts": {
+        "companies": 5,
+        "requests": 5
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Bright Kettle",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 787,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Hollin & Daughters",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 792,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Larkspur Rail",
+          "due": "2026-05-28",
+          "edited": false,
+          "events": [
+            {
+              "kind": "Acknowledged",
+              "note": "DLCANARY-D26-21",
+              "on": "2026-04-30",
+              "value": "TEST-RM-0417"
+            }
+          ],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 1118,
+          "received_on": null,
+          "rights": [
+            "access",
+            "erasure"
+          ],
+          "sent_by": "form",
+          "sent_on": "2026-04-28",
+          "status": "Acknowledged"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Moss & Pike",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 785,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Quillon Bank",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 786,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        }
+      ]
+    },
     "downlink-wait-de-by-sent": {
       "companies": [
         {

@@ -16,12 +16,12 @@ Starts from: `downlink-gb-in-flight`, `downlink-fu-reminded-day14`, `downlink-fu
 ### D29. Close and check again
 
 Covers: DR-14, DR-15
-Starts from: `downlink-gb-closed-set`, `downlink-fu-erasure-answered`
+Starts from: `downlink-gb-closed-set`, `downlink-fu-erasure-answered`, `downlink-fu-closed-full-note`
 
 | Field | Value |
 | --- | --- |
 | Data | Netflix's check due today; Tamarind Outfitters' check on 2026-08-03; Ostrava Lamps given up while sent; Fjordlys' erasure closed done today for the default check date |
-| Markers | `DLCANARY-D29-1` and up, in close notes |
+| Markers | `DLCANARY-D29-1` to `-20` in generated close notes; named states take `-21` and up |
 | Checked in | [close.md](close.md) |
 
 A passing run shows reminders and complaints filled from the history, nothing sent, closed requests out of the counts, and the check due only from its date.

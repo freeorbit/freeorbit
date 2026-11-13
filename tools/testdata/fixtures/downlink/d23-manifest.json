@@ -28,7 +28,9 @@
       "DLCANARY-D23-3",
       "DLCANARY-D23-4",
       "DLCANARY-D23-5",
-      "DLCANARY-D23-6"
+      "DLCANARY-D23-6",
+      "DLCANARY-D23-7",
+      "DLCANARY-D23-8"
     ],
     "persona": "p-uk",
     "sh-names": [
@@ -149,6 +151,151 @@
           "late_days": null,
           "law": "UK GDPR",
           "letter_chars": 795,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        }
+      ]
+    },
+    "downlink-ask-hand-edited": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@quillon.test",
+          "form": "https://quillon.test/privacy/request",
+          "name": "Quillon Bank",
+          "origin": "own",
+          "postal": "Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB"
+        }
+      ],
+      "counts": {
+        "companies": 5,
+        "requests": 5
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Bright Kettle",
+          "due": null,
+          "edited": true,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 1031,
+          "received_on": null,
+          "rights": [
+            "access",
+            "correction"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Hollin & Daughters",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 792,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Larkspur Rail",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 787,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Moss & Pike",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 785,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Quillon Bank",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 786,
           "received_on": null,
           "rights": [
             "access"
@@ -314,6 +461,46 @@
           "sent_by": "email",
           "sent_on": "2026-04-20",
           "status": "Sent"
+        }
+      ]
+    },
+    "downlink-ch-hand-kept-empty": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        }
+      ],
+      "counts": {
+        "companies": 1,
+        "requests": 1
+      },
+      "lives": {
+        "country": "CH",
+        "state": null
+      },
+      "requests": [
+        {
+          "by_hand": true,
+          "check_on": null,
+          "company": "Moss & Pike",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": null,
+          "letter_chars": 0,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
         }
       ]
     },

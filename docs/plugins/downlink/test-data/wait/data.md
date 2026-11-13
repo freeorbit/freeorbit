@@ -3,7 +3,7 @@
 ### D25. Due dates
 
 Covers: DR-09
-Starts from: `downlink-ask-four-drafted`, `downlink-gb-in-flight`, `downlink-wait-larkspur-sent`, `downlink-wait-de-by-sent`, `downlink-wait-no-sent`, `downlink-large-mix`
+Starts from: `downlink-ask-four-drafted`, `downlink-gb-in-flight`, `downlink-wait-larkspur-sent`, `downlink-wait-de-by-sent`, `downlink-wait-no-sent`, `downlink-large-mix`, `downlink-wait-form-acked`, `downlink-wait-past-limit`
 
 | Field | Value |
 | --- | --- |
@@ -15,12 +15,12 @@ Starts from: `downlink-ask-four-drafted`, `downlink-gb-in-flight`, `downlink-wai
 ### D26. What happened
 
 Covers: DR-10
-Starts from: `downlink-gb-in-flight`, `downlink-medium-mix`
+Starts from: `downlink-gb-in-flight`, `downlink-medium-mix`, `downlink-wait-form-acked`, `downlink-wait-past-limit`
 
 | Field | Value |
 | --- | --- |
 | Data | Quillon Bank answered in part, with two of six items ticked; Moss & Pike's part answer undone; Hollin & Daughters refused with a `SYNTHETIC:` reason; reference `TEST-REF-QB-01` |
-| Markers | `DLCANARY-D26-1` and up, one per event note, in date order (R-74) |
+| Markers | `DLCANARY-D26-1` to `-20`, one per event note, in date order (R-74); named states take `-21` and up |
 | Checked in | [events.md](events.md) |
 
 ### D27. Proof of who I am

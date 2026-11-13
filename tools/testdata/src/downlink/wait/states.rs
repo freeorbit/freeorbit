@@ -5,12 +5,14 @@
 
 use freeorbit_core::{Core, CoreError};
 
-use freeorbit_downlink::{EventKind, SentBy};
+use freeorbit_downlink::{Details, EventKind, RightId, SentBy};
 
 use crate::downlink::ask::states::four_drafted_with;
 use crate::downlink::shared::companies::named;
 use crate::downlink::shared::states::{lives_no, one_sent_gb};
-use crate::downlink::shared::{add, ask, at, on_requests, record, request_of, sent, P_EEA, P_UK};
+use crate::downlink::shared::{
+    add, ask, at, details, on_requests, record, request_of, sent, P_EEA, P_UK,
+};
 use crate::scenarios::Scenario;
 
 pub fn all() -> Vec<Scenario> {
@@ -45,6 +47,18 @@ pub fn all() -> Vec<Scenario> {
             states: &["downlink-wait-no-sent"],
             build: no_sent,
         },
+        Scenario {
+            name: "downlink-wait-form-acked",
+            about: "From downlink-ask-four-drafted: Larkspur Rail's access and erasure letter sent by form on 28 Apr 2026, due 28 May, acknowledged 30 Apr with TEST-REF-LR-01. The start for recording extended and correcting dates.",
+            states: &["downlink-wait-form-acked"],
+            build: form_acked,
+        },
+        Scenario {
+            name: "downlink-wait-past-limit",
+            about: "From downlink-wait-form-acked: on 12 May 2026 Larkspur Rail claimed more time, to 28 Aug. The due date is the law's limit, 28 Jul, and the company's date shows as a note.",
+            states: &["downlink-wait-past-limit"],
+            build: past_limit,
+        },
     ]
 }
 
@@ -77,5 +91,44 @@ fn no_sent(core: &Core) -> Result<(), CoreError> {
     lives_no(core)?;
     let fjord = add(core, named("c-fjord"))?;
     ask(core, fjord, sent(&P_EEA, "2026-04-20", SentBy::Email))?;
+    on_requests(core)
+}
+
+/// `downlink-wait-form-acked`, with Larkspur Rail's details as given. The
+/// acknowledgement's reference becomes the company's (DR-10), so a state
+/// with its own reference passes it here too.
+pub(crate) fn form_acked_with(core: &Core, larkspur: Details) -> Result<(), CoreError> {
+    let reference = if larkspur.reference.is_empty() {
+        "TEST-REF-LR-01".to_owned()
+    } else {
+        larkspur.reference.clone()
+    };
+    four_drafted_with(core, |name, ask| {
+        if name != "Larkspur Rail" {
+            return ask;
+        }
+        let mut acked = sent(&P_UK, "2026-04-28", SentBy::Form)
+            .rights(&[RightId::Access, RightId::Erasure])
+            .mark(
+                at(EventKind::Acknowledged, "2026-04-30")
+                    .value(reference.clone())
+                    .note("DLCANARY-D26-21"),
+            );
+        acked.details = Some(larkspur.clone());
+        acked
+    })
+}
+
+fn form_acked(core: &Core) -> Result<(), CoreError> {
+    form_acked_with(core, details(&P_UK))
+}
+
+fn past_limit(core: &Core) -> Result<(), CoreError> {
+    form_acked(core)?;
+    let id = request_of(core, "Larkspur Rail")?;
+    let claim = at(EventKind::Extended, "2026-05-12")
+        .value("2026-08-28")
+        .note("DLCANARY-D26-22");
+    record(core, id, claim)?;
     on_requests(core)
 }

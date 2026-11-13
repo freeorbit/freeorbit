@@ -177,3 +177,18 @@ fn the_hand_kept_request_has_no_due_date_and_one_sent_keeps_its_canary() {
     assert!(view.letter.contains("DLCANARY-SH-1"));
     assert_eq!(all.len(), 4, "the other three still Not sent");
 }
+
+#[test]
+fn the_empty_hand_kept_request_is_not_sent_and_has_no_details() {
+    let (_dir, core) = build("downlink-ch-hand-kept-empty");
+    let all = rows(&core);
+    let moss = row(&all, "Moss & Pike");
+    assert!(moss.by_hand && moss.due.is_none() && moss.sent_on.is_none());
+    let view = downlink::request(
+        &core.context(DOWNLINK).unwrap(),
+        moss.request.unwrap(),
+        day(TODAY),
+    )
+    .unwrap();
+    assert!(view.details.name.is_empty() && view.details.account.is_empty());
+}

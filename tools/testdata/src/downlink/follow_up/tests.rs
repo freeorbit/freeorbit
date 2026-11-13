@@ -38,3 +38,27 @@ fn the_d28_fixtures_hold_their_values() {
     let history = &all.iter().find(|f| f.id == "d28-history").unwrap().values["events"];
     assert_eq!(history.as_array().unwrap().len(), 40);
 }
+
+#[test]
+fn the_closed_full_note_state_quotes_tamarinds_answer() {
+    let (_dir, core) = build("downlink-fu-closed-full-note");
+    let tamarind = view(&core, "Tamarind Outfitters");
+    assert_eq!(tamarind.status, downlink::Status::Closed);
+    let answer = tamarind
+        .events
+        .iter()
+        .find(|e| e.kind == downlink::EventKind::Answered)
+        .unwrap();
+    assert!(answer.note.contains("DLCANARY-D29-21"));
+    let last = tamarind.last_answer.unwrap();
+    assert_eq!(last.missing, 0, "every item ticked");
+    let rows = downlink::requests(&core.context(DOWNLINK).unwrap(), day(TODAY)).unwrap();
+    let check = |name: &str| {
+        rows.iter()
+            .find(|r| r.company.name == name)
+            .unwrap()
+            .check_on
+    };
+    assert_eq!(check("Tamarind Outfitters"), Some(day("2026-08-03")));
+    assert_eq!(check("Netflix"), Some(day(TODAY)));
+}

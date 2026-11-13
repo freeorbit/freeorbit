@@ -74,3 +74,20 @@ fn the_draft_limit_fixtures_sit_at_1800_and_1801() {
         "encoded and typed lengths differ (R-69)"
     );
 }
+
+#[test]
+fn the_hand_edited_letter_asks_for_a_copy_and_a_correction_and_keeps_its_edit() {
+    let edited = views("downlink-ask-hand-edited");
+    let bright = edited
+        .iter()
+        .find(|v| v.company.name == "Bright Kettle")
+        .unwrap();
+    assert_eq!(
+        bright.rights,
+        [downlink::RightId::Access, downlink::RightId::Correction]
+    );
+    assert_eq!(bright.correction, "SYNTHETIC: DLCANARY-D23-7");
+    assert!(bright.edited && bright.letter.contains("DLCANARY-D23-8"));
+    assert!(bright.sent_on.is_none() && bright.details.name == "Rhea Marlow");
+    assert_eq!(edited.len(), 5, "the other four as in four-drafted");
+}
