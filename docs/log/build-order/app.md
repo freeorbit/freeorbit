@@ -69,3 +69,4 @@ flowchart TD
 - 2026-11-12: the [structure move](../../research/structure-audit.md) done, Steps 0 to 6 (D-APP-030 to D-APP-039): migrations as `.sql` per crate, `folder/mod.rs`, core in `storage/`, `plugin_host/`, and `app/`, the ui-kit by role, and the UIs by page and part.
 - 2026-11-13: Test data to be redrawn with kit v0.48.0's designer, fresh, by Risk tier: chunks 38a to 38g, starting with the story check (38a).
 - 2026-11-13: 38a done: the story check's answers are in the stories and decisions, and high-risk stories carry a Risk line.
+- 2026-11-14: The deep review's fixes changed core: the app lock is dropped before folder listing (ERR-060), and a job stop waits once (MOD-167), in PR #141.
