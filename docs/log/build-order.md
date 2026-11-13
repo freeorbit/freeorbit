@@ -12,8 +12,8 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
-| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-13: the test-data redo, 38f, is next, then 37a |
-| [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-06 |
+| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-14: its test-data redo is done (38a to 38e3); 38j, its app fixes, comes after 38f and 38g, then 37a |
+| [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-14: 38f, its test-data redo, is next, then 38h |
 
 ## Chunks
 

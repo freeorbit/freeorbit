@@ -45,3 +45,4 @@ flowchart TD
 - 2026-11-08: chunk 35d done: shared fields, choices, boxes, menus, tabs, and step numbers in the ui-kit, with every page on them; reviews deferred to 35e.
 - 2026-11-13: Test data to be redrawn with kit v0.48.0's designer, fresh, by Risk tier: chunks 38a to 38g, starting with the story check (38a).
 - 2026-11-13: 38a done: the story check's answers are in the stories and decisions, and high-risk stories carry a Risk line.
+- 2026-11-14: Back to In progress for the test-data redo: 38f redraws Downlink's test data, and 38h builds the story-check answers (D-DR-032 to D-DR-037).

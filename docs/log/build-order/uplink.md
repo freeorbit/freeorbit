@@ -77,3 +77,4 @@ flowchart TD
 - 2026-11-13: 38e done: provider, move, forwarding, notify, retire, and the shared spec drawn fresh, and D30 to D39 built beside the old data, with a D39 mail stand-in that needs no Podman. 38e2 is next.
 - 2026-11-13: 38e2 done: every Uplink screen and test on the new data, and the old datasets retired. 38e3 matches the moved screens' states to their frames.
 - 2026-11-13: 38e3 done: the moved screens open on the states their frames draw; two frames redrawn to what the app does (D-GM-100). Uplink's test-data redo is finished; 38f, Downlink, is next.
+- 2026-11-14: The deep review of the test-data redo found 12 issues, all fixed in PR #141: the Overview takes Move's wording from the Move page (MOD-165), and the shell states that need Uplink's data moved into Uplink's test data (ARCH-010).
