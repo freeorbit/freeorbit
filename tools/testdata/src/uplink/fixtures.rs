@@ -60,6 +60,22 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `own-note-long.txt` | A pasted note of 100,000 characters with mixed CRLF and LF, a tab, and CJK, ending in `DLPH-OWN-GUIDE-15-NOTE`. GM-31, GM-27. |
 | `addr-inputs.toml` | D13 and the `addr-own` inputs, each listed as accepted or refused by the new-address check. GM-06, GM-24. |
 | `setup-guide-missing.toml` | A provider snapshot whose one provider has no setup guide. No verdict yet, so it asserts only that the parser refuses it. GM-06. |
+| `optout-schemes.zip` | D23 `tiny` plus `fixture-list.test`, whose one link-bearing mail has only `javascript:`, `data:`, `ftp:`, and `file:` links. No link is offered. GM-16. |
+| `optout-http-only.zip` | D23 `tiny` plus `fixture-list.test`, whose only link is `http://`. Not offered. GM-16. |
+| `optout-mailto-newest.zip` | D23 `tiny` plus `fixture-list.test`: an https link in a 2025 mail, a `mailto:` alone in the newest. The `mailto:` and its date are offered. GM-16. |
+| `optout-folded-encoded.zip` | D23 `tiny` plus a List-Unsubscribe folded over 3 lines with an RFC 2047 comment. The https link is offered whole. GM-16. |
+| `optout-huge-header.zip` | D23 `tiny` plus a 64 KB List-Unsubscribe of 200 links; the first https is the third. GM-16. |
+| `optout-other-host.zip` | D23 `tiny` with S7's 2026-09-14 link as `https://weekly-digest.test@evil.invalid/x`. Offered, marked as off-site. GM-16. |
+| `optout-dst-dates.zip` | D23 `tiny` plus two link mails in Sydney's 2026-10-04 change hour and two at the same instants in other offsets. The newest by instant, dated in Sydney. GM-16. |
+| `optout-canary-trail.zip` | D23 `tiny` with S7's unsubscribe canary in its offered link's path. Only the Unsubscribe tab shows it. GM-16. |
+| `seen-idn-pair.zip` | D23 `tiny` plus mail from `bücher.test` and `xn--bcher-kva.test`. One service, the domain shown once. GM-16. |
+| `seen-many-senders.zip` | D23 `tiny` with S6's mail from 120 sender addresses. Every seen address, and no catalog extra. GM-16. |
+| `tabtext-markup/` | D23 catalog v1's S3 file with HTML, a script, Markdown, and U+202E in its text. Shown as plain text. GM-16. |
+| `outfile-typical.json` | The 180 services of D23 `typical` that each export holds once. GM-27. |
+| `handover-no-domains.json`, `handover-downlink-off.json` | What to tick and what Downlink lists after, for S12 with no domains and for Downlink turned off before confirming. GM-33. |
+| `asst-seven-results.toml`, `asst-page-injection.toml`, `asst-no-domain-find.toml` | D24 stand-in scripts for Find and Check: 7 https results, a page that gives orders, and Find on S12 with no domains. GM-29. |
+| `asst-userinfo-link.toml`, `asst-lookalike-link.toml`, `asst-subdomain-port.toml`, `asst-mixed-schemes.toml` | D24 stand-in scripts whose S4 proposal links have userinfo, a lookalike host, a subdomain and a port, or other schemes. GM-29. |
+| `asst-unread-source.toml`, `asst-huge-reply.toml`, `asst-save-restart.toml` | D24 stand-in scripts: a source never read, a 2 MB reply of 500 steps, and the reply saved on S2 when the app closes during Save. GM-29, GM-31. |
 
 An archive over 4 GB is not stored here. `takeout-zip64.zip` forces the zip64 record on a small file instead.
 
@@ -136,6 +152,8 @@ Hi\n"
     proposals::write_fixtures(dir)?;
     addresses::write_fixtures(dir)?;
     providers::write_fixtures(dir)?;
+    super::updates::fixtures::write_fixtures(dir)?;
+    super::ask::fixtures::write_fixtures(dir)?;
     write_file(&dir.join("README.md"), FIXTURE_README.as_bytes())?;
     Ok(())
 }
@@ -334,7 +352,14 @@ mod tests {
             "own-note-long.txt",
             "addr-inputs.toml",
             "setup-guide-missing.toml",
-        ] {
+        ]
+        .into_iter()
+        .chain(super::super::updates::fixtures::FILES.iter().copied())
+        .chain(
+            super::super::ask::fixtures::scripts()
+                .into_iter()
+                .map(|(name, _)| name),
+        ) {
             let expected = std::fs::read(fresh.path().join(name)).unwrap();
             let got = std::fs::read(committed.join(name))
                 .unwrap_or_else(|_| panic!("missing committed fixture {name}"));

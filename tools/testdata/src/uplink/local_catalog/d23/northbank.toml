@@ -1,0 +1,33 @@
+# D23 catalog v1, S2, seed 20261028. The second domain and the address are never in D23's mail (R-69).
+
+id = "northbank"
+name = "Northbank"
+category = "finance"
+domains = ["northbank.test", "northbank-online.test"]
+addresses = ["dlph-d23-unused-2@northbank.test"]
+
+checked = "2025-09-30"
+
+[[source]]
+label = "Update your contact details"
+address = "https://help.northbank.invalid/DLPH-D23-SOURCE-3/contact"
+
+[[section]]
+heading = "Steps"
+steps = ["Sign in to online banking.", "Open Profile, then Contact details.", "Change the email and confirm the code. DLPH-D23-OUR-2-1"]
+
+[[section.link]]
+label = "Contact details DLPH-D23-LINK-21"
+address = "https://help.northbank.invalid/contact"
+
+[[task]]
+id = "other-emails"
+checked = "2025-09-30"
+
+[[task.source]]
+label = "Alerts"
+address = "https://help.northbank.invalid/DLPH-D23-SOURCE-4/alerts"
+
+[[task.section]]
+heading = "Alerts"
+text = "Statement and security alerts can go to another address. DLPH-D23-OUR-2-2"

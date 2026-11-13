@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
-| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-13: the test-data redo, 38c, is next, then 37a |
+| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-13: the test-data redo, 38c2, is next, then 37a |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-06 |
 
 ## Chunks
@@ -31,7 +31,8 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 38c. Test data: Uplink guides (T3) | Those flows' GM stories | Uplink | Fresh spec for guides, checklist, assistant, and the Guides tab, with the generator, scenarios, and tests moved to the new IDs; fixtures only for high-risk stories. | None | Not started | Waits on 38b. 37b uses this data. |
+| 38c2. Test data: Uplink guides, move over | Those flows' GM stories | Uplink | Move every Reach, scenario user, and test from D10, D16, D19, D20, and D21 to D23 and D24, redraw the 12 frames' sample names to D23, and delete the old data and its low-risk fixtures. | None | Not started | Waits on 38c (Ken, 2026-11-13). Set Uplink's fixed today (R-37), which 38c left off so old scenarios keep their dates. |
+| 38j. Uplink: story-check answers | GM-16, GM-27 to GM-30, GM-33 | Uplink | The built stories' lines 38a and 38c added (D-GM-083, D-GM-087 to D-GM-089): unsubscribe links by instant and marked off-site, CSV rows, hand-over, and what the assistant sees. | None | Not started | 38c's data shows two gaps: the scan compares unsubscribe dates by day, and never offers an off-site link. |
 | 38d. Test data: Uplink catalog (T4) | Those flows' GM stories | Uplink | Fresh spec for catalog and assess, with the generator and tests to match. | None | Not started | Waits on 38b. |
 | 38e. Test data: Uplink move (T5) | Those flows' GM stories | Uplink | Fresh spec for move, provider, forwarding, contacts, and retire, with the generator and tests to match. | None | Not started | Waits on 38b. |
 | 38f. Test data: Downlink (T6) | DR-01 to DR-20 | Downlink | Downlink's rules and spec drawn fresh, in two or three parts, with the generator and tests to match. | None | Not started | Waits on 38a, done. |

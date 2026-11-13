@@ -1,0 +1,33 @@
+# D23 catalog v1, S9, seed 20261028. The second domain and the address are never in D23's mail (R-69).
+
+id = "linkedin"
+name = "LinkedIn"
+category = "social"
+domains = ["linkedin.com", "linkedin-mail.test"]
+addresses = ["dlph-d23-unused-9@linkedin.com"]
+
+checked = "2024-01-10"
+
+[[source]]
+label = "Manage your email addresses"
+address = "https://help.linkedin.invalid/DLPH-D23-SOURCE-8/email"
+
+[[section]]
+heading = "Steps"
+steps = ["Open Settings, then Sign in and security.", "Add the new address and make it primary. DLPH-D23-OUR-9-1"]
+
+[[section.link]]
+label = "Email addresses DLPH-D23-LINK-91"
+address = "https://help.linkedin.invalid/email"
+
+[[task]]
+id = "other-emails"
+checked = "2024-01-10"
+
+[[task.source]]
+label = "Notification email"
+address = "https://help.linkedin.invalid/DLPH-D23-SOURCE-9/notifications"
+
+[[task.section]]
+heading = "Notifications"
+text = "Notifications go to the primary address. DLPH-D23-OUR-9-2"

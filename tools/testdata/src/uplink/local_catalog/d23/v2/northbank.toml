@@ -1,0 +1,41 @@
+# D23 catalog v2, S2, seed 20261028. Change email is rewritten (R-70).
+
+id = "northbank"
+name = "Northbank"
+category = "finance"
+domains = ["northbank.test", "northbank-online.test"]
+addresses = ["dlph-d23-unused-2@northbank.test"]
+
+checked = "2026-10-30"
+
+[[source]]
+label = "Update your contact details"
+address = "https://help.northbank.invalid/DLPH-D23-SOURCE-3/contact"
+
+[[source]]
+label = "Security codes"
+address = "https://help.northbank.invalid/DLPH-D23-SOURCE-14/codes"
+
+[[section]]
+heading = "Where to change it"
+text = "Profile, then Contact details, in the app or online. DLPH-D23-OUR-v2-2-1"
+
+[[section]]
+heading = "Steps"
+steps = ["Sign in.", "Open Profile, then Contact details.", "Change the email.", "Confirm the code sent to the new address. DLPH-D23-OUR-v2-2-2"]
+
+[[section.link]]
+label = "Contact details DLPH-D23-LINK-21"
+address = "https://help.northbank.invalid/contact"
+
+[[task]]
+id = "other-emails"
+checked = "2025-09-30"
+
+[[task.source]]
+label = "Alerts"
+address = "https://help.northbank.invalid/DLPH-D23-SOURCE-4/alerts"
+
+[[task.section]]
+heading = "Alerts"
+text = "Statement and security alerts can go to another address. DLPH-D23-OUR-2-2"

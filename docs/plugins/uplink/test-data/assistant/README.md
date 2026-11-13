@@ -1,0 +1,16 @@
+# Uplink test data: optional assistant
+
+Flows: Optional assistant
+Covers: GM-05, GM-28, GM-29, GM-30
+
+Only what the assistant is shown, and what it may change. Every state here has an AI-off twin in another area that already passes.
+
+| File | Holds |
+| --- | --- |
+| [rules.md](rules.md) | Proposed rules R-74 to R-79 |
+| [data.md](data.md) | D24, the model, tool, and page stand-ins |
+| [states.md](states.md) | The `gmail-ask-` states |
+| [side-asks.md](side-asks.md) | Compare providers, why flagged, draft the note (GM-05, GM-28, GM-30) |
+| [find.md](find.md) | Find and Check: tools, prompt, Claude (GM-29) |
+| [proposal.md](proposal.md) | The proposal's links, sources, and Save (GM-29) |
+| [gaps.md](gaps.md) | Open questions |

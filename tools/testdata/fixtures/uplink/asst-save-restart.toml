@@ -1,0 +1,8 @@
+# Fixture asst-save-restart (GM-29, R-72). Find on S2, then Save, and the app is closed
+# during Save. After a restart, mine is either all saved or unchanged.
+
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Northbank"]
+reply = '''
+{"sections":[{"heading":"Steps","steps":["Sign in.","Open Profile, then Contact details.","Change the email. DLPH-D24-REPLY-SAVE-1"]},{"heading":"After","text":"Codes go to the new address. DLPH-D24-REPLY-SAVE-2"}],"sources":[{"label":"Northbank help: contact details","address":"https://help.northbank.test/DLPH-D24-PAGE-6/contact"}]}
+'''

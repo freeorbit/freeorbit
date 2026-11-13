@@ -1,0 +1,20 @@
+{
+  "expect_downlink_lists": [
+    {
+      "domains": [],
+      "name": "Spotify"
+    }
+  ],
+  "expect_offered": [
+    {
+      "domains": [],
+      "key": "added:spotify",
+      "name": "Spotify"
+    }
+  ],
+  "fixture": "handover-no-domains",
+  "state": "gmail-updates-downlink-on",
+  "tick": [
+    "added:spotify"
+  ]
+}

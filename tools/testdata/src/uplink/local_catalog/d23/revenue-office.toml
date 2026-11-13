@@ -1,0 +1,38 @@
+# D23 catalog v1, S3, seed 20261028. The second domain and the address are never in D23's mail (R-69).
+
+id = "revenue-office"
+name = "Revenue Office"
+category = "government"
+domains = ["revenue-office.test", "revenue-portal.test"]
+addresses = ["dlph-d23-unused-3@revenue-office.test"]
+
+checked = "2026-02-17"
+suggested = "change-email"
+
+[[source]]
+label = "Change your contact details"
+address = "https://help.revenue-office.invalid/DLPH-D23-SOURCE-5/contact"
+
+[[section]]
+heading = "Before you start"
+text = "Have your reference number ready. DLPH-D23-OUR-3-1"
+
+[[section]]
+heading = "Steps"
+steps = ["Sign in to the portal.", "Open My details.", "Save the new address. DLPH-D23-OUR-3-2"]
+
+[[section.link]]
+label = "My details DLPH-D23-LINK-31"
+address = "https://help.revenue-office.invalid/details"
+
+[[task]]
+id = "other-emails"
+checked = "2026-02-17"
+
+[[task.source]]
+label = "Notices by email"
+address = "https://help.revenue-office.invalid/DLPH-D23-SOURCE-6/notices"
+
+[[task.section]]
+heading = "Notices"
+text = "Notices go to the address in My details. DLPH-D23-OUR-3-3"

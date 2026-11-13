@@ -1,0 +1,7 @@
+# D23 catalog v1, S4, seed 20261028. No guide yet; v2 adds Change email. The second domain and the address are never in D23's mail (R-69).
+
+id = "harbour-clinic"
+name = "Harbour Clinic"
+category = "health"
+domains = ["harbour-clinic.test", "harbour-clinic-portal.test"]
+addresses = ["dlph-d23-unused-4@harbour-clinic.test"]

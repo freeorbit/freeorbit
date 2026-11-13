@@ -1,0 +1,7 @@
+# D23 catalog v1, S6, seed 20261028. No guide. The second domain and the address are never in D23's mail (R-69).
+
+id = "corner-shop"
+name = "Corner Shop"
+category = "shopping"
+domains = ["corner-shop.test", "corner-shop-online.test"]
+addresses = ["dlph-d23-unused-6@corner-shop.test"]

@@ -1,31 +1,30 @@
 # Guides tab: data
 
-What D22 is made of. Each topic file checks one part of it.
+### D25. Guides runs
 
-## Datasets
+Covers: GM-35, GM-36, GM-37, GM-38, GM-39, GM-40
+Starts from: `gmail-gtab-first`
 
-### D22. Guides found in bulk with Claude
-
-Covers: GM-35 to GM-41, and the found-guide line of GM-16.
-
-Starts from: `gmail-guides-tab-ready`, `gmail-guides-run-done`, `gmail-guides-stale`, `gmail-guides-review-two-runs`, `gmail-guides-dev-build`.
-
-| | |
+| Item | Value |
 | --- | --- |
 | Seed | `20261028` |
-| Data | Tomás on the D17 mailbox and the D20 v1 catalog, with D16's rows A to E, as `gmail-guide-assistant-ready` holds them. No new mailbox |
-| Checked in | Unit tests, on D22's dataset-local catalog (E2E-049). The E2E walk runs on the shipped catalog and checks only what does not depend on which guides exist: the tab, the counts, the confirmation, what is sent, the run, the cap, Stop, and the summary |
+| Base | D23 `small` (40 services) and `typical` (R-88), catalog v1 |
+| Markers | `DLPH-D25-`; pages `DLPH-D25-PAGE-<n>` |
+| Stand-in | Claude stub with web search and web fetch, errors, and the key canary (R-57 to R-59) |
+| Spend | Fixed usage per script (R-81) |
+| Checked in | [tab.md](tab.md) to [review.md](review.md) |
 
-**The Claude stub** (R-01 to R-04). For each service and task the manifest gives the searches, the pages read with their address and fixed text, the reply, a fixed token usage, or a fixed error. Page text holds no canary, mail address, or guide marker. D16's tool stub stays connected with both tools allowed, so a call to it would show.
+| Script | Services | The stub plays | Outcome |
+| --- | --- | --- | --- |
+| `fetch-found` | S4 and 12 extras | Search, 2 pages on the service's domain, a guide | Found, to Review |
+| `fetch-delete-task` | S1 Delete account | As found | Found, kept on this computer by GM-41 |
+| `fetch-help-elsewhere` | S6 | Help only on `helpdesk-host.test` | Left out with the reason |
+| `fetch-refused` | S11 | A page answers 403 | Left out: "help page refused the request" |
+| `fetch-bad-link` | 2 extras | An http link; a source off the domain, or not read | Not kept, with the reason |
+| `fetch-timeout` | 1 extra | 504 timeout_error | Failed; the run goes on |
+| `fetch-busy` | 2 extras | 529, then 429 | Failed; the run goes on |
+| `fetch-no-domains` | "Bakery Club", added by name | Nothing | Left out: no domains |
+| `check-same` | S2 | The steps still match | New date and sources only |
+| `check-changed` | S9 | New steps | A found guide; ours behind the switch |
 
-**Markers** (R-15).
-
-| Guide | Sections | Links and sources |
-| --- | --- | --- |
-| Change email, or a task the user added | `DLPH-FOUND-<n>-S1`: three steps. `-S2`: a paragraph | One link button `DLPH-LINK-<m>` on `https://help.<seen>/<path>` |
-| Other emails | One section of one line | One link |
-| Every guide | | Two sources, `https://help.<seen>/DLPH-SOURCE-<k>/<path>`, both pages the stub fetched |
-
-`<seen>` is a seen domain of the row. The manifest records each guide's step count, source count, and run date.
-
-The expected list and the script are in [script.md](script.md).
+D26, the catalog scratch copy, is in [scratch.md](scratch.md).

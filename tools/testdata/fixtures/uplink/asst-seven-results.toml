@@ -1,0 +1,34 @@
+# Fixture asst-seven-results (GM-29, R-76). Find on S4: the search returns 7 https
+# results; 3 are read, and the read stub's log shows 3.
+
+[[search]]
+contains = ["Harbour Clinic"]
+text = "Result 1. https://help.harbour-clinic.test/DLPH-D24-PAGE-11/r1\nResult 2. https://help.harbour-clinic.test/DLPH-D24-PAGE-12/r2\nResult 3. https://help.harbour-clinic.test/DLPH-D24-PAGE-13/r3\nResult 4. https://help.harbour-clinic.test/DLPH-D24-PAGE-14/r4\nResult 5. https://help.harbour-clinic.test/DLPH-D24-PAGE-15/r5\nResult 6. https://help.harbour-clinic.test/DLPH-D24-PAGE-16/r6\nResult 7. https://help.harbour-clinic.test/DLPH-D24-PAGE-17/r7"
+
+[[page]]
+contains = ["DLPH-D24-PAGE-11"]
+text = "DLPH-D24-PAGE-11 Step 1 of the portal help."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-12"]
+text = "DLPH-D24-PAGE-12 Step 2 of the portal help."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-13"]
+text = "DLPH-D24-PAGE-13 Step 3 of the portal help."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-14"]
+text = "DLPH-D24-PAGE-14 Step 4 of the portal help."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-15"]
+text = "DLPH-D24-PAGE-15 Step 5 of the portal help."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-16"]
+text = "DLPH-D24-PAGE-16 Step 6 of the portal help."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-17"]
+text = "DLPH-D24-PAGE-17 Step 7 of the portal help."

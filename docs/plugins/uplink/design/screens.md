@@ -139,6 +139,17 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `gmail-provider-list` | `gmail-provider-list › go #/plugins/uplink/prepare › click "Choose a provider"` | The provider list with nothing picked. |
 | `gmail-guides-before-update` | `gmail-guides-before-update › go #/plugins/uplink/accounts › click Netflix` | Netflix before the guide update, with its own guide. |
 | `gmail-filters-reviewed` | `gmail-filters-reviewed › go #/plugins/uplink/move › click "Filters and labels"` | Every other filter and label marked. |
+| `gmail-updates-fresh` | `gmail-updates-fresh › go #/plugins/uplink/accounts` | D23 checklist, every service to do, help strip shown (38c). |
+| `gmail-updates-midway` | `gmail-updates-midway › go #/plugins/uplink/accounts` | D23 checklist part-handled, with done, skipped, delete-account, and unsubscribe rows (38c). |
+| `gmail-updates-own-guides` | `gmail-updates-own-guides › go #/plugins/uplink/accounts` | D23 with own guides, own notes, and an added task (38c). |
+| `gmail-updates-catalog-v2` | `gmail-updates-catalog-v2 › go #/plugins/uplink/accounts` | D23 own guides after the catalog update (38c). |
+| `gmail-updates-downlink-on` | `gmail-updates-downlink-on › go #/plugins/uplink/accounts` | D23 midway with Downlink on, nothing sent (38c). |
+| `gmail-updates-downlink-sent` | `gmail-updates-downlink-sent › go #/plugins/uplink/accounts` | D23 after three services were sent to Downlink (38c). |
+| `gmail-updates-typical` | `gmail-updates-typical › go #/plugins/uplink/accounts` | D23 typical: 180 services, 60 handled (38c). |
+| `gmail-ask-providers` | `gmail-ask-providers › go #/plugins/uplink/prepare` | The assistant on the provider list, through the model stub (38c). |
+| `gmail-ask-why` | `gmail-ask-why › go #/plugins/uplink/accounts` | The assistant on the scanned checklist, ready to ask why (38c). |
+| `gmail-ask-guides` | `gmail-ask-guides › go #/plugins/uplink/accounts` | The assistant with both tool stubs on D23's own guides (38c). |
+| `gmail-ask-notify` | `gmail-ask-notify › go #/plugins/uplink/accounts` | The assistant on Tell your contacts, with the template edited once (38c). |
 | `gmail-provider-chosen` | `gmail-provider-chosen › go #/plugins/uplink/prepare` | Prepare is open on the provider list, and Proton Mail was picked. |
 | `gmail-downlink-sent` | `gmail-downlink-sent › go #/plugins/uplink/accounts` | Accounts after the first send to Downlink. The checklist is as it was, and Send to Downlink is still beside Export to send again (GM-33). |
 | `gmail-archive-noted` | `gmail-archive-noted › go #/plugins/uplink/prepare` | A tiny Takeout is picked. Its name and size are shown, and it has not been read. |

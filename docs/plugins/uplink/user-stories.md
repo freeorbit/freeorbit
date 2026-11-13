@@ -243,6 +243,8 @@ Acceptance:
 - Opening a link leaves the checklist where it was when I come back.
 - A newer guide arrives when the plugin updates (APP-05). My status stays. On a tab where I wrote my own guide, mine stays, and a note says our guide was updated (GM-31).
 - The step finishes with AI off.
+- An unsubscribe link is offered only as https, then mailto. One off the service's site is marked as GM-29 marks a link, and the mail's date shows in my zone (added 2026-11-13, D-GM-087).
+- A service set to not to do still opens on its suggested tab, marked suggested (added 2026-11-13, D-GM-087).
 
 ### GM-34. See the suggested task
 
@@ -442,6 +444,7 @@ Acceptance:
 - Export writes a file I choose, containing service, category, status, the suggested task (GM-34), and for each task whether a shipped guide existed, or that our sources do not cover it. Where I wrote my own guide for a task, or added a task (GM-31), it contains my sections or my pasted note and its sources for that task, and says they are mine. It does not say whether our guide was updated. It does not contain the address list. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
 - Export works with AI off, including if I never turned AI on.
 - The step finishes with AI off.
+- The CSV has one row per service, with each tab's guide as plain text in one more cell (added 2026-11-13, D-GM-087).
 
 ### GM-33. Send my services to Downlink
 
@@ -456,6 +459,7 @@ Acceptance:
 - Nothing else is sent: no mail, status, category, guide, or address.
 - Sending does not change my checklist. I can send again later, and Downlink adds only the new services (DR-05).
 - The step finishes with AI off.
+- Send is offered only once a service is ticked. A service with no domains is offered by name (added 2026-11-13, D-GM-088).
 
 ## Optional AI assistant
 
@@ -471,6 +475,7 @@ Acceptance:
 - With AI on, I can ask about the current row. The answer sits next to the step's explanation and does not replace it. The answer does not change the category unless I move it myself.
 - Turning AI off leaves the row and my status intact.
 - The underlying step finishes with AI off.
+- The assistant is shown the row's name, category, and the kinds that matched, never counts, years, or addresses (added 2026-11-13, D-GM-088).
 
 ### GM-29. Ask how to change the email on a service
 
@@ -496,6 +501,8 @@ Acceptance:
 - Turning AI off leaves the shipped guide, my own guide, and the status intact.
 - The underlying step finishes with AI off.
 - With Claude as the model, Find and Check follow GM-37's rules: pages only from the service's own domains, and a guide that fails its checks is dropped (added 2026-11-13, D-GM-083).
+- With Claude, a guide with a non-https link is dropped; with another model only that link is left out (added 2026-11-13, D-GM-089).
+- The limit of 3 pages read is for my own tools; with Claude, the run's cap limits what it reads (added 2026-11-13, D-GM-089).
 
 ### GM-30. Draft the notification
 
@@ -508,6 +515,7 @@ Acceptance:
 - Nothing is sent until the same confirmation as GM-20.
 - Turning AI off keeps whichever body I last edited.
 - The underlying step finishes with AI off.
+- The draft request holds both addresses and the current body, never contact names (added 2026-11-13, D-GM-088).
 
 ## Find guides in bulk
 
@@ -570,6 +578,9 @@ Acceptance:
 - Closing the app during a run ends it at once: the service in progress fails as stopped, its spend so far counts, and quitting does not wait. The next start says the run was stopped and keeps what it found (changed 2026-11-13, D-GM-080).
 - When the next service's estimate would pass the cap, the run ends there, and the rest stay ticked in Find new (added 2026-11-13, D-GM-085).
 - Turning AI off or disconnecting Claude during a run ends it as closing the app does (added 2026-11-13, D-GM-080).
+- A reply that is cut off or not in Claude's shape fails that service with the reason, and the run goes on (added 2026-11-13, D-GM-089).
+- A run is either Find new or Check existing, never both (added 2026-11-13, D-GM-089).
+- A service's own domains include their subdomains, never catalog domains my mail never used (added 2026-11-13, D-GM-090).
 
 ### GM-38. See and check a fetched guide
 
@@ -589,6 +600,7 @@ Acceptance:
 - A fetched guide never sets a status (GM-17), and its suggested task follows the same rules as ours (GM-34).
 - Found opens first while the found guide's checked date is later than ours; on the same day, Ours opens (added 2026-11-13, D-GM-081).
 - With AI off, a found guide keeps Mark checked, Edit, Discard, and flag as wrong (added 2026-11-13, D-GM-082).
+- Newer and same day compare calendar days in my zone (added 2026-11-13, D-GM-091).
 
 ### GM-39. Check existing guides for newer steps
 
@@ -608,6 +620,8 @@ Acceptance:
 - A found guide is stale by its own checked date. One I have not checked yet stays in Review, not Check existing (added 2026-11-13, D-GM-081).
 - When a check keeps our guide and a later plugin update brings it again, the newer checked date wins; "Our guide was updated" shows only when the shipped one is newer (added 2026-11-13, D-GM-081).
 - I can flag our guides and found guides, never my own (added 2026-11-13, D-GM-082).
+- Checked on the same calendar day 12 months back, in my zone, is not stale yet (added 2026-11-13, D-GM-091).
+- A flagged found guide I have not checked yet stays in Review (added 2026-11-13, D-GM-091).
 
 ### GM-40. Review found guides in bulk
 
@@ -623,6 +637,7 @@ Acceptance:
 - Edit opens the ticked guides one after another in the guide editor (GM-31). Save and next saves one as my own guide (GM-38) and opens the next. Skip opens the next and leaves that one as it was. Back opens the one before. Stop editing goes back to Review.
 - Review is a view, not a gate. A guide in Review already shows on its service (GM-38).
 - An empty Review says there is nothing to check.
+- After I discard a found guide, its service is back in Find new (added 2026-11-13, D-GM-091).
 
 ### GM-41. Add a checked guide to the shipped catalog
 
@@ -642,3 +657,5 @@ Acceptance:
 - A service I moved to another category is written under the catalog's category (added 2026-11-13, D-GM-084).
 - A found guide for a task I added myself is left out, with the same preview note as Delete account (added 2026-11-13, D-GM-084).
 - A guide still matches ours when its sections and links are the same after trimming spaces; case counts (added 2026-11-13, D-GM-084).
+- For a service the catalog lacks, it writes my category and only the domains of the guide's own links and sources, never one seen only in my mail (added 2026-11-13, D-GM-090).
+- An everyday build has none of it compiled in: no control, text, or code (added 2026-11-13, D-GM-090).

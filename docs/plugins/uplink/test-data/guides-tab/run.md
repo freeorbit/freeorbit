@@ -1,22 +1,19 @@
-# Guides tab: the run and its errors
+# Guides tab: the run
 
-Part of [D22](data.md). Starts from `gmail-guides-tab-ready` unless a row says otherwise. Rule IDs are in [rules.md](rules.md).
+GM-37 is high risk (money, outside input). Starts from `gmail-gtab-first` with the default ticks. Its faults are in [run-faults.md](run-faults.md).
 
 ## Checks
 
-What a passing run shows. Wording, dates, and currency format are not asserted.
-
 | Check | Stories | Rules |
 | --- | --- | --- |
-| Each service shows waiting, searching, done, left out, or failed, as the stub scripts it; spend shows beside the cap | GM-37 | |
-| After step 6 the run went on, and the status bar showed it | GM-37 | |
-| Summary: found count matches the manifest, Lumen Ferry left out with a reason, spend shown | GM-37 | |
-| Lumen Ferry stays in Find new, unticked, with no second request. City Permits and Greenleaf leave Find new for Other emails | GM-37 | |
-| Review lists each found guide under one run, dated 2026-11-13, with its spend | GM-40 | R-14 |
-
-## Edge-case fixtures
-
-| Fixture | Varies | Expect | Stories | Rules | Reach |
-| --- | --- | --- | --- | --- | --- |
-| `bulk-claude-refuses` | Wrong key `…-302`; variant: no credit. Error text holds the key | Run stops; message shown without the key; no later request | GM-37 | R-02, R-04 | stored in `gmail-guides-tab-ready`, with this stub error, then Fetch |
-| `bulk-service-failed` | One timeout, one overload | Each fails with reason, stays in Find new; run goes on; no retry | GM-37 | — | stored in `gmail-guides-tab-ready`, with these stub errors, then Fetch |
+| The confirmation lists each service's name, domains, and task names, and no canary; it says Claude picks the pages and the cost is billed to the user's Claude account | GM-37 | R-21, R-22 |
+| The first cap is $5.00; a changed cap is the next run's starting cap | GM-37 | |
+| Each service shows waiting, searching, done, left out, or failed, with the reason; spend shows beside the cap | GM-37 | |
+| The run goes on when the user leaves the tab or the plugin; the status bar shows it | GM-37 | |
+| Stop lets the service in progress finish, keeps every guide, and starts nothing more | GM-37 | R-85 |
+| No service starts whose estimate would pass the cap; spend passes it only by the service started, and the confirmation says so | GM-37 | R-80 |
+| When the next estimate would pass the cap, the run ends, and the rest stay ticked | GM-37 | R-80 |
+| The summary gives found, left out with reasons, and spent; each found guide is in Review and on its service | GM-37, GM-38 | |
+| Left-out and failed services stay in Find new, unticked, with their reason; the stub logs one try each | GM-37 | R-32 |
+| Every fetch is limited to the service's domains; `fetch-help-elsewhere` and `fetch-no-domains` are left out | GM-37 | R-83 |
+| `fetch-bad-link` guides are not kept, and their services say why | GM-37 | |

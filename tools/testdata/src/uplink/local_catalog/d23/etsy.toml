@@ -1,0 +1,22 @@
+# D23 catalog v1, S5, seed 20261028. The second domain and the address are never in D23's mail (R-69).
+
+id = "etsy"
+name = "Etsy"
+category = "shopping"
+domains = ["etsy.com", "etsy-sellers.test"]
+addresses = ["dlph-d23-unused-5@etsy.com"]
+
+checked = "2026-11-13"
+suggested = "change-email"
+
+[[source]]
+label = "Change your email"
+address = "https://help.etsy.invalid/DLPH-D23-SOURCE-7/email"
+
+[[section]]
+heading = "Steps"
+steps = ["Sign in.", "Open Settings, then Account.", "Change the email and confirm it from the new inbox. DLPH-D23-OUR-5-1"]
+
+[[section.link]]
+label = "Account settings DLPH-D23-LINK-51"
+address = "https://help.etsy.invalid/account"

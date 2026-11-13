@@ -293,7 +293,7 @@ fn read(path: &std::path::Path) -> Result<String, String> {
 fn spec_folder(plugin_id: &str) -> Result<String, String> {
     use freeorbit_testdata::areas;
     let files = areas::read(&areas::folder(&coverage::repo_root(), plugin_id))?;
-    Ok(areas::joined(&files))
+    Ok(areas::joined_as_sections(&files))
 }
 
 /// The files a refresh for these stories reads and edits (decided 2026-11-07).
@@ -455,7 +455,8 @@ fn journeys(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
 fn covered(plugin_id: &str, ids: &str) -> Result<(), String> {
     plugin(plugin_id)?;
     let ids = ids
-        .split(',')
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter(|id| !id.is_empty())
         .map(|id| coverage::StoryId::parse(id).ok_or_else(|| format!("`{id}` is not a story id")))
         .collect::<Result<Vec<_>, _>>()?;
     let stories = read(&coverage::stories_path(plugin_id))?;

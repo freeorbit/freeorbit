@@ -1,0 +1,7 @@
+# Fixture asst-subdomain-port (GM-29, R-56). Find on S4: a subdomain and a port on the service's host. Neither marked.
+
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Harbour Clinic"]
+reply = '''
+{"sections":[{"heading":"Steps","steps":["Sign in to the portal.","Open My details.","Change the email and save."],"links":[{"label":"Help","address":"https://help.harbour-clinic.test/portal"},{"label":"Portal","address":"https://harbour-clinic.test:8443/portal"}]}],"sources":[{"label":"Patient portal help","address":"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal"}]}
+'''

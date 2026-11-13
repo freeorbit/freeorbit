@@ -1,21 +1,22 @@
-# Uplink test data: the Guides tab
+# Uplink test data: Guides tab
 
-Flows: Find guides in bulk. Shared rules and personas are in [core.md](../core.md). Covers GM-35 to GM-41 and the found-guide line of GM-16, with dataset D22.
+Flows: Find guides in bulk
+Covers: GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41
 
-A folder, not one file, so each part reads on one screen (piloted 2026-11-13). Topic files hold a topic's checks and its edge cases side by side.
+Find new, Check existing, Review, and the maintainer's catalog write, all with the Claude stub. With AI off, D23's states are the path.
 
-| File | What it holds |
+| File | Holds |
 | --- | --- |
-| [rules.md](rules.md) | The rules, R-06 to R-18 |
-| [data.md](data.md) | D22: seed, the Claude stub, and markers |
-| [script.md](script.md) | The expected Find new list, and the script |
-| [states.md](states.md) | The six journey states |
-| [gaps.md](gaps.md) | What the stories leave open, by category |
-| [tab.md](tab.md) | The tab and its views |
-| [ticks-and-cap.md](ticks-and-cap.md) | Ticks, estimate, cap, and Stop |
-| [claude.md](claude.md) | What is sent to Claude, and what it reads and returns |
-| [run.md](run.md) | The run, its summary, and Claude's errors |
-| [found.md](found.md) | Found guides beside ours and mine |
-| [check-existing.md](check-existing.md) | Check existing and flags |
-| [review.md](review.md) | Review and its bulk actions |
-| [shipping.md](shipping.md) | Add to shipped catalog |
+| [rules.md](rules.md) | Proposed rules R-80 to R-88 |
+| [data.md](data.md) | D25, the Guides runs |
+| [scratch.md](scratch.md) | D26, the catalog scratch copy |
+| [states.md](states.md) | The `gmail-gtab-` states |
+| [tab.md](tab.md) | The tab, its views, counts, and help (GM-35) |
+| [pick.md](pick.md) | Ticks, order, and the cap (GM-36) |
+| [run.md](run.md) | The confirmation and the run (GM-37) |
+| [run-faults.md](run-faults.md) | Run faults and edges (GM-37) |
+| [found.md](found.md) | A found guide on its service (GM-38) |
+| [check.md](check.md) | Check existing and flags (GM-39) |
+| [review.md](review.md) | Review in bulk (GM-40) |
+| [ship.md](ship.md) | Add to shipped catalog (GM-41) |
+| [gaps.md](gaps.md) | Open questions |
