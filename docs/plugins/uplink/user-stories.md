@@ -12,6 +12,8 @@ The overview and every step explain themselves in step help (APP-23), which the 
 
 As an everyday user, I want to bring in a Google Takeout archive I downloaded, so that the first look at my mailbox cannot change it.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - The step says the archive is read-only, and names what will be read (messages enough to measure and to find services, contacts, calendars).
@@ -173,6 +175,8 @@ Acceptance:
 
 As an everyday user, I want the plugin to read my mail for signs of an account, so that I do not build the list by hand.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - The scan reads headers only. It uses who wrote, who I wrote to, the subject, the date, list headers, and Gmail's category labels. It does not read the message itself.
@@ -218,6 +222,8 @@ Acceptance:
 ### GM-16. Open instructions for one service
 
 As an everyday user, I want the guide for the service I am updating, so that I know where to change my email.
+
+Risk: high (outside input, privacy)
 
 Acceptance:
 
@@ -329,6 +335,8 @@ Acceptance:
 
 As an everyday user, I want a message I can edit, sent from the new address, so that people learn the new address in my words.
 
+Risk: high (irreversible)
+
 Acceptance:
 
 - A template is filled with my old address and my new address. I can edit the subject and the body before anything is sent.
@@ -373,6 +381,8 @@ Acceptance:
 
 As an everyday user, I want a deliberate last step, so that I do not delete Gmail by accident.
 
+Risk: high (irreversible)
+
 Acceptance:
 
 - The choices are: keep Gmail dormant (forwarding can stay on), or delete the mailbox.
@@ -406,6 +416,8 @@ Removed 2026-10-28. Merged into GM-01. The everyday path is the Takeout archive,
 
 As a power user, I want to connect with IMAP and an app password, so that I can use the path that fits my account.
 
+Risk: high (privacy)
+
 Acceptance:
 
 - Prepare's first step, "Bring in your mail", offers IMAP alongside the Takeout archive (GM-01), with the Advanced tag.
@@ -421,6 +433,8 @@ Acceptance:
 
 As a power user, I want to export the checklist, so that I can keep a copy outside the app.
 
+Risk: high (privacy)
+
 Acceptance:
 
 - Export is at the end of the checklist's tabs, for everyone, with no Advanced tag (2026-10-30). It always writes the whole checklist, whatever the list is filtered to.
@@ -432,6 +446,8 @@ Acceptance:
 ### GM-33. Send my services to Downlink
 
 As an everyday user, I want to send the services on my checklist to Downlink, so that I can ask them what they hold about me without typing them again.
+
+Risk: high (privacy)
 
 Acceptance:
 
@@ -460,6 +476,8 @@ Acceptance:
 
 As an everyday user, I want a guide I can ask for when ours is missing or stale, so that I can save the steps and edit them.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - With AI off, GM-16 is the guide: the shipped sections, or an honest gap when we have none. My own guide (GM-31) is shown where I wrote one.
@@ -477,6 +495,7 @@ Acceptance:
 - The proposal does not mark the row done.
 - Turning AI off leaves the shipped guide, my own guide, and the status intact.
 - The underlying step finishes with AI off.
+- With Claude as the model, Find and Check follow GM-37's rules: pages only from the service's own domains, and a guide that fails its checks is dropped (added 2026-11-13, D-GM-083).
 
 ### GM-30. Draft the notification
 
@@ -508,10 +527,13 @@ Acceptance:
 - A new scan or a service I add (GM-32) appears in Find new. A service I remove leaves the tab.
 - The tab explains itself in a help strip (APP-23): what is sent, that Claude chooses the pages it reads, that it costs money on my Claude account, and that every guide it finds is marked not checked until I check it. I can hide it.
 - If Claude is not connected, the tab says so, with a button to Settings (APP-44), and lists the services without selection boxes.
+- The "to find" count and the progress bar count every service Find new lists: no guide, or a guide missing a task its category asks for (added 2026-11-13, D-GM-085).
 
 ### GM-36. Pick what to fetch, most important first
 
 As an everyday user, I want the most important services picked for me, so that my bank gets a guide before a shop I used once.
+
+Risk: high (money)
 
 Acceptance:
 
@@ -523,10 +545,14 @@ Acceptance:
 - Under the list: how many services are ticked, the estimated total, and the cap, such as "12 services · about $0.95 · cap $5.00". The estimate says it is an estimate.
 - I can search the list by name, and filter it by category.
 - Nothing is sent until I press Fetch (GM-37).
+- A Newsletters service is listed for a task I added myself, for that task only (added 2026-11-13, D-GM-085).
+- Ticking goes down the order while the total is at most the cap, and stops at the first service that would pass it; it does not skip to cheaper ones (added 2026-11-13, D-GM-085).
 
 ### GM-37. Fetch guides with a cost cap
 
 As an everyday user, I want to see what is sent and what it may cost before I start, and to stop at a limit, so that a run never costs more than I chose.
+
+Risk: high (money, outside input)
 
 Acceptance:
 
@@ -541,11 +567,15 @@ Acceptance:
 - If one service's request times out, or Claude is overloaded or limits the rate, that service fails with the reason and stays in Find new, and the run goes on.
 - Claude may read only pages on the service's own domains (changed 2026-11-13, D-GM-072). A service whose help pages are elsewhere, or that has no domains, is left out with the reason.
 - A guide whose links or sources fail the checks (https, on the service's domains, a page Claude read) is not kept, and its service says why.
-- Closing the app during a run stops it as Stop does. The next start says the run was stopped and keeps what it found.
+- Closing the app during a run ends it at once: the service in progress fails as stopped, its spend so far counts, and quitting does not wait. The next start says the run was stopped and keeps what it found (changed 2026-11-13, D-GM-080).
+- When the next service's estimate would pass the cap, the run ends there, and the rest stay ticked in Find new (added 2026-11-13, D-GM-085).
+- Turning AI off or disconnecting Claude during a run ends it as closing the app does (added 2026-11-13, D-GM-080).
 
 ### GM-38. See and check a fetched guide
 
 As an everyday user, I want a guide the assistant found to show on its service right away, clearly marked, so that I can use it now and check it when I get to it.
+
+Risk: high (outside input)
 
 Acceptance:
 
@@ -557,10 +587,14 @@ Acceptance:
 - A plugin update that brings our guide for a tab with a found guide keeps the found guide, and shows Our guide was updated (GM-31).
 - Turning AI off keeps every found guide, its mark, and the switch. Only fetching needs AI.
 - A fetched guide never sets a status (GM-17), and its suggested task follows the same rules as ours (GM-34).
+- Found opens first while the found guide's checked date is later than ours; on the same day, Ours opens (added 2026-11-13, D-GM-081).
+- With AI off, a found guide keeps Mark checked, Edit, Discard, and flag as wrong (added 2026-11-13, D-GM-082).
 
 ### GM-39. Check existing guides for newer steps
 
 As an everyday user, I want to see which guides may be out of date and check many at once, so that I do not follow steps that changed.
+
+Risk: high (money, outside input)
 
 Acceptance:
 
@@ -570,11 +604,16 @@ Acceptance:
 - The request holds the current sections and why they may be stale. Claude may answer that they still match. Then the guide stays as it was, its checked date and sources change, and no "updated" note appears.
 - When the steps changed, the new guide is a found guide (GM-38), not checked yet, and our guide stays behind the switch. It replaces an older found guide for that task. Ours and mine are never replaced.
 - Either answer clears the flag on that guide (changed 2026-11-13).
-- The step finishes with AI off: without it, the stale guides are still shown with their date.
+- The step finishes with AI off: without it, each stale guide still shows its date on its service in the checklist (changed 2026-11-13, D-GM-082).
+- A found guide is stale by its own checked date. One I have not checked yet stays in Review, not Check existing (added 2026-11-13, D-GM-081).
+- When a check keeps our guide and a later plugin update brings it again, the newer checked date wins; "Our guide was updated" shows only when the shipped one is newer (added 2026-11-13, D-GM-081).
+- I can flag our guides and found guides, never my own (added 2026-11-13, D-GM-082).
 
 ### GM-40. Review found guides in bulk
 
 As an everyday user, I want to clear many found guides at once, so that checking 30 guides is not 30 trips through the checklist.
+
+Risk: high (irreversible)
 
 Acceptance:
 
@@ -589,6 +628,8 @@ Acceptance:
 
 As the maintainer, I want to send a guide I checked into the plugin's catalog from the same screens, so that there is one tool to keep up, not an app and a separate catalog tool.
 
+Risk: high (outside input, privacy)
+
 Acceptance:
 
 - Only a developer build shows this. An everyday build has no trace of it.
@@ -598,3 +639,6 @@ Acceptance:
 - Before writing, it shows the file as it will be, beside the file it replaces, if any. Nothing is committed. I commit it on a branch and land it by pull request, as any change.
 - A guide that still matches our guide changes only its checked date and sources, so users do not see "Our guide was updated" for nothing.
 - Building and testing it use only the synthetic archives from `tools/testdata`. A real Takeout is opened only by me, on my own machine.
+- A service I moved to another category is written under the catalog's category (added 2026-11-13, D-GM-084).
+- A found guide for a task I added myself is left out, with the same preview note as Delete account (added 2026-11-13, D-GM-084).
+- A guide still matches ours when its sections and links are the same after trimming spaces; case counts (added 2026-11-13, D-GM-084).

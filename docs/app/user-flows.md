@@ -213,7 +213,7 @@ flowchart TD
   settings[Settings: Back up now] --> pass[Choose a passphrase twice]
   pass --> save[Pick where to save]
   save --> done[Encrypted file written]
-  firstRun[First run: Restore from a backup] --> pick[Pick the backup file]
+  firstRun[First run, after the privacy promise: Restore from a backup] --> pick[Pick the backup file]
   restore[Settings: Restore] --> pick
   pick --> enter[Enter the passphrase]
   enter --> replace{Data already here?}

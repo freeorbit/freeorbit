@@ -18,12 +18,14 @@ Acceptance:
 
 - The overview shows the four blocks (Prepare, Ask, Wait, Follow up) and how many requests are in each.
 - It lists what is due in the next seven days, and what is late, each with the company, what was asked, and the due date.
-- It counts requests by status (DR-10). A late request counts as late, whatever its status.
+- It counts requests by status (DR-10). A request past its due date that is not closed or answered in full counts as late (changed 2026-11-13, D-DR-035).
 - It suggests one next step: a late request first, then the earliest due, then a request not sent yet, then picking a company. The rest stays visible and I can open any request.
 - Before I have picked a company, it says what the plugin does and opens on Where you live.
 - What it shows is worked out from today's date each time I open it, so a request that went late while the app was closed shows as late.
 - The overview's help says what each block holds, that the plugin never sends anything for me, and that the data stays on this machine.
 - The step finishes with AI off.
+- When where I live is set and I have no companies, the overview opens on Pick companies (added 2026-11-13, D-DR-036).
+- A due erasure check (DR-15) is a next step after late requests, until I make the new request or drop it (added 2026-11-13, D-DR-034).
 
 ## Prepare
 
@@ -56,10 +58,14 @@ Acceptance:
 - A newer list arrives when the plugin updates (APP-05). A request already sent keeps the address it was sent to.
 - The step's help says where the list comes from, that it may be out of date, and that the company's own privacy policy has the last word.
 - The step finishes with AI off.
+- When I pick several companies and some are already on my list, all the new ones are added and the first new one opens (added 2026-11-13, D-DR-036).
+- Not started and not sent are one status, Not sent, counted in the Ask block (added 2026-11-13, D-DR-032).
 
 ### DR-04. Add a company the list does not have
 
 As an everyday user, I want to add a company myself, so that any company I deal with can be asked.
+
+Risk: high (outside input)
 
 Acceptance:
 
@@ -69,10 +75,15 @@ Acceptance:
 - The row says I added it. I can edit its contact or remove it. Remove asks first, and says its requests go with it.
 - The step's help says where a privacy contact is usually found: the privacy policy, often near "data protection" or "your rights".
 - The step finishes with AI off.
+- A name I add that matches a list entry not on my list uses the list entry, and says so (added 2026-11-13, D-DR-036).
+- A form address must be https (added 2026-11-13, D-DR-036).
+- Editing a company's contact after a request was sent leaves the sent request's address as it was (added 2026-11-13, D-DR-036).
 
 ### DR-05. Bring in services from Uplink
 
 As an everyday user who moved my email with Uplink, I want the services I found there in my list, so that I do not type them again.
+
+Risk: high (outside input)
 
 Acceptance:
 
@@ -84,6 +95,8 @@ Acceptance:
 - A service already on my list is not added twice.
 - Downlink says which services came from Uplink and when. A later hand-over adds only the new ones.
 - The step finishes with AI off.
+- A service I removed is not added back by a later hand-over. Already on my list means the same registered domain, then the same name (added 2026-11-13, D-DR-036).
+- Registered domains use the Public Suffix List with its private section, so `a.github.io` does not match `b.github.io`; a domain that is itself a suffix matches only itself (added 2026-11-13, D-DR-036).
 
 ## Ask
 
@@ -99,10 +112,13 @@ Acceptance:
 - I can make a new request to the same company later, as its own request with its own dates.
 - The step's help says what each request means, with the article it rests on.
 - The step finishes with AI off.
+- I can have one open request of each kind to a company; a new one waits until it closes (added 2026-11-13, D-DR-032).
 
 ### DR-07. Read and edit the letter
 
 As an everyday user, I want the letter written for me and in my hands, so that I can send it as it is or change it.
+
+Risk: high (privacy)
 
 Acceptance:
 
@@ -113,10 +129,13 @@ Acceptance:
 - A letter with a blank I was asked to fill says which one, and I can still go on.
 - The step's help says why each detail is asked for, and that the letter does not need a reason for asking.
 - The step finishes with AI off.
+- When I change where I live, requests not yet sent switch to the new law and their letters are drafted again. A hand-kept company in an uncovered country gets a plain letter and reminder, and no complaint (added 2026-11-13, D-DR-033).
 
 ### DR-08. Send it myself
 
 As an everyday user, I want to send the letter the way the company accepts, so that it reaches them, and the plugin knows when.
+
+Risk: high (irreversible)
 
 Acceptance:
 
@@ -128,6 +147,8 @@ Acceptance:
 - Marking it sent starts the deadline (DR-09). I can correct the date later, and the due date follows.
 - The step's help says to keep the company's reply or receipt, and that a reference number they give is worth noting (DR-10).
 - The step finishes with AI off.
+- The kept letter as sent keeps the dates it was made with when I correct the sent date (added 2026-11-13, D-DR-035).
+- A sent date after an event already recorded, such as acknowledged, is refused with the reason (added 2026-11-13, D-DR-035).
 
 ## Wait
 
@@ -135,19 +156,24 @@ Acceptance:
 
 As an everyday user, I want to know when each company has to answer, so that I know when to act.
 
+Risk: high (evidence)
+
 Acceptance:
 
 - Each sent request shows its due date and the days left, worked out by my law's rule. The rule is shown in words, such as "one month from the day they got it".
 - The day the company got the request counts as day one. For email and web forms that is the day I sent it, unless I change it. For post it is the day I enter as the day it arrived, or, if I do not know, a few days after I sent it, marked as a guess.
 - The number of days for that guess comes from my law's shipped data, so the legal reading sets it.
 - A company that claims more time (DR-10) moves the due date by at most what the law allows, and the request says it was extended and why.
-- A request past its due date with no answer shows as late, on the request and on the overview.
+- A request past its due date that is not closed or answered in full shows as late, on the request and on the overview. A refused request moves to complaint instead (changed 2026-11-13, D-DR-035).
 - The step's help says what the deadline is, when a company may extend it, and what I can do when it passes.
 - The step finishes with AI off.
+- An extension past what the law allows moves the due date only to the law's limit; the company's date shows as a note, and the law's date decides late, days left, and the reminder (added 2026-11-13, D-DR-035).
 
 ### DR-10. Record what happened
 
 As an everyday user, I want to note each thing the company did, so that I have the whole story when I need it.
+
+Risk: high (evidence)
 
 Acceptance:
 
@@ -159,10 +185,14 @@ Acceptance:
 - I can note a reference number the company gave. Later letters to that company include it.
 - The plugin does not keep the files or the reply. The help says to keep them myself.
 - The step finishes with AI off.
+- I can undo the last status change I recorded, and the history shows the undo (added 2026-11-13, D-DR-032).
+- Answered in full means every item I asked for is ticked. With any unticked, a reminder is offered (added 2026-11-13, D-DR-032).
 
 ### DR-11. When a company asks for proof of who I am
 
 As an everyday user, I want to know what proof is reasonable and how it changes the deadline, so that I do not hand over more than I need to.
+
+Risk: high (privacy)
 
 Acceptance:
 
@@ -185,13 +215,16 @@ Acceptance:
 - A reminder is offered on a late request, and on one answered in part.
 - The letter names the first request, the date it was sent, the due date, and, for a part answer, what is missing. I can edit it, and send it myself as in DR-08.
 - I mark it sent, with the date. A reminder does not move the legal due date. The request says the deadline has already passed.
-- The plugin suggests waiting about two weeks after a reminder before a complaint. I can go to a complaint at any time.
+- The plugin suggests waiting 14 days after a reminder before a complaint, day 14 counting. I can start a complaint from the request at any time; it is only suggested in DR-13's cases (changed 2026-11-13, D-DR-033).
 - The step's help says a reminder is not required by law, and why it often works.
 - The step finishes with AI off.
+- I can send more reminders by hand; the plugin suggests only one (added 2026-11-13, D-DR-035).
 
 ### DR-13. Complain to the regulator
 
 As an everyday user, I want a complaint ready with the dates filled in, so that I can take it further without starting from nothing.
+
+Risk: high (evidence)
 
 Acceptance:
 
@@ -226,6 +259,7 @@ Acceptance:
 - I can move or drop the check.
 - The step's help says that a company may keep some data by law, so an answer that still holds some is not always wrong.
 - The step finishes with AI off.
+- Reopening an erasure request keeps its check date. A check is offered for erasure in any letter, also one asking for more (added 2026-11-13, D-DR-034).
 
 ## Records
 
@@ -233,16 +267,21 @@ Acceptance:
 
 As a user, I want my requests in a file, so that I have the record outside the app, for a complaint or for myself.
 
+Risk: high (privacy)
+
 Acceptance:
 
 - I can save every request, or one, to a file I choose: the company, what was asked, each letter as sent, each date and status, and my notes.
 - It is a common format a spreadsheet opens. The plugin does not send it anywhere.
 - The file has one row per request. Each row holds its letters as sent, and its history in date order.
 - The step finishes with AI off.
+- The export holds every field kept, with references, the check date, and the extension and late notes (added 2026-11-13, D-DR-034).
 
 ### DR-17. Remove a company or a request
 
 As an everyday user, I want to remove a company or a request I no longer want on the list, so that the plugin keeps only what I chose.
+
+Risk: high (irreversible)
 
 Acceptance:
 
@@ -250,6 +289,7 @@ Acceptance:
 - Removing deletes the plugin's copy of the letters, dates, details, and notes for what I removed. A letter I already sent is not unsent, and the help says so.
 - Deleting all of the plugin's data is the app's (APP-08).
 - The step finishes with AI off.
+- Removing a request keeps the company's details for its next letter; they go when the company goes (added 2026-11-13, D-DR-034).
 
 ## Optional AI assistant
 
@@ -259,6 +299,8 @@ These stories apply only when AI is already on in app settings (APP-12). With AI
 
 As an everyday user, I want to ask whether a company's reply answers what I asked, so that I know whether to push.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - With AI off, DR-10's list of what a full answer contains is the whole check.
@@ -266,10 +308,14 @@ Acceptance:
 - The pasted text is used for that answer and not kept by the plugin.
 - The answer does not tick the list or change the status. I do.
 - The underlying step finishes with AI off.
+- The assistant may be a cloud model chosen in app settings; the help then says what I ask leaves this machine (added 2026-11-13, D-DR-037).
+- It is shown the kind, company, dates, status, and the pasted reply, never my name, account, or references, and its answer is not kept (added 2026-11-13, D-DR-037).
 
 ### DR-19. Ask about my rights
 
 As an everyday user, I want to ask about my rights and the step I am on in my own words, so that I understand before I act.
+
+Risk: high (privacy)
 
 Acceptance:
 
@@ -282,6 +328,8 @@ Acceptance:
 
 As an everyday user, I want help rewording a letter, so that it says what I need in my own tone or adds a detail.
 
+Risk: high (evidence)
+
 Acceptance:
 
 - With AI off, I edit the letter myself (DR-07).
@@ -289,3 +337,4 @@ Acceptance:
 - The reworded letter is shown beside mine. Nothing changes until I choose Use this. "Use the template" stays one click away.
 - A reworded letter that no longer names what I chose in DR-06, or no longer names the deadline, says so before I send it.
 - The underlying step finishes with AI off.
+- A letter still names what I chose when it keeps the kind of request, the article, and the due date. The same warning applies to my own edits (added 2026-11-13, D-DR-037).
