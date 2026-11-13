@@ -40,8 +40,8 @@ pub struct ProfileInfo {
 
 /// What a plugin puts on the shared GreenMail.
 pub struct MailServerSeed {
-    /// Mailbox users GreenMail makes for this plugin, with `greenmail::PASSWORD`.
-    pub users: &'static [&'static str],
+    /// Mailbox users GreenMail makes for this plugin, each with its password.
+    pub users: &'static [(&'static str, &'static str)],
     /// Fill those mailboxes over this IMAP port. Returns what to tell the person.
     pub fill: fn(u16) -> Result<String, String>,
 }

@@ -16,22 +16,10 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 
 | File | What it is |
 | --- | --- |
-| `takeout-truncated.zip` | A tiny archive cut off halfway through. |
-| `takeout-not-takeout.zip` | A zip of unrelated files, with no Takeout folder. |
-| `takeout-path-traversal.zip` | An entry whose path leaves the archive. |
-| `takeout-no-mail.zip` | A Takeout folder with only a Drive-like file. |
-| `takeout-localized.zip` | A Takeout folder whose mail folder is not named Mail. The names are placeholders until a shape check of a real export. |
-| `takeout-long-name.tgz` | A member whose GNU long name is 2 MiB, past the tar record cap. It compresses to a few KB. |
-| `takeout-deep-path.tgz` | One mbox at a path of about 4,000 bytes, a long name inside the cap. |
-| `takeout-zip64.zip` | The `tiny` profile with the zip64 record forced on every entry. GM-25. |
-| `mbox-empty.zip` | The `empty` profile: an empty mbox, an empty contacts file, and no calendar. |
+| `takeout-long-name.tgz` | A member whose GNU long name is 2 MiB, past the tar record cap. It compresses to a few KB. GM-01; no `arc-` fixture tests the cap. |
+| `takeout-deep-path.tgz` | One mbox at a path of about 4,000 bytes, a long name inside the cap. GM-01; no `arc-` fixture tests the cap. |
+| `takeout-zip64.zip` | The `tiny` profile with the zip64 record forced on every entry. GM-01: the stored stand-in for `arc-zip64`, which is 4.5 GB and never stored. |
 | `mbox-ten-senders.mbox` | A bare mbox of ten messages from ten domains, with CRLF line endings and full headers, for the mbox reader. GM-07. |
-| `takeout-split-missing-part/` | `takeout-001.zip` and `takeout-003.zip`, with part 2 absent. |
-| `takeout-split-part-elsewhere/` | Parts 1 and 3 in `here/`, and part 2 in `elsewhere/`. Picking part 1 names part 2 as missing. GM-01. |
-| `takeout-split-two-exports/` | Two 3-part exports of the `tiny` profile, told apart by their seeded timestamps. Each part reads on its own export. GM-01. |
-| `takeout-split-last-missing/` | Parts 1 and 2 of 3. Asserts nothing until the shape check confirms Takeout's part names. GM-01. |
-| `scan-year-edge-tz.zip` | The D17 mailbox with Amazon's message dated `Wed, 31 Dec 2025 23:30:00 -0500`, 2026 in UTC. One year shows. GM-13. |
-| `scan-list-unsubscribe-only.zip` | D17 plus one `list-only.test` message with only a mailto List-Unsubscribe. The mailto is offered. GM-13, GM-16. |
 | `vcard-two-emails-pref.zip` | The `tiny` profile whose contacts are two cards, each with a work email first and a preferred one second, in vCard 3.0 and 4.0. GM-19, GM-20. |
 | `addr-inputs.toml` | D13 and the `addr-own` inputs, each listed as accepted or refused by the new-address check. GM-06, GM-24. |
 | `setup-guide-missing.toml` | A provider snapshot whose one provider has no setup guide. No verdict yet, so it asserts only that the parser refuses it. GM-06. |
@@ -80,34 +68,6 @@ An archive over 4 GB is not stored here. `takeout-zip64.zip` forces the zip64 re
 pub fn write_fixtures(dir: &Path) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|err| err.to_string())?;
     let tiny = build(Profile::Tiny, DEFAULT_SEED);
-    let full = zip_bytes(&tiny.files, DEFAULT_SEED)?;
-    let cut = &full[..full.len() / 2];
-    write_file(&dir.join("takeout-truncated.zip"), cut)?;
-    write_file(
-        &dir.join("takeout-not-takeout.zip"),
-        &zip_bytes(&[("notes/hello.txt".into(), b"placeholder".to_vec())], 1)?,
-    )?;
-    write_file(
-        &dir.join("takeout-path-traversal.zip"),
-        &zip_bytes(&[("../../outside.txt".into(), b"no".to_vec())], 1)?,
-    )?;
-    write_file(
-        &dir.join("takeout-no-mail.zip"),
-        &zip_bytes(
-            &[("Takeout/Drive/notes.txt".into(), b"placeholder".to_vec())],
-            1,
-        )?,
-    )?;
-    let mbox = b"\
-From a@lane-and-co.test Mon Oct 28 00:00:00 2026\n\
-From: Shop <a@lane-and-co.test>\n\
-\n\
-Hi\n"
-        .to_vec();
-    write_file(
-        &dir.join("takeout-localized.zip"),
-        &zip_bytes(&[("Takeout/Courrier/Boite.mbox".into(), mbox.clone())], 1)?,
-    )?;
     write_file(
         &dir.join("takeout-zip64.zip"),
         &zip64_bytes(&tiny.files, DEFAULT_SEED)?,
@@ -117,29 +77,19 @@ Hi\n"
         &dir.join("takeout-long-name.tgz"),
         &tgz_bytes(&[(long, b"no".to_vec())], 1)?,
     )?;
+    // The one message in the deep path, from the old localized-folder fixture.
+    let mbox = b"\
+From a@lane-and-co.test Mon Oct 28 00:00:00 2026\n\
+From: Shop <a@lane-and-co.test>\n\
+\n\
+Hi\n"
+        .to_vec();
     let deep = format!("Takeout/Mail/{}All.mbox", "deep/".repeat(800));
     write_file(
         &dir.join("takeout-deep-path.tgz"),
         &tgz_bytes(&[(deep, mbox)], 1)?,
     )?;
     write_file(&dir.join("mbox-ten-senders.mbox"), &ten_senders())?;
-    let empty = build(Profile::Empty, DEFAULT_SEED);
-    write_file(
-        &dir.join("mbox-empty.zip"),
-        &zip_bytes(&empty.files, DEFAULT_SEED)?,
-    )?;
-    let split = dir.join("takeout-split-missing-part");
-    std::fs::create_dir_all(&split).map_err(|err| err.to_string())?;
-    let one = zip_bytes(&tiny.files, DEFAULT_SEED)?;
-    write_file(&split.join("takeout-001.zip"), &one)?;
-    write_file(&split.join("takeout-003.zip"), &one)?;
-    write_split_variants(dir, &one)?;
-    write_file(&dir.join("scan-year-edge-tz.zip"), &year_edge()?)?;
-    let list_only = super::scan_mailbox::list_unsubscribe_only()?;
-    write_file(
-        &dir.join("scan-list-unsubscribe-only.zip"),
-        &zip_bytes(&list_only.files, DEFAULT_SEED)?,
-    )?;
     write_file(
         &dir.join("vcard-two-emails-pref.zip"),
         &two_emails(&tiny.files)?,
@@ -152,46 +102,6 @@ Hi\n"
     super::discover::fixtures::write_fixtures(dir)?;
     write_file(&dir.join("README.md"), FIXTURE_README.as_bytes())?;
     Ok(())
-}
-
-/// The split-archive fixtures beyond the missing middle part (GM-01). Each
-/// part is the same small zip, since only the names and folders matter here.
-fn write_split_variants(dir: &Path, part: &[u8]) -> Result<(), String> {
-    let mkdir = |path: &Path| std::fs::create_dir_all(path).map_err(|err| err.to_string());
-    let elsewhere = dir.join("takeout-split-part-elsewhere");
-    mkdir(&elsewhere.join("here"))?;
-    mkdir(&elsewhere.join("elsewhere"))?;
-    write_file(&elsewhere.join("here/takeout-001.zip"), part)?;
-    write_file(&elsewhere.join("here/takeout-003.zip"), part)?;
-    write_file(&elsewhere.join("elsewhere/takeout-002.zip"), part)?;
-    let two = dir.join("takeout-split-two-exports");
-    mkdir(&two)?;
-    for stamp in ["20261028T000000Z", "20261127T000000Z"] {
-        for n in 1..=3 {
-            write_file(&two.join(format!("takeout-{stamp}-00{n}.zip")), part)?;
-        }
-    }
-    let last = dir.join("takeout-split-last-missing");
-    mkdir(&last)?;
-    write_file(&last.join("takeout-001.zip"), part)?;
-    write_file(&last.join("takeout-002.zip"), part)?;
-    Ok(())
-}
-
-/// D17 with Amazon's one message at 23:30 on 31 December in the sender's
-/// zone, which is already the next year in UTC (GM-13).
-fn year_edge() -> Result<Vec<u8>, String> {
-    const AMAZON: &str = "Thu, 01 Jun 2023 00:00:00 +0000";
-    const EDGE: &str = "Wed, 31 Dec 2025 23:30:00 -0500";
-    let mut d17 = super::scan_mailbox::build();
-    for (_, bytes) in &mut d17.files {
-        let text = String::from_utf8(std::mem::take(bytes)).map_err(|err| err.to_string())?;
-        if text.matches(AMAZON).count() > 1 {
-            return Err("the D17 Amazon date is no longer unique".into());
-        }
-        *bytes = text.replace(AMAZON, EDGE).into_bytes();
-    }
-    zip_bytes(&d17.files, DEFAULT_SEED)
 }
 
 /// The `tiny` archive with its contacts swapped for two cards that each
@@ -239,44 +149,8 @@ mod tests {
     fn fixtures_fail_or_read_as_their_names_say() {
         let dir = tempfile::tempdir().unwrap();
         write_fixtures(dir.path()).unwrap();
-        let err = inspect_takeout(&dir.path().join("takeout-truncated.zip")).unwrap_err();
-        assert!(err.contains("incomplete"), "{err}");
-        let err = inspect_takeout(&dir.path().join("takeout-not-takeout.zip")).unwrap_err();
-        assert!(err.contains("does not look like"), "{err}");
-        let err = inspect_takeout(&dir.path().join("takeout-path-traversal.zip")).unwrap_err();
-        assert!(err.contains("leaves its folder"), "{err}");
-        let snap = inspect_takeout(&dir.path().join("takeout-no-mail.zip")).unwrap();
-        assert_eq!(snap.messages, 0);
-        assert_eq!(snap.missing, vec!["mail", "contacts", "calendars"]);
-        let snap = inspect_takeout(&dir.path().join("takeout-localized.zip")).unwrap();
-        assert_eq!(snap.messages, 0);
-        assert!(snap.missing.iter().any(|item| item == "mail"));
-        let snap = inspect_takeout(&dir.path().join("mbox-empty.zip")).unwrap();
-        assert_eq!(snap.messages, 0);
-        assert_eq!(snap.contacts, 0);
-        assert!(snap.missing.iter().any(|item| item == "calendars"));
         let snap = inspect_takeout(&dir.path().join("takeout-zip64.zip")).unwrap();
         assert_eq!(snap.messages, counts(Profile::Tiny).messages);
-        let split = dir
-            .path()
-            .join("takeout-split-missing-part/takeout-001.zip");
-        let err = inspect_takeout(&split).unwrap_err();
-        assert!(err.contains("Part 2 of 3 is missing"), "{err}");
-        let elsewhere = dir
-            .path()
-            .join("takeout-split-part-elsewhere/here/takeout-001.zip");
-        let err = inspect_takeout(&elsewhere).unwrap_err();
-        assert!(err.contains("Part 2 of 3 is missing"), "{err}");
-        let tiny = counts(Profile::Tiny).messages;
-        let two = dir.path().join("takeout-split-two-exports");
-        let one_part = inspect_takeout(&two.join("takeout-20261028T000000Z-001.zip"))
-            .unwrap()
-            .messages;
-        let first = inspect_takeout(&two.join("takeout-20261028T000000Z-002.zip")).unwrap();
-        assert_eq!(first.messages, one_part, "the second export is not read");
-        assert_eq!(first.messages % tiny, 0);
-        let edge = inspect_takeout(&dir.path().join("scan-year-edge-tz.zip")).unwrap();
-        assert_eq!(edge.messages, 35);
         let cards = inspect_takeout(&dir.path().join("vcard-two-emails-pref.zip")).unwrap();
         assert_eq!(cards.contacts, 2, "each card is one contact");
     }
@@ -288,27 +162,10 @@ mod tests {
         write_fixtures(fresh.path()).unwrap();
         for name in [
             "README.md",
-            "takeout-truncated.zip",
-            "takeout-not-takeout.zip",
-            "takeout-path-traversal.zip",
-            "takeout-no-mail.zip",
-            "takeout-localized.zip",
             "takeout-zip64.zip",
             "takeout-long-name.tgz",
             "takeout-deep-path.tgz",
             "mbox-ten-senders.mbox",
-            "mbox-empty.zip",
-            "takeout-split-missing-part/takeout-001.zip",
-            "takeout-split-missing-part/takeout-003.zip",
-            "takeout-split-part-elsewhere/here/takeout-001.zip",
-            "takeout-split-part-elsewhere/here/takeout-003.zip",
-            "takeout-split-part-elsewhere/elsewhere/takeout-002.zip",
-            "takeout-split-two-exports/takeout-20261028T000000Z-001.zip",
-            "takeout-split-two-exports/takeout-20261127T000000Z-003.zip",
-            "takeout-split-last-missing/takeout-001.zip",
-            "takeout-split-last-missing/takeout-002.zip",
-            "scan-year-edge-tz.zip",
-            "scan-list-unsubscribe-only.zip",
             "vcard-two-emails-pref.zip",
             "addr-inputs.toml",
             "setup-guide-missing.toml",

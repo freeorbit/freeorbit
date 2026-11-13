@@ -354,7 +354,7 @@ mod tests {
     #[test]
     fn a_failed_read_leaves_no_summary() {
         let (_dir, core) = installed();
-        let path = fixture("takeout-not-takeout.zip");
+        let path = fixture("arc-not-takeout.zip");
         core.note_file(ID, takeout::FILE_KEY, &path).unwrap();
         let ctx = core.context(ID).unwrap();
         let err = takeout::read(&ctx, &mut || false).unwrap_err();

@@ -194,11 +194,11 @@ impl Greenmail {
         let plugin_users = crate::test_data_plugins()
             .into_iter()
             .filter_map(|plugin| plugin.mail_server_seed)
-            .flat_map(|seed| seed.users.iter().map(|user| (*user).to_owned()));
-        let users = std::iter::once(USER.to_owned())
+            .flat_map(|seed| seed.users.iter())
+            .map(|(address, password)| user_option(address, password));
+        let users = std::iter::once(user_option(USER, PASSWORD))
             .chain(plugin_users)
-            .chain((0..TEST_USERS).map(test_user))
-            .map(|address| user_option(&address, PASSWORD))
+            .chain((0..TEST_USERS).map(|n| user_option(&test_user(n), PASSWORD)))
             .collect::<Vec<_>>()
             .join(",");
         Self::run_users(name, port, smtp_port, keep, &users)

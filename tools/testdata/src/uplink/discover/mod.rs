@@ -23,6 +23,7 @@ use super::takeout::{write_file, zip_bytes};
 use mail::Mail;
 
 pub use states::all;
+pub(crate) use states::scanned;
 
 pub(crate) const MBOX: &str = "Takeout/Mail/All mail Including Spam and Trash.mbox";
 /// The organization `large` adds, with 20,000 messages.

@@ -36,34 +36,10 @@ pub fn all() -> Vec<Scenario> {
             build: gmail_provider_chosen,
         },
         Scenario {
-            name: "gmail-archive-noted",
-            about: "A tiny Takeout is picked. Its name and size are shown, and it has not been read.",
-            states: &["gmail-archive-noted"],
-            build: gmail_archive_noted,
-        },
-        Scenario {
             name: "gmail-archive-read",
             about: "The tiny Takeout has been read. Prepare opens on the size of the job.",
             states: &["gmail-archive-read"],
             build: gmail_archive_read,
-        },
-        Scenario {
-            name: "gmail-scan-not-started",
-            about: "The enumerated scan mailbox is read. Accounts is open, and the scan has not run.",
-            states: &["gmail-scan-not-started"],
-            build: gmail_scan_not_started,
-        },
-        Scenario {
-            name: "gmail-scan-tiny",
-            about: "The tiny profile is read. Accounts is open, and the scan has not run.",
-            states: &[],
-            build: gmail_scan_tiny,
-        },
-        Scenario {
-            name: "gmail-scan-typical",
-            about: "The typical profile is read. Accounts is open, and the scan has not run.",
-            states: &[],
-            build: gmail_scan_typical,
         },
         Scenario {
             name: "gmail-scan-complete",
@@ -76,12 +52,6 @@ pub fn all() -> Vec<Scenario> {
             about: "The small Takeout is scanned. Statuses follow the D10 shares, two services were moved to Health, the group order is the user's, and Lumen Ferry was added and skipped.",
             states: &["gmail-checklist-mixed"],
             build: gmail_checklist_mixed,
-        },
-        Scenario {
-            name: "gmail-service-just-added",
-            about: "The enumerated mailbox is scanned, and Lumen Ferry was added by name. Every row is to do.",
-            states: &["gmail-service-just-added"],
-            build: gmail_service_just_added,
         },
         Scenario {
             name: "gmail-setup-paused",
@@ -106,12 +76,6 @@ pub fn all() -> Vec<Scenario> {
             about: "The tiny archive is read, Fastmail is picked, and the GreenMail user is the new address. Needs the GreenMail mail server, which pnpm try starts.",
             states: &[],
             build: gmail_move_imap_ready,
-        },
-        Scenario {
-            name: "gmail-imap-ready",
-            about: "Fastmail picked, and the GreenMail user is the new address. No archive: connect Gmail over IMAP on Prepare. Needs the GreenMail mail server, which pnpm try starts with a Gmail-shaped mailbox.",
-            states: &["gmail-imap-ready"],
-            build: gmail_imap_ready,
         },
         Scenario {
             name: "gmail-retire-ready",
@@ -222,11 +186,9 @@ pub(crate) fn gmail_move_imap_ready(core: &Core) -> Result<(), CoreError> {
 /// for `pnpm try`. `{port}` is GreenMail's IMAP port.
 pub fn mail_server(name: &str) -> Option<&'static str> {
     match name {
-        "gmail-imap-ready" => Some(
-            "1. Prepare > Bring in your mail > Or connect to Gmail with IMAP:\n\
-             \x20  Server 127.0.0.1:{port}   Sign in as tomas.okafor@gmail.test   App password dlph-app-password-1\n\
-             2. Move > Mail, to copy into the new mailbox:\n\
-             \x20  Server 127.0.0.1:{port}   Sign in as mara.lindqvist@newmail.example.net   App password dlph-app-password-1",
+        "gmail-imap-offered" => Some(
+            "Prepare > Bring in your mail > Or connect to Gmail with IMAP, to read D28 small:\n\
+             \x20  Server 127.0.0.1:{port}   Sign in as tomas.okafor@gmail.test   App password DLPH-D28-CANARY-APPPW-1",
         ),
         "gmail-move-imap-ready" => Some(
             "Move > Mail, to copy into the new mailbox:\n\
@@ -244,18 +206,6 @@ pub fn mail_server(name: &str) -> Option<&'static str> {
     }
 }
 
-pub(crate) fn gmail_imap_ready(core: &Core) -> Result<(), CoreError> {
-    gmail_prepare_started(core)?;
-    let ctx = core.context(UPLINK)?;
-    gmail::pick_provider(&ctx, "fastmail")?;
-    let used = gmail::use_address(&ctx, crate::greenmail::USER)?;
-    if let Some(refused) = used.refused {
-        return Err(freeorbit_plugin_api::PluginError::Other(refused).into());
-    }
-    core.set_journey_place(UPLINK, "prepare", "")?;
-    Ok(())
-}
-
 pub(crate) fn note_archive(core: &Core, profile: Profile) -> Result<std::path::PathBuf, CoreError> {
     gmail_prepare_started(core)?;
     let path = core
@@ -267,25 +217,14 @@ pub(crate) fn note_archive(core: &Core, profile: Profile) -> Result<std::path::P
     Ok(path)
 }
 
-fn gmail_archive_noted(core: &Core) -> Result<(), CoreError> {
-    note_archive(core, Profile::Tiny)?;
-    Ok(())
-}
-
 fn gmail_archive_read(core: &Core) -> Result<(), CoreError> {
     note_archive(core, Profile::Tiny)?;
     gmail::read_takeout(&core.context(UPLINK)?, &mut || false)?;
     Ok(())
 }
 
-fn open_scan(core: &Core, profile: Profile) -> Result<(), CoreError> {
-    note_archive(core, profile)?;
-    gmail::read_takeout(&core.context(UPLINK)?, &mut || false)?;
-    core.set_journey_place(UPLINK, "accounts", "scan")?;
-    Ok(())
-}
-
-pub(crate) fn gmail_scan_not_started(core: &Core) -> Result<(), CoreError> {
+/// D17 read, with Accounts open on the scan: the base of `gmail-scan-complete`.
+fn gmail_scan_not_started(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let path = core.data_dir().join("Takeout-d17.zip");
     let built = super::scan_mailbox::build();
@@ -294,14 +233,6 @@ pub(crate) fn gmail_scan_not_started(core: &Core) -> Result<(), CoreError> {
     gmail::read_takeout(&core.context(UPLINK)?, &mut || false)?;
     core.set_journey_place(UPLINK, "accounts", "scan")?;
     Ok(())
-}
-
-fn gmail_scan_tiny(core: &Core) -> Result<(), CoreError> {
-    open_scan(core, Profile::Tiny)
-}
-
-fn gmail_scan_typical(core: &Core) -> Result<(), CoreError> {
-    open_scan(core, Profile::Typical)
 }
 
 pub(crate) fn scan_complete(core: &Core) -> Result<(), CoreError> {
@@ -436,12 +367,6 @@ pub(crate) fn gmail_monitor_newer_takeout(core: &Core) -> Result<(), CoreError> 
     Ok(())
 }
 
-pub(crate) fn gmail_service_just_added(core: &Core) -> Result<(), CoreError> {
-    scan_complete(core)?;
-    gmail::add_service(&core.context(UPLINK)?, "Lumen Ferry")?;
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -513,14 +438,6 @@ mod tests {
     }
 
     #[test]
-    fn gmail_imap_ready_has_no_mail_yet() {
-        let (_dir, core) = build("gmail-imap-ready");
-        let status = gmail::prepare_status(&core.context(UPLINK).unwrap(), None, None).unwrap();
-        assert!(status.summary.is_none());
-        assert!(!status.mail_from_gmail);
-    }
-
-    #[test]
     fn gmail_setup_paused_has_a_pick_and_no_address() {
         let (_dir, core) = build("gmail-setup-paused");
         let setup = gmail::setup(&core.context(UPLINK).unwrap())
@@ -549,18 +466,6 @@ mod tests {
     }
 
     #[test]
-    fn gmail_archive_noted_names_the_file_and_does_not_read_it() {
-        let (_dir, core) = build("gmail-archive-noted");
-        let ctx = core.context(UPLINK).unwrap();
-        let file = ctx.file(gmail::FILE_KEY).unwrap().unwrap();
-        assert_eq!(file.name, "Takeout-tiny.zip");
-        assert!(file.bytes > 0);
-        assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
-        let jobs = core.jobs().unwrap();
-        assert!(jobs.iter().all(|job| job.kind != gmail::JOB_KIND));
-    }
-
-    #[test]
     fn gmail_archive_read_has_the_tiny_summary() {
         let (dir, core) = build("gmail-archive-read");
         let ctx = core.context(UPLINK).unwrap();
@@ -574,18 +479,6 @@ mod tests {
         let before = std::fs::read(&path).unwrap();
         gmail::read_takeout(&ctx, &mut || false).unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), before);
-    }
-
-    #[test]
-    fn gmail_scan_not_started_has_read_the_enumerated_mailbox() {
-        let (_dir, core) = build("gmail-scan-not-started");
-        let ctx = core.context(UPLINK).unwrap();
-        let summary = gmail::takeout_summary(&ctx).unwrap().unwrap();
-        assert_eq!(summary.messages, 35);
-        let status = gmail::scan_status(&ctx, None).unwrap();
-        assert!(status.services.is_empty());
-        let place = core.journey_place().unwrap().unwrap();
-        assert_eq!(place.part, "accounts");
     }
 
     #[test]
@@ -655,41 +548,6 @@ mod tests {
     }
 
     #[test]
-    fn gmail_service_just_added_has_lumen_ferry_unsorted_and_to_do() {
-        let (_dir, core) = build("gmail-service-just-added");
-        let ctx = core.context(UPLINK).unwrap();
-        let status = gmail::scan_status(&ctx, None).unwrap();
-        assert_eq!(status.services.len(), 21);
-        assert!(status
-            .services
-            .iter()
-            .all(|row| row.status == gmail::ServiceStatus::Todo));
-        let lumen = status.services.iter().find(|row| row.added).unwrap();
-        assert_eq!(lumen.name, "Lumen Ferry");
-        assert_eq!(lumen.category_id, "unsorted");
-        assert!(lumen.domains.is_empty() && lumen.addresses.is_empty());
-        let again = gmail::add_service(&ctx, "\t LUMEN FERRY\u{a0}").unwrap();
-        assert!(again.already_listed);
-        assert_eq!(again.organization, lumen.organization);
-    }
-
-    #[test]
-    fn gmail_scan_profiles_are_read_and_not_scanned() {
-        for (name, messages, services) in [
-            ("gmail-scan-tiny", 25, 8),
-            ("gmail-scan-typical", 9_000, 180),
-        ] {
-            let (_dir, core) = build(name);
-            let ctx = core.context(UPLINK).unwrap();
-            let summary = gmail::takeout_summary(&ctx).unwrap().unwrap();
-            assert_eq!(summary.messages, messages, "{name}");
-            assert_eq!(summary.service_estimate, services, "{name}");
-            let status = gmail::scan_status(&ctx, None).unwrap();
-            assert!(status.services.is_empty(), "{name}");
-        }
-    }
-
-    #[test]
     fn only_the_d23_and_d24_states_open_on_their_fixed_today() {
         let today = crate::scenarios::today_for;
         for name in [
@@ -712,7 +570,7 @@ mod tests {
         assert_eq!(row("gmail-fresh").plugin, UPLINK);
         assert_eq!(row("gmail-fresh").plugin_name, "Uplink");
         assert_eq!(row("gmail-fresh").mail_server, None);
-        assert!(row("gmail-imap-ready")
+        assert!(row("gmail-imap-offered")
             .mail_server
             .unwrap()
             .contains("{port}"));

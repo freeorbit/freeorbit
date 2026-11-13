@@ -1,7 +1,7 @@
 //! What each Gmail tool shows the assistant (GM-05, GM-28, GM-30), with a
 //! stub model that echoes nothing and answers a fixed string. Each starts
 //! from the AI-off state its D24 state is built on: `gmail-provider-chosen`,
-//! `gmail-scan-complete`, or `gmail-notify-ready`.
+//! `gmail-discover-scanned`, or `gmail-notify-ready`.
 
 use freeorbit_core::Core;
 use freeorbit_plugin_api::AssistantTopic;
@@ -23,14 +23,14 @@ fn assistant_on(core: &Core, address: &str) {
     core.set_default_model("stub:1b").unwrap();
 }
 
-/// Key Locker, the row `asst-why` is asked on.
+/// D29 F5 Mixed Signals, the row `asst-why` is asked on.
 fn first_row(core: &Core) -> gmail::FoundService {
     let ctx = core.context(UPLINK).unwrap();
     gmail::scan_status(&ctx, None)
         .unwrap()
         .services
         .into_iter()
-        .find(|row| row.organization == "key-locker.test")
+        .find(|row| row.organization == "mixed-signals.test")
         .unwrap()
 }
 
@@ -77,7 +77,7 @@ fn the_provider_prompt_holds_the_rows_and_the_date_and_not_the_pick() {
 
 #[test]
 fn the_sender_prompt_is_the_visible_row_with_no_address_or_canary() {
-    let (_dir, core) = ready("gmail-scan-complete");
+    let (_dir, core) = ready("gmail-discover-scanned");
     let row = first_row(&core);
     let topic = sender_topic(&core, &row);
 
@@ -85,7 +85,7 @@ fn the_sender_prompt_is_the_visible_row_with_no_address_or_canary() {
         assert!(topic.context.contains(fact.as_str()), "{fact}");
     }
     assert!(!topic.context.contains('@'));
-    assert!(!topic.context.contains("DLPH-CANARY-"));
+    assert!(!topic.context.contains("-CANARY-"), "R-21");
     for domain in &row.domains {
         if !row.name.to_lowercase().contains(&domain.to_lowercase()) {
             assert!(!topic.context.contains(domain.as_str()), "{domain}");
@@ -95,8 +95,9 @@ fn the_sender_prompt_is_the_visible_row_with_no_address_or_canary() {
 
 #[test]
 fn an_answer_naming_another_category_changes_nothing() {
-    let (_dir, core) = ready("gmail-scan-complete");
-    let (address, seen) = stub("Key Locker matched the kind security. This should be Finance.");
+    let (_dir, core) = ready("gmail-discover-scanned");
+    let (address, seen) =
+        stub("Mixed Signals matched the kinds invoice and order. This should be Finance.");
     assistant_on(&core, &address);
     let row = first_row(&core);
 
@@ -104,7 +105,7 @@ fn an_answer_naming_another_category_changes_nothing() {
         UPLINK,
         SENDER_ACTION,
         &row.organization,
-        Some("Why is Key Locker here?"),
+        Some("Why is Mixed Signals here?"),
     )
     .unwrap();
     wait_for(|| !core.chat_state(UPLINK).unwrap().replying);
@@ -112,10 +113,10 @@ fn an_answer_naming_another_category_changes_nothing() {
     let chat = core.chat_state(UPLINK).unwrap();
     assert_eq!(
         chat.lines[1].text,
-        "Key Locker matched the kind security. This should be Finance."
+        "Mixed Signals matched the kinds invoice and order. This should be Finance."
     );
     assert_eq!(first_row(&core), row);
-    assert!(!seen.lock().unwrap()[0].contains("DLPH-CANARY-"));
+    assert!(!seen.lock().unwrap()[0].contains("-CANARY-"), "R-21");
 
     core.set_assistant_on(false).unwrap();
     assert_eq!(first_row(&core), row);

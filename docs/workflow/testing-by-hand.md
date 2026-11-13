@@ -9,7 +9,7 @@ pnpm try                                               # asks: which plugin, whi
 pnpm try uplink                                # that plugin's scenarios, then asks
 pnpm try gmail-prepare-started                         # that scenario, then asks which archive
 pnpm try gmail-prepare-started --archive small --read  # no questions: load the small archive and read it
-pnpm try gmail-prepare-started --archive takeout-truncated   # a broken archive; press Read in the app
+pnpm try gmail-prepare-started --archive arc-truncated       # a broken archive; press Read in the app
 pnpm try gmail-move-ready --keep                       # reopen last time's copy, as you left it
 pnpm try --files                                       # every test archive and fixture, with what it is
 pnpm try --dry-run                                     # ask the questions, then only say what it would do
@@ -32,7 +32,7 @@ After the questions it prints the command that opens the same thing again with n
 
 Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
 
-`--archive` takes a profile name (`tiny`, `small`, `typical`, `large`, `huge`, `empty`), a fixture name (`takeout-truncated`, `takeout-no-mail`, and the others `pnpm try --files` lists), or a path to any archive.
+`--archive` takes a profile name (`tiny`, `small`, `typical`, `large`, `huge`, `empty`), a fixture name (`arc-truncated`, `arc-no-mail`, and the others `pnpm try --files` lists), or a path to any archive.
 
 Because that folder is not your real one, the app also keeps its keychain entries apart: test folders use `freeorbit-test-<hash>` names (see [decisions](../log/decisions/)).
 
@@ -52,15 +52,13 @@ The test-data spec, [test-data/](../plugins/uplink/test-data/README.md), lists m
 
 Some steps sign in to a mail server: the IMAP copy into the new mailbox (Move > Mail), Gmail over IMAP (Prepare, advanced mode), and sending to your contacts. In tests that server is GreenMail, a fake mail server in a Podman container on this computer. Nothing reaches a real provider.
 
-**You do not start it yourself.** Pick a scenario marked `[mail server]`, such as `gmail-imap-ready` or `gmail-move-imap-ready`, and `pnpm try`:
+**You do not start it yourself.** Pick a scenario marked `[mail server]`, such as `gmail-imap-offered` or `gmail-move-imap-ready`, and `pnpm try`:
 
-1. starts GreenMail, with two mailboxes in it: a Gmail-shaped one (`tomas.okafor@gmail.test`: Inbox, Sent Mail, All Mail, Receipts, Spam) and an empty new mailbox (`mara.lindqvist@newmail.example.net`);
+1. starts GreenMail, with two mailboxes in it: D28 `small` as Tomás's Gmail (`tomas.okafor@gmail.test`, with D28's one app password: Inbox, All Mail, Sent Mail, Drafts, Spam, Trash, Starred, Important) and an empty new mailbox (`mara.lindqvist@newmail.example.net`);
 2. prints exactly what to type where in the app, with today's port, for example:
 
    ```text
-   1. Prepare > Bring in your mail > Or connect to Gmail with IMAP:
-      Server 127.0.0.1:46163   Sign in as tomas.okafor@gmail.test   App password dlph-app-password-1
-   2. Move > Mail, to copy into the new mailbox:
+   Move > Mail, to copy into the new mailbox:
       Server 127.0.0.1:46163   Sign in as mara.lindqvist@newmail.example.net   App password dlph-app-password-1
    ```
 

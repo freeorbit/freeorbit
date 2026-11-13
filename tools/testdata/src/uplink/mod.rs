@@ -18,9 +18,12 @@ pub const SPEC_UPDATED: &str = "2026-11-13";
 /// `gmail-ask-claude` with it, is not yet here. Chunk 38d1 added D27 and D28
 /// (`assess/`) and D29 (`discover/`) beside the older data, with D23's
 /// `large` and `huge`, their states and stored fixtures, and S12 Spotify's
-/// shipped guide as a known gap.
+/// shipped guide as a known gap. Chunk 38d2 moved the Assess, IMAP-door, and
+/// Discover states and tests to D27 to D29, and `gmail-ask-why` to D29;
+/// D02 to D04 and D18 retired, with their fixtures and the states only they
+/// built. The shared and screens' GreenMail serve D28 for Tomás's Gmail.
 pub const GENERATOR_UPDATED: &str = "2026-11-13";
-pub const SPEC_FINGERPRINT: &str = "23eaf198a561a753";
+pub const SPEC_FINGERPRINT: &str = "441c12778ee2da21";
 
 pub mod addresses;
 mod ask;
@@ -158,7 +161,9 @@ const PROFILES: &[ProfileInfo] = &[
     },
 ];
 
-/// The Gmail side for GM-26: a Gmail-shaped mailbox on the mail server.
+/// D14's Gmail side for GM-26, a Gmail-shaped mailbox. Only
+/// `gmail-advanced-imap` and `gmail-imap-copied` serve it, each on a GreenMail
+/// of its own; the shared and screens' GreenMail serve D28 for this login.
 pub const GMAIL_USER: &str = "tomas.okafor@gmail.test";
 /// D09's new mailbox at Fastmail, which Gmail forwards to (GM-21). It is its
 /// own user, so its stragglers never reach the copy's counts.
@@ -178,7 +183,10 @@ pub fn plugin() -> TestDataPlugin {
         scenario_hint: scenarios::mail_server,
         scenario_today: scenarios::today,
         mail_server_seed: Some(MailServerSeed {
-            users: &[GMAIL_USER, WATCH_USER],
+            users: &[
+                (assess::imap::USER, assess::imap::PASSWORD),
+                (WATCH_USER, greenmail::PASSWORD),
+            ],
             fill: fill_mail_server,
         }),
         model_script: Some(include_str!("../../models/uplink.toml")),
@@ -256,20 +264,21 @@ fn shape_check(path: &Path) -> Result<String, String> {
     takeout::shape_report(path)
 }
 
-/// Fill the Gmail-shaped mailbox, and say how to connect to it on Prepare.
+/// Fill D28's Gmail and the D09 watch mailbox, and say how to connect.
 fn fill_mail_server(port: u16) -> Result<String, String> {
-    gmail_mailbox::seed(port, GMAIL_USER)?;
+    assess::imap::seed(port, assess::Profile::Small)?;
     for (n, mail) in stragglers::watch_mailbox().iter().enumerate() {
         let raw = stragglers::forwarded(mail, n, WATCH_USER);
         greenmail::append(port, WATCH_USER, "INBOX", "", &raw)?;
     }
     Ok(format!(
-        "The Gmail side (GM-26) is a Gmail-shaped mailbox. Connect Gmail on Prepare with:\n  \
-         server:   127.0.0.1:{port}\n  sign in:  {GMAIL_USER}\n  password: {}\n\
+        "The Gmail side (GM-26) is D28 small. Connect Gmail on Prepare with:\n  \
+         server:   127.0.0.1:{port}\n  sign in:  {}\n  password: {}\n\
          The D09 new mailbox holds the forwarded stragglers and the late batch. On the \
          Monitor and finished states, connect on Move with:\n  \
          server:   127.0.0.1:{port}\n  sign in:  {WATCH_USER}\n  password: {}",
-        greenmail::PASSWORD,
+        assess::imap::USER,
+        assess::imap::PASSWORD,
         greenmail::PASSWORD
     ))
 }

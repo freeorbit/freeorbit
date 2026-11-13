@@ -101,6 +101,14 @@ fn server() -> Result<Greenmail, CoreError> {
         .ok_or_else(|| other("This state needs Podman. See docs/workflow/tools.md."))
 }
 
+/// A GreenMail with only D14's Gmail and the new mailbox. The shared and
+/// screens' GreenMail give `GMAIL_USER` D28's password, so D14 has its own.
+fn d14_server() -> Result<Greenmail, CoreError> {
+    Greenmail::start_with_users(&[(GMAIL_USER, PASSWORD), (USER, PASSWORD)])
+        .map_err(other)?
+        .ok_or_else(|| other("This state needs Podman. See docs/workflow/tools.md."))
+}
+
 /// The tiny archive read, Fastmail picked, and signed in at `port`.
 pub(super) fn copy_ready(core: &Core, port: u16) -> Result<(), CoreError> {
     note_archive(core, Profile::Tiny)?;
@@ -201,7 +209,7 @@ fn notify_partial_fail(core: &Core) -> Result<(), CoreError> {
 }
 
 fn advanced_imap(core: &Core) -> Result<(), CoreError> {
-    let mail = server()?;
+    let mail = d14_server()?;
     gmail_mailbox::seed(mail.port, GMAIL_USER).map_err(other)?;
     gmail_prepare_started(core)?;
     let ctx = core.context(UPLINK)?;
@@ -217,7 +225,7 @@ fn advanced_imap(core: &Core) -> Result<(), CoreError> {
 }
 
 fn imap_copied(core: &Core) -> Result<(), CoreError> {
-    let mail = server()?;
+    let mail = d14_server()?;
     gmail_mailbox::seed(mail.port, GMAIL_USER).map_err(other)?;
     gmail_prepare_started(core)?;
     let ctx = core.context(UPLINK)?;

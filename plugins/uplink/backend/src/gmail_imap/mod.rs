@@ -527,7 +527,7 @@ mod tests {
         );
     }
 
-    /// Gmail is only read (D14). GreenMail cannot refuse a write, so the
+    /// Gmail is only read (R-33, R-100). GreenMail cannot refuse a write, so the
     /// check is here: this module opens folders with EXAMINE, fetches with
     /// PEEK, and never sends a command that changes a mailbox.
     #[test]

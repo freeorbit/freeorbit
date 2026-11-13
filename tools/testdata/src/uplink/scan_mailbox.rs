@@ -24,59 +24,6 @@ pub fn build() -> Built {
     }
 }
 
-/// D17 with headers added to some messages, and messages added at the end,
-/// for the unsubscribe-link fixtures (GM-16). Each `(n, header)` goes after
-/// message `n`'s Message-ID.
-pub(crate) fn variant(added: &[(u32, &str)], appended: &str) -> Result<Built, String> {
-    let mut text = String::from_utf8(mailbox()).map_err(|err| err.to_string())?;
-    for (n, header) in added {
-        let id = format!("Message-ID: <{n}@gmail.test>\n");
-        if text.matches(&id).count() != 1 {
-            return Err(format!("D17 has no single message {n}"));
-        }
-        text = text.replacen(&id, &format!("{id}{header}\n"), 1);
-    }
-    let mut out = text;
-    out.push_str(appended);
-    let mut built = build();
-    built.files = vec![(MBOX.to_owned(), out.into_bytes())];
-    Ok(built)
-}
-
-/// One more message from a sender, for a variant's tail.
-pub(crate) fn extra_message(n: u32, host: &str, from: &str, date: &str, header: &str) -> String {
-    let mut out = String::new();
-    push(
-        &mut out,
-        n,
-        host,
-        from,
-        MARA,
-        "Hello",
-        date,
-        "All Mail,Inbox",
-        &format!("{header}\n"),
-        "",
-    );
-    out
-}
-
-/// `scan-list-unsubscribe-only`: D17 plus one `list-only.test` message whose
-/// only signal is a mailto List-Unsubscribe (GM-13). D17's other `unsub-`
-/// variants were retired in chunk 38c2 for D23's `optout-` fixtures.
-pub(crate) fn list_unsubscribe_only() -> Result<Built, String> {
-    variant(
-        &[],
-        &extra_message(
-            38,
-            "list-only.test",
-            "List Only <hello@list-only.test>",
-            "Tue, 03 Nov 2026 00:00:00 +0000",
-            "List-Unsubscribe: <mailto:leave@list-only.test>",
-        ),
-    )
-}
-
 fn mailbox() -> Vec<u8> {
     let mut out = String::new();
     // 1–2. Netflix, welcome then receipt. 3. Amazon. 4. Ada, no row.
@@ -577,21 +524,6 @@ mod tests {
         (dir, core)
     }
 
-    /// Scan this archive, as `scanned` scans D17.
-    fn scanned_built(built: &Built) -> (tempfile::TempDir, freeorbit_core::Core) {
-        let dir = tempfile::tempdir().unwrap();
-        let core = open(dir.path()).unwrap();
-        core.install(freeorbit_uplink::ID, &[]).unwrap();
-        let path = dir.path().join("Takeout-variant.zip");
-        crate::uplink::takeout::write_zip(built, &path).unwrap();
-        core.note_file(freeorbit_uplink::ID, FILE_KEY, &path)
-            .unwrap();
-        let ctx = core.context(freeorbit_uplink::ID).unwrap();
-        read_takeout(&ctx, &mut || false).unwrap();
-        assert_eq!(read_scan(&ctx, &mut || false).unwrap(), JobRun::Finished);
-        (dir, core)
-    }
-
     fn from_mail(core: &freeorbit_core::Core, org: &str) -> Option<(String, String)> {
         let ctx = core.context(freeorbit_uplink::ID).unwrap();
         freeorbit_uplink::service_guide(&ctx, org)
@@ -636,17 +568,6 @@ mod tests {
         };
         assert_eq!(place("clock-shop.test").0, place("bright-loom.test").0);
         assert!(place("clock-shop.test") < place("bright-loom.test"));
-    }
-
-    #[test]
-    fn a_mailto_list_unsubscribe_alone_is_offered() {
-        let (_d, core) = scanned_built(&list_unsubscribe_only().unwrap());
-        assert_eq!(
-            from_mail(&core, "list-only.test")
-                .map(|(link, _)| link)
-                .as_deref(),
-            Some("mailto:leave@list-only.test")
-        );
     }
 
     fn kinds(core: &freeorbit_core::Core, org: &str) -> Vec<String> {
