@@ -1,45 +1,7 @@
-//! Invented `.test` services the enumerated mailbox is scored against.
-//! Real public domains use the catalog that ships with the plugin.
+//! D23's fixture catalogs, v1 and v2 (R-41, R-69). Real public domains use
+//! the catalog that ships with the plugin.
 
 use freeorbit_uplink::{parse_service_files, Catalog};
-
-const FILES: &[(&str, &str)] = &[
-    (
-        "acme-billing.toml",
-        include_str!("local_catalog/acme-billing.toml"),
-    ),
-    (
-        "acme-widgets.toml",
-        include_str!("local_catalog/acme-widgets.toml"),
-    ),
-    (
-        "blue-kettle.toml",
-        include_str!("local_catalog/blue-kettle.toml"),
-    ),
-    (
-        "bright-loom.toml",
-        include_str!("local_catalog/bright-loom.toml"),
-    ),
-    (
-        "city-permits.toml",
-        include_str!("local_catalog/city-permits.toml"),
-    ),
-    (
-        "first-harbor-bank.toml",
-        include_str!("local_catalog/first-harbor-bank.toml"),
-    ),
-    (
-        "greenleaf-clinic.toml",
-        include_str!("local_catalog/greenleaf-clinic.toml"),
-    ),
-];
-
-/// The `.test` catalog D17 is scored against: the services of D17's mail
-/// that the shipped catalog cannot hold. The rest of D20's v1 was retired
-/// with D20 in chunk 38c2.
-pub fn catalog() -> Catalog {
-    parse_service_files(FILES)
-}
 
 /// D23 fixture catalog v1: S1 to S10 and S12. S11 is Unsorted, which no
 /// catalog file holds (R-41, R-69).

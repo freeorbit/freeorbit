@@ -1,8 +1,8 @@
 //! The new `gmail-notify-` states of `notify/states.md`: Mara with D36
 //! `tiny` and D39 `ok`, from an empty app home, AI off, no model, fixed
 //! today 2026-11-13. Prepare and Move are held as done (R-132), contacts
-//! copied. `gmail-notify-ready` is an older scenario of the same name, kept
-//! until 38e2; these build from D36's own ready point, `ready`.
+//! copied. `gmail-notify-ready`, the shared state, is D36's ready point,
+//! `ready`, which the others build from.
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;
@@ -18,8 +18,10 @@ const UPLINK: &str = freeorbit_uplink::ID;
 /// Where Move's files go in these states (R-122).
 pub const SCRATCH: &str = "DLPH-D36-SCRATCH";
 
-/// Every new state here, which open on the fixed today.
+/// Every state here, which open on the fixed today.
+#[cfg(test)]
 pub const NAMES: &[&str] = &[
+    "gmail-notify-ready",
     "gmail-notify-copy-skipped",
     "gmail-notify-told-none",
     "gmail-notify-picked",
@@ -32,6 +34,12 @@ pub const NAMES: &[&str] = &[
 
 pub fn all() -> Vec<Scenario> {
     vec![
+        Scenario {
+            name: "gmail-notify-ready",
+            about: "D36 tiny read and scanned; Fastmail set up at mara.lindqvist@newmail.example.net, Move done with contacts copied; signed in to D39. Tell your contacts is open, nothing selected, the template shown.",
+            states: &["gmail-notify-ready"],
+            build: |core| ready(core, Script::Ok).map(drop),
+        },
         Scenario {
             name: "gmail-notify-copy-skipped",
             about: "D36 tiny read and scanned, Fastmail set up and Move done with the contacts copy skipped; Tell your contacts lists the archive's contacts, nothing selected.",
@@ -116,7 +124,7 @@ pub(crate) fn ready_with(
     Ok(d39)
 }
 
-/// D36 `tiny`'s ready point, the data of `gmail-notify-ready` (38e2).
+/// D36 `tiny`'s ready point, `gmail-notify-ready`.
 pub(crate) fn ready(core: &Core, script: Script) -> Result<Option<MailboxStandIn>, CoreError> {
     ready_with(core, Profile::Tiny, script, false)
 }

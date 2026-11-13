@@ -554,8 +554,8 @@ mod tests {
     #[test]
     fn a_zip64_archive_is_read() {
         let snap = read_fixture("takeout-zip64.zip").unwrap();
-        assert_eq!(snap.messages, 25);
-        assert!(snap.domains.contains("amazon.com"));
+        assert_eq!(snap.messages, 157, "D27 tiny");
+        assert!(snap.domains.contains("netflix.com"));
     }
 
     #[test]

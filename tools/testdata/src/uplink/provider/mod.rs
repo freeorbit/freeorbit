@@ -13,7 +13,9 @@ use freeorbit_uplink::{parse_providers, MailCopy, ProviderCatalog};
 
 const SHIPPED: &str = include_str!("../../../../../plugins/uplink/data/providers.toml");
 
-pub(crate) use states::{all, NAMES};
+pub(crate) use states::all;
+#[cfg(test)]
+pub(crate) use states::NAMES;
 
 /// The fixture lists' own date, never the fixed today (R-112).
 pub const SNAPSHOT: &str = "2026-10-01";

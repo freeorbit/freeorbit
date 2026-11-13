@@ -3,17 +3,56 @@
 use std::path::{Path, PathBuf};
 
 use freeorbit_catalog::scan::{read_candidates, scan, write_candidates, Candidate};
-use freeorbit_testdata::uplink::{scan_mailbox, takeout};
+use freeorbit_testdata::uplink::discover::{self, Profile};
+use freeorbit_testdata::uplink::takeout::{self, Built, Manifest};
 use freeorbit_uplink::shipped_catalog;
 
-/// D17 with the token senders, as a Takeout zip and as a bare mbox.
+/// The `.test` service whose three mails come from token addresses.
+const TOKEN_HOST: &str = "tokenline.test";
+
+/// Three Inbox mails from one service: a role address, a role address with
+/// a per-person tag, and a bounce address with a per-person token.
+fn token_senders() -> String {
+    let mut out = String::new();
+    for (n, local) in ["noreply", "noreply+a1b2", "bounce+a1b2"]
+        .iter()
+        .enumerate()
+    {
+        out.push_str(&format!(
+            "From {local}@mail.{TOKEN_HOST} Mon Oct 26 00:00:00 2026\n\
+             X-Gmail-Labels: All Mail,Inbox\n\
+             From: Tokenline <{local}@mail.{TOKEN_HOST}>\n\
+             To: mara.lindqvist@gmail.test\n\
+             Subject: DLPH-D29-FIX-TOKEN-SUBJECT-{n}\n\
+             \n\
+             DLPH-D29-FIX-TOKEN-BODY-{n}\n\
+             \n"
+        ));
+    }
+    out
+}
+
+/// D29 `tiny` with the token senders, as a Takeout zip and as a bare mbox.
 fn archives(dir: &Path) -> (PathBuf, PathBuf) {
-    let mut built = scan_mailbox::build();
-    takeout::add_token_senders(&mut built);
+    let mut files = discover::files(Profile::Tiny, freeorbit_testdata::DEFAULT_SEED);
+    files[0].1.extend_from_slice(token_senders().as_bytes());
+    let mbox_bytes = files[0].1.clone();
+    let built = Built {
+        files,
+        manifest: Manifest {
+            seed: freeorbit_testdata::DEFAULT_SEED,
+            profile: "d29-tiny-tokens".into(),
+            messages: 0,
+            services: 0,
+            contacts: 0,
+            calendars: 0,
+            events: 0,
+        },
+    };
     let zip = dir.join("Takeout.zip");
     takeout::write_zip(&built, &zip).unwrap();
     let mbox = dir.join("All mail.mbox");
-    std::fs::write(&mbox, &built.files[0].1).unwrap();
+    std::fs::write(&mbox, mbox_bytes).unwrap();
     (zip, mbox)
 }
 
@@ -47,10 +86,14 @@ fn a_token_address_and_a_person_never_reach_a_candidate() {
         .flat_map(|candidate| &candidate.addresses)
         .map(String::as_str)
         .collect();
-    assert!(addresses.contains(&"noreply@mail.bright-loom.test"));
+    assert!(addresses.contains(&"noreply@mail.tokenline.test"));
     assert!(!addresses.iter().any(|address| address.contains("a1b2")));
-    assert!(!addresses.contains(&"nia.okonkwo@acme-widgets.test"));
-    assert_eq!(row(&candidates, "bright-loom.test").messages, 5);
+    assert!(
+        !addresses.iter().any(|address| address.contains("CANARY")),
+        "D29's tagged canary addresses"
+    );
+    assert!(!addresses.contains(&"ada.brennan@example.com"));
+    assert_eq!(row(&candidates, TOKEN_HOST).messages, 3);
 }
 
 #[test]
@@ -58,7 +101,13 @@ fn a_personal_domain_never_reaches_a_candidate() {
     let dir = tempfile::tempdir().unwrap();
     let (zip, _) = archives(dir.path());
     let text = toml::to_string(&serde_json::json!({ "c": scanned(&zip) })).unwrap();
-    for personal in ["example.com", "example.org", "ada.pell", "jonas.berg"] {
+    for personal in [
+        "example.com",
+        "example.org",
+        "example.net",
+        "ada.brennan",
+        "Moonbeam",
+    ] {
         assert!(!text.contains(personal), "{personal}");
     }
 }
@@ -79,7 +128,7 @@ fn the_written_list_holds_no_subject_or_body() {
     let candidates = scanned(&zip);
     write_candidates(&path, &candidates).unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
-    for word in ["DLPH-CANARY", "Lunch Thursday", "Your receipt", "4242"] {
+    for word in ["CANARY", "Re: dinner", "DLPH-D29-FIX-TOKEN"] {
         assert!(!text.contains(word), "{word}");
     }
     assert_eq!(read_candidates(&path).unwrap(), candidates);
@@ -93,8 +142,8 @@ fn a_known_service_keeps_its_id_and_a_new_one_has_none() {
     let netflix = row(&candidates, "netflix.com");
     assert_eq!(netflix.service.as_deref(), Some("netflix"));
     assert_eq!(netflix.name, "Netflix");
-    assert!(netflix.domains.contains(&"member.netflix.com".to_owned()));
-    assert_eq!(row(&candidates, "bright-loom.test").service, None);
+    assert!(netflix.domains.contains(&"mailer.netflix.com".to_owned()));
+    assert_eq!(row(&candidates, TOKEN_HOST).service, None);
 }
 
 #[test]
@@ -123,7 +172,7 @@ fn a_second_scan_keeps_the_ticks_and_adds_the_kinds() {
     freeorbit_catalog::scan::scan_file(&repo, &zip).unwrap();
     let mut first = read_candidates(&repo.candidates_file()).unwrap();
     for item in &mut first {
-        item.ticked = item.organization == "harbor-weekly.test";
+        item.ticked = item.organization == "ledgerline.test";
         item.kinds.clear();
     }
     write_candidates(&repo.candidates_file(), &first).unwrap();
@@ -134,9 +183,9 @@ fn a_second_scan_keeps_the_ticks_and_adds_the_kinds() {
         .filter(|c| c.ticked)
         .map(|c| c.organization.as_str())
         .collect();
-    assert_eq!(ticked, ["harbor-weekly.test"]);
+    assert_eq!(ticked, ["ledgerline.test"]);
     assert!(
-        !row(&second, "harbor-weekly.test").kinds.is_empty(),
+        !row(&second, "ledgerline.test").kinds.is_empty(),
         "the kinds come back"
     );
 }

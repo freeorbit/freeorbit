@@ -1,6 +1,6 @@
 //! What each Gmail tool shows the assistant (GM-05, GM-28, GM-30), with a
 //! stub model that echoes nothing and answers a fixed string. Each starts
-//! from the AI-off state its D24 state is built on: `gmail-provider-chosen`,
+//! from the AI-off state its D24 state is built on: `gmail-provider-file-picked`,
 //! `gmail-discover-scanned`, or `gmail-notify-ready`.
 
 use freeorbit_core::Core;
@@ -8,7 +8,6 @@ use freeorbit_plugin_api::AssistantTopic;
 use freeorbit_uplink::{self as gmail, DRAFT_ACTION, PROVIDERS_ACTION, SENDER_ACTION};
 
 pub(super) use crate::stub_model::{stub, wait_for};
-use crate::uplink::providers;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
@@ -43,9 +42,9 @@ fn sender_topic(core: &Core, row: &gmail::FoundService) -> AssistantTopic {
 
 #[test]
 fn the_provider_prompt_holds_the_rows_and_the_date_and_not_the_pick() {
-    let (_dir, core) = ready("gmail-provider-chosen");
+    let (_dir, core) = ready("gmail-provider-file-picked");
     let ctx = core.context(UPLINK).unwrap();
-    let catalog = providers::base();
+    let catalog = crate::uplink::provider::list(1);
     let before = gmail::provider_choice_with(&ctx, &catalog).unwrap();
     let topic = gmail::providers_topic_with(&ctx, &catalog).unwrap();
 
@@ -139,7 +138,13 @@ fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
     assert!(sent.contains(template.new_address.as_deref().unwrap()));
     assert!(sent.contains(template.old_address.as_deref().unwrap()));
     assert!(!sent.contains("DLPH-CANARY-"));
-    for person in template.people.iter().filter_map(|p| p.email.as_deref()) {
+    // D36's C10 is Mara's own card, at the old address the note names.
+    for person in template
+        .people
+        .iter()
+        .filter_map(|p| p.email.as_deref())
+        .filter(|email| Some(*email) != template.old_address.as_deref())
+    {
         assert!(!sent.contains(person), "a contact reached the model");
     }
     assert!(core.chat_state(UPLINK).unwrap().lines.is_empty());
@@ -170,7 +175,7 @@ fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
 
 #[test]
 fn every_tool_this_chunk_starts_is_in_the_manifest() {
-    let (_dir, core) = ready("gmail-provider-chosen");
+    let (_dir, core) = ready("gmail-provider-file-picked");
     let (address, _) = stub("Hi");
     assistant_on(&core, &address);
     let tools = core.assistant_actions(UPLINK).unwrap();

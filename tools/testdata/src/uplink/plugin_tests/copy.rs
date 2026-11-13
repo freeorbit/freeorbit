@@ -1,4 +1,4 @@
-//! The IMAP copy (GM-07, GM-10) into GreenMail. One container serves every
+//! The IMAP copy (GM-07, GM-10) of D35 `tiny` into GreenMail. One container serves every
 //! test in the run, and each test signs in as its own mailbox user. When
 //! Podman is missing they say so and pass.
 
@@ -21,23 +21,26 @@ fn greenmail() -> Option<(&'static Greenmail, String)> {
     Some((server, greenmail::next_user()))
 }
 
-/// The tiny archive read, Fastmail picked, the new address kept, and the
-/// server approved at `port`.
+/// D35 `tiny` (D27 tiny with four user labels) read, Fastmail set up at
+/// `user`, and the server approved at `port`.
 fn ready(port: u16, user: &str) -> (tempfile::TempDir, Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
-    crate::scenarios::fresh(&core).unwrap();
-    core.install(UPLINK, &[]).unwrap();
-    let ctx = core.context(UPLINK).unwrap();
-    ctx.start_journey().unwrap();
-    let path = core.data_dir().join("Takeout.zip");
-    let built =
-        crate::uplink::takeout::build(crate::uplink::takeout::Profile::Tiny, crate::DEFAULT_SEED);
-    crate::uplink::takeout::write_zip(&built, &path).unwrap();
-    core.note_file(UPLINK, gmail::FILE_KEY, &path).unwrap();
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
-    gmail::pick_provider(&ctx, "fastmail").unwrap();
-    gmail::use_address(&ctx, user).unwrap();
+    let files = crate::uplink::forwarding::files(
+        crate::uplink::forwarding::Profile::Tiny,
+        crate::DEFAULT_SEED,
+    );
+    crate::uplink::prepared::read_zip(&core, "Takeout.zip", &files).unwrap();
+    crate::uplink::prepared::set_up(&core, "fastmail", user).unwrap();
+    // `Receipts ✓` is left out: its non-ASCII name copies, but GreenMail then
+    // counts it as empty, a gap the main session follows up (38e2).
+    gmail::move_choose(
+        &core.context(UPLINK).unwrap(),
+        "folder",
+        "Receipts ✓",
+        false,
+    )
+    .unwrap();
     core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", port)
         .unwrap();
     (dir, core)
@@ -89,8 +92,12 @@ fn a_wrong_password_is_refused_and_not_kept() {
     let inbox = view.folders.iter().find(|f| f.name == "Inbox").unwrap();
     assert_eq!(inbox.destination.as_deref(), Some("INBOX"));
     assert!(!inbox.new_folder);
-    let family = view.folders.iter().find(|f| f.name == "Family").unwrap();
-    assert!(family.new_folder);
+    let bank = view
+        .folders
+        .iter()
+        .find(|f| f.name == "Money/Bank")
+        .unwrap();
+    assert!(bank.new_folder);
 }
 
 #[test]

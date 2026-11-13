@@ -46,12 +46,13 @@ The generator writes the manifest from the seed. Passing runs compare against it
 
 ## Rules by category
 
-Rules are tables with an ID and a category, in the file they belong to: [core.md](core.md), [formats.md](formats.md), and each flow-area folder's `rules.md`. Files not yet redrawn keep older bullet rules until chunks 38d and 38e.
+Rules are tables with an ID and a category, in the file they belong to: [core.md](core.md), [formats.md](formats.md), and each flow-area folder's `rules.md`. 
 
 ## Refresh history
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-13, 38e2.** Every remaining screen, app scenario, and test moved to D23 to D39; the shared states are redefined on them under their names. D01, D05 to D15, and D17 retired, with their fixtures and about 40 states; the live screens keep the screens' GreenMail, now seeded from D32, D36, and D37. GM-03 to GM-12, GM-19 to GM-23.
 - **2026-11-13, 38e.** Provider, Move, Forwarding, Notify, Monitor, Retire, and the shared spec drawn fresh as `provider/`, `move/`, `forwarding/`, `notify/`, `retire/`, and `shared/`: D30 to D39, R-107 to R-158, 33 answers (D-GM-096 to D-GM-099); GM-06, GM-07, GM-21 tagged high. Built beside D01, D05 to D15, and D17, which 38e2 retires. GM-03, GM-04, GM-06 to GM-12, GM-19 to GM-23.
 - **2026-11-13, 38d2.** The Assess, IMAP-door, and Discover screens and tests moved to D27 to D29, and `gmail-ask-why` to D29. D02 to D04 and D18 retired, with their old fixtures and 13 states. D01, D10, D14, and D17 stay as bases until 38e. GM-01, GM-02, GM-13 to GM-15, GM-26, GM-28, GM-32.
 - **2026-11-13, 38d.** Assess, Advanced options, and Discover and categorize drawn fresh as the `assess/` and `discover/` folders: D27 to D29 over D23, R-94 to R-106, 12 answers (D-GM-093 to D-GM-095). Built beside D01, D17, and D18, which 38d2 and 38e retire. GM-01, GM-02, GM-13 to GM-15, GM-24, GM-26, GM-32.

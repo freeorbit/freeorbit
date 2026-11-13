@@ -1,9 +1,7 @@
 //! The `gmail-forward-` and `gmail-filters-` states of
 //! `forwarding/states.md`: Mara with D35 `tiny` and D39 `ok`, from an empty
 //! app home, AI off, no model, fixed today 2026-11-13. Prepare and Move are
-//! held as done (R-132). `gmail-filters-none` is an older scenario of the
-//! same name, kept as it is until 38e2; `nofilters_listed` builds the D35
-//! row for tests.
+//! held as done (R-132).
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;
@@ -20,7 +18,8 @@ const UPLINK: &str = freeorbit_uplink::ID;
 /// Where Move's files go in these states (R-122).
 pub const SCRATCH: &str = "DLPH-D35-SCRATCH";
 
-/// Every new state here, which open on the fixed today.
+/// Every state here, which open on the fixed today.
+#[cfg(test)]
 pub const NAMES: &[&str] = &[
     "gmail-forward-ready",
     "gmail-forward-pending",
@@ -31,6 +30,7 @@ pub const NAMES: &[&str] = &[
     "gmail-forward-imap",
     "gmail-filters-listed",
     "gmail-filters-marked",
+    "gmail-filters-none",
 ];
 
 pub fn all() -> Vec<Scenario> {
@@ -88,6 +88,12 @@ pub fn all() -> Vec<Scenario> {
             about: "From gmail-filters-listed: L1, L5, and Money/Bank marked recreate myself; L3 and L6 marked ignore.",
             states: &["gmail-filters-marked"],
             build: marked,
+        },
+        Scenario {
+            name: "gmail-filters-none",
+            about: "D35 nofilters read and scanned, Prepare and Move done: Filters and labels open with D35's four labels and no filter export.",
+            states: &["gmail-filters-none"],
+            build: nofilters_listed,
         },
     ]
 }
@@ -188,9 +194,7 @@ fn marked(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// D35 `nofilters` listed: the row `gmail-filters-none` draws, which the
-/// older scenario of that name holds until 38e2 moves it here.
-#[cfg(test)]
+/// D35 `nofilters` listed: `gmail-filters-none`.
 pub(crate) fn nofilters_listed(core: &Core) -> Result<(), CoreError> {
     ready_with(core, Profile::NoFilters, Script::Ok)?;
     core.set_journey_place(UPLINK, "move", "filters")?;

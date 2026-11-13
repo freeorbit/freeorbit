@@ -1,4 +1,4 @@
-//! Telling contacts (GM-19, GM-20): the list from the archive, picks, the
+//! Telling contacts (GM-19, GM-20) on D36 `typical`: the list from the archive, picks, the
 //! message, the Proton path, and sending over SMTP into GreenMail.
 
 use freeorbit_core::Core;
@@ -9,23 +9,19 @@ use crate::greenmail::{self, DropProxy, PASSWORD};
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
+/// D36 `typical`'s cards read, `provider` set up at `address`.
 fn ready(provider: &str, address: &str) -> (tempfile::TempDir, Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
-    crate::scenarios::fresh(&core).unwrap();
-    core.install(UPLINK, &[]).unwrap();
-    let ctx = core.context(UPLINK).unwrap();
-    ctx.start_journey().unwrap();
-    let path = core.data_dir().join("Takeout.zip");
-    let built =
-        crate::uplink::takeout::build(crate::uplink::takeout::Profile::Small, crate::DEFAULT_SEED);
-    crate::uplink::takeout::write_zip(&built, &path).unwrap();
-    core.note_file(UPLINK, gmail::FILE_KEY, &path).unwrap();
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
-    gmail::pick_provider(&ctx, provider).unwrap();
-    gmail::use_address(&ctx, address).unwrap();
+    let files =
+        crate::uplink::notify::files(crate::uplink::notify::Profile::Typical, crate::DEFAULT_SEED);
+    crate::uplink::prepared::read_zip(&core, "Takeout.zip", &files).unwrap();
+    crate::uplink::prepared::set_up(&core, provider, address).unwrap();
     (dir, core)
 }
+
+/// Mara's new address (D31).
+const NEW: &str = crate::uplink::new_provider::MARA;
 
 fn tell(core: &Core) -> gmail::Tell {
     gmail::tell_state(&core.context(UPLINK).unwrap(), &[]).unwrap()
@@ -42,27 +38,39 @@ fn first_emails(core: &Core, n: usize) -> Vec<String> {
 
 #[test]
 fn the_list_comes_from_the_archive_and_the_template_names_both_addresses() {
-    let (_dir, core) = ready("proton", "you@proton.example.net");
+    let (_dir, core) = ready("proton", NEW);
     let tell = tell(&core);
-    assert_eq!(tell.people.len(), 60);
+    assert_eq!(
+        tell.people.len(),
+        409,
+        "D36 typical, as the app lists its cards"
+    );
     let without = tell.people.iter().filter(|p| p.email.is_none()).count();
-    assert_eq!(without, 12);
+    assert_eq!(without, 2, "C6 and C8 have no email");
     assert_eq!(
         tell.old_address.as_deref(),
         Some("mara.lindqvist@gmail.test")
     );
     assert!(tell
         .body
-        .contains("from mara.lindqvist@gmail.test to you@proton.example.net"));
+        .contains(&format!("from mara.lindqvist@gmail.test to {NEW}")));
     assert!(!tell.can_send && !tell.needs_sign_in);
 }
 
 #[test]
 fn picks_and_the_edited_message_are_kept() {
-    let (_dir, core) = ready("proton", "you@proton.example.net");
+    let (_dir, core) = ready("proton", NEW);
     let ctx = core.context(UPLINK).unwrap();
     gmail::tell_pick_all(&ctx, true).unwrap();
-    assert_eq!(tell(&core).people.iter().filter(|p| p.picked).count(), 48);
+    let with_email = tell(&core)
+        .people
+        .iter()
+        .filter(|p| p.email.is_some())
+        .count();
+    assert_eq!(
+        tell(&core).people.iter().filter(|p| p.picked).count(),
+        with_email
+    );
     gmail::tell_pick_all(&ctx, false).unwrap();
     let three = first_emails(&core, 3);
     gmail::tell_pick(&ctx, &three, true).unwrap();
@@ -79,7 +87,7 @@ fn picks_and_the_edited_message_are_kept() {
 
 #[test]
 fn at_proton_the_user_sends_it_and_only_the_addresses_are_recorded() {
-    let (_dir, core) = ready("proton", "you@proton.example.net");
+    let (_dir, core) = ready("proton", NEW);
     let ctx = core.context(UPLINK).unwrap();
     let four = first_emails(&core, 4);
     gmail::tell_pick(&ctx, &four, true).unwrap();

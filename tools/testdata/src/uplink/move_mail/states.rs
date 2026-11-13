@@ -23,6 +23,7 @@ use crate::DEFAULT_SEED;
 const UPLINK: &str = freeorbit_uplink::ID;
 
 /// Every state here, which open on the fixed today.
+#[cfg(test)]
 pub const NAMES: &[&str] = &[
     "gmail-move-choosing",
     "gmail-move-copy-paused",

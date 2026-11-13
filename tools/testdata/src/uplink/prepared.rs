@@ -233,8 +233,8 @@ mod tests {
         }
         assert_eq!(
             new_names().len(),
-            51,
-            "54 states, 3 kept as older scenarios"
+            54,
+            "54 states, the shared names among them (38e2)"
         );
     }
 

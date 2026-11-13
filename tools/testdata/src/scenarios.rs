@@ -25,7 +25,7 @@ fn shell() -> Vec<Scenario> {
         },
         Scenario {
             name: "backup-to-restore",
-            about: "As gmail-checklist-mixed, with a backup of it saved as test-backup.age in the data folder, passphrase dlph-test-passphrase, for Restore in Settings.",
+            about: "As gmail-updates-midway, with a backup of it saved as test-backup.age in the data folder, passphrase dlph-test-passphrase, for Restore in Settings.",
             states: &[],
             build: backup_to_restore,
         },
@@ -126,7 +126,7 @@ pub const BACKUP_PASSPHRASE: &str = "dlph-test-passphrase";
 pub const BACKUP_FILE: &str = "test-backup.age";
 
 fn backup_to_restore(core: &Core) -> Result<(), CoreError> {
-    crate::uplink::scenarios::gmail_checklist_mixed(core)?;
+    crate::uplink::updates::midway(core)?;
     let file = core.data_dir().join(BACKUP_FILE);
     core.back_up(BACKUP_PASSPHRASE, &file)
 }

@@ -18,6 +18,7 @@ const UPLINK: &str = freeorbit_uplink::ID;
 pub const PATH_FOLDER: &str = "DLPH-D27-CANARY-PATH-1";
 
 /// Every D27, D28, and D29 state, which open on the fixed today.
+#[cfg(test)]
 pub const NAMES: &[&str] = &[
     "gmail-assess-picked",
     "gmail-assess-parts-missing",

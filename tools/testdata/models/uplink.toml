@@ -45,7 +45,7 @@ contains = ["Explain why it was flagged"]
 reply = "This service is here because mail came from it to this address, and it looks like a sign-up. That usually means an account tied to this address.\n\nIf you no longer use it, you can mark it Skipped or Delete. If it is in the wrong group, use Change category."
 
 # D24 asst-find-mixed (GM-29), and gm-accounts-ai: Check on S1 in gmail-ask-guides,
-# keyed on D23's mailer.netflix.com so D17's Netflix keeps the answer below. Links per
+# keyed on D23's mailer.netflix.com so another Netflix keeps the answer below. Links per
 # R-76 and R-77.
 [[answer]]
 contains = ["Reply with one JSON object", "Service: Netflix", "mailer.netflix.com"]
@@ -66,7 +66,7 @@ reply = '''
  "sources":[{"label":"Netflix Help: change your email","address":"https://help.netflix.test/change-email"}]}
 '''
 
-# D17's Netflix, which has no mailer.netflix.com.
+# A Netflix with no mailer.netflix.com.
 [[answer]]
 contains = ["Reply with one JSON object", "Service: Netflix"]
 reply = '''

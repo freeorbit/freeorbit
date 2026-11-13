@@ -1,6 +1,7 @@
-//! Finish (GM-21, GM-22, GM-23) on D09 and D15: forwarded stragglers in
-//! GreenMail, a newer Takeout, an unreadable new mailbox, and retiring.
-//! The GreenMail tests say so and pass when Podman is missing.
+//! Finish (GM-21, GM-22, GM-23) on D37 and D38: D37's mail forwarded into
+//! GreenMail, its newer Takeout, an unreadable new mailbox, and retiring,
+//! all from `gmail-updates-midway` (D23 `tiny`). The GreenMail tests say so
+//! and pass when Podman is missing.
 
 use std::collections::BTreeSet;
 
@@ -8,26 +9,19 @@ use freeorbit_core::Core;
 use freeorbit_uplink::{self as gmail, BackupState, RetireChoice, ServiceStatus};
 
 use crate::greenmail::{self, PASSWORD};
-use crate::uplink::stragglers::{self, Straggler};
-use crate::uplink::takeout::{self, Profile};
+use crate::uplink::retire::{self, states::N3, Mail};
+use crate::uplink::takeout::{write_file, zip_bytes};
 
 const UPLINK: &str = freeorbit_uplink::ID;
+const N2: &str = retire::states::N2;
+const N6: &str = retire::states::N6;
 
-/// The tiny archive read and scanned, `provider` picked, and `address` kept.
+/// `gmail-updates-midway` with `provider` set up at `address`.
 fn ready(provider: &str, address: &str) -> (tempfile::TempDir, Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
-    crate::scenarios::fresh(&core).unwrap();
-    core.install(UPLINK, &[]).unwrap();
-    let ctx = core.context(UPLINK).unwrap();
-    ctx.start_journey().unwrap();
-    let path = core.data_dir().join("Takeout.zip");
-    takeout::write_zip(&takeout::build(Profile::Tiny, crate::DEFAULT_SEED), &path).unwrap();
-    core.note_file(UPLINK, gmail::FILE_KEY, &path).unwrap();
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
-    gmail::read_scan(&ctx, &mut || false).unwrap();
-    gmail::pick_provider(&ctx, provider).unwrap();
-    gmail::use_address(&ctx, address).unwrap();
+    crate::uplink::updates::midway(&core).unwrap();
+    crate::uplink::prepared::set_up(&core, provider, address).unwrap();
     (dir, core)
 }
 
@@ -49,8 +43,16 @@ fn watching() -> Option<(tempfile::TempDir, Core, u16, String)> {
     Some((dir, core, server.smtp_port, user))
 }
 
-fn deliver(smtp: u16, user: &str, mail: &Straggler, n: usize) {
-    greenmail::deliver(smtp, user, &stragglers::forwarded(mail, n, user)).unwrap();
+/// D37's mail, N`n` message `k`.
+fn d37(n: u32, k: u32) -> Mail {
+    retire::mail()
+        .into_iter()
+        .find(|m| m.n == n && m.k == k)
+        .unwrap()
+}
+
+fn deliver(smtp: u16, user: &str, mail: &Mail) {
+    greenmail::deliver(smtp, user, &String::from_utf8_lossy(&mail.raw(user))).unwrap();
 }
 
 fn check(core: &Core) {
@@ -85,18 +87,16 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
     let Some((_dir, core, smtp, user)) = watching() else {
         return;
     };
-    for (n, mail) in stragglers::mix().iter().enumerate() {
-        deliver(smtp, &user, mail, n);
+    let (now, _) = retire::inbox_later(&user);
+    for raw in &now {
+        greenmail::deliver(smtp, &user, &String::from_utf8_lossy(raw)).unwrap();
     }
     let rows_before = checklist(&core).len();
     check(&core);
     let view = finish(&core);
     assert_eq!(view.watch.mode, gmail::WatchMode::Mailbox);
-    assert_eq!(view.watch.forwarded, 7);
-    assert_eq!(
-        pending(&core),
-        names(&["lumen-energy.test", "quill-mark.test", "strava.com"])
-    );
+    assert_eq!(view.watch.forwarded, 9, "R-145: N8 and N9 came straight");
+    assert_eq!(pending(&core), names(&[N2, N3, N6]), "R-146");
     assert_eq!(
         checklist(&core).len(),
         rows_before,
@@ -104,29 +104,25 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
     );
 
     let ctx = core.context(UPLINK).unwrap();
-    gmail::watch_decide(&ctx, "quill-mark.test", false).unwrap();
-    gmail::watch_decide(&ctx, "lumen-energy.test", true).unwrap();
+    gmail::watch_decide(&ctx, N3, false).unwrap();
+    gmail::watch_decide(&ctx, N2, true).unwrap();
     let rows = checklist(&core);
-    let lumen = rows
+    let dropbox = rows
         .iter()
-        .find(|r| r.organization == "lumen-energy.test")
+        .find(|r| r.organization == N2)
         .expect("accepted is a row");
-    assert_eq!(lumen.status, ServiceStatus::Todo);
-    assert_eq!(lumen.count, 3);
-    gmail::set_status(&ctx, "lumen-energy.test", "done").unwrap();
+    assert_eq!(dropbox.status, ServiceStatus::Todo);
+    assert_eq!(dropbox.count, 1);
+    gmail::set_status(&ctx, N2, "done").unwrap();
 
-    deliver(smtp, &user, &stragglers::dismissed_again(), 20);
+    deliver(smtp, &user, &d37(3, 3));
     check(&core);
-    assert_eq!(
-        pending(&core),
-        names(&["strava.com"]),
-        "dismissed stays dismissed"
-    );
+    assert_eq!(pending(&core), names(&[N6]), "dismissed stays dismissed");
     let view = finish(&core);
     assert_eq!(view.watch.dismissed.len(), 1);
     assert_eq!(
         pending(&core),
-        names(&["strava.com"]),
+        names(&[N6]),
         "leaving and coming back keeps them"
     );
 }
@@ -136,7 +132,7 @@ fn watching_goes_on_after_finishing_until_it_is_stopped() {
     let Some((_dir, core, smtp, user)) = watching() else {
         return;
     };
-    deliver(smtp, &user, &stragglers::mix()[4], 4);
+    deliver(smtp, &user, &d37(2, 1));
     check(&core);
     let ctx = core.context(UPLINK).unwrap();
     gmail::set_backup(&ctx, BackupState::Done).unwrap();
@@ -146,27 +142,24 @@ fn watching_goes_on_after_finishing_until_it_is_stopped() {
         gmail::JourneyStatus::Finished
     );
 
-    deliver(smtp, &user, &stragglers::after_finished(), 30);
+    deliver(smtp, &user, &d37(6, 1));
     assert!(gmail::watch_should_check(&ctx).unwrap());
     check(&core);
-    assert_eq!(pending(&core), names(&["orbitline.test", "strava.com"]));
+    assert_eq!(pending(&core), names(&[N2, N6]));
 
     gmail::watch_set_stopped(&ctx, true, &[]).unwrap();
-    deliver(smtp, &user, &stragglers::after_stopped(), 31);
+    deliver(smtp, &user, &d37(3, 2));
     assert!(!gmail::watch_should_check(&ctx).unwrap());
     check(&core);
     assert_eq!(
         pending(&core),
-        names(&["orbitline.test", "strava.com"]),
+        names(&[N2, N6]),
         "stopped proposes nothing and keeps what waits"
     );
 
     gmail::watch_set_stopped(&ctx, false, &[]).unwrap();
     check(&core);
-    assert!(
-        pending(&core).contains("pebblecart.test"),
-        "watching can start again"
-    );
+    assert!(pending(&core).contains(N3), "watching can start again");
 }
 
 #[test]
@@ -209,7 +202,7 @@ fn a_pause_stops_the_watch_between_batches() {
     let Some((_dir, core, smtp, user)) = watching() else {
         return;
     };
-    deliver(smtp, &user, &stragglers::mix()[0], 0);
+    deliver(smtp, &user, &d37(1, 1));
     let ctx = core.context(UPLINK).unwrap();
     let mut asked = 0;
     let run = gmail::run_watch_job(&ctx, &mut || {
@@ -261,12 +254,12 @@ fn a_mailbox_with_no_listener_keeps_trying_and_a_good_check_clears_it() {
 
 /// Proton cannot be read, so the step offers a newer Takeout (GM-21).
 fn proton() -> (tempfile::TempDir, Core) {
-    ready("proton", "you@proton.example.net")
+    ready("proton", crate::uplink::new_provider::MARA)
 }
 
-fn read_watch_archive(core: &Core, built: &takeout::Built, name: &str) {
+fn read_watch_archive(core: &Core, files: &[(String, Vec<u8>)], name: &str) {
     let path = core.data_dir().join(name);
-    takeout::write_zip(built, &path).unwrap();
+    write_file(&path, &zip_bytes(files, crate::DEFAULT_SEED).unwrap()).unwrap();
     core.note_file(UPLINK, gmail::WATCH_FILE_KEY, &path)
         .unwrap();
     gmail::run_watch_takeout_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
@@ -287,13 +280,10 @@ fn a_newer_takeout_proposes_new_senders_and_leaves_prepare_and_the_move_alone() 
 
     read_watch_archive(
         &core,
-        &stragglers::newer_takeout(Profile::Tiny, crate::DEFAULT_SEED),
+        &retire::newer_takeout(crate::DEFAULT_SEED),
         "Takeout-newer.zip",
     );
-    assert_eq!(
-        pending(&core),
-        names(&["lumen-energy.test", "quill-mark.test", "strava.com"])
-    );
+    assert_eq!(pending(&core), names(&[N2, N3, N6]));
     assert_eq!(gmail::takeout_summary(&ctx).unwrap(), summary_before);
     assert_eq!(
         ctx.file(gmail::FILE_KEY).unwrap().map(|f| f.name),
@@ -310,11 +300,11 @@ fn a_newer_takeout_proposes_new_senders_and_leaves_prepare_and_the_move_alone() 
 #[test]
 fn the_prepare_archive_again_proposes_nothing() {
     let (_dir, core) = proton();
-    read_watch_archive(
-        &core,
-        &takeout::build(Profile::Tiny, crate::DEFAULT_SEED),
-        "Takeout-again.zip",
+    let again = crate::uplink::checklist_mailbox::build(
+        crate::uplink::checklist_mailbox::Profile::Tiny,
+        crate::DEFAULT_SEED,
     );
+    read_watch_archive(&core, &again.files, "Takeout-again.zip");
     assert!(pending(&core).is_empty());
 }
 
@@ -332,11 +322,11 @@ fn retire_waits_for_the_backup_and_either_choice_finishes() {
     let view = finish(&core);
     assert_eq!(view.backup, BackupState::Skipped);
     assert!(view.backup_on.is_some());
-    assert_eq!(
-        view.to_do as usize,
-        checklist(&core).len(),
-        "nothing marked yet"
-    );
+    let to_do = checklist(&core)
+        .iter()
+        .filter(|row| row.status == ServiceStatus::Todo)
+        .count();
+    assert_eq!(view.to_do as usize, to_do, "R-151: the to-do rows");
 
     gmail::retire(&ctx, RetireChoice::Deleted).unwrap();
     let view = finish(&core);
