@@ -117,6 +117,13 @@ What must not appear in any test data for this plugin.
 - Nothing is ever posted to a List-Unsubscribe address. RFC 8058 one-click is never acted on in tests (GM-16; 2026-11-07).
 - A journey state that crosses blocks takes its archive and every count from one dataset's manifest, never mixing D01 and D17 (GM-07, GM-16; 2026-11-09).
 
+### Claude stub
+
+- R-01: One local Claude stub plays the Messages API with the web search and web fetch server tools. Its searches, fetched pages, replies, token usage, and errors are fixed text from the manifest. It records every request and reaches no network (GM-29, GM-37; 2026-11-13).
+- R-02: The Claude key is the fixed string `fake-claude-key-DLPH-CANARY-SECRET-301`, and the wrong key is `fake-claude-key-DLPH-CANARY-SECRET-302`. Neither has a real key's shape, so secret scanners stay quiet (GM-29, GM-37; 2026-11-13).
+- R-03: Never use a real Claude key or the real Claude API, and no test spends money (GM-29, GM-37; 2026-11-13).
+- R-04: The Claude stub, like the assistant and tool stubs, receives no canary, mail address, `dlph-addr-` address, `DLPH-OWN-GUIDE-` marker, flag reason, or List-Unsubscribe value. The only exception is the key, which may appear in its auth header only (GM-16, GM-29, GM-37, GM-39; 2026-11-13).
+
 ## Sources
 
 - [RFC 4155](https://www.rfc-editor.org/rfc/rfc4155): the mbox format.
@@ -145,6 +152,10 @@ What must not appear in any test data for this plugin.
 - Google, [Automatically forward Gmail messages](https://support.google.com/mail/answer/10957).
 - NANP fictional numbers 555-0100 to 0199, and [Ofcom drama numbers](https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/numbers-for-drama).
 
+- Anthropic, [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) and [Web fetch tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool): the server tools the Claude stub plays.
+- Anthropic, [API errors](https://platform.claude.com/docs/en/api/errors): the error shapes the Claude stub returns.
+- The tool versions and the exact result fields should be confirmed against those pages. Data asserts no field names.
+
 Several things are not fully documented in public. These are left to Ken's shape check: Takeout file and folder names, the split-part naming, the mbox `From ` line shape, the quoting in `X-Gmail-Labels`, and where filters live.
 
 ## Personas
@@ -154,7 +165,7 @@ All names are invented. Every address uses a reserved domain, following the plac
 | Persona | Role | Old address | New address | Settings |
 | --- | --- | --- | --- | --- |
 | Mara Lindqvist | Everyday user, main persona. About 15 years of mail, one Takeout archive. Lives in Australia/Sydney. | `mara.lindqvist@gmail.test` | `mara.lindqvist@newmail.example.net` | AI off |
-| Tomás Okafor | Power user. Owns a domain, uses IMAP with an app password, exports the checklist. Lives in Europe/Berlin. | `tomas.okafor@gmail.test` | `tomas@okafor.example.org`, alias `mail@okafor.example.org` | AI off. One state has AI on. |
+| Tomás Okafor | Power user. Owns a domain, uses IMAP with an app password, exports the checklist. Lives in Europe/Berlin. | `tomas.okafor@gmail.test` | `tomas@okafor.example.org`, alias `mail@okafor.example.org` | AI off. The D16 states have AI on, and the D22 states and `gmail-guide-assistant-claude` also have Claude as the model, through the Claude stub. |
 | Ines Varga | Nearly empty account: a few messages, no contacts, no calendar. | `ines.varga@gmail.test` | `ines.varga@newmail.example.net` | AI off |
 | Dariusz Wren | Very large account, used for stress runs only. Lives in America/New_York. | `dariusz.wren@gmail.test` | `dariusz.wren@newmail.example.net` | AI off |
 

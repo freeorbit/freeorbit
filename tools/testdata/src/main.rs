@@ -180,8 +180,13 @@ fn run(args: &[String]) -> Result<(), String> {
         },
         Some("route") => {
             let plugin_id = args.get(1).ok_or(USAGE)?;
-            let ids = args.get(2).ok_or(USAGE)?;
-            route(plugin_id, ids)
+            // Every argument after the plugin, so `GM-01 GM-02` and `GM-01,GM-02` both work.
+            let ids = args
+                .get(2..)
+                .filter(|rest| !rest.is_empty())
+                .ok_or(USAGE)?
+                .join(" ");
+            route(plugin_id, &ids)
         }
         Some("index") => {
             let plugin_id = args.get(1).ok_or(USAGE)?;
@@ -189,8 +194,13 @@ fn run(args: &[String]) -> Result<(), String> {
         }
         Some("covered") => {
             let plugin_id = args.get(1).ok_or(USAGE)?;
-            let ids = args.get(2).ok_or(USAGE)?;
-            covered(plugin_id, ids)
+            // Every argument after the plugin, so `GM-01 GM-02` and `GM-01,GM-02` both work.
+            let ids = args
+                .get(2..)
+                .filter(|rest| !rest.is_empty())
+                .ok_or(USAGE)?
+                .join(" ");
+            covered(plugin_id, &ids)
         }
         _ => Err(USAGE.to_owned()),
     }

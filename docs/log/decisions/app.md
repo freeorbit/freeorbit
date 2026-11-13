@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-042 | 2026-11-13 | Core holds the Claude client in ai/claude.rs and offers plugins a fixed WebTask through plugin-api; the key never reaches a plugin. | Core holds every key today, and a later plugin can reuse the task. Ken, 2026-11-13. | active |
 | D-APP-041 | 2026-11-13 | A plugin's fixed request may use Claude's own web search and page reading, never chat, as an exception to APP-32; what is sent stays fixed. | About $0.05 to $0.10 a service with no tool server; checks and the user's review answer a misleading page. Ken, 2026-11-13. | active |
 | D-APP-040 | 2026-11-13 | Claude is a named cloud model (APP-44), the one exception to D-ST-047's no-vendor list: an API key in the system keychain, the APP-14 confirmation, and spend counted from Claude's replies. | Claude's web search and page reading need its own Messages API, which an OpenAI-compatible setup cannot reach. Ken, 2026-11-13. | active |
 | D-APP-039 | 2026-11-12 | tools/testdata keeps its name and place (Q-098). | Its name says what most of it is, and the test-data process, skills, kit config, and every fixture path name it. Ken, structure Step 6, 2026-11-12. | active |

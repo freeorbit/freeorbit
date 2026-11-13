@@ -249,6 +249,20 @@ A cloud model is a second opt-in with its own confirmation for each address (APP
 - **Confirmed only.** Core refuses a cloud model the user has not confirmed.
 - **Switching.** A chat moved to a cloud model, or to another address, sends none of its earlier lines.
 
+Claude is the one named cloud model (APP-44, D-APP-040), in `crates/core/src/ai/claude.rs` (D-APP-042), beside the OpenAI-compatible one. Settings > Assistant has its own group. Added 2026-11-13, built in chunk 37a.
+
+- **API.** The Messages API at `https://api.anthropic.com/v1/messages`, by plain HTTPS with `reqwest`, since Anthropic has no Rust SDK. Core pins the model id and the API version, and sends the app's name. The address is fixed in the code, never a setting, and a stand-in replaces it only in a test build (`tools/testdata`).
+- **Key.** In the keychain under core's own entry, as the cloud key is. A plugin never sees it. Connect asks the APP-14 confirmation plus a line on web tools, then sends one fixed test message.
+- **Chat.** Claude can be the model in the panel, like any cloud model, with no tools.
+- **Web task.** A plugin asks core for one fixed request through the plugin API (`WebTask` in `crates/plugin-api`). D-APP-041 allows it only here.
+  - The plugin gives a fixed system prompt, its data as one marked block, a reply schema, and the web limits: how many searches and fetches, and the domains a fetch may reach.
+  - Core adds Claude's `web_search` and `web_fetch` server tools with those limits, asks for the schema with structured outputs, and caches the fixed system prompt.
+  - Core returns the reply, the addresses Claude fetched, and the usage. The plugin checks the reply; core never stores it.
+  - A task runs as a job with its own cancel. Core runs at most 3 at once for a plugin.
+  - A refusal, an API error, or a usage limit ends the task with Claude's own words, without the key. Core retries nothing that costs money. The server-side fallback (`fallbacks: "default"`) is on, so a refused request is answered by the fallback model, and the task says which model answered.
+- **Spend.** Core works out each task's cost from Claude's usage numbers and the price table in `claude.rs`, the web search fee included, and keeps a total per month in the app database. Settings shows it and says the Claude console is the true bill. The table changes only with an app update.
+- **To check at 37a's start, with one real call:** that structured outputs and the web tools work in one request on the pinned model, the web search fee, and that the fetched addresses can be read from the reply.
+
 A plugin's AI actions are declared in its manifest and built through the plugin API. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
 
 The runner, the model downloads, and the panel are all in the app. A plugin ships none of them. The panel, plugin instructions, model switching, recommendations, and conversations are built. A plugin's tools arrived with chunk 20d, and the user's own tool comes with 20e.
@@ -275,7 +289,7 @@ The runner, the model downloads, and the panel are all in the app. A plugin ship
 
 These stay in [open-questions.md](../log/open-questions.md), with the reason:
 
-- Which cloud providers get a first-party opt-in.
+- Which cloud providers get a first-party opt-in besides Claude (D-APP-040).
 - What the assistant may see from a plugin beyond a pressed control's fields. (Q-063)
 - The license, and how community plugins are signed, reviewed, and revoked. (Q-075)
 

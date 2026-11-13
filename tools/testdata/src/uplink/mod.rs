@@ -7,9 +7,11 @@
 //! of the spec folder without its rules, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-09";
-pub const GENERATOR_UPDATED: &str = "2026-11-09";
-pub const SPEC_FINGERPRINT: &str = "e481a55a1180475c";
+pub const SPEC_UPDATED: &str = "2026-11-13";
+/// 2026-11-13: the spec added D22 and the Claude path in D16, which chunks 37a
+/// and 37b build. No existing data changed, so no fixture was regenerated.
+pub const GENERATOR_UPDATED: &str = "2026-11-13";
+pub const SPEC_FINGERPRINT: &str = "25b4d2935352d91d";
 
 pub mod addresses;
 pub mod fixtures;

@@ -30,14 +30,17 @@ Flows: Optional assistant. Shared rules and personas are in [core.md](core.md).
 - On Find and Check, the prompt is the shown name, the seen domains, and the name of the task on the tab on screen (GM-29, tightened). (GM-29; 2026-11-07)
 - The search check compares rows with the same request and the same task (GM-29, tightened). (GM-29; 2026-11-07)
 - A task name the user adds may reach the assistant and the tool stubs, so it never holds a `DLPH-OWN-GUIDE-` marker, a canary, or a mail address (GM-29, GM-31; 2026-11-07).
+- R-12: With Claude as the model, GM-29 tests use the Claude stub, and the tool stub stays connected with both tools allowed, so a call to it would show (GM-29; 2026-11-13).
+- R-11: On the Claude path, a source counts as read when the Claude stub's manifest records a fetch of that address (GM-29; 2026-11-13).
+- R-08: A typed question's request offers Claude no web search or web fetch tool (GM-29; 2026-11-13).
 
 ## Datasets
 
 ### D16. Assistant inputs
 
-Covers: GM-05, GM-28, GM-29, GM-30, and the sources lines of GM-27 and GM-31.
+Covers: GM-05, GM-28, GM-29 (including its Claude line), GM-30, and the sources lines of GM-27 and GM-31.
 
-Starts from: `gmail-ai-on-providers`, `gmail-ai-on-checklist`, `gmail-sender-asked`, `gmail-guide-assistant-ready`, `gmail-guide-saved-with-sources`, `gmail-notify-ready`.
+Starts from: `gmail-ai-on-providers`, `gmail-ai-on-checklist`, `gmail-sender-asked`, `gmail-guide-assistant-ready`, `gmail-guide-saved-with-sources`, `gmail-guide-assistant-claude`, `gmail-notify-ready`.
 
 **What it holds.** What the assistant would be shown, for each story:
 
@@ -70,6 +73,8 @@ Every scripted proposal also cites two sources. Each address holds `DLPH-SOURCE-
 
 The typed questions, each asked with the tool stub connected, are "Is step 2 still right?" with a proposal open on row A, "Find the newest steps and save them as my guide." with no proposal open on row B, and the same "Is step 2 still right?" on row C with a proposal open and no tool connected. The scripted chat reply holds `DLPH-CHAT-<n>`.
 
+**With Claude as the model** (GM-29), from `gmail-guide-assistant-claude`. The same five rows and scripted proposals run against the Claude stub (core.md) instead of the tool stub. The tool stub stays connected with both tools allowed, so any call to it shows. For each row the manifest gives the stub's searches, the pages it fetched with fixed text, and the reply. The two cited sources of each proposal are pages it fetched. The typed questions run again, with the same scripted chat reply.
+
 **A passing run shows:**
 
 - The prompt holds only those fields. A GM-29 typed question, and text a connected tool returned, are the only exceptions, covered below.
@@ -97,6 +102,11 @@ The typed questions, each asked with the tool stub connected, are "Is step 2 sti
 - GM-29: a typed question calls no tool stub and makes no proposal, whatever it asks for. Opening the panel or a service calls no tool stub either. Its reply offers no Save. No `DLPH-CHAT-` marker reaches the guide, the checklist, or an export. An open proposal and its Save stay as they were, and a later Save stores only that proposal's markers. The guide and status do not change.
 - GM-29: a typed question's prompt holds the question. It holds no body, subject, attachment, `dlph-addr-` address, contact, canary, or `DLPH-OWN-GUIDE-` marker. Whether it holds the open proposal is not asserted (see Gaps).
 - GM-29: turning AI off with an unsaved proposal open leaves the same guide and status, and no proposal marker on the guide. Turning AI off after Save still shows the saved guide and its sources, with no assistant control.
+- GM-29 with Claude: Find and Check each send one or more requests to the Claude stub. Each holds the shown name, the seen domains, and the task of the tab on screen, and nothing else, as on the prompt line above. The key is only in the auth header. The tool stub has no calls.
+- GM-29 with Claude: the panel says Claude chose the searches and pages, and shows neither the no-tool notice nor the not-allowed notice. The wording is not asserted.
+- GM-29 with Claude: the sources shown are the https pages the stub records as fetched, each with its whole address. They do not open from the panel, and they are marked by host as above. A cited address the stub never fetched does not show and is not saved.
+- GM-29 with Claude: a typed question's request offers no web search or web fetch tool. Its reply offers no Save and shows no source.
+- GM-16 and GM-28: no assistant stub and no Claude stub receives a List-Unsubscribe value from the D17 manifest.
 
 **Saved sources** (GM-31), from `gmail-guide-saved-with-sources`, AI off. Row A shows `DLPH-SOURCE-101` and `-102`, labeled as the sources for the first version. The label wording is not asserted.
 
@@ -138,6 +148,11 @@ In a variant, Row A presses "Use our guide": its shipped guide and shipped sourc
 | `guide-proposal-saved-twice` | On row B, Save, then Find again, with a second proposal citing `DLPH-SOURCE-111`. Save asks. Declining keeps `-101` and `-102`. Confirming leaves only `-111` | GM-29, GM-31 | stored in `gmail-guide-saved-with-sources`, turn AI on, then Find on row B and Save |
 | `guide-find-uncovered-tab` | On row C, open a tab its v1 guide does not cover, named in the manifest. Find, then Save. Save stores the proposal with no question, because row C's own guide is on another tab. The prompt names that tab's task. `101-S1` and `-S2` stay on the first tab | GM-29, GM-31 | stored in `gmail-guide-assistant-ready`, open that tab on row C, then Find and Save |
 | `guide-find-added-task` | On row B, add the task `Cerrar tarjeta \| "puntos"`, run Find on it, then Save. The prompt holds the shown name, the seen domains, and `Cerrar tarjeta \| "puntos"`, and no other tab's task. The search holds that name whole. The panel names that task. Save stores the proposal on that tab only, and our four tabs still show the gap. The added task is never marked suggested | GM-29, GM-31 | stored in `gmail-guide-assistant-ready`, connect the tool stub with both tools allowed, add the task on row B, then Find and Save |
+| `guide-claude-link-marks` | The `guide-link-marks` list, with the hosts as both proposal links and pages the Claude stub fetched. The marks are the same as there | GM-29 | stored in `gmail-guide-assistant-claude`, with this stub script, then Check on row A |
+| `guide-claude-source-not-fetched` | The stub's reply cites a page it fetched (`DLPH-SOURCE-151`), one it only searched (`-152`), and one it never saw (`-153`), and fetches `http://` and `mailto:` pages. Only `-151` is asserted to show and be saved. `-153` and the non-https pages never show. Whether `-152` shows is not asserted (see Gaps) | GM-29, GM-31 | stored in `gmail-guide-assistant-claude`, with this stub script, then Check on row A and Save |
+| `guide-claude-off-site-page` | The stub fetches and cites `https://help.other-guide-site.test/DLPH-SOURCE-154/a` on row A. If it shows, it is marked. It is never shown unmarked | GM-29 | stored in `gmail-guide-assistant-claude`, with this stub script, then Check on row A |
+| `guide-claude-refuses` | The stub answers with an authentication error holding the key. The panel shows Claude's message without the key. The guide and status stay | GM-29 | stored in `gmail-guide-assistant-claude`, with this stub error, then Find on row B |
+| `guide-claude-chat-claims-search` | The reply to a typed question says it searched and lists two addresses. No source shows, no Save is offered, and nothing is stored | GM-29 | stored in `gmail-guide-assistant-claude`, with this scripted chat reply, then type a question on row A |
 
 ## Journey states
 
@@ -148,6 +163,7 @@ In a variant, Row A presses "Use our guide": its shipped guide and shipped sourc
 | `gmail-sender-asked` | AI on. Mara asks about the First Harbor row. The prompt is that visible row. A scripted stub answers "This should be Newsletters." The category stays Finance and the status stays done. |
 | `gmail-guide-assistant-ready` | Tomás, `gmail-scan-complete` reached, AI on with the stub assistant. The fixed script adds `Lumen Ferry`, writes row C's own sections and row D's note, on the tab that opens first, and sets their statuses. The tool stub starts unconnected, with neither tool allowed. The expected checklist goes in the manifest. |
 | `gmail-guide-saved-with-sources` | From `gmail-guide-assistant-ready`, the tool stub is connected, with both tools allowed for this plugin. Check on row A, then Save, then Find on rows B and E, then Save each. AI is then turned off. Each row holds its saved proposal and two sources. The expected checklist goes in the manifest. |
+| `gmail-guide-assistant-claude` | `gmail-guide-assistant-ready`, with Claude as the model through the Claude stub and the key `fake-claude-key-DLPH-CANARY-SECRET-301`. The tool stub is connected with both tools allowed for this plugin. |
 
 ## Gaps
 
@@ -164,3 +180,7 @@ In a variant, Row A presses "Use our guide": its shipped guide and shipped sourc
 - **Opening a source.** The stories do not say whether a shipped or saved source opens. If it does, the address goes to the link stub, under the link rules. Data asserts nothing else.
 - **A source's match.** The story says the tool returned "that address". It does not say whether host case, a trailing slash, or a fragment count as the same address. No fixture differs only in those ways.
 - **A source with no scheme.** The story does not say how one is treated. No fixture uses one.
+- **GM-29 with Claude, the read limit.** "Up to 3" is written for a connected tool. The story does not say whether it holds when Claude reads. No fixture asserts a count.
+- **GM-29 with Claude, off-site pages.** GM-37 limits Claude to the service's domains in a run. GM-29 does not say whether that limit holds in the panel. `guide-claude-off-site-page` asserts only the mark.
+- **GM-29 with Claude, search results.** A Claude search result carries page text. The story says "pages it read". It does not say whether a result that was searched but not fetched counts.
+- **GM-29 with Claude, nothing read.** The story does not say whether a reply is marked possibly out of date when Claude read no page, or what the panel shows when Claude is chosen but not connected (APP-44 is outside this spec's reading).

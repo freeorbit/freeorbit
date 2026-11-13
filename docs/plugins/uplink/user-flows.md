@@ -230,7 +230,7 @@ flowchart TD
 
 ## Find guides in bulk
 
-Only when AI is on and Claude is connected (APP-44). Covers GM-35 to GM-40, added 2026-11-13. The three cases are one tab: a first import lands on Find new, guides that may be stale are in Check existing, and new guides wait in Review while they already show on their service. What is sent for each service is its name, its domains, and the task names. The run stops at the cap, and nothing retries on its own.
+Only when AI is on and Claude is connected (APP-44). Covers GM-35 to GM-41, added 2026-11-13. The three cases are one tab: a first import lands on Find new, guides that may be stale are in Check existing, and new guides wait in Review while they already show on their service. What is sent for each service is its name, its domains, and the task names. The run stops at the cap, and nothing retries on its own.
 
 ```mermaid
 flowchart TD
