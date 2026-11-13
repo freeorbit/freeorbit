@@ -1,0 +1,82 @@
+{
+  "dataset": "D28",
+  "folders": [
+    "INBOX",
+    "[Gmail]/All Mail",
+    "[Gmail]/Sent Mail",
+    "[Gmail]/Drafts",
+    "[Gmail]/Spam",
+    "[Gmail]/Trash",
+    "[Gmail]/Starred",
+    "[Gmail]/Important"
+  ],
+  "small": [
+    {
+      "folder": "INBOX",
+      "messages": 583
+    },
+    {
+      "folder": "[Gmail]/All Mail",
+      "messages": 586
+    },
+    {
+      "folder": "[Gmail]/Sent Mail",
+      "messages": 0
+    },
+    {
+      "folder": "[Gmail]/Drafts",
+      "messages": 3
+    },
+    {
+      "folder": "[Gmail]/Spam",
+      "messages": 14
+    },
+    {
+      "folder": "[Gmail]/Trash",
+      "messages": 19
+    },
+    {
+      "folder": "[Gmail]/Starred",
+      "messages": 0
+    },
+    {
+      "folder": "[Gmail]/Important",
+      "messages": 0
+    }
+  ],
+  "tiny": [
+    {
+      "folder": "INBOX",
+      "messages": 157
+    },
+    {
+      "folder": "[Gmail]/All Mail",
+      "messages": 157
+    },
+    {
+      "folder": "[Gmail]/Sent Mail",
+      "messages": 0
+    },
+    {
+      "folder": "[Gmail]/Drafts",
+      "messages": 0
+    },
+    {
+      "folder": "[Gmail]/Spam",
+      "messages": 0
+    },
+    {
+      "folder": "[Gmail]/Trash",
+      "messages": 0
+    },
+    {
+      "folder": "[Gmail]/Starred",
+      "messages": 0
+    },
+    {
+      "folder": "[Gmail]/Important",
+      "messages": 0
+    }
+  ],
+  "user": "tomas.okafor@gmail.test"
+}

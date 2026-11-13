@@ -254,8 +254,14 @@ fn extra_subjects(category: &str) -> &'static [&'static str] {
 pub fn extras(count: usize) -> Vec<Service> {
     let mut out = Vec::with_capacity(count);
     let mut newsletter_task = false;
+    let pairs = FIRST.len() * SECOND.len();
     for i in 0..count {
-        let name = format!("{} {}", FIRST[i % FIRST.len()], SECOND[i / FIRST.len()]);
+        // Past every pair of words, `large` and `huge` number the names.
+        let j = i % pairs;
+        let mut name = format!("{} {}", FIRST[j % FIRST.len()], SECOND[j / FIRST.len()]);
+        if i >= pairs {
+            name.push_str(&format!(" {}", i / pairs + 1));
+        }
         let slug = name.to_lowercase().replace(' ', "-");
         let category = CATEGORIES[i % CATEGORIES.len()];
         let guide = category != "unsorted" && (i + i / CATEGORIES.len()).is_multiple_of(3);

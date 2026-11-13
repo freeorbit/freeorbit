@@ -1,0 +1,12 @@
+{
+  "dataset": "D28 small",
+  "expect": "No connection; the stand-in log shows no LOGIN or AUTHENTICATE (R-98)",
+  "fixture": "imapgate-plaintext",
+  "greenmail_today": "played by GreenMail's plain port, but only when the app takes it as imap.gmail.com and not as a loopback server",
+  "password": "DLPH-D28-CANARY-APPPW-1",
+  "stand_in": {
+    "tls": "none: plain IMAP on 143 with no STARTTLS, named imap.gmail.com"
+  },
+  "state": "gmail-imap-offered",
+  "user": "tomas.okafor@gmail.test"
+}

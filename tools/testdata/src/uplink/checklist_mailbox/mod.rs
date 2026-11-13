@@ -34,13 +34,28 @@ pub enum Profile {
     Tiny,
     Small,
     Typical,
+    /// D27's `large`: core.md's 600 services and 60,000 messages.
+    Large,
+    /// D27's opt-in `huge`: 1,500 services and 250,000 messages.
+    Huge,
 }
 
 impl Profile {
+    /// The profiles quick enough for every test run.
     pub const ALL: [Profile; 3] = [Profile::Tiny, Profile::Small, Profile::Typical];
+    /// Every profile, the slow ones too.
+    pub const EVERY: [Profile; 5] = [
+        Profile::Tiny,
+        Profile::Small,
+        Profile::Typical,
+        Profile::Large,
+        Profile::Huge,
+    ];
 
     pub fn parse(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|profile| profile.name() == name)
+        Self::EVERY
+            .into_iter()
+            .find(|profile| profile.name() == name)
     }
 
     pub fn name(self) -> &'static str {
@@ -48,6 +63,8 @@ impl Profile {
             Self::Tiny => "tiny",
             Self::Small => "small",
             Self::Typical => "typical",
+            Self::Large => "large",
+            Self::Huge => "huge",
         }
     }
 
@@ -57,6 +74,18 @@ impl Profile {
             Self::Tiny => 12,
             Self::Small => 40,
             Self::Typical => 180,
+            Self::Large => 600,
+            Self::Huge => 1_500,
+        }
+    }
+
+    /// The message count core.md gives `large` and `huge`. The other
+    /// profiles take each service's seeded count of 3 to 30.
+    pub fn fixed_messages(self) -> Option<usize> {
+        match self {
+            Self::Large => Some(60_000),
+            Self::Huge => Some(250_000),
+            _ => None,
         }
     }
 
@@ -73,15 +102,28 @@ pub fn services(profile: Profile) -> Vec<Service> {
     all
 }
 
-/// The profile's messages, in the order the mbox holds them.
+/// The profile's messages, in the order the mbox holds them. In `large`
+/// and `huge`, S1 to S11 keep their seeded counts and the extras share the
+/// rest of core.md's total evenly.
 pub(crate) fn messages(profile: Profile, seed: u64) -> Vec<Message> {
+    let all = services(profile);
     let mut out = Vec::new();
-    for service in services(profile) {
+    for service in all.iter().filter(|s| s.number <= 12) {
         if service.hosts.is_empty() {
             continue;
         }
         let mut rng = Rng::new(seed ^ (u64::from(service.number) << 20));
-        out.extend(messages::for_service(&service, &mut rng));
+        out.extend(messages::for_service(service, &mut rng, None));
+    }
+    let extras: Vec<&Service> = all.iter().filter(|s| s.number > 100).collect();
+    let share = profile.fixed_messages().map(|total| {
+        let left = total.saturating_sub(out.len());
+        (left / extras.len().max(1), left % extras.len().max(1))
+    });
+    for (i, service) in extras.into_iter().enumerate() {
+        let mut rng = Rng::new(seed ^ (u64::from(service.number) << 20));
+        let count = share.map(|(each, extra)| (each + usize::from(i < extra)) as u32);
+        out.extend(messages::for_service(service, &mut rng, count));
     }
     out
 }

@@ -22,3 +22,4 @@ The app reads the shipped catalog (R-89), so only real-domain services show our 
 | S5 Etsy | Change email with steps | GM-16, GM-29, GM-31 |
 | S9 Facebook | Other emails as one line with its link, and a task not covered | GM-16 |
 | S10 GitHub | Other emails, and a task not covered | GM-16 |
+| S12 Spotify | Any guide, matched by name | GM-32 |

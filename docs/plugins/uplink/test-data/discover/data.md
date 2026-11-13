@@ -1,0 +1,39 @@
+# Discover and categorize: data
+
+### D29. Scan-rules mailbox
+
+Covers: GM-13, GM-14, GM-15, GM-32
+Starts from: `gmail-prepare-started`
+
+| Item | Value |
+| --- | --- |
+| Seed | `20261028` |
+| Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney (R-67) |
+| Mail | D23 `tiny` (S1 to S11, with one subscription mail added to S5) plus F1 to F11 below, in one Takeout |
+| Profiles | `tiny`: 22 rows; `small` adds D23 `small`'s extras; `large` for progress and pause |
+| Catalog | The shipped catalog in the app, which only S1, S5, S9, and S10 hit (R-89, R-90); fixture v1 and v2 in unit runs (R-41, R-105) |
+| Markers | `DLPH-D29-`; a canary in every subject, address, and body (R-21, R-101) |
+| Checked in | [scan.md](scan.md), [scan-faults.md](scan-faults.md), [groups.md](groups.md), [add.md](add.md) |
+
+| # | Domains | Mail | Kinds | Category | Proves |
+| --- | --- | --- | --- | --- | --- |
+| F1 | `ledgerline.test` | 9 statements, 2010 to 2026 | statement | Finance | Kind rule; year at the Sydney edge |
+| F2 | `parcelpost.test` via `sendgrid.net` | 7 order and shipping | order, shipping | Shopping | Platform is not a row (R-104) |
+| F3 | `tunebox.test`, `billing.tunebox.test`, `news.tunebox.test` | 12 subscription | subscription | Subscriptions | Subdomains are one row |
+| F4 | `riverside-gazette.test` via `blastmail.test` | 20 with List-Id and List-Unsubscribe | list headers | Newsletters | Unknown platform; list rule |
+| F5 | `mixed-signals.test` | 2 invoices, 2 orders | invoice, order | Unsorted | Kinds that disagree |
+| F6 | `welcomely.test` | 6: sign-up, welcome, verify, password | those four | Unsorted | No category from these |
+| F7 | `quietco.test` | 3, "invoice" only in bodies | repetition | Unsorted | Row by repetition; body unread (R-103) |
+| F8 | `harbourview-lettings.test` | 1 sent by Mara | you wrote | Unsorted | Row from sent mail |
+| F9 | `kindred-savings.test` | 4 statements, welcome, password | statement and two | Finance | Neutral kinds do not conflict |
+| F10 | `chorus.test` | 5 with Gmail's Social label | repetition | Unsorted | Social only from catalog or user |
+| F11 | `brightcart.test` | 2 receipts with list headers | receipt, list headers | Unsorted | Shopping against Newsletters |
+
+Not rows:
+
+- one mail from Ada Brennan at `example.com`, with no kind;
+- 3 mails Mara sent to Zoë at `example.org`, a personal mailbox host, so no row;
+- one "Re: dinner" mail from Moonbeam at `example.net`;
+- one mail from Mara to herself.
+
+F1's oldest mail is at 2009-12-31T14:00Z, which is 2010 in Sydney.

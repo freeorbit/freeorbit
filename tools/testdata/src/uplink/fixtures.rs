@@ -51,6 +51,25 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `asst-seven-results.toml`, `asst-page-injection.toml`, `asst-no-domain-find.toml` | D24 stand-in scripts for Find and Check: 7 https results, a page that gives orders, and Find on S12 with no domains. GM-29. |
 | `asst-userinfo-link.toml`, `asst-lookalike-link.toml`, `asst-subdomain-port.toml`, `asst-mixed-schemes.toml` | D24 stand-in scripts whose S4 proposal links have userinfo, a lookalike host, a subdomain and a port, or other schemes. GM-29. |
 | `asst-unread-source.toml`, `asst-huge-reply.toml`, `asst-reply-at-limit.toml`, `asst-save-restart.toml` | D24 stand-in scripts: a source never read, a reply of 256 KB plus one byte and one of exactly 256 KB (R-92), each of 500 steps, and the reply saved on S2 when the app closes during Save. GM-29, GM-31. |
+| `arc-two-exports/` | D27 `small` in 2 parts stamped 20261028T000000Z, and `tiny` in 3 parts stamped 20261113T000000Z, in one folder. Picking the first 001 joins only its own stamp's parts. GM-01, R-95. |
+| `arc-truncated.zip` | D27 `small` cut at 60%, its central directory gone. Fails with a reason; nothing kept. GM-01. |
+| `arc-crc-bad.zip` | D27 `small` with the mbox entry's CRC-32 flipped. Fails with a reason; nothing kept. GM-01. |
+| `arc-empty-part/` | D27 `small` in 3 parts, part 002 of 0 bytes. Fails, naming that part. GM-01, R-95. |
+| `arc-not-takeout.zip` | A zip of three photos, with no `Takeout/` folder. Fails with a reason. GM-01. |
+| `arc-no-mail.zip` | A Takeout with Contacts and Drive, no Mail. A summary with zero mail that says mail is missing. GM-01, GM-02. |
+| `arc-path-escape.zip` | D27 `small` plus `../../escape.mbox`, an absolute path, and a symlink out. Nothing written outside the app home. GM-01. |
+| `arc-bomb.zip` | D27 `small` plus a mail entry of about 40 KB that inflates to 40 MB. One deflate stream cannot pass about 1,000 to 1, so the spec's 50 GB is not reached. GM-01. |
+| `arc-foreign-names.zip` | D27 `small` with German folder and file names, placeholders until a shape check. Same summary as the English. GM-01, R-66. |
+| `arc-from-lines.zip` | D27 `small` with `>From ` and `>>From ` lines in every tenth body. Count equals the manifest. GM-01, R-45. |
+| `arc-charset-mix.zip` | D27 `tiny` with core.md's charset shares in the bodies, 1% mislabeled. Count equals the manifest. GM-01, R-46. |
+| `arc-cancel-late.json`, `arc-pick-again.json`, `arc-read-only.json` | The steps over D27 `large`, `small` picked twice, and `small` in a read-only folder; the data is D27 itself. GM-01. |
+| `imapgate-*.json` | D28 stand-in scripts: an untrusted certificate, plaintext only, a BYE at 40%, a changed UIDVALIDITY, modified UTF-7 and `[Google Mail]` names, and `NO [UNAVAILABLE]` with markup. Each says what GreenMail plays today. GM-26. |
+| `d28-folders.json` | The folders and counts D28's stand-in serves, for `tiny` and `small`. GM-26. |
+| `sweep-*.zip` | D29 `tiny` with the scan faults of `discover/scan-faults.md` added: encoded and foreign kind words, a display-name spoof, a confusable domain, a shared suffix, a platform alone, missing and obsolete headers, bad dates, the year edge in New York time, a duplicate Message-ID, 1 MB of headers, raw 8-bit headers, a truncated last message, Mara's own mail, a sent mail with Cc and Bcc, each list header alone, and a Promotions label alone. GM-13. |
+| `sweep-kill-resume.json` | The steps for a hard quit at half of `gmail-discover-paused`. GM-13. |
+| `sweep-catalog-address/` | Fixture catalog v1's S3 file listing `notices@govmail-shared.test`, read by a unit test. GM-13, GM-14. |
+
+D27 `large` (`arc-cancel-late`), D29 `large` (`sweep-big-org`), and the 4.5 GB `arc-zip64` are not stored: `generate uplink d27-large`, `d29-large`, and `d27-zip64` write them.
 
 An archive over 4 GB is not stored here. `takeout-zip64.zip` forces the zip64 record on a small file instead.
 
@@ -129,6 +148,8 @@ Hi\n"
     providers::write_fixtures(dir)?;
     super::updates::fixtures::write_fixtures(dir)?;
     super::ask::fixtures::write_fixtures(dir)?;
+    super::assess::fixtures::write_fixtures(dir)?;
+    super::discover::fixtures::write_fixtures(dir)?;
     write_file(&dir.join("README.md"), FIXTURE_README.as_bytes())?;
     Ok(())
 }
@@ -294,6 +315,8 @@ mod tests {
         ]
         .into_iter()
         .chain(super::super::updates::fixtures::FILES.iter().copied())
+        .chain(super::super::assess::fixtures::FILES.iter().copied())
+        .chain(super::super::discover::fixtures::FILES.iter().copied())
         .chain(
             super::super::ask::fixtures::scripts()
                 .into_iter()

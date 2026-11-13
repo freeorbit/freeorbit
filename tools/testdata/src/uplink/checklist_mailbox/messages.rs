@@ -77,12 +77,14 @@ fn link_dates(host: &str) -> Vec<(Stamp, Option<String>)> {
     ]
 }
 
-/// One service's messages, with its four canaries (R-21).
-pub(crate) fn for_service(service: &Service, rng: &mut Rng) -> Vec<Message> {
+/// One service's messages, with its four canaries (R-21). `count` sets how
+/// many, for `large` and `huge`; otherwise the seed picks 3 to 30.
+pub(crate) fn for_service(service: &Service, rng: &mut Rng, count: Option<u32>) -> Vec<Message> {
     let n = service.number;
-    let count = match service.style {
-        Style::LinkDates => 5 + rng.below(10) as u32,
-        _ => rng.between(3, 30) as u32,
+    let count = match (count, service.style) {
+        (Some(count), _) => count,
+        (None, Style::LinkDates) => 5 + rng.below(10) as u32,
+        (None, _) => rng.between(3, 30) as u32,
     };
     let planted = match service.style {
         Style::LinkDates => link_dates(&service.hosts[0]),

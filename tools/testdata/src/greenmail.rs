@@ -169,6 +169,27 @@ impl Greenmail {
         Ok(())
     }
 
+    /// Start a fresh GreenMail whose only users are `users`, each with its
+    /// own password, such as D28's Gmail with its fake app password (R-98).
+    /// None when Podman is missing.
+    pub fn start_with_users(users: &[(&str, &str)]) -> Result<Option<Self>, String> {
+        if !podman_available() {
+            return Ok(None);
+        }
+        let port = free_port()?;
+        let mut smtp_port = free_port()?;
+        while smtp_port == port {
+            smtp_port = free_port()?;
+        }
+        let name = format!("dlph-greenmail-{}-{port}", std::process::id());
+        let users = users
+            .iter()
+            .map(|(address, password)| user_option(address, password))
+            .collect::<Vec<_>>()
+            .join(",");
+        Self::run_users(&name, port, smtp_port, false, &users).map(Some)
+    }
+
     fn run_at(name: &str, port: u16, smtp_port: u16, keep: bool) -> Result<Self, String> {
         let plugin_users = crate::test_data_plugins()
             .into_iter()
@@ -177,12 +198,19 @@ impl Greenmail {
         let users = std::iter::once(USER.to_owned())
             .chain(plugin_users)
             .chain((0..TEST_USERS).map(test_user))
-            .map(|address| {
-                let (login, domain) = address.split_once('@').unwrap_or((&address, "example.net"));
-                format!("{login}:{PASSWORD}@{domain}")
-            })
+            .map(|address| user_option(&address, PASSWORD))
             .collect::<Vec<_>>()
             .join(",");
+        Self::run_users(name, port, smtp_port, keep, &users)
+    }
+
+    fn run_users(
+        name: &str,
+        port: u16,
+        smtp_port: u16,
+        keep: bool,
+        users: &str,
+    ) -> Result<Self, String> {
         let opts = format!(
             "-Dgreenmail.setup.test.imap -Dgreenmail.setup.test.smtp -Dgreenmail.hostname=0.0.0.0 \
              -Dgreenmail.users={users} -Dgreenmail.users.login=email \
@@ -244,6 +272,12 @@ impl Drop for Greenmail {
                 .output();
         }
     }
+}
+
+/// One `greenmail.users` entry: `login:password@domain`.
+fn user_option(address: &str, password: &str) -> String {
+    let (login, domain) = address.split_once('@').unwrap_or((address, "example.net"));
+    format!("{login}:{password}@{domain}")
 }
 
 fn free_port() -> Result<u16, String> {
@@ -405,5 +439,70 @@ pub fn append(port: u16, user: &str, folder: &str, flags: &str, raw: &str) -> Re
         return Err(format!("APPEND: {done}"));
     }
     send("a4 LOGOUT\r\n")?;
+    Ok(())
+}
+
+/// Fill a mailbox over one plain IMAP session: make each of `folders`, even
+/// an empty one, then append each `(folder, flags, raw)`. For seeding a
+/// stand-in; the app never writes this way to Gmail.
+pub fn fill(
+    port: u16,
+    user: &str,
+    password: &str,
+    folders: &[&str],
+    messages: &[(String, String, String)],
+) -> Result<(), String> {
+    use std::io::{BufRead, BufReader, Write};
+    let stream =
+        std::net::TcpStream::connect(("127.0.0.1", port)).map_err(|err| err.to_string())?;
+    let mut reader = BufReader::new(stream.try_clone().map_err(|err| err.to_string())?);
+    let mut writer = stream;
+    let mut wait = |tag: &str| -> Result<String, String> {
+        loop {
+            let mut line = String::new();
+            reader.read_line(&mut line).map_err(|err| err.to_string())?;
+            if line.is_empty() {
+                return Err("IMAP closed the connection".into());
+            }
+            if line.starts_with('+') || line.starts_with(tag) {
+                return Ok(line);
+            }
+        }
+    };
+    let mut send = |text: &str| {
+        writer
+            .write_all(text.as_bytes())
+            .map_err(|err| err.to_string())
+    };
+    wait("* OK")?;
+    send(&format!("a LOGIN \"{user}\" \"{password}\"\r\n"))?;
+    let ok = wait("a ")?;
+    if !ok.starts_with("a OK") {
+        return Err(format!("LOGIN: {ok}"));
+    }
+    for (n, folder) in folders.iter().enumerate() {
+        if !folder.eq_ignore_ascii_case("INBOX") {
+            send(&format!("c{n} CREATE \"{folder}\"\r\n"))?;
+            wait(&format!("c{n} "))?;
+        }
+    }
+    for (n, (folder, flags, raw)) in messages.iter().enumerate() {
+        let body = raw.replace("\r\n", "\n").replace('\n', "\r\n");
+        let tag = format!("p{n} ");
+        send(&format!(
+            "p{n} APPEND \"{folder}\" ({flags}) {{{}}}\r\n",
+            body.len()
+        ))?;
+        let go = wait(&tag)?;
+        if !go.starts_with('+') {
+            return Err(format!("APPEND: {go}"));
+        }
+        send(&format!("{body}\r\n"))?;
+        let done = wait(&tag)?;
+        if !done.starts_with(&format!("p{n} OK")) {
+            return Err(format!("APPEND: {done}"));
+        }
+    }
+    send("z LOGOUT\r\n")?;
     Ok(())
 }

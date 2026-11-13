@@ -145,14 +145,18 @@ pub fn all() -> Vec<Scenario> {
     list.extend(super::mail_server_states::all());
     list.extend(super::updates::all());
     list.extend(super::ask::all());
+    list.extend(super::assess::all());
+    list.extend(super::discover::all());
     list
 }
 
-/// The fixed today of the `gmail-updates-` and `gmail-ask-` states (R-67).
-/// The older states use the real day.
+/// The fixed today of the `gmail-updates-` and `gmail-ask-` states (R-67),
+/// and of the D27, D28, and D29 states. The older states use the real day.
 pub fn today(name: &str) -> Option<&'static str> {
-    (name.starts_with("gmail-updates-") || name.starts_with("gmail-ask-"))
-        .then_some(super::checklist_mailbox::TODAY)
+    (name.starts_with("gmail-updates-")
+        || name.starts_with("gmail-ask-")
+        || super::assess::STATE_NAMES.contains(&name))
+    .then_some(super::checklist_mailbox::TODAY)
 }
 
 pub fn fresh(core: &Core) -> Result<(), CoreError> {

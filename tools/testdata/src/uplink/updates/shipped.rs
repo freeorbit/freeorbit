@@ -1,6 +1,6 @@
 //! What the `gmail-updates-` states need from the shipped catalog (R-90,
 //! `updates/states.md` "In the app"). The app reads the shipped catalog
-//! (R-89), so a frame on S1, S5, S9, or S10 shows only what ships. The check
+//! (R-89), so a frame on S1, S5, S9, S10, or S12 shows only what ships. The check
 //! reads the catalog and never writes it (R-41).
 
 use freeorbit_core::CoreError;
@@ -18,6 +18,8 @@ pub enum Need {
     OtherEmailsOneLineWithLink,
     /// At least one task says our sources do not cover it.
     TaskNotCovered,
+    /// Any guide at all, found by the service's name (GM-32).
+    AnyGuide,
 }
 
 impl Need {
@@ -27,6 +29,7 @@ impl Need {
             Self::OtherEmails => "Other emails",
             Self::OtherEmailsOneLineWithLink => "Other emails as one line with its link",
             Self::TaskNotCovered => "a task not covered",
+            Self::AnyGuide => "any guide, matched by name",
         }
     }
 }
@@ -45,6 +48,7 @@ pub const NEEDS: &[(&str, &str, &[Need])] = &[
         "S10 GitHub",
         &[Need::OtherEmails, Need::TaskNotCovered],
     ),
+    ("spotify", "S12 Spotify", &[Need::AnyGuide]),
 ];
 
 fn has_steps(sections: &[GuideSection]) -> bool {
@@ -76,6 +80,13 @@ fn holds(service: &freeorbit_uplink::Service, need: Need) -> bool {
             .tasks
             .iter()
             .any(|(_, guide)| *guide == TaskGuide::NotCovered),
+        Need::AnyGuide => {
+            !service.sections.is_empty()
+                || service
+                    .tasks
+                    .iter()
+                    .any(|(_, guide)| matches!(guide, TaskGuide::Covered { .. }))
+        }
     }
 }
 
@@ -96,8 +107,13 @@ pub fn gaps(catalog: &Catalog) -> Vec<String> {
 
 /// Gaps the shipped catalog has today, which the owner is to decide on.
 /// The check fails on any other gap, and its test on one of these once it is
-/// fixed, so this list only shrinks.
-pub const KNOWN_GAPS: &[&str] = &["S1 Netflix: Change email with steps"];
+/// fixed, so this list only shrinks. S12 Spotify's is the one `discover/`
+/// adds (`gmail-discover-added`, R-90), kept beside Netflix's as the owner
+/// chose for that one.
+pub const KNOWN_GAPS: &[&str] = &[
+    "S1 Netflix: Change email with steps",
+    "S12 Spotify: any guide, matched by name",
+];
 
 /// Refuse to build a state when the shipped catalog lacks a need (R-90).
 pub fn check() -> Result<(), CoreError> {
@@ -148,6 +164,7 @@ mod tests {
                 "S9 Facebook: Other emails as one line with its link",
                 "S9 Facebook: a task not covered",
                 "S10 GitHub: no shipped file `github.toml`",
+                "S12 Spotify: no shipped file `spotify.toml`",
             ]
         );
     }

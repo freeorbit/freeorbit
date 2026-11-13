@@ -32,6 +32,9 @@ The rules every flow area shares. Drawn fresh on 2026-11-13 in chunk 38b; R-01 t
 | R-89 | Shipping | App screen and end-to-end runs read the shipped catalog without writing to it; fixture catalog v1 and v2 serve unit and tool runs only | GM-16, GM-29, GM-31, GM-32, GM-34 | 2026-11-13 |
 | R-90 | Shipping | A state that needs a shipped guide names the real-domain service and what its guide must have; the build fails, not the screen, when the shipped catalog lacks it | GM-16, GM-31 | 2026-11-13 |
 | R-91 | Stand-ins | In app runs, every link the user opens, a shipped guide's real https link too, goes to the link stand-in, which logs it and opens nothing | GM-16, GM-31 | 2026-11-13 |
+| R-94 | State | Each archive and part is hashed, with its modified time, before the pick and after every Assess and scan step; all must match | GM-01, GM-02, GM-13 | 2026-11-13 |
+| R-100 | Stand-ins | Assess and the scan over IMAP use read-only selects and header fetches only; the stand-in log shows no body section and no STORE, COPY, MOVE, EXPUNGE, APPEND, CREATE, DELETE, or RENAME | GM-13, GM-26 | 2026-11-13 |
+| R-101 | Data markers | D27, D28, and D29 use `DLPH-D27-`, `DLPH-D28-`, and `DLPH-D29-`; D23 mail inside them keeps `DLPH-D23-` | GM-01, GM-13, GM-26 | 2026-11-13 |
 
 ## Sources
 

@@ -21,10 +21,10 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | --- | --- | --- | --- |
 | [core.md](core.md) | Every area | none | none |
 | [formats.md](formats.md) | Every area | none | none |
-| [assess.md](assess.md) | Assess, Advanced options (the IMAP door) | D01, D02, D03, D14 | GM-01, GM-02, GM-07, GM-08, GM-09, GM-10, GM-13, GM-19, GM-26 |
+| [assess/](assess/README.md) | Assess; Advanced options (own domain and the IMAP door) | D27, D28 | GM-01, GM-02, GM-13, GM-24, GM-26 |
 | [assistant/](assistant/README.md) | Optional assistant | D24 | GM-05, GM-28, GM-29, GM-30, GM-31, GM-37 |
-| [catalog.md](catalog.md) | Discover and categorize | D04, D17, D18 | GM-02, GM-13, GM-14, GM-15, GM-18, GM-21, GM-28, GM-32 |
 | [contacts.md](contacts.md) | Notify contacts | D11 | GM-19, GM-20, GM-30 |
+| [discover/](discover/README.md) | Discover and categorize | D29 | GM-13, GM-14, GM-15, GM-26, GM-32 |
 | [forwarding.md](forwarding.md) | Forwarding and filters, Monitor stragglers | D05, D09 | GM-07, GM-11, GM-12, GM-21 |
 | [guides-tab/](guides-tab/README.md) | Find guides in bulk | D25, D26 | GM-27, GM-34, GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [move.md](move.md) | Move mail, contacts, and calendar | D06, D07, D08 | GM-07, GM-08, GM-09, GM-10, GM-12, GM-13, GM-19 |
@@ -51,6 +51,7 @@ Rules are tables with an ID and a category, in the file they belong to: [core.md
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-13, 38d.** Assess, Advanced options, and Discover and categorize drawn fresh as the `assess/` and `discover/` folders: D27 to D29 over D23, R-94 to R-106, 12 answers (D-GM-093 to D-GM-095). Built beside D01, D17, and D18, which 38d2 and 38e retire. GM-01, GM-02, GM-13 to GM-15, GM-24, GM-26, GM-32.
 - **2026-11-13, 38c2.** The screens and tests moved to D23 and D24, and D16, D19, D20, and D21 retired. Four refreshes added the no-model, ask-each-time, no-tools, and mine-over-ours states; S9 and S10 became Facebook and GitHub; R-89 to R-93 (D-GM-092). GM-05, GM-16, GM-28 to GM-31, GM-39.
 - **2026-11-13, 38c.** Guided account updates, Optional assistant, and Find guides in bulk drawn fresh as the `updates/`, `assistant/`, and `guides-tab/` folders: D23 to D26, R-67 to R-88, and 24 answers (D-GM-087 to D-GM-091). D23 and D24 are built beside D10, D16, and D19 to D21, which 38c2 retires. GM-05, GM-16 to GM-18, GM-27 to GM-31, GM-33 to GM-41.
 - **2026-11-13, later.** Chunk 38b: core.md's and formats.md's rules drawn fresh as tables, R-19 to R-66, accepted by Ken by category (D-GM-086). R-01 to R-18 retire as 38c to 38e redraw their files.

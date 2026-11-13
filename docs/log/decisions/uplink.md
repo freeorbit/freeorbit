@@ -4,6 +4,9 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-095 | 2026-11-13 | Categories go Finance, Government, Health, Subscriptions, Social, Work, Shopping, Newsletters, Unsorted; sent mail counts, ties by my order then name. App passwords lose spaces and edge blanks. | Ken accepted the 38d test-data draft's answers, 2026-11-13. | active |
+| D-GM-094 | 2026-11-13 | The scan's kind words are English only; personal mailboxes are a fixed host list; platform-only mail makes no row; undated mail adds no year; Gmail's category labels feed nothing. | Ken accepted the 38d test-data draft's answers, 2026-11-13. | active |
+| D-GM-093 | 2026-11-13 | Mailbox size is messages and bytes, Spam, Trash, and Drafts included; a missing part is brought first, and the summary names the parts read; no Mail folder gives zero mail. | Ken accepted the 38d test-data draft's answers, 2026-11-13. | active |
 | D-GM-092 | 2026-11-13 | Our guide was updated needs a newer shipped guide with changed sections. Ask each time asks per tool call; declining acts as not allowed. Replies over 256 KB are refused. | Ken accepted the 38c2 refresh's recommended answers, 2026-11-13. | active |
 | D-GM-091 | 2026-11-13 | Days compare in the user's zone; the same day 12 months back is not stale. Discarded found guides return to Find new; flagged unchecked ones stay in Review. | Ken accepted the 38c test-data draft's recommended answer, 2026-11-13. | active |
 | D-GM-090 | 2026-11-13 | Add to shipped catalog writes my category and only the guide's own link and source domains; everyday builds compile none of it. Own domains include subdomains, not unseen catalog ones. | Ken accepted the 38c test-data draft's recommended answer, 2026-11-13. | active |
