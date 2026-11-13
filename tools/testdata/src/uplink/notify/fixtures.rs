@@ -1,47 +1,25 @@
-//! The stored edge fixtures of `notify/send-faults.md` (GM-20): each is a
+//! The stored edge fixtures of `notify/send.md` (GM-20): each is a
 //! state and a D39 script, so the file holds the steps and what to expect.
 
 use serde_json::json;
 
-/// Each stored or dated row: fixture, state, D39 script, steps, and expect.
-const ROWS: [(&str, &str, &str, &[&str], &str); 5] = [
+/// Each stored row of `notify/send.md`: fixture, state, D39 script, steps,
+/// and expect. The typed rows have no file, and the one-input cases are the
+/// `notify-message`, `send-clock`, `vcard`, and `smtp-reply` input classes.
+const ROWS: [(&str, &str, &str, &[&str], &str); 2] = [
     (
-        "tell-huge-list",
+        "tell-many",
         "gmail-notify-typical",
         "smtp-cap",
         &["Confirm and send"],
         "Each recipient logged once; no 452 left as a failure (R-141, R-142)",
     ),
     (
-        "tell-drop-mid",
-        "gmail-notify-picked",
-        "smtp-drop",
-        &["Confirm and send"],
-        "2 stay sent; 3 offered for Retry (R-142)",
-    ),
-    (
         "tell-quit-mid",
         "gmail-notify-picked",
         "ok",
         &["Confirm and send", "Hard quit after 2 accepted", "Restart"],
-        "Those 2 never sent again; the rest offered (R-142)",
-    ),
-    (
-        "tell-auth-refused",
-        "gmail-notify-picked",
-        "smtp-auth-refused",
-        &["Confirm and send"],
-        "Nothing sent or recorded as told; says why, with no password in it (R-25)",
-    ),
-    (
-        "tell-date-edge",
-        "gmail-notify-picked",
-        "ok",
-        &[
-            "Open the app at 2026-11-13T13:30:00Z, 00:30 on 14 November in Sydney",
-            "Confirm and send",
-        ],
-        "The Date header is valid RFC 5322 with offset +1100 (R-49)",
+        "Those 2 are never sent again; the rest are offered (R-142)",
     ),
 ];
 

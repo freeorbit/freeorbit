@@ -230,7 +230,7 @@ fn the_export_holds_every_service_and_no_mail_canary() {
     }
 }
 
-/// `outfile-huge-note` (GM-27, R-71): a 5 MB note in every persona script.
+/// `export-text` Huge, any script (GM-27, R-71): a 5 MB note in every persona script.
 fn huge_note() -> String {
     let scripts = "Mara Lindqvist, Ольга, 李雷, ليلى, Ngozi\u{a0}Okafor\u{3000}";
     let mut note = String::from("DLPH-D23-NOTE-HUGE-START ");

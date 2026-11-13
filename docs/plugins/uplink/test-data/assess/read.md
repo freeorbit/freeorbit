@@ -1,6 +1,6 @@
 # Assess: bring in an archive
 
-GM-01 is high risk (outside input). D27 `small` unless a row says otherwise.
+GM-01 is high risk (outside input). D27 `small` unless a row says otherwise. The archive's classes are `takeout-archive`, `takeout-parts`, `mbox`, and `message` in [formats.md](../formats.md).
 
 ## Checks
 
@@ -15,6 +15,19 @@ GM-01 is high risk (outside input). D27 `small` unless a row says otherwise.
 | No stand-in logs a request during Assess | GM-01 | R-31, R-32 |
 | Forget leaves no file in the app home that holds the path canary | GM-01 | R-96 |
 | A cancelled read leaves no checklist, no scan rows, and no copied mail | GM-01 | |
+| Each class below gives its Expect at pick and read<br>• Every `takeout-archive` and `takeout-parts` class<br>• `mbox` / `From ` at a body line start<br>• `message` / Wrong or mixed charsets<br>• A failing one leaves no checklist and no copied mail | GM-01 | R-94 |
 | All of the above with AI off and no model | GM-01 | R-27 |
 
-The fixtures are in [read-faults.md](read-faults.md).
+## Input classes
+
+| Input | Class | Values | Expect | Stories | Rules |
+| --- | --- | --- | --- | --- | --- |
+| `picked-file` | Odd file names | Spaces; `Mära 山田`; U+202E; a 250-byte name | Name shown whole, as plain text; size right | GM-01 | |
+| `picked-file` | In a read-only folder | The folder and every part read-only | Reads; nothing asks to write beside it | GM-01 | R-94 |
+
+## Edge-case fixtures
+
+| Fixture | Varies | Expect | Stories | Rules | Reach |
+| --- | --- | --- | --- | --- | --- |
+| `arc-stop` | How the read ends early × profile {`small`, `large` in 3 parts}<br>• Cancel at 90% of the last part<br>• The last part damaged after the others are read<br>• App closed at 50%, then started again | No checklist, scan rows, or copied mail<br>• Every part hashes the same, with the same modified time<br>• After the restart it opens paused, with Resume and no archive name | GM-01 | R-94 | stored in `gmail-prepare-started`, pick and read |
+| `arc-pick-again` | The second pick {the same archive again; the same archive after Forget; after 003 is placed beside, from `gmail-assess-parts-missing`} | One summary; no count doubled; with 003 added, the summary equals the manifest | GM-01 | R-96 | stored in `gmail-assess-summary` or `gmail-assess-parts-missing`, pick and read |

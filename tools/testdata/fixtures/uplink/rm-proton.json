@@ -1,9 +1,0 @@
-{
-  "data": "D38 proton",
-  "expect": "Finished; watching shows the newer-Takeout line (R-130)",
-  "fixture": "rm-proton",
-  "state": "gmail-finished-dormant-proton",
-  "steps": [
-    "Restart"
-  ]
-}

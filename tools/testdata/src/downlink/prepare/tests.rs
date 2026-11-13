@@ -36,33 +36,10 @@ fn every_prepare_state_opens_with_its_requests() {
 }
 
 #[test]
-fn the_prepare_fixtures_hold_the_values_the_spec_names() {
+fn the_prepare_fixtures_are_the_flows_alone() {
     let all = super::fixtures();
-    assert_eq!(all.len(), 19);
-    let values = |id: &str| all.iter().find(|f| f.id == id).unwrap().values.clone();
-    assert_eq!(
-        values("pr-01")["each"].as_array().unwrap().len(),
-        25,
-        "R-63"
-    );
-    let long = values("pr-07");
-    for (field, chars) in [
-        ("name_10000", 10_000),
-        ("name_200", 200),
-        ("name_201", 201),
-        ("postal_5000", 5000),
-    ] {
-        assert_eq!(
-            long[field].as_str().unwrap().chars().count(),
-            chars,
-            "{field}"
-        );
-    }
-    let names = values("pr-10");
-    assert_ne!(
-        names["names"][2], names["names"][3],
-        "NFC and NFD differ in bytes (R-53)"
-    );
+    let ids: Vec<&str> = all.iter().map(|f| f.id).collect();
+    assert_eq!(ids, ["pr-12", "pr-13", "pr-14", "pr-15", "pr-17", "pr-18"]);
     for fixture in &all {
         assert!(
             !fixture.expect.is_empty() && !fixture.stories.is_empty(),

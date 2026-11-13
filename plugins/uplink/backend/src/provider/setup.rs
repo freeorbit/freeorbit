@@ -254,6 +254,131 @@ mod tests {
 
     const EX: &str = "name@proton.me";
 
+    /// The `new-address` input classes of the test data's
+    /// `provider/setup-faults.md` (GM-06, GM-24, R-19, R-56, R-115, R-158):
+    /// each row is what is typed and the address kept, or None when it is
+    /// refused. The account being moved is Mara's Gmail address.
+    #[test]
+    fn each_new_address_class_is_kept_or_refused_as_its_row_says() {
+        const MARA: &str = "mara.lindqvist@newmail.example.net";
+        const OLD: &str = "mara.lindqvist@gmail.test";
+        let labels63 = |n: usize| {
+            (0..n)
+                .map(|i| char::from(b'a' + i as u8).to_string().repeat(63))
+                .collect::<Vec<_>>()
+                .join(".")
+        };
+        // A whole address of `total` octets: a local part, then 63-octet labels under example.net.
+        let of_length = |total: usize| {
+            let domain = format!("{}.example.net", labels63(3));
+            format!("{}@{domain}", "m".repeat(total - domain.len() - 1))
+        };
+        let local = |n: usize| format!("{}@newmail.example.net", "m".repeat(n));
+        let kept = |text: &str| Some(text.to_owned());
+        let rows: Vec<(&str, String, Option<String>)> = vec![
+            ("Well-formed", MARA.into(), kept(MARA)),
+            (
+                "Well-formed",
+                "tomas@okafor.example.org".into(),
+                kept("tomas@okafor.example.org"),
+            ),
+            (
+                "Well-formed",
+                "ines.varga@newmail.example.net".into(),
+                kept("ines.varga@newmail.example.net"),
+            ),
+            ("Blanks at the edges", format!("  {MARA}"), kept(MARA)),
+            ("Blanks at the edges", format!("{MARA}\t"), kept(MARA)),
+            ("Blanks at the edges", format!("{MARA}\n"), kept(MARA)),
+            (
+                "Blanks at the edges",
+                format!("\u{a0}{MARA}\u{3000}"),
+                kept(MARA),
+            ),
+            ("Empty or malformed", String::new(), None),
+            ("Empty or malformed", " \t\u{a0}".into(), None),
+            ("Empty or malformed", "mara.lindqvist".into(), None),
+            ("Empty or malformed", "mara.lindqvist@".into(), None),
+            ("Empty or malformed", "@newmail.example.net".into(), None),
+            (
+                "Empty or malformed",
+                "mara@@newmail.example.net".into(),
+                None,
+            ),
+            (
+                "Empty or malformed",
+                format!("{MARA},ines.varga@newmail.example.net"),
+                None,
+            ),
+            (
+                "Inner space",
+                "mara lindqvist@newmail.example.net".into(),
+                None,
+            ),
+            (
+                "Inner space",
+                "mara.lindqvist@newmail .example.net".into(),
+                None,
+            ),
+            (
+                "Inner space",
+                "\"mara lindqvist\"@newmail.example.net".into(),
+                None,
+            ),
+            (
+                "Not ASCII",
+                "mara.lindqvist@bücher.example.net".into(),
+                None,
+            ),
+            ("Not ASCII", "märta@newmail.example.net".into(), None),
+            ("Not ASCII", "mara\u{200b}@newmail.example.net".into(), None),
+            (
+                "A-label domain",
+                "mara.lindqvist@xn--bcher-kva.example.net".into(),
+                kept("mara.lindqvist@xn--bcher-kva.example.net"),
+            ),
+            ("At and past RFC 5321 lengths", local(64), kept(&local(64))),
+            ("At and past RFC 5321 lengths", local(65), None),
+            (
+                "At and past RFC 5321 lengths",
+                of_length(254),
+                kept(&of_length(254)),
+            ),
+            ("At and past RFC 5321 lengths", of_length(255), None),
+            ("Huge paste", "a".repeat(1024 * 1024), None),
+            ("The old address", OLD.into(), None),
+            ("The old address", "mara.lindqvist@GMAIL.test".into(), None),
+            ("Gmail's own domains", "mara.new@gmail.com".into(), None),
+            ("Gmail's own domains", "mara.new@Gmail.COM".into(), None),
+            (
+                "Gmail's own domains",
+                "mara.new@googlemail.com".into(),
+                None,
+            ),
+            ("A domain no mail reaches", "mara@192.0.2.10".into(), None),
+            ("A domain no mail reaches", "mara@[192.0.2.10]".into(), None),
+            (
+                "A domain no mail reaches",
+                "mara@[IPv6:2001:db8::1]".into(),
+                None,
+            ),
+            ("A domain no mail reaches", "mara@localhost".into(), None),
+            ("A domain no mail reaches", "mara@box.local".into(), None),
+            (
+                "A domain no mail reaches",
+                "mara@box.localhost".into(),
+                None,
+            ),
+            ("A domain no mail reaches", "mara@new.invalid".into(), None),
+        ];
+        assert_eq!(of_length(254).len(), 254);
+        for (class, typed, want) in rows {
+            let got = check_address(&typed, EX).and_then(|address| refuse_old(address, Some(OLD)));
+            let short: String = typed.chars().take(60).collect();
+            assert_eq!(got.ok(), want, "{class}: {short:?}");
+        }
+    }
+
     #[test]
     fn a_plain_address_is_kept_with_the_domain_in_lower_case() {
         assert_eq!(

@@ -1,0 +1,46 @@
+{
+  "action": "reword",
+  "dataset": "D34",
+  "expect": "Declined: zero calls. Template: the template letter exactly. Twice: the second prompt holds only placeholders. Hand edit: warns about the due date. Edited state: my edit -22 and the correction -21 go as written; TEST-RM-0417 does not",
+  "fixture": "d34-sequence",
+  "reach": "typed",
+  "rules": [
+    "R-57",
+    "R-84"
+  ],
+  "state": "downlink-ai-on-drafted",
+  "stories": [
+    "DR-20"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "edited": [
+      "DLCANARY-D34-22",
+      "DLCANARY-D34-21"
+    ],
+    "never_sent": "TEST-RM-0417",
+    "orders": [
+      [
+        "Decline the warning"
+      ],
+      [
+        "Reword",
+        "Use the template"
+      ],
+      [
+        "Reword",
+        "Reword again",
+        "Use this"
+      ],
+      [
+        "Use this",
+        "Edit by hand to drop the due date"
+      ]
+    ],
+    "states": [
+      "downlink-ai-on-drafted",
+      "downlink-ai-on-local-edited"
+    ]
+  }
+}

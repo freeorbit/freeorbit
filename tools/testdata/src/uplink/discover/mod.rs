@@ -3,7 +3,7 @@
 //! makes no row, in one Takeout. Mara, seed 20261028, fixed today
 //! 2026-11-13 in Australia/Sydney (R-67). `small` adds D23 `small`'s
 //! extras; `large` adds one organization with 20,000 messages to `small`,
-//! for progress, pause, and `sweep-big-org`.
+//! for progress, pause, and `sweep-kill-resume`'s quit points.
 //!
 //! D23's mail keeps `DLPH-D23-`; D29's own carries `DLPH-D29-` (R-101).
 //! The manifest gives each row's count, years, kinds, and category, with

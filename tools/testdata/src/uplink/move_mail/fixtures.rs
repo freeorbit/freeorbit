@@ -1,22 +1,23 @@
 //! The stored edge fixtures of `move/mail-faults.md` and `move/file.md`
-//! (GM-07, GM-10). The archives are D27 `tiny` with a few messages added,
-//! each body naming its fixture with a `DLPH-D32-FIX-` marker (R-107).
-//! Where the data is a state and a stand-in script, the file holds the
-//! steps. D32 `oversize` and D27 `large` are never stored: `oversize` is
-//! made at test time (R-154), and `large` by `generate uplink d27-large`.
+//! (GM-07, GM-10), each a state and a stand-in script, stored as its steps.
+//! The input classes' values are restated in the tests, each body marked
+//! `DLPH-D32-FIX-` (R-107), and never stored. D32 `oversize` and D27
+//! `large` are not stored either: `oversize` is made at test time (R-154),
+//! and `large` by `generate uplink d27-large`.
 
 use serde_json::json;
 
+#[cfg(test)]
 use crate::uplink::assess::{self, Profile as D27};
-use crate::uplink::takeout::zip_bytes;
 use crate::DEFAULT_SEED;
 
 /// The exact size of the largest message the copy keeps (R-154).
 #[cfg(test)]
 pub const MIB_64: usize = 64 * 1024 * 1024;
 
-/// One added message as mbox text: its fixture name, number, extra headers,
-/// labels, and body lines. No Message-ID header when `id` is None.
+/// One added message as mbox text: its fixture or class name, number, extra
+/// headers, labels, and body lines. No Message-ID header when `id` is None.
+#[cfg(test)]
 pub(crate) fn message(
     fixture: &str,
     n: u32,
@@ -56,6 +57,7 @@ pub(crate) fn message(
 }
 
 /// D27 `tiny`'s files with `added` at the end of its mbox.
+#[cfg(test)]
 pub(crate) fn tiny_with(added: &[String]) -> Vec<(String, Vec<u8>)> {
     let mut files: Vec<_> = assess::build(D27::Tiny, DEFAULT_SEED)
         .files()
@@ -67,125 +69,6 @@ pub(crate) fn tiny_with(added: &[String]) -> Vec<(String, Vec<u8>)> {
         }
     }
     files
-}
-
-/// The added messages of each stored archive fixture.
-pub(crate) fn added(fixture: &str) -> Vec<String> {
-    let id = |n: u32| format!("DLPH-D32-FIX-{fixture}-{n}@fixture-mail.test");
-    match fixture {
-        "mailcopy-two-folders" => vec![message(
-            fixture,
-            1,
-            Some(&id(1)),
-            "All Mail,Inbox,Travel",
-            &[],
-            &[],
-        )],
-        "mailcopy-no-message-id" => vec![
-            message(fixture, 1, None, "All Mail,Inbox", &[], &[]),
-            message(
-                fixture,
-                2,
-                Some("DLPH-D32-FIX-shared@fixture-mail.test"),
-                "All Mail,Inbox",
-                &[],
-                &["The first of two."],
-            ),
-            message(
-                fixture,
-                3,
-                Some("DLPH-D32-FIX-shared@fixture-mail.test"),
-                "All Mail,Inbox",
-                &[],
-                &["The second of two."],
-            ),
-        ],
-        "mailcopy-charset-mix" => {
-            let mixed = [
-                (
-                    "text/plain; charset=ISO-8859-1",
-                    "quoted-printable",
-                    "Gr=FC=DFe aus K=F6ln",
-                ),
-                (
-                    "text/plain; charset=windows-1252",
-                    "8bit",
-                    "Caf\u{e9} au lait",
-                ),
-                (
-                    "text/plain; charset=UTF-8",
-                    "base64",
-                    "8J+Mj+KAiyBEb2Jyw70gZGVu",
-                ),
-                ("text/plain; charset=KOI8-R", "8bit", "Privet"),
-                (
-                    "text/plain; charset=ISO-2022-JP",
-                    "7bit",
-                    "\u{1b}$B$3$s$K$A$O\u{1b}(B",
-                ),
-                (
-                    "text/plain; charset=UTF-8",
-                    "quoted-printable",
-                    "Mislabeled: Gr\u{fc}\u{df}e",
-                ),
-            ];
-            mixed
-                .iter()
-                .enumerate()
-                .map(|(i, (kind, encoding, text))| {
-                    let headers = [
-                        format!("Content-Type: {kind}"),
-                        format!("Content-Transfer-Encoding: {encoding}"),
-                    ];
-                    message(
-                        fixture,
-                        i as u32 + 1,
-                        Some(&id(i as u32 + 1)),
-                        "All Mail,Inbox",
-                        &headers,
-                        &[text, ">From the archive, a quoted line"],
-                    )
-                })
-                .collect()
-        }
-        "mailcopy-date-edges" => [
-            "Date: Thu, 01 Jan 1970 00:00:00 +0000",
-            "Date: Wed, 01 Jan 2031 12:00:00 +1100",
-            "Date: Sat, 31 Oct 2026 12:00:00 -0000",
-            "Date: Sun, 05 Apr 2026 02:30:00 +1100",
-            "Date: Sun, 04 Oct 2026 02:30:00 +1000",
-        ]
-        .iter()
-        .enumerate()
-        .map(|(i, date)| {
-            message(
-                fixture,
-                i as u32 + 1,
-                Some(&id(i as u32 + 1)),
-                "All Mail,Inbox",
-                &[(*date).to_owned()],
-                &[],
-            )
-        })
-        .collect(),
-        "mailfile-from-lines" => (1..=3)
-            .map(|n| {
-                message(
-                    fixture,
-                    n,
-                    Some(&id(n)),
-                    "All Mail,Inbox",
-                    &[],
-                    &[
-                        "From the start of a line",
-                        ">From an escaped one",
-                        ">>From twice",
-                    ],
-                )
-            })
-            .collect(),
-        _ => Vec::new(),
-    }
 }
 
 /// D32 `oversize`'s two Inbox messages: exactly 64 MiB, and one byte more,
@@ -229,43 +112,18 @@ fn steps(fixture: &str, state: &str, data: &str, steps: &[&str], expect: &str) -
     text.into_bytes()
 }
 
-/// The stored archive fixtures, as zips.
-pub const ARCHIVES: [&str; 5] = [
-    "mailcopy-two-folders",
-    "mailcopy-no-message-id",
-    "mailcopy-charset-mix",
-    "mailcopy-date-edges",
-    "mailfile-from-lines",
-];
-
 /// Every stored file of `move/`, by name.
-pub(crate) fn fixture_files() -> Result<Vec<(String, Vec<u8>)>, String> {
+pub(crate) fn fixture_files() -> Vec<(String, Vec<u8>)> {
     let mut out = Vec::new();
-    for name in ARCHIVES {
-        out.push((
-            format!("{name}.zip"),
-            zip_bytes(&tiny_with(&added(name)), DEFAULT_SEED)?,
-        ));
-    }
     let (label, drop_at) = super::fault_point(DEFAULT_SEED);
     let (_, refuse_one) = super::struck(super::Profile::Small, DEFAULT_SEED);
-    let drop =
-        format!("D32 small; the provider stand-in with drop on {label} after {drop_at} APPENDs");
-    let refuse = format!("D32 small; the provider stand-in with refuse-one on {refuse_one}");
+    let retry = format!(
+        "D32 small; the provider stand-in with drop on {label} after {drop_at} APPENDs, or with refuse-one on {refuse_one}; each pair of the two axes"
+    );
     let rows: Vec<(&str, &str, String, Vec<&str>, &str)> = vec![
-        ("mailcopy-retry-missing", "gmail-move-label-dropped", drop.clone(), vec!["Sign in again", "Retry the failed folder"], "Retry APPENDs only what the stand-in lacks; nothing twice in a folder (R-152, R-153)"),
-        ("mailcopy-retry-twice", "gmail-move-label-dropped", drop, vec!["Sign in again", "Press Retry twice fast"], "One retry runs; each message once per folder (R-153)"),
+        ("mailcopy-retry", "gmail-move-label-dropped, or gmail-move-choosing copied with refuse-one", retry, vec!["After: drop; refuse-one", "Sign in again after drop", "Retry: pressed once; pressed twice fast"], "One retry runs; nothing twice in a folder; it APPENDs only what the stand-in lacks; after refuse-one it sends the turned-away message again, and the folder shows Copied with a turned-away note (R-152, R-153)"),
         ("mailcopy-quit-mid-append", "gmail-move-copy-paused", "D32 large in 3 parts: generate uplink d32-large".into(), vec!["Resume", "Hard quit during an APPEND", "Restart and resume"], "Each message once per folder; the cut message kept once, whole, or not at all (R-121, R-153)"),
-        ("mailcopy-64mib-exact", "gmail-move-choosing", "D32 oversize: small plus an Inbox message of exactly 67,108,864 bytes, made at test time".into(), vec!["Copy"], "Copied (R-154)"),
-        ("mailcopy-64mib-over", "gmail-move-choosing", "D32 oversize: small plus an Inbox message of 67,108,865 bytes, made at test time".into(), vec!["Copy"], "Counted as turned away; no APPEND logged for it; the rest of Inbox copied (R-154)"),
-        ("mailcopy-refuse-one", "gmail-move-choosing", refuse.clone(), vec!["Copy"], "Counted as turned away; the rest of Inbox copied (R-152)"),
-        ("mailcopy-refuse-retry", "gmail-move-choosing", refuse, vec!["Copy", "Retry"], "The turned-away message is tried again; the folder shows Copied with a turned-away note; nothing kept is sent again (R-152, R-153)"),
-        ("mailcopy-zoho", "gmail-setup-address-set", "D32 small; the provider stand-in plays Zoho".into(), vec!["Pick Zoho in place of Fastmail", "Copy"], "IMAP copy to the provider stand-in; no file saved (R-108, R-155)"),
-        ("mailcopy-mailfence", "gmail-setup-address-set", "D32 small; the provider stand-in plays Mailfence".into(), vec!["Pick Mailfence in place of Fastmail", "Copy"], "IMAP copy to the provider stand-in; no file saved (R-108, R-155)"),
-        ("mailfile-split", "gmail-setup-file-address-set", "D27 large in 3 parts: generate uplink d27-large".into(), vec!["Pick part 001", "Save mail"], "One file holding every selected message from all parts, once (R-60, R-118, R-122)"),
-        ("mailfile-tuta", "gmail-setup-file-address-set", "D27 small".into(), vec!["Pick Tuta in place of Proton", "Save mail"], "One file, as for Proton; no stand-in started (R-122, R-155)"),
-        ("mailfile-unwritable", "gmail-setup-file-address-set", "D27 small; the save folder made read-only (mode 0555) at run time, then a full scratch volume".into(), vec!["Save mail"], "Says it could not save; not marked saved; archive unchanged (R-119, R-122)"),
-        ("mailfile-oversize", "gmail-setup-file-address-set", "D32 oversize, made at test time".into(), vec!["Save mail"], "Both kept in the file, which has no size limit, and it still parses (R-60, R-154)"),
+        ("mailfile-disk-full", "gmail-setup-file-address-set", "D27 small; D33 full: the scratch volume fills partway through the save (R-188)".into(), vec!["Save mail"], "Says it could not save; not marked saved; the archive unchanged; the partial file removed (R-119, R-122)"),
     ];
     for (fixture, state, data, how, expect) in rows {
         out.push((
@@ -285,5 +143,5 @@ pub(crate) fn fixture_files() -> Result<Vec<(String, Vec<u8>)>, String> {
         "d34-manifest.json".into(),
         super::d34_manifest_json(DEFAULT_SEED).into_bytes(),
     ));
-    Ok(out)
+    out
 }

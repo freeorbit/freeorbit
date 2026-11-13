@@ -1,0 +1,43 @@
+{
+  "action": "quit and restart",
+  "dataset": "D32",
+  "expect": "After a restart the conversation is gone, and my letter is as it was; the scan finds DLCANARY-D32-1, -D32-5, -D33-1, -D34-4 nowhere, crash reports included; leaving and coming back without a quit: the conversation stays, and only the request's topic is cleared",
+  "fixture": "ai-session-end",
+  "reach": "typed",
+  "rules": [
+    "R-08",
+    "R-09",
+    "R-120"
+  ],
+  "state": "downlink-ai-on-local",
+  "stories": [
+    "DR-18",
+    "DR-19",
+    "DR-20"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "canaries": [
+      "DLCANARY-D32-1",
+      "DLCANARY-D32-5",
+      "DLCANARY-D33-1",
+      "DLCANARY-D34-4"
+    ],
+    "open": [
+      "a pasted reply",
+      "a rights question",
+      "a reword request"
+    ],
+    "states": [
+      "downlink-ai-on-local",
+      "downlink-ai-on-drafted"
+    ],
+    "when": [
+      "quit before the answer",
+      "quit after it",
+      "quit before a reword is used",
+      "leave the step and come back without quitting"
+    ]
+  }
+}

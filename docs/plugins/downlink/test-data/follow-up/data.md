@@ -8,7 +8,7 @@ Starts from: `downlink-gb-in-flight`, `downlink-fu-reminded-day14`, `downlink-fu
 | Field | Value |
 | --- | --- |
 | Seed | `4417`, small profile, `p-uk`; `p-eu`, `p-eea`, and `p-out` for the regulator rows |
-| Data | Reminders to Bright Kettle (late) and Quillon Bank (part answer); complaints about Bright Kettle, Hollin & Daughters, and Quillon Bank; regulator reference `TEST-REG-0001` |
+| Data | Reminders to Bright Kettle (late) and Quillon Bank (part answer).<br>• Complaints about Bright Kettle, Hollin & Daughters, and Quillon Bank<br>• Regulator reference `TEST-REG-0001`<br>• Moves to `DE-BY` and to CH for `d28-move` |
 | Stand-ins | Fake mail app, browser, and clipboard; regulator pages: only the shipped rows' pages (R-19) |
 | Markers | `DLCANARY-D28-1` and up, in reminder and complaint edits |
 | Checked in | [remind.md](remind.md), [complain.md](complain.md) |

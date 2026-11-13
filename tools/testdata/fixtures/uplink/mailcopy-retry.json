@@ -1,0 +1,11 @@
+{
+  "data": "D32 small; the provider stand-in with drop on Receipts/2026 DLPH-D32-FAULT-1 after 33 APPENDs, or with refuse-one on DLPH-D23-1-2@netflix.com; each pair of the two axes",
+  "expect": "One retry runs; nothing twice in a folder; it APPENDs only what the stand-in lacks; after refuse-one it sends the turned-away message again, and the folder shows Copied with a turned-away note (R-152, R-153)",
+  "fixture": "mailcopy-retry",
+  "state": "gmail-move-label-dropped, or gmail-move-choosing copied with refuse-one",
+  "steps": [
+    "After: drop; refuse-one",
+    "Sign in again after drop",
+    "Retry: pressed once; pressed twice fast"
+  ]
+}

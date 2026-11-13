@@ -7,12 +7,13 @@
 //! of the spec folder without its rules, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-13";
+pub const SPEC_UPDATED: &str = "2026-11-14";
 /// The day this generator last matched the spec. Known gaps: no
-/// `gmail-ask-claude` until chunk 37a's Claude stand-in, and S12 Spotify's
-/// shipped guide (`updates::shipped::KNOWN_GAPS`).
-pub const GENERATOR_UPDATED: &str = "2026-11-13";
-pub const SPEC_FINGERPRINT: &str = "5f6a5ccf9c756245";
+/// `gmail-ask-claude` until chunk 37a's Claude stand-in, S12 Spotify's
+/// shipped guide (`updates::shipped::KNOWN_GAPS`), and D30's five one-gap
+/// provider lists for the build check (R-234).
+pub const GENERATOR_UPDATED: &str = "2026-11-14";
+pub const SPEC_FINGERPRINT: &str = "2f9247f4f0ec1bdf";
 
 mod app_states;
 mod ask;
@@ -96,7 +97,7 @@ const PROFILES: &[ProfileInfo] = &[
     },
     ProfileInfo {
         name: "d27-zip64",
-        about: "arc-zip64: D27 small with its mbox past 4.5 GB, in Zip64, slow to make",
+        about: "takeout-archive At the 4 GiB entry boundary: D27 small with its mbox past 4.5 GB, in Zip64, slow to make",
         slow: true,
     },
     ProfileInfo {
@@ -194,7 +195,7 @@ fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), St
     if profile == "d27-zip64" {
         let messages = assess::fixtures::write_zip64(out, assess::fixtures::ZIP64_PADDING)?;
         println!(
-            "wrote {} (arc-zip64, {messages} messages, seed {seed})",
+            "wrote {} (the 4 GiB entry boundary, {messages} messages, seed {seed})",
             out.display()
         );
         return Ok(());

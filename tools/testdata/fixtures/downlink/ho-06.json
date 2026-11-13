@@ -1,7 +1,7 @@
 {
   "action": "hand-over",
   "dataset": "D22",
-  "expect": "After a restart nothing from it has landed. Delivered again, all 400 land",
+  "expect": "After a restart nothing from it has landed. Delivered again, all 400 land once",
   "fixture": "ho-06",
   "reach": "stored",
   "rules": [
@@ -14,9 +14,13 @@
   "time_zone": "Europe/Berlin",
   "today": "2026-05-14",
   "values": {
-    "payload": "ho-04's 400 services",
+    "payload": "generate downlink large writes a payload of 400",
+    "quit": [
+      "after the first service",
+      "before the last"
+    ],
     "steps": [
-      "Quit after 200 services",
+      "Quit while receiving",
       "Restart",
       "Deliver again"
     ]

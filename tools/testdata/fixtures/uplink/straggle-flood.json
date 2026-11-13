@@ -1,9 +1,0 @@
-{
-  "data": "D39 inbox-flood, made at run time",
-  "expect": "Exactly the manifest's 40 proposed, each once (R-146, R-157)",
-  "fixture": "straggle-flood",
-  "state": "gmail-watch-ready",
-  "steps": [
-    "Open Monitor"
-  ]
-}

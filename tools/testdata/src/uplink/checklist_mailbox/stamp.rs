@@ -109,6 +109,7 @@ impl Stamp {
     }
 
     /// `YYYY-MM-DD` of the local date as written.
+    #[cfg(test)]
     pub(crate) fn day(&self) -> String {
         format!("{}-{:02}-{:02}", self.year, self.month, self.day)
     }

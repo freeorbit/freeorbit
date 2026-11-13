@@ -2,7 +2,7 @@
 
 The shared rules are in [core.md](../core.md) and [formats.md](../formats.md).
 
-## Proposed rules
+## Rules
 
 | ID | Category | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- |
@@ -13,3 +13,5 @@ The shared rules are in [core.md](../core.md) and [formats.md](../formats.md).
 | R-71 | Input shape | Own guides, notes, and added-task names mix the persona name scripts, edge blank characters (space, tab, U+00A0, U+3000), and case-only twins | GM-27, GM-31 | 2026-11-13 |
 | R-72 | State | Statuses, own guides, added tasks, and hidden help are checked again after a restart and after the v1 to v2 update, in the same app home | GM-16, GM-17, GM-31, GM-34 | 2026-11-13 |
 | R-73 | Stand-ins | Downlink is the built-in plugin in the same app home, not a stub; the hand-over is checked by what Downlink lists afterwards | GM-33 | 2026-11-13 |
+| R-197 | Trust | Guide text, from a catalog or from the user, shows as plain text: no markup renders and no script runs | GM-16, GM-31 | 2026-11-14 |
+| R-198 | State | An export that is cancelled or fails, before or during the write, leaves no file, not even a partial one | GM-27 | 2026-11-14 |

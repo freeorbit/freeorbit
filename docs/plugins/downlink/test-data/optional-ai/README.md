@@ -7,10 +7,11 @@ All three are high risk (outside input, privacy, evidence). Every check first ru
 
 | File | Holds |
 | --- | --- |
-| [rules.md](rules.md) | The assistant's proposed rules |
+| [rules.md](rules.md) | The assistant's rules |
 | [data.md](data.md) | D32 to D34 |
 | [states.md](states.md) | The assistant's own journey states |
-| [reply.md](reply.md) | Whether a reply is complete: checks and edge cases |
-| [rights.md](rights.md) | Questions about my rights: checks and edge cases |
-| [reword.md](reword.md) | Rewording a letter: checks and edge cases |
+| [session.md](session.md) | The answer's input classes; a quit, a restart, or AI turned off |
+| [reply.md](reply.md) | Whether a reply is complete |
+| [rights.md](rights.md) | Questions about my rights |
+| [reword.md](reword.md) | Rewording a letter |
 | [gaps.md](gaps.md) | Open questions |

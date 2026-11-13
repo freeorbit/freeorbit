@@ -105,6 +105,9 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
   - Why: Forty lines is about one screen; the person reviewing Freeorbit's test data said a file they must scroll is too long, and its one-screen pilot's longest file was 31 lines (2026-11-13).
 - **`testdata.limits.areaKB`**, default `40`. doc:check warns for a flow area, one file or a folder of files, past this many KB.
   - Why: About 10,000 tokens, the size where the route step already proposes splitting an area by dataset group.
+- **`testdata.limits.fixtures.story`**, default `5`. Edge-case fixtures naming one story, across its area's folder.
+- **`testdata.limits.fixtures.area`**, default `15`. Edge-case fixtures in one flow area, a file or a folder.
+- **`testdata.limits.fixtures.rule`**, default `4`. Edge-case fixtures naming one rule; past it, most are classes of one input.
 - **`testdata.limits.loose`**, default `[]`. Test-data files, as globs, not yet split into one-screen files; their lines are not counted.
 
 ## review

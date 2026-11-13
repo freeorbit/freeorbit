@@ -11,7 +11,7 @@ Starts from: `gmail-watch-ready`
 | Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney (R-67) |
 | Checklist | `gmail-updates-midway`'s 12 services (D23 `tiny`) |
 | New mail | 13 messages in D39's INBOX (`inbox-later`), with Gmail's forwarding headers as the shape check finds them (R-145) |
-| Variants | `newer-takeout`: D27 `tiny` exported again, stamped 2026-11-12<br>• It holds D23 `tiny` plus N2, N3, and N6 as Gmail got them<br>• `proton`: no Inbox<br>• Fixture inboxes: each `straggle-` fixture's INBOX, in `DLPH-D37-`<br>• A canary per subject, address, and body (R-21) |
+| Variants | `newer-takeout`: D27 `tiny` exported again, stamped 2026-11-12<br>• It holds D23 `tiny` plus N2, N3, and N6 as Gmail got them<br>• `proton`: no Inbox<br>• Class inboxes: each `straggler-mail` and `inbox-read` class, in `DLPH-D37-`<br>• Fixture inboxes: each `straggle-` fixture, in `DLPH-D37-`<br>• A canary per subject, address, and body (R-21) |
 | Markers | `DLPH-D37-`; S1's mail keeps `DLPH-D23-`; a canary in each subject, address, and body (R-21) |
 
 | # | Sender | Mail | Expect (R-146) |

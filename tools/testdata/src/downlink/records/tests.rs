@@ -39,5 +39,5 @@ fn the_remove_state_holds_every_d31_canary() {
     for (n, field) in super::states::D31_CANARIES {
         assert!(has(&format!("DLCANARY-D31-{n}")), "{field}");
     }
-    assert_eq!(super::fixtures().len(), 13);
+    assert_eq!(super::fixtures().len(), 3);
 }

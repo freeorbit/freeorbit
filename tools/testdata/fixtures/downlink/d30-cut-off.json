@@ -1,19 +1,21 @@
 {
   "action": "export",
   "dataset": "D30",
-  "expect": "The failure is said; no export text outside the chosen path",
+  "expect": "The failure is said; no export text outside the chosen path; the part-written file is removed",
   "fixture": "d30-cut-off",
-  "reach": "unit",
+  "reach": "stored",
   "rules": [
-    "R-79"
+    "R-79",
+    "R-138"
   ],
-  "state": "",
+  "state": "downlink-large-mix",
   "stories": [
     "DR-16"
   ],
   "time_zone": "Europe/Berlin",
   "today": "2026-05-14",
   "values": {
+    "export": "all",
     "fail_after_bytes": 1024
   }
 }

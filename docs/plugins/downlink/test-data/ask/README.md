@@ -7,10 +7,12 @@ DR-07 (privacy) and DR-08 (irreversible) are high risk, so they have edge-case f
 
 | File | Holds |
 | --- | --- |
-| [rules.md](rules.md) | Ask's proposed rules |
+| [rules.md](rules.md) | Ask's rules |
 | [data.md](data.md) | D23 and D24 |
 | [states.md](states.md) | Ask's own journey states |
 | [choose.md](choose.md) | Choosing what to ask: checks |
-| [letter.md](letter.md) | The letter and my details: checks and edge cases |
+| [letter.md](letter.md) | The letter and my details: checks, `my-details` input classes, and edge cases |
 | [send.md](send.md) | Sending and marking sent: checks and edge cases |
 | [gaps.md](gaps.md) | Open questions |
+
+The format classes Ask relies on are in [formats.md](../formats.md).

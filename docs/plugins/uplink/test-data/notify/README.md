@@ -7,10 +7,9 @@ Choosing who to tell, editing the template, and sending from the new address, or
 
 | File | Holds |
 | --- | --- |
-| [rules.md](rules.md) | Rules R-138 to R-144 |
+| [rules.md](rules.md) | Rules R-138 to R-144, R-215, R-216 |
 | [data.md](data.md) | D36, the contacts to tell |
 | [states.md](states.md) | The `gmail-notify-` states |
 | [pick.md](pick.md) | Choose who to tell (GM-19) |
-| [send.md](send.md) | Edit and send (GM-20) |
-| [send-faults.md](send-faults.md) | Send edge cases (GM-20) |
+| [send.md](send.md) | Edit and send (GM-20): checks, input classes, edge cases |
 | [gaps.md](gaps.md) | Open questions |

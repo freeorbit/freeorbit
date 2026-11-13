@@ -353,8 +353,22 @@ mod tests {
 
     #[test]
     fn a_failed_read_leaves_no_summary() {
-        let (_dir, core) = installed();
-        let path = fixture("arc-not-takeout.zip");
+        let (dir, core) = installed();
+        // A zip with no `Takeout/` folder: the reader's classes are in
+        // takeout/archive.rs; this checks only that a failure keeps nothing.
+        let path = dir.path().join("photos.zip");
+        {
+            use std::io::Write;
+            let mut writer = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+            writer
+                .start_file(
+                    "Photos/IMG_0001.jpg",
+                    zip::write::SimpleFileOptions::default(),
+                )
+                .unwrap();
+            writer.write_all(b"\xFF\xD8\xFF\xD9").unwrap();
+            writer.finish().unwrap();
+        }
         core.note_file(ID, takeout::FILE_KEY, &path).unwrap();
         let ctx = core.context(ID).unwrap();
         let err = takeout::read(&ctx, &mut || false).unwrap_err();

@@ -1,9 +1,0 @@
-{
-  "d39": "smtp-auth-refused",
-  "expect": "Nothing sent or recorded as told; says why, with no password in it (R-25)",
-  "fixture": "tell-auth-refused",
-  "state": "gmail-notify-picked",
-  "steps": [
-    "Confirm and send"
-  ]
-}

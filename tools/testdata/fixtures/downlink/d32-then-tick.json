@@ -1,0 +1,26 @@
+{
+  "action": "ask, then tick",
+  "dataset": "D32",
+  "expect": "The ticks are mine; the reminder names what I left unticked and holds no answer text",
+  "fixture": "d32-then-tick",
+  "reach": "stored",
+  "rules": [
+    "R-83",
+    "R-123"
+  ],
+  "state": "downlink-ai-on-local",
+  "stories": [
+    "DR-18"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "after_answer": [
+      "Tick one item it called missing",
+      "Leave one it called answered unticked",
+      "Keep answered in part"
+    ],
+    "company": "Quillon Bank",
+    "reply": "SYNTHETIC: Attached is a copy of your data and the purposes we use it for. DLCANARY-D32-1"
+  }
+}

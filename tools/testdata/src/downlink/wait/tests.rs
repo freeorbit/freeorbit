@@ -40,7 +40,7 @@ fn the_edge_days_record_both_readings_and_the_shipped_pick() {
     assert_eq!(saturday["shipped"]["GB"], "2026-06-01");
     let leap = super::readings("2028-02-29");
     assert_eq!(leap["calendar_month"], "2028-03-29");
-    assert_eq!(super::fixtures().len(), 20);
+    assert_eq!(super::fixtures().len(), 6);
 }
 
 #[test]

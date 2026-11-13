@@ -1,0 +1,37 @@
+{
+  "action": "turn AI off",
+  "dataset": "D32",
+  "expect": "The same step, its data as before, no AI control; no later stub call, and a late answer shows nowhere",
+  "fixture": "ai-off-midway",
+  "reach": "stored",
+  "rules": [
+    "R-29",
+    "R-122"
+  ],
+  "state": "downlink-ai-on-local",
+  "stories": [
+    "DR-18",
+    "DR-19",
+    "DR-20"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "pairwise": true,
+    "states": [
+      "downlink-ai-on-local",
+      "downlink-ai-on-drafted"
+    ],
+    "step": [
+      "reply",
+      "rights",
+      "reword"
+    ],
+    "when": [
+      "before sending",
+      "while the answer is pending",
+      "after it",
+      "with a reworded letter not yet used"
+    ]
+  }
+}

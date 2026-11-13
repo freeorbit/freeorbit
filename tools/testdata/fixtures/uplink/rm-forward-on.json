@@ -1,9 +1,0 @@
-{
-  "data": "D38, forwarding marked on",
-  "expect": "Warns that forwarding stops with the mailbox",
-  "fixture": "rm-forward-on",
-  "state": "gmail-retire-backed-up",
-  "steps": [
-    "Choose delete"
-  ]
-}

@@ -480,6 +480,116 @@ mod tests {
         assert_eq!(rest.scan.domains.len(), 3);
     }
 
+    /// One mbox message from `host` with these extra header lines and body.
+    fn message(n: usize, host: &str, headers: &str, body: &str) -> String {
+        format!(
+            "From a{n}@{host} Mon Oct 28 00:00:00 2026\nFrom: Sender <a{n}@{host}>\nSubject: Note {n}\n{headers}\n{body}\n\n"
+        )
+    }
+
+    /// The `mbox` and `message` input classes of `formats.md` that the count
+    /// rests on (R-45, R-46): each stored message is counted once, whatever
+    /// its headers hold. Values are restated here, never stored.
+    #[test]
+    fn each_mbox_and_message_class_counts_every_stored_message() {
+        let huge_block = format!("X-Pad: {}\n", "p".repeat(1000)).repeat(1024);
+        let received = "Received: from relay.test by mx.test\n".repeat(5_000);
+        let long_subject = format!("Subject: {}\n", "s".repeat(64 * 1024));
+        let rows: Vec<(&str, Vec<u8>, u64)> = vec![
+            (
+                "mbox / From at a body line start (quoted)",
+                [
+                    message(1, "quoted.test", "", ">From the desk of the editor\n>>From an older note"),
+                    message(2, "quoted.test", "", "plain"),
+                ]
+                .concat()
+                .into_bytes(),
+                2,
+            ),
+            (
+                "mbox / Cut short",
+                [message(1, "cut.test", "", "whole"), "From a2@cut.test Mon Oct 28 00:00:00 2026\nFrom: Sen".to_owned()]
+                    .concat()
+                    .into_bytes(),
+                2,
+            ),
+            (
+                "message / Wrong or mixed charsets",
+                [
+                    message(1, "charset.test", "Content-Type: text/plain; charset=UTF-8\n", "Gr\u{fc}\u{df}e"),
+                    message(2, "charset.test", "Content-Type: text/plain; charset=ISO-2022-JP\n", "plain"),
+                ]
+                .concat()
+                .into_bytes()
+                .into_iter()
+                .chain(b"From a3@charset.test Mon Oct 28 00:00:00 2026\nFrom: Gr\xFC\xDFe <a3@charset.test>\nSubject: Re\xE7u\n\nbody\n\n".iter().copied())
+                .collect(),
+                3,
+            ),
+            (
+                "message / Origin missing or odd",
+                [
+                    "From x Mon Oct 28 00:00:00 2026\nSubject: No From\n\nbody\n\n".to_owned(),
+                    "From x Mon Oct 28 00:00:00 2026\nFrom: Team: a@group.test, b@group.test;\n\nbody\n\n".to_owned(),
+                    "From x Mon Oct 28 00:00:00 2026\nFrom: a@obsolete.test (Obsolete Form)\n\nbody\n\n".to_owned(),
+                    "From x Mon Oct 28 00:00:00 2026\nSender: bulk@sender-only.test\n\nbody\n\n".to_owned(),
+                ]
+                .concat()
+                .into_bytes(),
+                4,
+            ),
+            (
+                "message / Huge headers",
+                [
+                    message(1, "huge.test", &huge_block, "body"),
+                    message(2, "huge.test", &received, "body"),
+                    message(3, "huge.test", &long_subject, "body"),
+                ]
+                .concat()
+                .into_bytes(),
+                3,
+            ),
+            (
+                "message / Message-ID missing or shared",
+                [
+                    message(1, "ids.test", "", "no id"),
+                    message(2, "ids.test", "Message-ID: <same@ids.test>\n", "stored twice"),
+                    message(2, "ids.test", "Message-ID: <same@ids.test>\n", "stored twice"),
+                    message(3, "ids.test", "Message-ID: <shared@ids.test>\n", "one"),
+                    message(4, "ids.test", "Message-ID: <shared@ids.test>\n", "another"),
+                ]
+                .concat()
+                .into_bytes(),
+                5,
+            ),
+            (
+                "message / No or bad Date",
+                [
+                    message(1, "dates.test", "", "no date"),
+                    message(2, "dates.test", "Date:\n", "empty"),
+                    message(3, "dates.test", "Date: someday\n", "bad"),
+                ]
+                .concat()
+                .into_bytes(),
+                3,
+            ),
+        ];
+        for (class, raw, want) in rows {
+            let mut scan = MboxScan::new(&raw[..], 0);
+            assert_eq!(
+                scan.pull(u64::MAX, &mut || false).unwrap(),
+                Pull::Eof,
+                "{class}"
+            );
+            assert_eq!(scan.scan.messages, want, "{class}");
+            assert_eq!(
+                scan.scan.bytes,
+                raw.len() as u64,
+                "{class}: every byte read"
+            );
+        }
+    }
+
     #[test]
     fn an_empty_file_has_no_messages() {
         let mut scan = MboxScan::new(&b""[..], 0);

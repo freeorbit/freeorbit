@@ -4,6 +4,11 @@ Decisions in downlink that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DR-055 | 2026-11-14 | R-91's skip entry holds a removed company's registered domains and its folded name, either of which matches; the batch-2 applier's five extra edits stand. | Ken chose this, 2026-11-14, to match G-57's either-matches answer. | active |
+| D-DR-054 | 2026-11-14 | My own placeholder-shaped text is left alone, a repeated placeholder is filled both times, and a dropped kind, article, or due date warns with AI off too. | Ken chose G-85, G-86, and the hand-edit warning on the prune-2 page, 2026-11-14; app changes in 38h. | active |
+| D-DR-053 | 2026-11-14 | The skip list matches a domain or a folded name, holds all of a removed company's domains, and an IP-literal company's name; my details in rights questions are masked. | Ken chose G-57, G-104, G-78, G-87 on the prune-2 page, 2026-11-14; app changes in 38h. | active |
+| D-DR-052 | 2026-11-14 | Edited letters become hand-kept after an uncovered move; blanks named at post and mark sent too; unsent complaint edits kept; a failed export removes its partial file. | Ken chose G-93, G-94, G-113, G-103 on the prune-2 page, 2026-11-14; app changes in 38h. | active |
+| D-DR-051 | 2026-11-14 | Eighteen code answers from the second prune become acceptance lines, as listed on the prune-2 page. | Ken confirmed them on the prune-2 page, 2026-11-14; no app change. | active |
 | D-DR-050 | 2026-11-14 | dr-overview's frame flows past the fold as the app scrolls; Wait frames drop marks already recorded; states frames open on keep canaries out of my details. | Ken chose this on the 38f2 screen review page, 2026-11-14. | active |
 | D-DR-049 | 2026-11-14 | 38f2 redraws Downlink frames' sample text to the new data, adds states for near frames and assistant-on-no-model, and leaves Prepare's list frames as known drift until 38h. | Ken chose this on the 38f2 start page, 2026-11-14. | active |
 | D-DR-048 | 2026-11-14 | Only the template's own blanks count as bracket blanks, named at copy, draft, form, and in every follow-up letter; a removed domainless company's name joins the skip list. | Ken chose G-51, G-53, G-54 in 38f, 2026-11-14; G-52 took the default. App changes in 38h. | active |

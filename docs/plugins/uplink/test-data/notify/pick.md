@@ -1,6 +1,6 @@
 # Notify contacts: choose who to tell
 
-GM-19 has no Risk line, so it gets checks only.
+GM-19 is high risk (privacy, outside input). Its input classes are the `vcard` classes in [formats.md](../formats.md).
 
 ## Checks
 
@@ -14,3 +14,5 @@ GM-19 has no Risk line, so it gets checks only.
 | Help says who can be told, and that nothing is sent until Confirm | GM-19 | |
 | The contact canary reaches no request or log | GM-19 | R-144, R-21 |
 | Every state finishes with AI off and no model | GM-19 | R-27 |
+| `gmail-notify-ready` shows 10 of the archive's 12, and says why.<br>• C6 is listed and cannot be picked (`vcard` No email)<br>• C1 and C8 are listed once (`vcard` Twin cards)<br>• C11 is left out (`vcard` The user's own card) | GM-19 | R-138 |
+| `gmail-notify-imap` lists no contacts and says they come with a Takeout archive | GM-19 | |

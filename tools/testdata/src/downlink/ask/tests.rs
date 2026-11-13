@@ -50,32 +50,6 @@ fn every_ask_state_opens_with_its_letters() {
 }
 
 #[test]
-fn the_draft_limit_fixtures_sit_at_1800_and_1801() {
-    let all = super::fixtures();
-    assert_eq!(all.len(), 14);
-    let limit = &all
-        .iter()
-        .find(|f| f.id == "d24-draft-limit")
-        .unwrap()
-        .values;
-    for (key, length) in [
-        ("ascii_1800", 1800),
-        ("ascii_1801", 1801),
-        ("names_1800", 1800),
-        ("names_1801", 1801),
-    ] {
-        assert_eq!(limit[key]["uri_chars"], length, "{key}");
-        let body = limit[key]["body"].as_str().unwrap();
-        assert_eq!(super::mailto(body).len(), length, "{key}");
-    }
-    let names = limit["names_1800"]["body"].as_str().unwrap();
-    assert!(
-        names.chars().count() < 1800 / 2,
-        "encoded and typed lengths differ (R-69)"
-    );
-}
-
-#[test]
 fn the_hand_edited_letter_asks_for_a_copy_and_a_correction_and_keeps_its_edit() {
     let edited = views("downlink-ask-hand-edited");
     let bright = edited

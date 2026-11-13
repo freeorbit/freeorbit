@@ -4,6 +4,10 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-104 | 2026-11-14 | Eleven code answers from the second prune (G-56 to G-59, G-64 to G-68, G-73, G-74) become lines; Tell refuses a blank subject or body; GM-19 is Risk: high. | Ken chose these on the prune-2 page, 2026-11-14; the blank refusal is a 38j app change. | active |
+| D-GM-103 | 2026-11-14 | Input classes for Uplink's formats are merged once in formats.md by the blind designer, and formats.md joins the loose list. | Ken chose this on the prune-1 page, 2026-11-14, so one input has one name. | active |
+| D-GM-102 | 2026-11-14 | App passwords drop all white space and refuse an empty one; a failed mail save removes its partial file; a Date after today in the user's zone adds no year. | Ken chose G-20, G-28, G-47 on the prune-1 page, 2026-11-14; app changes in 38j. | active |
+| D-GM-101 | 2026-11-14 | Ten code answers from the prune (G-02, G-10, G-11, G-19, G-21, G-22, G-37, G-38, G-46, G-48) become acceptance lines; G-01's cap limits wait for 37b. | Ken confirmed them on the prune-1 page, 2026-11-14; no app change. | active |
 | D-GM-100 | 2026-11-13 | gm-move shows one copy pass: Inbox copied with a green check, other folders copying, Spam excluded; the overview suggests Move until its check. Tell's Retry button is known drift. | Ken chose these at the 38e3 screen review, 2026-11-13; the app's Copied text should take the frame's green check. | active |
 | D-GM-099 | 2026-11-13 | Google's own mail means google.com and its subdomains. Added names match a sender's whole name, ignoring case. A turned-away message is retried; the saved file has no size cap. | Answers to the 38e fixture refresh: the app's code, and the narrow reading of D-GM-097 (assistant default, cheap to change). | active |
 | D-GM-098 | 2026-11-13 | Delete warns when forwarding is on or Move is unchecked; Retire says removing Gmail needs a non-Gmail sign-in that Google verifies, which can be the new address. | Ken accepted the 38e test-data draft's recommended answers, 2026-11-13. | active |

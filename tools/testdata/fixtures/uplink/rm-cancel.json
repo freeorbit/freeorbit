@@ -1,9 +1,0 @@
-{
-  "data": "D38",
-  "expect": "Not finished; no link logged (R-149)",
-  "fixture": "rm-cancel",
-  "state": "gmail-retire-delete-warned",
-  "steps": [
-    "Cancel at Confirm"
-  ]
-}

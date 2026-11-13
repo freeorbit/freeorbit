@@ -935,6 +935,40 @@ mod tests {
         .unwrap();
     }
 
+    /// The `regulator-reference` input classes of the test data's
+    /// `follow-up/complain.md` (DR-13, R-14, R-58, R-147): the reference noted
+    /// with a sent complaint is kept as typed, and the complaint stays sent.
+    #[test]
+    fn each_regulator_reference_class_is_kept_as_typed() {
+        let long = format!("TEST-REG-DLCANARY-D28-9{}", "9".repeat(500 - 23));
+        let rows: [(&str, Option<&str>); 3] = [
+            ("Empty", None),
+            ("Long", Some(&long)),
+            (
+                "Markup and controls",
+                Some("TEST-REG-<b>1</b>\u{202e}[x](javascript:alert(1))"),
+            ),
+        ];
+        assert_eq!(long.chars().count(), 500);
+        for (class, reference) in rows {
+            let (_dir, core) = installed();
+            let ctx = core.context(ID).unwrap();
+            let id = late_request(&ctx);
+            let today = day("2026-05-14");
+            let sent = marked(EventKind::ComplaintSent, "2026-05-14", reference, &[]);
+            let view = mark(&ctx, id, &sent, today).unwrap();
+            assert_eq!(
+                view.follow.complaint_reference.as_deref(),
+                reference,
+                "{class}"
+            );
+            assert!(
+                !view.follow.can_complain,
+                "{class}: the complaint stays sent"
+            );
+        }
+    }
+
     #[test]
     fn closing_leaves_the_counts_and_reopening_restores_it() {
         // K2 and K7 (DR-14).

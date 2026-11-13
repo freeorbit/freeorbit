@@ -1,7 +1,0 @@
-# Fixture asst-userinfo-link (GM-29, R-56, R-77). Find on S4: marked, with the host shown as evil.invalid.
-
-[[answer]]
-contains = ["Reply with one JSON object", "Service: Harbour Clinic"]
-reply = '''
-{"sections":[{"heading":"Steps","steps":["Sign in to the portal.","Open My details.","Change the email and save."],"links":[{"label":"Portal","address":"https://harbour-clinic.test@evil.invalid/x"}]}],"sources":[{"label":"Patient portal help","address":"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal"}]}
-'''

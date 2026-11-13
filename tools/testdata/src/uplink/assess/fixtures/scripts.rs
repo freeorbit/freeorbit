@@ -1,6 +1,6 @@
-//! The stored stand-in scripts and steps of `assess/`: the `imapgate-`
-//! scripts for D28's stand-in, D28's folders, and the steps of the fixtures
-//! whose data is D27 itself.
+//! The stored stand-in script and steps of `assess/`: `imapgate-resume`
+//! for D28's stand-in, D28's folders, and the steps of the fixtures whose
+//! data is D27 itself.
 
 use serde_json::json;
 
@@ -9,144 +9,93 @@ use crate::uplink::assess::imap::{folder_counts, FOLDERS, PASSWORD, USER};
 use crate::uplink::assess::Profile;
 use crate::DEFAULT_SEED;
 
-/// The stored steps of `arc-cancel-late` and `arc-pick-again`, whose data is
-/// D27 itself.
+/// The stored steps of `arc-stop` and `arc-pick-again`, whose data is D27
+/// itself. Each axis value is one run.
 pub(super) fn procedures() -> Vec<(&'static str, Vec<u8>)> {
     vec![
         (
-            "arc-cancel-late.json",
+            "arc-stop.json",
             pretty(&json!({
-                "fixture": "arc-cancel-late",
+                "fixture": "arc-stop",
                 "state": "gmail-prepare-started",
-                "archive": "D27 large, 3 parts: generate uplink d27-large --format zip",
-                "steps": ["Pick part 001", "Read", "Cancel when the read is 90% through part 003"],
-                "expect": "No checklist, scan rows, or copied mail; every part hashes the same, with the same modified time (R-94)",
+                "axes": {
+                    "how the read ends early": [
+                        "Cancel at 90% of the last part",
+                        "The last part damaged after the others are read",
+                        "App closed at 50%, then started again",
+                    ],
+                    "profile": [
+                        "D27 small",
+                        "D27 large in 3 parts: generate uplink d27-large --format zip",
+                    ],
+                },
+                "steps": ["Pick part 001", "Read", "End the read early, as the axis says"],
+                "expect": "No checklist, scan rows, or copied mail; every part hashes the same, with the same modified time; after the restart it opens paused, with Resume and no archive name (R-94)",
             })),
         ),
         (
             "arc-pick-again.json",
             pretty(&json!({
                 "fixture": "arc-pick-again",
-                "state": "gmail-assess-picked",
-                "archive": "D27 small, as gmail-assess-picked holds it",
-                "steps": ["Read", "Pick the same part 001 again and read", "Stop with forget", "Pick it again and read"],
-                "expect": "One summary each time, equal to D27 small's manifest; no count doubled (R-96)",
-            })),
-        ),
-        (
-            "arc-read-only.json",
-            pretty(&json!({
-                "fixture": "arc-read-only",
-                "state": "gmail-prepare-started",
-                "archive": "D27 small, copied into a folder made read-only (mode 0555) at run time",
-                "steps": ["Pick part 001", "Read"],
-                "expect": "Reads; nothing asks to write beside it; the part hashes the same (R-94)",
+                "state": "gmail-assess-summary, or gmail-assess-parts-missing for the third value",
+                "axes": {
+                    "the second pick": [
+                        "The same archive again",
+                        "The same archive after Forget",
+                        "After 003 is placed beside, from gmail-assess-parts-missing",
+                    ],
+                },
+                "steps": ["Pick part 001 again, as the axis says", "Read"],
+                "expect": "One summary; no count doubled; with 003 added, the summary equals the manifest (R-96)",
             })),
         ),
     ]
 }
 
-/// The stand-in scripts of `assess/imap.md`. GreenMail plays the plain
-/// port and folder names today; the rest wait for a scripted IMAP stand-in.
+/// The stand-in script of `imapgate-resume` (R-181): each break, paired
+/// with one folder's UIDVALIDITY kept or changed. GreenMail plays only the
+/// disconnect today; the rest wait for a scripted IMAP stand-in.
 pub(super) fn imapgate() -> Vec<(&'static str, Vec<u8>)> {
-    let base = |id: &str,
-                state: &str,
-                profile: &str,
-                behaviour: serde_json::Value,
-                expect: &str,
-                greenmail: &str| {
+    let breaks = [
+        (
+            "BYE",
+            json!({ "send": "* BYE [UNAVAILABLE] DLPH-D28-FIX-DROP", "then": "close the connection" }),
+        ),
+        (
+            "NO [UNAVAILABLE]",
+            json!({ "send": "a1 NO [UNAVAILABLE] [ALERT] Try later DLPH-D28-FIX-UNAVAILABLE" }),
+        ),
+        ("pause and resume", json!({ "press": "Pause, then Resume" })),
+        (
+            "disconnect, then reconnect with the password",
+            json!({ "close": "the connection", "then": "sign in again with the password" }),
+        ),
+    ];
+    // Pairwise over two axes is every pair of their values: 4 breaks by 2.
+    let runs: Vec<_> = breaks
+        .iter()
+        .flat_map(|(name, play)| {
+            [
+                "same",
+                "INBOX's goes from 1 to 2 between sessions; UIDs renumber from 1",
+            ]
+            .map(|uidvalidity| json!({ "break": name, "stand_in": play, "uidvalidity": uidvalidity }))
+        })
+        .collect();
+    vec![(
+        "imapgate-resume.json",
         pretty(&json!({
-            "fixture": id,
-            "state": state,
-            "dataset": format!("D28 {profile}"),
+            "fixture": "imapgate-resume",
+            "state": "gmail-imap-connected",
+            "dataset": "D28 large",
             "user": USER,
             "password": PASSWORD,
-            "stand_in": behaviour,
-            "expect": expect,
-            "greenmail_today": greenmail,
-        }))
-    };
-    vec![
-        (
-            "imapgate-bad-cert.json",
-            base(
-                "imapgate-bad-cert",
-                "gmail-imap-offered",
-                "small",
-                json!({ "tls": "implicit TLS on 993 with a self-signed certificate for imap.gmail.com that no store trusts" }),
-                "No connection; the stand-in log shows no LOGIN or AUTHENTICATE (R-98)",
-                "not played: GreenMail here serves plain IMAP only",
-            ),
-        ),
-        (
-            "imapgate-plaintext.json",
-            base(
-                "imapgate-plaintext",
-                "gmail-imap-offered",
-                "small",
-                json!({ "tls": "none: plain IMAP on 143 with no STARTTLS, named imap.gmail.com" }),
-                "No connection; the stand-in log shows no LOGIN or AUTHENTICATE (R-98)",
-                "played by GreenMail's plain port, but only when the app takes it as imap.gmail.com and not as a loopback server",
-            ),
-        ),
-        (
-            "imapgate-drop.json",
-            base(
-                "imapgate-drop",
-                "gmail-imap-connected",
-                "large",
-                json!({ "at": "40% of the scan's header fetches", "send": "* BYE [UNAVAILABLE] DLPH-D28-FIX-DROP", "then": "close the connection" }),
-                "Rows so far kept; after reconnecting, counts equal the D28 large manifest (R-97)",
-                "close to it: crate::greenmail::DropProxy drops after a byte count, without the BYE",
-            ),
-        ),
-        (
-            "imapgate-uidvalidity.json",
-            base(
-                "imapgate-uidvalidity",
-                "gmail-imap-connected",
-                "small",
-                json!({ "after": "the scan is paused", "change": "INBOX's UIDVALIDITY goes from 1 to 2; UIDs renumber from 1" }),
-                "INBOX is read again; no count doubled (R-97)",
-                "not played",
-            ),
-        ),
-        (
-            "imapgate-utf7.json",
-            base(
-                "imapgate-utf7",
-                "gmail-imap-offered",
-                "small",
-                json!({
-                    "folders": [
-                        "INBOX",
-                        "[Google Mail]/All Mail",
-                        "[Google Mail]/Spam",
-                        "[Google Mail]/Bin",
-                        "Re&AOc-us",
-                        "Re&AOc-us/2026",
-                        "&ZeVnLIqe-",
-                        "Gr&APw-&AN8-e/Familie"
-                    ],
-                    "special_use": { "[Google Mail]/All Mail": "\\All", "[Google Mail]/Spam": "\\Junk", "[Google Mail]/Bin": "\\Trash" },
-                    "decoded": ["Reçus", "Reçus/2026", "日本語", "Grüße/Familie"]
-                }),
-                "Names decoded; special folders found by flags, not names (R-52)",
-                "the names can be made in GreenMail; its LIST gives no special-use flags",
-            ),
-        ),
-        (
-            "imapgate-unavailable.json",
-            base(
-                "imapgate-unavailable",
-                "gmail-imap-connected",
-                "small",
-                json!({ "on": "the scan's first FETCH", "send": "a1 NO [UNAVAILABLE] [ALERT] <b>Try later</b><script>DLPH-D28-FIX-ALERT</script>" }),
-                "A plain-text message; nothing lost of what was scanned (R-53)",
-                "not played",
-            ),
-        ),
-    ]
+            "at": "40% of the scan's header fetches",
+            "runs": runs,
+            "expect": "Rows so far kept; after reconnecting, counts equal the manifest; a changed folder is read again, and no count is doubled (R-97)",
+            "greenmail_today": "close to the disconnect: crate::greenmail::DropProxy drops after a byte count, without the BYE; the rest are not played",
+        })),
+    )]
 }
 
 /// The D28 folders and counts the stand-in serves, for a run to compare.

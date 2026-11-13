@@ -1,0 +1,32 @@
+{
+  "action": "remove",
+  "dataset": "D31",
+  "expect": "The check leaves the overview. TEST-REF-QB-01 stays on Quillon Bank and is in its next letter",
+  "fixture": "d31-what-stays",
+  "reach": "stored",
+  "rules": [
+    "R-35"
+  ],
+  "state": "downlink-gb-closed-set",
+  "stories": [
+    "DR-10",
+    "DR-15",
+    "DR-17"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "removes": [
+      {
+        "check": "2026-05-14",
+        "state": "downlink-gb-closed-set",
+        "target": "Netflix's closed erasure"
+      },
+      {
+        "reference": "TEST-REF-QB-01",
+        "state": "downlink-gb-in-flight",
+        "target": "the request where TEST-REF-QB-01 was noted"
+      }
+    ]
+  }
+}

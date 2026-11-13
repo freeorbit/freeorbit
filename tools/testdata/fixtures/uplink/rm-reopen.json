@@ -1,9 +1,0 @@
-{
-  "data": "D38",
-  "expect": "No way to reopen; the finished view only; Gmail untouched (R-149)",
-  "fixture": "rm-reopen",
-  "state": "gmail-finished-kept-dormant",
-  "steps": [
-    "Open Retire"
-  ]
-}

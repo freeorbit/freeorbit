@@ -178,4 +178,171 @@ mod tests {
             .unwrap()
             .starts_with("This name is too long."));
     }
+
+    /// The `typed-text`, `company-name`, `email-address`, and `form-url`
+    /// input classes of the test data's formats.md and `prepare/by-hand.md`
+    /// that the check alone decides (DR-04, R-42, R-43, R-50, R-63): each row
+    /// is the field it is typed in, its value, and whether the check finds a
+    /// problem with that field.
+    #[test]
+    fn each_typed_class_is_checked_as_its_row_says() {
+        const WHITE_SPACE: [char; 25] = [
+            '\u{9}', '\u{a}', '\u{b}', '\u{c}', '\u{d}', ' ', '\u{85}', '\u{a0}', '\u{1680}',
+            '\u{2000}', '\u{2001}', '\u{2002}', '\u{2003}', '\u{2004}', '\u{2005}', '\u{2006}',
+            '\u{2007}', '\u{2008}', '\u{2009}', '\u{200a}', '\u{2028}', '\u{2029}', '\u{202f}',
+            '\u{205f}', '\u{3000}',
+        ];
+        let mixed =
+            |n: usize| -> String { "نور ☕ e\u{301}".chars().cycle().take(n).collect() };
+        let mut rows: Vec<(&str, &str, String, bool)> = WHITE_SPACE
+            .iter()
+            .map(|c| {
+                (
+                    "typed-text / Empty or blanks only",
+                    "name",
+                    c.to_string(),
+                    true,
+                )
+            })
+            .collect();
+        rows.push((
+            "typed-text / Empty or blanks only",
+            "name",
+            String::new(),
+            true,
+        ));
+        rows.push((
+            "typed-text / Empty or blanks only",
+            "name",
+            WHITE_SPACE.iter().collect(),
+            true,
+        ));
+        for mark in [
+            '\u{200b}', '\u{200c}', '\u{200d}', '\u{2060}', '\u{feff}', '\u{180e}',
+        ] {
+            rows.push((
+                "typed-text / Zero-width marks",
+                "name",
+                mark.to_string(),
+                false,
+            ));
+            rows.push((
+                "typed-text / Zero-width marks",
+                "name",
+                format!("{mark}Moss & Pike{mark}"),
+                false,
+            ));
+        }
+        rows.extend([
+            ("typed-text / Long", "postal", mixed(5_000), false),
+            (
+                "typed-text / Markup and hidden marks",
+                "name",
+                "<b>Moss</b> & Pike".into(),
+                false,
+            ),
+            (
+                "typed-text / Markup and hidden marks",
+                "name",
+                "\u{202e}ekiP & ssoM".into(),
+                false,
+            ),
+            (
+                "typed-text / Markup and hidden marks",
+                "name",
+                "[x](javascript:alert(1))".into(),
+                false,
+            ),
+            (
+                "company-name / At and past the limit",
+                "name",
+                mixed(200),
+                false,
+            ),
+            (
+                "company-name / At and past the limit",
+                "name",
+                mixed(201),
+                true,
+            ),
+            (
+                "company-name / At and past the limit",
+                "name",
+                mixed(10_000),
+                true,
+            ),
+        ]);
+        for email in [
+            "privacy@",
+            "@mosspike.test",
+            "a@@mosspike.test",
+            "a b@mosspike.test",
+        ] {
+            rows.push(("email-address / Malformed", "email", email.into(), true));
+        }
+        for email in [
+            "a+tag@sub.mosspike.test",
+            "\"a b\"@mosspike.test",
+            "privacy@[192.0.2.1]",
+        ] {
+            rows.push((
+                "email-address / Unusual but valid",
+                "email",
+                email.into(),
+                false,
+            ));
+        }
+        for email in [
+            "privacy@bücher.test",
+            "josé@bücher.test",
+            "privacy@xn--bcher-kva.test",
+        ] {
+            rows.push((
+                "email-address / Internationalized",
+                "email",
+                email.into(),
+                false,
+            ));
+        }
+        for form in [
+            "http://mosspike.test/f",
+            "http://brightkettle.test/privacy",
+            "mosspike.test/f",
+            "https:// mosspike.test",
+            "javascript:alert(1)",
+            "data:text/html,x",
+        ] {
+            rows.push(("form-url / Not an https URL", "form", form.into(), true));
+        }
+        for form in [
+            "HTTPS://MossPike.TEST/f",
+            "https://bücher.test/privacy",
+            "https://xn--bcher-kva.test/privacy",
+        ] {
+            rows.push((
+                "form-url / Case and internationalized",
+                "form",
+                form.into(),
+                false,
+            ));
+        }
+        for (class, field, value, refused) in rows {
+            let mut typed = own("Moss & Pike", "privacy@mosspike.test", "", "");
+            match field {
+                "name" => typed.name = value.clone(),
+                "email" => typed.email = value.clone(),
+                "form" => typed.form = value.clone(),
+                _ => typed.postal = value.clone(),
+            }
+            let problems = check_own(&typed);
+            let found = match field {
+                "name" => problems.name.is_some(),
+                "email" => problems.email.is_some(),
+                "form" => problems.form.is_some(),
+                _ => !problems.is_clear(),
+            };
+            let short: String = value.chars().take(30).collect();
+            assert_eq!(found, refused, "{class}: {short:?}");
+        }
+    }
 }

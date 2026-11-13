@@ -1,0 +1,12 @@
+{
+  "data": "D38; pairwise over the three axes",
+  "expect": "The full warning every time; a forwarding line only when on; a Move line only when Move is not checked; an acknowledged count difference counts as checked",
+  "fixture": "rm-warn-marks",
+  "state": "gmail-retire-backed-up, with the row's marks stored as R-132 allows",
+  "steps": [
+    "Backup: done; skipped",
+    "Forwarding mark: on; off",
+    "Move: checked; waiting on an import",
+    "Choose delete"
+  ]
+}

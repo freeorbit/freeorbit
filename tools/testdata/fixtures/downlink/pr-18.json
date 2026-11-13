@@ -5,8 +5,8 @@
   "fixture": "pr-18",
   "reach": "date",
   "rules": [
-    "R-34",
-    "R-60"
+    "R-60",
+    "R-64"
   ],
   "state": "downlink-where-mixed-letters",
   "stories": [

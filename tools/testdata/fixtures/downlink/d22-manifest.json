@@ -567,6 +567,22 @@
         "state": null
       },
       "requests": []
+    },
+    "downlink-large-mix": {
+      "manifest": "generate downlink large",
+      "profile": "large"
+    },
+    "downlink-lives-gb": {
+      "companies": [],
+      "counts": {
+        "companies": 0,
+        "requests": 0
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": []
     }
   },
   "time_zone": "Europe/Berlin",

@@ -1,13 +1,11 @@
 {
-  "data": "A controlled clock",
-  "expect": "Reads at launch and 15:00; none at 14:59 or while closed (R-156)",
+  "data": "A controlled clock; every combination of the three axes",
+  "expect": "A read at launch and one per 15 elapsed minutes; none at 14:59 or while closed; none skipped or doubled at the change (R-156)",
   "fixture": "straggle-clock",
-  "state": "gmail-watch-ready",
+  "state": "gmail-watch-ready, or gmail-finished-kept-dormant",
   "steps": [
-    "Launch",
-    "Advance to 14:59 after launch",
-    "Advance to 15:00",
-    "Close 2 hours",
-    "Launch again"
+    "Clock: 14:59 then 15:00 after launch; closed 2 hours, then launched",
+    "Day: plain; across Sydney's 2027-04-04 03:00 to 02:00 change",
+    "From: gmail-watch-ready; gmail-finished-kept-dormant"
   ]
 }

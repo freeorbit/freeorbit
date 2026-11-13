@@ -7,11 +7,10 @@ Bringing in a Takeout archive, the summary, the own-domain note, and the IMAP do
 
 | File | Holds |
 | --- | --- |
-| [rules.md](rules.md) | Rules R-95 to R-99; R-94, R-100, and R-101 are in core.md |
+| [rules.md](rules.md) | Rules R-95 to R-99 and R-179 to R-182; R-94, R-100, and R-101 are in shared/rules.md |
 | [data.md](data.md) | D27, the Assess archives, and D28, the IMAP door |
 | [states.md](states.md) | The `gmail-assess-` and `gmail-imap-` states |
-| [read.md](read.md) | Bringing in and forgetting an archive (GM-01) |
-| [read-faults.md](read-faults.md) | Archive faults and edges (GM-01) |
+| [read.md](read.md) | Bringing in and forgetting an archive, its picked-file classes, and its fixtures (GM-01) |
 | [summary.md](summary.md) | The size of the job (GM-02) |
 | [imap.md](imap.md) | IMAP and an app password (GM-26) |
 | [domain.md](domain.md) | Own domain (GM-24) |

@@ -1,12 +1,16 @@
 {
-  "archive": "D27 small, as gmail-assess-picked holds it",
-  "expect": "One summary each time, equal to D27 small's manifest; no count doubled (R-96)",
+  "axes": {
+    "the second pick": [
+      "The same archive again",
+      "The same archive after Forget",
+      "After 003 is placed beside, from gmail-assess-parts-missing"
+    ]
+  },
+  "expect": "One summary; no count doubled; with 003 added, the summary equals the manifest (R-96)",
   "fixture": "arc-pick-again",
-  "state": "gmail-assess-picked",
+  "state": "gmail-assess-summary, or gmail-assess-parts-missing for the third value",
   "steps": [
-    "Read",
-    "Pick the same part 001 again and read",
-    "Stop with forget",
-    "Pick it again and read"
+    "Pick part 001 again, as the axis says",
+    "Read"
   ]
 }

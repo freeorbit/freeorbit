@@ -13,7 +13,7 @@ Starts from: `gmail-provider-file-picked`, `gmail-discover-scanned`, `gmail-upda
 | Markers | `DLPH-D24-`; pages `DLPH-D24-PAGE-<n>` (R-79); own-guide canary `DLPH-D24-CANARY-OWN-<n>` (R-21, R-29) |
 | Model | The model stub (R-74), or the Claude stub (R-57) for Claude as the model; none for the `-no-model` states |
 | Tools | MCP search and read stubs (R-75, R-93), on loopback (R-31); allowed, or ask each time in `gmail-ask-guides-ask` |
-| Checked in | [side-asks.md](side-asks.md), [find.md](find.md), [proposal.md](proposal.md) |
+| Checked in | [side-asks.md](side-asks.md), [find.md](find.md), [proposal.md](proposal.md), and the `guide-link`, `model-reply`, `mcp-search-reply`, and `claude-reply` classes in [formats.md](../formats.md) |
 
 | Script | For | Reply |
 | --- | --- | --- |
@@ -28,3 +28,5 @@ Starts from: `gmail-provider-file-picked`, `gmail-discover-scanned`, `gmail-upda
 | `asst-check-etsy` | S5 Change email | Newer steps: four, one changed from ours, one https link on `etsy.com` no test opens (R-35), two sources on read-stub pages |
 
 The read stub serves pages only for S1, S2, S4, and S5 (Change email and the added task), at the addresses its search results give. No request leaves loopback.
+
+`asst-find-mixed` and `asst-steps-broken` carry the class values; one test walks each class where its rule lives, with no journey state.

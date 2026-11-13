@@ -22,7 +22,7 @@ Starts from: `downlink-ask-four-drafted`, `downlink-gb-in-flight`
 | Field | Value |
 | --- | --- |
 | Seed | `4417`, small profile, `p-uk` |
-| Data | One letter per way:<br>• Bright Kettle by email, Larkspur Rail by form, Hollin & Daughters by post<br>• Quillon Bank with all three<br>• Moss & Pike's letter padded with `sh-names` text up to the draft limit |
+| Data | One letter per way:<br>• Bright Kettle by email, Larkspur Rail by form, Hollin & Daughters by post<br>• Quillon Bank with all three<br>• Moss & Pike's letter padded with `sh-names` text past the draft limit, for pasting |
 | Stand-ins | Fake mail app, browser, save dialog, and clipboard (R-18, R-70) |
 | Today | `2026-05-14`, `Europe/Berlin`, also run at 23:30 and 00:30 local (R-60) |
 | Markers | `DLCANARY-D24-1` to `-5`, one per letter as sent |

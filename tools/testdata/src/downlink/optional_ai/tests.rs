@@ -25,20 +25,18 @@ fn every_assistant_state_opens_with_its_setting() {
 }
 
 #[test]
-fn the_assistant_fixtures_hold_their_values() {
-    let all = super::fixtures();
-    assert_eq!(all.len(), 16);
-    let shape = &all
-        .iter()
-        .find(|f| f.id == "d32-reply-shape")
-        .unwrap()
-        .values;
-    let long = crate::downlink::shared::long_text(
-        shape["long"]["head"].as_str().unwrap(),
-        shape["long"]["chars"].as_u64().unwrap() as usize,
+fn the_assistant_fixtures_are_the_flows_alone() {
+    let ids: Vec<&str> = super::fixtures().iter().map(|f| f.id).collect();
+    assert_eq!(
+        ids,
+        [
+            "d32-then-tick",
+            "d33-steps",
+            "d34-sequence",
+            "ai-session-end",
+            "ai-off-midway"
+        ]
     );
-    assert_eq!(long.chars().count(), 200_000);
-    assert!(long.contains("DLCANARY-D32-5"), "R-09");
 }
 
 fn view_of(core: &freeorbit_core::Core, company: &str) -> downlink::RequestView {

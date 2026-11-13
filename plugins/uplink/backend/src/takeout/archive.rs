@@ -523,16 +523,128 @@ mod tests {
         )
     }
 
-    #[test]
-    fn unrelated_files_are_not_a_takeout() {
-        let err = read_fixture("arc-not-takeout.zip").unwrap_err();
-        assert_eq!(err.to_string(), NOT_TAKEOUT);
+    const MBOX: &str = "Takeout/Mail/All mail Including Spam and Trash.mbox";
+    const ONE_MESSAGE: &[u8] =
+        b"From a@lane-and-co.test Mon Oct 28 00:00:00 2026\nFrom: Shop <a@lane-and-co.test>\n\nHi\n\n";
+
+    /// A zip of these entries, and symlinks as (name, target).
+    fn zip_of(entries: &[(&str, &[u8])], links: &[(&str, &str)]) -> Vec<u8> {
+        use std::io::Write;
+        let mut cursor = std::io::Cursor::new(Vec::new());
+        let mut writer = zip::ZipWriter::new(&mut cursor);
+        let options = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Stored);
+        for (name, body) in entries {
+            writer.start_file(*name, options).unwrap();
+            writer.write_all(body).unwrap();
+        }
+        for (name, target) in links {
+            writer.add_symlink(*name, *target, options).unwrap();
+        }
+        writer.finish().unwrap();
+        cursor.into_inner()
     }
 
+    fn read_bytes(bytes: &[u8]) -> Result<Snapshot, PluginError> {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("takeout.zip");
+        std::fs::write(&path, bytes).unwrap();
+        let mut opened = File::open(&path).unwrap();
+        read_files(
+            std::slice::from_mut(&mut opened),
+            ArchiveKind::Zip,
+            &Resume::fresh(),
+            &mut || false,
+            &mut |_, _| {},
+        )
+    }
+
+    /// The `takeout-archive` input classes of `formats.md` (GM-01, R-43,
+    /// R-44, R-94) a zip shows: each fails with its reason, or reads to its
+    /// summary. Values are restated here, never stored; the 4 GiB boundary
+    /// is `takeout-zip64.zip` below and an opt-in profile (R-182).
     #[test]
-    fn a_path_that_leaves_the_archive_is_refused() {
-        let err = read_fixture("arc-path-escape.zip").unwrap_err();
-        assert_eq!(err.to_string(), ESCAPES);
+    fn each_takeout_archive_class_fails_or_reads_as_its_expect() {
+        let whole = zip_of(&[(MBOX, ONE_MESSAGE)], &[]);
+        // The CRC-32 sits 14 bytes into the local header and 16 into the
+        // central one; both are flipped, as a damaged copy would have them.
+        let mut bad_crc = whole.clone();
+        let central = whole.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+        bad_crc[14] ^= 0xFF;
+        bad_crc[central + 16] ^= 0xFF;
+        let photos = zip_of(&[("Photos/IMG_0001.jpg", b"\xFF\xD8\xFF\xD9")], &[]);
+        let no_mail = zip_of(
+            &[
+                (
+                    "Takeout/Contacts/All Contacts/All Contacts.vcf",
+                    b"BEGIN:VCARD\nFN:Ada\nEND:VCARD\n",
+                ),
+                ("Takeout/Drive/notes.txt", b"notes"),
+            ],
+            &[],
+        );
+        let rows: Vec<(&str, Vec<u8>, Result<u64, &str>)> = vec![
+            (
+                "Damaged container: cut at 60%",
+                whole[..whole.len() * 6 / 10].to_vec(),
+                Err(INCOMPLETE),
+            ),
+            ("Damaged container: wrong CRC-32", bad_crc, Err(INCOMPLETE)),
+            ("Not a Takeout: photos", photos, Err(NOT_TAKEOUT)),
+            ("Not a Takeout: 0 bytes", Vec::new(), Err(INCOMPLETE)),
+            (
+                "Entry paths leaving the folder: ..",
+                zip_of(
+                    &[(MBOX, ONE_MESSAGE), ("../../escape.mbox", ONE_MESSAGE)],
+                    &[],
+                ),
+                Err(ESCAPES),
+            ),
+            (
+                "Entry paths leaving the folder: absolute",
+                zip_of(
+                    &[(MBOX, ONE_MESSAGE), ("/tmp/escape.mbox", ONE_MESSAGE)],
+                    &[],
+                ),
+                Err(ESCAPES),
+            ),
+            ("A Takeout with no Mail", no_mail, Ok(0)),
+            ("Whole", whole, Ok(1)),
+        ];
+        for (class, bytes, want) in rows {
+            let got = read_bytes(&bytes);
+            match (got, want) {
+                (Ok(snap), Ok(messages)) => {
+                    assert_eq!(snap.messages, messages, "{class}");
+                    assert_eq!(
+                        snap.missing.iter().any(|m| m == "mail"),
+                        messages == 0,
+                        "{class}"
+                    );
+                }
+                (Err(err), Err(reason)) => assert_eq!(err.to_string(), reason, "{class}"),
+                (got, want) => panic!("{class}: got {got:?}, want {want:?}"),
+            }
+        }
+        // `takeout-parts` A part of 0 bytes: the parts join (the core's
+        // test), and the read fails. Naming the part is not done yet.
+        let dir = tempfile::tempdir().unwrap();
+        let (first, empty) = (dir.path().join("t-001.zip"), dir.path().join("t-002.zip"));
+        std::fs::write(&first, zip_of(&[(MBOX, ONE_MESSAGE)], &[])).unwrap();
+        std::fs::write(&empty, b"").unwrap();
+        let mut parts = vec![File::open(&first).unwrap(), File::open(&empty).unwrap()];
+        let read = read_files(
+            &mut parts,
+            ArchiveKind::Zip,
+            &Resume::fresh(),
+            &mut || false,
+            &mut |_, _| {},
+        );
+        assert_eq!(
+            read.unwrap_err().to_string(),
+            INCOMPLETE,
+            "A part of 0 bytes"
+        );
     }
 
     #[test]
@@ -556,12 +668,6 @@ mod tests {
         let snap = read_fixture("takeout-zip64.zip").unwrap();
         assert_eq!(snap.messages, 157, "D27 tiny");
         assert!(snap.domains.contains("netflix.com"));
-    }
-
-    #[test]
-    fn a_cut_off_zip_fails_without_a_summary() {
-        let err = read_fixture("arc-truncated.zip").unwrap_err();
-        assert_eq!(err.to_string(), INCOMPLETE);
     }
 
     #[test]

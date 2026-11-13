@@ -1,0 +1,9 @@
+{
+  "data": "D27 small; D33 full: the scratch volume fills partway through the save (R-188)",
+  "expect": "Says it could not save; not marked saved; the archive unchanged; the partial file removed (R-119, R-122)",
+  "fixture": "mailfile-disk-full",
+  "state": "gmail-setup-file-address-set",
+  "steps": [
+    "Save mail"
+  ]
+}

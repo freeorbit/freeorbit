@@ -6,7 +6,7 @@
 //! Every message carries a `DLPH-D23-` marker. Each service plants a body,
 //! subject, address, and unsubscribe canary, `DLPH-D23-CANARY-<KIND>-<n>`
 //! with `n` its S number. The unsubscribe canary sits in a body link, which
-//! the scan never reads; `optout-canary-trail` moves it into S7's header.
+//! the scan never reads; S7's is also in its offered link's path.
 
 mod messages;
 pub mod optout;
