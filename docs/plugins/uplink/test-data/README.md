@@ -46,12 +46,13 @@ The generator writes the manifest from the seed. Passing runs compare against it
 
 ## Rules by category
 
-Rules from the 2026-11-13 refresh on are tables with an ID and a category, in the file they belong to: [core.md](core.md#claude-stub), [guides.md](guides.md), [assistant.md](assistant.md), and [guides-tab/rules.md](guides-tab/rules.md). Older rules are bullets, until their file's next refresh.
+Rules from the 2026-11-13 refresh on are tables with an ID and a category, in the file they belong to: [core.md](core.md) (retired R-01 to R-04), [guides.md](guides.md), [assistant.md](assistant.md), and [guides-tab/rules.md](guides-tab/rules.md). Older rules are bullets, until their file's next refresh.
 
 ## Refresh history
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-13, later.** Chunk 38b: core.md's and formats.md's rules drawn fresh as tables, R-19 to R-66, accepted by Ken by category (D-GM-086). R-01 to R-18 retire as 38c to 38e redraw their files.
 - **2026-11-13.** The Guides tab and Claude. New guides-tab/ folder with D22, one short file per part and topic; D16 gains the Claude path; core.md gains the Claude stub's sources. Rules proposed, waiting for Ken. GM-16, GM-29, GM-35 to GM-41.
 - **2026-11-09.** Seven journey states the frames show and no scenario held: an own guide updated with an added task, an own note, a provider picked, two Move steps, and two Overview states, with four rules. Chunk 35e (GM-02 to GM-04, GM-07 to GM-13, GM-16, GM-31).
 

@@ -1,6 +1,6 @@
 # Guides tab: rules
 
-The rules D22 rests on, accepted by Ken. The shared Claude stub rules, R-01 to R-04, are in [core.md](../core.md#claude-stub); R-05 and R-16 in [guides.md](../guides.md), and R-08, R-11, and R-12 in [assistant.md](../assistant.md).
+The rules D22 rests on, accepted by Ken. The shared Claude stub rules R-01 to R-04 are retired; core.md now holds R-19 to R-42 (chunk 38b); R-05 and R-16 in [guides.md](../guides.md), and R-08, R-11, and R-12 in [assistant.md](../assistant.md).
 
 ## Rules
 

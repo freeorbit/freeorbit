@@ -11,7 +11,7 @@ pub const SPEC_UPDATED: &str = "2026-11-13";
 /// 2026-11-13: the spec added D22 and the Claude path in D16, which chunks 37a
 /// and 37b build. No existing data changed, so no fixture was regenerated.
 pub const GENERATOR_UPDATED: &str = "2026-11-13";
-pub const SPEC_FINGERPRINT: &str = "a6cc238a7ca0dede";
+pub const SPEC_FINGERPRINT: &str = "e4664830ff660a4f";
 
 pub mod addresses;
 pub mod fixtures;

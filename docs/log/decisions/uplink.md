@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-086 | 2026-11-13 | Uplink's core and formats rules are drawn fresh as R-19 to R-66, R-40 dropped since a second address is a second run; R-01 to R-18 retire with their files. | Ken accepted the 38b rules draft by category and its 8 answers, 2026-11-13. | active |
 | D-GM-085 | 2026-11-13 | Find new counts every row it lists; Newsletters lists for my own task; ticking stops at the first service past the cap, equal ticked; mid-run that service ends the run. | Ken accepted the 38a story check's recommended answer, 2026-11-13. | active |
 | D-GM-084 | 2026-11-13 | Add to shipped catalog uses the catalog's category, leaves out guides for my own tasks with a note, and matches ours on sections and links after trimming spaces. | Ken accepted the 38a story check's recommended answer, 2026-11-13. | active |
 | D-GM-083 | 2026-11-13 | GM-29 with Claude follows GM-37's rules: pages only from the service's own domains, and a guide failing its checks is dropped. | Ken accepted the 38a story check's recommended answer, 2026-11-13. | active |
