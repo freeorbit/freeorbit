@@ -66,3 +66,4 @@ flowchart TD
 - 2026-11-08: chunk 35d done: shared fields, choices, boxes, menus, tabs, and step numbers in the ui-kit, with every page on them; reviews deferred to 35e.
 - 2026-11-13: Uplink went back to Step 1 for the Guides tab (GM-35 to GM-41, APP-44), which moves the catalog tool into the plugin with Claude. Ken agreed the stories and flows; frames started. Chunk 37 added, waiting on Step 3.
 - 2026-11-13: Guides tab frames done: 13 in Uplink and 2 for Claude in Settings, accepted by Ken (D-GM-070). Step 3 is next.
+- 2026-11-13: Guides tab Step 3 done: Claude in core as a fixed web task, one request per service, fetch limited to the service's domains, and chunks 37a to 37d (D-GM-071 to D-GM-077, D-APP-042).

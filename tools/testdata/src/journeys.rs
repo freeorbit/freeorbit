@@ -77,10 +77,12 @@ pub fn parse(spec: &str) -> Spec {
     let mut out = Spec::default();
     let mut section = "";
     let mut reach_column: Option<usize> = None;
+    let mut stories_column: Option<usize> = None;
     for line in spec.lines() {
         if let Some(head) = line.strip_prefix("## ") {
             section = head.trim();
             reach_column = None;
+            stories_column = None;
             continue;
         }
         if let Some(head) = line.strip_prefix("### ") {
@@ -105,10 +107,12 @@ pub fn parse(spec: &str) -> Spec {
                 journey.starts = Some(ticked(rest));
             }
         } else if section == "Journey states" {
-            if let Some(rest) = line.strip_prefix("- `") {
-                if let Some((name, _)) = rest.split_once('`') {
-                    out.states.insert(name.to_owned());
-                }
+            // A list item, or a table row whose first cell names the state.
+            let rest = line
+                .strip_prefix("- `")
+                .or_else(|| line.strip_prefix("| `"));
+            if let Some((name, _)) = rest.and_then(|rest| rest.split_once('`')) {
+                out.states.insert(name.to_owned());
             }
         } else if section == "Edge-case fixtures" {
             let Some(row) = cells(line) else { continue };
@@ -121,6 +125,9 @@ pub fn parse(spec: &str) -> Spec {
                     .is_some_and(|cell| cell == "ID" || cell == "Fixture")
                 {
                     reach_column = row.iter().position(|cell| cell == "Reach");
+                    stories_column = row
+                        .iter()
+                        .position(|cell| cell == "Covers" || cell == "Stories");
                 }
                 continue;
             }
@@ -128,7 +135,10 @@ pub fn parse(spec: &str) -> Spec {
                 .and_then(|at| row.get(at))
                 .map(|cell| read_reach(cell))
                 .unwrap_or(Reach::NotSet);
-            let stories = row.get(2).map(|cell| story_ids(cell)).unwrap_or_default();
+            let stories = row
+                .get(stories_column.unwrap_or(2))
+                .map(|cell| story_ids(cell))
+                .unwrap_or_default();
             // A row such as "X1 to X10" names a range; it is kept as written.
             out.fixtures.push(Fixture {
                 id: row[0].clone(),
@@ -324,6 +334,18 @@ mod tests {
         assert!(text.contains(
             "D14. Remove (DR-17)\n  starts from: not set\n  fixtures, reach not set: S4\n"
         ));
+    }
+
+    #[test]
+    fn states_and_stories_are_read_from_tables_too() {
+        let spec = parse(
+            "## Edge-case fixtures\n\n| Fixture | Varies | Expect | Stories | Rules | Reach |\n| --- | --- | --- | --- | --- | --- |\n\
+            | `f` | odd | fine | GM-37 | R-09 | unit |\n\n\
+            ## Journey states\n\n| State | What is already done |\n| --- | --- |\n| `tab-ready` | Nothing yet. |\n",
+        );
+        assert!(spec.states.contains("tab-ready"));
+        assert_eq!(spec.fixtures[0].stories.len(), 1);
+        assert_eq!(spec.fixtures[0].stories[0].to_string(), "GM-37");
     }
 
     #[test]

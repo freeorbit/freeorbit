@@ -37,6 +37,8 @@ Flows: Guided account updates (the service guides and their tasks). Shared rules
 - The Unsubscribe tab's archive link is checked against the List-Unsubscribe values in the D17 manifest. No `javascript:` or `http:` value reaches the link stub (GM-16; 2026-11-07).
 - "Our guide was updated" is staged as a second shipped version of the same service's guide, made from the seed, with a later checked date and a new source number from 1 to 19 (GM-16, GM-31; 2026-11-09).
 - A task the user added has a plain invented name, and its sections take their own `DLPH-OWN-GUIDE-<n>` number, apart from the Change email tab's (GM-31; 2026-11-09).
+- R-16: A found guide on a D20 service is checked in D22, in guides-tab/, and D20 holds none (GM-16, GM-38; 2026-11-13).
+- R-05: The rule that no stub receives a `DLPH-OWN-GUIDE-` marker covers the Claude stub too (GM-16, GM-31; 2026-11-13).
 
 ## Datasets
 
@@ -46,7 +48,7 @@ Covers: APP-24 (sections as GM-16 and GM-31 use them), GM-16, GM-31, GM-34. Seed
 
 Starts from: `gmail-scan-complete`, `gmail-guides-before-update`, `gmail-guides-after-update`.
 
-**Where it is checked.** D20 is checked in unit tests, which load its dataset-local catalog beside the shipped catalog. The update swaps v1 for v2 and leaves the shipped catalog as it was. The app's E2E walk runs on the shipped catalog only, so it does not walk D20, and it asserts nothing about a real domain's guide (E2E-049).
+**Where it is checked.** D20 is checked in unit tests, which load its dataset-local catalog beside the shipped catalog. The update swaps v1 for v2 and leaves the shipped catalog as it was. The app's E2E walk runs on the shipped catalog only, so it does not walk D20, and it asserts nothing about a real domain's guide (E2E-049). A found guide (GM-38) on a D20 service is checked in D22, in [guides-tab/](guides-tab/README.md). D20 holds none.
 
 **Catalog v1** is dataset-local, seed `20261028`, dated 2026-10-01. **Catalog v2** has the same seed and is dated 2026-10-20. Neither depends on the clock. Each guide has four tabs: Change email, Other emails, Unsubscribe, and Delete account. The sections listed below for each service are its Change email tab. Every section's text holds `DLPH-OUR-GUIDE-<version>-<n>`. Markers number across the catalog and its tabs, and the manifest records the tab of each marker. Each covered tab lists its own sources and one checked date. Every v1 guide has at least one tab its sources do not cover. Each address holds `DLPH-SOURCE-<n>`. No guide covers Delete account. Markers `-v1-11`, `-v1-12`, and `-v1-14`, and sources `8` and `10`, are retired and not reused.
 
@@ -122,7 +124,7 @@ Catalog v2 changes:
 - **After the update.** Statuses are unchanged. First Harbor Bank shows `11-S1` and `11-S2`, and the note is present. City Permits shows `-v2-` markers and the date 2026-10-15, with no note. Greenleaf shows `12-S1` and no source, with no note. Harbor Weekly shows the gap. No real-domain row shows the update note, because none has an own guide. The note shows on First Harbor Bank's Change email tab only. Its Other emails tab shows `-v2-10`, `DLPH-SOURCE-11`, and 2026-10-16, with no note. `18-S1` stays on Unsubscribe, with no note. The added task keeps its name, `19-S1`, and `DLPH-LINK-32`, with no note. In Branch A, "Use our guide" on Change email leaves `18` and `19` in place.
 - **Update note script.** The note is present after each action in the script, and status stays done throughout. View shows only `-v2-` First Harbor Bank markers, with `DLPH-SOURCE-1`, `-2`, and `-5` and the date 2026-10-14, and cannot be edited. Back to yours shows `11` again with no source. In Branch A, `-v2-` shows with those sources, `11` is gone, and the note is gone. In Branch B, the edited `11-S2` shows, and the note stays gone after the restart.
 - **Shipped catalog.** A shape check of the shipped catalog finds at least one source, with an address and a date, on every guide with steps. It also finds that no guide covers Delete account, that no Newsletters guide has Change email steps, and that every covered Other emails tab is one section with one line and one link, on a Finance, Government, Health, Work, Social, or Subscriptions guide. It asserts no fact values.
-- **Not sent.** No fake SMTP or IMAP server, link stub, or assistant stub receives any `DLPH-OWN-GUIDE-` marker, `18`, `19`, and `20` included. No fake SMTP or IMAP server, and no assistant stub, receives a List-Unsubscribe value. Only the link stub does, and only for the link pressed.
+- **Not sent.** No fake SMTP or IMAP server, link stub, assistant stub, or Claude stub receives any `DLPH-OWN-GUIDE-` marker, `18`, `19`, and `20` included. No fake SMTP or IMAP server, and no assistant stub or Claude stub, receives a List-Unsubscribe value. Only the link stub does, and only for the link pressed.
 
 ## Edge-case fixtures
 
@@ -183,4 +185,4 @@ Catalog v2 changes:
 - **D20's persona.** Resolved 2026-11-06. D20 is Mara, as `gmail-scan-complete` is.
 - **Help strip wording.** GM-34 says the help calls the suggestion only a suggestion. Data checks that the strip is there, not its words.
 - **Coverage by category.** GM-16 lists which tasks fit a category. It does not say whether a Finance, Government, or Health guide must cover Other emails or may leave it uncovered (City Permits and Greenleaf do). It does not say whether a guide may cover Unsubscribe, or for which categories (Greenleaf, `guide-v2-new-suggestion`). It does not say whether coverage follows the shipped category or the user's move.
-- **The assistant area.** Not read in the 2026-11-07 refresh. The area file that holds the GM-28 row (it reuses D17) may need a line saying the assistant stub receives no List-Unsubscribe value (GM-16, "stays on this computer").
+- **The assistant area.** Addressed in the 2026-11-13 refresh: D16 in assistant.md gains a line that no assistant stub or Claude stub receives a List-Unsubscribe value.

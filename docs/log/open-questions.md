@@ -26,22 +26,6 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-045.** For now `frame.css` reads the same tokens (D-DS-031). Step 3, once 36a shows how much drift is left.
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 
-## 37: Guides tab
-
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-100 | How does a Guides run call Claude: batch size, prompt, retries, and the cost estimate? | developer | designer | GM-37 | 2026-11-13 |
-| Q-101 | Does Check existing also use source-page changes, when the app fetches no web pages itself (D-ST-018)? | owner | developer | GM-39 | 2026-11-13 |
-| Q-102 | How does a developer build find the repo copy and write a service file, and what marks a build as developer? | developer | developer | GM-41 | 2026-11-13 |
-| Q-103 | What happens to the catalog tool's other jobs: placing Unsorted services with Haiku, scanning for candidates, and the `catalog-state.toml` file? | owner | developer | GM-41 | 2026-11-13 |
-| Q-104 | What does the threat model add for Claude choosing its own pages: a page that plants a link or a step? | reviewer | developer | APP-44 | 2026-11-13 |
-
-- **Q-100.** The catalog tool measured about $0.05 to $0.10 a service with Sonnet and its web search, in batches of 5 through `claude -p` (catalog-tool.md). The Messages API, its server web tools, and their per-search price are Step 3's to check with one real call, as chunk start asks. The estimate must say it is an estimate (GM-36).
-- **Q-101.** GM-39 uses age and flags only. The catalog tool also hashed each cited page. Without a page fetch by the app, a changed page shows only by age. Step 3.
-- **Q-102.** GM-41 needs the plugin's catalog folder in Ken's copy of the repository. A path setting, a build flag, or both. Step 3.
-- **Q-103.** D-GM-064 removes the tool. In the app the scan already makes the list and the categories, so the candidate list and the state file may not be needed. Haiku's categorising of Unsorted services has no story yet. Step 3, or a story if Ken wants it.
-- **Q-104.** The checks in GM-37 refuse a link that is not https, a source off the service's domains without a reason, and a page that does not answer. The user's check is the last line. Step 3 adds the boundary to the threat model.
-
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |

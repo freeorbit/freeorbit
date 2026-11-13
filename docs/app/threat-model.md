@@ -10,6 +10,8 @@ What Freeorbit protects, who could attack it, and where. A security review start
 | Credentials | The OS keychain | An app password or a cloud key reaches someone else |
 | The list of services someone uses | The plugin's SQLite file and exports | It shows who they bank with, or where they get care |
 | Conversations with the assistant | Memory only | They reach a service the user did not choose |
+| Claude spend | The user's Claude account | A run, a retry, or a page makes it spend more than the cap the user chose |
+| Guides users follow | Found guides in the plugin's SQLite file, and the shipped catalog | A wrong or planted step or link sends the user to the wrong site to change a sign-in |
 | Backups | A file the user keeps | Readable without the passphrase, or a route into the app when restored |
 | The release signing key | Outside the repo | A signed update runs anyone's code on every install |
 
@@ -24,6 +26,7 @@ What Freeorbit protects, who could attack it, and where. A security review start
 | Another account on the computer | Files its permissions can read | Read the data folder |
 | A dependency or a download | Code that runs in a build or in the app | Run as the user |
 | A model | Its reply | Nothing on its own, but its words can carry any of the above |
+| A web page Claude reads | The text Claude's web fetch returns, at Anthropic | Plant a step or a lookalike link in a guide, or make Claude search or fetch more |
 
 Later, a community plugin joins this table. It would hold code running beside the user's data, so APP-28 has to answer it before that story is built.
 
@@ -40,7 +43,8 @@ Each row is a boundary. What crosses it is untrusted until the named check passe
 | App text to a protocol | IMAP and SMTP commands, CSV, Markdown, process arguments, SQL | Text from outside cannot change the structure it is put into. | SEC-INJECT |
 | Outside text to a model | Sender names, mail text, tool pages, a pasted reply, a letter | Sent as marked data, with a limit. Only what the task needs, and no secret. | SEC-PROMPT, SEC-MIN |
 | Model to app | A reply | Treated as untrusted text. It starts nothing, shows as text, and is saved only by the user. | SEC-PROMPT, SEC-INJECT, SEC-WEBVIEW |
-| Web page to the catalog tool's model | What a page tells the model | The model holds web tools only.<br>• An empty folder, no settings, no saved session, only our system prompt<br>• The tool writes replies only for the batch's ids<br>• A draft ships only after review | SEC-MODEL, SEC-PROMPT |
+| Web page to Claude, in a web task | What a page tells Claude while it searches and fetches at Anthropic (D-APP-041) | Only a plugin's fixed request uses web tools, never chat.<br>• Search and fetch counts are capped<br>• A fetch reaches only the plugin's domains (D-GM-072)<br>• No tool but search and fetch, and a reply schema<br>• The plugin checks every link and source<br>• A found guide is Not checked until the user checks it<br>• A shipped guide needs review and a pull request | SEC-MODEL, SEC-PROMPT, SEC-MIN |
+| App to Claude, spending | Each web task, and its cost | Core starts no task past the run's cap and retries nothing that costs money. Spend is counted from Claude's own usage numbers. | SEC-FAIL, SEC-CLAIM |
 | Webview to core | Tauri commands | Each command checks the plugin and its manifest, and a check that fails refuses. The CSP and capabilities allow only what is used, and the webview cannot navigate away. | SEC-CMD, SEC-FAIL, SEC-WEBVIEW |
 | App to disk | Data folder, temp files, exports, logs | Readable only by the user. Credentials are never there, and personal data is not in logs. Delete really deletes. | SEC-STORE, SEC-SECRET |
 | Internet to program | App updates, the runner, models | Only signed or pinned bytes run. | SEC-SUPPLY |
@@ -57,6 +61,9 @@ Each row is a boundary. What crosses it is untrusted until the named check passe
 ## Known gaps
 
 Each is open until a review or a chunk closes it.
+
+- The Claude web task's cost is counted from Claude's usage numbers and the app's price table, so a price change waits for an app update. The cap holds by our count, and the Claude console is the true bill (D-GM-068).
+- A page on a service's own domain can still mislead Claude, such as a compromised help page or user forum on that domain. The user's check is the last line (GM-38).
 
 - Files already in a data folder keep the permissions they had. New files are private, and the folder itself is closed to other accounts on Unix.
 - A partial mail file stays after a failed save, because the next try resumes it.

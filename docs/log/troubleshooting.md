@@ -282,6 +282,19 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Testing
 
+### The test-data tool skipped area folders, read the wrong fixture column, and dropped story ids
+
+2026-11-13. Fixed.
+
+- **Symptom.** `wf testdata refresh-close uplink GM-16 GM-29 …` recorded only GM-16, and `stale` still listed the rest. After the Guides tab spec moved into `test-data/guides-tab/`, the index showed its stories as `none`, and `journeys` said D22's states were `not in Journey states`.
+- **Cause.** Four parsing assumptions in `tools/testdata`:
+  - `route` and `covered` read only the first argument after the plugin, so space-separated ids were dropped without an error.
+  - `areas::read` listed only the folder's top-level files.
+  - `covered` and the journey parser took a fixture's stories from the third column, which the pilot tables use for Expect.
+  - The journey parser read states only from a `- \`name\`` list, and the designer wrote them as a table.
+- **Fix.** Ids are read from every argument. Area folders one level down are read, and one index row stands for a folder. The stories column is found by its `Covers` or `Stories` header. States are read from a list or a table. Each has a test.
+- **Check.** `cargo test -p freeorbit-testdata`, and `wf testdata stale uplink` lists only stories the spec does not cover.
+
 ### GreenMail fails with "host port was already assigned"
 
 - **Symptom.** A GreenMail test fails once in a while with that line, and passes on rerun.

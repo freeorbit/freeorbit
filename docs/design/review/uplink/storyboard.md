@@ -403,7 +403,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - Check 4 guides
 49. **gm-guides-review** (GM-40). Review: found guides not checked yet, by run.
    - Ticks, Mark checked, Edit 3, and Discard
-   - A row's warning, such as a source off the service's domains
+   - A row's warning, such as a task its sources did not cover
    - The open guide with its mark and sources; no guide of ours to compare
 50. **gm-guides-no-claude** (GM-35, APP-44). The Guides tab with AI on and Claude not connected.
    - Says so, with Open Settings
@@ -415,7 +415,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - The row says a newer guide was found
 52. **gm-guides-edit** (GM-40, GM-31). Edit on 3 ticked guides: the editor on the first.
    - Editing 1 of 3, the service, its task, and when it was found
-   - Saving marks it checked
+   - Saving makes it your own guide
    - Back, Stop editing, Skip, and Save and next
 53. **gm-guides-ship** (GM-41). Add to shipped catalog, in a developer build.
    - The file path in the repository copy; nothing is committed

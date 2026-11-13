@@ -4,6 +4,11 @@
 //! shares, `formats.md` the format rules, and each area file its own rules,
 //! datasets, fixtures, journey states, and gaps. A story reaches the files
 //! that name it, so a refresh reads `core.md` and only those.
+//!
+//! An area may instead be a folder, such as `guides-tab/`, one level down,
+//! with its own `README.md` and one short file per part or topic (piloted
+//! 2026-11-13). Its files are named `guides-tab/rules.md` and so on, and the
+//! index shows the folder as one row.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -27,14 +32,33 @@ pub fn folder(root: &Path, plugin: &str) -> PathBuf {
     root.join(format!("docs/plugins/{plugin}/test-data"))
 }
 
-/// The folder's Markdown files: the shared ones first, then the areas by name.
-pub fn read(folder: &Path) -> Result<Vec<SpecFile>, String> {
+/// The Markdown files in a folder, by name.
+fn markdown_in(folder: &Path) -> Result<Vec<String>, String> {
     let entries =
         std::fs::read_dir(folder).map_err(|err| format!("{}: {err}", folder.display()))?;
-    let mut names: Vec<String> = entries
+    Ok(entries
         .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
         .filter(|name| name.ends_with(".md"))
-        .collect();
+        .collect())
+}
+
+/// The folder's Markdown files: the shared ones first, then the areas by name.
+/// An area folder one level down adds its files as `<folder>/<file>.md`.
+pub fn read(folder: &Path) -> Result<Vec<SpecFile>, String> {
+    let mut names = markdown_in(folder)?;
+    let entries =
+        std::fs::read_dir(folder).map_err(|err| format!("{}: {err}", folder.display()))?;
+    for entry in entries.filter_map(Result::ok) {
+        if !entry.path().is_dir() {
+            continue;
+        }
+        let Ok(dir) = entry.file_name().into_string() else {
+            continue;
+        };
+        for name in markdown_in(&entry.path())? {
+            names.push(format!("{dir}/{name}"));
+        }
+    }
     names.sort_by_key(|name| {
         (
             SHARED
@@ -136,8 +160,8 @@ pub struct Reached {
 pub fn route(files: &[SpecFile], stories: &[StoryId]) -> Vec<Reached> {
     let wanted: BTreeSet<&StoryId> = stories.iter().collect();
     let mut out = Vec::new();
-    // The README's index names every story, so it would reach them all.
-    for file in files.iter().filter(|file| file.name != "README.md") {
+    // A README's index names every story, so it would reach them all.
+    for file in files.iter().filter(|file| !is_readme(&file.name)) {
         let mut reached = Reached {
             file: file.name.clone(),
             ..Reached::default()
@@ -168,33 +192,79 @@ pub fn route(files: &[SpecFile], stories: &[StoryId]) -> Vec<Reached> {
     out
 }
 
-/// The stories a file covers: its `Covers:` lines and fixture rows.
+/// Whether a file is a README, at the top or in an area folder.
+fn is_readme(name: &str) -> bool {
+    name == "README.md" || name.ends_with("/README.md")
+}
+
+/// A table row's cells, without the outer pipes.
+fn cells(line: &str) -> Vec<&str> {
+    line.trim()
+        .trim_matches('|')
+        .split('|')
+        .map(str::trim)
+        .collect()
+}
+
+/// The stories a file covers: its `Covers:` lines and fixture rows. A fixture
+/// table names its stories in the column headed `Covers` or `Stories`, or the
+/// third column when neither heads one.
 pub fn covered(file: &SpecFile) -> BTreeSet<StoryId> {
     let mut out = BTreeSet::new();
     let mut section = "";
+    let mut column: Option<usize> = None;
+    let mut in_table = false;
     for line in file.text.lines() {
         if let Some(head) = line.strip_prefix("## ") {
             section = head.trim();
+            in_table = false;
         } else if let Some(rest) = line.strip_prefix("Covers:") {
             out.extend(ids_in(rest));
         } else if section == "Edge-case fixtures" && line.starts_with('|') {
-            let cells: Vec<&str> = line.trim().trim_matches('|').split('|').collect();
-            if let Some(cell) = cells.get(2) {
+            let row = cells(line);
+            if !in_table {
+                in_table = true;
+                column = row
+                    .iter()
+                    .position(|cell| *cell == "Covers" || *cell == "Stories");
+                continue;
+            }
+            if row
+                .iter()
+                .all(|cell| cell.chars().all(|c| c == '-' || c == ':'))
+            {
+                continue;
+            }
+            if let Some(cell) = row.get(column.unwrap_or(2)) {
                 out.extend(ids_in(cell));
             }
+        } else if !line.starts_with('|') {
+            in_table = false;
         }
     }
     out
 }
 
 /// The index table for `README.md`: each area, its flows, datasets, and stories.
+/// An area folder is one row, linked to its own README.
 pub fn index(files: &[SpecFile]) -> String {
     let mut out =
         String::from("| File | Flows | Datasets | Stories |\n| --- | --- | --- | --- |\n");
+    let mut areas: Vec<(String, String, Vec<&SpecFile>)> = Vec::new();
     for file in files.iter().filter(|file| file.name != "README.md") {
-        let flows = file
-            .text
-            .lines()
+        let (label, link) = match file.name.split_once('/') {
+            Some((dir, _)) => (format!("{dir}/"), format!("{dir}/README.md")),
+            None => (file.name.clone(), file.name.clone()),
+        };
+        match areas.iter_mut().find(|(have, _, _)| *have == label) {
+            Some((_, _, group)) => group.push(file),
+            None => areas.push((label, link, vec![file])),
+        }
+    }
+    for (label, link, group) in areas {
+        let flows = group
+            .iter()
+            .flat_map(|file| file.text.lines())
             .find_map(|line| line.strip_prefix("Flows: "))
             .map(|rest| {
                 rest.split(". ")
@@ -203,16 +273,17 @@ pub fn index(files: &[SpecFile]) -> String {
                     .trim_end_matches('.')
             })
             .unwrap_or("Every area");
-        let datasets: Vec<&str> = file
-            .text
-            .lines()
+        let datasets: Vec<&str> = group
+            .iter()
+            .flat_map(|file| file.text.lines())
             .filter_map(|line| line.strip_prefix("### "))
             .filter_map(|head| head.split_once(". ").map(|(id, _)| id))
             .filter(|id| {
                 id.starts_with('D') && id[1..].chars().all(|c| c.is_ascii_digit()) && id.len() > 1
             })
             .collect();
-        let stories: Vec<String> = covered(file).iter().map(ToString::to_string).collect();
+        let stories: BTreeSet<StoryId> = group.iter().flat_map(|file| covered(file)).collect();
+        let stories: Vec<String> = stories.iter().map(ToString::to_string).collect();
         let dash = |list: String| {
             if list.is_empty() {
                 "none".to_owned()
@@ -221,10 +292,9 @@ pub fn index(files: &[SpecFile]) -> String {
             }
         };
         out.push_str(&format!(
-            "| [{name}]({name}) | {flows} | {} | {} |\n",
+            "| [{label}]({link}) | {flows} | {} | {} |\n",
             dash(datasets.join(", ")),
             dash(stories.join(", ")),
-            name = file.name
         ));
     }
     out
@@ -321,6 +391,47 @@ mod tests {
             index(&files),
             "| File | Flows | Datasets | Stories |\n| --- | --- | --- | --- |\n| [guides.md](guides.md) | Guided account updates | D20 | GM-16, GM-34 |\n"
         );
+    }
+
+    #[test]
+    fn a_fixture_table_names_its_stories_in_the_stories_column() {
+        let pilot = file(
+            "guides-tab/sent.md",
+            "## Edge-case fixtures\n\n| Fixture | Varies | Expect | Stories | Rules |\n| --- | --- | --- | --- | --- |\n| `f` | odd GM-01 | fine GM-02 | GM-37, GM-38 | R-04 |\n",
+        );
+        let got: Vec<String> = covered(&pilot).iter().map(ToString::to_string).collect();
+        assert_eq!(got, ["GM-37", "GM-38"]);
+    }
+
+    #[test]
+    fn an_area_folder_is_one_index_row_and_its_readme_reaches_nothing() {
+        let files = [
+            file("README.md", "x"),
+            file("guides-tab/README.md", "# T\n\nFlows: Find guides in bulk. Shared rules are in core.md.\n\nCovers GM-35.\n"),
+            file("guides-tab/data.md", "## Datasets\n\n### D22. Bulk\n\nCovers: GM-35, GM-36.\n"),
+            file("guides-tab/run.md", "## Edge-case fixtures\n\n| Fixture | Varies | Expect | Stories | Rules |\n| --- | --- | --- | --- | --- |\n| `f` | odd | fine | GM-37 | R-09 |\n"),
+        ];
+        assert_eq!(
+            index(&files),
+            "| File | Flows | Datasets | Stories |\n| --- | --- | --- | --- |\n| [guides-tab/](guides-tab/README.md) | Find guides in bulk | D22 | GM-35, GM-36, GM-37 |\n"
+        );
+        let reached = route(&files, &[id("GM-35")]);
+        assert_eq!(reached.len(), 1);
+        assert_eq!(reached[0].file, "guides-tab/data.md");
+    }
+
+    #[test]
+    fn read_finds_files_one_folder_down() {
+        let dir = std::env::temp_dir().join(format!("areas-read-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("guides-tab")).unwrap();
+        std::fs::write(dir.join("core.md"), "c").unwrap();
+        std::fs::write(dir.join("README.md"), "r").unwrap();
+        std::fs::write(dir.join("guides-tab/rules.md"), "g").unwrap();
+        std::fs::write(dir.join("guides-tab/notes.txt"), "n").unwrap();
+        let names: Vec<String> = read(&dir).unwrap().into_iter().map(|f| f.name).collect();
+        assert_eq!(names, ["README.md", "core.md", "guides-tab/rules.md"]);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     fn plugins() -> Vec<String> {

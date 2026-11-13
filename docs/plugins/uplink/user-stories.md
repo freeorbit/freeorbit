@@ -537,8 +537,10 @@ Acceptance:
 - The run never starts a service whose estimate would take the spend past the cap. Spend can pass the cap only by what a service already started costs, and the confirmation says so.
 - When the run ends, a summary says how many guides were found, how many services were left out and why (such as "help page refused the request"), and what it spent. Each guide goes to Review and to its service (GM-38).
 - A service that was left out or failed stays in Find new with its reason, unticked. Nothing is retried on its own, so nothing costs money I did not start.
-- If Claude refuses the request, such as for a wrong key or no credit left, the run stops, and I see what Claude said, without my key.
-- A guide whose links or sources fail the checks (https, on the service's domains or with a reason, the page answering) is not kept, and its service says why.
+- If Claude refuses my account, such as for a wrong key or no credit left, the run stops, and I see what Claude said, without my key (changed 2026-11-13).
+- If one service's request times out, or Claude is overloaded or limits the rate, that service fails with the reason and stays in Find new, and the run goes on.
+- Claude may read only pages on the service's own domains (changed 2026-11-13, D-GM-072). A service whose help pages are elsewhere, or that has no domains, is left out with the reason.
+- A guide whose links or sources fail the checks (https, on the service's domains, a page Claude read) is not kept, and its service says why.
 - Closing the app during a run stops it as Stop does. The next start says the run was stopped and keeps what it found.
 
 ### GM-38. See and check a fetched guide
@@ -548,7 +550,7 @@ As an everyday user, I want a guide the assistant found to show on its service r
 Acceptance:
 
 - A fetched guide shows on its task tab (GM-16) with a mark: "Found by the assistant on <date>. Not checked yet." Its sources and their checked date are under the last section, as for our guide.
-- On that mark: Mark checked, Edit, and Discard. Mark checked keeps the guide and changes the mark to "Found by the assistant, checked by you on <date>". Edit opens the guide editor (GM-31), and Save marks it checked. Discard asks first, then removes it.
+- On that mark: Mark checked, Edit, and Discard. Mark checked keeps the guide and changes the mark to "Found by the assistant, checked by you on <date>". Edit opens the guide editor (GM-31). Save makes it my own guide, with its sources kept as the sources for the first version, and the found copy goes, so my edits are never sent in a later check (changed 2026-11-13). Discard asks first, then removes it.
 - When we also ship a guide for that tab, a switch shows Ours and Found. It opens on Found while the found guide is newer than ours. Switching changes only what is shown. Each keeps its own sources.
 - My own guide (GM-31) comes first. When I wrote one for a tab, a found guide for that tab is shown only through the switch, as Mine, Ours, and Found.
 - A found guide stays on this machine. It is in an export (GM-27) only as my guides are, with its mark.
@@ -566,7 +568,8 @@ Acceptance:
 - On any guide, I can flag it as wrong, with an optional reason that stays on this machine. A flagged guide is listed here, and the reason is not sent.
 - Picking, the cost estimate, the cap, the confirmation, and the run work as in GM-36 and GM-37. A check costs less than a new guide, and the estimate says so.
 - The request holds the current sections and why they may be stale. Claude may answer that they still match. Then the guide stays as it was, its checked date and sources change, and no "updated" note appears.
-- When the steps changed, the new guide is a found guide (GM-38), not checked yet, and our guide stays behind the switch.
+- When the steps changed, the new guide is a found guide (GM-38), not checked yet, and our guide stays behind the switch. It replaces an older found guide for that task. Ours and mine are never replaced.
+- Either answer clears the flag on that guide (changed 2026-11-13).
 - The step finishes with AI off: without it, the stale guides are still shown with their date.
 
 ### GM-40. Review found guides in bulk
@@ -575,10 +578,10 @@ As an everyday user, I want to clear many found guides at once, so that checking
 
 Acceptance:
 
-- Review lists every found guide not checked yet, newest run first, grouped by run with its date and spend. Each row shows the service, the task, how many steps and sources, and any warning, such as a source not on the service's domains.
+- Review lists every found guide not checked yet, newest run first, grouped by run with its date and spend. Each row shows the service, the task, how many steps and sources, and any warning, such as a task the sources did not cover.
 - Opening a row shows the guide beside our guide for that tab, if we have one, with its sources. The checklist is not opened.
 - I can tick rows, or all in a run, then Mark checked or Discard. Discard asks first, and says how many go.
-- Edit opens the ticked guides one after another in the guide editor (GM-31). Save and next saves one, marks it checked, and opens the next. Skip opens the next and leaves that one as it was. Back opens the one before. Stop editing goes back to Review.
+- Edit opens the ticked guides one after another in the guide editor (GM-31). Save and next saves one as my own guide (GM-38) and opens the next. Skip opens the next and leaves that one as it was. Back opens the one before. Stop editing goes back to Review.
 - Review is a view, not a gate. A guide in Review already shows on its service (GM-38).
 - An empty Review says there is nothing to check.
 
@@ -591,6 +594,7 @@ Acceptance:
 - Only a developer build shows this. An everyday build has no trace of it.
 - In Review, and on a checked found guide, Add to shipped catalog writes that service's file in the plugin's catalog folder in my copy of the repository, with the service name, its public domains, its category, the guide's tasks, their sources, and the date checked.
 - It never writes message counts, kinds, dates of mail, addresses, the unsubscribe link from my mail, my flags, or anything else from my archive.
+- It leaves Delete account out of the file, since our guides never cover it (GM-16). The preview says that guide stays on this computer (changed 2026-11-13).
 - Before writing, it shows the file as it will be, beside the file it replaces, if any. Nothing is committed. I commit it on a branch and land it by pull request, as any change.
 - A guide that still matches our guide changes only its checked date and sources, so users do not see "Our guide was updated" for nothing.
 - Building and testing it use only the synthetic archives from `tools/testdata`. A real Takeout is opened only by me, on my own machine.

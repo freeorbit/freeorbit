@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
-| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-13: the Guides tab is next | Not started 2026-11-13: chunk 37 waits on Step 3 |
+| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-13: 37a is next |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-06 |
 
 ## Chunks
@@ -31,7 +31,10 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 37. Guides tab | GM-35 to GM-41, APP-44 | Uplink | The Guides tab: find, check, and review guides in bulk with Claude and its web tools, a cost cap, found guides on their services, Add to shipped catalog in a developer build, and Claude in Settings. It replaces the catalog tool, which is then removed. Also moves Reorder into the filter row as an icon (D-GM-069). | Decided at Step 3 | Not started | Waits on the Guides tab's Step 3 (D-GM-065). Step 3 may split it. |
+| 37a. Claude in core | APP-44 | App | Claude in core and Settings: the key, Connect, spend by month, and the fixed web task plugins call, with a stand-in Claude in `tools/testdata` (D-APP-042, D-GM-075). | None: plain HTTPS with reqwest | Not started | Starts with one real call to check the web tools, structured outputs, and the search fee. |
+| 37b. Guides tab | GM-35 to GM-38, GM-40, GM-16, GM-29 | Uplink | The Guides tab: Find new, the confirmation, runs with a cap, found guides on their services with Mine, Ours, and Found, and Review with bulk actions and the editor. Find and Check use Claude's web tools when Claude is the model. | None | Not started | Waits on 37a. |
+| 37c. Check existing | GM-39 | Uplink | Check existing: stale and flagged guides, checks that keep a matching guide, and flags. | None | Not started | Waits on 37b. |
+| 37d. Shipped catalog | GM-41 | Uplink | Add to shipped catalog behind the dev-catalog feature, the catalog tool's removal (D-GM-064), and the Reorder icon (D-GM-069). | None | Not started | Waits on 37b. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over the themes and preferences, Breeze as the first look, community looks and themes as checked data in the catalog, and the theme author's format and check. | None | Not started | Waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43, added 2026-11-08. The analysis and conventions are done (theming.md); 36a and 36b come first. |
 | 19j. Update host | APP-38 | App | Copies a published release to the update host, feed last, and sets the update address and public key. | None | Not started | Waits on the host and on the repo going public. Last in the build order, after chunk 33 (2026-11-04). |
 

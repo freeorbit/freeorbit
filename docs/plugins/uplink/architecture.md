@@ -145,17 +145,38 @@ The checklist export contains those sections or that note, marked as theirs, and
 
 Find and Check (GM-29) send the assistant a subject that names the row and the tab, joined by a control character no name holds. The request adds the task's name to the service name and domains, and Save stores the proposal on that tab only.
 
-`plugins/uplink/tools/catalog` drafts and refreshes service files, sending only the missing and outdated ones. It is not part of the app, and the plugin does not depend on it. Its plan is in [catalog-tool.md](catalog-tool.md).
-
-- **Input.** A Takeout is used locally to learn domains and service addresses.
-- **Model.** It is asked for the same fields as JSON, from the service name, those domains, and public help pages it finds by web search. It does not see subjects, bodies, or a person's addresses.
-- **Output.** The tool checks the JSON and writes that service's TOML. A person reviews the file before it ships.
-
 The provider list (GM-03) lives in the same `data/` folder, in one `providers.toml`, with the date of the snapshot it came from.
 
 - **Entries.** Each states the same five facts: privacy, price, own domain, encryption, and storage. A new provider is another entry, and another row on the page.
 - **Order.** The list keeps file order. Nothing is scored, sorted, or hidden.
 - **Pick** (GM-04). One row in the plugin database, in `provider_pick`. A pick whose provider has left the snapshot reads as no pick.
+
+## Guides tab
+
+GM-35 to GM-41, added 2026-11-13. The tab finds and checks guides for many services in one run through core's Claude web task (D-APP-041), and replaces the catalog tool, which is removed in chunk 37d (D-GM-064). The code is in `backend/src/services/guides/`, and the screens in the Accounts page's `Guides` tab.
+
+- **Lists.** Find new, Check existing, and Review are queries over the checklist, the shipped catalog, and `found_guide`, in the checklist's order (GM-15). Nothing is cached, so a new scan or an added service shows at once.
+- **Request.** One web task per service (D-GM-071), built from a fixed struct.
+  - It holds the service name, its public domains, the category, and the tasks its category asks (D-GM-057). A check adds the current sections and why they may be stale.
+  - It never holds mail, subjects, counts, kinds, dates, or addresses (SEC-MIN).
+  - The system prompt is `data/guides-prompt.md`, carried over from the catalog tool's `prompt.md`.
+- **Web limits.** Search is open. A fetch may reach only the service's domains and their subdomains (D-GM-072). A service with no domains, such as one added by name, has no fetch and is left out with the reason.
+- **Model.** `claude-sonnet-5-5` with adaptive thinking at its default effort (D-GM-067), pinned in the plugin, and changed only by a plugin update.
+- **Run.** A run is a plugin job, 3 services at a time.
+  - It starts the next service only while spend plus that service's estimate stays within the cap (D-GM-068).
+  - Stop lets what started finish, and starts nothing more.
+  - A run the app's exit cut short is marked stopped at the next start, and keeps what it found.
+- **Estimate.** Fixed figures per task and kind (new or check), set from 37a's real call, until the user's own runs hold 10 services. Then the average of those, per kind (D-GM-073).
+- **Checks.** The catalog tool's `apply` checks move here: the reply matches the schema, every link and source is https and on the service's domains, every source is a page Claude fetched, and the steps are not junk (D-GM-063). A reply that fails is not kept, and its service says why.
+- **Found guides.** One row per service and task in `found_guide`: the sections as JSON, the sources, the run, the date found, and the date checked, empty until the user checks it.
+  - A check that still matches updates the date and sources of the guide it checked. For ours, that is a `checked_guide` row, shown in place of the shipped date.
+  - The detail chooses Mine, then Found while newer than ours, then Ours (D-GM-066).
+- **Flags.** `guide_flag` holds a service, a task, and the user's reason. The reason is never sent: the request says only that the user flagged it.
+- **Runs.** `guide_run` holds each run's date, cap, spend, and per-service results, for the summary and Review's groups. Spend counts toward core's monthly total too.
+- **Add to shipped catalog** (GM-41, D-GM-074). Behind the `dev-catalog` Cargo feature, which only `pnpm tauri dev` turns on. The repo path is a developer setting that must hold `plugins/uplink/data/services`. It writes one service file with the existing TOML writer, carried over from the catalog tool's `service_file.rs`, after showing the file before and after. It writes nothing from the archive.
+- **Stand-in.** `tools/testdata` gets a stand-in Claude that answers the Messages API with canned search and fetch blocks and replies built from the synthetic services, including a refusal, a wrong key, no credit, a page off the service's domains, and a planted link (D-GM-075).
+
+Moved from the catalog tool, and then deleted with it: the request and reply shapes, the checks, the TOML writer, and the prompt. Dropped (D-GM-076): the candidate list and `catalog-state.toml`, page hashes, and Haiku's categorising.
 
 ## Monitor
 

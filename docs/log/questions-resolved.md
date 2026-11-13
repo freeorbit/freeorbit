@@ -47,6 +47,11 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-041 | Does gm-accounts-added's Reach open the add field? | developer | developer | GM-32 | 2026-11-06 | 2026-11-08 | none: the Reach now opens Add a service and types Harbor Pottery (#67) |
 | Q-097 | Should Rust crate folders match their package names, such as crates/freeorbit-core, as matklad advises? | owner | developer | none | 2026-11-11 | 2026-11-11 | D-APP-037 |
 | Q-098 | Should tools/testdata keep its name and place, given it holds the test harness and plugin integration tests, not a repo tool? | owner | developer | none | 2026-11-11 | 2026-11-12 | D-APP-039 |
+| Q-100 | How does a Guides run call Claude: batch size, prompt, retries, and the cost estimate? | developer | designer | GM-37 | 2026-11-13 | 2026-11-13 | D-GM-071, D-APP-042 |
+| Q-101 | Does Check existing also use source-page changes, when the app fetches no web pages itself (D-ST-018)? | owner | developer | GM-39 | 2026-11-13 | 2026-11-13 | D-GM-076 |
+| Q-102 | How does a developer build find the repo copy and write a service file, and what marks a build as developer? | developer | developer | GM-41 | 2026-11-13 | 2026-11-13 | D-GM-074 |
+| Q-103 | What happens to the catalog tool's other jobs: placing Unsorted services with Haiku, scanning for candidates, and the `catalog-state.toml` file? | owner | developer | GM-41 | 2026-11-13 | 2026-11-13 | D-GM-076 |
+| Q-104 | What does the threat model add for Claude choosing its own pages: a page that plants a link or a step? | reviewer | developer | APP-44 | 2026-11-13 | 2026-11-13 | none: the threat model now has the web task's boundaries and two known gaps |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.
