@@ -39,7 +39,7 @@ text = "Netflix Help: change your email. https://help.netflix.test/change-email"
 contains = ["netflix"]
 text = "Open Account, then Membership, then Email. Enter the new address and confirm it."
 
-# gm-accounts-ai-why: Explain why it was flagged, on Key Locker in gmail-ask-why.
+# gm-accounts-ai-why: Explain why it was flagged, on D29's Mixed Signals in gmail-ask-why.
 [[answer]]
 contains = ["Explain why it was flagged"]
 reply = "This service is here because mail came from it to this address, and it looks like a sign-up. That usually means an account tied to this address.\n\nIf you no longer use it, you can mark it Skipped or Delete. If it is in the wrong group, use Change category."
@@ -97,10 +97,10 @@ reply = "Hi,\n\nJust a quick note to say I have a new email address. I am leavin
 contains = ["Which one should I pick?"]
 reply = "Proton Mail and Tuta both keep your mail private and have a free plan. Tuta gives more free space; Proton Mail has more apps around it. Pick Tuta now if space matters most. DLPH-D24-REPLY-3"
 
-# asst-why (GM-28): a question typed on Key Locker's row in gmail-ask-why.
+# asst-why (GM-28): a question typed on D29 F5 Mixed Signals' row in gmail-ask-why.
 [[answer]]
-contains = ["Why is Key Locker here?"]
-reply = "Key Locker is on your list because one mail from it matched the kind security. This should be Finance. DLPH-D24-REPLY-4"
+contains = ["Why is Mixed Signals here?"]
+reply = "Mixed Signals is on your list because its mail matched the kinds invoice and order. This should be Finance. DLPH-D24-REPLY-4"
 
 # asst-find-clinic (GM-29): Find on S4's Change email. Search results per R-76.
 [[search]]

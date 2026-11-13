@@ -7,10 +7,7 @@ use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::PluginError;
 use freeorbit_uplink as gmail;
 
-use super::scenarios::{
-    gmail_checklist_mixed, gmail_provider_chosen, gmail_scan_not_started, gmail_service_just_added,
-    note_archive, scan_complete,
-};
+use super::scenarios::{gmail_checklist_mixed, gmail_provider_chosen, note_archive};
 use super::takeout::Profile;
 use crate::scenarios::Scenario;
 
@@ -26,12 +23,6 @@ pub fn all() -> Vec<Scenario> {
             about: "The small Takeout is read and the size of the job is shown. The user has not gone on.",
             states: &["gmail-assessed"],
             build: assessed,
-        },
-        Scenario {
-            name: "gmail-stopped-after-assess",
-            about: "From gmail-assessed, the user stopped and asked for the plugin's copy to be forgotten.",
-            states: &["gmail-stopped-after-assess"],
-            build: stopped_after_assess,
         },
         Scenario {
             name: "gmail-provider-snapshot-grew",
@@ -70,12 +61,6 @@ pub fn all() -> Vec<Scenario> {
             build: filters_reviewed,
         },
         Scenario {
-            name: "gmail-scan-partial",
-            about: "The small Takeout's scan is paused halfway, and the services found so far are kept.",
-            states: &["gmail-scan-partial"],
-            build: scan_partial,
-        },
-        Scenario {
             name: "gmail-notify-ready",
             about: "The D10 checklist, Fastmail picked with the GreenMail user as the new address, and contacts imported. Tell your contacts is open with no one ticked. Sending needs GreenMail and a sign-in.",
             states: &["gmail-notify-ready"],
@@ -86,48 +71,6 @@ pub fn all() -> Vec<Scenario> {
             about: "Proton picked, 12 people ticked, and the message edited. The user has not said they told anyone.",
             states: &["gmail-notify-guided"],
             build: notify_guided,
-        },
-        Scenario {
-            name: "gmail-empty-account",
-            about: "An account with no mail is read, and the size of the job is shown.",
-            states: &["gmail-empty-account"],
-            build: empty_account,
-        },
-        Scenario {
-            name: "gmail-scan-paused-early",
-            about: "The enumerated scan is paused after message 4. Netflix and Amazon are kept.",
-            states: &["gmail-scan-paused-early"],
-            build: scan_paused_early,
-        },
-        Scenario {
-            name: "gmail-scan-paused-mid",
-            about: "The enumerated scan is paused after message 6. Bright Loom is kept as well.",
-            states: &["gmail-scan-paused-mid"],
-            build: scan_paused_mid,
-        },
-        Scenario {
-            name: "gmail-scan-help-hidden",
-            about: "As gmail-scan-complete, with the checklist's and the scan's help hidden.",
-            states: &["gmail-scan-help-hidden"],
-            build: scan_help_hidden,
-        },
-        Scenario {
-            name: "gmail-scan-empty",
-            about: "An account with no mail is scanned, and no service is found.",
-            states: &["gmail-scan-empty"],
-            build: scan_empty,
-        },
-        Scenario {
-            name: "gmail-service-added-edited",
-            about: "From gmail-service-just-added, Lumen Ferry moved to Shopping, is skipped, and has one own section.",
-            states: &["gmail-service-added-edited"],
-            build: service_added_edited,
-        },
-        Scenario {
-            name: "gmail-service-added-removed",
-            about: "From gmail-service-added-edited, Lumen Ferry is removed. The 20 scanned rows are left.",
-            states: &["gmail-service-added-removed"],
-            build: service_added_removed,
         },
     ]
 }
@@ -159,12 +102,6 @@ pub(super) fn small_with_provider(
 
 fn assessed(core: &Core) -> Result<(), CoreError> {
     read_profile(core, Profile::Small)
-}
-
-fn stopped_after_assess(core: &Core) -> Result<(), CoreError> {
-    assessed(core)?;
-    gmail::clear_takeout(&core.context(UPLINK)?)?;
-    Ok(())
 }
 
 fn empty_account(core: &Core) -> Result<(), CoreError> {
@@ -222,31 +159,6 @@ fn filters_reviewed(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Run the scan, pausing once `limit` messages are read.
-fn scan_until(core: &Core, limit: u64) -> Result<(), CoreError> {
-    let mut calls = 0;
-    gmail::read_scan(&core.context(UPLINK)?, &mut || {
-        calls += 1;
-        calls > limit + 1
-    })?;
-    core.add_paused_job(
-        UPLINK,
-        gmail::SCAN_JOB_KIND,
-        gmail::SCAN_JOB_TITLE,
-        gmail::SCAN_JOB_PART,
-    )?;
-    core.set_journey_place(UPLINK, "accounts", "scan")?;
-    Ok(())
-}
-
-fn scan_partial(core: &Core) -> Result<(), CoreError> {
-    read_profile(core, Profile::Small)?;
-    let messages = gmail::takeout_summary(&core.context(UPLINK)?)?
-        .ok_or_else(|| refused("the small archive has a summary"))?
-        .messages;
-    scan_until(core, messages / 2)
-}
-
 pub(super) fn notify_ready(core: &Core) -> Result<(), CoreError> {
     gmail_checklist_mixed(core)?;
     let ctx = core.context(UPLINK)?;
@@ -290,95 +202,16 @@ pub(super) fn tick_people(core: &Core, skip: usize, count: usize) -> Result<(), 
     Ok(())
 }
 
-fn scan_paused_early(core: &Core) -> Result<(), CoreError> {
-    gmail_scan_not_started(core)?;
-    scan_until(core, 4)
-}
-
-fn scan_paused_mid(core: &Core) -> Result<(), CoreError> {
-    gmail_scan_not_started(core)?;
-    scan_until(core, 6)
-}
-
-fn scan_help_hidden(core: &Core) -> Result<(), CoreError> {
-    scan_complete(core)?;
-    core.set_help_hidden(UPLINK, "accounts.checklist", true)?;
-    core.set_help_hidden(UPLINK, "accounts.scan", true)
-}
-
-fn scan_empty(core: &Core) -> Result<(), CoreError> {
-    read_profile(core, Profile::Empty)?;
-    gmail::read_scan(&core.context(UPLINK)?, &mut || false)?;
-    core.set_journey_place(UPLINK, "accounts", "scan")?;
-    Ok(())
-}
-
-fn added_organization(core: &Core) -> Result<String, CoreError> {
-    gmail::scan_status(&core.context(UPLINK)?, None)?
-        .services
-        .into_iter()
-        .find(|row| row.added)
-        .map(|row| row.organization)
-        .ok_or_else(|| refused("the state has an added service"))
-}
-
-fn service_added_edited(core: &Core) -> Result<(), CoreError> {
-    gmail_service_just_added(core)?;
-    let lumen = added_organization(core)?;
-    let ctx = core.context(UPLINK)?;
-    gmail::set_category(&ctx, &lumen, "shopping")?;
-    gmail::set_status(&ctx, &lumen, "skipped")?;
-    gmail::save_guide(
-        &ctx,
-        &lumen,
-        "change-email",
-        gmail::OwnGuide::Note {
-            note: "DLPH-OWN-GUIDE-4".into(),
-        },
-    )?;
-    Ok(())
-}
-
-fn service_added_removed(core: &Core) -> Result<(), CoreError> {
-    service_added_edited(core)?;
-    let lumen = added_organization(core)?;
-    gmail::remove_service(&core.context(UPLINK)?, &lumen)?;
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::scenarios::build;
-    use gmail::{ScanPhase, ServiceStatus};
-
-    fn services(core: &Core) -> Vec<gmail::FoundService> {
-        gmail::scan_status(&core.context(UPLINK).unwrap(), None)
-            .unwrap()
-            .services
-    }
 
     #[test]
     fn every_state_builds() {
         for scenario in all() {
             build(scenario.name);
         }
-    }
-
-    #[test]
-    fn the_empty_account_reads_and_scans_to_nothing() {
-        let (_dir, core) = build("gmail-empty-account");
-        let summary = gmail::takeout_summary(&core.context(UPLINK).unwrap());
-        assert_eq!(summary.unwrap().unwrap().messages, 0);
-        let (_dir, core) = build("gmail-scan-empty");
-        assert!(services(&core).is_empty());
-    }
-
-    #[test]
-    fn stopping_after_the_size_of_the_job_forgets_the_summary() {
-        let (_dir, core) = build("gmail-stopped-after-assess");
-        let ctx = core.context(UPLINK).unwrap();
-        assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
     }
 
     #[test]
@@ -424,37 +257,6 @@ mod tests {
     }
 
     #[test]
-    fn paused_scans_keep_what_they_found() {
-        let (_dir, core) = build("gmail-scan-paused-early");
-        let found = |core: &Core| {
-            services(core)
-                .into_iter()
-                .map(|row| row.organization)
-                .collect::<Vec<_>>()
-        };
-        let early = found(&core);
-        assert!(early.contains(&"netflix.com".to_owned()), "{early:?}");
-        assert!(early.contains(&"amazon.com".to_owned()), "{early:?}");
-        assert!(!early.contains(&"bright-loom.test".to_owned()), "{early:?}");
-        let (_dir, core) = build("gmail-scan-paused-mid");
-        assert!(found(&core).contains(&"bright-loom.test".to_owned()));
-        let ctx = core.context(UPLINK).unwrap();
-        let status = gmail::scan_status(&ctx, None).unwrap();
-        assert_ne!(status.phase, ScanPhase::Done);
-        let (_dir, core) = build("gmail-scan-partial");
-        assert!(!services(&core).is_empty());
-    }
-
-    #[test]
-    fn hidden_help_stays_hidden() {
-        let (_dir, core) = build("gmail-scan-help-hidden");
-        assert!(core
-            .hidden_help(UPLINK)
-            .unwrap()
-            .contains(&"accounts.checklist".to_owned()));
-    }
-
-    #[test]
     fn the_ready_notice_has_contacts_and_no_one_ticked() {
         let (_dir, core) = build("gmail-notify-ready");
         let ctx = core.context(UPLINK).unwrap();
@@ -470,17 +272,6 @@ mod tests {
         let tell = gmail::tell_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
         assert_eq!(gmail::tell_to_send(&tell).len(), 12);
         assert!(tell.people.iter().all(|person| person.outcome.is_none()));
-    }
-
-    #[test]
-    fn an_edited_added_service_keeps_its_changes_and_removal_clears_them() {
-        let (_dir, core) = build("gmail-service-added-edited");
-        let rows = services(&core);
-        let lumen = rows.iter().find(|row| row.added).unwrap();
-        assert_eq!(lumen.category_id, "shopping");
-        assert_eq!(lumen.status, ServiceStatus::Skipped);
-        let (_dir, core) = build("gmail-service-added-removed");
-        assert_eq!(services(&core).len(), 20);
     }
 
     #[test]

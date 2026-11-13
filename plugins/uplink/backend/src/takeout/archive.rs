@@ -525,13 +525,13 @@ mod tests {
 
     #[test]
     fn unrelated_files_are_not_a_takeout() {
-        let err = read_fixture("takeout-not-takeout.zip").unwrap_err();
+        let err = read_fixture("arc-not-takeout.zip").unwrap_err();
         assert_eq!(err.to_string(), NOT_TAKEOUT);
     }
 
     #[test]
     fn a_path_that_leaves_the_archive_is_refused() {
-        let err = read_fixture("takeout-path-traversal.zip").unwrap_err();
+        let err = read_fixture("arc-path-escape.zip").unwrap_err();
         assert_eq!(err.to_string(), ESCAPES);
     }
 
@@ -560,7 +560,7 @@ mod tests {
 
     #[test]
     fn a_cut_off_zip_fails_without_a_summary() {
-        let err = read_fixture("takeout-truncated.zip").unwrap_err();
+        let err = read_fixture("arc-truncated.zip").unwrap_err();
         assert_eq!(err.to_string(), INCOMPLETE);
     }
 

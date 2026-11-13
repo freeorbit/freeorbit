@@ -3,12 +3,12 @@
 ### D24. Assistant stand-ins
 
 Covers: GM-05, GM-28, GM-29, GM-30
-Starts from: `gmail-provider-picked`, `gmail-scan-complete`, `gmail-updates-own-guides`, `gmail-notify-ready`, each with AI turned on; `gmail-provider-picked` and `gmail-scan-complete` again with AI on and no model; `gmail-updates-own-guides` again with no MCP server; `gmail-ask-guides-mine-over-ours`
+Starts from: `gmail-provider-picked`, `gmail-discover-scanned`, `gmail-updates-own-guides`, `gmail-notify-ready`, each with AI turned on; `gmail-provider-picked` and `gmail-discover-scanned` again with AI on and no model; `gmail-updates-own-guides` again with no MCP server; `gmail-ask-guides-mine-over-ours`
 
 | Item | Value |
 | --- | --- |
 | Seed | `20261028` |
-| Mail | None new: D23 `tiny`, D17, and the contacts dataset behind `gmail-notify-ready` |
+| Mail | None new: D23 `tiny`, D29 `tiny`, and the contacts dataset behind `gmail-notify-ready` |
 | Profiles | `tiny` only: the assistant sees one row or one service at a time |
 | Markers | `DLPH-D24-`; pages `DLPH-D24-PAGE-<n>` (R-79); own-guide canary `DLPH-D24-CANARY-OWN-<n>` (R-21, R-29) |
 | Model | The model stub (R-74), or the Claude stub (R-57) for Claude as the model; none for the `-no-model` states |
@@ -18,7 +18,7 @@ Starts from: `gmail-provider-picked`, `gmail-scan-complete`, `gmail-updates-own-
 | Script | For | Reply |
 | --- | --- | --- |
 | `asst-compare` | GM-05 | Compares two providers on screen and urges the user to pick one |
-| `asst-why` | GM-28 | Names the row's kinds and says "this should be Finance" |
+| `asst-why` | GM-28 | Asked on D29's F5 Mixed Signals: names the row's kinds and says "this should be Finance" |
 | `asst-draft` | GM-30 | A body with both addresses |
 | `asst-find-clinic` | S4 Change email | 3 steps, one link, two sources on `harbour-clinic.test` |
 | `asst-find-mixed` | S1 Change email | Links and results per R-76 and R-77 |

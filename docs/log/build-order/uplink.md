@@ -73,3 +73,4 @@ flowchart TD
 - 2026-11-13: 38c done: the guides, assistant, and Guides tab test data drawn fresh, and D23 and D24 built beside the old data. 38c2 moves everything over; 38j builds two gaps the data found.
 - 2026-11-13: 38c2 done: guides and assistant screens and tests on D23 and D24, the old datasets retired, Q-105 to Q-107 for 38j. 38d is next.
 - 2026-11-13: 38d done: Assess, the IMAP door, and Discover test data drawn fresh, and D27 to D29 built beside the old data. 38d2 is next.
+- 2026-11-13: 38d2 done: Assess, IMAP, and Discover screens and tests on D27 to D29, the old variants retired. 38e is next.

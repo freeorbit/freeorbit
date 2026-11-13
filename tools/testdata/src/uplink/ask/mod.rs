@@ -17,9 +17,9 @@ use freeorbit_uplink::{self as gmail, GuideBody, GuideLink, GuideSection, OwnGui
 
 use crate::scenarios::Scenario;
 use crate::stand_in;
+use crate::uplink::discover::scanned as discover_scanned;
 use crate::uplink::frame_states::provider_picked;
 use crate::uplink::journey_states::notify_ready;
-use crate::uplink::scenarios::scan_complete;
 use crate::uplink::updates::{own_guides, ETSY};
 
 const UPLINK: &str = freeorbit_uplink::ID;
@@ -38,9 +38,9 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-ask-why",
-            about: "As gmail-scan-complete, with AI on and the stand-in model. Type \"Why is Key Locker here?\" on Key Locker's row for asst-why.",
+            about: "As gmail-discover-scanned, with AI on and the stand-in model. Type \"Why is Mixed Signals here?\" on Mixed Signals' row for asst-why.",
             states: &["gmail-ask-why"],
-            build: |core| with_model(core, scan_complete),
+            build: |core| with_model(core, discover_scanned),
         },
         Scenario {
             name: "gmail-ask-guides",
@@ -74,9 +74,9 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-ask-why-no-model",
-            about: "As gmail-scan-complete, with AI on and no model connected: no stand-in model and no Claude stand-in. The panel is closed, so asking sends nothing.",
+            about: "As gmail-discover-scanned, with AI on and no model connected: no stand-in model and no Claude stand-in. The panel is closed, so asking sends nothing.",
             states: &["gmail-ask-why-no-model"],
-            build: |core| without_model(core, scan_complete),
+            build: |core| without_model(core, discover_scanned),
         },
         Scenario {
             name: "gmail-ask-notify",
@@ -233,7 +233,7 @@ mod tests {
     fn the_no_model_states_match_their_ai_off_base_and_reach_nothing() {
         for (name, base) in [
             ("gmail-ask-providers-no-model", "gmail-provider-chosen"),
-            ("gmail-ask-why-no-model", "gmail-scan-complete"),
+            ("gmail-ask-why-no-model", "gmail-discover-scanned"),
         ] {
             let (dir, core) = built(name);
             let (_base_dir, off) = crate::scenarios::build(base);
@@ -297,7 +297,7 @@ mod tests {
         let script = Script::all().unwrap();
         let said = |text: &str| reply(&script, &ask(text)).to_owned();
         assert!(said("Which one should I pick?").contains("Pick Tuta"));
-        assert!(said("Why is Key Locker here?").contains("This should be Finance"));
+        assert!(said("Why is Mixed Signals here?").contains("This should be Finance"));
         let facts = |name: &str, domains: &str, task: &str| {
             format!(
                 "Reply with one JSON object.\nService: {name}\nDomains: {domains}\nTask: {task}"

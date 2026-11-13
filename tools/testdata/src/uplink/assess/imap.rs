@@ -8,6 +8,11 @@
 //! carry Gmail's own `[Gmail]/` names, which the plugin reads as labels.
 //! D23 has no user labels, so there are no label folders. Scenarios keep
 //! passwords in memory, so the app shows a built state as signed out.
+//!
+//! The shared and screens' GreenMail serve D28 `small` for the same login
+//! and password (`mail_server_seed` in `uplink/mod.rs`), so
+//! `gmail-imap-offered-live` and `pnpm try gmail-imap-offered` sign in live.
+//! D14's Gmail, on that login before 38d2, now has a GreenMail of its own.
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::PluginError;

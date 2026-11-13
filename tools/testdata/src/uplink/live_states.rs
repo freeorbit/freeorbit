@@ -9,7 +9,7 @@ use freeorbit_uplink as gmail;
 
 use super::journey_states::notify_ready;
 use super::mail_server_states::{begin, copy_ready, every_folder};
-use super::scenarios::{gmail_checklist_mixed, gmail_imap_ready, gmail_move_imap_ready};
+use super::scenarios::{gmail_checklist_mixed, gmail_move_imap_ready};
 use super::stragglers;
 use crate::greenmail::{test_user, Greenmail, PASSWORD, SCREEN_IMAP, SCREEN_SMTP, USER};
 use crate::scenarios::Scenario;
@@ -24,10 +24,10 @@ const OVERVIEW_RUNNING_USER: usize = 31;
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
-            name: "gmail-imap-live",
-            about: "As gmail-imap-ready, with the screens' GreenMail up at 127.0.0.1:11143 for a live Gmail sign-in on Prepare. Needs Podman.",
+            name: "gmail-imap-offered-live",
+            about: "As gmail-imap-offered, with the screens' GreenMail up at 127.0.0.1:11143 serving D28 small for a live Gmail sign-in on Prepare, as tomas.okafor@gmail.test with D28's app password. Needs Podman.",
             states: &[],
-            build: imap_live,
+            build: imap_offered_live,
         },
         Scenario {
             name: "gmail-copy-live",
@@ -82,8 +82,10 @@ fn screen(core: &Core) -> Result<(), CoreError> {
     Greenmail::use_screen(core.data_dir()).map_err(other)
 }
 
-fn imap_live(core: &Core) -> Result<(), CoreError> {
-    gmail_imap_ready(core)?;
+/// D28's door: the screens' GreenMail gives D28's Gmail login its own
+/// password and mailbox (`mail_server_seed` in `uplink/mod.rs`).
+fn imap_offered_live(core: &Core) -> Result<(), CoreError> {
+    super::assess::imap::offered(core)?;
     screen(core)
 }
 

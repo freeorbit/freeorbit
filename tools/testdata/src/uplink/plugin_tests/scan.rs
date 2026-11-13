@@ -1,97 +1,52 @@
-//! Header scans of the size profiles. Tiny is the small end. Typical is the
-//! size the spec uses for Mara's main run.
+//! Header scans of D29 (GM-13): `tiny`, the rows of `discover/data.md`, and
+//! `small`, with D23 `small`'s extras. Each leaves the archive as it was
+//! (R-94) and stores no body (R-21).
 
 use freeorbit_plugin_api::JobRun;
 use freeorbit_uplink::{read_scan, read_takeout, scan_status, ScanPhase, FILE_KEY};
 
 use crate::open;
-use crate::uplink::takeout::{self, Profile};
+use crate::uplink::discover::{files, rows, Profile};
+use crate::uplink::takeout::{write_file, zip_bytes};
 use crate::DEFAULT_SEED;
 
-fn scan(profile: Profile) -> (tempfile::TempDir, freeorbit_core::Core) {
+fn scan(profile: Profile) {
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path()).unwrap();
     core.install(freeorbit_uplink::ID, &[]).unwrap();
-    let path = dir.path().join(format!("Takeout-{}.zip", profile.name()));
-    let built = takeout::build(profile, DEFAULT_SEED);
-    takeout::write_zip(&built, &path).unwrap();
-    let before = std::fs::read(&path).unwrap();
+    let path = dir
+        .path()
+        .join(format!("Takeout-d29-{}.zip", profile.name()));
+    let bytes = zip_bytes(&files(profile, DEFAULT_SEED), DEFAULT_SEED).unwrap();
+    write_file(&path, &bytes).unwrap();
     core.note_file(freeorbit_uplink::ID, FILE_KEY, &path)
         .unwrap();
     let ctx = core.context(freeorbit_uplink::ID).unwrap();
     read_takeout(&ctx, &mut || false).unwrap();
     assert_eq!(read_scan(&ctx, &mut || false).unwrap(), JobRun::Finished);
-    assert_eq!(std::fs::read(&path).unwrap(), before);
-    (dir, core)
+    assert_eq!(std::fs::read(&path).unwrap(), bytes, "R-94");
+
+    let status = scan_status(&ctx, None).unwrap();
+    assert_eq!(status.phase, ScanPhase::Done);
+    for expected in rows(profile, DEFAULT_SEED) {
+        let found = status
+            .services
+            .iter()
+            .find(|row| expected.domains.contains(&row.organization))
+            .unwrap_or_else(|| panic!("{} has a row", expected.id));
+        assert_eq!(found.count as usize, expected.count, "{}", expected.id);
+    }
+    let stored = std::fs::read(dir.path().join("plugins/uplink/plugin.sqlite")).unwrap();
+    let needle = b"DLPH-D29-CANARY-BODY";
+    assert!(!stored.windows(needle.len()).any(|w| w == needle), "R-21");
 }
 
 #[test]
-fn a_tiny_archive_scans_to_its_eight_services() {
-    let (dir, core) = scan(Profile::Tiny);
-    let ctx = core.context(freeorbit_uplink::ID).unwrap();
-    let status = scan_status(&ctx, None).unwrap();
-    assert_eq!(status.phase, ScanPhase::Done);
-    assert_eq!(status.total, 25);
-    assert_eq!(status.services.len(), 8);
-    let amazon = status
-        .services
-        .iter()
-        .find(|row| row.organization == "amazon.com")
-        .unwrap();
-    assert_eq!(amazon.count, 4);
-    assert!(amazon.kinds.is_empty());
-    for row in &status.services {
-        let expected = if row.organization == "amazon.com" {
-            4
-        } else {
-            3
-        };
-        assert_eq!(row.count, expected, "{}", row.organization);
-        assert!(row.kinds.is_empty(), "{}", row.organization);
-        assert_eq!(row.earliest.as_deref(), Some("2026-10-28"));
-        assert_eq!(row.latest.as_deref(), Some("2026-10-28"));
-    }
-    let orgs: Vec<_> = status
-        .services
-        .iter()
-        .map(|row| row.organization.as_str())
-        .collect();
-    for absent in ["example.com", "example.org", "example.net", "gmail.test"] {
-        assert!(!orgs.contains(&absent), "{absent}");
-    }
-    let stored = std::fs::read(dir.path().join("plugins/uplink/plugin.sqlite")).unwrap();
-    let needle = b"DLPH-CANARY-BODY";
-    assert!(!stored.windows(needle.len()).any(|w| w == needle));
+fn a_tiny_d29_archive_scans_to_its_rows() {
+    scan(Profile::Tiny);
 }
 
 #[test]
-fn a_typical_archive_scans_to_its_one_hundred_eighty_services() {
-    let (dir, core) = scan(Profile::Typical);
-    let ctx = core.context(freeorbit_uplink::ID).unwrap();
-    let status = scan_status(&ctx, None).unwrap();
-    assert_eq!(status.phase, ScanPhase::Done);
-    assert_eq!(status.total, 9_000);
-    assert_eq!(status.services.len(), 180);
-    assert!(status.services.iter().all(|row| row.count == 50));
-    assert!(status.services.iter().all(|row| row.kinds.is_empty()));
-    assert!(status
-        .services
-        .iter()
-        .all(|row| row.earliest.as_deref() == Some("2026-10-28")));
-    let orgs: Vec<_> = status
-        .services
-        .iter()
-        .map(|row| row.organization.as_str())
-        .collect();
-    assert!(orgs.contains(&"amazon.com"));
-    assert!(orgs.contains(&"clock-shop.test"));
-    assert!(orgs.contains(&"harbor-20.test"));
-    assert!(orgs.contains(&"harbor-179.test"));
-    assert!(!orgs.contains(&"harbor-180.test"));
-    for absent in ["example.com", "example.org", "example.net", "gmail.test"] {
-        assert!(!orgs.contains(&absent), "{absent}");
-    }
-    let stored = std::fs::read(dir.path().join("plugins/uplink/plugin.sqlite")).unwrap();
-    let needle = b"DLPH-CANARY-BODY";
-    assert!(!stored.windows(needle.len()).any(|w| w == needle));
+fn a_small_d29_archive_scans_to_its_rows() {
+    scan(Profile::Small);
 }
