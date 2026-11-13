@@ -1,0 +1,10 @@
+{
+  "data": "D27 small",
+  "expect": "One file, as for Proton; no stand-in started (R-122, R-155)",
+  "fixture": "mailfile-tuta",
+  "state": "gmail-setup-file-address-set",
+  "steps": [
+    "Pick Tuta in place of Proton",
+    "Save mail"
+  ]
+}

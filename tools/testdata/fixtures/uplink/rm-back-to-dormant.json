@@ -1,0 +1,9 @@
+{
+  "data": "D38",
+  "expect": "Finished dormant; no delete link logged (R-149)",
+  "fixture": "rm-back-to-dormant",
+  "state": "gmail-retire-delete-warned",
+  "steps": [
+    "Choose dormant instead"
+  ]
+}

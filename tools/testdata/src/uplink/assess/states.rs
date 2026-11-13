@@ -127,7 +127,7 @@ fn empty(core: &Core) -> Result<(), CoreError> {
     read(core, Profile::Empty)
 }
 
-fn ines(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn ines(core: &Core) -> Result<(), CoreError> {
     read(core, Profile::Ines)
 }
 

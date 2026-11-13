@@ -1,0 +1,9 @@
+{
+  "expect": "Only the second address is stored, and Move shows it; no stand-in logs a request (R-115)",
+  "fixture": "newaddr-replace",
+  "state": "gmail-setup-address-set",
+  "steps": [
+    "Open Set up",
+    "Enter mara.l@newmail.example.net and accept it"
+  ]
+}

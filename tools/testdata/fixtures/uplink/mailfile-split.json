@@ -1,0 +1,10 @@
+{
+  "data": "D27 large in 3 parts: generate uplink d27-large",
+  "expect": "One file holding every selected message from all parts, once (R-60, R-118, R-122)",
+  "fixture": "mailfile-split",
+  "state": "gmail-setup-file-address-set",
+  "steps": [
+    "Pick part 001",
+    "Save mail"
+  ]
+}

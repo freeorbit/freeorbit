@@ -1,0 +1,9 @@
+{
+  "data": "D32 oversize, made at test time",
+  "expect": "Both kept in the file, which has no size limit, and it still parses (R-60, R-154)",
+  "fixture": "mailfile-oversize",
+  "state": "gmail-setup-file-address-set",
+  "steps": [
+    "Save mail"
+  ]
+}

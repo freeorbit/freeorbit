@@ -1,0 +1,15 @@
+# Choose a provider and Set up: rules
+
+The shared rules are in [core.md](../core.md) and [formats.md](../formats.md).
+
+## Rules
+
+| ID | Category | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- |
+| R-110 | Shipping | App runs read the shipped provider list without writing to it; fixture lists v1 and v2 serve unit runs only, and v2 adds one `.test` provider | GM-03, GM-04 | 2026-11-13 |
+| R-111 | Money and limits | Price checks assert that the cell names the free tier, or that there is none, and any paid need for a domain or encryption, never an amount | GM-03 | 2026-11-13 |
+| R-112 | Time | The snapshot date shown is the list's own date, never the fixed today or the clock | GM-03 | 2026-11-13 |
+| R-113 | State | The list's order is the list's own, the same for every persona, setting, and restart | GM-03, GM-04 | 2026-11-13 |
+| R-114 | Stand-ins | Every provider link, on the list or in a setup guide, opens the link stand-in (R-91), which logs it and opens nothing | GM-03, GM-06 | 2026-11-13 |
+| R-115 | Stand-ins | Typing, checking, and accepting the new address makes no request: every stand-in log stays empty across it | GM-06, GM-24 | 2026-11-13 |
+| R-158 | Input shape | Address lengths follow RFC 5321 §4.5.3.1: a 64-octet local part, 255-octet domain, and 256-octet path, so 254 octets in all; fixtures sit at each limit and one past | GM-06 | 2026-11-13 |

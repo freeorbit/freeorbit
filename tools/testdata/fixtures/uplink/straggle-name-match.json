@@ -1,0 +1,11 @@
+{
+  "data": "D37's INBOX; S12 renamed '  SPOTIFY ' and a name 'Park' added",
+  "expect": "N4 skipped; N3 proposed, since a name must match whole (R-146)",
+  "fixture": "straggle-name-match",
+  "state": "gmail-watch-ready",
+  "steps": [
+    "Rename S12",
+    "Add Park",
+    "Open Monitor"
+  ]
+}

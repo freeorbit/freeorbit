@@ -22,8 +22,12 @@ pub const SPEC_UPDATED: &str = "2026-11-13";
 /// Discover states and tests to D27 to D29, and `gmail-ask-why` to D29;
 /// D02 to D04 and D18 retired, with their fixtures and the states only they
 /// built. The shared and screens' GreenMail serve D28 for Tomás's Gmail.
+/// Chunk 38e built D30 to D39 beside the older data (`provider/`,
+/// `move_mail/`, `forwarding/`, `notify/`, `retire/`, `new_provider.rs`),
+/// with 51 states and their stored fixtures; D39 is the in-process mailbox
+/// stand-in. 38e2 moves the consumers and retires the older datasets.
 pub const GENERATOR_UPDATED: &str = "2026-11-13";
-pub const SPEC_FINGERPRINT: &str = "441c12778ee2da21";
+pub const SPEC_FINGERPRINT: &str = "d933e7c8c696c550";
 
 pub mod addresses;
 mod ask;
@@ -31,6 +35,7 @@ pub mod assess;
 pub mod checklist_mailbox;
 pub mod discover;
 pub mod fixtures;
+pub mod forwarding;
 mod frame_states;
 pub mod gmail_mailbox;
 mod journey_states;
@@ -38,9 +43,15 @@ mod live_states;
 pub mod local;
 mod mail_server_states;
 mod model_states;
+pub mod move_mail;
+pub mod new_provider;
+pub mod notify;
 #[cfg(test)]
 mod plugin_tests;
+mod prepared;
+pub mod provider;
 pub mod providers;
+pub mod retire;
 pub mod scan_mailbox;
 pub mod scenarios;
 pub mod stragglers;
@@ -145,6 +156,46 @@ const PROFILES: &[ProfileInfo] = &[
         slow: false,
     },
     ProfileInfo {
+        name: "d32-small",
+        about: "D32 Move archive: D27 small with 12 user labels",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d32-typical",
+        about: "D32 Move archive: D27 typical with 30 user labels",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d32-large",
+        about: "D32 Move archive in 3 parts: D27 large with 120 user labels, slow to make",
+        slow: true,
+    },
+    ProfileInfo {
+        name: "d35-tiny",
+        about: "D35 filters archive: D27 tiny with 4 labels and filters L1 to L8",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d35-nofilters",
+        about: "D35 filters archive with no filter export",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d36-tiny",
+        about: "D36 contacts to tell: D27 tiny with cards C1 to C12",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d36-typical",
+        about: "D36 contacts to tell: D27 typical's 400 cards and C1 to C12",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d37-newer-takeout",
+        about: "D37 newer Takeout: D27 tiny exported again with N2, N3, and N6",
+        slow: false,
+    },
+    ProfileInfo {
         name: "d29-tiny",
         about: "D29 scan-rules mailbox: 22 rows",
         slow: false,
@@ -208,6 +259,51 @@ fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), St
     {
         return assess::generate(d27, format, out, seed);
     }
+    if let Some(d32) = profile
+        .strip_prefix("d32-")
+        .and_then(move_mail::Profile::parse)
+    {
+        return move_mail::generate(d32, format, out, seed);
+    }
+    if let Some(d35) = profile
+        .strip_prefix("d35-")
+        .and_then(forwarding::Profile::parse)
+    {
+        let manifest = forwarding::manifest_json(d35, seed);
+        return write_files(
+            &forwarding::files(d35, seed),
+            &manifest,
+            profile,
+            format,
+            out,
+            seed,
+        );
+    }
+    if let Some(d36) = profile
+        .strip_prefix("d36-")
+        .and_then(notify::Profile::parse)
+    {
+        let manifest = notify::manifest_json(d36, seed);
+        return write_files(
+            &notify::files(d36, seed),
+            &manifest,
+            profile,
+            format,
+            out,
+            seed,
+        );
+    }
+    if profile == "d37-newer-takeout" {
+        let manifest = retire::d37_manifest_json();
+        return write_files(
+            &retire::newer_takeout(seed),
+            &manifest,
+            profile,
+            format,
+            out,
+            seed,
+        );
+    }
     if let Some(d29) = profile
         .strip_prefix("d29-")
         .and_then(discover::Profile::parse)
@@ -257,6 +353,57 @@ fn write_generated(
         out.display(),
         manifest.display()
     );
+    Ok(())
+}
+
+/// Write one archive of `files` in `format` and its manifest beside it.
+fn write_files(
+    files: &[(String, Vec<u8>)],
+    manifest_text: &str,
+    profile: &str,
+    format: &str,
+    out: &Path,
+    seed: u64,
+) -> Result<(), String> {
+    let archive = assess::Archive {
+        profile: assess::Profile::Tiny,
+        seed,
+        parts: vec![files.to_vec()],
+    };
+    let form = assess::Form::parse(format).ok_or("format must be zip or tgz")?;
+    write_parts_beside(&archive, form, out, profile, seed)?;
+    let manifest = out.with_extension(format!("{}.manifest.json", form.extension()));
+    takeout::write_file(&manifest, manifest_text.as_bytes())?;
+    println!("wrote {}", manifest.display());
+    Ok(())
+}
+
+/// Write each part of `archive` at `out`, or beside it as `<out>-NNN.<ext>`
+/// when there are several.
+pub(crate) fn write_parts_beside(
+    archive: &assess::Archive,
+    form: assess::Form,
+    out: &Path,
+    profile: &str,
+    seed: u64,
+) -> Result<(), String> {
+    let packed = assess::pack(archive, form)?;
+    let many = packed.len() > 1;
+    for (n, (_, bytes)) in packed.iter().enumerate() {
+        let path = if many {
+            let stem = out.with_extension("");
+            std::path::PathBuf::from(format!(
+                "{}-{:03}.{}",
+                stem.display(),
+                n + 1,
+                form.extension()
+            ))
+        } else {
+            out.to_owned()
+        };
+        takeout::write_file(&path, bytes)?;
+        println!("wrote {} ({profile}, seed {seed})", path.display());
+    }
     Ok(())
 }
 

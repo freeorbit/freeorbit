@@ -126,17 +126,18 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/catalog-tool.md](plugins/uplink/catalog-tool.md) | The plan for `plugins/uplink/tools/catalog`: drafting service guides, and sending only the missing and outdated ones. |
 | [plugins/uplink/test-data/README.md](plugins/uplink/test-data/README.md) | Step 3: the Uplink test-data folder, written blind from stories and flows.<br>• One file per flow area: rules, datasets, fixtures, journey states, gaps<br>• `core.md` holds shared rules and personas; the README indexes the areas |
 | [plugins/uplink/test-data/core.md](plugins/uplink/test-data/core.md) | Uplink test-data rules every area shares, and the sources, personas, and size profiles. |
+| [plugins/uplink/test-data/shared/README.md](plugins/uplink/test-data/shared/README.md) | Uplink test data every flow area shares: sources, personas, size profiles, the new-provider stand-ins (D39), and shared journey states. |
 | [plugins/uplink/test-data/formats.md](plugins/uplink/test-data/formats.md) | Uplink test-data rules for the input and output formats. |
 | [plugins/uplink/test-data/assess/README.md](plugins/uplink/test-data/assess/README.md) | Uplink test data for Assess and Advanced options (own domain, the IMAP door): D27 and D28, a folder of one-screen files. |
 | [plugins/uplink/test-data/assistant/README.md](plugins/uplink/test-data/assistant/README.md) | Uplink test data for Optional assistant: D24 and the Claude path, a folder of one-screen files. |
 | [plugins/uplink/test-data/discover/README.md](plugins/uplink/test-data/discover/README.md) | Uplink test data for Discover and categorize: D29, a folder of one-screen files. |
-| [plugins/uplink/test-data/contacts.md](plugins/uplink/test-data/contacts.md) | Uplink test data for Notify contacts: D11, with their rules, fixtures, and states. |
-| [plugins/uplink/test-data/forwarding.md](plugins/uplink/test-data/forwarding.md) | Uplink test data for Forwarding and filters, Monitor stragglers: D09, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/notify/README.md](plugins/uplink/test-data/notify/README.md) | Uplink test data for Notify contacts: D36, a folder of one-screen files. |
+| [plugins/uplink/test-data/forwarding/README.md](plugins/uplink/test-data/forwarding/README.md) | Uplink test data for Forwarding and filters: D35, a folder of one-screen files. |
 | [plugins/uplink/test-data/updates/README.md](plugins/uplink/test-data/updates/README.md) | Uplink test data for Guided account updates: the checklist, task tabs, own guides, the export, and Send to Downlink (D23), a folder of one-screen files. |
 | [plugins/uplink/test-data/guides-tab/README.md](plugins/uplink/test-data/guides-tab/README.md) | Uplink test data for the Guides tab (Find guides in bulk): D25 and D26, a folder of one-screen files. |
-| [plugins/uplink/test-data/move.md](plugins/uplink/test-data/move.md) | Uplink test data for Move mail, contacts, and calendar: D05, D06, D07, D08, with their rules, fixtures, and states. |
-| [plugins/uplink/test-data/provider.md](plugins/uplink/test-data/provider.md) | Uplink test data for Choose a provider, Set up the new account: D12, D13, with their rules, fixtures, and states. |
-| [plugins/uplink/test-data/retire.md](plugins/uplink/test-data/retire.md) | Uplink test data for Retire Gmail: D15, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/move/README.md](plugins/uplink/test-data/move/README.md) | Uplink test data for Move mail, contacts, and calendar: D32 to D34, a folder of one-screen files. |
+| [plugins/uplink/test-data/provider/README.md](plugins/uplink/test-data/provider/README.md) | Uplink test data for Choose a provider and Set up: D30 and D31, a folder of one-screen files. |
+| [plugins/uplink/test-data/retire/README.md](plugins/uplink/test-data/retire/README.md) | Uplink test data for Monitor stragglers and Retire Gmail, a folder of one-screen files. |
 | [plugins/uplink/test-data/coverage.toml](plugins/uplink/test-data/coverage.toml) | Each story's acceptance hash when the spec last covered it.<br>• A story that no longer matches is stale until the next chunk start<br>• Written by the tool, not by hand |
 | [plugins/uplink/design/screens.md](plugins/uplink/design/screens.md) | Gmail frames, mapped to `GM-` stories. |
 | [plugins/downlink/overview.md](plugins/downlink/overview.md) | Downlink, the data requests plugin: purpose, phases, the overview, what it keeps, scope, and what is later. |

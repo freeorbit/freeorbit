@@ -1,0 +1,20 @@
+# Move: rules
+
+The shared rules are in [core.md](../core.md) and [formats.md](../formats.md).
+
+## Rules
+
+| ID | Category | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- |
+| R-116 | Stand-ins | The provider stand-in is IMAP on loopback taking APPEND (R-61)<br>• with three fault modes: `drop` cuts the connection partway through one named folder<br>• `refuse` answers NO to that folder<br>• and `lose` answers OK to one message and does not keep it | GM-07, GM-10 | 2026-11-13 |
+| R-117 | Input shape | Folders are Gmail labels other than Important, Starred, Unread, Opened, All Mail, and the Category labels; mail with no folder label is Archived; Spam and Trash start unticked (D-GM-027) | GM-07 | 2026-11-13 |
+| R-118 | State | Both sides' expected counts come from the manifest, never from the app's own counts | GM-07, GM-08, GM-09, GM-10 | 2026-11-13 |
+| R-119 | State | Archive hashes (R-94) are also taken before and after every copy, retry, and check, and must match; the Gmail stand-ins log no write (R-33) | GM-07, GM-08, GM-09 | 2026-11-13 |
+| R-120 | Input shape | The contacts and calendar files it writes parse back as vCard (R-50) and iCalendar (R-51).<br>• Their counts are the manifest's selected counts<br>• Persona name scripts, TZIDs, and all-day dates are unchanged | GM-08, GM-09 | 2026-11-13 |
+| R-121 | State | Each message the provider stand-in keeps is matched to the manifest by Message-ID and body canary, so a check finds any message lost, doubled, or changed | GM-07, GM-10 | 2026-11-13 |
+| R-122 | Stand-ins | The file path writes only under the dataset's scratch home and starts no provider stand-in; a check finds no file it wrote elsewhere | GM-07, GM-10 | 2026-11-13 |
+| R-123 | Stand-ins | Over IMAP, Move reads bodies only with BODY.PEEK or under EXAMINE, and every message's flags afterwards equal those before (RFC 3501 §6.3.2, §6.4.5) | GM-07, GM-26 | 2026-11-13 |
+| R-152 | Stand-ins | The provider stand-in gains `refuse-one`: `NO [LIMIT]` (RFC 5530) to one named message's APPEND.<br>• It logs each APPEND by Message-ID and body canary<br>• So a retry's log shows what it resent | GM-07 | 2026-11-13 |
+| R-153 | State | A message's expected copies are one per selected folder it is in, from the manifest; "doubled" means twice in one folder | GM-07, GM-10 | 2026-11-13 |
+| R-154 | Input shape | D32 `oversize` messages are generated at run time, never stored in the repo, at exactly 67,108,864 bytes and one more, measured on the bytes sent | GM-07 | 2026-11-13 |
+| R-155 | Shipping | A build check finds the shipped list's write flag set for Fastmail, Zoho, and Mailfence, and unset for Proton and Tuta | GM-07 | 2026-11-13 |

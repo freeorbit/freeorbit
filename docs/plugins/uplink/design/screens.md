@@ -187,3 +187,54 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `gmail-prepare-started` | `gmail-prepare-started › go #/plugins/uplink/prepare` | The journey is started and left on Prepare, with nothing brought in. |
 | `gmail-advanced-own-domain` | `gmail-advanced-own-domain › go #/plugins/uplink/prepare` | Proton Mail picked, and an address on the user's own domain used. |
 | `gmail-monitor-proposals` | `gmail-monitor-proposals › go #/plugins/uplink/finish` | At Fastmail, the watch step with two new services to review and one dismissed. Needs GreenMail to build. |
+| `gmail-provider-list-open` | `gmail-provider-list-open › go #/plugins/uplink/prepare` | From gmail-assess-summary, continued: Choose a provider shows the shipped list with nothing picked. (38e). |
+| `gmail-provider-writable-picked` | `gmail-provider-writable-picked › go #/plugins/uplink/prepare` | From gmail-provider-list-open: Fastmail, which the app writes to, is picked. Set up is shown with no address. (38e). |
+| `gmail-provider-file-picked` | `gmail-provider-file-picked › go #/plugins/uplink/prepare` | From gmail-provider-list-open: Proton, which gets mail as a file, is picked. Set up is shown with no address. (38e). |
+| `gmail-provider-repicked` | `gmail-provider-repicked › go #/plugins/uplink/prepare` | From gmail-move-mail-copied: Proton picked in place of Fastmail, which still holds every copied message. (38e). |
+| `gmail-setup-signup-paused` | `gmail-setup-signup-paused › go #/plugins/uplink/prepare` | From gmail-provider-writable-picked: Fastmail's guide was shown, then the app was left on Set up and restarted. (38e). |
+| `gmail-setup-address-set` | `gmail-setup-address-set › go #/plugins/uplink/prepare` | From gmail-provider-writable-picked: mara.lindqvist@newmail.example.net accepted. Move not started. (38e). |
+| `gmail-setup-file-address-set` | `gmail-setup-file-address-set › go #/plugins/uplink/prepare` | From gmail-provider-file-picked: mara.lindqvist@newmail.example.net accepted for Proton. Move not started. (38e). |
+| `gmail-setup-own-domain-set` | `gmail-setup-own-domain-set › go #/plugins/uplink/prepare` | Tomás, from gmail-imap-at-setup with Fastmail picked: tomas@okafor.example.org accepted. Needs Podman to build. (38e). |
+| `gmail-setup-ines-set` | `gmail-setup-ines-set › go #/plugins/uplink/prepare` | Ines, from gmail-assess-ines: Fastmail picked and ines.varga@newmail.example.net accepted. (38e). |
+| `gmail-move-choosing` | `gmail-move-choosing › go #/plugins/uplink/move` | D32 small read and Fastmail set up at mara.lindqvist@newmail.example.net: Move shows the folder list with Spam and Trash unticked, 60 contacts, and 2 calendars. Nothing started. (38e). |
+| `gmail-move-copy-paused` | `gmail-move-copy-paused › go #/plugins/uplink/move` | D32 large in 3 parts: the copy to the provider stand-in paused at about half, and the app restarted. Slow to build. (38e). |
+| `gmail-move-label-dropped` | `gmail-move-label-dropped › go #/plugins/uplink/move` | D32 small with drop: every ticked folder copied, and Receipts/2026 failed when the connection dropped at 40% of it. (38e). |
+| `gmail-move-mail-copied` | `gmail-move-mail-copied › go #/plugins/uplink/move` | From gmail-move-choosing: Spam, Trash, and Books left out, the rest copied to the provider stand-in. Contacts and calendars not started. (38e). |
+| `gmail-move-all-copied` | `gmail-move-all-copied › go #/plugins/uplink/move` | From gmail-move-mail-copied: contacts written, and one of the 2 calendars. The check not opened. (38e). |
+| `gmail-move-skipped-both` | `gmail-move-skipped-both › go #/plugins/uplink/move` | From gmail-move-mail-copied: contacts and calendars skipped. (38e). |
+| `gmail-move-counts-off` | `gmail-move-counts-off › go #/plugins/uplink/move` | D32 small with lose: every ticked folder copied, one Inbox message answered OK and not kept. The check is open with mail one short. (38e). |
+| `gmail-move-file-saved` | `gmail-move-file-saved › go #/plugins/uplink/move` | D33: Proton, D27 small saved as one mbox under DLPH-D33-SCRATCH, not marked imported. Contacts and calendars not started. (38e). |
+| `gmail-move-file-imported` | `gmail-move-file-imported › go #/plugins/uplink/move` | From gmail-move-file-saved: marked imported at Proton; no count typed yet. (38e). |
+| `gmail-move-imap-copied` | `gmail-move-imap-copied › go #/plugins/uplink/move` | D34: Tomás, D28 small read over the Gmail stand-in and copied to the provider stand-in as tomas@okafor.example.org. Contacts and calendars not started. Needs Podman to build. (38e). |
+| `gmail-move-empty` | `gmail-move-empty › go #/plugins/uplink/move` | D32 empty: an empty Takeout read and Fastmail set up; Move has nothing to copy. (38e). |
+| `gmail-move-ines` | `gmail-move-ines › go #/plugins/uplink/move` | D32 ines, from gmail-setup-ines-set: Ines's 7 messages, no contacts, no calendar; on Move. (38e). |
+| `gmail-forward-ready` | `gmail-forward-ready › go #/plugins/uplink/move` | D35 tiny read and scanned; Fastmail set up at mara.lindqvist@newmail.example.net and Move done; signed in to D39. Forwarding is open with nothing marked. (38e). |
+| `gmail-forward-pending` | `gmail-forward-pending › go #/plugins/uplink/move` | From gmail-forward-ready: the address is said to be added in Gmail, and D39 inbox-confirm holds Google's confirmation. Not yet confirmed. (38e). |
+| `gmail-forward-on` | `gmail-forward-on › go #/plugins/uplink/move` | From gmail-forward-pending: confirmed and marked on, keeping a copy in Gmail as by default. (38e). |
+| `gmail-forward-on-nocopy` | `gmail-forward-on-nocopy › go #/plugins/uplink/move` | As gmail-forward-on, with keep a copy turned off. (38e). |
+| `gmail-forward-off` | `gmail-forward-off › go #/plugins/uplink/move` | From gmail-forward-on: turned off again on this step. (38e). |
+| `gmail-forward-proton` | `gmail-forward-proton › go #/plugins/uplink/move` | As gmail-forward-ready with D39 proton: Proton set up, mail saved as a file and marked imported. No port at the provider. (38e). |
+| `gmail-forward-imap` | `gmail-forward-imap › go #/plugins/uplink/move` | Tomás: D35 imap, D28 small read and scanned over the Gmail stand-in, Fastmail set up at tomas@okafor.example.org, Move done, D39 signed in. Needs Podman to build. (38e). |
+| `gmail-filters-listed` | `gmail-filters-listed › go #/plugins/uplink/move` | From gmail-forward-ready: Filters and labels open with L1 to L8 and D35's four labels, nothing marked. (38e). |
+| `gmail-filters-marked` | `gmail-filters-marked › go #/plugins/uplink/move` | From gmail-filters-listed: L1, L5, and Money/Bank marked recreate myself; L3 and L6 marked ignore. (38e). |
+| `gmail-notify-copy-skipped` | `gmail-notify-copy-skipped › go #/plugins/uplink/accounts` | D36 tiny read and scanned, Fastmail set up and Move done with the contacts copy skipped; Tell your contacts lists the archive's contacts, nothing selected. (38e). |
+| `gmail-notify-told-none` | `gmail-notify-told-none › go #/plugins/uplink/accounts` | From D36's ready point: none selected and the phase finished; nothing sent. (38e). |
+| `gmail-notify-picked` | `gmail-notify-picked › go #/plugins/uplink/accounts` | From D36's ready point: C1, C2, C3, C4, and C7 selected; the subject and body edited. Not confirmed. (38e). |
+| `gmail-notify-some-failed` | `gmail-notify-some-failed › go #/plugins/uplink/accounts` | From gmail-notify-picked, sent under D39 smtp-mixed: C1, C3, and C7 sent; C2 failed with 550, C4 with 451. (38e). |
+| `gmail-notify-all-sent` | `gmail-notify-all-sent › go #/plugins/uplink/accounts` | From gmail-notify-picked, sent under D39 ok: all five sent. (38e). |
+| `gmail-notify-by-hand` | `gmail-notify-by-hand › go #/plugins/uplink/accounts` | As gmail-notify-picked with D39 proton: the addresses and message shown to copy; C1 and C2 recorded as told. (38e). |
+| `gmail-notify-imap` | `gmail-notify-imap › go #/plugins/uplink/accounts` | Tomás on D28 small, which has no contacts; Prepare done at tomas@okafor.example.org. The step says contacts come with a Takeout archive. Needs Podman to build. (38e). |
+| `gmail-notify-typical` | `gmail-notify-typical › go #/plugins/uplink/accounts` | D36 typical: every contact with an email selected; not confirmed. (38e). |
+| `gmail-watch-ready` | `gmail-watch-ready › go #/plugins/uplink/finish` | gmail-updates-midway with Fastmail set up, Move done, and forwarding marked on; D39 inbox-later holds D37's mail. Monitor not opened. (38e). |
+| `gmail-watch-proposals` | `gmail-watch-proposals › go #/plugins/uplink/finish` | From gmail-watch-ready: Monitor opened and D39 read; Dropbox, Parkwise, and Tidewater proposed, none decided. (38e). |
+| `gmail-watch-decided` | `gmail-watch-decided › go #/plugins/uplink/finish` | From gmail-watch-proposals: Dropbox accepted (to do), Tidewater accepted and marked done, Parkwise dismissed. (38e). |
+| `gmail-watch-unreadable` | `gmail-watch-unreadable › go #/plugins/uplink/finish` | As gmail-watch-ready with D39 proton: Proton set up, mail saved as a file and marked imported. No Inbox to read; the newer-Takeout line shows. (38e). |
+| `gmail-watch-newer-takeout` | `gmail-watch-newer-takeout › go #/plugins/uplink/finish` | From gmail-watch-unreadable: D37 newer-takeout read in Monitor, its proposals listed. The first archive is unchanged. (38e). |
+| `gmail-watch-stopped` | `gmail-watch-stopped › go #/plugins/uplink/finish` | From gmail-watch-decided: watching stopped on this step. (38e). |
+| `gmail-retire-start` | `gmail-retire-start › go #/plugins/uplink/finish` | D38 from gmail-watch-decided: Retire open, backup not marked, 8 services to do, forwarding on. (38e). |
+| `gmail-retire-backed-up` | `gmail-retire-backed-up › go #/plugins/uplink/finish` | From gmail-retire-start: the final backup marked done. (38e). |
+| `gmail-retire-backup-skipped` | `gmail-retire-backup-skipped › go #/plugins/uplink/finish` | From gmail-retire-start: skipping the backup confirmed. (38e). |
+| `gmail-retire-delete-warned` | `gmail-retire-delete-warned › go #/plugins/uplink/finish` | From gmail-retire-backed-up: choose delete on screen for the warning and Confirm; the choice is screen memory until confirmed. (38e). |
+| `gmail-retire-nothing-left` | `gmail-retire-nothing-left › go #/plugins/uplink/finish` | D38 none-left: every service handled, the backup done, 0 to do. (38e). |
+| `gmail-finished-kept-dormant` | `gmail-finished-kept-dormant › go #/plugins/uplink/finish` | From gmail-retire-backed-up: Gmail kept dormant and the journey finished; watching and forwarding still on. (38e). |
+| `gmail-finished-delete-started` | `gmail-finished-delete-started › go #/plugins/uplink/finish` | From gmail-retire-backup-skipped: delete confirmed and the journey finished, saying deletion was started on Google; watching still on. (38e). |

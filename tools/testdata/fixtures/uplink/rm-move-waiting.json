@@ -1,0 +1,10 @@
+{
+  "data": "Move waits on an import",
+  "expect": "Warns that Move is not checked yet",
+  "fixture": "rm-move-waiting",
+  "state": "gmail-overview-import-waiting",
+  "steps": [
+    "Open Retire",
+    "Choose delete"
+  ]
+}

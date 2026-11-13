@@ -1,0 +1,10 @@
+{
+  "data": "D32 small; the provider stand-in with drop on Receipts/2026 DLPH-D32-FAULT-1 after 33 APPENDs",
+  "expect": "One retry runs; each message once per folder (R-153)",
+  "fixture": "mailcopy-retry-twice",
+  "state": "gmail-move-label-dropped",
+  "steps": [
+    "Sign in again",
+    "Press Retry twice fast"
+  ]
+}

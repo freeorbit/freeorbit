@@ -4,6 +4,10 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-099 | 2026-11-13 | Google's own mail means google.com and its subdomains. Added names match a sender's whole name, ignoring case. A turned-away message is retried; the saved file has no size cap. | Answers to the 38e fixture refresh: the app's code, and the narrow reading of D-GM-097 (assistant default, cheap to change). | active |
+| D-GM-098 | 2026-11-13 | Delete warns when forwarding is on or Move is unchecked; Retire says removing Gmail needs a non-Gmail sign-in that Google verifies, which can be the new address. | Ken accepted the 38e test-data draft's recommended answers, 2026-11-13. | active |
+| D-GM-097 | 2026-11-13 | Tell leaves out my own card, says why its list differs from the archive's count, and refuses a blank subject or body; Google's own mail makes no watch proposal. | Ken accepted the 38e test-data draft's recommended answers, 2026-11-13. | active |
+| D-GM-096 | 2026-11-13 | A provider snapshot missing a fact fails at build; Move notes where mail went before a re-pick; the IMAP door says filters and contacts come with a Takeout. | Ken accepted the 38e test-data draft's recommended answers, 2026-11-13. | active |
 | D-GM-095 | 2026-11-13 | Categories go Finance, Government, Health, Subscriptions, Social, Work, Shopping, Newsletters, Unsorted; sent mail counts, ties by my order then name. App passwords lose spaces and edge blanks. | Ken accepted the 38d test-data draft's answers, 2026-11-13. | active |
 | D-GM-094 | 2026-11-13 | The scan's kind words are English only; personal mailboxes are a fixed host list; platform-only mail makes no row; undated mail adds no year; Gmail's category labels feed nothing. | Ken accepted the 38d test-data draft's answers, 2026-11-13. | active |
 | D-GM-093 | 2026-11-13 | Mailbox size is messages and bytes, Spam, Trash, and Drafts included; a missing part is brought first, and the summary names the parts read; no Mail folder gives zero mail. | Ken accepted the 38d test-data draft's answers, 2026-11-13. | active |

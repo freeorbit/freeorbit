@@ -1,0 +1,251 @@
+use freeorbit_core::Core;
+use freeorbit_uplink as gmail;
+use gmail::TellOutcome;
+
+use super::states::{self, emails_of};
+use super::*;
+use crate::scenarios::build;
+use crate::uplink::new_provider::{Script, MARA};
+use crate::DEFAULT_SEED;
+
+const UPLINK: &str = freeorbit_uplink::ID;
+
+fn tell(core: &Core) -> gmail::Tell {
+    gmail::tell_state(&core.context(UPLINK).unwrap(), &[]).unwrap()
+}
+
+fn outcome(tell: &gmail::Tell, name: &str) -> Option<TellOutcome> {
+    tell.people
+        .iter()
+        .find(|p| p.name == name)
+        .and_then(|p| p.outcome)
+}
+
+#[test]
+fn the_cards_carry_their_canaries_and_mix_versions() {
+    let text = cards();
+    assert_eq!(text.matches("BEGIN:VCARD").count(), 12);
+    assert_eq!(text.matches("VERSION:4.0").count(), 3);
+    for n in 1..=12 {
+        assert_eq!(
+            text.matches(&format!("{} ", canary(n))).count(),
+            1,
+            "R-144: C{n}"
+        );
+    }
+    assert!(
+        text.contains("TYPE=INTERNET,pref:zoe.nunez@example.org")
+            && text.contains("PREF=1:anna@example.net"),
+        "R-138"
+    );
+    let small = files(Profile::Small, DEFAULT_SEED);
+    let contacts = small
+        .iter()
+        .find(|(n, _)| n == assess::people::CONTACTS)
+        .unwrap();
+    assert_eq!(
+        String::from_utf8_lossy(&contacts.1)
+            .matches("BEGIN:VCARD")
+            .count(),
+        72
+    );
+    assert_eq!(
+        manifest_json(Profile::Tiny, DEFAULT_SEED),
+        manifest_json(Profile::Tiny, DEFAULT_SEED),
+        "R-38"
+    );
+    assert!(!manifest_json(Profile::Tiny, DEFAULT_SEED).contains("CANARY"));
+}
+
+/// Where the app today differs from `notify/`'s checks. The test fails when
+/// one is fixed, so the list only shrinks.
+const APP_GAPS: &[&str] = &["Mara's own card C11 is listed"];
+
+#[test]
+fn ready_lists_d36s_contacts_with_nothing_selected() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    states::ready(&core, Script::Ok).unwrap();
+    let tell = tell(&core);
+    let mut gaps = Vec::new();
+    assert!(gmail::tell_to_send(&tell).is_empty(), "nothing selected");
+    for card in &CARDS {
+        let listed = tell
+            .people
+            .iter()
+            .filter(|p| p.name == card.name || (card.number == 12 && p.name.contains("Brandt")))
+            .count();
+        match card.number {
+            8 if listed > 0 => gaps.push("C8, a case-only twin of C1, is listed twice".to_owned()),
+            11 if listed > 0 => gaps.push("Mara's own card C11 is listed".to_owned()),
+            8 | 11 => {}
+            _ if listed != 1 => gaps.push(format!("C{} is listed {listed} times", card.number)),
+            _ => {}
+        }
+    }
+    let moonbeam = tell.people.iter().find(|p| p.name == "Moonbeam");
+    assert!(
+        moonbeam.is_some_and(|p| p.email.is_none()),
+        "C6: listed, not selectable"
+    );
+    for (n, want) in [
+        (2, "zoe.nunez@example.org"),
+        (3, "anna@example.net"),
+        (4, "hanako@example.com"),
+    ] {
+        let got = emails_of(&core, &[n]).unwrap().remove(0);
+        if got != want {
+            gaps.push(format!("C{n} is told at {got}, not {want}"));
+        }
+    }
+    let text = format!("{tell:?}");
+    assert!(!text.contains("CANARY-CONTACT"), "R-144");
+    gaps.sort();
+    assert_eq!(gaps, APP_GAPS);
+    assert!(
+        tell.body.contains("mara.lindqvist@gmail.test") && tell.body.contains(MARA),
+        "the template"
+    );
+}
+
+#[test]
+fn the_picked_states_send_each_person_once_from_the_new_address() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let d39 = states::picked(&core, Script::SmtpMixed).unwrap().unwrap();
+    assert_eq!(gmail::tell_to_send(&tell(&core)).len(), 5, "5 recipients");
+    assert!(
+        d39.log().iter().all(|l| l.protocol != "SMTP"),
+        "R-140: no connection before Confirm"
+    );
+    gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    let after = tell(&core);
+    for (n, want) in [
+        (1, TellOutcome::Sent),
+        (3, TellOutcome::Sent),
+        (7, TellOutcome::Sent),
+        (2, TellOutcome::Failed),
+        (4, TellOutcome::Failed),
+    ] {
+        assert_eq!(outcome(&after, CARDS[n - 1].name), Some(want), "C{n}");
+    }
+    let data: Vec<String> = d39
+        .log()
+        .into_iter()
+        .filter(|l| l.command == "DATA")
+        .map(|l| l.detail)
+        .collect();
+    assert_eq!(data.len(), 3);
+    for message in &data {
+        assert!(message.contains(&format!("from {MARA}")), "R-143");
+        assert!(!message.contains("CANARY-CONTACT"), "R-144");
+        let others = data.iter().filter(|d| *d != message).count();
+        assert_eq!(others, 2, "one message each (R-139)");
+    }
+    let before = d39.log().len();
+    gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    let retried: Vec<String> = d39.log()[before..]
+        .iter()
+        .filter(|l| l.command == "RCPT")
+        .map(|l| l.detail.clone())
+        .collect();
+    assert_eq!(
+        retried.len(),
+        2,
+        "R-142: Retry sends to C2 and C4 only: {retried:?}"
+    );
+    let after = tell(&core);
+    assert_eq!(
+        outcome(&after, CARDS[3].name),
+        Some(TellOutcome::Sent),
+        "C4 sent on retry"
+    );
+    assert_eq!(
+        outcome(&after, CARDS[1].name),
+        Some(TellOutcome::Failed),
+        "C2 fails again"
+    );
+
+    for (state, sent) in [
+        ("gmail-notify-all-sent", 5),
+        ("gmail-notify-some-failed", 3),
+    ] {
+        let (dir, core) = build(state);
+        drop(core);
+        let core = crate::open(dir.path()).unwrap();
+        let held = tell(&core)
+            .people
+            .iter()
+            .filter(|p| p.outcome == Some(TellOutcome::Sent))
+            .count();
+        assert_eq!(held, sent, "R-142: {state} after a restart");
+    }
+}
+
+/// tell-drop-mid and tell-auth-refused, each against its D39 script.
+#[test]
+fn a_drop_or_refused_sign_in_keeps_what_was_sent() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let _d39 = states::sent(&core, Script::SmtpDrop).unwrap();
+    let after = tell(&core);
+    let sent = after
+        .people
+        .iter()
+        .filter(|p| p.outcome == Some(TellOutcome::Sent))
+        .count();
+    assert_eq!(sent, 2, "tell-drop-mid: 2 stay sent");
+    assert_eq!(gmail::tell_to_send(&after).len(), 3, "3 offered for Retry");
+
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let _d39 = states::sent(&core, Script::SmtpAuthRefused).unwrap();
+    let after = tell(&core);
+    assert!(
+        after
+            .people
+            .iter()
+            .all(|p| !matches!(p.outcome, Some(TellOutcome::Sent | TellOutcome::Told))),
+        "tell-auth-refused"
+    );
+    assert!(
+        !format!("{after:?}").contains(crate::uplink::new_provider::PASSWORD),
+        "R-25"
+    );
+}
+
+#[test]
+fn the_other_notify_states_hold_what_they_say() {
+    let (_dir, core) = build("gmail-notify-told-none");
+    let held = tell(&core);
+    assert!(
+        held.nobody && held.people.iter().all(|p| p.outcome.is_none()),
+        "R-140"
+    );
+
+    let (_dir, core) = build("gmail-notify-by-hand");
+    let held = tell(&core);
+    assert!(!held.can_send, "Proton: copy by hand");
+    for n in [1, 2] {
+        assert_eq!(
+            outcome(&held, CARDS[n - 1].name),
+            Some(TellOutcome::Told),
+            "C{n}"
+        );
+    }
+    assert_eq!(gmail::tell_to_send(&held).len(), 3);
+
+    let (_dir, core) = build("gmail-notify-copy-skipped");
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert!(state.check[1].skipped);
+    assert!(!tell(&core).people.is_empty(), "read from the archive");
+
+    let (_dir, core) = build("gmail-notify-typical");
+    let held = tell(&core);
+    let with_email = held.people.iter().filter(|p| p.email.is_some()).count();
+    assert_eq!(
+        gmail::tell_to_send(&held).len(),
+        with_email,
+        "every contact with an email"
+    );
+}

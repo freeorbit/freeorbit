@@ -1,0 +1,67 @@
+{
+  "checklist": "gmail-updates-midway, D23 tiny, 12 services",
+  "dataset": "D37",
+  "flood": {
+    "messages": 5000,
+    "not_on_list": 40,
+    "senders": 300
+  },
+  "inbox_later": 1,
+  "inbox_now": 12,
+  "messages": 13,
+  "newer_takeout": "takeout-20261112T000000Z-001.zip: D27 tiny plus N2, N3, and N6",
+  "proposed": [
+    "N2",
+    "N3",
+    "N6"
+  ],
+  "seed": 20261028,
+  "senders": [
+    {
+      "host": "mailer.netflix.com",
+      "outcome": "no proposal: already on the list",
+      "sender": "N1"
+    },
+    {
+      "host": "dropbox.com",
+      "outcome": "proposed",
+      "sender": "N2"
+    },
+    {
+      "host": "parkwise.test",
+      "outcome": "proposed once; stays dismissed",
+      "sender": "N3"
+    },
+    {
+      "host": "spotify.com",
+      "outcome": "skipped: S12 was added by name",
+      "sender": "N4"
+    },
+    {
+      "host": "example.com",
+      "outcome": "no proposal: a person",
+      "sender": "N5"
+    },
+    {
+      "host": "tidewater-tickets.test",
+      "outcome": "proposed as Tidewater, not the platform",
+      "sender": "N6"
+    },
+    {
+      "host": "oneoff.test",
+      "outcome": "no proposal: one mail and no kind",
+      "sender": "N7"
+    },
+    {
+      "host": "greenleaf-energy.test",
+      "outcome": "no proposal: not forwarded",
+      "sender": "N8"
+    },
+    {
+      "host": "google.com",
+      "outcome": "no proposal from Google's own mail",
+      "sender": "N9"
+    }
+  ],
+  "today": "2026-11-13"
+}

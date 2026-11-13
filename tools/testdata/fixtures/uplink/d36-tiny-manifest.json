@@ -1,0 +1,103 @@
+{
+  "cards": [
+    {
+      "card": "C1",
+      "listed": true,
+      "selectable": true,
+      "told_at": "ada.brennan@example.com",
+      "vcard": "3.0"
+    },
+    {
+      "card": "C2",
+      "listed": true,
+      "selectable": true,
+      "told_at": "zoe.nunez@example.org",
+      "vcard": "3.0"
+    },
+    {
+      "card": "C3",
+      "listed": true,
+      "selectable": true,
+      "told_at": "anna@example.net",
+      "vcard": "4.0"
+    },
+    {
+      "card": "C4",
+      "listed": true,
+      "selectable": true,
+      "told_at": "hanako@example.com",
+      "vcard": "3.0"
+    },
+    {
+      "card": "C5",
+      "listed": true,
+      "selectable": true,
+      "told_at": "leila@bücher.test",
+      "vcard": "4.0"
+    },
+    {
+      "card": "C6",
+      "listed": true,
+      "selectable": false,
+      "told_at": null,
+      "vcard": "3.0"
+    },
+    {
+      "card": "C7",
+      "listed": true,
+      "selectable": true,
+      "told_at": "max.vab@northwind-logistics.test",
+      "vcard": "3.0"
+    },
+    {
+      "card": "C8",
+      "listed": false,
+      "selectable": false,
+      "told_at": null,
+      "vcard": "3.0"
+    },
+    {
+      "card": "C9",
+      "listed": true,
+      "selectable": true,
+      "told_at": null,
+      "vcard": "3.0"
+    },
+    {
+      "card": "C10",
+      "listed": true,
+      "selectable": true,
+      "told_at": "jürgen@example.net",
+      "vcard": "4.0"
+    },
+    {
+      "card": "C11",
+      "listed": false,
+      "selectable": false,
+      "told_at": null,
+      "vcard": "3.0"
+    },
+    {
+      "card": "C12",
+      "listed": true,
+      "selectable": true,
+      "told_at": "ola.brandt@acme-widgets.test",
+      "vcard": "3.0"
+    }
+  ],
+  "cards_in_file": 12,
+  "dataset": "D36",
+  "kept_from_d27": 0,
+  "persona": "Mara Lindqvist",
+  "picked": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C7"
+  ],
+  "profile": "tiny",
+  "seed": 20261028,
+  "subject": "New address · 新しいアドレス",
+  "today": "2026-11-13"
+}

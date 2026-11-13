@@ -12,7 +12,7 @@
 pub mod fixtures;
 pub mod imap;
 pub mod people;
-mod states;
+pub(crate) mod states;
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

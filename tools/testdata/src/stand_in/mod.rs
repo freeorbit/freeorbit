@@ -8,6 +8,7 @@
 //! that points the assistant at it starts it too.
 
 mod files;
+pub mod mailbox;
 mod script;
 mod server;
 mod slow_imap;

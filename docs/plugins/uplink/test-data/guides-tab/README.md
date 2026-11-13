@@ -7,7 +7,7 @@ Find new, Check existing, Review, and the maintainer's catalog write, all with t
 
 | File | Holds |
 | --- | --- |
-| [rules.md](rules.md) | Proposed rules R-80 to R-88 |
+| [rules.md](rules.md) | Rules R-80 to R-88 |
 | [data.md](data.md) | D25, the Guides runs |
 | [scratch.md](scratch.md) | D26, the catalog scratch copy |
 | [states.md](states.md) | The `gmail-gtab-` states |

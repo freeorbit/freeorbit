@@ -1,0 +1,116 @@
+{
+  "calendars": [
+    {
+      "events": 75,
+      "file": "Takeout/Calendar/Mara Lindqvist.ics"
+    },
+    {
+      "events": 75,
+      "file": "Takeout/Calendar/Family.ics"
+    }
+  ],
+  "contacts": 60,
+  "dataset": "D32",
+  "faults": {
+    "drop_at": 33,
+    "drop_half_at": 42,
+    "label": "Receipts/2026 DLPH-D32-FAULT-1",
+    "lose": "DLPH-D23-1-0@netflix.com",
+    "refuse_one": "DLPH-D23-1-2@netflix.com"
+  },
+  "folders": [
+    {
+      "folder": "Archived",
+      "messages": 59,
+      "ticked": true
+    },
+    {
+      "folder": "Books",
+      "messages": 19,
+      "ticked": true
+    },
+    {
+      "folder": "Clubs",
+      "messages": 17,
+      "ticked": true
+    },
+    {
+      "folder": "Drafts",
+      "messages": 3,
+      "ticked": true
+    },
+    {
+      "folder": "Family",
+      "messages": 21,
+      "ticked": true
+    },
+    {
+      "folder": "Friends",
+      "messages": 11,
+      "ticked": true
+    },
+    {
+      "folder": "Health",
+      "messages": 11,
+      "ticked": true
+    },
+    {
+      "folder": "Home",
+      "messages": 23,
+      "ticked": true
+    },
+    {
+      "folder": "Inbox",
+      "messages": 524,
+      "ticked": true
+    },
+    {
+      "folder": "Receipts",
+      "messages": 21,
+      "ticked": true
+    },
+    {
+      "folder": "Receipts/2026 DLPH-D32-FAULT-1",
+      "messages": 84,
+      "ticked": true
+    },
+    {
+      "folder": "Spam",
+      "messages": 14,
+      "ticked": false
+    },
+    {
+      "folder": "Trash",
+      "messages": 19,
+      "ticked": false
+    },
+    {
+      "folder": "Travel",
+      "messages": 22,
+      "ticked": true
+    },
+    {
+      "folder": "Travel/2025",
+      "messages": 13,
+      "ticked": true
+    },
+    {
+      "folder": "Work",
+      "messages": 9,
+      "ticked": true
+    },
+    {
+      "folder": "Work/Projects",
+      "messages": 14,
+      "ticked": true
+    }
+  ],
+  "messages": 619,
+  "profile": "small",
+  "provider": "fastmail",
+  "scratch": "DLPH-D32-SCRATCH",
+  "seed": 20261028,
+  "selected_copies": 851,
+  "selected_messages": 586,
+  "today": "2026-11-13"
+}

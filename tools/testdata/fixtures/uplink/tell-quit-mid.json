@@ -1,0 +1,11 @@
+{
+  "d39": "ok",
+  "expect": "Those 2 never sent again; the rest offered (R-142)",
+  "fixture": "tell-quit-mid",
+  "state": "gmail-notify-picked",
+  "steps": [
+    "Confirm and send",
+    "Hard quit after 2 accepted",
+    "Restart"
+  ]
+}

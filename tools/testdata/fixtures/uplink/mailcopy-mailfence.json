@@ -1,0 +1,10 @@
+{
+  "data": "D32 small; the provider stand-in plays Mailfence",
+  "expect": "IMAP copy to the provider stand-in; no file saved (R-108, R-155)",
+  "fixture": "mailcopy-mailfence",
+  "state": "gmail-setup-address-set",
+  "steps": [
+    "Pick Mailfence in place of Fastmail",
+    "Copy"
+  ]
+}

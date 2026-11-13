@@ -1,0 +1,148 @@
+{
+  "d31": [
+    {
+      "accepted": true,
+      "typed": "mara.lindqvist@newmail.example.net"
+    },
+    {
+      "accepted": true,
+      "typed": "tomas@okafor.example.org"
+    },
+    {
+      "accepted": true,
+      "typed": "ines.varga@newmail.example.net"
+    },
+    {
+      "accepted": false,
+      "typed": ""
+    },
+    {
+      "accepted": false,
+      "typed": "mara.lindqvist"
+    },
+    {
+      "accepted": false,
+      "typed": "mara.lindqvist@"
+    }
+  ],
+  "dataset": "D30, D31",
+  "replacement": "mara.l@newmail.example.net",
+  "seed": 20261028,
+  "shipped_needs": [
+    {
+      "id": "fastmail",
+      "writes": true
+    },
+    {
+      "id": "zoho",
+      "writes": true
+    },
+    {
+      "id": "mailfence",
+      "writes": true
+    },
+    {
+      "id": "proton",
+      "writes": false
+    },
+    {
+      "id": "tuta",
+      "writes": false
+    }
+  ],
+  "snapshot": "2026-10-01",
+  "v1": [
+    {
+      "domain": "Paid only",
+      "encryption": "At rest",
+      "id": "lanternmail",
+      "name": "Lanternmail",
+      "price": "Free tier. A custom domain needs a paid plan.",
+      "privacy_chars": 37,
+      "storage": "Invented",
+      "writes": true
+    },
+    {
+      "domain": "Included",
+      "encryption": "End-to-end",
+      "id": "quillbox",
+      "name": "Quillbox",
+      "price": "No free tier.",
+      "privacy_chars": 37,
+      "storage": "Invented",
+      "writes": false
+    },
+    {
+      "domain": "Paid only",
+      "encryption": "Paid only",
+      "id": "nandu-mail",
+      "name": "Ñandú Mail",
+      "price": "Free tier. A custom domain and encryption need a paid plan.",
+      "privacy_chars": 400,
+      "storage": "Invented",
+      "writes": true
+    },
+    {
+      "domain": "Not offered",
+      "encryption": "At rest",
+      "id": "harbor-post",
+      "name": "Harbor Post",
+      "price": "Free tier.",
+      "privacy_chars": 37,
+      "storage": "Invented",
+      "writes": false
+    }
+  ],
+  "v2": [
+    {
+      "domain": "Paid only",
+      "encryption": "At rest",
+      "id": "lanternmail",
+      "name": "Lanternmail",
+      "price": "Free tier. A custom domain needs a paid plan.",
+      "privacy_chars": 37,
+      "storage": "Invented",
+      "writes": true
+    },
+    {
+      "domain": "Included",
+      "encryption": "End-to-end",
+      "id": "quillbox",
+      "name": "Quillbox",
+      "price": "No free tier.",
+      "privacy_chars": 37,
+      "storage": "Invented",
+      "writes": false
+    },
+    {
+      "domain": "Paid only",
+      "encryption": "Paid only",
+      "id": "nandu-mail",
+      "name": "Ñandú Mail",
+      "price": "Free tier. A custom domain and encryption need a paid plan.",
+      "privacy_chars": 400,
+      "storage": "Invented",
+      "writes": true
+    },
+    {
+      "domain": "Not offered",
+      "encryption": "At rest",
+      "id": "harbor-post",
+      "name": "Harbor Post",
+      "price": "Free tier.",
+      "privacy_chars": 37,
+      "storage": "Invented",
+      "writes": false
+    },
+    {
+      "domain": "Included",
+      "encryption": "End-to-end",
+      "id": "sparrowpost",
+      "name": "Sparrowpost",
+      "price": "Free tier.",
+      "privacy_chars": 37,
+      "storage": "Invented",
+      "writes": true
+    }
+  ]
+}

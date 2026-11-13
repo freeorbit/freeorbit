@@ -1,0 +1,99 @@
+{
+  "dataset": "D39",
+  "host": "newmail.example.net",
+  "imap": "INBOX only; read-only select and fetch; every write refused and logged (R-133)",
+  "mailboxes": [
+    "mara.lindqvist@newmail.example.net",
+    "tomas@okafor.example.org"
+  ],
+  "markers": "DLPH-D39-",
+  "played_on": "127.0.0.1, free ports, in the building process",
+  "scripts": [
+    {
+      "does": "Accepts every allowed command",
+      "inbox": 0,
+      "inbox_later": 0,
+      "port_open": true,
+      "script": "ok"
+    },
+    {
+      "does": "Drops the IMAP connection halfway through D32's fault label's APPEND batch",
+      "inbox": 0,
+      "inbox_later": 0,
+      "port_open": true,
+      "script": "drop-half"
+    },
+    {
+      "does": "INBOX holds Google's forwarding confirmation (R-137)",
+      "inbox": 1,
+      "inbox_later": 0,
+      "port_open": true,
+      "script": "inbox-confirm"
+    },
+    {
+      "does": "INBOX holds D37's mail; N3's third mail appears only after N3 is dismissed",
+      "inbox": 12,
+      "inbox_later": 1,
+      "port_open": true,
+      "script": "inbox-later"
+    },
+    {
+      "does": "250 for most; 550 5.1.1 for C2 every time; 451 4.3.0 for C4, then 250; 553 5.6.7 for C10",
+      "inbox": 0,
+      "inbox_later": 0,
+      "port_open": true,
+      "script": "smtp-mixed"
+    },
+    {
+      "does": "Closes the connection after the second accepted recipient",
+      "inbox": 0,
+      "inbox_later": 0,
+      "port_open": true,
+      "script": "smtp-drop"
+    },
+    {
+      "does": "452 4.5.3 past 100 recipients in one transaction",
+      "inbox": 0,
+      "inbox_later": 0,
+      "port_open": true,
+      "script": "smtp-cap"
+    },
+    {
+      "does": "Closes IMAP halfway through the first INBOX FETCH",
+      "inbox": 12,
+      "inbox_later": 0,
+      "port_open": true,
+      "script": "inbox-drop"
+    },
+    {
+      "does": "INBOX of 5,000 forwarded messages from 300 senders, 40 not on the list",
+      "inbox": 5000,
+      "inbox_later": 0,
+      "port_open": true,
+      "script": "inbox-flood"
+    },
+    {
+      "does": "NO [AUTHENTICATIONFAILED] to every LOGIN",
+      "inbox": 12,
+      "inbox_later": 0,
+      "port_open": true,
+      "script": "imap-auth-refused"
+    },
+    {
+      "does": "535 5.7.8 to every AUTH",
+      "inbox": 0,
+      "inbox_later": 0,
+      "port_open": true,
+      "script": "smtp-auth-refused"
+    },
+    {
+      "does": "No port is open",
+      "inbox": null,
+      "inbox_later": null,
+      "port_open": false,
+      "script": "proton"
+    }
+  ],
+  "seed": 20261028,
+  "smtp": "Submission with AUTH PLAIN or LOGIN; each envelope and message logged whole"
+}
