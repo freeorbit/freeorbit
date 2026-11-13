@@ -1,11 +1,18 @@
 {
+  "axes": {
+    "quit point": [
+      "Before the organization with 20,000 messages",
+      "Inside it",
+      "After it"
+    ]
+  },
   "dataset": "D29 large",
-  "expect": "The rows so far stay; after the resume, each row's count equals D29 large's manifest, none doubled (R-38)",
+  "expect": "Rows found before the quit are kept; after restart and resume each count equals D29 large's manifest, the big one in one row, none doubled (R-38, R-102)",
   "fixture": "sweep-kill-resume",
   "state": "gmail-discover-paused",
   "steps": [
     "Resume the scan",
-    "Quit the app hard at about half",
+    "Quit the app hard at the quit point",
     "Start it again",
     "Resume"
   ]

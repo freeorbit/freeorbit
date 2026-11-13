@@ -25,8 +25,8 @@ Starts from: the states that name it, first `gmail-forward-ready`, `gmail-notify
 | `smtp-drop` | Closes the connection after the second accepted recipient | `tell-drop-mid` |
 | `smtp-cap` | 452 4.5.3 past 100 recipients in one transaction | `tell-huge-list` |
 | `inbox-drop` | Closes IMAP halfway through an INBOX FETCH | `straggle-drop-mid` |
-| `inbox-flood` | INBOX of 5,000 forwarded messages from 300 senders, 40 not on the list | `straggle-flood` |
-| `imap-auth-refused` | `NO [AUTHENTICATIONFAILED]` to every LOGIN | `straggle-auth-refused` |
+| `inbox-flood` | INBOX of 5,000 forwarded messages from 300 senders, 40 not on the list | `inbox-read` Huge class |
+| `imap-auth-refused` | `NO [AUTHENTICATIONFAILED]` to every LOGIN | `inbox-read` Sign-in refused class |
 | `smtp-auth-refused` | 535 5.7.8 to every AUTH | `tell-auth-refused` |
 
 No script ever opens a real connection. Google's pages are the link stand-in (R-91), not D39.

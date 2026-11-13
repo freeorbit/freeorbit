@@ -14,7 +14,7 @@ Find new, Check existing, Review, and the maintainer's catalog write, all with t
 | [tab.md](tab.md) | The tab, its views, counts, and help (GM-35) |
 | [pick.md](pick.md) | Ticks, order, and the cap (GM-36) |
 | [run.md](run.md) | The confirmation and the run (GM-37) |
-| [run-faults.md](run-faults.md) | Run faults and edges (GM-37) |
+| [run-faults.md](run-faults.md) | Run inputs and faults (GM-37) |
 | [found.md](found.md) | A found guide on its service (GM-38) |
 | [check.md](check.md) | Check existing and flags (GM-39) |
 | [review.md](review.md) | Review in bulk (GM-40) |

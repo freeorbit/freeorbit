@@ -1,0 +1,10 @@
+{
+  "data": "N2's second mail on a controlled clock; pairwise, the 8 pairs of the two axes",
+  "expect": "At most one N2 proposal; none once N2 is accepted (R-147, R-156)",
+  "fixture": "straggle-repeat",
+  "state": "gmail-watch-proposals, or gmail-watch-decided after N2 is accepted",
+  "steps": [
+    "When N2's second mail lands: at the next timed read; after N2 is accepted",
+    "The read: timed; Check now; Check now during a timed read; Check now twice fast"
+  ]
+}

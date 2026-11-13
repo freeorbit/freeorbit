@@ -247,6 +247,14 @@ fn extra_subjects(category: &str) -> &'static [&'static str] {
     }
 }
 
+/// The Subscriptions extra that only `typical` has, whose mail comes from
+/// 120 sender addresses on its own two domains, `<slug>.test` and
+/// `mail.<slug>.test`. Its catalog entry, like every extra's, lists a domain
+/// and an address it never uses (R-69).
+pub const MANY_SENDERS: u32 = 131;
+/// How many sender addresses `MANY_SENDERS` writes from.
+pub const MANY_SENDER_ADDRESSES: u32 = 120;
+
 /// The `count` generated extras: invented `.test` services over all nine
 /// categories. About a third have a v1 guide; the first Finance one with a
 /// guide has Change email only, and the first Newsletters one has D25's
@@ -278,7 +286,11 @@ pub fn extras(count: usize) -> Vec<Service> {
             number: 101 + i as u32,
             name,
             catalog_id: (category != "unsorted").then(|| format!("d23-{slug}")),
-            hosts: vec![format!("{slug}.test")],
+            hosts: if 101 + i as u32 == MANY_SENDERS {
+                vec![format!("{slug}.test"), format!("mail.{slug}.test")]
+            } else {
+                vec![format!("{slug}.test")]
+            },
             category,
             guide,
             style,

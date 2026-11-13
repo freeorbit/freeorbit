@@ -72,12 +72,22 @@ fn every_service_in_mail_has_3_to_30_messages_from_2009_to_2026() {
             assert!(mine.is_empty(), "S12 is added by name");
             continue;
         }
+        let want = if service.number == services::MANY_SENDERS {
+            services::MANY_SENDER_ADDRESSES as usize..=services::MANY_SENDER_ADDRESSES as usize
+        } else {
+            3..=30
+        };
         assert!(
-            (3..=30).contains(&mine.len()),
+            want.contains(&mine.len()),
             "{} has {}",
             service.name,
             mine.len()
         );
+        if service.number == services::MANY_SENDERS {
+            let senders: BTreeSet<_> = mine.iter().map(|m| (&m.local, &m.host)).collect();
+            let hosts: BTreeSet<_> = mine.iter().map(|m| &m.host).collect();
+            assert_eq!((senders.len(), hosts.len()), (120, 2), "R-69");
+        }
         for message in mine {
             let year: i64 = message.date.unwrap().day()[..4].parse().unwrap();
             assert!((2009..=2026).contains(&year), "{}", service.name);
@@ -131,12 +141,15 @@ fn every_message_is_marked_and_each_service_plants_each_canary() {
             );
         }
     }
-    // The unsubscribe canary is only ever in a body, never in a header.
+    // The unsubscribe canary is in a body, and in a header only in S7's
+    // 2026-09-14 link.
     for line in text
         .lines()
         .filter(|line| line.starts_with("List-Unsubscribe"))
     {
-        assert!(!line.contains("CANARY"), "{line}");
+        let s7 =
+            line.contains("weekly-digest.test/unsub/DLPH-D23-CANARY-UNSUBSCRIBE-7/2026-09-14>");
+        assert!(s7 || !line.contains("CANARY"), "{line}");
     }
     for profile in Profile::ALL {
         let manifest = manifest_json(profile, DEFAULT_SEED);
@@ -207,7 +220,7 @@ fn the_scan_finds_twelve_rows_and_the_offered_links() {
     assert_eq!(
         from_mail(&core, "weekly-digest.test"),
         Some((
-            "https://weekly-digest.test/unsub/2026-09-14".to_owned(),
+            "https://weekly-digest.test/unsub/DLPH-D23-CANARY-UNSUBSCRIBE-7/2026-09-14".to_owned(),
             "2026-09-14".to_owned()
         ))
     );
@@ -218,12 +231,21 @@ fn the_scan_finds_twelve_rows_and_the_offered_links() {
     assert_eq!(from_mail(&core, "northbank.test"), None);
     let stored = std::fs::read(dir.path().join("plugins/uplink/plugin.sqlite")).unwrap();
     let stored = String::from_utf8_lossy(&stored).to_uppercase();
-    for kind in ["BODY", "SUBJECT", "UNSUBSCRIBE"] {
+    for kind in ["BODY", "SUBJECT"] {
         assert!(
             !stored.contains(&format!("DLPH-D23-CANARY-{kind}")),
             "{kind}"
         );
     }
+    // S7's offered link is kept for its Unsubscribe tab, canary and all;
+    // no other unsubscribe canary is stored.
+    assert_eq!(
+        stored.matches("DLPH-D23-CANARY-UNSUBSCRIBE").count(),
+        stored
+            .matches("DLPH-D23-CANARY-UNSUBSCRIBE-7/2026-09-14")
+            .count(),
+        "UNSUBSCRIBE"
+    );
 }
 
 #[test]
@@ -379,35 +401,29 @@ fn the_extras_spread_over_nine_categories_and_a_third_have_a_guide() {
     }
 }
 
+/// `optout-newest-pick` (R-49, R-67, R-68): the newest link mail by instant
+/// gives the link, its https first, else its `mailto:`, dated in Sydney. The
+/// scan's `list-unsubscribe` classes are the plugin's header tests.
 #[test]
-fn the_optout_fixtures_scan_as_their_rows_say() {
-    let variants: std::collections::BTreeMap<_, _> = optout::variants(DEFAULT_SEED)
-        .unwrap()
-        .into_iter()
-        .collect();
-    let link = |name: &str, org: &str| {
-        let (_dir, core) = scanned(&variants[name]);
-        from_mail(&core, org)
-    };
-    let fixture = optout::FIXTURE_HOST;
-    assert_eq!(link("optout-schemes.zip", fixture), None);
-    assert_eq!(link("optout-http-only.zip", fixture), None);
-    let (mailto, day) = link("optout-mailto-newest.zip", fixture).unwrap();
+fn optout_newest_pick_offers_the_newest_mails_link() {
+    let built = optout::newest_pick(DEFAULT_SEED);
+    let (_dir, core) = scanned(&built);
+    let link = |org: &str| from_mail(&core, org);
+    let (mailto, day) = link(optout::MAILTO_HOST).unwrap();
     assert!(
         mailto.starts_with("mailto:") && day == "2026-10-01",
-        "{mailto} {day}"
+        "mailto only: {mailto} {day}"
     );
-    let (folded, _) = link("optout-folded-encoded.zip", fixture).unwrap();
+    let (both, _) = link(optout::BOTH_HOST).unwrap();
     assert_eq!(
-        folded,
-        format!("https://{fixture}/unsub/DLPH-D23-LINK-93/folded")
+        both,
+        format!("https://{}/unsub/2026-10-01", optout::BOTH_HOST),
+        "https and mailto"
     );
-    let (first, _) = link("optout-huge-header.zip", fixture).unwrap();
-    assert_eq!(first, optout::huge_header_first_https());
     // The newest by instant is dst-b. The scan keeps a day, not an instant,
     // so today it keeps dst-a: the fixture asserts its data, not the app.
-    let dst = mbox(&variants["optout-dst-dates.zip"]);
-    let newest = dst
+    let text = mbox(&built);
+    let newest = text
         .split("\nFrom ")
         .filter(|m| m.contains("dst-"))
         .max_by_key(|m| {
@@ -416,23 +432,22 @@ fn the_optout_fixtures_scan_as_their_rows_say() {
         })
         .unwrap();
     assert!(newest.contains("/dst-b>"), "{newest}");
-    assert!(link("optout-dst-dates.zip", fixture).is_some());
-    let (trail, _) = link("optout-canary-trail.zip", "weekly-digest.test").unwrap();
-    assert!(trail.contains("DLPH-D23-CANARY-UNSUBSCRIBE-7"));
-    let huge = mbox(&variants["optout-huge-header.zip"]);
-    let header_start = huge
-        .find("List-Unsubscribe: <mailto:leave@fixture-list")
-        .unwrap();
-    let header_len = huge[header_start..].find("\nContent-Type").unwrap();
-    assert!(header_len >= 64 * 1024, "{header_len}");
-    let many = mbox(&variants["seen-many-senders.zip"]);
-    let senders: BTreeSet<_> = many
-        .lines()
-        .filter(|line| line.starts_with("From: Corner Shop <"))
-        .collect();
-    assert_eq!(senders.len(), 120);
-    let idn = mbox(&variants["seen-idn-pair.zip"]);
-    assert!(idn.contains("@bücher.test>") && idn.contains("@xn--bcher-kva.test>"));
+    assert!(link(optout::DST_HOST).is_some());
+}
+
+/// D23's S7 carries its unsubscribe canary in the 2026-09-14 link's path,
+/// which only its Unsubscribe tab shows (R-21).
+#[test]
+fn s7s_offered_link_carries_its_unsubscribe_canary() {
+    let (_dir, core) = scanned(&takeout(
+        &messages(Profile::Tiny, DEFAULT_SEED),
+        "d23-tiny",
+        Profile::Tiny.services(),
+        DEFAULT_SEED,
+    ));
+    let (link, day) = from_mail(&core, "weekly-digest.test").unwrap();
+    assert!(link.contains("DLPH-D23-CANARY-UNSUBSCRIBE-7"), "{link}");
+    assert_eq!(day, "2026-09-14");
 }
 
 /// Seconds since the epoch of a `Date` header this module wrote.

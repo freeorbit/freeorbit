@@ -7,11 +7,11 @@ The checklist, one service's task tabs, the user's own guides, the export, and S
 
 | File | Holds |
 | --- | --- |
-| [rules.md](rules.md) | Rules R-67 to R-73 |
+| [rules.md](rules.md) | Rules R-67 to R-73, R-197, R-198 |
 | [data.md](data.md) | D23, the checklist mailbox and its fixture catalog |
 | [states.md](states.md) | The `gmail-updates-` states |
-| [service.md](service.md) | One open service: tabs, suggestion, unsubscribe link, seen facts (GM-16, GM-34) |
+| [service.md](service.md) | One open service: tabs, suggestion, unsubscribe link, seen facts (GM-16, GM-34); its input classes are in formats.md |
 | [list.md](list.md) | Statuses, progress, filters, groups, Next, the suggestion tag (GM-17, GM-18, GM-34) |
 | [own-guide.md](own-guide.md) | The user's own guide and added tasks (GM-31) |
-| [export.md](export.md) | Export and Send to Downlink (GM-27, GM-33) |
-| [gaps.md](gaps.md) | Open questions and a proposed risk tag |
+| [export.md](export.md) | Export and Send to Downlink, with the save path's input classes (GM-27, GM-33) |
+| [gaps.md](gaps.md) | Open questions |

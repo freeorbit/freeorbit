@@ -527,6 +527,171 @@ mod tests {
         }
     }
 
+    const OLD: &str = "mara.lindqvist@gmail.test";
+
+    /// A message Gmail forwarded from the old address, with these headers.
+    fn forwarded(from: &str, subject: &str, more: &[(&str, &str)]) -> Vec<(String, String)> {
+        let mut headers = vec![
+            ("delivered-to".to_owned(), OLD.to_owned()),
+            ("from".to_owned(), from.to_owned()),
+            ("subject".to_owned(), subject.to_owned()),
+            (
+                "date".to_owned(),
+                "Tue, 10 Nov 2026 09:00:00 +1100".to_owned(),
+            ),
+        ];
+        headers.extend(more.iter().map(|(n, v)| ((*n).to_owned(), (*v).to_owned())));
+        headers
+    }
+
+    /// The `straggler-mail` input classes of `retire/watch.md` (GM-21,
+    /// R-146): one watch read's messages, and the names added by hand, give
+    /// these proposals. The IMAP read itself is the testdata crate's
+    /// `inbox-read` test. A row whose Expect the app does not meet yet is
+    /// in `GAPS`.
+    #[test]
+    fn each_straggler_mail_class_proposes_as_its_expect() {
+        const GAPS: &[&str] = &[
+            // Google's own mail is proposed as google.com.
+            "Google's own",
+        ];
+        let receipt = |from: &str| forwarded(from, "Your receipt", &[]);
+        let id = |n: &'static str| [("message-id", n)];
+        /// A class, its messages, the names added by hand, and what is proposed.
+        type Row = (
+            &'static str,
+            Vec<Vec<(String, String)>>,
+            &'static [&'static str],
+            &'static [&'static str],
+        );
+        let rows: Vec<Row> = vec![
+            (
+                "No English kind, one mail",
+                vec![
+                    forwarded("Quittung Laden <info@quittung-laden.test>", "Quittung", &[]),
+                    forwarded("Boutique Recu <info@boutique-recu.test>", "Re\u{e7}u", &[]),
+                ],
+                &[],
+                &[],
+            ),
+            (
+                "List headers only",
+                vec![forwarded(
+                    "Listonly News <news@listonly.test>",
+                    "Hello",
+                    &[
+                        ("list-id", "\"Listonly\" <news.listonly.test>"),
+                        ("list-unsubscribe", "<https://listonly.test/unsub>"),
+                    ],
+                )],
+                &[],
+                &["listonly.test"],
+            ),
+            (
+                "One message twice",
+                vec![
+                    forwarded(
+                        "Dropbox <no-reply@dropbox.com>",
+                        "Your receipt",
+                        &id("<n2@dropbox.com>"),
+                    ),
+                    forwarded(
+                        "Dropbox <no-reply@dropbox.com>",
+                        "Your receipt",
+                        &id("<n2@dropbox.com>"),
+                    ),
+                    forwarded(
+                        "Dropbox <no-reply@mail.dropbox.com>",
+                        "Your receipt",
+                        &id("<n2b@dropbox.com>"),
+                    ),
+                ],
+                &[],
+                &["dropbox.com"],
+            ),
+            (
+                "Forged forwarding",
+                vec![vec![
+                    (
+                        "from".to_owned(),
+                        "Forged Forward <billing@forged-forward.test>".to_owned(),
+                    ),
+                    ("subject".to_owned(), "Your receipt".to_owned()),
+                    (
+                        "x-forwarded-for".to_owned(),
+                        format!("{OLD} mara.lindqvist@newmail.example.net"),
+                    ),
+                ]],
+                &[],
+                &["forged-forward.test"],
+            ),
+            (
+                "Google's own",
+                vec![
+                    forwarded(
+                        "Google <no-reply@accounts.google.com>",
+                        "Security alert",
+                        &[],
+                    ),
+                    forwarded(
+                        "Google Calendar <calendar-notification@google.com>",
+                        "Invitation: Dentist",
+                        &[],
+                    ),
+                ],
+                &[],
+                &[],
+            ),
+            (
+                "One past Google",
+                vec![
+                    receipt("Mailer <billing@google.com.mailer.test>"),
+                    receipt("Mail <billing@mail-google.test>"),
+                ],
+                &[],
+                // `google.com.mailer.test` is registered under `mailer.test`.
+                &["mail-google.test", "mailer.test"],
+            ),
+            (
+                "Whole added name",
+                vec![receipt("Spotify <no-reply@spotify.com>")],
+                &["  SPOTIFY "],
+                &[],
+            ),
+            (
+                "Part of an added name",
+                vec![receipt("Parkwise <billing@parkwise.test>")],
+                &["Park"],
+                &["parkwise.test"],
+            ),
+        ];
+        let mut gaps = Vec::new();
+        for (class, messages, added, want) in rows {
+            let (_dir, core) = crate::installed();
+            let ctx = core.context(crate::ID).unwrap();
+            for name in added {
+                crate::services::checklist::add_service(&ctx, name).unwrap();
+            }
+            let mut orgs = BTreeMap::new();
+            for headers in messages.iter().filter(|h| was_forwarded(h, Some(OLD))) {
+                organizations::absorb(&mut orgs, headers);
+            }
+            propose(&ctx, orgs).unwrap();
+            let got: Vec<String> = ctx
+                .with_db(|conn| watch_senders(conn, "pending"))
+                .unwrap()
+                .into_iter()
+                .map(|sender| sender.organization)
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .collect();
+            if got != want {
+                gaps.push(class);
+            }
+        }
+        assert_eq!(gaps, GAPS);
+    }
+
     #[test]
     fn a_check_waits_for_one_already_running() {
         assert_eq!(check_steps(&[job(JOB_KIND, JobState::Running)]), Vec::new());

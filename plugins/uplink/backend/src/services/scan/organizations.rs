@@ -420,6 +420,177 @@ mod tests {
         );
     }
 
+    fn mail(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
+        pairs
+            .iter()
+            .map(|(name, value)| ((*name).to_owned(), (*value).to_owned()))
+            .collect()
+    }
+
+    /// The scan's input classes, `scan-message` in `discover/scan.md` and
+    /// `from-domain`, `message` Origin missing or odd, and List header forms
+    /// in `formats.md` (GM-13, GM-16): each row's messages give these rows,
+    /// each with these kinds. Values are restated here, never stored. A row
+    /// whose Expect the app does not meet yet is in `GAPS`.
+    #[test]
+    fn each_scan_class_gives_its_rows() {
+        const GAPS: &[&str] = &[
+            // A U-label and its A-label are two rows; the spec makes them one.
+            "scan-message / Looks like another service",
+            "from-domain / One domain, two forms",
+            // List-Post alone is not read as a list header (R-48).
+            "message / List header forms",
+        ];
+        type Rows = &'static [(&'static str, &'static [&'static str])];
+        type Mail = Vec<(String, String)>;
+        let rows: Vec<(&str, Vec<Mail>, Rows)> = vec![
+            (
+                "scan-message / Kind words not in English",
+                ["Ihre Rechnung", "領収書", "Счёт"]
+                    .iter()
+                    .map(|subject| {
+                        mail(&[
+                            ("from", "Shop <billing@foreign-kind.test>"),
+                            ("subject", subject),
+                        ])
+                    })
+                    .collect(),
+                &[("foreign-kind.test", &[])],
+            ),
+            (
+                "scan-message / Looks like another service",
+                vec![
+                    mail(&[
+                        ("from", "\"Northbank\" <alerts@not-northbank.test>"),
+                        ("subject", "Your receipt"),
+                    ]),
+                    mail(&[
+                        ("from", "Alerts <alerts@n\u{3bf}rthbank.test>"),
+                        ("subject", "Your receipt"),
+                    ]),
+                    mail(&[
+                        ("from", "Alerts <alerts@xn--nrthbank-zdg.test>"),
+                        ("subject", "Your receipt"),
+                    ]),
+                    mail(&[
+                        ("from", "Alpha <hi@alpha-bakery.github.io>"),
+                        ("subject", "Hello"),
+                    ]),
+                    mail(&[
+                        ("from", "Beta <hi@beta-tools.github.io>"),
+                        ("subject", "Hello"),
+                    ]),
+                ],
+                &[
+                    ("alpha-bakery.github.io", &[]),
+                    ("beta-tools.github.io", &[]),
+                    ("not-northbank.test", &["receipt"]),
+                    ("xn--nrthbank-zdg.test", &["receipt"]),
+                ],
+            ),
+            (
+                "scan-message / No one to make a row for",
+                vec![mail(&[
+                    ("from", "Sender <noreply@sendgrid.net>"),
+                    ("subject", "Hello"),
+                ])],
+                &[],
+            ),
+            (
+                "scan-message / Sent to mixed recipients",
+                vec![mail(&[
+                    ("from", "Mara <mara.lindqvist@gmail.com>"),
+                    ("to", "Ada <ada@example.com>"),
+                    ("cc", "bookings@harbourview-lettings.test"),
+                    ("bcc", "Zo\u{eb} <zoe@example.org>"),
+                    ("x-gmail-labels", "Sent"),
+                ])],
+                &[],
+            ),
+            (
+                "scan-message / Gmail labels only",
+                (0..3)
+                    .map(|_| {
+                        mail(&[
+                            ("from", "Deals <deals@labels-only.test>"),
+                            ("subject", "Hello"),
+                            ("x-gmail-labels", "Inbox,Category Promotions"),
+                        ])
+                    })
+                    .collect(),
+                &[("labels-only.test", &[])],
+            ),
+            (
+                "from-domain / One domain, two forms",
+                vec![
+                    mail(&[("from", "B\u{fc}cher <news@b\u{fc}cher.test>")]),
+                    mail(&[("from", "B\u{fc}cher <news@xn--bcher-kva.test>")]),
+                    mail(&[("from", "Netflix <info@NETFLIX.COM>")]),
+                    mail(&[("from", "Netflix <info@netflix.com>")]),
+                ],
+                &[("netflix.com", &[]), ("xn--bcher-kva.test", &[])],
+            ),
+            (
+                "message / Origin missing or odd",
+                vec![
+                    mail(&[("reply-to", "Help <help@reply-only.test>")]),
+                    mail(&[("list-id", "\"List Only\" <news.list-only.test>")]),
+                    mail(&[("sender", "bulk@sender-only.test")]),
+                ],
+                &[
+                    ("list-only.test", &["newsletter"]),
+                    ("reply-only.test", &[]),
+                ],
+            ),
+            (
+                "message / List header forms",
+                vec![
+                    mail(&[
+                        ("from", "A <a@list-id.test>"),
+                        ("list-id", "<news.list-id.test>"),
+                    ]),
+                    mail(&[
+                        ("from", "B <b@list-unsub.test>"),
+                        ("list-unsubscribe", "<https://list-unsub.test/u>"),
+                    ]),
+                    mail(&[
+                        ("from", "C <c@list-post.test>"),
+                        ("list-post", "<mailto:post@list-post.test>"),
+                    ]),
+                ],
+                &[
+                    ("list-id.test", &["newsletter"]),
+                    ("list-post.test", &["newsletter"]),
+                    ("list-unsub.test", &["newsletter"]),
+                ],
+            ),
+        ];
+        let mut gaps = Vec::new();
+        for (class, messages, want) in rows {
+            let mut orgs = BTreeMap::new();
+            for headers in &messages {
+                absorb(&mut orgs, headers);
+            }
+            let got: Vec<(String, Vec<String>)> = orgs
+                .iter()
+                .map(|(key, org)| (key.clone(), org.kinds.iter().cloned().collect()))
+                .collect();
+            let want: Vec<(String, Vec<String>)> = want
+                .iter()
+                .map(|(key, kinds)| {
+                    (
+                        (*key).to_owned(),
+                        kinds.iter().map(|k| (*k).to_owned()).collect(),
+                    )
+                })
+                .collect();
+            if got != want {
+                gaps.push(class);
+            }
+        }
+        assert_eq!(gaps, GAPS);
+    }
+
     #[test]
     fn a_stranger_cannot_add_rows_past_the_limit() {
         let mut orgs = BTreeMap::new();

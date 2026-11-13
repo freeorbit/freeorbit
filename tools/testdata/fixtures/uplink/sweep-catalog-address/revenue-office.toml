@@ -1,7 +1,0 @@
-# Fixture sweep-catalog-address. D23 catalog v1's S3 with one address on a shared domain.
-
-id = "revenue-office"
-name = "Revenue Office"
-category = "government"
-domains = ["revenue-office.test", "revenue-portal.test"]
-addresses = ["dlph-d23-unused-3@revenue-office.test", "notices@govmail-shared.test"]

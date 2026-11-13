@@ -14,7 +14,7 @@ GM-31 is low risk (Ken, 2026-11-13), so it gets checks only. Starts from `gmail-
 | On S4, sections, then Clear, show "no guide yet" again | GM-31 | |
 | Added-task names drop edge blanks; empty, blank-only (U+3000), and case twins of a tab add nothing; rename follows the same rules | GM-31 | R-71 |
 | Removing an added task asks first; our four tabs offer no rename or remove | GM-31 | |
-| "Close loyalty card" is never suggested, and the v2 update leaves it as it was | GM-31, GM-34 | R-70 |
+| "Close loyalty card" is never suggested | GM-31, GM-34 | |
 | S2's proposal sources show as the first version's sources and can be removed, not added; S11's hand-written note has none | GM-31 | |
 | In `gmail-updates-catalog-v2`, View shows ours read-only with Back to yours; the note outlasts Cancel and goes on Use our guide or Save | GM-31 | R-70 |
 | A 200 KB note in every persona script saves and reloads whole | GM-31 | R-71 |

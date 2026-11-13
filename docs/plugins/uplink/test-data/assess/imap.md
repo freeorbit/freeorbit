@@ -15,18 +15,21 @@ GM-26 is high risk (privacy). D28 `small`, Tomás. Specs: RFC 3501 §5.1.3 (fold
 | Move's contacts and calendar steps say they need a Takeout archive; skipping both lets the journey go on | GM-26 | |
 | After save, the password is never shown again | GM-26 | R-25 |
 | The password canary is in no log, export, backup, error, screen, or plain-text app-home file | GM-26 | R-25, R-99 |
-| `gmail-imap-disconnected` asks for the password before the next read, and keeps the scan rows | GM-26 | |
+| `gmail-imap-disconnected` asks for the password before the next read, and keeps the scan rows; after a restart too, and the canary is in no app-home file | GM-26 | R-99 |
+| Each `gmail-imap` class in formats.md gives its Expect at connect or scan | GM-26 | R-98 |
+| Mail comes from one source: connecting Gmail forgets the Takeout's mail; a Takeout brought in after adds contacts, calendars, and filters only | GM-01, GM-26 | |
 | All of the above with AI off and no model | GM-26 | R-27 |
+
+## Input classes
+
+| Input | Class | Values | Expect | Stories | Rules |
+| --- | --- | --- | --- | --- | --- |
+| `app-password` | Grouped, with white space | The canary in groups of 4 split by spaces, or U+00A0; a leading tab; trailing spaces | All white space of any kind removed; the stand-in accepts it | GM-26 | R-98 |
+| `app-password` | Any other text | The canary one character off; another dataset's canary | The refusal of `gmail-imap-refused` | GM-26 | R-53, R-98 |
+| `app-password` | Empty, or white space only | Nothing typed; three spaces; a tab and U+3000 | Refused before connecting; the log shows no LOGIN | GM-26 | R-98 |
 
 ## Edge-case fixtures
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
-| `imapgate-bad-cert` | Stand-in with an untrusted certificate | No connection; the log shows no LOGIN or AUTHENTICATE | GM-26 | R-98 | stored in `gmail-imap-offered`, connect |
-| `imapgate-plaintext` | Stand-in on a plain port, no TLS | Same as bad cert | GM-26 | R-98 | stored in `gmail-imap-offered`, connect |
-| `imapgate-echo` | The refusal text holds the typed password | Refusal shown without the canary; in no log | GM-26 | R-25, R-98 | typed at `gmail-imap-offered`, connect |
-| `imapgate-spaces` | Password in 4 groups of 4 with spaces, and with edge blanks | Spaces and edge blanks are removed; the stand-in accepts it | GM-26 | R-98 | typed at `gmail-imap-offered`, connect |
-| `imapgate-drop` | `large`; BYE at 40% of the scan | Rows so far kept; after reconnecting, counts equal the manifest | GM-13, GM-26 | R-97 | stored in `gmail-imap-connected`, scan |
-| `imapgate-uidvalidity` | UIDVALIDITY changes between pause and resume | That folder is read again; no count doubled | GM-13, GM-26 | R-97 | stored in `gmail-imap-connected`, scan, pause, resume |
-| `imapgate-utf7` | Labels in modified UTF-7, nested with `/`, and `[Google Mail]` in place of `[Gmail]` | Names decoded; special folders found by flags, not names | GM-26 | R-52 | stored in `gmail-imap-offered`, connect |
-| `imapgate-unavailable` | `NO [UNAVAILABLE]` with `[ALERT]` text holding markup | A plain-text message; nothing lost of what was scanned | GM-26 | R-53 | stored in `gmail-imap-connected`, scan |
+| `imapgate-resume` | How the scan breaks at 40% of `large` {BYE; `NO [UNAVAILABLE]`; pause and resume; disconnect, then reconnect with the password} × one folder's UIDVALIDITY {same, changed}, pairwise | Rows so far kept; after reconnecting, counts equal the manifest; a changed folder is read again, and no count is doubled | GM-13, GM-26 | R-97, R-181 | stored in `gmail-imap-connected`, scan, break, resume |

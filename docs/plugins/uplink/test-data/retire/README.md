@@ -8,10 +8,11 @@ The Finish block: watching the new mailbox for services the snapshot missed, the
 | File | Holds |
 | --- | --- |
 | [rules.md](rules.md) | Rules R-145 to R-151, R-156 |
-| [watch-faults.md](watch-faults.md) | Watch edge cases (GM-21) |
 | [data.md](data.md) | D37, mail after the snapshot; D38, retire choices |
 | [states.md](states.md) | The `gmail-watch-`, `gmail-retire-`, and `gmail-finished-` states |
-| [watch.md](watch.md) | Add services the snapshot missed (GM-21) |
+| [watch.md](watch.md) | Add services the snapshot missed, with its input classes (GM-21) |
+| [newer-takeout.md](newer-takeout.md) | A newer Takeout where the Inbox cannot be read (GM-21) |
+| [reads.md](reads.md) | When the watch reads, with its timing and repeat edge cases (GM-21) |
 | [backup.md](backup.md) | The final backup (GM-22) |
-| [choice.md](choice.md) | Dormant or delete, with its edge cases (GM-23) |
-| [gaps.md](gaps.md) | Open questions and a proposed risk tag |
+| [choice.md](choice.md) | Dormant or delete, with its input classes and edge cases (GM-23) |
+| [gaps.md](gaps.md) | Open questions |

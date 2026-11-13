@@ -1,9 +1,0 @@
-{
-  "data": "D38 none-left",
-  "expect": "Says none are to do; the link still works (R-151)",
-  "fixture": "rm-count-zero",
-  "state": "gmail-retire-nothing-left",
-  "steps": [
-    "Open Retire"
-  ]
-}

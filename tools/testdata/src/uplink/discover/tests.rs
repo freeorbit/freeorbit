@@ -119,7 +119,11 @@ fn small_and_large_add_d23s_extras_and_the_big_organization() {
     assert_eq!(big_org().len(), BIG_ORG_MESSAGES);
     let large = rows(Profile::Large, DEFAULT_SEED);
     assert_eq!(large.len(), 22 + 28 + 1);
-    assert_eq!(row(&large, "B1").count, 20_000, "sweep-big-org");
+    assert_eq!(
+        row(&large, "B1").count,
+        20_000,
+        "sweep-kill-resume's big organization"
+    );
 }
 
 #[test]

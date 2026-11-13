@@ -349,6 +349,21 @@ mod tests {
         }
     }
 
+    /// `scan-message` Catalog service address in `discover/scan.md` (R-41):
+    /// an address the catalog lists on a shared domain joins its service;
+    /// another address there stays apart.
+    #[test]
+    fn a_catalog_address_on_a_shared_domain_joins_only_that_address() {
+        let catalog = test_catalog();
+        for (class, address, want) in [
+            ("listed address", "no-reply@shared.test", Some("mixed")),
+            ("another address", "other@shared.test", None),
+        ] {
+            let found = catalog.hit("shared.test", &set(&["shared.test"]), &set(&[address]));
+            assert_eq!(found.map(|s| s.id.as_str()), want, "{class}");
+        }
+    }
+
     #[test]
     fn the_first_of_two_same_names_is_the_one_found() {
         let catalog = test_catalog();

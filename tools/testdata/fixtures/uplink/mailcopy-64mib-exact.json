@@ -1,9 +1,0 @@
-{
-  "data": "D32 oversize: small plus an Inbox message of exactly 67,108,864 bytes, made at test time",
-  "expect": "Copied (R-154)",
-  "fixture": "mailcopy-64mib-exact",
-  "state": "gmail-move-choosing",
-  "steps": [
-    "Copy"
-  ]
-}

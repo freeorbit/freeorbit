@@ -10,10 +10,10 @@ Starts from: `gmail-prepare-started`
 | Seed | `20261028` |
 | Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney (R-67) |
 | Mail | D23 `tiny` (S1 to S11, with one subscription mail added to S5) plus F1 to F11 below, in one Takeout |
-| Profiles | `tiny`: 22 rows; `small` adds D23 `small`'s extras; `large` for progress and pause |
+| Profiles | `tiny`: 22 rows; `small` adds D23 `small`'s extras; `large` for progress, pause, and quit, with one organization of 20,000 messages |
 | Catalog | The shipped catalog in the app, which only S1, S5, S9, and S10 hit (R-89, R-90); fixture v1 and v2 in unit runs (R-41, R-105) |
 | Markers | `DLPH-D29-`; a canary in every subject, address, and body (R-21, R-101) |
-| Checked in | [scan.md](scan.md), [scan-faults.md](scan-faults.md), [groups.md](groups.md), [add.md](add.md) |
+| Checked in | [scan.md](scan.md), [groups.md](groups.md), [add.md](add.md) |
 
 | # | Domains | Mail | Kinds | Category | Proves |
 | --- | --- | --- | --- | --- | --- |

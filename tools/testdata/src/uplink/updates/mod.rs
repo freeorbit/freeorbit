@@ -36,6 +36,7 @@ pub const DIGEST: &str = "weekly-digest.test";
 pub const GITHUB: &str = "github.com";
 pub const ODD: &str = "odd-sender.test";
 /// S12's row key, as adding it by name makes it.
+#[cfg(test)]
 pub const SPOTIFY_ROW: &str = "added:spotify";
 
 pub fn all() -> Vec<Scenario> {

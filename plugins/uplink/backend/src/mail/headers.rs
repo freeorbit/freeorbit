@@ -460,8 +460,6 @@ mod tests {
     #[test]
     fn no_other_scheme_and_no_hidden_host_is_offered() {
         for value in [
-            "<javascript:void(0)>",
-            "<http://list.test/u>",
             "<https://>",
             "https://list.test/no-brackets",
             "<https://bank.test@evil.test/u>",
@@ -482,6 +480,67 @@ mod tests {
         );
         let long = format!("<https://list.test/{}>", "a".repeat(2049));
         assert!(links(&long).is_empty(), "past MAX_LINK");
+    }
+
+    /// The `list-unsubscribe` input classes of `formats.md` (GM-16, R-48),
+    /// each header as its folded lines, unfolded as the mbox reader does.
+    /// A row whose Expect the app does not meet yet is in `GAPS`.
+    #[test]
+    fn each_list_unsubscribe_class_gives_its_links() {
+        const GAPS: &[&str] = &[
+            // The spec offers it marked off-site; the app refuses a user part (SEC-052).
+            "Off the service's site",
+        ];
+        let huge = {
+            let pad = "a".repeat(300);
+            let mut links = vec![
+                format!("<mailto:leave@list.test?subject={pad}>"),
+                format!("<http://list.test/unsub/000/{pad}>"),
+            ];
+            links.extend((2..200).map(|i| format!("<https://list.test/unsub/{i:03}/{pad}>")));
+            format!("List-Unsubscribe: {}", links.join(",\n "))
+        };
+        let first_https = format!("https://list.test/unsub/002/{}", "a".repeat(300));
+        let rows: Vec<(&str, Vec<String>, Vec<&str>)> = vec![
+            (
+                "A kind never offered",
+                vec!["List-Unsubscribe: <http://list.test/u>, <javascript:alert(1)>, <data:text/html,x>, <ftp://list.test/u>, <file:///tmp/u>".into()],
+                vec![],
+            ),
+            ("Empty", vec!["List-Unsubscribe:".into()], vec![]),
+            ("Empty", vec!["List-Unsubscribe: <>".into()], vec![]),
+            ("Empty", vec!["List-Unsubscribe: (a comment only)".into()], vec![]),
+            (
+                "Folded or commented",
+                vec![
+                    "List-Unsubscribe: (=?utf-8?Q?Abmelden_=C3=BCber_diesen_Link?=)".into(),
+                    " <mailto:leave@list.test?subject=leave>,".into(),
+                    " <https://list.test/unsub/folded>".into(),
+                ],
+                vec!["mailto:leave@list.test?subject=leave", "https://list.test/unsub/folded"],
+            ),
+            ("Off the service's site", vec!["List-Unsubscribe: <https://list.test@evil.invalid/x>".into()], vec!["https://list.test@evil.invalid/x"]),
+        ];
+        let mut gaps = Vec::new();
+        for (class, lines, want) in rows {
+            let got: Vec<String> = unsubscribe_links(&crate::mail::mbox::unfold(&lines))
+                .into_iter()
+                .map(|l| l.link)
+                .collect();
+            if got != want {
+                gaps.push(class);
+            }
+        }
+        assert_eq!(gaps, GAPS);
+        let huge: Vec<_> = unsubscribe_links(&crate::mail::mbox::unfold(
+            &huge.lines().map(str::to_owned).collect::<Vec<_>>(),
+        ));
+        assert!(huge.len() >= 64 * 1024 / 400, "Huge: {} links", huge.len());
+        assert_eq!(
+            huge.iter().find(|l| l.web).map(|l| l.link.as_str()),
+            Some(first_https.as_str()),
+            "Huge"
+        );
     }
 
     #[test]

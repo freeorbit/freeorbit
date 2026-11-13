@@ -6,55 +6,29 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 
 | File | What it is |
 | --- | --- |
-| `takeout-long-name.tgz` | A member whose GNU long name is 2 MiB, past the tar record cap. It compresses to a few KB. GM-01; no `arc-` fixture tests the cap. |
-| `takeout-deep-path.tgz` | One mbox at a path of about 4,000 bytes, a long name inside the cap. GM-01; no `arc-` fixture tests the cap. |
-| `takeout-zip64.zip` | D27 `tiny` with the zip64 record forced on every entry. GM-01: the stored stand-in for `arc-zip64`, which is 4.5 GB and never stored. |
+| `takeout-long-name.tgz` | A member whose GNU long name is 2 MiB, past the tar record cap. It compresses to a few KB. GM-01; no input class tests the cap. |
+| `takeout-deep-path.tgz` | One mbox at a path of about 4,000 bytes, a long name inside the cap. GM-01; no input class tests the cap. |
+| `takeout-zip64.zip` | D27 `tiny` with the zip64 record forced on every entry. GM-01: a small stand-in for the 4 GiB entry boundary, which is 4.5 GB and never stored. |
 | `mbox-ten-senders.mbox` | A bare mbox of ten messages from ten domains, with CRLF line endings and full headers, for the mbox reader. GM-07. |
-| `optout-schemes.zip` | D23 `tiny` plus `fixture-list.test`, whose one link-bearing mail has only `javascript:`, `data:`, `ftp:`, and `file:` links. No link is offered. GM-16. |
-| `optout-http-only.zip` | D23 `tiny` plus `fixture-list.test`, whose only link is `http://`. Not offered. GM-16. |
-| `optout-mailto-newest.zip` | D23 `tiny` plus `fixture-list.test`: an https link in a 2025 mail, a `mailto:` alone in the newest. The `mailto:` and its date are offered. GM-16. |
-| `optout-folded-encoded.zip` | D23 `tiny` plus a List-Unsubscribe folded over 3 lines with an RFC 2047 comment. The https link is offered whole. GM-16. |
-| `optout-huge-header.zip` | D23 `tiny` plus a 64 KB List-Unsubscribe of 200 links; the first https is the third. GM-16. |
-| `optout-other-host.zip` | D23 `tiny` with S7's 2026-09-14 link as `https://weekly-digest.test@evil.invalid/x`. Offered, marked as off-site. GM-16. |
-| `optout-dst-dates.zip` | D23 `tiny` plus two link mails in Sydney's 2026-10-04 change hour and two at the same instants in other offsets. The newest by instant, dated in Sydney. GM-16. |
-| `optout-canary-trail.zip` | D23 `tiny` with S7's unsubscribe canary in its offered link's path. Only the Unsubscribe tab shows it. GM-16. |
-| `seen-idn-pair.zip` | D23 `tiny` plus mail from `bücher.test` and `xn--bcher-kva.test`. One service, the domain shown once. GM-16. |
-| `seen-many-senders.zip` | D23 `tiny` with S6's mail from 120 sender addresses. Every seen address, and no catalog extra. GM-16. |
-| `tabtext-markup/` | D23 catalog v1's S3 file with HTML, a script, Markdown, and U+202E in its text. Shown as plain text. GM-16. |
-| `outfile-typical.json` | The 180 services of D23 `typical` that each export holds once. GM-27. |
-| `handover-no-domains.json`, `handover-downlink-off.json` | What to tick and what Downlink lists after, for S12 with no domains and for Downlink turned off before confirming. GM-33. |
+| `optout-newest-pick.zip` | D23 `tiny` plus three fixture lists: the newest link mail with a `mailto:` only, with https and `mailto:`, and link mails whose clock times sort opposite to their instants across Sydney's 2026-10-04 change hour. The newest by instant gives the link. GM-16. |
+| `handover-downlink-off.json` | What to tick, and that Downlink lists nothing, when Downlink is turned off before confirming. GM-33. |
 | `asst-seven-results.toml`, `asst-page-injection.toml`, `asst-no-domain-find.toml` | D24 stand-in scripts for Find and Check: 7 https results, a page that gives orders, and Find on S12 with no domains. GM-29. |
 | `asst-userinfo-link.toml`, `asst-lookalike-link.toml`, `asst-subdomain-port.toml`, `asst-mixed-schemes.toml` | D24 stand-in scripts whose S4 proposal links have userinfo, a lookalike host, a subdomain and a port, or other schemes. GM-29. |
 | `asst-unread-source.toml`, `asst-huge-reply.toml`, `asst-reply-at-limit.toml`, `asst-save-restart.toml` | D24 stand-in scripts: a source never read, a reply of 256 KB plus one byte and one of exactly 256 KB (R-92), each of 500 steps, and the reply saved on S2 when the app closes during Save. GM-29, GM-31. |
-| `arc-two-exports/` | D27 `small` in 2 parts stamped 20261028T000000Z, and `tiny` in 3 parts stamped 20261113T000000Z, in one folder. Picking the first 001 joins only its own stamp's parts. GM-01, R-95. |
-| `arc-truncated.zip` | D27 `small` cut at 60%, its central directory gone. Fails with a reason; nothing kept. GM-01. |
-| `arc-crc-bad.zip` | D27 `small` with the mbox entry's CRC-32 flipped. Fails with a reason; nothing kept. GM-01. |
-| `arc-empty-part/` | D27 `small` in 3 parts, part 002 of 0 bytes. Fails, naming that part. GM-01, R-95. |
-| `arc-not-takeout.zip` | A zip of three photos, with no `Takeout/` folder. Fails with a reason. GM-01. |
-| `arc-no-mail.zip` | A Takeout with Contacts and Drive, no Mail. A summary with zero mail that says mail is missing. GM-01, GM-02. |
-| `arc-path-escape.zip` | D27 `small` plus `../../escape.mbox`, an absolute path, and a symlink out. Nothing written outside the app home. GM-01. |
-| `arc-bomb.zip` | D27 `small` plus a mail entry of about 40 KB that inflates to 40 MB. One deflate stream cannot pass about 1,000 to 1, so the spec's 50 GB is not reached. GM-01. |
-| `arc-foreign-names.zip` | D27 `small` with German folder and file names, placeholders until a shape check. Same summary as the English. GM-01, R-66. |
-| `arc-from-lines.zip` | D27 `small` with `>From ` and `>>From ` lines in every tenth body. Count equals the manifest. GM-01, R-45. |
-| `arc-charset-mix.zip` | D27 `tiny` with core.md's charset shares in the bodies, 1% mislabeled. Count equals the manifest. GM-01, R-46. |
-| `arc-cancel-late.json`, `arc-pick-again.json`, `arc-read-only.json` | The steps over D27 `large`, `small` picked twice, and `small` in a read-only folder; the data is D27 itself. GM-01. |
-| `imapgate-*.json` | D28 stand-in scripts: an untrusted certificate, plaintext only, a BYE at 40%, a changed UIDVALIDITY, modified UTF-7 and `[Google Mail]` names, and `NO [UNAVAILABLE]` with markup. Each says what GreenMail plays today. GM-26. |
+| `arc-stop.json`, `arc-pick-again.json` | The steps and axes of a read ended early and of a second pick, over D27 itself. GM-01. |
+| `imapgate-resume.json` | D28's stand-in script: each break at 40% of `large`, paired with one folder's UIDVALIDITY kept or changed, and what GreenMail plays today. GM-13, GM-26. |
 | `d28-folders.json` | The folders and counts D28's stand-in serves, for `tiny` and `small`. GM-26. |
-| `sweep-*.zip` | D29 `tiny` with the scan faults of `discover/scan-faults.md` added: encoded and foreign kind words, a display-name spoof, a confusable domain, a shared suffix, a platform alone, missing and obsolete headers, bad dates, the year edge in New York time, a duplicate Message-ID, 1 MB of headers, raw 8-bit headers, a truncated last message, Mara's own mail, a sent mail with Cc and Bcc, each list header alone, and a Promotions label alone. GM-13. |
-| `sweep-kill-resume.json` | The steps for a hard quit at half of `gmail-discover-paused`. GM-13. |
-| `sweep-catalog-address/` | Fixture catalog v1's S3 file listing `notices@govmail-shared.test`, read by a unit test. GM-13, GM-14. |
+| `sweep-kill-resume.json` | The steps for a hard quit at three points of `gmail-discover-paused`'s D29 `large` scan. GM-13. |
 | `provider-list-v1.toml`, `provider-list-v2.toml`, `d30-d31-manifest.json` | D30's fixture provider lists, P1 to P4 and P5 added, each privacy text with its `DLPH-D30-` marker; and D30's and D31's manifest. Unit runs only (R-110). GM-03, GM-04, GM-06. |
 | `newaddr-replace.json` | The steps of a second address accepted after Mara's. GM-06. |
-| `mailcopy-two-folders.zip`, `mailcopy-no-message-id.zip`, `mailcopy-charset-mix.zip`, `mailcopy-date-edges.zip`, `mailfile-from-lines.zip` | D27 `tiny` plus the messages each row of `move/` adds, marked `DLPH-D32-FIX-`. GM-07. |
-| `mailcopy-*.json`, `mailfile-*.json` | The steps and stand-in faults of the other `move/` rows. D32 `oversize` is made at test time, never stored (R-154). GM-07, GM-10. |
+| `mailcopy-retry.json`, `mailcopy-quit-mid-append.json`, `mailfile-disk-full.json` | The steps and stand-in faults of the stored `move/` rows. D32 `oversize` is made at test time, never stored (R-154). GM-07. |
 | `d32-small-manifest.json`, `d33-manifest.json`, `d34-manifest.json` | D32's folders, counts, and faults; D33's typed counts; D34's IMAP folders. GM-07 to GM-10. |
 | `d35-tiny-manifest.json`, `d36-tiny-manifest.json` | D35's filters and labels, and D36's cards C1 to C12. GM-12, GM-19. |
 | `tell-*.json` | The steps and D39 script of each stored `notify/` row. GM-20. |
-| `straggle-*.mbox` | Each stored `retire/` row's INBOX, in `DLPH-D37-`. GM-21. |
-| `straggle-*.json`, `rm-*.json`, `straggle-takeout-bad/` | The steps of the other watch and retire rows, and the two bad archives brought in. `inbox-flood` is made at run time. GM-21, GM-23. |
+| `straggle-*.json`, `rm-*.json` | The steps of the stored watch and retire rows. `inbox-flood` is made at run time. GM-21, GM-23. |
 | `d37-manifest.json`, `d38-manifest.json`, `d39-manifest.json` | D37's senders and outcomes (R-146), D38's to-do counts (R-151), and D39's scripts. GM-11, GM-20 to GM-23. |
 
-D27 `large` (`arc-cancel-late`), D29 `large` (`sweep-big-org`), and the 4.5 GB `arc-zip64` are not stored: `generate uplink d27-large`, `d29-large`, and `d27-zip64` write them.
+D27 `large` (`arc-stop`), D29 `large` (`sweep-kill-resume`), and the 4.5 GB entry of the `takeout-archive` class At the 4 GiB entry boundary are not stored: `generate uplink d27-large`, `d29-large`, and `d27-zip64` write them. The input classes of `docs/plugins/uplink/test-data/` are restated in the tests and never stored.
 
 An archive over 4 GB is not stored here. `takeout-zip64.zip` forces the zip64 record on a small file instead.
 

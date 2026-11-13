@@ -25,6 +25,9 @@ Acceptance:
 - The step finishes with AI off.
 - A missing part must be brought first. A missing last part cannot be seen, so the summary names the parts it read (added 2026-11-13, D-GM-093).
 - A Takeout with no Mail folder gives a summary with zero mail that says mail is missing; only a file that is not a Takeout fails (added 2026-11-13, D-GM-093).
+- A read cut short by quitting opens paused, with Resume and no archive name (added 2026-11-14, D-GM-101).
+- Past a kind's limit (entries, paths, contacts, filters), the archive could not be read, with that reason (added 2026-11-14, D-GM-101).
+- Mail comes from one source: connecting Gmail forgets the Takeout's mail, and a Takeout then adds only contacts, calendars, and filters (added 2026-11-14, D-GM-101).
 
 ### GM-02. See the size of the job
 
@@ -69,6 +72,7 @@ Acceptance:
 - The step finishes with AI off.
 - If a later snapshot drops my provider, the pick reads as none and Set up asks me to pick again (added 2026-11-13, 38e, as the app does).
 - Mail imported or copied before a re-pick stays where it went, and Move notes it, such as "Copied to Fastmail" (added 2026-11-13, D-GM-096).
+- The new address is kept when the pick changes or drops, and shows again on the next pick (added 2026-11-14, D-GM-104).
 
 ### GM-05. Ask the assistant to compare providers (optional AI)
 
@@ -100,6 +104,7 @@ Acceptance:
 - The step finishes with AI off.
 - The address check trims edge blanks and refuses inner spaces, a Unicode IDN domain, RFC 5321 lengths, the old address, gmail.com, and IP or local domains (added 2026-11-13, 38e, as the app does).
 - The address must be ASCII; edge blanks of any kind are trimmed; googlemail.com is refused like gmail.com (added 2026-11-13, 38e, as the app does).
+- The new address's domain is stored in lower case; the part before @ as typed (added 2026-11-14, D-GM-104).
 
 ## Move mail, contacts, and calendar
 
@@ -121,6 +126,7 @@ Acceptance:
 - Fastmail, Zoho, and Mailfence take an IMAP copy; Proton and Tuta get the mail as one saved file, wherever I save it, even from a split archive (added 2026-11-13, 38e, as the app does).
 - A message in two folders is copied to each; a retry copies only what is missing; a message over 64 MiB, or one the server refuses, counts as turned away (added 2026-11-13, 38e, as the app does).
 - A turned-away message is tried again on retry, and its folder shows Copied with a turned-away note; the saved file has no size limit (added 2026-11-13, D-GM-099).
+- A save that fails partway, as on a full disk, removes its partial file (added 2026-11-14, D-GM-102).
 
 ### GM-08. Move contacts
 
@@ -211,6 +217,8 @@ Acceptance:
 - The step finishes with AI off.
 - Kind words are recognized in English. A personal mailbox is a sender on a fixed list of free-mail hosts. Mail that names only a bulk platform makes no row (added 2026-11-13, D-GM-094).
 - A message with no, a bad, or a future Date still counts to its row, and adds no year (added 2026-11-13, D-GM-094).
+- A Date of 1970-01-01 is a real date and adds 1970. A Date after today in my zone adds no year (added 2026-11-14, D-GM-101, D-GM-102).
+- A mail with no From counts to its Reply-To or List-Id; a Sender alone makes no row (added 2026-11-14, D-GM-101).
 
 ### GM-14. Categorize senders
 
@@ -268,6 +276,8 @@ Acceptance:
 - The step finishes with AI off.
 - An unsubscribe link is offered only as https, then mailto. One off the service's site is marked as GM-29 marks a link, and the mail's date shows in my zone (added 2026-11-13, D-GM-087).
 - A service set to not to do still opens on its suggested tab, marked suggested (added 2026-11-13, D-GM-087).
+- Links from every List-Unsubscribe header are combined; the first https on the service's site wins, then mailto (added 2026-11-14, D-GM-101).
+- A mail with no or a bad Date cannot be the unsubscribe mail (added 2026-11-14, D-GM-101).
 
 ### GM-34. See the suggested task
 
@@ -350,6 +360,8 @@ Acceptance:
 
 As an everyday user, I want to pick which contacts hear that I moved, so that I do not mail my whole address book.
 
+Risk: high (privacy, outside input)
+
 Acceptance:
 
 - The list comes from the contacts I copied, or from Gmail contacts if I skipped the copy. I can select none.
@@ -358,6 +370,7 @@ Acceptance:
 - The step finishes with AI off.
 - A contact with no email is listed and cannot be picked; a twin card is listed once; my own card is left out; the list says why it differs from the archive's count (added 2026-11-13, D-GM-097).
 - On the IMAP door, the step says contacts come with a Takeout archive (added 2026-11-13, D-GM-096).
+- Twin cards match on their first address, ignoring case; the first card's name shows. Of two preferred emails, the lowest rank wins, then the first (added 2026-11-14, D-GM-104).
 
 ### GM-20. Edit the message and send
 
@@ -375,6 +388,9 @@ Acceptance:
 - The step finishes with AI off. The template does not require AI to exist or to be edited.
 - Each person gets their own message, sent with the sign-in set on Move; a malformed address fails at send (added 2026-11-13, 38e, as the app does).
 - A blank subject or body is refused, with the reason (added 2026-11-13, D-GM-097).
+- A subject or body of only blanks is refused, with the reason (added 2026-11-14, D-GM-104).
+- After a send with failures, the text can be edited, and Retry sends the edited text (added 2026-11-14, D-GM-104).
+- Plain SMTP is used only to this computer; otherwise TLS, and an untrusted certificate fails (added 2026-11-14, D-GM-104).
 
 ## Monitor stragglers
 
@@ -398,6 +414,7 @@ Acceptance:
 - A new sender is proposed only from forwarded mail, by the scan's row rules; a name I added is matched and skipped; Google's own mail is never proposed (added 2026-11-13, D-GM-097).
 - Watching reads at launch, every 15 minutes while the app is open, and on Check now, and goes on after the journey finishes (added 2026-11-13, 38e, as the app does).
 - An added name matches a sender only by its whole name, ignoring case; mail with forged forwarding headers is proposed like forwarded mail; Google's own mail means google.com and its subdomains (added 2026-11-13, D-GM-099).
+- A newer Takeout older than Prepare's is still read; only mail newer than the last scan counts (added 2026-11-14, D-GM-101).
 
 ## Retire Gmail
 
@@ -430,6 +447,7 @@ Acceptance:
 - The step finishes with AI off.
 - Delete is recorded, and the journey finished, before Google's page opens; a finished journey cannot be reopened (added 2026-11-13, 38e, as the app does).
 - Delete also warns when forwarding is on or Move is not checked, and says removing Gmail needs a non-Gmail sign-in that Google verifies, which can be the new address (added 2026-11-13, D-GM-098).
+- An acknowledged Move count difference counts as checked (added 2026-11-14, D-GM-101).
 
 ## Advanced options
 
@@ -466,6 +484,7 @@ Acceptance:
 - I can disconnect. Disconnecting forgets the app password and keeps what was already scanned or copied.
 - The step finishes with AI off.
 - Spaces and edge blanks in a typed app password are removed, since Google shows it in groups (added 2026-11-13, D-GM-095).
+- An app password loses all white space, any kind; if nothing is left it is refused before connecting (added 2026-11-14, D-GM-102).
 
 ### GM-27. Export the checklist
 
@@ -541,6 +560,9 @@ Acceptance:
 - The limit of 3 pages read is for my own tools; with Claude, the run's cap limits what it reads (added 2026-11-13, D-GM-089).
 - With Ask each time, each tool call asks when its text is known: the search, then each page to read. Declining goes on as for that tool not allowed (added 2026-11-13, D-GM-092).
 - A reply over 256 KB (262,144 bytes) is refused with a message and saves nothing, for every model, Claude too (added 2026-11-13, D-GM-092).
+- More than 3 search results: the first 3 in result order are read. Reads come only from the search's addresses (added 2026-11-14, D-GM-104).
+- An empty search, or one that fails, ends with its message; a failed page read is skipped and counts toward the 3 (added 2026-11-14, D-GM-104).
+- A cut-off or unreadable reply says it could not be read, and offers a retry (added 2026-11-14, D-GM-104).
 
 ### GM-30. Draft the notification
 
@@ -619,6 +641,7 @@ Acceptance:
 - A reply that is cut off or not in Claude's shape fails that service with the reason, and the run goes on (added 2026-11-13, D-GM-089).
 - A run is either Find new or Check existing, never both (added 2026-11-13, D-GM-089).
 - A service's own domains include their subdomains, never catalog domains my mail never used (added 2026-11-13, D-GM-090).
+- A found guide over 262,144 bytes is refused when it is read back (added 2026-11-14, D-GM-101).
 
 ### GM-38. See and check a fetched guide
 

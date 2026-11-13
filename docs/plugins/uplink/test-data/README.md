@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-10-28. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-13
+Updated: 2026-11-14
 
 Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-09, for the journey states the frames show. Each refresh is under [Refresh history](#refresh-history).
 
@@ -29,7 +29,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [move/](move/README.md) | Move mail, contacts, and calendar | D32, D33, D34 | GM-07, GM-08, GM-09, GM-10, GM-26 |
 | [notify/](notify/README.md) | Notify contacts | D36 | GM-19, GM-20, GM-30 |
 | [provider/](provider/README.md) | Choose a provider; Set up the new account | D30, D31 | GM-03, GM-04, GM-06, GM-24 |
-| [retire/](retire/README.md) | Monitor stragglers; Retire Gmail | D37, D38 | GM-11, GM-17, GM-21, GM-22, GM-23, GM-32 |
+| [retire/](retire/README.md) | Monitor stragglers; Retire Gmail | D37, D38 | GM-11, GM-17, GM-21, GM-22, GM-23 |
 | [shared/](shared/README.md) | Every area | D39 | GM-11, GM-20, GM-21, GM-23 |
 | [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | D23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34, GM-39 |
 <!-- /areas -->
@@ -52,6 +52,7 @@ Rules are tables with an ID and a category, in the file they belong to: [core.md
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-14.** Fixture prune to kit v0.58's input classes and budget: guides-tab, retire, assess, move, updates, discover go from 164 fixture rows to 29, formats.md gains one merged Input classes section (D-GM-101 to D-GM-103), for GM-01, GM-07, GM-13, GM-16, GM-21, GM-23, GM-26, GM-27, GM-35 to GM-41.
 - **2026-11-13, 38e3.** Ten states the screens draw (a held copy, Proton's contacts and check, the IMAP door, Retire with proposals, twelve told), R-159 and R-160, three answers from the code. GM-07, GM-08, GM-10 to GM-12, GM-20 to GM-23, GM-26, GM-30.
 - **2026-11-13, 38e2.** Every remaining screen, app scenario, and test moved to D23 to D39; the shared states are redefined on them under their names. D01, D05 to D15, and D17 retired, with their fixtures and about 40 states; the live screens keep the screens' GreenMail, now seeded from D32, D36, and D37. GM-03 to GM-12, GM-19 to GM-23.
 - **2026-11-13, 38e.** Provider, Move, Forwarding, Notify, Monitor, Retire, and the shared spec drawn fresh as `provider/`, `move/`, `forwarding/`, `notify/`, `retire/`, and `shared/`: D30 to D39, R-107 to R-158, 33 answers (D-GM-096 to D-GM-099); GM-06, GM-07, GM-21 tagged high. Built beside D01, D05 to D15, and D17, which 38e2 retires. GM-03, GM-04, GM-06 to GM-12, GM-19 to GM-23.

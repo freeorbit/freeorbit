@@ -1,9 +1,0 @@
-{
-  "data": "Prepare's own archive brought in again",
-  "expect": "No proposal; the first archive byte-equal (R-148)",
-  "fixture": "straggle-takeout-same",
-  "state": "gmail-watch-unreadable",
-  "steps": [
-    "Bring in the Prepare archive"
-  ]
-}

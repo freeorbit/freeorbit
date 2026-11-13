@@ -32,4 +32,5 @@ Starts from: `gmail-prepare-started`
 - Each guide tab has one to three sections, each with zero to two link buttons to `.invalid` hosts (R-35), and at least one source with a checked date.
 - S1 to S11 have 3 to 30 messages each, from 2009 to 2026, each with a body, subject, address, and unsubscribe canary.
 - S7's newest mail (2026-10-20) has no link. The 2026-09-14 mail has https and `mailto:`, and older ones have other links.
+- S7's 2026-09-14 link carries the unsubscribe canary in its path. In `typical`, one generated Subscriptions extra has 120 sender addresses on its own two domains, and its catalog entry lists two it never uses (R-69).
 - The generated extras spread over all nine categories, and a third have a v1 guide. One Finance extra has Change email only, and one Newsletters extra has an added task (both used by D25).

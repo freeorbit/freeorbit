@@ -572,3 +572,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** A second instance takes its lock by making `/tmp/freeorbit-agent/data.lock`. After a reboot `/tmp/freeorbit-agent` did not exist, since only instance 0 makes it, and a parallel run starts instances 1 and up only. Each make failed for the missing parent, not for a held lock, so it retried until the timeout.
 - **Fix.** The kit's `wf app` makes the lock's parent folder before taking the lock.
 - **Check.** With `/tmp/freeorbit-agent` removed, `pnpm screens gm-accounts app-settings dr-overview --wide --jobs 2` shoots all three.
+
+### doc:check fails with ENOENT on a deleted doc
+
+2026-11-14. Open in kit v0.61.0; worked around.
+
+- **Symptom.** After the prune deleted `assess/read-faults.md`, `npx wf doc:check` stopped with "ENOENT: no such file or directory, open '…/read-faults.md'".
+- **Cause.** doc:check lists docs from git's index, then opens each, so a tracked file deleted on disk but not yet staged breaks it.
+- **Fix.** Stage the deletion: `git rm --cached <path>`. The kit should skip a missing path; to raise with the kit.
+- **Check.** `npx wf doc:check` finishes and prints its warnings.

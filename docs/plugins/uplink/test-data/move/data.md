@@ -30,5 +30,6 @@ Starts from: `gmail-setup-file-address-set`
 | Output | One mbox (R-60) under the scratch home, for [Proton's Import-Export app](https://proton.me/support/import-emails-import-export-app)<br>• The contacts `.vcf` beside it (R-120) |
 | Typed counts | N, N − 3, N + 3, and N − 88, where N is the manifest's selected count; 60 for contacts |
 | Markers | `DLPH-D33-` in the scratch path |
+| Faults | `ro` makes the save folder read-only; `full` fills it partway through the save (R-188) |
 
 D34, the move from IMAP, is in [imap.md](imap.md).

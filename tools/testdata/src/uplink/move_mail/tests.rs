@@ -210,7 +210,7 @@ fn label_dropped_fails_the_fault_label_and_a_retry_sends_only_what_is_missing() 
     let (_, drop_at) = fault_point(DEFAULT_SEED);
     assert_eq!(server.folder(FAULT_LABEL).len(), drop_at, "cut at 40%");
     let before = server.log().len();
-    // mailcopy-retry-missing: sign in again and retry the failed folder.
+    // mailcopy-retry, after drop: sign in again and retry the failed folder.
     sign_in(&core, server.imap_port, MARA).unwrap();
     copy(&core, &BTreeSet::from([FAULT_LABEL.to_owned()])).unwrap();
     assert_eq!(copy_folders(&core)[FAULT_LABEL].state, FolderState::Copied);
@@ -343,7 +343,8 @@ fn empty_and_ines_hold_what_they_say() {
     assert_eq!(server.folder("INBOX").len(), 7, "R-118: all 7 kept");
 }
 
-/// mailcopy-refuse-one and mailcopy-refuse-retry (R-152).
+/// `mailcopy-retry`, after refuse-one, and `append-size`'s turned-away
+/// count (R-152).
 #[test]
 fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
     let dir = tempfile::tempdir().unwrap();
@@ -378,69 +379,173 @@ fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
     assert_eq!(gaps, APP_GAPS);
 }
 
-/// mailcopy-two-folders, mailcopy-no-message-id, mailcopy-charset-mix, and
-/// mailcopy-date-edges, each copied from its stored archive.
+/// The `move-folders` and `message` input classes of `move/mail-faults.md`
+/// and `formats.md` that the copy shows (R-49, R-121, R-153): each row's
+/// messages, added to D27 `tiny` and copied, are kept once in each ticked
+/// folder with their Date unchanged. The copy needs an IMAP stand-in, so
+/// the rows run here, not in the plugin. A row whose Expect the app does
+/// not meet yet is in `MAIL_CLASS_GAPS`.
 #[test]
-fn the_stored_mail_fixtures_copy_as_their_rows_say() {
+fn each_move_message_class_is_copied_as_its_expect() {
+    type Row = (
+        &'static str,
+        &'static [(
+            Option<&'static str>,
+            &'static str,
+            &'static [&'static str],
+            &'static [&'static str],
+        )],
+        &'static [(&'static str, usize)],
+    );
+    const ROWS: &[Row] = &[
+        (
+            "move-folders / Several folder labels, all ticked",
+            &[(Some("folders-1"), "All Mail,Inbox,Travel", &[], &[])],
+            &[("INBOX", 1), ("Travel", 1)],
+        ),
+        (
+            "message / Message-ID missing or shared",
+            &[
+                (None, "All Mail,Inbox", &[], &[]),
+                (
+                    Some("shared"),
+                    "All Mail,Inbox",
+                    &[],
+                    &["The first of two."],
+                ),
+                (
+                    Some("shared"),
+                    "All Mail,Inbox",
+                    &[],
+                    &["The second of two."],
+                ),
+            ],
+            &[("INBOX", 3)],
+        ),
+        (
+            "message / Wrong or mixed charsets",
+            &[
+                (
+                    Some("cs-1"),
+                    "All Mail,Inbox",
+                    &[
+                        "Content-Type: text/plain; charset=ISO-8859-1",
+                        "Content-Transfer-Encoding: quoted-printable",
+                    ],
+                    &["Gr=FC=DFe aus K=F6ln"],
+                ),
+                (
+                    Some("cs-2"),
+                    "All Mail,Inbox",
+                    &[
+                        "Content-Type: text/plain; charset=windows-1252",
+                        "Content-Transfer-Encoding: 8bit",
+                    ],
+                    &["Caf\u{e9} au lait"],
+                ),
+                (
+                    Some("cs-3"),
+                    "All Mail,Inbox",
+                    &[
+                        "Content-Type: text/plain; charset=KOI8-R",
+                        "Content-Transfer-Encoding: 8bit",
+                    ],
+                    &["Privet"],
+                ),
+                (
+                    Some("cs-4"),
+                    "All Mail,Inbox",
+                    &[
+                        "Content-Type: text/plain; charset=UTF-8",
+                        "Content-Transfer-Encoding: quoted-printable",
+                    ],
+                    &["Mislabeled: Gr\u{fc}\u{df}e"],
+                ),
+            ],
+            &[("INBOX", 4)],
+        ),
+        (
+            "message / Earliest real date, Date after today, and Zones and the local-year edge",
+            &[
+                (
+                    Some("date-1"),
+                    "All Mail,Inbox",
+                    &["Date: Thu, 01 Jan 1970 00:00:00 +0000"],
+                    &[],
+                ),
+                (
+                    Some("date-2"),
+                    "All Mail,Inbox",
+                    &["Date: Wed, 01 Jan 2031 12:00:00 +1100"],
+                    &[],
+                ),
+                (
+                    Some("date-3"),
+                    "All Mail,Inbox",
+                    &["Date: Sat, 31 Oct 2026 12:00:00 -0000"],
+                    &[],
+                ),
+                (
+                    Some("date-4"),
+                    "All Mail,Inbox",
+                    &["Date: Sun, 04 Oct 2026 02:30:00 +1000"],
+                    &[],
+                ),
+            ],
+            &[("INBOX", 4)],
+        ),
+    ];
     let mut gaps = Vec::new();
-    for fixture in [
-        "mailcopy-two-folders",
-        "mailcopy-no-message-id",
-        "mailcopy-charset-mix",
-        "mailcopy-date-edges",
-    ] {
+    for (class, rows, want) in ROWS {
+        let added: Vec<String> = rows
+            .iter()
+            .enumerate()
+            .map(|(n, (id, labels, headers, body))| {
+                let id = id.map(|id| format!("DLPH-D32-FIX-{id}@fixture-mail.test"));
+                let headers: Vec<String> = headers.iter().map(|h| (*h).to_owned()).collect();
+                fixtures::message("class", n as u32 + 1, id.as_deref(), labels, &headers, body)
+            })
+            .collect();
         let dir = tempfile::tempdir().unwrap();
         let core = crate::open(dir.path()).unwrap();
-        crate::uplink::prepared::read_zip(
-            &core,
-            &format!("{fixture}.zip"),
-            &fixtures::tiny_with(&fixtures::added(fixture)),
-        )
-        .unwrap();
+        crate::uplink::prepared::read_zip(&core, "class.zip", &fixtures::tiny_with(&added))
+            .unwrap();
         crate::uplink::prepared::set_up(&core, "fastmail", MARA).unwrap();
         let server = provider_stand_in(MARA).unwrap();
         sign_in(&core, server.imap_port, MARA).unwrap();
         copy(&core, &folders(&core).unwrap().1).unwrap();
-        let inbox = server.folder("INBOX");
-        let markers: Vec<String> = inbox
-            .iter()
-            .filter_map(|m| mailbox::body_marker(m))
-            .filter(|m| m.contains("FIX"))
-            .collect();
-        let added = fixtures::added(fixture).len();
-        match fixture {
-            "mailcopy-two-folders" => {
-                assert_eq!(server.folder("Travel").len(), 1);
-                assert_eq!(markers.len(), 1, "kept once in each folder");
-            }
-            "mailcopy-no-message-id" if markers.len() != added => {
-                gaps.push(format!(
-                    "mailcopy-no-message-id: {} of 3 kept; a shared Message-ID is copied once",
-                    markers.len()
-                ));
-            }
-            _ => assert_eq!(markers.len(), added, "{fixture}"),
-        }
-        if fixture == "mailcopy-date-edges" {
-            for (raw, added) in inbox
-                .iter()
+        let mut met = true;
+        for (folder, count) in *want {
+            let kept: Vec<Vec<u8>> = server
+                .folder(folder)
+                .into_iter()
                 .filter(|m| mailbox::body_marker(m).is_some_and(|k| k.contains("FIX")))
-                .zip(fixtures::added(fixture))
-            {
-                let date = added.lines().find(|l| l.starts_with("Date:")).unwrap();
-                assert!(String::from_utf8_lossy(raw).contains(date), "R-49: {date}");
+                .collect();
+            met &= kept.len() == *count;
+            for (raw, text) in kept.iter().zip(&added) {
+                if let Some(date) = text.lines().find(|l| l.starts_with("Date:")) {
+                    assert!(
+                        String::from_utf8_lossy(raw).contains(date),
+                        "R-49 {class}: {date}"
+                    );
+                }
             }
+        }
+        if !met {
+            gaps.push(*class);
         }
     }
-    assert_eq!(gaps, MAIL_FIXTURE_GAPS);
+    assert_eq!(gaps, MAIL_CLASS_GAPS);
 }
 
-/// Where the app today differs from `move/mail-faults.md`'s stored rows.
-const MAIL_FIXTURE_GAPS: &[&str] =
-    &["mailcopy-no-message-id: 2 of 3 kept; a shared Message-ID is copied once"];
+/// Where the app today differs from the classes above.
+const MAIL_CLASS_GAPS: &[&str] = &[
+    // Two different messages sharing a Message-ID are copied once.
+    "message / Message-ID missing or shared",
+];
 
-/// mailcopy-zoho, mailcopy-mailfence, mailfile-tuta, and the unit check of
-/// `move/mail.md`: the shipped write flag routes each provider (R-108, R-155).
+/// `move-provider` Writable and Not writable: the shipped write flag routes
+/// each provider, and Zoho copies over IMAP with no file saved (R-108, R-155).
 #[test]
 fn the_shipped_write_flag_sends_each_provider_to_its_path() {
     let (_dir, core) = build_state("gmail-setup-address-set");
@@ -466,13 +571,14 @@ fn the_shipped_write_flag_sends_each_provider_to_its_path() {
     copy(&core, &folders(&core).unwrap().1).unwrap();
     assert!(
         !server.folder("INBOX").is_empty(),
-        "mailcopy-zoho: copied over IMAP"
+        "move-provider Writable: Zoho copied over IMAP"
     );
     assert!(!dir.path().join(SCRATCH_D32).exists(), "no file saved");
 }
 
-/// mailfile-tuta, mailfile-split (D27 small in 3 parts standing in for
-/// `large`), mailfile-from-lines, and mailfile-unwritable.
+/// The save's classes: `move-provider` Not writable (Tuta), `takeout-parts`
+/// All parts present (D27 small in 3 parts standing in for `large`),
+/// `mbox` `From ` at a body line start, and `save-path` Read-only folder.
 #[test]
 fn the_saved_file_holds_every_selected_message_from_every_part() {
     let (_dir, core) = build_state("gmail-setup-file-address-set");
@@ -483,7 +589,7 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
     assert_eq!(
         gmail::move_state(&ctx, &[]).unwrap().mail.saved,
         n,
-        "mailfile-tuta"
+        "move-provider Not writable: Tuta saves one file"
     );
     assert!(target.exists());
 
@@ -505,13 +611,30 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
     assert_eq!(
         text.lines().filter(|l| l.starts_with("From ")).count() as u64,
         n,
-        "mailfile-split: once each"
+        "takeout-parts All parts present: once each"
     );
 
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
-    let files = fixtures::tiny_with(&fixtures::added("mailfile-from-lines"));
-    crate::uplink::prepared::read_zip(&core, "mailfile-from-lines.zip", &files).unwrap();
+    let quoted: Vec<String> = (1..=3)
+        .map(|n| {
+            let id = format!("DLPH-D32-FIX-from-{n}@fixture-mail.test");
+            fixtures::message(
+                "from-lines",
+                n,
+                Some(&id),
+                "All Mail,Inbox",
+                &[],
+                &[
+                    "From the start of a line",
+                    ">From an escaped one",
+                    ">>From twice",
+                ],
+            )
+        })
+        .collect();
+    crate::uplink::prepared::read_zip(&core, "from-lines.zip", &fixtures::tiny_with(&quoted))
+        .unwrap();
     crate::uplink::prepared::set_up(&core, "proton", MARA).unwrap();
     let ctx = core.context(UPLINK).unwrap();
     let target = save(&core, MoveItem::Mail, SCRATCH_D33).unwrap();
@@ -520,7 +643,7 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
     assert_eq!(
         text.lines().filter(|l| l.starts_with("From ")).count() as u64,
         saved,
-        "R-45: body From lines escaped"
+        "mbox From at a body line start: escaped (R-45)"
     );
 
     #[cfg(unix)]
@@ -538,7 +661,7 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
         assert_ne!(
             state.mail.state,
             ItemState::Saved,
-            "mailfile-unwritable: not marked saved"
+            "save-path Read-only folder: not marked saved"
         );
         std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
@@ -566,13 +689,13 @@ fn the_oversize_messages_are_copied_or_turned_away_at_64_mib() {
     assert_eq!(
         appends.len(),
         1,
-        "mailcopy-64mib-over: no APPEND logged for it"
+        "append-size Past the limit: no APPEND logged for it"
     );
     assert!(
         appends[0]
             .detail
             .contains(&format!("bytes={}", fixtures::MIB_64)),
-        "mailcopy-64mib-exact: {}",
+        "append-size At the limit: {}",
         appends[0].detail
     );
     assert_eq!(copy_folders(&core)["Inbox"].turned_away, 1);

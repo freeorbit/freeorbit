@@ -471,27 +471,66 @@ mod tests {
         assert!(split_part("Takeout-001.tgz").is_some());
     }
 
+    /// The `takeout-parts` input classes of Uplink's `formats.md` that the
+    /// pick decides (R-95): which files on disk join the picked one. A part
+    /// of 0 bytes joins, and the archive reader refuses it.
     #[test]
-    fn a_gap_in_the_parts_is_an_error() {
-        let dir = tempfile::tempdir().unwrap();
-        let first = dir.path().join("takeout-001.zip");
-        let third = dir.path().join("takeout-003.zip");
-        std::fs::write(&first, b"a").unwrap();
-        std::fs::write(&third, b"c").unwrap();
-        let err = parts_of(&first).unwrap_err();
-        assert!(err.contains("Part 2 of 3"), "{err}");
-    }
-
-    #[test]
-    fn consecutive_parts_open_in_order() {
-        let dir = tempfile::tempdir().unwrap();
-        let first = dir.path().join("takeout-001.tgz");
-        let second = dir.path().join("takeout-002.tgz");
-        std::fs::write(&first, b"a").unwrap();
-        std::fs::write(&second, b"b").unwrap();
-        let parts = parts_of(&second).unwrap();
-        assert_eq!(parts.len(), 2);
-        assert!(parts[0].ends_with("takeout-001.tgz"));
-        assert!(parts[1].ends_with("takeout-002.tgz"));
+    fn each_takeout_parts_class_joins_its_own_parts() {
+        type Row = (
+            &'static str,
+            &'static [&'static str],
+            &'static str,
+            Result<&'static [&'static str], &'static str>,
+        );
+        const ROWS: &[Row] = &[
+            (
+                "All parts present",
+                &["t-001.tgz", "t-002.tgz", "t-003.tgz"],
+                "t-002.tgz",
+                Ok(&["t-001.tgz", "t-002.tgz", "t-003.tgz"]),
+            ),
+            (
+                "Last part absent",
+                &["t-001.zip", "t-002.zip"],
+                "t-002.zip",
+                Ok(&["t-001.zip", "t-002.zip"]),
+            ),
+            (
+                "A middle part absent",
+                &["t-001.zip", "t-003.zip"],
+                "t-003.zip",
+                Err("Part 2 of 3"),
+            ),
+            (
+                "Two exports in one folder",
+                &[
+                    "t-20261028T000000Z-001.zip",
+                    "t-20261028T000000Z-002.zip",
+                    "t-20261113T000000Z-001.zip",
+                    "t-20261113T000000Z-002.zip",
+                    "t-20261113T000000Z-003.zip",
+                ],
+                "t-20261028T000000Z-001.zip",
+                Ok(&["t-20261028T000000Z-001.zip", "t-20261028T000000Z-002.zip"]),
+            ),
+        ];
+        for (class, files, picked, want) in ROWS {
+            let dir = tempfile::tempdir().unwrap();
+            for name in *files {
+                std::fs::write(dir.path().join(name), b"part").unwrap();
+            }
+            let got = parts_of(&dir.path().join(picked));
+            match (got, want) {
+                (Ok(parts), Ok(names)) => {
+                    let got: Vec<String> = parts
+                        .iter()
+                        .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+                        .collect();
+                    assert_eq!(got, *names, "{class}");
+                }
+                (Err(err), Err(reason)) => assert!(err.contains(reason), "{class}: {err}"),
+                (got, want) => panic!("{class}: got {got:?}, want {want:?}"),
+            }
+        }
     }
 }

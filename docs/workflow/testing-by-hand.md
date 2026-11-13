@@ -9,7 +9,7 @@ pnpm try                                               # asks: which plugin, whi
 pnpm try uplink                                # that plugin's scenarios, then asks
 pnpm try gmail-prepare-started                         # that scenario, then asks which archive
 pnpm try gmail-prepare-started --archive d27-small --read  # no questions: load D27 small and read it
-pnpm try gmail-prepare-started --archive arc-truncated       # a broken archive; press Read in the app
+pnpm try gmail-prepare-started --archive takeout-long-name   # an archive the reader refuses; press Read in the app
 pnpm try gmail-move-choosing --keep                    # reopen last time's copy, as you left it
 pnpm try --files                                       # every test archive and fixture, with what it is
 pnpm try --dry-run                                     # ask the questions, then only say what it would do
@@ -32,7 +32,7 @@ After the questions it prints the command that opens the same thing again with n
 
 Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
 
-`--archive` takes a profile name (`d27-tiny`, `d27-small`, `d27-empty`, and the others `pnpm try --files` lists), a fixture name (`arc-truncated`, `arc-no-mail`, and the others `pnpm try --files` lists), or a path to any archive.
+`--archive` takes a profile name (`d27-tiny`, `d27-small`, `d27-empty`, and the others `pnpm try --files` lists), a fixture name (`takeout-long-name`, `optout-newest-pick`, and the others `pnpm try --files` lists), or a path to any archive.
 
 Because that folder is not your real one, the app also keeps its keychain entries apart: test folders use `freeorbit-test-<hash>` names (see [decisions](../log/decisions/)).
 

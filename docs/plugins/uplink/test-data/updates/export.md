@@ -16,18 +16,22 @@ GM-27 and GM-33 are high risk (privacy).
 | The hand-over shows each service with name and domains; skipped S6 is unticked until ticked | GM-33 | |
 | Downlink then lists only names and domains: no status, category, guide, or canary | GM-33 | R-24, R-73 |
 | The checklist is unchanged after sending; from `gmail-updates-downlink-sent`, sending S1 and S4 adds only S4 | GM-33 | R-73 |
+| Both files give back every `export-text` class in formats.md unchanged | GM-27 | R-55, R-71 |
+| In `gmail-updates-typical`, both files list each of the 180 services once | GM-27 | |
+| Ticking S12, which has no domains, offers it by name, and Downlink lists it by name | GM-33 | R-24 |
+| With every service unticked, Send is not offered and nothing reaches Downlink | GM-33 | R-73 |
+
+## Input classes
+
+| Input | Class | Values | Expect | Stories | Rules |
+| --- | --- | --- | --- | --- | --- |
+| `export-path` | Names in any script | A CJK folder, spaces, an emoji folder | Written where chosen | GM-27 | |
+| `export-path` | A file of that name exists | The last export's name | Replaced whole after the dialog's confirm | GM-27 | |
+| `export-path` | A folder it cannot write | A read-only folder | Says it failed; no file left | GM-27 | R-198 |
 
 ## Edge-case fixtures
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
-| `outfile-formula-cells` | Notes and task names start with `=`, `+`, `-`, `@`, and hold commas, quotes, CRLF, `\|` | Parsed back unchanged | GM-27 | R-55 | typed at `gmail-updates-own-guides`, export both |
-| `outfile-huge-note` | A 5 MB note in every persona script | Whole note in both files | GM-27 | R-71 | typed at `gmail-updates-own-guides`, export both |
-| `outfile-cancelled` | Save dialog cancelled | No file, not even a partial one | GM-27 | | typed at `gmail-updates-midway`, export |
-| `outfile-unwritable` | Read-only folder, then a disk-full stand-in | Says it failed; no partial file left | GM-27 | | typed at `gmail-updates-midway`, export |
-| `outfile-overwrite` | A file of that name exists | Replaced whole after the dialog's confirm | GM-27 | | typed at `gmail-updates-midway`, export |
-| `outfile-typical` | 180 services | Every service, once | GM-27 | | stored in `gmail-updates-typical`, export both |
-| `outfile-unicode-path` | Path with CJK, spaces, and an emoji folder | Written where chosen | GM-27 | | typed at `gmail-updates-midway`, export |
-| `handover-no-domains` | S12, which has no domains, ticked | Offered by name, and Downlink lists it by name | GM-33 | R-24 | stored in `gmail-updates-downlink-on`, send |
-| `handover-none-ticked` | Every service unticked | Send is not offered; nothing reaches Downlink | GM-33 | R-73 | typed at `gmail-updates-downlink-on`, send |
+| `outfile-stopped` | Save dialog cancelled, or the disk-full stand-in fills mid-write; Markdown and CSV | No file, not even a partial one; disk full says it failed | GM-27 | R-198 | typed at `gmail-updates-midway`, export |
 | `handover-downlink-off` | Downlink turned off between opening and confirming | Nothing reaches Downlink | GM-33 | R-73 | stored in `gmail-updates-downlink-on`, confirm |

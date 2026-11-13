@@ -49,7 +49,8 @@ fn list_id(service: &Service, host: &str) -> String {
 }
 
 /// S7's five dated list mails (R-68): the newest has no link, the
-/// 2026-09-14 one has https and `mailto:`, the older ones other links.
+/// 2026-09-14 one has https, with the unsubscribe canary in its path, and
+/// `mailto:`, the older ones other links.
 fn link_dates(host: &str) -> Vec<(Stamp, Option<String>)> {
     let https = |day: &str| format!("<https://{host}/unsub/{day}>");
     let mailto = |day: &str| format!("<mailto:leave@{host}?subject={day}>");
@@ -57,7 +58,12 @@ fn link_dates(host: &str) -> Vec<(Stamp, Option<String>)> {
         (Stamp::new(2026, 10, 20, 8, 0, 660), None),
         (
             Stamp::new(2026, 9, 14, 7, 30, 600),
-            Some(format!("{}, {}", https("2026-09-14"), mailto("2026-09-14"))),
+            // The one link that carries S7's unsubscribe canary (R-21).
+            Some(format!(
+                "{}, {}",
+                https("DLPH-D23-CANARY-UNSUBSCRIBE-7/2026-09-14"),
+                mailto("2026-09-14")
+            )),
         ),
         (
             Stamp::new(2026, 3, 2, 18, 0, -300),
@@ -81,10 +87,17 @@ fn link_dates(host: &str) -> Vec<(Stamp, Option<String>)> {
 /// many, for `large` and `huge`; otherwise the seed picks 3 to 30.
 pub(crate) fn for_service(service: &Service, rng: &mut Rng, count: Option<u32>) -> Vec<Message> {
     let n = service.number;
+    let seeded = count.is_none();
     let count = match (count, service.style) {
         (Some(count), _) => count,
         (None, Style::LinkDates) => 5 + rng.below(10) as u32,
         (None, _) => rng.between(3, 30) as u32,
+    };
+    let many = service.number == super::services::MANY_SENDERS;
+    let count = if many && seeded {
+        super::services::MANY_SENDER_ADDRESSES
+    } else {
+        count
     };
     let planted = match service.style {
         Style::LinkDates => link_dates(&service.hosts[0]),
@@ -145,6 +158,8 @@ pub(crate) fn for_service(service: &Service, rng: &mut Rng, count: Option<u32>) 
         }
         let local = if m == 1 {
             format!("DLPH-D23-CANARY-ADDRESS-{n}")
+        } else if many {
+            format!("sender-{m:03}")
         } else {
             LOCALS[m as usize % LOCALS.len()].to_owned()
         };
