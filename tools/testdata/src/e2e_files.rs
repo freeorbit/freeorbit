@@ -108,9 +108,12 @@ mod tests {
     }
 
     #[test]
-    fn a_plugin_with_no_fixtures_or_profiles_still_writes_its_folder() {
+    fn downlink_writes_its_fixtures_and_each_profile_as_json() {
         let dir = tempfile::tempdir().unwrap();
-        let written = write(&crate::downlink::plugin(), dir.path(), false).unwrap();
-        assert!(written.lines[0].starts_with("fixtures: none."));
+        write(&crate::downlink::plugin(), dir.path(), false).unwrap();
+        assert!(dir.path().join("fixtures/README.md").exists());
+        assert!(dir.path().join("small.json").exists());
+        assert!(dir.path().join("medium-companies-v2.toml").exists());
+        assert!(dir.path().join("large-payload.json").exists());
     }
 }

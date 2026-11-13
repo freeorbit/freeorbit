@@ -1,0 +1,19 @@
+{
+  "action": "open request",
+  "dataset": "D26",
+  "expect": "Each request's history matches the manifest order",
+  "fixture": "d26-volume",
+  "reach": "stored",
+  "rules": [
+    "R-24"
+  ],
+  "state": "downlink-medium-mix",
+  "stories": [
+    "DR-10"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "manifest": "generate downlink medium"
+  }
+}

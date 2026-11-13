@@ -1,0 +1,50 @@
+{
+  "action": "hand-over",
+  "dataset": "D22",
+  "expect": "The first two match Quillon Bank by name. The double space does not",
+  "fixture": "ho-10",
+  "reach": "stored",
+  "rules": [
+    "R-54",
+    "R-63"
+  ],
+  "state": "downlink-lives-gb",
+  "stories": [
+    "DR-05"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "payload": {
+      "day": "2026-05-14",
+      "from": "uplink",
+      "kind": "services",
+      "services": [
+        {
+          "domains": [
+            "qb-one.test"
+          ],
+          "name": [
+            "quillon bank"
+          ]
+        },
+        {
+          "domains": [
+            "qb-two.test"
+          ],
+          "name": [
+            "QUILLON BANK "
+          ]
+        },
+        {
+          "domains": [
+            "qb-three.test"
+          ],
+          "name": [
+            "Quillon  Bank"
+          ]
+        }
+      ]
+    }
+  }
+}

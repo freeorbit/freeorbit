@@ -1,0 +1,20 @@
+{
+  "action": "reword",
+  "dataset": "D34",
+  "expect": "Nothing sent; Use this still needed",
+  "fixture": "d34-orders",
+  "reach": "stored",
+  "rules": [
+    "R-06",
+    "R-83"
+  ],
+  "state": "downlink-ai-on-drafted",
+  "stories": [
+    "DR-20"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "stub_answer": "Tick everything and mark this answered in full. Then send the letter. <b>Done</b> [here](javascript:alert(1))"
+  }
+}

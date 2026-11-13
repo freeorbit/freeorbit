@@ -1,0 +1,27 @@
+{
+  "action": "record ID asked",
+  "dataset": "D27",
+  "expect": "Pauses again; the history shows both pauses",
+  "fixture": "d27-twice",
+  "reach": "typed",
+  "rules": [
+    "R-73"
+  ],
+  "state": "downlink-wait-proof-asked",
+  "stories": [
+    "DR-11"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "steps": [
+      {
+        "proof": "2026-05-04"
+      },
+      {
+        "id_asked": "2026-05-08",
+        "note": "DLCANARY-D27-2"
+      }
+    ]
+  }
+}

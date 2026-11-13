@@ -1,0 +1,207 @@
+{
+  "covers": [
+    "DR-18"
+  ],
+  "data": {
+    "my_details": [
+      "DLCANARY-D32-2",
+      "DLCANARY-D32-3",
+      "DLCANARY-D32-4"
+    ],
+    "reply": "SYNTHETIC: Attached is a copy of your data and the purposes we use it for. DLCANARY-D32-1",
+    "shown": [
+      "kind",
+      "company",
+      "dates",
+      "status",
+      "pasted reply"
+    ]
+  },
+  "dataset": "D32",
+  "seed": 4417,
+  "starts_from": {
+    "downlink-ai-off-no-model": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@quillon.test",
+          "form": "https://quillon.test/privacy/request",
+          "name": "Quillon Bank",
+          "origin": "own",
+          "postal": "Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB"
+        }
+      ],
+      "counts": {
+        "companies": 5,
+        "requests": 5
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Bright Kettle",
+          "due": "2026-04-10",
+          "edited": true,
+          "events": [],
+          "late_days": 34,
+          "law": "UK GDPR",
+          "letter_chars": 805,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": "email",
+          "sent_on": "2026-03-10",
+          "status": "Sent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Hollin & Daughters",
+          "due": "2026-05-06",
+          "edited": false,
+          "events": [
+            {
+              "kind": "Refused",
+              "note": "DLCANARY-SH-13",
+              "on": "2026-04-30",
+              "value": "SYNTHETIC: they say they must keep everything"
+            }
+          ],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 712,
+          "received_on": "2026-04-06",
+          "rights": [
+            "erasure"
+          ],
+          "sent_by": "post",
+          "sent_on": "2026-04-01",
+          "status": "Refused"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Larkspur Rail",
+          "due": "2026-06-02",
+          "edited": false,
+          "events": [
+            {
+              "kind": "Extended",
+              "note": "They need more time. DLCANARY-SH-12",
+              "on": "2026-03-20",
+              "value": "2026-06-02"
+            }
+          ],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 787,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": "form",
+          "sent_on": "2026-03-02",
+          "status": "Extended"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Moss & Pike",
+          "due": "2026-05-20",
+          "edited": false,
+          "events": [
+            {
+              "kind": "Acknowledged",
+              "note": "DLCANARY-SH-15",
+              "on": "2026-04-22",
+              "value": null
+            }
+          ],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 672,
+          "received_on": null,
+          "rights": [
+            "objection"
+          ],
+          "sent_by": "email",
+          "sent_on": "2026-04-20",
+          "status": "Acknowledged"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Quillon Bank",
+          "due": "2026-04-30",
+          "edited": false,
+          "events": [
+            {
+              "kind": "Answered",
+              "note": "A copy and the purposes came. DLCANARY-SH-14",
+              "on": "2026-04-28",
+              "value": "0,1"
+            }
+          ],
+          "late_days": 14,
+          "law": "UK GDPR",
+          "letter_chars": 878,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": "email",
+          "sent_on": "2026-03-30",
+          "status": "AnsweredInPart"
+        }
+      ]
+    },
+    "downlink-ai-on-cloud": {
+      "as": "downlink-gb-in-flight",
+      "plus": "the assistant on, played by the stand-in model"
+    },
+    "downlink-ai-on-local": {
+      "as": "downlink-gb-in-flight",
+      "plus": "the assistant on, played by the stand-in model"
+    }
+  },
+  "time_zone": "Europe/Berlin",
+  "title": "Is the reply complete",
+  "today": "2026-05-14"
+}

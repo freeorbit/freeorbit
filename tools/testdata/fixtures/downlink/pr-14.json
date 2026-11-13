@@ -1,0 +1,27 @@
+{
+  "action": "Remove",
+  "dataset": "D21",
+  "expect": "It asks first, naming the request. Afterwards no canary from it is on disk",
+  "fixture": "pr-14",
+  "reach": "stored",
+  "rules": [
+    "R-08",
+    "R-35"
+  ],
+  "state": "downlink-hand-sent",
+  "stories": [
+    "DR-04",
+    "DR-17"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "canaries": {
+      "email after pr-13": "DLCANARY-D21-2",
+      "form": "https://mosspike.test/DLCANARY-D21-3",
+      "letter as sent": "DLCANARY-D21-1",
+      "postal": "DLCANARY-D21-4, Leeds ZZ99 4MP",
+      "reference": "TEST-DLCANARY-D21-5"
+    }
+  }
+}

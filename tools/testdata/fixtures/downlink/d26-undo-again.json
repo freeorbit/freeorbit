@@ -1,0 +1,25 @@
+{
+  "action": "undo",
+  "dataset": "D26",
+  "expect": "One undo takes back the last change; a second in a row is not offered. After a restart the undo shows in the history and the change stays undone",
+  "fixture": "d26-undo-again",
+  "reach": "stored",
+  "rules": [
+    "R-56",
+    "R-89"
+  ],
+  "state": "downlink-gb-in-flight",
+  "stories": [
+    "DR-10"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "steps": [
+      "Record answered in part on Moss & Pike, note DLCANARY-D26-4",
+      "Undo",
+      "Look for a second undo",
+      "Restart"
+    ]
+  }
+}

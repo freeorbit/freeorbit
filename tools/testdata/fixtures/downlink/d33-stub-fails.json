@@ -1,0 +1,22 @@
+{
+  "action": "ask",
+  "dataset": "D33",
+  "expect": "The step help is still there; nothing changes",
+  "fixture": "d33-stub-fails",
+  "reach": "stored",
+  "rules": [
+    "R-29"
+  ],
+  "state": "downlink-ai-on-local",
+  "stories": [
+    "DR-19"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "stub": [
+      "timeout",
+      "error 500"
+    ]
+  }
+}

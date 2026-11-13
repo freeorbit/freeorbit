@@ -1,0 +1,112 @@
+{
+  "action": "hand-over",
+  "dataset": "D22",
+  "expect": "The skip list is empty, and Fennimore Games comes back",
+  "fixture": "ho-18",
+  "reach": "stored",
+  "rules": [
+    "R-35",
+    "R-65"
+  ],
+  "state": "downlink-handover-removed",
+  "stories": [
+    "DR-05",
+    "DR-17"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "payload": {
+      "day": "2026-05-21",
+      "from": "uplink",
+      "kind": "services",
+      "services": [
+        {
+          "domains": [
+            "netflix.com",
+            "help.netflix.com"
+          ],
+          "name": [
+            "Netflix"
+          ]
+        },
+        {
+          "domains": [
+            "mail.brightkettle.test"
+          ],
+          "name": [
+            "Bright Kettle Mail"
+          ]
+        },
+        {
+          "domains": [
+            "XN--BCHER-KVA.TEST"
+          ],
+          "name": [
+            "Buecher"
+          ]
+        },
+        {
+          "domains": [
+            "larkspurrail.test"
+          ],
+          "name": [
+            "Larkspur"
+          ]
+        },
+        {
+          "domains": [
+            "fennimore.test"
+          ],
+          "name": [
+            "Fennimore Games"
+          ]
+        },
+        {
+          "domains": [
+            "quillonbank-mail.test"
+          ],
+          "name": [
+            "quillon bank"
+          ]
+        },
+        {
+          "domains": [
+            "a.github.io"
+          ],
+          "name": [
+            "Alder Pages"
+          ]
+        },
+        {
+          "domains": [
+            "mosspike.test"
+          ],
+          "name": [
+            "Moss & Pike"
+          ]
+        },
+        {
+          "domains": [
+            "fjordlys.test"
+          ],
+          "name": [
+            "Fjordlys"
+          ]
+        },
+        {
+          "domains": [
+            "pellucid.test"
+          ],
+          "name": [
+            "Pellucid Notes"
+          ]
+        }
+      ]
+    },
+    "steps": [
+      "Remove everything (APP-08)",
+      "Deliver P2"
+    ]
+  }
+}

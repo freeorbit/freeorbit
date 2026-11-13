@@ -1,0 +1,22 @@
+{
+  "action": "Save",
+  "dataset": "D19",
+  "expect": "Where I live stays GB, never DE without a state. One change, none applied twice",
+  "fixture": "pr-17",
+  "reach": "typed",
+  "rules": [
+    "R-86"
+  ],
+  "state": "downlink-where-mixed-letters",
+  "stories": [
+    "DR-02"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "steps": [
+      "Pick DE with no state, then quit",
+      "Pick DE-BY and press Save twice"
+    ]
+  }
+}

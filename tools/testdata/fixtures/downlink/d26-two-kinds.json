@@ -1,0 +1,29 @@
+{
+  "action": "reopen and record",
+  "dataset": "D26",
+  "expect": "The list holds each kind's items; answered in full needs every item of both kinds ticked",
+  "fixture": "d26-two-kinds",
+  "reach": "typed",
+  "rules": [
+    "R-25"
+  ],
+  "state": "downlink-gb-closed-set",
+  "stories": [
+    "DR-10"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "company": "Tamarind Outfitters",
+    "items": 9,
+    "rights": [
+      "access",
+      "erasure"
+    ],
+    "ticks": [
+      0,
+      1,
+      6
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "action": "edit letter",
+  "dataset": "D34",
+  "expect": "The letter check warns about the bracket blank before I send",
+  "fixture": "d34-my-token",
+  "reach": "typed",
+  "rules": [
+    "R-84"
+  ],
+  "state": "downlink-ai-on-drafted",
+  "stories": [
+    "DR-20"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "edit": "Please write to {{name}} at [your name]. DLCANARY-D34-4"
+  }
+}

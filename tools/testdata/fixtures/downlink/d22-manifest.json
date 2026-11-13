@@ -1,0 +1,575 @@
+{
+  "covers": [
+    "DR-05"
+  ],
+  "data": {
+    "large": "generate downlink large writes a payload of 400",
+    "medium": "generate downlink medium writes a payload of 40",
+    "p1": {
+      "day": "2026-05-14",
+      "from": "uplink",
+      "kind": "services",
+      "services": [
+        {
+          "address": [
+            "DLCANARY-D22-4"
+          ],
+          "domains": [
+            "netflix.com",
+            "help.netflix.com"
+          ],
+          "guide": [
+            "DLCANARY-D22-3"
+          ],
+          "mail": [
+            "DLCANARY-D22-1"
+          ],
+          "name": [
+            "Netflix"
+          ],
+          "status": [
+            "DLCANARY-D22-2"
+          ],
+          "token": [
+            "DLCANARY-D22-5"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-9"
+          ],
+          "domains": [
+            "mail.brightkettle.test"
+          ],
+          "guide": [
+            "DLCANARY-D22-8"
+          ],
+          "mail": [
+            "DLCANARY-D22-6"
+          ],
+          "name": [
+            "Bright Kettle Mail"
+          ],
+          "status": [
+            "DLCANARY-D22-7"
+          ],
+          "token": [
+            "DLCANARY-D22-10"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-14"
+          ],
+          "domains": [
+            "XN--BCHER-KVA.TEST"
+          ],
+          "guide": [
+            "DLCANARY-D22-13"
+          ],
+          "mail": [
+            "DLCANARY-D22-11"
+          ],
+          "name": [
+            "Buecher"
+          ],
+          "status": [
+            "DLCANARY-D22-12"
+          ],
+          "token": [
+            "DLCANARY-D22-15"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-19"
+          ],
+          "domains": [
+            "larkspurrail.test"
+          ],
+          "guide": [
+            "DLCANARY-D22-18"
+          ],
+          "mail": [
+            "DLCANARY-D22-16"
+          ],
+          "name": [
+            "Larkspur"
+          ],
+          "status": [
+            "DLCANARY-D22-17"
+          ],
+          "token": [
+            "DLCANARY-D22-20"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-24"
+          ],
+          "domains": [
+            "fennimore.test"
+          ],
+          "guide": [
+            "DLCANARY-D22-23"
+          ],
+          "mail": [
+            "DLCANARY-D22-21"
+          ],
+          "name": [
+            "Fennimore Games"
+          ],
+          "status": [
+            "DLCANARY-D22-22"
+          ],
+          "token": [
+            "DLCANARY-D22-25"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-29"
+          ],
+          "domains": [
+            "quillonbank-mail.test"
+          ],
+          "guide": [
+            "DLCANARY-D22-28"
+          ],
+          "mail": [
+            "DLCANARY-D22-26"
+          ],
+          "name": [
+            "quillon bank"
+          ],
+          "status": [
+            "DLCANARY-D22-27"
+          ],
+          "token": [
+            "DLCANARY-D22-30"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-34"
+          ],
+          "domains": [
+            "a.github.io"
+          ],
+          "guide": [
+            "DLCANARY-D22-33"
+          ],
+          "mail": [
+            "DLCANARY-D22-31"
+          ],
+          "name": [
+            "Alder Pages"
+          ],
+          "status": [
+            "DLCANARY-D22-32"
+          ],
+          "token": [
+            "DLCANARY-D22-35"
+          ]
+        },
+        {
+          "address": [
+            "DLCANARY-D22-39"
+          ],
+          "domains": [
+            "mosspike.test"
+          ],
+          "guide": [
+            "DLCANARY-D22-38"
+          ],
+          "mail": [
+            "DLCANARY-D22-36"
+          ],
+          "name": [
+            "Moss & Pike"
+          ],
+          "status": [
+            "DLCANARY-D22-37"
+          ],
+          "token": [
+            "DLCANARY-D22-40"
+          ]
+        }
+      ]
+    },
+    "p2": {
+      "day": "2026-05-21",
+      "from": "uplink",
+      "kind": "services",
+      "services": [
+        {
+          "domains": [
+            "netflix.com",
+            "help.netflix.com"
+          ],
+          "name": [
+            "Netflix"
+          ]
+        },
+        {
+          "domains": [
+            "mail.brightkettle.test"
+          ],
+          "name": [
+            "Bright Kettle Mail"
+          ]
+        },
+        {
+          "domains": [
+            "XN--BCHER-KVA.TEST"
+          ],
+          "name": [
+            "Buecher"
+          ]
+        },
+        {
+          "domains": [
+            "larkspurrail.test"
+          ],
+          "name": [
+            "Larkspur"
+          ]
+        },
+        {
+          "domains": [
+            "fennimore.test"
+          ],
+          "name": [
+            "Fennimore Games"
+          ]
+        },
+        {
+          "domains": [
+            "quillonbank-mail.test"
+          ],
+          "name": [
+            "quillon bank"
+          ]
+        },
+        {
+          "domains": [
+            "a.github.io"
+          ],
+          "name": [
+            "Alder Pages"
+          ]
+        },
+        {
+          "domains": [
+            "mosspike.test"
+          ],
+          "name": [
+            "Moss & Pike"
+          ]
+        },
+        {
+          "domains": [
+            "fjordlys.test"
+          ],
+          "name": [
+            "Fjordlys"
+          ]
+        },
+        {
+          "domains": [
+            "pellucid.test"
+          ],
+          "name": [
+            "Pellucid Notes"
+          ]
+        }
+      ]
+    }
+  },
+  "dataset": "D22",
+  "seed": 4417,
+  "starts_from": {
+    "downlink-four-not-sent": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        }
+      ],
+      "counts": {
+        "companies": 4,
+        "requests": 0
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": []
+    },
+    "downlink-handover-no-uplink": {
+      "companies": [],
+      "counts": {
+        "companies": 0,
+        "requests": 0
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": []
+    },
+    "downlink-handover-once": {
+      "companies": [
+        {
+          "domains": [
+            "a.github.io"
+          ],
+          "email": null,
+          "form": null,
+          "name": "Alder Pages",
+          "origin": "uplink",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [
+            "mail.brightkettle.test"
+          ],
+          "email": null,
+          "form": null,
+          "name": "Bright Kettle Mail",
+          "origin": "uplink",
+          "postal": null
+        },
+        {
+          "domains": [
+            "xn--bcher-kva.test"
+          ],
+          "email": null,
+          "form": null,
+          "name": "Buecher",
+          "origin": "uplink",
+          "postal": null
+        },
+        {
+          "domains": [
+            "fennimore.test"
+          ],
+          "email": null,
+          "form": null,
+          "name": "Fennimore Games",
+          "origin": "uplink",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [
+            "larkspurrail.test"
+          ],
+          "email": null,
+          "form": null,
+          "name": "Larkspur",
+          "origin": "uplink",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [
+            "netflix.com",
+            "help.netflix.com"
+          ],
+          "email": "privacy@netflix.com",
+          "form": null,
+          "name": "Netflix",
+          "origin": "uplink",
+          "postal": "Karperstraat 8-10\n1075 KZ Amsterdam\nThe Netherlands"
+        },
+        {
+          "domains": [
+            "quillonbank-mail.test"
+          ],
+          "email": null,
+          "form": null,
+          "name": "quillon bank",
+          "origin": "uplink",
+          "postal": null
+        }
+      ],
+      "counts": {
+        "companies": 11,
+        "requests": 0
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": []
+    },
+    "downlink-handover-removed": {
+      "companies": [
+        {
+          "domains": [
+            "a.github.io"
+          ],
+          "email": null,
+          "form": null,
+          "name": "Alder Pages",
+          "origin": "uplink",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [
+            "mail.brightkettle.test"
+          ],
+          "email": null,
+          "form": null,
+          "name": "Bright Kettle Mail",
+          "origin": "uplink",
+          "postal": null
+        },
+        {
+          "domains": [
+            "xn--bcher-kva.test"
+          ],
+          "email": null,
+          "form": null,
+          "name": "Buecher",
+          "origin": "uplink",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [
+            "larkspurrail.test"
+          ],
+          "email": null,
+          "form": null,
+          "name": "Larkspur",
+          "origin": "uplink",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [
+            "netflix.com",
+            "help.netflix.com"
+          ],
+          "email": "privacy@netflix.com",
+          "form": null,
+          "name": "Netflix",
+          "origin": "uplink",
+          "postal": "Karperstraat 8-10\n1075 KZ Amsterdam\nThe Netherlands"
+        },
+        {
+          "domains": [
+            "quillonbank-mail.test"
+          ],
+          "email": null,
+          "form": null,
+          "name": "quillon bank",
+          "origin": "uplink",
+          "postal": null
+        }
+      ],
+      "counts": {
+        "companies": 10,
+        "requests": 0
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": []
+    }
+  },
+  "time_zone": "Europe/Berlin",
+  "title": "Uplink payloads",
+  "today": "2026-05-14"
+}

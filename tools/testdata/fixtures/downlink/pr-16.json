@@ -1,0 +1,30 @@
+{
+  "action": "change where I live",
+  "dataset": "D19",
+  "expect": "Bright Kettle never changes; Larkspur is redrafted each time; Hollin keeps my text both times; Use the template then gives the GB template",
+  "fixture": "pr-16",
+  "reach": "stored",
+  "rules": [
+    "R-64",
+    "R-88"
+  ],
+  "state": "downlink-where-mixed-letters",
+  "stories": [
+    "DR-02",
+    "DR-07"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "moves": [
+      [
+        "DE",
+        "DE-BY"
+      ],
+      [
+        "GB",
+        null
+      ]
+    ]
+  }
+}

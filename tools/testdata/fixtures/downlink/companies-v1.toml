@@ -1,0 +1,225 @@
+# Downlink test company list v1, 30 entries, seed 4417. Synthetic (R-33).
+source = "synthetic test list (R-33)"
+commit = "test-list-v1"
+imported = "2026-03-02"
+
+[[company]]
+slug = "c-bbc"
+name = "BBC"
+email = "privacy@bbc.invalid"
+web = "https://bbc.co.uk/"
+countries = ["GB"]
+
+[[company]]
+slug = "c-birch"
+name = "Birch Pages"
+email = "privacy@birchpages.invalid"
+web = "https://b.github.io/"
+countries = ["ALL"]
+
+[[company]]
+slug = "c-bright"
+name = "Bright Kettle"
+email = "privacy@brightkettle.test"
+web = "https://brightkettle.test/"
+countries = ["ALL"]
+
+[[company]]
+slug = "c-fjord"
+name = "Fjordlys"
+email = "personvern@fjordlys.test"
+web = "https://fjordlys.test/"
+countries = ["NO"]
+
+[[company]]
+slug = "c-hollin"
+name = "Hollin & Daughters"
+postal = "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+web = "https://hollin.test/"
+countries = ["GB"]
+
+[[company]]
+slug = "c-larkspur"
+name = "Larkspur Rail"
+form = "https://larkspurrail.test/privacy/request"
+web = "https://larkspurrail.test/"
+countries = ["GB"]
+
+[[company]]
+slug = "c-netflix"
+name = "Netflix"
+email = "privacy@netflix.invalid"
+form = "https://netflix.invalid/privacy"
+web = "https://netflix.com/"
+countries = ["ALL"]
+
+[[company]]
+slug = "c-ostrava"
+name = "Ostrava Lamps"
+email = "privacy@ostravalamps.test"
+web = "https://ostravalamps.test/"
+countries = ["ALL"]
+
+[[company]]
+slug = "c-quillon"
+name = "Quillon Bank"
+email = "privacy@quillon.test"
+form = "https://quillon.test/privacy/request"
+postal = "Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB"
+web = "https://quillon.test/"
+countries = ["ALL"]
+
+[[company]]
+slug = "c-stube"
+name = "Bücherstube"
+email = "privacy@buecherstube.test"
+web = "https://buecherstube.test/"
+countries = ["DE"]
+
+[[company]]
+slug = "c-tamarind"
+name = "Tamarind Outfitters"
+email = "privacy@tamarind.test"
+web = "https://tamarind.test/"
+countries = ["ALL"]
+
+[[company]]
+slug = "c-wurm"
+name = "Bücherwurm"
+email = "privacy@xn--bcher-kva.test"
+web = "https://bücher.test/"
+countries = ["DE"]
+
+[[company]]
+slug = "t-cobaltinsurance"
+name = "Cobalt Insurance"
+email = "privacy@cobaltinsurance.test"
+web = "https://cobaltinsurance.test/"
+countries = ["GB"]
+
+[[company]]
+slug = "t-cobaltoutdoors"
+name = "Cobalt Outdoors"
+email = "privacy@cobaltoutdoors.test"
+form = "https://cobaltoutdoors.test/privacy"
+postal = "Cobalt Outdoors, 8 Test Road, Leeds ZZ99 9TT"
+web = "https://cobaltoutdoors.test/"
+countries = ["IE"]
+
+[[company]]
+slug = "t-driftwoodfitness"
+name = "Driftwood Fitness"
+email = "privacy@driftwoodfitness.test"
+form = "https://driftwoodfitness.test/privacy"
+postal = "Driftwood Fitness, 16 Test Road, Leeds ZZ99 9TT"
+web = "https://driftwoodfitness.test/"
+countries = ["IE"]
+
+[[company]]
+slug = "t-emberstudios"
+name = "Ember Studios"
+email = "privacy@emberstudios.test"
+form = "https://emberstudios.test/privacy"
+postal = "Ember Studios, 4 Test Road, Leeds ZZ99 9TT"
+web = "https://emberstudios.test/"
+countries = ["NO"]
+
+[[company]]
+slug = "t-fennelinsurance"
+name = "Fennel Insurance"
+email = "privacy@fennelinsurance.test"
+web = "https://fennelinsurance.test/"
+countries = ["NO"]
+
+[[company]]
+slug = "t-garnettravel"
+name = "Garnet Travel"
+email = "privacy@garnettravel.test"
+web = "https://garnettravel.test/"
+countries = ["IE"]
+
+[[company]]
+slug = "t-heronlending"
+name = "Heron Lending"
+email = "privacy@heronlending.test"
+web = "https://heronlending.test/"
+countries = ["IE"]
+
+[[company]]
+slug = "t-indigoenergy"
+name = "Indigo Energy"
+postal = "Indigo Energy, 11 Test Road, Leeds ZZ99 9TT"
+web = "https://indigoenergy.test/"
+countries = ["PL"]
+
+[[company]]
+slug = "t-indigotravel"
+name = "Indigo Travel"
+form = "https://indigotravel.test/privacy"
+web = "https://indigotravel.test/"
+countries = ["NO"]
+
+[[company]]
+slug = "t-kelplending"
+name = "Kelp Lending"
+postal = "Kelp Lending, 15 Test Road, Leeds ZZ99 9TT"
+web = "https://kelplending.test/"
+countries = ["DE"]
+
+[[company]]
+slug = "t-lichengames"
+name = "Lichen Games"
+email = "privacy@lichengames.test"
+web = "https://lichengames.test/"
+countries = ["NL"]
+
+[[company]]
+slug = "t-lichentelecom"
+name = "Lichen Telecom"
+form = "https://lichentelecom.test/privacy"
+web = "https://lichentelecom.test/"
+countries = ["DE"]
+
+[[company]]
+slug = "t-nettlebooks"
+name = "Nettle Books"
+form = "https://nettlebooks.test/privacy"
+web = "https://nettlebooks.test/"
+countries = ["PL"]
+
+[[company]]
+slug = "t-quartzcouriers"
+name = "Quartz Couriers"
+form = "https://quartzcouriers.test/privacy"
+web = "https://quartzcouriers.test/"
+countries = ["NL"]
+
+[[company]]
+slug = "t-rookoutdoors"
+name = "Rook Outdoors"
+postal = "Rook Outdoors, 3 Test Road, Leeds ZZ99 9TT"
+web = "https://rookoutdoors.test/"
+countries = ["NO"]
+
+[[company]]
+slug = "t-umbergrocers"
+name = "Umber Grocers"
+postal = "Umber Grocers, 7 Test Road, Leeds ZZ99 9TT"
+web = "https://umbergrocers.test/"
+countries = ["FR"]
+
+[[company]]
+slug = "t-yarrowcinemas"
+name = "Yarrow Cinemas"
+form = "https://yarrowcinemas.test/privacy"
+web = "https://yarrowcinemas.test/"
+countries = ["FR"]
+
+[[company]]
+slug = "t-yarrowlending"
+name = "Yarrow Lending"
+email = "privacy@yarrowlending.test"
+form = "https://yarrowlending.test/privacy"
+postal = "Yarrow Lending, 12 Test Road, Leeds ZZ99 9TT"
+web = "https://yarrowlending.test/"
+countries = ["ALL"]

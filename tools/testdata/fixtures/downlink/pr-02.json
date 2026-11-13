@@ -1,0 +1,24 @@
+{
+  "action": "Save",
+  "dataset": "D21",
+  "expect": "Each is content: not trimmed, not blank, and not a match for Moss & Pike",
+  "fixture": "pr-02",
+  "reach": "typed",
+  "rules": [
+    "R-63"
+  ],
+  "state": "downlink-four-not-sent",
+  "stories": [
+    "DR-04"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "email": "privacy@mosspike.test",
+    "names": [
+      "​",
+      "᠎",
+      "Moss & Pike﻿"
+    ]
+  }
+}

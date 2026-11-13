@@ -1,0 +1,45 @@
+{
+  "action": "mark sent",
+  "dataset": "D25",
+  "expect": "Day one is the local day; the hour change moves nothing",
+  "fixture": "d25-dst",
+  "reach": "date",
+  "rules": [
+    "R-46",
+    "R-60"
+  ],
+  "state": "downlink-ask-four-drafted",
+  "stories": [
+    "DR-09"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "local_times": [
+      "00:30",
+      "23:30"
+    ],
+    "sends": [
+      {
+        "calendar_month": "2026-04-29",
+        "next_working_day": "2026-04-29",
+        "sent": "2026-03-29",
+        "shipped": {
+          "DE": "2026-04-29",
+          "GB": "2026-04-29",
+          "NO": "2026-04-29"
+        }
+      },
+      {
+        "calendar_month": "2026-11-25",
+        "next_working_day": "2026-11-25",
+        "sent": "2026-10-25",
+        "shipped": {
+          "DE": "2026-11-25",
+          "GB": "2026-11-25",
+          "NO": "2026-11-25"
+        }
+      }
+    ]
+  }
+}

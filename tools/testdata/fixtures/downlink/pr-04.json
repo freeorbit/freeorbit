@@ -1,0 +1,26 @@
+{
+  "action": "Save",
+  "dataset": "D21",
+  "expect": "All five are accepted",
+  "fixture": "pr-04",
+  "reach": "typed",
+  "rules": [
+    "R-42"
+  ],
+  "state": "downlink-four-not-sent",
+  "stories": [
+    "DR-04"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "emails": [
+      "a+tag@sub.mosspike.test",
+      "\"a b\"@mosspike.test",
+      "privacy@[192.0.2.1]",
+      "privacy@bücher.test",
+      "josé@bücher.test"
+    ],
+    "name": "Pike Annex"
+  }
+}

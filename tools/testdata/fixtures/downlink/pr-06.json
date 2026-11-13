@@ -1,0 +1,23 @@
+{
+  "action": "Save",
+  "dataset": "D21",
+  "expect": "Both are accepted as https",
+  "fixture": "pr-06",
+  "reach": "typed",
+  "rules": [
+    "R-43"
+  ],
+  "state": "downlink-four-not-sent",
+  "stories": [
+    "DR-04"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "forms": [
+      "HTTPS://MossPike.TEST/f",
+      "https://bücher.test/privacy"
+    ],
+    "name": "Pike Annex"
+  }
+}

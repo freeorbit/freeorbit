@@ -1,0 +1,66 @@
+{
+  "action": "Save",
+  "dataset": "D21",
+  "expect": "Each is shown as plain text, and nothing runs",
+  "fixture": "pr-08",
+  "reach": "typed",
+  "rules": [
+    "R-58"
+  ],
+  "state": "downlink-four-not-sent",
+  "stories": [
+    "DR-04"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "email": "privacy@mosspike.test",
+    "names": [
+      "<b>Moss</b> & Pike",
+      "‮ekiP & ssoM",
+      "[x](javascript:alert(1))"
+    ],
+    "sh-names": [
+      {
+        "value": "Ελένη Καραγιάννη",
+        "variant": "Greek"
+      },
+      {
+        "value": "Aoife Ní Bhraonáin",
+        "variant": "Irish"
+      },
+      {
+        "value": "نور الهدى",
+        "variant": "Right to left"
+      },
+      {
+        "value": "Kühn",
+        "variant": "Combining marks, NFD"
+      },
+      {
+        "value": "山田 花子",
+        "variant": "CJK"
+      },
+      {
+        "value": "Bright Kettle ☕",
+        "variant": "Emoji"
+      },
+      {
+        "value": "=Moss & Pike",
+        "variant": "Formula start ="
+      },
+      {
+        "value": "+Pike",
+        "variant": "Formula start +"
+      },
+      {
+        "value": "-Pike",
+        "variant": "Formula start -"
+      },
+      {
+        "value": "@Pike",
+        "variant": "Formula start @"
+      }
+    ]
+  }
+}

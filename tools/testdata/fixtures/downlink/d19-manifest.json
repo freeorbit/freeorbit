@@ -1,0 +1,534 @@
+{
+  "covers": [
+    "DR-02"
+  ],
+  "data": {
+    "countries": [
+      {
+        "code": "AT",
+        "law": "GDPR",
+        "regulator": "Österreichische Datenschutzbehörde",
+        "states": []
+      },
+      {
+        "code": "BE",
+        "law": "GDPR",
+        "regulator": "Autorité de protection des données de Belgique, Gegevensbeschermingsautoriteit van België",
+        "states": []
+      },
+      {
+        "code": "BG",
+        "law": "GDPR",
+        "regulator": "Commission for Personal Data Protection Bulgaria",
+        "states": []
+      },
+      {
+        "code": "HR",
+        "law": "GDPR",
+        "regulator": "Agencija za zaštitu osobnih podataka (Croatian Personal Data Protection Agency)",
+        "states": []
+      },
+      {
+        "code": "CY",
+        "law": "GDPR",
+        "regulator": "Γραφείο Επιτρόπου Δεδομένων Προσωπικού Χαρακτήρα (Personal Data Commissioner of Cyprus)",
+        "states": []
+      },
+      {
+        "code": "CZ",
+        "law": "GDPR",
+        "regulator": "Úřad pro ochranu osobních údajů (Czech Office for Personal Data Protection)",
+        "states": []
+      },
+      {
+        "code": "DK",
+        "law": "GDPR",
+        "regulator": "Datatilsynet (Data Inspectorate of Denmark)",
+        "states": []
+      },
+      {
+        "code": "EE",
+        "law": "GDPR",
+        "regulator": "Andmekaitse Inspektsioon (Estonian Data Protection Inspectorate)",
+        "states": []
+      },
+      {
+        "code": "FI",
+        "law": "GDPR",
+        "regulator": "Tietosuojavaltuutetun toimisto (Office of the Data Protection Ombudsman of Finland)",
+        "states": []
+      },
+      {
+        "code": "FR",
+        "law": "GDPR",
+        "regulator": "Commission Nationale de l'Informatique et des Libertés – CNIL (French National Commission on Informatics and Liberty)",
+        "states": []
+      },
+      {
+        "code": "DE",
+        "law": "GDPR",
+        "regulator": null,
+        "states": [
+          {
+            "code": "DE-BW",
+            "regulator": "Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg"
+          },
+          {
+            "code": "DE-BY",
+            "regulator": "Bayerisches Landesamt für Datenschutzaufsicht (BayLDA)"
+          },
+          {
+            "code": "DE-BE",
+            "regulator": "Berliner Beauftragte für Datenschutz und Informationsfreiheit"
+          },
+          {
+            "code": "DE-BB",
+            "regulator": "Die Landesbeauftragte für den Datenschutz und für das Recht auf Akteneinsicht Brandenburg"
+          },
+          {
+            "code": "DE-HB",
+            "regulator": "Die Landesbeauftragte für Datenschutz und Informationsfreiheit Bremen"
+          },
+          {
+            "code": "DE-HH",
+            "regulator": "Der Hamburgische Beauftragte für Datenschutz und Informationsfreiheit"
+          },
+          {
+            "code": "DE-HE",
+            "regulator": "Der Hessische Beauftragte für Datenschutz und Informationsfreiheit"
+          },
+          {
+            "code": "DE-MV",
+            "regulator": "Der Landesbeauftragte für Datenschutz und Informationsfreiheit Mecklenburg-Vorpommern"
+          },
+          {
+            "code": "DE-NI",
+            "regulator": "Der Landesbeauftragte für den Datenschutz Niedersachsen"
+          },
+          {
+            "code": "DE-NW",
+            "regulator": "Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen"
+          },
+          {
+            "code": "DE-RP",
+            "regulator": "Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz"
+          },
+          {
+            "code": "DE-SL",
+            "regulator": "Unabhängiges Datenschutzzentrum Saarland"
+          },
+          {
+            "code": "DE-SN",
+            "regulator": "Sächsische Datenschutz- und Transparenzbeauftragte"
+          },
+          {
+            "code": "DE-ST",
+            "regulator": "Landesbeauftragter für den Datenschutz Sachsen-Anhalt"
+          },
+          {
+            "code": "DE-SH",
+            "regulator": "Unabhängiges Landeszentrum für Datenschutz Schleswig-Holstein"
+          },
+          {
+            "code": "DE-TH",
+            "regulator": "Thüringer Landesbeauftragter für den Datenschutz und die Informationsfreiheit"
+          }
+        ]
+      },
+      {
+        "code": "GR",
+        "law": "GDPR",
+        "regulator": "Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα (Hellenic Data Protection Authority)",
+        "states": []
+      },
+      {
+        "code": "HU",
+        "law": "GDPR",
+        "regulator": "Nemzeti Adatvédelmi és Információszabadság Hatóság (Hungarian National Authority for Data Protection and Freedom of Information)",
+        "states": []
+      },
+      {
+        "code": "IS",
+        "law": "GDPR",
+        "regulator": "Persónuvernd (Icelandic Data Protection Authority)",
+        "states": []
+      },
+      {
+        "code": "IE",
+        "law": "GDPR",
+        "regulator": "Irish Data Protection Commission",
+        "states": []
+      },
+      {
+        "code": "IT",
+        "law": "GDPR",
+        "regulator": "Garante per la protezione dei dati personali (Italian Data Protection Authority)",
+        "states": []
+      },
+      {
+        "code": "LV",
+        "law": "GDPR",
+        "regulator": "Datu valsts inspekcija (Data State Inspectorate of Latvia)",
+        "states": []
+      },
+      {
+        "code": "LI",
+        "law": "GDPR",
+        "regulator": "Datenschutzstelle (DSS) Fürstentum Liechtenstein",
+        "states": []
+      },
+      {
+        "code": "LT",
+        "law": "GDPR",
+        "regulator": "Valstybinė duomenų apsaugos inspekcija (State Data Protection Inspectorate of Lithuania)",
+        "states": []
+      },
+      {
+        "code": "LU",
+        "law": "GDPR",
+        "regulator": "Commission nationale pour la protection des données (National Commission for Data Protection, Grand-Duchy of Luxembourg)",
+        "states": []
+      },
+      {
+        "code": "MT",
+        "law": "GDPR",
+        "regulator": "Office of the Information and Data Protection Commissioner of Malta",
+        "states": []
+      },
+      {
+        "code": "NL",
+        "law": "GDPR",
+        "regulator": "Autoriteit Persoonsgegevens (Dutch Data Protection Authority)",
+        "states": []
+      },
+      {
+        "code": "NO",
+        "law": "GDPR",
+        "regulator": "Datatilsynet (Norwegian Data Protection Authority)",
+        "states": []
+      },
+      {
+        "code": "PL",
+        "law": "GDPR",
+        "regulator": "UODO – Urząd Ochrony Danych Osobowych (Personal Data Protection Office of Poland)",
+        "states": []
+      },
+      {
+        "code": "PT",
+        "law": "GDPR",
+        "regulator": "CNPD – Comissão Nacional de Protecção de Dados",
+        "states": []
+      },
+      {
+        "code": "RO",
+        "law": "GDPR",
+        "regulator": "Autoritatea Naţională de Supraveghere a Prelucrării Datelor cu Caracter Personal (The National Supervisory Authority For Personal Data Processing of Romania)",
+        "states": []
+      },
+      {
+        "code": "SK",
+        "law": "GDPR",
+        "regulator": "Úrad na ochranu osobných údajov Slovenskej republiky (Office for Personal Data Protection of the Slovak Republic)",
+        "states": []
+      },
+      {
+        "code": "SI",
+        "law": "GDPR",
+        "regulator": "Informacijski pooblaščenec (Information Commissioner of the Republic of Slovenia)",
+        "states": []
+      },
+      {
+        "code": "ES",
+        "law": "GDPR",
+        "regulator": "Agencia Española de Protección de Datos (Spanish Agency for Data Protection)",
+        "states": []
+      },
+      {
+        "code": "SE",
+        "law": "GDPR",
+        "regulator": "Integritetsskyddsmyndigheten (Swedish Data Protection Authority)",
+        "states": []
+      },
+      {
+        "code": "GB",
+        "law": "UK GDPR",
+        "regulator": "The Information Commissioner’s Office",
+        "states": []
+      },
+      {
+        "code": "CH",
+        "law": null,
+        "regulator": null,
+        "states": []
+      },
+      {
+        "code": "US",
+        "law": null,
+        "regulator": null,
+        "states": []
+      }
+    ],
+    "markers": [
+      "DLCANARY-D19-1",
+      "DLCANARY-D19-2"
+    ]
+  },
+  "dataset": "D19",
+  "seed": 4417,
+  "starts_from": {
+    "downlink-de-by-sent": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@xn--bcher-kva.test",
+          "form": null,
+          "name": "Bücherwurm",
+          "origin": "own",
+          "postal": null
+        }
+      ],
+      "counts": {
+        "companies": 2,
+        "requests": 2
+      },
+      "lives": {
+        "country": "DE",
+        "state": "DE-BY"
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Bright Kettle",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "GDPR",
+          "letter_chars": 816,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Bücherwurm",
+          "due": "2026-05-20",
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "GDPR",
+          "letter_chars": 813,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": "email",
+          "sent_on": "2026-04-20",
+          "status": "Sent"
+        }
+      ]
+    },
+    "downlink-fresh": {
+      "companies": [],
+      "counts": {
+        "companies": 0,
+        "requests": 0
+      },
+      "lives": null,
+      "requests": []
+    },
+    "downlink-lives-ch": {
+      "companies": [],
+      "counts": {
+        "companies": 0,
+        "requests": 0
+      },
+      "lives": {
+        "country": "CH",
+        "state": null
+      },
+      "requests": []
+    },
+    "downlink-one-sent-gb": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        }
+      ],
+      "counts": {
+        "companies": 4,
+        "requests": 1
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Bright Kettle",
+          "due": "2026-05-20",
+          "edited": true,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 843,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": "email",
+          "sent_on": "2026-04-20",
+          "status": "Sent"
+        }
+      ]
+    },
+    "downlink-where-mixed-letters": {
+      "companies": [
+        {
+          "domains": [],
+          "email": "privacy@brightkettle.test",
+          "form": null,
+          "name": "Bright Kettle",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": null,
+          "name": "Hollin & Daughters",
+          "origin": "own",
+          "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
+        },
+        {
+          "domains": [],
+          "email": null,
+          "form": "https://larkspurrail.test/privacy/request",
+          "name": "Larkspur Rail",
+          "origin": "own",
+          "postal": null
+        },
+        {
+          "domains": [],
+          "email": "privacy@mosspike.test",
+          "form": null,
+          "name": "Moss & Pike",
+          "origin": "own",
+          "postal": null
+        }
+      ],
+      "counts": {
+        "companies": 4,
+        "requests": 3
+      },
+      "lives": {
+        "country": "GB",
+        "state": null
+      },
+      "requests": [
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Bright Kettle",
+          "due": "2026-05-20",
+          "edited": true,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 843,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": "email",
+          "sent_on": "2026-04-20",
+          "status": "Sent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Hollin & Daughters",
+          "due": null,
+          "edited": true,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 831,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        },
+        {
+          "by_hand": false,
+          "check_on": null,
+          "company": "Larkspur Rail",
+          "due": null,
+          "edited": false,
+          "events": [],
+          "late_days": null,
+          "law": "UK GDPR",
+          "letter_chars": 787,
+          "received_on": null,
+          "rights": [
+            "access"
+          ],
+          "sent_by": null,
+          "sent_on": null,
+          "status": "NotSent"
+        }
+      ]
+    }
+  },
+  "time_zone": "Europe/Berlin",
+  "title": "Where you live",
+  "today": "2026-05-14"
+}

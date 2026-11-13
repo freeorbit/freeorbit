@@ -1,0 +1,116 @@
+//! Records' states of `records/states.md`, on today 2026-05-14. The plugin
+//! keeps one reminder per request, so `downlink-rec-long-letters` holds
+//! Bright Kettle's 20,000-character letter, one reminder of 8,000, and a
+//! complaint of 8,000 in place of the second reminder: 36,000 in all.
+
+use freeorbit_core::{Core, CoreError};
+use freeorbit_downlink as downlink;
+
+use downlink::{Details, EventKind, RightId, SentBy};
+
+use crate::downlink::shared::companies::named;
+use crate::downlink::shared::sizes::{build_profile, Profile};
+use crate::downlink::shared::states::{in_flight_with, InFlight};
+use crate::downlink::shared::{
+    add, ask, at, long_text, on_requests, record, request_of, sent, P_UK,
+};
+use crate::scenarios::Scenario;
+
+pub fn all() -> Vec<Scenario> {
+    vec![
+        Scenario {
+            name: "downlink-rec-long-letters",
+            about: "From downlink-gb-in-flight: Bright Kettle's letter as sent is 20,000 characters, with a reminder and a complaint of 8,000 each, 36,000 in all.",
+            states: &["downlink-rec-long-letters"],
+            build: long_letters,
+        },
+        Scenario {
+            name: "downlink-rec-remove-canaries",
+            about: "From downlink-medium-mix: Quillon Bank holds an access answered in part and an erasure sent, with DLCANARY-D31-1 to -12 in its details, reference, letters, and notes.",
+            states: &["downlink-rec-remove-canaries"],
+            build: remove_canaries,
+        },
+    ]
+}
+
+fn long_letters(core: &Core) -> Result<(), CoreError> {
+    in_flight_with(
+        core,
+        InFlight {
+            bright_letter: Some(long_text("Dear Bright Kettle team, DLCANARY-D30-1", 20_000)),
+            ..InFlight::default()
+        },
+    )?;
+    let id = request_of(core, "Bright Kettle")?;
+    let reminder = long_text("SYNTHETIC reminder. DLCANARY-D30-2", 8000);
+    record(
+        core,
+        id,
+        at(EventKind::ReminderSent, "2026-04-20").letter(reminder),
+    )?;
+    let complaint = long_text("SYNTHETIC complaint. DLCANARY-D30-3", 8000);
+    record(
+        core,
+        id,
+        at(EventKind::ComplaintSent, "2026-04-27").letter(complaint),
+    )?;
+    on_requests(core)
+}
+
+/// Where each `DLCANARY-D31-` canary sits, by field (R-35).
+pub const D31_CANARIES: [(&str, &str); 12] = [
+    ("1", "my name for Quillon Bank"),
+    ("2", "my account for Quillon Bank"),
+    ("3", "Quillon Bank's reference"),
+    ("4", "the access letter as sent"),
+    ("5", "the access acknowledgement's note"),
+    ("6", "the access extension's note"),
+    ("7", "the access part answer's note"),
+    ("8", "the access reminder as sent"),
+    ("9", "the access reminder's note"),
+    ("10", "the erasure letter as sent"),
+    ("11", "the erasure acknowledgement's note"),
+    ("12", "the erasure extension's note"),
+];
+
+fn canary(n: u32) -> String {
+    format!("DLCANARY-D31-{n}")
+}
+
+fn remove_canaries(core: &Core) -> Result<(), CoreError> {
+    use EventKind::*;
+    build_profile(core, Profile::Medium)?;
+    let quillon = add(core, named("c-quillon"))?;
+    let mut access = sent(&P_UK, "2026-03-30", SentBy::Email)
+        .added(canary(4))
+        .mark(at(Acknowledged, "2026-04-01").note(canary(5)))
+        .mark(
+            at(Extended, "2026-04-10")
+                .value("2026-05-30")
+                .note(canary(6)),
+        )
+        .mark(at(Answered, "2026-04-28").ticks(&[0, 1]).note(canary(7)))
+        .mark(
+            at(ReminderSent, "2026-05-04")
+                .letter(format!("SYNTHETIC reminder. {}", canary(8)))
+                .note(canary(9)),
+        );
+    access.details = Some(Details {
+        name: format!("Rhea Marlow {}", canary(1)),
+        account: format!("rhea.marlow+{}@example.com", canary(2)),
+        reference: format!("TEST-REF-{}", canary(3)),
+    });
+    ask(core, quillon, access)?;
+    let mut erasure = sent(&P_UK, "2026-04-20", SentBy::Email)
+        .rights(&[RightId::Erasure])
+        .added(canary(10))
+        .mark(at(Acknowledged, "2026-04-21").note(canary(11)))
+        .mark(
+            at(Extended, "2026-04-25")
+                .value("2026-06-30")
+                .note(canary(12)),
+        );
+    erasure.details = None;
+    ask(core, quillon, erasure)?;
+    on_requests(core)
+}

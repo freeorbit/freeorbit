@@ -46,3 +46,5 @@ flowchart TD
 - 2026-11-13: Test data to be redrawn with kit v0.48.0's designer, fresh, by Risk tier: chunks 38a to 38g, starting with the story check (38a).
 - 2026-11-13: 38a done: the story check's answers are in the stories and decisions, and high-risk stories carry a Risk line.
 - 2026-11-14: Back to In progress for the test-data redo: 38f redraws Downlink's test data, and 38h builds the story-check answers (D-DR-032 to D-DR-037).
+- 2026-11-14: 38f started: Downlink's rules redrawn as R-01 to R-58 (D-DR-038), and its spec drawn fresh as shared/ and eight flow folders, D17 to D34, with answers D-DR-039 to D-DR-048; 38f2 moves the screens.
+- 2026-11-14: 38f done: D17 to D34 built beside D1 to D16 (39 states, 132 fixtures); 38h gains the plugin calls and behaviour tests the new data waits on.

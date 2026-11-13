@@ -1,0 +1,24 @@
+{
+  "action": "hand-over",
+  "dataset": "D22",
+  "expect": "After a restart nothing from it has landed. Delivered again, all 400 land",
+  "fixture": "ho-06",
+  "reach": "stored",
+  "rules": [
+    "R-22"
+  ],
+  "state": "downlink-large-mix",
+  "stories": [
+    "DR-05"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "payload": "ho-04's 400 services",
+    "steps": [
+      "Quit after 200 services",
+      "Restart",
+      "Deliver again"
+    ]
+  }
+}

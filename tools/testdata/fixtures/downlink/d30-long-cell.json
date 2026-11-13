@@ -1,0 +1,21 @@
+{
+  "action": "export",
+  "dataset": "D30",
+  "expect": "The cell is kept whole and reads back equal",
+  "fixture": "d30-long-cell",
+  "reach": "stored",
+  "rules": [
+    "R-40",
+    "R-80"
+  ],
+  "state": "downlink-rec-long-letters",
+  "stories": [
+    "DR-16"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "company": "Bright Kettle",
+    "letters_chars": 36000
+  }
+}

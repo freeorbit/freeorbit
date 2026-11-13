@@ -1,0 +1,29 @@
+{
+  "covers": [
+    "DR-01",
+    "DR-02"
+  ],
+  "data": {
+    "list": "companies-v1.toml",
+    "run": [
+      "p-uk sets GB",
+      "p-uk picks Bright Kettle"
+    ]
+  },
+  "dataset": "D17",
+  "seed": 4417,
+  "starts_from": {
+    "downlink-fresh": {
+      "companies": [],
+      "counts": {
+        "companies": 0,
+        "requests": 0
+      },
+      "lives": null,
+      "requests": []
+    }
+  },
+  "time_zone": "Europe/Berlin",
+  "title": "First open",
+  "today": "2026-05-14"
+}

@@ -1,0 +1,26 @@
+{
+  "action": "open overview",
+  "dataset": "D25",
+  "expect": "Due day: not late, 0 days left. Day after: late, on the request and the overview",
+  "fixture": "d25-late-edge",
+  "reach": "date",
+  "rules": [
+    "R-37",
+    "R-72"
+  ],
+  "state": "downlink-gb-in-flight",
+  "stories": [
+    "DR-01",
+    "DR-09"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "company": "Moss & Pike",
+    "due": "2026-05-20",
+    "todays": [
+      "2026-05-20",
+      "2026-05-21"
+    ]
+  }
+}

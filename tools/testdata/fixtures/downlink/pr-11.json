@@ -1,0 +1,20 @@
+{
+  "action": "Save",
+  "dataset": "D21",
+  "expect": "The list entry is used and says so, with the typed privacy@quillon-own.test as its contact",
+  "fixture": "pr-11",
+  "reach": "typed",
+  "rules": [
+    "R-17"
+  ],
+  "state": "downlink-four-not-sent",
+  "stories": [
+    "DR-04"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "email": "privacy@quillon-own.test",
+    "name": "quillon bank"
+  }
+}

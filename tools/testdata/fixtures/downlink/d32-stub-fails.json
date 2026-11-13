@@ -1,0 +1,23 @@
+{
+  "action": "ask",
+  "dataset": "D32",
+  "expect": "The step is unchanged and says so; nothing kept",
+  "fixture": "d32-stub-fails",
+  "reach": "stored",
+  "rules": [
+    "R-29"
+  ],
+  "state": "downlink-ai-on-local",
+  "stories": [
+    "DR-18"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "stub": [
+      "timeout",
+      "error 500",
+      "empty answer"
+    ]
+  }
+}

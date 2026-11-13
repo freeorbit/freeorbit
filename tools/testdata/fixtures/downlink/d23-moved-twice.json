@@ -1,0 +1,29 @@
+{
+  "action": "change where I live",
+  "dataset": "D23",
+  "expect": "Unsent letters end on UK GDPR; the sent one never changes; the DLCANARY-D23-5 edit is kept",
+  "fixture": "d23-moved-twice",
+  "reach": "stored",
+  "rules": [
+    "R-34"
+  ],
+  "state": "downlink-ask-moved-de-by",
+  "stories": [
+    "DR-02",
+    "DR-07"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "moves": [
+      [
+        "DE",
+        "DE-BY"
+      ],
+      [
+        "GB",
+        null
+      ]
+    ]
+  }
+}

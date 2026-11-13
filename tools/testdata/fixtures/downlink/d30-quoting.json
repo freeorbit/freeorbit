@@ -1,0 +1,26 @@
+{
+  "action": "export",
+  "dataset": "D30",
+  "expect": "Quoted, and read back byte for byte",
+  "fixture": "d30-quoting",
+  "reach": "stored",
+  "rules": [
+    "R-38",
+    "R-80"
+  ],
+  "state": "downlink-gb-closed-set",
+  "stories": [
+    "DR-16"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "letters": [
+      "a, b and c DLCANARY-D30-10",
+      "she said \"no\" DLCANARY-D30-11",
+      "line\r\nbreak",
+      "lone\rcr",
+      "lone\nlf"
+    ]
+  }
+}

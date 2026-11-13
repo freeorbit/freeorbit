@@ -1,0 +1,28 @@
+{
+  "action": "remove",
+  "dataset": "D31",
+  "expect": "Both registered domains on the skip list, and no other trace",
+  "fixture": "d31-skip-hand",
+  "reach": "stored",
+  "rules": [
+    "R-91"
+  ],
+  "state": "downlink-rec-remove-canaries",
+  "stories": [
+    "DR-04",
+    "DR-17"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "company": {
+      "email": "privacy@pikeforms.test",
+      "form": "https://forms.pike-requests.test/r",
+      "name": "Pike Forms Ltd"
+    },
+    "skip_list": [
+      "pikeforms.test",
+      "pike-requests.test"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "action": "remove",
+  "dataset": "D31",
+  "expect": "Nothing removed; every canary there",
+  "fixture": "d31-cancel",
+  "reach": "stored",
+  "rules": [
+    "R-81"
+  ],
+  "state": "downlink-rec-remove-canaries",
+  "stories": [
+    "DR-17"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "answer": "cancel",
+    "target": "Quillon Bank"
+  }
+}

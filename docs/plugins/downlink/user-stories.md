@@ -26,12 +26,18 @@ Acceptance:
 - The step finishes with AI off.
 - When where I live is set and I have no companies, the overview opens on Pick companies (added 2026-11-13, D-DR-036).
 - A due erasure check (DR-15) is a next step after late requests, until I make the new request or drop it (added 2026-11-13, D-DR-034).
+- Prepare shows Not started, In progress, or Done. Ask counts companies and unsent requests. Follow up holds late, refused, and answered requests; Wait holds the other sent ones (added 2026-11-14, D-DR-042).
+- Due in the next seven days is today to today plus seven, both counted. The most late request has the most days past its due date; ties go by company name (added 2026-11-14, D-DR-042).
+- A refused request, or one waiting on my ID, is never late. In Late and due soon, an erasure check lists after late and due-soon rows (added 2026-11-14, D-DR-042).
+- Prepare shows Done once where I live is set and a company is on my list. Ask counts companies with no request and requests not sent (added 2026-11-14, D-DR-046).
 
 ## Prepare
 
 ### DR-02. Say where I live
 
 As an everyday user, I want to say where I live, so that the plugin uses the right law, deadlines, and regulator.
+
+Risk: high (evidence)
 
 Acceptance:
 
@@ -41,6 +47,9 @@ Acceptance:
 - I can change where I live later. A request already sent keeps the law and the due date it was sent under, and says so.
 - The step's help says the law that protects me depends on where I live, and that whether it reaches a company outside Europe is for the company to answer, not the plugin.
 - The step finishes with AI off.
+- A request not sent yet takes the new law when its letter is unedited. An edited letter keeps my text, with a note to check it (added 2026-11-14, D-DR-044).
+- A complaint goes to the regulator for where I live now. A sent letter keeps the law it was sent under (added 2026-11-14, D-DR-042).
+- After a move to a country not covered, an unsent, unedited letter becomes a request kept by hand, with no due date (added 2026-11-14, D-DR-047).
 
 ### DR-03. Pick companies from the list
 
@@ -60,6 +69,8 @@ Acceptance:
 - The step finishes with AI off.
 - When I pick several companies and some are already on my list, all the new ones are added and the first new one opens (added 2026-11-13, D-DR-036).
 - Not started and not sent are one status, Not sent, counted in the Ask block (added 2026-11-13, D-DR-032).
+- A company I picked stays, with its contact, when a new list drops it (added 2026-11-14, D-DR-043).
+- Search lists entries relevant where I live first, then by name (added 2026-11-14, D-DR-042).
 
 ### DR-04. Add a company the list does not have
 
@@ -78,6 +89,13 @@ Acceptance:
 - A name I add that matches a list entry not on my list uses the list entry, and says so (added 2026-11-13, D-DR-036).
 - A form address must be https (added 2026-11-13, D-DR-036).
 - Editing a company's contact after a request was sent leaves the sent request's address as it was (added 2026-11-13, D-DR-036).
+- Blank characters include the no-break space and other Unicode white space, but not zero-width marks (added 2026-11-14, D-DR-041).
+- A name typed with a decomposed accent matches the same name typed whole, for every letter (added 2026-11-14, D-DR-043).
+- A name that matches a list entry uses that entry, with the contact I typed (added 2026-11-14, D-DR-043).
+- Quoted local parts, domain literals, and internationalized emails are accepted. A name stops at 200 characters, with a message (added 2026-11-14, D-DR-042).
+- A company I add gets the registered domain of its email or form address (added 2026-11-14, D-DR-043).
+- The 200-character limit counts code points (added 2026-11-14, D-DR-046).
+- A company I add whose email and form are on different domains gets both (added 2026-11-14, D-DR-047).
 
 ### DR-05. Bring in services from Uplink
 
@@ -97,6 +115,11 @@ Acceptance:
 - The step finishes with AI off.
 - A service I removed is not added back by a later hand-over. Already on my list means the same registered domain, then the same name (added 2026-11-13, D-DR-036).
 - Registered domains use the Public Suffix List with its private section, so `a.github.io` does not match `b.github.io`; a domain that is itself a suffix matches only itself (added 2026-11-13, D-DR-036).
+- A service I removed is not added back: its registered domain stays on a skip list (added 2026-11-14, D-DR-043).
+- A service takes the first of its domains that matches a list entry. Two services that match one company make one company, with the first service's name (added 2026-11-14, D-DR-042).
+- A service with no name is skipped. A blank, URL, IP, or address-like domain is dropped, and a trailing dot removed. At most 20 domains are kept (added 2026-11-14, D-DR-042).
+- A hand-over lands whole or not at all. A matched service keeps its Uplink name, with the list's contact (added 2026-11-14, D-DR-042).
+- A service with no usable domain is added by name only; once removed, its name joins the skip list (added 2026-11-14, D-DR-047).
 
 ## Ask
 
@@ -130,6 +153,8 @@ Acceptance:
 - The step's help says why each detail is asked for, and that the letter does not need a reason for asking.
 - The step finishes with AI off.
 - When I change where I live, requests not yet sent switch to the new law and their letters are drafted again. A hand-kept company in an uncovered country gets a plain letter and reminder, and no complaint (added 2026-11-13, D-DR-033).
+- A bracket blank such as [your name] left in the letter is named before I send it (added 2026-11-14, D-DR-047).
+- Only the template's own blanks count; they are named when I copy the letter or open the draft or form (added 2026-11-14, D-DR-048).
 
 ### DR-08. Send it myself
 
@@ -149,6 +174,8 @@ Acceptance:
 - The step finishes with AI off.
 - The kept letter as sent keeps the dates it was made with when I correct the sent date (added 2026-11-13, D-DR-035).
 - A sent date after an event already recorded, such as acknowledged, is refused with the reason (added 2026-11-13, D-DR-035).
+- A draft is too long when its mail address passes 1,800 characters. Today is this machine's local day (added 2026-11-14, D-DR-041).
+- Correcting the sent date moves a guessed arrival date, and keeps one I entered (added 2026-11-14, D-DR-042).
 
 ## Wait
 
@@ -187,6 +214,7 @@ Acceptance:
 - The step finishes with AI off.
 - I can undo the last status change I recorded, and the history shows the undo (added 2026-11-13, D-DR-032).
 - Answered in full means every item I asked for is ticked. With any unticked, a reminder is offered (added 2026-11-13, D-DR-032).
+- No date is after today, and no event is before the sent date. Undo takes back one change, and the undo survives a restart (added 2026-11-14, D-DR-042).
 
 ### DR-11. When a company asks for proof of who I am
 
@@ -203,6 +231,7 @@ Acceptance:
 - The plugin never asks for, stores, or attaches an ID document.
 - The step's help says what an ID check does to the deadline, and what to do if it seems too much.
 - The step finishes with AI off.
+- Proof of who I am starts a whole new period from its date, not before the ID ask. An extension claimed before is dropped, and the status goes back to the one it had before the ID ask (added 2026-11-14, D-DR-044).
 
 ## Follow up
 
@@ -219,6 +248,7 @@ Acceptance:
 - The step's help says a reminder is not required by law, and why it often works.
 - The step finishes with AI off.
 - I can send more reminders by hand; the plugin suggests only one (added 2026-11-13, D-DR-035).
+- A template blank left in a reminder is named before I send it (added 2026-11-14, D-DR-048).
 
 ### DR-13. Complain to the regulator
 
@@ -235,6 +265,9 @@ Acceptance:
 - I send it myself, through the regulator's page or by mail, and mark it sent, with the date. I can note the regulator's reference and later replies.
 - The step's help says what a regulator can and cannot do, that it may take months, and that it is free.
 - The step finishes with AI off.
+- The complaint opens the regulator's own page from the shipped rows (added 2026-11-14, D-DR-045).
+- A complaint cites the law the request was sent under. After a move out of Europe it is still offered, with the regulator for me to fill in (added 2026-11-14, D-DR-046).
+- A blank left in a complaint, such as the regulator after a move out of Europe, is named before I send it (added 2026-11-14, D-DR-048).
 
 ### DR-14. Close a request
 
@@ -246,6 +279,7 @@ Acceptance:
 - Its history stays, and I can open it from a closed filter.
 - I can reopen a closed request. It goes back to the status it had.
 - The step finishes with AI off.
+- Reopening waits, and says why, while another open request of the same kind is with that company (added 2026-11-14, D-DR-044).
 
 ### DR-15. Check again later
 
@@ -260,6 +294,7 @@ Acceptance:
 - The step's help says that a company may keep some data by law, so an answer that still holds some is not always wrong.
 - The step finishes with AI off.
 - Reopening an erasure request keeps its check date. A check is offered for erasure in any letter, also one asking for more (added 2026-11-13, D-DR-034).
+- Six months on from a month's last days clamps to the month's end, such as 28 February from 31 August (added 2026-11-14, D-DR-042).
 
 ## Records
 
@@ -276,6 +311,8 @@ Acceptance:
 - The file has one row per request. Each row holds its letters as sent, and its history in date order.
 - The step finishes with AI off.
 - The export holds every field kept, with references, the check date, and the extension and late notes (added 2026-11-13, D-DR-034).
+- A cell longer than a spreadsheet shows, 32,767 characters, is kept whole in the file (added 2026-11-14, D-DR-040).
+- A cell starting with =, +, -, @, a tab, or a carriage return gets a leading ' so it never runs as a formula (added 2026-11-14, D-DR-042).
 
 ### DR-17. Remove a company or a request
 
@@ -290,6 +327,9 @@ Acceptance:
 - Deleting all of the plugin's data is the app's (APP-08).
 - The step finishes with AI off.
 - Removing a request keeps the company's details for its next letter; they go when the company goes (added 2026-11-13, D-DR-034).
+- A company's reference stays when one of its requests is removed. Remove everything also clears the skip list of removed services (DR-05) (added 2026-11-14, D-DR-043).
+- Removing any company puts its domains on the skip list, wherever it came from (added 2026-11-14, D-DR-047).
+- A removed company with no domain, such as one typed with only a postal address, puts its name on the skip list (added 2026-11-14, D-DR-048).
 
 ## Optional AI assistant
 
@@ -310,6 +350,8 @@ Acceptance:
 - The underlying step finishes with AI off.
 - The assistant may be a cloud model chosen in app settings; the help then says what I ask leaves this machine (added 2026-11-13, D-DR-037).
 - It is shown the kind, company, dates, status, and the pasted reply, never my name, account, or references, and its answer is not kept (added 2026-11-13, D-DR-037).
+- My name, account, and references in pasted text go to the assistant as Reword's placeholders (added 2026-11-14, D-DR-045).
+- A reply I paste or describe is never written to disk; it stays only in the open conversation (added 2026-11-14, D-DR-042).
 
 ### DR-19. Ask about my rights
 
@@ -323,6 +365,8 @@ Acceptance:
 - With AI on, a few suggested prompts are shown for the step, such as "What happens if they ignore me?" or "Can they charge me?". I can send one or type my own.
 - The answer uses my law and the request on screen. It says it is not legal advice.
 - The underlying step finishes with AI off.
+- Nothing about the rights conversation is written to disk; the app's cloud note applies as everywhere (added 2026-11-14, D-DR-042).
+- The rights conversation holds none of my name, account, references, notes, or letters (added 2026-11-14, D-DR-046).
 
 ### DR-20. Reword a letter
 
@@ -338,3 +382,6 @@ Acceptance:
 - A reworded letter that no longer names what I chose in DR-06, or no longer names the deadline, says so before I send it.
 - The underlying step finishes with AI off.
 - A letter still names what I chose when it keeps the kind of request, the article, and the due date. The same warning applies to my own edits (added 2026-11-13, D-DR-037).
+- My name, account, and references go to the assistant as placeholders, and come back filled in (added 2026-11-14, D-DR-039).
+- A reworded letter that drops, alters, or adds a placeholder says which detail, beside the rights check (added 2026-11-14, D-DR-045).
+

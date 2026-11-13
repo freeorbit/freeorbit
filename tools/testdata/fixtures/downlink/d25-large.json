@@ -1,0 +1,19 @@
+{
+  "action": "open overview",
+  "dataset": "D25",
+  "expect": "Every due date and late flag matches the manifest",
+  "fixture": "d25-large",
+  "reach": "stored",
+  "rules": [
+    "R-24"
+  ],
+  "state": "downlink-large-mix",
+  "stories": [
+    "DR-09"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "manifest": "generate downlink large"
+  }
+}
