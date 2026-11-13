@@ -157,6 +157,8 @@ pub struct Reached {
 
 /// The files any of these stories reach, with how. `core.md` and the shared
 /// files are always read, so they are listed only when they name a story.
+/// A table row names its stories in its `Stories` or `Covers` column, so a
+/// story a rule's wording mentions in passing does not reach it.
 pub fn route(files: &[SpecFile], stories: &[StoryId]) -> Vec<Reached> {
     let wanted: BTreeSet<&StoryId> = stories.iter().collect();
     let mut out = Vec::new();
@@ -166,20 +168,13 @@ pub fn route(files: &[SpecFile], stories: &[StoryId]) -> Vec<Reached> {
             file: file.name.clone(),
             ..Reached::default()
         };
-        let mut section = "";
-        for line in file.text.lines() {
-            if let Some(head) = line.strip_prefix("## ") {
-                section = head.trim();
+        for line in lines(&file.text) {
+            if !line.ids.iter().any(|id| wanted.contains(id)) {
                 continue;
             }
-            if !ids_in(line).iter().any(|id| wanted.contains(id)) {
-                continue;
-            }
-            if section == "Rules" {
+            if line.section == "Rules" {
                 reached.rules += 1;
-            } else if line.starts_with("Covers:")
-                || (section == "Edge-case fixtures" && line.starts_with('|'))
-            {
+            } else if line.covers {
                 reached.covers += 1;
             } else {
                 reached.other += 1;
@@ -206,43 +201,76 @@ fn cells(line: &str) -> Vec<&str> {
         .collect()
 }
 
-/// The stories a file covers: its `Covers:` lines and fixture rows. A fixture
-/// table names its stories in the column headed `Covers` or `Stories`, or the
-/// third column when neither heads one.
-pub fn covered(file: &SpecFile) -> BTreeSet<StoryId> {
-    let mut out = BTreeSet::new();
+/// The sections whose rows say what a passing run covers.
+const COVERING: [&str; 2] = ["Checks", "Edge-case fixtures"];
+
+/// One line of a spec file that names stories.
+struct Line<'a> {
+    section: &'a str,
+    /// A `Covers:` line, or a row of a checks or fixture table.
+    covers: bool,
+    ids: Vec<StoryId>,
+}
+
+/// Each line of a file with the stories it names. A table row names them in
+/// the column headed `Stories` or `Covers`, or, for a fixture table with
+/// neither, the third column. Header and divider rows name none.
+fn lines(text: &str) -> Vec<Line<'_>> {
+    let mut out = Vec::new();
     let mut section = "";
-    let mut column: Option<usize> = None;
-    let mut in_table = false;
-    for line in file.text.lines() {
+    let mut column: Option<Option<usize>> = None;
+    for line in text.lines() {
         if let Some(head) = line.strip_prefix("## ") {
             section = head.trim();
-            in_table = false;
-        } else if let Some(rest) = line.strip_prefix("Covers:") {
-            out.extend(ids_in(rest));
-        } else if section == "Edge-case fixtures" && line.starts_with('|') {
-            let row = cells(line);
-            if !in_table {
-                in_table = true;
-                column = row
-                    .iter()
-                    .position(|cell| *cell == "Covers" || *cell == "Stories");
-                continue;
-            }
-            if row
-                .iter()
-                .all(|cell| cell.chars().all(|c| c == '-' || c == ':'))
-            {
-                continue;
-            }
-            if let Some(cell) = row.get(column.unwrap_or(2)) {
-                out.extend(ids_in(cell));
-            }
-        } else if !line.starts_with('|') {
-            in_table = false;
+            column = None;
+            continue;
         }
+        if !line.trim_start().starts_with('|') {
+            column = None;
+            let covers = line.starts_with("Covers:");
+            out.push(Line {
+                section,
+                covers,
+                ids: ids_in(line),
+            });
+            continue;
+        }
+        let row = cells(line);
+        let Some(found) = column else {
+            let found = row
+                .iter()
+                .position(|cell| *cell == "Stories" || *cell == "Covers")
+                .or((section == "Edge-case fixtures").then_some(2));
+            column = Some(found);
+            continue;
+        };
+        if row
+            .iter()
+            .all(|cell| cell.chars().all(|c| c == '-' || c == ':'))
+        {
+            continue;
+        }
+        let ids = match found {
+            Some(index) => row.get(index).map(|cell| ids_in(cell)).unwrap_or_default(),
+            None => ids_in(line),
+        };
+        out.push(Line {
+            section,
+            covers: COVERING.contains(&section),
+            ids,
+        });
     }
     out
+}
+
+/// The stories a file covers: its `Covers:` lines and the rows of its checks
+/// and fixture tables.
+pub fn covered(file: &SpecFile) -> BTreeSet<StoryId> {
+    lines(&file.text)
+        .into_iter()
+        .filter(|line| line.covers)
+        .flat_map(|line| line.ids)
+        .collect()
 }
 
 /// The index table for `README.md`: each area, its flows, datasets, and stories.
@@ -401,6 +429,29 @@ mod tests {
         );
         let got: Vec<String> = covered(&pilot).iter().map(ToString::to_string).collect();
         assert_eq!(got, ["GM-37", "GM-38"]);
+    }
+
+    #[test]
+    fn a_rules_table_reaches_only_the_stories_in_its_stories_column() {
+        let rules = file(
+            "guides-tab/rules.md",
+            "## Rules\n\n| ID | Category | Rule | Stories | Accepted |\n| --- | --- | --- | --- | --- |\n| R-06 | Trust | checked like a GM-29 prompt | GM-37, GM-39 | 2026-11-13 |\n",
+        );
+        let reached = route(std::slice::from_ref(&rules), &[id("GM-37")]);
+        assert_eq!(reached.len(), 1);
+        assert_eq!((reached[0].rules, reached[0].covers), (1, 0));
+        assert!(route(std::slice::from_ref(&rules), &[id("GM-29")]).is_empty());
+        assert!(covered(&rules).is_empty());
+    }
+
+    #[test]
+    fn a_checks_table_covers_its_stories() {
+        let checks = file(
+            "guides-tab/run.md",
+            "## Checks\n\n| Check | Stories | Rules |\n| --- | --- | --- |\n| Spend shows beside the cap | GM-37 | R-09 |\n",
+        );
+        let got: Vec<String> = covered(&checks).iter().map(ToString::to_string).collect();
+        assert_eq!(got, ["GM-37"]);
     }
 
     #[test]

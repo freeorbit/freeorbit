@@ -27,7 +27,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [checklist.md](checklist.md) | Guided account updates (the checklist, its export, and Send to Downlink) | D19, D21, D10 | GM-16, GM-17, GM-18, GM-26, GM-27, GM-31, GM-32, GM-33, GM-34 |
 | [contacts.md](contacts.md) | Notify contacts | D11 | GM-19, GM-20, GM-30 |
 | [forwarding.md](forwarding.md) | Forwarding and filters, Monitor stragglers | D05, D09 | GM-07, GM-11, GM-12, GM-21 |
-| [guides-tab/](guides-tab/README.md) | Find guides in bulk | D22 | GM-16, GM-31, GM-34, GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
+| [guides-tab/](guides-tab/README.md) | Find guides in bulk | D22 | GM-16, GM-27, GM-31, GM-34, GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [guides.md](guides.md) | Guided account updates (the service guides and their tasks) | D20 | APP-24, GM-16, GM-18, GM-27, GM-31, GM-32, GM-34 |
 | [move.md](move.md) | Move mail, contacts, and calendar | D06, D07, D08 | GM-07, GM-08, GM-09, GM-10, GM-12, GM-13, GM-19 |
 | [provider.md](provider.md) | Choose a provider, Set up the new account | D12, D13 | GM-03, GM-04, GM-06, GM-24 |
@@ -46,28 +46,7 @@ The generator writes the manifest from the seed. Passing runs compare against it
 
 ## Rules by category
 
-Piloted on 2026-11-13: the rules from the 2026-11-13 refresh, in one table by category, accepted by Ken the same day. The full wording is in each file's `## Rules`, and fixtures and checks cite these IDs. Older rules are not yet in this table.
-
-| ID | Category | File | Rule, in short | Stories |
-| --- | --- | --- | --- | --- |
-| R-01 | Stand-ins | core | One local Claude stub plays the Messages API and its web tools from fixed text, records every request, and reaches no network | GM-29, GM-37 |
-| R-02 | Stand-ins | core | The Claude keys are the fake strings `…-301` and, for the wrong key, `…-302` | GM-29, GM-37 |
-| R-03 | Stand-ins | core | No real key or real API, and no test spends money | GM-29, GM-37 |
-| R-04 | Never sent | core | The Claude stub gets no canary, address, own-guide marker, flag reason, or unsubscribe link; the key only in its auth header | GM-16, GM-29, GM-37, GM-39 |
-| R-05 | Never sent | guides | The no-own-guide-marker rule covers the Claude stub | GM-16, GM-31 |
-| R-06 | Never sent | guides-tab | A run's request holds the name, seen domains, and task names, plus the sections and reason for a check, and nothing else | GM-37, GM-39 |
-| R-07 | Never sent | guides-tab | A flag reason holds `DLPH-FLAG-<n>` and reaches no stub, export, or catalog file | GM-39, GM-41 |
-| R-08 | Never sent | assistant | A typed question offers Claude no web tool | GM-29 |
-| R-09 | Money and limits | guides-tab | Estimates, spend, and the cap are asserted only by how they relate, never by a price | GM-36, GM-37 |
-| R-10 | Trust | guides-tab | A service's domains are its seen domains under their registrable domains; an unseen catalog domain is not sent | GM-37 |
-| R-11 | Trust | assistant | On the Claude path, a source counts as read only when the stub recorded fetching it | GM-29 |
-| R-12 | Trust | assistant | Claude-path tests keep the tool stub connected, so a stray call to it shows | GM-29 |
-| R-13 | Time | guides-tab | Stale is more than 12 months before the fixed today; the same day is not asserted | GM-39 |
-| R-14 | Time | guides-tab | Each state names its fixed today and each run's date; nothing reads the clock | GM-37 to GM-40 |
-| R-15 | Data markers | guides-tab | Found guides use `DLPH-FOUND-`, `-LINK-`, and `-SOURCE-` from 201, apart from D16's 101-up | GM-38 |
-| R-16 | Data markers | guides | A found guide on a D20 service is checked in D22; D20 holds none | GM-16, GM-38 |
-| R-17 | Shipping | guides-tab | Add to shipped catalog writes only to a temporary copy under `target/tmp` | GM-41 |
-| R-18 | Shipping | guides-tab | The shipped catalog check finds no `.test` service and no `DLPH-` marker | GM-41 |
+Rules from the 2026-11-13 refresh on are tables with an ID and a category, in the file they belong to: [core.md](core.md#claude-stub), [guides.md](guides.md), [assistant.md](assistant.md), and [guides-tab/rules.md](guides-tab/rules.md). Older rules are bullets, until their file's next refresh.
 
 ## Refresh history
 

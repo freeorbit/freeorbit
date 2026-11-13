@@ -37,8 +37,13 @@ Flows: Guided account updates (the service guides and their tasks). Shared rules
 - The Unsubscribe tab's archive link is checked against the List-Unsubscribe values in the D17 manifest. No `javascript:` or `http:` value reaches the link stub (GM-16; 2026-11-07).
 - "Our guide was updated" is staged as a second shipped version of the same service's guide, made from the seed, with a later checked date and a new source number from 1 to 19 (GM-16, GM-31; 2026-11-09).
 - A task the user added has a plain invented name, and its sections take their own `DLPH-OWN-GUIDE-<n>` number, apart from the Change email tab's (GM-31; 2026-11-09).
-- R-16: A found guide on a D20 service is checked in D22, in guides-tab/, and D20 holds none (GM-16, GM-38; 2026-11-13).
-- R-05: The rule that no stub receives a `DLPH-OWN-GUIDE-` marker covers the Claude stub too (GM-16, GM-31; 2026-11-13).
+
+The rules from the 2026-11-13 refresh:
+
+| ID | Category | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- |
+| R-16 | Data markers | A found guide on a D20 service is checked in D22, in guides-tab/, and D20 holds none | GM-16, GM-38 | 2026-11-13 |
+| R-05 | Never sent or stored | The rule that no stub receives a `DLPH-OWN-GUIDE-` marker covers the Claude stub too | GM-16, GM-31 | 2026-11-13 |
 
 ## Datasets
 

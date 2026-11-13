@@ -39,7 +39,6 @@
       "docs/plugins/uplink/test-data/core.md",
       "docs/plugins/uplink/test-data/formats.md",
       "docs/plugins/uplink/test-data/forwarding.md",
-      "docs/plugins/uplink/test-data/guides.md",
       "docs/plugins/uplink/test-data/guides-tab/README.md",
       "docs/plugins/uplink/test-data/guides-tab/check-existing.md",
       "docs/plugins/uplink/test-data/guides-tab/claude.md",
@@ -54,6 +53,7 @@
       "docs/plugins/uplink/test-data/guides-tab/states.md",
       "docs/plugins/uplink/test-data/guides-tab/tab.md",
       "docs/plugins/uplink/test-data/guides-tab/ticks-and-cap.md",
+      "docs/plugins/uplink/test-data/guides.md",
       "docs/plugins/uplink/test-data/provider.md",
       "docs/plugins/uplink/user-flows.md",
       "docs/plugins/uplink/user-stories.md",
@@ -186,6 +186,43 @@
       "index": "sh -c 'cargo run -q -p freeorbit-testdata -- index \"$1\" --write' index",
       "journeys": "cargo run -q -p freeorbit-testdata -- journeys",
       "e2e-files": "cargo run -q -p freeorbit-testdata -- e2e-files"
+    },
+    "categories": [
+      {
+        "name": "Stand-ins",
+        "use": "The local stubs and fake keys that play an outside service, and what they may reach"
+      },
+      {
+        "name": "Data markers",
+        "use": "The DLPH- marker ranges each dataset uses, so one dataset's markers never collide with another's"
+      },
+      {
+        "name": "Shipping",
+        "use": "What may reach the catalog the app ships, and what a shipped-catalog check must find absent"
+      }
+    ],
+    "limits": {
+      "loose": [
+        "docs/plugins/uplink/test-data/README.md",
+        "docs/plugins/uplink/test-data/assess.md",
+        "docs/plugins/uplink/test-data/assistant.md",
+        "docs/plugins/uplink/test-data/catalog.md",
+        "docs/plugins/uplink/test-data/checklist.md",
+        "docs/plugins/uplink/test-data/contacts.md",
+        "docs/plugins/uplink/test-data/core.md",
+        "docs/plugins/uplink/test-data/forwarding.md",
+        "docs/plugins/uplink/test-data/guides.md",
+        "docs/plugins/uplink/test-data/move.md",
+        "docs/plugins/uplink/test-data/provider.md",
+        "docs/plugins/uplink/test-data/retire.md",
+        "docs/plugins/downlink/test-data/ask.md",
+        "docs/plugins/downlink/test-data/assistant.md",
+        "docs/plugins/downlink/test-data/core.md",
+        "docs/plugins/downlink/test-data/follow-up.md",
+        "docs/plugins/downlink/test-data/prepare.md",
+        "docs/plugins/downlink/test-data/records.md",
+        "docs/plugins/downlink/test-data/wait.md"
+      ]
     }
   },
   "app": {

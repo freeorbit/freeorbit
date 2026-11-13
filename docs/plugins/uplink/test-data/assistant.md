@@ -30,9 +30,14 @@ Flows: Optional assistant. Shared rules and personas are in [core.md](core.md).
 - On Find and Check, the prompt is the shown name, the seen domains, and the name of the task on the tab on screen (GM-29, tightened). (GM-29; 2026-11-07)
 - The search check compares rows with the same request and the same task (GM-29, tightened). (GM-29; 2026-11-07)
 - A task name the user adds may reach the assistant and the tool stubs, so it never holds a `DLPH-OWN-GUIDE-` marker, a canary, or a mail address (GM-29, GM-31; 2026-11-07).
-- R-12: With Claude as the model, GM-29 tests use the Claude stub, and the tool stub stays connected with both tools allowed, so a call to it would show (GM-29; 2026-11-13).
-- R-11: On the Claude path, a source counts as read when the Claude stub's manifest records a fetch of that address (GM-29; 2026-11-13).
-- R-08: A typed question's request offers Claude no web search or web fetch tool (GM-29; 2026-11-13).
+
+The rules from the 2026-11-13 refresh:
+
+| ID | Category | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- |
+| R-12 | Trust | With Claude as the model, GM-29 tests use the Claude stub, and the tool stub stays connected with both tools allowed, so a call to it would show | GM-29 | 2026-11-13 |
+| R-11 | Trust | On the Claude path, a source counts as read when the Claude stub's manifest records a fetch of that address | GM-29 | 2026-11-13 |
+| R-08 | Never sent or stored | A typed question's request offers Claude no web search or web fetch tool | GM-29 | 2026-11-13 |
 
 ## Datasets
 

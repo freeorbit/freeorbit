@@ -37,7 +37,9 @@ The workflow kit's docs, synced by `npx wf docs sync`:
 | [workflow/efficiency.md](workflow/efficiency.md) | The efficiency hypothesis and how it is tested. |
 | [workflow/four-steps.md](workflow/four-steps.md) | The four steps for each area, the tracks, chunk start and end, and the check of stories against frames. |
 | [workflow/overview.md](workflow/overview.md) | How the plugins, the wf command, the docs, GitHub, the app, and the client board fit together, with diagrams. Start here. |
+| [workflow/project-kinds.md](workflow/project-kinds.md) | The project kinds (app, domain product, data pipeline, integration, catalog), Step 0 source analysis, outside registers, and packs. |
 | [workflow/releasing.md](workflow/releasing.md) | Release lines, versions, release notes, and tags, from a bump to a published release. |
+| [workflow/test-data-formats.md](workflow/test-data-formats.md) | The shapes of an area's test-data folder: one-screen files, the rules table and its categories, risk tiers, edge cases, states, and gaps. |
 | [workflow/test-data-process.md](workflow/test-data-process.md) | Building and testing with synthetic data: a blind designer writes the spec, one generator makes it, and a test fails when they drift. |
 | [workflow/tools.md](workflow/tools.md) | Every outside program the workflow and the project need, why, what breaks without it, and what an agent does when one is missing. |
 | [workflow/writing-docs.md](workflow/writing-docs.md) | Story and flow formats, IDs, table cells, and the files a new area gets. |
@@ -133,19 +135,6 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/test-data/checklist.md](plugins/uplink/test-data/checklist.md) | Uplink test data for Guided account updates (the checklist, its export, and Send to Downlink): D19, D21, D10, with their rules, fixtures, and states. |
 | [plugins/uplink/test-data/guides.md](plugins/uplink/test-data/guides.md) | Uplink test data for Guided account updates (the service guides and their tasks): D20, with their rules, fixtures, and states. |
 | [plugins/uplink/test-data/guides-tab/README.md](plugins/uplink/test-data/guides-tab/README.md) | Uplink test data for the Guides tab (Find guides in bulk): a folder of one-screen files for D22, its rules, states, gaps, and each topic's checks and edge cases. |
-| [plugins/uplink/test-data/guides-tab/rules.md](plugins/uplink/test-data/guides-tab/rules.md) | Guides tab test data: its rules, R-06 to R-18. |
-| [plugins/uplink/test-data/guides-tab/data.md](plugins/uplink/test-data/guides-tab/data.md) | Guides tab test data: D22: seed, the Claude stub, and markers. |
-| [plugins/uplink/test-data/guides-tab/script.md](plugins/uplink/test-data/guides-tab/script.md) | Guides tab test data: the expected Find new list and the script. |
-| [plugins/uplink/test-data/guides-tab/states.md](plugins/uplink/test-data/guides-tab/states.md) | Guides tab test data: its journey states. |
-| [plugins/uplink/test-data/guides-tab/gaps.md](plugins/uplink/test-data/guides-tab/gaps.md) | Guides tab test data: its open gaps, by category. |
-| [plugins/uplink/test-data/guides-tab/tab.md](plugins/uplink/test-data/guides-tab/tab.md) | Guides tab test data: checks and edge cases for the tab and its views. |
-| [plugins/uplink/test-data/guides-tab/ticks-and-cap.md](plugins/uplink/test-data/guides-tab/ticks-and-cap.md) | Guides tab test data: checks and edge cases for ticks, estimate, cap, and Stop. |
-| [plugins/uplink/test-data/guides-tab/claude.md](plugins/uplink/test-data/guides-tab/claude.md) | Guides tab test data: checks and edge cases for what is sent to Claude and what comes back. |
-| [plugins/uplink/test-data/guides-tab/run.md](plugins/uplink/test-data/guides-tab/run.md) | Guides tab test data: checks and edge cases for the run and Claude's errors. |
-| [plugins/uplink/test-data/guides-tab/found.md](plugins/uplink/test-data/guides-tab/found.md) | Guides tab test data: checks and edge cases for found guides beside ours and mine. |
-| [plugins/uplink/test-data/guides-tab/check-existing.md](plugins/uplink/test-data/guides-tab/check-existing.md) | Guides tab test data: checks and edge cases for Check existing and flags. |
-| [plugins/uplink/test-data/guides-tab/review.md](plugins/uplink/test-data/guides-tab/review.md) | Guides tab test data: checks for Review and its bulk actions. |
-| [plugins/uplink/test-data/guides-tab/shipping.md](plugins/uplink/test-data/guides-tab/shipping.md) | Guides tab test data: checks and edge cases for Add to shipped catalog. |
 | [plugins/uplink/test-data/move.md](plugins/uplink/test-data/move.md) | Uplink test data for Move mail, contacts, and calendar: D05, D06, D07, D08, with their rules, fixtures, and states. |
 | [plugins/uplink/test-data/provider.md](plugins/uplink/test-data/provider.md) | Uplink test data for Choose a provider, Set up the new account: D12, D13, with their rules, fixtures, and states. |
 | [plugins/uplink/test-data/retire.md](plugins/uplink/test-data/retire.md) | Uplink test data for Retire Gmail: D15, with their rules, fixtures, and states. |
