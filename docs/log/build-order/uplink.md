@@ -69,3 +69,4 @@ flowchart TD
 - 2026-11-13: Guides tab Step 3 done: Claude in core as a fixed web task, one request per service, fetch limited to the service's domains, and chunks 37a to 37d (D-GM-071 to D-GM-077, D-APP-042).
 - 2026-11-13: Test data to be redrawn with kit v0.48.0's designer, fresh, by Risk tier: chunks 38a to 38g, starting with the story check (38a).
 - 2026-11-13: 38a done: the story check's answers are in the stories and decisions, and high-risk stories carry a Risk line.
+- 2026-11-13: 38b done: Uplink's shared rules drawn fresh as R-19 to R-66, accepted by category (D-GM-086). 38c is next.

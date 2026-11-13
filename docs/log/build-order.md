@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
-| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-13: the test-data redo, 38b, is next, then 37a |
+| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-13: the test-data redo, 38c, is next, then 37a |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-06 |
 
 ## Chunks
@@ -31,7 +31,6 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 38b. Test data: Uplink rules (T2) | GM-01 to GM-41 | Uplink | Uplink's core.md and formats.md drawn fresh in rules mode, as rule tables by category. | None | Not started | Waits on 38a, done. |
 | 38c. Test data: Uplink guides (T3) | Those flows' GM stories | Uplink | Fresh spec for guides, checklist, assistant, and the Guides tab, with the generator, scenarios, and tests moved to the new IDs; fixtures only for high-risk stories. | None | Not started | Waits on 38b. 37b uses this data. |
 | 38d. Test data: Uplink catalog (T4) | Those flows' GM stories | Uplink | Fresh spec for catalog and assess, with the generator and tests to match. | None | Not started | Waits on 38b. |
 | 38e. Test data: Uplink move (T5) | Those flows' GM stories | Uplink | Fresh spec for move, provider, forwarding, contacts, and retire, with the generator and tests to match. | None | Not started | Waits on 38b. |
